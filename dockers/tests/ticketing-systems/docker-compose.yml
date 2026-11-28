@@ -1,0 +1,155 @@
+# Test instances of the ticketing systems Gebo.ai ingests - Redmine, OpenProject,
+# GLPI and Zammad - as a layer on top of the development stack of
+# dockers/docker-compose-deploy (project "gebo-monolith"). Every system joins that
+# stack's network under an alias, so the gebo.ai container reaches it by name;
+# the browser reaches it on a localhost port.
+#
+#   system       profile       from gebo.ai (system base URI)   from the browser
+#   Redmine      redmine       http://redmine-test:3000         http://localhost:3080
+#   OpenProject  openproject   http://openproject-test          http://localhost:8081
+#   Zammad       zammad        http://zammad-test:3000          http://localhost:8082
+#   GLPI         glpi          http://glpi-test                 http://localhost:8083
+#
+# Start one system at a time (OpenProject and Zammad need ~2 GB each), seed it,
+# test it, stop it:
+#   docker compose -f dockers/tests/ticketing-systems/docker-compose.yml --profile redmine up -d
+#   bash dockers/tests/ticketing-systems/seed.sh redmine
+#   docker compose -f dockers/tests/ticketing-systems/docker-compose.yml --profile redmine stop
+# See README.md. Every secret here is a throwaway test value: never expose these
+# instances beyond localhost.
+name: gebo-ticketing-systems
+
+x-zammad: &zammad
+  image: ghcr.io/zammad/zammad:7.3.0-0001
+  profiles: [zammad]
+  environment:
+    MEMCACHE_SERVERS: zammad-memcached:11211
+    POSTGRESQL_DB: zammad_production
+    POSTGRESQL_HOST: zammad-postgresql
+    POSTGRESQL_USER: zammad
+    POSTGRESQL_PASS: zammad
+    POSTGRESQL_PORT: "5432"
+    POSTGRESQL_DB_CREATE: "false"
+    REDIS_URL: redis://zammad-redis:6379
+    ELASTICSEARCH_ENABLED: "false"
+  volumes:
+    - zammad-storage:/opt/zammad/storage
+  depends_on:
+    zammad-postgresql: { condition: service_healthy }
+    zammad-redis: { condition: service_started }
+    zammad-memcached: { condition: service_started }
+
+services:
+  # Redmine on its default SQLite database
+  redmine:
+    image: redmine:6
+    profiles: [redmine]
+    environment:
+      REDMINE_SECRET_KEY_BASE: gebo-redmine-test-only-secret-key-base-0123456789abcdef
+    ports: ["127.0.0.1:3080:3000"]
+    volumes:
+      - redmine-files:/usr/src/redmine/files
+      - redmine-sqlite:/usr/src/redmine/sqlite
+    networks:
+      default: {}
+      gebo: { aliases: [redmine-test] }
+
+  # OpenProject all-in-one (its own PostgreSQL inside). The host name must be the
+  # one gebo.ai calls, the browser's ones are additional.
+  openproject:
+    image: openproject/openproject:17
+    profiles: [openproject]
+    environment:
+      SECRET_KEY_BASE: gebo-openproject-test-only-secret-key-base-0123456789abcdef
+      OPENPROJECT_SECRET_KEY_BASE: gebo-openproject-test-only-secret-key-base-0123456789abcdef
+      OPENPROJECT_HOST__NAME: openproject-test
+      OPENPROJECT_ADDITIONAL__HOST__NAMES: '["localhost:8081","localhost","127.0.0.1:8081"]'
+      OPENPROJECT_HTTPS: "false"
+      OPENPROJECT_DEFAULT__LANGUAGE: en
+    ports: ["127.0.0.1:8081:80"]
+    volumes:
+      - openproject-pgdata:/var/openproject/pgdata
+      - openproject-assets:/var/openproject/assets
+    networks:
+      default: {}
+      gebo: { aliases: [openproject-test] }
+
+  # GLPI 11, installing itself on MySQL at the first start
+  glpi-db:
+    image: mysql:8.4
+    profiles: [glpi]
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: glpi
+      MYSQL_USER: glpi
+      MYSQL_PASSWORD: gebo-glpi-test-db
+    volumes: ["glpi-mysql:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uglpi -pgebo-glpi-test-db --silent"]
+      interval: 5s
+      retries: 60
+  glpi:
+    image: glpi/glpi:11.0.13
+    profiles: [glpi]
+    depends_on:
+      glpi-db: { condition: service_healthy }
+    environment:
+      GLPI_DB_HOST: glpi-db
+      GLPI_DB_PORT: "3306"
+      GLPI_DB_NAME: glpi
+      GLPI_DB_USER: glpi
+      GLPI_DB_PASSWORD: gebo-glpi-test-db
+    ports: ["127.0.0.1:8083:80"]
+    volumes: ["glpi-data:/var/glpi"]
+    networks:
+      default: {}
+      gebo: { aliases: [glpi-test] }
+
+  # Zammad 7.3 without Elasticsearch
+  zammad-postgresql:
+    image: postgres:17.12-alpine
+    profiles: [zammad]
+    environment:
+      POSTGRES_USER: zammad
+      POSTGRES_PASSWORD: zammad
+      POSTGRES_DB: zammad_production
+    volumes: ["zammad-pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zammad -d zammad_production"]
+      interval: 5s
+      retries: 30
+  zammad-redis:
+    image: redis:8.12-alpine
+    profiles: [zammad]
+  zammad-memcached:
+    image: memcached:1.6.45-alpine
+    profiles: [zammad]
+    command: memcached -m 128M
+  zammad-init:
+    <<: *zammad
+    command: ["zammad-init"]
+    restart: on-failure
+    user: 0:0
+  zammad-railsserver:
+    <<: *zammad
+    command: ["zammad-railsserver"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:8082:3000"]
+    networks:
+      default: {}
+      gebo: { aliases: [zammad-test] }
+
+volumes:
+  redmine-files:
+  redmine-sqlite:
+  openproject-pgdata:
+  openproject-assets:
+  glpi-mysql:
+  glpi-data:
+  zammad-pgdata:
+  zammad-storage:
+
+networks:
+  gebo:
+    external: true
+    name: gebo-monolith_gebo-monolith-net
