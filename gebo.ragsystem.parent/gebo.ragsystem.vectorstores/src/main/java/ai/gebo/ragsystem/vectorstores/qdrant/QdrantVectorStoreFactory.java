@@ -13,7 +13,12 @@ import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.vectorstore.SearchRequest;
+import org.springframework.ai.vectorstore.filter.Filter.Expression;
 import org.springframework.ai.vectorstore.qdrant.QdrantVectorStore;
 import org.springframework.ai.vectorstore.qdrant.QdrantVectorStore.Builder;
 
@@ -59,6 +64,7 @@ public class QdrantVectorStoreFactory implements IGVectorStoreFactory {
 		 */
 		final QdrantClient client;
 		final QdrantMetadataService metaDataService;
+		private final Logger LOGGER = LoggerFactory.getLogger(getClass());
 
 		/**
 		 * Constructs a new extended vector store
@@ -90,6 +96,36 @@ public class QdrantVectorStoreFactory implements IGVectorStoreFactory {
 		public void patchMetadataByIds(List<VectorizedFragmentMetadata> entries)
 				throws ExecutionException, InterruptedException {
 			metaDataService.patchMetadataByIds(entries);
+		}
+
+		/**
+		 * Searches with the filter's groups removed: Qdrant's converter would drop
+		 * their conditions (see {@link QdrantFilterGroups}).
+		 */
+		@Override
+		public List<Document> similaritySearch(SearchRequest request) {
+			if (request != null && QdrantFilterGroups.hasGroups(request.getFilterExpression())) {
+				final Expression filter = QdrantFilterGroups.withoutGroups(request.getFilterExpression());
+				LOGGER.debug("Qdrant similarity search: filter without its groups {}", filter);
+				LOGGER.trace("Qdrant similarity search: filter as given {}", request.getFilterExpression());
+				request = SearchRequest.from(request).filterExpression(filter).build();
+			}
+			return super.similaritySearch(request);
+		}
+
+		/**
+		 * Deletes with the filter's groups removed: Qdrant's converter would drop
+		 * their conditions, deleting more than asked (see {@link QdrantFilterGroups}).
+		 */
+		@Override
+		public void delete(Expression filterExpression) {
+			if (QdrantFilterGroups.hasGroups(filterExpression)) {
+				final Expression filter = QdrantFilterGroups.withoutGroups(filterExpression);
+				LOGGER.debug("Qdrant delete: filter without its groups {}", filter);
+				LOGGER.trace("Qdrant delete: filter as given {}", filterExpression);
+				filterExpression = filter;
+			}
+			super.delete(filterExpression);
 		}
 	};
 
