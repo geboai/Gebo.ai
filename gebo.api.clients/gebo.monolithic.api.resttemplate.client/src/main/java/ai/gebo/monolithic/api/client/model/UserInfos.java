@@ -216,17 +216,16 @@ public class UserInfos {
     return Objects.equals(this.name, userInfos.name) &&
         Objects.equals(this.username, userInfos.username) &&
         Objects.equals(this.sourname, userInfos.sourname) &&
+        Objects.equals(this.roles, userInfos.roles) &&
         Objects.equals(this.disabled, userInfos.disabled) &&
         Objects.equals(this.email, userInfos.email) &&
         Objects.equals(this.oauth2RegistrationId, userInfos.oauth2RegistrationId) &&
         Objects.equals(this.oauth2Subject, userInfos.oauth2Subject);
-        Objects.equals(this.roles, userInfos.roles) &&
-        Objects.equals(this.disabled, userInfos.disabled);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, username, sourname, roles, disabled);
+    return Objects.hash(name, username, sourname, roles, disabled, email, oauth2RegistrationId, oauth2Subject);
   }
 
 
