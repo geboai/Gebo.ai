@@ -37,8 +37,8 @@ export class GeboAIUserProfileComponent implements OnInit, OnChanges {
     /** Flag to indicate if data is currently being loaded */
     loading: boolean = false;
 
-    /** Stores the user profile information */
-    user?: UserInfo;
+    /** Stores the user profile information, with the e-mail when the backend answers one */
+    user?: UserInfo & { email?: string };
 
 
 

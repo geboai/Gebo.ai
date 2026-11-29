@@ -23,9 +23,9 @@
       <div class="gebo-login__fields">
         <gebo-ai-notifications [messages]="userMessages"></gebo-ai-notifications>
 
-        <gebo-ai-field id="username" label="e-mail" help="E-mail as username to login" [required]="true">
-          <input pInputText formControlName="username" class="gebo-login__control" type="email"
-            inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off"
+        <gebo-ai-field id="username" label="E-mail or username" help="E-mail or username to login" [required]="true">
+          <input pInputText formControlName="username" class="gebo-login__control"
+            autocomplete="username" autocapitalize="none" autocorrect="off"
             spellcheck="false" [required]="true" gebo-ai-field-element>
         </gebo-ai-field>
 

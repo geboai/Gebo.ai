@@ -16,6 +16,11 @@
   <div class="col-12">
     <b id="YourUserName" gebo-ai-text>Your user name</b> {{user?.username}}
   </div>
+  @if (user?.email) {
+    <div class="col-12">
+      <b id="YourEmail" gebo-ai-text>Your e-mail</b> {{user?.email}}
+    </div>
+  }
   <div class="col-12">
     <p-button id="ChangePasswdBtn" gebo-ai-label icon="pi pi-password" [outlined]="true" label="Change password"
       (onClick)="changePasswordWindowOpened=true"></p-button>

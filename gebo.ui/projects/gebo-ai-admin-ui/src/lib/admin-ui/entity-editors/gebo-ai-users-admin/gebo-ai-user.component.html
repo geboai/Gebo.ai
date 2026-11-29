@@ -60,6 +60,11 @@
                 [required]="true">
                 <input pInputText id="username" formControlName="username" [required]="true"
                   [readonly]="mode==='EDIT'" gebo-ai-field-element />
+                @if (usernameExpectation==='EMAIL') {
+                  <small id="UsernameEmailHint" gebo-ai-text>With the chosen login configuration the username is the e-mail address the provider knows the person by.</small>
+                } @else if (usernameExpectation==='LOGIN_NAME') {
+                  <small id="UsernameLoginNameHint" gebo-ai-text>With the chosen login configuration the username is the login name the person types at the provider.</small>
+                }
                 </gebo-ai-field>
               </div>
               <div class="col-6">
@@ -81,6 +86,12 @@
                   </gebo-ai-field>
                 </div>
                 <div class="col-6">
+                  <gebo-ai-field id="email" label="E-mail"
+                    help="The person's e-mail address. A single sign-on writes here the one the provider gives.">
+                    <input pInputText id="email" formControlName="email" gebo-ai-field-element />
+                  </gebo-ai-field>
+                </div>
+                <div class="col-6">
                   <gebo-ai-field id="roles" label="User roles"
                     help="Roles list (At least USER role is mandatory), ADMIN has administrative rights, USER can only chat and use LLMS chat services, APPLICATION is for external applications"
                     [required]="true">
@@ -96,11 +107,40 @@
                     </geboai-editable-listbox-component>
                   </gebo-ai-field>
                 </div>
+                @if (signsInByOauth2) {
+                  <div class="col-6">
+                    <gebo-ai-field id="oauth2RegistrationId" label="Login configuration"
+                      help="The single sign-on configuration this user signs in through: it says whether the username is the provider's e-mail or its login name."
+                      placeholder="Select a login configuration" [required]="true">
+                      <geboai-editable-listbox-component formControlName="oauth2RegistrationId"
+                        id="oauth2RegistrationId" [required]="true" [data]="loginConfigurationsData"
+                        gebo-ai-field-element>
+                      </geboai-editable-listbox-component>
+                    </gebo-ai-field>
+                  </div>
+                }
                 @if (mode==='NEW' && actualAuthProvider==='local') {
                   <div class="col-6" [formGroup]="pwdFormGroup">
                     <gebo-ai-field id="password" label="Password" help="Insert password" [required]="true">
                       <p-password id="password" formControlName="password" [required]="true"
                       gebo-ai-field-element></p-password>
+                    </gebo-ai-field>
+                  </div>
+                }
+                @if (storedOauth2Subject) {
+                  <div class="col-6">
+                    <gebo-ai-field id="oauth2Subject" label="Permanent id at the provider"
+                      help="Written by a sign-in, never typed: it recognises the person whatever name the provider gives them. Clear it to let the person in again after the provider gave them another id.">
+                      <div class="flex gap-2">
+                        <input pInputText id="oauth2Subject" formControlName="oauth2Subject" class="flex-1"
+                          [readonly]="true" gebo-ai-field-element />
+                        <p-button id="ClearOauth2SubjectBtn" gebo-ai-label [outlined]="true" label="Clear"
+                          severity="warn" icon="pi pi-eraser" (onClick)="clearOauth2Subject()"
+                          [disabled]="!formGroup.controls['oauth2Subject'].value"></p-button>
+                      </div>
+                      @if (!formGroup.controls['oauth2Subject'].value) {
+                        <small id="Oauth2SubjectClearedHint" gebo-ai-text>The permanent id is emptied when you save.</small>
+                      }
                     </gebo-ai-field>
                   </div>
                 }
