@@ -26,7 +26,7 @@ import java.util.Map;
  * EditableUser
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-22T12:47:04.961577598+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T13:18:10.993433411+01:00[Europe/Rome]")
 
 public class EditableUser {
   @JsonProperty("name")
@@ -90,6 +90,15 @@ public class EditableUser {
 
   @JsonProperty("customInfos")
   private Map<String, Object> customInfos = null;
+
+  @JsonProperty("email")
+  private String email = null;
+
+  @JsonProperty("oauth2RegistrationId")
+  private String oauth2RegistrationId = null;
+
+  @JsonProperty("oauth2Subject")
+  private String oauth2Subject = null;
 
   public EditableUser name(String name) {
     this.name = name;
@@ -248,6 +257,60 @@ public class EditableUser {
     this.customInfos = customInfos;
   }
 
+  public EditableUser email(String email) {
+    this.email = email;
+    return this;
+  }
+
+   /**
+   * Get email
+   * @return email
+  **/
+  @Schema(description = "")
+  public String getEmail() {
+    return email;
+  }
+
+  public void setEmail(String email) {
+    this.email = email;
+  }
+
+  public EditableUser oauth2RegistrationId(String oauth2RegistrationId) {
+    this.oauth2RegistrationId = oauth2RegistrationId;
+    return this;
+  }
+
+   /**
+   * Get oauth2RegistrationId
+   * @return oauth2RegistrationId
+  **/
+  @Schema(description = "")
+  public String getOauth2RegistrationId() {
+    return oauth2RegistrationId;
+  }
+
+  public void setOauth2RegistrationId(String oauth2RegistrationId) {
+    this.oauth2RegistrationId = oauth2RegistrationId;
+  }
+
+  public EditableUser oauth2Subject(String oauth2Subject) {
+    this.oauth2Subject = oauth2Subject;
+    return this;
+  }
+
+   /**
+   * Get oauth2Subject
+   * @return oauth2Subject
+  **/
+  @Schema(description = "")
+  public String getOauth2Subject() {
+    return oauth2Subject;
+  }
+
+  public void setOauth2Subject(String oauth2Subject) {
+    this.oauth2Subject = oauth2Subject;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -265,12 +328,15 @@ public class EditableUser {
         Objects.equals(this.roles, editableUser.roles) &&
         Objects.equals(this.authProvider, editableUser.authProvider) &&
         Objects.equals(this.langCode, editableUser.langCode) &&
-        Objects.equals(this.customInfos, editableUser.customInfos);
+        Objects.equals(this.customInfos, editableUser.customInfos) &&
+        Objects.equals(this.email, editableUser.email) &&
+        Objects.equals(this.oauth2RegistrationId, editableUser.oauth2RegistrationId) &&
+        Objects.equals(this.oauth2Subject, editableUser.oauth2Subject);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, sourname, username, disabled, roles, authProvider, langCode, customInfos);
+    return Objects.hash(name, sourname, username, disabled, roles, authProvider, langCode, customInfos, email, oauth2RegistrationId, oauth2Subject);
   }
 
 
@@ -287,6 +353,9 @@ public class EditableUser {
     sb.append("    authProvider: ").append(toIndentedString(authProvider)).append("\n");
     sb.append("    langCode: ").append(toIndentedString(langCode)).append("\n");
     sb.append("    customInfos: ").append(toIndentedString(customInfos)).append("\n");
+    sb.append("    email: ").append(toIndentedString(email)).append("\n");
+    sb.append("    oauth2RegistrationId: ").append(toIndentedString(oauth2RegistrationId)).append("\n");
+    sb.append("    oauth2Subject: ").append(toIndentedString(oauth2Subject)).append("\n");
     sb.append("}");
     return sb.toString();
   }
