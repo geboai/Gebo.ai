@@ -46,13 +46,14 @@ For each system:
    connection.
 2. *Admin > Knowledge bases & projects*: a project in a test knowledge base, then
    *+Add data source > +&lt;system&gt;*, the system, the contents in the tree
-   selector, *Save*. (The tree shows a new project or data source after a page
-   reload.)
+   selector, *Save*. The tree shows the new data source as soon as it is saved.
 3. Open the data source, *Publish!*, and follow the publication log.
 
 ## Expected results
 
-Measured on 2026-11-28 on the development stack, develop at `fbad964c1`:
+Measured on 2026-11-28 on the development stack, develop at `fbad964c1`, and
+again from the UI on 2026-11-29 on a rebuilt image (develop at `8ed19724a`), with
+the same counts (the screenshots of the guide come from that run):
 
 | System | Selected | Documents | Notes |
 |---|---|---|---|
@@ -67,6 +68,11 @@ reason, every document kept. Zammad data source deleted from the UI: record,
 documents, jobs and acknowledgements gone; made again under the same name, it got
 the same code and indexed everything again.
 
-Known open points seen in that run: a publication whose every read fails never
-closes its job (it stays "processing"); GLPI names the failing item by its raw
+Revoking the OpenProject API key leaves `.credentials/openproject.env` with a
+dead key, and `seed.sh` does not seed again: create a new API token for the
+admin (*My account > Access tokens > API*) and put it in `ADMIN_KEY` before the
+next run.
+
+Known open points seen in that run: a publication whose every read fails stays
+"processing" until the job's two-hour timeout closes it; GLPI names the failing item by its raw
 position (`{root=ENTITY:1, steps=[]}`) instead of a readable name.

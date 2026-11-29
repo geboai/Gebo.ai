@@ -269,12 +269,12 @@ public class RestTemplateWrapperService {
 		try {
 			value = call.get();
 		} catch (HttpStatusCodeException exc) {
-			LOGGER.error("Error calling " + what, exc);
+			LOGGER.error("Error calling " + masked(String.valueOf(what)), exc);
 			handleError(exc.getStatusCode());
-			throw new GeboRestIntegrationException("Exception accessing => " + what, exc);
+			throw new GeboRestIntegrationException("Exception accessing => " + masked(String.valueOf(what)), exc);
 		} catch (Throwable exc) {
-			LOGGER.error("Error calling " + what, exc);
-			throw new GeboRestIntegrationException("Error working with url:" + what, exc);
+			LOGGER.error("Error calling " + masked(String.valueOf(what)), exc);
+			throw new GeboRestIntegrationException("Error working with url:" + masked(String.valueOf(what)), exc);
 		}
 		if (!value.getStatusCode().is2xxSuccessful()) {
 			handleError(value.getStatusCode());
@@ -296,12 +296,12 @@ public class RestTemplateWrapperService {
 			value = withRequest(restClient.method(method).uri(url, uriVariables), requestEntity).retrieve()
 					.toEntity(responseType);
 		} catch (HttpStatusCodeException exc) {
-			LOGGER.error("Error in exchange(" + url + ",...)", exc);
+			LOGGER.error("Error in exchange(" + masked(String.valueOf(url)) + ",...)", exc);
 			handleError(exc.getStatusCode());
-			throw new GeboRestIntegrationException("Exception accessing => " + url, exc);
+			throw new GeboRestIntegrationException("Exception accessing => " + masked(String.valueOf(url)), exc);
 		} catch (Throwable exc) {
-			LOGGER.error("Error in exchange(" + url + ",...)", exc);
-			throw new GeboRestIntegrationException("Error working with url:" + url, exc);
+			LOGGER.error("Error in exchange(" + masked(String.valueOf(url)) + ",...)", exc);
+			throw new GeboRestIntegrationException("Error working with url:" + masked(String.valueOf(url)), exc);
 		}
 		if (value.getStatusCode().is2xxSuccessful()) {
 			return value;
@@ -337,12 +337,12 @@ public class RestTemplateWrapperService {
 				return reader.read(response);
 			});
 		} catch (HttpStatusCodeException exc) {
-			LOGGER.error("Error in read(" + uri + ",...)", exc);
+			LOGGER.error("Error in read(" + masked(String.valueOf(uri)) + ",...)", exc);
 			handleError(exc.getStatusCode());
-			throw new GeboRestIntegrationException("Exception accessing => " + uri, exc);
+			throw new GeboRestIntegrationException("Exception accessing => " + masked(String.valueOf(uri)), exc);
 		} catch (Throwable exc) {
-			LOGGER.error("Error in read(" + uri + ",...)", exc);
-			throw new GeboRestIntegrationException("Error working with url:" + uri, exc);
+			LOGGER.error("Error in read(" + masked(String.valueOf(uri)) + ",...)", exc);
+			throw new GeboRestIntegrationException("Error working with url:" + masked(String.valueOf(uri)), exc);
 		}
 	}
 
@@ -352,8 +352,8 @@ public class RestTemplateWrapperService {
 		try {
 			return read(new URI(url), method, headers, reader);
 		} catch (URISyntaxException e) {
-			LOGGER.error("Error in read(" + url + ",...)", e);
-			throw new GeboRestIntegrationException("url=>" + url + " is not a valid URI", e);
+			LOGGER.error("Error in read(" + masked(String.valueOf(url)) + ",...)", e);
+			throw new GeboRestIntegrationException("url=>" + masked(String.valueOf(url)) + " is not a valid URI", e);
 		}
 	}
 
@@ -448,5 +448,14 @@ public class RestTemplateWrapperService {
 			}
 		}
 		return sb.toString();
+	}
+
+	/** The url query parameters that carry a key, as some APIs take it (api_key=..., key=...) */
+	private static final java.util.regex.Pattern KEY_PARAMETER = java.util.regex.Pattern
+			.compile("(?i)([?&](?:api_key|apikey|key|token|access_token|password|secret)=)[^&\s\"']+");
+
+	/** The url with the value of every key-carrying query parameter masked, for logs and errors */
+	public static String masked(String url) {
+		return url == null ? null : KEY_PARAMETER.matcher(url).replaceAll("$1***");
 	}
 }

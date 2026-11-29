@@ -1,6 +1,6 @@
 # BraveSearchConfigurationControllerApi
 
-All URIs are relative to *http://localhost:13999*
+All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
@@ -56,7 +56,7 @@ No authorization required
 
 <a name="fastInsertBraveSearchApiCredentials"></a>
 # **fastInsertBraveSearchApiCredentials**
-> GBraveSearchApiCredentials fastInsertBraveSearchApiCredentials(body)
+> OperationStatusGBraveSearchApiCredentials fastInsertBraveSearchApiCredentials(body)
 
 
 
@@ -70,7 +70,7 @@ No authorization required
 BraveSearchConfigurationControllerApi apiInstance = new BraveSearchConfigurationControllerApi();
 BraveSearchConfig body = new BraveSearchConfig(); // BraveSearchConfig | 
 try {
-    GBraveSearchApiCredentials result = apiInstance.fastInsertBraveSearchApiCredentials(body);
+    OperationStatusGBraveSearchApiCredentials result = apiInstance.fastInsertBraveSearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling BraveSearchConfigurationControllerApi#fastInsertBraveSearchApiCredentials");
@@ -86,7 +86,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GBraveSearchApiCredentials**](GBraveSearchApiCredentials.md)
+[**OperationStatusGBraveSearchApiCredentials**](OperationStatusGBraveSearchApiCredentials.md)
 
 ### Authorization
 
@@ -177,7 +177,7 @@ No authorization required
 
 <a name="insertGBraveSearchApiCredentials"></a>
 # **insertGBraveSearchApiCredentials**
-> GBraveSearchApiCredentials insertGBraveSearchApiCredentials(body)
+> OperationStatusGBraveSearchApiCredentials insertGBraveSearchApiCredentials(body)
 
 
 
@@ -191,7 +191,7 @@ No authorization required
 BraveSearchConfigurationControllerApi apiInstance = new BraveSearchConfigurationControllerApi();
 GBraveSearchApiCredentials body = new GBraveSearchApiCredentials(); // GBraveSearchApiCredentials | 
 try {
-    GBraveSearchApiCredentials result = apiInstance.insertGBraveSearchApiCredentials(body);
+    OperationStatusGBraveSearchApiCredentials result = apiInstance.insertGBraveSearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling BraveSearchConfigurationControllerApi#insertGBraveSearchApiCredentials");
@@ -207,7 +207,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GBraveSearchApiCredentials**](GBraveSearchApiCredentials.md)
+[**OperationStatusGBraveSearchApiCredentials**](OperationStatusGBraveSearchApiCredentials.md)
 
 ### Authorization
 
@@ -263,7 +263,7 @@ No authorization required
 
 <a name="updateGBraveSearchApiCredentials"></a>
 # **updateGBraveSearchApiCredentials**
-> GBraveSearchApiCredentials updateGBraveSearchApiCredentials(body)
+> OperationStatusGBraveSearchApiCredentials updateGBraveSearchApiCredentials(body)
 
 
 
@@ -277,7 +277,7 @@ No authorization required
 BraveSearchConfigurationControllerApi apiInstance = new BraveSearchConfigurationControllerApi();
 GBraveSearchApiCredentials body = new GBraveSearchApiCredentials(); // GBraveSearchApiCredentials | 
 try {
-    GBraveSearchApiCredentials result = apiInstance.updateGBraveSearchApiCredentials(body);
+    OperationStatusGBraveSearchApiCredentials result = apiInstance.updateGBraveSearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling BraveSearchConfigurationControllerApi#updateGBraveSearchApiCredentials");
@@ -293,7 +293,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GBraveSearchApiCredentials**](GBraveSearchApiCredentials.md)
+[**OperationStatusGBraveSearchApiCredentials**](OperationStatusGBraveSearchApiCredentials.md)
 
 ### Authorization
 

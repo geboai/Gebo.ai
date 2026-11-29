@@ -14,6 +14,7 @@ package ai.gebo.monolithic.api.client.api;
 
 import ai.gebo.monolithic.api.client.model.ComponentSetupStatus;
 import ai.gebo.monolithic.api.client.model.GGoogleSearchApiCredentials;
+import ai.gebo.monolithic.api.client.model.OperationStatusGGoogleSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.GoogleSearchConfig;
 import org.junit.Test;
 import org.junit.Ignore;
@@ -57,7 +58,7 @@ public class GoogleSearchConfigurationControllerApiTest {
     @Test
     public void fastInsertGoogleSearchApiCredentialsTest() {
         GoogleSearchConfig body = null;
-        GGoogleSearchApiCredentials response = api.fastInsertGoogleSearchApiCredentials(body);
+        OperationStatusGGoogleSearchApiCredentials response = api.fastInsertGoogleSearchApiCredentials(body);
 
         // TODO: test validations
     }
@@ -100,7 +101,7 @@ public class GoogleSearchConfigurationControllerApiTest {
     @Test
     public void insertGGoogleSearchApiCredentialsTest() {
         GGoogleSearchApiCredentials body = null;
-        GGoogleSearchApiCredentials response = api.insertGGoogleSearchApiCredentials(body);
+        OperationStatusGGoogleSearchApiCredentials response = api.insertGGoogleSearchApiCredentials(body);
 
         // TODO: test validations
     }
@@ -130,7 +131,7 @@ public class GoogleSearchConfigurationControllerApiTest {
     @Test
     public void updateGGoogleSearchApiCredentialsTest() {
         GGoogleSearchApiCredentials body = null;
-        GGoogleSearchApiCredentials response = api.updateGGoogleSearchApiCredentials(body);
+        OperationStatusGGoogleSearchApiCredentials response = api.updateGGoogleSearchApiCredentials(body);
 
         // TODO: test validations
     }
