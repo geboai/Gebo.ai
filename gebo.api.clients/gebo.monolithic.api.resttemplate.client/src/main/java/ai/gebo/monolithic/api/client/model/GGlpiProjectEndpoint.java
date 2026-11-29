@@ -28,7 +28,7 @@ import java.util.List;
  * GGlpiProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-27T18:16:29.997698904+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
 
 public class GGlpiProjectEndpoint {
   @JsonProperty("code")

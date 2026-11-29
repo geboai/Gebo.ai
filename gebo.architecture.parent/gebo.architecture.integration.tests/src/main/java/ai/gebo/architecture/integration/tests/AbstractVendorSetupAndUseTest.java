@@ -83,10 +83,15 @@ import ai.gebo.monolithic.api.client.model.LLMSSetupConfigurationData;
 import ai.gebo.monolithic.api.client.model.LoginRequest;
 import ai.gebo.monolithic.api.client.model.OperationStatusAuthResponse;
 import ai.gebo.monolithic.api.client.model.OperationStatusBoolean;
+import ai.gebo.monolithic.api.client.model.OperationStatusGBraveSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.OperationStatusGConfluenceSystem;
 import ai.gebo.monolithic.api.client.model.OperationStatusGGoogleDriveSystem;
+import ai.gebo.monolithic.api.client.model.OperationStatusGGoogleSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.OperationStatusGJiraSystem;
+import ai.gebo.monolithic.api.client.model.OperationStatusGSearxngSearchApiCredentials;
+import ai.gebo.monolithic.api.client.model.OperationStatusGSerpapiSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.OperationStatusGSharepointContentManagementSystem;
+import ai.gebo.monolithic.api.client.model.OperationStatusGTavilySearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.OperationStatusList;
 import ai.gebo.monolithic.api.client.model.OperationStatusListGBaseModelConfig;
 import ai.gebo.monolithic.api.client.model.SearxngSearchConfig;
@@ -381,8 +386,11 @@ public class AbstractVendorSetupAndUseTest extends AbstractGeboMonolithicIntegra
 				searchConfig.setEnabled(true);
 				searchConfig.setApiKey(productSetupInfo.getApiKey());
 				searchConfig.setCustomSearchEngineId(productSetupInfo.getId());
-				GGoogleSearchApiCredentials outcome = api.fastInsertGoogleSearchApiCredentials(searchConfig);
-				LOGGER.info("Inserted google search api account config:" + outcome.getCode());
+				// the settings are tested with one search before they are stored
+				OperationStatusGGoogleSearchApiCredentials outcome = api.fastInsertGoogleSearchApiCredentials(searchConfig);
+				printMessages(outcome.getMessages());
+				assertFalse(outcome.isHasErrorMessages(), "Google search configuration cannot lead to errors");
+				LOGGER.info("Inserted google search api account config:" + outcome.getResult().getCode());
 			}
 				break;
 			case TAVILY_SEARCH: {
@@ -390,8 +398,11 @@ public class AbstractVendorSetupAndUseTest extends AbstractGeboMonolithicIntegra
 				TavilySearchConfig searchConfig = new TavilySearchConfig();
 				searchConfig.setEnabled(true);
 				searchConfig.setApiKey(productSetupInfo.getApiKey());
-				GTavilySearchApiCredentials outcome = api.fastInsertTavilySearchApiCredentials(searchConfig);
-				LOGGER.info("Inserted tavily search api account config:" + outcome.getCode());
+				// the settings are tested with one search before they are stored
+				OperationStatusGTavilySearchApiCredentials outcome = api.fastInsertTavilySearchApiCredentials(searchConfig);
+				printMessages(outcome.getMessages());
+				assertFalse(outcome.isHasErrorMessages(), "Tavily search configuration cannot lead to errors");
+				LOGGER.info("Inserted tavily search api account config:" + outcome.getResult().getCode());
 			}
 				break;
 			case BRAVE_SEARCH: {
@@ -399,8 +410,11 @@ public class AbstractVendorSetupAndUseTest extends AbstractGeboMonolithicIntegra
 				BraveSearchConfig searchConfig = new BraveSearchConfig();
 				searchConfig.setEnabled(true);
 				searchConfig.setApiKey(productSetupInfo.getApiKey());
-				GBraveSearchApiCredentials outcome = api.fastInsertBraveSearchApiCredentials(searchConfig);
-				LOGGER.info("Inserted brave search api account config:" + outcome.getCode());
+				// the settings are tested with one search before they are stored
+				OperationStatusGBraveSearchApiCredentials outcome = api.fastInsertBraveSearchApiCredentials(searchConfig);
+				printMessages(outcome.getMessages());
+				assertFalse(outcome.isHasErrorMessages(), "Brave search configuration cannot lead to errors");
+				LOGGER.info("Inserted brave search api account config:" + outcome.getResult().getCode());
 			}
 				break;
 			case SEARXNG_SEARCH: {
@@ -410,8 +424,11 @@ public class AbstractVendorSetupAndUseTest extends AbstractGeboMonolithicIntegra
 				// Self-hosted: the instance URL is what identifies it, the key is optional.
 				searchConfig.setBaseUrl(productSetupInfo.getBasePath());
 				searchConfig.setApiKey(productSetupInfo.getApiKey());
-				GSearxngSearchApiCredentials outcome = api.fastInsertSearxngSearchApiCredentials(searchConfig);
-				LOGGER.info("Inserted searxng search api account config:" + outcome.getCode());
+				// the settings are tested with one search before they are stored
+				OperationStatusGSearxngSearchApiCredentials outcome = api.fastInsertSearxngSearchApiCredentials(searchConfig);
+				printMessages(outcome.getMessages());
+				assertFalse(outcome.isHasErrorMessages(), "Searxng search configuration cannot lead to errors");
+				LOGGER.info("Inserted searxng search api account config:" + outcome.getResult().getCode());
 			}
 				break;
 			case SERPAPI_SEARCH: {
@@ -419,8 +436,11 @@ public class AbstractVendorSetupAndUseTest extends AbstractGeboMonolithicIntegra
 				SerpapiSearchConfig searchConfig = new SerpapiSearchConfig();
 				searchConfig.setEnabled(true);
 				searchConfig.setApiKey(productSetupInfo.getApiKey());
-				GSerpapiSearchApiCredentials outcome = api.fastInsertSerpapiSearchApiCredentials(searchConfig);
-				LOGGER.info("Inserted serpapi search api account config:" + outcome.getCode());
+				// the settings are tested with one search before they are stored
+				OperationStatusGSerpapiSearchApiCredentials outcome = api.fastInsertSerpapiSearchApiCredentials(searchConfig);
+				printMessages(outcome.getMessages());
+				assertFalse(outcome.isHasErrorMessages(), "Serpapi search configuration cannot lead to errors");
+				LOGGER.info("Inserted serpapi search api account config:" + outcome.getResult().getCode());
 			}
 				break;
 			case SHAREPOINT: {

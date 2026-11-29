@@ -9,6 +9,9 @@
 
 package ai.gebo.tavilysearch.handler.controllers;
 
+import ai.gebo.architecture.search.service.WebSearchConnectionCheck;
+import ai.gebo.model.OperationStatus;
+import ai.gebo.tavilysearch.handler.impl.TavilySearchTestService;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,6 +51,7 @@ public class TavilySearchConfigurationController {
 	private final GTavilySearchApiCredentialsRepository repository;
 	private final IGPersistentObjectManager persistentObjectManager;
 	private final IGeboSecretsAccessService secretAccessService;
+	private final TavilySearchTestService testService;
 	/**
 	 * The changes to the web search credentials are security events: they decide
 	 * which external search service the questions of the users are sent to.
@@ -61,27 +65,39 @@ public class TavilySearchConfigurationController {
 	}
 
 	@PostMapping(value = "insertGTavilySearchApiCredentials", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GTavilySearchApiCredentials insertGTavilySearchApiCredentials(
+	public OperationStatus<GTavilySearchApiCredentials> insertGTavilySearchApiCredentials(
 			@Valid @RequestBody GTavilySearchApiCredentials value) {
+		// the settings are tested with one search first, as the content systems are:
+		// refused, nothing is stored and the administrator reads why
+		final OperationStatus<GTavilySearchApiCredentials> tested = testService.test(value);
+		if (tested.isHasErrorMessages()) {
+			return tested;
+		}
 		// created on entry, so the event's caller stack points at this endpoint
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("provider", "tavily");
-		return ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
+		return WebSearchConnectionCheck.saved(tested, ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION, SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_INSERT,
 				SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG, value != null ? value.getCode() : null, null,
-				() -> repository.insert(value));
+				() -> repository.insert(value)));
 	}
 
 	@PostMapping(value = "updateGTavilySearchApiCredentials", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GTavilySearchApiCredentials updateGTavilySearchApiCredentials(
+	public OperationStatus<GTavilySearchApiCredentials> updateGTavilySearchApiCredentials(
 			@Valid @RequestBody GTavilySearchApiCredentials value) {
+		// the settings are tested with one search first, as the content systems are:
+		// refused, nothing is stored and the administrator reads why
+		final OperationStatus<GTavilySearchApiCredentials> tested = testService.test(value);
+		if (tested.isHasErrorMessages()) {
+			return tested;
+		}
 		// created on entry, so the event's caller stack points at this endpoint
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("provider", "tavily");
-		return ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
+		return WebSearchConnectionCheck.saved(tested, ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION, SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_UPDATE,
 				SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG, value != null ? value.getCode() : null, null,
-				() -> repository.save(value));
+				() -> repository.save(value)));
 	}
 
 	@PostMapping(value = "deleteGTavilySearchApiCredentials", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -107,9 +123,15 @@ public class TavilySearchConfigurationController {
 	}
 
 	@PostMapping(value = "fastInsertTavilySearchApiCredentials", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GTavilySearchApiCredentials fastInsertTavilySearchApiCredentials(
+	public OperationStatus<GTavilySearchApiCredentials> fastInsertTavilySearchApiCredentials(
 			@RequestBody @Valid @NotNull TavilySearchConfig config)
 			throws GeboCryptSecretException, GeboPersistenceException {
+		// the settings are tested with one search first, as the content systems are:
+		// refused, nothing is stored and the administrator reads why
+		final OperationStatus<GTavilySearchApiCredentials> tested = testService.<GTavilySearchApiCredentials>test(config.getApiKey(), null);
+		if (tested.isHasErrorMessages()) {
+			return tested;
+		}
 		GeboTokenContent tokenContent = new GeboTokenContent();
 		tokenContent.setToken(config.getApiKey());
 		tokenContent.setUser("nouser@info.com");
@@ -122,9 +144,9 @@ public class TavilySearchConfigurationController {
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("provider", "tavily");
 		event.getDetails().put("fastSetup", true);
-		return ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
+		return WebSearchConnectionCheck.saved(tested, ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION, SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_INSERT,
 				SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG, null, null,
-				() -> persistentObjectManager.insert(credentials));
+				() -> persistentObjectManager.insert(credentials)));
 	}
 }

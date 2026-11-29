@@ -26,7 +26,7 @@ import java.util.List;
  * OperationStatusGGlpiSystem
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-27T18:16:29.997698904+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
 
 public class OperationStatusGGlpiSystem {
   @JsonProperty("result")
@@ -35,11 +35,11 @@ public class OperationStatusGGlpiSystem {
   @JsonProperty("messages")
   private List<GUserMessage> messages = null;
 
-  @JsonProperty("hasWarnMessages")
-  private Boolean hasWarnMessages = null;
-
   @JsonProperty("hasErrorMessages")
   private Boolean hasErrorMessages = null;
+
+  @JsonProperty("hasWarnMessages")
+  private Boolean hasWarnMessages = null;
 
   public OperationStatusGGlpiSystem result(GGlpiSystem result) {
     this.result = result;
@@ -85,24 +85,6 @@ public class OperationStatusGGlpiSystem {
     this.messages = messages;
   }
 
-  public OperationStatusGGlpiSystem hasWarnMessages(Boolean hasWarnMessages) {
-    this.hasWarnMessages = hasWarnMessages;
-    return this;
-  }
-
-   /**
-   * Get hasWarnMessages
-   * @return hasWarnMessages
-  **/
-  @Schema(description = "")
-  public Boolean isHasWarnMessages() {
-    return hasWarnMessages;
-  }
-
-  public void setHasWarnMessages(Boolean hasWarnMessages) {
-    this.hasWarnMessages = hasWarnMessages;
-  }
-
   public OperationStatusGGlpiSystem hasErrorMessages(Boolean hasErrorMessages) {
     this.hasErrorMessages = hasErrorMessages;
     return this;
@@ -121,6 +103,24 @@ public class OperationStatusGGlpiSystem {
     this.hasErrorMessages = hasErrorMessages;
   }
 
+  public OperationStatusGGlpiSystem hasWarnMessages(Boolean hasWarnMessages) {
+    this.hasWarnMessages = hasWarnMessages;
+    return this;
+  }
+
+   /**
+   * Get hasWarnMessages
+   * @return hasWarnMessages
+  **/
+  @Schema(description = "")
+  public Boolean isHasWarnMessages() {
+    return hasWarnMessages;
+  }
+
+  public void setHasWarnMessages(Boolean hasWarnMessages) {
+    this.hasWarnMessages = hasWarnMessages;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -133,13 +133,13 @@ public class OperationStatusGGlpiSystem {
     OperationStatusGGlpiSystem operationStatusGGlpiSystem = (OperationStatusGGlpiSystem) o;
     return Objects.equals(this.result, operationStatusGGlpiSystem.result) &&
         Objects.equals(this.messages, operationStatusGGlpiSystem.messages) &&
-        Objects.equals(this.hasWarnMessages, operationStatusGGlpiSystem.hasWarnMessages) &&
-        Objects.equals(this.hasErrorMessages, operationStatusGGlpiSystem.hasErrorMessages);
+        Objects.equals(this.hasErrorMessages, operationStatusGGlpiSystem.hasErrorMessages) &&
+        Objects.equals(this.hasWarnMessages, operationStatusGGlpiSystem.hasWarnMessages);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(result, messages, hasWarnMessages, hasErrorMessages);
+    return Objects.hash(result, messages, hasErrorMessages, hasWarnMessages);
   }
 
 
@@ -150,8 +150,8 @@ public class OperationStatusGGlpiSystem {
     
     sb.append("    result: ").append(toIndentedString(result)).append("\n");
     sb.append("    messages: ").append(toIndentedString(messages)).append("\n");
-    sb.append("    hasWarnMessages: ").append(toIndentedString(hasWarnMessages)).append("\n");
     sb.append("    hasErrorMessages: ").append(toIndentedString(hasErrorMessages)).append("\n");
+    sb.append("    hasWarnMessages: ").append(toIndentedString(hasWarnMessages)).append("\n");
     sb.append("}");
     return sb.toString();
   }

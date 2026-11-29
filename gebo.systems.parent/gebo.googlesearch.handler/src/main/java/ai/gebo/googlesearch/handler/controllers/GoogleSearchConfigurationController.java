@@ -9,6 +9,9 @@
 
 package ai.gebo.googlesearch.handler.controllers;
 
+import ai.gebo.architecture.search.service.WebSearchConnectionCheck;
+import ai.gebo.model.OperationStatus;
+import ai.gebo.googlesearch.handler.impl.GoogleSearchTestService;
 import java.util.List;
 import java.util.Optional;
 
@@ -59,6 +62,7 @@ public class GoogleSearchConfigurationController {
 	private final GGoogleSearchApiCredentialsRepository repository;
 	private final IGPersistentObjectManager persistentObjectManager;
 	private final IGeboSecretsAccessService secretAccessService;
+	private final GoogleSearchTestService testService;
 	/**
 	 * The changes to the web search credentials are security events: they decide
 	 * which external search service the questions of the users are sent to.
@@ -84,36 +88,48 @@ public class GoogleSearchConfigurationController {
 	 * Inserts new Google Search API credentials into the repository
 	 * 
 	 * @param value The credentials object to be inserted
-	 * @return The saved credentials object
+	 * @return the saved credentials with the connection test's message, or the test's errors and nothing saved
 	 */
 	@PostMapping(value = "insertGGoogleSearchApiCredentials", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GGoogleSearchApiCredentials insertGGoogleSearchApiCredentials(
+	public OperationStatus<GGoogleSearchApiCredentials> insertGGoogleSearchApiCredentials(
 			@Valid @RequestBody GGoogleSearchApiCredentials value) {
+		// the settings are tested with one search first, as the content systems are:
+		// refused, nothing is stored and the administrator reads why
+		final OperationStatus<GGoogleSearchApiCredentials> tested = testService.test(value);
+		if (tested.isHasErrorMessages()) {
+			return tested;
+		}
 		// created on entry, so the event's caller stack points at this endpoint
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("provider", "google");
-		return ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
+		return WebSearchConnectionCheck.saved(tested, ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION, SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_INSERT,
 				SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG, value != null ? value.getCode() : null, null,
-				() -> repository.insert(value));
+				() -> repository.insert(value)));
 	}
 
 	/**
 	 * Updates existing Google Search API credentials in the repository
 	 * 
 	 * @param value The credentials object to be updated
-	 * @return The updated credentials object
+	 * @return the updated credentials with the connection test's message, or the test's errors and nothing saved
 	 */
 	@PostMapping(value = "updateGGoogleSearchApiCredentials", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GGoogleSearchApiCredentials updateGGoogleSearchApiCredentials(
+	public OperationStatus<GGoogleSearchApiCredentials> updateGGoogleSearchApiCredentials(
 			@Valid @RequestBody GGoogleSearchApiCredentials value) {
+		// the settings are tested with one search first, as the content systems are:
+		// refused, nothing is stored and the administrator reads why
+		final OperationStatus<GGoogleSearchApiCredentials> tested = testService.test(value);
+		if (tested.isHasErrorMessages()) {
+			return tested;
+		}
 		// created on entry, so the event's caller stack points at this endpoint
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("provider", "google");
-		return ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
+		return WebSearchConnectionCheck.saved(tested, ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION, SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_UPDATE,
 				SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG, value != null ? value.getCode() : null, null,
-				() -> repository.save(value));
+				() -> repository.save(value)));
 	}
 
 	/**
@@ -145,9 +161,15 @@ public class GoogleSearchConfigurationController {
 	}
 
 	@PostMapping(value = "fastInsertGoogleSearchApiCredentials", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GGoogleSearchApiCredentials fastInsertGoogleSearchApiCredentials(
+	public OperationStatus<GGoogleSearchApiCredentials> fastInsertGoogleSearchApiCredentials(
 			@RequestBody @Valid @NotNull GoogleSearchConfig config)
 			throws GeboCryptSecretException, GeboPersistenceException {
+		// the settings are tested with one search first, as the content systems are:
+		// refused, nothing is stored and the administrator reads why
+		final OperationStatus<GGoogleSearchApiCredentials> tested = testService.<GGoogleSearchApiCredentials>test(config.getApiKey(), config.getCustomSearchEngineId(), null);
+		if (tested.isHasErrorMessages()) {
+			return tested;
+		}
 		GeboTokenContent tokenContent = new GeboTokenContent();
 		tokenContent.setToken(config.getApiKey());
 		tokenContent.setUser("nouser@info.com");
@@ -161,9 +183,9 @@ public class GoogleSearchConfigurationController {
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("provider", "google");
 		event.getDetails().put("fastSetup", true);
-		return ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
+		return WebSearchConnectionCheck.saved(tested, ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION, SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_INSERT,
 				SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG, null, null,
-				() -> persistentObjectManager.insert(credentials));
+				() -> persistentObjectManager.insert(credentials)));
 	}
 }

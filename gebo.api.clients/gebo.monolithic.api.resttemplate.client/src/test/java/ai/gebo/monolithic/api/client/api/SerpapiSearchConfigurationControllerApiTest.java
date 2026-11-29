@@ -14,6 +14,7 @@ package ai.gebo.monolithic.api.client.api;
 
 import ai.gebo.monolithic.api.client.model.ComponentSetupStatus;
 import ai.gebo.monolithic.api.client.model.GSerpapiSearchApiCredentials;
+import ai.gebo.monolithic.api.client.model.OperationStatusGSerpapiSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.SerpapiSearchConfig;
 import org.junit.Test;
 import org.junit.Ignore;
@@ -57,7 +58,7 @@ public class SerpapiSearchConfigurationControllerApiTest {
     @Test
     public void fastInsertSerpapiSearchApiCredentialsTest() {
         SerpapiSearchConfig body = null;
-        GSerpapiSearchApiCredentials response = api.fastInsertSerpapiSearchApiCredentials(body);
+        OperationStatusGSerpapiSearchApiCredentials response = api.fastInsertSerpapiSearchApiCredentials(body);
 
         // TODO: test validations
     }
@@ -100,7 +101,7 @@ public class SerpapiSearchConfigurationControllerApiTest {
     @Test
     public void insertGSerpapiSearchApiCredentialsTest() {
         GSerpapiSearchApiCredentials body = null;
-        GSerpapiSearchApiCredentials response = api.insertGSerpapiSearchApiCredentials(body);
+        OperationStatusGSerpapiSearchApiCredentials response = api.insertGSerpapiSearchApiCredentials(body);
 
         // TODO: test validations
     }
@@ -130,7 +131,7 @@ public class SerpapiSearchConfigurationControllerApiTest {
     @Test
     public void updateGSerpapiSearchApiCredentialsTest() {
         GSerpapiSearchApiCredentials body = null;
-        GSerpapiSearchApiCredentials response = api.updateGSerpapiSearchApiCredentials(body);
+        OperationStatusGSerpapiSearchApiCredentials response = api.updateGSerpapiSearchApiCredentials(body);
 
         // TODO: test validations
     }

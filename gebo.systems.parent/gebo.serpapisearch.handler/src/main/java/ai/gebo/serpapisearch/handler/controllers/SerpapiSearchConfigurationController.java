@@ -9,6 +9,9 @@
 
 package ai.gebo.serpapisearch.handler.controllers;
 
+import ai.gebo.architecture.search.service.WebSearchConnectionCheck;
+import ai.gebo.model.OperationStatus;
+import ai.gebo.serpapisearch.handler.impl.SerpapiSearchTestService;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,6 +51,7 @@ public class SerpapiSearchConfigurationController {
 	private final GSerpapiSearchApiCredentialsRepository repository;
 	private final IGPersistentObjectManager persistentObjectManager;
 	private final IGeboSecretsAccessService secretAccessService;
+	private final SerpapiSearchTestService testService;
 	/**
 	 * The changes to the web search credentials are security events: they decide
 	 * which external search service the questions of the users are sent to.
@@ -61,27 +65,39 @@ public class SerpapiSearchConfigurationController {
 	}
 
 	@PostMapping(value = "insertGSerpapiSearchApiCredentials", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GSerpapiSearchApiCredentials insertGSerpapiSearchApiCredentials(
+	public OperationStatus<GSerpapiSearchApiCredentials> insertGSerpapiSearchApiCredentials(
 			@Valid @RequestBody GSerpapiSearchApiCredentials value) {
+		// the settings are tested with one search first, as the content systems are:
+		// refused, nothing is stored and the administrator reads why
+		final OperationStatus<GSerpapiSearchApiCredentials> tested = testService.test(value);
+		if (tested.isHasErrorMessages()) {
+			return tested;
+		}
 		// created on entry, so the event's caller stack points at this endpoint
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("provider", "serpapi");
-		return ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
+		return WebSearchConnectionCheck.saved(tested, ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION, SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_INSERT,
 				SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG, value != null ? value.getCode() : null, null,
-				() -> repository.insert(value));
+				() -> repository.insert(value)));
 	}
 
 	@PostMapping(value = "updateGSerpapiSearchApiCredentials", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GSerpapiSearchApiCredentials updateGSerpapiSearchApiCredentials(
+	public OperationStatus<GSerpapiSearchApiCredentials> updateGSerpapiSearchApiCredentials(
 			@Valid @RequestBody GSerpapiSearchApiCredentials value) {
+		// the settings are tested with one search first, as the content systems are:
+		// refused, nothing is stored and the administrator reads why
+		final OperationStatus<GSerpapiSearchApiCredentials> tested = testService.test(value);
+		if (tested.isHasErrorMessages()) {
+			return tested;
+		}
 		// created on entry, so the event's caller stack points at this endpoint
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("provider", "serpapi");
-		return ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
+		return WebSearchConnectionCheck.saved(tested, ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION, SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_UPDATE,
 				SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG, value != null ? value.getCode() : null, null,
-				() -> repository.save(value));
+				() -> repository.save(value)));
 	}
 
 	@PostMapping(value = "deleteGSerpapiSearchApiCredentials", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -107,9 +123,15 @@ public class SerpapiSearchConfigurationController {
 	}
 
 	@PostMapping(value = "fastInsertSerpapiSearchApiCredentials", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GSerpapiSearchApiCredentials fastInsertSerpapiSearchApiCredentials(
+	public OperationStatus<GSerpapiSearchApiCredentials> fastInsertSerpapiSearchApiCredentials(
 			@RequestBody @Valid @NotNull SerpapiSearchConfig config)
 			throws GeboCryptSecretException, GeboPersistenceException {
+		// the settings are tested with one search first, as the content systems are:
+		// refused, nothing is stored and the administrator reads why
+		final OperationStatus<GSerpapiSearchApiCredentials> tested = testService.<GSerpapiSearchApiCredentials>test(config.getApiKey(), null);
+		if (tested.isHasErrorMessages()) {
+			return tested;
+		}
 		GeboTokenContent tokenContent = new GeboTokenContent();
 		tokenContent.setToken(config.getApiKey());
 		tokenContent.setUser("nouser@info.com");
@@ -122,9 +144,9 @@ public class SerpapiSearchConfigurationController {
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("provider", "serpapi");
 		event.getDetails().put("fastSetup", true);
-		return ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
+		return WebSearchConnectionCheck.saved(tested, ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION, SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_INSERT,
 				SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG, null, null,
-				() -> persistentObjectManager.insert(credentials));
+				() -> persistentObjectManager.insert(credentials)));
 	}
 }

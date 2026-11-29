@@ -15,7 +15,7 @@ import { FormControl, FormGroup } from "@angular/forms";
 import { GGoogleSearchApiCredentials, GoogleSearchConfigurationControllerService, SecretsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
-import { Observable, of } from "rxjs";
+import { map, Observable, of } from "rxjs";
 import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-request-factory";
 
 /**
@@ -114,7 +114,12 @@ export class GeboAIGoogleSearchAccountComponent extends BaseEntityEditingCompone
      * @returns An Observable containing the updated credential
      */
     override save(value: GGoogleSearchApiCredentials): Observable<GGoogleSearchApiCredentials> {
-        return this.googleSearchConfigService.updateGGoogleSearchApiCredentials(value);
+        // the settings are tested with one search before they are stored: a refusal
+        // comes back in the operation status, shown to the user, and nothing is saved
+        return this.googleSearchConfigService.updateGGoogleSearchApiCredentials(value).pipe(map(r => {
+            this.updateLastOperationStatus(r);
+            return r.result ? r.result : {} as GGoogleSearchApiCredentials;
+        }));
     }
 
     /**
@@ -124,7 +129,12 @@ export class GeboAIGoogleSearchAccountComponent extends BaseEntityEditingCompone
      * @returns An Observable containing the newly created credential
      */
     override insert(value: GGoogleSearchApiCredentials): Observable<GGoogleSearchApiCredentials> {
-        return this.googleSearchConfigService.insertGGoogleSearchApiCredentials(value);
+        // the settings are tested with one search before they are stored: a refusal
+        // comes back in the operation status, shown to the user, and nothing is saved
+        return this.googleSearchConfigService.insertGGoogleSearchApiCredentials(value).pipe(map(r => {
+            this.updateLastOperationStatus(r);
+            return r.result ? r.result : {} as GGoogleSearchApiCredentials;
+        }));
     }
 
     /**
