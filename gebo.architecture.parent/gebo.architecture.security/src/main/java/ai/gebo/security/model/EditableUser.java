@@ -45,6 +45,9 @@ public class EditableUser {
 		// IGUsersAdminService.findUserByUsername() performs round-trips it instead of
 		// silently dropping it. See the field.
 		this.customInfos = u.getCustomInfos();
+		this.email = u.getEmail();
+		this.oauth2RegistrationId = u.getOauth2RegistrationId();
+		this.oauth2Subject = u.getOauth2Subject();
 	}
 
 	@NotNull
@@ -89,5 +92,25 @@ public class EditableUser {
 	 * </p>
 	 */
 	private Map<String, Object> customInfos = null;
+
+	/**
+	 * The person's e-mail, see {@link User#getEmail()}. Not unique, may be empty;
+	 * stored lower-cased.
+	 */
+	private String email = null;
+
+	/**
+	 * The id of the OAuth2 login configuration the user signs in through. Mandatory
+	 * when {@link #authProvider} is neither local nor LDAP, and empty otherwise.
+	 */
+	private String oauth2RegistrationId = null;
+
+	/**
+	 * The permanent id the provider gave the person, see
+	 * {@link User#getOauth2Subject()}. It travels here so that an administrator can
+	 * see it and clear it: sent back empty it is cleared, sent back as it was read it
+	 * is kept, and any other value is refused, because only a sign-in may write it.
+	 */
+	private String oauth2Subject = null;
 
 }

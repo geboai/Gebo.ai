@@ -61,4 +61,34 @@ public interface UserRepository extends MongoRepository<User, String>, UserRepos
 	 */
 	Page<UserInfos> findBy(Example<User> example, Pageable pageable);
 
+	/**
+	 * The users of an OAuth2 login configuration that carry a permanent id of its
+	 * provider. A list, because nothing in the store makes the pair unique: it is one
+	 * user as long as only sign-ins write the id, and the caller decides what more
+	 * than one means.
+	 *
+	 * @param oauth2RegistrationId the id of the login configuration
+	 * @param oauth2Subject        the permanent id the provider gave the person
+	 * @return the users found, empty if none
+	 */
+	java.util.List<User> findByOauth2RegistrationIdAndOauth2Subject(String oauth2RegistrationId,
+			String oauth2Subject);
+
+	/**
+	 * The users that carry an e-mail. More than one may: the e-mail is not unique.
+	 *
+	 * @param email the e-mail, lower-cased as it is stored
+	 * @return the users found, empty if none
+	 */
+	java.util.List<User> findByEmail(String email);
+
+	/**
+	 * The users of an OAuth2 login configuration that carry an e-mail.
+	 *
+	 * @param email                the e-mail, lower-cased as it is stored
+	 * @param oauth2RegistrationId the id of the login configuration
+	 * @return the users found, empty if none
+	 */
+	java.util.List<User> findByEmailAndOauth2RegistrationId(String email, String oauth2RegistrationId);
+
 }

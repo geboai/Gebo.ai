@@ -27,16 +27,20 @@ import ai.gebo.acl.GAclEntry;
 import ai.gebo.acl.IAclAliasesDao;
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.security.model.AuthProvider;
+import ai.gebo.security.model.AuthProviderType;
 import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.User;
 import ai.gebo.security.model.UserInfosImpl;
 import ai.gebo.security.model.UsersGroup;
+import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
+import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.repository.UserRepository;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.repository.UsersGroupRepository;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.security.services.IGeboSystemUserService;
+import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IGUserPasswordService;
 import ai.gebo.security.services.IGUsersAdminService;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
@@ -100,6 +104,10 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	final IAclAliasesDao aclAliasesDao;
 	final IGeboSystemUserService systemUserService;
 	final IGSecurityAuditLoggerService securityAuditLoggerService;
+	// Read to check the login configuration a single sign-on user is bound to. The dao,
+	// not IGOauth2ConfigurationService: that service asks the directory how many users
+	// a configuration has, and the two would depend on each other.
+	final IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao;
 
 	/** {@code resourceType} of the events raised for a user identity. */
 	private static final String RESOURCE_TYPE_USER = "user";
@@ -141,6 +149,45 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	}
 
 	/**
+	 * Checks the OAuth2 login configuration a user is bound to, against the way the
+	 * user authenticates.
+	 *
+	 * <p>
+	 * A user that signs in through an OAuth2 provider belongs to one login
+	 * configuration: the sign-in looks for its user among those of the configuration
+	 * it ran through, so a user bound to none, to one that does not exist, to one that
+	 * is not for logins or to one of another provider could never be found by it. A
+	 * local or LDAP user signs in through no configuration, and a reference to one
+	 * would count it among that configuration's users for nothing.
+	 * </p>
+	 *
+	 * @throws IllegalStateException if the reference is missing, wrong, or there where
+	 *                               none belongs
+	 */
+	private void checkLoginConfiguration(AuthProvider provider, String oauth2RegistrationId) {
+		boolean signsInByOauth2 = provider != null && provider.getType() == AuthProviderType.OAUTH2;
+		if (!signsInByOauth2) {
+			if (oauth2RegistrationId != null)
+				throw new IllegalStateException("A user of the authentication provider " + provider
+						+ " signs in through no oauth2 login configuration: its oauth2RegistrationId must be empty");
+			return;
+		}
+		if (oauth2RegistrationId == null)
+			throw new IllegalStateException("A user of the authentication provider " + provider
+					+ " needs the oauth2 login configuration it signs in through (oauth2RegistrationId)");
+		Oauth2RuntimeConfiguration configuration = oauth2RuntimeConfigurationDao.findByCode(oauth2RegistrationId);
+		if (configuration == null)
+			throw new IllegalStateException("The oauth2 configuration " + oauth2RegistrationId + " does not exist");
+		if (configuration.getConfigurationType() != Oauth2ConfigurationType.AUTHENTICATION)
+			throw new IllegalStateException(
+					"The oauth2 configuration " + oauth2RegistrationId + " is not a login configuration");
+		if (configuration.getProvider() != provider)
+			throw new IllegalStateException("The oauth2 configuration " + oauth2RegistrationId
+					+ " is of the authentication provider " + configuration.getProvider() + ", the user of "
+					+ provider);
+	}
+
+	/**
 	 * The security-relevant shape of a group: its membership, which is what grants
 	 * whatever the group is granted.
 	 */
@@ -165,9 +212,27 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 		// Opened before the reserved-identity guard below, so that an attempt to create
 		// the system user is itself audited (as DENIED) rather than only rejected.
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
+		return insertUser(event, user, password, true);
+	}
+
+	/**
+	 * The insert itself, for the two callers that reach it: an administrator
+	 * ({@link #insertUser(EditableUser, String)}) and the automatic onboarding of a
+	 * single sign-on identity ({@link #createUserIfNotExists}).
+	 *
+	 * @param event           the audit event of this insert, opened by the caller so
+	 *                        that its caller-stack starts at the method that was asked
+	 * @param byAdministrator whether the user comes from an administrator, and so is
+	 *                        held to what an administrator may write: an OAuth2 user
+	 *                        with its login configuration, and no permanent id
+	 */
+	private EditableUser insertUser(SecurityEvent event, EditableUser user, String password,
+			boolean byAdministrator) {
 		String username = user != null ? user.getUsername() : null;
-		if (user != null)
+		if (user != null) {
 			describeUser(event, "new", user.getRoles(), user.getDisabled(), user.getAuthProvider());
+			event.getDetails().put("newOauth2RegistrationId", user.getOauth2RegistrationId());
+		}
 		// The system identity is virtual: it is defined by configuration, has no Mongo
 		// document, and must never acquire one - a persisted row would shadow the
 		// configured identity (and could be given a real, loginable password, turning
@@ -198,6 +263,18 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			if (u.getProvider() == null) {
 				LOGGER.debug("insertUser refused for " + username + ": no authentication provider");
 				throw new IllegalStateException("A user needs an authentication provider");
+			}
+			// Checked here too, before anything is written. The automatic onboarding is let
+			// through without it for now: it does not yet know which configuration the
+			// sign-in ran through. The step that rewrites the sign-in paths makes it pass
+			// the configuration id, and from then on it is held to the same check.
+			if (byAdministrator) {
+				checkLoginConfiguration(u.getProvider(), u.getOauth2RegistrationId());
+				// The permanent id is what the provider said of a person who signed in. Typed
+				// by hand it would bind the account to whoever holds that id at the provider.
+				if (u.getOauth2Subject() != null)
+					throw new IllegalStateException(
+							"The permanent id of a user (oauth2Subject) is written by a sign-in only");
 			}
 			if (password == null || password.trim().length() == 0)
 				throw new IllegalStateException("Empty password forbidden");
@@ -255,7 +332,26 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			List<String> previousRoles = usr.getRoles() == null ? List.of() : new ArrayList<>(usr.getRoles());
 			Boolean previousDisabled = usr.getDisabled();
 			AuthProvider previousProvider = usr.getProvider();
+			String previousRegistrationId = usr.getOauth2RegistrationId();
+			String previousSubject = usr.getOauth2Subject();
 			usr.assignValues(user);
+			event.getDetails().put("previousOauth2RegistrationId", previousRegistrationId);
+			event.getDetails().put("newOauth2RegistrationId", usr.getOauth2RegistrationId());
+			// Also for a single sign-on user stored before users were bound to a
+			// configuration: saving it is when it gets one.
+			checkLoginConfiguration(usr.getProvider(), usr.getOauth2RegistrationId());
+			// Only a sign-in writes the permanent id. What comes back here is the one that
+			// was read, or none: an administrator clears it to let in again a person the
+			// provider now knows under another id, and never chooses it.
+			if (usr.getOauth2Subject() != null && !usr.getOauth2Subject().equals(previousSubject))
+				throw new IllegalStateException(
+						"The permanent id of a user (oauth2Subject) is written by a sign-in only: it can be cleared, not set");
+			// A permanent id is one of a configuration's provider. Moved to another
+			// configuration, or to none, the user would carry an id that means nothing
+			// there: the next sign-in writes the right one.
+			if (!Objects.equals(previousRegistrationId, usr.getOauth2RegistrationId()))
+				usr.setOauth2Subject(null);
+			event.getDetails().put("oauth2SubjectCleared", previousSubject != null && usr.getOauth2Subject() == null);
 			EditableUser out = new EditableUser(userRepo.save(usr));
 			describeUser(event, "previous", previousRoles, previousDisabled, previousProvider);
 			describeUser(event, "new", usr.getRoles(), usr.getDisabled(), usr.getProvider());
@@ -486,7 +582,10 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 				user.setRoles(List.of("USER"));
 				user.setDisabled(false);
 				user.setAuthProvider(authProvider);
-				this.insertUser(user, UUID.randomUUID().toString());
+				// Not as an administrator: no login configuration is known here yet. See
+				// the insert.
+				this.insertUser(securityAuditLoggerService.newSecurityEvent(), user, UUID.randomUUID().toString(),
+						false);
 				event.getDetails().put("created", true);
 			} else {
 				event.getDetails().put("created", false);
@@ -532,6 +631,22 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	@Override
 	public Page<UserInfos> findUserByQbe(EditableUser qbe, Pageable pageable) {
 		return this.userRepo.findByQbe(qbe, pageable);
+	}
+
+	@Override
+	public EditableUser findUserByOauth2Subject(String oauth2RegistrationId, String oauth2Subject) {
+		User user = UserLookups.byOauth2Subject(userRepo, oauth2RegistrationId, oauth2Subject);
+		return user != null ? new EditableUser(user) : null;
+	}
+
+	@Override
+	public List<EditableUser> findUsersByEmail(String email, String oauth2RegistrationId) {
+		return UserLookups.byEmail(userRepo, email, oauth2RegistrationId).stream().map(EditableUser::new).toList();
+	}
+
+	@Override
+	public long countUsersOfOauth2Configuration(String oauth2RegistrationId, AuthProvider provider) {
+		return userRepo.countUsersOfOauth2Configuration(oauth2RegistrationId, provider);
 	}
 
 }

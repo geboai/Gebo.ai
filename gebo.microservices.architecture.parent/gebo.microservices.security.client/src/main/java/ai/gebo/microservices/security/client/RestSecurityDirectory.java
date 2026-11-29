@@ -322,6 +322,27 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 				.queryParam(paramName, paramValue).build().encode().toUri();
 	}
 
+	// The three lookups of the OAuth2 user matching. The service that owns the user
+	// store answers them from its own directory; here they wait for the cluster
+	// endpoints that carry them.
+	@Override
+	public UserInfos findUserByOauth2Subject(String oauth2RegistrationId, String oauth2Subject) {
+		throw new UnsupportedOperationException(
+				"findUserByOauth2Subject on the remote security directory is added by the microservices step");
+	}
+
+	@Override
+	public List<UserInfos> findUsersByEmail(String email, String oauth2RegistrationId) {
+		throw new UnsupportedOperationException(
+				"findUsersByEmail on the remote security directory is added by the microservices step");
+	}
+
+	@Override
+	public long countUsersOfOauth2Configuration(String oauth2RegistrationId, AuthProvider provider) {
+		throw new UnsupportedOperationException(
+				"countUsersOfOauth2Configuration on the remote security directory is added by the microservices step");
+	}
+
 	private String baseUrl() {
 		Optional<String> baseUrl = urlResolver.baseUrlForMicroserviceId(microserviceId);
 		return baseUrl.orElseThrow(() -> new IllegalStateException("Cannot resolve the base url of the security "

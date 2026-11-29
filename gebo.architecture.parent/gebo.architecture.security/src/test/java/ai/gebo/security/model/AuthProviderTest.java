@@ -66,4 +66,69 @@ class AuthProviderTest {
         assertThat(AuthProvider.getAllProviders().stream().map(dto -> dto.getProvider()))
                 .contains(AuthProvider.microsoft);
     }
+
+    /**
+     * Where each provider says the login name of a person. A configuration that
+     * matches its users by login name reads the first of these the provider sent.
+     */
+    @Test
+    void eachProviderTellsWhereTheLoginNameComes() {
+        assertThat(AuthProvider.keycloak.getLoginNameClaims()).containsExactly("preferred_username");
+        assertThat(AuthProvider.microsoft.getLoginNameClaims()).containsExactly("preferred_username");
+        assertThat(AuthProvider.microsoft_multitenant.getLoginNameClaims()).containsExactly("preferred_username");
+        assertThat(AuthProvider.oauth2_generic.getLoginNameClaims()).containsExactly("preferred_username");
+        // the id token names it one way, the access token another: in this order
+        assertThat(AuthProvider.aws_cognito.getLoginNameClaims()).containsExactly("cognito:username", "username");
+    }
+
+    /**
+     * Google tells no login name apart from the e-mail, and the one of an Identity
+     * Center user is not verified yet: their users are matched by e-mail only.
+     */
+    @Test
+    void theProvidersWithoutALoginNameMatchByEmailOnly() {
+        assertThat(AuthProvider.google.getLoginNameClaims()).isEmpty();
+        assertThat(AuthProvider.aws_identity_center.getLoginNameClaims()).isEmpty();
+        assertThat(AuthProvider.google.isLoginNameMatchingAvailable()).isFalse();
+        assertThat(AuthProvider.aws_identity_center.isLoginNameMatchingAvailable()).isFalse();
+        assertThat(AuthProvider.keycloak.isLoginNameMatchingAvailable()).isTrue();
+        assertThat(AuthProvider.aws_cognito.isLoginNameMatchingAvailable()).isTrue();
+    }
+
+    /**
+     * The id a person keeps for good. Microsoft gives a different "sub" to each
+     * client application and the same "oid" to all of them, so a token issued to
+     * another client would not be recognised by "sub".
+     */
+    @Test
+    void eachProviderTellsWhereThePermanentIdComes() {
+        assertThat(AuthProvider.microsoft.getPermanentIdClaim()).isEqualTo("oid");
+        assertThat(AuthProvider.microsoft_multitenant.getPermanentIdClaim()).isEqualTo("oid");
+        assertThat(List.of(AuthProvider.keycloak, AuthProvider.aws_cognito, AuthProvider.google,
+                AuthProvider.oauth2_generic, AuthProvider.aws_identity_center))
+                .allSatisfy(provider -> assertThat(provider.getPermanentIdClaim()).isEqualTo("sub"));
+    }
+
+    /** A local or LDAP user signs in through no provider that sends claims. */
+    @Test
+    void theProvidersThatAreNotOauth2TellNeither() {
+        for (AuthProvider provider : List.of(AuthProvider.local, AuthProvider.ldap)) {
+            assertThat(provider.getLoginNameClaims()).isEmpty();
+            assertThat(provider.getPermanentIdClaim()).isNull();
+            assertThat(provider.isLoginNameMatchingAvailable()).isFalse();
+        }
+    }
+
+    /**
+     * The forms read the claims from what the providers endpoint answers: every
+     * provider's answer carries them as the provider declares them.
+     */
+    @Test
+    void whatTheFormsReadCarriesTheClaimsOfEachProvider() {
+        assertThat(AuthProvider.getAllProviders()).allSatisfy(dto -> {
+            assertThat(dto.getLoginNameClaims()).isEqualTo(dto.getProvider().getLoginNameClaims());
+            assertThat(dto.getPermanentIdClaim()).isEqualTo(dto.getProvider().getPermanentIdClaim());
+            assertThat(dto.isLoginNameMatchingAvailable()).isEqualTo(!dto.getLoginNameClaims().isEmpty());
+        });
+    }
 }

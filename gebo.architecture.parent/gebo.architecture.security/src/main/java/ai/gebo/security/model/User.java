@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.security.core.GrantedAuthority;
 
@@ -41,6 +43,9 @@ import jakarta.validation.constraints.NotNull;
  * AI generated comments
  */
 @Document
+// How a sign-in finds its user first: the login configuration and the permanent id
+// the provider gave the person.
+@CompoundIndex(name = "oauth2RegistrationId_oauth2Subject", def = "{'oauth2RegistrationId': 1, 'oauth2Subject': 1}")
 public class User {
 	private String name = null;
 	private String sourname = null;
@@ -62,6 +67,30 @@ public class User {
 	private String langCode = null;
 	@JsonIgnore
 	private Map<String, Object> customInfos=new HashMap<>();
+
+	/**
+	 * The person's e-mail: written from the provider at a single sign-on, or typed by
+	 * an administrator. Kept lower-cased and trimmed, so that a lookup by e-mail is an
+	 * equality. It is <b>not unique</b> and it is not the username: two users may
+	 * carry the same e-mail, and a user may carry none.
+	 */
+	@Indexed
+	private String email = null;
+
+	/**
+	 * The id of the OAuth2 login configuration the user signs in through. Empty for a
+	 * local or LDAP user, and for a single sign-on user created before the field
+	 * existed, until the next sign-in fills it.
+	 */
+	private String oauth2RegistrationId = null;
+
+	/**
+	 * The id the provider of {@link #oauth2RegistrationId} gives the person for good
+	 * (see {@link AuthProvider#getPermanentIdClaim()}). Only a sign-in writes it; an
+	 * administrator can only clear it.
+	 */
+	private String oauth2Subject = null;
+
 	/**
 	 * Gets the name of the user.
 	 * 
@@ -298,6 +327,12 @@ public class User {
 		// heard of the field sends.
 		if (u.getCustomInfos() != null)
 			this.customInfos = u.getCustomInfos();
+		// Through the setters, which normalise them. They are copied as they come, an
+		// empty one included: who may write which of them is decided by the service
+		// that calls this (GUsersAdminServiceImpl), not here.
+		setEmail(u.getEmail());
+		setOauth2RegistrationId(u.getOauth2RegistrationId());
+		setOauth2Subject(u.getOauth2Subject());
 	}
 
 	public String getLangCode() {
@@ -314,5 +349,44 @@ public class User {
 
 	public void setCustomInfos(Map<String, Object> customInfos) {
 		this.customInfos = customInfos;
+	}
+
+	public String getEmail() {
+		return email;
+	}
+
+	/**
+	 * Sets the e-mail, lower-cased and trimmed; an empty one is no e-mail.
+	 *
+	 * @param email the e-mail to set
+	 */
+	public void setEmail(String email) {
+		String value = emptyToNull(email);
+		this.email = value != null ? value.toLowerCase() : null;
+	}
+
+	public String getOauth2RegistrationId() {
+		return oauth2RegistrationId;
+	}
+
+	public void setOauth2RegistrationId(String oauth2RegistrationId) {
+		this.oauth2RegistrationId = emptyToNull(oauth2RegistrationId);
+	}
+
+	public String getOauth2Subject() {
+		return oauth2Subject;
+	}
+
+	public void setOauth2Subject(String oauth2Subject) {
+		this.oauth2Subject = emptyToNull(oauth2Subject);
+	}
+
+	// One stored form for "none": the queries that look for users without a login
+	// configuration, or without a permanent id, would otherwise have two to cover.
+	private static String emptyToNull(String value) {
+		if (value == null)
+			return null;
+		String trimmed = value.trim();
+		return trimmed.isEmpty() ? null : trimmed;
 	}
 }

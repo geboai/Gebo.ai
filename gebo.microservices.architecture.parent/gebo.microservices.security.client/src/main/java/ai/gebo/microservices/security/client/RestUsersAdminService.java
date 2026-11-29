@@ -343,6 +343,27 @@ public class RestUsersAdminService implements IGUsersAdminService {
 								.toBodilessEntity().block()));
 	}
 
+	// The three lookups of the OAuth2 user matching. The service that owns the user
+	// store answers them from its own service; here they wait for the cluster
+	// endpoints that carry them.
+	@Override
+	public EditableUser findUserByOauth2Subject(String oauth2RegistrationId, String oauth2Subject) {
+		throw new UnsupportedOperationException(
+				"findUserByOauth2Subject on the remote users admin service is added by the microservices step");
+	}
+
+	@Override
+	public List<EditableUser> findUsersByEmail(String email, String oauth2RegistrationId) {
+		throw new UnsupportedOperationException(
+				"findUsersByEmail on the remote users admin service is added by the microservices step");
+	}
+
+	@Override
+	public long countUsersOfOauth2Configuration(String oauth2RegistrationId, AuthProvider provider) {
+		throw new UnsupportedOperationException(
+				"countUsersOfOauth2Configuration on the remote users admin service is added by the microservices step");
+	}
+
 	// --- Internals ----------------------------------------------------------
 
 	private <T> Page<T> toPage(PageResult<T> result, Pageable pageable) {

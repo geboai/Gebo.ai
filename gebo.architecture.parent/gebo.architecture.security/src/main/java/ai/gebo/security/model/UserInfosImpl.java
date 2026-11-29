@@ -21,8 +21,11 @@ import ai.gebo.security.model.UserInfos;
  * user information such as email, name, surname, roles, and disability status.
  */
 public class UserInfosImpl implements UserInfos {
-	// User's email and serves as the username
-	String email, name, sourname;
+	// The username was held in a field called "email" for as long as the two were one
+	// thing. They are two now: the username is the id, the e-mail a field of its own.
+	String username, name, sourname;
+	// The person's e-mail, the login configuration and the provider's permanent id
+	String email, oauth2RegistrationId, oauth2Subject;
 	// List of roles associated with the user
 	List<String> roles;
 	// Indicates whether the user is disabled
@@ -36,12 +39,15 @@ public class UserInfosImpl implements UserInfos {
 	 * @param user the User object to retrieve information from
 	 */
 	public UserInfosImpl(User user) {
-		email = user.getUsername(); // Initialize email with the user's username
+		username = user.getUsername(); // Initialize username with the user's username
 		name = user.getName(); // Initialize name with the user's name
 		sourname = user.getSourname(); // Initialize surname with the user's surname
 		roles = user.getRoles(); // Initialize roles with the user's roles
 		disabled = user.getDisabled(); // Initialize disabled status with the user's disabled status
 		customInfos = user.getCustomInfos();
+		email = user.getEmail();
+		oauth2RegistrationId = user.getOauth2RegistrationId();
+		oauth2Subject = user.getOauth2Subject();
 	}
 
 	/**
@@ -53,9 +59,21 @@ public class UserInfosImpl implements UserInfos {
 	public UserInfosImpl() {
 	}
 
-	/** @param username the username; stored as the email, which is what it is */
+	/** @param username the username */
 	public void setUsername(String username) {
-		this.email = username;
+		this.username = username;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public void setOauth2RegistrationId(String oauth2RegistrationId) {
+		this.oauth2RegistrationId = oauth2RegistrationId;
+	}
+
+	public void setOauth2Subject(String oauth2Subject) {
+		this.oauth2Subject = oauth2Subject;
 	}
 
 	public void setName(String name) {
@@ -80,8 +98,22 @@ public class UserInfosImpl implements UserInfos {
 
 	@Override
 	public String getUsername() {
-		// Returns the email of the user, which acts as the username
+		return username;
+	}
+
+	@Override
+	public String getEmail() {
 		return email;
+	}
+
+	@Override
+	public String getOauth2RegistrationId() {
+		return oauth2RegistrationId;
+	}
+
+	@Override
+	public String getOauth2Subject() {
+		return oauth2Subject;
 	}
 
 	@Override

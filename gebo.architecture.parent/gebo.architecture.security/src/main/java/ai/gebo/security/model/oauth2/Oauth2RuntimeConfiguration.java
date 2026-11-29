@@ -39,6 +39,7 @@ public class Oauth2RuntimeConfiguration {
 		this.configurationType = copyFrom.configurationType;
 		this.providerConfig = copyFrom.providerConfig;
 		this.resourceServerAudiences = copyFrom.resourceServerAudiences;
+		this.userMatching = copyFrom.userMatching;
 	}
 
 	@Id
@@ -115,5 +116,31 @@ public class Oauth2RuntimeConfiguration {
 	 * </p>
 	 */
 	private java.util.List<String> resourceServerAudiences = null;
+
+	/**
+	 * How a person who signs in through this configuration is matched to a Gebo.ai
+	 * user: by the provider's e-mail or by the provider's login name. It has a meaning
+	 * only for a login configuration ({@link Oauth2ConfigurationType#AUTHENTICATION}).
+	 *
+	 * <p>
+	 * {@code null} means {@link Oauth2UserMatching#EMAIL}: a configuration saved before
+	 * the choice existed keeps matching as it always did. Code that decides by it reads
+	 * {@link #effectiveUserMatching()}, never this field.
+	 * </p>
+	 */
+	private Oauth2UserMatching userMatching = null;
+
+	/**
+	 * The matching in force, with the default applied.
+	 *
+	 * <p>
+	 * Deliberately not named as a getter: it is a reading of {@link #userMatching},
+	 * not a second property to store, to serialise or to bind from the application
+	 * configuration.
+	 * </p>
+	 */
+	public Oauth2UserMatching effectiveUserMatching() {
+		return userMatching != null ? userMatching : Oauth2UserMatching.EMAIL;
+	}
 
 }

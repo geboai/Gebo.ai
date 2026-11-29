@@ -118,4 +118,21 @@ public class MongoSecurityDirectory implements IGSecurityDirectory {
 		userAdminService.getObject().createUserIfNotExists(username, attributes, authProvider);
 		return findUserByUsername(username);
 	}
+
+	@Override
+	public UserInfos findUserByOauth2Subject(String oauth2RegistrationId, String oauth2Subject) {
+		User user = UserLookups.byOauth2Subject(usersRepo, oauth2RegistrationId, oauth2Subject);
+		return user != null ? new UserInfosImpl(user) : null;
+	}
+
+	@Override
+	public List<UserInfos> findUsersByEmail(String email, String oauth2RegistrationId) {
+		return UserLookups.byEmail(usersRepo, email, oauth2RegistrationId).stream()
+				.<UserInfos>map(UserInfosImpl::new).toList();
+	}
+
+	@Override
+	public long countUsersOfOauth2Configuration(String oauth2RegistrationId, AuthProvider provider) {
+		return usersRepo.countUsersOfOauth2Configuration(oauth2RegistrationId, provider);
+	}
 }

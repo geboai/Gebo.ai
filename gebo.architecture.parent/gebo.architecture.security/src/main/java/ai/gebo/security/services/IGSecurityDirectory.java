@@ -130,4 +130,47 @@ public interface IGSecurityDirectory {
 	 * @return the existing or newly created user; never {@code null}
 	 */
 	UserInfos createUserIfNotExists(String username, Map<String, Object> attributes, AuthProvider authProvider);
+
+	/**
+	 * The user of an OAuth2 login configuration that carries a permanent id of its
+	 * provider: how a person is recognised whatever was renamed at the provider.
+	 *
+	 * @param oauth2RegistrationId the id of the login configuration the sign-in or the
+	 *                             token was validated against
+	 * @param oauth2Subject        the permanent id the provider gave the person
+	 * @return the user, or {@code null} if no user of that configuration carries the
+	 *         id, or if either argument is empty
+	 * @throws IllegalStateException if more than one user carries it: which of them
+	 *                               the person is cannot be told, and picking one
+	 *                               would sign the person in as somebody else
+	 */
+	UserInfos findUserByOauth2Subject(String oauth2RegistrationId, String oauth2Subject);
+
+	/**
+	 * The users that carry an e-mail. The e-mail is not unique, so this answers a
+	 * list: none, one or several.
+	 *
+	 * @param email                the e-mail; compared trimmed and lower-cased, as it
+	 *                             is stored
+	 * @param oauth2RegistrationId the id of an OAuth2 login configuration, to look only
+	 *                             among its users; {@code null} or empty to look among
+	 *                             all of them
+	 * @return the users found; empty if none, or if the e-mail is empty
+	 */
+	List<UserInfos> findUsersByEmail(String email, String oauth2RegistrationId);
+
+	/**
+	 * How many users an OAuth2 configuration has: the users that carry its id, plus,
+	 * when a provider is given, the users of that provider that carry no configuration
+	 * id yet. Those were created before users were bound to a configuration and may
+	 * belong to any login configuration of their provider, until their next sign-in
+	 * binds them.
+	 *
+	 * @param oauth2RegistrationId the id of the configuration
+	 * @param provider             the provider whose unbound users are counted too;
+	 *                             {@code null} to count only the users that carry the
+	 *                             id
+	 * @return the number of users; 0 if the id is empty
+	 */
+	long countUsersOfOauth2Configuration(String oauth2RegistrationId, AuthProvider provider);
 }
