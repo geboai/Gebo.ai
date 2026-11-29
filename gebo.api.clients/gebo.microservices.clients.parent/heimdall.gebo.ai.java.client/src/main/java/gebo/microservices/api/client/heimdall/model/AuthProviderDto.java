@@ -25,7 +25,7 @@ import java.util.List;
  * AuthProviderDto
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:38.516142171+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T19:58:45.518994758+01:00[Europe/Rome]")
 
 public class AuthProviderDto {
   /**
@@ -112,6 +112,15 @@ public class AuthProviderDto {
 
   @JsonProperty("customAttributes")
   private List<Oauth2CustomAttribute> customAttributes = new ArrayList<>();
+
+  @JsonProperty("loginNameClaims")
+  private List<String> loginNameClaims = new ArrayList<>();
+
+  @JsonProperty("permanentIdClaim")
+  private String permanentIdClaim = null;
+
+  @JsonProperty("loginNameMatchingAvailable")
+  private Boolean loginNameMatchingAvailable = null;
 
   public AuthProviderDto provider(ProviderEnum provider) {
     this.provider = provider;
@@ -208,6 +217,65 @@ public class AuthProviderDto {
     this.customAttributes = customAttributes;
   }
 
+  public AuthProviderDto loginNameClaims(List<String> loginNameClaims) {
+    this.loginNameClaims = loginNameClaims;
+    return this;
+  }
+
+  public AuthProviderDto addLoginNameClaimsItem(String loginNameClaimsItem) {
+    this.loginNameClaims.add(loginNameClaimsItem);
+    return this;
+  }
+
+   /**
+   * Get loginNameClaims
+   * @return loginNameClaims
+  **/
+  @Schema(required = true, description = "")
+  public List<String> getLoginNameClaims() {
+    return loginNameClaims;
+  }
+
+  public void setLoginNameClaims(List<String> loginNameClaims) {
+    this.loginNameClaims = loginNameClaims;
+  }
+
+  public AuthProviderDto permanentIdClaim(String permanentIdClaim) {
+    this.permanentIdClaim = permanentIdClaim;
+    return this;
+  }
+
+   /**
+   * Get permanentIdClaim
+   * @return permanentIdClaim
+  **/
+  @Schema(description = "")
+  public String getPermanentIdClaim() {
+    return permanentIdClaim;
+  }
+
+  public void setPermanentIdClaim(String permanentIdClaim) {
+    this.permanentIdClaim = permanentIdClaim;
+  }
+
+  public AuthProviderDto loginNameMatchingAvailable(Boolean loginNameMatchingAvailable) {
+    this.loginNameMatchingAvailable = loginNameMatchingAvailable;
+    return this;
+  }
+
+   /**
+   * Get loginNameMatchingAvailable
+   * @return loginNameMatchingAvailable
+  **/
+  @Schema(required = true, description = "")
+  public Boolean isLoginNameMatchingAvailable() {
+    return loginNameMatchingAvailable;
+  }
+
+  public void setLoginNameMatchingAvailable(Boolean loginNameMatchingAvailable) {
+    this.loginNameMatchingAvailable = loginNameMatchingAvailable;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -222,12 +290,15 @@ public class AuthProviderDto {
         Objects.equals(this.type, authProviderDto.type) &&
         Objects.equals(this.description, authProviderDto.description) &&
         Objects.equals(this.multitenant, authProviderDto.multitenant) &&
-        Objects.equals(this.customAttributes, authProviderDto.customAttributes);
+        Objects.equals(this.customAttributes, authProviderDto.customAttributes) &&
+        Objects.equals(this.loginNameClaims, authProviderDto.loginNameClaims) &&
+        Objects.equals(this.permanentIdClaim, authProviderDto.permanentIdClaim) &&
+        Objects.equals(this.loginNameMatchingAvailable, authProviderDto.loginNameMatchingAvailable);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(provider, type, description, multitenant, customAttributes);
+    return Objects.hash(provider, type, description, multitenant, customAttributes, loginNameClaims, permanentIdClaim, loginNameMatchingAvailable);
   }
 
 
@@ -241,6 +312,9 @@ public class AuthProviderDto {
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    multitenant: ").append(toIndentedString(multitenant)).append("\n");
     sb.append("    customAttributes: ").append(toIndentedString(customAttributes)).append("\n");
+    sb.append("    loginNameClaims: ").append(toIndentedString(loginNameClaims)).append("\n");
+    sb.append("    permanentIdClaim: ").append(toIndentedString(permanentIdClaim)).append("\n");
+    sb.append("    loginNameMatchingAvailable: ").append(toIndentedString(loginNameMatchingAvailable)).append("\n");
     sb.append("}");
     return sb.toString();
   }

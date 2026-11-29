@@ -47,6 +47,7 @@ export * from './loginRequest';
 export * from './oauth2ClientAuthorizativeInfo';
 export * from './oauth2ClientConfig';
 export * from './oauth2CustomAttribute';
+export * from './oauth2LoginConfigurationInfo';
 export * from './oauth2ModuleStatus';
 export * from './oauth2ProviderConfig';
 export * from './oauth2ProviderModifiableData';

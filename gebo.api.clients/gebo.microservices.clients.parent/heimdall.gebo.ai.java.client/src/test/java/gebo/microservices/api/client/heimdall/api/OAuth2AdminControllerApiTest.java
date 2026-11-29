@@ -13,6 +13,7 @@
 package gebo.microservices.api.client.heimdall.api;
 
 import gebo.microservices.api.client.heimdall.model.AuthProviderDto;
+import gebo.microservices.api.client.heimdall.model.Oauth2LoginConfigurationInfo;
 import gebo.microservices.api.client.heimdall.model.Oauth2ProviderModifiableData;
 import org.junit.Test;
 import org.junit.Ignore;
@@ -57,6 +58,20 @@ public class OAuth2AdminControllerApiTest {
     public void findOauth2ProviderRegistrationByRegistrationIdTest() {
         String registrationId = null;
         Oauth2ProviderModifiableData response = api.findOauth2ProviderRegistrationByRegistrationId(registrationId);
+
+        // TODO: test validations
+    }
+    /**
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void getOauth2LoginConfigurationsTest() {
+        List<Oauth2LoginConfigurationInfo> response = api.getOauth2LoginConfigurations();
 
         // TODO: test validations
     }
