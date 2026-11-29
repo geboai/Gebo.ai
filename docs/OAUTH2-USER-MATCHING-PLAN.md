@@ -6,7 +6,7 @@ that changes in Gebo.ai (community), Gebo.ai Pro and Gebo.ai Enterprise.
 - **Status:** plan, nothing implemented.
 - **Grounded on:** `develop` of the three repositories on 2026-11-29, all at version
   `1.0.7.0-SNAPSHOT`: Gebo.ai `8ed19724a`, Gebo.ai.pro `661d75b`, Enterprise.gebo.ai `9384708`.
-- **One decision is still open:** see [section 10](#10-open-decision).
+- **Every decision is taken.** The last one is in [section 10](#10-people-who-are-not-in-gebo-yet).
 
 ## 1. Decisions taken
 
@@ -23,6 +23,7 @@ that changes in Gebo.ai (community), Gebo.ai Pro and Gebo.ai Enterprise.
 | D9 | An API call with a provider token follows the same rule. When the token lacks the configured field, Gebo asks the provider's user-info endpoint with that token. |
 | D10 | An OAuth2 configuration with one or more users cannot be deleted, from the UI or by services. |
 | D11 | The Enterprise SSO binding for ACL import is part of this plan. |
+| D12 | Under that binding, a configuration in e-mail mode resolves a remote person before the Gebo user exists. |
 
 Assumptions stated during the discussion and not objected to:
 
@@ -256,6 +257,7 @@ Then regenerate the Angular REST stubs and the Java client.
 | `externalPrincipalClaim` | Gets its meaning: which user field the remote principal is compared with: `email` (default), `subject` (the permanent id) or `username`. |
 | `EnterpriseContentSystemAclResolverImpl.resolvePrincipal` | First the hand-written mapping, which still wins. Then, under `OAUTH2_SSO`, the Gebo user of that configuration whose field equals the principal. Exactly one user: resolved to `user:<username>`. None or several: unresolved, and the unresolved policy applies. |
 | Lookups | Through the new `IGSecurityDirectory` queries, cached for a short time per system. |
+| A person not in Gebo yet | Section 10 (D12). |
 | `EnterpriseContentSystemsController` | Insert and update refuse a binding whose configuration does not exist or is not a login configuration. |
 | `EnterpriseContentSystemFastSetupServiceImpl` | `OAUTH2_SSO` only when the request names `ssoRegistrationId`. An OAuth2 credential alone no longer implies it. `ssoClientSecretCode` is no longer written. |
 
@@ -264,7 +266,7 @@ Which systems the SSO binding then resolves without mappings:
 | System | Compared field | Result |
 |---|---|---|
 | Redmine, OpenProject, Zammad, GLPI | `email` | Works. |
-| Google Drive, AWS S3 | `email` | Works once their readers lower-case the e-mail (two small reader changes). |
+| Google Drive, AWS S3 | `email` | Works once their readers lower-case the e-mail. The Google Drive reader must also tell a group from a person (section 10). |
 | SharePoint | `subject` | The reader emits the Entra object id, which is the permanent id (`oid`) of a Microsoft configuration. Unit-tested only: no tenant to test against. |
 | Confluence, filesystem, WebDAV | none | Mappings, as today. |
 | Jira | none | No users to resolve. |
@@ -321,7 +323,8 @@ Groups and the public marker keep needing mappings in every system.
 - With the SSO binding, a remote user resolves without a mapping when a Gebo user of the shared
   configuration has the same e-mail (or permanent id).
 - Two Gebo users of that configuration with the same e-mail leave the principal unresolved.
-- What happens for a person who is not in Gebo yet is the open decision of section 10.
+- A person who is not in Gebo yet is resolved in advance when the shared configuration is in
+  e-mail mode, and stays unresolved in login-name mode (section 10).
 
 ## 8. Verification
 
@@ -347,19 +350,50 @@ Each pull request targets `develop`. A dependent one is opened after the one it 
 4. **Enterprise, onboarding and UI libraries:** 6.2 and 6.5.
 5. **Enterprise, ACL import and DB-Monster:** 6.3 and 6.4, with the container tests.
 
-## 10. Open decision
+## 10. People who are not in Gebo yet
 
 Where: Enterprise 1.0.7.0-SNAPSHOT, `gebo.enterprise.contentsystem.layer`, the SSO binding of
 6.3, for a remote user who has no Gebo user yet.
 
 Under the default policy `SKIP_CONTENT`, an item that names an unresolved person stays out. A
-project with many members would stay out until every member exists in Gebo.
+project with many members would stay out until every member exists in Gebo. Decision D12
+avoids that where it can be done safely.
 
-1. **In e-mail mode, resolve the person before they exist (recommended).** The username will be
-   the e-mail, so the ACL id is known in advance and the access is there at the first sign-in.
-   In login-name mode this is not possible: only existing users resolve.
-2. **Only existing users resolve, in both modes.** An item waits until every person it names
-   has signed in once or was inserted by an administrator.
+**Rule.** The resolver of 6.3 resolves a remote principal to `user:<e-mail, lower-cased>`
+without a Gebo user when all of these hold:
+
+- the binding is `OAUTH2_SSO` and its compared field is `email`;
+- the shared login configuration is in e-mail mode, so the onboarding will create that person
+  under exactly that username (D6);
+- the principal is an e-mail address;
+- no hand-written mapping and no existing user of the configuration already resolved it.
+
+The access is then in place at the person's first sign-in.
+
+**Where it does not apply.**
+
+- A configuration in login-name mode: the future username is not known from the e-mail. Only
+  existing users resolve; the others follow the unresolved policy.
+- The compared fields `subject` and `username`.
+- A principal that is not an e-mail address: `user-id:<id>`, a group name, the public marker.
+
+**What it requires of the readers.**
+
+- A reader must never emit a group as a bare e-mail address, or the group would be taken for a
+  future person and its members would silently get nothing.
+- Redmine, OpenProject, Zammad and GLPI emit groups and roles by name: nothing to change.
+- AWS S3 emits groups as URIs: nothing to change.
+- Google Drive emits users and groups alike by e-mail
+  (`EnterpriseGoogleDriveNativeAclReader.principalOf`). It changes to emit a group as
+  `group:<e-mail>`, which an administrator maps to a Gebo group. No installation imports ACLs
+  yet, so no stored mapping depends on the old form.
+
+**What to know.**
+
+- The access goes to whoever holds that username. In e-mail mode usernames are unique
+  system-wide, so that is one account: the person onboarded through the configuration, or an
+  account an administrator created under that e-mail.
+- An e-mail of the remote system that never signs in leaves an unused ACL id. It grants nothing.
 
 ## 11. Nearby issues
 
