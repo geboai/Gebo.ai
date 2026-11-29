@@ -32,6 +32,7 @@ mvn -f integration-tests/pom.xml test  # then this suite
 | `sharepoint-integration-tests` | Sharepoint online ingestion | `SHAREPOINT_CLIENT_ID`, `SHAREPOINT_TENANT_ID`, `SHAREPOINT_SECRET_KEY`, `SHAREPOINT_BASE_URL` |
 | `heavy-workload-integration-tests` | Ingestion throughput with fake LLMs — no external provider at all | `GEBO_VECTORIZABLE_FOLDERS` |
 | `a2a-integration-tests` | A2A export (agent card + JSON-RPC endpoint) and import of a mock remote agent | docker only |
+| `oauth2-integration-tests` | Which Gebo.ai user a provider's token is, on an API call, against a Keycloak container: a login configuration that matches by e-mail and one by login name, the first token of an unknown person, a rename at the provider, a token completed by the user-info endpoint, the invitation policy, and what the users of a configuration lock | docker only |
 
 Every module also needs the docker daemon.
 
