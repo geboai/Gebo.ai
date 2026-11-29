@@ -10,6 +10,7 @@
 package ai.gebo.restintegration.abstraction.layer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -177,5 +178,25 @@ class RestTemplateWrapperServiceTest {
 
 		assertEquals("GET", echo.method);
 		assertNull(echo.authorization);
+	}
+
+	@Test
+	void aKeyInTheUrlIsMasked() {
+		assertEquals("https://serpapi.com/search.json?q=x&api_key=***&num=1",
+				RestTemplateWrapperService.masked("https://serpapi.com/search.json?q=x&api_key=SECRET1&num=1"));
+		assertEquals("https://www.googleapis.com/customsearch/v1?key=***&cx=abc",
+				RestTemplateWrapperService.masked("https://www.googleapis.com/customsearch/v1?key=SECRET2&cx=abc"));
+		assertEquals("https://example.org/monkey=1?hotkey=x", RestTemplateWrapperService.masked("https://example.org/monkey=1?hotkey=x"),
+				"only whole query parameter names are masked");
+	}
+
+	@Test
+	void theErrorOfAnUnreachableUrlDoesNotQuoteItsKey() {
+		// nothing listens on port 1: the call fails before any answer
+		GeboRestIntegrationException error = assertThrows(GeboRestIntegrationException.class,
+				() -> wrapper.exchange("http://127.0.0.1:1/search.json?q=x&api_key=SECRET3", HttpMethod.GET, null,
+						String.class));
+		assertFalse(error.getMessage().contains("SECRET3"), error.getMessage());
+		assertTrue(error.getMessage().contains("api_key=***"), error.getMessage());
 	}
 }
