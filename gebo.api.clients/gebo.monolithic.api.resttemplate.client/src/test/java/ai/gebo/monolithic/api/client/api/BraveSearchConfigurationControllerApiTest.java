@@ -15,6 +15,7 @@ package ai.gebo.monolithic.api.client.api;
 import ai.gebo.monolithic.api.client.model.BraveSearchConfig;
 import ai.gebo.monolithic.api.client.model.ComponentSetupStatus;
 import ai.gebo.monolithic.api.client.model.GBraveSearchApiCredentials;
+import ai.gebo.monolithic.api.client.model.OperationStatusGBraveSearchApiCredentials;
 import org.junit.Test;
 import org.junit.Ignore;
 
@@ -57,7 +58,7 @@ public class BraveSearchConfigurationControllerApiTest {
     @Test
     public void fastInsertBraveSearchApiCredentialsTest() {
         BraveSearchConfig body = null;
-        GBraveSearchApiCredentials response = api.fastInsertBraveSearchApiCredentials(body);
+        OperationStatusGBraveSearchApiCredentials response = api.fastInsertBraveSearchApiCredentials(body);
 
         // TODO: test validations
     }
@@ -100,7 +101,7 @@ public class BraveSearchConfigurationControllerApiTest {
     @Test
     public void insertGBraveSearchApiCredentialsTest() {
         GBraveSearchApiCredentials body = null;
-        GBraveSearchApiCredentials response = api.insertGBraveSearchApiCredentials(body);
+        OperationStatusGBraveSearchApiCredentials response = api.insertGBraveSearchApiCredentials(body);
 
         // TODO: test validations
     }
@@ -130,7 +131,7 @@ public class BraveSearchConfigurationControllerApiTest {
     @Test
     public void updateGBraveSearchApiCredentialsTest() {
         GBraveSearchApiCredentials body = null;
-        GBraveSearchApiCredentials response = api.updateGBraveSearchApiCredentials(body);
+        OperationStatusGBraveSearchApiCredentials response = api.updateGBraveSearchApiCredentials(body);
 
         // TODO: test validations
     }
