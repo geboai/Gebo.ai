@@ -224,9 +224,21 @@ same provider type that carry no configuration id yet.
 |---|---|
 | OAuth2 configuration form (`gebo-ai-oauth2-registration.component`) | New "Match users by" choice, shown for login configurations. Providers without a login name offer only e-mail. With users present it is read-only, with the reason, and Delete is disabled. |
 | User form (`gebo-ai-user.component`) | E-mail field. A second listbox "Login configuration", mandatory when the provider is neither local nor LDAP, filtered by provider. The username help says what the configuration expects: the provider e-mail or the provider login name. The permanent id is shown read-only with a "clear" action. |
-| Users list (`users-management.component`) | E-mail column. |
+| Users list (`users-management.component`) | E-mail column. The search also looks in the e-mail. |
+| OAuth2 wizard (`oauth2-wizard.component`) | The list shows each login configuration's matching and how many users it has. |
+| Own profile (`user-profile.component`) | Shows the person's e-mail next to the username. |
+| Change own password (`change-password.component`) | The read-only field is labelled "Username", no longer "E-mail". |
 | Login page (`login.component`) | Label "E-mail or username"; the input is no longer `type="email"`. The SSO refusal message names both. |
 | i18n | `en.json` and `it.json` for every new text. |
+
+Screens checked and left as they are:
+
+- The pickers that list users by username: group members (`gebo-ai-group.component`), access
+  control (`access-control-group.component`), the API key wizard, the usage dashboard filter.
+- The first installation form (`fast-setup.component`) and the account recovery screens
+  (`user-workflows-start`, `user-workflows-land`): they serve local accounts and keep asking
+  for an e-mail. The recovery mail still goes to the username (`GUserWorkflowServiceImpl`); it
+  does not use the new e-mail field. That is not part of this plan.
 
 Then regenerate the Angular REST stubs and the Java client.
 
@@ -277,10 +289,25 @@ Groups and the public marker keep needing mappings in every system.
 
 - `DBGraphRestrictionValue.Source` gets `EMAIL`, the user's e-mail field. A row restriction on a
   column of e-mails keeps working when usernames are login names.
+- UI: the source selector of the restriction editor
+  (`gebo-ai-database-metadata.component.ts`, the list at line 306) gets "the user's e-mail",
+  with its English and Italian texts.
 
 ### 6.5 Enterprise UI
 
 - Refresh the community and Pro UI libraries and regenerate the Enterprise REST stubs.
+- **The SSO binding has no screen.** `gebo-enterprise-ai-admin-ui` holds only content robots and
+  databases: there is no screen for the content-system records, their binding or their
+  principal mappings. After this plan the binding (the login configuration and the compared
+  field) can be set through the REST API, `application.yml` and the fast setup only. A screen
+  belongs to the mapping screens design, which is a separate item.
+
+### 6.6 Other repositories that use the community UI libraries
+
+GeboChatApp, rassegna.gebo.ai, Gebo.ai.microsoft-office-plugin and
+Gebo.ai.only-euro-officeplugin carry the community UI libraries as packages. They have no login
+or user screens of their own, so they change only by refreshing those packages and their REST
+stubs, to get the new login label and user model.
 
 ## 7. Functional impacts
 
@@ -349,6 +376,7 @@ Each pull request targets `develop`. A dependent one is opened after the one it 
 3. **Pro:** 6.1.
 4. **Enterprise, onboarding and UI libraries:** 6.2 and 6.5.
 5. **Enterprise, ACL import and DB-Monster:** 6.3 and 6.4, with the container tests.
+6. **The four other repositories:** 6.6.
 
 ## 10. People who are not in Gebo yet
 
