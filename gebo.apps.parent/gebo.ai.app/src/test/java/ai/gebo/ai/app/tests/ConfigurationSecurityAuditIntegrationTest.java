@@ -14,6 +14,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +25,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import ch.qos.logback.classic.Logger;
@@ -64,7 +67,9 @@ import ai.gebo.security.model.UsersGroup;
 import ai.gebo.security.services.ConfigurationAuditSupport;
 import ai.gebo.security.services.SecurityAuditConstraints;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
+import ai.gebo.architecture.search.service.WebSearchConnectionCheck;
 import ai.gebo.tavilysearch.handler.controllers.TavilySearchConfigurationController;
+import ai.gebo.tavilysearch.handler.impl.TavilySearchTestService;
 import ai.gebo.tavilysearch.handler.model.GTavilySearchApiCredentials;
 
 /**
@@ -112,6 +117,9 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 	private ProjectsController projectsController;
 	@Autowired
 	private TavilySearchConfigurationController tavilyController;
+	/** The settings are tested with one real search before they are stored: no Tavily in the tests */
+	@MockitoBean
+	private TavilySearchTestService tavilyTestService;
 	@Autowired
 	private UsersAdminController usersAdminController;
 
@@ -583,7 +591,12 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 		GTavilySearchApiCredentials credentials = new GTavilySearchApiCredentials();
 		credentials.setCode(code);
 		credentials.setDescription("Tavily credentials of the configuration audit test");
-		GTavilySearchApiCredentials saved = tavilyController.insertGTavilySearchApiCredentials(credentials);
+		// the connection test answers as for a working key
+		when(tavilyTestService.test(any(GTavilySearchApiCredentials.class))).thenAnswer(
+				invocation -> WebSearchConnectionCheck.check("Tavily", invocation.getArgument(0), () -> {
+				}, ""));
+		GTavilySearchApiCredentials saved = tavilyController.insertGTavilySearchApiCredentials(credentials).getResult();
+		assertNotNull(saved);
 		JsonNode insertEvent = singleConfigurationEvent(SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION,
 				SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_INSERT, SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG,
 				code, SecurityAuditTaxonomy.Outcome.SUCCESS);
