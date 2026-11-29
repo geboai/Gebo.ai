@@ -26,6 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.microservices.cluster.ClusterParticipantsGuard;
 import ai.gebo.microservices.cluster.GeboClusterParticipants;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.User;
@@ -196,7 +197,12 @@ public class UsersAdminClusterController {
 		event.setAction(SecurityAuditTaxonomy.Action.USER_AUTO_PROVISION);
 		event.setResourceId(req.getUsername());
 		try {
-			userAdminService.createUserIfNotExists(req.getUsername(), req.getAttributes(), req.getAuthProvider());
+			// The request still carries the username and the provider alone: the
+			// microservices step adds the login configuration, the permanent id and the
+			// e-mail of the identity. Until then the user of an OAuth2 provider asked for
+			// here is refused by the user store, which holds it to its login configuration.
+			userAdminService.createUserIfNotExists(
+					new Oauth2UserIdentity(req.getUsername(), req.getAuthProvider(), null, null, null));
 			event.setOutcome(SecurityAuditTaxonomy.Outcome.SUCCESS);
 		} catch (RuntimeException e) {
 			event.setOutcome(SecurityAuditTaxonomy.Outcome.FAILURE);

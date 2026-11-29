@@ -18,7 +18,8 @@ import lombok.AllArgsConstructor;
 public class SingleOauth2ConfigJwtAuthenticationManager implements AuthenticationManager {
 	final SecurityHeaderData header;
 	final Oauth2RuntimeConfiguration oauth2Configuration;
-	final Converter<Jwt, AbstractAuthenticationToken> converter;
+	// Told, with every token, the configuration that validated it: see the interface.
+	final IGOauth2JwtAuthenticationConverter converter;
 	final JwtDecoderCache decoderCache;
 	// Nullable: when set, decoded tokens auto-provision/sync the user (policy-gated)
 	// before the principal is loaded, so a trusted identity is never rejected for
@@ -34,7 +35,8 @@ public class SingleOauth2ConfigJwtAuthenticationManager implements Authenticatio
 		// decoder that checks the tenants it admits instead of one issuer.
 		JwtDecoder jwtDecoder = decoderCache.forConfiguration(oauth2Configuration);
 		JwtAuthenticationProvider jwtProvider = new JwtAuthenticationProvider(jwtDecoder);
-		jwtProvider.setJwtAuthenticationConverter(wrapWithProvisioning(converter));
+		jwtProvider.setJwtAuthenticationConverter(
+				wrapWithProvisioning(jwt -> converter.convert(jwt, oauth2Configuration)));
 		return jwtProvider.authenticate(authentication);
 	}
 

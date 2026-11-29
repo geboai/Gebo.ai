@@ -34,6 +34,7 @@ import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.UserInfosImpl;
 import ai.gebo.security.model.UsersGroup;
 import ai.gebo.security.model.UserInfos;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.security.services.IGSecurityDirectory;
@@ -87,9 +88,9 @@ import ai.gebo.security.services.SecurityAuditTaxonomy;
  * <h2>Auditing</h2>
  * <p>
  * Only {@code createUserIfNotExists} is audited - the one method here that <b>writes</b>.
- * It is the OAuth2 resource-server auto-provisioning hop: on a service that does not own
- * the user store, {@code GJwtAuthenticationConverter} admits an unknown bearer identity
- * by calling it, and the write itself then happens on heimdall. The event recorded here
+ * It is the OAuth2 auto-provisioning hop: on a service that does not own the user
+ * store, a caller that admits an unknown identity asks for its user here, and the write
+ * itself then happens on heimdall. The event recorded here
  * is this service's own "I asked heimdall to admit this identity", which heimdall cannot
  * produce (from its side the request is indistinguishable from any other cluster
  * caller); the two correlate by {@code correlationId}. Reads are not audited - they run
@@ -177,18 +178,22 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 	}
 
 	@Override
-	public UserInfos createUserIfNotExists(String username, Map<String, Object> attributes,
-			AuthProvider authProvider) {
+	public UserInfos createUserIfNotExists(Oauth2UserIdentity identity) {
+		// The cluster endpoint still takes the username and the provider alone: the
+		// microservices step makes it carry the login configuration, the permanent id
+		// and the e-mail of the identity. Until then the service that owns the user
+		// store refuses the user of an OAuth2 provider that comes without them.
+		String username = identity.getUsername();
+		AuthProvider authProvider = identity.getProvider();
 		// A write, so - per GeboTtlCache's own documented convention - clear L2 after it,
 		// and drop this user's L1 (request-scope) entry too: the typical caller shape is
 		// "findUserByUsername -> null -> createUserIfNotExists -> findUserByUsername
-		// again" within ONE request (see GJwtAuthenticationConverter), and without
+		// again" within ONE request, and without
 		// clearing L1 that retry would replay the request-scoped negative result cached
 		// by the first call instead of actually asking again.
 		clearCachedLookup(username);
 		Map<String, Object> request = new LinkedHashMap<>();
 		request.put("username", username);
-		request.put("attributes", attributes);
 		request.put("authProvider", authProvider);
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.setEventType(SecurityAuditTaxonomy.EventType.USER_ADMINISTRATION);

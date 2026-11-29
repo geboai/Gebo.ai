@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +25,7 @@ import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.User;
 import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 import ai.gebo.security.repository.UserRepository;
 import ai.gebo.security.repository.UsersGroupRepository;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
@@ -213,23 +213,194 @@ class GUsersAdminServiceImplLoginConfigurationTest {
 		assertRefusedInsert(user, "oauth2Subject", "sign-in");
 	}
 
+	// --- the automatic onboarding -----------------------------------------------
+
+	private static Oauth2UserIdentity identity(String registrationId, String subject, String email) {
+		return new Oauth2UserIdentity("jdoe", AuthProvider.keycloak, registrationId, subject, email);
+	}
+
 	/**
-	 * The automatic onboarding of a person who signed in does not know yet which
-	 * configuration the sign-in ran through, and keeps creating its user as it did:
-	 * the check waits for the step that makes it pass the configuration.
+	 * The onboarding of a person who signed in knows which configuration the sign-in
+	 * ran through, and creates its user with what the sign-in learned: the permanent
+	 * id too, which an administrator may not write.
 	 */
 	@Test
-	void theAutomaticOnboardingStillCreatesItsUserWithoutAConfiguration() throws Exception {
-		service.createUserIfNotExists("jdoe@example.com", Map.of("email", "jdoe@example.com"), AuthProvider.keycloak);
+	void theAutomaticOnboardingCreatesItsUserWithWhatTheSignInLearned() throws Exception {
+		service.createUserIfNotExists(new Oauth2UserIdentity("JDoe@Example.com", AuthProvider.keycloak,
+				LOGIN_CONFIGURATION, SUBJECT, " John.Doe@Example.com "));
 
 		User created = inserted();
+		// looked for, and stored, lower-cased
+		verify(users, never()).findById("JDoe@Example.com");
 		assertThat(created.getUsername()).isEqualTo("jdoe@example.com");
 		assertThat(created.getProvider()).isEqualTo(AuthProvider.keycloak);
-		assertThat(created.getOauth2RegistrationId()).isNull();
+		assertThat(created.getRoles()).containsExactly("USER");
+		assertThat(created.getOauth2RegistrationId()).isEqualTo(LOGIN_CONFIGURATION);
+		assertThat(created.getOauth2Subject()).isEqualTo(SUBJECT);
+		assertThat(created.getEmail()).isEqualTo("john.doe@example.com");
 		assertThat(auditLogger.events).extracting(event -> event.getAction() + ":" + event.getOutcome())
 				.containsExactly(
 						SecurityAuditTaxonomy.Action.USER_INSERT + ":" + SecurityAuditTaxonomy.Outcome.SUCCESS,
 						SecurityAuditTaxonomy.Action.USER_AUTO_PROVISION + ":" + SecurityAuditTaxonomy.Outcome.SUCCESS);
+	}
+
+	/** It is held to the login configuration like an administrator: the exception it had is gone. */
+	@Test
+	void theAutomaticOnboardingIsHeldToTheLoginConfiguration() throws Exception {
+		configuration("drive-content", AuthProvider.keycloak, Oauth2ConfigurationType.INTEGRATION);
+		configuration("google-company", AuthProvider.google, Oauth2ConfigurationType.AUTHENTICATION);
+
+		assertThatThrownBy(() -> service.createUserIfNotExists(identity(null, SUBJECT, null)))
+				.isInstanceOf(IllegalStateException.class).hasMessageContaining("oauth2RegistrationId");
+		assertThatThrownBy(() -> service.createUserIfNotExists(identity("keycloak-gone", SUBJECT, null)))
+				.isInstanceOf(IllegalStateException.class).hasMessageContaining("does not exist");
+		assertThatThrownBy(() -> service.createUserIfNotExists(identity("drive-content", SUBJECT, null)))
+				.isInstanceOf(IllegalStateException.class).hasMessageContaining("not a login configuration");
+		assertThatThrownBy(() -> service.createUserIfNotExists(identity("google-company", SUBJECT, null)))
+				.isInstanceOf(IllegalStateException.class).hasMessageContaining("google");
+
+		// refused before anything is written: no user, and no password secret left behind
+		verify(users, never()).insert(any(User.class));
+		verify(passwords, never()).storePassword(anyString(), anyString());
+		assertThat(auditLogger.events).extracting(event -> event.getAction() + ":" + event.getOutcome())
+				.containsOnly(
+						SecurityAuditTaxonomy.Action.USER_INSERT + ":" + SecurityAuditTaxonomy.Outcome.FAILURE,
+						SecurityAuditTaxonomy.Action.USER_AUTO_PROVISION + ":" + SecurityAuditTaxonomy.Outcome.FAILURE);
+	}
+
+	@Test
+	void theAutomaticOnboardingLeavesAUserThatExistsAsItIs() {
+		stored(AuthProvider.keycloak, null, null);
+
+		service.createUserIfNotExists(identity(LOGIN_CONFIGURATION, SUBJECT, "john.doe@example.com"));
+
+		verify(users, never()).insert(any(User.class));
+		verify(users, never()).save(any(User.class));
+		assertThat(auditLogger.events).hasSize(1);
+		assertThat(auditLogger.events.get(0).getDetails()).containsEntry("created", false);
+	}
+
+	@Test
+	void anIdentityWithNoUsernameBecomesNobody() {
+		assertThatThrownBy(() -> service.createUserIfNotExists(
+				new Oauth2UserIdentity(" ", AuthProvider.keycloak, LOGIN_CONFIGURATION, SUBJECT, null)))
+				.isInstanceOf(IllegalStateException.class);
+
+		verify(users, never()).insert(any(User.class));
+	}
+
+	// --- what a sign-in learned ---------------------------------------------------
+
+	private void assertRefusedRecord(Oauth2UserIdentity identity, String... messageParts) {
+		assertThatThrownBy(() -> service.recordOauth2Identity(identity)).isInstanceOf(IllegalStateException.class)
+				.hasMessageContainingAll(messageParts);
+		verify(users, never()).save(any(User.class));
+		assertThat(auditLogger.events).hasSize(1);
+		assertThat(auditLogger.events.get(0).getAction())
+				.isEqualTo(SecurityAuditTaxonomy.Action.USER_OAUTH2_IDENTITY_RECORD);
+		assertThat(auditLogger.events.get(0).getOutcome()).isEqualTo(SecurityAuditTaxonomy.Outcome.FAILURE);
+	}
+
+	/**
+	 * A single sign-on user stored before users were bound to a configuration gets
+	 * its configuration, its permanent id and its e-mail at its next sign-in.
+	 */
+	@Test
+	void aSignInBindsAUserStoredBeforeUsersWereBoundToAConfiguration() {
+		stored(AuthProvider.keycloak, null, null);
+
+		EditableUser out = service.recordOauth2Identity(identity(LOGIN_CONFIGURATION, SUBJECT, "John.Doe@Example.com"));
+
+		assertThat(saved().getOauth2RegistrationId()).isEqualTo(LOGIN_CONFIGURATION);
+		assertThat(saved().getOauth2Subject()).isEqualTo(SUBJECT);
+		assertThat(saved().getEmail()).isEqualTo("john.doe@example.com");
+		assertThat(out.getOauth2Subject()).isEqualTo(SUBJECT);
+		assertThat(auditLogger.events).hasSize(1);
+		assertThat(auditLogger.events.get(0).getAction())
+				.isEqualTo(SecurityAuditTaxonomy.Action.USER_OAUTH2_IDENTITY_RECORD);
+		assertThat(auditLogger.events.get(0).getOutcome()).isEqualTo(SecurityAuditTaxonomy.Outcome.SUCCESS);
+		assertThat(auditLogger.events.get(0).getResourceId()).isEqualTo("jdoe");
+		assertThat(auditLogger.events.get(0).getDetails()).containsEntry("oauth2RegistrationId", LOGIN_CONFIGURATION)
+				.containsEntry("oauth2RegistrationIdRecorded", true).containsEntry("oauth2SubjectRecorded", true)
+				.containsEntry("emailChanged", true);
+		// which fields were written, not the permanent id itself
+		assertThat(auditLogger.events.get(0).getDetails().values()).doesNotContain(SUBJECT);
+	}
+
+	/** The user an administrator inserted has its configuration and no permanent id: the sign-in writes it. */
+	@Test
+	void aSignInWritesThePermanentIdAnAdministratorCannot() {
+		stored(AuthProvider.keycloak, LOGIN_CONFIGURATION, null);
+
+		service.recordOauth2Identity(identity(LOGIN_CONFIGURATION, SUBJECT, null));
+
+		assertThat(saved().getOauth2Subject()).isEqualTo(SUBJECT);
+		assertThat(auditLogger.events.get(0).getDetails()).containsEntry("oauth2RegistrationIdRecorded", false)
+				.containsEntry("oauth2SubjectRecorded", true).containsEntry("emailChanged", false);
+	}
+
+	@Test
+	void aSignInRefreshesTheEmail() {
+		stored(AuthProvider.keycloak, LOGIN_CONFIGURATION, SUBJECT).setEmail("john.doe@example.com");
+
+		service.recordOauth2Identity(identity(LOGIN_CONFIGURATION, SUBJECT, "john.doe@new.example"));
+
+		assertThat(saved().getEmail()).isEqualTo("john.doe@new.example");
+		assertThat(saved().getOauth2Subject()).isEqualTo(SUBJECT);
+		assertThat(auditLogger.events.get(0).getDetails()).containsEntry("oauth2SubjectRecorded", false)
+				.containsEntry("emailChanged", true);
+	}
+
+	/** Every later sign-in of the same person: nothing to write, and nothing in the log. */
+	@Test
+	void aSignInThatLearnedNothingWritesNothing() {
+		stored(AuthProvider.keycloak, LOGIN_CONFIGURATION, SUBJECT).setEmail("john.doe@example.com");
+
+		EditableUser out = service.recordOauth2Identity(identity(LOGIN_CONFIGURATION, SUBJECT, "John.Doe@example.com"));
+		// a sign-in that carries no e-mail, or no permanent id, says nothing of the stored ones
+		service.recordOauth2Identity(identity(LOGIN_CONFIGURATION, null, null));
+
+		assertThat(out.getUsername()).isEqualTo("jdoe");
+		verify(users, never()).save(any(User.class));
+		assertThat(auditLogger.events).isEmpty();
+	}
+
+	/** The account stays the one of the person it was bound to. */
+	@Test
+	void aSignInNeverReplacesAStoredPermanentId() {
+		stored(AuthProvider.keycloak, LOGIN_CONFIGURATION, SUBJECT);
+
+		assertRefusedRecord(identity(LOGIN_CONFIGURATION, "the-id-of-somebody-else", "john.doe@example.com"),
+				"permanent id");
+	}
+
+	@Test
+	void aSignInNeverMovesAUserToAnotherConfiguration() {
+		configuration("keycloak-other", AuthProvider.keycloak, Oauth2ConfigurationType.AUTHENTICATION);
+		stored(AuthProvider.keycloak, LOGIN_CONFIGURATION, null);
+
+		assertRefusedRecord(identity("keycloak-other", SUBJECT, null), LOGIN_CONFIGURATION);
+	}
+
+	@Test
+	void aSignInOfAnotherProviderWritesNothingOnAUser() {
+		stored(AuthProvider.local, null, null);
+
+		assertRefusedRecord(identity(LOGIN_CONFIGURATION, SUBJECT, null), "local", "keycloak");
+	}
+
+	/** A user is bound to a login configuration only, here as when an administrator saves it. */
+	@Test
+	void aSignInBindsAUserToALoginConfigurationOnly() {
+		configuration("drive-content", AuthProvider.keycloak, Oauth2ConfigurationType.INTEGRATION);
+		stored(AuthProvider.keycloak, null, null);
+
+		assertRefusedRecord(identity("drive-content", SUBJECT, null), "not a login configuration");
+	}
+
+	@Test
+	void aSignInOfNobodyIsRefused() {
+		assertRefusedRecord(identity(LOGIN_CONFIGURATION, SUBJECT, null), "Non existent user");
 	}
 
 	// --- update ---------------------------------------------------------------

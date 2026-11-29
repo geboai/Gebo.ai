@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,9 +19,11 @@ import org.springframework.beans.factory.ObjectProvider;
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.User;
 import ai.gebo.security.model.UserInfos;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 import ai.gebo.security.repository.UserRepository;
 import ai.gebo.security.repository.UsersGroupRepository;
 import ai.gebo.security.services.IGUserPasswordService;
+import ai.gebo.security.services.IGUsersAdminService;
 import ai.gebo.security.services.IGeboSystemUserService;
 
 /**
@@ -39,14 +42,18 @@ class MongoSecurityDirectoryOauth2LookupsTest {
 	private static final String SUBJECT = "0b0e5b1c-permanent-id";
 
 	private UserRepository users;
+	private IGUsersAdminService usersAdmin;
 	private MongoSecurityDirectory directory;
 
 	@BeforeEach
 	@SuppressWarnings("unchecked")
 	void setUp() {
 		users = mock(UserRepository.class);
+		usersAdmin = mock(IGUsersAdminService.class);
+		ObjectProvider<IGUsersAdminService> usersAdminProvider = mock(ObjectProvider.class);
+		when(usersAdminProvider.getObject()).thenReturn(usersAdmin);
 		directory = new MongoSecurityDirectory(users, mock(UsersGroupRepository.class),
-				mock(IGUserPasswordService.class), mock(IGeboSystemUserService.class), mock(ObjectProvider.class));
+				mock(IGUserPasswordService.class), mock(IGeboSystemUserService.class), usersAdminProvider);
 	}
 
 	private static User user(String username) {
@@ -57,6 +64,24 @@ class MongoSecurityDirectoryOauth2LookupsTest {
 		user.setOauth2RegistrationId(LOGIN_CONFIGURATION);
 		user.setOauth2Subject(SUBJECT);
 		return user;
+	}
+
+	/**
+	 * The onboarding asked of the directory is done by the users service, with the
+	 * identity the sign-in resolved, and answers the user under that identity's
+	 * username.
+	 */
+	@Test
+	void theOnboardingAskedOfTheDirectoryIsDoneByTheUsersServiceWithTheResolvedIdentity() {
+		Oauth2UserIdentity identity = new Oauth2UserIdentity("JDoe", AuthProvider.keycloak, LOGIN_CONFIGURATION,
+				SUBJECT, "john.doe@example.com");
+		when(users.findById("jdoe")).thenReturn(Optional.of(user("jdoe")));
+
+		UserInfos created = directory.createUserIfNotExists(identity);
+
+		verify(usersAdmin).createUserIfNotExists(identity);
+		assertThat(created.getUsername()).isEqualTo("jdoe");
+		assertThat(created.getOauth2Subject()).isEqualTo(SUBJECT);
 	}
 
 	@Test

@@ -38,6 +38,7 @@ import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.User;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.model.UsersGroup;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.security.services.IGUsersAdminService;
@@ -301,7 +302,13 @@ public class RestUsersAdminService implements IGUsersAdminService {
 	}
 
 	@Override
-	public void createUserIfNotExists(String email, Map<String, Object> attributes, AuthProvider authProvider) {
+	public void createUserIfNotExists(Oauth2UserIdentity identity) {
+		// The cluster endpoint still takes the username and the provider alone: the
+		// microservices step makes it carry the login configuration, the permanent id
+		// and the e-mail of the identity. Until then the service that owns the user
+		// store refuses the user of an OAuth2 provider that comes without them.
+		String email = identity.getUsername();
+		AuthProvider authProvider = identity.getProvider();
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.setEventType(SecurityAuditTaxonomy.EventType.USER_ADMINISTRATION);
 		event.setCategory(SecurityAuditTaxonomy.Category.USER_ADMINISTRATION);
@@ -309,7 +316,6 @@ public class RestUsersAdminService implements IGUsersAdminService {
 		event.setResourceId(email);
 		Map<String, Object> body = new LinkedHashMap<>();
 		body.put("username", email);
-		body.put("attributes", attributes);
 		body.put("authProvider", authProvider);
 		event.setResourceType(RESOURCE_TYPE_USER);
 		event.getDetails().put("remote", true);
@@ -341,6 +347,14 @@ public class RestUsersAdminService implements IGUsersAdminService {
 						() -> webClient.post().uri(uri("changePassword")).headers(this::applyCallerToken)
 								.contentType(MediaType.APPLICATION_JSON).bodyValue(body).retrieve()
 								.toBodilessEntity().block()));
+	}
+
+	// What a sign-in learned of a user, written by the service that owns the user
+	// store; here it waits for the cluster endpoint that carries it.
+	@Override
+	public EditableUser recordOauth2Identity(Oauth2UserIdentity identity) {
+		throw new UnsupportedOperationException(
+				"recordOauth2Identity on the remote users admin service is added by the microservices step");
 	}
 
 	// The three lookups of the OAuth2 user matching. The service that owns the user

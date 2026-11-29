@@ -21,7 +21,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import ai.gebo.security.config.GeboSecurityConfig;
 import ai.gebo.security.model.SecurityHeaderData;
 import ai.gebo.security.model.SecurityHeaderUtil;
 import ai.gebo.security.model.SecurityHeaderUtil.XAuthType;
@@ -29,11 +28,11 @@ import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.services.IGHttpRequestAuthenticationManagerResolver;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
-import ai.gebo.security.services.IGSecurityAuditLoggerService;
-import ai.gebo.security.services.IGSecurityDirectory;
+import ai.gebo.security.services.IGUsersAdminService;
 import ai.gebo.security.services.impl.authmanagers.GOauth2ResourceServerUserProvisioner;
 import ai.gebo.security.services.impl.authmanagers.IssuerConfigCache;
 import ai.gebo.security.services.impl.authmanagers.JwtDecoderCache;
+import ai.gebo.security.services.impl.authmanagers.Oauth2TokenUserLoader;
 import ai.gebo.security.services.impl.authmanagers.OpaqueTokenIntrospectorCache;
 import ai.gebo.security.services.impl.authmanagers.LocalJwtAuthenticationManager;
 import ai.gebo.security.services.impl.authmanagers.SessionAwareAuthenticationManager;
@@ -67,11 +66,9 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 	private final UserDetailsService customUserDetailsService;
 	private final GJwtAuthenticationConverter jwtAuthenticationConverter;
 	private final GOpaqueTokenAuthenticationConverter tokenAuthenticationConverter;
-	// Nullable: policy-gated resource-server user provisioning/sync collaborator,
-	// used on the OAUTH2/AUTO paths where GJwtAuthenticationConverter's own
-	// TRUST_EVERY_OAUTH_IDENTITY provisioning (JWT path) does not apply, and as
-	// the sole provisioning path for opaque tokens (GOpaqueTokenAuthenticationConverter
-	// has none of its own).
+	// Nullable: policy-gated resource-server user provisioning/sync collaborator, the
+	// one place an unknown identity of a validated token becomes a user, for JWT and
+	// opaque tokens alike (neither converter creates anybody).
 	private final GOauth2ResourceServerUserProvisioner provisioner;
 	// The sessions store, when present: told of every local token that authenticates
 	private final List<IGAuthenticatedTokenObserver> tokenObservers;
@@ -80,33 +77,31 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 	private final JwtDecoderCache jwtDecoderCache = new JwtDecoderCache();
 	// Shared opaque token introspectors, one per configuration, for the same reason
 	private final OpaqueTokenIntrospectorCache opaqueTokenIntrospectorCache = new OpaqueTokenIntrospectorCache();
-	// Shared per-issuer -> Oauth2RuntimeConfiguration cache, used both to pick a
-	// manager when X-AuthType is AUTO (absent) and, inside jwtAuthenticationConverter,
-	// to resolve the AuthProvider for auto-provisioning - one cache, one cost per
-	// issuer, instead of scanning every configured provider on every request either
-	// way needs it.
+	// Shared per-issuer -> Oauth2RuntimeConfiguration cache, used to pick a manager
+	// when X-AuthType is AUTO (absent) - one cost per issuer, instead of scanning
+	// every configured provider on every request.
 	private final IssuerConfigCache issuerConfigCache;
 
 	public GHttpRequestAuthenticationManagerResolverImpl(UserDetailsService userDetailsService,
 			PasswordEncoder passwordEncoder, IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao,
 			LocalJwtTokenProvider tokenProvider, UserDetailsService customUserDetailsService,
-			GeboSecurityConfig securityConfig, IGSecurityDirectory securityDirectory,
-			GOauth2ResourceServerUserProvisioner provisioner,
-			IGSecurityAuditLoggerService securityAuditLoggerService,
+			IGUsersAdminService usersAdminService, GOauth2ResourceServerUserProvisioner provisioner,
 			ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers) {
 		this.tokenObservers = tokenObservers != null ? tokenObservers.orderedStream().toList() : List.of();
 		this.userDetailsService = userDetailsService;
 		this.passwordEncoder = passwordEncoder;
 		this.oauth2RuntimeConfigurationDao = oauth2RuntimeConfigurationDao;
-		// before the converter below, which shares it: every lookup reads the configuration
-		// again by id, so a deleted or edited provider is seen from the next request
+		// every lookup reads the configuration again by id, so a deleted or edited
+		// provider is seen from the next request
 		this.issuerConfigCache = new IssuerConfigCache(oauth2RuntimeConfigurationDao::findByCode);
 		this.tokenProvider = tokenProvider;
 		this.customUserDetailsService = customUserDetailsService;
 		this.provisioner = provisioner;
-		this.jwtAuthenticationConverter = new GJwtAuthenticationConverter(customUserDetailsService, securityConfig,
-				oauth2RuntimeConfigurationDao, securityDirectory, issuerConfigCache, securityAuditLoggerService);
-		this.tokenAuthenticationConverter = new GOpaqueTokenAuthenticationConverter(customUserDetailsService);
+		// One rule for both converters: which Gebo.ai user a validated token is, by the
+		// configuration that validated it (the managers hand it over with every call).
+		Oauth2TokenUserLoader userLoader = new Oauth2TokenUserLoader(usersAdminService, customUserDetailsService);
+		this.jwtAuthenticationConverter = new GJwtAuthenticationConverter(userLoader);
+		this.tokenAuthenticationConverter = new GOpaqueTokenAuthenticationConverter(userLoader);
 		final DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
 		authProvider.setPasswordEncoder(passwordEncoder);
 

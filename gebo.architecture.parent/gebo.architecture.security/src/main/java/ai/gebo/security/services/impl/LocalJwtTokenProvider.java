@@ -348,7 +348,20 @@ public class LocalJwtTokenProvider {
 				.signWith(SignatureAlgorithm.HS512, appProperties.getAuth().getTokenSecret()).compact();
 	}
 
-	public String createToken(DefaultOidcUser principal, AuthProvider authProvider, String registrationId) {
+	/**
+	 * Mints the session token of a browser login through an OAuth2 provider.
+	 *
+	 * @param username       the username of the Gebo.ai user the login was resolved
+	 *                       to (see {@link Oauth2UserResolver}), which becomes the
+	 *                       subject. It used to be the provider's e-mail as the
+	 *                       provider wrote it, which is not the username of a user
+	 *                       matched by login name, nor of one stored lower-cased
+	 * @param principal      the identity the provider described, for the expiry
+	 * @param authProvider   the provider of the configuration
+	 * @param registrationId the configuration the login came through
+	 */
+	public String createToken(String username, DefaultOidcUser principal, AuthProvider authProvider,
+			String registrationId) {
 		Date now = new Date();
 		// Define token expiration date
 		Date expiryDate = new Date(now.getTime() + appProperties.getAuth().getTokenExpirationMsec());
@@ -370,7 +383,7 @@ public class LocalJwtTokenProvider {
 		claims.put(INSTALLATION_ID_CLAIM, installationId());
 		builder.addClaims(claims);
 		// Build and sign the JWT
-		return builder.setId(newTokenId()).setSubject(principal.getEmail()).setIssuedAt(new Date())
+		return builder.setId(newTokenId()).setSubject(username).setIssuedAt(new Date())
 				.setExpiration(expiryDate).signWith(SignatureAlgorithm.HS512, appProperties.getAuth().getTokenSecret())
 				.compact();
 	}

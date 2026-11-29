@@ -138,16 +138,25 @@ class OpaqueTokenIntrospectionTest {
 
 	@Test
 	void theManagerMapsTheIntrospectedPrincipalThroughItsConverter() {
+		Oauth2RuntimeConfiguration ofTheManager = configuration("keycloak", "s3cret");
+		List<Oauth2RuntimeConfiguration> handedOver = new CopyOnWriteArrayList<>();
 		SingleOauth2ConfigOpaqueTokenAuthenticationManager manager = new SingleOauth2ConfigOpaqueTokenAuthenticationManager(
 				new SecurityHeaderData("good-token", XAuthType.OAUTH2, "keycloak", null, false),
-				configuration("keycloak", "s3cret"),
-				(token, principal) -> new UsernamePasswordAuthenticationToken(principal.getAttribute("username"),
-						token, List.of()),
+				ofTheManager,
+				(token, principal, configuration) -> {
+					handedOver.add(configuration);
+					return new UsernamePasswordAuthenticationToken(principal.getAttribute("username"), token,
+							List.of());
+				},
 				null, new OpaqueTokenIntrospectorCache());
 
 		Authentication authenticated = manager.authenticate(new BearerTokenAuthenticationToken("good-token"));
 
 		assertEquals("maria@example.test", authenticated.getName());
+		// the converter is told which configuration introspected the token: who the
+		// token is depends on it
+		assertEquals(1, handedOver.size());
+		assertSame(ofTheManager, handedOver.get(0));
 		assertThrows(AuthenticationException.class,
 				() -> manager.authenticate(new BearerTokenAuthenticationToken("stale")));
 	}

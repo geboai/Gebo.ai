@@ -17,7 +17,8 @@ import lombok.AllArgsConstructor;
 public class SingleOauth2ConfigOpaqueTokenAuthenticationManager implements AuthenticationManager {
 	final SecurityHeaderData header;
 	final Oauth2RuntimeConfiguration oauth2Configuration;
-	final OpaqueTokenAuthenticationConverter converter;
+	// Told, with every token, the configuration that introspected it: see the interface.
+	final IGOauth2OpaqueTokenAuthenticationConverter converter;
 	// Nullable: when set, introspected tokens auto-provision/sync the user
 	// (policy-gated) before the principal is loaded.
 	final GOauth2ResourceServerUserProvisioner provisioner;
@@ -46,7 +47,8 @@ public class SingleOauth2ConfigOpaqueTokenAuthenticationManager implements Authe
 		OpaqueTokenAuthenticationProvider opaqueProvider = new OpaqueTokenAuthenticationProvider(
 				opaqueTokenIntrospector);
 
-		opaqueProvider.setAuthenticationConverter(wrapWithProvisioning(converter));
+		opaqueProvider.setAuthenticationConverter(wrapWithProvisioning(
+				(introspectedToken, principal) -> converter.convert(introspectedToken, principal, oauth2Configuration)));
 		return opaqueProvider.authenticate(authentication);
 
 	}

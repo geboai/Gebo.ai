@@ -10,7 +10,6 @@
 package ai.gebo.security.services;
 
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -22,6 +21,7 @@ import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.User;
 import ai.gebo.security.model.UsersGroup;
 import ai.gebo.security.model.oauth2.Oauth2ClientRegistration;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 import ai.gebo.security.model.UserInfos;
 
 /**
@@ -138,7 +138,37 @@ public interface IGUsersAdminService {
 	 */
 	public List<UserInfos> getAllUsers();
 
-	public void createUserIfNotExists(String email, Map<String, Object> attributes, AuthProvider authProvider);
+	/**
+	 * Creates the user of a person who signed in through an OAuth2 login
+	 * configuration, if no user carries the identity's username yet: the automatic
+	 * onboarding. The user is created with the role USER, the provider, the login
+	 * configuration, the permanent id and the e-mail of the identity, and is held to
+	 * the same login configuration as a user an administrator inserts. A user that
+	 * exists already is left as it is.
+	 * 
+	 * @param identity The identity the sign-in resolved (see Oauth2UserResolver).
+	 */
+	public void createUserIfNotExists(Oauth2UserIdentity identity);
+
+	/**
+	 * Records on an existing user what a sign-in learned: the login configuration it
+	 * signs in through and the provider's permanent id, when the user carries none
+	 * yet, and the e-mail the provider gives now. This is the only way a permanent id
+	 * is written on an existing user (updateUser refuses to set one).
+	 * 
+	 * It never replaces a stored login configuration or a stored permanent id with
+	 * another one: a sign-in that carries another is refused before it gets here, and
+	 * is refused here again. An identity that carries no e-mail leaves the stored one.
+	 * Nothing is written, and nothing audited, when the user already carries it all.
+	 * 
+	 * @param identity The identity the sign-in resolved, with the username of the
+	 *                 user to write on.
+	 * @return The user as it is stored after the call.
+	 * @throws IllegalStateException if the user does not exist, is of another
+	 *                               provider, or carries another login configuration
+	 *                               or another permanent id.
+	 */
+	public EditableUser recordOauth2Identity(Oauth2UserIdentity identity);
 
 	public void changePassword(String username, String password) throws GeboCryptSecretException;
 

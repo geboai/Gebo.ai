@@ -446,8 +446,8 @@ public class GeboAISecurityConfig {
 	public IGHttpRequestAuthenticationManagerResolver authenticationManagerResolver(
 			GOauth2ResourceServerUserProvisioner resourceServerUserProvisioner) {
 		return new GHttpRequestAuthenticationManagerResolverImpl(userDetailsService, passwordEncoder,
-				oauth2RuntimeConfigurationDao, tokenProvider, directoryBackedUserDetailsService, securityConfig,
-				securityDirectory, resourceServerUserProvisioner, securityAuditLoggerService, tokenObservers);
+				oauth2RuntimeConfigurationDao, tokenProvider, directoryBackedUserDetailsService, userAdminService,
+				resourceServerUserProvisioner, tokenObservers);
 	}
 
 	/**
@@ -460,7 +460,8 @@ public class GeboAISecurityConfig {
 	public GReactiveHttpRequestAuthenticationManagerResolverImpl reactiveAuthenticationManagerResolver(
 			GOauth2ResourceServerUserProvisioner resourceServerUserProvisioner) {
 		return new GReactiveHttpRequestAuthenticationManagerResolverImpl(directoryBackedUserDetailsService,
-				oauth2RuntimeConfigurationDao, tokenProvider, resourceServerUserProvisioner, tokenObservers);
+				oauth2RuntimeConfigurationDao, tokenProvider, userAdminService, resourceServerUserProvisioner,
+				tokenObservers);
 	}
 
 }

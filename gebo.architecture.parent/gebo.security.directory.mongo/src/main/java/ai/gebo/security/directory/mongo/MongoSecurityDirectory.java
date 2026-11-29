@@ -10,7 +10,6 @@
 package ai.gebo.security.directory.mongo;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -19,6 +18,7 @@ import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.User;
 import ai.gebo.security.model.UserInfosImpl;
 import ai.gebo.security.model.UsersGroup;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 import ai.gebo.security.repository.UserRepository;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.repository.UsersGroupRepository;
@@ -109,14 +109,13 @@ public class MongoSecurityDirectory implements IGSecurityDirectory {
 	}
 
 	@Override
-	public UserInfos createUserIfNotExists(String username, Map<String, Object> attributes,
-			AuthProvider authProvider) {
+	public UserInfos createUserIfNotExists(Oauth2UserIdentity identity) {
 		// createUserIfNotExists() is idempotent and already the single chokepoint for
 		// user creation (see GUsersAdminServiceImpl) - reused as-is rather than
 		// duplicating the system-identity guard / role defaulting / ACL grant setup it
 		// already does.
-		userAdminService.getObject().createUserIfNotExists(username, attributes, authProvider);
-		return findUserByUsername(username);
+		userAdminService.getObject().createUserIfNotExists(identity);
+		return findUserByUsername(identity.getUsername());
 	}
 
 	@Override

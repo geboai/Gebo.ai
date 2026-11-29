@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ai.gebo.microservices.cluster.ClusterParticipantsGuard;
 import ai.gebo.microservices.cluster.GeboClusterParticipants;
 import ai.gebo.security.model.AuthProvider;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 import ai.gebo.security.model.UserInfosImpl;
 import ai.gebo.security.model.UsersGroup;
 import ai.gebo.security.model.UserInfos;
@@ -133,8 +134,12 @@ public class SecurityDirectoryClusterController {
 	public UserInfosImpl infrastructureCreateUserIfNotExists(@RequestBody @NotNull CreateUserIfNotExistsRequest createRequest,
 			HttpServletRequest request) {
 		ClusterParticipantsGuard.check(participants, request);
-		UserInfos user = directory.createUserIfNotExists(createRequest.getUsername(), createRequest.getAttributes(),
-				createRequest.getAuthProvider());
+		// The request still carries the username and the provider alone: the
+		// microservices step adds the login configuration, the permanent id and the
+		// e-mail of the identity. Until then the user of an OAuth2 provider asked for
+		// here is refused by the user store, which holds it to its login configuration.
+		UserInfos user = directory.createUserIfNotExists(new Oauth2UserIdentity(createRequest.getUsername(),
+				createRequest.getAuthProvider(), null, null, null));
 		return user == null ? null : toImpl(user);
 	}
 

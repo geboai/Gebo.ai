@@ -12,7 +12,6 @@ package ai.gebo.security.services.impl.authmanagers;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -30,22 +29,24 @@ import reactor.core.scheduler.Schedulers;
  * provisioning here either.
  *
  * <p>
- * The user-details lookup is blocking, so it is wrapped in
+ * The lookup of the user is blocking, so it is wrapped in
  * {@code Mono.fromCallable(...)} on the bounded-elastic scheduler to keep the
  * reactive pipeline non-blocking.
  * </p>
  */
 public class GReactiveJwtAuthenticationConverter implements Converter<Jwt, Mono<AbstractAuthenticationToken>> {
 
-	private final UserDetailsService userDetailsService;
+	// Says which Gebo.ai user a validated token is, by the rule of its configuration.
+	private final Oauth2TokenUserLoader userLoader;
 	// Nullable: policy-gated resource-server provisioner (as on the servlet path).
 	private final GOauth2ResourceServerUserProvisioner provisioner;
-	// Nullable: the provider config the token validated against, for handler routing.
+	// The provider config the token validated against: its users are matched by its
+	// rule. This converter is built for one configuration, so it holds it.
 	private final Oauth2RuntimeConfiguration runtimeConfig;
 
-	public GReactiveJwtAuthenticationConverter(UserDetailsService userDetailsService,
+	public GReactiveJwtAuthenticationConverter(Oauth2TokenUserLoader userLoader,
 			GOauth2ResourceServerUserProvisioner provisioner, Oauth2RuntimeConfiguration runtimeConfig) {
-		this.userDetailsService = userDetailsService;
+		this.userLoader = userLoader;
 		this.provisioner = provisioner;
 		this.runtimeConfig = runtimeConfig;
 	}
@@ -56,24 +57,19 @@ public class GReactiveJwtAuthenticationConverter implements Converter<Jwt, Mono<
 	}
 
 	private AbstractAuthenticationToken convertBlocking(Jwt source) {
-		// Same shared claim ladder as the servlet converter and the opaque/sync path,
-		// so one identity is never provisioned under two usernames (see
-		// OAuth2UsernameClaims). sub is the ladder's last rung; getSubject() is only a
-		// null-safety net.
-		String email = OAuth2UsernameClaims.resolveUsername(source.getClaims());
-		if (email == null)
-			email = source.getSubject();
-		UserDetails user = loadOrProvision(email, source);
+		// The same rule as the servlet converter and the browser login (see
+		// Oauth2UserResolver), so one person is never two users.
+		UserDetails user = loadOrProvision(source);
 		return new JwtAuthenticationToken(source, user.getAuthorities(), user.getUsername());
 	}
 
-	private UserDetails loadOrProvision(String email, Jwt source) {
+	private UserDetails loadOrProvision(Jwt source) {
 		try {
-			return userDetailsService.loadUserByUsername(email);
+			return userLoader.loadUser(runtimeConfig, source.getClaims());
 		} catch (UsernameNotFoundException notFound) {
 			if (provisioner != null && provisioner.provisionOnValidatedUnknownUser(runtimeConfig,
 					source.getTokenValue(), source.getClaims())) {
-				return userDetailsService.loadUserByUsername(email);
+				return userLoader.loadUser(runtimeConfig, source.getClaims());
 			}
 			throw notFound;
 		}

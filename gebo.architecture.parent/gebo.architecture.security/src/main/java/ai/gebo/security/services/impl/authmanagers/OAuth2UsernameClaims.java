@@ -13,36 +13,37 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Single source of truth for turning an OAuth2 token's claims into the username
- * Gebo keys a user on.
+ * The claim list that used to say the username of a provider's token presented to
+ * the API. <b>It decides no username any more</b>: it is kept for one thing, finding
+ * the users it created.
  *
  * <p>
- * The two resource-server provisioning paths used to disagree on this. The
- * {@code GJwtAuthenticationConverter} (JWT path) resolved only {@code email},
- * falling back to {@code sub}; the {@link GOauth2ResourceServerUserProvisioner}
- * (opaque path, and the sync side of the JWT path) walked a longer ladder. That
- * divergence is unsafe with issuers whose <b>access</b> token carries no
- * {@code email} - AWS Cognito being the case in hand: its access token exposes
- * the identity as {@code cognito:username}, never {@code email} (only the id
- * token has {@code email}). A Cognito bearer caller therefore got provisioned by
- * the converter under its opaque {@code sub} (a UUID), while the same human
- * logging in interactively is keyed on their {@code email} - two accounts for
- * one person, which nothing later reconciles.
+ * Which Gebo.ai user a login or a token is, is said by
+ * {@code ai.gebo.security.services.impl.Oauth2UserResolver}: by the provider's
+ * permanent id, then by the field its login configuration matches users by. This
+ * list was the rule of the resource-server converters and of
+ * {@link GOauth2ResourceServerUserProvisioner} until then: the first present of
+ * {@code email}, an issuer-scoped login name, the opaque {@code sub}. It was not the
+ * rule of the browser login, which read {@code email} alone, so a person whose
+ * access token carries no {@code email} (AWS Cognito) was one user in the browser
+ * and another on the API.
  * </p>
  *
  * <p>
- * Both paths now resolve through here, so a given token always yields the same
- * username regardless of which path first sees it. The ladder is ordered
- * most-human-meaningful first: a stable, portable {@code email} beats an
- * issuer-scoped login name, which beats the opaque {@code sub} of last resort.
+ * A user created from such a token carries a username this list gave it, which the
+ * configured field does not give. When the configured field finds nobody, the
+ * resolver looks under the names of this list for a user of the same provider that
+ * is bound to no login configuration yet, and adopts it, so that no account is
+ * duplicated. Nothing else should read it.
  * </p>
  */
 public final class OAuth2UsernameClaims {
 
 	/**
-	 * Claim names, in preference order, that can carry the identity's username.
-	 * {@code upn} and {@code cognito:username} cover Microsoft Entra and Cognito
-	 * access tokens respectively; {@code sub} is the always-present last resort.
+	 * Claim names, in the order they were preferred, that could carry the username of
+	 * a user created before users were bound to a login configuration. {@code upn}
+	 * and {@code cognito:username} covered Microsoft Entra and Cognito access tokens
+	 * respectively; {@code sub} was the always-present last resort.
 	 */
 	public static final List<String> USERNAME_CLAIMS = List.of("email", "preferred_username", "upn",
 			"cognito:username", "sub");
