@@ -65,7 +65,12 @@ public final class WebSearchConnectionCheck {
 			LOGGER.debug("The " + provider + " web search settings miss a value: " + e.getMessage());
 			status.getMessages().add(GUserMessage.errorMessage("Missing value", e.getMessage()));
 		} catch (Exception e) {
-			LOGGER.warn("The " + provider + " web search settings test failed", e);
+			// some providers take the key in the url, which the HTTP errors quote: the
+			// log line and the message keep it masked, the stack trace only at DEBUG
+			LOGGER.warn("The " + provider + " web search settings test failed: " + masked(describe(e)));
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("The " + provider + " web search settings test failure", e);
+			}
 			status.getMessages().add(failure(provider, e, refusedHint));
 		}
 		return status;
@@ -114,7 +119,20 @@ public final class WebSearchConnectionCheck {
 			return GUserMessage.errorMessage("Cannot reach " + provider,
 					"The Gebo.ai server cannot reach " + provider + ": check the address and the network");
 		}
-		return GUserMessage.errorMessage("Cannot test " + provider, String.valueOf(rootCause(error).getMessage()));
+		return GUserMessage.errorMessage("Cannot test " + provider, masked(describe(rootCause(error))));
+	}
+
+	/** The url query parameters that carry a key, as some providers take it (api_key=..., key=...) */
+	private static final java.util.regex.Pattern KEY_PARAMETER = java.util.regex.Pattern
+			.compile("(?i)([?&](?:api_key|apikey|key|token|access_token)=)[^&\\s\"']+");
+
+	/** The text with the value of every key-carrying url parameter masked */
+	static String masked(String text) {
+		return text == null ? null : KEY_PARAMETER.matcher(text).replaceAll("$1***");
+	}
+
+	private static String describe(Throwable error) {
+		return error.getClass().getSimpleName() + (error.getMessage() != null ? ": " + error.getMessage() : "");
 	}
 
 	/**

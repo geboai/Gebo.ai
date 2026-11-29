@@ -101,4 +101,18 @@ class WebSearchConnectionCheckTest {
 		assertEquals("stored", saved.getResult());
 		assertEquals("Tavily connected", onlyMessage(saved).getSummary());
 	}
+
+	@Test
+	void aKeyInTheUrlIsNeverShown() {
+		assertEquals("https://serpapi.com/search.json?engine=google&q=x&api_key=***",
+				WebSearchConnectionCheck.masked("https://serpapi.com/search.json?engine=google&q=x&api_key=SECRET1"));
+		assertEquals("https://www.googleapis.com/customsearch/v1?key=***&cx=abc",
+				WebSearchConnectionCheck.masked("https://www.googleapis.com/customsearch/v1?key=SECRET2&cx=abc"));
+		OperationStatus<String> status = WebSearchConnectionCheck.check("SerpApi", null, () -> {
+			throw new GeboRestIntegrationException("Exception accessing => https://serpapi.com/search.json?api_key=SECRET3",
+					new IllegalStateException("https://serpapi.com/search.json?api_key=SECRET3 answered 302"));
+		}, HINT);
+		GUserMessage message = onlyMessage(status);
+		assertFalse(message.getDetail().contains("SECRET3"), message.getDetail());
+	}
 }
