@@ -4,6 +4,7 @@ import ai.gebo.monolithic.api.client.invoker.ApiClient;
 
 import ai.gebo.monolithic.api.client.model.ComponentSetupStatus;
 import ai.gebo.monolithic.api.client.model.GSerpapiSearchApiCredentials;
+import ai.gebo.monolithic.api.client.model.OperationStatusGSerpapiSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.SerpapiSearchConfig;
 
 import java.util.ArrayList;
@@ -24,7 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-22T12:47:04.961577598+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
 
 public class SerpapiSearchConfigurationControllerApi {
     private ApiClient apiClient;
@@ -92,10 +93,10 @@ public class SerpapiSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GSerpapiSearchApiCredentials
+     * @return OperationStatusGSerpapiSearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GSerpapiSearchApiCredentials fastInsertSerpapiSearchApiCredentials(SerpapiSearchConfig body) throws RestClientException {
+    public OperationStatusGSerpapiSearchApiCredentials fastInsertSerpapiSearchApiCredentials(SerpapiSearchConfig body) throws RestClientException {
         return fastInsertSerpapiSearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -104,10 +105,10 @@ public class SerpapiSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GSerpapiSearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGSerpapiSearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GSerpapiSearchApiCredentials> fastInsertSerpapiSearchApiCredentialsWithHttpInfo(SerpapiSearchConfig body) throws RestClientException {
+    public ResponseEntity<OperationStatusGSerpapiSearchApiCredentials> fastInsertSerpapiSearchApiCredentialsWithHttpInfo(SerpapiSearchConfig body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -130,7 +131,7 @@ public class SerpapiSearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GSerpapiSearchApiCredentials> returnType = new ParameterizedTypeReference<GSerpapiSearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGSerpapiSearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGSerpapiSearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
@@ -214,10 +215,10 @@ public class SerpapiSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GSerpapiSearchApiCredentials
+     * @return OperationStatusGSerpapiSearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GSerpapiSearchApiCredentials insertGSerpapiSearchApiCredentials(GSerpapiSearchApiCredentials body) throws RestClientException {
+    public OperationStatusGSerpapiSearchApiCredentials insertGSerpapiSearchApiCredentials(GSerpapiSearchApiCredentials body) throws RestClientException {
         return insertGSerpapiSearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -226,10 +227,10 @@ public class SerpapiSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GSerpapiSearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGSerpapiSearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GSerpapiSearchApiCredentials> insertGSerpapiSearchApiCredentialsWithHttpInfo(GSerpapiSearchApiCredentials body) throws RestClientException {
+    public ResponseEntity<OperationStatusGSerpapiSearchApiCredentials> insertGSerpapiSearchApiCredentialsWithHttpInfo(GSerpapiSearchApiCredentials body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -252,7 +253,7 @@ public class SerpapiSearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GSerpapiSearchApiCredentials> returnType = new ParameterizedTypeReference<GSerpapiSearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGSerpapiSearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGSerpapiSearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
@@ -305,10 +306,10 @@ public class SerpapiSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GSerpapiSearchApiCredentials
+     * @return OperationStatusGSerpapiSearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GSerpapiSearchApiCredentials updateGSerpapiSearchApiCredentials(GSerpapiSearchApiCredentials body) throws RestClientException {
+    public OperationStatusGSerpapiSearchApiCredentials updateGSerpapiSearchApiCredentials(GSerpapiSearchApiCredentials body) throws RestClientException {
         return updateGSerpapiSearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -317,10 +318,10 @@ public class SerpapiSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GSerpapiSearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGSerpapiSearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GSerpapiSearchApiCredentials> updateGSerpapiSearchApiCredentialsWithHttpInfo(GSerpapiSearchApiCredentials body) throws RestClientException {
+    public ResponseEntity<OperationStatusGSerpapiSearchApiCredentials> updateGSerpapiSearchApiCredentialsWithHttpInfo(GSerpapiSearchApiCredentials body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -343,7 +344,7 @@ public class SerpapiSearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GSerpapiSearchApiCredentials> returnType = new ParameterizedTypeReference<GSerpapiSearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGSerpapiSearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGSerpapiSearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
 }

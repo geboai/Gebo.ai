@@ -9,12 +9,12 @@
  * https://github.com/swagger-api/swagger-codegen.git
  * Do not edit the class manually.
  */
-import { GUserMessage } from './gUserMessage';
 import { GGoogleSearchApiCredentials } from './gGoogleSearchApiCredentials';
+import { GUserMessage } from './gUserMessage';
 
 export interface OperationStatusGGoogleSearchApiCredentials { 
     result?: GGoogleSearchApiCredentials;
     messages?: Array<GUserMessage>;
-    hasWarnMessages?: boolean;
     hasErrorMessages?: boolean;
+    hasWarnMessages?: boolean;
 }

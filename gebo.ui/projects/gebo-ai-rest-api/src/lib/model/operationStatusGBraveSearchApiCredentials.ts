@@ -9,12 +9,12 @@
  * https://github.com/swagger-api/swagger-codegen.git
  * Do not edit the class manually.
  */
-import { GUserMessage } from './gUserMessage';
 import { GBraveSearchApiCredentials } from './gBraveSearchApiCredentials';
+import { GUserMessage } from './gUserMessage';
 
 export interface OperationStatusGBraveSearchApiCredentials { 
     result?: GBraveSearchApiCredentials;
     messages?: Array<GUserMessage>;
-    hasWarnMessages?: boolean;
     hasErrorMessages?: boolean;
+    hasWarnMessages?: boolean;
 }

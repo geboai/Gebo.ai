@@ -19,8 +19,8 @@ import { Observable }                                        from 'rxjs';
 
 import { ComponentSetupStatus } from '../model/componentSetupStatus';
 import { GGoogleSearchApiCredentials } from '../model/gGoogleSearchApiCredentials';
-import { OperationStatusGGoogleSearchApiCredentials } from '../model/operationStatusGGoogleSearchApiCredentials';
 import { GoogleSearchConfig } from '../model/googleSearchConfig';
+import { OperationStatusGGoogleSearchApiCredentials } from '../model/operationStatusGGoogleSearchApiCredentials';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
 import { Configuration }                                     from '../configuration';

@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ConfluenceResultsExtractionData
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-22T12:47:04.961577598+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
 
 public class ConfluenceResultsExtractionData {
   @JsonProperty("extractedRelevantContent")
