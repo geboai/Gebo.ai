@@ -3,7 +3,9 @@
 How a person who signs in through an OAuth2 provider is matched to a Gebo.ai user, and what
 that changes in Gebo.ai (community), Gebo.ai Pro and Gebo.ai Enterprise.
 
-- **Status:** plan, nothing implemented.
+- **Status:** the community part (sections 3, 4 and 5) is implemented on this branch; Pro and
+  Enterprise (section 6) are not started. What was built differently from the plan is in
+  [section 12](#12-as-built-in-the-community-repository).
 - **Grounded on:** `develop` of the three repositories on 2026-11-29, all at version
   `1.0.7.0-SNAPSHOT`: Gebo.ai `8ed19724a`, Gebo.ai.pro `661d75b`, Enterprise.gebo.ai `9384708`.
 - **Every decision is taken.** The last one is in [section 10](#10-people-who-are-not-in-gebo-yet).
@@ -438,3 +440,46 @@ Not part of this plan:
 - The admin OAuth2 read returns the client secret value (`OAuth2AdminController.toModifiableData`).
 - The shipped `application.yml` uses `configurationTypes`, which is ignored.
 - OAuth2 scopes cannot be edited in the form. This plan does not need them.
+
+## 12. As built in the community repository
+
+What the implementation settled where the plan left a choice, and what it found.
+
+- **A configuration that is not a login configuration signs nobody in.** The resolver refuses
+  one whose purpose is not `AUTHENTICATION`. The example in the shipped `application.yml`
+  spells the purpose `configurationTypes`, which is ignored, so that example stays inert.
+- **One place creates a user from a token.** The second creation branch of the JWT converter is
+  gone: every token goes through the provisioner, with its policy check and its throttle.
+- **Under the trusting policy a provider identity no longer signs in as a user of another
+  provider with the same name**, a local account for instance. The plan's check 5 applies on
+  every path.
+- **The lookup at the provider** runs for a token that carries the permanent id, under
+  `TRUST_EVERY_OAUTH_IDENTITY`, and discards an answer about another identity.
+- **Users with no configuration yet lock login configurations only**, so old single sign-on
+  users do not block deleting an integration configuration of the same provider.
+- **A single sign-on user is inserted without a password.** The server refused an empty one for
+  every provider while the form asks for one only for a local user; it now writes a random one
+  nobody knows for a user that signs in elsewhere.
+- **The current user answers its e-mail** (`ActualUserController/me`), for the profile page.
+- **A refusal reaches the screen as a generic error.** These administration controllers answer
+  a refusal without its reason; the forms therefore prevent the refusable cases themselves:
+  required fields, read-only controls with the reason, a disabled Delete.
+- **The microservices do not cache the new lookups**: the resolver decides on what they answer.
+- **Verified:** unit tests of every module touched; the application started from this branch;
+  the screens driven in a browser; `integration-tests/oauth2-integration-tests` against a real
+  Keycloak (both modes, first contact by token, a rename at the provider, a token completed by
+  the user-info endpoint, the invitation policy, the guards).
+- **Not done here:** the generated clients of the microservices and
+  `docs/MICROSERVICES-CONTROLLERS.md` still describe heimdall's API before this change. The
+  other language files (all but English and Italian) keep the old login label.
+
+Found on the way and left as they are:
+
+- A user created by a token in the first seconds after the start can fail on a MongoDB lock:
+  the declared indexes are created after the application is ready, and a transactional write
+  that meets their creation on its collection is refused (`MongoDeclaredIndexes`,
+  `AclAliasesDaoImpl.addAcl`).
+- On a service that does not own the users, `RestUsersAdminService.findUserByQbe` cannot read
+  its answer, a `+` in a username is sent unencoded by `findUserByUsername`, and the lookup
+  cache of `RestSecurityDirectory` never hits during authentication.
+- The Java REST client has never contained the Redmine, OpenProject and Zammad APIs.
