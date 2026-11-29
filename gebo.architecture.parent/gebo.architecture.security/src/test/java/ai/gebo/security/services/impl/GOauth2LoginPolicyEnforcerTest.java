@@ -15,6 +15,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -314,17 +315,28 @@ class GOauth2LoginPolicyEnforcerTest {
         assertThat(data.getValue().getConfig().getRuntimeConfiguration()).isSameAs(runtime);
     }
 
-    /** Every accepted login records what it learned, after the handler ran. */
+    /**
+     * An accepted login of a user that exists records what it learned BEFORE the
+     * handler runs, and hands the handler the user as stored then: a handler saves
+     * the user it syncs, and one stored before users were bound to a configuration
+     * could not be saved without it.
+     */
     @Test
-    void anAcceptedLoginRecordsItsConfigurationPermanentIdAndEmail() {
+    void anAcceptedLoginRecordsItsConfigurationPermanentIdAndEmailBeforeTheHandler() {
         securityConfig.setLoginPolicy(GeboLoginPolicy.REQUIRE_INVITATION);
         when(users.findUserByUsername(EMAIL)).thenReturn(userOf(AuthProvider.keycloak));
+        EditableUser stored = userOf(AuthProvider.keycloak);
+        stored.setOauth2RegistrationId(REGISTRATION);
+        when(users.recordOauth2Identity(IDENTITY)).thenReturn(stored);
 
         enforcer.enforce(REGISTRATION, identity);
 
         InOrder order = inOrder(sync, users);
-        order.verify(sync).syncUser(any(Oauth2SyncUsersData.class));
         order.verify(users).recordOauth2Identity(IDENTITY);
+        ArgumentCaptor<Oauth2SyncUsersData> data = ArgumentCaptor.forClass(Oauth2SyncUsersData.class);
+        order.verify(sync).syncUser(data.capture());
+        assertThat(data.getValue().getUser()).isSameAs(stored);
+        verify(users, times(1)).recordOauth2Identity(IDENTITY);
     }
 
     @Test

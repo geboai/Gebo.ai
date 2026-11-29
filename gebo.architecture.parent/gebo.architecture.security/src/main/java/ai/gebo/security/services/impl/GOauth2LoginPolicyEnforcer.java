@@ -210,9 +210,11 @@ public class GOauth2LoginPolicyEnforcer {
 		case TRUST_EVERY_OAUTH_IDENTITY: {
 			refuseIfDisabled(event, user, username);
 			try {
-				service.createOrSyncUser(data);
-				// After the handler: a new user is there to write on, whichever handler made it.
-				userService.recordOauth2Identity(resolution.getIdentity());
+				service.createOrSyncUser(recordedOnAnExistingUser(data));
+				// A new user is there to write on only after the handler, whichever handler
+				// made it. On one that existed it was recorded before the handler.
+				if (user == null)
+					userService.recordOauth2Identity(resolution.getIdentity());
 			} catch (RuntimeException e) {
 				event.getDetails().put("error", e.getMessage());
 				logProvisioningEvent(event, action, username, SecurityAuditTaxonomy.Outcome.FAILURE);
@@ -237,8 +239,7 @@ public class GOauth2LoginPolicyEnforcer {
 			// more telling reason to record, disabled or not
 			refuseIfDisabled(event, user, username);
 			try {
-				service.syncUser(data);
-				userService.recordOauth2Identity(resolution.getIdentity());
+				service.syncUser(recordedOnAnExistingUser(data));
 			} catch (RuntimeException e) {
 				event.getDetails().put("error", e.getMessage());
 				logProvisioningEvent(event, SecurityAuditTaxonomy.Action.OAUTH2_IDENTITY_SYNC, username,
@@ -249,6 +250,27 @@ public class GOauth2LoginPolicyEnforcer {
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
 		}
 		}
+	}
+
+	/**
+	 * What a handler is given to work on. For a user that exists, what this sign-in
+	 * learned is recorded first, and the handler gets the user as it is stored then.
+	 *
+	 * <p>
+	 * A handler saves the user it syncs, and a user of an OAuth2 provider is not saved
+	 * without its login configuration: one stored before users were bound to a
+	 * configuration would fail its first sign-in in the handler, before the record
+	 * that followed the handler could bind it. A new user has nothing to record on
+	 * yet: the handler creates it from the identity, and the caller records after
+	 * the handler, which covers a handler that creates it otherwise.
+	 * </p>
+	 */
+	private Oauth2SyncUsersData recordedOnAnExistingUser(Oauth2SyncUsersData data) {
+		if (data.getUser() == null)
+			return data;
+		EditableUser stored = userService.recordOauth2Identity(data.getIdentity());
+		return new Oauth2SyncUsersData(stored != null ? stored : data.getUser(), data.getOauth2User(),
+				data.getConfig(), data.getIdentity());
 	}
 
 	/**

@@ -23,6 +23,7 @@ import org.springframework.web.client.RestClientResponseException;
 
 import ai.gebo.security.config.GeboSecurityConfig;
 import ai.gebo.security.model.GeboLoginPolicy;
+import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.Oauth2SyncUsersData;
 import ai.gebo.security.model.oauth2.Oauth2ClientRegistration;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
@@ -298,12 +299,21 @@ public class GOauth2ResourceServerUserProvisioner {
 			// A custom handler writes without going through the audited
 			// IGUsersAdminService path, so record which one ran.
 			event.getDetails().put("syncHandler", handler.getClass().getName());
+			boolean existed = data.getUser() != null;
+			if (existed) {
+				// A user that exists: what the token tells is recorded before the handler,
+				// which saves the user it syncs - and a user of an OAuth2 provider is not
+				// saved without its login configuration. The handler gets it as stored.
+				EditableUser stored = usersAdminService.recordOauth2Identity(resolution.getIdentity());
+				data = new Oauth2SyncUsersData(stored != null ? stored : data.getUser(), oauth2User, config,
+						resolution.getIdentity());
+			}
 			handler.createOrSyncUser(data);
-			// After the handler, whichever it was: the user carries its configuration and
-			// its permanent id, which is how the retry of this request, and every later
-			// request of this token, find it. It writes nothing when the user already
-			// carries them.
-			usersAdminService.recordOauth2Identity(resolution.getIdentity());
+			// A new user is there to write on only after the handler, whichever it was. The
+			// user then carries its configuration and its permanent id, which is how the
+			// retry of this request, and every later request of this token, find it.
+			if (!existed)
+				usersAdminService.recordOauth2Identity(resolution.getIdentity());
 			logProvisioningEvent(event, username, SecurityAuditTaxonomy.Outcome.SUCCESS);
 			return true;
 		} catch (RuntimeException e) {
