@@ -11,11 +11,13 @@ package ai.gebo.architecture.persistence.config;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ListableBeanFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -37,11 +39,23 @@ import org.springframework.util.ClassUtils;
 
 /**
  * Creates in MongoDB the indexes the documents of the platform declare (@Indexed,
- * @HashIndexed, @TextIndexed, @CompoundIndex...), as Spring Data resolves them, once
- * the application is ready and on a thread of its own: the large collections are
- * indexed without holding the start. The documents are the types annotated
- * {@code @Document} and the domain types of the MongoDB repositories, which may have
- * no annotation.
+ * @HashIndexed, @TextIndexed, @CompoundIndex...), as Spring Data resolves them. The
+ * documents are the types annotated {@code @Document} and the domain types of the
+ * MongoDB repositories, which may have no annotation.
+ * <p>
+ * The creation runs in two rounds:
+ * <ul>
+ * <li>once every singleton is made, before the application starts its web server,
+ * listeners and timers, the documents whose collection does not exist yet or is
+ * empty: creating them is quick, and nothing writes at the same time. An index (or
+ * a collection) created while a transaction writes to the same collection makes
+ * MongoDB refuse that write ("WriteConflict, catalog changes"), so on a new
+ * database the collections are all ready before the first transaction;</li>
+ * <li>once the application is ready, on a thread of its own, the documents whose
+ * collection already holds data: an index missing there may take long to build,
+ * and the start is not held for it. On a database already indexed this finds every
+ * index there and changes nothing.</li>
+ * </ul>
  * <p>
  * Each index is created on its own. A hashed index an embedded type brings onto a path
  * through a list is never created: MongoDB hashes no array. One MongoDB refuses (an
@@ -52,7 +66,7 @@ import org.springframework.util.ClassUtils;
  */
 @Component
 @ConditionalOnProperty(prefix = "ai.gebo.mongodb", name = "enabled", havingValue = "true")
-public class MongoDeclaredIndexes {
+public class MongoDeclaredIndexes implements SmartInitializingSingleton {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MongoDeclaredIndexes.class);
 	/** The package the documents of the platform, and of the applications built on it, are in. */
 	static final String DOCUMENTS_PACKAGE = "ai.gebo";
@@ -71,15 +85,46 @@ public class MongoDeclaredIndexes {
 	public record Outcome(int types, int indexes, int refused) {
 	}
 
-	@EventListener(ApplicationReadyEvent.class)
-	public void onApplicationReady() {
+	/**
+	 * First round, before the application starts: the documents whose collection is
+	 * missing or empty.
+	 */
+	@Override
+	public void afterSingletonsInstantiated() {
 		if (!config.isAutoIndexCreation()) {
 			LOGGER.info("The indexes the MongoDB documents declare are not created (ai.gebo.mongodb.autoIndexCreation: false)");
 			return;
 		}
+		try {
+			final MongoTemplate template = mongo.getIfAvailable();
+			if (template == null) {
+				LOGGER.warn("No MongoDB template: the indexes the documents declare are not created");
+				return;
+			}
+			LOGGER.debug("Creating, before the start, the indexes of the documents whose collection is missing or empty");
+			createAll(type -> !holdsData(template, type), "before the start, missing or empty collections");
+		} catch (RuntimeException e) {
+			LOGGER.error("The indexes the MongoDB documents declare cannot be created before the start", e);
+		}
+	}
+
+	/**
+	 * Second round, once the application is ready and on a thread of its own: the
+	 * documents whose collection holds data.
+	 */
+	@EventListener(ApplicationReadyEvent.class)
+	public void onApplicationReady() {
+		if (!config.isAutoIndexCreation()) {
+			return;
+		}
 		final Thread thread = new Thread(() -> {
 			try {
-				createAll();
+				final MongoTemplate template = mongo.getIfAvailable();
+				if (template == null) {
+					return;
+				}
+				LOGGER.debug("Creating, in the background, the indexes of the documents whose collection holds data");
+				createAll(type -> holdsData(template, type), "in the background, collections holding data");
 			} catch (RuntimeException e) {
 				LOGGER.error("The indexes the MongoDB documents declare cannot be created", e);
 			}
@@ -88,8 +133,38 @@ public class MongoDeclaredIndexes {
 		thread.start();
 	}
 
-	/** Creates the indexes the documents declare, each on its own. */
+	/**
+	 * Whether the collection of the document type exists and holds at least one
+	 * document. When it cannot be told, the collection is taken as holding data, so
+	 * its indexes are left to the background round.
+	 */
+	static boolean holdsData(MongoTemplate template, Class<?> type) {
+		try {
+			final String collection = template.getCollectionName(type);
+			final boolean holdsData = template.collectionExists(collection)
+					&& template.getCollection(collection).estimatedDocumentCount() > 0;
+			if (LOGGER.isTraceEnabled()) {
+				LOGGER.trace("Collection " + collection + " of " + type.getName()
+						+ (holdsData ? " holds data" : " is missing or empty"));
+			}
+			return holdsData;
+		} catch (RuntimeException e) {
+			LOGGER.debug("Cannot tell whether the collection of " + type.getName()
+					+ " holds data, its indexes are created in the background: " + e.getMessage());
+			return true;
+		}
+	}
+
+	/** Creates the indexes every document declares, each on its own. */
 	public Outcome createAll() {
+		return createAll(type -> true, "all the documents");
+	}
+
+	/**
+	 * Creates the indexes the documents the filter accepts declare, each on its own;
+	 * the round names them in the log.
+	 */
+	public Outcome createAll(Predicate<Class<?>> documents, String round) {
 		final MongoTemplate template = mongo.getIfAvailable();
 		if (template == null) {
 			LOGGER.warn("No MongoDB template: the indexes the documents declare are not created");
@@ -104,6 +179,12 @@ public class MongoDeclaredIndexes {
 		int refused = 0;
 		int skipped = 0;
 		for (Class<?> type : documentTypes(mappingContext)) {
+			if (!documents.test(type)) {
+				continue;
+			}
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Creating the indexes " + type.getName() + " declares (" + round + ")");
+			}
 			final Iterable<? extends IndexDefinition> declared;
 			try {
 				declared = resolver.resolveIndexFor(type);
@@ -136,7 +217,7 @@ public class MongoDeclaredIndexes {
 			}
 		}
 		final Outcome outcome = new Outcome(types, indexes, refused);
-		LOGGER.info("Indexes the MongoDB documents declare: " + indexes + " created or already there, " + refused
+		LOGGER.info("Indexes the MongoDB documents declare (" + round + "): " + indexes + " created or already there, " + refused
 				+ " refused, " + skipped + " hashed through a list left out, of " + types + " document type(s), in "
 				+ (System.currentTimeMillis() - start) + " ms");
 		return outcome;
