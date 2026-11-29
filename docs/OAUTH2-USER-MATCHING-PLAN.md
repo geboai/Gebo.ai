@@ -299,8 +299,9 @@ Groups and the public marker keep needing mappings in every system.
 - **The SSO binding has no screen.** `gebo-enterprise-ai-admin-ui` holds only content robots and
   databases: there is no screen for the content-system records, their binding or their
   principal mappings. After this plan the binding (the login configuration and the compared
-  field) can be set through the REST API, `application.yml` and the fast setup only. A screen
-  belongs to the mapping screens design, which is a separate item.
+  field) can be set through the REST API, `application.yml` and the fast setup only.
+- **Decision:** the screen comes from the mapping screens design, a separate item that covers
+  the whole content-system record: binding, principal mappings and ACL import settings.
 
 ### 6.6 Other repositories that use the community UI libraries
 
