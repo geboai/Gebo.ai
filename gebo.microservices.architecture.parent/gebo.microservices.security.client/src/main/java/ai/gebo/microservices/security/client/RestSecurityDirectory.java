@@ -85,10 +85,23 @@ import ai.gebo.security.services.SecurityAuditTaxonomy;
  * caller just supplied, not a fact about the user.
  * </p>
  *
+ * <p>
+ * <b>The lookups of the OAuth2 user matching are not cached either</b>, in either layer:
+ * {@code findUserByOauth2Subject}, {@code findUsersByEmail},
+ * {@code countUsersOfOauth2Configuration}. The count is what a guard decides on (may
+ * this configuration be deleted, may its matching change): answered from a cache, a
+ * configuration that just got its first user could still be deleted. The other two say
+ * who carries a permanent id or an e-mail, which every first sign-in changes through
+ * {@code IGUsersAdminService.recordOauth2Identity} - a write that does not go through
+ * this client, so nothing here could drop the entry it made stale - and what is decided
+ * on them is which account a person is: a caller that can live with an older answer
+ * keeps it for as long as it knows it can.
+ * </p>
+ *
  * <h2>Auditing</h2>
  * <p>
  * Only {@code createUserIfNotExists} is audited - the one method here that <b>writes</b>.
- * It is the OAuth2 auto-provisioning hop: on a service that does not own the user
+ * It is the automatic onboarding hop: on a service that does not own the user
  * store, a caller that admits an unknown identity asks for its user here, and the write
  * itself then happens on heimdall. The event recorded here
  * is this service's own "I asked heimdall to admit this identity", which heimdall cannot
@@ -179,10 +192,6 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 
 	@Override
 	public UserInfos createUserIfNotExists(Oauth2UserIdentity identity) {
-		// The cluster endpoint still takes the username and the provider alone: the
-		// microservices step makes it carry the login configuration, the permanent id
-		// and the e-mail of the identity. Until then the service that owns the user
-		// store refuses the user of an OAuth2 provider that comes without them.
 		String username = identity.getUsername();
 		AuthProvider authProvider = identity.getProvider();
 		// A write, so - per GeboTtlCache's own documented convention - clear L2 after it,
@@ -192,9 +201,11 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 		// clearing L1 that retry would replay the request-scoped negative result cached
 		// by the first call instead of actually asking again.
 		clearCachedLookup(username);
-		Map<String, Object> request = new LinkedHashMap<>();
-		request.put("username", username);
-		request.put("authProvider", authProvider);
+		// The whole identity the sign-in resolved: the service that owns the user store
+		// creates the user with its login configuration, permanent id and e-mail, and
+		// refuses the user of an OAuth2 provider that comes without a login
+		// configuration.
+		Map<String, Object> request = identityBody(identity);
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.setEventType(SecurityAuditTaxonomy.EventType.USER_ADMINISTRATION);
 		event.setCategory(SecurityAuditTaxonomy.Category.USER_ADMINISTRATION);
@@ -205,6 +216,8 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 		event.getDetails().put("remote", true);
 		event.getDetails().put("securityMicroserviceId", microserviceId);
 		event.getDetails().put("authProvider", String.valueOf(authProvider));
+		// The login configuration, never the permanent id: that one is not for the logs.
+		event.getDetails().put("oauth2RegistrationId", identity.getOauth2RegistrationId());
 		try {
 			UserInfos created = call("createUserIfNotExists",
 					() -> webClient.post().uri(uri("createUserIfNotExists")).headers(this::applyCallerToken)
@@ -327,25 +340,62 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 				.queryParam(paramName, paramValue).build().encode().toUri();
 	}
 
-	// The three lookups of the OAuth2 user matching. The service that owns the user
-	// store answers them from its own directory; here they wait for the cluster
-	// endpoints that carry them.
+	// The three lookups of the OAuth2 user matching, answered by the service that owns
+	// the user store. Their arguments travel in a body, not in the url: the provider's
+	// permanent id is kept out of what an access log writes, and the '+' of an e-mail
+	// does not survive a query string. None of them is cached: see the class comment.
 	@Override
 	public UserInfos findUserByOauth2Subject(String oauth2RegistrationId, String oauth2Subject) {
-		throw new UnsupportedOperationException(
-				"findUserByOauth2Subject on the remote security directory is added by the microservices step");
+		Map<String, Object> request = new LinkedHashMap<>();
+		request.put("oauth2RegistrationId", oauth2RegistrationId);
+		request.put("oauth2Subject", oauth2Subject);
+		// More than one user carrying the id is an error on heimdall, and so one here:
+		// the IllegalStateException the interface asks for.
+		return call("findUserByOauth2Subject",
+				() -> webClient.post().uri(uri("findUserByOauth2Subject")).headers(this::applyCallerToken)
+						.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)
+						.bodyValue(request).retrieve().bodyToMono(UserInfosImpl.class).block());
 	}
 
 	@Override
 	public List<UserInfos> findUsersByEmail(String email, String oauth2RegistrationId) {
-		throw new UnsupportedOperationException(
-				"findUsersByEmail on the remote security directory is added by the microservices step");
+		Map<String, Object> request = new LinkedHashMap<>();
+		request.put("email", email);
+		request.put("oauth2RegistrationId", oauth2RegistrationId);
+		UserInfosImpl[] users = call("findUsersByEmail",
+				() -> webClient.post().uri(uri("findUsersByEmail")).headers(this::applyCallerToken)
+						.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)
+						.bodyValue(request).retrieve().bodyToMono(UserInfosImpl[].class).block());
+		return users == null ? List.of() : List.of(users);
 	}
 
 	@Override
 	public long countUsersOfOauth2Configuration(String oauth2RegistrationId, AuthProvider provider) {
-		throw new UnsupportedOperationException(
-				"countUsersOfOauth2Configuration on the remote security directory is added by the microservices step");
+		Map<String, Object> request = new LinkedHashMap<>();
+		request.put("oauth2RegistrationId", oauth2RegistrationId);
+		request.put("provider", provider);
+		Long count = call("countUsersOfOauth2Configuration",
+				() -> webClient.post().uri(uri("countUsersOfOauth2Configuration")).headers(this::applyCallerToken)
+						.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)
+						.bodyValue(request).retrieve().bodyToMono(Long.class).block());
+		if (count == null) {
+			// No answer is not "no users": the guards that ask let a configuration be
+			// deleted on 0.
+			throw new IllegalStateException(
+					"Security directory call 'countUsersOfOauth2Configuration' failed: no answer");
+		}
+		return count;
+	}
+
+	/** An identity as the cluster endpoints take it: every field the sign-in resolved. */
+	private static Map<String, Object> identityBody(Oauth2UserIdentity identity) {
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("username", identity.getUsername());
+		body.put("authProvider", identity.getProvider());
+		body.put("oauth2RegistrationId", identity.getOauth2RegistrationId());
+		body.put("oauth2Subject", identity.getOauth2Subject());
+		body.put("email", identity.getEmail());
+		return body;
 	}
 
 	private String baseUrl() {

@@ -60,6 +60,21 @@ import ai.gebo.security.services.SecurityAuditTaxonomy;
  * </p>
  *
  * <p>
+ * <b>One lookup here is not on a cold path</b>, and is left uncached all the same:
+ * {@code findUserByOauth2Subject} (or, for a token without a permanent id,
+ * {@code findUserByUsername}) is asked by {@code Oauth2UserResolver} for every request
+ * that presents a provider's token to this service. It runs while the request is
+ * being authenticated, when no credential is bound to the thread yet: a key made as
+ * {@code RestSecurityDirectory} makes its own would be the system identity's token,
+ * minted anew for every call, and would never be found again. A key made of the
+ * configuration and the permanent id would be, but it would hold what the resolver
+ * decides on - the provider, the login configuration and the permanent id a user
+ * carries - past the moment an administrator changes them, and nothing written through
+ * another service could drop it. So the answer is always heimdall's own, at the price
+ * of one call per such request.
+ * </p>
+ *
+ * <p>
  * <b>Auditing</b>: every mutating call is audited here, on <i>this</i> service's own
  * security-log, as the caller's "I asked heimdall to do this" event - the network hop
  * that heimdall's own events (cluster controller, and the local
@@ -303,10 +318,6 @@ public class RestUsersAdminService implements IGUsersAdminService {
 
 	@Override
 	public void createUserIfNotExists(Oauth2UserIdentity identity) {
-		// The cluster endpoint still takes the username and the provider alone: the
-		// microservices step makes it carry the login configuration, the permanent id
-		// and the e-mail of the identity. Until then the service that owns the user
-		// store refuses the user of an OAuth2 provider that comes without them.
 		String email = identity.getUsername();
 		AuthProvider authProvider = identity.getProvider();
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
@@ -314,13 +325,17 @@ public class RestUsersAdminService implements IGUsersAdminService {
 		event.setCategory(SecurityAuditTaxonomy.Category.USER_ADMINISTRATION);
 		event.setAction(SecurityAuditTaxonomy.Action.USER_AUTO_PROVISION);
 		event.setResourceId(email);
-		Map<String, Object> body = new LinkedHashMap<>();
-		body.put("username", email);
-		body.put("authProvider", authProvider);
+		// The whole identity the sign-in resolved: the service that owns the user store
+		// creates the user with its login configuration, permanent id and e-mail, and
+		// refuses the user of an OAuth2 provider that comes without a login
+		// configuration.
+		Map<String, Object> body = identityBody(identity);
 		event.setResourceType(RESOURCE_TYPE_USER);
 		event.getDetails().put("remote", true);
 		event.getDetails().put("securityMicroserviceId", microserviceId);
 		event.getDetails().put("authProvider", authProvider == null ? null : authProvider.toString());
+		// The login configuration, never the permanent id: that one is not for the logs.
+		event.getDetails().put("oauth2RegistrationId", identity.getOauth2RegistrationId());
 		try {
 			call("createUserIfNotExists",
 					() -> webClient.post().uri(uri("createUserIfNotExists")).headers(this::applyCallerToken)
@@ -350,32 +365,79 @@ public class RestUsersAdminService implements IGUsersAdminService {
 	}
 
 	// What a sign-in learned of a user, written by the service that owns the user
-	// store; here it waits for the cluster endpoint that carries it.
+	// store. A write, so audited here as every other: the callers ask only when the
+	// sign-in says something the user does not carry yet, not on every request.
 	@Override
 	public EditableUser recordOauth2Identity(Oauth2UserIdentity identity) {
-		throw new UnsupportedOperationException(
-				"recordOauth2Identity on the remote users admin service is added by the microservices step");
+		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
+		event.getDetails().put("authProvider",
+				identity.getProvider() == null ? null : identity.getProvider().toString());
+		// The login configuration, never the permanent id: that one is not for the logs.
+		event.getDetails().put("oauth2RegistrationId", identity.getOauth2RegistrationId());
+		Map<String, Object> body = identityBody(identity);
+		return auditedCall(event, SecurityAuditTaxonomy.Action.USER_OAUTH2_IDENTITY_RECORD, RESOURCE_TYPE_USER,
+				identity.getUsername(),
+				() -> call("recordOauth2Identity",
+						() -> webClient.post().uri(uri("recordOauth2Identity")).headers(this::applyCallerToken)
+								.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)
+								.bodyValue(body).retrieve().bodyToMono(EditableUser.class).block()));
 	}
 
-	// The three lookups of the OAuth2 user matching. The service that owns the user
-	// store answers them from its own service; here they wait for the cluster
-	// endpoints that carry them.
+	// The three lookups of the OAuth2 user matching, answered by the service that owns
+	// the user store. Their arguments travel in a body, not in the url: the provider's
+	// permanent id is kept out of what an access log writes, and the '+' of an e-mail
+	// does not survive a query string. None of them is cached: see the class comment.
 	@Override
 	public EditableUser findUserByOauth2Subject(String oauth2RegistrationId, String oauth2Subject) {
-		throw new UnsupportedOperationException(
-				"findUserByOauth2Subject on the remote users admin service is added by the microservices step");
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("oauth2RegistrationId", oauth2RegistrationId);
+		body.put("oauth2Subject", oauth2Subject);
+		// More than one user carrying the id is an error on heimdall, and so one here:
+		// the IllegalStateException the interface asks for.
+		return call("findUserByOauth2Subject",
+				() -> webClient.post().uri(uri("findUserByOauth2Subject")).headers(this::applyCallerToken)
+						.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON).bodyValue(body)
+						.retrieve().bodyToMono(EditableUser.class).block());
 	}
 
 	@Override
 	public List<EditableUser> findUsersByEmail(String email, String oauth2RegistrationId) {
-		throw new UnsupportedOperationException(
-				"findUsersByEmail on the remote users admin service is added by the microservices step");
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("email", email);
+		body.put("oauth2RegistrationId", oauth2RegistrationId);
+		EditableUser[] users = call("findUsersByEmail",
+				() -> webClient.post().uri(uri("findUsersByEmail")).headers(this::applyCallerToken)
+						.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON).bodyValue(body)
+						.retrieve().bodyToMono(EditableUser[].class).block());
+		return users == null ? List.of() : List.of(users);
 	}
 
 	@Override
 	public long countUsersOfOauth2Configuration(String oauth2RegistrationId, AuthProvider provider) {
-		throw new UnsupportedOperationException(
-				"countUsersOfOauth2Configuration on the remote users admin service is added by the microservices step");
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("oauth2RegistrationId", oauth2RegistrationId);
+		body.put("provider", provider);
+		Long count = call("countUsersOfOauth2Configuration",
+				() -> webClient.post().uri(uri("countUsersOfOauth2Configuration")).headers(this::applyCallerToken)
+						.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON).bodyValue(body)
+						.retrieve().bodyToMono(Long.class).block());
+		if (count == null) {
+			// No answer is not "no users": the guards that ask let a configuration be
+			// deleted on 0.
+			throw new IllegalStateException("Users admin call 'countUsersOfOauth2Configuration' failed: no answer");
+		}
+		return count;
+	}
+
+	/** An identity as the cluster endpoints take it: every field the sign-in resolved. */
+	private static Map<String, Object> identityBody(Oauth2UserIdentity identity) {
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("username", identity.getUsername());
+		body.put("authProvider", identity.getProvider());
+		body.put("oauth2RegistrationId", identity.getOauth2RegistrationId());
+		body.put("oauth2Subject", identity.getOauth2Subject());
+		body.put("email", identity.getEmail());
+		return body;
 	}
 
 	// --- Internals ----------------------------------------------------------
