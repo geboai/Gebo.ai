@@ -1,5 +1,5 @@
 import { Component, Injectable, ChangeDetectionStrategy } from "@angular/core";
-import { AuthProvidersControllerService, Oauth2ClientAuthorizativeInfo, Oauth2ModuleStatusControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { AuthProvidersControllerService, OAuth2AdminControllerService, Oauth2ClientAuthorizativeInfo, Oauth2LoginConfigurationInfo, Oauth2ModuleStatusControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRoutingService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
 import { map, Observable } from "rxjs";
 @Injectable({ providedIn: "root" })
@@ -30,8 +30,11 @@ export class Oauth2SetupEnabledService extends AbstractStatusService {
 })
 export class Oauth2WizardComponent extends BaseWizardSectionComponent {
     public providers: Oauth2ClientAuthorizativeInfo[] = [];
+    /** The login configurations by registration id: how each matches its users and how many it has. */
+    public loginConfigurations: { [registrationId: string]: Oauth2LoginConfigurationInfo } = {};
     constructor(setupWizardComunicationService: SetupWizardComunicationService,
         private oauth2ProvidersService: AuthProvidersControllerService,
+        private oauth2AdminService: OAuth2AdminControllerService,
         private geboUIActionRoutingService: GeboUIActionRoutingService) {
         super(setupWizardComunicationService);
     }
@@ -43,6 +46,13 @@ export class Oauth2WizardComponent extends BaseWizardSectionComponent {
             },
             complete: () => {
                 this.loading = false;
+            }
+        });
+        this.oauth2AdminService.getOauth2LoginConfigurations().subscribe({
+            next: (configurations) => {
+                const byId: { [registrationId: string]: Oauth2LoginConfigurationInfo } = {};
+                (configurations ?? []).forEach(x => byId[x.registrationId] = x);
+                this.loginConfigurations = byId;
             }
         });
     }

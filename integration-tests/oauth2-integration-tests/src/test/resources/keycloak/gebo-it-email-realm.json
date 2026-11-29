@@ -1,0 +1,72 @@
+{
+	"realm": "gebo-it-email",
+	"enabled": true,
+	"editUsernameAllowed": true,
+	"clients": [
+		{
+			"clientId": "gebo-ai",
+			"enabled": true,
+			"publicClient": false,
+			"secret": "gebo-it-only-client-secret",
+			"standardFlowEnabled": true,
+			"directAccessGrantsEnabled": false,
+			"redirectUris": [ "http://localhost/*" ]
+		},
+		{
+			"clientId": "gebo-it-client",
+			"enabled": true,
+			"publicClient": true,
+			"standardFlowEnabled": false,
+			"directAccessGrantsEnabled": true
+		},
+		{
+			"clientId": "gebo-it-mixed-case-email",
+			"enabled": true,
+			"publicClient": true,
+			"standardFlowEnabled": false,
+			"directAccessGrantsEnabled": true,
+			"defaultClientScopes": [ "basic", "profile", "roles", "web-origins", "acr" ],
+			"optionalClientScopes": [],
+			"protocolMappers": [
+				{
+					"name": "e-mail in mixed case",
+					"protocol": "openid-connect",
+					"protocolMapper": "oidc-hardcoded-claim-mapper",
+					"config": {
+						"claim.name": "email",
+						"claim.value": "Grace.Hopper@Example.ORG",
+						"jsonType.label": "String",
+						"access.token.claim": "true",
+						"id.token.claim": "true",
+						"userinfo.token.claim": "true"
+					}
+				}
+			]
+		},
+		{
+			"clientId": "gebo-it-email-in-userinfo-only",
+			"enabled": true,
+			"publicClient": true,
+			"standardFlowEnabled": false,
+			"directAccessGrantsEnabled": true,
+			"defaultClientScopes": [ "basic", "profile", "roles", "web-origins", "acr" ],
+			"optionalClientScopes": [],
+			"protocolMappers": [
+				{
+					"name": "e-mail in the user-info answer only",
+					"protocol": "openid-connect",
+					"protocolMapper": "oidc-usermodel-attribute-mapper",
+					"config": {
+						"user.attribute": "email",
+						"claim.name": "email",
+						"jsonType.label": "String",
+						"access.token.claim": "false",
+						"id.token.claim": "true",
+						"userinfo.token.claim": "true",
+						"introspection.token.claim": "false"
+					}
+				}
+			]
+		}
+	]
+}

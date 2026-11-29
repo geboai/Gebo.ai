@@ -79,6 +79,7 @@ public class UserController {
 				UserInfo userInfo = new UserInfo();
 				userInfo.setUsername(u.getUsername());
 				userInfo.setRoles(u.getRoles());
+				userInfo.setEmail(u.getEmail());
 				return userInfo;
 			} else {
 				throw new ResourceNotFoundException("User", "id", userName);

@@ -12,7 +12,9 @@ import ai.gebo.security.model.oauth2.Oauth2ClientAuthMethod;
 import ai.gebo.security.model.oauth2.Oauth2ClientAuthorizativeInfo;
 import ai.gebo.security.model.oauth2.Oauth2ClientRegistration;
 import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
+import ai.gebo.security.model.oauth2.Oauth2LoginConfigurationInfo;
 import ai.gebo.security.model.oauth2.Oauth2ProviderConfig;
+import ai.gebo.security.model.oauth2.Oauth2UserMatching;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -38,13 +40,15 @@ public interface IGOauth2ConfigurationService {
 	 * @param authGrantType
 	 * @param configurationType
 	 * @param description
+	 * @param userMatching how the users of a login configuration are matched; null
+	 *                     means by e-mail. Kept only for a login configuration
 	 * @return
 	 * @throws GeboOauth2Exception 
 	 */
 	public String insertOauth2Configuration(AuthProvider authProvider, GeboOauth2SecretContent oauth2ClientContent,
 			Oauth2ClientAuthMethod authClientMethod, Oauth2AuthorizationGrantType authGrantType,
-			Oauth2ConfigurationType configurationType, String description, List<String> resourceServerAudiences)
-			throws GeboOauth2Exception;
+			Oauth2ConfigurationType configurationType, String description, List<String> resourceServerAudiences,
+			Oauth2UserMatching userMatching) throws GeboOauth2Exception;
 
 	/**
 	 * Store OAuth2 configuration with specified parameters, using a specific
@@ -56,19 +60,25 @@ public interface IGOauth2ConfigurationService {
 	 * @param authGrantType         the authorization grant type
 	 * @param configurationType     the list of configuration types
 	 * @param description           TODO
+	 * @param userMatching          how the users of a login configuration are
+	 *                              matched; null means by e-mail. Kept only for a
+	 *                              login configuration
 	 * @return the ID of the stored configuration
 	 * @throws GeboOauth2Exception if storage fails
 	 */
 	public String insertOauth2Configuration(@NotNull @Valid Oauth2ProviderConfig providerConfiguration,
 			@NotNull @Valid GeboOauth2SecretContent oauth2ClientContent, Oauth2ClientAuthMethod authClientMethod,
 			Oauth2AuthorizationGrantType authGrantType, @NotNull @NotEmpty Oauth2ConfigurationType configurationType,
-			String description, List<String> resourceServerAudiences) throws GeboOauth2Exception;
+			String description, List<String> resourceServerAudiences, Oauth2UserMatching userMatching)
+			throws GeboOauth2Exception;
 
 	/**
-	 * Delete the OAuth2 configuration by its ID.
+	 * Delete the OAuth2 configuration by its ID. A configuration that has users
+	 * ({@link #countUsersOfOauth2Configuration(String)}) is not deleted: they could
+	 * not sign in any more.
 	 * 
 	 * @param id the ID of the configuration to be deleted
-	 * @throws GeboOauth2Exception if the deletion fails
+	 * @throws GeboOauth2Exception if the deletion fails, or the configuration has users
 	 */
 	public void deleteOauth2Configuration(String id) throws GeboOauth2Exception;
 
@@ -113,9 +123,40 @@ public interface IGOauth2ConfigurationService {
 
 	public List<Oauth2ClientAuthorizativeInfo> findAllAauthorizativeRegistrations();
 
+	/**
+	 * Update an OAuth2 configuration. While a login configuration has users
+	 * ({@link #countUsersOfOauth2Configuration(String)}) two things of it cannot
+	 * change: how its users are matched, since their usernames were written by the
+	 * matching in force, and its being a login configuration.
+	 * 
+	 * @param userMatching how the users of a login configuration are matched; null
+	 *                     means by e-mail. Kept only for a login configuration
+	 * @throws GeboOauth2Exception if the update fails, or changes what the users of the
+	 *                             configuration lock
+	 */
 	public void updateOauth2Configuration(String registrationId, Oauth2ProviderConfig providerConfiguration,
 			@NotNull @Valid GeboOauth2SecretContent oauth2ClientContent, Oauth2ClientAuthMethod authClientMethod,
 			Oauth2AuthorizationGrantType authGrantType, Oauth2ConfigurationType configurationType, String description,
-			List<String> resourceServerAudiences) throws GeboOauth2Exception;
+			List<String> resourceServerAudiences, Oauth2UserMatching userMatching) throws GeboOauth2Exception;
+
+	/**
+	 * How many users an OAuth2 configuration has. The users that carry its id, and,
+	 * for a login configuration, also the users of its provider that carry no
+	 * configuration id yet: they were created before users were bound to a
+	 * configuration, any login configuration of their provider may be theirs, and
+	 * their next sign-in tells which.
+	 * 
+	 * @param registrationId the registration ID
+	 * @return the number of users; 0 for an unknown configuration
+	 */
+	public long countUsersOfOauth2Configuration(String registrationId);
+
+	/**
+	 * The login configurations, each with the matching in force and the number of its
+	 * users: what an administrator chooses among when binding a user to one.
+	 * 
+	 * @return the login configurations
+	 */
+	public List<Oauth2LoginConfigurationInfo> findLoginConfigurations();
 
 }

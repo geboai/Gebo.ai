@@ -10,7 +10,6 @@
 package ai.gebo.microservices.security.controller;
 
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.Page;
@@ -26,6 +25,10 @@ import org.springframework.web.bind.annotation.RestController;
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.microservices.cluster.ClusterParticipantsGuard;
 import ai.gebo.microservices.cluster.GeboClusterParticipants;
+import ai.gebo.microservices.security.controller.SecurityDirectoryClusterController.Oauth2ConfigurationUsersCountRequest;
+import ai.gebo.microservices.security.controller.SecurityDirectoryClusterController.Oauth2SubjectLookupRequest;
+import ai.gebo.microservices.security.controller.SecurityDirectoryClusterController.UsersByEmailLookupRequest;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.User;
@@ -57,6 +60,11 @@ import jakarta.validation.constraints.NotNull;
  * auto-provisioning/sync entrypoint - is audited here (a peer microservice asked
  * heimdall to provision/sync a user), in addition to the local
  * {@code GUsersAdminServiceImpl.createUserIfNotExists} which audits the actual write.
+ * {@code recordOauth2Identity}, the other write of a sign-in, is not: the local
+ * {@code GUsersAdminServiceImpl.recordOauth2Identity} audits what it writes or
+ * refuses and leaves no event for a call that had nothing to write, and an event
+ * here for every call would undo that. The asking service audits its own request
+ * ({@code RestUsersAdminService}).
  * The other, admin-UI-shaped CRUD endpoints are not separately audited here: this
  * cluster surface is not used by the admin UI (only {@code UsersAdminController} is),
  * so there is nothing to log yet without a real caller.
@@ -174,16 +182,24 @@ public class UsersAdminClusterController {
 	}
 
 	/**
-	 * Auto-provisioning/sync for the OAuth2 bearer-token authentication path (see
-	 * {@code GJwtAuthenticationConverter} and {@code GOauth2ResourceServerUserProvisioner}
-	 * in {@code gebo.architecture.security}), which - unlike the interactive
-	 * {@code oauth2Login} redirect flow - runs on every microservice, not only
-	 * heimdall/monolith. The decision to call this at all (governed by
-	 * {@code ai.gebo.security.loginPolicy}) is made by the caller; this endpoint
-	 * performs the write unconditionally, exactly like the local
+	 * The automatic onboarding of a person who signed in through an OAuth2 login
+	 * configuration, asked for by a service that does not own the user store: a
+	 * provider's token is validated on whichever microservice it is presented to, not
+	 * only on heimdall/monolith, and there {@code GOauth2ResourceServerUserProvisioner}
+	 * (in {@code gebo.architecture.security}) hands an unknown identity to the sync
+	 * handler, which asks for its user here.
+	 *
+	 * <p>
+	 * The request carries the identity as {@code Oauth2UserResolver} resolved it on the
+	 * calling service: the username, the provider, the login configuration, the
+	 * permanent id and the e-mail. Nothing is read from a token's claims here. The
+	 * decision to call this at all (governed by {@code ai.gebo.security.loginPolicy})
+	 * is made by the caller; this endpoint performs the write, exactly like the local
 	 * {@link IGUsersAdminService#createUserIfNotExists} it delegates to (which does its
-	 * own audit logging of the actual write). This method additionally logs that a
+	 * own audit logging of the actual write, and holds the user of an OAuth2 provider
+	 * to a login configuration of that provider). This method additionally logs that a
 	 * cluster peer requested it, giving the network hop its own audit trail entry.
+	 * </p>
 	 */
 	@PostMapping(value = "createUserIfNotExists", consumes = MediaType.APPLICATION_JSON_VALUE,
 			produces = MediaType.APPLICATION_JSON_VALUE)
@@ -196,7 +212,7 @@ public class UsersAdminClusterController {
 		event.setAction(SecurityAuditTaxonomy.Action.USER_AUTO_PROVISION);
 		event.setResourceId(req.getUsername());
 		try {
-			userAdminService.createUserIfNotExists(req.getUsername(), req.getAttributes(), req.getAuthProvider());
+			userAdminService.createUserIfNotExists(req.toIdentity());
 			event.setOutcome(SecurityAuditTaxonomy.Outcome.SUCCESS);
 		} catch (RuntimeException e) {
 			event.setOutcome(SecurityAuditTaxonomy.Outcome.FAILURE);
@@ -204,6 +220,59 @@ public class UsersAdminClusterController {
 		} finally {
 			securityAuditLoggerService.log(event);
 		}
+	}
+
+	/**
+	 * What a sign-in learned of an existing user - its login configuration, the
+	 * provider's permanent id, its e-mail - written where the user is stored. Asked by
+	 * the service a provider's token was presented to, and only when the token says
+	 * something the user does not carry yet. Not audited here: see the class comment.
+	 *
+	 * @return the user as it is stored after the call
+	 */
+	@PostMapping(value = "recordOauth2Identity", consumes = MediaType.APPLICATION_JSON_VALUE,
+			produces = MediaType.APPLICATION_JSON_VALUE)
+	public EditableUser infrastructureRecordOauth2Identity(@RequestBody @NotNull RecordOauth2IdentityRequest req,
+			HttpServletRequest request) {
+		ClusterParticipantsGuard.check(participants, request);
+		return userAdminService.recordOauth2Identity(req.toIdentity());
+	}
+
+	// The three lookups of the OAuth2 user matching, with the bodies and for the
+	// reasons of SecurityDirectoryClusterController's: here they answer the user as
+	// the sign-in rule reads it, with the provider it signs in through.
+
+	/**
+	 * Asked for every request that presents a provider's token to a service that does
+	 * not own the user store: the first step of {@code Oauth2UserResolver}.
+	 *
+	 * @return the user, or {@code null} (HTTP 200, empty body) if nobody carries the
+	 *         id. More than one user carrying it is the local service's
+	 *         {@code IllegalStateException}, and leaves as an error status.
+	 */
+	@PostMapping(value = "findUserByOauth2Subject", consumes = MediaType.APPLICATION_JSON_VALUE,
+			produces = MediaType.APPLICATION_JSON_VALUE)
+	public EditableUser infrastructureFindEditableUserByOauth2Subject(
+			@RequestBody @NotNull Oauth2SubjectLookupRequest lookup, HttpServletRequest request) {
+		ClusterParticipantsGuard.check(participants, request);
+		return userAdminService.findUserByOauth2Subject(lookup.getOauth2RegistrationId(), lookup.getOauth2Subject());
+	}
+
+	@PostMapping(value = "findUsersByEmail", consumes = MediaType.APPLICATION_JSON_VALUE,
+			produces = MediaType.APPLICATION_JSON_VALUE)
+	public List<EditableUser> infrastructureFindEditableUsersByEmail(
+			@RequestBody @NotNull UsersByEmailLookupRequest lookup, HttpServletRequest request) {
+		ClusterParticipantsGuard.check(participants, request);
+		return userAdminService.findUsersByEmail(lookup.getEmail(), lookup.getOauth2RegistrationId());
+	}
+
+	@PostMapping(value = "countUsersOfOauth2Configuration", consumes = MediaType.APPLICATION_JSON_VALUE,
+			produces = MediaType.APPLICATION_JSON_VALUE)
+	public long infrastructureCountEditableUsersOfOauth2Configuration(
+			@RequestBody @NotNull Oauth2ConfigurationUsersCountRequest count, HttpServletRequest request) {
+		ClusterParticipantsGuard.check(participants, request);
+		return userAdminService.countUsersOfOauth2Configuration(count.getOauth2RegistrationId(),
+				count.getProvider());
 	}
 
 	@PostMapping(value = "changePassword", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -347,10 +416,21 @@ public class UsersAdminClusterController {
 		}
 	}
 
+	/**
+	 * Body of {@code createUserIfNotExists}: an {@link Oauth2UserIdentity}, which has
+	 * no setters to be read from the wire into.
+	 */
 	public static class CreateUserIfNotExistsRequest {
 		private String username;
-		private Map<String, Object> attributes;
 		private AuthProvider authProvider;
+		private String oauth2RegistrationId;
+		private String oauth2Subject;
+		private String email;
+
+		/** The identity asked for, trimmed and lower-cased as every identity is. */
+		public Oauth2UserIdentity toIdentity() {
+			return new Oauth2UserIdentity(username, authProvider, oauth2RegistrationId, oauth2Subject, email);
+		}
 
 		public String getUsername() {
 			return username;
@@ -360,14 +440,6 @@ public class UsersAdminClusterController {
 			this.username = username;
 		}
 
-		public Map<String, Object> getAttributes() {
-			return attributes;
-		}
-
-		public void setAttributes(Map<String, Object> attributes) {
-			this.attributes = attributes;
-		}
-
 		public AuthProvider getAuthProvider() {
 			return authProvider;
 		}
@@ -375,6 +447,34 @@ public class UsersAdminClusterController {
 		public void setAuthProvider(AuthProvider authProvider) {
 			this.authProvider = authProvider;
 		}
+
+		public String getOauth2RegistrationId() {
+			return oauth2RegistrationId;
+		}
+
+		public void setOauth2RegistrationId(String oauth2RegistrationId) {
+			this.oauth2RegistrationId = oauth2RegistrationId;
+		}
+
+		public String getOauth2Subject() {
+			return oauth2Subject;
+		}
+
+		public void setOauth2Subject(String oauth2Subject) {
+			this.oauth2Subject = oauth2Subject;
+		}
+
+		public String getEmail() {
+			return email;
+		}
+
+		public void setEmail(String email) {
+			this.email = email;
+		}
+	}
+
+	/** Body of {@code recordOauth2Identity}: the same identity, of a user that exists. */
+	public static class RecordOauth2IdentityRequest extends CreateUserIfNotExistsRequest {
 	}
 
 	public static class ChangePasswordRequest {

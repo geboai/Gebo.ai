@@ -139,6 +139,7 @@ it can be pre-seeded here.
 | `client.scopes` | List\<String> | Requested OAuth2 scopes. |
 | `client.customAttributes` | Map\<String,String> | Provider-specific extras (e.g. `tenantId` for Entra multi-tenant — there is **no** dedicated `tenantId` field, it goes here). |
 | `configurationType` | enum (`Oauth2ConfigurationType`) | `AUTHENTICATION` \| `INTEGRATION`. ⚠️ Note the **singular** field name — see §22. |
+| `userMatching` | enum (`Oauth2UserMatching`) | `EMAIL` \| `LOGIN_NAME`. For a login configuration (`AUTHENTICATION`): how a person who signs in at the provider is matched to a Gebo.ai user. `EMAIL`, the default when empty: the provider's e-mail, lower-cased, is the Gebo.ai username. `LOGIN_NAME`: the username is the provider's login name (`preferred_username`; `cognito:username` for Cognito); not available for Google and AWS IAM Identity Center. Set it before the configuration has users: the application refuses the change from the administration screens while users reference the configuration, but cannot refuse an edit of this file. A configuration with no `configurationType` signs nobody in. |
 | `clientAuthMethod` | enum | Token-endpoint auth method. |
 | `authGrantType` | enum | Defaults to `AUTHORIZATION_CODE`. |
 | `providerConfig.*` | object | Only used when `provider: oauth2_generic` — `authorizationUri`, `tokenUri`, `userInfoUri`, `introspectionUri`, `issuerUri`, `jwkSetUri`, `userNameAttribute`. |

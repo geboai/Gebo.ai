@@ -97,7 +97,10 @@
   },
   "LoginModule": {
     "LoginComponent": {
-      "username": { "label": "e-mail", "help": "E-mail as username to login" },
+      "username": {
+        "label": "E-mail or username",
+        "help": "E-mail or username to login"
+      },
       "password": { "label": "Password", "help": "Password to login" },
       "LoginPanel": { "label": "Login to gebo.ai" },
       "LoginBtn": { "label": "Login" },
@@ -113,7 +116,7 @@
       },
       "SsoRefusedMessage": {
         "summary": "Access refused",
-        "detail": "Your identity provider recognised you, but this Gebo.ai installation did not accept the login. Ask an administrator to add your account, with the e-mail address the provider knows you by."
+        "detail": "Your identity provider recognised you, but this Gebo.ai installation did not accept the login. Ask an administrator to add your account, with the e-mail address or the login name the provider knows you by."
       }
     },
     "message": {
@@ -148,7 +151,11 @@
       "DescriptionHeader": { "label": "Description" },
       "MainPanel": { "label": "Oauth2 security settings" },
       "IdHeader": { "label": "Id" },
-      "ModifyBtn": { "label": "Modify" }
+      "ModifyBtn": { "label": "Modify" },
+      "UserMatchingHeader": { "label": "Users matched by" },
+      "UserCountHeader": { "label": "Users" },
+      "EmailMatching": { "label": "E-mail" },
+      "LoginNameMatching": { "label": "Login name" }
     },
     "SetupWizardPanelComponent": {
       "SETUP-OK": { "summary": "Gebo.ai setup OK!" },
@@ -754,7 +761,20 @@
       "CancelBtn": { "label": "Cancel" },
       "DeleteBtn": { "label": "Delete" },
       "RedirectUrls": { "label": "Redirect urls to enable on oauth2 provider" },
-      "RefererUrls": { "label": "Referer urls to enable on oauth2 provider" }
+      "RefererUrls": { "label": "Referer urls to enable on oauth2 provider" },
+      "userMatching": {
+        "label": "Match users by",
+        "help": "How a person who signs in at the provider is matched to a Gebo.ai user. E-mail: the e-mail address the provider gives becomes the Gebo.ai username. Login name: the username is the name the person types to sign in at the provider.",
+        "placeholder": "Select how users are matched"
+      },
+      "EmailMatchingOption": { "label": "E-mail" },
+      "LoginNameMatchingOption": { "label": "Login name" },
+      "UsersLockMessage": {
+        "label": "Users of this configuration: {count}. How users are matched and the purpose can change, and the configuration can be deleted, only when no user references it."
+      },
+      "CANNOT-DELETE": {
+        "detail": "This configuration has users: it can be deleted only when no user references it."
+      }
     }
   },
   "GeboOauth2SecretModule": {
@@ -963,7 +983,9 @@
       "searchUsernameInput": { "placeholder": "Search username" },
       "SearchUsersBtn": { "label": "search" },
       "searchRoleDropdown": { "placeholder": "Select role" },
-      "searchSournameInput": { "placeholder": "Search surname" }
+      "searchSournameInput": { "placeholder": "Search surname" },
+      "EmailHeader": { "label": "e-mail" },
+      "searchEmailInput": { "placeholder": "Search e-mail" }
     }
   },
   "GeboAIUsersGroupModule": {
@@ -1001,7 +1023,30 @@
         "detail": "search the user with the users page"
       },
       "USER_UPDATED_OK": { "summary": "User updated successfully" },
-      "USER_DELETED_OK": { "summary": "User deleted successfully" }
+      "USER_DELETED_OK": { "summary": "User deleted successfully" },
+      "email": {
+        "label": "E-mail",
+        "help": "The person's e-mail address. A single sign-on writes here the one the provider gives."
+      },
+      "oauth2RegistrationId": {
+        "label": "Login configuration",
+        "help": "The single sign-on configuration this user signs in through: it says whether the username is the provider's e-mail or its login name.",
+        "placeholder": "Select a login configuration"
+      },
+      "UsernameEmailHint": {
+        "label": "With the chosen login configuration the username is the e-mail address the provider knows the person by."
+      },
+      "UsernameLoginNameHint": {
+        "label": "With the chosen login configuration the username is the login name the person types at the provider."
+      },
+      "oauth2Subject": {
+        "label": "Permanent id at the provider",
+        "help": "Written by a sign-in, never typed: it recognises the person whatever name the provider gives them. Clear it to let the person in again after the provider gave them another id."
+      },
+      "ClearOauth2SubjectBtn": { "label": "Clear" },
+      "Oauth2SubjectClearedHint": {
+        "label": "The permanent id is emptied when you save."
+      }
     },
     "UsersGroup": {
       "NewGroupTitle": { "label": "New user group" },
@@ -3750,7 +3795,8 @@
   "GeboAIUserProfileModule": {
     "GeboAIUserProfileComponent": {
       "ChangePasswdBtn": { "label": "Change password" },
-      "YourUserName": { "label": "Your user name" }
+      "YourUserName": { "label": "Your user name" },
+      "YourEmail": { "label": "Your e-mail" }
     },
     "GeboAIChangePasswordComponent": {
       "oldPassword": {
@@ -3758,7 +3804,7 @@
         "help": "Actual password to login"
       },
       "newPassword": { "label": "New password", "help": "new password" },
-      "username": { "label": "E-mail", "help": "E-mail as username to login" },
+      "username": { "label": "Username", "help": "Your username" },
       "ChangePasswordUI": { "label": "Change password form" },
       "CancelBtn": { "label": "Cancel" },
       "ChangePwdBtn": { "label": "change password" },

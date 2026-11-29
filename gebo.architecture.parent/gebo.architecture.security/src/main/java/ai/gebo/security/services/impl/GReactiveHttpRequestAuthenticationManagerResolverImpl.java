@@ -46,9 +46,11 @@ import ai.gebo.security.model.SecurityHeaderUtil;
 import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
+import ai.gebo.security.services.IGUsersAdminService;
 import ai.gebo.security.services.impl.authmanagers.GOauth2ResourceServerUserProvisioner;
 import ai.gebo.security.services.impl.authmanagers.GReactiveJwtAuthenticationConverter;
 import ai.gebo.security.services.impl.authmanagers.GReactiveOpaqueTokenAuthenticationConverter;
+import ai.gebo.security.services.impl.authmanagers.Oauth2TokenUserLoader;
 import ai.gebo.security.services.impl.authmanagers.OpaqueTokenIntrospectorCache;
 import ai.gebo.security.services.impl.authmanagers.ReactiveJwtDecoderCache;
 import ai.gebo.security.services.impl.authmanagers.ReactiveSecurityHeaderUtil;
@@ -98,6 +100,8 @@ public class GReactiveHttpRequestAuthenticationManagerResolverImpl
 	private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
 	private final UserDetailsService customUserDetailsService;
+	// Which Gebo.ai user a validated provider's token is, for the converters built below
+	private final Oauth2TokenUserLoader oauth2TokenUserLoader;
 	private final IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao;
 	private final LocalJwtTokenProvider tokenProvider;
 	// Nullable: policy-gated resource-server provisioner (as on the servlet path).
@@ -110,10 +114,11 @@ public class GReactiveHttpRequestAuthenticationManagerResolverImpl
 
 	public GReactiveHttpRequestAuthenticationManagerResolverImpl(UserDetailsService customUserDetailsService,
 			IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao, LocalJwtTokenProvider tokenProvider,
-			GOauth2ResourceServerUserProvisioner provisioner,
+			IGUsersAdminService usersAdminService, GOauth2ResourceServerUserProvisioner provisioner,
 			ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers) {
 		this.tokenObservers = tokenObservers != null ? tokenObservers.orderedStream().toList() : List.of();
 		this.customUserDetailsService = customUserDetailsService;
+		this.oauth2TokenUserLoader = new Oauth2TokenUserLoader(usersAdminService, customUserDetailsService);
 		this.oauth2RuntimeConfigurationDao = oauth2RuntimeConfigurationDao;
 		this.tokenProvider = tokenProvider;
 		this.provisioner = provisioner;
@@ -160,7 +165,7 @@ public class GReactiveHttpRequestAuthenticationManagerResolverImpl
 		ReactiveJwtDecoder decoder = reactiveJwtDecoderCache.forConfiguration(cfg);
 		JwtReactiveAuthenticationManager manager = new JwtReactiveAuthenticationManager(decoder);
 		manager.setJwtAuthenticationConverter(
-				new GReactiveJwtAuthenticationConverter(customUserDetailsService, provisioner, cfg));
+				new GReactiveJwtAuthenticationConverter(oauth2TokenUserLoader, provisioner, cfg));
 		return manager;
 	}
 
@@ -168,7 +173,7 @@ public class GReactiveHttpRequestAuthenticationManagerResolverImpl
 		ReactiveOpaqueTokenIntrospector introspector = opaqueTokenIntrospectorCache.reactiveForConfiguration(cfg);
 		OpaqueTokenReactiveAuthenticationManager manager = new OpaqueTokenReactiveAuthenticationManager(introspector);
 		manager.setAuthenticationConverter(
-				new GReactiveOpaqueTokenAuthenticationConverter(customUserDetailsService, provisioner, cfg));
+				new GReactiveOpaqueTokenAuthenticationConverter(oauth2TokenUserLoader, provisioner, cfg));
 		return manager;
 	}
 

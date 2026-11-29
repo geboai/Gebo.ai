@@ -97,6 +97,7 @@ export class GeboAIUsersManagementComponent extends AncestorPanelComponent imple
 
     // Filter variables for user search
     searchUsername: string = '';
+    searchEmail: string = '';
     searchName: string = '';
     searchSourname: string = '';
     searchRole: string = '';
@@ -274,6 +275,9 @@ export class GeboAIUsersManagementComponent extends AncestorPanelComponent imple
         const qbeUser: any = {};
         if (this.searchUsername) {
             qbeUser.username = this.searchUsername;
+        }
+        if (this.searchEmail) {
+            qbeUser.email = this.searchEmail;
         }
         if (this.searchName) {
             qbeUser.name = this.searchName;

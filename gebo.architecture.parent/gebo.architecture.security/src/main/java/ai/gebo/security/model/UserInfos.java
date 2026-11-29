@@ -76,6 +76,28 @@ public interface UserInfos {
 	List<String> getRoles();
 
 	/**
+	 * The person's e-mail, which is not the username and is not unique.
+	 *
+	 * @return the e-mail, lower-cased; {@code null} if the user has none
+	 */
+	String getEmail();
+
+	/**
+	 * The OAuth2 login configuration the user signs in through.
+	 *
+	 * @return its registration id; {@code null} for a local or LDAP user, and for a
+	 *         single sign-on user that has not been bound to one yet
+	 */
+	String getOauth2RegistrationId();
+
+	/**
+	 * The permanent id the provider of that configuration gave the person.
+	 *
+	 * @return the id; {@code null} until a sign-in wrote it
+	 */
+	String getOauth2Subject();
+
+	/**
 	 * A view of a {@link User} as {@link UserInfos}.
 	 *
 	 * @param user the user
@@ -116,6 +138,21 @@ public interface UserInfos {
 			public List<String> getRoles() {
 
 				return user.getRoles();
+			}
+
+			@Override
+			public String getEmail() {
+				return user.getEmail();
+			}
+
+			@Override
+			public String getOauth2RegistrationId() {
+				return user.getOauth2RegistrationId();
+			}
+
+			@Override
+			public String getOauth2Subject() {
+				return user.getOauth2Subject();
 			}
 		};
 

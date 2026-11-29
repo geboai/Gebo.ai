@@ -10,7 +10,6 @@
 package ai.gebo.microservices.security.controller;
 
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.MediaType;
@@ -24,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ai.gebo.microservices.cluster.ClusterParticipantsGuard;
 import ai.gebo.microservices.cluster.GeboClusterParticipants;
 import ai.gebo.security.model.AuthProvider;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 import ai.gebo.security.model.UserInfosImpl;
 import ai.gebo.security.model.UsersGroup;
 import ai.gebo.security.model.UserInfos;
@@ -120,22 +120,77 @@ public class SecurityDirectoryClusterController {
 	}
 
 	/**
-	 * Auto-provisioning for the OAuth2 bearer-token authentication path (see
-	 * {@code GJwtAuthenticationConverter} in {@code gebo.architecture.security}),
-	 * which - unlike the interactive {@code oauth2Login} redirect flow - runs on
-	 * every microservice, not only heimdall/monolith. The decision to call this at
-	 * all (governed by {@code ai.gebo.security.loginPolicy}) is made by the caller;
-	 * this endpoint performs the write unconditionally, exactly like the local
-	 * {@link IGSecurityDirectory#createUserIfNotExists} it delegates to.
+	 * The automatic onboarding of a person who signed in through an OAuth2 login
+	 * configuration, asked for by a service that does not own the user store. A
+	 * provider's token is validated on whichever microservice it is presented to, not
+	 * only on heimdall, so the service that met an unknown identity asks here for its
+	 * user.
+	 *
+	 * <p>
+	 * The request carries the identity as {@code Oauth2UserResolver} (in
+	 * {@code gebo.architecture.security}) resolved it on the calling service: the
+	 * username, the provider, the login configuration, the permanent id and the e-mail.
+	 * Nothing is read from a token's claims here. The decision to call this at all
+	 * (governed by {@code ai.gebo.security.loginPolicy}) is made by the caller; this
+	 * endpoint performs the write, exactly like the local
+	 * {@link IGSecurityDirectory#createUserIfNotExists} it delegates to, which holds
+	 * the user of an OAuth2 provider to a login configuration of that provider.
+	 * </p>
 	 */
 	@PostMapping(value = "createUserIfNotExists", consumes = MediaType.APPLICATION_JSON_VALUE,
 			produces = MediaType.APPLICATION_JSON_VALUE)
 	public UserInfosImpl infrastructureCreateUserIfNotExists(@RequestBody @NotNull CreateUserIfNotExistsRequest createRequest,
 			HttpServletRequest request) {
 		ClusterParticipantsGuard.check(participants, request);
-		UserInfos user = directory.createUserIfNotExists(createRequest.getUsername(), createRequest.getAttributes(),
-				createRequest.getAuthProvider());
+		UserInfos user = directory.createUserIfNotExists(createRequest.toIdentity());
 		return user == null ? null : toImpl(user);
+	}
+
+	/**
+	 * The user of a login configuration that carries a permanent id of its provider.
+	 * A POST, as {@code checkPassword} is: the permanent id belongs in a body, not in
+	 * a query string that lands in access logs.
+	 *
+	 * @return the user, or {@code null} (HTTP 200, empty body) if nobody carries the
+	 *         id. More than one user carrying it is the local directory's
+	 *         {@code IllegalStateException}, and leaves as an error status: the caller
+	 *         must not take either of them.
+	 */
+	@PostMapping(value = "findUserByOauth2Subject", consumes = MediaType.APPLICATION_JSON_VALUE,
+			produces = MediaType.APPLICATION_JSON_VALUE)
+	public UserInfosImpl infrastructureFindUserByOauth2Subject(@RequestBody @NotNull Oauth2SubjectLookupRequest lookup,
+			HttpServletRequest request) {
+		ClusterParticipantsGuard.check(participants, request);
+		UserInfos user = directory.findUserByOauth2Subject(lookup.getOauth2RegistrationId(),
+				lookup.getOauth2Subject());
+		return user == null ? null : toImpl(user);
+	}
+
+	/**
+	 * The users that carry an e-mail, among all of them or among those of one login
+	 * configuration. A POST too: a person's e-mail stays out of the url, where its
+	 * {@code +} would also be read as a space.
+	 */
+	@PostMapping(value = "findUsersByEmail", consumes = MediaType.APPLICATION_JSON_VALUE,
+			produces = MediaType.APPLICATION_JSON_VALUE)
+	public List<UserInfosImpl> infrastructureFindUsersByEmail(@RequestBody @NotNull UsersByEmailLookupRequest lookup,
+			HttpServletRequest request) {
+		ClusterParticipantsGuard.check(participants, request);
+		return directory.findUsersByEmail(lookup.getEmail(), lookup.getOauth2RegistrationId()).stream()
+				.map(SecurityDirectoryClusterController::toImpl).toList();
+	}
+
+	/**
+	 * How many users an OAuth2 configuration has: what a service that does not own the
+	 * user store asks before it lets a configuration be deleted or its matching be
+	 * changed.
+	 */
+	@PostMapping(value = "countUsersOfOauth2Configuration", consumes = MediaType.APPLICATION_JSON_VALUE,
+			produces = MediaType.APPLICATION_JSON_VALUE)
+	public long infrastructureCountUsersOfOauth2Configuration(
+			@RequestBody @NotNull Oauth2ConfigurationUsersCountRequest count, HttpServletRequest request) {
+		ClusterParticipantsGuard.check(participants, request);
+		return directory.countUsersOfOauth2Configuration(count.getOauth2RegistrationId(), count.getProvider());
 	}
 
 	private static UserInfosImpl toImpl(UserInfos user) {
@@ -148,6 +203,10 @@ public class SecurityDirectoryClusterController {
 		impl.setSourname(user.getSourname());
 		impl.setRoles(user.getRoles());
 		impl.setDisabled(user.getDisabled());
+		// What the OAuth2 user matching reads of a user, on the other side as here.
+		impl.setEmail(user.getEmail());
+		impl.setOauth2RegistrationId(user.getOauth2RegistrationId());
+		impl.setOauth2Subject(user.getOauth2Subject());
 		return impl;
 	}
 
@@ -173,11 +232,21 @@ public class SecurityDirectoryClusterController {
 		}
 	}
 
-	/** Body of {@code createUserIfNotExists}. */
+	/**
+	 * Body of {@code createUserIfNotExists}: an {@link Oauth2UserIdentity}, which has
+	 * no setters to be read from the wire into.
+	 */
 	public static class CreateUserIfNotExistsRequest {
 		private String username;
-		private Map<String, Object> attributes;
 		private AuthProvider authProvider;
+		private String oauth2RegistrationId;
+		private String oauth2Subject;
+		private String email;
+
+		/** The identity asked for, trimmed and lower-cased as every identity is. */
+		public Oauth2UserIdentity toIdentity() {
+			return new Oauth2UserIdentity(username, authProvider, oauth2RegistrationId, oauth2Subject, email);
+		}
 
 		public String getUsername() {
 			return username;
@@ -187,20 +256,104 @@ public class SecurityDirectoryClusterController {
 			this.username = username;
 		}
 
-		public Map<String, Object> getAttributes() {
-			return attributes;
-		}
-
-		public void setAttributes(Map<String, Object> attributes) {
-			this.attributes = attributes;
-		}
-
 		public AuthProvider getAuthProvider() {
 			return authProvider;
 		}
 
 		public void setAuthProvider(AuthProvider authProvider) {
 			this.authProvider = authProvider;
+		}
+
+		public String getOauth2RegistrationId() {
+			return oauth2RegistrationId;
+		}
+
+		public void setOauth2RegistrationId(String oauth2RegistrationId) {
+			this.oauth2RegistrationId = oauth2RegistrationId;
+		}
+
+		public String getOauth2Subject() {
+			return oauth2Subject;
+		}
+
+		public void setOauth2Subject(String oauth2Subject) {
+			this.oauth2Subject = oauth2Subject;
+		}
+
+		public String getEmail() {
+			return email;
+		}
+
+		public void setEmail(String email) {
+			this.email = email;
+		}
+	}
+
+	/** Body of {@code findUserByOauth2Subject} - keeps the permanent id out of the url. */
+	public static class Oauth2SubjectLookupRequest {
+		private String oauth2RegistrationId;
+		private String oauth2Subject;
+
+		public String getOauth2RegistrationId() {
+			return oauth2RegistrationId;
+		}
+
+		public void setOauth2RegistrationId(String oauth2RegistrationId) {
+			this.oauth2RegistrationId = oauth2RegistrationId;
+		}
+
+		public String getOauth2Subject() {
+			return oauth2Subject;
+		}
+
+		public void setOauth2Subject(String oauth2Subject) {
+			this.oauth2Subject = oauth2Subject;
+		}
+	}
+
+	/** Body of {@code findUsersByEmail} - keeps the e-mail out of the url. */
+	public static class UsersByEmailLookupRequest {
+		private String email;
+		/** Empty to look among every user. */
+		private String oauth2RegistrationId;
+
+		public String getEmail() {
+			return email;
+		}
+
+		public void setEmail(String email) {
+			this.email = email;
+		}
+
+		public String getOauth2RegistrationId() {
+			return oauth2RegistrationId;
+		}
+
+		public void setOauth2RegistrationId(String oauth2RegistrationId) {
+			this.oauth2RegistrationId = oauth2RegistrationId;
+		}
+	}
+
+	/** Body of {@code countUsersOfOauth2Configuration}. */
+	public static class Oauth2ConfigurationUsersCountRequest {
+		private String oauth2RegistrationId;
+		/** The provider whose users that carry no configuration yet are counted too; may be empty. */
+		private AuthProvider provider;
+
+		public String getOauth2RegistrationId() {
+			return oauth2RegistrationId;
+		}
+
+		public void setOauth2RegistrationId(String oauth2RegistrationId) {
+			this.oauth2RegistrationId = oauth2RegistrationId;
+		}
+
+		public AuthProvider getProvider() {
+			return provider;
+		}
+
+		public void setProvider(AuthProvider provider) {
+			this.provider = provider;
 		}
 	}
 }

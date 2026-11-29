@@ -10,11 +10,11 @@
 package ai.gebo.security.services;
 
 import java.util.List;
-import java.util.Map;
 
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.UsersGroup;
 import ai.gebo.security.model.UserInfos;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 
 /**
  * The <b>directory</b>: who the users are, which groups they belong to, and
@@ -100,34 +100,69 @@ public interface IGSecurityDirectory {
 	boolean checkPassword(String username, String rawPassword);
 
 	/**
-	 * Creates the user if it does not already exist, then returns it either way -
-	 * the auto-provisioning counterpart of {@link #findUserByUsername} for the
-	 * OAuth2 bearer-token (resource-server) authentication path, mirroring what
-	 * {@code GOAuth2UserService}/{@code ReactiveGOAuth2UserService} already do for
-	 * the interactive {@code oauth2Login} redirect flow via
-	 * {@code IGUsersAdminService.createUserIfNotExists} - except that flow only ever
-	 * runs on a service that owns the user store (heimdall/monolith), while a bearer
-	 * token is validated on every microservice. This method is the seam that lets
-	 * the decision ("should this identity be auto-created?", governed by
-	 * {@code ai.gebo.security.loginPolicy == TRUST_EVERY_OAUTH_IDENTITY}) stay with
-	 * the caller while the actual write always lands on the one real user store,
-	 * exactly like every other method here.
+	 * Creates the user of a person who signed in through an OAuth2 login
+	 * configuration if it does not already exist, then returns it either way: the
+	 * automatic onboarding, as a call of the directory. The decision ("should this
+	 * identity be auto-created?", governed by
+	 * {@code ai.gebo.security.loginPolicy == TRUST_EVERY_OAUTH_IDENTITY}) stays with
+	 * the caller, while the write always lands on the one real user store, exactly
+	 * like every other method here.
 	 *
-	 * @param username     the username (the user's email / id)
-	 * @param attributes   claims/attributes from the token or OAuth2 userinfo
-	 *                     response, for an implementation that can derive something
-	 *                     from them. They are deliberately <b>not</b> persisted
-	 *                     wholesale - this said "stored as the new user's custom
-	 *                     info", which no implementation did, and which would put a
-	 *                     token's whole claim set, incidental personal data
-	 *                     included, in a document that has no retention policy of
-	 *                     its own. Code that wants a provenance record on the user
-	 *                     writes a curated one into {@code EditableUser.customInfos}
-	 *                     and saves it through
-	 *                     {@link IGUsersAdminService#updateUser(ai.gebo.security.model.EditableUser)},
-	 *                     which is audited like every other user write
-	 * @param authProvider which provider this identity is being provisioned for
+	 * <p>
+	 * It takes the identity the sign-in resolved (see
+	 * {@code ai.gebo.security.services.impl.Oauth2UserResolver}) and no longer the
+	 * token's claims: the username, the login configuration, the permanent id and the
+	 * e-mail are decided once, by the resolver, and a second reading of the claims
+	 * here could come to another user. The claims were never persisted either: a
+	 * token's whole claim set, incidental personal data included, has no place in a
+	 * document that has no retention policy of its own.
+	 * </p>
+	 *
+	 * @param identity the identity the sign-in resolved
 	 * @return the existing or newly created user; never {@code null}
 	 */
-	UserInfos createUserIfNotExists(String username, Map<String, Object> attributes, AuthProvider authProvider);
+	UserInfos createUserIfNotExists(Oauth2UserIdentity identity);
+
+	/**
+	 * The user of an OAuth2 login configuration that carries a permanent id of its
+	 * provider: how a person is recognised whatever was renamed at the provider.
+	 *
+	 * @param oauth2RegistrationId the id of the login configuration the sign-in or the
+	 *                             token was validated against
+	 * @param oauth2Subject        the permanent id the provider gave the person
+	 * @return the user, or {@code null} if no user of that configuration carries the
+	 *         id, or if either argument is empty
+	 * @throws ai.gebo.security.model.oauth2.AmbiguousOauth2SubjectException if more than one user carries it: which of them
+	 *                               the person is cannot be told, and picking one
+	 *                               would sign the person in as somebody else
+	 */
+	UserInfos findUserByOauth2Subject(String oauth2RegistrationId, String oauth2Subject);
+
+	/**
+	 * The users that carry an e-mail. The e-mail is not unique, so this answers a
+	 * list: none, one or several.
+	 *
+	 * @param email                the e-mail; compared trimmed and lower-cased, as it
+	 *                             is stored
+	 * @param oauth2RegistrationId the id of an OAuth2 login configuration, to look only
+	 *                             among its users; {@code null} or empty to look among
+	 *                             all of them
+	 * @return the users found; empty if none, or if the e-mail is empty
+	 */
+	List<UserInfos> findUsersByEmail(String email, String oauth2RegistrationId);
+
+	/**
+	 * How many users an OAuth2 configuration has: the users that carry its id, plus,
+	 * when a provider is given, the users of that provider that carry no configuration
+	 * id yet. Those were created before users were bound to a configuration and may
+	 * belong to any login configuration of their provider, until their next sign-in
+	 * binds them.
+	 *
+	 * @param oauth2RegistrationId the id of the configuration
+	 * @param provider             the provider whose unbound users are counted too;
+	 *                             {@code null} to count only the users that carry the
+	 *                             id
+	 * @return the number of users; 0 if the id is empty
+	 */
+	long countUsersOfOauth2Configuration(String oauth2RegistrationId, AuthProvider provider);
 }

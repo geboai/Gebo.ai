@@ -35,9 +35,12 @@ import ai.gebo.model.base.GBaseObject;
 import ai.gebo.security.config.GeboSecurityConfig;
 import ai.gebo.security.model.UsersGroup;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.services.IGContentAclBypass;
+import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
+import ai.gebo.security.services.IGUsersAdminService;
 import ai.gebo.security.services.IAclGrantedAccessorService;
 import ai.gebo.security.services.IGSecurityDirectory;
 import ai.gebo.security.services.IGeboSystemUserService;
@@ -68,6 +71,12 @@ public class GSecurityServiceImpl implements IGSecurityService {
 	final IGeboSystemUserService systemUserService;
 	/** The products' bypass rules of the content ACL (see {@link IGContentAclBypass}); none by default. */
 	final ObjectProvider<IGContentAclBypass> contentAclBypasses;
+	// Asked only for an authentication that is a browser login through an OAuth2
+	// provider, to say which user it is (see usernameOfOauth2Login). Providers, so
+	// that they are looked up on that first use: the users service is built on the
+	// directory this service is built on too.
+	final ObjectProvider<IGUsersAdminService> usersAdminService;
+	final ObjectProvider<IGOauth2RuntimeConfigurationDao> oauth2RuntimeConfigurationDao;
 
 	@Override
 	public boolean isContentAclBypassed() {
@@ -98,7 +107,7 @@ public class GSecurityServiceImpl implements IGSecurityService {
 	@Override
 	public UserInfos getCurrentUser() {
 
-		String email = SecurityUtils.getCurrentUserEmail();
+		String email = SecurityUtils.getCurrentUserEmail(this::usernameOfOauth2Login);
 		if (email == null)
 			throw new RuntimeException("No principal name set");
 		// The system identity is virtual - it has no Mongo document, so the lookup below
@@ -115,6 +124,27 @@ public class GSecurityServiceImpl implements IGSecurityService {
 		if (usr.getDisabled() != null && usr.getDisabled())
 			throw new RuntimeException("Current user " + email + " is disabled");
 		return usr;
+	}
+
+	/**
+	 * The username of a browser login through an OAuth2 provider: the user the login
+	 * resolves to by the rule of the configuration it came through, the same rule the
+	 * login itself was accepted by.
+	 *
+	 * @return the username, or {@code null} when the login is no user of that
+	 *         configuration
+	 */
+	private String usernameOfOauth2Login(OAuth2AuthenticationToken authentication) {
+		IGUsersAdminService users = usersAdminService != null ? usersAdminService.getIfAvailable() : null;
+		IGOauth2RuntimeConfigurationDao configurations = oauth2RuntimeConfigurationDao != null
+				? oauth2RuntimeConfigurationDao.getIfAvailable()
+				: null;
+		if (users == null || configurations == null || authentication.getPrincipal() == null)
+			return null;
+		Oauth2UserResolution resolution = new Oauth2UserResolver(users).resolve(
+				configurations.findByCode(authentication.getAuthorizedClientRegistrationId()),
+				authentication.getPrincipal().getAttributes());
+		return resolution.isUserFound() ? resolution.getUser().getUsername() : null;
 	}
 
 	/**

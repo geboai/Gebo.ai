@@ -22,11 +22,9 @@ import org.springframework.security.oauth2.server.resource.web.server.authentica
 import org.springframework.security.web.server.authentication.AuthenticationWebFilter;
 import org.springframework.security.web.server.authentication.ServerAuthenticationEntryPointFailureHandler;
 
-import ai.gebo.security.config.GeboSecurityConfig;
 import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
-import ai.gebo.security.services.IGSecurityAuditLoggerService;
-import ai.gebo.security.services.IGSecurityDirectory;
+import ai.gebo.security.services.IGUsersAdminService;
 import reactor.core.publisher.Mono;
 
 /**
@@ -57,8 +55,7 @@ class UnreadableBearerTokenStatusTest {
 		UserDetailsService users = mock(UserDetailsService.class);
 		GHttpRequestAuthenticationManagerResolverImpl resolver = new GHttpRequestAuthenticationManagerResolverImpl(
 				users, mock(PasswordEncoder.class), configurations, mock(LocalJwtTokenProvider.class), users,
-				new GeboSecurityConfig(), mock(IGSecurityDirectory.class), null,
-				mock(IGSecurityAuditLoggerService.class), null);
+				mock(IGUsersAdminService.class), null, null);
 		BearerTokenAuthenticationFilter filter = new BearerTokenAuthenticationFilter(resolver);
 		MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/anything");
 		request.addHeader("Authorization", "Bearer " + GARBAGE);
@@ -88,7 +85,8 @@ class UnreadableBearerTokenStatusTest {
 	@Test
 	void theReactiveChainAnswersUnauthorizedToo() {
 		GReactiveHttpRequestAuthenticationManagerResolverImpl resolver = new GReactiveHttpRequestAuthenticationManagerResolverImpl(
-				mock(UserDetailsService.class), configurations, mock(LocalJwtTokenProvider.class), null, null);
+				mock(UserDetailsService.class), configurations, mock(LocalJwtTokenProvider.class),
+				mock(IGUsersAdminService.class), null, null);
 		AuthenticationWebFilter filter = new AuthenticationWebFilter(resolver);
 		filter.setServerAuthenticationConverter(new ServerBearerTokenAuthenticationConverter());
 		filter.setAuthenticationFailureHandler(

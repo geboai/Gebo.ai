@@ -25,8 +25,9 @@ public class GOauth2UserSyncServiceConditionedImplementationProviderImpl
 			@Override
 			public void createOrSyncUser(Oauth2SyncUsersData data) {
 
-				userService.createUserIfNotExists((String) data.getOauth2User().getAttributes().get("email"),
-						data.getOauth2User().getAttributes(), data.getConfig().getRuntimeConfiguration().getProvider());
+				// From the identity the sign-in resolved, not from the provider's attributes
+				// again: the username is the one the user was looked for under.
+				userService.createUserIfNotExists(data.getIdentity());
 
 			}
 

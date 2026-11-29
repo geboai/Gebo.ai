@@ -1,0 +1,23 @@
+{
+	"realm": "gebo-it-login",
+	"enabled": true,
+	"editUsernameAllowed": true,
+	"clients": [
+		{
+			"clientId": "gebo-ai",
+			"enabled": true,
+			"publicClient": false,
+			"secret": "gebo-it-only-client-secret",
+			"standardFlowEnabled": true,
+			"directAccessGrantsEnabled": false,
+			"redirectUris": [ "http://localhost/*" ]
+		},
+		{
+			"clientId": "gebo-it-client",
+			"enabled": true,
+			"publicClient": true,
+			"standardFlowEnabled": false,
+			"directAccessGrantsEnabled": true
+		}
+	]
+}

@@ -35,8 +35,9 @@ const welcomeMessage: ToastMessageOptions = { summary: "Welcome to gebo.ai", det
 const sessionExpiredMessage: ToastMessageOptions = { id: "SessionExpiredMessage", summary: "Session expired", detail: "Your session has expired, please log in again", severity: "warn" };
 // The provider authenticated the person; this installation did not accept them. Said
 // plainly, because the two halves are administered by different people: the account
-// exists at the provider and still has to exist here, with the same e-mail address.
-const ssoRefusedMessage: ToastMessageOptions = { id: "SsoRefusedMessage", summary: "Access refused", detail: "Your identity provider recognised you, but this Gebo.ai installation did not accept the login. Ask an administrator to add your account, with the e-mail address the provider knows you by.", severity: "error" };
+// exists at the provider and still has to exist here, under the e-mail address or the
+// login name of the provider, whichever the login configuration matches its users by.
+const ssoRefusedMessage: ToastMessageOptions = { id: "SsoRefusedMessage", summary: "Access refused", detail: "Your identity provider recognised you, but this Gebo.ai installation did not accept the login. Ask an administrator to add your account, with the e-mail address or the login name the provider knows you by.", severity: "error" };
 @Component({
   selector: "gebo-ai-login-component", templateUrl: "login.component.html",
   standalone: false,

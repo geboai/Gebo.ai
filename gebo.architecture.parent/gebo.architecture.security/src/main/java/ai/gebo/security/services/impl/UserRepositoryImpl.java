@@ -14,6 +14,7 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.User;
 import ai.gebo.security.repository.UserRepository;
@@ -42,7 +43,7 @@ public class UserRepositoryImpl implements UserRepositoryCustom {
 		 * payload e mapping.
 		 */
 		query.fields().include("username").include("name").include("sourname").include("disabled").include("roles")
-				.include("customInfos");
+				.include("customInfos").include("email").include("oauth2RegistrationId").include("oauth2Subject");
 
 		List<User> users = mongoTemplate.find(query, User.class);
 
@@ -63,6 +64,7 @@ public class UserRepositoryImpl implements UserRepositoryCustom {
 		addContainsIgnoreCase(criteria, "username", example.getUsername());
 		addContainsIgnoreCase(criteria, "name", example.getName());
 		addContainsIgnoreCase(criteria, "sourname", example.getSourname());
+		addContainsIgnoreCase(criteria, "email", example.getEmail());
 
 		/*
 		 * Role: match esatto su elemento della lista roles.
@@ -87,6 +89,33 @@ public class UserRepositoryImpl implements UserRepositoryCustom {
 		}
 
 		return query;
+	}
+
+	@Override
+	public long countUsersOfOauth2Configuration(String oauth2RegistrationId, AuthProvider provider) {
+		// Without an id there is no configuration to count for, and the query below
+		// would read "the users that carry no id": every local user among them.
+		if (isBlank(oauth2RegistrationId)) {
+			return 0;
+		}
+		return mongoTemplate.count(usersOfOauth2ConfigurationQuery(oauth2RegistrationId, provider), User.class);
+	}
+
+	/**
+	 * The users of an OAuth2 configuration, see
+	 * {@link UserRepositoryCustom#countUsersOfOauth2Configuration}.
+	 */
+	static Query usersOfOauth2ConfigurationQuery(String oauth2RegistrationId, AuthProvider provider) {
+		Criteria ofTheConfiguration = Criteria.where("oauth2RegistrationId").is(oauth2RegistrationId);
+		if (provider == null) {
+			return new Query(ofTheConfiguration);
+		}
+		// "No configuration id" is a field that is missing, null or empty: the users
+		// created before the field existed have none at all, and null matches both a
+		// missing field and a null one.
+		Criteria unboundOfTheProvider = Criteria.where("provider").is(provider).and("oauth2RegistrationId")
+				.in(null, "");
+		return new Query(new Criteria().orOperator(ofTheConfiguration, unboundOfTheProvider));
 	}
 
 	private void addContainsIgnoreCase(List<Criteria> criteria, String field, String value) {

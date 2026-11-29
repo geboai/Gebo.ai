@@ -17,6 +17,8 @@ import ai.gebo.security.model.AuthProvider.AuthProviderDto;
 import ai.gebo.security.model.Oauth2ProviderModifiableData;
 import ai.gebo.security.model.oauth2.GeboOauth2Exception;
 import ai.gebo.security.model.oauth2.Oauth2ClientRegistration;
+import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
+import ai.gebo.security.model.oauth2.Oauth2LoginConfigurationInfo;
 import ai.gebo.security.services.IGOauth2ConfigurationService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -50,11 +52,13 @@ public class OAuth2AdminController {
 			}
 			registrationId = oauth2ConfiguratoinService.insertOauth2Configuration(data.getProviderConfiguration(),
 					data.getOauth2ClientContent(), data.getAuthClientMethod(), data.getAuthGrantType(),
-					data.getConfigurationType(), data.getDescription(), data.getResourceServerAudiences());
+					data.getConfigurationType(), data.getDescription(), data.getResourceServerAudiences(),
+					data.getUserMatching());
 		} else {
 			registrationId = oauth2ConfiguratoinService.insertOauth2Configuration(data.getAuthProvider(),
 					data.getOauth2ClientContent(), data.getAuthClientMethod(), data.getAuthGrantType(),
-					data.getConfigurationType(), data.getDescription(), data.getResourceServerAudiences());
+					data.getConfigurationType(), data.getDescription(), data.getResourceServerAudiences(),
+					data.getUserMatching());
 		}
 		Oauth2ClientRegistration registration = oauth2ConfiguratoinService
 				.findOauth2ClientRegistrationByRegistrationId(registrationId);
@@ -74,7 +78,8 @@ public class OAuth2AdminController {
 			@NotNull @Valid @RequestBody Oauth2ProviderModifiableData data) throws GeboOauth2Exception {
 		oauth2ConfiguratoinService.updateOauth2Configuration(data.getCode(), data.getProviderConfiguration(),
 				data.getOauth2ClientContent(), data.getAuthClientMethod(), data.getAuthGrantType(),
-				data.getConfigurationType(), data.getDescription(), data.getResourceServerAudiences());
+				data.getConfigurationType(), data.getDescription(), data.getResourceServerAudiences(),
+				data.getUserMatching());
 		Oauth2ClientRegistration registration = oauth2ConfiguratoinService
 				.findOauth2ClientRegistrationByRegistrationId(data.getCode());
 		return toModifiableData(registration);
@@ -84,6 +89,18 @@ public class OAuth2AdminController {
 	public void deleteOauth2ProviderRegistration(@NotNull @Valid @RequestBody Oauth2ProviderModifiableData data)
 			throws GeboOauth2Exception {
 		this.oauth2ConfiguratoinService.deleteOauth2Configuration(data.getCode());
+	}
+
+	/**
+	 * The login configurations, each with how its users are matched and how many it
+	 * has: what the user form offers when a user is bound to one, and what tells it
+	 * whether the username to type is the provider's e-mail or the provider's login
+	 * name. The method name is the operationId, and it is not the name of any other
+	 * controller method.
+	 */
+	@GetMapping(value = "getOauth2LoginConfigurations", produces = MediaType.APPLICATION_JSON_VALUE)
+	public List<Oauth2LoginConfigurationInfo> getOauth2LoginConfigurations() {
+		return oauth2ConfiguratoinService.findLoginConfigurations();
 	}
 
 	private Oauth2ProviderModifiableData toModifiableData(Oauth2ClientRegistration registration) {
@@ -104,6 +121,13 @@ public class OAuth2AdminController {
 		if (data.getAuthProvider() != null && data.getAuthProvider() == AuthProvider.oauth2_generic) {
 			data.setProviderConfiguration(registration.getRuntimeConfiguration().getProviderConfig());
 		}
+		// the matching in force, so that the form shows by e-mail for a login configuration
+		// that never stated one; a configuration that is not for logins has none
+		if (data.getConfigurationType() == Oauth2ConfigurationType.AUTHENTICATION) {
+			data.setUserMatching(registration.getRuntimeConfiguration().effectiveUserMatching());
+		}
+		// how many users lock the matching and the deletion of this configuration
+		data.setUserCount(oauth2ConfiguratoinService.countUsersOfOauth2Configuration(data.getCode()));
 		return data;
 	}
 }
