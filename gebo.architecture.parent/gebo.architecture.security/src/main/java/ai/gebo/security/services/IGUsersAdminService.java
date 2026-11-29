@@ -180,7 +180,7 @@ public interface IGUsersAdminService {
 	 * @param oauth2Subject        The permanent id the provider gave the person.
 	 * @return The user, or null if no user of that configuration carries the id, or if
 	 *         either argument is empty.
-	 * @throws IllegalStateException if more than one user carries it.
+	 * @throws ai.gebo.security.model.oauth2.AmbiguousOauth2SubjectException if more than one user carries it.
 	 */
 	public EditableUser findUserByOauth2Subject(String oauth2RegistrationId, String oauth2Subject);
 

@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.AuthProviderType;
 import ai.gebo.security.model.EditableUser;
+import ai.gebo.security.model.oauth2.AmbiguousOauth2SubjectException;
 import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
@@ -99,8 +100,10 @@ public class Oauth2UserResolver {
 			EditableUser bySubject;
 			try {
 				bySubject = users.findUserByOauth2Subject(registrationId, subject);
-			} catch (IllegalStateException e) {
-				// More than one user carries it: either of them would be a guess.
+			} catch (AmbiguousOauth2SubjectException e) {
+				// More than one user carries it: either of them would be a guess. Any other
+				// failure of the lookup is not a refusal and goes on to the caller: a user
+				// store that does not answer is an outage, not an identity to turn away.
 				LOGGER.warn("The oauth2 configuration {} cannot tell its user by the permanent id: {}",
 						registrationId, e.getMessage());
 				return Oauth2UserResolution.refused(Refusal.AMBIGUOUS_PERMANENT_ID, null,

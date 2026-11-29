@@ -272,8 +272,15 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			if (byAdministrator && u.getOauth2Subject() != null)
 				throw new IllegalStateException(
 						"The permanent id of a user (oauth2Subject) is written by a sign-in only");
-			if (password == null || password.trim().length() == 0)
-				throw new IllegalStateException("Empty password forbidden");
+			if (password == null || password.trim().length() == 0) {
+				if (u.getProvider().getType() == AuthProviderType.LOCAL_JWT)
+					throw new IllegalStateException("Empty password forbidden");
+				// A user that signs in at an OAuth2 provider or at LDAP has no password here,
+				// and the form that inserts one asks for none. The store still wants a secret
+				// per user: a random one nobody knows, as the automatic onboarding writes. It
+				// opens nothing, the local login admits users of the local provider only.
+				password = UUID.randomUUID().toString();
+			}
 			// Written BEFORE the user row, and keyed on the username assignValues just
 			// normalised. The two stores cannot be updated atomically, so the order is chosen
 			// for which half is safe to have on its own: a password secret with no user is

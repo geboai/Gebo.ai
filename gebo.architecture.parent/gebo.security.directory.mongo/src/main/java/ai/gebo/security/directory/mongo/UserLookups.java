@@ -12,6 +12,7 @@ package ai.gebo.security.directory.mongo;
 import java.util.List;
 
 import ai.gebo.security.model.User;
+import ai.gebo.security.model.oauth2.AmbiguousOauth2SubjectException;
 import ai.gebo.security.repository.UserRepository;
 
 /**
@@ -29,7 +30,7 @@ final class UserLookups {
 	 * The user of a login configuration that carries a permanent id.
 	 *
 	 * @return the user, or {@code null} if none carries it or an argument is empty
-	 * @throws IllegalStateException if more than one user carries it
+	 * @throws AmbiguousOauth2SubjectException if more than one user carries it
 	 */
 	static User byOauth2Subject(UserRepository users, String oauth2RegistrationId, String oauth2Subject) {
 		// An empty argument is never a match: the derived query would otherwise read
@@ -46,7 +47,7 @@ final class UserLookups {
 		// Nothing in the store makes the pair unique. Should two users ever carry it,
 		// answering either would sign the person in as one of two accounts by chance.
 		if (found.size() > 1) {
-			throw new IllegalStateException(found.size() + " users of the oauth2 configuration "
+			throw new AmbiguousOauth2SubjectException(found.size() + " users of the oauth2 configuration "
 					+ oauth2RegistrationId + " carry the same permanent id: "
 					+ found.stream().map(User::getUsername).toList());
 		}

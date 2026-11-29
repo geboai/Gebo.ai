@@ -9,6 +9,7 @@
 package ai.gebo.security.services.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.inOrder;
@@ -26,6 +27,7 @@ import org.mockito.InOrder;
 
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.EditableUser;
+import ai.gebo.security.model.oauth2.AmbiguousOauth2SubjectException;
 import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
@@ -128,7 +130,7 @@ class Oauth2UserResolverTest {
 	@Test
 	void aPermanentIdThatTwoUsersCarryIsRefused() {
 		when(users.findUserByOauth2Subject(CONFIGURATION, SUBJECT))
-				.thenThrow(new IllegalStateException("2 users carry the same permanent id"));
+				.thenThrow(new AmbiguousOauth2SubjectException("2 users carry the same permanent id"));
 
 		Oauth2UserResolution resolution = resolver.resolve(keycloakByEmail(), claims("sub", SUBJECT, "email", EMAIL));
 
@@ -136,6 +138,17 @@ class Oauth2UserResolverTest {
 		assertThat(resolution.getRefusal()).isEqualTo(Refusal.AMBIGUOUS_PERMANENT_ID);
 		assertThat(resolution.getReasonCode()).isEqualTo("ambiguousPermanentId");
 		verify(users, never()).findUserByUsername(anyString());
+	}
+
+	/** A user store that does not answer is an outage: it is not turned into a refused identity. */
+	@Test
+	void aLookupThatFailsIsNotARefusal() {
+		when(users.findUserByOauth2Subject(CONFIGURATION, SUBJECT))
+				.thenThrow(new IllegalStateException("the user store does not answer"));
+
+		assertThatThrownBy(() -> resolver.resolve(keycloakByEmail(), claims("sub", SUBJECT, "email", EMAIL)))
+				.isInstanceOf(IllegalStateException.class).isNotInstanceOf(AmbiguousOauth2SubjectException.class)
+				.hasMessageContaining("does not answer");
 	}
 
 	/**

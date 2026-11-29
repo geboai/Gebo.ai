@@ -195,6 +195,28 @@ class GUsersAdminServiceImplLoginConfigurationTest {
 		assertRefusedInsert(user(AuthProvider.ldap, LOGIN_CONFIGURATION), "ldap", "must be empty");
 	}
 
+	/** The form asks no password for a user that signs in at the provider: the store gets one nobody knows. */
+	@Test
+	void anOauth2UserIsInsertedWithoutAPassword() throws Exception {
+		service.insertUser(user(AuthProvider.keycloak, LOGIN_CONFIGURATION), null);
+		assertThat(inserted().getOauth2RegistrationId()).isEqualTo(LOGIN_CONFIGURATION);
+		service.insertUser(user(AuthProvider.keycloak, LOGIN_CONFIGURATION), "  ");
+
+		org.mockito.ArgumentCaptor<String> stored = org.mockito.ArgumentCaptor.forClass(String.class);
+		verify(passwords, org.mockito.Mockito.times(2)).storePassword(anyString(), stored.capture());
+		assertThat(stored.getAllValues()).allSatisfy(password -> assertThat(password).isNotBlank());
+		assertThat(stored.getAllValues().get(0)).isNotEqualTo(stored.getAllValues().get(1));
+	}
+
+	@Test
+	void aLocalUserStillNeedsAPassword() throws Exception {
+		assertThatThrownBy(() -> service.insertUser(user(AuthProvider.local, null), null))
+				.isInstanceOf(IllegalStateException.class).hasMessageContaining("Empty password");
+		assertThatThrownBy(() -> service.insertUser(user(AuthProvider.local, null), " "))
+				.isInstanceOf(IllegalStateException.class).hasMessageContaining("Empty password");
+		verify(passwords, never()).storePassword(anyString(), anyString());
+	}
+
 	@Test
 	void aLocalUserIsInsertedAsBefore() throws Exception {
 		service.insertUser(user(AuthProvider.local, null), "A-password-1!");

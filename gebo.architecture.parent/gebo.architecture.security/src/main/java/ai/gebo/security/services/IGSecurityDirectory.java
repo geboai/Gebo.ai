@@ -132,7 +132,7 @@ public interface IGSecurityDirectory {
 	 * @param oauth2Subject        the permanent id the provider gave the person
 	 * @return the user, or {@code null} if no user of that configuration carries the
 	 *         id, or if either argument is empty
-	 * @throws IllegalStateException if more than one user carries it: which of them
+	 * @throws ai.gebo.security.model.oauth2.AmbiguousOauth2SubjectException if more than one user carries it: which of them
 	 *                               the person is cannot be told, and picking one
 	 *                               would sign the person in as somebody else
 	 */
