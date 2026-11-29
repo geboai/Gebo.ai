@@ -38,7 +38,7 @@ export class GeboAIUserProfileComponent implements OnInit, OnChanges {
     loading: boolean = false;
 
     /** Stores the user profile information, with the e-mail when the backend answers one */
-    user?: UserInfo & { email?: string };
+    user?: UserInfo;
 
 
 
