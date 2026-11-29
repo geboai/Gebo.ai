@@ -17,10 +17,20 @@ import {
     TavilySearchConfigurationControllerService
 } from "@Gebo.ai/gebo-ai-rest-api";
 import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { ToastMessageOptions } from "@openng/optimus-ui/api";
 import { forkJoin, map, Observable, of, switchMap } from "rxjs";
 
 /** Provider ids match each handler's getProductId() on the backend. */
 export type WebSearchProviderId = "google" | "tavily" | "brave" | "searxng" | "serpapi";
+
+const ALL_PROVIDERS: WebSearchProviderId[] = ["google", "tavily", "brave", "searxng", "serpapi"];
+
+/** What a provider's fast insert answers: the settings saved, or the connection test's errors */
+interface ProviderSaveStatus {
+    result?: { code?: string };
+    messages?: unknown[];
+    hasErrorMessages?: boolean;
+}
 
 /**
  * Setup status for the whole "web search" section: setup when ANY provider is
@@ -132,28 +142,32 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
         this.formGroup.get("baseUrl")!.updateValueAndValidity();
     }
 
-    /** Deletes every stored credential of one provider (single-active enforcement). */
-    private clearProvider(id: WebSearchProviderId): Observable<unknown> {
+    /**
+     * Deletes the stored credentials of one provider (single-active enforcement),
+     * but the one just saved when its code is given.
+     */
+    private clearProvider(id: WebSearchProviderId, keepCode?: string): Observable<unknown> {
+        const others = <T extends { code?: string }>(list: T[]) => list.filter(c => !keepCode || c.code !== keepCode);
         switch (id) {
             case "google":
-                return this.google.getGoogleSearchApiCredentials().pipe(switchMap(list => list.length
+                return this.google.getGoogleSearchApiCredentials().pipe(map(others), switchMap(list => list.length
                     ? forkJoin(list.map(c => this.google.deleteGGoogleSearchApiCredentials(c))) : of([])));
             case "tavily":
-                return this.tavily.getTavilySearchApiCredentials().pipe(switchMap(list => list.length
+                return this.tavily.getTavilySearchApiCredentials().pipe(map(others), switchMap(list => list.length
                     ? forkJoin(list.map(c => this.tavily.deleteGTavilySearchApiCredentials(c))) : of([])));
             case "brave":
-                return this.brave.getBraveSearchApiCredentials().pipe(switchMap(list => list.length
+                return this.brave.getBraveSearchApiCredentials().pipe(map(others), switchMap(list => list.length
                     ? forkJoin(list.map(c => this.brave.deleteGBraveSearchApiCredentials(c))) : of([])));
             case "searxng":
-                return this.searxng.getSearxngSearchApiCredentials().pipe(switchMap(list => list.length
+                return this.searxng.getSearxngSearchApiCredentials().pipe(map(others), switchMap(list => list.length
                     ? forkJoin(list.map(c => this.searxng.deleteGSearxngSearchApiCredentials(c))) : of([])));
             case "serpapi":
-                return this.serpapi.getSerpapiSearchApiCredentials().pipe(switchMap(list => list.length
+                return this.serpapi.getSerpapiSearchApiCredentials().pipe(map(others), switchMap(list => list.length
                     ? forkJoin(list.map(c => this.serpapi.deleteGSerpapiSearchApiCredentials(c))) : of([])));
         }
     }
 
-    private insertSelected(): Observable<unknown> {
+    private insertSelected(): Observable<ProviderSaveStatus> {
         const v = this.formGroup.value;
         switch (this.selectedProvider) {
             case "google":
@@ -170,19 +184,28 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
     }
 
     /**
-     * Enforce single active: clear ALL providers, then store the selected one -
-     * so exactly one web-search provider (and therefore one LLM tool) is active.
+     * Enforce single active: store the selected one first - the backend tests it
+     * with one search and refuses it, telling why, when it does not work - and only
+     * once it is stored clear every other provider and the selected one's previous
+     * settings, so exactly one web-search provider (and therefore one LLM tool) is
+     * active and a refused key never leaves web search switched off.
      */
     protected save(): void {
         this.loading = true;
-        forkJoin([
-            this.clearProvider("google"),
-            this.clearProvider("tavily"),
-            this.clearProvider("brave"),
-            this.clearProvider("searxng"),
-            this.clearProvider("serpapi")
-        ]).pipe(switchMap(() => this.insertSelected())).subscribe({
-            next: () => {
+        this.userMessages = [];
+        this.insertSelected().pipe(switchMap(status => {
+            this.userMessages = (status?.messages ?? []) as ToastMessageOptions[];
+            if (status?.hasErrorMessages === true || !status?.result) {
+                return of(false);
+            }
+            const saved = status.result.code;
+            return forkJoin(ALL_PROVIDERS.map(id => this.clearProvider(id, id === this.selectedProvider ? saved : undefined)))
+                .pipe(map(() => true));
+        })).subscribe({
+            next: (saved) => {
+                if (!saved) {
+                    return;
+                }
                 this.editing = false;
                 this.formGroup.reset();
                 this.reloadData();
