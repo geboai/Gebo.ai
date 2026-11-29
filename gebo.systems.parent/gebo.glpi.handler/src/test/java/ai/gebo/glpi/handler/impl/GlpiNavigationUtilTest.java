@@ -143,4 +143,39 @@ class GlpiNavigationUtilTest {
 		assertThat(GlpiNavigationUtil.sanitizeName("   ")).isNull();
 		assertThat(GlpiNavigationUtil.sanitizeName(null)).isNull();
 	}
+
+	@Test
+	void aSelectedItemIsDescribedByItsNames() {
+		VFilesystemReference followup = GlpiNavigationUtil.toVirtualFilesystemReference(3, "Root entity > Sales",
+				List.of(new GlpiPathComponent(GlpiPathNodeType.TICKETS_SECTION, null),
+						new GlpiPathComponent(GlpiPathNodeType.TICKET, 1042L),
+						new GlpiPathComponent(GlpiPathNodeType.FOLLOWUP, 7L)),
+				"Follow-up 7.html");
+		assertThat(GlpiNavigationUtil.toNavigationCoordinates(followup).describe())
+				.isEqualTo("follow-up 7 of ticket #1042 of the GLPI entity Root entity > Sales");
+
+		VFilesystemReference ticket = GlpiNavigationUtil.toVirtualFilesystemReference(3, "Sales",
+				List.of(new GlpiPathComponent(GlpiPathNodeType.TICKETS_SECTION, null),
+						new GlpiPathComponent(GlpiPathNodeType.TICKET, 1042L)),
+				"Ticket #1042");
+		assertThat(GlpiNavigationUtil.toNavigationCoordinates(ticket).describe())
+				.isEqualTo("ticket #1042 of the GLPI entity Sales");
+
+		VFilesystemReference section = GlpiNavigationUtil.toVirtualFilesystemReference(3, "Sales",
+				List.of(new GlpiPathComponent(GlpiPathNodeType.KB_SECTION, null)), "Knowledge base");
+		assertThat(GlpiNavigationUtil.toNavigationCoordinates(section).describe())
+				.isEqualTo("the knowledge base section of the GLPI entity Sales");
+	}
+
+	@Test
+	void aWholeEntityIsDescribedByItsNameOrItsId() {
+		GlpiNavigationCoordinates named = new GlpiNavigationCoordinates();
+		named.setRoot(GlpiNavigationUtil.toRoot(1, "Root entity > Gebo test entity"));
+		assertThat(named.describe()).isEqualTo("the GLPI entity Root entity > Gebo test entity");
+		assertThat(named.describe()).doesNotContain("ENTITY:", "steps=");
+
+		GlpiNavigationCoordinates unnamed = new GlpiNavigationCoordinates();
+		unnamed.setRoot(GlpiNavigationUtil.toRoot(1, null));
+		assertThat(unnamed.describe()).isEqualTo("the GLPI entity #1");
+	}
 }

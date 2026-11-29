@@ -133,7 +133,8 @@ public class GGlpiRemoteVirtualFilesystemConsumingServiceImpl extends
 			return resolve(position, environment);
 		} catch (RuntimeException e) {
 			LOGGER.error("Cannot load the GLPI item " + position, e);
-			errorConsumer.accept(ContentsAccessError.of(e, ContentsAccessedObjectType.FOLDER, position.toString()));
+			// the administrator reads the item by its name in the publication log
+			errorConsumer.accept(ContentsAccessError.of(e, ContentsAccessedObjectType.FOLDER, position.describe()));
 			throw new GeboContentHandlerSystemException("Cannot load the GLPI item " + position, e);
 		}
 	}
