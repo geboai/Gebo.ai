@@ -157,6 +157,8 @@ export class EditableListboxComponent implements ControlValueAccessor, OnInit, O
             this.selectCorrectValue();
             if (this.onChange)
                 this.onChange(this.value);
+            // a selection like the user's: the bound-object adapter takes its value from it
+            this.selectionChanged.emit(this.value);
         }
     }
 
