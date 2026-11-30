@@ -10,14 +10,17 @@
 package ai.gebo.bravesearch.handler.impl;
 
 import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpEntity;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -80,27 +83,35 @@ public class BraveSearchApi {
 		if (apiKey == null || apiKey.isBlank()) {
 			throw new IllegalArgumentException("apiKey must be provided");
 		}
-		UriComponentsBuilder b = UriComponentsBuilder.fromUriString(BRAVE_SEARCH_URL).queryParam("q", query)
-				.queryParam("count", topN != null && topN > 0 ? topN : DEFAULT_COUNT);
+		// The values are URI variables, encoded strictly: a '+' of the query ("C++") goes out
+		// as %2B, which a query string would otherwise read as a space. The URI is handed
+		// over as it is: as a string the wrapper encoded it a second time, and a space went
+		// out as %2520.
+		Map<String, Object> values = new LinkedHashMap<>();
+		values.put("q", query);
+		values.put("count", topN != null && topN > 0 ? topN : DEFAULT_COUNT);
 		if (StringUtils.hasText(freshness)) {
-			b.queryParam("freshness", freshness);
+			values.put("freshness", freshness);
 		}
 		if (StringUtils.hasText(country)) {
-			b.queryParam("country", country);
+			values.put("country", country);
 		}
 		if (StringUtils.hasText(safesearch)) {
-			b.queryParam("safesearch", safesearch);
+			values.put("safesearch", safesearch);
 		}
-		URI uri = b.encode().build().toUri();
+		UriComponentsBuilder b = UriComponentsBuilder.fromUriString(BRAVE_SEARCH_URL);
+		values.keySet().forEach(name -> b.queryParam(name, "{" + name + "}"));
+		URI uri = b.encode().buildAndExpand(values).toUri();
 
 		HttpHeaders headers = new HttpHeaders();
 		headers.set("X-Subscription-Token", apiKey);
 		headers.set("Accept-Encoding", "gzip");
 		headers.setAccept(List.of(MediaType.APPLICATION_JSON));
 
-		HttpEntity<Void> entity = new HttpEntity<Void>(headers);
-		ResponseEntity<BraveApiResponse> resp = restTemplateService.exchange(uri.toString(), HttpMethod.GET, entity,
-				BraveApiResponse.class);
+		ResponseEntity<BraveApiResponse> resp = restTemplateService.exchange(
+				new RequestEntity<Object>(headers, HttpMethod.GET, uri),
+				new ParameterizedTypeReference<BraveApiResponse>() {
+				});
 		return resp.getBody();
 	}
 

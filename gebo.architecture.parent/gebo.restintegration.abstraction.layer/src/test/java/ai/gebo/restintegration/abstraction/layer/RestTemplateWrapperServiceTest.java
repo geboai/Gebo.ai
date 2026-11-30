@@ -28,10 +28,12 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StreamUtils;
 
@@ -117,6 +119,23 @@ class RestTemplateWrapperServiceTest {
 		assertEquals("POST", echo.method);
 		assertEquals("Bearer sk-test", echo.authorization);
 		assertEquals("{\"q\":\"x\"}", echo.body);
+	}
+
+	/**
+	 * A request built on a URI is sent with that URI as it is: what its caller encoded
+	 * (a '+' as %2B, a space as %20) is not encoded a second time, as a url handed over
+	 * as a string is.
+	 */
+	@Test
+	void aRequestOnAUriIsSentWithTheUriAsItIs() throws Exception {
+		URI uri = URI.create(base + "/echo?q=C%2B%2B%20Java");
+
+		ResponseEntity<Echo> got = wrapper.exchange(new RequestEntity<Object>(bearer(), HttpMethod.GET, uri),
+				new ParameterizedTypeReference<Echo>() {
+				});
+
+		assertEquals("/echo?q=C%2B%2B%20Java", got.getBody().path);
+		assertEquals("Bearer sk-test", got.getBody().authorization);
 	}
 
 	@Test
