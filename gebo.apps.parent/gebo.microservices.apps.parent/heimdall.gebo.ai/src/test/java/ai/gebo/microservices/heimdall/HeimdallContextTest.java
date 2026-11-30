@@ -10,6 +10,7 @@
 package ai.gebo.microservices.heimdall;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,14 +36,24 @@ import ai.gebo.acl.IAclAliasesDao;
 import ai.gebo.acl.mongo.AclAliasesDaoImpl;
 import ai.gebo.architecture.environment.EnvironmentHolder;
 import ai.gebo.microservices.acl.controller.AclAliasesClusterController;
+import ai.gebo.microservices.heimdall.oauth2.BrainOauth2ConfigurationUsage;
 import ai.gebo.microservices.secrets.controller.SecretsClusterController;
 import ai.gebo.microservices.security.controller.SecurityDirectoryClusterController;
 import ai.gebo.microservices.security.controller.SessionActivityClusterController;
 import ai.gebo.security.controller.AuthController;
+import ai.gebo.secrets.model.GeboOauth2SecretContent;
 import ai.gebo.security.directory.mongo.MongoSecurityDirectory;
+import ai.gebo.security.model.AuthProvider;
+import ai.gebo.security.model.oauth2.GeboOauth2Exception;
+import ai.gebo.security.model.oauth2.Oauth2AuthorizationGrantType;
+import ai.gebo.security.model.oauth2.Oauth2ClientAuthMethod;
+import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGAuthenticatedTokenObserver;
 import ai.gebo.security.services.IGHttpRequestAuthenticationManagerResolver;
+import ai.gebo.security.services.IGOauth2ConfigurationService;
+import ai.gebo.security.services.IGOauth2ConfigurationUsage;
+import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IGSecurityDirectory;
 import ai.gebo.security.services.IGeboSystemUserService;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
@@ -188,6 +199,33 @@ class HeimdallContextTest {
 		assertThat(context.getBean(GatewayRequestOrigins.class)).isNotNull();
 		assertThat(ReflectionTestUtils.getField(context.getBean(IGHttpRequestAuthenticationManagerResolver.class),
 				"gatewayOriginsOnly")).isEqualTo(true);
+	}
+
+	/**
+	 * The OAuth2 configurations are administered here while the remote A2A agents and
+	 * the MCP servers that use them are kept by brain: brain is the one use heimdall
+	 * asks about. No brain is registered in this test, so it cannot be asked: the
+	 * configuration is reported used by what brain keeps, and it is not deleted.
+	 */
+	@Test
+	void asksBrainWhatUsesAnOauth2ConfigurationAndDeletesNothingWhenBrainCannotTell() throws Exception {
+		assertThat(context.getBeansOfType(IGOauth2ConfigurationUsage.class).values()).singleElement()
+				.isInstanceOf(BrainOauth2ConfigurationUsage.class);
+
+		IGOauth2ConfigurationService configurations = context.getBean(IGOauth2ConfigurationService.class);
+		GeboOauth2SecretContent client = new GeboOauth2SecretContent();
+		client.setClientId("gebo-ai-tools");
+		client.setSecret("a-client-secret");
+		String registrationId = configurations.insertOauth2Configuration(AuthProvider.keycloak, client,
+				Oauth2ClientAuthMethod.CLIENT_SECRET_BASIC, Oauth2AuthorizationGrantType.CLIENT_CREDENTIALS,
+				Oauth2ConfigurationType.INTEGRATION, "Client credentials of the tools", null, null);
+
+		assertThat(configurations.usesOfOauth2Configuration(registrationId))
+				.containsExactly(BrainOauth2ConfigurationUsage.NOT_VERIFIABLE);
+		assertThatThrownBy(() -> configurations.deleteOauth2Configuration(registrationId))
+				.isInstanceOf(GeboOauth2Exception.class)
+				.hasMessageContaining(BrainOauth2ConfigurationUsage.NOT_VERIFIABLE);
+		assertThat(context.getBean(IGOauth2RuntimeConfigurationDao.class).findByCode(registrationId)).isNotNull();
 	}
 
 	/**

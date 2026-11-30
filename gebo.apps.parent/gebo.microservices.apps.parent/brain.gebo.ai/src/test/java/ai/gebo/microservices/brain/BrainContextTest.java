@@ -31,11 +31,14 @@ import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import ai.gebo.architecture.a2aclients.service.impl.A2ARemoteAgentOauth2ConfigurationUsage;
 import ai.gebo.architecture.environment.EnvironmentHolder;
+import ai.gebo.architecture.mcpclients.service.impl.McpClientOauth2ConfigurationUsage;
 import ai.gebo.architecture.fulltext.service.IGFullTextSearchService;
 import ai.gebo.architecture.graphrag.services.IKnowledgeGraphSearchService;
 import ai.gebo.architecture.rag.support.layer.services.IGFullTextSearchDocumentsCachedDao;
 import ai.gebo.microservices.acl.client.RestAclAliasesDao;
+import ai.gebo.microservices.brain.cluster.Oauth2ConfigurationUsesClusterController;
 import ai.gebo.microservices.security.client.RestSecurityDirectory;
 import ai.gebo.microservices.secrets.client.GeboSecretsAccessServiceRestClient;
 import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
@@ -44,6 +47,7 @@ import ai.gebo.architecture.hazelcast.IGModelsReplicationClusterTopologyProvider
 import ai.gebo.microservices.searchservices.client.JiraSearchServiceRestClient;
 import ai.gebo.ragsystem.vectorstores.config.GeboAIVectorStoreConfig;
 import ai.gebo.acl.IAclAliasesDao;
+import ai.gebo.security.services.IGOauth2ConfigurationUsage;
 import ai.gebo.security.services.IGSecurityDirectory;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 
@@ -151,6 +155,19 @@ class BrainContextTest {
 				.isInstanceOf(GeboSecretsAccessServiceRestClient.class);
 		assertThat(context.getBean(IGSecurityDirectory.class)).isInstanceOf(RestSecurityDirectory.class);
 		assertThat(context.getBean(IAclAliasesDao.class)).isInstanceOf(RestAclAliasesDao.class);
+	}
+
+	/**
+	 * Heimdall administers the OAuth2 configurations and asks brain what uses one:
+	 * the endpoint is published, and what it answers with is the uses the remote A2A
+	 * agents and the MCP servers kept here report.
+	 */
+	@Test
+	void tellsHeimdallTheUsesOfAnOauth2Configuration() {
+		assertThat(context.getBean(Oauth2ConfigurationUsesClusterController.class)).isNotNull();
+		assertThat(context.getBeansOfType(IGOauth2ConfigurationUsage.class).values())
+				.hasAtLeastOneElementOfType(A2ARemoteAgentOauth2ConfigurationUsage.class)
+				.hasAtLeastOneElementOfType(McpClientOauth2ConfigurationUsage.class);
 	}
 
 	/** The topology url resolver these clients depend on for ordering. */
