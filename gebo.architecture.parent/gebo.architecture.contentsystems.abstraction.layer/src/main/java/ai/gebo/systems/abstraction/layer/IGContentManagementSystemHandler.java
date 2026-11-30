@@ -24,6 +24,7 @@ import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.projects.AbstractContentConsumingSessionParam;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
+import ai.gebo.knlowledgebase.model.projects.GVirtualFilesystemProjectEndpoint;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystemType;
 import ai.gebo.model.base.TypedInputStream;
@@ -193,6 +194,32 @@ public interface IGContentManagementSystemHandler<SystemIntegrationType extends 
 	public Stream<GAbstractVirtualFilesystemObject> checkUpdatedOrDeleted(ProjectEndpointType endpoint,
 			Stream<GAbstractVirtualFilesystemObject> itemsToCheck, IGContentsAccessErrorConsumer errorConsumer)
 			throws GeboContentHandlerSystemException;
+
+	/**
+	 * Whether the data source selects nothing to read. A whole reading of it meets
+	 * nothing of what it holds, and does not tell it deleted. True for a virtual
+	 * filesystem data source with no selected path; a handler whose data sources
+	 * select what they read in another way tells it for them.
+	 *
+	 * @param endpoint The data source
+	 * @return true when it has no selected path
+	 */
+	public default boolean isNothingSelected(ProjectEndpointType endpoint) {
+		return endpoint instanceof GVirtualFilesystemProjectEndpoint selecting
+				&& (selecting.getPaths() == null || selecting.getPaths().isEmpty());
+	}
+
+	/**
+	 * Whether a whole reading of this handler's data sources, ended with no error,
+	 * deletes what it did not meet. A handler whose data sources keep what their
+	 * source no longer holds, as an archive does, answers false: nothing is deleted
+	 * at the end of their readings, neither documents nor folders.
+	 *
+	 * @return true by default
+	 */
+	public default boolean isDeletingNotMetContents() {
+		return true;
+	}
 
 	/****************************************************
 	 * Returns true if this handler caches files or accesses file in an accessible

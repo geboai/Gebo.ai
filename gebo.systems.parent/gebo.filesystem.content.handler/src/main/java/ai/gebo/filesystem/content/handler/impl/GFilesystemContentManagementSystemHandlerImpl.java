@@ -187,6 +187,15 @@ public class GFilesystemContentManagementSystemHandlerImpl extends
 	}
 
 	/**
+	 * A filesystem data source selects its folders in its path: with none it reads
+	 * nothing.
+	 */
+	@Override
+	public boolean isNothingSelected(GFilesystemProjectEndpoint endpoint) {
+		return endpoint.getPath() == null || endpoint.getPath().isEmpty();
+	}
+
+	/**
 	 * Gets the content management system for a given project endpoint.
 	 * 
 	 * @param projectEndPoint The project endpoint

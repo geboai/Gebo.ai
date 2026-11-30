@@ -70,9 +70,9 @@ import ai.gebo.uploads.content.handler.repositories.TmpUploadedContentsRepositor
  * ({@link #deleteUploadedFiles(String, List)}) only touch the filesystem, which is
  * what the ingestion reads (the folder of the data source, walked whole): the
  * knowledge base is reconciled by the standard
- * ingestion pipeline, whose {@code checkUpdatedOrDeleted} step marks documents
- * whose file disappeared as deleted and hands their codes to the vectorization
- * dispose component. Deleting therefore takes full effect at the next publish of
+ * ingestion pipeline, whose end of reading marks deleted the documents it did not
+ * meet - those whose file disappeared - and has their stores erased. Deleting
+ * therefore takes full effect at the next publish of
  * the data source.
  * </p>
  */

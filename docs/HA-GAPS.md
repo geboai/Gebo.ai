@@ -43,14 +43,18 @@ on its own:
    run together the file can be chunked and embedded twice. A file gone is told deleted twice:
    its stores are erased twice, to no effect. This was read in the code, not tried with two
    instances.
-5. **An instance does not know that another one is publishing.** Whether a data source is being
-   published is asked to `GeboIngestionManager.isJobRunning`. Unless `ai.gebo.config.clustered` is
-   true it answers from a map in the memory of the instance (`statusMap`), filled while that
-   instance reads the data source. So an instance can look at, and hand over the changes of, a
-   data source another instance is publishing; the same answer is what refuses a second
-   publication of a data source, which is therefore refused only on the instance already
-   publishing it. With `ai.gebo.config.clustered=true` the answer comes from the job statuses in
-   the database. Neither the Helm chart nor the configuration of the microservices sets it.
+5. **An instance does not know that another one is publishing.** Within an instance a hand-over
+   and a publication of the same data source exclude each other: both start through
+   `GeboIngestionManager.internalStartSession`, which checks and registers in one step, and a
+   hand-over refused because a publication began after the look keeps its changes stored (see
+   entry 3). Across instances the check is `GeboIngestionManager.isJobRunning`. Unless
+   `ai.gebo.config.clustered` is true it answers from a map in the memory of the instance
+   (`statusMap`), filled from the start of a session to its end. So an instance can hand over the
+   changes of a data source another instance is publishing, and a second publication is refused
+   only on the instance already running a session on the data source. With
+   `ai.gebo.config.clustered=true` the answer comes from the job statuses in the database, but two
+   instances can still both pass it (entry 3). Neither the Helm chart nor the configuration of the
+   microservices sets it.
 6. **The folders must be the same on every instance.** A data source names its folders by path.
    An instance that does not see a folder leaves it as it last saw it and stores nothing (a folder
    that cannot be listed is not read as emptied), so it deletes nothing; it simply does no part of
@@ -61,8 +65,12 @@ on its own:
    different pictures of the same folder.
 
 **What it costs as things are.** Scanning and storing are multiplied by the number of instances,
-and a changed file can be embedded once more than needed. Nothing is lost and nothing is deleted
-by mistake. Following the changes of the files is right with one instance of the handler.
+and a changed file can be embedded once more than needed. Since a publication that reads the whole
+data source with no error deletes what it did not meet (entry 3), a hand-over on one instance
+running while another instance publishes the data source can get documents deleted by mistake:
+the publication deletes what the hand-over worked on after the publication met it. The next
+publication brings them back. Following the changes of the files is right with one instance of the
+handler.
 
 **What the code already has to build on.**
 
@@ -109,3 +117,71 @@ session record already carries `lastSeen`.
 **What a refactoring needs:** a conditional update (`lastSeen < seen`) in the MongoDB write instead
 of the per-instance check, so every instance applies the same "never back" rule; the per-instance
 throttle can stay as a write limiter.
+
+## 3. Ingestion sessions of one data source: one at a time
+
+**Where.** OSS repository, module `gebo.architecture.parent/gebo.architecture.contentsystems.abstraction.layer`:
+`GeboIngestionManager` (`internalStartSession`, `internalEndSession`, `isJobRunning`, `statusMap`),
+`GGeboIngestionJobQueueServiceImpl` (`createNewAsyncJob`, `executeSyncJob`),
+`GeboInversionOfControlIngestionServiceImpl` (`getConsumer`, the sessions their caller feeds, as the
+folder watcher of entry 1 does) and `GIOCContentConsumer.endConsuming`. The step is the reading of
+a data source (document discovery), in the monolith and in every handler service of the
+microservices.
+
+**Why one at a time.** A session that reads the whole data source with no error ends by logically
+deleting what it did not meet: the documents and folders of the data source whose `lastesJobId` is
+not its own job (`GIOCContentConsumer.endConsuming`, query `…DeletedFalseAndLastesJobIdNot`). A
+second session running on the same data source stamps what it meets with its own job, so the first
+one, ending, deletes it: its vectors, knowledge graph and full-text contents are erased and its
+record stays, deleted. The next whole reading brings it back.
+
+**With one instance.** Every session on a data source starts through
+`GeboIngestionManager.internalStartSession`: the check (`isJobRunning`) and the registration (the
+job status saved, the data source put in `statusMap`) are one step under the lock of `statusMap`,
+and a session running refuses the next one. Publications and scheduled readings
+(`createNewAsyncJob`, `executeSyncJob`) and the sessions fed by their caller (`getConsumer`) all
+start there. A session leaves `statusMap` when its reading ends (`internalReadAndVectorizeContents`),
+when its consumers end (`GConsumers.end`), or when it could not start. A refused publication is
+answered as before: a warning to whoever asked, a scheduled one logged and left to its next run. A
+refused hand-over keeps its stored changes, with no attempt spent, for the wake-up after the
+publication.
+
+**With several instances.**
+
+1. **By default the instances do not see each other's sessions.** Unless `ai.gebo.config.clustered`
+   is true (neither the Helm chart nor the configuration of the microservices sets it),
+   `isJobRunning` answers from the `statusMap` of the instance. Two instances of a handler service
+   can run sessions on the same data source together: a publication asked through the API of one
+   and a scheduled one delivered to the other, or a publication and a hand-over (entry 1). Each
+   deletes what the other met after it.
+2. **With `clustered=true` they see them, but two can still start together.** `isJobRunning`
+   answers from the job statuses with `processing=true`
+   (`JobStatusRepository.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCodeAndProcessingTrue`),
+   and a session's status is saved with `processing=true` in the same step, so an instance sees the
+   sessions the others started. The check (a find) and the registration (a save) are two
+   operations on the database under a lock of one instance only: two instances can both find no
+   session running and both start one.
+3. **A status stays `processing` longer than the reading.** It is closed when the whole workflow
+   of the job ends (chunking, embedding) or, for one left by an instance that stopped, when the
+   status daemon finds it past its timeout (`GWorkflowJobCloser`, `GWorkflowStatusDeamonServiceImpl`):
+   with `clustered=true` the data source is refused meanwhile.
+
+**What it costs as things are.** With several instances of a handler service, the documents of a
+data source can be deleted by mistake when two of its sessions overlap, until the next publication
+brings them back. With one instance two sessions never overlap.
+
+**What the code already has to build on.**
+
+- `SchedulerLeaderLeaseService` and `GSchedulerLeaderLease` (`gebo.architecture.scheduling`): a
+  lease in Mongo, taken and renewed with `findAndModify`.
+- The job statuses in the database, carrying the data source and `processing`.
+- `internalStartSession` and `internalEndSession`: the one place where every session on a data
+  source starts and ends.
+
+**What a refactoring would need.**
+
+- A claim on the data source taken atomically in the database (a document per data source set
+  with `findAndModify`, or a unique index on the running session of a data source), released at
+  the end of the reading rather than of the whole workflow, and with an expiry renewed while the
+  reading runs so that an instance that stopped does not hold it.
+- `isJobRunning` answering from that claim whatever the deployment.
