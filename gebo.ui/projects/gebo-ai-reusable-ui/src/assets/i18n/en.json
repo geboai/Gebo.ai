@@ -775,6 +775,9 @@
       "UsesLockMessage": {
         "label": "Used by: {uses}. The purpose can change, and the configuration can be deleted, only when nothing uses it."
       },
+      "UsesDeletionLockMessage": {
+        "label": "Used by: {uses}. The configuration can be deleted only when nothing uses it."
+      },
       "CANNOT-DELETE": {
         "detail": "This configuration has users: it can be deleted only when no user references it."
       },

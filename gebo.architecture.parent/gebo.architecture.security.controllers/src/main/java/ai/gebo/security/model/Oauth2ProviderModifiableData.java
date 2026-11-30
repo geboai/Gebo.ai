@@ -52,11 +52,12 @@ public class Oauth2ProviderModifiableData {
 	private Long userCount = null;
 
 	/**
-	 * What uses the login configuration (see
-	 * {@code ai.gebo.security.services.IGOauth2LoginConfigurationUsage}), empty for a
-	 * configuration of another purpose. Answered only: it is here so that the form can
-	 * show why the purpose is locked and the configuration cannot be deleted, and
-	 * whatever a caller sends in it is not read.
+	 * What uses the configuration (see
+	 * {@code ai.gebo.security.services.IGOauth2ConfigurationUsage} and, for a login
+	 * configuration, {@code ai.gebo.security.services.IGOauth2LoginConfigurationUsage}).
+	 * Answered only: it is here so that the form can show why the configuration cannot
+	 * be deleted, and a login configuration cannot change purpose, and whatever a
+	 * caller sends in it is not read.
 	 */
 	private List<String> usedBy = null;
 }
