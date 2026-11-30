@@ -48,7 +48,9 @@ import jakarta.validation.constraints.NotNull;
  * body with Spring's {@code @Validated}, not with {@code @NotNull @Valid}: Hibernate
  * Validator refuses a parameter constraint or cascade declared on an overriding
  * method (HV000151), and the whole controller then fails every method validated
- * call. A missing body is still refused, by {@code @RequestBody}.
+ * call. A missing body is still refused, by {@code @RequestBody}. The two queries by
+ * example are not validated at all, as no community controller's is: an example is
+ * a partial object, which a required field would refuse.
  * </p>
  */
 public class GBaseExposedSystemsArchitectureController<SystemType extends GContentManagementSystem, EndpointType extends GProjectEndpoint>
@@ -112,7 +114,7 @@ public class GBaseExposedSystemsArchitectureController<SystemType extends GConte
 	 * @throws GeboPersistenceException if there is an error in the persistence layer
 	 */
 	@PostMapping(value = "findEndpointByQbe", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public List<EndpointType> findEndpointByQbe(@Validated @RequestBody EndpointType endpoint)
+	public List<EndpointType> findEndpointByQbe(@RequestBody EndpointType endpoint)
 			throws GeboPersistenceException {
 		return super.findEndpointByQbe(endpoint);
 	}
@@ -125,7 +127,7 @@ public class GBaseExposedSystemsArchitectureController<SystemType extends GConte
 	 * @throws GeboPersistenceException if there is an error in the persistence layer
 	 */
 	@PostMapping(value = "findSystemByQbe", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public List<SystemType> findSystemByQbe(@Validated @RequestBody SystemType system)
+	public List<SystemType> findSystemByQbe(@RequestBody SystemType system)
 			throws GeboPersistenceException {
 		return super.findSystemByQbe(system);
 	}

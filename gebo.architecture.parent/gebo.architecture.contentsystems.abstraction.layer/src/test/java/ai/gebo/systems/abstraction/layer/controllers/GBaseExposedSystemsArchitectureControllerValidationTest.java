@@ -173,4 +173,12 @@ class GBaseExposedSystemsArchitectureControllerValidationTest {
 				.content("{\"code\":\"source\"}")).andExpect(status().isBadRequest());
 		verify(persistence, never()).insert(any());
 	}
+
+	@Test
+	void anExampleMissingRequiredFieldsIsAQueryNotAnInvalidBody() throws Exception {
+		// the e-mail destination editor lists the accounts with an empty example
+		mvc.perform(post(BASE + "findEndpointByQbe").contentType(MediaType.APPLICATION_JSON).content("{}"))
+				.andExpect(status().isOk());
+		verify(persistence).findByQbe(any(ConstrainedEndpoint.class));
+	}
 }
