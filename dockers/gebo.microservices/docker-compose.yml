@@ -252,6 +252,12 @@ services:
       # The gateway has no login of its own: its actuator moves to the unpublished
       # management port, so the published 13000 no longer serves it.
       MANAGEMENT_SERVER_PORT: "13990"
+      # The proxies in front of the gateway believed about the caller's address (a
+      # Java regex over theirs). "(?!)" matches none: the gateway drops any
+      # X-Forwarded-* a client sends and writes the address it is called from, which
+      # the services record as a session's address. Behind a reverse proxy, set it
+      # to that proxy's address range, in .env or the shell.
+      GEBO_GATEWAY_TRUSTED_PROXIES: "${GEBO_GATEWAY_TRUSTED_PROXIES:-(?!)}"
     ports:
       - "13000:13000"
     # Routes are resolved from Eureka at request time, so the edge holds no

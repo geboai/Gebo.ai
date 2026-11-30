@@ -6,6 +6,20 @@ spring:
     gateway:
       server:
         webflux:
+          # Which proxies in front of the gateway are believed when they say, in
+          # X-Forwarded-For, who called them: a Java regex over their address.
+          # Setting it at all is what turns on the X-Forwarded-* headers the gateway
+          # writes (without it, Spring Cloud Gateway only strips them). The services
+          # record a session's address and user agent only from the requests that
+          # carry X-Forwarded-For, i.e. that the gateway forwarded (see
+          # GatewayRequestOrigins): a call from one service to another carries none.
+          #
+          # The default, "(?!)", matches no address: no proxy is believed, the
+          # X-Forwarded-* a client sends are dropped, and the gateway writes the
+          # address it is called from. Behind a reverse proxy or an Ingress, set
+          # GEBO_GATEWAY_TRUSTED_PROXIES to that proxy's address range (e.g.
+          # "10\.42\.\d+\.\d+"), so the caller's own address goes through.
+          trusted-proxies: "${GEBO_GATEWAY_TRUSTED_PROXIES:(?!)}"
           # Spring Cloud's own discovery locator auto-routes EVERY service that
           # registers with Eureka. Left OFF on purpose: it would publish anything
           # that happens to register - including services never meant to sit behind
