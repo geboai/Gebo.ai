@@ -13,10 +13,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.net.URI;
+
 import org.junit.jupiter.api.Test;
-import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 
 import ai.gebo.bravesearch.handler.model.BraveApiResponse;
@@ -24,19 +25,23 @@ import ai.gebo.restintegration.abstraction.layer.RestTemplateWrapperService;
 
 /**
  * The request the Brave client sends, captured where it leaves for the wrapper,
- * which sends its URI as it is: no network.
+ * which sends a URI as it is: no network.
  */
 class BraveSearchApiTest {
 
 	/** Captures the outgoing request and answers an empty response. */
 	private static final class CapturingRest extends RestTemplateWrapperService {
-		private RequestEntity<Object> captured;
+		private URI url;
+		private HttpMethod method;
+		private HttpEntity<?> entity;
 
 		@SuppressWarnings("unchecked")
 		@Override
-		public <T> ResponseEntity<T> exchange(RequestEntity<Object> requestEntity,
-				ParameterizedTypeReference<T> returnType) {
-			this.captured = requestEntity;
+		public <T> ResponseEntity<T> exchange(URI url, HttpMethod method, HttpEntity<?> requestEntity,
+				Class<T> responseType) {
+			this.url = url;
+			this.method = method;
+			this.entity = requestEntity;
 			return (ResponseEntity<T>) ResponseEntity.ok(new BraveApiResponse());
 		}
 	}
@@ -47,15 +52,15 @@ class BraveSearchApiTest {
 
 		new BraveSearchApi(rest).callApi("BRAVE_KEY", "climate change", 4, "pm", "it", "strict");
 
-		String url = rest.captured.getUrl().toString();
-		assertEquals(HttpMethod.GET, rest.captured.getMethod());
+		String url = rest.url.toString();
+		assertEquals(HttpMethod.GET, rest.method);
 		assertTrue(url.startsWith("https://api.search.brave.com/"), "unexpected URL: " + url);
 		assertTrue(url.contains("q=climate%20change"), "query missing: " + url);
 		assertTrue(url.contains("count=4"), "count missing: " + url);
 		assertTrue(url.contains("freshness=pm") && url.contains("country=it") && url.contains("safesearch=strict"),
 				"options missing: " + url);
 		assertFalse(url.contains("BRAVE_KEY"), "the key belongs in a header, not in the URL: " + url);
-		assertEquals("BRAVE_KEY", rest.captured.getHeaders().getFirst("X-Subscription-Token"));
+		assertEquals("BRAVE_KEY", rest.entity.getHeaders().getFirst("X-Subscription-Token"));
 	}
 
 	/**
@@ -68,7 +73,7 @@ class BraveSearchApiTest {
 
 		new BraveSearchApi(rest).callApi("BRAVE_KEY", "C++ & Java", 4);
 
-		String url = rest.captured.getUrl().toString();
+		String url = rest.url.toString();
 		assertTrue(url.contains("q=C%2B%2B%20%26%20Java"), "query not encoded strictly: " + url);
 		assertFalse(url.contains("%25"), "encoded twice: " + url);
 	}

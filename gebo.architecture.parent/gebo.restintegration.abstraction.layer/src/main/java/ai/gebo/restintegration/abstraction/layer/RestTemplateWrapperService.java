@@ -278,7 +278,7 @@ public class RestTemplateWrapperService {
 		}
 		if (!value.getStatusCode().is2xxSuccessful()) {
 			handleError(value.getStatusCode());
-			throw new GeboRestIntegrationException(what + " answered " + value.getStatusCode());
+			throw new GeboRestIntegrationException(masked(String.valueOf(what)) + " answered " + value.getStatusCode());
 		}
 		return value;
 	}
@@ -310,6 +310,40 @@ public class RestTemplateWrapperService {
 			List<String> redirection = value.getHeaders().getValuesAsList(HttpHeaders.LOCATION);
 			if (redirection != null && !redirection.isEmpty()) {
 				return this.exchange(redirection.get(0), method, requestEntity, responseType, uriVariables);
+			}
+		}
+		handleError(value.getStatusCode());
+		throw new GeboRestIntegrationException(value.getStatusCode().toString());
+	}
+
+	/**
+	 * As {@link #exchange(String, HttpMethod, HttpEntity, Class, Object...)}, the uri sent
+	 * as it is: what its caller encoded is not encoded a second time, as a url handed over
+	 * as a string is (a space encoded as %20 went out as %2520). A redirection is
+	 * followed, its location taken as it is too.
+	 *
+	 * @throws GeboRestIntegrationException when HTTP request fails
+	 */
+	public <T> ResponseEntity<T> exchange(URI uri, HttpMethod method, @Nullable HttpEntity<?> requestEntity,
+			Class<T> responseType) throws GeboRestIntegrationException {
+		final ResponseEntity<T> value;
+		try {
+			value = withRequest(restClient.method(method).uri(uri), requestEntity).retrieve().toEntity(responseType);
+		} catch (HttpStatusCodeException exc) {
+			LOGGER.error("Error in exchange(" + masked(String.valueOf(uri)) + ",...)", exc);
+			handleError(exc.getStatusCode());
+			throw new GeboRestIntegrationException("Exception accessing => " + masked(String.valueOf(uri)), exc);
+		} catch (Throwable exc) {
+			LOGGER.error("Error in exchange(" + masked(String.valueOf(uri)) + ",...)", exc);
+			throw new GeboRestIntegrationException("Error working with url:" + masked(String.valueOf(uri)), exc);
+		}
+		if (value.getStatusCode().is2xxSuccessful()) {
+			return value;
+		}
+		if (value.getStatusCode().is3xxRedirection()) {
+			List<String> redirection = value.getHeaders().getValuesAsList(HttpHeaders.LOCATION);
+			if (redirection != null && !redirection.isEmpty()) {
+				return this.exchange(uri.resolve(redirection.get(0)), method, requestEntity, responseType);
 			}
 		}
 		handleError(value.getStatusCode());

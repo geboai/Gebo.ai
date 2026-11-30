@@ -13,11 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+import java.net.URI;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -37,8 +36,8 @@ class SerpapiSearchConfigurationControllerTest {
 
 	static final class RefusingRest extends RestTemplateWrapperService {
 		@Override
-		public <T> ResponseEntity<T> exchange(RequestEntity<Object> requestEntity,
-				ParameterizedTypeReference<T> returnType) throws GeboRestIntegrationException {
+		public <T> ResponseEntity<T> exchange(URI url, HttpMethod method, HttpEntity<?> requestEntity,
+				Class<T> responseType) throws GeboRestIntegrationException {
 			throw new GeboInvalidAccessException("401 UNAUTHORIZED");
 		}
 	}

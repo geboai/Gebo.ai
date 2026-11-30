@@ -12,11 +12,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.net.URI;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 
 import ai.gebo.model.OperationStatus;
@@ -38,8 +37,8 @@ class SerpapiSearchTestServiceTest {
 
 		@SuppressWarnings("unchecked")
 		@Override
-		public <T> ResponseEntity<T> exchange(RequestEntity<Object> requestEntity,
-				ParameterizedTypeReference<T> returnType) throws GeboRestIntegrationException {
+		public <T> ResponseEntity<T> exchange(URI url, HttpMethod method, HttpEntity<?> requestEntity,
+				Class<T> responseType) throws GeboRestIntegrationException {
 			calls++;
 			if (refuse) {
 				throw new GeboInvalidAccessException("401 UNAUTHORIZED");
