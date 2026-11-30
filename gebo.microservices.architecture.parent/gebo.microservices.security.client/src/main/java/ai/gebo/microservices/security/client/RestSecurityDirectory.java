@@ -20,9 +20,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.AbstractOAuth2TokenAuthenticationToken;
 import org.springframework.util.StringUtils;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -150,7 +154,7 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 	public UserInfos findUserByUsername(String username) {
 		// L1 (this request) -> L2 (this credential, for the TTL) -> heimdall.
 		return cached("user:" + username,
-				() -> cache.get(credentialKey("user:" + username), () -> call("findUserByUsername",
+				() -> credentialCached("user:" + username, () -> call("findUserByUsername",
 						() -> webClient.get().uri(uri("findUserByUsername", "username", username))
 								.headers(this::applyCallerToken).accept(MediaType.APPLICATION_JSON).retrieve()
 								.bodyToMono(UserInfosImpl.class).block())));
@@ -159,7 +163,7 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 	@Override
 	public List<UsersGroup> findGroupsOfUser(String username) {
 		UsersGroup[] groups = cached("groupsOf:" + username,
-				() -> cache.get(credentialKey("groupsOf:" + username), () -> call("findGroupsOfUser",
+				() -> credentialCached("groupsOf:" + username, () -> call("findGroupsOfUser",
 						() -> webClient.get().uri(uri("findGroupsOfUser", "username", username))
 								.headers(this::applyCallerToken).accept(MediaType.APPLICATION_JSON).retrieve()
 								.bodyToMono(UsersGroup[].class).block())));
@@ -169,7 +173,7 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 	@Override
 	public List<UsersGroup> findAllGroups() {
 		UsersGroup[] groups = cached("allGroups",
-				() -> cache.get(credentialKey("allGroups"), () -> call("findAllGroups",
+				() -> credentialCached("allGroups", () -> call("findAllGroups",
 						() -> webClient.get().uri(uri("findAllGroups")).headers(this::applyCallerToken)
 								.accept(MediaType.APPLICATION_JSON).retrieve().bodyToMono(UsersGroup[].class)
 								.block())));
@@ -311,15 +315,55 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 	}
 
 	/**
-	 * The L2 key: the lookup, scoped to the credential it was made with.
+	 * L2: the lookup, kept for the TTL under the token the caller presented to this
+	 * service.
 	 *
 	 * <p>
 	 * Two callers presenting different tokens never share an entry, even for the same
 	 * username - so a cached identity can never outlive the credential that earned it.
+	 * The key is never the token this service sends to heimdall: while a request is
+	 * being authenticated, and on a thread of no caller, that one is the system
+	 * identity's, minted anew for every call, and an entry kept under it was never
+	 * found again. With no presented token nothing is kept: the lookup goes to
+	 * heimdall.
 	 * </p>
 	 */
-	private String credentialKey(String lookup) {
-		return GeboTtlCache.tokenKey(tokenPropagator.currentToken()) + "|" + lookup;
+	private <T> T credentialCached(String lookup, Supplier<T> loader) {
+		String presented = presentedToken();
+		if (presented == null) {
+			return loader.get();
+		}
+		return cache.get(GeboTtlCache.tokenKey(presented) + "|" + lookup, loader);
+	}
+
+	/**
+	 * The token the caller presented to this service: the one its authentication
+	 * holds once the request is authenticated (and on the threads its identity is
+	 * carried to), else the bearer token of the request being authenticated, which
+	 * nothing has bound to the thread yet. {@code null} for none: a job, a consumer, an
+	 * identity made up without a token.
+	 */
+	private static String presentedToken() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		if (authentication != null && authentication.isAuthenticated()) {
+			if (authentication instanceof AbstractOAuth2TokenAuthenticationToken<?> tokenAuthentication) {
+				String token = tokenAuthentication.getToken().getTokenValue();
+				if (StringUtils.hasText(token)) {
+					return token;
+				}
+			} else if (authentication.getCredentials() instanceof String credentials
+					&& StringUtils.hasText(credentials)) {
+				return credentials;
+			}
+		}
+		if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes request) {
+			String authorization = request.getRequest().getHeader(HttpHeaders.AUTHORIZATION);
+			if (authorization != null && authorization.startsWith("Bearer ")
+					&& StringUtils.hasText(authorization.substring(7))) {
+				return authorization.substring(7);
+			}
+		}
+		return null;
 	}
 
 	/** Adds the caller's bearer token, read on this - the calling - thread. */

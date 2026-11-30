@@ -63,11 +63,10 @@ import ai.gebo.security.services.SecurityAuditTaxonomy;
  * <b>One lookup here is not on a cold path</b>, and is left uncached all the same:
  * {@code findUserByOauth2Subject} (or, for a token without a permanent id,
  * {@code findUserByUsername}) is asked by {@code Oauth2UserResolver} for every request
- * that presents a provider's token to this service. It runs while the request is
- * being authenticated, when no credential is bound to the thread yet: a key made as
- * {@code RestSecurityDirectory} makes its own would be the system identity's token,
- * minted anew for every call, and would never be found again. A key made of the
- * configuration and the permanent id would be, but it would hold what the resolver
+ * that presents a provider's token to this service. A key made as
+ * {@code RestSecurityDirectory} makes its own (the token the request presents) would be
+ * found again, and so would one made of the configuration and the permanent id, but
+ * either would hold what the resolver
  * decides on - the provider, the login configuration and the permanent id a user
  * carries - past the moment an administrator changes them, and nothing written through
  * another service could drop it. So the answer is always heimdall's own, at the price
