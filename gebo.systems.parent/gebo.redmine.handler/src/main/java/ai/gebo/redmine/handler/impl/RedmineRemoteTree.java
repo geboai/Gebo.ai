@@ -13,13 +13,16 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.client.RestClientResponseException;
 
+import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.redmine.client.model.Attachment;
 import ai.gebo.redmine.client.model.GetIssues200Response;
 import ai.gebo.redmine.client.model.GetProjects200Response;
@@ -43,6 +46,13 @@ import ai.gebo.redmine.handler.model.RedmineSection;
  * the nodes a path step addresses and the children of a node. Browsing,
  * ingestion and search read Redmine only through it, so they see the same
  * tree. It caches what one job or one browsing call reads more than once.
+ * <p>
+ * A sub-issue can belong to another project than its parent issue, a subproject
+ * included. Its nodes carry its own project. An ingestion reads it once: under
+ * its parent when its own project is in the data source, else at the top level
+ * of its own project when that is selected and its parent's project is not.
+ * Browsing has no data source and shows it in both places.
+ * </p>
  */
 public class RedmineRemoteTree {
 	private static final Logger LOGGER = LoggerFactory.getLogger(RedmineRemoteTree.class);
@@ -56,10 +66,43 @@ public class RedmineRemoteTree {
 	private final RedmineConnection connection;
 	private final Map<String, List<String>> projectModules = new HashMap<String, List<String>>();
 	private final Map<String, List<WikiPageSummary>> wikiPages = new HashMap<String, List<WikiPageSummary>>();
+	/** The numeric id of each project read, by the identifier or id it was read with. */
+	private final Map<String, Integer> projectNumericIds = new HashMap<String, Integer>();
+	/** The identifier of each project read, by its numeric id. */
+	private final Map<Integer, String> projectIdentifiers = new HashMap<Integer, String>();
+	/**
+	 * The projects of the data source the tree is read for, as its roots name them
+	 * (identifier or numeric id); null while browsing.
+	 */
+	private final Set<String> dataSourceProjects;
 	private boolean identityChecked = false;
 
 	public RedmineRemoteTree(RedmineConnection connection) {
+		this(connection, null);
+	}
+
+	/**
+	 * The tree an ingestion reads: its data source is every project one of the
+	 * selected references is rooted at, whatever part of it is selected; null
+	 * (browsing) shows every sub-issue.
+	 */
+	public RedmineRemoteTree(RedmineConnection connection, List<VFilesystemReference> selection) {
 		this.connection = connection;
+		if (selection == null) {
+			this.dataSourceProjects = null;
+		} else {
+			this.dataSourceProjects = new HashSet<String>();
+			for (VFilesystemReference reference : selection) {
+				try {
+					if (reference != null) {
+						dataSourceProjects.add(RedmineNavigationUtil.projectIdOf(reference.root));
+					}
+				} catch (IllegalArgumentException e) {
+					// a reference with no project fails on its own when it is read
+				}
+			}
+			LOGGER.debug("Redmine data source projects: {}", dataSourceProjects);
+		}
 	}
 
 	public RedmineConnection getConnection() {
@@ -131,11 +174,38 @@ public class RedmineRemoteTree {
 			}
 		}
 		projectModules.put(projectId, modules);
+		String identifier = project.getIdentifier() != null ? project.getIdentifier() : projectId;
+		if (project.getId() != null) {
+			projectNumericIds.put(projectId, project.getId());
+			projectNumericIds.put(identifier, project.getId());
+			projectIdentifiers.put(project.getId(), identifier);
+		}
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Redmine project {} ({}) enables {}", projectId, project.getName(), modules);
 		}
-		return RedmineNodes.project(getBaseUri(), project.getIdentifier() != null ? project.getIdentifier() : projectId,
-				project.getName());
+		return RedmineNodes.project(getBaseUri(), identifier, project.getName());
+	}
+
+	/**
+	 * The identifier of the project an issue tells by id and name: the given
+	 * project when it is that one, else read once per tree.
+	 */
+	String projectIdentifier(IdName project, String projectId) {
+		if (project == null || project.getId() == null || project.getId().equals(projectNumericIds.get(projectId))) {
+			return projectId;
+		}
+		String identifier = projectIdentifiers.get(project.getId());
+		return identifier != null ? identifier : project(String.valueOf(project.getId())).getId();
+	}
+
+	/**
+	 * Whether a project is in the data source the tree is read for; while browsing
+	 * every project is.
+	 */
+	private boolean inDataSource(IdName project, String identifier) {
+		return dataSourceProjects == null || dataSourceProjects.contains(identifier)
+				|| (project != null && project.getId() != null
+						&& dataSourceProjects.contains(String.valueOf(project.getId())));
 	}
 
 	public Issue issue(Integer issueId, List<String> includes) {
@@ -177,7 +247,8 @@ public class RedmineRemoteTree {
 			return RedmineNodes.section(base, projectId, RedmineSection.valueOf(step.id));
 		case ISSUE: {
 			Issue issue = issue(Integer.valueOf(step.id), null);
-			return RedmineNodes.issue(base, projectId, issue.getId(), issue.getSubject());
+			return RedmineNodes.issue(base, projectIdentifier(issue.getProject(), projectId), issue.getId(),
+					issue.getSubject());
 		}
 		case ISSUE_CONTENT: {
 			Issue issue = issue(Integer.valueOf(step.id), null);
@@ -213,8 +284,10 @@ public class RedmineRemoteTree {
 
 	/**
 	 * The children of a node: a project holds its enabled sections; the Issues
-	 * section its top level issues (sub-issues are under their parents); an
-	 * issue its content, attachments, private notes and sub-issues; the Wiki
+	 * section its top level issues (sub-issues are under their parents) and the
+	 * sub-issues of another project's issues that are not read there; an issue its
+	 * content, attachments, private notes and sub-issues (another project's only
+	 * when that project is in the data source), all of its own project; the Wiki
 	 * section its top level pages; a page its content, attachments and child
 	 * pages; the Files section its files. Contents and files have no children.
 	 */
@@ -238,10 +311,15 @@ public class RedmineRemoteTree {
 			break;
 		case SECTION:
 			switch (RedmineSection.valueOf(id)) {
-			case ISSUES:
-				for (IssueSummary issue : topLevelIssues(projectId)) {
+			case ISSUES: {
+				List<IssueSummary> topLevel = topLevelIssues(projectId);
+				for (IssueSummary issue : topLevel) {
 					children.add(RedmineNodes.issue(base, projectId, issue.getId(), issue.getSubject()));
 				}
+				for (IssueSummary issue : crossProjectSubIssues(projectId, topLevel)) {
+					children.add(RedmineNodes.issue(base, projectId, issue.getId(), issue.getSubject()));
+				}
+			}
 				break;
 			case WIKI:
 				for (WikiPageSummary page : wikiPages(projectId)) {
@@ -264,23 +342,42 @@ public class RedmineRemoteTree {
 			break;
 		case ISSUE: {
 			Issue issue = issue(Integer.valueOf(id), ISSUE_CHILDREN_INCLUDES);
-			children.add(RedmineNodes.issueContent(base, projectId, issue.getId(), issue.getSubject(),
+			// listed under another project's issue, a sub-issue keeps its own project
+			String issueProjectId = projectIdentifier(issue.getProject(), projectId);
+			children.add(RedmineNodes.issueContent(base, issueProjectId, issue.getId(), issue.getSubject(),
 					issue.getUpdatedOn()));
 			if (issue.getAttachments() != null) {
 				for (Attachment attachment : issue.getAttachments()) {
-					children.add(RedmineNodes.attachment(base, projectId, attachment));
+					children.add(RedmineNodes.attachment(base, issueProjectId, attachment));
 				}
 			}
 			if (issue.getJournals() != null) {
 				for (IssueJournalsInner journal : issue.getJournals()) {
 					if (RedmineNodes.isPrivateNote(journal)) {
-						children.add(RedmineNodes.privateNote(base, projectId, issue.getId(), journal));
+						children.add(RedmineNodes.privateNote(base, issueProjectId, issue.getId(), journal));
 					}
 				}
 			}
-			if (issue.getChildren() != null) {
+			if (issue.getChildren() != null && !issue.getChildren().isEmpty()) {
+				// the children include tells no project: the sub-issues query does
+				Map<Integer, IdName> childProjects = new HashMap<Integer, IdName>();
+				for (IssueSummary child : subIssues(issue.getId())) {
+					childProjects.put(child.getId(), child.getProject());
+				}
 				for (IssueChild child : issue.getChildren()) {
-					children.add(RedmineNodes.issue(base, projectId, child.getId(), child.getSubject()));
+					IdName childProject = childProjects.get(child.getId());
+					if (childProject == null || childProject.getId() == null || issue.getProject() == null
+							|| childProject.getId().equals(issue.getProject().getId())) {
+						children.add(RedmineNodes.issue(base, issueProjectId, child.getId(), child.getSubject()));
+						continue;
+					}
+					String childProjectId = projectIdentifier(childProject, issueProjectId);
+					if (inDataSource(childProject, childProjectId)) {
+						children.add(RedmineNodes.issue(base, childProjectId, child.getId(), child.getSubject()));
+					} else if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("Redmine sub-issue #{} of project {} is not under #{}: its project is not in the"
+								+ " data source", child.getId(), childProjectId, issue.getId());
+					}
 				}
 			}
 		}
@@ -329,6 +426,97 @@ public class RedmineRemoteTree {
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("Redmine issues page of project {} read: {} items, {} of {}", projectId, items.size(),
 						offset, page != null ? page.getTotalCount() : null);
+			}
+			if (items.isEmpty() || page.getTotalCount() == null || offset >= page.getTotalCount()) {
+				break;
+			}
+		}
+		return issues;
+	}
+
+	/**
+	 * The open and closed issues of the project itself whose parent issue is not
+	 * one of its own (another project's, or one the account cannot see). An
+	 * ingestion lists each at the top level unless its parent's project is in the
+	 * data source too (it is then under its parent there): its parent is read once,
+	 * for its project. Browsing lists every one, so its own project shows it too.
+	 */
+	List<IssueSummary> crossProjectSubIssues(String projectId, List<IssueSummary> topLevel) {
+		List<IssueSummary> subIssues = issues(
+				RedmineIssuesQuery.forProject(projectId).subprojects("!*").status("*").parent("*").sort("id"));
+		Set<Integer> own = new HashSet<Integer>();
+		for (IssueSummary issue : topLevel) {
+			own.add(issue.getId());
+		}
+		for (IssueSummary issue : subIssues) {
+			own.add(issue.getId());
+		}
+		Map<Integer, Boolean> underParent = new HashMap<Integer, Boolean>();
+		List<IssueSummary> listed = new ArrayList<IssueSummary>();
+		for (IssueSummary issue : subIssues) {
+			Integer parentId = issue.getParent() != null ? issue.getParent().getId() : null;
+			if (parentId == null || own.contains(parentId)) {
+				continue;
+			}
+			if (dataSourceProjects != null) {
+				Boolean read = underParent.get(parentId);
+				if (read == null) {
+					read = parentInDataSource(parentId, projectId);
+					underParent.put(parentId, read);
+				}
+				if (read) {
+					LOGGER.debug("Redmine issue #{} of project {} is read under its parent #{}", issue.getId(),
+							projectId, parentId);
+					continue;
+				}
+			}
+			listed.add(issue);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Redmine project {} lists {} of its {} sub-issues at its top level", projectId, listed.size(),
+					subIssues.size());
+		}
+		return listed;
+	}
+
+	/**
+	 * Whether the project of a parent issue is in the data source; a parent the
+	 * account cannot read is never listed, so its sub-issue is not under it.
+	 */
+	private boolean parentInDataSource(Integer parentId, String projectId) {
+		Issue parent;
+		try {
+			parent = issue(parentId, null);
+		} catch (RestClientResponseException e) {
+			if (isNotFound(e) || e.getStatusCode().value() == 403) {
+				LOGGER.debug("The Redmine parent issue #{} cannot be read", parentId);
+				return false;
+			}
+			throw e;
+		}
+		return parent != null && parent.getProject() != null
+				&& inDataSource(parent.getProject(), projectIdentifier(parent.getProject(), projectId));
+	}
+
+	/**
+	 * The open and closed sub-issues of an issue, of any project, paged to the end.
+	 */
+	List<IssueSummary> subIssues(Integer issueId) {
+		return issues(RedmineIssuesQuery.anyProject().status("*").parent(String.valueOf(issueId)).sort("id"));
+	}
+
+	private List<IssueSummary> issues(RedmineIssuesQuery query) {
+		requireIdentity();
+		List<IssueSummary> issues = new ArrayList<IssueSummary>();
+		int offset = 0;
+		while (true) {
+			GetIssues200Response page = query.execute(connection, offset, REDMINE_PAGE_SIZE);
+			List<IssueSummary> items = page != null && page.getIssues() != null ? page.getIssues() : List.of();
+			issues.addAll(items);
+			offset += items.size();
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Redmine issues page of {} read: {} items, {} of {}", query, items.size(), offset,
+						page != null ? page.getTotalCount() : null);
 			}
 			if (items.isEmpty() || page.getTotalCount() == null || offset >= page.getTotalCount()) {
 				break;

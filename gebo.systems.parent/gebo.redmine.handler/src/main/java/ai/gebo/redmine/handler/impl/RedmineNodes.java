@@ -70,9 +70,15 @@ final class RedmineNodes {
 		return RedmineNavigationUtil.sanitizeName("#" + issueId + (subject != null ? " " + subject : ""));
 	}
 
+	/**
+	 * An issue folder; it names its project identifier too, so that what is under
+	 * a sub-issue of another project's issue does not inherit the listing
+	 * project's.
+	 */
 	static RedmineNativePositionObject issue(String baseUri, String projectId, Integer issueId, String subject) {
 		return node(RedminePathNodeType.ISSUE, String.valueOf(issueId), "issue-" + issueId,
 				issueLabel(issueId, subject), baseUri + "/issues/" + issueId, projectId)
+				.meta(RedmineNativePositionObject.REDMINE_PROJECT_IDENTIFIER, projectId)
 				.meta(RedmineNativePositionObject.REDMINE_ISSUE_ID, issueId);
 	}
 

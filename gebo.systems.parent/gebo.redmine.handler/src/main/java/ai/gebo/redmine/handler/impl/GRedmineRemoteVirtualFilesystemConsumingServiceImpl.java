@@ -73,10 +73,15 @@ public class GRedmineRemoteVirtualFilesystemConsumingServiceImpl extends
 		return (RedmineRemoteTree) environment.get(REDMINE_TREE);
 	}
 
-	private Map<String, Object> newEnvironment(GRedmineSystem system) throws GeboContentHandlerSystemException {
+	/**
+	 * The environment over a new tree; an ingestion gives its selection, which
+	 * tells the tree the projects of the data source.
+	 */
+	private Map<String, Object> newEnvironment(GRedmineSystem system, List<VFilesystemReference> selection)
+			throws GeboContentHandlerSystemException {
 		Map<String, Object> environment = new HashMap<String, Object>();
 		try {
-			environment.put(REDMINE_TREE, new RedmineRemoteTree(clientFactory.getConnection(system)));
+			environment.put(REDMINE_TREE, new RedmineRemoteTree(clientFactory.getConnection(system), selection));
 		} catch (GeboCryptSecretException | IllegalArgumentException e) {
 			LOGGER.error("Cannot open the Redmine connection of the system " + system.getCode(), e);
 			throw new GeboContentHandlerSystemException(e.getMessage(), e);
@@ -87,12 +92,13 @@ public class GRedmineRemoteVirtualFilesystemConsumingServiceImpl extends
 	@Override
 	protected Map<String, Object> createEnvironment(GRedmineSystem system, GRedmineProjectEndpoint endpoint,
 			IGContentsAccessErrorConsumer errorConsumer) throws GeboContentHandlerSystemException {
-		return newEnvironment(system);
+		return newEnvironment(system,
+				endpoint != null ? (endpoint.getPaths() != null ? endpoint.getPaths() : List.of()) : null);
 	}
 
 	@Override
 	protected Map<String, Object> createEnvironment(GRedmineSystem system) throws GeboContentHandlerSystemException {
-		return newEnvironment(system);
+		return newEnvironment(system, null);
 	}
 
 	@Override
@@ -131,7 +137,11 @@ public class GRedmineRemoteVirtualFilesystemConsumingServiceImpl extends
 			natives.add(project);
 			RedminePathComponent parent = null;
 			for (RedminePathComponent step : position.getBrowsingStepsCustom()) {
-				RedmineNativePositionObject node = tree.node(project.getId(), parent, step);
+				// the project of the node above: a sub-issue of another project's issue has its own
+				Object stepProject = natives.get(natives.size() - 1).getResourceReferenceMetaInfos()
+						.get(RedmineNativePositionObject.REDMINE_PROJECT_ID);
+				RedmineNativePositionObject node = tree.node(
+						stepProject != null ? stepProject.toString() : project.getId(), parent, step);
 				if (node == null) {
 					LOGGER.warn("The Redmine item {} does not exist any more", position);
 					return List.of();
@@ -314,7 +324,7 @@ public class GRedmineRemoteVirtualFilesystemConsumingServiceImpl extends
 	private RedmineRemoteTree cachedTree(GRedmineSystem system, Map<String, Object> cache)
 			throws GeboContentHandlerSystemException {
 		if (!cache.containsKey(REDMINE_TREE)) {
-			cache.putAll(newEnvironment(system));
+			cache.putAll(newEnvironment(system, null));
 		}
 		return tree(cache);
 	}
