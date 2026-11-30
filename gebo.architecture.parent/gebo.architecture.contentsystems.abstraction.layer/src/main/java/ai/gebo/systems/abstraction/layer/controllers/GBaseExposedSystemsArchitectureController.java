@@ -15,6 +15,7 @@ package ai.gebo.systems.abstraction.layer.controllers;
 import java.util.List;
 
 import org.springframework.http.MediaType;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -42,6 +43,13 @@ import jakarta.validation.constraints.NotNull;
  * @param <EndpointType> the type of the endpoint, extends GProjectEndpoint
  * 
  * AI generated comments
+ * <p>
+ * The endpoints overriding a protected method of the parent class validate their
+ * body with Spring's {@code @Validated}, not with {@code @NotNull @Valid}: Hibernate
+ * Validator refuses a parameter constraint or cascade declared on an overriding
+ * method (HV000151), and the whole controller then fails every method validated
+ * call. A missing body is still refused, by {@code @RequestBody}.
+ * </p>
  */
 public class GBaseExposedSystemsArchitectureController<SystemType extends GContentManagementSystem, EndpointType extends GProjectEndpoint>
 		extends GAbstractSystemsArchitectureController<SystemType, EndpointType> {
@@ -81,7 +89,7 @@ public class GBaseExposedSystemsArchitectureController<SystemType extends GConte
 	 * @throws GeboPersistenceException if there is an error in the persistence layer
 	 */
 	@DeleteMapping(value = "deleteEndpoint", consumes = MediaType.APPLICATION_JSON_VALUE)
-	public void deleteEndpoint(@NotNull @Valid @RequestBody EndpointType endpoint) throws GeboPersistenceException {
+	public void deleteEndpoint(@Validated @RequestBody EndpointType endpoint) throws GeboPersistenceException {
 		super.deleteEndpoint(endpoint);
 	}
 
@@ -92,7 +100,7 @@ public class GBaseExposedSystemsArchitectureController<SystemType extends GConte
 	 * @throws GeboPersistenceException if there is an error in the persistence layer
 	 */
 	@DeleteMapping(value = "deleteSystem", consumes = MediaType.APPLICATION_JSON_VALUE)
-	public void deleteSystem(@NotNull @Valid @RequestBody SystemType system) throws GeboPersistenceException {
+	public void deleteSystem(@Validated @RequestBody SystemType system) throws GeboPersistenceException {
 		super.deleteSystem(system);
 	}
 
@@ -104,7 +112,7 @@ public class GBaseExposedSystemsArchitectureController<SystemType extends GConte
 	 * @throws GeboPersistenceException if there is an error in the persistence layer
 	 */
 	@PostMapping(value = "findEndpointByQbe", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public List<EndpointType> findEndpointByQbe(@NotNull @Valid @RequestBody EndpointType endpoint)
+	public List<EndpointType> findEndpointByQbe(@Validated @RequestBody EndpointType endpoint)
 			throws GeboPersistenceException {
 		return super.findEndpointByQbe(endpoint);
 	}
@@ -117,7 +125,7 @@ public class GBaseExposedSystemsArchitectureController<SystemType extends GConte
 	 * @throws GeboPersistenceException if there is an error in the persistence layer
 	 */
 	@PostMapping(value = "findSystemByQbe", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public List<SystemType> findSystemByQbe(@NotNull @Valid @RequestBody SystemType system)
+	public List<SystemType> findSystemByQbe(@Validated @RequestBody SystemType system)
 			throws GeboPersistenceException {
 		return super.findSystemByQbe(system);
 	}
@@ -130,7 +138,7 @@ public class GBaseExposedSystemsArchitectureController<SystemType extends GConte
 	 * @throws GeboPersistenceException if there is an error in the persistence layer
 	 */
 	@PostMapping(value = "insertEndpoint", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public EndpointType insertEndpoint(@NotNull @Valid @RequestBody EndpointType endpoint)
+	public EndpointType insertEndpoint(@Validated @RequestBody EndpointType endpoint)
 			throws GeboPersistenceException {
 		return super.insertEndpoint(endpoint);
 	}
@@ -143,7 +151,7 @@ public class GBaseExposedSystemsArchitectureController<SystemType extends GConte
 	 * @throws GeboPersistenceException if there is an error in the persistence layer
 	 */
 	@PostMapping(value = "insertSystem", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public SystemType insertSystem(@NotNull @Valid @RequestBody SystemType endpoint) throws GeboPersistenceException {
+	public SystemType insertSystem(@Validated @RequestBody SystemType endpoint) throws GeboPersistenceException {
 		return super.insertSystem(endpoint);
 	}
 
@@ -155,7 +163,7 @@ public class GBaseExposedSystemsArchitectureController<SystemType extends GConte
 	 * @throws GeboPersistenceException if there is an error in the persistence layer
 	 */
 	@PostMapping(value = "updateEndpoint", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public EndpointType updateEndpoint(@NotNull @Valid @RequestBody EndpointType endpoint)
+	public EndpointType updateEndpoint(@Validated @RequestBody EndpointType endpoint)
 			throws GeboPersistenceException {
 		return super.updateEndpoint(endpoint);
 	}
@@ -168,7 +176,7 @@ public class GBaseExposedSystemsArchitectureController<SystemType extends GConte
 	 * @throws GeboPersistenceException if there is an error in the persistence layer
 	 */
 	@PostMapping(value = "updateSystem", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
-	public SystemType updateSystem(@NotNull @Valid @RequestBody SystemType endpoint) throws GeboPersistenceException {
+	public SystemType updateSystem(@Validated @RequestBody SystemType endpoint) throws GeboPersistenceException {
 		return super.updateSystem(endpoint);
 	}
 
