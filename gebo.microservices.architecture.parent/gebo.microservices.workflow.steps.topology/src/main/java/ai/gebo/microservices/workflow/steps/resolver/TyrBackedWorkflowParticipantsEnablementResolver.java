@@ -112,9 +112,13 @@ public class TyrBackedWorkflowParticipantsEnablementResolver implements IWorkflo
 		}
 	}
 
+	// The value is a URI variable: expanded after the template is encoded, it is encoded
+	// strictly, so a '+' (of a plus-addressed e-mail, for one) reaches the server as
+	// "%2B" and not as a literal '+', which a query string reads as a space.
 	private URI uri(String baseUrl, String workflowType, String workflowId) {
 		return UriComponentsBuilder.fromUriString(baseUrl + "/" + basePath + "/enabledSteps")
-				.queryParam("workflowType", workflowType).queryParam("workflowId", workflowId).build().encode().toUri();
+				.queryParam("workflowType", "{workflowType}").queryParam("workflowId", "{workflowId}").encode()
+				.buildAndExpand(workflowType, workflowId).toUri();
 	}
 
 	private void applyCallerToken(HttpHeaders headers) {

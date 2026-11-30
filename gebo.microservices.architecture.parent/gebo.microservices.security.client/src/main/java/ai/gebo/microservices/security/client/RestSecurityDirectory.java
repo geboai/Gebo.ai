@@ -335,9 +335,12 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 				.toUri();
 	}
 
+	// The value is a URI variable: expanded after the template is encoded, it is encoded
+	// strictly, so a '+' (of a plus-addressed e-mail, for one) reaches the server as
+	// "%2B" and not as a literal '+', which a query string reads as a space.
 	private URI uri(String endpoint, String paramName, String paramValue) {
 		return UriComponentsBuilder.fromUriString(baseUrl() + "/" + basePath + "/" + endpoint)
-				.queryParam(paramName, paramValue).build().encode().toUri();
+				.queryParam(paramName, "{value}").encode().buildAndExpand(paramValue).toUri();
 	}
 
 	// The three lookups of the OAuth2 user matching, answered by the service that owns
