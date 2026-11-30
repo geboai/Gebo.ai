@@ -20,6 +20,7 @@ import { Observable }                                        from 'rxjs';
 import { BraveSearchConfig } from '../model/braveSearchConfig';
 import { ComponentSetupStatus } from '../model/componentSetupStatus';
 import { GBraveSearchApiCredentials } from '../model/gBraveSearchApiCredentials';
+import { OperationStatusGBraveSearchApiCredentials } from '../model/operationStatusGBraveSearchApiCredentials';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
 import { Configuration }                                     from '../configuration';
@@ -110,9 +111,9 @@ export class BraveSearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public fastInsertBraveSearchApiCredentials(body: BraveSearchConfig, observe?: 'body', reportProgress?: boolean): Observable<GBraveSearchApiCredentials>;
-    public fastInsertBraveSearchApiCredentials(body: BraveSearchConfig, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GBraveSearchApiCredentials>>;
-    public fastInsertBraveSearchApiCredentials(body: BraveSearchConfig, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GBraveSearchApiCredentials>>;
+    public fastInsertBraveSearchApiCredentials(body: BraveSearchConfig, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGBraveSearchApiCredentials>;
+    public fastInsertBraveSearchApiCredentials(body: BraveSearchConfig, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGBraveSearchApiCredentials>>;
+    public fastInsertBraveSearchApiCredentials(body: BraveSearchConfig, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGBraveSearchApiCredentials>>;
     public fastInsertBraveSearchApiCredentials(body: BraveSearchConfig, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -139,7 +140,7 @@ export class BraveSearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GBraveSearchApiCredentials>('post',`${this.basePath}/api/admin/BraveSearchConfigurationController/fastInsertBraveSearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGBraveSearchApiCredentials>('post',`${this.basePath}/api/admin/BraveSearchConfigurationController/fastInsertBraveSearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,
@@ -229,9 +230,9 @@ export class BraveSearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public insertGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<GBraveSearchApiCredentials>;
-    public insertGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GBraveSearchApiCredentials>>;
-    public insertGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GBraveSearchApiCredentials>>;
+    public insertGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGBraveSearchApiCredentials>;
+    public insertGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGBraveSearchApiCredentials>>;
+    public insertGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGBraveSearchApiCredentials>>;
     public insertGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -258,7 +259,7 @@ export class BraveSearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GBraveSearchApiCredentials>('post',`${this.basePath}/api/admin/BraveSearchConfigurationController/insertGBraveSearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGBraveSearchApiCredentials>('post',`${this.basePath}/api/admin/BraveSearchConfigurationController/insertGBraveSearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,
@@ -323,9 +324,9 @@ export class BraveSearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public updateGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<GBraveSearchApiCredentials>;
-    public updateGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GBraveSearchApiCredentials>>;
-    public updateGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GBraveSearchApiCredentials>>;
+    public updateGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGBraveSearchApiCredentials>;
+    public updateGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGBraveSearchApiCredentials>>;
+    public updateGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGBraveSearchApiCredentials>>;
     public updateGBraveSearchApiCredentials(body: GBraveSearchApiCredentials, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -352,7 +353,7 @@ export class BraveSearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GBraveSearchApiCredentials>('post',`${this.basePath}/api/admin/BraveSearchConfigurationController/updateGBraveSearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGBraveSearchApiCredentials>('post',`${this.basePath}/api/admin/BraveSearchConfigurationController/updateGBraveSearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,

@@ -14,6 +14,7 @@ package gebo.microservices.api.client.brain.api;
 
 import gebo.microservices.api.client.brain.model.ComponentSetupStatus;
 import gebo.microservices.api.client.brain.model.GTavilySearchApiCredentials;
+import gebo.microservices.api.client.brain.model.OperationStatusGTavilySearchApiCredentials;
 import gebo.microservices.api.client.brain.model.TavilySearchConfig;
 import org.junit.Test;
 import org.junit.Ignore;
@@ -57,7 +58,7 @@ public class TavilySearchConfigurationControllerApiTest {
     @Test
     public void fastInsertTavilySearchApiCredentialsTest() {
         TavilySearchConfig body = null;
-        GTavilySearchApiCredentials response = api.fastInsertTavilySearchApiCredentials(body);
+        OperationStatusGTavilySearchApiCredentials response = api.fastInsertTavilySearchApiCredentials(body);
 
         // TODO: test validations
     }
@@ -100,7 +101,7 @@ public class TavilySearchConfigurationControllerApiTest {
     @Test
     public void insertGTavilySearchApiCredentialsTest() {
         GTavilySearchApiCredentials body = null;
-        GTavilySearchApiCredentials response = api.insertGTavilySearchApiCredentials(body);
+        OperationStatusGTavilySearchApiCredentials response = api.insertGTavilySearchApiCredentials(body);
 
         // TODO: test validations
     }
@@ -130,7 +131,7 @@ public class TavilySearchConfigurationControllerApiTest {
     @Test
     public void updateGTavilySearchApiCredentialsTest() {
         GTavilySearchApiCredentials body = null;
-        GTavilySearchApiCredentials response = api.updateGTavilySearchApiCredentials(body);
+        OperationStatusGTavilySearchApiCredentials response = api.updateGTavilySearchApiCredentials(body);
 
         // TODO: test validations
     }
