@@ -75,10 +75,12 @@ public interface IGOauth2ConfigurationService {
 	/**
 	 * Delete the OAuth2 configuration by its ID. A configuration that has users
 	 * ({@link #countUsersOfOauth2Configuration(String)}) is not deleted: they could
-	 * not sign in any more.
+	 * not sign in any more. Nor is a login configuration that a product uses
+	 * ({@link IGOauth2LoginConfigurationUsage}).
 	 * 
 	 * @param id the ID of the configuration to be deleted
 	 * @throws GeboOauth2Exception if the deletion fails, or the configuration has users
+	 *                             or is used
 	 */
 	public void deleteOauth2Configuration(String id) throws GeboOauth2Exception;
 
@@ -127,12 +129,14 @@ public interface IGOauth2ConfigurationService {
 	 * Update an OAuth2 configuration. While a login configuration has users
 	 * ({@link #countUsersOfOauth2Configuration(String)}) two things of it cannot
 	 * change: how its users are matched, since their usernames were written by the
-	 * matching in force, and its being a login configuration.
+	 * matching in force, and its being a login configuration. While a product uses a
+	 * login configuration ({@link IGOauth2LoginConfigurationUsage}) it stays a login
+	 * configuration too.
 	 * 
 	 * @param userMatching how the users of a login configuration are matched; null
 	 *                     means by e-mail. Kept only for a login configuration
 	 * @throws GeboOauth2Exception if the update fails, or changes what the users of the
-	 *                             configuration lock
+	 *                             configuration, or what uses it, lock
 	 */
 	public void updateOauth2Configuration(String registrationId, Oauth2ProviderConfig providerConfiguration,
 			@NotNull @Valid GeboOauth2SecretContent oauth2ClientContent, Oauth2ClientAuthMethod authClientMethod,
@@ -150,6 +154,16 @@ public interface IGOauth2ConfigurationService {
 	 * @return the number of users; 0 for an unknown configuration
 	 */
 	public long countUsersOfOauth2Configuration(String registrationId);
+
+	/**
+	 * What uses a login configuration, as the products describe it
+	 * ({@link IGOauth2LoginConfigurationUsage}).
+	 * 
+	 * @param registrationId the registration ID
+	 * @return what uses it; empty for an unknown configuration and for one of another
+	 *         purpose
+	 */
+	public List<String> usesOfOauth2Configuration(String registrationId);
 
 	/**
 	 * The login configurations, each with the matching in force and the number of its

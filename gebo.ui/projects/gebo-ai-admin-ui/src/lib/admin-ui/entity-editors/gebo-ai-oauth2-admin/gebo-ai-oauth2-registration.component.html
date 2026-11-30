@@ -33,7 +33,7 @@
             severity="danger"
             icon="pi pi-trash"
             (onClick)="doDelete()"
-            [disabled]="readonly===true || hasUsers"
+            [disabled]="readonly===true || hasUsers || hasUses"
           ></p-button>
         </div>
       </div>
@@ -105,7 +105,7 @@
             <geboai-editable-listbox-component
               id="configurationType"
               formControlName="configurationType"
-              [readonly]="readonly || hasUsers"
+              [readonly]="readonly || hasUsers || hasUses"
               [data]="configurationTypesData"
               gebo-ai-field-element
               >
@@ -131,6 +131,11 @@
         @if (readonly!==true && hasUsers) {
           <div class="col-12">
             <i class="pi pi-lock mr-2"></i><span id="UsersLock">{{ usersLockText }}</span>
+          </div>
+        }
+        @if (readonly!==true && hasUses) {
+          <div class="col-12">
+            <i class="pi pi-lock mr-2"></i><span id="UsesLock">{{ usesLockText }}</span>
           </div>
         }
         @if (readonly!==true && currentConfigurationType==='AUTHENTICATION') {

@@ -166,6 +166,39 @@ class OAuth2AdminControllerUserMatchingTest {
 		assertThat(updated.getUserCount()).isEqualTo(2);
 	}
 
+	/** What uses the configuration is answered as the service tells it. */
+	@Test
+	void theReadAnswersWhatUsesTheConfiguration() throws Exception {
+		registered(Oauth2ConfigurationType.AUTHENTICATION, Oauth2UserMatching.EMAIL);
+		when(service.usesOfOauth2Configuration(REGISTRATION))
+				.thenReturn(List.of("the shared SSO binding of the content system SHAREPOINT_MAIN"));
+
+		Oauth2ProviderModifiableData read = controller.findOauth2ProviderRegistrationByRegistrationId(REGISTRATION);
+
+		assertThat(read.getUsedBy()).containsExactly("the shared SSO binding of the content system SHAREPOINT_MAIN");
+	}
+
+	/**
+	 * What uses the configuration is answered, never read: what a form sends back in it
+	 * reaches nothing, and the answer carries what the service tells.
+	 */
+	@Test
+	void theUsesSentBackByTheFormAreNotRead() throws Exception {
+		Oauth2ProviderModifiableData data = new ObjectMapper().readValue("{\"code\":\"" + REGISTRATION
+				+ "\",\"authProvider\":\"keycloak\",\"configurationType\":\"AUTHENTICATION\","
+				+ "\"description\":\"Keycloak company realm\",\"userMatching\":\"EMAIL\","
+				+ "\"usedBy\":[\"something made up\"]}", Oauth2ProviderModifiableData.class);
+		registered(Oauth2ConfigurationType.AUTHENTICATION, Oauth2UserMatching.EMAIL);
+		when(service.usesOfOauth2Configuration(REGISTRATION)).thenReturn(List.of());
+
+		Oauth2ProviderModifiableData updated = controller.updateOauth2ProviderRegistration(data);
+
+		verify(service).updateOauth2Configuration(eq(REGISTRATION), isNull(), isNull(), isNull(), isNull(),
+				eq(Oauth2ConfigurationType.AUTHENTICATION), eq("Keycloak company realm"), isNull(),
+				eq(Oauth2UserMatching.EMAIL));
+		assertThat(updated.getUsedBy()).isEmpty();
+	}
+
 	/** What the user form chooses among, as the service lists it. */
 	@Test
 	void theLoginConfigurationsAreListed() {
