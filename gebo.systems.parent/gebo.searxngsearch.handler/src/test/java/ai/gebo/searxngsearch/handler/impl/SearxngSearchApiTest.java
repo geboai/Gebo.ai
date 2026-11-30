@@ -13,14 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.net.URI;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 
 import ai.gebo.restintegration.abstraction.layer.RestTemplateWrapperService;
@@ -50,9 +49,9 @@ class SearxngSearchApiTest {
 
 		@SuppressWarnings("unchecked")
 		@Override
-		public <T> ResponseEntity<T> exchange(RequestEntity<Object> requestEntity,
-				ParameterizedTypeReference<T> returnType) {
-			this.capturedUrl = requestEntity.getUrl().toString();
+		public <T> ResponseEntity<T> exchange(URI url, HttpMethod method, HttpEntity<?> requestEntity,
+				Class<T> responseType) {
+			this.capturedUrl = url.toString();
 			this.capturedEntity = requestEntity;
 			return (ResponseEntity<T>) ResponseEntity.ok(toReturn);
 		}

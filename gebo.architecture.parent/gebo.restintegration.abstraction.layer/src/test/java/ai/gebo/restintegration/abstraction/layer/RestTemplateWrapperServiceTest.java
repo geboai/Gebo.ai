@@ -28,12 +28,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StreamUtils;
 
@@ -72,6 +70,11 @@ class RestTemplateWrapperServiceTest {
 		});
 		server.createContext("/status/", exchange -> send(exchange,
 				Integer.parseInt(exchange.getRequestURI().getPath().substring("/status/".length())), "{}"));
+		// a redirection the http client cannot follow: no location
+		server.createContext("/choices", exchange -> {
+			exchange.sendResponseHeaders(300, -1);
+			exchange.close();
+		});
 		server.createContext("/moved", exchange -> {
 			exchange.getResponseHeaders().add("Location", base + "/echo?moved=true");
 			exchange.sendResponseHeaders(302, -1);
@@ -122,20 +125,38 @@ class RestTemplateWrapperServiceTest {
 	}
 
 	/**
-	 * A request built on a URI is sent with that URI as it is: what its caller encoded
-	 * (a '+' as %2B, a space as %20) is not encoded a second time, as a url handed over
-	 * as a string is.
+	 * An exchange on a URI sends that URI as it is: what its caller encoded (a '+' as
+	 * %2B, a space as %20) is not encoded a second time, as a url handed over as a
+	 * string is.
 	 */
 	@Test
-	void aRequestOnAUriIsSentWithTheUriAsItIs() throws Exception {
-		URI uri = URI.create(base + "/echo?q=C%2B%2B%20Java");
-
-		ResponseEntity<Echo> got = wrapper.exchange(new RequestEntity<Object>(bearer(), HttpMethod.GET, uri),
-				new ParameterizedTypeReference<Echo>() {
-				});
+	void anExchangeOnAUriSendsTheUriAsItIs() throws Exception {
+		ResponseEntity<Echo> got = wrapper.exchange(URI.create(base + "/echo?q=C%2B%2B%20Java"), HttpMethod.GET,
+				new HttpEntity<Void>(bearer()), Echo.class);
 
 		assertEquals("/echo?q=C%2B%2B%20Java", got.getBody().path);
 		assertEquals("Bearer sk-test", got.getBody().authorization);
+	}
+
+	/** An exchange on a URI follows a redirection, as one on a string url does. */
+	@Test
+	void anExchangeOnAUriFollowsARedirection() throws Exception {
+		ResponseEntity<Echo> got = wrapper.exchange(URI.create(base + "/moved"), HttpMethod.GET, null, Echo.class);
+
+		assertTrue(got.getBody().path.startsWith("/echo?moved=true"), got.getBody().path);
+	}
+
+	/**
+	 * A redirection that is not followed is an error whose message shows the url with
+	 * its key masked, as the other errors do.
+	 */
+	@Test
+	void theKeyOfAUrlAnsweredWithAnUnfollowedRedirectionIsMasked() {
+		GeboRestIntegrationException refused = assertThrows(GeboRestIntegrationException.class,
+				() -> wrapper.getForEntity(URI.create(base + "/choices?api_key=SECRET"), Echo.class));
+
+		assertFalse(refused.getMessage().contains("SECRET"), refused.getMessage());
+		assertTrue(refused.getMessage().contains("api_key=***"), refused.getMessage());
 	}
 
 	@Test

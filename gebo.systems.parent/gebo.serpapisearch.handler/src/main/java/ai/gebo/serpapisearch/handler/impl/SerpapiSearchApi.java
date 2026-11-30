@@ -16,11 +16,10 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -82,8 +81,8 @@ public class SerpapiSearchApi {
 		}
 		// The values are URI variables, encoded strictly: a '+' of the query ("C++") goes out
 		// as %2B, which a query string would otherwise read as a space. The URI is handed
-		// over as it is: as a string the wrapper encoded it a second time, and a space went
-		// out as %2520.
+		// over as a URI, which the wrapper sends as it is: as a string it was encoded a
+		// second time, and a space went out as %2520.
 		Map<String, Object> values = new LinkedHashMap<>();
 		values.put("engine", StringUtils.hasText(engine) ? engine : DEFAULT_ENGINE);
 		values.put("q", query);
@@ -104,10 +103,8 @@ public class SerpapiSearchApi {
 
 		HttpHeaders headers = new HttpHeaders();
 		headers.setAccept(List.of(MediaType.APPLICATION_JSON));
-		ResponseEntity<SerpapiApiResponse> resp = restTemplateService.exchange(
-				new RequestEntity<Object>(headers, HttpMethod.GET, uri),
-				new ParameterizedTypeReference<SerpapiApiResponse>() {
-				});
+		ResponseEntity<SerpapiApiResponse> resp = restTemplateService.exchange(uri, HttpMethod.GET, new HttpEntity<Void>(headers),
+				SerpapiApiResponse.class);
 		return resp.getBody();
 	}
 
