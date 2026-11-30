@@ -10,14 +10,17 @@
 package ai.gebo.serpapisearch.handler.impl;
 
 import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpEntity;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -77,27 +80,34 @@ public class SerpapiSearchApi {
 		if (apiKey == null || apiKey.isBlank()) {
 			throw new IllegalArgumentException("apiKey must be provided");
 		}
-		UriComponentsBuilder b = UriComponentsBuilder.fromUriString(SERPAPI_SEARCH_URL)
-				.queryParam("engine", StringUtils.hasText(engine) ? engine : DEFAULT_ENGINE)
-				.queryParam("q", query)
-				.queryParam("num", topN != null && topN > 0 ? topN : DEFAULT_NUM)
-				.queryParam("api_key", apiKey);
+		// The values are URI variables, encoded strictly: a '+' of the query ("C++") goes out
+		// as %2B, which a query string would otherwise read as a space. The URI is handed
+		// over as it is: as a string the wrapper encoded it a second time, and a space went
+		// out as %2520.
+		Map<String, Object> values = new LinkedHashMap<>();
+		values.put("engine", StringUtils.hasText(engine) ? engine : DEFAULT_ENGINE);
+		values.put("q", query);
+		values.put("num", topN != null && topN > 0 ? topN : DEFAULT_NUM);
+		values.put("api_key", apiKey);
 		if (StringUtils.hasText(gl)) {
-			b.queryParam("gl", gl);
+			values.put("gl", gl);
 		}
 		if (StringUtils.hasText(hl)) {
-			b.queryParam("hl", hl);
+			values.put("hl", hl);
 		}
 		if (StringUtils.hasText(tbs)) {
-			b.queryParam("tbs", tbs);
+			values.put("tbs", tbs);
 		}
-		URI uri = b.encode().build().toUri();
+		UriComponentsBuilder b = UriComponentsBuilder.fromUriString(SERPAPI_SEARCH_URL);
+		values.keySet().forEach(name -> b.queryParam(name, "{" + name + "}"));
+		URI uri = b.encode().buildAndExpand(values).toUri();
 
 		HttpHeaders headers = new HttpHeaders();
 		headers.setAccept(List.of(MediaType.APPLICATION_JSON));
-		HttpEntity<Void> entity = new HttpEntity<Void>(headers);
-		ResponseEntity<SerpapiApiResponse> resp = restTemplateService.exchange(uri.toString(), HttpMethod.GET, entity,
-				SerpapiApiResponse.class);
+		ResponseEntity<SerpapiApiResponse> resp = restTemplateService.exchange(
+				new RequestEntity<Object>(headers, HttpMethod.GET, uri),
+				new ParameterizedTypeReference<SerpapiApiResponse>() {
+				});
 		return resp.getBody();
 	}
 

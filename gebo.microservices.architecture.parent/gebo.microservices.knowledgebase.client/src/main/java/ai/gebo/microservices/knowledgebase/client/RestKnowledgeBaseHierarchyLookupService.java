@@ -115,9 +115,12 @@ public class RestKnowledgeBaseHierarchyLookupService implements IGKnowledgeBaseH
 		}
 	}
 
+	// The value is a URI variable: expanded after the template is encoded, it is encoded
+	// strictly, so a '+' (of a plus-addressed e-mail, for one) reaches the server as
+	// "%2B" and not as a literal '+', which a query string reads as a space.
 	private URI uri(String basePath, String endpoint, String code) {
 		return UriComponentsBuilder.fromUriString(baseUrl() + "/" + basePath + "/" + endpoint)
-				.queryParam("code", code).build().encode().toUri();
+				.queryParam("code", "{code}").encode().buildAndExpand(code).toUri();
 	}
 
 	private String baseUrl() {

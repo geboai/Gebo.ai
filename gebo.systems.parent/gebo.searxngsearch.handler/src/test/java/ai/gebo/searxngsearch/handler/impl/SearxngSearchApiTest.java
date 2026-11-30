@@ -16,9 +16,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 
 import ai.gebo.restintegration.abstraction.layer.RestTemplateWrapperService;
@@ -48,9 +50,9 @@ class SearxngSearchApiTest {
 
 		@SuppressWarnings("unchecked")
 		@Override
-		public <T> ResponseEntity<T> exchange(String url, HttpMethod method, HttpEntity<?> requestEntity,
-				Class<T> responseType) {
-			this.capturedUrl = url;
+		public <T> ResponseEntity<T> exchange(RequestEntity<Object> requestEntity,
+				ParameterizedTypeReference<T> returnType) {
+			this.capturedUrl = requestEntity.getUrl().toString();
 			this.capturedEntity = requestEntity;
 			return (ResponseEntity<T>) ResponseEntity.ok(toReturn);
 		}
@@ -108,5 +110,20 @@ class SearxngSearchApiTest {
 				|| rest.capturedUrl.contains("categories=science,news"), "categories missing: " + rest.capturedUrl);
 		assertTrue(rest.capturedUrl.contains("time_range=month"), "time_range missing: " + rest.capturedUrl);
 		assertTrue(rest.capturedUrl.contains("language=en"), "language missing: " + rest.capturedUrl);
+	}
+
+	/**
+	 * The query reaches SearXNG as it was typed: a '+' as %2B (a query string reads a
+	 * bare '+' as a space), everything encoded once.
+	 */
+	@Test
+	void aPlusInTheQueryIsSentEncodedAndNothingIsEncodedTwice() throws Exception {
+		CapturingRest rest = new CapturingRest(oneResult());
+		SearxngSearchApi api = new SearxngSearchApi(rest);
+
+		api.callApi("https://searx.example.org", null, "C++ & Java", 5, null, null, null);
+
+		assertTrue(rest.capturedUrl.contains("q=C%2B%2B%20%26%20Java"), "query not encoded strictly: " + rest.capturedUrl);
+		assertFalse(rest.capturedUrl.contains("%25"), "encoded twice: " + rest.capturedUrl);
 	}
 }

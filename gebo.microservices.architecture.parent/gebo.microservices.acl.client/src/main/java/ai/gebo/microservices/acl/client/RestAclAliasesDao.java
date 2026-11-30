@@ -108,8 +108,8 @@ public class RestAclAliasesDao implements IAclAliasesDao {
 			AclGrantType grantType) {
 		return cachedList("byIdGrant:" + aclGrantedUniqueId + ":" + grantType,
 				() -> getIntList(UriComponentsBuilder.fromUri(uri("findAliasesByAclGrantedUniqueIdAndAclGrantType"))
-						.queryParam("uniqueId", aclGrantedUniqueId).queryParam("grantType", grantType).build()
-						.encode().toUri()));
+						.queryParam("uniqueId", "{uniqueId}").queryParam("grantType", "{grantType}").encode()
+						.buildAndExpand(aclGrantedUniqueId, grantType).toUri()));
 	}
 
 	@Override
@@ -124,7 +124,8 @@ public class RestAclAliasesDao implements IAclAliasesDao {
 		return cachedList("byIdInGrant:" + aclGrantedUniqueId + ":" + grantType,
 				() -> postIntList(UriComponentsBuilder
 						.fromUri(uri("findAliasesByAclGrantedUniqueIdInAndAclGrantType"))
-						.queryParam("grantType", grantType).build().encode().toUri(), aclGrantedUniqueId));
+						.queryParam("grantType", "{grantType}").encode().buildAndExpand(grantType).toUri(),
+						aclGrantedUniqueId));
 	}
 
 	/**
@@ -210,9 +211,12 @@ public class RestAclAliasesDao implements IAclAliasesDao {
 				.toUri();
 	}
 
+	// The value is a URI variable: expanded after the template is encoded, it is encoded
+	// strictly, so a '+' (of a plus-addressed e-mail, for one) reaches the server as
+	// "%2B" and not as a literal '+', which a query string reads as a space.
 	private URI uri(String endpoint, String paramName, String paramValue) {
 		return UriComponentsBuilder.fromUriString(baseUrl() + "/" + basePath + "/" + endpoint)
-				.queryParam(paramName, paramValue).build().encode().toUri();
+				.queryParam(paramName, "{value}").encode().buildAndExpand(paramValue).toUri();
 	}
 
 	private String baseUrl() {

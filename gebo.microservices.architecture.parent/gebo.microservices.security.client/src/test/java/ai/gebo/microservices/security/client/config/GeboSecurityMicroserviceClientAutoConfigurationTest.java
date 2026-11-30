@@ -24,6 +24,7 @@ import ai.gebo.security.config.GeboSecurityConfig;
 import ai.gebo.security.services.IGInstallationIdProvider;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityDirectory;
+import ai.gebo.security.services.IGIssuedTokenRevocationChecker;
 import ai.gebo.security.services.IGUsersAdminService;
 
 /**
@@ -51,13 +52,15 @@ class GeboSecurityMicroserviceClientAutoConfigurationTest {
 			assertThat(context).hasNotFailed()
 					.hasBean(GeboSecurityMicroserviceClientAutoConfiguration.WEB_CLIENT_BUILDER_BEAN)
 					.hasBean(GeboSecurityMicroserviceClientAutoConfiguration.WEB_CLIENT_BEAN)
-					.hasSingleBean(IGSecurityDirectory.class).hasSingleBean(IGUsersAdminService.class);
+					.hasSingleBean(IGSecurityDirectory.class).hasSingleBean(IGUsersAdminService.class)
+					.hasSingleBean(IGIssuedTokenRevocationChecker.class);
 			assertThat(context.getBeanFactory()
 					.getBeanDefinition(GeboSecurityMicroserviceClientAutoConfiguration.WEB_CLIENT_BEAN)
 					.getFactoryMethodName()).isEqualTo("geboSecurityClientWebClient");
 			GeboMicroserviceUrlResolver topology = context.getBean(GeboMicroserviceUrlResolver.class);
 			assertThat(urlResolverOf(context.getBean(IGSecurityDirectory.class))).isSameAs(topology);
 			assertThat(urlResolverOf(context.getBean(IGUsersAdminService.class))).isSameAs(topology);
+			assertThat(urlResolverOf(context.getBean(IGIssuedTokenRevocationChecker.class))).isSameAs(topology);
 		});
 	}
 

@@ -10,14 +10,17 @@
 package ai.gebo.searxngsearch.handler.impl;
 
 import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpEntity;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.RequestEntity;
 import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -88,18 +91,25 @@ public class SearxngSearchApi {
 		if (baseUrl == null || baseUrl.isBlank()) {
 			throw new IllegalArgumentException("SearXNG base URL must be provided");
 		}
-		UriComponentsBuilder b = UriComponentsBuilder.fromUriString(searchEndpoint(baseUrl)).queryParam("q", query)
-				.queryParam("format", "json");
+		// The values are URI variables, encoded strictly: a '+' of the query ("C++") goes out
+		// as %2B, which a query string would otherwise read as a space. The URI is handed
+		// over as it is: as a string the wrapper encoded it a second time, and a space went
+		// out as %2520.
+		Map<String, Object> values = new LinkedHashMap<>();
+		values.put("q", query);
+		values.put("format", "json");
 		if (StringUtils.hasText(categories)) {
-			b.queryParam("categories", categories);
+			values.put("categories", categories);
 		}
 		if (StringUtils.hasText(timeRange)) {
-			b.queryParam("time_range", timeRange);
+			values.put("time_range", timeRange);
 		}
 		if (StringUtils.hasText(language)) {
-			b.queryParam("language", language);
+			values.put("language", language);
 		}
-		URI uri = b.encode().build().toUri();
+		UriComponentsBuilder b = UriComponentsBuilder.fromUriString(searchEndpoint(baseUrl));
+		values.keySet().forEach(name -> b.queryParam(name, "{" + name + "}"));
+		URI uri = b.encode().buildAndExpand(values).toUri();
 
 		HttpHeaders headers = new HttpHeaders();
 		headers.setAccept(List.of(MediaType.APPLICATION_JSON));
@@ -107,9 +117,10 @@ public class SearxngSearchApi {
 			headers.setBearerAuth(apiKey);
 		}
 
-		HttpEntity<Void> entity = new HttpEntity<Void>(headers);
-		ResponseEntity<SearxngApiResponse> resp = restTemplateService.exchange(uri.toString(), HttpMethod.GET, entity,
-				SearxngApiResponse.class);
+		ResponseEntity<SearxngApiResponse> resp = restTemplateService.exchange(
+				new RequestEntity<Object>(headers, HttpMethod.GET, uri),
+				new ParameterizedTypeReference<SearxngApiResponse>() {
+				});
 		return resp.getBody();
 	}
 
