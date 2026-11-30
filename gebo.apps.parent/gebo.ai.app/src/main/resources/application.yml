@@ -59,24 +59,26 @@ ai.gebo.security:
     tokenExpirationMsec: 1800000
   cors:
     allowedOrigins: http://localhost:12999,http://localhost:4200
-  oauth2configs:
-    # KeyCloak oauth2 test configuration
-    - registrationId: keycloakClient
-      description: Keycloak Oauth2 test configuration
-      provider: oauth2_generic
-      client:
-        secret: ltxhyiESLC4FCKnPww6Ylc50HYEIf7Pg
-        clientId: keycloakClient
-        tenantId: default
-        scopes:
-      configurationTypes: AUTHENTICATION
-      providerConfig:
-        provider: oauth2_generic
-        authorizationUri: http://localhost:8083/realms/MainRealm/protocol/openid-connect/auth
-        tokenUri: http://localhost:8083/realms/MainRealm/protocol/openid-connect/token
-        userInfoUri: http://localhost:8083/realms/MainRealm/protocol/openid-connect/userinfo
-        issuerUri: http://localhost:8083/realms/MainRealm
-        userNameAttribute: email
+  # An OAuth2 configuration declared here, as an example: configurationType is its
+  # purpose, AUTHENTICATION (a login) or INTEGRATION (a content system's connection).
+  # oauth2configs:
+  #   # KeyCloak oauth2 test configuration
+  #   - registrationId: keycloakClient
+  #     description: Keycloak Oauth2 test configuration
+  #     provider: oauth2_generic
+  #     client:
+  #       secret: <the client secret of the configuration>
+  #       clientId: keycloakClient
+  #       tenantId: default
+  #       scopes:
+  #     configurationType: AUTHENTICATION
+  #     providerConfig:
+  #       provider: oauth2_generic
+  #       authorizationUri: http://localhost:8083/realms/MainRealm/protocol/openid-connect/auth
+  #       tokenUri: http://localhost:8083/realms/MainRealm/protocol/openid-connect/token
+  #       userInfoUri: http://localhost:8083/realms/MainRealm/protocol/openid-connect/userinfo
+  #       issuerUri: http://localhost:8083/realms/MainRealm
+  #       userNameAttribute: email
 reactor.schedulers.defaultPoolSize: 16
 spring.task:
   execution:

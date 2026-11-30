@@ -223,12 +223,13 @@ public class RestUsersAdminService implements IGUsersAdminService {
 		body.put("qbe", qbe);
 		body.put("page", pageable.getPageNumber());
 		body.put("size", pageable.getPageSize());
-		PageResult<UserInfos> result = call("findUserByQbe",
+		// Read into the concrete class, as getAllUsers does: UserInfos is an interface.
+		PageResult<ai.gebo.security.model.UserInfosImpl> result = call("findUserByQbe",
 				() -> webClient.post().uri(uri("findUserByQbe")).headers(this::applyCallerToken)
 						.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON).bodyValue(body)
-						.retrieve().bodyToMono(new org.springframework.core.ParameterizedTypeReference<PageResult<UserInfos>>() {
+						.retrieve().bodyToMono(new org.springframework.core.ParameterizedTypeReference<PageResult<ai.gebo.security.model.UserInfosImpl>>() {
 						}).block());
-		return toPage(result, pageable);
+		return toPage(result, pageable).map(UserInfos.class::cast);
 	}
 
 	@Override
@@ -237,12 +238,13 @@ public class RestUsersAdminService implements IGUsersAdminService {
 		body.put("qbe", qbe);
 		body.put("page", pageable.getPageNumber());
 		body.put("size", pageable.getPageSize());
-		PageResult<UserInfos> result = call("findEditableUserByQbe",
+		// Read into the concrete class, as getAllUsers does: UserInfos is an interface.
+		PageResult<ai.gebo.security.model.UserInfosImpl> result = call("findEditableUserByQbe",
 				() -> webClient.post().uri(uri("findEditableUserByQbe")).headers(this::applyCallerToken)
 						.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON).bodyValue(body)
-						.retrieve().bodyToMono(new org.springframework.core.ParameterizedTypeReference<PageResult<UserInfos>>() {
+						.retrieve().bodyToMono(new org.springframework.core.ParameterizedTypeReference<PageResult<ai.gebo.security.model.UserInfosImpl>>() {
 						}).block());
-		return toPage(result, pageable);
+		return toPage(result, pageable).map(UserInfos.class::cast);
 	}
 
 	@Override

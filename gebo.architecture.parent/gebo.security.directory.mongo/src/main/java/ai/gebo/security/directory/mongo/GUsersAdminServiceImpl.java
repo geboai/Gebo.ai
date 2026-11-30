@@ -314,13 +314,7 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 				throw new IllegalStateException("Cannot store the password of user " + u.getUsername(), e);
 			}
 			EditableUser out = new EditableUser(u = userRepo.insert(u));
-			String id = grantedAccessorService.getUniqueId(new UserInfosImpl(u));
-			AclGrantType[] allPossibleGrants = AclGrantType.values();
-			for (int i = 0; i < allPossibleGrants.length; i++) {
-				AclGrantType aclGrantType = allPossibleGrants[i];
-				GAclEntry entry = new GAclEntry(id, aclGrantType);
-				aclAliasesDao.addAcl(entry);
-			}
+			addMissingAclAliases(grantedAccessorService.getUniqueId(new UserInfosImpl(u)));
 			// The persisted username, not the one asked for: assignValues lower-cases it, and
 			// the persisted form is what every later event about this identity will carry.
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_INSERT, RESOURCE_TYPE_USER, u.getUsername(),
@@ -444,13 +438,7 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 		describeGroup(event, "new", group);
 		try {
 			group = groupsRepo.insert(group);
-			String id = grantedAccessorService.getUniqueId(group);
-			AclGrantType[] allPossibleGrants = AclGrantType.values();
-			for (int i = 0; i < allPossibleGrants.length; i++) {
-				AclGrantType aclGrantType = allPossibleGrants[i];
-				GAclEntry entry = new GAclEntry(id, aclGrantType);
-				aclAliasesDao.addAcl(entry);
-			}
+			addMissingAclAliases(grantedAccessorService.getUniqueId(group));
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_INSERT, RESOURCE_TYPE_GROUP, group.getCode(),
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
 			return group;
@@ -521,6 +509,25 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 		UserInfosImpl infos = new UserInfosImpl();
 		infos.setUsername(username);
 		return grantedAccessorService.getUniqueId(infos);
+	}
+
+	/**
+	 * Registers the ACL aliases an identity lacks, one per grant type. One already
+	 * registered is kept, not doubled: Enterprise registers the aliases of a person its
+	 * imported ACLs name before that person has an account here.
+	 *
+	 * @return how many were added
+	 */
+	private int addMissingAclAliases(String aclUniqueId) {
+		int added = 0;
+		for (AclGrantType aclGrantType : AclGrantType.values()) {
+			GAclEntry entry = new GAclEntry(aclUniqueId, aclGrantType);
+			if (aclAliasesDao.findAlias(entry) == null) {
+				aclAliasesDao.addAcl(entry);
+				added++;
+			}
+		}
+		return added;
 	}
 
 	/**
@@ -655,6 +662,11 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 				event.getDetails().put("created", true);
 			} else {
 				event.getDetails().put("created", false);
+				// A sign-up interrupted after the user row was written left the user without
+				// some or all of its ACL aliases, and nothing else would ever add them.
+				int aclAliasesAdded = addMissingAclAliases(userAclUniqueId(user.getUsername()));
+				if (aclAliasesAdded > 0)
+					event.getDetails().put("aclAliasesAdded", aclAliasesAdded);
 			}
 			event.setOutcome(SecurityAuditTaxonomy.Outcome.SUCCESS);
 		} catch (RuntimeException e) {

@@ -76,6 +76,13 @@ public class GOauth2RuntimeConfigurationDaoImpl extends GAbstractRuntimeConfigur
 				if (config.getClient().getProviderName()==null && config.getProvider()!=null) {
 					config.getClient().setProviderName(config.getProvider().name());
 				}
+				// Without a purpose it is no login and connects no content system: a
+				// misspelled configurationType key is bound to nothing and ends up here.
+				if (config.getConfigurationType() == null) {
+					LOGGER.warn("The Oauth2 configuration for registrationId:" + config.getRegistrationId()
+							+ " has no configurationType (AUTHENTICATION or INTEGRATION): it is neither a login nor a"
+							+ " content system connection, please correct yaml");
+				}
 			}
 		}
 		return oauth2configs;
