@@ -36,7 +36,7 @@ public class SecurityHeaderUtil {
 			Enumeration<String> names = request.getHeaderNames();
 			while (names.hasMoreElements()) {
 				String name = names.nextElement();
-				LOGGER.debug("Header[" + name + "]=" + request.getHeader(name));
+				LOGGER.debug("Header[" + name + "]=" + loggable(name, request.getHeader(name)));
 			}
 			LOGGER.debug("Logged received header");
 		}
@@ -50,6 +50,29 @@ public class SecurityHeaderUtil {
 		String authTenantId = getHeaderOrDefault(request, AUTHORIZATION_TENANT_ID, DEFAULT_TENANT);
 		return new SecurityHeaderData(token, XAuthType.valueOf(authType), authProviderId, authTenantId,
 				token == null || token.trim().length() == 0);
+	}
+
+	/**
+	 * A header value as it may be logged: the credentials a request carries (its
+	 * Authorization, Proxy-Authorization, Cookie and Set-Cookie headers) are masked,
+	 * keeping only an authorization's scheme, so that switching DEBUG on never writes a
+	 * token or a session cookie to the log.
+	 */
+	static String loggable(String name, String value) {
+		if (name == null || value == null)
+			return value;
+		switch (name.toLowerCase(java.util.Locale.ROOT)) {
+		case "authorization":
+		case "proxy-authorization": {
+			int space = value.indexOf(' ');
+			return space > 0 ? value.substring(0, space) + " ***" : "***";
+		}
+		case "cookie":
+		case "set-cookie":
+			return "***";
+		default:
+			return value;
+		}
 	}
 
 	private static String getHeaderOrDefault(HttpServletRequest request, String headerEntry, String defaultValue) {
