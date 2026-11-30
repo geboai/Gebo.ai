@@ -35,6 +35,7 @@ import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGUserPasswordService;
 import ai.gebo.security.services.IGeboSystemUserService;
+import ai.gebo.security.services.SecurityAuditTaxonomy;
 import ai.gebo.security.services.impl.AclGrantedAccessorServiceImpl;
 
 /**
@@ -274,6 +275,38 @@ class GUsersAdminServiceImplSoleConfigurationAndAliasesTest {
 
 		verify(users).deleteById("jdoe@example.org");
 		verify(aliases, never()).removeAcl(anyInt());
+	}
+
+	// --- the update of a group ------------------------------------------------------
+
+	/** Saved, an unknown code would make a group without its ACL aliases. */
+	@Test
+	void anUpdateOfAnUnknownGroupIsRefused() {
+		when(groups.findById("sales")).thenReturn(Optional.empty());
+		UsersGroup sales = new UsersGroup();
+		sales.setCode("sales");
+
+		assertThatThrownBy(() -> service.updateGroup(sales)).isInstanceOf(RuntimeException.class)
+				.hasMessage("Non existent group");
+
+		verify(groups, never()).save(any(UsersGroup.class));
+		assertThat(auditLogger.events.get(auditLogger.events.size() - 1).getOutcome())
+				.isEqualTo(SecurityAuditTaxonomy.Outcome.FAILURE);
+	}
+
+	@Test
+	void anExistingGroupIsUpdated() {
+		UsersGroup stored = new UsersGroup();
+		stored.setCode("sales");
+		when(groups.findById("sales")).thenReturn(Optional.of(stored));
+		when(groups.save(any(UsersGroup.class))).thenAnswer(x -> x.getArgument(0));
+		UsersGroup sales = new UsersGroup();
+		sales.setCode("sales");
+		sales.setUserIds(new ArrayList<>(List.of("jdoe@example.org")));
+
+		assertThat(service.updateGroup(sales)).isSameAs(sales);
+
+		verify(groups).save(sales);
 	}
 
 	/** Keeps the events instead of writing them, so the tests can read what was audited. */

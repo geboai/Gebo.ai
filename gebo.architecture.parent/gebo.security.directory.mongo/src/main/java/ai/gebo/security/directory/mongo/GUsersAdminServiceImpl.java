@@ -479,6 +479,10 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			Optional<UsersGroup> previous = code == null ? Optional.empty() : groupsRepo.findById(code);
 			describeGroup(event, "previous", previous.orElse(null));
 			describeGroup(event, "new", group);
+			// As for a user: an unknown code is refused, the save would create a group
+			// without its ACL aliases.
+			if (previous.isEmpty())
+				throw new RuntimeException("Non existent group");
 			event.getDetails().put("created", previous.isEmpty());
 			UsersGroup saved = groupsRepo.save(group);
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_UPDATE, RESOURCE_TYPE_GROUP, code,

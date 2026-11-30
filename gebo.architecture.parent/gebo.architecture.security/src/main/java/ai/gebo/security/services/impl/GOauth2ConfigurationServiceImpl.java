@@ -320,9 +320,9 @@ public class GOauth2ConfigurationServiceImpl implements IGOauth2ConfigurationSer
 				} else {
 					// Throw exception if there's an issue with the secret storage layer
 					throw new GeboOauth2Exception("Problems in the underlying secret storage layer for " + secretId
-							+ " is " + secretContent != null && secretContent.type() != null
+							+ " is " + (secretContent != null && secretContent.type() != null
 									? secretContent.type().name()
-									: "NULL");
+									: "NULL"));
 				}
 			} catch (GeboCryptSecretException e) {
 				// Handle any exceptions raised during the retrieval of secrets
@@ -447,7 +447,9 @@ public class GOauth2ConfigurationServiceImpl implements IGOauth2ConfigurationSer
 			repository.save(data);
 			try {
 				SecretInfo info = secretService.getSecretInfoById(data.getClientSecretId());
-				secretService.updateSecret(oauth2ClientContent, info.getDescription(), registrationId,
+				// The context the insert gave the secret is kept: the registration id here would
+				// take it out of the secrets of its context.
+				secretService.updateSecret(oauth2ClientContent, info.getDescription(), info.getContextCode(),
 						data.getClientSecretId());
 			} catch (GeboCryptSecretException e) {
 				throw new GeboOauth2Exception("Cannot modify secret on registrationId:" + registrationId, e);
