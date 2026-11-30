@@ -6,6 +6,27 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 29 November 2026, `heimdall` only, after the OAuth2 user matching (#455). The
+service was built with `swagger-on` and run alone as a Java process; its section and its row
+of the summary were written by the generator from its live spec, every other section is as it
+was.
+
+- **`heimdall`: 25 → 21 controllers, 102 → 68 endpoints.** One operation is new:
+  `OAuth2AdminController.getOauth2LoginConfigurations`, the login configurations a user can be
+  bound to. The four cluster controllers (`acl-aliases`, `secrets`, `security-directory`,
+  `users-admin`, 35 endpoints) are no longer listed: since #441 the specs leave out
+  `/api/cluster/**`, and this section had not been regenerated since. They are still served,
+  for the other services only. #455 added seven of them: `findUserByOauth2Subject`,
+  `findUsersByEmail` and `countUsersOfOauth2Configuration` on both
+  `/api/cluster/SecurityController` and `/api/cluster/SecurityController/UsersAdmin`, and
+  `recordOauth2Identity` on the latter.
+- The users and OAuth2 administration models changed without changing an operation: a user's
+  e-mail, login configuration and permanent id, the matching and the user count of an OAuth2
+  configuration, the optional password of an inserted user.
+
+The two heimdall clients (`heimdall.gebo.ai.java.client`, `heimdall.gebo.ai.angular.client`)
+were regenerated in the same pass.
+
 Regenerated on 28 November 2026 from `feature/ticketing-systems-handlers-impl` (develop
 1.0.7.0-SNAPSHOT), every service built with `swagger-on` and run in four batches beside the
 infrastructure, `eureka`, `heimdall` and `gateway`, as in the round below. The specs of each
@@ -99,7 +120,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | integration.gebo.ai | 13015 | `/integration` | 8 | 20 |
 | fulltextor.gebo.ai | 13016 | `/fulltextor` | 2 | 4 |
 | eureka.gebo.ai | 13017 | `—` | 0 | 0 |
-| heimdall.gebo.ai | 13018 | `/heimdall` | 25 | 102 |
+| heimdall.gebo.ai | 13018 | `/heimdall` | 21 | 68 |
 | tyr.gebo.ai | 13019 | `/tyr` | 10 | 20 |
 | webdav.gebo.ai | 13020 | `/webdav` | 8 | 29 |
 | redmine.gebo.ai | 13021 | `/redmine` | 9 | 46 |
@@ -1935,20 +1956,8 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 
 ## heimdall.gebo.ai — port 13018 (`heimdall-gebo-ai`) — context-path `/heimdall`
 
-25 controller(s), 102 endpoint(s):
+21 controller(s), 68 endpoint(s):
 
-
-### `acl-aliases-cluster-controller`
-| Method | Path | Operation |
-|---|---|---|
-| POST | `/heimdall/api/cluster/AclController/addAcl` | infrastructureAddAcl |
-| GET | `/heimdall/api/cluster/AclController/findAcl` | infrastructureFindAcl |
-| POST | `/heimdall/api/cluster/AclController/findAlias` | infrastructureFindAlias |
-| GET | `/heimdall/api/cluster/AclController/findAliasesByAclGrantedUniqueId` | infrastructureFindAliasesByAclGrantedUniqueId |
-| GET | `/heimdall/api/cluster/AclController/findAliasesByAclGrantedUniqueIdAndAclGrantType` | infrastructureFindAliasesByAclGrantedUniqueIdAndAclGrantType |
-| POST | `/heimdall/api/cluster/AclController/findAliasesByAclGrantedUniqueIdIn` | infrastructureFindAliasesByAclGrantedUniqueIdIn |
-| POST | `/heimdall/api/cluster/AclController/findAliasesByAclGrantedUniqueIdInAndAclGrantType` | infrastructureFindAliasesByAclGrantedUniqueIdInAndAclGrantType |
-| DELETE | `/heimdall/api/cluster/AclController/removeAcl` | infrastructureRemoveAcl |
 
 ### `auth-controller`
 | Method | Path | Operation |
@@ -2013,6 +2022,7 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 |---|---|---|
 | DELETE | `/heimdall/api/admin/OAuth2AdminController/deleteOauth2ProviderRegistration` | deleteOauth2ProviderRegistration |
 | GET | `/heimdall/api/admin/OAuth2AdminController/findOauth2ProviderRegistrationByRegistrationId` | findOauth2ProviderRegistrationByRegistrationId |
+| GET | `/heimdall/api/admin/OAuth2AdminController/getOauth2LoginConfigurations` | getOauth2LoginConfigurations |
 | GET | `/heimdall/api/admin/OAuth2AdminController/getProviders` | getProviders |
 | POST | `/heimdall/api/admin/OAuth2AdminController/insertOauth2ProviderRegistration` | insertOauth2ProviderRegistration |
 | POST | `/heimdall/api/admin/OAuth2AdminController/updateOauth2ProviderRegistration` | updateOauth2ProviderRegistration |
@@ -2021,17 +2031,6 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 | Method | Path | Operation |
 |---|---|---|
 | GET | `/heimdall/api/admin/Oauth2ModuleStatusController` | getStatus |
-
-### `secrets-cluster-controller`
-| Method | Path | Operation |
-|---|---|---|
-| DELETE | `/heimdall/api/cluster/SecretsController/deleteSecret` | infrastructureDeleteSecret |
-| GET | `/heimdall/api/cluster/SecretsController/getAllSecretsId` | infrastructureGetAllSecretsId |
-| GET | `/heimdall/api/cluster/SecretsController/getSecretContentById` | infrastructureGetSecretContentById |
-| GET | `/heimdall/api/cluster/SecretsController/getSecretInfoByContextCode` | infrastructureGetSecretInfoByContextCode |
-| GET | `/heimdall/api/cluster/SecretsController/getSecretInfoById` | infrastructureGetSecretInfoById |
-| POST | `/heimdall/api/cluster/SecretsController/storeSecret` | infrastructureStoreSecret |
-| POST | `/heimdall/api/cluster/SecretsController/updateSecret` | infrastructureUpdateSecret |
 
 ### `secrets-controller`
 | Method | Path | Operation |
@@ -2046,15 +2045,6 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 | POST | `/heimdall/api/admin/SecretsController/createUsernamePasswordSecret` | createUsernamePasswordSecret |
 | DELETE | `/heimdall/api/admin/SecretsController/deleteSecret` | deleteSecret |
 | GET | `/heimdall/api/admin/SecretsController/getSecretsByContextCode` | getSecretsByContextCode |
-
-### `security-directory-cluster-controller`
-| Method | Path | Operation |
-|---|---|---|
-| POST | `/heimdall/api/cluster/SecurityController/checkPassword` | infrastructureCheckPassword |
-| POST | `/heimdall/api/cluster/SecurityController/createUserIfNotExists` | infrastructureCreateUserIfNotExists |
-| GET | `/heimdall/api/cluster/SecurityController/findAllGroups` | infrastructureFindAllGroups |
-| GET | `/heimdall/api/cluster/SecurityController/findGroupsOfUser` | infrastructureFindGroupsOfUser |
-| GET | `/heimdall/api/cluster/SecurityController/findUserByUsername` | infrastructureFindUserByUsername |
 
 ### `security-header-data-completion-controller`
 | Method | Path | Operation |
@@ -2103,25 +2093,6 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 | GET | `/heimdall/public/UserWorkflowsController/getUserWorkflowsConfig` | getUserWorkflowsConfig |
 | POST | `/heimdall/public/UserWorkflowsController/startUserWorkflow` | startUserWorkflow |
 | POST | `/heimdall/public/UserWorkflowsController/userChangePasswordWithTicket` | userChangePasswordWithTicket |
-
-### `users-admin-cluster-controller`
-| Method | Path | Operation |
-|---|---|---|
-| POST | `/heimdall/api/cluster/SecurityController/UsersAdmin/changePassword` | infrastructureChangePassword |
-| POST | `/heimdall/api/cluster/SecurityController/UsersAdmin/createUserIfNotExists` | infrastructureCreateUserIfNotExists_1 |
-| POST | `/heimdall/api/cluster/SecurityController/UsersAdmin/deleteGroup` | infrastructureDeleteGroup |
-| POST | `/heimdall/api/cluster/SecurityController/UsersAdmin/deleteUser` | infrastructureDeleteUser |
-| POST | `/heimdall/api/cluster/SecurityController/UsersAdmin/findEditableUserByQbe` | infrastructureFindUserByQbe_1 |
-| GET | `/heimdall/api/cluster/SecurityController/UsersAdmin/findGroupByCode` | infrastructureFindGroupByCode |
-| POST | `/heimdall/api/cluster/SecurityController/UsersAdmin/findUserByQbe` | infrastructureFindUserByQbe |
-| GET | `/heimdall/api/cluster/SecurityController/UsersAdmin/findUserByUsername` | infrastructureFindUserByUsername_1 |
-| POST | `/heimdall/api/cluster/SecurityController/UsersAdmin/findUsersGroupByQbe` | infrastructureFindUsersGroupByQbe |
-| GET | `/heimdall/api/cluster/SecurityController/UsersAdmin/getAllGroups` | infrastructureGetAllGroups |
-| GET | `/heimdall/api/cluster/SecurityController/UsersAdmin/getAllUsers` | infrastructureGetAllUsers |
-| POST | `/heimdall/api/cluster/SecurityController/UsersAdmin/insertGroup` | infrastructureInsertGroup |
-| POST | `/heimdall/api/cluster/SecurityController/UsersAdmin/insertUser` | infrastructureInsertUser |
-| POST | `/heimdall/api/cluster/SecurityController/UsersAdmin/updateGroup` | infrastructureUpdateGroup |
-| POST | `/heimdall/api/cluster/SecurityController/UsersAdmin/updateUser` | infrastructureUpdateUser |
 
 ### `users-admin-controller`
 | Method | Path | Operation |

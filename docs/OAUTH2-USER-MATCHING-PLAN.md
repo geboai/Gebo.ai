@@ -397,7 +397,13 @@ without a Gebo user when all of these hold:
 - the shared login configuration is in e-mail mode, so the onboarding will create that person
   under exactly that username (D6);
 - the principal is an e-mail address;
-- no hand-written mapping and no existing user of the configuration already resolved it.
+- the reader of the content system said that the principal is a person (see below);
+- no hand-written mapping and no existing user of the configuration already resolved it;
+- nobody holds that username yet. When a user of the shared configuration holds it, the
+  principal resolves to that user. When anybody else holds it (a local user, a user of another
+  login configuration, a user stored before users were bound to a configuration who has not
+  signed in since), the principal resolves nobody: the binding does not name that user, and the
+  onboarding through the shared configuration would be refused for that address.
 
 The access is then in place at the person's first sign-in.
 
@@ -407,15 +413,21 @@ The access is then in place at the person's first sign-in.
   existing users resolve; the others follow the unresolved policy.
 - The compared fields `subject` and `username`.
 - A principal that is not an e-mail address: `user-id:<id>`, a group name, the public marker.
+- An entry its reader did not mark as a person, whatever its form.
 
 **What it requires of the readers.**
 
-- A reader must never emit a group as a bare e-mail address, or the group would be taken for a
+- The form of a principal is not enough: Redmine, OpenProject, Zammad and GLPI write a group
+  by its bare name, and a group can be named like an e-mail address. It would be taken for a
   future person and its members would silently get nothing.
-- Redmine, OpenProject, Zammad and GLPI emit groups and roles by name: nothing to change.
-- AWS S3 emits groups as URIs: nothing to change.
-- Google Drive emits users and groups alike by e-mail
-  (`EnterpriseGoogleDriveNativeAclReader.principalOf`). It changes to emit a group as
+- So an imported entry says whether its principal is a person, a single account of the content
+  system (`ExternalAclEntry.person`), and only such an entry is resolved in advance. The
+  principals keep their form: mappings and vocabularies do not change.
+- The readers of the systems compared by e-mail mark their user entries: Redmine, OpenProject,
+  Zammad, GLPI, Google Drive (permission type `user`) and AWS S3 (a grantee by e-mail, a
+  canonical user with an id). Groups, roles, the public markers and domains are not persons.
+- Google Drive emitted users and groups alike by e-mail
+  (`EnterpriseGoogleDriveNativeAclReader.principalOf`). It now emits a group as
   `group:<e-mail>`, which an administrator maps to a Gebo group. No installation imports ACLs
   yet, so no stored mapping depends on the old form.
 
@@ -425,6 +437,12 @@ The access is then in place at the person's first sign-in.
   system-wide, so that is one account: the person onboarded through the configuration, or an
   account an administrator created under that e-mail.
 - An e-mail of the remote system that never signs in leaves an unused ACL id. It grants nothing.
+- With several login configurations in e-mail mode, the first provider to present an address
+  owns that username (D6). The check on the username holder is made when an item is crawled: an
+  item imported in advance keeps its grant until its next crawl if somebody outside the shared
+  configuration is given that username in the meantime.
+- A user stored before users were bound to a configuration is resolved once that person has
+  signed in again, which binds the user to the configuration.
 
 ## 11. Nearby issues
 
@@ -465,6 +483,11 @@ What the implementation settled where the plan left a choice, and what it found.
   a refusal without its reason; the forms therefore prevent the refusable cases themselves:
   required fields, read-only controls with the reason, a disabled Delete.
 - **The microservices do not cache the new lookups**: the resolver decides on what they answer.
+- **What a sign-in learned is recorded on an existing user before its sync handler runs**, and
+  the handler is given the user as stored then. A handler saves the user it syncs, and a user
+  of an OAuth2 provider is not saved without its login configuration: with the record after
+  the handler, a user stored before this change failed the first sign-in in Enterprise, whose
+  onboarding handler saves the user. A new user is still recorded after the handler creates it.
 - **Verified:** unit tests of every module touched; the application started from this branch;
   the screens driven in a browser; `integration-tests/oauth2-integration-tests` against a real
   Keycloak (both modes, first contact by token, a rename at the provider, a token completed by
@@ -483,3 +506,39 @@ Found on the way and left as they are:
   its answer, a `+` in a username is sent unencoded by `findUserByUsername`, and the lookup
   cache of `RestSecurityDirectory` never hits during authentication.
 - The Java REST client has never contained the Redmine, OpenProject and Zammad APIs.
+
+## 13. As built in Pro and Enterprise
+
+**Pro** (`chore/oss-oauth2-user-matching`). No Java change: Pro compiles against this change as
+it is. The community libraries it carries and its generated client are refreshed.
+
+**Enterprise** (`feature/oauth2-user-matching-enterprise`).
+
+- **Onboarding (6.2).** The handlers no longer choose the username: they take the identity the
+  community sign-in resolved, create the user through `createUserIfNotExists(identity)` and
+  sync the profile, the provenance and the groups of that user. They never set the login
+  configuration or the permanent id.
+- **ACL import (6.3).** The shared SSO binding resolves as planned, through
+  `IEnterpriseContentSystemSsoBindingResolver`. Its lookups are kept for 60 seconds per content
+  system. `externalPrincipalClaim` stays a stored string read as `email`, `subject` or
+  `username`; any other value resolves nobody and is refused when the record is saved, by the
+  controller and by the fast setup. Each handler's vocabulary says which compared field makes
+  its user principals resolve.
+- **People who are not in Gebo yet (section 10).** As described there, with the two conditions
+  the implementation added: the reader marks the entry as a person, and nobody outside the
+  shared configuration holds the username.
+- **DB-Monster (6.4).** `DBGraphRestrictionValue.Source.EMAIL`; a user with no e-mail gives no
+  value, and the restriction then lets nothing through.
+- **Records written by the earlier fast setup** with an OAuth2 credential are `OAUTH2_SSO` with
+  no login configuration named. They resolve through their mappings only, as before, say so
+  once in the log, and are refused on update until the binding names a login configuration.
+
+Left as they are:
+
+- The community does not know that an Enterprise content system shares a login configuration:
+  one with no users can be deleted while a content system names it. The binding then resolves
+  nobody and says why in the log.
+- `EnterpriseFilesystemAclController.setRootBinding` sets the binding to mappings or none and
+  would overwrite a shared SSO binding of the filesystem record.
+- An entry in the store of what could not be resolved stays after the person it names gets a
+  user; it goes away on a save of the record, on Clear, or after 30 days.

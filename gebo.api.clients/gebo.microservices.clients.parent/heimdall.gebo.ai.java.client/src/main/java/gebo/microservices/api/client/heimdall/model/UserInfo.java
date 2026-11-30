@@ -24,7 +24,7 @@ import java.util.List;
  * UserInfo
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:38.516142171+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T19:58:45.518994758+01:00[Europe/Rome]")
 
 public class UserInfo {
   @JsonProperty("username")
@@ -32,6 +32,9 @@ public class UserInfo {
 
   @JsonProperty("roles")
   private List<String> roles = null;
+
+  @JsonProperty("email")
+  private String email = null;
 
   public UserInfo username(String username) {
     this.username = username;
@@ -77,6 +80,24 @@ public class UserInfo {
     this.roles = roles;
   }
 
+  public UserInfo email(String email) {
+    this.email = email;
+    return this;
+  }
+
+   /**
+   * Get email
+   * @return email
+  **/
+  @Schema(description = "")
+  public String getEmail() {
+    return email;
+  }
+
+  public void setEmail(String email) {
+    this.email = email;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -88,12 +109,13 @@ public class UserInfo {
     }
     UserInfo userInfo = (UserInfo) o;
     return Objects.equals(this.username, userInfo.username) &&
-        Objects.equals(this.roles, userInfo.roles);
+        Objects.equals(this.roles, userInfo.roles) &&
+        Objects.equals(this.email, userInfo.email);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(username, roles);
+    return Objects.hash(username, roles, email);
   }
 
 
@@ -104,6 +126,7 @@ public class UserInfo {
     
     sb.append("    username: ").append(toIndentedString(username)).append("\n");
     sb.append("    roles: ").append(toIndentedString(roles)).append("\n");
+    sb.append("    email: ").append(toIndentedString(email)).append("\n");
     sb.append("}");
     return sb.toString();
   }

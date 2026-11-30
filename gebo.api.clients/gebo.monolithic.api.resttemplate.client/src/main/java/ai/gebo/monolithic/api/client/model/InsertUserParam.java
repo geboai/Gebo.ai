@@ -59,7 +59,7 @@ public class InsertUserParam {
    * Get password
    * @return password
   **/
-  @Schema(required = true, description = "")
+  @Schema(description = "")
   public String getPassword() {
     return password;
   }
