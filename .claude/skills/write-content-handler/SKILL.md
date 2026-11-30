@@ -83,12 +83,12 @@ Naming used below: `<X>` = the product in class names (`Redmine`), `<x>` = lower
    - for resources: `createDocumentReference` (overridable, to enrich ACLs or metadata) → `consumer.accept(...)`
    - `clearEnvironment`
 5. The ingestion pipeline later reads each document through `handler.streamContent` → `consumingService.getResourceHandle(system, endpoint, docRef, cache)` (rebuilds your resource reference from `docRef.getCustomMetaInfos()`) → `streamResource(...)`.
-6. When the job ends, `GIOCContentConsumer` passes the items **not met in this job** to `checkUpdatedOrDeleted` → your `verifyRemoteObjectExistence`. The return value is read as follows:
-   - `null`: no information, the item is left alone
-   - the item with `deleted=true`: deletion (stores purged)
-   - the item as is: kept and re-stamped
+6. When a job that read the whole data source ends with no access or listing error, `GIOCContentConsumer` logically deletes the documents and folders of the data source **not met in this job** (stores erased, counted deleted). Not met = removed, moved, deselected or no longer visible to the crawl account. So:
+   - report every listing or access failure to the error consumer (or throw): an error, or a failure of the whole reading, deletes nothing;
+   - a selected item the remote answers "not found" for may give an empty native path (not an error): what it held is then deleted;
+   - sessions with `operations`, folder-watcher hand-overs and data sources with no selected path delete nothing.
 
-   Every remote handler today returns `null` or `doc`. Implement it for real only if the remote API makes the check cheap.
+   `verifyRemoteObjectExistence` / `checkUpdatedOrDeleted` are no longer called (checked 2026-11-30): keep the method, returning `null`.
 
 **The navigation encoding (the part you design)**
 - The UI tree and `endpoint.paths` speak `VFilesystemReference { GVirtualFilesystemRoot root; PathInfo path; }` (`gebo.core.parent/gebo.base.model/.../virtualfs/`).
@@ -148,7 +148,7 @@ Two directions matter:
    - Use ids that never change (numeric ids, keys), never display names.
    - Once data sources are saved, the encoding cannot change without migrating `endpoint.paths`.
 4. **`getCode()` of a native object must be stable and unique among its siblings.** The virtual folder code is `parent.code + "/" + node.getCode()` (`createChildItem`). The document code is `folder.code + "/" + resource.getCode()` (`GDocumentReferenceFactoryImpl.createWebDocumentReference`).
-   - A code that changes between runs means a "new" document plus an orphan that the end-of-job check does not remove (see §1 step 6).
+   - A code that changes between runs means a "new" document at every run, the old one deleted and re-ingested (see §1 step 6).
    - A collision between two siblings merges two documents into one.
    - Two nodes of the same entity (the issue folder and the issue body) need different codes; prefix by type if the ids clash.
 5. **`getName()` becomes the document name, and its extension the document extension** (`getExtension(name)`). `vectorizeOnlyExtensions` filters on that extension. For items you synthesise from text (ticket bodies, comments), choose a name with the extension that matches `getResourceContentType()` (e.g. `".md"`, `".html"`, `".txt"`).
@@ -321,7 +321,7 @@ Methods to implement (all from the base or the interface):
 | `getResourceHandle(system, endpoint, GAbstractVirtualFilesystemObject ref, cache)` | Rebuild a `<X>ResourceReference` from `ref.getCustomMetaInfos()`. |
 | `getResourceHandle(SearchableSystemMetaData, position, nativeCoordinates, env)` | Same, from native coordinates (search path). |
 | `streamResource(system, endpoint, ref, cache)` / `streamResource(system, ref, env)` | Open the content. Cache the client in `cache`. Text items (ticket body, comments) → `ByteArrayInputStream` with an explicit charset. Binary attachments → the client's stream. |
-| `verifyRemoteObjectExistence(...)` | See §1 step 6. `null` when you cannot tell. |
+| `verifyRemoteObjectExistence(...)` | Not called any more (§1 step 6): return `null`. |
 | `describeSystem`, `describeProjectEndpoint`, `describeObject` | Human strings for job messages and search metadata. |
 | `getMessagingModuleId()` | `<MODULE>` |
 
@@ -705,7 +705,6 @@ the pattern. Report them to the user rather than fixing them silently while buil
 - `JiraSystemsController.findJiraEndpointsByProject/ByCode` read the repository or persistence directly instead of `handler.findDataSourcesByProject/findDataSource` (WebDAV does it right).
 - `JiraBrowsingController.getJiraNavigationStatus` is exposed while `isSupportsNavigationStatus()` is false, so the call always throws.
 - `GAbstractRemoteVirtualFilesystemConsumingService.consumeAll` collects the session's `REMOVE` operations into a `deleted` list and never uses it, so removing a path through a session operation has no effect.
-- No remote handler implements `verifyRemoteObjectExistence` (they return `null` or `doc`), so remote deletions are not detected by the end-of-job check.
 - `streamResource` in Jira uses `String.getBytes()` with the platform charset. Use `StandardCharsets.UTF_8`.
 
 **UI**

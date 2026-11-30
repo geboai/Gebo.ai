@@ -79,10 +79,11 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 	private final VirtualFolderRepository virtualFolderRepository;
 	private final VirtualFilesystemUniqueIds uniqueIds;
 	/**
-	 * Whether the session ends with the check, on the data source, of every content of
-	 * it this session did not meet. A session reading the whole data source does; one
-	 * fed with what its caller found changed ({@link ChangedContentsConsumingSessionParam})
-	 * tells its own deletions and does not.
+	 * Whether the session, when it read with no error, ends by deleting every content
+	 * of the data source it did not meet. A session reading the whole data source does;
+	 * one fed with what its caller found changed ({@link ChangedContentsConsumingSessionParam})
+	 * tells its own deletions and does not, nor does one reading only what its
+	 * operations add, nor one of a data source that selects nothing.
 	 */
 	private final boolean checksWhatWasNotMet;
 	private long batchDocumentInput = 0l, batchSentToNextStep = 0l, batchDocumentsProcessingErrors = 0l,
@@ -285,16 +286,16 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 									endpoint.getClass().getName(), endpoint.getCode(), jobStatus.getCode())) {
 				Stream<GAbstractVirtualFilesystemObject> documents = documentsToCheckStream.map(x -> x);
 				Stream<GAbstractVirtualFilesystemObject> folders = foltersToCheckStream.map(x -> x);
-				Stream<GAbstractVirtualFilesystemObject> updated = handler.checkUpdatedOrDeleted(endpoint,
-						Stream.concat(documents, folders), errorConsumer);
 				final Map<String, Boolean> deletedDocsCodes = new HashMap<String, Boolean>();
-				updated.filter(d -> d != null).forEach((x) -> {
+				// a whole reading with no error met everything the data source still holds:
+				// what it did not meet is gone from it (removed, moved, deselected, no longer
+				// visible) and is deleted, a folder as a document (a folder has no stores)
+				Stream.concat(documents, folders).forEach((x) -> {
 
 					x.setLastesJobId(jobStatus.getCode());
 					x.setDateModified(new Date());
-					if (x.getDeleted() == null || !x.getDeleted()) {
-						accept(x);
-					} else if (x instanceof GDocumentReference) {
+					x.setDeleted(true);
+					if (x instanceof GDocumentReference) {
 						GDocumentReference doc = (GDocumentReference) x;
 						deletedDocsCodes.put(doc.getCode(), true);
 						documentReferenceRepository.save(doc);

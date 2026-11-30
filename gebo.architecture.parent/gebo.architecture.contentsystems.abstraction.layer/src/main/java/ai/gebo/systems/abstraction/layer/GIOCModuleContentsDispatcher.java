@@ -234,10 +234,10 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 		try {
 			this.handler.consume(endpoint, sessionParam, consumers.getContentConsumer(),
 					consumers.getUserMessagesConsumer(), consumers.getErrorConsumer());
-		} catch (RuntimeException | GeboContentHandlerSystemException failure) {
+		} catch (Throwable failure) {
 			// a reading that failed did not get to the contents it did not meet: they are
-			// not gone. The failure is among the errors of the session, so the session does
-			// not end by checking them on the data source and telling them deleted
+			// not gone. The failure, an Error too, is among the errors of the session, so
+			// the session does not end by telling them deleted
 			consumers.getErrorConsumer().accept(ContentsAccessError.of(failure,
 					ContentsAccessError.ContentsAccessedObjectType.FOLDER, endpoint != null ? endpoint.getCode() : null));
 			throw failure;
@@ -314,8 +314,16 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 		final IGContentConsumer documentSenderConsumerWrapper = new GIOCContentConsumer<SystemIntegrationType, ProjectEndpointType,ContentConsumingSessionParamType>(
 				enrichers, jobStatus, evaluator, handler, endpoint, workflowRouter, this, userMessagesConsumer,
 				errorConsumer, documentConsumer, broker, documentReferenceRepository, virtualFolderRepository, uniqueIds,
-				// a session fed with what its caller found changed tells its own deletions
-				!(sessionParam instanceof ChangedContentsConsumingSessionParam));
+				// only a reading of the whole data source tells deleted what it did not meet:
+				// not a session fed with what its caller found changed (it tells its own
+				// deletions), not one reading the items its operations add, not one of a
+				// data source that selects nothing (it meets nothing of what it holds), and
+				// not one of a handler whose data sources keep what their source no longer has
+				handler.isDeletingNotMetContents()
+						&& !(sessionParam instanceof ChangedContentsConsumingSessionParam)
+						&& !(sessionParam instanceof RemoteVirtualFileSystemContentConsumingSessionParam incremental
+								&& incremental.getOperations() != null && !incremental.getOperations().isEmpty())
+						&& !handler.isNothingSelected(endpoint));
 
 		return new Consumers(documentSenderConsumerWrapper, userMessagesConsumer, errorConsumer);
 	}

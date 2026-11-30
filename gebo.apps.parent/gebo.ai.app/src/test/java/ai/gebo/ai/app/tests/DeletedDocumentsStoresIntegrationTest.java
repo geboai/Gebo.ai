@@ -41,7 +41,7 @@ import ai.gebo.model.DocumentMetaInfos;
 import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.jobs.services.IGeboInversionOfControlIngestionService;
 import ai.gebo.jobs.services.IGeboInversionOfControlIngestionService.GConsumers;
-import ai.gebo.systems.abstraction.layer.NoContentConsumingSessionParam;
+import ai.gebo.systems.abstraction.layer.ChangedContentsConsumingSessionParam;
 import ai.gebo.workflows.compute.model.JobSummary;
 import ai.gebo.workflows.compute.service.impl.GWorkflowStatusDeamonServiceImpl;
 
@@ -106,8 +106,8 @@ public class DeletedDocumentsStoresIntegrationTest extends AbstractBaseTestLLmsI
 		assertFalse(vectorIds(publishedCode).isEmpty(), "the other documents' vectors untouched");
 		assertEquals(stayingVectors, vectorIds(stayingCode));
 		final ComputedWorkflowStatus watcherSession = awaitDeletedCounted(lastJobOf(endpoint), 1);
-		assertEquals(2, watcherSession.getBatchDocumentsInput(),
-				"the two documents still there are the session's input, the deleted one is not");
+		assertEquals(0, watcherSession.getBatchDocumentsInput(),
+				"the deleted document is not input, and the session reads nothing else");
 
 		// 2. the deletions check ending an ingestion finds the deletion
 		Files.delete(published);
@@ -180,7 +180,7 @@ public class DeletedDocumentsStoresIntegrationTest extends AbstractBaseTestLLmsI
 		final ChangedFiles changes = new ChangedFiles(folder.toFile(),
 				Set.of(new ChangedFile(folder.toFile(), file.toFile(), type)));
 		final GConsumers consumers = inversionOfControlIngestionService.getConsumer(endpoint,
-				new NoContentConsumingSessionParam());
+				new ChangedContentsConsumingSessionParam());
 		try {
 			filesystemHandler.consume(endpoint, consumers.getContentConsumer(), consumers.getMessagesConsumer(),
 					consumers.getErrorConsumer(), changes);

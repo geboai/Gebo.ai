@@ -26,6 +26,7 @@ import ai.gebo.jobs.services.IGeboInversionOfControlIngestionService;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
 import ai.gebo.knlowledgebase.model.projects.AbstractContentConsumingSessionParam;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
+import ai.gebo.model.base.GObjectRef;
 import ai.gebo.systems.abstraction.layer.IGIOCModuleContentsDispatcher;
 import ai.gebo.systems.abstraction.layer.IGIOCModuleContentsDispatcher.Consumers;
 import ai.gebo.systems.abstraction.layer.IGIOCModuleContentsDispatcherRepositoryPattern;
@@ -57,13 +58,20 @@ public class GeboInversionOfControlIngestionServiceImpl implements IGeboInversio
 	 * needs
 	 */
 	static class InternalGConsumers extends GConsumers {
+		/** Ends the session of the consumers on their data source, run once. */
+		private Runnable ending = null;
 
 		/**
-		 * Method called when consumption process completes
+		 * Method called when consumption process completes: the session ends, and
+		 * another one can start on the data source
 		 */
 		@Override
 		public void end() {
-
+			final Runnable once = ending;
+			ending = null;
+			if (once != null) {
+				once.run();
+			}
 		}
 
 		/**
@@ -74,11 +82,12 @@ public class GeboInversionOfControlIngestionServiceImpl implements IGeboInversio
 		 * @return A new InternalGConsumers instance with properties copied from the
 		 *         input
 		 */
-		static InternalGConsumers of(Consumers c) {
+		static InternalGConsumers of(Consumers c, Runnable ending) {
 			InternalGConsumers ic = new InternalGConsumers();
 			ic.contentConsumer = c.getContentConsumer();
 			ic.messagesConsumer = c.getUserMessagesConsumer();
 			ic.errorConsumer = c.getErrorConsumer();
+			ic.ending = ending;
 			return ic;
 		}
 	}
@@ -99,15 +108,28 @@ public class GeboInversionOfControlIngestionServiceImpl implements IGeboInversio
 			throw new GeboJobServiceException("Required IGIOCModuleContentsDispatcher not found");
 
 		Consumers consumers;
+		final GJobStatus jobStatus;
 		try {
-			GJobStatus jobStatus = ingestionManager.internalCreateContentsExtractionAndVectorizationStatus(endpoint,
-					GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name());
-			consumers = handler.dispatchContentsConsumers(endpoint, sessionParam, jobStatus);
-		} catch (GeboContentHandlerSystemException | GeboPersistenceException e) {
+			// a session its caller feeds, as the folder watcher does, is a session on the
+			// data source as a publication is: refused while one runs on it, registered
+			// until its consumers end
+			jobStatus = ingestionManager.internalStartSession(endpoint, GWorkflowType.STANDARD.name(),
+					GStandardWorkflow.INGESTION.name());
+		} catch (GeboPersistenceException e) {
 			throw new GeboJobServiceException("Exception in  handler.dispatchContentsConsumers(...)", e);
 		}
+		final GObjectRef<EndpointType> session = GObjectRef.of(endpoint);
+		try {
+			consumers = handler.dispatchContentsConsumers(endpoint, sessionParam, jobStatus);
+		} catch (GeboContentHandlerSystemException e) {
+			ingestionManager.internalEndSession(session);
+			throw new GeboJobServiceException("Exception in  handler.dispatchContentsConsumers(...)", e);
+		} catch (RuntimeException e) {
+			ingestionManager.internalEndSession(session);
+			throw e;
+		}
 
-		return InternalGConsumers.of(consumers);
+		return InternalGConsumers.of(consumers, () -> ingestionManager.internalEndSession(session));
 	}
 
 }

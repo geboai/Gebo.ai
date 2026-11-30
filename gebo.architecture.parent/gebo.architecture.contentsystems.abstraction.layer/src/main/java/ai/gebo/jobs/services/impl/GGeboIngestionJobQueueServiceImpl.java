@@ -66,22 +66,26 @@ public class GGeboIngestionJobQueueServiceImpl implements IGGeboIngestionJobQueu
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus createNewAsyncJob(
 			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId)
 			throws GeboJobServiceException {
-		if (ingestionManager.isJobRunning(GObjectRef.of(item)))
-			throw new GeboJobServiceException("Already running sync on " + item.getCode());
 		GJobStatus status;
 		try {
-			status = ingestionManager.internalCreateContentsExtractionAndVectorizationStatus(item, workflowType,
-					workflowId);
+			// refused while a session runs on the data source, registered at once
+			status = ingestionManager.internalStartSession(item, workflowType, workflowId);
+		} catch (GeboPersistenceException e) {
+			throw new GeboJobServiceException("Exception on persistence access", e);
+		}
+		try {
 			entityReplicationService.replicate(status);
-			statusEmitter.broadcastStarted(status);			
+			statusEmitter.broadcastStarted(status);
 			synchronized (statusMap) {
 				statusMap.put(status.getCode(), status);
 				readingService.completeAsyncJob(status, sessionParam);
 
 			}
 			return status;
-		} catch (GeboPersistenceException e) {
-			throw new GeboJobServiceException("Exception on persistence access", e);
+		} catch (RuntimeException | GeboJobServiceException notStarted) {
+			// the reading, which ends the session, did not start
+			ingestionManager.internalEndSession(GObjectRef.of(item));
+			throw notStarted;
 		}
 	}
 
@@ -107,17 +111,22 @@ public class GGeboIngestionJobQueueServiceImpl implements IGGeboIngestionJobQueu
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus executeSyncJob(
 			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId)
 			throws GeboJobServiceException {
-		if (readingService.isJobRunning(GObjectRef.of(item)))
-			throw new GeboJobServiceException("Already running sync on " + item.getCode());
+		final GJobStatus status;
 		try {
-			GJobStatus status = ingestionManager.internalCreateContentsExtractionAndVectorizationStatus(item,
-					workflowType, workflowId);
-			entityReplicationService.replicate(status);
-			statusEmitter.broadcastStarted(status);
-			return ingestionManager.internalReadAndVectorizeContents(status, sessionParam);
+			// refused while a session runs on the data source, registered at once
+			status = ingestionManager.internalStartSession(item, workflowType, workflowId);
 		} catch (GeboPersistenceException e) {
 			throw new GeboJobServiceException("Exception on persistence access", e);
 		}
+		try {
+			entityReplicationService.replicate(status);
+			statusEmitter.broadcastStarted(status);
+		} catch (RuntimeException notStarted) {
+			// the reading, which ends the session, did not start
+			ingestionManager.internalEndSession(GObjectRef.of(item));
+			throw notStarted;
+		}
+		return ingestionManager.internalReadAndVectorizeContents(status, sessionParam);
 
 	}
 

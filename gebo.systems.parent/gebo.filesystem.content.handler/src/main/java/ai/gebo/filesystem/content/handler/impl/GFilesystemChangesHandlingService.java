@@ -498,6 +498,13 @@ public class GFilesystemChangesHandlingService implements ApplicationListener<Co
 			LOGGER.info("Filesystem data source " + endpoint.getCode() + ": the changes gathered since " + first
 					+ " (" + group.size() + " stored entry(ies)) were handed to the ingestion");
 		} catch (Throwable failure) {
+			if (beingPublished(endpoint)) {
+				// a publication began after the look and the session was refused: the
+				// changes wait for its end, as when it is found running, and no attempt is spent
+				LOGGER.info("Filesystem data source " + endpoint.getCode()
+						+ " is being published: its changes are handed over after the publication");
+				return;
+			}
 			int attempts = 0;
 			for (GFilesystemChangesQueueEntry entry : group) {
 				attempts = Math.max(attempts, entry.getAttempts());

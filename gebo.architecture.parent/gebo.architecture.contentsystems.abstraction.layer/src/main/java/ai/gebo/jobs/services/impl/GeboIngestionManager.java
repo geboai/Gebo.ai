@@ -118,6 +118,36 @@ class GeboIngestionManager {
 	}
 
 	/**
+	 * Starts a session on a data source: creates its job and registers it as running
+	 * on the data source, unless a session runs on it already. The check and the
+	 * registration are one step, so two sessions never read the same data source
+	 * together in this instance: each one ends what the other met as not met. The
+	 * session is registered until {@link #internalEndSession} or the end of
+	 * {@link #internalReadAndVectorizeContents}.
+	 *
+	 * @throws GeboJobServiceException when a session runs on the data source
+	 */
+	<EndpointType extends GProjectEndpoint> GJobStatus internalStartSession(EndpointType item, String workflowType,
+			String workflowId) throws GeboJobServiceException, GeboPersistenceException {
+		final GObjectRef<EndpointType> endpoint = GObjectRef.of(item);
+		synchronized (statusMap) {
+			if (isJobRunning(endpoint))
+				throw new GeboJobServiceException("Already running sync on " + item.getCode());
+			final GJobStatus status = internalCreateContentsExtractionAndVectorizationStatus(item, workflowType,
+					workflowId);
+			statusMap.put(key(endpoint), status);
+			return status;
+		}
+	}
+
+	/** Ends the session started on a data source: another one can start. */
+	<EndpointType extends GProjectEndpoint> void internalEndSession(GObjectRef<EndpointType> endpoint) {
+		synchronized (statusMap) {
+			statusMap.remove(key(endpoint));
+		}
+	}
+
+	/**
 	 * Executes the content reading and vectorization process for a given job status
 	 * 
 	 * @param status The job status to process
@@ -173,7 +203,9 @@ class GeboIngestionManager {
 			return !stream.isEmpty();
 		} else
 			// For non-clustered environments, check the in-memory status map
-			return statusMap.containsKey(key(endpoint));
+			synchronized (statusMap) {
+				return statusMap.containsKey(key(endpoint));
+			}
 	}
 
 	/**
