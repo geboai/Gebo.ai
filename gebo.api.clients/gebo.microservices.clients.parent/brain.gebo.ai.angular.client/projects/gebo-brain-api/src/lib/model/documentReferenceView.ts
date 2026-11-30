@@ -11,17 +11,17 @@
  */
 
 export interface DocumentReferenceView { 
+    name?: string;
     extension?: string;
-    contentType?: string;
     description?: string;
-    code?: string;
-    messagingModuleId?: string;
     rootKnowledgebaseCode?: string;
     parentProjectCode?: string;
-    modificationDate?: Date;
     parentVirtualFolderCode?: string;
+    modificationDate?: Date;
     relativePath?: string;
     deleted?: boolean;
+    messagingModuleId?: string;
+    code?: string;
     creationDate?: Date;
-    name?: string;
+    contentType?: string;
 }

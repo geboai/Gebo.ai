@@ -15,6 +15,7 @@ package gebo.microservices.api.client.brain.api;
 import gebo.microservices.api.client.brain.model.BraveSearchConfig;
 import gebo.microservices.api.client.brain.model.ComponentSetupStatus;
 import gebo.microservices.api.client.brain.model.GBraveSearchApiCredentials;
+import gebo.microservices.api.client.brain.model.OperationStatusGBraveSearchApiCredentials;
 import org.junit.Test;
 import org.junit.Ignore;
 
@@ -57,7 +58,7 @@ public class BraveSearchConfigurationControllerApiTest {
     @Test
     public void fastInsertBraveSearchApiCredentialsTest() {
         BraveSearchConfig body = null;
-        GBraveSearchApiCredentials response = api.fastInsertBraveSearchApiCredentials(body);
+        OperationStatusGBraveSearchApiCredentials response = api.fastInsertBraveSearchApiCredentials(body);
 
         // TODO: test validations
     }
@@ -100,7 +101,7 @@ public class BraveSearchConfigurationControllerApiTest {
     @Test
     public void insertGBraveSearchApiCredentialsTest() {
         GBraveSearchApiCredentials body = null;
-        GBraveSearchApiCredentials response = api.insertGBraveSearchApiCredentials(body);
+        OperationStatusGBraveSearchApiCredentials response = api.insertGBraveSearchApiCredentials(body);
 
         // TODO: test validations
     }
@@ -130,7 +131,7 @@ public class BraveSearchConfigurationControllerApiTest {
     @Test
     public void updateGBraveSearchApiCredentialsTest() {
         GBraveSearchApiCredentials body = null;
-        GBraveSearchApiCredentials response = api.updateGBraveSearchApiCredentials(body);
+        OperationStatusGBraveSearchApiCredentials response = api.updateGBraveSearchApiCredentials(body);
 
         // TODO: test validations
     }

@@ -56,7 +56,7 @@ No authorization required
 
 <a name="fastInsertTavilySearchApiCredentials"></a>
 # **fastInsertTavilySearchApiCredentials**
-> GTavilySearchApiCredentials fastInsertTavilySearchApiCredentials(body)
+> OperationStatusGTavilySearchApiCredentials fastInsertTavilySearchApiCredentials(body)
 
 
 
@@ -70,7 +70,7 @@ No authorization required
 TavilySearchConfigurationControllerApi apiInstance = new TavilySearchConfigurationControllerApi();
 TavilySearchConfig body = new TavilySearchConfig(); // TavilySearchConfig | 
 try {
-    GTavilySearchApiCredentials result = apiInstance.fastInsertTavilySearchApiCredentials(body);
+    OperationStatusGTavilySearchApiCredentials result = apiInstance.fastInsertTavilySearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling TavilySearchConfigurationControllerApi#fastInsertTavilySearchApiCredentials");
@@ -86,7 +86,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GTavilySearchApiCredentials**](GTavilySearchApiCredentials.md)
+[**OperationStatusGTavilySearchApiCredentials**](OperationStatusGTavilySearchApiCredentials.md)
 
 ### Authorization
 
@@ -177,7 +177,7 @@ No authorization required
 
 <a name="insertGTavilySearchApiCredentials"></a>
 # **insertGTavilySearchApiCredentials**
-> GTavilySearchApiCredentials insertGTavilySearchApiCredentials(body)
+> OperationStatusGTavilySearchApiCredentials insertGTavilySearchApiCredentials(body)
 
 
 
@@ -191,7 +191,7 @@ No authorization required
 TavilySearchConfigurationControllerApi apiInstance = new TavilySearchConfigurationControllerApi();
 GTavilySearchApiCredentials body = new GTavilySearchApiCredentials(); // GTavilySearchApiCredentials | 
 try {
-    GTavilySearchApiCredentials result = apiInstance.insertGTavilySearchApiCredentials(body);
+    OperationStatusGTavilySearchApiCredentials result = apiInstance.insertGTavilySearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling TavilySearchConfigurationControllerApi#insertGTavilySearchApiCredentials");
@@ -207,7 +207,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GTavilySearchApiCredentials**](GTavilySearchApiCredentials.md)
+[**OperationStatusGTavilySearchApiCredentials**](OperationStatusGTavilySearchApiCredentials.md)
 
 ### Authorization
 
@@ -263,7 +263,7 @@ No authorization required
 
 <a name="updateGTavilySearchApiCredentials"></a>
 # **updateGTavilySearchApiCredentials**
-> GTavilySearchApiCredentials updateGTavilySearchApiCredentials(body)
+> OperationStatusGTavilySearchApiCredentials updateGTavilySearchApiCredentials(body)
 
 
 
@@ -277,7 +277,7 @@ No authorization required
 TavilySearchConfigurationControllerApi apiInstance = new TavilySearchConfigurationControllerApi();
 GTavilySearchApiCredentials body = new GTavilySearchApiCredentials(); // GTavilySearchApiCredentials | 
 try {
-    GTavilySearchApiCredentials result = apiInstance.updateGTavilySearchApiCredentials(body);
+    OperationStatusGTavilySearchApiCredentials result = apiInstance.updateGTavilySearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling TavilySearchConfigurationControllerApi#updateGTavilySearchApiCredentials");
@@ -293,7 +293,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GTavilySearchApiCredentials**](GTavilySearchApiCredentials.md)
+[**OperationStatusGTavilySearchApiCredentials**](OperationStatusGTavilySearchApiCredentials.md)
 
 ### Authorization
 

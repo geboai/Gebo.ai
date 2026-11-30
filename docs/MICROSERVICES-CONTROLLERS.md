@@ -6,6 +6,22 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 30 November 2026, `brain` only, on develop after #454 (web search
+connection checks), #457 and #458. The service was built with `swagger-on` and run alone as a
+Java process; its section and its row of the summary were written by the generator from its
+live spec, every other section is as it was.
+
+- **`brain`: still 99 controllers and 500 endpoints.** The two waiting-conditions
+  administration operations are listed under the names they have had since the unique
+  operationIds (`adminAbandon`, `adminGoOnWithout`, formerly `abandon_1` and `goOnWithout_1`).
+- Since #454 the five web search configuration controllers (Brave, Google, SearXNG, SerpApi,
+  Tavily) answer `insert…`, `update…` and `fastInsert…` with an `OperationStatus` carrying the
+  connection check's messages instead of the bare credentials: same paths and operations, new
+  return types.
+
+The two brain clients (`brain.gebo.ai.java.client`, `brain.gebo.ai.angular.client`) were
+regenerated in the same pass: they now carry those return types.
+
 Regenerated on 29 November 2026, `heimdall` only, after the OAuth2 user matching (#455). The
 service was built with `swagger-on` and run alone as a Java process; its section and its row
 of the summary were written by the generator from its live spec, every other section is as it
@@ -1029,9 +1045,9 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 ### `waiting-conditions-admin-controller`
 | Method | Path | Operation |
 |---|---|---|
-| POST | `/brain/api/admin/WaitingConditionsAdminController/abandon` | abandon_1 |
+| POST | `/brain/api/admin/WaitingConditionsAdminController/abandon` | adminAbandon |
 | GET | `/brain/api/admin/WaitingConditionsAdminController/allWaitingConditions` | allWaitingConditions |
-| POST | `/brain/api/admin/WaitingConditionsAdminController/goOnWithout` | goOnWithout_1 |
+| POST | `/brain/api/admin/WaitingConditionsAdminController/goOnWithout` | adminGoOnWithout |
 
 ### `waiting-conditions-controller`
 | Method | Path | Operation |

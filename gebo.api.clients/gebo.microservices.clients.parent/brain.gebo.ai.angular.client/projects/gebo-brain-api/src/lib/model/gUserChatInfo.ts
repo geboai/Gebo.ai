@@ -13,11 +13,11 @@
 export interface GUserChatInfo { 
     description?: string;
     username?: string;
-    code?: string;
-    chatProfileCode?: string;
-    chatModelCode?: string;
-    pipelineCode?: string;
-    contextCode?: string;
     ragChat?: boolean;
+    contextCode?: string;
+    pipelineCode?: string;
+    chatModelCode?: string;
+    chatProfileCode?: string;
+    code?: string;
     chatCreationDateTime?: Date;
 }
