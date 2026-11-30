@@ -14,6 +14,8 @@ import ai.gebo.security.services.IGInstallationIdProvider;
 import ai.gebo.security.config.GeboSecurityConfig;
 
 import ai.gebo.microservices.security.client.RestInstallationIdProvider;
+import ai.gebo.microservices.security.client.RestIssuedTokenRevocationChecker;
+import ai.gebo.security.services.IGIssuedTokenRevocationChecker;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -180,6 +182,23 @@ public class GeboSecurityMicroserviceClientAutoConfiguration {
 		GeboMicroserviceUrlResolver urlResolver = heimdallUrlResolver(topologyResolver, properties);
 		return new RestInstallationIdProvider(geboSecurityClientWebClient, urlResolver, securityConfig,
 				properties.getMicroserviceId(), properties.getInstallationBasePath(), applicationName);
+	}
+
+	/**
+	 * The revocations are kept on heimdall (its sessions and its generated API keys):
+	 * a service that packages this module validates tokens locally and asks heimdall
+	 * whether one was revoked, as heimdall asks its own checkers. Heimdall does not
+	 * include this module.
+	 */
+	@Bean
+	public IGIssuedTokenRevocationChecker restIssuedTokenRevocationChecker(
+			@Qualifier(WEB_CLIENT_BEAN) WebClient geboSecurityClientWebClient,
+			ObjectProvider<GeboMicroserviceUrlResolver> topologyResolver, IGeboCallerTokenPropagator tokenPropagator,
+			GeboSecurityClientProperties properties) {
+		GeboMicroserviceUrlResolver urlResolver = heimdallUrlResolver(topologyResolver, properties);
+		return new RestIssuedTokenRevocationChecker(geboSecurityClientWebClient, urlResolver, tokenPropagator,
+				properties.getMicroserviceId(), properties.getBasePath(),
+				new GeboTtlCache(properties.getRevocationCacheTtl(), properties.getCacheMaxEntries()));
 	}
 
 	@Bean
