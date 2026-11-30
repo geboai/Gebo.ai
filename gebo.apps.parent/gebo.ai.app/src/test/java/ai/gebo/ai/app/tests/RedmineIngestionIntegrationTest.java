@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -43,6 +44,7 @@ import org.testcontainers.utility.MountableFile;
 
 import ai.gebo.application.messaging.workflow.GStandardWorkflow;
 import ai.gebo.application.messaging.workflow.GWorkflowType;
+import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
 import ai.gebo.knlowledgebase.model.systems.GSystemRole;
 import ai.gebo.knowledgebase.repositories.UserMessageRepository;
@@ -53,6 +55,7 @@ import ai.gebo.redmine.handler.GRedmineProjectEndpoint;
 import ai.gebo.redmine.handler.GRedmineSystem;
 import ai.gebo.redmine.handler.impl.RedmineContentManagementHandlerImpl;
 import ai.gebo.redmine.handler.impl.RedmineNavigationUtil;
+import ai.gebo.redmine.handler.model.RedmineNativePositionObject;
 import ai.gebo.redmine.handler.repositories.RedmineSystemRepository;
 import ai.gebo.secrets.model.GeboTokenContent;
 import tools.jackson.databind.JsonNode;
@@ -68,10 +71,13 @@ import tools.jackson.databind.json.JsonMapper;
  * script (default data, REST API on, the admin API key) and filled through its
  * REST API: two projects, a parent with a sub-issue, a closed issue, issue notes
  * (one of them private) and attachments, a wiki tree with an attachment and a
- * project file. A data source selecting both projects must ingest every one of
+ * project file, and a sub-issue in the subproject of an issue of the parent
+ * project. A data source selecting both projects must ingest every one of
  * them as its own document, with the issue history and the attachments' text in
  * the vectors, and the private note as a document of its own that the issue
- * content does not hold.
+ * content does not hold. The subproject's sub-issue is read once, under its
+ * parent, with its own project; a data source selecting the subproject alone
+ * reads it at the subproject's top level.
  */
 public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrationTests {
 	private static final String SECRET_KEY_BASE = "gebo-redmine-it-only-secret-key-base-0123456789abcdef";
@@ -102,16 +108,18 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 
 	/**
 	 * The documents of the seeded data: issues #1 (with its attachment and its
-	 * private note), #2 (sub-issue of #1) and #3 (closed) of gebo-demo, #4 of
-	 * gebo-demo-sub, the wiki pages Wiki, Install_guide (with its attachment) and
-	 * Linux_setup, and the project file.
+	 * private note), #2 (sub-issue of #1) and #3 (closed) of gebo-demo, #4 and #5
+	 * (sub-issue of #1) of gebo-demo-sub, the wiki pages Wiki, Install_guide (with
+	 * its attachment) and Linux_setup, and the project file.
 	 */
-	static final int EXPECTED_DOCUMENTS = 11;
+	static final int EXPECTED_DOCUMENTS = 12;
 	static final String PUBLIC_NOTE = "Reproduced on version 6.0";
 	static final String PRIVATE_NOTE = "Internal only: Contoso Pharma reported this crash under its support contract.";
 	/** The issue the notes are on and the journal of its private note, as seeded. */
 	private int crashIssue = 0;
 	private int privateNoteJournal = 0;
+	/** The sub-issue of the subproject whose parent is the crash issue, as seeded. */
+	private int crossProjectSubIssue = 0;
 
 	@ParameterizedTest(name = "{0}")
 	@FieldSource("REDMINE_IMAGES")
@@ -169,7 +177,23 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 		assertContains(stored, "How do we share the wiki", "the issue of the subproject");
 		assertNotNull(redmineSystemsRepository.findById(system.getCode()).orElse(null),
 				"The Redmine system must still be resolvable after ingestion");
+		// both projects selected: under its parent of the other project
+		assertCrossProjectSubIssueReadOnce(endpoint, "/issue-" + crashIssue + "/issue-" + crossProjectSubIssue + "/");
 
+		// the subproject alone: at its top level, its parent's project not being selected
+		GRedmineProjectEndpoint subprojectOnly = createAndPersist(
+				"Redmine subproject test " + image.replace(':', ' '), GRedmineProjectEndpoint.class);
+		subprojectOnly.setRedmineSystemCode(system.getCode());
+		VFilesystemReference subproject = new VFilesystemReference();
+		subproject.root = RedmineNavigationUtil.toRoot("gebo-demo-sub", "gebo-demo-sub",
+				baseUri + "/projects/gebo-demo-sub");
+		subprojectOnly.setPaths(new ArrayList<VFilesystemReference>(List.of(subproject)));
+		subprojectOnly = persistentObjectManager.update(subprojectOnly);
+		// issues #4 and #5, besides the documents of the first data source
+		runAndWaitDoneCheckingResults(subprojectOnly, EXPECTED_DOCUMENTS + 2, true);
+		assertCrossProjectSubIssueReadOnce(subprojectOnly, "/issues/issue-" + crossProjectSubIssue + "/");
+
+		cleanPersistent(subprojectOnly);
 		cleanPersistent(endpoint);
 		persistentObjectManager.delete(system);
 		secretsAccessService.deleteSecret(secretId);
@@ -270,6 +294,27 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 		assertTrue(issueContent.contains(PUBLIC_NOTE), "The issue content keeps its public note");
 		assertFalse(issueContent.contains(PRIVATE_NOTE), "The issue content must not hold the private note");
 		assertFalse(issueContent.contains("private note"), "The issue content must not tell of the private note");
+	}
+
+	/**
+	 * The content of the subproject's sub-issue is one document of the data
+	 * source, where it is expected, scoped to its own project.
+	 */
+	private void assertCrossProjectSubIssueReadOnce(GRedmineProjectEndpoint endpoint, String folder) {
+		List<GDocumentReference> contents;
+		try (Stream<GDocumentReference> all = documentReferenceRepository
+				.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCode(endpoint.getClass().getName(),
+						endpoint.getCode())) {
+			contents = all.filter(d -> d.getCode() != null
+					&& d.getCode().endsWith("/issue-" + crossProjectSubIssue + ".md")).toList();
+		}
+		assertEquals(1, contents.size(), "The sub-issue #" + crossProjectSubIssue + " must be read once: "
+				+ contents.stream().map(GDocumentReference::getCode).toList());
+		assertTrue(contents.get(0).getCode().contains(folder),
+				"The sub-issue #" + crossProjectSubIssue + " must be in " + folder + ": " + contents.get(0).getCode());
+		assertEquals("gebo-demo-sub",
+				contents.get(0).getCustomMetaInfos().get(RedmineNativePositionObject.REDMINE_PROJECT_ID),
+				"The sub-issue #" + crossProjectSubIssue + " carries its own project");
 	}
 
 	private static void assertContains(List<Document> stored, String text, String what) {
@@ -389,6 +434,9 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 		issue(demo, 2, "Export issues to PDF", "Users want a PDF export of the issue list.", null, null, 5);
 		issue(sub, 3, "Question about the subproject setup", "How do we share the wiki with the parent project?",
 				null, null, null);
+		// Redmine allows sub-issues across a project tree by default
+		crossProjectSubIssue = issue(sub, 2, "Check the slash fix in the subproject exports",
+				"Export a subproject document titled 'A/B' once the crash is fixed.", crash, null, null);
 		wiki("gebo-demo", "Wiki", "h1. Gebo demo\n\nStart page of the demo project. See [[Install_guide]].", null,
 				null);
 		wiki("gebo-demo", "Install_guide", "h1. Install guide\n\nRun the installer, then configure the mail server.",

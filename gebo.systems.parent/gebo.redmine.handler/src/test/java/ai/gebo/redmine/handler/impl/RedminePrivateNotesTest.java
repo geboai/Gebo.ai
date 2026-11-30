@@ -142,6 +142,13 @@ class RedminePrivateNotesTest {
 		server.expect(requestTo(startsWith(BASE + "/my/account.json")))
 				.andRespond(withSuccess(ACCOUNT, MediaType.APPLICATION_JSON));
 		expectIssue(true, "journals");
+		// the issue's project, and its sub-issue's: the children include tells none
+		server.expect(requestTo(startsWith(BASE + "/projects/1.json"))).andRespond(withSuccess(
+				"{\"project\":{\"id\":1,\"identifier\":\"acme\",\"name\":\"Acme\"}}", MediaType.APPLICATION_JSON));
+		server.expect(requestTo(allOf(startsWith(BASE + "/issues.json"), containsString("parent_id=42"))))
+				.andRespond(withSuccess("{\"issues\":[{\"id\":43,\"project\":{\"id\":1,\"name\":\"Acme\"},"
+						+ "\"parent\":{\"id\":42},\"subject\":\"Sub\"}],\"total_count\":1,\"offset\":0,\"limit\":100}",
+						MediaType.APPLICATION_JSON));
 		RedmineRemoteTree tree = new RedmineRemoteTree(connection);
 
 		List<RedmineNativePositionObject> children = tree.children("acme", RedminePathNodeType.ISSUE, "42");
