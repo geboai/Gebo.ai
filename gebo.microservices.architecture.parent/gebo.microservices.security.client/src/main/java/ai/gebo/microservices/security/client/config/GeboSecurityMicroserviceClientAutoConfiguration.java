@@ -16,6 +16,7 @@ import ai.gebo.security.config.GeboSecurityConfig;
 import ai.gebo.microservices.security.client.RestInstallationIdProvider;
 import ai.gebo.microservices.security.client.RestIssuedTokenRevocationChecker;
 import ai.gebo.microservices.security.client.SessionActivityForwarder;
+import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGIssuedTokenRevocationChecker;
 
 import java.time.Duration;
@@ -226,6 +227,18 @@ public class GeboSecurityMicroserviceClientAutoConfiguration {
 		GeboMicroserviceUrlResolver urlResolver = heimdallUrlResolver(topologyResolver, properties);
 		return new SessionActivityForwarder(geboSecurityClientWebClient, urlResolver, tokenPropagator,
 				properties.getMicroserviceId(), properties.getBasePath(), interval, properties.getCacheMaxEntries());
+	}
+
+	/**
+	 * This service sits behind the gateway: its token observers are told a request's
+	 * address and user agent only when the gateway forwarded it, never those of a call
+	 * from another service carrying the person's token. Heimdall's own comes from
+	 * {@code gebo.microservices.security.controller}; the monolith has neither.
+	 */
+	@Bean
+	@ConditionalOnMissingBean
+	public GatewayRequestOrigins gatewayRequestOrigins() {
+		return new GatewayRequestOrigins();
 	}
 
 	@Bean

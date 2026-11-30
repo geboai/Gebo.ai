@@ -30,10 +30,12 @@ public class LocalJwtAuthenticationManager implements AuthenticationManager {
 	final LocalJwtTokenProvider tokenProvider;
 	final UserDetailsService customUserDetailsService;
 	final List<IGAuthenticatedTokenObserver> tokenObservers;
+	/** Whether the observers are told the request's address and user agent (see GatewayRequestOrigins). */
+	final boolean tellsOrigin;
 
 	public LocalJwtAuthenticationManager(HttpServletRequest request, LocalJwtTokenProvider tokenProvider,
 			UserDetailsService customUserDetailsService) {
-		this(request, tokenProvider, customUserDetailsService, List.of());
+		this(request, tokenProvider, customUserDetailsService, List.of(), true);
 	}
 
 	@Override 
@@ -74,8 +76,8 @@ public class LocalJwtAuthenticationManager implements AuthenticationManager {
 		Map<String, Object> readOnly = Collections.unmodifiableMap(claims);
 		for (IGAuthenticatedTokenObserver observer : tokenObservers) {
 			try {
-				observer.onAuthenticated(claims.getId(), readOnly, clientIp(request),
-						request.getHeader("User-Agent"));
+				observer.onAuthenticated(claims.getId(), readOnly, tellsOrigin ? clientIp(request) : null,
+						tellsOrigin ? request.getHeader("User-Agent") : null);
 			} catch (RuntimeException e) {
 				LOGGER.warn("Token observer failed (ignored): {}", e.getMessage());
 			}

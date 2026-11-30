@@ -13,6 +13,7 @@ import ai.gebo.security.services.impl.authmanagers.SessionAwareReactiveAuthentic
 
 import io.jsonwebtoken.Claims;
 
+import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGAuthenticatedTokenObserver;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -111,12 +112,16 @@ public class GReactiveHttpRequestAuthenticationManagerResolverImpl
 
 	// The sessions store, when present: told of every local token that authenticates
 	private final List<IGAuthenticatedTokenObserver> tokenObservers;
+	// In microservices: the observers are told a request's address and user agent only
+	// when the gateway forwarded it (GatewayRequestOrigins)
+	private final boolean gatewayOriginsOnly;
 
 	public GReactiveHttpRequestAuthenticationManagerResolverImpl(UserDetailsService customUserDetailsService,
 			IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao, LocalJwtTokenProvider tokenProvider,
 			IGUsersAdminService usersAdminService, GOauth2ResourceServerUserProvisioner provisioner,
-			ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers) {
+			ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers, boolean gatewayOriginsOnly) {
 		this.tokenObservers = tokenObservers != null ? tokenObservers.orderedStream().toList() : List.of();
+		this.gatewayOriginsOnly = gatewayOriginsOnly;
 		this.customUserDetailsService = customUserDetailsService;
 		this.oauth2TokenUserLoader = new Oauth2TokenUserLoader(usersAdminService, customUserDetailsService);
 		this.oauth2RuntimeConfigurationDao = oauth2RuntimeConfigurationDao;
@@ -213,9 +218,12 @@ public class GReactiveHttpRequestAuthenticationManagerResolverImpl
 		}).subscribeOn(Schedulers.boundedElastic());
 	}
 
-	/** The caller's address, behind a reverse proxy the first forwarded one. */
-	private static String clientIp(ServerWebExchange exchange) {
-		if (exchange == null || exchange.getRequest() == null) {
+	/**
+	 * The caller's address, behind a reverse proxy the first forwarded one; {@code null}
+	 * when the observers are not told it.
+	 */
+	private String clientIp(ServerWebExchange exchange) {
+		if (exchange == null || exchange.getRequest() == null || !tellsOrigin(exchange)) {
 			return null;
 		}
 		String forwarded = exchange.getRequest().getHeaders().getFirst("X-Forwarded-For");
@@ -227,10 +235,17 @@ public class GReactiveHttpRequestAuthenticationManagerResolverImpl
 				: null;
 	}
 
-	private static String userAgent(ServerWebExchange exchange) {
-		return exchange != null && exchange.getRequest() != null
+	/** The caller's user agent; {@code null} when the observers are not told it. */
+	private String userAgent(ServerWebExchange exchange) {
+		return exchange != null && exchange.getRequest() != null && tellsOrigin(exchange)
 				? exchange.getRequest().getHeaders().getFirst("User-Agent")
 				: null;
+	}
+
+	/** Whether the observers are told the request's address and user agent. */
+	private boolean tellsOrigin(ServerWebExchange exchange) {
+		return GatewayRequestOrigins.tellsOrigin(gatewayOriginsOnly,
+				exchange.getRequest().getHeaders().getFirst(GatewayRequestOrigins.FORWARDED_FOR));
 	}
 
 	/** The sessions store learns of the token and where the request came from. */

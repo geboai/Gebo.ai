@@ -55,7 +55,7 @@ class UnreadableBearerTokenStatusTest {
 		UserDetailsService users = mock(UserDetailsService.class);
 		GHttpRequestAuthenticationManagerResolverImpl resolver = new GHttpRequestAuthenticationManagerResolverImpl(
 				users, mock(PasswordEncoder.class), configurations, mock(LocalJwtTokenProvider.class), users,
-				mock(IGUsersAdminService.class), null, null);
+				mock(IGUsersAdminService.class), null, null, false);
 		BearerTokenAuthenticationFilter filter = new BearerTokenAuthenticationFilter(resolver);
 		MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/anything");
 		request.addHeader("Authorization", "Bearer " + GARBAGE);
@@ -86,7 +86,7 @@ class UnreadableBearerTokenStatusTest {
 	void theReactiveChainAnswersUnauthorizedToo() {
 		GReactiveHttpRequestAuthenticationManagerResolverImpl resolver = new GReactiveHttpRequestAuthenticationManagerResolverImpl(
 				mock(UserDetailsService.class), configurations, mock(LocalJwtTokenProvider.class),
-				mock(IGUsersAdminService.class), null, null);
+				mock(IGUsersAdminService.class), null, null, false);
 		AuthenticationWebFilter filter = new AuthenticationWebFilter(resolver);
 		filter.setServerAuthenticationConverter(new ServerBearerTokenAuthenticationConverter());
 		filter.setAuthenticationFailureHandler(

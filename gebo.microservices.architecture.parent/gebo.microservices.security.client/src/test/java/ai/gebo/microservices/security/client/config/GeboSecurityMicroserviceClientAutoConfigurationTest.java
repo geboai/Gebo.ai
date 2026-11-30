@@ -24,6 +24,7 @@ import ai.gebo.microservices.security.client.SessionActivityForwarder;
 import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
 import ai.gebo.microservices.topology.config.GeboMicroservicesTopologyAutoConfiguration;
 import ai.gebo.security.config.GeboSecurityConfig;
+import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGAuthenticatedTokenObserver;
 import ai.gebo.security.services.IGInstallationIdProvider;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
@@ -102,7 +103,9 @@ class GeboSecurityMicroserviceClientAutoConfigurationTest {
 	@Test
 	void theSessionsActivityIsForwardedToHeimdall() {
 		runner.run(context -> {
-			assertThat(context).hasNotFailed().hasSingleBean(IGAuthenticatedTokenObserver.class);
+			assertThat(context).hasNotFailed().hasSingleBean(IGAuthenticatedTokenObserver.class)
+					// the service sits behind the gateway
+					.hasSingleBean(GatewayRequestOrigins.class);
 			SessionActivityForwarder forwarder = context.getBean(SessionActivityForwarder.class);
 			assertThat(urlResolverOf(forwarder)).isSameAs(context.getBean(GeboMicroserviceUrlResolver.class));
 			assertThat(ReflectionTestUtils.getField(forwarder, "interval")).isEqualTo(Duration.ofMinutes(2));

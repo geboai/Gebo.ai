@@ -126,6 +126,22 @@ class SessionActivityForwarderTest {
 	}
 
 	@Test
+	void aCallFromAnotherServiceKeepsTheAddressAndUserAgentTheGatewayForwarded() {
+		forwarder.onAuthenticated("jti-1", sessionClaims("session-1"), "192.168.1.10", "Firefox");
+		// the same session, on a call from another service: no address, no user agent
+		forwarder.onAuthenticated("jti-1", sessionClaims("session-1"), null, null);
+		// a session seen only through calls from other services has none
+		forwarder.onAuthenticated("jti-2", sessionClaims("session-2"), null, null);
+
+		forwarder.forward();
+
+		List<Map<String, Object>> touches = touchesSent();
+		assertThat(touchOf(touches, "jti-1")).containsEntry("clientIp", "192.168.1.10").containsEntry("userAgent",
+				"Firefox");
+		assertThat(touchOf(touches, "jti-2")).containsEntry("clientIp", null).containsEntry("userAgent", null);
+	}
+
+	@Test
 	void aSessionIsForwardedAtMostOnceAnInterval() {
 		forwarder.onAuthenticated("jti-1", sessionClaims("session-1"), "192.168.1.10", "Firefox");
 		forwarder.forward();

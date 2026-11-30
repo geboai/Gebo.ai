@@ -53,7 +53,9 @@ import ai.gebo.security.services.impl.LocalJwtTokenProvider;
  * <ul>
  * <li>On the request path it only records a touch: the token's id, the claims the
  * sessions store records a session by, the address, the user agent and the time. The
- * latest touch of each session is kept; nothing is called.</li>
+ * latest touch of each session is kept; nothing is called. The address and the user
+ * agent are those of the requests the gateway forwarded ({@code GatewayRequestOrigins}):
+ * a call from another service brings none and keeps those already pending.</li>
  * <li>Every interval a background thread forwards the touches recorded since, in one
  * call: each session at most once an interval. No request runs on that thread, so
  * the call goes with the service's own identity, never with a person's token, and
@@ -120,11 +122,14 @@ public class SessionActivityForwarder implements IGAuthenticatedTokenObserver {
 				sent.put(name, claimValue(name, value));
 			}
 		}
+		// a touch without an address or a user agent (a call from another service) keeps
+		// those of the session's pending touch, as the sessions store keeps its own
+		Map<String, Object> previous = pending.get(session);
 		Map<String, Object> touch = new LinkedHashMap<>();
 		touch.put("tokenId", tokenId);
 		touch.put("claims", sent);
-		touch.put("clientIp", clientIp);
-		touch.put("userAgent", userAgent);
+		touch.put("clientIp", clientIp != null || previous == null ? clientIp : previous.get("clientIp"));
+		touch.put("userAgent", userAgent != null || previous == null ? userAgent : previous.get("userAgent"));
 		touch.put("seenAt", System.currentTimeMillis());
 		pending.put(session, touch);
 	}
