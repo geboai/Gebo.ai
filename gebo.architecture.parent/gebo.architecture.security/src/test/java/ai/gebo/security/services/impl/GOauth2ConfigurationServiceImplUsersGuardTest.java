@@ -315,6 +315,49 @@ class GOauth2ConfigurationServiceImplUsersGuardTest {
                         Oauth2UserMatching.LOGIN_NAME, 12));
     }
 
+    /**
+     * The insert stores the client secret under the context "oauth2-" and the
+     * provider: an update keeps it there, it does not move it to the registration id.
+     */
+    @Test
+    void anUpdateKeepsTheContextOfItsSecret() throws Exception {
+        stored(Oauth2ConfigurationType.AUTHENTICATION, Oauth2UserMatching.EMAIL);
+        SecretInfo info = new SecretInfo();
+        info.setCode(SECRET_ID);
+        info.setDescription("Oauth2 configuration for keycloak");
+        info.setContextCode("oauth2-keycloak");
+        when(service.secretService.getSecretInfoById(SECRET_ID)).thenReturn(info);
+
+        update(Oauth2ConfigurationType.AUTHENTICATION, Oauth2UserMatching.EMAIL);
+
+        verify(service.secretService).updateSecret(any(GeboOauth2SecretContent.class),
+                org.mockito.ArgumentMatchers.eq("Oauth2 configuration for keycloak"),
+                org.mockito.ArgumentMatchers.eq("oauth2-keycloak"), org.mockito.ArgumentMatchers.eq(SECRET_ID));
+    }
+
+    /** A client secret that is not there is told as such, not as a NullPointerException. */
+    @Test
+    void aMissingSecretIsReportedAsSuch() throws Exception {
+        stored(Oauth2ConfigurationType.AUTHENTICATION, Oauth2UserMatching.EMAIL);
+        when(service.secretService.getSecretContentById(SECRET_ID)).thenReturn(null);
+
+        assertThatThrownBy(() -> service.findOauth2ClientRegistrationByRegistrationId(REGISTRATION))
+                .isInstanceOf(GeboOauth2Exception.class)
+                .hasMessage("Problems in the underlying secret storage layer for " + SECRET_ID + " is NULL");
+    }
+
+    /** A secret of another kind is told by its kind, after what the message is about. */
+    @Test
+    void aSecretOfAnotherKindIsReportedWithItsKind() throws Exception {
+        stored(Oauth2ConfigurationType.AUTHENTICATION, Oauth2UserMatching.EMAIL);
+        when(service.secretService.getSecretContentById(SECRET_ID))
+                .thenReturn(new ai.gebo.secrets.model.GeboTokenContent());
+
+        assertThatThrownBy(() -> service.findOauth2ClientRegistrationByRegistrationId(REGISTRATION))
+                .isInstanceOf(GeboOauth2Exception.class)
+                .hasMessage("Problems in the underlying secret storage layer for " + SECRET_ID + " is TOKEN");
+    }
+
     /** Keeps the events instead of writing them, so the tests can read what was audited. */
     private static class RecordingAuditLogger implements IGSecurityAuditLoggerService {
 
