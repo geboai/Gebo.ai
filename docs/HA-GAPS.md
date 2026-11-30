@@ -84,3 +84,28 @@ by mistake. Following the changes of the files is right with one instance of the
   picture rather than from the folder as it finds it.
 - The answer to "is this data source being published" taken from the database wherever several
   instances run, by what the deployment is rather than by a setting left to whoever installs it.
+
+## 2. Security sessions: the activity throttle of heimdall
+
+**Where:** Gebo.ai, Maven module `gebo.architecture.parent/gebo.architecture.security.sessions`,
+`GUserSessionServiceImpl.touch`. Workflow step: recording a session's last activity, on heimdall
+(and in the monolith) for its own requests, and for the touches the other microservices forward
+in batches to `SessionActivityClusterController.touchSessions`.
+
+**What happens with several instances:** the once-a-minute throttle and the rule that a session's
+`lastSeen` never goes back read the per-instance `lastTouch` map, and the MongoDB update is a plain
+`$set`. With more than one heimdall, a forwarded touch that is older than the last one another
+instance recorded can be applied, so `lastSeen` (and the IP and user agent written with it) can move
+back by up to one forwarding interval, and the throttle lets through up to one write per instance
+per minute.
+
+**What it costs as things are:** a session's last activity on the admin sessions page can be a few
+minutes older than the newest one; nothing is lost and revocation is not affected (it reads the
+revocation records, not `lastSeen`).
+
+**What the code already has:** `touch(..., seenAt)` already computes the moment it writes, and the
+session record already carries `lastSeen`.
+
+**What a refactoring needs:** a conditional update (`lastSeen < seen`) in the MongoDB write instead
+of the per-instance check, so every instance applies the same "never back" rule; the per-instance
+throttle can stay as a write limiter.
