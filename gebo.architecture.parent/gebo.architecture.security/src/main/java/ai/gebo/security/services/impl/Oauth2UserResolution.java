@@ -209,7 +209,8 @@ public final class Oauth2UserResolution {
 	public boolean isIdentityToRecord() {
 		if (status != Status.USER_FOUND)
 			return false;
-		if (user.getOauth2RegistrationId() == null)
+		// none or an empty one: a user stored before users were bound to a configuration
+		if (user.getOauth2RegistrationId() == null || user.getOauth2RegistrationId().isBlank())
 			return true;
 		if (identity.getOauth2Subject() != null && user.getOauth2Subject() == null)
 			return true;

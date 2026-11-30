@@ -33,6 +33,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.web.FilterChainProxy;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.util.LinkedMultiValueMap;
@@ -62,7 +64,10 @@ import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2LoginConfigurationInfo;
 import ai.gebo.security.model.oauth2.Oauth2UserMatching;
 import ai.gebo.security.services.IGOauth2ConfigurationService;
+import ai.gebo.security.services.IGOauth2UserSyncServiceConditionedImplementationProvider;
+import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGUsersAdminService;
+import ai.gebo.security.services.impl.GOauth2LoginPolicyEnforcer;
 
 /**
  * Which Gebo.ai user a person's Keycloak token is, on an API call: the bearer token
@@ -160,6 +165,10 @@ public class Oauth2UserMatchingKeycloakIntegrationTest extends AbstractGeboMonol
 	private IGUsersAdminService usersAdmin;
 	@Autowired
 	private GeboSecurityConfig securityConfig;
+	@Autowired
+	private IGOauth2UserSyncServiceConditionedImplementationProvider oauth2SyncService;
+	@Autowired
+	private IGSecurityAuditLoggerService securityAuditLogger;
 
 	/** For the calls to Keycloak: the tokens and its admin REST API. */
 	private final RestClient keycloak = RestClient.create();
@@ -533,6 +542,134 @@ public class Oauth2UserMatchingKeycloakIntegrationTest extends AbstractGeboMonol
 
 	private void assertRefused(String token) throws Exception {
 		assertEquals(401, me(token).getStatus(), "The token must be refused");
+	}
+
+	// ---------------------------------------------------------------------
+	// Users stored by an earlier version: their provider, no login configuration
+
+	/**
+	 * A user stored before users were bound to a login configuration, as every earlier
+	 * version stored the people of a single sign-on: its provider, its username (the
+	 * provider's e-mail in lower case), no configuration, no permanent id, no e-mail.
+	 */
+	private void storedByAnEarlierVersion(String username) {
+		User user = new User();
+		user.setUsername(username);
+		user.setProvider(AuthProvider.keycloak);
+		user.setRoles(List.of("USER"));
+		user.setDisabled(false);
+		userRepository.insert(user);
+	}
+
+	/**
+	 * A user of an earlier version still signs in with a token, under every policy,
+	 * including those that admit only the users that exist: it is found by its
+	 * provider and its name, and from that first sign-in on it carries the
+	 * configuration, its permanent id and its e-mail. No second user is created.
+	 */
+	@Test
+	public void testAUserOfAnEarlierVersionSignsInWithATokenUnderEveryPolicy() throws Exception {
+		Object[][] people = { { GeboLoginPolicy.TRUST_EVERY_OAUTH_IDENTITY, "ada", "ada.lovelace@example.org" },
+				{ GeboLoginPolicy.REQUIRE_INVITATION, "edsger", "edsger.dijkstra@example.org" },
+				{ GeboLoginPolicy.USER_SELF_REGISTERS, "barbara", "barbara.liskov@example.org" } };
+		for (Object[] person : people) {
+			securityConfig.setLoginPolicy((GeboLoginPolicy) person[0]);
+			String login = (String) person[1];
+			String email = (String) person[2];
+			createKeycloakUser(EMAIL_REALM, login, email);
+			storedByAnEarlierVersion(email);
+			String token = accessToken(EMAIL_REALM, TOKEN_CLIENT, login, true);
+			String subject = claims(token).path("sub").asText();
+
+			assertAuthenticatesAs(token, email, email);
+
+			assertUserOf(email, emailConfigurationId, subject, email);
+			assertNull(usersAdmin.findUserByUsername(login), "No second user for " + login);
+			// and again: the same user, now found by its permanent id
+			assertAuthenticatesAs(token, email, email);
+		}
+		assertEquals(3, loginConfiguration(emailConfigurationId).getUserCount());
+		assertEquals(0, loginConfiguration(loginConfigurationId).getUserCount(),
+				"Bound by their first sign-in, they are no longer users of the other configuration of the provider");
+	}
+
+	/**
+	 * A user an earlier version named after another claim (the login name, when the
+	 * provider gave no e-mail) is that person's account: taken over at the first
+	 * sign-in, even where only the users that exist may sign in.
+	 */
+	@Test
+	public void testAUserOfAnEarlierVersionNamedByItsLoginNameIsTakenOver() throws Exception {
+		securityConfig.setLoginPolicy(GeboLoginPolicy.REQUIRE_INVITATION);
+		createKeycloakUser(EMAIL_REALM, "alan", "alan.turing@example.org");
+		storedByAnEarlierVersion("alan");
+		String token = accessToken(EMAIL_REALM, TOKEN_CLIENT, "alan", true);
+		String subject = claims(token).path("sub").asText();
+
+		assertAuthenticatesAs(token, "alan", "alan.turing@example.org");
+
+		assertUserOf("alan", emailConfigurationId, subject, "alan.turing@example.org");
+		assertNull(usersAdmin.findUserByUsername("alan.turing@example.org"), "No second user under the e-mail");
+	}
+
+	/**
+	 * The browser login of a user of an earlier version, under every policy: the
+	 * enforcer the OpenID Connect login runs, handed the claims Keycloak gives that
+	 * person, admits the user and binds it to the configuration.
+	 */
+	@Test
+	public void testAUserOfAnEarlierVersionLogsInThroughTheBrowserUnderEveryPolicy() throws Exception {
+		GOauth2LoginPolicyEnforcer enforcer = new GOauth2LoginPolicyEnforcer(oauth2Configurations, usersAdmin,
+				securityConfig, oauth2SyncService, securityAuditLogger);
+		Object[][] people = { { GeboLoginPolicy.TRUST_EVERY_OAUTH_IDENTITY, "john", "john.backus@example.org" },
+				{ GeboLoginPolicy.REQUIRE_INVITATION, "frances", "frances.allen@example.org" },
+				{ GeboLoginPolicy.USER_SELF_REGISTERS, "donald", "donald.knuth@example.org" } };
+		for (Object[] person : people) {
+			securityConfig.setLoginPolicy((GeboLoginPolicy) person[0]);
+			String login = (String) person[1];
+			String email = (String) person[2];
+			createKeycloakUser(EMAIL_REALM, login, email);
+			storedByAnEarlierVersion(email);
+			@SuppressWarnings("unchecked")
+			Map<String, Object> attributes = mapper.convertValue(claims(accessToken(EMAIL_REALM, TOKEN_CLIENT, login, true)),
+					Map.class);
+
+			enforcer.enforce(emailConfigurationId,
+					new DefaultOAuth2User(List.of(new SimpleGrantedAuthority("OAUTH2_USER")), attributes, "sub"));
+
+			assertUserOf(email, emailConfigurationId, (String) attributes.get("sub"), email);
+			assertNull(usersAdmin.findUserByUsername(login), "No second user for " + login);
+		}
+	}
+
+	/**
+	 * With a single login configuration for the provider there is nothing to choose:
+	 * a user inserted with none, and a user of an earlier version saved by an
+	 * administrator, get that one.
+	 */
+	@Test
+	public void testWithTheOnlyLoginConfigurationOfTheProviderAUserGetsIt() throws Exception {
+		oauth2Configurations.deleteOauth2Configuration(loginConfigurationId);
+		loginConfigurationId = null;
+		securityConfig.setLoginPolicy(GeboLoginPolicy.REQUIRE_INVITATION);
+		createKeycloakUser(EMAIL_REALM, "katherine", "katherine.johnson@example.org");
+
+		EditableUser invited = new EditableUser();
+		invited.setUsername("katherine.johnson@example.org");
+		invited.setAuthProvider(AuthProvider.keycloak);
+		invited.setRoles(List.of("USER"));
+		invited.setDisabled(false);
+		EditableUser inserted = usersAdmin.insertUser(invited, null);
+		assertEquals(emailConfigurationId, inserted.getOauth2RegistrationId());
+
+		String token = accessToken(EMAIL_REALM, TOKEN_CLIENT, "katherine", true);
+		assertAuthenticatesAs(token, "katherine.johnson@example.org", "katherine.johnson@example.org");
+
+		storedByAnEarlierVersion("hedy.lamarr@example.org");
+		EditableUser earlier = usersAdmin.findUserByUsername("hedy.lamarr@example.org");
+		assertNull(earlier.getOauth2RegistrationId());
+		earlier.setName("Hedy");
+		assertEquals(emailConfigurationId, usersAdmin.updateUser(earlier).getOauth2RegistrationId());
 	}
 
 	/** The stored user carries its configuration, its permanent id and its e-mail. */

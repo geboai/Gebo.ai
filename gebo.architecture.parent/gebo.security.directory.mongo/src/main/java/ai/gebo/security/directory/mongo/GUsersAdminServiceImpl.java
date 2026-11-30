@@ -149,6 +149,26 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	}
 
 	/**
+	 * Gives a user of an OAuth2 provider that carries no login configuration the only
+	 * one its provider has, if it has exactly one: then there is nothing to choose, and
+	 * the sign-in will run through that one. With none or several the user is left as
+	 * it is, and {@link #checkLoginConfiguration} decides. A configuration the user
+	 * already carries is never replaced.
+	 */
+	private void fillSoleLoginConfiguration(User user, SecurityEvent event) {
+		AuthProvider provider = user.getProvider();
+		if (provider == null || provider.getType() != AuthProviderType.OAUTH2
+				|| (user.getOauth2RegistrationId() != null && !user.getOauth2RegistrationId().isBlank()))
+			return;
+		List<Oauth2RuntimeConfiguration> logins = oauth2RuntimeConfigurationDao.findByProviderAndConfigurationType(
+				provider, Oauth2ConfigurationType.AUTHENTICATION);
+		if (logins == null || logins.size() != 1 || logins.get(0).getRegistrationId() == null)
+			return;
+		user.setOauth2RegistrationId(logins.get(0).getRegistrationId().trim());
+		event.getDetails().put("oauth2RegistrationIdFilled", true);
+	}
+
+	/**
 	 * Checks the OAuth2 login configuration a user is bound to, against the way the
 	 * user authenticates.
 	 *
@@ -264,6 +284,7 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 				LOGGER.debug("insertUser refused for " + username + ": no authentication provider");
 				throw new IllegalStateException("A user needs an authentication provider");
 			}
+			fillSoleLoginConfiguration(u, event);
 			// Checked here too, before anything is written, and for the automatic onboarding
 			// as for an administrator: the sign-in knows which configuration it ran through.
 			checkLoginConfiguration(u.getProvider(), u.getOauth2RegistrationId());
@@ -338,6 +359,7 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			String previousRegistrationId = usr.getOauth2RegistrationId();
 			String previousSubject = usr.getOauth2Subject();
 			usr.assignValues(user);
+			fillSoleLoginConfiguration(usr, event);
 			event.getDetails().put("previousOauth2RegistrationId", previousRegistrationId);
 			event.getDetails().put("newOauth2RegistrationId", usr.getOauth2RegistrationId());
 			// Also for a single sign-on user stored before users were bound to a
@@ -393,6 +415,12 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			} catch (GeboCryptSecretException e) {
 				throw new IllegalStateException("Cannot delete the password of user " + username, e);
 			}
+			// The ACL aliases go with the user. They are keyed by the username only, so a
+			// later account given the same name would find them and take every grant made to
+			// this one. Grants already recorded on resources keep the removed alias ids,
+			// which match nobody from now on. After the row, as the password: a failure
+			// leaves aliases with no user (the earlier state), never a user with none.
+			event.getDetails().put("aclAliasesRemoved", removeAclAliases(userAclUniqueId(username)));
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_DELETE, RESOURCE_TYPE_USER, username,
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
 		} catch (RuntimeException e) {
@@ -476,6 +504,8 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 		describeGroup(event, "deleted", group);
 		try {
 			groupsRepo.delete(group);
+			// As for a user: a later group given the same code would take this one's grants.
+			event.getDetails().put("aclAliasesRemoved", removeAclAliases(grantedAccessorService.getUniqueId(group)));
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_DELETE, RESOURCE_TYPE_GROUP, code,
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
 		} catch (RuntimeException e) {
@@ -484,6 +514,32 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 					SecurityAuditTaxonomy.Outcome.FAILURE);
 			throw e;
 		}
+	}
+
+	/** The ACL identity a username is granted under, as the insert registers it. */
+	private String userAclUniqueId(String username) {
+		UserInfosImpl infos = new UserInfosImpl();
+		infos.setUsername(username);
+		return grantedAccessorService.getUniqueId(infos);
+	}
+
+	/**
+	 * Removes every ACL alias registered for an identity, whatever its grant type.
+	 *
+	 * @return how many were removed
+	 */
+	private int removeAclAliases(String aclUniqueId) {
+		List<Integer> aliases = aclAliasesDao.findAliasesByAclGrantedUniqueId(aclUniqueId);
+		int removed = 0;
+		if (aliases != null) {
+			for (Integer alias : aliases) {
+				if (alias != null) {
+					aclAliasesDao.removeAcl(alias);
+					removed++;
+				}
+			}
+		}
+		return removed;
 	}
 
 	/**
@@ -637,12 +693,16 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			String subject = identity.getOauth2Subject();
 			// The resolver refused these two before the sign-in was accepted. Checked
 			// again where the write is, so that no caller can rebind an account.
-			if (usr.getOauth2RegistrationId() != null && !usr.getOauth2RegistrationId().equals(registrationId))
+			// Only a configuration the user carries binds it: none, or an empty one, is what a
+			// user stored before users were bound to a configuration has, and this sign-in
+			// gives it one.
+			boolean bound = usr.getOauth2RegistrationId() != null && !usr.getOauth2RegistrationId().isBlank();
+			if (bound && !usr.getOauth2RegistrationId().equals(registrationId))
 				throw new IllegalStateException(
 						"The user belongs to the oauth2 login configuration " + usr.getOauth2RegistrationId());
 			if (usr.getOauth2Subject() != null && subject != null && !usr.getOauth2Subject().equals(subject))
 				throw new IllegalStateException("The user carries another permanent id (oauth2Subject)");
-			boolean registrationIdRecorded = usr.getOauth2RegistrationId() == null;
+			boolean registrationIdRecorded = !bound;
 			boolean subjectRecorded = usr.getOauth2Subject() == null && subject != null;
 			// A sign-in that carries no e-mail says nothing of the stored one.
 			boolean emailChanged = identity.getEmail() != null && !identity.getEmail().equals(usr.getEmail());
