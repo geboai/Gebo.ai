@@ -144,7 +144,8 @@ public interface IGUsersAdminService {
 	 * onboarding. The user is created with the role USER, the provider, the login
 	 * configuration, the permanent id and the e-mail of the identity, and is held to
 	 * the same login configuration as a user an administrator inserts. A user that
-	 * exists already is left as it is.
+	 * exists already is left as it is, except for the ACL aliases it lacks: a sign-up
+	 * interrupted after the user was written left it without them, and they are added.
 	 * 
 	 * @param identity The identity the sign-in resolved (see Oauth2UserResolver).
 	 */

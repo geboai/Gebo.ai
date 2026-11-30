@@ -19,6 +19,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import ai.gebo.acl.AclGrantType;
+import ai.gebo.acl.GAclEntry;
 import ai.gebo.acl.IAclAliasesDao;
 import ai.gebo.architecture.environment.ArchitectureType;
 import ai.gebo.security.model.AuthProvider;
@@ -39,7 +41,7 @@ import ai.gebo.security.services.SecurityAuditTaxonomy;
 import ai.gebo.security.services.impl.AclGrantedAccessorServiceImpl;
 
 /**
- * Two rules of the service that writes users.
+ * Three rules of the service that writes users.
  *
  * <ul>
  * <li>A user of an OAuth2 provider that carries no login configuration gets the
@@ -49,6 +51,8 @@ import ai.gebo.security.services.impl.AclGrantedAccessorServiceImpl;
  * <li>A deleted user, or group, takes its ACL aliases with it: they are keyed by
  * the name only, and a later account of the same name would otherwise take every
  * grant made to the deleted one.</li>
+ * <li>An inserted user, or group, gets the ACL aliases it lacks and keeps the ones
+ * already registered for it; a sign-in adds the ones a user still lacks.</li>
  * </ul>
  */
 class GUsersAdminServiceImplSoleConfigurationAndAliasesTest {
@@ -236,6 +240,68 @@ class GUsersAdminServiceImplSoleConfigurationAndAliasesTest {
 				AuthProvider.keycloak, KEYCLOAK_LOGIN, null, null))).isInstanceOf(IllegalStateException.class)
 				.hasMessageContaining("keycloak-partners");
 		verify(users, never()).save(any(User.class));
+	}
+
+	// --- the ACL aliases of an inserted user or group, and of a sign-in --------------
+
+	@Test
+	void anInsertedUserKeepsTheAliasResolvedInAdvanceAndGetsTheOthers() throws Exception {
+		// Enterprise registered the READ alias of this person, named by an imported ACL
+		when(aliases.findAlias(any())).thenReturn(null);
+		when(aliases.findAlias(new GAclEntry("user:jdoe", AclGrantType.READ))).thenReturn(7);
+
+		service.insertUser(user("jdoe", AuthProvider.local, null), "A-password-1!");
+
+		verify(aliases, never()).addAcl(new GAclEntry("user:jdoe", AclGrantType.READ));
+		verify(aliases).addAcl(new GAclEntry("user:jdoe", AclGrantType.WRITE));
+		verify(aliases).addAcl(new GAclEntry("user:jdoe", AclGrantType.EXECUTE));
+	}
+
+	@Test
+	void anInsertedGroupKeepsTheAliasResolvedInAdvanceAndGetsTheOthers() {
+		when(aliases.findAlias(any())).thenReturn(null);
+		when(aliases.findAlias(new GAclEntry("group:sales", AclGrantType.WRITE))).thenReturn(8);
+		UsersGroup sales = new UsersGroup();
+		sales.setCode("sales");
+
+		service.insertGroup(sales);
+
+		verify(aliases).addAcl(new GAclEntry("group:sales", AclGrantType.READ));
+		verify(aliases, never()).addAcl(new GAclEntry("group:sales", AclGrantType.WRITE));
+		verify(aliases).addAcl(new GAclEntry("group:sales", AclGrantType.EXECUTE));
+	}
+
+	@Test
+	void aUserLeftWithoutAliasesGetsThemAtItsNextSignIn() {
+		// the sign-up wrote the user row and stopped before its aliases
+		loginConfigurations(AuthProvider.keycloak, KEYCLOAK_LOGIN);
+		User stored = storedBeforeLoginConfigurations("jdoe@example.org");
+		stored.setOauth2RegistrationId(KEYCLOAK_LOGIN);
+		when(aliases.findAlias(any())).thenReturn(null);
+
+		service.createUserIfNotExists(new Oauth2UserIdentity("jdoe@example.org", AuthProvider.keycloak,
+				KEYCLOAK_LOGIN, null, "jdoe@example.org"));
+
+		verify(users, never()).insert(any(User.class));
+		for (AclGrantType grant : AclGrantType.values())
+			verify(aliases).addAcl(new GAclEntry("user:jdoe@example.org", grant));
+		assertThat(auditLogger.events.get(auditLogger.events.size() - 1).getDetails())
+				.containsEntry("created", false).containsEntry("aclAliasesAdded", 3);
+	}
+
+	@Test
+	void aUserWithItsAliasesGetsNoneAddedAtSignIn() {
+		loginConfigurations(AuthProvider.keycloak, KEYCLOAK_LOGIN);
+		User stored = storedBeforeLoginConfigurations("jdoe@example.org");
+		stored.setOauth2RegistrationId(KEYCLOAK_LOGIN);
+		when(aliases.findAlias(any())).thenReturn(5);
+
+		service.createUserIfNotExists(new Oauth2UserIdentity("jdoe@example.org", AuthProvider.keycloak,
+				KEYCLOAK_LOGIN, null, "jdoe@example.org"));
+
+		verify(aliases, never()).addAcl(any());
+		assertThat(auditLogger.events.get(auditLogger.events.size() - 1).getDetails())
+				.doesNotContainKey("aclAliasesAdded");
 	}
 
 	// --- the ACL aliases of a deleted user or group ---------------------------------

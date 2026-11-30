@@ -252,4 +252,46 @@ class GOauth2RuntimeConfigurationDaoImplTest {
         // none declared is by e-mail
         assertThat(declared.findByCode("keycloak-other").effectiveUserMatching()).isEqualTo(Oauth2UserMatching.EMAIL);
     }
+
+    /**
+     * The purpose of a declared configuration is bound from configurationType only:
+     * a misspelled key is bound to nothing, the configuration is left with no
+     * purpose, and that is said at startup.
+     */
+    @Test
+    void aDeclaredConfigurationWithoutPurposeIsWarnedAbout() {
+        Map<String, String> properties = new LinkedHashMap<>();
+        properties.put("ai.gebo.security.oauth2configs[0].registrationId", "keycloak-misspelled");
+        properties.put("ai.gebo.security.oauth2configs[0].provider", "oauth2_generic");
+        properties.put("ai.gebo.security.oauth2configs[0].configurationTypes", "AUTHENTICATION");
+        properties.put("ai.gebo.security.oauth2configs[0].client.clientId", "gebo-ai");
+        properties.put("ai.gebo.security.oauth2configs[0].client.secret", "a-client-secret");
+        properties.put("ai.gebo.security.oauth2configs[1].registrationId", "keycloak-company");
+        properties.put("ai.gebo.security.oauth2configs[1].provider", "keycloak");
+        properties.put("ai.gebo.security.oauth2configs[1].configurationType", "AUTHENTICATION");
+        properties.put("ai.gebo.security.oauth2configs[1].client.clientId", "gebo-ai");
+        properties.put("ai.gebo.security.oauth2configs[1].client.secret", "a-client-secret");
+        GeboSecurityConfig bound = new Binder(new MapConfigurationPropertySource(properties))
+                .bind("ai.gebo.security", GeboSecurityConfig.class).get();
+        ch.qos.logback.classic.Logger logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory
+                .getLogger(GOauth2RuntimeConfigurationDaoImpl.class);
+        ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent> appender = new ch.qos.logback.core.read.ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            GOauth2RuntimeConfigurationDaoImpl declared = new GOauth2RuntimeConfigurationDaoImpl(bound, repository,
+                    library, secrets);
+
+            assertThat(declared.findByCode("keycloak-misspelled").getConfigurationType()).isNull();
+            assertThat(declared.findByCode("keycloak-company").getConfigurationType())
+                    .isEqualTo(Oauth2ConfigurationType.AUTHENTICATION);
+        } finally {
+            logger.detachAppender(appender);
+        }
+        // one warning, for the configuration without purpose only
+        assertThat(appender.list).filteredOn(e -> e.getLevel() == ch.qos.logback.classic.Level.WARN)
+                .extracting(ch.qos.logback.classic.spi.ILoggingEvent::getFormattedMessage)
+                .filteredOn(m -> m.contains("configurationType")).singleElement().asString()
+                .contains("keycloak-misspelled");
+    }
 }
