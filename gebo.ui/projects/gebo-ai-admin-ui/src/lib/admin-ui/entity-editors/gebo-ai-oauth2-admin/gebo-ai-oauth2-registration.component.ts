@@ -72,13 +72,16 @@ export class GeboAIOauth2RegistrationComponent extends BaseEntityEditingComponen
         EmailMatchingOption: "E-mail",
         LoginNameMatchingOption: "Login name",
         UsersLockMessage: "Users of this configuration: {count}. How users are matched and the purpose can change, and the configuration can be deleted, only when no user references it.",
-        UsesLockMessage: "Used by: {uses}. The purpose can change, and the configuration can be deleted, only when nothing uses it."
+        UsesLockMessage: "Used by: {uses}. The purpose can change, and the configuration can be deleted, only when nothing uses it.",
+        UsesDeletionLockMessage: "Used by: {uses}. The configuration can be deleted only when nothing uses it."
     };
     protected userMatchingData: { code: Oauth2ProviderModifiableData.UserMatchingEnum, description: string }[] = this.buildUserMatchingData();
     /** How many users reference this configuration: with any, its matching, its purpose and its deletion are locked. */
     protected userCount: number = 0;
-    /** What uses this login configuration, as the backend tells it: with anything, its purpose and its deletion are locked. */
+    /** What uses this configuration, as the backend tells it: with anything, its deletion is locked, and the purpose of a login configuration. */
     protected usedBy: string[] = [];
+    /** The purpose the configuration was loaded with: only the uses of a login configuration lock its purpose. */
+    private loadedConfigurationType?: Oauth2ProviderModifiableData.ConfigurationTypeEnum;
     protected readonly: boolean = false;
     // 'facebook' | 'google' | 'github' | 'microsoft' | 'linkedin' | 'amazon' | 'twitter' | 'slack' | 'x' | 'apple' | 'oauth2_generic' 
 
@@ -116,9 +119,14 @@ export class GeboAIOauth2RegistrationComponent extends BaseEntityEditingComponen
     protected get hasUses(): boolean {
         return this.usedBy.length > 0;
     }
-    /** The line that says what uses the configuration, and so why the purpose and the deletion are locked. */
+    /** A login configuration stays one while it is used; another one may change purpose. */
+    protected get purposeLockedByUses(): boolean {
+        return this.hasUses && this.loadedConfigurationType === "AUTHENTICATION";
+    }
+    /** The line that says what uses the configuration, and so why the deletion, and the purpose of a login configuration, are locked. */
     protected get usesLockText(): string {
-        return this.matchingTexts["UsesLockMessage"].split("{uses}").join(this.usedBy.join("; "));
+        const message = this.purposeLockedByUses ? "UsesLockMessage" : "UsesDeletionLockMessage";
+        return this.matchingTexts[message].split("{uses}").join(this.usedBy.join("; "));
     }
     /**
      * By e-mail always, by login name only for a provider that tells one. Until the providers
@@ -155,6 +163,7 @@ export class GeboAIOauth2RegistrationComponent extends BaseEntityEditingComponen
         this.audiencesText = "";
         this.userCount = 0;
         this.usedBy = [];
+        this.loadedConfigurationType = undefined;
         actualValue.readOnly = false;
         this.formGroup.controls["readOnly"].setValue(false);
     }
@@ -172,6 +181,7 @@ export class GeboAIOauth2RegistrationComponent extends BaseEntityEditingComponen
         this.audiencesText = (actualValue.resourceServerAudiences ?? []).join(", ");
         this.userCount = actualValue.userCount ?? 0;
         this.usedBy = actualValue.usedBy ?? [];
+        this.loadedConfigurationType = actualValue.configurationType;
         const registrationId = actualValue.code;
         const baseUIPath = window.document.location.origin;
         this.redirectUrls = [...frontendRedirectRelativeUris.map(x => this.cat(baseUIPath, x, registrationId)), ...backendRedirectRelativeUris.map(x => this.cat(this.basePath, x, registrationId))];

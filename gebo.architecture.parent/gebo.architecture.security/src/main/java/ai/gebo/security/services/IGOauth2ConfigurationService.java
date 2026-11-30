@@ -75,8 +75,9 @@ public interface IGOauth2ConfigurationService {
 	/**
 	 * Delete the OAuth2 configuration by its ID. A configuration that has users
 	 * ({@link #countUsersOfOauth2Configuration(String)}) is not deleted: they could
-	 * not sign in any more. Nor is a login configuration that a product uses
-	 * ({@link IGOauth2LoginConfigurationUsage}).
+	 * not sign in any more. Nor is a configuration that something uses
+	 * ({@link IGOauth2ConfigurationUsage}, and for a login configuration
+	 * {@link IGOauth2LoginConfigurationUsage}).
 	 * 
 	 * @param id the ID of the configuration to be deleted
 	 * @throws GeboOauth2Exception if the deletion fails, or the configuration has users
@@ -156,12 +157,13 @@ public interface IGOauth2ConfigurationService {
 	public long countUsersOfOauth2Configuration(String registrationId);
 
 	/**
-	 * What uses a login configuration, as the products describe it
+	 * What uses a configuration, as the products describe it: the uses of any
+	 * configuration ({@link IGOauth2ConfigurationUsage}) and, for a login
+	 * configuration, the uses that need it to stay one
 	 * ({@link IGOauth2LoginConfigurationUsage}).
 	 * 
 	 * @param registrationId the registration ID
-	 * @return what uses it; empty for an unknown configuration and for one of another
-	 *         purpose
+	 * @return what uses it; empty for an unknown configuration
 	 */
 	public List<String> usesOfOauth2Configuration(String registrationId);
 

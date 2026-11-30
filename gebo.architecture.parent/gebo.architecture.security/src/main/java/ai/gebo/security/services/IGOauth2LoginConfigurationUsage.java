@@ -18,7 +18,8 @@ import java.util.List;
  * number of beans may be declared, none means nothing uses one.
  * Consulted by {@link IGOauth2ConfigurationService}: a login configuration that is
  * used cannot be deleted, nor stop being a login configuration, and the refusal
- * says what uses it.
+ * says what uses it. A use that needs the configuration whatever its purpose is
+ * told by {@link IGOauth2ConfigurationUsage}.
  */
 public interface IGOauth2LoginConfigurationUsage {
 	/**

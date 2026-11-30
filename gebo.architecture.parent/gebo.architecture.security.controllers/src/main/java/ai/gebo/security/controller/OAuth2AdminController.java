@@ -128,7 +128,7 @@ public class OAuth2AdminController {
 		}
 		// how many users lock the matching and the deletion of this configuration
 		data.setUserCount(oauth2ConfiguratoinService.countUsersOfOauth2Configuration(data.getCode()));
-		// what uses it locks its purpose and its deletion
+		// what uses it locks its deletion, and the purpose of a login configuration
 		data.setUsedBy(oauth2ConfiguratoinService.usesOfOauth2Configuration(data.getCode()));
 		return data;
 	}

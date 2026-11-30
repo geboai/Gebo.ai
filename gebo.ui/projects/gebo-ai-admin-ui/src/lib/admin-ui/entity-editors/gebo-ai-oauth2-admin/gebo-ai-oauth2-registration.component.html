@@ -105,7 +105,7 @@
             <geboai-editable-listbox-component
               id="configurationType"
               formControlName="configurationType"
-              [readonly]="readonly || hasUsers || hasUses"
+              [readonly]="readonly || hasUsers || purposeLockedByUses"
               [data]="configurationTypesData"
               gebo-ai-field-element
               >
