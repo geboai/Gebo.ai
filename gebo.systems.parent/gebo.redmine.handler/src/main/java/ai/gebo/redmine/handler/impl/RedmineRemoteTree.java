@@ -75,6 +75,13 @@ public class RedmineRemoteTree {
 	 * (identifier or numeric id); null while browsing.
 	 */
 	private final Set<String> dataSourceProjects;
+	/**
+	 * The projects whose issues the crawl walks (the whole project or its Issues
+	 * section selected), and the issues selected themselves: what reaches a parent
+	 * issue, so that its sub-issue of another project is read under it.
+	 */
+	private final Set<String> issuesWalkedProjects = new HashSet<String>();
+	private final Set<String> selectedIssues = new HashSet<String>();
 	private boolean identityChecked = false;
 
 	public RedmineRemoteTree(RedmineConnection connection) {
@@ -95,7 +102,17 @@ public class RedmineRemoteTree {
 			for (VFilesystemReference reference : selection) {
 				try {
 					if (reference != null) {
-						dataSourceProjects.add(RedmineNavigationUtil.projectIdOf(reference.root));
+						String project = RedmineNavigationUtil.projectIdOf(reference.root);
+						dataSourceProjects.add(project);
+						List<RedminePathComponent> steps = RedmineNavigationUtil
+								.parsePath(reference.path != null ? reference.path.absolutePath : null);
+						RedminePathComponent last = steps.isEmpty() ? null : steps.get(steps.size() - 1);
+						if (last == null || (steps.size() == 1 && last.type == RedminePathNodeType.SECTION
+								&& RedmineSection.ISSUES.name().equals(last.id))) {
+							issuesWalkedProjects.add(project);
+						} else if (last.type == RedminePathNodeType.ISSUE) {
+							selectedIssues.add(last.id);
+						}
 					}
 				} catch (IllegalArgumentException e) {
 					// a reference with no project fails on its own when it is read
@@ -461,7 +478,7 @@ public class RedmineRemoteTree {
 			if (dataSourceProjects != null) {
 				Boolean read = underParent.get(parentId);
 				if (read == null) {
-					read = parentInDataSource(parentId, projectId);
+					read = parentWalked(parentId, projectId);
 					underParent.put(parentId, read);
 				}
 				if (read) {
@@ -480,10 +497,16 @@ public class RedmineRemoteTree {
 	}
 
 	/**
-	 * Whether the project of a parent issue is in the data source; a parent the
-	 * account cannot read is never listed, so its sub-issue is not under it.
+	 * Whether the crawl reaches a parent issue, so that its sub-issue is read under
+	 * it: the parent selected itself, or its project's issues walked (the whole
+	 * project or its Issues section selected). Another part of the parent's project
+	 * (its Wiki, another issue) does not reach it. A parent the account cannot read
+	 * is never listed, so its sub-issue is not under it.
 	 */
-	private boolean parentInDataSource(Integer parentId, String projectId) {
+	private boolean parentWalked(Integer parentId, String projectId) {
+		if (selectedIssues.contains(String.valueOf(parentId))) {
+			return true;
+		}
 		Issue parent;
 		try {
 			parent = issue(parentId, null);
@@ -494,8 +517,12 @@ public class RedmineRemoteTree {
 			}
 			throw e;
 		}
-		return parent != null && parent.getProject() != null
-				&& inDataSource(parent.getProject(), projectIdentifier(parent.getProject(), projectId));
+		if (parent == null || parent.getProject() == null) {
+			return false;
+		}
+		String parentProject = projectIdentifier(parent.getProject(), projectId);
+		return issuesWalkedProjects.contains(parentProject) || (parent.getProject().getId() != null
+				&& issuesWalkedProjects.contains(String.valueOf(parent.getProject().getId())));
 	}
 
 	/**

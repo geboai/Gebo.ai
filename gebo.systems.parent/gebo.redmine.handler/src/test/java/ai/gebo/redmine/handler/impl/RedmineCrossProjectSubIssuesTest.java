@@ -31,6 +31,7 @@ import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
+import ai.gebo.model.virtualfs.PathInfo;
 import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.redmine.client.invoker.ApiClient;
 import ai.gebo.redmine.handler.GRedmineProjectEndpoint;
@@ -219,6 +220,44 @@ class RedmineCrossProjectSubIssuesTest {
 		assertEquals(List.of("21"), ids(underSubIssue, RedminePathNodeType.ISSUE));
 		for (RedmineNativePositionObject node : underSubIssue) {
 			assertEquals("beta", projectOf(node), node.toString());
+		}
+	}
+
+	/** A selected path of a project: its steps encoded as the browsing gives them. */
+	static VFilesystemReference selected(String project, String absolutePath) {
+		VFilesystemReference reference = selection(project).get(0);
+		reference.path = new PathInfo();
+		reference.path.absolutePath = absolutePath;
+		return reference;
+	}
+
+	@Test
+	void withAnotherPartOfTheParentsProjectSelectedItIsAtItsTopLevel() {
+		expectIssue10();
+		expectBetaIssues();
+		// alpha's Wiki is in the data source: the crawl never walks alpha's issues
+		RedmineRemoteTree tree = new RedmineRemoteTree(connection,
+				List.of(selected("alpha", "SECTION:WIKI"), selection("beta").get(0)));
+
+		List<RedmineNativePositionObject> betaTopLevel = tree.children("beta", RedminePathNodeType.SECTION,
+				RedmineSection.ISSUES.name());
+
+		assertEquals(List.of("30", "20"), ids(betaTopLevel, RedminePathNodeType.ISSUE));
+	}
+
+	@Test
+	void withTheParentsIssuesWalkedItIsNotAtItsTopLevel() {
+		expectIssue10();
+		expectBetaIssues();
+		// the parent selected itself, or its project's Issues section
+		for (VFilesystemReference parentSide : List.of(selected("alpha", "SECTION:ISSUES|ISSUE:10"),
+				selected("alpha", "SECTION:ISSUES"))) {
+			RedmineRemoteTree tree = new RedmineRemoteTree(connection, List.of(parentSide, selection("beta").get(0)));
+
+			List<RedmineNativePositionObject> betaTopLevel = tree.children("beta", RedminePathNodeType.SECTION,
+					RedmineSection.ISSUES.name());
+
+			assertEquals(List.of("30"), ids(betaTopLevel, RedminePathNodeType.ISSUE), parentSide.path.absolutePath);
 		}
 	}
 
