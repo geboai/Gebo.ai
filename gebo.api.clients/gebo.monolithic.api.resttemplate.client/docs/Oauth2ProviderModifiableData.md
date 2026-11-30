@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **readOnly** | **Boolean** |  | 
 **userMatching** | [**UserMatchingEnum**](#UserMatchingEnum) |  |  [optional]
 **userCount** | **Long** |  |  [optional]
+**usedBy** | **List&lt;String&gt;** |  |  [optional]
 
 <a name="AuthProviderEnum"></a>
 ## Enum: AuthProviderEnum

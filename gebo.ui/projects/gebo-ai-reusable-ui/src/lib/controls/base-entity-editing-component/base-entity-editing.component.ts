@@ -688,7 +688,7 @@ export abstract class BaseEntityEditingComponent<RecordType extends { code?: str
    */
   private checkCanBeDeleted(value: RecordType): void {
     this.canBeDeletedCheckBackend = true;
-    let check: Observable<{ canBeDeleted: boolean; message: string; }>;
+    let check: Observable<{ canBeDeleted: boolean; message: string; messageId?: string; }>;
     try {
       check = this.canBeDeleted(value);
     } catch (e) {
@@ -710,7 +710,7 @@ export abstract class BaseEntityEditingComponent<RecordType extends { code?: str
             severity: "WARN"
           }];
         } else if (!this.canDelete) {
-          this.userMessages = [{ id: "CANNOT-DELETE", detail: returned.message, severity: "WARN" }];
+          this.userMessages = [{ id: returned.messageId ?? "CANNOT-DELETE", detail: returned.message, severity: "WARN" }];
         }
       },
       error: (error) => {
@@ -1038,9 +1038,11 @@ export abstract class BaseEntityEditingComponent<RecordType extends { code?: str
    * Must be implemented by child classes
    * 
    * @param value - The entity to check
-   * @returns An Observable that resolves to an object indicating if deletion is allowed
+   * @returns An Observable that resolves to an object indicating if deletion is allowed;
+   *          messageId, when given, is the id the message is shown and translated under
+   *          (CANNOT-DELETE otherwise): an editor with more than one reason gives each its own
    */
-  abstract canBeDeleted(value: RecordType): Observable<{ canBeDeleted: boolean, message: string }>;
+  abstract canBeDeleted(value: RecordType): Observable<{ canBeDeleted: boolean, message: string, messageId?: string }>;
 
   /**
    * Creates a reference to the backend object

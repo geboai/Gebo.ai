@@ -232,6 +232,20 @@ class GOauth2ConfigurationServiceImplLoginUsageTest {
         verify(service.repository).delete(configuration);
     }
 
+    /** What the form shows: the uses of a login configuration, none for another one. */
+    @Test
+    void theUsesOfAConfigurationAreToldForTheForms() throws Exception {
+        Oauth2RuntimeConfiguration configuration = stored(Oauth2ConfigurationType.AUTHENTICATION);
+        RecordingUsage usage = usage(CONTENT_SYSTEM);
+
+        assertThat(service.usesOfOauth2Configuration(REGISTRATION)).containsExactly(CONTENT_SYSTEM);
+        configuration.setConfigurationType(Oauth2ConfigurationType.INTEGRATION);
+        assertThat(service.usesOfOauth2Configuration(REGISTRATION)).isEmpty();
+        // an unknown configuration is used by nothing, and nobody is asked
+        assertThat(service.usesOfOauth2Configuration("no-such-configuration")).isEmpty();
+        assertThat(usage.asked).containsExactly(REGISTRATION);
+    }
+
     /** Says what it was told to, and keeps what it was asked about. */
     private static class RecordingUsage implements IGOauth2LoginConfigurationUsage {
         final List<String> uses;

@@ -156,6 +156,16 @@ public interface IGOauth2ConfigurationService {
 	public long countUsersOfOauth2Configuration(String registrationId);
 
 	/**
+	 * What uses a login configuration, as the products describe it
+	 * ({@link IGOauth2LoginConfigurationUsage}).
+	 * 
+	 * @param registrationId the registration ID
+	 * @return what uses it; empty for an unknown configuration and for one of another
+	 *         purpose
+	 */
+	public List<String> usesOfOauth2Configuration(String registrationId);
+
+	/**
 	 * The login configurations, each with the matching in force and the number of its
 	 * users: what an administrator chooses among when binding a user to one.
 	 * 

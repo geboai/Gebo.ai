@@ -513,6 +513,12 @@ public class GOauth2ConfigurationServiceImpl implements IGOauth2ConfigurationSer
 	}
 
 	@Override
+	public List<String> usesOfOauth2Configuration(String registrationId) {
+		Oauth2RuntimeConfiguration data = repository.findByCode(registrationId);
+		return data != null ? usesOf(data) : List.of();
+	}
+
+	@Override
 	public List<Oauth2LoginConfigurationInfo> findLoginConfigurations() {
 		return repository.findByConfigurationType(Oauth2ConfigurationType.AUTHENTICATION).stream()
 				.map(x -> new Oauth2LoginConfigurationInfo(x.getRegistrationId(), x.getProvider(), x.getDescription(),

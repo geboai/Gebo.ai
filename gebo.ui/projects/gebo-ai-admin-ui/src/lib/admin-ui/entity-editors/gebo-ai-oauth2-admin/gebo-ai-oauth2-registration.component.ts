@@ -71,11 +71,14 @@ export class GeboAIOauth2RegistrationComponent extends BaseEntityEditingComponen
     private matchingTexts: { [id: string]: string } = {
         EmailMatchingOption: "E-mail",
         LoginNameMatchingOption: "Login name",
-        UsersLockMessage: "Users of this configuration: {count}. How users are matched and the purpose can change, and the configuration can be deleted, only when no user references it."
+        UsersLockMessage: "Users of this configuration: {count}. How users are matched and the purpose can change, and the configuration can be deleted, only when no user references it.",
+        UsesLockMessage: "Used by: {uses}. The purpose can change, and the configuration can be deleted, only when nothing uses it."
     };
     protected userMatchingData: { code: Oauth2ProviderModifiableData.UserMatchingEnum, description: string }[] = this.buildUserMatchingData();
     /** How many users reference this configuration: with any, its matching, its purpose and its deletion are locked. */
     protected userCount: number = 0;
+    /** What uses this login configuration, as the backend tells it: with anything, its purpose and its deletion are locked. */
+    protected usedBy: string[] = [];
     protected readonly: boolean = false;
     // 'facebook' | 'google' | 'github' | 'microsoft' | 'linkedin' | 'amazon' | 'twitter' | 'slack' | 'x' | 'apple' | 'oauth2_generic' 
 
@@ -109,6 +112,13 @@ export class GeboAIOauth2RegistrationComponent extends BaseEntityEditingComponen
     /** The line that says why the matching, the purpose and the deletion are locked. */
     protected get usersLockText(): string {
         return this.matchingTexts["UsersLockMessage"].split("{count}").join(String(this.userCount));
+    }
+    protected get hasUses(): boolean {
+        return this.usedBy.length > 0;
+    }
+    /** The line that says what uses the configuration, and so why the purpose and the deletion are locked. */
+    protected get usesLockText(): string {
+        return this.matchingTexts["UsesLockMessage"].split("{uses}").join(this.usedBy.join("; "));
     }
     /**
      * By e-mail always, by login name only for a provider that tells one. Until the providers
@@ -144,6 +154,7 @@ export class GeboAIOauth2RegistrationComponent extends BaseEntityEditingComponen
         }];
         this.audiencesText = "";
         this.userCount = 0;
+        this.usedBy = [];
         actualValue.readOnly = false;
         this.formGroup.controls["readOnly"].setValue(false);
     }
@@ -160,6 +171,7 @@ export class GeboAIOauth2RegistrationComponent extends BaseEntityEditingComponen
     protected override onLoadedPersistentData(actualValue: Oauth2ProviderModifiableData): void {
         this.audiencesText = (actualValue.resourceServerAudiences ?? []).join(", ");
         this.userCount = actualValue.userCount ?? 0;
+        this.usedBy = actualValue.usedBy ?? [];
         const registrationId = actualValue.code;
         const baseUIPath = window.document.location.origin;
         this.redirectUrls = [...frontendRedirectRelativeUris.map(x => this.cat(baseUIPath, x, registrationId)), ...backendRedirectRelativeUris.map(x => this.cat(this.basePath, x, registrationId))];
@@ -293,10 +305,14 @@ export class GeboAIOauth2RegistrationComponent extends BaseEntityEditingComponen
         }
         return this.oauth2ControllerService.deleteOauth2ProviderRegistration(value).pipe(map(x => true));
     }
-    override canBeDeleted(value: Oauth2ProviderModifiableData): Observable<{ canBeDeleted: boolean; message: string; }> {
+    override canBeDeleted(value: Oauth2ProviderModifiableData): Observable<{ canBeDeleted: boolean; message: string; messageId?: string; }> {
         if ((value?.userCount ?? 0) > 0) {
             // the backend refuses this deletion without saying why
             return of({ canBeDeleted: false, message: "This configuration has users: it can be deleted only when no user references it." });
+        }
+        if ((value?.usedBy?.length ?? 0) > 0) {
+            // its own id: messages are translated by id, and the users one has the default
+            return of({ canBeDeleted: false, message: "This configuration is in use: it can be deleted only when nothing uses it.", messageId: "CANNOT-DELETE-IN-USE" });
         }
         return of({ canBeDeleted: true, message: "" })
     }

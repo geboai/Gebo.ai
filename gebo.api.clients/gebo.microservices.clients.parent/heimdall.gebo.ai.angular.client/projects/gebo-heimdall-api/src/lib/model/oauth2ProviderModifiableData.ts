@@ -25,6 +25,7 @@ export interface Oauth2ProviderModifiableData {
     readOnly: boolean;
     userMatching?: Oauth2ProviderModifiableData.UserMatchingEnum;
     userCount?: number;
+    usedBy?: Array<string>;
 }
 export namespace Oauth2ProviderModifiableData {
     export type AuthProviderEnum = 'local' | 'google' | 'microsoft' | 'microsoft_multitenant' | 'aws_cognito' | 'aws_identity_center' | 'keycloak' | 'oauth2_generic' | 'ldap';
