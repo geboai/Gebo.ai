@@ -130,7 +130,7 @@ class GHttpRequestAuthenticationManagerResolverImplMicrosoftAccountsTest {
                 usersAdmin, securityConfig, new Oauth2ResourceServerSyncTokenCache(300), audit);
         GHttpRequestAuthenticationManagerResolverImpl resolver = new GHttpRequestAuthenticationManagerResolverImpl(
                 users, mock(PasswordEncoder.class), configurations, mock(LocalJwtTokenProvider.class), users,
-                usersAdmin, provisioner, null);
+                usersAdmin, provisioner, null, false);
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/anything");
         request.addHeader("Authorization", "Bearer " + token);
         return resolver.resolve(request).authenticate(new BearerTokenAuthenticationToken(token));

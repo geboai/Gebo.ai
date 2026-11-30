@@ -1,5 +1,6 @@
 package ai.gebo.security.services.impl;
 
+import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGAuthenticatedTokenObserver;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -72,6 +73,9 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 	private final GOauth2ResourceServerUserProvisioner provisioner;
 	// The sessions store, when present: told of every local token that authenticates
 	private final List<IGAuthenticatedTokenObserver> tokenObservers;
+	// In microservices: the observers are told a request's address and user agent only
+	// when the gateway forwarded it (GatewayRequestOrigins)
+	private final boolean gatewayOriginsOnly;
 	// Shared per-issuer JwtDecoder cache. The resolver is a singleton, so this cache
 	// lives for the application lifetime and is reused across all per-request managers.
 	private final JwtDecoderCache jwtDecoderCache = new JwtDecoderCache();
@@ -86,8 +90,9 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 			PasswordEncoder passwordEncoder, IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao,
 			LocalJwtTokenProvider tokenProvider, UserDetailsService customUserDetailsService,
 			IGUsersAdminService usersAdminService, GOauth2ResourceServerUserProvisioner provisioner,
-			ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers) {
+			ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers, boolean gatewayOriginsOnly) {
 		this.tokenObservers = tokenObservers != null ? tokenObservers.orderedStream().toList() : List.of();
+		this.gatewayOriginsOnly = gatewayOriginsOnly;
 		this.userDetailsService = userDetailsService;
 		this.passwordEncoder = passwordEncoder;
 		this.oauth2RuntimeConfigurationDao = oauth2RuntimeConfigurationDao;
@@ -126,7 +131,8 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 		AuthenticationManager manager = null;
 		switch (header.getAuthType()) {
 		case LOCAL_JWT: {
-			manager = new LocalJwtAuthenticationManager(request, tokenProvider, customUserDetailsService, tokenObservers);
+			manager = new LocalJwtAuthenticationManager(request, tokenProvider, customUserDetailsService, tokenObservers,
+					tellsOrigin(request));
 		}
 			break;
 		case OAUTH2: {
@@ -168,11 +174,18 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 		}
 		if (manager != null && !(manager instanceof LocalJwtAuthenticationManager)) {
 			// a token of an external identity provider: listed and revocable by its hash
+			boolean tellsOrigin = tellsOrigin(request);
 			manager = new SessionAwareAuthenticationManager(manager, header.getToken(), tokenProvider,
-					tokenObservers, LocalJwtAuthenticationManager.clientIp(request), request.getHeader("User-Agent"),
-					header.getAuthProviderId());
+					tokenObservers, tellsOrigin ? LocalJwtAuthenticationManager.clientIp(request) : null,
+					tellsOrigin ? request.getHeader("User-Agent") : null, header.getAuthProviderId());
 		}
 		return manager;
+	}
+
+	/** Whether the observers are told the request's address and user agent. */
+	private boolean tellsOrigin(HttpServletRequest request) {
+		return GatewayRequestOrigins.tellsOrigin(gatewayOriginsOnly,
+				request.getHeader(GatewayRequestOrigins.FORWARDED_FOR));
 	}
 
 	/**
@@ -208,7 +221,8 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 		// SecurityHeaderUtil.createSelfsignedJwtSecurityHeader and LocalJwtTokenProvider) -
 		// an external IdP's JWT will not carry them.
 		if (payload.has("AUTH_TYPE") || payload.has("AUTH_PROVIDER")) {
-			return new LocalJwtAuthenticationManager(request, tokenProvider, customUserDetailsService, tokenObservers);
+			return new LocalJwtAuthenticationManager(request, tokenProvider, customUserDetailsService, tokenObservers,
+					tellsOrigin(request));
 		}
 		String issuer = payload.has("iss") ? payload.get("iss").asText() : null;
 		if (issuer != null) {
@@ -236,7 +250,8 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 		// JWT-shaped but neither self-identifies as LOCAL_JWT nor carries a recognized
 		// issuer: fall back to LOCAL_JWT, today's default - tokenProvider.validateToken()
 		// will correctly reject it (fails closed) if it isn't really one.
-		return new LocalJwtAuthenticationManager(request, tokenProvider, customUserDetailsService, tokenObservers);
+		return new LocalJwtAuthenticationManager(request, tokenProvider, customUserDetailsService, tokenObservers,
+				tellsOrigin(request));
 	}
 
 	private static ObjectMapper objectMapper = new ObjectMapper();

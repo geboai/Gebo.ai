@@ -35,6 +35,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.AuthProviderType;
+import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGAuthenticatedTokenObserver;
 import ai.gebo.security.services.impl.LocalJwtTokenProvider;
 import ai.gebo.security.sessions.services.impl.SessionRevocationChecker;
@@ -162,6 +163,34 @@ public class SessionRevocationTest extends AbstractBaseTestLLmsIntegrationTests 
 				"No observer forwards the activity elsewhere");
 		assertFalse(ClassUtils.isPresent("ai.gebo.microservices.security.client.SessionActivityForwarder",
 				getClass().getClassLoader()));
+	}
+
+	/**
+	 * The monolith has no gateway in front: it records the address and the user agent
+	 * of every request, with or without X-Forwarded-For.
+	 */
+	@Test
+	public void testTheMonolithRecordsTheAddressAndUserAgentOfEveryRequest() throws Exception {
+		assertTrue(context.getBeansOfType(GatewayRequestOrigins.class).isEmpty(),
+				"Only a microservice packages the gateway rule");
+		MockMvc mvc = mvc();
+		String token = login();
+		String session = claims(token).path(LocalJwtTokenProvider.SESSION_ID_CLAIM).asText();
+		assertEquals(200, mvc.perform(get(MY_CHATS).header("Authorization", "Bearer " + token)
+				.header("User-Agent", "Monolith-Test-Agent").with(request -> {
+					request.setRemoteAddr("192.0.2.44");
+					return request;
+				})).andReturn().getResponse().getStatus());
+
+		JsonNode sessionRow = null;
+		for (JsonNode row : sessions(mvc, login(), DEFAULT_ALL_ROLES_USER).path("content")) {
+			if (session.equals(row.path("code").asText())) {
+				sessionRow = row;
+			}
+		}
+		assertNotNull(sessionRow, "The session is listed");
+		assertEquals("192.0.2.44", sessionRow.path("lastClientIp").asText());
+		assertEquals("Monolith-Test-Agent", sessionRow.path("lastUserAgent").asText());
 	}
 
 	/** A token minted as a login mints it: a session of its own. */

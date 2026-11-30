@@ -25,6 +25,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.util.ClassUtils;
 import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.junit.jupiter.Container;
@@ -39,7 +40,9 @@ import ai.gebo.microservices.security.controller.SecurityDirectoryClusterControl
 import ai.gebo.microservices.security.controller.SessionActivityClusterController;
 import ai.gebo.security.controller.AuthController;
 import ai.gebo.security.directory.mongo.MongoSecurityDirectory;
+import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGAuthenticatedTokenObserver;
+import ai.gebo.security.services.IGHttpRequestAuthenticationManagerResolver;
 import ai.gebo.security.services.IGSecurityDirectory;
 import ai.gebo.security.services.IGeboSystemUserService;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
@@ -173,6 +176,18 @@ class HeimdallContextTest {
 				.noneMatch(observer -> observer.getClass().getName().startsWith("ai.gebo.microservices.security.client"));
 		assertThat(ClassUtils.isPresent("ai.gebo.microservices.security.client.SessionActivityForwarder",
 				getClass().getClassLoader())).isFalse();
+	}
+
+	/**
+	 * heimdall sits behind the gateway: the sessions store is told a request's address
+	 * and user agent only when the gateway forwarded it, never those of a call from
+	 * another service carrying the person's token.
+	 */
+	@Test
+	void tellsTheSessionsOnlyTheAddressesTheGatewayForwarded() {
+		assertThat(context.getBean(GatewayRequestOrigins.class)).isNotNull();
+		assertThat(ReflectionTestUtils.getField(context.getBean(IGHttpRequestAuthenticationManagerResolver.class),
+				"gatewayOriginsOnly")).isEqualTo(true);
 	}
 
 	/**

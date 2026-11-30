@@ -44,7 +44,8 @@ public interface IGUserSessionService {
 
 	/**
 	 * A token of the session just authenticated a request: the session is
-	 * recorded the first time, refreshed afterwards. Never throws.
+	 * recorded the first time, refreshed afterwards. A {@code null} address or user
+	 * agent keeps the one last recorded (none on a new record). Never throws.
 	 */
 	void touch(String tokenId, Map<String, Object> claims, String clientIp, String userAgent);
 

@@ -142,7 +142,6 @@ public class GUserSessionServiceImpl implements IGUserSessionService {
 			lastTouch.put(sessionId, seen);
 			Date seenDate = new Date(seen);
 			Update update = new Update().set("lastSeen", seenDate).set("lastTokenId", tokenId)
-					.set("lastClientIp", clientIp).set("lastUserAgent", userAgent)
 					.setOnInsert("username", text(claims.get("sub"))).setOnInsert("kind", kindOf(claims).name())
 					.setOnInsert("authType", text(claims.get(LocalJwtTokenProvider.AUTH_TYPE_CLAIM)))
 					.setOnInsert("authProvider", text(claims.get(LocalJwtTokenProvider.AUTH_PROVIDER_REGISTRATION_ID) != null
@@ -150,6 +149,13 @@ public class GUserSessionServiceImpl implements IGUserSessionService {
 							: claims.get(LocalJwtTokenProvider.AUTH_PROVIDER_CLAIM)))
 					.setOnInsert("firstSeen", seenDate).setOnInsert("dateCreated", seenDate)
 					.setOnInsert("revoked", false);
+			// a touch without an address or a user agent keeps the ones last recorded
+			if (clientIp != null) {
+				update.set("lastClientIp", clientIp);
+			}
+			if (userAgent != null) {
+				update.set("lastUserAgent", userAgent);
+			}
 			Date expiresAt = expirationOf(claims);
 			if (expiresAt != null) {
 				update.set("expiresAt", expiresAt);

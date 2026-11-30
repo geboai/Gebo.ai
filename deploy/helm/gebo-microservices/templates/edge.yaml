@@ -107,6 +107,9 @@ spec:
               value: "http://{{ .Release.Name }}-eureka:{{ .Values.eureka.port }}/eureka/"
             - name: EUREKA_INSTANCE_PREFERIPADDRESS
               value: "true"
+            # The proxies believed about the caller's address (values: gateway.trustedProxies)
+            - name: GEBO_GATEWAY_TRUSTED_PROXIES
+              value: {{ .Values.gateway.trustedProxies | quote }}
             - name: MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE
               value: {{ .Values.common.managementExposure | quote }}
             {{- $otlp := .Values.common.otlpTracingEndpoint -}}
