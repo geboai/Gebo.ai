@@ -15,7 +15,10 @@ import ai.gebo.security.config.GeboSecurityConfig;
 
 import ai.gebo.microservices.security.client.RestInstallationIdProvider;
 import ai.gebo.microservices.security.client.RestIssuedTokenRevocationChecker;
+import ai.gebo.microservices.security.client.SessionActivityForwarder;
 import ai.gebo.security.services.IGIssuedTokenRevocationChecker;
+
+import java.time.Duration;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -85,6 +88,9 @@ public class GeboSecurityMicroserviceClientAutoConfiguration {
 	static final String WEB_CLIENT_BEAN = "geboSecurityClientWebClient";
 	/** The property heimdall's address is bound from when the topology is off. */
 	static final String BASE_URL_PROPERTY = GeboSecurityClientProperties.PREFIX + ".base-url";
+	/** The property the sessions activity is forwarded every so often by. */
+	static final String SESSION_ACTIVITY_INTERVAL_PROPERTY = GeboSecurityClientProperties.PREFIX
+			+ ".session-activity-interval";
 
 	/**
 	 * Heimdall's url resolver, chosen once for every client bean below (and logged
@@ -199,6 +205,27 @@ public class GeboSecurityMicroserviceClientAutoConfiguration {
 		return new RestIssuedTokenRevocationChecker(geboSecurityClientWebClient, urlResolver, tokenPropagator,
 				properties.getMicroserviceId(), properties.getBasePath(),
 				new GeboTtlCache(properties.getRevocationCacheTtl(), properties.getCacheMaxEntries()));
+	}
+
+	/**
+	 * The sessions store is on heimdall, which sees only the requests it serves: a
+	 * service that packages this module records the activity of the sessions its
+	 * requests are authenticated with and forwards it there, in batches, every
+	 * {@code session-activity-interval}. Heimdall and the monolith record it
+	 * themselves and do not include this module.
+	 */
+	@Bean(initMethod = "start", destroyMethod = "stop")
+	public SessionActivityForwarder sessionActivityForwarder(
+			@Qualifier(WEB_CLIENT_BEAN) WebClient geboSecurityClientWebClient,
+			ObjectProvider<GeboMicroserviceUrlResolver> topologyResolver, IGeboCallerTokenPropagator tokenPropagator,
+			GeboSecurityClientProperties properties) {
+		Duration interval = properties.getSessionActivityInterval();
+		if (interval == null || interval.isZero() || interval.isNegative()) {
+			throw new IllegalStateException(SESSION_ACTIVITY_INTERVAL_PROPERTY + " must be positive, it is " + interval);
+		}
+		GeboMicroserviceUrlResolver urlResolver = heimdallUrlResolver(topologyResolver, properties);
+		return new SessionActivityForwarder(geboSecurityClientWebClient, urlResolver, tokenPropagator,
+				properties.getMicroserviceId(), properties.getBasePath(), interval, properties.getCacheMaxEntries());
 	}
 
 	@Bean

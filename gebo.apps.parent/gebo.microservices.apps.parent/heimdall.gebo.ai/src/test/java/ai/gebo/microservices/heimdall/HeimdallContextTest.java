@@ -25,6 +25,7 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.util.ClassUtils;
 import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -35,11 +36,14 @@ import ai.gebo.architecture.environment.EnvironmentHolder;
 import ai.gebo.microservices.acl.controller.AclAliasesClusterController;
 import ai.gebo.microservices.secrets.controller.SecretsClusterController;
 import ai.gebo.microservices.security.controller.SecurityDirectoryClusterController;
+import ai.gebo.microservices.security.controller.SessionActivityClusterController;
 import ai.gebo.security.controller.AuthController;
 import ai.gebo.security.directory.mongo.MongoSecurityDirectory;
+import ai.gebo.security.services.IGAuthenticatedTokenObserver;
 import ai.gebo.security.services.IGSecurityDirectory;
 import ai.gebo.security.services.IGeboSystemUserService;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
+import ai.gebo.security.sessions.services.impl.SessionRevocationChecker;
 
 /**
  * heimdall actually starts, and the surfaces it exists to serve are actually
@@ -153,6 +157,22 @@ class HeimdallContextTest {
 
 		assertThat(systemUser.getUserInfos().getRoles()).contains("ADMIN");
 		assertThat(systemUser.createToken()).isNotBlank();
+	}
+
+	/**
+	 * heimdall keeps the sessions store: it takes the sessions activity the other
+	 * services forward, records the activity of the tokens it authenticates itself,
+	 * and forwards it nowhere (the forwarder of the security client is not even on its
+	 * classpath).
+	 */
+	@Test
+	void recordsTheSessionsActivityAndForwardsItNowhere() {
+		assertThat(context.getBean(SessionActivityClusterController.class)).isNotNull();
+		assertThat(context.getBeansOfType(IGAuthenticatedTokenObserver.class).values())
+				.hasAtLeastOneElementOfType(SessionRevocationChecker.class)
+				.noneMatch(observer -> observer.getClass().getName().startsWith("ai.gebo.microservices.security.client"));
+		assertThat(ClassUtils.isPresent("ai.gebo.microservices.security.client.SessionActivityForwarder",
+				getClass().getClassLoader())).isFalse();
 	}
 
 	/**

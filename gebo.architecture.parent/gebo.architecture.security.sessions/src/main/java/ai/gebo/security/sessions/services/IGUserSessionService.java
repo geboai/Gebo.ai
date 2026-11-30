@@ -48,6 +48,14 @@ public interface IGUserSessionService {
 	 */
 	void touch(String tokenId, Map<String, Object> claims, String clientIp, String userAgent);
 
+	/**
+	 * A token of the session authenticated a request on another service at
+	 * {@code seenAt} (epoch milliseconds, a later time than now is taken as now):
+	 * recorded like {@link #touch(String, Map, String, String)}, as of that time.
+	 * Never throws.
+	 */
+	void touch(String tokenId, Map<String, Object> claims, String clientIp, String userAgent, long seenAt);
+
 	boolean isRevoked(String sessionId);
 
 	/** Revokes the session; {@code null} when it does not exist. */

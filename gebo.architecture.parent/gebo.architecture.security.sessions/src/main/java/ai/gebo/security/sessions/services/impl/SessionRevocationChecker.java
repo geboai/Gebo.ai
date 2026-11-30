@@ -37,4 +37,10 @@ public class SessionRevocationChecker implements IGIssuedTokenRevocationChecker,
 	public void onAuthenticated(String tokenId, Map<String, Object> claims, String clientIp, String userAgent) {
 		sessions.touch(tokenId, claims, clientIp, userAgent);
 	}
+
+	@Override
+	public void onAuthenticatedElsewhere(String tokenId, Map<String, Object> claims, String clientIp,
+			String userAgent, long seenAt) {
+		sessions.touch(tokenId, claims, clientIp, userAgent, seenAt);
+	}
 }
