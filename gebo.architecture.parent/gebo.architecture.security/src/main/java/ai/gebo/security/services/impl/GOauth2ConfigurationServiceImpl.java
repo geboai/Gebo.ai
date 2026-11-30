@@ -34,6 +34,7 @@ import ai.gebo.security.model.oauth2.Oauth2ProviderConfig;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.model.oauth2.Oauth2UserMatching;
 import ai.gebo.security.services.IGOauth2ConfigurationService;
+import ai.gebo.security.services.IGOauth2LoginConfigurationUsage;
 import ai.gebo.security.services.IGOauth2ProvidersLibraryDao;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
@@ -65,6 +66,33 @@ public class GOauth2ConfigurationServiceImpl implements IGOauth2ConfigurationSer
 	// depends on is not this service's to know.
 	@Autowired
 	ObjectProvider<IGSecurityDirectory> securityDirectory;
+
+	/**
+	 * The products' uses of the login configurations (see
+	 * {@link IGOauth2LoginConfigurationUsage}); none by default. Looked up at first use,
+	 * as the directory is.
+	 */
+	@Autowired
+	ObjectProvider<IGOauth2LoginConfigurationUsage> loginConfigurationUsages;
+
+	/**
+	 * What uses a login configuration, as the products describe it; empty for a
+	 * configuration of another purpose.
+	 */
+	private List<String> usesOf(Oauth2RuntimeConfiguration configuration) {
+		if (configuration.getConfigurationType() != Oauth2ConfigurationType.AUTHENTICATION
+				|| loginConfigurationUsages == null) {
+			return List.of();
+		}
+		List<String> uses = new ArrayList<>();
+		for (IGOauth2LoginConfigurationUsage usage : loginConfigurationUsages.stream().toList()) {
+			List<String> found = usage.usesOfLoginConfiguration(configuration.getRegistrationId());
+			if (found != null) {
+				uses.addAll(found);
+			}
+		}
+		return uses;
+	}
 
 	/**
 	 * How many users a configuration has, see
@@ -257,6 +285,12 @@ public class GOauth2ConfigurationServiceImpl implements IGOauth2ConfigurationSer
 				if (users > 0)
 					throw new GeboOauth2Exception("The oauth2 configuration " + id + " has " + users
 							+ " user(s) and cannot be deleted: delete them or move them to another configuration first");
+				// What a product binds to it would stop resolving anybody, and say nothing.
+				List<String> uses = usesOf(data);
+				if (!uses.isEmpty())
+					throw new GeboOauth2Exception("The oauth2 configuration " + id + " is used by "
+							+ String.join(", ", uses)
+							+ " and cannot be deleted: make them use another login configuration first");
 				try {
 					// Attempt to delete the associated secret
 					secretService.deleteSecret(data.getClientSecretId());
@@ -433,6 +467,15 @@ public class GOauth2ConfigurationServiceImpl implements IGOauth2ConfigurationSer
 										: "how its users are matched (" + data.effectiveUserMatching()
 												+ ") cannot change")
 								+ " until they are deleted or moved to another configuration");
+					}
+				}
+				// What a product binds to it relies on its being a login configuration too.
+				if (noLongerForLogins) {
+					List<String> uses = usesOf(data);
+					if (!uses.isEmpty()) {
+						throw new GeboOauth2Exception("The oauth2 configuration " + registrationId + " is used by "
+								+ String.join(", ", uses)
+								+ ": it must stay a login configuration until they use another one");
 					}
 				}
 			}
