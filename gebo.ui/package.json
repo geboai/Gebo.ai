@@ -38,7 +38,7 @@
     "chart.js": "^4.4.4",
     "clipboard": "^2.0.11",
     "emoji-toolkit": "^9.0.1",
-    "katex": "^0.16.22",
+    "katex": "^0.18.11",
     "marked": "^18.0.0",
     "mermaid": "^11.17.2",
     "monaco-editor": "^0.57.0",
@@ -72,6 +72,9 @@
   "overrides": {
     "ngx-monaco-editor-v2": {
       "monaco-editor": "$monaco-editor"
+    },
+    "mermaid": {
+      "katex": "$katex"
     },
     "dompurify": "^3.4.17"
   }
