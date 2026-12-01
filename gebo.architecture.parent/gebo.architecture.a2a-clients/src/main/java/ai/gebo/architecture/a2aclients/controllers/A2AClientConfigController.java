@@ -46,6 +46,11 @@ public class A2AClientConfigController {
 		return managementService.testAndDiscovery(config);
 	}
 
+	@PostMapping(value = "refreshAgentCard", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public OperationStatus<A2ARemoteAgentConfig> refreshAgentCardA2AClientConfig(@RequestBody @Valid @NotNull A2ARemoteAgentConfig config) {
+		return managementService.refreshAgentCard(config);
+	}
+
 	@PostMapping(value = "insertA2AAgent", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public OperationStatus<A2ARemoteAgentConfig> insertA2AClientConfig(@RequestBody @Valid @NotNull A2ARemoteAgentConfig config) {
 		// created on entry, so the event's caller stack points at this endpoint

@@ -60,18 +60,52 @@ public class A2AClientManagementServiceImpl implements A2AClientManagementServic
 			messages.add(GUserMessage.successMessage("A2A agent reachable",
 					"Discovery completed for '" + card.name() + "': " + size(config.getSkills()) + " skill(s)"
 							+ (firstDiscovery ? " (first discovery)" : "")));
-			if (A2AClientConnector.usesStaticKey(config)) {
-				// where the calls will put the key, as decided from this same card
-				A2AClientConnector.KeyPlacement placement = A2AClientConnector.keyPlacement(card);
-				messages.add(placement.unsatisfiable()
-						? GUserMessage.warnMessage("API key not accepted by the agent card", placement.explanation())
-						: GUserMessage.infoMessage("Where the API key is sent", placement.explanation()));
-			}
+			// where the calls will put the key, as decided from this same card
+			addKeyPlacementMessage(config, A2AClientConnector.keyPlacement(card), messages);
 			return OperationStatus.of(config, messages);
 		} catch (Throwable t) {
 			LOGGER.error("Error during A2A testAndDiscovery for code:" + config.getCode(), t);
 			messages.add(GUserMessage.errorMessage("Cannot reach the A2A agent", t));
 			return reject(messages);
+		}
+	}
+
+	@Override
+	public OperationStatus<A2ARemoteAgentConfig> refreshAgentCard(@NotNull @Valid A2ARemoteAgentConfig config) {
+		List<GUserMessage> messages = new ArrayList<>();
+		validateConnectionConfig(config, messages);
+		if (hasErrors(messages)) {
+			return reject(messages);
+		}
+		boolean firstDiscovery = isBlank(config.getCode()) || repository.findById(config.getCode()).isEmpty();
+		try {
+			A2AClientConnector.RefreshedCard refreshed = connector.refreshAgentCard(config);
+			AgentCard card = refreshed.card();
+			List<AgentSkill> remoteSkills = card.skills() != null ? card.skills() : List.of();
+			config.setSkills(diffSkills(config.getSkills(), remoteSkills, firstDiscovery));
+			messages.add(GUserMessage.successMessage("Agent card refreshed",
+					"The calls now use the card of '" + card.name() + "' as just read: " + size(config.getSkills())
+							+ " skill(s)" + (firstDiscovery ? " (first discovery)" : "")));
+			messages.add(GUserMessage.infoMessage("Where the calls go", refreshed.endpoint()));
+			addKeyPlacementMessage(config, refreshed.placement(), messages);
+			messages.add(GUserMessage.infoMessage("Input types the agent declares",
+					refreshed.inputModes().isEmpty() ? "None: no file is sent to this agent"
+							: String.join(", ", refreshed.inputModes())));
+			return OperationStatus.of(config, messages);
+		} catch (Throwable t) {
+			LOGGER.error("Error refreshing the A2A agent card for code:" + config.getCode(), t);
+			messages.add(GUserMessage.errorMessage("Cannot read the agent card", t));
+			return reject(messages);
+		}
+	}
+
+	/** Where the calls put the key, for the modes that send a stored one. */
+	private static void addKeyPlacementMessage(A2ARemoteAgentConfig config, A2AClientConnector.KeyPlacement placement,
+			List<GUserMessage> messages) {
+		if (A2AClientConnector.usesStaticKey(config)) {
+			messages.add(placement.unsatisfiable()
+					? GUserMessage.warnMessage("API key not accepted by the agent card", placement.explanation())
+					: GUserMessage.infoMessage("Where the API key is sent", placement.explanation()));
 		}
 	}
 
