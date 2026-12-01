@@ -6135,9 +6135,11 @@
         "placeholder": "Select an identity"
       },
       "oauth2AuthenticatorCode": {
-        "label": "OAuth2 Authenticator code",
-        "help": "Unique code of the OAuth2 registration/authenticator."
-      }
+        "label": "OAuth2 configuration",
+        "help": "Used by the OAuth2 Client Credentials mode: the OAuth2 configuration the access token for the calls to the MCP Server comes from. Every configuration is offered, whatever its purpose.",
+        "placeholder": "Select an OAuth2 configuration"
+      },
+      "GoneOauth2ConfigurationWarning": { "label": "The chosen OAuth2 configuration no longer exists: choose another one or clear the choice." }
     }
   },
   "GeboAIMCPClientModule": {
@@ -6285,9 +6287,11 @@
       "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "DiscoveredSkillsTab": { "label": "Discovered Skills" },
       "oauth2AuthenticatorCode": {
-        "label": "OAuth2 Authenticator Code",
-        "help": "Code of the OAuth2 runtime configuration used for the client-credentials grant."
+        "label": "OAuth2 configuration",
+        "help": "The OAuth2 configuration the client-credentials grant gets the access token from, for the calls to the remote agent. Every configuration is offered, whatever its purpose.",
+        "placeholder": "Select an OAuth2 configuration"
       },
+      "GoneOauth2ConfigurationWarning": { "label": "The chosen OAuth2 configuration no longer exists: choose another one or clear the choice." },
       "secretCode": {
         "label": "Credential Secret",
         "help": "The stored secret (API key / bearer token) presented to the remote agent."

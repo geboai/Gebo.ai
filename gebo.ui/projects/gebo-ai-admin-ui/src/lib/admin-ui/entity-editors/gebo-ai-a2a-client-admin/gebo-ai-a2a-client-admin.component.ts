@@ -7,14 +7,15 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { Component, forwardRef, Injector, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { Component, forwardRef, inject, Injector, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { A2AClientConfigControllerService, A2ARemoteAgentConfig, A2ARemoteSkill, SecretInfo, SecretsControllerService, UsersAdminControllerService, UserInfos, UsersGroup } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseEntityEditingComponent, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { A2AClientConfigControllerService, A2ARemoteAgentConfig, A2ARemoteSkill, OAuth2AdminControllerService, SecretInfo, SecretsControllerService, UsersAdminControllerService, UserInfos, UsersGroup } from "@Gebo.ai/gebo-ai-rest-api";
+import { BaseEntityEditingComponent, GeboAITranslationService, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { Observable, of } from "rxjs";
 import { map } from "rxjs/operators";
 import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-request-factory";
+import { Oauth2ConfigurationChoices } from "../utils/oauth2-configuration-choices";
 
 /**
  * Editor for a registered external A2A agent (the "import" side): connection,
@@ -79,6 +80,10 @@ export class GeboAIA2AClientAdminComponent extends BaseEntityEditingComponent<A2
     public groups: UsersGroup[] = [];
     public skills: A2ARemoteSkill[] = [];
     public readonly: boolean = false;
+    /** The OAuth2 configurations the client-credentials grant can get its token through: every one, whatever its purpose. */
+    public oauth2Configurations = new Oauth2ConfigurationChoices(this.formGroup.controls["oauth2AuthenticatorCode"]);
+    private oauth2AdminControllerService = inject(OAuth2AdminControllerService);
+    private translationService = inject(GeboAITranslationService);
 
     // Auth-mode helpers driving the conditional credential UI.
     get authModeValue(): string { return this.formGroup.get('authMode')?.value; }
@@ -127,11 +132,13 @@ export class GeboAIA2AClientAdminComponent extends BaseEntityEditingComponent<A2
         super.ngOnInit();
         this.userAdminControllerService.getAllUsers().subscribe(u => this.users = u || []);
         this.userAdminControllerService.getAllGroups().subscribe(g => this.groups = g || []);
+        this.oauth2Configurations.load(this.oauth2AdminControllerService, this.translationService);
     }
 
     override onLoadedPersistentData(actualValue: A2ARemoteAgentConfig): void {
         this.skills = actualValue.skills || [];
         this.formGroup.patchValue({ skills: this.skills }, { emitEvent: false });
+        this.oauth2Configurations.align();
     }
 
     override onNewData(actualValue: A2ARemoteAgentConfig): void {
