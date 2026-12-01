@@ -16,18 +16,25 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.sun.net.httpserver.Headers;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 import ai.gebo.architecture.a2aclients.model.A2AAuthMode;
 import ai.gebo.architecture.a2aclients.model.A2ARemoteAgentConfig;
+import ai.gebo.model.GUserMessage;
+import ai.gebo.model.OperationStatus;
+import ai.gebo.secrets.model.GeboTokenContent;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.services.IGSecurityService;
@@ -35,13 +42,22 @@ import ai.gebo.security.services.impl.LocalJwtTokenProvider;
 import org.a2aproject.sdk.jsonrpc.common.json.JsonUtil;
 import org.a2aproject.sdk.jsonrpc.common.wrappers.SendMessageRequest;
 import org.a2aproject.sdk.jsonrpc.common.wrappers.SendMessageResponse;
+import org.a2aproject.sdk.jsonrpc.common.wrappers.SendStreamingMessageRequest;
+import org.a2aproject.sdk.jsonrpc.common.wrappers.SendStreamingMessageResponse;
+import org.a2aproject.sdk.spec.APIKeySecurityScheme;
 import org.a2aproject.sdk.spec.AgentCapabilities;
 import org.a2aproject.sdk.spec.AgentCard;
 import org.a2aproject.sdk.spec.AgentSkill;
+import org.a2aproject.sdk.spec.ClientCredentialsOAuthFlow;
 import org.a2aproject.sdk.spec.EventKind;
+import org.a2aproject.sdk.spec.HTTPAuthSecurityScheme;
 import org.a2aproject.sdk.spec.Message;
 import org.a2aproject.sdk.spec.MessageSendParams;
+import org.a2aproject.sdk.spec.OAuth2SecurityScheme;
+import org.a2aproject.sdk.spec.OAuthFlows;
 import org.a2aproject.sdk.spec.Part;
+import org.a2aproject.sdk.spec.SecurityRequirement;
+import org.a2aproject.sdk.spec.SecurityScheme;
 import org.a2aproject.sdk.spec.TextPart;
 
 /**
@@ -62,6 +78,15 @@ class A2AClientConnectorIntegrationTest {
 	private String baseUrl;
 	private String lastRequestBody;
 	private String lastAuthorization;
+	private Headers lastHeaders;
+	private String lastQuery;
+	private String cardAuthorization;
+	private int cardFetches;
+	private Headers fileHeaders;
+	private String fileQuery;
+	/** The security the served card declares, set by each test. */
+	private Map<String, SecurityScheme> cardSchemes = Map.of();
+	private List<SecurityRequirement> cardRequirements = List.of();
 
 	@BeforeEach
 	void startServer() throws IOException {
@@ -69,6 +94,8 @@ class A2AClientConnectorIntegrationTest {
 
 		server.createContext("/.well-known/agent-card.json", exchange -> {
 			try {
+				cardFetches++;
+				cardAuthorization = exchange.getRequestHeaders().getFirst("Authorization");
 				byte[] body = JsonUtil.toJson(buildCard()).getBytes(StandardCharsets.UTF_8);
 				respond(exchange, 200, "application/json", body);
 			} catch (Exception e) {
@@ -80,6 +107,19 @@ class A2AClientConnectorIntegrationTest {
 			try {
 				lastRequestBody = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
 				lastAuthorization = exchange.getRequestHeaders().getFirst("Authorization");
+				lastHeaders = exchange.getRequestHeaders();
+				lastQuery = exchange.getRequestURI().getRawQuery();
+				if (lastRequestBody.contains("\"SendStreamingMessage\"")) {
+					// message/stream: one SSE event carrying the reply
+					SendStreamingMessageRequest streaming = JsonUtil.fromJson(lastRequestBody,
+							SendStreamingMessageRequest.class);
+					Message reply = Message.builder().role(Message.Role.ROLE_AGENT)
+							.messageId(UUID.randomUUID().toString()).parts(new TextPart(AGENT_REPLY)).build();
+					String event = "data: " + JsonUtil.toJson(new SendStreamingMessageResponse(streaming.getId(), reply))
+							+ "\n\n";
+					respond(exchange, 200, "text/event-stream", event.getBytes(StandardCharsets.UTF_8));
+					return;
+				}
 				// Echo the inbound JSON-RPC id back on the response.
 				SendMessageRequest inbound = JsonUtil.fromJson(lastRequestBody, SendMessageRequest.class);
 				Message reply = Message.builder().role(Message.Role.ROLE_AGENT).messageId(UUID.randomUUID().toString())
@@ -92,8 +132,11 @@ class A2AClientConnectorIntegrationTest {
 			}
 		});
 
-		server.createContext("/files/chart.png", exchange -> respond(exchange, 200, "image/png; charset=binary",
-				new byte[] { 1, 2, 3, 4 }));
+		server.createContext("/files/chart.png", exchange -> {
+			fileHeaders = exchange.getRequestHeaders();
+			fileQuery = exchange.getRequestURI().getRawQuery();
+			respond(exchange, 200, "image/png; charset=binary", new byte[] { 1, 2, 3, 4 });
+		});
 
 		server.start();
 		baseUrl = "http://127.0.0.1:" + server.getAddress().getPort();
@@ -205,6 +248,199 @@ class A2AClientConnectorIntegrationTest {
 	}
 
 	// ---------------------------------------------------------------------
+	// where the API key goes, from the card
+	// ---------------------------------------------------------------------
+
+	private static final String KEY = "the-key";
+	private static final String KEY_SECRET = "agent-key-secret";
+
+	/** A card asking for its key in a header gets it there, in both static key modes, and nowhere else. */
+	@Test
+	void theKeyGoesInTheHeaderTheCardNames() throws Exception {
+		cardSchemes = Map.of("apiKey",
+				APIKeySecurityScheme.builder().location(APIKeySecurityScheme.Location.HEADER).name("X-API-Key").build());
+		cardRequirements = List.of(new SecurityRequirement(Map.of("apiKey", List.of())));
+		for (A2AAuthMode mode : List.of(A2AAuthMode.API_KEY, A2AAuthMode.STATIC_BEARER_TOKEN)) {
+			A2ARemoteAgentConfig config = keyConfig();
+			config.setAuthMode(mode);
+			keyConnector().sendMessage(config, "ping", null);
+			assertEquals(Set.of("header x-api-key: " + KEY), whereTheKeyIs(lastHeaders, lastQuery), mode.name());
+			// the card itself is read as before: the key as a bearer token
+			assertEquals("Bearer " + KEY, cardAuthorization, mode.name());
+		}
+	}
+
+	/** A card asking for its key in a query parameter gets it there on every call: send, stream, file. */
+	@Test
+	void theKeyGoesInTheQueryParameterTheCardNames() throws Exception {
+		cardSchemes = Map.of("k",
+				APIKeySecurityScheme.builder().location(APIKeySecurityScheme.Location.QUERY).name("api_key").build());
+		cardRequirements = List.of(new SecurityRequirement(Map.of("k", List.of())));
+		A2AClientConnector connector = keyConnector();
+
+		connector.sendMessage(keyConfig(), "ping", null);
+		assertEquals(Set.of("query api_key=" + KEY), whereTheKeyIs(lastHeaders, lastQuery));
+
+		lastHeaders = null;
+		lastQuery = null;
+		Message streamed = assertInstanceOf(Message.class,
+				connector.streamMessage(keyConfig(), "ping", null).blockLast());
+		assertEquals(AGENT_REPLY, firstText(streamed));
+		assertEquals(Set.of("query api_key=" + KEY), whereTheKeyIs(lastHeaders, lastQuery));
+
+		assertNotNull(connector.fetchLinkedFile(keyConfig(), baseUrl + "/files/chart.png?size=small"));
+		assertEquals(Set.of("query size=small&api_key=" + KEY), whereTheKeyIs(fileHeaders, fileQuery));
+	}
+
+	@Test
+	void theKeyGoesInTheCookieTheCardNames() throws Exception {
+		cardSchemes = Map.of("c",
+				APIKeySecurityScheme.builder().location(APIKeySecurityScheme.Location.COOKIE).name("gebo_key").build());
+		cardRequirements = List.of(new SecurityRequirement(Map.of("c", List.of())));
+		keyConnector().sendMessage(keyConfig(), "ping", null);
+		assertEquals(Set.of("header cookie: gebo_key=" + KEY), whereTheKeyIs(lastHeaders, lastQuery));
+	}
+
+	@Test
+	void anHttpBearerSchemeGetsTheKeyAsABearerToken() throws Exception {
+		cardSchemes = Map.of("bearer", HTTPAuthSecurityScheme.builder().scheme("Bearer").bearerFormat("JWT").build());
+		cardRequirements = List.of(new SecurityRequirement(Map.of("bearer", List.of())));
+		keyConnector().sendMessage(keyConfig(), "ping", null);
+		assertEquals(Set.of("header authorization: Bearer " + KEY), whereTheKeyIs(lastHeaders, lastQuery));
+	}
+
+	@Test
+	void aCardDeclaringNoSchemeGetsTheKeyAsABearerToken() throws Exception {
+		keyConnector().sendMessage(keyConfig(), "ping", null);
+		assertEquals(Set.of("header authorization: Bearer " + KEY), whereTheKeyIs(lastHeaders, lastQuery));
+		assertTrue(!A2AClientConnector.keyPlacement(buildCard()).unsatisfiable());
+	}
+
+	/** A card asking only for OAuth2 keeps today's bearer token, marked as a card the key cannot meet. */
+	@Test
+	void anOauth2OnlyCardKeepsTheBearerTokenAndIsFlagged() throws Exception {
+		cardSchemes = Map.of("oauth", oauth2Scheme());
+		cardRequirements = List.of(new SecurityRequirement(Map.of("oauth", List.of("read"))));
+		keyConnector().sendMessage(keyConfig(), "ping", null);
+		assertEquals(Set.of("header authorization: Bearer " + KEY), whereTheKeyIs(lastHeaders, lastQuery));
+		A2AClientConnector.KeyPlacement placement = A2AClientConnector.keyPlacement(buildCard());
+		assertTrue(placement.unsatisfiable());
+		assertTrue(placement.explanation().contains("oauth2 'oauth'"), placement.explanation());
+	}
+
+	/**
+	 * Of several requirements, the one made only of schemes a key meets wins, the one
+	 * with fewest schemes among those; with no requirement, the least exposed scheme.
+	 */
+	@Test
+	void ofSeveralRequirementsTheOneAKeyMeetsWins() throws Exception {
+		cardSchemes = Map.of("oauth", oauth2Scheme(), "hdr",
+				APIKeySecurityScheme.builder().location(APIKeySecurityScheme.Location.HEADER).name("X-API-Key").build(),
+				"q", APIKeySecurityScheme.builder().location(APIKeySecurityScheme.Location.QUERY).name("api_key").build());
+		cardRequirements = List.of(new SecurityRequirement(Map.of("oauth", List.of("read"), "hdr", List.of())),
+				new SecurityRequirement(Map.of("hdr", List.of(), "q", List.of())),
+				new SecurityRequirement(Map.of("q", List.of())));
+		keyConnector().sendMessage(keyConfig(), "ping", null);
+		assertEquals(Set.of("query api_key=" + KEY), whereTheKeyIs(lastHeaders, lastQuery));
+
+		// no requirement listed: each scheme is a way in, the header before the query parameter
+		cardRequirements = List.of();
+		A2AClientConnector.KeyPlacement placement = A2AClientConnector.keyPlacement(buildCard());
+		assertEquals(List.of(new A2AClientConnector.KeyPlace(A2AClientConnector.KeyLocation.HEADER, "X-API-Key")),
+				placement.places());
+	}
+
+	/** The placement is read with the endpoint: one card fetch for several calls, an endpoint override included. */
+	@Test
+	void theCardIsReadOnceForTheEndpointAndThePlacement() throws Exception {
+		cardSchemes = Map.of("apiKey",
+				APIKeySecurityScheme.builder().location(APIKeySecurityScheme.Location.HEADER).name("X-API-Key").build());
+		cardRequirements = List.of(new SecurityRequirement(Map.of("apiKey", List.of())));
+		A2AClientConnector connector = keyConnector();
+		connector.sendMessage(keyConfig(), "ping", null);
+		connector.sendMessage(keyConfig(), "ping again", null);
+		assertEquals(1, cardFetches);
+
+		A2AClientConnector overridden = keyConnector();
+		A2ARemoteAgentConfig config = keyConfig();
+		config.setRpcEndpoint("/");
+		cardFetches = 0;
+		overridden.sendMessage(config, "ping", null);
+		overridden.sendMessage(config, "ping again", null);
+		assertEquals(1, cardFetches);
+		assertEquals(Set.of("header x-api-key: " + KEY), whereTheKeyIs(lastHeaders, lastQuery));
+	}
+
+	/** The connection test says where the key will go, and warns when the card asks for what a key cannot give. */
+	@Test
+	void theConnectionTestSaysWhereTheKeyGoes() throws Exception {
+		cardSchemes = Map.of("apiKey",
+				APIKeySecurityScheme.builder().location(APIKeySecurityScheme.Location.HEADER).name("X-API-Key").build());
+		cardRequirements = List.of(new SecurityRequirement(Map.of("apiKey", List.of())));
+		A2AClientManagementServiceImpl service = new A2AClientManagementServiceImpl(null, null, keyConnector());
+		OperationStatus<A2ARemoteAgentConfig> status = service.testAndDiscovery(keyConfig());
+		GUserMessage where = message(status, "Where the API key is sent");
+		assertEquals(GUserMessage.MsgServerity.info, where.getSeverity());
+		assertEquals("The key is sent in header X-API-Key, as the agent card declares (security scheme 'apiKey').",
+				where.getDetail());
+
+		cardSchemes = Map.of("oauth", oauth2Scheme());
+		cardRequirements = List.of(new SecurityRequirement(Map.of("oauth", List.of("read"))));
+		status = service.testAndDiscovery(keyConfig());
+		GUserMessage warning = message(status, "API key not accepted by the agent card");
+		assertEquals(GUserMessage.MsgServerity.warn, warning.getSeverity());
+		assertEquals("The agent card asks for credentials an API key cannot give (oauth2 'oauth'): the key is sent"
+				+ " as Authorization: Bearer, and the agent may refuse it.", warning.getDetail());
+		assertTrue(!status.isHasErrorMessages());
+
+		// no key, no word about it
+		status = service.testAndDiscovery(config());
+		assertTrue(status.getMessages().stream().noneMatch(m -> m.getSummary().contains("API key")));
+	}
+
+	private A2AClientConnector keyConnector() throws Exception {
+		IGeboSecretsAccessService secrets = mock(IGeboSecretsAccessService.class);
+		GeboTokenContent token = new GeboTokenContent();
+		token.setToken(KEY);
+		when(secrets.getSecretContentById(KEY_SECRET)).thenReturn(token);
+		return new A2AClientConnector(secrets, null, null, null, null, null);
+	}
+
+	private A2ARemoteAgentConfig keyConfig() {
+		A2ARemoteAgentConfig config = config();
+		config.setAuthMode(A2AAuthMode.API_KEY);
+		config.setSecretCode(KEY_SECRET);
+		return config;
+	}
+
+	private static OAuth2SecurityScheme oauth2Scheme() {
+		return OAuth2SecurityScheme.builder().flows(new OAuthFlows(null,
+				new ClientCredentialsOAuthFlow(null, Map.of("read", "read"), "https://idp.example/token"), null))
+				.build();
+	}
+
+	/** Every place of a request the key shows in: its headers, by lower-case name, and its query. */
+	private static Set<String> whereTheKeyIs(Headers headers, String rawQuery) {
+		Set<String> places = new TreeSet<>();
+		if (headers != null) {
+			headers.forEach((name, values) -> values.forEach(value -> {
+				if (value.contains(KEY)) {
+					places.add("header " + name.toLowerCase(Locale.ROOT) + ": " + value);
+				}
+			}));
+		}
+		if (rawQuery != null && rawQuery.contains(KEY)) {
+			places.add("query " + rawQuery);
+		}
+		return places;
+	}
+
+	private static GUserMessage message(OperationStatus<?> status, String summary) {
+		return status.getMessages().stream().filter(m -> summary.equals(m.getSummary())).findFirst()
+				.orElseThrow(() -> new AssertionError("no message '" + summary + "' in " + status.getMessages()));
+	}
+
+	// ---------------------------------------------------------------------
 
 	private A2ARemoteAgentConfig config() {
 		A2ARemoteAgentConfig config = new A2ARemoteAgentConfig();
@@ -225,7 +461,7 @@ class A2AClientConnectorIntegrationTest {
 				.capabilities(AgentCapabilities.builder().streaming(true).pushNotifications(false)
 						.extendedAgentCard(false).extensions(List.of()).build())
 				.defaultInputModes(List.of("text/plain")).defaultOutputModes(List.of("text/plain"))
-				.skills(List.of(skill)).securitySchemes(Map.of()).securityRequirements(List.of())
+				.skills(List.of(skill)).securitySchemes(cardSchemes).securityRequirements(cardRequirements)
 				.supportedInterfaces(List.of()).signatures(List.of()).additionalInterfaces(List.of()).build();
 	}
 
