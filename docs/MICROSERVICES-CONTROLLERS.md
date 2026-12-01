@@ -6,6 +6,19 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 1 December 2026, `heimdall` only, for the OAuth2 configuration dropdown of the
+MCP server and remote A2A agent forms. The service was built with `swagger-on` and run alone as
+a Java process; its section and its row of the summary were written by the generator from its
+live spec, every other section is as it was.
+
+- **`heimdall`: still 21 controllers, 68 → 69 endpoints.** One operation is new:
+  `OAuth2AdminController.getOauth2Configurations`, every OAuth2 configuration of both
+  purposes, which the client-credentials grant of those two forms can use.
+
+The two heimdall clients (`heimdall.gebo.ai.java.client`, `heimdall.gebo.ai.angular.client`)
+were regenerated in the same pass: they carry the operation and its model
+`Oauth2ConfigurationInfo`.
+
 Regenerated on 30 November 2026, `brain` only, on develop after #454 (web search
 connection checks), #457 and #458. The service was built with `swagger-on` and run alone as a
 Java process; its section and its row of the summary were written by the generator from its
@@ -136,7 +149,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | integration.gebo.ai | 13015 | `/integration` | 8 | 20 |
 | fulltextor.gebo.ai | 13016 | `/fulltextor` | 2 | 4 |
 | eureka.gebo.ai | 13017 | `—` | 0 | 0 |
-| heimdall.gebo.ai | 13018 | `/heimdall` | 21 | 68 |
+| heimdall.gebo.ai | 13018 | `/heimdall` | 21 | 69 |
 | tyr.gebo.ai | 13019 | `/tyr` | 10 | 20 |
 | webdav.gebo.ai | 13020 | `/webdav` | 8 | 29 |
 | redmine.gebo.ai | 13021 | `/redmine` | 9 | 46 |
@@ -1972,7 +1985,7 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 
 ## heimdall.gebo.ai — port 13018 (`heimdall-gebo-ai`) — context-path `/heimdall`
 
-21 controller(s), 68 endpoint(s):
+21 controller(s), 69 endpoint(s):
 
 
 ### `auth-controller`
@@ -2038,6 +2051,7 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 |---|---|---|
 | DELETE | `/heimdall/api/admin/OAuth2AdminController/deleteOauth2ProviderRegistration` | deleteOauth2ProviderRegistration |
 | GET | `/heimdall/api/admin/OAuth2AdminController/findOauth2ProviderRegistrationByRegistrationId` | findOauth2ProviderRegistrationByRegistrationId |
+| GET | `/heimdall/api/admin/OAuth2AdminController/getOauth2Configurations` | getOauth2Configurations |
 | GET | `/heimdall/api/admin/OAuth2AdminController/getOauth2LoginConfigurations` | getOauth2LoginConfigurations |
 | GET | `/heimdall/api/admin/OAuth2AdminController/getProviders` | getProviders |
 | POST | `/heimdall/api/admin/OAuth2AdminController/insertOauth2ProviderRegistration` | insertOauth2ProviderRegistration |

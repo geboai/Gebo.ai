@@ -3,6 +3,7 @@ package ai.gebo.monolithic.api.client.api;
 import ai.gebo.monolithic.api.client.invoker.ApiClient;
 
 import ai.gebo.monolithic.api.client.model.AuthProviderDto;
+import ai.gebo.monolithic.api.client.model.Oauth2ConfigurationInfo;
 import ai.gebo.monolithic.api.client.model.Oauth2LoginConfigurationInfo;
 import ai.gebo.monolithic.api.client.model.Oauth2ProviderModifiableData;
 
@@ -24,7 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-01T08:01:15.873172649+01:00[Europe/Rome]")
 
 public class OAuth2AdminControllerApi {
     private ApiClient apiClient;
@@ -130,6 +131,44 @@ public class OAuth2AdminControllerApi {
         String[] authNames = new String[] {  };
 
         ParameterizedTypeReference<Oauth2ProviderModifiableData> returnType = new ParameterizedTypeReference<Oauth2ProviderModifiableData>() {};
+        return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
+    }
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @return List&lt;Oauth2ConfigurationInfo&gt;
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public List<Oauth2ConfigurationInfo> getOauth2Configurations() throws RestClientException {
+        return getOauth2ConfigurationsWithHttpInfo().getBody();
+    }
+
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @return ResponseEntity&lt;List&lt;Oauth2ConfigurationInfo&gt;&gt;
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ResponseEntity<List<Oauth2ConfigurationInfo>> getOauth2ConfigurationsWithHttpInfo() throws RestClientException {
+        Object postBody = null;
+        String localVarPath = UriComponentsBuilder.fromPath("/api/admin/OAuth2AdminController/getOauth2Configurations").build().toUriString();
+        
+        final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+        final HttpHeaders headerParams = new HttpHeaders();
+        final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+
+        final String[] accepts = { 
+            "application/json"
+         };
+        final List<MediaType> accept = apiClient.selectHeaderAccept(accepts);
+        final String[] contentTypes = {  };
+        final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
+
+        String[] authNames = new String[] {  };
+
+        ParameterizedTypeReference<List<Oauth2ConfigurationInfo>> returnType = new ParameterizedTypeReference<List<Oauth2ConfigurationInfo>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
