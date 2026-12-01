@@ -9,6 +9,8 @@
 
 package ai.gebo.redmine.handler;
 
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 
 /**
@@ -17,6 +19,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * header) or a username and password (USERNAME_PASSWORD secret, sent as basic
  * authentication). The REST web service must be enabled in Redmine.
  */
+@Document
 public class GRedmineSystem extends GContentManagementSystem {
 	/** Code of the secret holding the credentials, never the credentials. */
 	private String secretCode = null;

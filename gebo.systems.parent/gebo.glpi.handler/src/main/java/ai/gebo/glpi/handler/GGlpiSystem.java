@@ -9,6 +9,8 @@
 
 package ai.gebo.glpi.handler;
 
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
@@ -27,6 +29,7 @@ import lombok.EqualsAndHashCode;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
+@Document
 public class GGlpiSystem extends GContentManagementSystem {
 	/**
 	 * Secret (OAUTH2_STANDARD) holding the client id and the client secret of the

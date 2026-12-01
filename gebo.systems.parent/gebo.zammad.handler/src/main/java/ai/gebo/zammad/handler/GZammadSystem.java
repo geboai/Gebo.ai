@@ -9,6 +9,8 @@
 
 package ai.gebo.zammad.handler;
 
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 
 /**
@@ -17,6 +19,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * TOKEN secret (an access token, sent as {@code Authorization: Token
  * token=...}) or a USERNAME_PASSWORD secret (basic authentication).
  */
+@Document
 public class GZammadSystem extends GContentManagementSystem {
 	/** Code of the secret holding the credentials, never the credentials. */
 	private String secretCode = null;
