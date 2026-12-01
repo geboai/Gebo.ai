@@ -87,6 +87,8 @@ class A2AClientConnectorIntegrationTest {
 	/** The security the served card declares, set by each test. */
 	private Map<String, SecurityScheme> cardSchemes = Map.of();
 	private List<SecurityRequirement> cardRequirements = List.of();
+	/** The input types the served card and its skill declare, set by a test. */
+	private List<String> cardInputModes = List.of("text/plain");
 
 	@BeforeEach
 	void startServer() throws IOException {
@@ -398,6 +400,76 @@ class A2AClientConnectorIntegrationTest {
 		assertTrue(status.getMessages().stream().noneMatch(m -> m.getSummary().contains("API key")));
 	}
 
+	/**
+	 * The calls hold what the card said; a refresh reads the card once and the very
+	 * next calls use what it says now: the key's place and the input types.
+	 */
+	@Test
+	void aRefreshMakesTheCallsUseTheChangedCard() throws Exception {
+		cardSchemes = Map.of("apiKey",
+				APIKeySecurityScheme.builder().location(APIKeySecurityScheme.Location.HEADER).name("X-API-Key").build());
+		cardRequirements = List.of(new SecurityRequirement(Map.of("apiKey", List.of())));
+		A2AClientConnector connector = keyConnector();
+		connector.sendMessage(keyConfig(), "ping", null);
+		assertEquals(Set.of("header x-api-key: " + KEY), whereTheKeyIs(lastHeaders, lastQuery));
+		assertEquals(Set.of("text/plain"), connector.acceptedInputModes(keyConfig()));
+		assertEquals(2, cardFetches);
+
+		// the remote changes its card: the calls still hold the old one
+		cardSchemes = Map.of("k",
+				APIKeySecurityScheme.builder().location(APIKeySecurityScheme.Location.QUERY).name("api_key").build());
+		cardRequirements = List.of(new SecurityRequirement(Map.of("k", List.of())));
+		cardInputModes = List.of("text/plain", "image/png");
+		connector.sendMessage(keyConfig(), "ping", null);
+		assertEquals(Set.of("header x-api-key: " + KEY), whereTheKeyIs(lastHeaders, lastQuery));
+		assertEquals(Set.of("text/plain"), connector.acceptedInputModes(keyConfig()));
+		assertEquals(2, cardFetches);
+
+		A2AClientConnector.RefreshedCard refreshed = connector.refreshAgentCard(keyConfig());
+		assertEquals(3, cardFetches);
+		assertEquals(baseUrl, refreshed.endpoint());
+		assertEquals(Set.of("text/plain", "image/png"), refreshed.inputModes());
+		assertEquals(List.of(new A2AClientConnector.KeyPlace(A2AClientConnector.KeyLocation.QUERY, "api_key")),
+				refreshed.placement().places());
+
+		connector.sendMessage(keyConfig(), "ping", null);
+		assertEquals(Set.of("query api_key=" + KEY), whereTheKeyIs(lastHeaders, lastQuery));
+		assertEquals(Set.of("text/plain", "image/png"), connector.acceptedInputModes(keyConfig()));
+		assertEquals(3, cardFetches);
+	}
+
+	/** The refresh says what the calls now take from the card, and fails plainly when the card cannot be read. */
+	@Test
+	void theRefreshSaysWhatTheCallsNowUse() throws Exception {
+		cardSchemes = Map.of("apiKey",
+				APIKeySecurityScheme.builder().location(APIKeySecurityScheme.Location.HEADER).name("X-API-Key").build());
+		cardRequirements = List.of(new SecurityRequirement(Map.of("apiKey", List.of())));
+		A2AClientManagementServiceImpl service = new A2AClientManagementServiceImpl(null, null, keyConnector());
+		OperationStatus<A2ARemoteAgentConfig> status = service.refreshAgentCard(keyConfig());
+		assertTrue(!status.isHasErrorMessages());
+		GUserMessage refreshed = message(status, "Agent card refreshed");
+		assertEquals(GUserMessage.MsgServerity.success, refreshed.getSeverity());
+		assertEquals("The calls now use the card of '" + AGENT_NAME + "' as just read: 1 skill(s) (first discovery)",
+				refreshed.getDetail());
+		assertEquals(baseUrl, message(status, "Where the calls go").getDetail());
+		assertEquals("The key is sent in header X-API-Key, as the agent card declares (security scheme 'apiKey').",
+				message(status, "Where the API key is sent").getDetail());
+		assertEquals("text/plain", message(status, "Input types the agent declares").getDetail());
+		assertEquals(List.of(SKILL_ID), status.getResult().getSkills().stream().map(s -> s.getId()).toList());
+
+		// no key, no word about it; no input type declared, said so
+		cardInputModes = List.of();
+		status = service.refreshAgentCard(config());
+		assertTrue(status.getMessages().stream().noneMatch(m -> m.getSummary().contains("API key")));
+		assertEquals("None: no file is sent to this agent", message(status, "Input types the agent declares").getDetail());
+
+		A2ARemoteAgentConfig unreachable = config();
+		unreachable.setAgentCardUrl("http://127.0.0.1:1/.well-known/agent-card.json");
+		status = service.refreshAgentCard(unreachable);
+		assertTrue(status.isHasErrorMessages());
+		assertEquals(GUserMessage.MsgServerity.error, message(status, "Cannot read the agent card").getSeverity());
+	}
+
 	private A2AClientConnector keyConnector() throws Exception {
 		IGeboSecretsAccessService secrets = mock(IGeboSecretsAccessService.class);
 		GeboTokenContent token = new GeboTokenContent();
@@ -454,13 +526,13 @@ class A2AClientConnectorIntegrationTest {
 
 	private AgentCard buildCard() {
 		AgentSkill skill = AgentSkill.builder().id(SKILL_ID).name("Echo").description("Echoes the input")
-				.tags(List.of("test")).examples(List.of()).inputModes(List.of("text/plain"))
+				.tags(List.of("test")).examples(List.of()).inputModes(cardInputModes)
 				.outputModes(List.of("text/plain")).securityRequirements(List.of()).build();
 		return AgentCard.builder().name(AGENT_NAME).description("A mock agent for tests").version("1.0.0")
 				.url(baseUrl).preferredTransport("JSONRPC")
 				.capabilities(AgentCapabilities.builder().streaming(true).pushNotifications(false)
 						.extendedAgentCard(false).extensions(List.of()).build())
-				.defaultInputModes(List.of("text/plain")).defaultOutputModes(List.of("text/plain"))
+				.defaultInputModes(cardInputModes).defaultOutputModes(List.of("text/plain"))
 				.skills(List.of(skill)).securitySchemes(cardSchemes).securityRequirements(cardRequirements)
 				.supportedInterfaces(List.of()).signatures(List.of()).additionalInterfaces(List.of()).build();
 	}

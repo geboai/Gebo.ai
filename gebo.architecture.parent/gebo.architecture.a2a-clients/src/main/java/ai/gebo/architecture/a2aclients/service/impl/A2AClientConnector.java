@@ -162,27 +162,32 @@ public class A2AClientConnector {
 		if (cached != null && cached.expiresAt > now) {
 			return cached.modes;
 		}
-		final java.util.Set<String> modes = new java.util.LinkedHashSet<>();
+		final java.util.Set<String> modes;
 		try {
-			final AgentCard card = fetchAgentCard(config);
-			if (card.defaultInputModes() != null) {
-				card.defaultInputModes().forEach(mode -> addMode(modes, mode));
-			}
-			if (card.skills() != null) {
-				card.skills().forEach(skill -> {
-					if (skill != null && skill.inputModes() != null) {
-						skill.inputModes().forEach(mode -> addMode(modes, mode));
-					}
-				});
-			}
+			modes = inputModesOf(fetchAgentCard(config));
 		} catch (Exception e) {
 			LOGGER.warn("The card of remote A2A agent " + config.getExportingPrefix()
 					+ " cannot be read to know the files it takes: " + e.getMessage());
 			return java.util.Set.of();
 		}
-		inputModesCache.put(config.getAgentCardUrl(),
-				new CachedModes(java.util.Collections.unmodifiableSet(modes), now + ENDPOINT_CACHE_TTL.toMillis()));
+		inputModesCache.put(config.getAgentCardUrl(), new CachedModes(modes, now + ENDPOINT_CACHE_TTL.toMillis()));
 		return modes;
+	}
+
+	/** The card's default input modes and those of its skills, lower case. */
+	private static java.util.Set<String> inputModesOf(AgentCard card) {
+		final java.util.Set<String> modes = new java.util.LinkedHashSet<>();
+		if (card.defaultInputModes() != null) {
+			card.defaultInputModes().forEach(mode -> addMode(modes, mode));
+		}
+		if (card.skills() != null) {
+			card.skills().forEach(skill -> {
+				if (skill != null && skill.inputModes() != null) {
+					skill.inputModes().forEach(mode -> addMode(modes, mode));
+				}
+			});
+		}
+		return java.util.Collections.unmodifiableSet(modes);
 	}
 
 	private static void addMode(java.util.Set<String> modes, String mode) {
@@ -433,15 +438,45 @@ public class A2AClientConnector {
 		if (cached != null && cached.expiresAt > now) {
 			return cached;
 		}
-		AgentCard card = fetchAgentCard(config);
+		CachedEndpoint fresh = factsOf(config, fetchAgentCard(config), now + ENDPOINT_CACHE_TTL.toMillis());
+		endpointCache.put(key, fresh);
+		return fresh;
+	}
+
+	/** The endpoint and the key placement a card gives, held until {@code expiresAt}. */
+	private CachedEndpoint factsOf(A2ARemoteAgentConfig config, AgentCard card, long expiresAt) {
 		String resolved = jsonRpcEndpointFromCard(card, originOf(config.getAgentCardUrl()));
 		KeyPlacement placement = keyPlacement(card);
 		if (placement.unsatisfiable()) {
 			LOGGER.warn("Remote A2A agent " + config.getExportingPrefix() + ": " + placement.explanation());
 		}
-		CachedEndpoint fresh = new CachedEndpoint(resolved, placement, now + ENDPOINT_CACHE_TTL.toMillis());
-		endpointCache.put(key, fresh);
-		return fresh;
+		return new CachedEndpoint(resolved, placement, expiresAt);
+	}
+
+	/** What the calls take from a remote Agent Card, as read again by {@link #refreshAgentCard}. */
+	public record RefreshedCard(AgentCard card, String endpoint, KeyPlacement placement,
+			java.util.Set<String> inputModes) {
+	}
+
+	/**
+	 * Reads the remote Agent Card again and makes the calls use it at once, instead of
+	 * the card held for up to {@link #ENDPOINT_CACHE_TTL}: what was held for its card URL
+	 * is dropped, and the endpoint, the key placement and the accepted input modes are
+	 * taken from this one fetch. The endpoint answered is the one the calls use, the
+	 * configured JSON-RPC endpoint when set. Only this instance's calls are affected.
+	 *
+	 * @throws Exception if the card cannot be fetched or parsed: nothing is then held,
+	 *                   and the next call reads the card itself
+	 */
+	public RefreshedCard refreshAgentCard(A2ARemoteAgentConfig config) throws Exception {
+		invalidateEndpointCache(config);
+		AgentCard card = fetchAgentCard(config);
+		long expiresAt = System.currentTimeMillis() + ENDPOINT_CACHE_TTL.toMillis();
+		CachedEndpoint facts = factsOf(config, card, expiresAt);
+		java.util.Set<String> modes = inputModesOf(card);
+		endpointCache.put(config.getAgentCardUrl(), facts);
+		inputModesCache.put(config.getAgentCardUrl(), new CachedModes(modes, expiresAt));
+		return new RefreshedCard(card, resolveRpcEndpointUrl(config), facts.placement, modes);
 	}
 
 	/**
