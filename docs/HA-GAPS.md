@@ -185,3 +185,26 @@ brings them back. With one instance two sessions never overlap.
   the end of the reading rather than of the whole workflow, and with an expiry renewed while the
   reading runs so that an instance that stopped does not hold it.
 - `isJobRunning` answering from that claim whatever the deployment.
+
+## 4. Remote A2A agents: the card the calls hold
+
+**Where:** Gebo.ai, Maven module `gebo.architecture.parent/gebo.architecture.a2a-clients`,
+`A2AClientConnector` (`endpointCache`, `inputModesCache`, `refreshAgentCard`), reached through
+`A2AClientConfigController.refreshAgentCard`. Workflow step: the calls to a remote A2A agent of a
+network of agents, in the monolith and in brain, the only service that mounts remote agents.
+
+**What happens with several instances:** each instance holds what the remote Agent Card says (the
+JSON-RPC endpoint, where an API key goes, the input types) for up to ten minutes after it read it.
+"Refresh agent card" on the remote agent form drops that and reads the card again only on the
+instance that serves the request; the other instances keep what they hold until it expires.
+
+**What it costs as things are:** after a remote agent changes its card, the calls served by the
+other instances can keep the old endpoint or put the key in the old place, and fail, for up to ten
+minutes after a refresh.
+
+**What the code already has:** the hold is keyed by the card URL and already expires on its own;
+dropping it for one card is `invalidateEndpointCache`.
+
+**What a refactoring needs:** the refresh reaching every instance (a message to all the instances
+of the service, or a version of the card kept in MongoDB that the calls compare before using what
+they hold).
