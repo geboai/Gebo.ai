@@ -217,6 +217,27 @@ export class GeboAIA2AClientAdminComponent extends BaseEntityEditingComponent<A2
         });
     }
 
+    /**
+     * Reads the remote Agent Card again: the calls use it at once instead of the one they hold,
+     * and its skills are reconciled as by the test. The backend says what the calls now use.
+     */
+    public refreshAgentCard(): void {
+        const config: A2ARemoteAgentConfig = { ...this.entity, ...this.formGroup.value };
+        this.loadingRelatedBackend = true;
+        this.service.refreshAgentCardA2AClientConfig(config).subscribe({
+            next: (status) => {
+                this.updateLastOperationStatus(status);
+                if (status && status.hasErrorMessages !== true && status.result) {
+                    this.skills = status.result.skills || [];
+                    this.formGroup.patchValue({ skills: this.skills });
+                    this.formGroup.markAsDirty();
+                }
+            },
+            error: () => { this.loadingRelatedBackend = false; },
+            complete: () => { this.loadingRelatedBackend = false; }
+        });
+    }
+
     override findByCode(code: string): Observable<A2ARemoteAgentConfig | null> {
         return this.service.findByCodeA2AClientConfig(code).pipe(map(r => r.result || null));
     }

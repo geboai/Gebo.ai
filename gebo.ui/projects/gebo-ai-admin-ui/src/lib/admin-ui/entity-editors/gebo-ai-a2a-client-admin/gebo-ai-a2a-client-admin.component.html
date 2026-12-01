@@ -121,9 +121,13 @@
 
                     <div class="grid">
                         <div class="col-12">
-                            <p-button id="DiscoverBtn" gebo-ai-label icon="pi pi-search" [outlined]="true"
+                            <!-- a new agent is tested; a saved one has its card read again, which the calls then use -->
+                            <p-button *ngIf="!formGroup.get('code')?.value" id="DiscoverBtn" gebo-ai-label icon="pi pi-search" [outlined]="true"
                                 label="Test connectivity &amp; discover skills" styleClass="w-full"
                                 (onClick)="testAndDiscoveryConnection()" [disabled]="readonly"></p-button>
+                            <p-button *ngIf="formGroup.get('code')?.value" id="RefreshCardBtn" gebo-ai-label icon="pi pi-refresh" [outlined]="true"
+                                label="Refresh agent card" styleClass="w-full"
+                                (onClick)="refreshAgentCard()" [disabled]="readonly"></p-button>
                         </div>
                     </div>
                 </p-tabpanel>

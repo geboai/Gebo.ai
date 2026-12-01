@@ -6300,6 +6300,7 @@
       "CancelBtn": { "label": "Cancel" },
       "DeleteBtn": { "label": "Delete" },
       "DiscoverBtn": { "label": "Test connectivity & discover skills" },
+      "RefreshCardBtn": { "label": "Refresh agent card" },
       "MainPanel": { "label": "Editing A2A Remote Agent" },
       "GeneralSettingsTab": { "label": "General settings" },
       "SecurityAccessSettingsTab": { "label": "Security access settings" },
