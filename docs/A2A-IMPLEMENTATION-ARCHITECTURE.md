@@ -192,7 +192,13 @@ them.
   wins (absolute, or resolved against the card URL's origin); otherwise the endpoint is taken from
   the fetched card (`jsonRpcEndpointFromCard`: preferred-transport `url`, else a JSONRPC entry in
   supported/additional interfaces, else the card `url`, else the origin). Resolved values are
-  cached per `agentCardUrl` with a 10-minute TTL.
+  cached per `agentCardUrl` with a 10-minute TTL, as are the input types the card declares.
+- **Card refresh** — `refreshAgentCard(config)` (`POST api/admin/A2AClientConfigController/refreshAgentCard`,
+  the "Refresh agent card" button of a saved remote agent) drops what is cached for the card URL,
+  reads the card once and refills the endpoint, the key placement and the input types from that
+  fetch, so the calls use the current card at once; it reconciles the skills as `testAndDiscovery`
+  does and says what the calls now use. It reaches only the instance that serves it
+  (`docs/HA-GAPS.md`, entry 4).
 
 ### 5.5 Import sequence
 
