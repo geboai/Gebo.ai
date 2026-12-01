@@ -61,8 +61,8 @@
                         <div class="col-4">
                             <gebo-ai-field id="enabled" label="Enabled"
                                 help="When enabled, the endpoint is published and callable.">
-                                <p-toggleswitch id="enabled" formControlName="enabled" gebo-ai-field-element
-                                    [disabled]="readonly"></p-toggleswitch>
+                                <p-checkbox id="enabled" formControlName="enabled" [binary]="true" [trueValue]="true"
+                                    [falseValue]="false" gebo-ai-field-element [disabled]="readonly"></p-checkbox>
                             </gebo-ai-field>
                         </div>
                         <div class="col-12">
