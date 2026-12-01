@@ -30,7 +30,7 @@ import java.util.Map;
  * MCPClientConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-01T12:47:16.976706731+01:00[Europe/Rome]")
 
 public class MCPClientConfig {
   @JsonProperty("code")
@@ -62,6 +62,9 @@ public class MCPClientConfig {
 
   @JsonProperty("secretCode")
   private String secretCode = null;
+
+  @JsonProperty("apiKeyHeaderName")
+  private String apiKeyHeaderName = null;
 
   @JsonProperty("oauth2AuthenticatorCode")
   private String oauth2AuthenticatorCode = null;
@@ -354,6 +357,24 @@ public class MCPClientConfig {
 
   public void setSecretCode(String secretCode) {
     this.secretCode = secretCode;
+  }
+
+  public MCPClientConfig apiKeyHeaderName(String apiKeyHeaderName) {
+    this.apiKeyHeaderName = apiKeyHeaderName;
+    return this;
+  }
+
+   /**
+   * Get apiKeyHeaderName
+   * @return apiKeyHeaderName
+  **/
+  @Schema(description = "")
+  public String getApiKeyHeaderName() {
+    return apiKeyHeaderName;
+  }
+
+  public void setApiKeyHeaderName(String apiKeyHeaderName) {
+    this.apiKeyHeaderName = apiKeyHeaderName;
   }
 
   public MCPClientConfig oauth2AuthenticatorCode(String oauth2AuthenticatorCode) {
@@ -711,6 +732,7 @@ public class MCPClientConfig {
         Objects.equals(this.mcpEndpoint, mcPClientConfig.mcpEndpoint) &&
         Objects.equals(this.sseEndpoint, mcPClientConfig.sseEndpoint) &&
         Objects.equals(this.secretCode, mcPClientConfig.secretCode) &&
+        Objects.equals(this.apiKeyHeaderName, mcPClientConfig.apiKeyHeaderName) &&
         Objects.equals(this.oauth2AuthenticatorCode, mcPClientConfig.oauth2AuthenticatorCode) &&
         Objects.equals(this.stdioCommand, mcPClientConfig.stdioCommand) &&
         Objects.equals(this.stdioArgs, mcPClientConfig.stdioArgs) &&
@@ -730,7 +752,7 @@ public class MCPClientConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, baseUrl, mcpEndpoint, sseEndpoint, secretCode, oauth2AuthenticatorCode, stdioCommand, stdioArgs, stdioEnvironment, requestTimeoutSeconds, transportType, authMode, exportingPrefix, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, tools, resources, prompts);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, baseUrl, mcpEndpoint, sseEndpoint, secretCode, apiKeyHeaderName, oauth2AuthenticatorCode, stdioCommand, stdioArgs, stdioEnvironment, requestTimeoutSeconds, transportType, authMode, exportingPrefix, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, tools, resources, prompts);
   }
 
 
@@ -749,6 +771,7 @@ public class MCPClientConfig {
     sb.append("    mcpEndpoint: ").append(toIndentedString(mcpEndpoint)).append("\n");
     sb.append("    sseEndpoint: ").append(toIndentedString(sseEndpoint)).append("\n");
     sb.append("    secretCode: ").append(toIndentedString(secretCode)).append("\n");
+    sb.append("    apiKeyHeaderName: ").append(toIndentedString(apiKeyHeaderName)).append("\n");
     sb.append("    oauth2AuthenticatorCode: ").append(toIndentedString(oauth2AuthenticatorCode)).append("\n");
     sb.append("    stdioCommand: ").append(toIndentedString(stdioCommand)).append("\n");
     sb.append("    stdioArgs: ").append(toIndentedString(stdioArgs)).append("\n");
