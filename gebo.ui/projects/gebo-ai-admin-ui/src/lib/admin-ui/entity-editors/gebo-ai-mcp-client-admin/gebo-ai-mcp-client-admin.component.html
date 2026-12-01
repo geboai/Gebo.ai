@@ -166,12 +166,12 @@
                         <!-- Connectivity Test Buttons -->
                         <div class="col-12 flex justify-content-end mt-3 gap-2">
                             <p-button *ngIf="mode === 'NEW' || !formGroup.get('code')?.value"
-                                label="Check MCP Server connectivity" (onClick)="testAndDiscoveryConnection()"
+                                id="CheckConnectivityBtn" gebo-ai-label label="Check MCP Server connectivity" (onClick)="testAndDiscoveryConnection()"
                                 [disabled]="loading || formGroup.get('description')?.invalid || (formGroup.get('transportType')?.value === 'STDIO' && formGroup.get('stdioCommand')?.invalid) || ((formGroup.get('transportType')?.value === 'SSE_LEGACY' || formGroup.get('transportType')?.value === 'STREAMABLE_HTTP') && formGroup.get('baseUrl')?.invalid)"
                                 icon="pi pi-check-circle" [outlined]="true"></p-button>
 
                             <p-button *ngIf="mode === 'EDIT' && formGroup.get('code')?.value"
-                                label="Refresh MCP Server exports" (onClick)="testAndDiscoveryConnection()"
+                                id="RefreshExportsBtn" gebo-ai-label label="Refresh MCP Server exports" (onClick)="testAndDiscoveryConnection()"
                                 [disabled]="loading" icon="pi pi-refresh" [outlined]="true"></p-button>
                         </div>
                     </div>
@@ -214,14 +214,14 @@
                                         </td>
                                         <td>
                                             <span *ngIf="item.deletedOnMCPServer"
-                                                class="text-red-500 font-semibold">Deleted on Server</span>
+                                                id="DeletedOnServerText" gebo-ai-text class="text-red-500 font-semibold">Deleted on Server</span>
                                             <span *ngIf="item.addedOnMCPServer"
-                                                class="text-green-500 font-semibold">Added on Server</span>
+                                                id="AddedOnServerText" gebo-ai-text class="text-green-500 font-semibold">Added on Server</span>
                                             <span
-                                                *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer">Synchronized</span>
+                                                *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer" id="SynchronizedText" gebo-ai-text>Synchronized</span>
                                         </td>
                                         <td>
-                                            <p-button label="Edit Permissions" icon="pi pi-shield" [outlined]="true"
+                                            <p-button id="EditPermissionsBtn" gebo-ai-label label="Edit Permissions" icon="pi pi-shield" [outlined]="true"
                                                 (onClick)="editItemPermissions('tool', i, item)"
                                                 [disabled]="readonly"></p-button>
                                         </td>
@@ -259,14 +259,14 @@
                                         </td>
                                         <td>
                                             <span *ngIf="item.deletedOnMCPServer"
-                                                class="text-red-500 font-semibold">Deleted on Server</span>
+                                                id="DeletedOnServerText" gebo-ai-text class="text-red-500 font-semibold">Deleted on Server</span>
                                             <span *ngIf="item.addedOnMCPServer"
-                                                class="text-green-500 font-semibold">Added on Server</span>
+                                                id="AddedOnServerText" gebo-ai-text class="text-green-500 font-semibold">Added on Server</span>
                                             <span
-                                                *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer">Synchronized</span>
+                                                *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer" id="SynchronizedText" gebo-ai-text>Synchronized</span>
                                         </td>
                                         <td>
-                                            <p-button label="Edit Permissions" icon="pi pi-shield" [outlined]="true"
+                                            <p-button id="EditPermissionsBtn" gebo-ai-label label="Edit Permissions" icon="pi pi-shield" [outlined]="true"
                                                 (onClick)="editItemPermissions('resource', i, item)"
                                                 [disabled]="readonly"></p-button>
                                         </td>
@@ -301,14 +301,14 @@
                                         </td>
                                         <td>
                                             <span *ngIf="item.deletedOnMCPServer"
-                                                class="text-red-500 font-semibold">Deleted on Server</span>
+                                                id="DeletedOnServerText" gebo-ai-text class="text-red-500 font-semibold">Deleted on Server</span>
                                             <span *ngIf="item.addedOnMCPServer"
-                                                class="text-green-500 font-semibold">Added on Server</span>
+                                                id="AddedOnServerText" gebo-ai-text class="text-green-500 font-semibold">Added on Server</span>
                                             <span
-                                                *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer">Synchronized</span>
+                                                *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer" id="SynchronizedText" gebo-ai-text>Synchronized</span>
                                         </td>
                                         <td>
-                                            <p-button label="Edit Permissions" icon="pi pi-shield" [outlined]="true"
+                                            <p-button id="EditPermissionsBtn" gebo-ai-label label="Edit Permissions" icon="pi pi-shield" [outlined]="true"
                                                 (onClick)="editItemPermissions('prompt', i, item)"
                                                 [disabled]="readonly"></p-button>
                                         </td>
@@ -333,20 +333,20 @@
         <div class="col-12 flex align-items-center gap-2">
             <p-checkbox [(ngModel)]="editingItemPermissions.accessibleToAll" [binary]="true" id="itemAccessibleToAll"
                 inputId="itemAccessibleToAllInput"></p-checkbox>
-            <label for="itemAccessibleToAllInput">Accessible to everyone</label>
+            <label for="itemAccessibleToAllInput" id="AccessibleToEveryoneLabel" gebo-ai-text>Accessible to everyone</label>
         </div>
 
         <div class="col-12">
-            <label for="itemAccessibleGroups" class="font-semibold mb-1 block text-sm">Allowed Groups</label>
-            <p-multiSelect id="itemAccessibleGroups" [(ngModel)]="editingItemPermissions.accessibleGroups"
+            <label for="itemAccessibleGroups" id="AllowedGroupsLabel" gebo-ai-text class="font-semibold mb-1 block text-sm">Allowed Groups</label>
+            <p-multiSelect id="itemAccessibleGroups" gebo-ai-label [(ngModel)]="editingItemPermissions.accessibleGroups"
                 [options]="groups" optionLabel="description" optionValue="code"
                 [disabled]="editingItemPermissions.accessibleToAll === true" placeholder="Select groups"
                 display="chip"></p-multiSelect>
         </div>
 
         <div class="col-12">
-            <label for="itemAccessibleUsers" class="font-semibold mb-1 block text-sm">Allowed Users</label>
-            <p-multiSelect id="itemAccessibleUsers" [(ngModel)]="editingItemPermissions.accessibleUsers"
+            <label for="itemAccessibleUsers" id="AllowedUsersLabel" gebo-ai-text class="font-semibold mb-1 block text-sm">Allowed Users</label>
+            <p-multiSelect id="itemAccessibleUsers" gebo-ai-label [(ngModel)]="editingItemPermissions.accessibleUsers"
                 [options]="users" optionLabel="username" optionValue="username"
                 [disabled]="editingItemPermissions.accessibleToAll === true" placeholder="Select users"
                 display="chip"></p-multiSelect>
@@ -354,8 +354,8 @@
     </div>
 
     <ng-template pTemplate="footer">
-        <button pButton label="Cancel" icon="pi pi-times" class="p-button-text p-button-secondary"
+        <button pButton id="PermissionsCancelBtn" gebo-ai-label label="Cancel" icon="pi pi-times" class="p-button-text p-button-secondary"
             (click)="showPermissionsDialog = false"></button>
-        <button pButton label="Save" icon="pi pi-check" class="p-button-primary" (click)="savePermissions()"></button>
+        <button pButton id="PermissionsSaveBtn" gebo-ai-label label="Save" icon="pi pi-check" class="p-button-primary" (click)="savePermissions()"></button>
     </ng-template>
 </p-dialog>

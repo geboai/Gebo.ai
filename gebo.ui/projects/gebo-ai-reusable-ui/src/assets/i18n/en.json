@@ -6061,6 +6061,19 @@
   },
   "GeboAIMcpClientAdminModule": {
     "MCPClientConfig": {
+      "CheckConnectivityBtn": { "label": "Check MCP Server connectivity" },
+      "RefreshExportsBtn": { "label": "Refresh MCP Server exports" },
+      "EditPermissionsBtn": { "label": "Edit Permissions" },
+      "DeletedOnServerText": { "label": "Deleted on Server" },
+      "AddedOnServerText": { "label": "Added on Server" },
+      "SynchronizedText": { "label": "Synchronized" },
+      "AccessibleToEveryoneLabel": { "label": "Accessible to everyone" },
+      "AllowedGroupsLabel": { "label": "Allowed Groups" },
+      "AllowedUsersLabel": { "label": "Allowed Users" },
+      "itemAccessibleGroups": { "placeholder": "Select groups" },
+      "itemAccessibleUsers": { "placeholder": "Select users" },
+      "PermissionsCancelBtn": { "label": "Cancel" },
+      "PermissionsSaveBtn": { "label": "Save" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "MainPanel": { "label": "Editing MCP Client Configuration" },
@@ -6263,7 +6276,7 @@
       },
       "transportType": {
         "label": "Transport Type",
-        "help": "A2A transport. JSON-RPC is the default."
+        "help": "A2A transport: JSON-RPC, the only one this client supports for now."
       },
       "authMode": {
         "label": "Authentication Mode",
