@@ -61,6 +61,11 @@ class LocalJwtTokenProviderApiKeyTest {
 		return new Date(System.currentTimeMillis() + 3_600_000L);
 	}
 
+	/** Inside the renewal window: a session token this close to its expiry is renewed. */
+	private Date inFiveMinutes() {
+		return new Date(System.currentTimeMillis() + 300_000L);
+	}
+
 	private Claims claimsOf(String token) {
 		return Jwts.parser().setSigningKey(SECRET).parseClaimsJws(token).getBody();
 	}
@@ -150,7 +155,7 @@ class LocalJwtTokenProviderApiKeyTest {
 	@Test
 	void aSessionTokenIsStillRenewed() {
 		LocalJwtTokenProvider provider = new LocalJwtTokenProvider(securityConfig);
-		String session = provider.createToken(USER, inOneHour());
+		String session = provider.createToken(USER, inFiveMinutes());
 		SecurityHeaderData presented = new SecurityHeaderData(session, XAuthType.LOCAL_JWT, "local", null, false);
 
 		SecurityHeaderData renewed = provider.renew(presented);
@@ -187,7 +192,7 @@ class LocalJwtTokenProviderApiKeyTest {
 	void aRenewedTokenStaysInTheSessionOfTheTokenItRenews() {
 		LocalJwtTokenProvider provider = new LocalJwtTokenProvider(securityConfig);
 		String first = provider.createToken(USER, AuthProviderType.LOCAL_JWT, AuthProvider.local, null,
-				System.currentTimeMillis() + 3_600_000L);
+				inFiveMinutes().getTime());
 		String sessionId = claimsOf(first).get(LocalJwtTokenProvider.SESSION_ID_CLAIM, String.class);
 
 		SecurityHeaderData renewed = provider
@@ -205,7 +210,7 @@ class LocalJwtTokenProviderApiKeyTest {
 				.contains(claims.get(LocalJwtTokenProvider.SESSION_ID_CLAIM));
 		LocalJwtTokenProvider provider = new LocalJwtTokenProvider(securityConfig, List.of(sessionsChecker));
 		String first = provider.createToken(USER, AuthProviderType.LOCAL_JWT, AuthProvider.local, null,
-				System.currentTimeMillis() + 3_600_000L);
+				inFiveMinutes().getTime());
 		String renewed = provider.renew(new SecurityHeaderData(first, XAuthType.LOCAL_JWT, "local", null, false))
 				.getToken();
 		assertThat(provider.validateToken(first)).isTrue();
