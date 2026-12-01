@@ -7,15 +7,14 @@
  * Copyright (c) 2025+ Gebo.ai 
  */
 
-import { Component, forwardRef, inject, Injector, OnInit, ChangeDetectionStrategy } from "@angular/core";
-import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { McpClientConfigControllerService, MCPClientConfig, OAuth2AdminControllerService, SecretInfo, SecretsControllerService, UsersAdminControllerService, UserInfos, UsersGroup, MCPTool, MCPResource, MCPPrompt } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseEntityEditingComponent, GeboAITranslationService, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { Component, forwardRef, Injector, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { FormControl, FormGroup, ValidatorFn, Validators } from "@angular/forms";
+import { McpClientConfigControllerService, MCPClientConfig, SecretInfo, SecretsControllerService, UsersAdminControllerService, UserInfos, UsersGroup, MCPTool, MCPResource, MCPPrompt } from "@Gebo.ai/gebo-ai-rest-api";
+import { BaseEntityEditingComponent, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
 import { ConfirmationService, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { Observable, of } from "rxjs";
 import { map } from "rxjs/operators";
 import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-request-factory";
-import { Oauth2ConfigurationChoices } from "../utils/oauth2-configuration-choices";
 
 /**
  * Component for creating and editing MCP Client configurations.
@@ -49,7 +48,9 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         baseUrl: new FormControl(),
         mcpEndpoint: new FormControl(),
         sseEndpoint: new FormControl(),
-        secretCode: new FormControl(),
+        // enabled (and required) only in the API key mode: a disabled control is not saved
+        secretCode: new FormControl({ value: null, disabled: true }),
+        // no field: kept so that a stored legacy OAuth2 client-credentials mode is saved back as it was
         oauth2AuthenticatorCode: new FormControl(),
         stdioCommand: new FormControl(),
         stdioArgsRaw: new FormControl(''),
@@ -68,26 +69,55 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
     });
 
     // Transport Types and Auth Modes options
-    public transportTypes = [
+    /** The transports offered. */
+    private offeredTransportTypes = [
         { label: 'Streamable HTTP', value: 'STREAMABLE_HTTP' },
-        { label: 'SSE Legacy', value: 'SSE_LEGACY' },
-        { label: 'STDIO', value: 'STDIO' }
+        { label: 'SSE Legacy', value: 'SSE_LEGACY' }
     ];
+    /** The transports no longer offered, by the label a record still holding one shows. */
+    private legacyTransportTypeLabels: { [transport: string]: string } = {
+        STDIO: 'STDIO'
+    };
+    /** The transports offered, plus the stored one when it is no longer offered. */
+    public transportTypes = [...this.offeredTransportTypes];
 
-    public authModes = [
+    /** The modes offered. A stored static bearer token opens as an API key: the two send the secret the same way. */
+    private offeredAuthModes = [
         { label: 'None', value: 'NONE' },
-        { label: 'API Key', value: 'API_KEY' },
-        { label: 'Static Bearer Token', value: 'STATIC_BEARER_TOKEN' },
-        { label: 'OAuth2 Client Credentials', value: 'OAUTH2_CLIENT_CREDENTIALS' },
-        { label: 'OAuth2 Authorization Code per User', value: 'OAUTH2_AUTHORIZATION_CODE_PER_USER' },
-        { label: 'User Token Relay', value: 'USER_TOKEN_RELAY' },
-        { label: 'Token Exchange', value: 'TOKEN_EXCHANGE' }
+        { label: 'API Key', value: 'API_KEY' }
     ];
+    /** The modes no longer offered, by the label a record still holding one shows. */
+    private legacyAuthModeLabels: { [mode: string]: string } = {
+        OAUTH2_CLIENT_CREDENTIALS: 'OAuth2 Client Credentials',
+        OAUTH2_AUTHORIZATION_CODE_PER_USER: 'OAuth2 Authorization Code per User',
+        USER_TOKEN_RELAY: 'User Token Relay',
+        TOKEN_EXCHANGE: 'Token Exchange'
+    };
+    /** The modes offered, plus the stored one when it is no longer offered. */
+    public authModes = [...this.offeredAuthModes];
 
     // Secret Management
     private actualIdentityContext: string = "mcp-client";
-    identitiesObservable = this.secretControllerService.getSecretsByContextCode(this.actualIdentityContext);
-    public newSecretAction = newSecretActionRequest(this.actualIdentityContext, this.entityName, this.entity, ['TOKEN']);
+    /** The stored secret that is not among the ones offered, if any: offered by itself and kept until another is chosen. */
+    public goneSecretCode?: string;
+    /** The tokens of the MCP clients, plus the stored secret when it is not among them. */
+    identitiesObservable: Observable<SecretInfo[]> = this.identities();
+    public newSecretAction = newSecretActionRequest(this.actualIdentityContext, this.entityName, this.entity, [SecretInfo.SecretTypeEnum.TOKEN]);
+
+    get authModeValue(): string { return this.formGroup.get('authMode')?.value; }
+    /** The mode that sends a stored secret: the secret is required. */
+    get isApiKeyMode(): boolean {
+        return this.authModeValue === 'API_KEY';
+    }
+    /** A stored mode that is no longer offered: kept, with its OAuth2 configuration, until another one is chosen. */
+    get isLegacyAuthMode(): boolean {
+        return !!this.authModeValue && !this.offeredAuthModes.find(x => x.value === this.authModeValue);
+    }
+    /** A stored transport that is no longer offered: kept, with its process settings, until another one is chosen. */
+    get isLegacyTransportType(): boolean {
+        const transport = this.formGroup.get('transportType')?.value;
+        return !!transport && !this.offeredTransportTypes.find(x => x.value === transport);
+    }
 
     // Access control options
     public users: UserInfos[] = [];
@@ -103,11 +133,6 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
 
     // Readonly property for the editor template
     public readonly: boolean = false;
-
-    /** The OAuth2 configurations the client-credentials grant can get its token through: every one, whatever its purpose. */
-    public oauth2Configurations = new Oauth2ConfigurationChoices(this.formGroup.controls["oauth2AuthenticatorCode"]);
-    private oauth2AdminControllerService = inject(OAuth2AdminControllerService);
-    private translationService = inject(GeboAITranslationService);
 
     // Permissions Dialog variables
     public showPermissionsDialog: boolean = false;
@@ -129,25 +154,7 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         super(injector, geboFormGroupsService, confirmationService, geboUIActionRoutingService, outputForwardingService);
         this.manageOperationStatus = true;
 
-        // Dynamic Secret Action updates based on selected authMode
-        this.formGroup.controls["authMode"].valueChanges.subscribe({
-            next: (authMode) => {
-                if (authMode) {
-                    switch (authMode) {
-                        case 'API_KEY':
-                        case 'STATIC_BEARER_TOKEN':
-                            this.newSecretAction = newSecretActionRequest(this.actualIdentityContext, this.entityName, this.entity, ['TOKEN']);
-                            break;
-                        case 'OAUTH2_CLIENT_CREDENTIALS':
-                            this.newSecretAction = newSecretActionRequest(this.actualIdentityContext, this.entityName, this.entity, [SecretInfo.SecretTypeEnum.OAUTH2STANDARD]);
-                            break;
-                        default:
-                            this.newSecretAction = newSecretActionRequest(this.actualIdentityContext, this.entityName, this.entity, ['TOKEN']);
-                            break;
-                    }
-                }
-            }
-        });
+        this.formGroup.controls["authMode"].valueChanges.subscribe(() => this.alignSecretControl());
     }
 
     override ngOnInit(): void {
@@ -155,7 +162,69 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         this.userAdminControllerService.getAllUsers().subscribe(u => this.users = u || []);
         this.userAdminControllerService.getAllGroups().subscribe(g => this.groups = g || []);
         this.service.getDefaultRequestTimeoutSeconds().subscribe(seconds => this.defaultRequestTimeoutSeconds = "" + seconds);
-        this.oauth2Configurations.load(this.oauth2AdminControllerService, this.translationService);
+    }
+
+    /**
+     * A stored static bearer token becomes an API key, which sends the secret the same way; the modes
+     * and the transports offered get the stored one when it is no longer offered, the secret field
+     * follows the mode, and the secrets are listed again so that a stored secret not among them is
+     * told apart.
+     */
+    private alignToStoredRecord(actualValue: MCPClientConfig): void {
+        if (actualValue.authMode === 'STATIC_BEARER_TOKEN') {
+            this.formGroup.controls["authMode"].setValue('API_KEY');
+        }
+        const storedMode = this.authModeValue;
+        this.authModes = storedMode && !this.offeredAuthModes.find(x => x.value === storedMode)
+            ? [...this.offeredAuthModes, { label: this.legacyAuthModeLabels[storedMode] || storedMode, value: storedMode }]
+            : [...this.offeredAuthModes];
+        const storedTransport = actualValue.transportType;
+        this.transportTypes = storedTransport && !this.offeredTransportTypes.find(x => x.value === storedTransport)
+            ? [...this.offeredTransportTypes, { label: this.legacyTransportTypeLabels[storedTransport] || storedTransport, value: storedTransport }]
+            : [...this.offeredTransportTypes];
+        this.alignSecretControl();
+        this.identitiesObservable = this.identities();
+    }
+
+    /**
+     * Required, as a validator of its own rather than Validators.required: the field reads that one once,
+     * when it is built, for its mark, while here the mark follows the mode through [required].
+     */
+    private secretRequired: ValidatorFn = control => Validators.required(control);
+
+    /** The secret is enabled and required in the API key mode, disabled (so not saved) in every other. */
+    private alignSecretControl(): void {
+        const secret = this.formGroup.controls["secretCode"];
+        if (this.isApiKeyMode) {
+            secret.setValidators(this.secretRequired);
+            secret.enable({ emitEvent: false });
+        } else {
+            secret.clearValidators();
+            secret.disable({ emitEvent: false });
+        }
+        secret.updateValueAndValidity({ emitEvent: false });
+        this.formGroup.updateValueAndValidity({ emitEvent: false });
+    }
+
+    /** A mode the administrator picks is an offered one, which uses no OAuth2 configuration: the stored one is dropped. */
+    public onAuthModeChosen(mode: string): void {
+        if (this.offeredAuthModes.find(x => x.value === mode)) {
+            this.formGroup.controls["oauth2AuthenticatorCode"].setValue(null);
+        }
+    }
+
+    /** The tokens of the MCP clients, plus the stored secret when it is not among them, shown by its description when it is known here. */
+    private identities(): Observable<SecretInfo[]> {
+        return this.secretControllerService.getSecretsByContextCode(this.actualIdentityContext).pipe(map(secrets => {
+            const offered = (secrets || []).filter(x => x.secretType === SecretInfo.SecretTypeEnum.TOKEN);
+            const stored: string | undefined = this.formGroup.controls["secretCode"].value || undefined;
+            this.goneSecretCode = stored && !offered.find(x => x.code === stored) ? stored : undefined;
+            if (!this.goneSecretCode) {
+                return offered;
+            }
+            const other = (secrets || []).find(x => x.code === stored);
+            return [...offered, { code: this.goneSecretCode, description: other?.description || this.goneSecretCode }];
+        }));
     }
 
     override onLoadedPersistentData(actualValue: MCPClientConfig): void {
@@ -170,7 +239,7 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
             resources: actualValue.resources || [],
             prompts: actualValue.prompts || []
         }, { emitEvent: false });
-        this.oauth2Configurations.align();
+        this.alignToStoredRecord(actualValue);
     }
 
     override onNewData(actualValue: MCPClientConfig): void {
@@ -185,6 +254,7 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
             resources: actualValue.resources || [],
             prompts: actualValue.prompts || []
         }, { emitEvent: false });
+        this.alignToStoredRecord(actualValue);
     }
 
     // Parsing helpers for raw STDIO textareas

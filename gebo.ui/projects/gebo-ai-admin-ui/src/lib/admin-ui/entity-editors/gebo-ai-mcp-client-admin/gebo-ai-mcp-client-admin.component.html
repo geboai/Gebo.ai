@@ -54,23 +54,18 @@
                             </gebo-ai-field>
                         </div>
 
-                        <div class="col-4">
+                        <div class="col-6">
                             <gebo-ai-field id="transportType" label="Transport Type"
                                 help="Select the communication protocol with the MCP server." [required]="true">
                                 <p-select id="transportType" formControlName="transportType"
                                     [options]="transportTypes" optionLabel="label" optionValue="value"
                                     gebo-ai-field-element [disabled]="readonly"></p-select>
                             </gebo-ai-field>
+                            @if (isLegacyTransportType) {
+                                <small class="text-xs text-red-600"><span id="LegacyTransportWarning" gebo-ai-text>STDIO is no longer offered: choose Streamable HTTP or SSE Legacy. Until then the connection keeps working as saved.</span></small>
+                            }
                         </div>
-                        <div class="col-4">
-                            <gebo-ai-field id="authMode" label="Authentication Mode"
-                                help="Select how to authenticate calls to the MCP Server." [required]="true">
-                                <p-select id="authMode" formControlName="authMode" [options]="authModes"
-                                    optionLabel="label" optionValue="value" gebo-ai-field-element
-                                    [disabled]="readonly"></p-select>
-                            </gebo-ai-field>
-                        </div>
-                        <div class="col-4">
+                        <div class="col-6">
                             <gebo-ai-field id="exportingPrefix" label="Exporting Prefix"
                                 help="Prefix added to exported tools/resources on this server." [required]="true">
                                 <input pInputText id="exportingPrefix" formControlName="exportingPrefix"
@@ -131,34 +126,32 @@
                             </div>
                         </ng-container>
 
-                        <!-- Authentication details -->
-                        <!-- each credential shows only in the modes that read it; the per-user modes relay the caller's own identity -->
-                        <ng-container *ngIf="formGroup.get('authMode')?.value === 'API_KEY' || formGroup.get('authMode')?.value === 'STATIC_BEARER_TOKEN'">
-                            <div class="col-6">
-                                <gebo-ai-field id="secretCode" label="Identity credential (secret)"
-                                    help="Select or create the secret credentials." placeholder="Select an identity">
-                                    <geboai-editable-listbox-component formControlName="secretCode" id="secretCode" [optionsObservable]="identitiesObservable"
-                                        [createNewRecordRequest]="newSecretAction" gebo-ai-field-element
-                                        [disabled]="readonly"></geboai-editable-listbox-component>
-                                </gebo-ai-field>
-                            </div>
-                        </ng-container>
-                        <ng-container *ngIf="formGroup.get('authMode')?.value === 'OAUTH2_CLIENT_CREDENTIALS'">
-                            <div class="col-6">
-                                <gebo-ai-field id="oauth2AuthenticatorCode" label="OAuth2 configuration"
-                                    help="Used by the OAuth2 Client Credentials mode: the OAuth2 configuration the access token for the calls to the MCP Server comes from. Every configuration is offered, whatever its purpose."
-                                    placeholder="Select an OAuth2 configuration">
-                                    <p-select id="oauth2AuthenticatorCode" formControlName="oauth2AuthenticatorCode"
-                                        [options]="oauth2Configurations.choices" optionLabel="description"
-                                        optionValue="code" [filter]="true" filterBy="description" [showClear]="true"
-                                        styleClass="w-full" appendTo="body" gebo-ai-field-element
-                                        [disabled]="readonly"></p-select>
-                                </gebo-ai-field>
-                                @if (oauth2Configurations.goneCode) {
-                                    <small class="text-xs text-red-600"><span id="GoneOauth2ConfigurationWarning" gebo-ai-text>The chosen OAuth2 configuration no longer exists: choose another one or clear the choice.</span></small>
-                                }
-                            </div>
-                        </ng-container>
+                        <!-- The mode, and on its right the secret it sends: enabled and required in the API key mode only. -->
+                        <div class="col-6">
+                            <gebo-ai-field id="authMode" label="Authentication Mode"
+                                help="Select how to authenticate calls to the MCP Server: none, or an API key sent as Authorization: Bearer &lt;value&gt;." [required]="true">
+                                <p-select id="authMode" formControlName="authMode" [options]="authModes"
+                                    optionLabel="label" optionValue="value" gebo-ai-field-element
+                                    (onChange)="onAuthModeChosen($event.value)"
+                                    [disabled]="readonly"></p-select>
+                            </gebo-ai-field>
+                            @if (isLegacyAuthMode) {
+                                <small class="text-xs text-red-600"><span id="LegacyAuthModeWarning" gebo-ai-text>This mode is no longer offered: choose None or API Key. Until then the connection keeps working as saved.</span></small>
+                            }
+                        </div>
+                        <div class="col-6">
+                            <gebo-ai-field id="secretCode" label="Identity credential (secret)"
+                                help="The token sent with each call in the header Authorization: Bearer &lt;value&gt;. Only the tokens kept for this kind of connection are offered: choose one, or create a new one."
+                                placeholder="Select a token" [required]="isApiKeyMode">
+                                <geboai-editable-listbox-component formControlName="secretCode" id="secretCode"
+                                    [optionsObservable]="identitiesObservable"
+                                    [createNewRecordRequest]="newSecretAction" gebo-ai-field-element
+                                    [disabled]="readonly"></geboai-editable-listbox-component>
+                            </gebo-ai-field>
+                            @if (isApiKeyMode && goneSecretCode && formGroup.get('secretCode')?.value === goneSecretCode) {
+                                <small class="text-xs text-red-600"><span id="GoneSecretWarning" gebo-ai-text>The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists.</span></small>
+                            }
+                        </div>
 
                         <div class="col-6">
                             <gebo-ai-field id="requestTimeoutSeconds" label="Request timeout (seconds)"

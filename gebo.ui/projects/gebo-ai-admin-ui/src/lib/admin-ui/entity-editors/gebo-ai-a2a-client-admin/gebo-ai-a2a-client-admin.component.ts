@@ -7,15 +7,14 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { Component, forwardRef, inject, Injector, OnInit, ChangeDetectionStrategy } from "@angular/core";
-import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { A2AClientConfigControllerService, A2ARemoteAgentConfig, A2ARemoteSkill, OAuth2AdminControllerService, SecretInfo, SecretsControllerService, UsersAdminControllerService, UserInfos, UsersGroup } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseEntityEditingComponent, GeboAITranslationService, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { Component, forwardRef, Injector, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { FormControl, FormGroup, ValidatorFn, Validators } from "@angular/forms";
+import { A2AClientConfigControllerService, A2ARemoteAgentConfig, A2ARemoteSkill, SecretInfo, SecretsControllerService, UsersAdminControllerService, UserInfos, UsersGroup } from "@Gebo.ai/gebo-ai-rest-api";
+import { BaseEntityEditingComponent, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { Observable, of } from "rxjs";
 import { map } from "rxjs/operators";
 import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-request-factory";
-import { Oauth2ConfigurationChoices } from "../utils/oauth2-configuration-choices";
 
 /**
  * Editor for a registered external A2A agent (the "import" side): connection,
@@ -46,7 +45,9 @@ export class GeboAIA2AClientAdminComponent extends BaseEntityEditingComponent<A2
         rpcEndpoint: new FormControl(''),
         transportType: new FormControl('JSONRPC', Validators.required),
         authMode: new FormControl('NONE', Validators.required),
-        secretCode: new FormControl(),
+        // enabled (and required) only in the API key mode: a disabled control is not saved
+        secretCode: new FormControl({ value: null, disabled: true }),
+        // no field: kept so that a stored legacy OAuth2 client-credentials mode is saved back as it was
         oauth2AuthenticatorCode: new FormControl(),
         exportingPrefix: new FormControl('a2a-', Validators.required),
         enabled: new FormControl(false),
@@ -62,63 +63,42 @@ export class GeboAIA2AClientAdminComponent extends BaseEntityEditingComponent<A2
         { label: 'JSON-RPC', value: 'JSONRPC' }
     ];
 
-    public authModes = [
+    /** The modes offered. A stored static bearer token opens as an API key: the two send the secret the same way. */
+    private offeredAuthModes = [
         { label: 'None', value: 'NONE' },
-        { label: 'API Key', value: 'API_KEY' },
-        { label: 'Static Bearer Token', value: 'STATIC_BEARER_TOKEN' },
-        { label: 'OAuth2 Client Credentials', value: 'OAUTH2_CLIENT_CREDENTIALS' },
-        { label: 'OAuth2 Authorization Code per User', value: 'OAUTH2_AUTHORIZATION_CODE_PER_USER' },
-        { label: 'User Token Relay', value: 'USER_TOKEN_RELAY' },
-        { label: 'Token Exchange', value: 'TOKEN_EXCHANGE' }
+        { label: 'API Key', value: 'API_KEY' }
     ];
+    /** The modes no longer offered, by the label a record still holding one shows. */
+    private legacyAuthModeLabels: { [mode: string]: string } = {
+        OAUTH2_CLIENT_CREDENTIALS: 'OAuth2 Client Credentials',
+        OAUTH2_AUTHORIZATION_CODE_PER_USER: 'OAuth2 Authorization Code per User',
+        USER_TOKEN_RELAY: 'User Token Relay',
+        TOKEN_EXCHANGE: 'Token Exchange'
+    };
+    /** The modes offered, plus the stored one when it is no longer offered. */
+    public authModes = [...this.offeredAuthModes];
 
     private actualIdentityContext: string = "a2a-client";
-    /**
-     * The secret types the connector presents as the API key or the bearer token
-     * (A2AClientConnector.resolveStaticSecretToken): token, custom secret, OAuth2 token.
-     */
-    private staticSecretTypes: SecretInfo.SecretTypeEnum[] = [SecretInfo.SecretTypeEnum.TOKEN, SecretInfo.SecretTypeEnum.CUSTOMSECRET, SecretInfo.SecretTypeEnum.OAUTH2AUTHORIZEDCLIENT];
     /** The stored secret that is not among the ones offered, if any: offered by itself and kept until another is chosen. */
     public goneSecretCode?: string;
-    /**
-     * The secrets of the A2A agents the static credential can be: those of a type the connector
-     * reads (a secret whose type is not told is offered too), plus the stored one when it is not
-     * among them, shown by its description when it is a secret of another type, else by its code.
-     */
-    identitiesObservable: Observable<SecretInfo[]> = this.secretControllerService.getSecretsByContextCode(this.actualIdentityContext).pipe(map(secrets => {
-        const offered = (secrets || []).filter(x => !x.secretType || this.staticSecretTypes.includes(x.secretType));
-        const stored: string | undefined = this.formGroup.controls["secretCode"].value || undefined;
-        this.goneSecretCode = stored && !offered.find(x => x.code === stored) ? stored : undefined;
-        if (!this.goneSecretCode) {
-            return offered;
-        }
-        const other = (secrets || []).find(x => x.code === stored);
-        return [...offered, { code: this.goneSecretCode, description: other?.description || this.goneSecretCode }];
-    }));
-    public newSecretAction = newSecretActionRequest(this.actualIdentityContext, this.entityName, this.entity, ['TOKEN']);
+    /** The tokens of the A2A agents, plus the stored secret when it is not among them. */
+    identitiesObservable: Observable<SecretInfo[]> = this.identities();
+    public newSecretAction = newSecretActionRequest(this.actualIdentityContext, this.entityName, this.entity, [SecretInfo.SecretTypeEnum.TOKEN]);
 
     public users: UserInfos[] = [];
     public groups: UsersGroup[] = [];
     public skills: A2ARemoteSkill[] = [];
     public readonly: boolean = false;
-    /** The OAuth2 configurations the client-credentials grant can get its token through: every one, whatever its purpose. */
-    public oauth2Configurations = new Oauth2ConfigurationChoices(this.formGroup.controls["oauth2AuthenticatorCode"]);
-    private oauth2AdminControllerService = inject(OAuth2AdminControllerService);
-    private translationService = inject(GeboAITranslationService);
 
     // Auth-mode helpers driving the conditional credential UI.
     get authModeValue(): string { return this.formGroup.get('authMode')?.value; }
-    /** Modes that use a stored secret (API key / bearer): the secret is required. */
-    get isStaticSecretMode(): boolean {
-        return this.authModeValue === 'API_KEY' || this.authModeValue === 'STATIC_BEARER_TOKEN';
+    /** The mode that sends a stored secret: the secret is required. */
+    get isApiKeyMode(): boolean {
+        return this.authModeValue === 'API_KEY';
     }
-    /** Per-user delegation modes: a stored secret is optional (empty ⇒ token exchange). */
-    get isPerUserRelayMode(): boolean {
-        return this.authModeValue === 'OAUTH2_AUTHORIZATION_CODE_PER_USER' || this.authModeValue === 'USER_TOKEN_RELAY';
-    }
-    /** Token exchange always relays the caller's own identity: no secret is used. */
-    get isTokenExchangeMode(): boolean {
-        return this.authModeValue === 'TOKEN_EXCHANGE';
+    /** A stored mode that is no longer offered: kept, with its OAuth2 configuration, until another one is chosen. */
+    get isLegacyAuthMode(): boolean {
+        return !!this.authModeValue && !this.offeredAuthModes.find(x => x.value === this.authModeValue);
     }
 
     constructor(
@@ -134,37 +114,83 @@ export class GeboAIA2AClientAdminComponent extends BaseEntityEditingComponent<A2
         super(injector, geboFormGroupsService, confirmationService, geboUIActionRoutingService, outputForwardingService);
         this.manageOperationStatus = true;
 
-        this.formGroup.controls["authMode"].valueChanges.subscribe({
-            next: (authMode) => {
-                if (!authMode) { return; }
-                switch (authMode) {
-                    case 'OAUTH2_CLIENT_CREDENTIALS':
-                        this.newSecretAction = newSecretActionRequest(this.actualIdentityContext, this.entityName, this.entity, [SecretInfo.SecretTypeEnum.OAUTH2STANDARD]);
-                        break;
-                    default:
-                        this.newSecretAction = newSecretActionRequest(this.actualIdentityContext, this.entityName, this.entity, ['TOKEN']);
-                        break;
-                }
-            }
-        });
+        this.formGroup.controls["authMode"].valueChanges.subscribe(() => this.alignSecretControl());
     }
 
     override ngOnInit(): void {
         super.ngOnInit();
         this.userAdminControllerService.getAllUsers().subscribe(u => this.users = u || []);
         this.userAdminControllerService.getAllGroups().subscribe(g => this.groups = g || []);
-        this.oauth2Configurations.load(this.oauth2AdminControllerService, this.translationService);
     }
 
     override onLoadedPersistentData(actualValue: A2ARemoteAgentConfig): void {
         this.skills = actualValue.skills || [];
         this.formGroup.patchValue({ skills: this.skills }, { emitEvent: false });
-        this.oauth2Configurations.align();
+        this.alignToStoredRecord(actualValue);
     }
 
     override onNewData(actualValue: A2ARemoteAgentConfig): void {
         this.skills = actualValue.skills || [];
         this.formGroup.patchValue({ skills: this.skills }, { emitEvent: false });
+        this.alignToStoredRecord(actualValue);
+    }
+
+    /**
+     * A stored static bearer token becomes an API key, which sends the secret the same way; the modes
+     * offered get the stored one when it is no longer offered, the secret field follows the mode, and
+     * the secrets are listed again so that a stored secret not among them is told apart.
+     */
+    private alignToStoredRecord(actualValue: A2ARemoteAgentConfig): void {
+        if (actualValue.authMode === 'STATIC_BEARER_TOKEN') {
+            this.formGroup.controls["authMode"].setValue('API_KEY');
+        }
+        const stored = this.authModeValue;
+        this.authModes = stored && !this.offeredAuthModes.find(x => x.value === stored)
+            ? [...this.offeredAuthModes, { label: this.legacyAuthModeLabels[stored] || stored, value: stored }]
+            : [...this.offeredAuthModes];
+        this.alignSecretControl();
+        this.identitiesObservable = this.identities();
+    }
+
+    /**
+     * Required, as a validator of its own rather than Validators.required: the field reads that one once,
+     * when it is built, for its mark, while here the mark follows the mode through [required].
+     */
+    private secretRequired: ValidatorFn = control => Validators.required(control);
+
+    /** The secret is enabled and required in the API key mode, disabled (so not saved) in every other. */
+    private alignSecretControl(): void {
+        const secret = this.formGroup.controls["secretCode"];
+        if (this.isApiKeyMode) {
+            secret.setValidators(this.secretRequired);
+            secret.enable({ emitEvent: false });
+        } else {
+            secret.clearValidators();
+            secret.disable({ emitEvent: false });
+        }
+        secret.updateValueAndValidity({ emitEvent: false });
+        this.formGroup.updateValueAndValidity({ emitEvent: false });
+    }
+
+    /** A mode the administrator picks is an offered one, which uses no OAuth2 configuration: the stored one is dropped. */
+    public onAuthModeChosen(mode: string): void {
+        if (this.offeredAuthModes.find(x => x.value === mode)) {
+            this.formGroup.controls["oauth2AuthenticatorCode"].setValue(null);
+        }
+    }
+
+    /** The tokens of the A2A agents, plus the stored secret when it is not among them, shown by its description when it is known here. */
+    private identities(): Observable<SecretInfo[]> {
+        return this.secretControllerService.getSecretsByContextCode(this.actualIdentityContext).pipe(map(secrets => {
+            const offered = (secrets || []).filter(x => x.secretType === SecretInfo.SecretTypeEnum.TOKEN);
+            const stored: string | undefined = this.formGroup.controls["secretCode"].value || undefined;
+            this.goneSecretCode = stored && !offered.find(x => x.code === stored) ? stored : undefined;
+            if (!this.goneSecretCode) {
+                return offered;
+            }
+            const other = (secrets || []).find(x => x.code === stored);
+            return [...offered, { code: this.goneSecretCode, description: other?.description || this.goneSecretCode }];
+        }));
     }
 
     /** Fetches the remote Agent Card and reconciles the discovered skills. */
