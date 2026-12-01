@@ -9,6 +9,8 @@
 
 package ai.gebo.openproject.handler;
 
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 
 /**
@@ -16,6 +18,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * secret holding the API key of the account used to call its API v3 (a TOKEN
  * secret, sent as the basic authentication of the user "apikey").
  */
+@Document
 public class GOpenProjectSystem extends GContentManagementSystem {
 	/** Code of the secret holding the credentials, never the credentials. */
 	private String secretCode = null;
