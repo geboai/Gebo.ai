@@ -25,7 +25,7 @@
 | Admin API (export) | `api/admin/GeboA2AServerAdminController/*` (role `ADMIN`) |
 | Transport (impl) | JDK `java.net.http.HttpClient`, pinned HTTP/1.1 (no Vert.x/gRPC/Reactor-Netty pulled in) |
 | Secure by default | Every import/export is admin-created, `enabled=false` by default, and never externally visible until switched on |
-| Identity model | Inbound authenticated by the platform Spring Security chain → exported network runs impersonating that principal; outbound relays the caller's identity via token exchange when no service secret is set |
+| Identity model | Inbound authenticated by the platform Spring Security chain → exported network runs impersonating that principal; outbound per-user modes always relay the caller's own identity via token exchange, never a stored token |
 | Wired into | `gebo.apps.monolithic.starter` (monolith) and `brain.gebo.ai` (microservice) |
 | Agent-network execution | `IGAgentsNetworkServiceFactory.create(...).executeNetwork()` via the text-typed `A2AStringNetworkService` (factory id `A2A_STRING_NETWORK`) |
 
@@ -345,8 +345,7 @@ network exported over A2A and consumed by another Gebo instance runs as the orig
 | `NONE` | No `Authorization` header. |
 | `API_KEY` / `STATIC_BEARER_TOKEN` | `Bearer <secret>` from `secretCode` via `IGeboSecretsAccessService`. |
 | `OAUTH2_CLIENT_CREDENTIALS` | `Bearer <token>` minted from the `oauth2AuthenticatorCode` runtime config (`tokenUri` + `clientSecretId`) via `IGOauth2AccessTokenService`. |
-| `OAUTH2_AUTHORIZATION_CODE_PER_USER` / `USER_TOKEN_RELAY` | If `secretCode` is set → relay the stored authorized-client token; **if `secretCode` is blank → token exchange** (relay the caller's live identity). |
-| `TOKEN_EXCHANGE` | Always relay the caller's live identity. |
+| `OAUTH2_AUTHORIZATION_CODE_PER_USER` / `USER_TOKEN_RELAY` / `TOKEN_EXCHANGE` | Always relay the caller's live identity (token exchange). A stored secret is never used in these modes: it would make every caller act as the person the token belongs to. |
 
 ### 7.3 Token exchange — `exchangeCurrentUserToken()`
 

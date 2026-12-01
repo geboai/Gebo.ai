@@ -132,7 +132,8 @@
                         </ng-container>
 
                         <!-- Authentication details -->
-                        <ng-container *ngIf="formGroup.get('authMode')?.value !== 'NONE'">
+                        <!-- each credential shows only in the modes that read it; the per-user modes relay the caller's own identity -->
+                        <ng-container *ngIf="formGroup.get('authMode')?.value === 'API_KEY' || formGroup.get('authMode')?.value === 'STATIC_BEARER_TOKEN'">
                             <div class="col-6">
                                 <gebo-ai-field id="secretCode" label="Identity credential (secret)"
                                     help="Select or create the secret credentials." placeholder="Select an identity">
@@ -141,6 +142,8 @@
                                         [disabled]="readonly"></geboai-editable-listbox-component>
                                 </gebo-ai-field>
                             </div>
+                        </ng-container>
+                        <ng-container *ngIf="formGroup.get('authMode')?.value === 'OAUTH2_CLIENT_CREDENTIALS'">
                             <div class="col-6">
                                 <gebo-ai-field id="oauth2AuthenticatorCode" label="OAuth2 configuration"
                                     help="Used by the OAuth2 Client Credentials mode: the OAuth2 configuration the access token for the calls to the MCP Server comes from. Every configuration is offered, whatever its purpose."

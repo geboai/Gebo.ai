@@ -484,15 +484,9 @@ public class A2AClientConnector {
 			return "Bearer " + resolveClientCredentialsToken(config);
 		case OAUTH2_AUTHORIZATION_CODE_PER_USER:
 		case USER_TOKEN_RELAY:
-			// Per-user delegation: relay the stored authorized-client token when a
-			// secretCode is configured; otherwise fall back to token exchange and relay
-			// the caller's own live identity.
-			if (isBlank(config.getSecretCode())) {
-				return "Bearer " + exchangeCurrentUserToken();
-			}
-			return "Bearer " + resolveStoredOauthAccessToken(config, authMode);
 		case TOKEN_EXCHANGE:
-			// Always relay the caller's live identity.
+			// Per-user modes: always the caller's own identity, never a stored token,
+			// which would make every caller act as the person it belongs to.
 			return "Bearer " + exchangeCurrentUserToken();
 		default:
 			throw new UnsupportedOperationException("Unsupported A2A auth mode: " + authMode);
@@ -520,18 +514,6 @@ public class A2AClientConnector {
 				+ " cannot be used as an API key / bearer token");
 	}
 
-	private String resolveStoredOauthAccessToken(A2ARemoteAgentConfig config, A2AAuthMode authMode) throws Exception {
-		if (isBlank(config.getSecretCode())) {
-			throw new IllegalStateException("authMode " + authMode
-					+ " requires a secretCode pointing to a stored OAuth2 authorized-client token");
-		}
-		AbstractGeboSecretContent content = secretsAccessService.getSecretContentById(config.getSecretCode());
-		if (content instanceof GeboOauth2TokenSecretContent oauthToken && oauthToken.getAccessToken() != null) {
-			return oauthToken.getAccessToken().getTokenValue();
-		}
-		throw new IllegalStateException("authMode " + authMode + " requires secretCode '" + config.getSecretCode()
-				+ "' to reference an OAuth2 authorized-client token (GeboOauth2TokenSecretContent) with an access token");
-	}
 
 	private String resolveClientCredentialsToken(A2ARemoteAgentConfig config) throws Exception {
 		if (isBlank(config.getOauth2AuthenticatorCode())) {

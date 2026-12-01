@@ -209,16 +209,9 @@ public class McpClientConnector {
 			return "Bearer " + resolveClientCredentialsToken(config);
 		case OAUTH2_AUTHORIZATION_CODE_PER_USER:
 		case USER_TOKEN_RELAY:
-			// Per-user delegation: the user has already authorized the downstream
-			// provider and the authorized-client token, stored as an OAuth2 token
-			// secret, is relayed; without a secret the caller's own live identity is
-			// relayed instead, as a token exchange does.
-			if (isBlank(config.getSecretCode())) {
-				return "Bearer " + exchangeCurrentUserToken();
-			}
-			return "Bearer " + resolveStoredOauthAccessToken(config, authMode);
 		case TOKEN_EXCHANGE:
-			// Always relay the caller's live identity.
+			// Per-user modes: always the caller's own identity, never a stored token,
+			// which would make every caller act as the person it belongs to.
 			return "Bearer " + exchangeCurrentUserToken();
 		default:
 			throw new UnsupportedOperationException("Unsupported MCP auth mode: " + authMode);
@@ -287,18 +280,6 @@ public class McpClientConnector {
 				+ " cannot be used as an API key / bearer token");
 	}
 
-	private String resolveStoredOauthAccessToken(MCPClientConfig config, McpAuthMode authMode) throws Exception {
-		if (isBlank(config.getSecretCode())) {
-			throw new IllegalStateException("authMode " + authMode
-					+ " requires a secretCode pointing to a stored OAuth2 authorized-client token");
-		}
-		AbstractGeboSecretContent content = secretsAccessService.getSecretContentById(config.getSecretCode());
-		if (content instanceof GeboOauth2TokenSecretContent oauthToken && oauthToken.getAccessToken() != null) {
-			return oauthToken.getAccessToken().getTokenValue();
-		}
-		throw new IllegalStateException("authMode " + authMode + " requires secretCode '" + config.getSecretCode()
-				+ "' to reference an OAuth2 authorized-client token (GeboOauth2TokenSecretContent) with an access token");
-	}
 
 	private String resolveClientCredentialsToken(MCPClientConfig config) throws Exception {
 		if (isBlank(config.getOauth2AuthenticatorCode())) {

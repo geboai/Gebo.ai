@@ -4,11 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -22,6 +28,10 @@ import com.sun.net.httpserver.HttpServer;
 
 import ai.gebo.architecture.a2aclients.model.A2AAuthMode;
 import ai.gebo.architecture.a2aclients.model.A2ARemoteAgentConfig;
+import ai.gebo.secrets.services.IGeboSecretsAccessService;
+import ai.gebo.security.model.UserInfos;
+import ai.gebo.security.services.IGSecurityService;
+import ai.gebo.security.services.impl.LocalJwtTokenProvider;
 import org.a2aproject.sdk.jsonrpc.common.json.JsonUtil;
 import org.a2aproject.sdk.jsonrpc.common.wrappers.SendMessageRequest;
 import org.a2aproject.sdk.jsonrpc.common.wrappers.SendMessageResponse;
@@ -51,6 +61,7 @@ class A2AClientConnectorIntegrationTest {
 	private HttpServer server;
 	private String baseUrl;
 	private String lastRequestBody;
+	private String lastAuthorization;
 
 	@BeforeEach
 	void startServer() throws IOException {
@@ -68,6 +79,7 @@ class A2AClientConnectorIntegrationTest {
 		server.createContext("/", exchange -> {
 			try {
 				lastRequestBody = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+				lastAuthorization = exchange.getRequestHeaders().getFirst("Authorization");
 				// Echo the inbound JSON-RPC id back on the response.
 				SendMessageRequest inbound = JsonUtil.fromJson(lastRequestBody, SendMessageRequest.class);
 				Message reply = Message.builder().role(Message.Role.ROLE_AGENT).messageId(UUID.randomUUID().toString())
@@ -122,6 +134,33 @@ class A2AClientConnectorIntegrationTest {
 		assertNotNull(params);
 		assertEquals("ping", firstText(params.message()));
 		assertEquals(Message.Role.ROLE_USER, params.message().role());
+	}
+
+	/**
+	 * The per-user modes send the caller's own identity, never a stored token: a
+	 * secret left on the configuration (one person's OAuth2 token) would make every
+	 * caller act as that person. The secrets are not even read.
+	 */
+	@Test
+	void thePerUserModesRelayTheCallerNeverAStoredSecret() throws Exception {
+		IGeboSecretsAccessService secrets = mock(IGeboSecretsAccessService.class);
+		IGSecurityService security = mock(IGSecurityService.class);
+		LocalJwtTokenProvider jwt = mock(LocalJwtTokenProvider.class);
+		UserInfos caller = mock(UserInfos.class);
+		when(caller.getUsername()).thenReturn("caller@example.com");
+		when(security.getCurrentUser()).thenReturn(caller);
+		when(jwt.createToken(eq("caller@example.com"), any(Date.class))).thenReturn("token-of-the-caller");
+		A2AClientConnector connector = new A2AClientConnector(secrets, null, null, security, jwt, null);
+		for (A2AAuthMode mode : List.of(A2AAuthMode.OAUTH2_AUTHORIZATION_CODE_PER_USER, A2AAuthMode.USER_TOKEN_RELAY,
+				A2AAuthMode.TOKEN_EXCHANGE)) {
+			A2ARemoteAgentConfig config = config();
+			config.setAuthMode(mode);
+			config.setSecretCode("oauth2-client-token-google-someone-else");
+			lastAuthorization = null;
+			connector.sendMessage(config, "ping", null);
+			assertEquals("Bearer token-of-the-caller", lastAuthorization, mode.name());
+		}
+		verifyNoInteractions(secrets);
 	}
 
 	/** The files travel as file parts with their bytes, and the card tells which types the agent takes. */
