@@ -94,40 +94,42 @@
                         <ng-container
                             *ngIf="formGroup.get('authMode')?.value === 'OAUTH2_CLIENT_CREDENTIALS'">
                             <div class="col-12">
-                                <gebo-ai-field id="oauth2AuthenticatorCode" label="OAuth2 Authenticator Code"
-                                    help="Code of the OAuth2 runtime configuration used for the client-credentials grant.">
-                                    <input pInputText id="oauth2AuthenticatorCode"
-                                        formControlName="oauth2AuthenticatorCode" class="col-12" gebo-ai-field-element
-                                        [readonly]="readonly" />
+                                <gebo-ai-field id="oauth2AuthenticatorCode" label="OAuth2 configuration"
+                                    help="The OAuth2 configuration the client-credentials grant gets the access token from, for the calls to the remote agent. Every configuration is offered, whatever its purpose."
+                                    placeholder="Select an OAuth2 configuration">
+                                    <p-select id="oauth2AuthenticatorCode" formControlName="oauth2AuthenticatorCode"
+                                        [options]="oauth2Configurations.choices" optionLabel="description"
+                                        optionValue="code" [filter]="true" filterBy="description" [showClear]="true"
+                                        styleClass="w-full" appendTo="body" gebo-ai-field-element
+                                        [disabled]="readonly"></p-select>
                                 </gebo-ai-field>
+                                @if (oauth2Configurations.goneCode) {
+                                    <small class="text-xs text-red-600"><span id="GoneOauth2ConfigurationWarning" gebo-ai-text>The chosen OAuth2 configuration no longer exists: choose another one or clear the choice.</span></small>
+                                }
                             </div>
                         </ng-container>
                         <!-- Static service credential (API key / bearer): the secret is required. -->
                         <ng-container *ngIf="isStaticSecretMode">
                             <div class="col-12">
                                 <gebo-ai-field id="secretCode" label="Credential Secret"
-                                    help="The stored secret (API key / bearer token) presented to the remote agent."
-                                    [required]="true">
-                                    <input pInputText id="secretCode" formControlName="secretCode" class="col-12"
-                                        gebo-ai-field-element [readonly]="readonly" />
+                                    help="The stored secret presented to the remote agent as the API key or the bearer token: a token, a custom secret or an OAuth2 token. Choose one, or create a new token."
+                                    placeholder="Select a secret" [required]="true">
+                                    <geboai-editable-listbox-component formControlName="secretCode" id="secretCode"
+                                        [optionsObservable]="identitiesObservable"
+                                        [createNewRecordRequest]="newSecretAction" gebo-ai-field-element
+                                        [disabled]="readonly"></geboai-editable-listbox-component>
                                 </gebo-ai-field>
+                                @if (goneSecretCode && formGroup.get('secretCode')?.value === goneSecretCode) {
+                                    <small class="text-xs text-red-600"><span id="GoneSecretWarning" gebo-ai-text>The chosen secret is not among the secrets offered here: it is kept elsewhere, it is of a type this mode cannot use, or it no longer exists.</span></small>
+                                }
                             </div>
                         </ng-container>
 
-                        <!-- Per-user delegation: the secret is optional; empty means relay the caller's identity. -->
+                        <!-- Per-user delegation: the caller's own identity is always relayed, never a stored secret. -->
                         <ng-container *ngIf="isPerUserRelayMode">
                             <div class="col-12">
-                                <gebo-ai-field id="secretCodeRelay" label="Credential Secret (optional)"
-                                    help="A stored OAuth2 authorized-client token to relay. Leave empty to relay the calling user's own identity (token exchange).">
-                                    <input pInputText id="secretCodeRelay" formControlName="secretCode" class="col-12"
-                                        gebo-ai-field-element [readonly]="readonly" />
-                                </gebo-ai-field>
-                            </div>
-                            <div class="col-12">
                                 <p-message severity="info" styleClass="w-full">
-                                    <span id="RelayIdentityInfoText" gebo-ai-text>With no secret set, the calling user's own authentication is relayed: the inbound
-                                    OAuth2 token when this platform runs as an OAuth2 resource server, otherwise a
-                                    short-lived JWT minted for the user.</span>
+                                    <span id="RelayIdentityInfoText" gebo-ai-text>The calling user's own authentication is relayed: the token of a single sign-on configuration the user came with, otherwise a short-lived token of this platform minted for the user. No stored secret is used.</span>
                                 </p-message>
                             </div>
                         </ng-container>

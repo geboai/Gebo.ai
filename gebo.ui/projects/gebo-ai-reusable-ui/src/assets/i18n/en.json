@@ -6135,9 +6135,11 @@
         "placeholder": "Select an identity"
       },
       "oauth2AuthenticatorCode": {
-        "label": "OAuth2 Authenticator code",
-        "help": "Unique code of the OAuth2 registration/authenticator."
-      }
+        "label": "OAuth2 configuration",
+        "help": "Used by the OAuth2 Client Credentials mode: the OAuth2 configuration the access token for the calls to the MCP Server comes from. Every configuration is offered, whatever its purpose.",
+        "placeholder": "Select an OAuth2 configuration"
+      },
+      "GoneOauth2ConfigurationWarning": { "label": "The chosen OAuth2 configuration no longer exists: choose another one or clear the choice." }
     }
   },
   "GeboAIMCPClientModule": {
@@ -6223,19 +6225,21 @@
       "ResourcesTab": { "label": "Exported Resources" },
       "AgentToolsHeader": { "label": "Agents exported as tools" },
       "AgentToolsDescription": { "label": "Each agent becomes a tool that takes a request in natural language and answers with the agent's text, run as the caller over the knowledge bases the caller can see." },
-      "AgentToolAgentHeader": { "label": "Agent code" },
+      "AgentToolAgentHeader": { "label": "Agent" },
       "AgentToolNameHeader": { "label": "Tool name" },
       "NoAgentToolsText": { "label": "No agent exported as a tool." },
-      "newAgentToolCode": { "label": "Agent code", "help": "The code of the agent configuration to export." },
+      "GoneAgentToolWarning": { "label": "This agent no longer exists: remove the tool, or export another agent." },
+      "newAgentToolCode": { "label": "Agent", "help": "The agent configuration to export as a tool.", "placeholder": "Select an agent" },
       "newAgentToolName": { "label": "Tool name", "help": "The name MCP clients see (defaults to the agent code)." },
       "AddAgentToolBtn": { "label": "Add" },
       "NetworkToolsHeader": { "label": "Networks of agents exported as tools" },
       "NetworkToolsDescription": { "label": "Each network becomes a tool that takes a request in natural language, run as the caller in a conversation of its chat profile, and answers with the text the network produced and the files it produced too. When no chat profile is selected the default one is used." },
-      "NetworkToolNetworkHeader": { "label": "Network code" },
+      "NetworkToolNetworkHeader": { "label": "Network of agents" },
       "NetworkToolNameHeader": { "label": "Tool name" },
       "NetworkToolChatProfileHeader": { "label": "Chat profile" },
       "NoNetworkToolsText": { "label": "No network of agents exported as a tool." },
-      "newNetworkToolCode": { "label": "Network code", "help": "The code of the network of agents to export." },
+      "GoneNetworkToolWarning": { "label": "This network of agents no longer exists: remove the tool, or export another network." },
+      "newNetworkToolCode": { "label": "Network of agents", "help": "The network of agents to export as a tool.", "placeholder": "Select a network of agents" },
       "newNetworkToolName": { "label": "Tool name", "help": "The name MCP clients see (defaults to the network code)." },
       "newNetworkToolChatProfile": { "label": "Chat profile", "help": "The chat profile the network works with when called as this tool: its knowledge bases, its models and its retrieval settings. Each call runs in a conversation of its own, and the tool answers with the files the network generated or wrote (pictures, documents) beside its text. When none is selected the default chat profile is used.", "placeholder": "Default chat profile" },
       "NetworkToolDefaultChatProfileText": { "label": "Default chat profile" },
@@ -6285,19 +6289,19 @@
       "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "DiscoveredSkillsTab": { "label": "Discovered Skills" },
       "oauth2AuthenticatorCode": {
-        "label": "OAuth2 Authenticator Code",
-        "help": "Code of the OAuth2 runtime configuration used for the client-credentials grant."
+        "label": "OAuth2 configuration",
+        "help": "The OAuth2 configuration the client-credentials grant gets the access token from, for the calls to the remote agent. Every configuration is offered, whatever its purpose.",
+        "placeholder": "Select an OAuth2 configuration"
       },
+      "GoneOauth2ConfigurationWarning": { "label": "The chosen OAuth2 configuration no longer exists: choose another one or clear the choice." },
       "secretCode": {
         "label": "Credential Secret",
-        "help": "The stored secret (API key / bearer token) presented to the remote agent."
+        "help": "The stored secret presented to the remote agent as the API key or the bearer token: a token, a custom secret or an OAuth2 token. Choose one, or create a new token.",
+        "placeholder": "Select a secret"
       },
-      "secretCodeRelay": {
-        "label": "Credential Secret (optional)",
-        "help": "A stored OAuth2 authorized-client token to relay. Leave empty to relay the calling user's own identity (token exchange)."
-      },
+      "GoneSecretWarning": { "label": "The chosen secret is not among the secrets offered here: it is kept elsewhere, it is of a type this mode cannot use, or it no longer exists." },
       "RelayIdentityInfoText": {
-        "label": "With no secret set, the calling user's own authentication is relayed: the inbound OAuth2 token when this platform runs as an OAuth2 resource server, otherwise a short-lived JWT minted for the user."
+        "label": "The calling user's own authentication is relayed: the token of a single sign-on configuration the user came with, otherwise a short-lived token of this platform minted for the user. No stored secret is used."
       },
       "TokenExchangeInfoText": {
         "label": "Token exchange: the calling user's own authentication is relayed to the remote agent — the inbound OAuth2 token when this platform runs as an OAuth2 resource server, otherwise a short-lived JWT minted for the user. No stored secret is used."
@@ -6330,8 +6334,9 @@
       "MainPanel": { "label": "Editing A2A Server (export)" },
       "DeleteBtn": { "label": "Delete" },
       "newCode": {
-        "label": "Network / Agent code",
-        "help": "The GAgentsNetwork code (network) or GAgentConfig code (agent) to export."
+        "label": "Network / Agent",
+        "help": "The network of agents or the agent to export, following the kind chosen.",
+        "placeholder": "Select the network or the agent"
       },
       "newKind": {
         "label": "Kind",
@@ -6355,7 +6360,9 @@
         "label": "Callers authenticate through this platform's active security (self-issued JWT / API key, or OAuth2 resource server) — there is no per-server credential here. The exported network runs impersonating the resolved caller and honours that user's access rights; the served Agent Card advertises the active scheme."
       },
       "KindHeader": { "label": "Kind" },
-      "ExportCodeHeader": { "label": "Network / Agent code" },
+      "ExportCodeHeader": { "label": "Network / Agent" },
+      "GoneExportedNetworkWarning": { "label": "This network of agents no longer exists: remove the export, or export another network." },
+      "GoneExportedAgentWarning": { "label": "This agent no longer exists: remove the export, or export another agent." },
       "SkillNameHeader": { "label": "Skill name" },
       "NoExportsText": { "label": "No agents or networks exported yet." }
     }

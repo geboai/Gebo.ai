@@ -7,14 +7,15 @@
  * Copyright (c) 2025+ Gebo.ai 
  */
 
-import { Component, forwardRef, Injector, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { Component, forwardRef, inject, Injector, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { McpClientConfigControllerService, MCPClientConfig, SecretInfo, SecretsControllerService, UsersAdminControllerService, UserInfos, UsersGroup, MCPTool, MCPResource, MCPPrompt } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseEntityEditingComponent, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { McpClientConfigControllerService, MCPClientConfig, OAuth2AdminControllerService, SecretInfo, SecretsControllerService, UsersAdminControllerService, UserInfos, UsersGroup, MCPTool, MCPResource, MCPPrompt } from "@Gebo.ai/gebo-ai-rest-api";
+import { BaseEntityEditingComponent, GeboAITranslationService, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
 import { ConfirmationService, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { Observable, of } from "rxjs";
 import { map } from "rxjs/operators";
 import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-request-factory";
+import { Oauth2ConfigurationChoices } from "../utils/oauth2-configuration-choices";
 
 /**
  * Component for creating and editing MCP Client configurations.
@@ -103,6 +104,11 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
     // Readonly property for the editor template
     public readonly: boolean = false;
 
+    /** The OAuth2 configurations the client-credentials grant can get its token through: every one, whatever its purpose. */
+    public oauth2Configurations = new Oauth2ConfigurationChoices(this.formGroup.controls["oauth2AuthenticatorCode"]);
+    private oauth2AdminControllerService = inject(OAuth2AdminControllerService);
+    private translationService = inject(GeboAITranslationService);
+
     // Permissions Dialog variables
     public showPermissionsDialog: boolean = false;
     public permissionsDialogHeader: string = '';
@@ -149,6 +155,7 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         this.userAdminControllerService.getAllUsers().subscribe(u => this.users = u || []);
         this.userAdminControllerService.getAllGroups().subscribe(g => this.groups = g || []);
         this.service.getDefaultRequestTimeoutSeconds().subscribe(seconds => this.defaultRequestTimeoutSeconds = "" + seconds);
+        this.oauth2Configurations.load(this.oauth2AdminControllerService, this.translationService);
     }
 
     override onLoadedPersistentData(actualValue: MCPClientConfig): void {
@@ -163,6 +170,7 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
             resources: actualValue.resources || [],
             prompts: actualValue.prompts || []
         }, { emitEvent: false });
+        this.oauth2Configurations.align();
     }
 
     override onNewData(actualValue: MCPClientConfig): void {

@@ -11,6 +11,7 @@ import ai.gebo.security.model.oauth2.Oauth2AuthorizationGrantType;
 import ai.gebo.security.model.oauth2.Oauth2ClientAuthMethod;
 import ai.gebo.security.model.oauth2.Oauth2ClientAuthorizativeInfo;
 import ai.gebo.security.model.oauth2.Oauth2ClientRegistration;
+import ai.gebo.security.model.oauth2.Oauth2ConfigurationInfo;
 import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2LoginConfigurationInfo;
 import ai.gebo.security.model.oauth2.Oauth2ProviderConfig;
@@ -174,5 +175,15 @@ public interface IGOauth2ConfigurationService {
 	 * @return the login configurations
 	 */
 	public List<Oauth2LoginConfigurationInfo> findLoginConfigurations();
+
+	/**
+	 * Every configuration, of both purposes, the ones of the application's
+	 * configuration files among them: what an administrator chooses among where
+	 * something gets its tokens through a configuration whatever its purpose, as an
+	 * MCP server or a remote A2A agent does with the client-credentials grant.
+	 *
+	 * @return every configuration
+	 */
+	public List<Oauth2ConfigurationInfo> findConfigurations();
 
 }
