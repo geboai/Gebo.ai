@@ -338,14 +338,37 @@ network exported over A2A and consumed by another Gebo instance runs as the orig
 
 ### 7.2 Outbound (import side) — `A2AAuthMode`
 
-`A2AClientConnector.resolveAuthorizationHeader(config)`:
+`A2AClientConnector.resolveAuthorizationHeader(config)`, and for a stored key
+`A2AClientConnector.keyPlacement(card)`:
 
 | Mode | Behaviour |
 | --- | --- |
 | `NONE` | No `Authorization` header. |
-| `API_KEY` / `STATIC_BEARER_TOKEN` | `Bearer <secret>` from `secretCode` via `IGeboSecretsAccessService`. |
+| `API_KEY` / `STATIC_BEARER_TOKEN` | The secret from `secretCode` via `IGeboSecretsAccessService`, sent where the remote Agent Card declares it (see below). |
 | `OAUTH2_CLIENT_CREDENTIALS` | `Bearer <token>` minted from the `oauth2AuthenticatorCode` runtime config (`tokenUri` + `clientSecretId`) via `IGOauth2AccessTokenService`. |
 | `OAUTH2_AUTHORIZATION_CODE_PER_USER` / `USER_TOKEN_RELAY` / `TOKEN_EXCHANGE` | Always relay the caller's live identity (token exchange). A stored secret is never used in these modes: it would make every caller act as the person the token belongs to. |
+
+**Where a stored key goes.** The card's `securityRequirements` are alternatives, each
+naming schemes of `securitySchemes` that must all be met. The connector picks the
+requirement made only of schemes a key meets, the one with fewest schemes, the first
+listed among equals, and sends the key in each place it names:
+
+| What the card declares | Where the key goes |
+| --- | --- |
+| an `apiKey` scheme, `location` header / query / cookie, `name` N | header N (the bare key) / query parameter N / cookie N |
+| an HTTP scheme `bearer` | `Authorization: Bearer <key>` |
+| no security scheme | `Authorization: Bearer <key>` |
+| only schemes a key cannot meet (`oauth2`, `openIdConnect`, `mutualTLS`, HTTP `basic`) | `Authorization: Bearer <key>`, with a warning in the log and in the connection test |
+
+A card with schemes but no requirement offers each scheme as an alternative, the
+least exposed first (header, bearer, cookie, query). The decision is read with the
+JSON-RPC endpoint, from the same card fetch, and held in the endpoint cache (10
+minutes); with an `rpcEndpoint` override the card is still read, once per cache
+period. `message/send`, `message/stream` and the fetch of a file the agent's answer
+names (its own address only) all carry the key where decided; the card fetch itself
+sends it as `Authorization: Bearer`, since the card is what tells where it goes. The
+connection test (`testAndDiscovery`) adds a message saying where the key will be sent
+and why.
 
 ### 7.3 Token exchange — `exchangeCurrentUserToken()`
 

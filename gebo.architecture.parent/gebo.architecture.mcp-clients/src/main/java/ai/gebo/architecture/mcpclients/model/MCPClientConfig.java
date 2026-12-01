@@ -29,6 +29,11 @@ public class MCPClientConfig extends GBaseObject implements IAclGrantedResource,
 	// This can be null and points to a GeboSecret by IGGeboSecretService that can
 	// be an API_KEY or other type of credentials
 	private String secretCode;
+	// API_KEY / STATIC_BEARER_TOKEN modes only: the header the server reads its key
+	// from (for example X-API-Key), the bare key sent in it and no Authorization
+	// header. Blank: the key goes as Authorization: Bearer <key>. The MCP
+	// specification has no way for a server to declare it, so it is configured here.
+	private String apiKeyHeaderName = null;
 	// Points to an oauth2 domain client the actual user can be autenticated to
 	// Points to a oauth2 configuration that can be reached with:
 	// IGOauth2RuntimeConfigurationDao

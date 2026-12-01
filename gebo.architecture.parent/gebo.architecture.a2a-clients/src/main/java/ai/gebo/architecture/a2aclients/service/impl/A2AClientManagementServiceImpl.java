@@ -60,6 +60,13 @@ public class A2AClientManagementServiceImpl implements A2AClientManagementServic
 			messages.add(GUserMessage.successMessage("A2A agent reachable",
 					"Discovery completed for '" + card.name() + "': " + size(config.getSkills()) + " skill(s)"
 							+ (firstDiscovery ? " (first discovery)" : "")));
+			if (A2AClientConnector.usesStaticKey(config)) {
+				// where the calls will put the key, as decided from this same card
+				A2AClientConnector.KeyPlacement placement = A2AClientConnector.keyPlacement(card);
+				messages.add(placement.unsatisfiable()
+						? GUserMessage.warnMessage("API key not accepted by the agent card", placement.explanation())
+						: GUserMessage.infoMessage("Where the API key is sent", placement.explanation()));
+			}
 			return OperationStatus.of(config, messages);
 		} catch (Throwable t) {
 			LOGGER.error("Error during A2A testAndDiscovery for code:" + config.getCode(), t);

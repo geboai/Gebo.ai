@@ -6061,6 +6061,25 @@
   },
   "GeboAIMcpClientAdminModule": {
     "MCPClientConfig": {
+      "apiKeyHeaderName": {
+        "label": "API key header",
+        "help": "The header the MCP Server reads its key from, for example X-API-Key: the key is sent bare in it, with no Authorization header. Leave it empty to send the key as Authorization: Bearer <value>. MCP gives servers no way to declare it: see the server's documentation.",
+        "placeholder": "X-API-Key"
+      },
+      "ApiKeyHeaderNameInvalid": { "label": "Not an HTTP header name: use letters, digits and ! # $ % & ' * + - . ^ _ ` | ~ only, with no spaces or colons." },
+      "CheckConnectivityBtn": { "label": "Check MCP Server connectivity" },
+      "RefreshExportsBtn": { "label": "Refresh MCP Server exports" },
+      "EditPermissionsBtn": { "label": "Edit Permissions" },
+      "DeletedOnServerText": { "label": "Deleted on Server" },
+      "AddedOnServerText": { "label": "Added on Server" },
+      "SynchronizedText": { "label": "Synchronized" },
+      "AccessibleToEveryoneLabel": { "label": "Accessible to everyone" },
+      "AllowedGroupsLabel": { "label": "Allowed Groups" },
+      "AllowedUsersLabel": { "label": "Allowed Users" },
+      "itemAccessibleGroups": { "placeholder": "Select groups" },
+      "itemAccessibleUsers": { "placeholder": "Select users" },
+      "PermissionsCancelBtn": { "label": "Cancel" },
+      "PermissionsSaveBtn": { "label": "Save" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "MainPanel": { "label": "Editing MCP Client Configuration" },
@@ -6078,7 +6097,7 @@
       "PromptStatusHeader": { "label": "Status" },
       "authMode": {
         "label": "Authentication Mode",
-        "help": "Select how to authenticate calls to the MCP Server."
+        "help": "Select how to authenticate calls to the MCP Server: none, or an API key, sent as Authorization: Bearer <value> or in the API key header when one is set."
       },
       "exportingPrefix": {
         "label": "Exporting Prefix",
@@ -6131,15 +6150,12 @@
       },
       "secretCode": {
         "label": "Identity credential (secret)",
-        "help": "Select or create the secret credentials.",
-        "placeholder": "Select an identity"
+        "help": "The token sent with each call: as Authorization: Bearer <value>, or bare in the API key header when one is set. Only the tokens kept for this kind of connection are offered: choose one, or create a new one.",
+        "placeholder": "Select a token"
       },
-      "oauth2AuthenticatorCode": {
-        "label": "OAuth2 configuration",
-        "help": "Used by the OAuth2 Client Credentials mode: the OAuth2 configuration the access token for the calls to the MCP Server comes from. Every configuration is offered, whatever its purpose.",
-        "placeholder": "Select an OAuth2 configuration"
-      },
-      "GoneOauth2ConfigurationWarning": { "label": "The chosen OAuth2 configuration no longer exists: choose another one or clear the choice." }
+      "GoneSecretWarning": { "label": "The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists." },
+      "LegacyAuthModeWarning": { "label": "This mode is no longer offered: choose None or API Key. Until then the connection keeps working as saved." },
+      "LegacyTransportWarning": { "label": "STDIO is no longer offered: choose Streamable HTTP or SSE Legacy. Until then the connection keeps working as saved." }
     }
   },
   "GeboAIMCPClientModule": {
@@ -6266,11 +6282,11 @@
       },
       "transportType": {
         "label": "Transport Type",
-        "help": "A2A transport. JSON-RPC is the default."
+        "help": "A2A transport: JSON-RPC, the only one this client supports for now."
       },
       "authMode": {
         "label": "Authentication Mode",
-        "help": "How outbound calls to the remote agent authenticate."
+        "help": "How outbound calls to the remote agent authenticate: none, or an API key, sent where the agent card declares it (a header, query parameter or cookie it names), otherwise as Authorization: Bearer <value>."
       },
       "exportingPrefix": {
         "label": "Exporting Prefix",
@@ -6288,24 +6304,13 @@
       "GeneralSettingsTab": { "label": "General settings" },
       "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "DiscoveredSkillsTab": { "label": "Discovered Skills" },
-      "oauth2AuthenticatorCode": {
-        "label": "OAuth2 configuration",
-        "help": "The OAuth2 configuration the client-credentials grant gets the access token from, for the calls to the remote agent. Every configuration is offered, whatever its purpose.",
-        "placeholder": "Select an OAuth2 configuration"
-      },
-      "GoneOauth2ConfigurationWarning": { "label": "The chosen OAuth2 configuration no longer exists: choose another one or clear the choice." },
       "secretCode": {
-        "label": "Credential Secret",
-        "help": "The stored secret presented to the remote agent as the API key or the bearer token: a token, a custom secret or an OAuth2 token. Choose one, or create a new token.",
-        "placeholder": "Select a secret"
+        "label": "Identity credential (secret)",
+        "help": "The token sent with each call, where the remote agent card declares it (a header, query parameter or cookie it names), otherwise as Authorization: Bearer <value>. Only the tokens kept for this kind of connection are offered: choose one, or create a new one.",
+        "placeholder": "Select a token"
       },
-      "GoneSecretWarning": { "label": "The chosen secret is not among the secrets offered here: it is kept elsewhere, it is of a type this mode cannot use, or it no longer exists." },
-      "RelayIdentityInfoText": {
-        "label": "The calling user's own authentication is relayed: the token of a single sign-on configuration the user came with, otherwise a short-lived token of this platform minted for the user. No stored secret is used."
-      },
-      "TokenExchangeInfoText": {
-        "label": "Token exchange: the calling user's own authentication is relayed to the remote agent — the inbound OAuth2 token when this platform runs as an OAuth2 resource server, otherwise a short-lived JWT minted for the user. No stored secret is used."
-      },
+      "GoneSecretWarning": { "label": "The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists." },
+      "LegacyAuthModeWarning": { "label": "This mode is no longer offered: choose None or API Key. Until then the connection keeps working as saved." },
       "SkillIdHeader": { "label": "Id" },
       "SkillNameHeader": { "label": "Name" },
       "SkillDescriptionHeader": { "label": "Description" }

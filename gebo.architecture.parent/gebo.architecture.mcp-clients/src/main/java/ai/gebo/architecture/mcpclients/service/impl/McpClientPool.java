@@ -173,6 +173,7 @@ public class McpClientPool implements DisposableBean {
 		append(sb, config.getSseEndpoint());
 		append(sb, config.getAuthMode());
 		append(sb, config.getSecretCode());
+		append(sb, config.getApiKeyHeaderName());
 		append(sb, config.getOauth2AuthenticatorCode());
 		append(sb, config.getStdioCommand());
 		append(sb, config.getStdioArgs());

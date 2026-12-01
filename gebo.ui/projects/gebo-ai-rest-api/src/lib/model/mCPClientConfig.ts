@@ -24,6 +24,7 @@ export interface MCPClientConfig {
     mcpEndpoint?: string;
     sseEndpoint?: string;
     secretCode?: string;
+    apiKeyHeaderName?: string;
     oauth2AuthenticatorCode?: string;
     stdioCommand?: string;
     stdioArgs?: Array<string>;
