@@ -112,11 +112,16 @@
                         <ng-container *ngIf="isStaticSecretMode">
                             <div class="col-12">
                                 <gebo-ai-field id="secretCode" label="Credential Secret"
-                                    help="The stored secret (API key / bearer token) presented to the remote agent."
-                                    [required]="true">
-                                    <input pInputText id="secretCode" formControlName="secretCode" class="col-12"
-                                        gebo-ai-field-element [readonly]="readonly" />
+                                    help="The stored secret presented to the remote agent as the API key or the bearer token: a token, a custom secret or an OAuth2 token. Choose one, or create a new token."
+                                    placeholder="Select a secret" [required]="true">
+                                    <geboai-editable-listbox-component formControlName="secretCode" id="secretCode"
+                                        [optionsObservable]="identitiesObservable"
+                                        [createNewRecordRequest]="newSecretAction" gebo-ai-field-element
+                                        [disabled]="readonly"></geboai-editable-listbox-component>
                                 </gebo-ai-field>
+                                @if (goneSecretCode && formGroup.get('secretCode')?.value === goneSecretCode) {
+                                    <small class="text-xs text-red-600"><span id="GoneSecretWarning" gebo-ai-text>The chosen secret is not among the secrets offered here: it is kept elsewhere, it is of a type this mode cannot use, or it no longer exists.</span></small>
+                                }
                             </div>
                         </ng-container>
 

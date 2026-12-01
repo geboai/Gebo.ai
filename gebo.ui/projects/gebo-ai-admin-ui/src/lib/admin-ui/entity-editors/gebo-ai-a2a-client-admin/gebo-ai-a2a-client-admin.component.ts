@@ -73,7 +73,28 @@ export class GeboAIA2AClientAdminComponent extends BaseEntityEditingComponent<A2
     ];
 
     private actualIdentityContext: string = "a2a-client";
-    identitiesObservable = this.secretControllerService.getSecretsByContextCode(this.actualIdentityContext);
+    /**
+     * The secret types the connector presents as the API key or the bearer token
+     * (A2AClientConnector.resolveStaticSecretToken): token, custom secret, OAuth2 token.
+     */
+    private staticSecretTypes: SecretInfo.SecretTypeEnum[] = [SecretInfo.SecretTypeEnum.TOKEN, SecretInfo.SecretTypeEnum.CUSTOMSECRET, SecretInfo.SecretTypeEnum.OAUTH2AUTHORIZEDCLIENT];
+    /** The stored secret that is not among the ones offered, if any: offered by itself and kept until another is chosen. */
+    public goneSecretCode?: string;
+    /**
+     * The secrets of the A2A agents the static credential can be: those of a type the connector
+     * reads (a secret whose type is not told is offered too), plus the stored one when it is not
+     * among them, shown by its description when it is a secret of another type, else by its code.
+     */
+    identitiesObservable: Observable<SecretInfo[]> = this.secretControllerService.getSecretsByContextCode(this.actualIdentityContext).pipe(map(secrets => {
+        const offered = (secrets || []).filter(x => !x.secretType || this.staticSecretTypes.includes(x.secretType));
+        const stored: string | undefined = this.formGroup.controls["secretCode"].value || undefined;
+        this.goneSecretCode = stored && !offered.find(x => x.code === stored) ? stored : undefined;
+        if (!this.goneSecretCode) {
+            return offered;
+        }
+        const other = (secrets || []).find(x => x.code === stored);
+        return [...offered, { code: this.goneSecretCode, description: other?.description || this.goneSecretCode }];
+    }));
     public newSecretAction = newSecretActionRequest(this.actualIdentityContext, this.entityName, this.entity, ['TOKEN']);
 
     public users: UserInfos[] = [];

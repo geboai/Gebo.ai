@@ -6294,8 +6294,10 @@
       "GoneOauth2ConfigurationWarning": { "label": "The chosen OAuth2 configuration no longer exists: choose another one or clear the choice." },
       "secretCode": {
         "label": "Credential Secret",
-        "help": "The stored secret (API key / bearer token) presented to the remote agent."
+        "help": "The stored secret presented to the remote agent as the API key or the bearer token: a token, a custom secret or an OAuth2 token. Choose one, or create a new token.",
+        "placeholder": "Select a secret"
       },
+      "GoneSecretWarning": { "label": "The chosen secret is not among the secrets offered here: it is kept elsewhere, it is of a type this mode cannot use, or it no longer exists." },
       "secretCodeRelay": {
         "label": "Credential Secret (optional)",
         "help": "A stored OAuth2 authorized-client token to relay. Leave empty to relay the calling user's own identity (token exchange)."
