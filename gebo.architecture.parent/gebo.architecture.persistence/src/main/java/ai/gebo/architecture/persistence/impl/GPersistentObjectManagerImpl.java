@@ -385,7 +385,10 @@ public class GPersistentObjectManagerImpl implements IGPersistentObjectManager {
 
 	/**
 	 * Updates an existing element by setting modified date and user information,
-	 * then saving it.
+	 * then saving it. The creation author and date are the stored record's, whatever
+	 * the element carries: an editor sends back only the fields it shows. A stored
+	 * record without them (saved before they were set), or no stored record, leaves
+	 * the element's.
 	 *
 	 * @param <T>     the type of object extending GBaseObject
 	 * @param element the element to update
@@ -399,6 +402,13 @@ public class GPersistentObjectManagerImpl implements IGPersistentObjectManager {
 			throw new GeboPersistenceException("No handler known for type=>" + element.getClass().getName());
 		if (isRequiresCode(element)) {
 			throw new GeboPersistenceException("Trying update type=>" + element.getClass().getName() + " without code");
+		}
+		Optional<T> stored = handler.findById(element.getCode());
+		if (stored.isPresent()) {
+			if (stored.get().getUserCreated() != null)
+				element.setUserCreated(stored.get().getUserCreated());
+			if (stored.get().getDateCreated() != null)
+				element.setDateCreated(stored.get().getDateCreated());
 		}
 		element.setDateModified(new Date());
 		element.setUserModified(getActualUID());
