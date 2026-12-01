@@ -1,5 +1,9 @@
 package ai.gebo.security.controller;
 
+import java.util.Objects;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,25 +25,46 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class TokenRenewController {
 
+	private static final Logger LOGGER = LoggerFactory.getLogger(TokenRenewController.class);
 	private final LocalJwtTokenProvider tokenProvider;
 	private final IGSecurityAuditLoggerService securityAuditLoggerService;
 
+	/**
+	 * Gives back a new token when the one presented is about to expire (see
+	 * {@link LocalJwtTokenProvider#renew}), and the very same token otherwise.
+	 *
+	 * <p>
+	 * A security event is written only when a token is minted, or when the renewal
+	 * fails. The browser asks every minute: an answer that hands back the token it
+	 * came with changes nothing and is not recorded.
+	 * </p>
+	 */
 	@GetMapping(value = "renew", produces = MediaType.APPLICATION_JSON_VALUE)
 	public SecurityHeaderData renew(HttpServletRequest request) {
 		SecurityHeaderData data = SecurityHeaderUtil.getSecurityHeaderData(request);
+		SecurityHeaderData renewed;
+		try {
+			renewed = tokenProvider.renew(data);
+		} catch (RuntimeException e) {
+			LOGGER.debug("Token renewal failed, recording the failure", e);
+			audit(SecurityAuditTaxonomy.Outcome.FAILURE);
+			throw e;
+		}
+		if (Objects.equals(renewed.getToken(), data.getToken())) {
+			LOGGER.debug("Token renewal: the presented token is given back, no security event is written");
+			return renewed;
+		}
+		LOGGER.debug("Token renewal: a new token was minted, recording it");
+		audit(SecurityAuditTaxonomy.Outcome.SUCCESS);
+		return renewed;
+	}
+
+	private void audit(String outcome) {
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.setEventType(SecurityAuditTaxonomy.EventType.SESSION_MANAGEMENT);
 		event.setCategory(SecurityAuditTaxonomy.Category.SESSION_MANAGEMENT);
 		event.setAction(SecurityAuditTaxonomy.Action.SESSION_TOKEN_RENEW);
-		try {
-			SecurityHeaderData renewed = tokenProvider.renew(data);
-			event.setOutcome(SecurityAuditTaxonomy.Outcome.SUCCESS);
-			return renewed;
-		} catch (RuntimeException e) {
-			event.setOutcome(SecurityAuditTaxonomy.Outcome.FAILURE);
-			throw e;
-		} finally {
-			securityAuditLoggerService.log(event);
-		}
+		event.setOutcome(outcome);
+		securityAuditLoggerService.log(event);
 	}
 }

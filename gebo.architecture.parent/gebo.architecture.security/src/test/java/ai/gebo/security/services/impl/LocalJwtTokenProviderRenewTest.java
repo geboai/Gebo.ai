@@ -60,15 +60,23 @@ class LocalJwtTokenProviderRenewTest {
         return Jwts.parser().setSigningKey(SECRET).parseClaimsJws(token).getBody();
     }
 
-    /** A token of the shape the installation accepts, with the claims under test. */
+    /**
+     * A token of the shape the installation accepts, with the claims under test,
+     * one minute from its expiry: well inside the renewal window.
+     */
     private SecurityHeaderData tokenCarrying(Map<String, Object> extraClaims) {
+        return tokenCarrying(extraClaims, 60_000L);
+    }
+
+    /** The same token, expiring after the given time. */
+    private SecurityHeaderData tokenCarrying(Map<String, Object> extraClaims, long expiresInMsec) {
         Map<String, Object> claims = new HashMap<>(extraClaims);
         claims.put(LocalJwtTokenProvider.INSTALLATION_ID_CLAIM, LocalJwtTokenProvider.STANDALONE_INSTALLATION_ID);
         claims.put(LocalJwtTokenProvider.SESSION_ID_CLAIM, "a-session");
         JwtBuilder builder = Jwts.builder();
         builder.addClaims(claims);
         String token = builder.setId("a-token").setSubject(USER).setIssuedAt(new java.util.Date())
-                .setExpiration(new java.util.Date(System.currentTimeMillis() + 60_000L))
+                .setExpiration(new java.util.Date(System.currentTimeMillis() + expiresInMsec))
                 .signWith(SignatureAlgorithm.HS512, SECRET).compact();
         return new SecurityHeaderData(token, XAuthType.LOCAL_JWT, SecurityHeaderUtil.DEFAULT_PROVIDER_ID,
                 SecurityHeaderUtil.DEFAULT_TENANT, false);
@@ -91,6 +99,42 @@ class LocalJwtTokenProviderRenewTest {
                 .isEqualTo(AuthProvider.keycloak.name());
         // and it lasts as long as this installation says, not as long as the id token did
         assertThat(claims.getExpiration().getTime() - System.currentTimeMillis()).isGreaterThan(600_000L);
+    }
+
+    private static final Map<String, Object> LOCAL_SESSION = Map.of(LocalJwtTokenProvider.AUTH_TYPE_CLAIM,
+            AuthProviderType.LOCAL_JWT.name(), LocalJwtTokenProvider.AUTH_PROVIDER_CLAIM, AuthProvider.local.name());
+
+    @Test
+    void aTokenFarFromItsExpiryComesBackAsItIs() {
+        // one minute more than the renewal window: nothing to renew yet
+        SecurityHeaderData data = tokenCarrying(LOCAL_SESSION,
+                LocalJwtTokenProvider.RENEWAL_WINDOW.toMillis() + 60_000L);
+
+        SecurityHeaderData renewed = provider.renew(data);
+
+        assertThat(renewed.getToken()).as("the very same token comes back").isEqualTo(data.getToken());
+    }
+
+    @Test
+    void aTokenInsideTheRenewalWindowIsRenewed() {
+        // one minute less than the renewal window
+        SecurityHeaderData data = tokenCarrying(LOCAL_SESSION,
+                LocalJwtTokenProvider.RENEWAL_WINDOW.toMillis() - 60_000L);
+
+        SecurityHeaderData renewed = provider.renew(data);
+
+        assertThat(renewed.getToken()).isNotEqualTo(data.getToken());
+        Claims claims = claimsOf(renewed.getToken());
+        assertThat(claims.getSubject()).isEqualTo(USER);
+        assertThat(claims.get(LocalJwtTokenProvider.SESSION_ID_CLAIM, String.class)).isEqualTo("a-session");
+        // the new token has the whole lifetime this installation gives, 30 minutes here
+        assertThat(claims.getExpiration().getTime() - System.currentTimeMillis())
+                .isGreaterThan(LocalJwtTokenProvider.RENEWAL_WINDOW.toMillis());
+    }
+
+    @Test
+    void theRenewalWindowIsTenMinutes() {
+        assertThat(LocalJwtTokenProvider.RENEWAL_WINDOW).isEqualTo(java.time.Duration.ofMinutes(10));
     }
 
     @Test
