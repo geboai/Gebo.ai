@@ -6225,19 +6225,21 @@
       "ResourcesTab": { "label": "Exported Resources" },
       "AgentToolsHeader": { "label": "Agents exported as tools" },
       "AgentToolsDescription": { "label": "Each agent becomes a tool that takes a request in natural language and answers with the agent's text, run as the caller over the knowledge bases the caller can see." },
-      "AgentToolAgentHeader": { "label": "Agent code" },
+      "AgentToolAgentHeader": { "label": "Agent" },
       "AgentToolNameHeader": { "label": "Tool name" },
       "NoAgentToolsText": { "label": "No agent exported as a tool." },
-      "newAgentToolCode": { "label": "Agent code", "help": "The code of the agent configuration to export." },
+      "GoneAgentToolWarning": { "label": "This agent no longer exists: remove the tool, or export another agent." },
+      "newAgentToolCode": { "label": "Agent", "help": "The agent configuration to export as a tool.", "placeholder": "Select an agent" },
       "newAgentToolName": { "label": "Tool name", "help": "The name MCP clients see (defaults to the agent code)." },
       "AddAgentToolBtn": { "label": "Add" },
       "NetworkToolsHeader": { "label": "Networks of agents exported as tools" },
       "NetworkToolsDescription": { "label": "Each network becomes a tool that takes a request in natural language, run as the caller in a conversation of its chat profile, and answers with the text the network produced and the files it produced too. When no chat profile is selected the default one is used." },
-      "NetworkToolNetworkHeader": { "label": "Network code" },
+      "NetworkToolNetworkHeader": { "label": "Network of agents" },
       "NetworkToolNameHeader": { "label": "Tool name" },
       "NetworkToolChatProfileHeader": { "label": "Chat profile" },
       "NoNetworkToolsText": { "label": "No network of agents exported as a tool." },
-      "newNetworkToolCode": { "label": "Network code", "help": "The code of the network of agents to export." },
+      "GoneNetworkToolWarning": { "label": "This network of agents no longer exists: remove the tool, or export another network." },
+      "newNetworkToolCode": { "label": "Network of agents", "help": "The network of agents to export as a tool.", "placeholder": "Select a network of agents" },
       "newNetworkToolName": { "label": "Tool name", "help": "The name MCP clients see (defaults to the network code)." },
       "newNetworkToolChatProfile": { "label": "Chat profile", "help": "The chat profile the network works with when called as this tool: its knowledge bases, its models and its retrieval settings. Each call runs in a conversation of its own, and the tool answers with the files the network generated or wrote (pictures, documents) beside its text. When none is selected the default chat profile is used.", "placeholder": "Default chat profile" },
       "NetworkToolDefaultChatProfileText": { "label": "Default chat profile" },
@@ -6336,8 +6338,9 @@
       "MainPanel": { "label": "Editing A2A Server (export)" },
       "DeleteBtn": { "label": "Delete" },
       "newCode": {
-        "label": "Network / Agent code",
-        "help": "The GAgentsNetwork code (network) or GAgentConfig code (agent) to export."
+        "label": "Network / Agent",
+        "help": "The network of agents or the agent to export, following the kind chosen.",
+        "placeholder": "Select the network or the agent"
       },
       "newKind": {
         "label": "Kind",
@@ -6361,7 +6364,9 @@
         "label": "Callers authenticate through this platform's active security (self-issued JWT / API key, or OAuth2 resource server) — there is no per-server credential here. The exported network runs impersonating the resolved caller and honours that user's access rights; the served Agent Card advertises the active scheme."
       },
       "KindHeader": { "label": "Kind" },
-      "ExportCodeHeader": { "label": "Network / Agent code" },
+      "ExportCodeHeader": { "label": "Network / Agent" },
+      "GoneExportedNetworkWarning": { "label": "This network of agents no longer exists: remove the export, or export another network." },
+      "GoneExportedAgentWarning": { "label": "This agent no longer exists: remove the export, or export another agent." },
       "SkillNameHeader": { "label": "Skill name" },
       "NoExportsText": { "label": "No agents or networks exported yet." }
     }

@@ -99,14 +99,19 @@
                         <p-table [value]="agentTools" [tableStyle]="{ 'min-width': '40rem' }">
                           <ng-template pTemplate="header">
                             <tr>
-                              <th id="AgentToolAgentHeader" gebo-ai-text>Agent code</th>
+                              <th id="AgentToolAgentHeader" gebo-ai-text>Agent</th>
                               <th id="AgentToolNameHeader" gebo-ai-text>Tool name</th>
                               <th></th>
                             </tr>
                           </ng-template>
                           <ng-template pTemplate="body" let-item let-i="rowIndex">
                             <tr>
-                              <td>{{ item.agentConfigCode }}</td>
+                              <td>
+                                {{ agentDescription(item.agentConfigCode) }}
+                                @if (isGoneAgent(item.agentConfigCode)) {
+                                  <br /><small class="text-xs text-red-600"><span id="GoneAgentToolWarning" gebo-ai-text>This agent no longer exists: remove the tool, or export another agent.</span></small>
+                                }
+                              </td>
                               <td>{{ item.toolName }}</td>
                               <td>
                                 <p-button id="RemoveAgentToolBtn_{{i}}" icon="pi pi-trash" severity="danger" [text]="true"
@@ -122,9 +127,12 @@
                         </p-table>
                         <div class="grid mt-2">
                           <div class="col-5">
-                            <gebo-ai-field id="newAgentToolCode" label="Agent code" help="The code of the agent configuration to export.">
-                              <input pInputText id="newAgentToolCode" [(ngModel)]="newAgentTool.agentConfigCode"
-                                [ngModelOptions]="{standalone: true}" class="col-12" gebo-ai-field-element />
+                            <gebo-ai-field id="newAgentToolCode" label="Agent" help="The agent configuration to export as a tool."
+                              placeholder="Select an agent">
+                              <p-select id="newAgentToolCode" styleClass="w-full" [(ngModel)]="newAgentTool.agentConfigCode"
+                                [ngModelOptions]="{standalone: true}" [options]="agents"
+                                optionLabel="description" optionValue="code" dataKey="code" [filter]="true"
+                                filterBy="description" appendTo="body" gebo-ai-field-element></p-select>
                             </gebo-ai-field>
                           </div>
                           <div class="col-5">
@@ -147,7 +155,7 @@
                         <p-table [value]="networkTools" [tableStyle]="{ 'min-width': '40rem' }">
                           <ng-template pTemplate="header">
                             <tr>
-                              <th id="NetworkToolNetworkHeader" gebo-ai-text>Network code</th>
+                              <th id="NetworkToolNetworkHeader" gebo-ai-text>Network of agents</th>
                               <th id="NetworkToolNameHeader" gebo-ai-text>Tool name</th>
                               <th id="NetworkToolChatProfileHeader" gebo-ai-text>Chat profile</th>
                               <th></th>
@@ -155,7 +163,12 @@
                           </ng-template>
                           <ng-template pTemplate="body" let-item let-i="rowIndex">
                             <tr>
-                              <td>{{ item.agentsNetworkCode }}</td>
+                              <td>
+                                {{ networkDescription(item.agentsNetworkCode) }}
+                                @if (isGoneNetwork(item.agentsNetworkCode)) {
+                                  <br /><small class="text-xs text-red-600"><span id="GoneNetworkToolWarning" gebo-ai-text>This network of agents no longer exists: remove the tool, or export another network.</span></small>
+                                }
+                              </td>
                               <td>{{ item.toolName }}</td>
                               <td>
                                 <span *ngIf="item.chatProfileCode">{{ chatProfileDescription(item.chatProfileCode) }}</span>
@@ -176,9 +189,12 @@
                         </p-table>
                         <div class="grid mt-2">
                           <div class="col-4">
-                            <gebo-ai-field id="newNetworkToolCode" label="Network code" help="The code of the network of agents to export.">
-                              <input pInputText id="newNetworkToolCode" [(ngModel)]="newNetworkTool.agentsNetworkCode"
-                                [ngModelOptions]="{standalone: true}" class="col-12" gebo-ai-field-element />
+                            <gebo-ai-field id="newNetworkToolCode" label="Network of agents" help="The network of agents to export as a tool."
+                              placeholder="Select a network of agents">
+                              <p-select id="newNetworkToolCode" styleClass="w-full" [(ngModel)]="newNetworkTool.agentsNetworkCode"
+                                [ngModelOptions]="{standalone: true}" [options]="networks"
+                                optionLabel="description" optionValue="code" dataKey="code" [filter]="true"
+                                filterBy="description" appendTo="body" gebo-ai-field-element></p-select>
                             </gebo-ai-field>
                           </div>
                           <div class="col-3">
