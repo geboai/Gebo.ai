@@ -9,6 +9,13 @@
 
 package ai.gebo.architecture.mcpclients.service.impl;
 
+import java.io.InputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpHeaders;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.net.http.HttpResponse.BodyHandlers;
 import java.time.Duration;
 import java.util.Date;
 
@@ -36,11 +43,14 @@ import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.client.transport.HttpClientSseClientTransport;
 import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
+import io.modelcontextprotocol.client.transport.McpHttpClientTransportAuthorizationException;
 import io.modelcontextprotocol.client.transport.ServerParameters;
 import io.modelcontextprotocol.client.transport.StdioClientTransport;
 import io.modelcontextprotocol.client.transport.customizer.McpSyncHttpClientRequestCustomizer;
+import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.json.McpJsonDefaults;
 import io.modelcontextprotocol.spec.McpClientTransport;
+import io.modelcontextprotocol.util.Utils;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -65,6 +75,10 @@ public class McpClientConnector {
 	private static final Logger LOGGER = LoggerFactory.getLogger(McpClientConnector.class);
 
 	private static final String DEFAULT_MCP_ENDPOINT = "/mcp";
+	/** The SSE endpoint the SDK's legacy SSE transport uses when none is configured. */
+	private static final String DEFAULT_SSE_ENDPOINT = "/sse";
+	/** How long the question to an SSE endpoint that refused the credentials waits. */
+	private static final Duration SSE_PROBE_TIMEOUT = Duration.ofSeconds(10);
 	/** How long a token minted to relay the caller's identity to a Gebo peer lives. */
 	private static final Duration USER_TOKEN_EXCHANGE_TTL = Duration.ofMinutes(5);
 
@@ -178,9 +192,19 @@ public class McpClientConnector {
 	/**
 	 * Resolves the value of the {@code Authorization} header for the configured auth
 	 * mode and returns a request customizer that adds it to every HTTP request, or
-	 * {@code null} when no authorization is required ({@link McpAuthMode#NONE}).
+	 * {@code null} when no authorization is required ({@link McpAuthMode#NONE}). An API
+	 * key or static token with an {@link MCPClientConfig#getApiKeyHeaderName() API key
+	 * header name} goes bare in that header instead.
 	 */
 	private McpSyncHttpClientRequestCustomizer buildAuthorizationCustomizer(MCPClientConfig config) throws Exception {
+		McpAuthMode authMode = config.getAuthMode();
+		if ((authMode == McpAuthMode.API_KEY || authMode == McpAuthMode.STATIC_BEARER_TOKEN)
+				&& !isBlank(config.getApiKeyHeaderName())) {
+			// the bare key in the header the server reads it from, and no Authorization header
+			final String headerName = config.getApiKeyHeaderName().trim();
+			final String key = resolveStaticSecretToken(config, authMode);
+			return (requestBuilder, method, endpoint, body, context) -> requestBuilder.header(headerName, key);
+		}
 		final String authorizationHeader = resolveAuthorizationHeader(config);
 		if (authorizationHeader == null) {
 			return null;
@@ -303,6 +327,60 @@ public class McpClientConnector {
 		// No scope is modelled on MCPClientConfig yet; the token endpoint is expected
 		// to apply a sensible default scope for the client-credentials grant.
 		return oauth2AccessTokenService.getAccessToken(tokenUri, null, oauthConfig.getClientSecretId());
+	}
+
+	/**
+	 * What the server answered when it refused the credentials, in words: the HTTP
+	 * status and its {@code WWW-Authenticate} header, which the streamable HTTP
+	 * transport hands over with its authorization error; null when the failure is not
+	 * one.
+	 */
+	public static String describeAuthorizationRefusal(Throwable failure) {
+		for (Throwable t = failure; t != null; t = t.getCause() != t ? t.getCause() : null) {
+			if (t instanceof McpHttpClientTransportAuthorizationException refusal && refusal.getResponseInfo() != null) {
+				return describeRefusal(refusal.getResponseInfo().statusCode(), refusal.getResponseInfo().headers());
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The legacy SSE transport turns a refusal of the credentials into an initialization
+	 * timeout, with neither the status nor the {@code WWW-Authenticate} header: after a
+	 * failed test this asks its SSE endpoint once more, with the same credentials, and
+	 * says what it answered when it refused them; null for any other transport or
+	 * answer.
+	 */
+	public String probeSseRefusal(MCPClientConfig config) {
+		if (config == null || config.getTransportType() != MCPTransportType.SSE_LEGACY || isBlank(config.getBaseUrl())) {
+			return null;
+		}
+		try {
+			URI uri = Utils.resolveUri(URI.create(config.getBaseUrl()),
+					config.getSseEndpoint() != null ? config.getSseEndpoint() : DEFAULT_SSE_ENDPOINT);
+			HttpRequest.Builder builder = HttpRequest.newBuilder(uri).timeout(SSE_PROBE_TIMEOUT)
+					.header("Accept", "text/event-stream").GET();
+			McpSyncHttpClientRequestCustomizer customizer = buildAuthorizationCustomizer(config);
+			if (customizer != null) {
+				customizer.customize(builder, "GET", uri, null, McpTransportContext.EMPTY);
+			}
+			HttpResponse<InputStream> response = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
+					.connectTimeout(SSE_PROBE_TIMEOUT).build().send(builder.build(), BodyHandlers.ofInputStream());
+			// an accepted stream stays open: it is not read
+			response.body().close();
+			if (response.statusCode() == 401 || response.statusCode() == 403) {
+				return describeRefusal(response.statusCode(), response.headers());
+			}
+		} catch (Exception e) {
+			LOGGER.debug("The SSE endpoint of the MCP server cannot be asked why it refused the credentials", e);
+		}
+		return null;
+	}
+
+	private static String describeRefusal(int status, HttpHeaders headers) {
+		String challenge = String.join(", ", headers.allValues("WWW-Authenticate"));
+		return "The MCP server answered HTTP " + status
+				+ (challenge.isBlank() ? ", with no WWW-Authenticate header." : ", with WWW-Authenticate: " + challenge);
 	}
 
 	private void requireBaseUrl(MCPClientConfig config) {
