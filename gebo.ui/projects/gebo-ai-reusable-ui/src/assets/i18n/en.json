@@ -6061,6 +6061,12 @@
   },
   "GeboAIMcpClientAdminModule": {
     "MCPClientConfig": {
+      "apiKeyHeaderName": {
+        "label": "API key header",
+        "help": "The header the MCP Server reads its key from, for example X-API-Key: the key is sent bare in it, with no Authorization header. Leave it empty to send the key as Authorization: Bearer <value>. MCP gives servers no way to declare it: see the server's documentation.",
+        "placeholder": "X-API-Key"
+      },
+      "ApiKeyHeaderNameInvalid": { "label": "Not an HTTP header name: use letters, digits and ! # $ % & ' * + - . ^ _ ` | ~ only, with no spaces or colons." },
       "CheckConnectivityBtn": { "label": "Check MCP Server connectivity" },
       "RefreshExportsBtn": { "label": "Refresh MCP Server exports" },
       "EditPermissionsBtn": { "label": "Edit Permissions" },
@@ -6091,7 +6097,7 @@
       "PromptStatusHeader": { "label": "Status" },
       "authMode": {
         "label": "Authentication Mode",
-        "help": "Select how to authenticate calls to the MCP Server: none, or an API key sent as Authorization: Bearer <value>."
+        "help": "Select how to authenticate calls to the MCP Server: none, or an API key, sent as Authorization: Bearer <value> or in the API key header when one is set."
       },
       "exportingPrefix": {
         "label": "Exporting Prefix",
@@ -6144,7 +6150,7 @@
       },
       "secretCode": {
         "label": "Identity credential (secret)",
-        "help": "The token sent with each call in the header Authorization: Bearer <value>. Only the tokens kept for this kind of connection are offered: choose one, or create a new one.",
+        "help": "The token sent with each call: as Authorization: Bearer <value>, or bare in the API key header when one is set. Only the tokens kept for this kind of connection are offered: choose one, or create a new one.",
         "placeholder": "Select a token"
       },
       "GoneSecretWarning": { "label": "The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists." },
@@ -6280,7 +6286,7 @@
       },
       "authMode": {
         "label": "Authentication Mode",
-        "help": "How outbound calls to the remote agent authenticate: none, or an API key sent as Authorization: Bearer <value>."
+        "help": "How outbound calls to the remote agent authenticate: none, or an API key, sent where the agent card declares it (a header, query parameter or cookie it names), otherwise as Authorization: Bearer <value>."
       },
       "exportingPrefix": {
         "label": "Exporting Prefix",
@@ -6300,7 +6306,7 @@
       "DiscoveredSkillsTab": { "label": "Discovered Skills" },
       "secretCode": {
         "label": "Identity credential (secret)",
-        "help": "The token sent with each call in the header Authorization: Bearer <value>. Only the tokens kept for this kind of connection are offered: choose one, or create a new one.",
+        "help": "The token sent with each call, where the remote agent card declares it (a header, query parameter or cookie it names), otherwise as Authorization: Bearer <value>. Only the tokens kept for this kind of connection are offered: choose one, or create a new one.",
         "placeholder": "Select a token"
       },
       "GoneSecretWarning": { "label": "The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists." },

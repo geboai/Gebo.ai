@@ -204,7 +204,8 @@ export class GeboAIA2AClientAdminComponent extends BaseEntityEditingComponent<A2
                     this.skills = status.result.skills || [];
                     this.formGroup.patchValue({ skills: this.skills });
                     this.formGroup.markAsDirty();
-                    this.userMessages = [{
+                    // after what the backend said (where the API key goes, as the agent card declares), which must not be hidden
+                    this.userMessages = [...(this.userMessages || []), {
                         severity: "success",
                         summary: "Connected",
                         detail: "A2A agent reachable. Discovered " + this.skills.length + " skill(s)."

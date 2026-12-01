@@ -50,6 +50,8 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         sseEndpoint: new FormControl(),
         // enabled (and required) only in the API key mode: a disabled control is not saved
         secretCode: new FormControl({ value: null, disabled: true }),
+        // RFC 9110 header token; the server refuses anything else too
+        apiKeyHeaderName: new FormControl({ value: null, disabled: true }, Validators.pattern(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/)),
         // no field: kept so that a stored legacy OAuth2 client-credentials mode is saved back as it was
         oauth2AuthenticatorCode: new FormControl(),
         stdioCommand: new FormControl(),
@@ -195,14 +197,18 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
     /** The secret is enabled and required in the API key mode, disabled (so not saved) in every other. */
     private alignSecretControl(): void {
         const secret = this.formGroup.controls["secretCode"];
+        const header = this.formGroup.controls["apiKeyHeaderName"];
         if (this.isApiKeyMode) {
             secret.setValidators(this.secretRequired);
             secret.enable({ emitEvent: false });
+            header.enable({ emitEvent: false });
         } else {
             secret.clearValidators();
             secret.disable({ emitEvent: false });
+            header.disable({ emitEvent: false });
         }
         secret.updateValueAndValidity({ emitEvent: false });
+        header.updateValueAndValidity({ emitEvent: false });
         this.formGroup.updateValueAndValidity({ emitEvent: false });
     }
 
@@ -321,7 +327,8 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
                     this.resources = res.resources || [];
                     this.prompts = res.prompts || [];
                     this.formGroup.markAsDirty();
-                    this.userMessages = [{
+                    // after what the backend said, which the test's own result must not hide
+                    this.userMessages = [...(this.userMessages || []), {
                         severity: "success",
                         summary: "Connected",
                         detail: "MCP Server connection verified. Exported tools, resources, and prompts successfully discovered."

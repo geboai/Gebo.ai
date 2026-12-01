@@ -129,7 +129,7 @@
                         <!-- The mode, and on its right the secret it sends: enabled and required in the API key mode only. -->
                         <div class="col-6">
                             <gebo-ai-field id="authMode" label="Authentication Mode"
-                                help="Select how to authenticate calls to the MCP Server: none, or an API key sent as Authorization: Bearer &lt;value&gt;." [required]="true">
+                                help="Select how to authenticate calls to the MCP Server: none, or an API key, sent as Authorization: Bearer &lt;value&gt; or in the API key header when one is set." [required]="true">
                                 <p-select id="authMode" formControlName="authMode" [options]="authModes"
                                     optionLabel="label" optionValue="value" gebo-ai-field-element
                                     (onChange)="onAuthModeChosen($event.value)"
@@ -141,7 +141,7 @@
                         </div>
                         <div class="col-6">
                             <gebo-ai-field id="secretCode" label="Identity credential (secret)"
-                                help="The token sent with each call in the header Authorization: Bearer &lt;value&gt;. Only the tokens kept for this kind of connection are offered: choose one, or create a new one."
+                                help="The token sent with each call: as Authorization: Bearer &lt;value&gt;, or bare in the API key header when one is set. Only the tokens kept for this kind of connection are offered: choose one, or create a new one."
                                 placeholder="Select a token" [required]="isApiKeyMode">
                                 <geboai-editable-listbox-component formControlName="secretCode" id="secretCode"
                                     [optionsObservable]="identitiesObservable"
@@ -150,6 +150,18 @@
                             </gebo-ai-field>
                             @if (isApiKeyMode && goneSecretCode && formGroup.get('secretCode')?.value === goneSecretCode) {
                                 <small class="text-xs text-red-600"><span id="GoneSecretWarning" gebo-ai-text>The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists.</span></small>
+                            }
+                        </div>
+
+                        <div class="col-6">
+                            <gebo-ai-field id="apiKeyHeaderName" label="API key header"
+                                help="The header the MCP Server reads its key from, for example X-API-Key: the key is sent bare in it, with no Authorization header. Leave it empty to send the key as Authorization: Bearer &lt;value&gt;. MCP gives servers no way to declare it: see the server's documentation."
+                                placeholder="X-API-Key">
+                                <input pInputText id="apiKeyHeaderName" formControlName="apiKeyHeaderName" class="w-full"
+                                    gebo-ai-field-element [readonly]="readonly" />
+                            </gebo-ai-field>
+                            @if (formGroup.get('apiKeyHeaderName')?.hasError('pattern')) {
+                                <small class="text-xs text-red-600"><span id="ApiKeyHeaderNameInvalid" gebo-ai-text>Not an HTTP header name: use letters, digits and ! # $ % &amp; ' * + - . ^ _ ` | ~ only, with no spaces or colons.</span></small>
                             }
                         </div>
 

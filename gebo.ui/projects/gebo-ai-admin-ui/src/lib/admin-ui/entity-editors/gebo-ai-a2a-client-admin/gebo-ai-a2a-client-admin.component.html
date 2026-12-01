@@ -86,7 +86,7 @@
                         <!-- The mode, and on its right the secret it sends: enabled and required in the API key mode only. -->
                         <div class="col-6">
                             <gebo-ai-field id="authMode" label="Authentication Mode"
-                                help="How outbound calls to the remote agent authenticate: none, or an API key sent as Authorization: Bearer &lt;value&gt;." [required]="true">
+                                help="How outbound calls to the remote agent authenticate: none, or an API key, sent where the agent card declares it (a header, query parameter or cookie it names), otherwise as Authorization: Bearer &lt;value&gt;." [required]="true">
                                 <p-select id="authMode" formControlName="authMode" [options]="authModes"
                                     optionLabel="label" optionValue="value" gebo-ai-field-element
                                     (onChange)="onAuthModeChosen($event.value)"
@@ -98,7 +98,7 @@
                         </div>
                         <div class="col-6">
                             <gebo-ai-field id="secretCode" label="Identity credential (secret)"
-                                help="The token sent with each call in the header Authorization: Bearer &lt;value&gt;. Only the tokens kept for this kind of connection are offered: choose one, or create a new one."
+                                help="The token sent with each call, where the remote agent card declares it (a header, query parameter or cookie it names), otherwise as Authorization: Bearer &lt;value&gt;. Only the tokens kept for this kind of connection are offered: choose one, or create a new one."
                                 placeholder="Select a token" [required]="isApiKeyMode">
                                 <geboai-editable-listbox-component formControlName="secretCode" id="secretCode"
                                     [optionsObservable]="identitiesObservable"
