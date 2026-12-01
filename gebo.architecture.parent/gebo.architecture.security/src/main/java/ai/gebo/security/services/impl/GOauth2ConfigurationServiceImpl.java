@@ -28,6 +28,7 @@ import ai.gebo.security.model.oauth2.Oauth2AuthorizationGrantType;
 import ai.gebo.security.model.oauth2.Oauth2ClientAuthMethod;
 import ai.gebo.security.model.oauth2.Oauth2ClientAuthorizativeInfo;
 import ai.gebo.security.model.oauth2.Oauth2ClientRegistration;
+import ai.gebo.security.model.oauth2.Oauth2ConfigurationInfo;
 import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2LoginConfigurationInfo;
 import ai.gebo.security.model.oauth2.Oauth2ProviderConfig;
@@ -551,6 +552,12 @@ public class GOauth2ConfigurationServiceImpl implements IGOauth2ConfigurationSer
 				.map(x -> new Oauth2LoginConfigurationInfo(x.getRegistrationId(), x.getProvider(), x.getDescription(),
 						x.effectiveUserMatching(), usersOf(x)))
 				.toList();
+	}
+
+	@Override
+	public List<Oauth2ConfigurationInfo> findConfigurations() {
+		return repository.getConfigurations().stream().map(x -> new Oauth2ConfigurationInfo(x.getRegistrationId(),
+				x.getProvider(), x.getDescription(), x.getConfigurationType())).toList();
 	}
 
 }

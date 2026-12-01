@@ -17,6 +17,7 @@ import ai.gebo.security.model.AuthProvider.AuthProviderDto;
 import ai.gebo.security.model.Oauth2ProviderModifiableData;
 import ai.gebo.security.model.oauth2.GeboOauth2Exception;
 import ai.gebo.security.model.oauth2.Oauth2ClientRegistration;
+import ai.gebo.security.model.oauth2.Oauth2ConfigurationInfo;
 import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2LoginConfigurationInfo;
 import ai.gebo.security.services.IGOauth2ConfigurationService;
@@ -101,6 +102,17 @@ public class OAuth2AdminController {
 	@GetMapping(value = "getOauth2LoginConfigurations", produces = MediaType.APPLICATION_JSON_VALUE)
 	public List<Oauth2LoginConfigurationInfo> getOauth2LoginConfigurations() {
 		return oauth2ConfiguratoinService.findLoginConfigurations();
+	}
+
+	/**
+	 * Every OAuth2 configuration, of both purposes: what the MCP server and the remote
+	 * A2A agent forms offer for the client-credentials grant, which gets its tokens
+	 * through a configuration whatever its purpose. The method name is the
+	 * operationId, and it is not the name of any other controller method.
+	 */
+	@GetMapping(value = "getOauth2Configurations", produces = MediaType.APPLICATION_JSON_VALUE)
+	public List<Oauth2ConfigurationInfo> getOauth2Configurations() {
+		return oauth2ConfiguratoinService.findConfigurations();
 	}
 
 	private Oauth2ProviderModifiableData toModifiableData(Oauth2ClientRegistration registration) {
