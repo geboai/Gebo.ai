@@ -19,3 +19,9 @@ export function formatJinferBytes(bytes?: number | null): string {
     }
     return (unit === 0 ? value.toFixed(0) : value.toFixed(1)) + " " + units[unit];
 }
+
+/**
+ * The secrets context of the optional Hugging Face tokens of the jinfer editors: the token belongs
+ * to a Hugging Face account, not to a provider. The node refuses a secret of another context.
+ */
+export const JINFER_HF_TOKEN_SECRET_CONTEXT = "huggingface";

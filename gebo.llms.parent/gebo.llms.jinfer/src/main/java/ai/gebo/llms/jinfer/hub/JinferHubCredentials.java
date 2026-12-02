@@ -17,6 +17,7 @@ import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.secrets.model.AbstractGeboSecretContent;
 import ai.gebo.secrets.model.GeboSecretType;
 import ai.gebo.secrets.model.GeboTokenContent;
+import ai.gebo.secrets.model.SecretInfo;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 
 /**
@@ -37,26 +38,41 @@ public class JinferHubCredentials {
 		this.secrets = secrets;
 	}
 
-	/** The clear token a secret code names, or null for no code; refused when the secret is not a token. */
+	/**
+	 * The clear token a secret code names, or null for no code; refused when the secret does not
+	 * exist, is not in the {@value #SECRET_CONTEXT} context or is not a token, so a secret kept for
+	 * another provider is never sent to Hugging Face.
+	 */
 	public String token(String secretCode) {
 		if (secretCode == null || secretCode.isBlank()) {
 			return null;
 		}
+		final String code = secretCode.trim();
 		try {
-			final AbstractGeboSecretContent secret = secrets.getSecretContentById(secretCode.trim());
-			if (secret == null) {
-				throw new IllegalArgumentException("The Hugging Face token secret " + secretCode + " does not exist");
+			final SecretInfo info = secrets.getSecretInfoById(code);
+			if (info == null) {
+				throw new IllegalArgumentException("The Hugging Face token secret " + code + " does not exist");
 			}
-			if (secret.type() != GeboSecretType.TOKEN) {
+			if (!SECRET_CONTEXT.equals(info.getContextCode())) {
+				LOGGER.warn("Secret " + code + " of the context " + info.getContextCode()
+						+ " refused as a Hugging Face token");
+				throw new IllegalArgumentException("The secret " + code + " is not a Hugging Face token (context "
+						+ info.getContextCode() + ", not " + SECRET_CONTEXT + ")");
+			}
+			if (info.getSecretType() != GeboSecretType.TOKEN) {
 				throw new IllegalArgumentException(
-						"The Hugging Face secret " + secretCode + " is a " + secret.type() + ", not a TOKEN");
+						"The Hugging Face secret " + code + " is a " + info.getSecretType() + ", not a TOKEN");
+			}
+			final AbstractGeboSecretContent secret = secrets.getSecretContentById(code);
+			if (!(secret instanceof GeboTokenContent token)) {
+				throw new IllegalArgumentException("The Hugging Face token secret " + code + " holds no token");
 			}
 			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("Using the Hugging Face token secret " + secretCode);
+				LOGGER.debug("Using the Hugging Face token secret " + code);
 			}
-			return ((GeboTokenContent) secret).getToken();
+			return token.getToken();
 		} catch (GeboCryptSecretException e) {
-			throw new IllegalArgumentException("The Hugging Face token secret " + secretCode + " cannot be read", e);
+			throw new IllegalArgumentException("The Hugging Face token secret " + code + " cannot be read", e);
 		}
 	}
 }

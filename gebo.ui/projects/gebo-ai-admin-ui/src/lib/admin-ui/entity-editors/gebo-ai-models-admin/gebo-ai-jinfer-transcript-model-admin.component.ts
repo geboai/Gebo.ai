@@ -20,7 +20,7 @@ import { BaseEntityEditingComponentAutoDeleteCheck, GEBO_AI_FIELD_HOST, GEBO_AI_
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { map, Observable } from "rxjs";
 import { alignChoosedModel } from "../utils/choosed-model-alignment";
-import { formatJinferBytes } from "./gebo-ai-jinfer-bytes";
+import { formatJinferBytes, JINFER_HF_TOKEN_SECRET_CONTEXT } from "./gebo-ai-jinfer-bytes";
 import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-request-factory";
 
 @Component({
@@ -54,9 +54,9 @@ export class GeboAIJinferTranscriptModelAdminComponent extends BaseEntityEditing
     modelChoicesData: GJinferTranscriptModelChoice[] = [];
 
     /** The Hugging Face tokens (optional): needed only for gated or private repositories. */
-    identitiesObservable = this.secretControllerService.getSecretsByContextCode("huggingface");
+    identitiesObservable = this.secretControllerService.getSecretsByContextCode(JINFER_HF_TOKEN_SECRET_CONTEXT);
     /** Creates a Hugging Face token secret. */
-    public newSecretAction = newSecretActionRequest("huggingface", this.entityName, this.entity);
+    public newSecretAction = newSecretActionRequest(JINFER_HF_TOKEN_SECRET_CONTEXT, this.entityName, this.entity);
 
     constructor(injector: Injector, geboFormGroupsService: GeboFormGroupsService,
         private modelConfigService: JinferTranscriptModelsConfigurationControllerService,

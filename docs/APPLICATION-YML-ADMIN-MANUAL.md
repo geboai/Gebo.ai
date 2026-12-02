@@ -319,7 +319,8 @@ are moved to the folder of that kind, and the editor shows where it went. A head
 kind (a companion file, a header leaving several kinds open) leaves the files where they were asked.
 
 No Hugging Face account is needed for public repositories. Each editor can choose an optional
-Hugging Face access token (a TOKEN secret of the `huggingface` context): it is needed only to list
+Hugging Face access token (a TOKEN secret of the `huggingface` context; a secret of another context
+is refused, so a key kept for another provider is never sent to Hugging Face): it is needed only to list
 and download gated or private repositories (their licence accepted on Hugging Face first), and it
 raises the hub's download rate limits. The token goes to Hugging Face only, never to the storage the
 hub redirects downloads to. The startup downloads of a saved configuration use its token.
