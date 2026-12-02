@@ -14,6 +14,7 @@ export interface JinferDownloadRequest {
     kind?: JinferDownloadRequest.KindEnum;
     ref?: string;
     companions?: { [key: string]: string; };
+    secretCode?: string;
 }
 export namespace JinferDownloadRequest {
     export type KindEnum = 'CHAT' | 'EMBEDDING' | 'RANKER' | 'DECISION' | 'TEXT_TO_SPEECH' | 'TRANSCRIPT';

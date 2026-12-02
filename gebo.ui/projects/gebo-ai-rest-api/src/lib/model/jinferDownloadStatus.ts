@@ -12,6 +12,7 @@
 
 export interface JinferDownloadStatus { 
     kind?: JinferDownloadStatus.KindEnum;
+    storedKind?: JinferDownloadStatus.StoredKindEnum;
     ref?: string;
     companions?: { [key: string]: string; };
     state?: JinferDownloadStatus.StateEnum;
@@ -31,6 +32,15 @@ export namespace JinferDownloadStatus {
         DECISION: 'DECISION' as KindEnum,
         TEXTTOSPEECH: 'TEXT_TO_SPEECH' as KindEnum,
         TRANSCRIPT: 'TRANSCRIPT' as KindEnum
+    };
+    export type StoredKindEnum = 'CHAT' | 'EMBEDDING' | 'RANKER' | 'DECISION' | 'TEXT_TO_SPEECH' | 'TRANSCRIPT';
+    export const StoredKindEnum = {
+        CHAT: 'CHAT' as StoredKindEnum,
+        EMBEDDING: 'EMBEDDING' as StoredKindEnum,
+        RANKER: 'RANKER' as StoredKindEnum,
+        DECISION: 'DECISION' as StoredKindEnum,
+        TEXTTOSPEECH: 'TEXT_TO_SPEECH' as StoredKindEnum,
+        TRANSCRIPT: 'TRANSCRIPT' as StoredKindEnum
     };
     export type StateEnum = 'RUNNING' | 'COMPLETED' | 'FAILED';
     export const StateEnum = {

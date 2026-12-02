@@ -34,10 +34,5 @@ public class LLMSVendorInfo {
 	private String apiKeySecretContext = null;
 	private Integer minContextWindow = null;
 	private Boolean supportsAutoconfig = null;
-	/**
-	 * A vendor for experts only: the setup screens warn "Experts configuration only, continue if
-	 * you know what you are doing" before it is chosen (jinfer, the models Gebo.ai runs itself).
-	 */
-	private Boolean expertsOnly = null;
 
 }

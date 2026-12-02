@@ -68,13 +68,14 @@ export class JinferModelsHubControllerService {
      * 
      * @param kind 
      * @param ref 
+     * @param secretCode 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public describeJinferModel(kind: string, ref: string, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusJinferRemoteModelInfo>;
-    public describeJinferModel(kind: string, ref: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusJinferRemoteModelInfo>>;
-    public describeJinferModel(kind: string, ref: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusJinferRemoteModelInfo>>;
-    public describeJinferModel(kind: string, ref: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public describeJinferModel(kind: string, ref: string, secretCode?: string, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusJinferRemoteModelInfo>;
+    public describeJinferModel(kind: string, ref: string, secretCode?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusJinferRemoteModelInfo>>;
+    public describeJinferModel(kind: string, ref: string, secretCode?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusJinferRemoteModelInfo>>;
+    public describeJinferModel(kind: string, ref: string, secretCode?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (kind === null || kind === undefined) {
             throw new Error('Required parameter kind was null or undefined when calling describeJinferModel.');
@@ -84,12 +85,16 @@ export class JinferModelsHubControllerService {
             throw new Error('Required parameter ref was null or undefined when calling describeJinferModel.');
         }
 
+
         let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
         if (kind !== undefined && kind !== null) {
             queryParameters = queryParameters.set('kind', <any>kind);
         }
         if (ref !== undefined && ref !== null) {
             queryParameters = queryParameters.set('ref', <any>ref);
+        }
+        if (secretCode !== undefined && secretCode !== null) {
+            queryParameters = queryParameters.set('secretCode', <any>secretCode);
         }
 
         let headers = this.defaultHeaders;
@@ -302,13 +307,14 @@ export class JinferModelsHubControllerService {
      * 
      * @param kind 
      * @param repository 
+     * @param secretCode 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public getJinferRepositoryFiles(kind: string, repository: string, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusListJinferRemoteFile>;
-    public getJinferRepositoryFiles(kind: string, repository: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusListJinferRemoteFile>>;
-    public getJinferRepositoryFiles(kind: string, repository: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusListJinferRemoteFile>>;
-    public getJinferRepositoryFiles(kind: string, repository: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public getJinferRepositoryFiles(kind: string, repository: string, secretCode?: string, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusListJinferRemoteFile>;
+    public getJinferRepositoryFiles(kind: string, repository: string, secretCode?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusListJinferRemoteFile>>;
+    public getJinferRepositoryFiles(kind: string, repository: string, secretCode?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusListJinferRemoteFile>>;
+    public getJinferRepositoryFiles(kind: string, repository: string, secretCode?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (kind === null || kind === undefined) {
             throw new Error('Required parameter kind was null or undefined when calling getJinferRepositoryFiles.');
@@ -318,12 +324,16 @@ export class JinferModelsHubControllerService {
             throw new Error('Required parameter repository was null or undefined when calling getJinferRepositoryFiles.');
         }
 
+
         let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
         if (kind !== undefined && kind !== null) {
             queryParameters = queryParameters.set('kind', <any>kind);
         }
         if (repository !== undefined && repository !== null) {
             queryParameters = queryParameters.set('repository', <any>repository);
+        }
+        if (secretCode !== undefined && secretCode !== null) {
+            queryParameters = queryParameters.set('secretCode', <any>secretCode);
         }
 
         let headers = this.defaultHeaders;

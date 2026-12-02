@@ -61,6 +61,8 @@ export class EditableListboxComponent implements ControlValueAccessor, OnInit, O
     @Input() onSingleOptionAutomaticallySelect: boolean = true;
     /** Placeholder text to display when no option is selected */
     @Input() placeholder?: string;
+    /** Shows a button emptying the selection: for an optional choice, which can be taken back */
+    @Input() clearable: boolean = false;
     /** Flag indicating if the component is in readonly mode */
     @Input() readonly: boolean = false;
 

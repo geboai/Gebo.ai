@@ -33,6 +33,11 @@ public class JinferDownloadStatus {
 
 	/** the kind whose folder of the models area the files are downloaded into */
 	private JinferModelKind kind = null;
+	/**
+	 * The kind whose folder holds the files once downloaded: the kind asked for, unless the header
+	 * of the model proves it is another kind, and the files were moved to the folder of that one.
+	 */
+	private volatile JinferModelKind storedKind = null;
 	private String ref = null;
 	private Map<String, String> companions = new HashMap<>();
 	private volatile State state = null;

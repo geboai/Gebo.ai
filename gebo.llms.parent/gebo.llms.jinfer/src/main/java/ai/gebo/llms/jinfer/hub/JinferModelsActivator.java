@@ -126,7 +126,7 @@ public class JinferModelsActivator {
 			LOGGER.info("The jinfer model configuration " + config.getCode() + " lacks " + missing
 					+ " on this node: downloading");
 			try {
-				downloads.start(kind, refs.get(0), companionsOf(config));
+				downloads.start(kind, refs.get(0), companionsOf(config), config.getApiSecretCode());
 			} catch (RuntimeException e) {
 				LOGGER.error("Cannot download the files of the jinfer model configuration " + config.getCode(), e);
 			}
@@ -141,9 +141,19 @@ public class JinferModelsActivator {
 		}
 		for (GBaseModelConfig<?> config : configurations()) {
 			final List<String> refs = refsOf(config);
-			if (refs.isEmpty() || JinferModelKind.of(config) != event.kind()
-					|| refs.stream().noneMatch(event.refs()::contains)
-					|| !store.isCached(event.kind(), refs.get(0), companionsOf(config))) {
+			if (refs.isEmpty() || refs.stream().noneMatch(event.refs()::contains)) {
+				continue;
+			}
+			final JinferModelKind kind = JinferModelKind.of(config);
+			if (kind != event.kind()) {
+				if (kind != null && event.refs().contains(refs.get(0)) && !store.isCached(kind, refs.get(0), companionsOf(config))) {
+					LOGGER.warn("The jinfer model configuration " + config.getCode() + " is a " + kind + " model but "
+							+ refs.get(0) + " is a " + event.kind() + " model: its files went to the "
+							+ event.kind().folderName() + " folder and the configuration cannot start");
+				}
+				continue;
+			}
+			if (!store.isCached(event.kind(), refs.get(0), companionsOf(config))) {
 				continue;
 			}
 			try {

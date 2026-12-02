@@ -2845,6 +2845,11 @@
       "contextCapacity": {
         "label": "Context capacity (tokens)",
         "help": "Each pipeline's context, in tokens: -1 for the model's maximum (empty: the context length above, else the smaller of 4096 and the model's maximum)"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
       }
     },
     "GJinferEmbeddingModelConfig": {
@@ -2899,6 +2904,11 @@
       "dimensions": {
         "label": "Dimensions",
         "help": "The vector size, for a model trained to be truncated (empty: the model's own)"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
       }
     },
     "GJinferRankerModelConfig": {
@@ -2957,6 +2967,11 @@
       "instruction": {
         "label": "Instruction",
         "help": "The task the reranker is told it ranks for (empty: the model's default)"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
       }
     },
     "GJinferDecisionModelConfig": {
@@ -3011,6 +3026,11 @@
       "independent": {
         "label": "Independent questions",
         "help": "Each question of a request is judged on its own instead of in one pass"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
       }
     },
     "GJinferTextToSpeechModelConfig": {
@@ -3065,6 +3085,11 @@
       "maxInputChars": {
         "label": "Max input characters",
         "help": "The longest text spoken in one request (empty: jinfer's default)"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
       }
     },
     "GJinferTranscriptModelConfig": {
@@ -3108,6 +3133,11 @@
       },
       "JinferNotDownloaded": {
         "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
       }
     },
     "GeboAIJinferModelsFolderComponent": {
@@ -3174,9 +3204,6 @@
       "JinferFileHeader": {
         "label": "File"
       },
-      "JinferFileFolderHeader": {
-        "label": "Folder"
-      },
       "JinferFileSizeHeader": {
         "label": "Size"
       },
@@ -3196,10 +3223,6 @@
       "JinferRepository": {
         "label": "Repository",
         "help": "A Hugging Face repository as owner/name, optionally owner/name@revision; hf.co/ and modelscope.cn/ prefixes are accepted. The GGUF files (and .bin companions) of its top folder are listed."
-      },
-      "JinferRepositoryKind": {
-        "label": "Kind of model",
-        "help": "The kind of model the files are for: they are downloaded into the folder of that kind"
       },
       "JinferListRepositoryBtn": {
         "label": "List files"
@@ -3227,6 +3250,18 @@
       },
       "JinferRepositoryDownloadBtn": {
         "label": "Download"
+      },
+      "JinferStateMoved": {
+        "label": "Moved to another folder"
+      },
+      "JinferStateMovedDetail": {
+        "label": "The downloaded model is of another kind: it is in the folder"
+      },
+      "JinferRepositoryMoved": {
+        "label": "Moved to another folder"
+      },
+      "JinferRepositoryMovedDetail": {
+        "label": "The downloaded model is of another kind: it is in the folder"
       }
     },
     "GeboAIJinferExpertsWarningComponent": {
@@ -5057,9 +5092,6 @@
       "ProviderRequireKey": {
         "label": "The provider requires credentials",
         "help": "The provider/server is configured for authenticated access via api key or other credentials"
-      },
-      "JinferDownloadFirst": {
-        "label": "The models are saved only once their files are on this node: download the ones you will choose in the next step."
       }
     },
     "LLMSEasyModelsStepComponent": {

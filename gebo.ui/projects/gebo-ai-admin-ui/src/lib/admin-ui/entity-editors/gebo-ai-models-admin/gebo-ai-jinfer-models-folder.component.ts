@@ -11,10 +11,12 @@
  * The models area of the node answering, for the models Gebo.ai runs itself (jinfer): whether this
  * node can run them, the models of the bundled catalog with their state (downloaded, downloading,
  * to download), the other files already downloaded, and the removal of a file no configuration
- * uses. Every kind of model has its own folder in the area (GEBO_WORK_DIRECTORY/jinfer/models):
- * a model editor shows the folder of its kind, the guided setup every kind, and asks the kind only
- * for a file downloaded from a repository. A model configuration is saved only once its files are
- * in the folder of its kind, so the guided setup and the model editors download from here first.
+ * uses. Every kind of model has its own folder in the area (GEBO_WORK_DIRECTORY/jinfer/models), and
+ * this folder is the one of the editor's kind: a download goes there, unless the header of the
+ * downloaded model proves it is another kind, and then the node moves it to that kind's folder and
+ * the download says so. An optional Hugging Face token (the editor's secret) opens gated or private
+ * repositories. A model configuration is saved only once its files are in the folder of its kind,
+ * so the model editors download from here first.
  */
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectionStrategy } from "@angular/core";
 import {
@@ -43,8 +45,10 @@ interface JinferCatalogRow {
     ]
 })
 export class GeboAIJinferModelsFolderComponent implements OnInit, OnDestroy {
-    /** The kinds shown (CHAT, EMBEDDING, RANKER, DECISION, TEXT_TO_SPEECH, TRANSCRIPT); every kind when empty. */
-    @Input() kinds: string[] = [];
+    /** The kind of the editor (CHAT, EMBEDDING, RANKER, DECISION, TEXT_TO_SPEECH, TRANSCRIPT): its folder is shown. */
+    @Input() kind?: string;
+    /** The code of the optional Hugging Face token secret the editor chose. */
+    @Input() secretCode?: string;
     /** Emits the reference of every model whose download completed while this folder was shown. */
     @Output() downloaded: EventEmitter<string> = new EventEmitter();
 
@@ -55,16 +59,6 @@ export class GeboAIJinferModelsFolderComponent implements OnInit, OnDestroy {
     protected messages: GUserMessage[] = [];
     /** The repository typed to download a model that is not in the catalog (owner/name[@revision]). */
     protected repository: string = "";
-    /** The kind whose folder receives a file downloaded from a repository, asked when several kinds are shown. */
-    protected repositoryKind: string = "CHAT";
-    protected readonly kindOptions: { label: string, value: string }[] = [
-        { label: "Chat", value: "CHAT" },
-        { label: "Embedding", value: "EMBEDDING" },
-        { label: "Ranker", value: "RANKER" },
-        { label: "Decision", value: "DECISION" },
-        { label: "Text to speech", value: "TEXT_TO_SPEECH" },
-        { label: "Speech recognition", value: "TRANSCRIPT" }
-    ];
     /** The model files of the repository last listed, null before any listing. */
     protected repositoryFiles: JinferRemoteFile[] | null = null;
     protected listingRepository: boolean = false;
@@ -80,21 +74,7 @@ export class GeboAIJinferModelsFolderComponent implements OnInit, OnDestroy {
         private translationService: GeboAITranslationService) { }
 
     ngOnInit(): void {
-        if (this.kind) {
-            this.repositoryKind = this.kind;
-        }
         this.reload();
-    }
-
-    /** The one kind shown, when this folder belongs to a model editor. */
-    protected get kind(): string | undefined {
-        return this.kinds?.length === 1 ? this.kinds[0] : undefined;
-    }
-
-    /** The kind a catalog model is downloaded as here: the editor's, else the model's first. */
-    protected kindOf(model: JinferCatalogModel): string | undefined {
-        const kinds = (model.kinds ?? []) as string[];
-        return this.kind && kinds.indexOf(this.kind) >= 0 ? this.kind : kinds[0];
     }
 
     /** The folder of a kind, as the models area names it. */
@@ -102,8 +82,10 @@ export class GeboAIJinferModelsFolderComponent implements OnInit, OnDestroy {
         return kind ? kind.toLowerCase().replace(/_/g, "-") + "-models" : "";
     }
 
-    protected repositoryKindChanged(): void {
-        this.repositoryFiles = null;
+    /** A completed download whose model the node moved to the folder of another kind, its header proving it is one. */
+    protected isMoved(download?: JinferDownloadStatus): boolean {
+        return download?.state === JinferDownloadStatus.StateEnum.COMPLETED && !!download.storedKind
+            && download.storedKind !== download.kind;
     }
 
     ngOnDestroy(): void {
@@ -133,10 +115,12 @@ export class GeboAIJinferModelsFolderComponent implements OnInit, OnDestroy {
     }
 
     protected download(row: JinferCatalogRow): void {
-        const kind = this.kindOf(row.model);
-        if (!row.model.ref || !kind) return;
+        if (!row.model.ref || !this.kind) return;
         this.messages = [];
-        this.hubService.startJinferDownload({ kind: kind as any, ref: row.model.ref, companions: row.model.companions ?? {} }).subscribe({
+        this.hubService.startJinferDownload({
+            kind: this.kind as any, ref: row.model.ref, companions: row.model.companions ?? {},
+            secretCode: this.secretCode || undefined
+        }).subscribe({
             next: (status) => {
                 this.messages = (status?.messages ?? []) as GUserMessage[];
                 if (status?.result) {
@@ -155,10 +139,10 @@ export class GeboAIJinferModelsFolderComponent implements OnInit, OnDestroy {
     /** Lists the model files (GGUF, and .bin companions) of the top folder of the repository typed. */
     protected listRepository(): void {
         const repository = this.repository?.trim();
-        if (!repository) return;
+        if (!repository || !this.kind) return;
         this.messages = [];
         this.listingRepository = true;
-        this.hubService.getJinferRepositoryFiles(this.repositoryKind, repository).subscribe({
+        this.hubService.getJinferRepositoryFiles(this.kind, repository, this.secretCode || undefined).subscribe({
             next: (status) => {
                 this.messages = (status?.messages ?? []).filter(m => m.severity !== "success") as GUserMessage[];
                 this.repositoryFiles = status?.result ?? [];
@@ -168,11 +152,13 @@ export class GeboAIJinferModelsFolderComponent implements OnInit, OnDestroy {
         });
     }
 
-    /** Downloads one file of the repository listed (a model, or a companion such as a projector) into the folder of the kind chosen. */
+    /** Downloads one file of the repository listed (a model, or a companion such as a projector) into the folder of this kind. */
     protected downloadFile(file: JinferRemoteFile): void {
-        if (!file.ref) return;
+        if (!file.ref || !this.kind) return;
         this.messages = [];
-        this.hubService.startJinferDownload({ kind: this.repositoryKind as any, ref: file.ref, companions: {} }).subscribe({
+        this.hubService.startJinferDownload({
+            kind: this.kind as any, ref: file.ref, companions: {}, secretCode: this.secretCode || undefined
+        }).subscribe({
             next: (status) => {
                 this.messages = (status?.messages ?? []).filter(m => m.severity !== "success") as GUserMessage[];
                 if (status?.result) {
@@ -183,9 +169,9 @@ export class GeboAIJinferModelsFolderComponent implements OnInit, OnDestroy {
         });
     }
 
-    /** The download of a listed file into the folder of the kind chosen, when one was started. */
+    /** The download of a listed file into the folder of this kind, when one was started. */
     protected downloadOf(ref?: string): JinferDownloadStatus | undefined {
-        return ref ? this.downloads.find(d => d.ref === ref && d.kind === this.repositoryKind) : undefined;
+        return ref ? this.downloads.find(d => d.ref === ref && d.kind === this.kind) : undefined;
     }
 
     /** Removes one downloaded file that is not part of a catalog model. */
@@ -201,10 +187,9 @@ export class GeboAIJinferModelsFolderComponent implements OnInit, OnDestroy {
         this.confirmRemoval(files);
     }
 
-    /** The downloaded files of a catalog model, in the folder of the kind it is shown as. */
+    /** The downloaded files of a catalog model, in the folder of this kind. */
     private filesOf(model: JinferCatalogModel): JinferCachedModel[] {
-        const kind = this.kindOf(model);
-        return this.cached.filter(c => c.catalogRef === model.ref && c.ref && c.kind === kind);
+        return this.cached.filter(c => c.catalogRef === model.ref && c.ref && c.kind === this.kind);
     }
 
     private confirmRemoval(files: JinferCachedModel[]): void {
@@ -237,10 +222,10 @@ export class GeboAIJinferModelsFolderComponent implements OnInit, OnDestroy {
     }
 
     private rebuild(): void {
-        const shown = this.kinds?.length ? this.catalog.filter(e => (e.kinds ?? []).some(k => this.kinds.indexOf(k as string) >= 0)) : this.catalog;
+        const shown = this.catalog.filter(e => !this.kind || (e.kinds ?? []).some(k => k === this.kind));
         this.catalogRows = shown.map(model => ({
             model: model,
-            download: this.downloads.find(d => d.ref === model.ref && d.kind === this.kindOf(model))
+            download: this.downloads.find(d => d.ref === model.ref && d.kind === this.kind)
         }));
         // the files of a catalog model are shown on its row; the folder lists the others
         this.otherFiles = this.cached.filter(c => !c.catalogRef);

@@ -68,6 +68,15 @@
           <p-checkbox formControlName="defaultModel" id="defaultModel" [binary]="true" [trueValue]="true" [falseValue]="false" gebo-ai-field-element></p-checkbox>
         </gebo-ai-field>
       </div>
+      <div class="col-6">
+        <gebo-ai-field id="apiSecretCode" label="Hugging Face token (optional)" help="Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token." placeholder="No token">
+          <geboai-editable-listbox-component formControlName="apiSecretCode" [required]="false"
+            [onSingleOptionAutomaticallySelect]="false" [clearable]="true"
+            [optionsObservable]="identitiesObservable" [createNewRecordRequest]="newSecretAction"
+            gebo-ai-field-element>
+          </geboai-editable-listbox-component>
+        </gebo-ai-field>
+      </div>
       @if (chosen) {
         <div class="col-12">
           @if (chosenDownloaded) {
@@ -97,7 +106,7 @@
           </div>
         </p-tabpanel>
         <p-tabpanel [value]="9">
-          <gebo-ai-jinfer-models-folder [kinds]="catalogKinds" (downloaded)="onDownloaded()"></gebo-ai-jinfer-models-folder>
+          <gebo-ai-jinfer-models-folder [kind]="catalogKinds[0]" [secretCode]="formGroup.controls['apiSecretCode'].value" (downloaded)="onDownloaded()"></gebo-ai-jinfer-models-folder>
         </p-tabpanel>
       </p-tabpanels>
     </p-tabs>

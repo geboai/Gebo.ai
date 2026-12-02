@@ -14,12 +14,13 @@
  */
 import { Component, forwardRef, Injector, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { GJinferTextToSpeechModelConfig, GJinferTextToSpeechModelChoice, JinferTextToSpeechModelsConfigurationControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { GJinferTextToSpeechModelConfig, GJinferTextToSpeechModelChoice, JinferTextToSpeechModelsConfigurationControllerService, SecretsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { BaseEntityEditingComponentAutoDeleteCheck, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { map, Observable } from "rxjs";
 import { alignChoosedModel } from "../utils/choosed-model-alignment";
 import { formatJinferBytes } from "./gebo-ai-jinfer-bytes";
+import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-request-factory";
 
 @Component({
     selector: "gebo-ai-jinfer-text-to-speech-model-admin-component",
@@ -42,6 +43,7 @@ export class GeboAIJinferTextToSpeechModelAdminComponent extends BaseEntityEditi
         code: new FormControl(),
         description: new FormControl(),
         modelTypeCode: new FormControl(),
+        apiSecretCode: new FormControl(),
         choosedModel: new FormControl(),
         defaultModel: new FormControl(),
         companions: new FormControl(),
@@ -52,8 +54,14 @@ export class GeboAIJinferTextToSpeechModelAdminComponent extends BaseEntityEditi
     /** The models of this kind: the catalog's, then the other files of the local folder. */
     modelChoicesData: GJinferTextToSpeechModelChoice[] = [];
 
+    /** The Hugging Face tokens (optional): needed only for gated or private repositories. */
+    identitiesObservable = this.secretControllerService.getSecretsByContextCode("huggingface");
+    /** Creates a Hugging Face token secret. */
+    public newSecretAction = newSecretActionRequest("huggingface", this.entityName, this.entity);
+
     constructor(injector: Injector, geboFormGroupsService: GeboFormGroupsService,
         private modelConfigService: JinferTextToSpeechModelsConfigurationControllerService,
+        private secretControllerService: SecretsControllerService,
         confirmService: ConfirmationService,
         geboUIActionRoutingService: GeboUIActionRoutingService,
         outputForwardingService?: GeboUIOutputForwardingService) {

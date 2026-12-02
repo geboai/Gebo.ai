@@ -33,20 +33,31 @@ import ai.gebo.llms.jinfer.model.JinferModelKind;
  * Downloads models into the folder of their kind in this node's models area in the background, one
  * virtual thread per requested model, the model and its companions fetched together. A download is
  * known by its kind and its model reference: the same model asked for two kinds goes in two folders.
- * Asking again for a model already downloading returns the running download. A completed download
- * publishes a {@link JinferModelsDownloadedEvent}, so the configurations waiting for those files
- * can start.
+ * Asking again for a model already downloading returns the running download. An optional Hugging
+ * Face token (a secret code) opens gated or private repositories.
+ * <p>
+ * Once downloaded, the header of the model tells its kind ({@link JinferModelClassifier}): when it
+ * proves the model is of another kind than the one asked for, the model and its companions are
+ * moved to the folder of that kind, and the download says so ({@code storedKind}). A header that
+ * does not prove a kind leaves the files where they were asked for. A completed download publishes
+ * a {@link JinferModelsDownloadedEvent} for the kind holding the files, so the configurations
+ * waiting for them can start.
  */
 @Service
 public class JinferDownloadService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(JinferDownloadService.class);
 
 	private final JinferModelStoreService storeService;
+	private final JinferModelClassifier classifier;
+	private final JinferHubCredentials credentials;
 	private final ApplicationEventPublisher publisher;
 	private final Map<String, JinferDownloadStatus> downloads = new ConcurrentHashMap<>();
 
-	public JinferDownloadService(JinferModelStoreService storeService, ApplicationEventPublisher publisher) {
+	public JinferDownloadService(JinferModelStoreService storeService, JinferModelClassifier classifier,
+			JinferHubCredentials credentials, ApplicationEventPublisher publisher) {
 		this.storeService = storeService;
+		this.classifier = classifier;
+		this.credentials = credentials;
 		this.publisher = publisher;
 	}
 
@@ -55,6 +66,15 @@ public class JinferDownloadService {
 	 * running. What is already in the folder is not downloaded again.
 	 */
 	public JinferDownloadStatus start(JinferModelKind kind, String ref, Map<String, String> companions) {
+		return start(kind, ref, companions, null);
+	}
+
+	/**
+	 * As {@link #start(JinferModelKind, String, Map)}, asking Hugging Face with the token of a secret
+	 * when a code is given; an unreadable secret is refused here, not in the background.
+	 */
+	public JinferDownloadStatus start(JinferModelKind kind, String ref, Map<String, String> companions,
+			String secretCode) {
 		if (kind == null) {
 			throw new IllegalArgumentException("The kind of the model to download is required");
 		}
@@ -81,6 +101,7 @@ public class JinferDownloadService {
 						+ "' is neither a model reference (owner/repository[:QUANT]) nor a file on this node");
 			}
 		}
+		final String token = credentials.token(secretCode);
 		final JinferDownloadStatus[] started = new JinferDownloadStatus[1];
 		final JinferDownloadStatus status = downloads.compute(key, (k, existing) -> {
 			if (existing != null && existing.getState() == State.RUNNING) {
@@ -107,12 +128,13 @@ public class JinferDownloadService {
 			fail(status, "This node runs jinfer offline: nothing is downloaded");
 			return status;
 		}
-		LOGGER.info("Starting the jinfer download of " + files + " into " + storeService.root(kind));
-		Thread.ofVirtual().name("jinfer-download-" + key).start(() -> run(status));
+		LOGGER.info("Starting the jinfer download of " + files + " into " + storeService.root(kind)
+				+ (token != null ? " with the Hugging Face token " + secretCode : ""));
+		Thread.ofVirtual().name("jinfer-download-" + key).start(() -> run(status, token));
 		return status;
 	}
 
-	private void run(JinferDownloadStatus status) {
+	private void run(JinferDownloadStatus status, String token) {
 		final long begin = System.currentTimeMillis();
 		long expected = 0;
 		boolean sizesKnown = true;
@@ -121,7 +143,7 @@ public class JinferDownloadService {
 				continue;
 			}
 			try {
-				final JinferRemoteModelInfo info = storeService.describe(status.getKind(), file);
+				final JinferRemoteModelInfo info = storeService.describe(status.getKind(), file, token);
 				if (info.getSizeBytes() != null) {
 					expected += info.getSizeBytes();
 				} else {
@@ -138,15 +160,69 @@ public class JinferDownloadService {
 			status.setExpectedBytes(expected);
 		}
 		try {
-			final List<Path> paths = storeService.download(status.getKind(), status.getFiles());
+			List<Path> paths = storeService.download(status.getKind(), status.getFiles(), token);
+			final JinferModelKind stored = coherentKind(status, paths.get(0));
+			if (stored != status.getKind()) {
+				paths = storeService.relocate(status.getKind(), stored, status.getFiles());
+			}
+			status.setStoredKind(stored);
 			status.setState(State.COMPLETED);
 			status.setEndedAt(new Date());
 			LOGGER.info("jinfer download of " + status.getRef() + " completed in "
 					+ (System.currentTimeMillis() - begin) / 1000 + "s: " + paths);
-			publisher.publishEvent(new JinferModelsDownloadedEvent(status.getKind(), List.copyOf(status.getFiles())));
+			publisher.publishEvent(new JinferModelsDownloadedEvent(stored, List.copyOf(status.getFiles())));
 		} catch (Throwable e) {
 			LOGGER.error("jinfer download of " + status.getRef() + " failed", e);
-			fail(status, e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+			String error = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+			if (token == null && error.contains("gated or private")) {
+				// jinfer's own source names its environment variable: in Gebo.ai the token is chosen in the editor
+				error += ". In Gebo.ai, choose a Hugging Face token in the model editor";
+			}
+			fail(status, error);
+		}
+	}
+
+	/**
+	 * The kind whose folder is to hold a downloaded model: the kind asked for, unless the model's
+	 * header proves another. A file whose header cannot be read, or that proves no kind (a companion,
+	 * an architecture no port loads, a header leaving several kinds open), stays where it was asked.
+	 */
+	JinferModelKind coherentKind(JinferDownloadStatus status, Path model) {
+		final String name = model.getFileName().toString().toLowerCase(java.util.Locale.ROOT);
+		if (!name.endsWith(".gguf")) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("jinfer file " + model.getFileName() + " is not a GGUF model: kept in the "
+						+ status.getKind().folderName() + " folder");
+			}
+			return status.getKind();
+		}
+		try {
+			final JinferModelClassifier.Classification classification = classifier.classify(model);
+			if (classification.evident() == null) {
+				if (!classification.possible().isEmpty() && !classification.possible().contains(status.getKind())) {
+					LOGGER.warn("jinfer model " + status.getRef() + " (" + classification.architecture()
+							+ ") cannot be loaded as " + status.getKind() + ", only as " + classification.possible()
+							+ ", and its header does not tell which: kept in the " + status.getKind().folderName()
+							+ " folder");
+				} else if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("jinfer model " + status.getRef() + ": " + classification.reason() + ": kept in the "
+							+ status.getKind().folderName() + " folder");
+				}
+				return status.getKind();
+			}
+			if (classification.evident() != status.getKind()) {
+				LOGGER.warn("jinfer model " + status.getRef() + " was downloaded as " + status.getKind()
+						+ " but is a " + classification.evident() + " model (" + classification.reason()
+						+ "): moving it to the " + classification.evident().folderName() + " folder");
+			} else if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("jinfer model " + status.getRef() + " is a " + classification.evident() + " model, as asked ("
+						+ classification.reason() + ")");
+			}
+			return classification.evident();
+		} catch (IOException | RuntimeException e) {
+			LOGGER.warn("Cannot read the header of the jinfer model " + model + ": kept in the "
+					+ status.getKind().folderName() + " folder", e);
+			return status.getKind();
 		}
 	}
 

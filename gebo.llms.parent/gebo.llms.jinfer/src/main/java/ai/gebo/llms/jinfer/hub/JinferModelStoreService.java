@@ -15,6 +15,7 @@ import java.net.InetAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -103,6 +104,17 @@ public class JinferModelStoreService {
 	/** The store of a kind, built once: its root and its sources are fixed for the life of the node. */
 	public synchronized ModelStore store(JinferModelKind kind) {
 		return stores.computeIfAbsent(requireKind(kind), this::build);
+	}
+
+	/**
+	 * The store of a kind asking the hubs with a Hugging Face token: a store of its own over the
+	 * same folder, whose Hugging Face source sends the token. Without a token, the kind's store.
+	 */
+	ModelStore store(JinferModelKind kind, String token) {
+		if (token == null || token.isBlank() || properties.isOffline()) {
+			return store(kind);
+		}
+		return ModelStore.of(root(kind), new JinferHuggingFaceSource(token), new ModelScopeSource());
 	}
 
 	private ModelStore build(JinferModelKind kind) {
@@ -292,12 +304,18 @@ public class JinferModelStoreService {
 	 * again into the folder, so that every model file lives in the models area.
 	 */
 	public List<Path> download(JinferModelKind kind, List<String> files) {
+		return download(kind, files, null);
+	}
+
+	/** As {@link #download(JinferModelKind, List)}, asking Hugging Face with a token when one is given. */
+	public List<Path> download(JinferModelKind kind, List<String> files, String token) {
 		final List<String> missing = files.stream().filter(f -> findCached(kind, f).isEmpty()).toList();
 		if (!missing.isEmpty()) {
 			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("Downloading " + missing + " into " + root(kind));
+				LOGGER.debug("Downloading " + missing + " into " + root(kind)
+						+ (token != null ? " with a Hugging Face token" : ""));
 			}
-			store(kind).pullAll(missing, true);
+			store(kind, token).pullAll(missing, true);
 		}
 		final List<Path> paths = new ArrayList<>();
 		for (String file : files) {
@@ -313,12 +331,18 @@ public class JinferModelStoreService {
 	 * whether it is already in the folder of the kind.
 	 */
 	public List<JinferRemoteFile> repositoryFiles(JinferModelKind kind, String repositoryRef) throws IOException {
+		return repositoryFiles(kind, repositoryRef, null);
+	}
+
+	/** As {@link #repositoryFiles(JinferModelKind, String)}, asking Hugging Face with a token when one is given. */
+	public List<JinferRemoteFile> repositoryFiles(JinferModelKind kind, String repositoryRef, String token)
+			throws IOException {
 		if (properties.isOffline()) {
 			throw new IOException("This node runs jinfer offline: the hubs are not asked");
 		}
 		ModelStore.requireRef(repositoryRef);
 		final ModelRef ref = ModelRef.parse(repositoryRef.trim());
-		final ModelSource source = sourceFor(ref);
+		final ModelSource source = sourceFor(ref, token);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Listing the jinfer repository " + ref + " through " + source + " for " + kind);
 		}
@@ -343,6 +367,11 @@ public class JinferModelStoreService {
 	 * a reference already in the folder of the kind is answered from there.
 	 */
 	public JinferRemoteModelInfo describe(JinferModelKind kind, String reference) throws IOException {
+		return describe(kind, reference, null);
+	}
+
+	/** As {@link #describe(JinferModelKind, String)}, asking Hugging Face with a token when one is given. */
+	public JinferRemoteModelInfo describe(JinferModelKind kind, String reference, String token) throws IOException {
 		final String trimmed = reference != null ? reference.trim() : null;
 		final Optional<Path> cached = findCached(kind, trimmed);
 		if (cached.isPresent()) {
@@ -363,7 +392,7 @@ public class JinferModelStoreService {
 		}
 		final String file;
 		try {
-			file = store(kind).select(trimmed);
+			file = store(kind, token).select(trimmed);
 		} catch (RuntimeException e) {
 			throw new IOException(e.getMessage(), e);
 		}
@@ -371,7 +400,7 @@ public class JinferModelStoreService {
 		final int slash = file.lastIndexOf('/');
 		final String dir = slash > 0 ? file.substring(0, slash) : "";
 		Long size = null;
-		for (RemoteFile remote : sourceFor(ref).list(ref, dir)) {
+		for (RemoteFile remote : sourceFor(ref, token).list(ref, dir)) {
 			if (remote.path().equals(file)) {
 				size = remote.sizeBytes() > 0 ? remote.sizeBytes() : null;
 				break;
@@ -381,6 +410,90 @@ public class JinferModelStoreService {
 			LOGGER.debug("jinfer reference " + trimmed + " selects " + file + " (" + size + " bytes)");
 		}
 		return new JinferRemoteModelInfo(trimmed, file, size, false);
+	}
+
+	/**
+	 * Moves files from the folder of a kind to the folder of another, each to the same place under
+	 * it, with the quant selections of their repository naming them: a file whose header proves it
+	 * is a model of another kind goes where that kind is looked for. Returns the files moved, at
+	 * their new place; a file not in the first folder is left alone.
+	 */
+	public List<Path> relocate(JinferModelKind from, JinferModelKind to, List<String> files) throws IOException {
+		final Path source = root(from);
+		final Path target = root(to);
+		final List<Path> moved = new ArrayList<>();
+		for (String file : files) {
+			final Optional<Path> found = findCached(from, file);
+			if (found.isEmpty()) {
+				continue;
+			}
+			final Path path = found.get().toAbsolutePath().normalize();
+			final Path destination = target.resolve(source.relativize(path));
+			Files.createDirectories(destination.getParent());
+			if (Files.exists(destination)) {
+				// the other kind's folder has it already: this copy is a duplicate
+				Files.delete(path);
+			} else {
+				Files.move(path, destination);
+			}
+			moveQuantSelections(path, destination);
+			LOGGER.info("jinfer file " + path.getFileName() + " moved from the " + from.folderName() + " folder to the "
+					+ to.folderName() + " folder");
+			moved.add(destination);
+			pruneEmptyFolders(path.getParent(), source);
+		}
+		return moved;
+	}
+
+	/** Deletes the folders a move left empty, up to the folder of the kind, which stays. */
+	private static void pruneEmptyFolders(Path folder, Path root) throws IOException {
+		final Path top = root.toAbsolutePath().normalize();
+		for (Path current = folder; current != null && current.startsWith(top) && !current.equals(top); current = current
+				.getParent()) {
+			final Path quants = current.resolve("quants");
+			if (Files.isDirectory(quants)) {
+				try (Stream<Path> left = Files.list(quants)) {
+					if (left.findAny().isEmpty()) {
+						Files.delete(quants);
+					}
+				}
+			}
+			try (Stream<Path> left = Files.list(current)) {
+				if (left.findAny().isPresent()) {
+					return;
+				}
+			}
+			Files.delete(current);
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Empty jinfer folder " + current + " deleted");
+			}
+		}
+	}
+
+	/**
+	 * jinfer remembers which file a quant selector ({@code owner/repo:Q8_0}) picked in a
+	 * {@code quants} folder next to the files of the repository: the selections naming a moved
+	 * file move with it.
+	 */
+	private static void moveQuantSelections(Path from, Path to) throws IOException {
+		final Path quants = from.getParent().resolve("quants");
+		if (!Files.isDirectory(quants)) {
+			return;
+		}
+		final String name = from.getFileName().toString();
+		try (Stream<Path> selections = Files.list(quants)) {
+			for (Path selection : selections.filter(Files::isRegularFile).toList()) {
+				final String picked = Files.readString(selection).trim();
+				if (picked.equals(name) || picked.endsWith("/" + name)) {
+					final Path destination = to.getParent().resolve("quants").resolve(selection.getFileName());
+					Files.createDirectories(destination.getParent());
+					Files.move(selection, destination, StandardCopyOption.REPLACE_EXISTING);
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("Quant selection " + selection.getFileName() + " of " + name + " moved to " + destination);
+					}
+				}
+			}
+		}
 	}
 
 	/** Removes a model file from the folder of a kind; false when it was not there. */
@@ -419,8 +532,10 @@ public class JinferModelStoreService {
 		}
 	}
 
-	private ModelSource sourceFor(ModelRef ref) throws IOException {
-		for (ModelSource source : List.of(new HuggingFaceSource(), new ModelScopeSource())) {
+	private ModelSource sourceFor(ModelRef ref, String token) throws IOException {
+		final ModelSource huggingFace = token != null && !token.isBlank() ? new JinferHuggingFaceSource(token)
+				: new HuggingFaceSource();
+		for (ModelSource source : List.of(huggingFace, new ModelScopeSource())) {
 			if (source.supports(ref)) {
 				return source;
 			}

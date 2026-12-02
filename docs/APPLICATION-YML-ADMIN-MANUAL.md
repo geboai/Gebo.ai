@@ -287,9 +287,10 @@ and it appears in the data flow register beside the pipelines and networks that 
 (the pure-Java inference engine Spring AI 2.1 integrates) Gebo.ai runs GGUF models inside its own
 JVM, on the CPU, with no external server: chat (`chat-jinfer`), embedding (`embedding-jinfer`),
 reranking (`ranker-jinfer`), decision (`decision-jinfer`), text to speech (`tts-jinfer`) and speech
-recognition (`transcript-jinfer`). They are configured from Setup › LLMs (or the fast setup's
-"Jinfer: Gebo.ai runs the models itself" provider), not from `application.yml`; this section only
-sets how many requests they serve at once and whether the node may download.
+recognition (`transcript-jinfer`). They are configured only from the model editors (Admin › LLMs
+configurations, provider "Jinfer"): the guided LLMs setup does not offer them, being for advanced
+users. Not from `application.yml` either: this section only sets how many requests they serve at
+once and whether the node may download.
 
 Requirements of the node running them:
 
@@ -311,6 +312,18 @@ a restart or an image update. A model is looked for only in the folder of its ki
 used by two kinds is downloaded in both, and a copy jinfer would find in the machine's shared
 Hugging Face cache (`~/.cache/huggingface`) is not used: it is downloaded again into the area.
 
+A model editor downloads into the folder of its own kind. Once downloaded, the node reads the
+model's GGUF header, the way jinfer does when loading it: when the header proves the model is of
+another kind (a chat model downloaded from the embedding editor, say), the model and its companions
+are moved to the folder of that kind, and the editor shows where it went. A header that proves no
+kind (a companion file, a header leaving several kinds open) leaves the files where they were asked.
+
+No Hugging Face account is needed for public repositories. Each editor can choose an optional
+Hugging Face access token (a TOKEN secret of the `huggingface` context): it is needed only to list
+and download gated or private repositories (their licence accepted on Hugging Face first), and it
+raises the hub's download rate limits. The token goes to Hugging Face only, never to the storage the
+hub redirects downloads to. The startup downloads of a saved configuration use its token.
+
 A model configuration is **saved only once its files are in the folder of its kind** on the node
 saving it. At startup each node downloads the files of the saved configurations it lacks, and
 starts each configuration when its download completes. In a deployment of several nodes or
@@ -323,8 +336,9 @@ its own copy, and **every node loading a model holds its own copy of the weights
 | `ai.gebo.jinfer.offline` | boolean | `false` | Serves only the files already in the models area and never contacts a hub. |
 
 jinfer's own settings apply as well, as JVM system properties or environment variables:
-`-Djinfer.threads` (worker threads; default the physical cores), `HF_TOKEN` (gated Hugging Face
-repositories), `HF_ENDPOINT` (a Hugging Face mirror), `JINFER_DOWNLOAD_THREADS`.
+`-Djinfer.threads` (worker threads; default the physical cores), `HF_TOKEN` (a node-wide Hugging
+Face token, used when an editor chose none), `HF_ENDPOINT` (a Hugging Face mirror),
+`JINFER_DOWNLOAD_THREADS`.
 
 How much knowledge base content a model call may take (`KnowledgeBaseSearchBudgetConfig`):
 

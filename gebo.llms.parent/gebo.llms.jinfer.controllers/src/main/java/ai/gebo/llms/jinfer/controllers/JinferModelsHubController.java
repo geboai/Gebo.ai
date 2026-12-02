@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import ai.gebo.llms.jinfer.hub.JinferDownloadService;
+import ai.gebo.llms.jinfer.hub.JinferHubCredentials;
 import ai.gebo.llms.jinfer.hub.JinferHubService;
 import ai.gebo.llms.jinfer.hub.JinferModelStoreService;
 import ai.gebo.llms.jinfer.hub.model.JinferCachedModel;
@@ -51,6 +52,7 @@ public class JinferModelsHubController {
 	final JinferModelStoreService store;
 	final JinferDownloadService downloads;
 	final JinferHubService hub;
+	final JinferHubCredentials credentials;
 
 	@GetMapping(value = "getJinferRuntimeInfo", produces = MediaType.APPLICATION_JSON_VALUE)
 	public JinferRuntimeInfo getJinferRuntimeInfo() {
@@ -73,9 +75,10 @@ public class JinferModelsHubController {
 
 	@GetMapping(value = "getJinferRepositoryFiles", produces = MediaType.APPLICATION_JSON_VALUE)
 	public OperationStatus<List<JinferRemoteFile>> getJinferRepositoryFiles(@RequestParam("kind") JinferModelKind kind,
-			@RequestParam("repository") String repository) {
+			@RequestParam("repository") String repository,
+			@RequestParam(value = "secretCode", required = false) String secretCode) {
 		try {
-			return OperationStatus.of(store.repositoryFiles(kind, repository));
+			return OperationStatus.of(store.repositoryFiles(kind, repository, credentials.token(secretCode)));
 		} catch (Throwable e) {
 			LOGGER.error("Cannot list the jinfer repository " + repository, e);
 			return OperationStatus.of(e);
@@ -84,9 +87,10 @@ public class JinferModelsHubController {
 
 	@GetMapping(value = "describeJinferModel", produces = MediaType.APPLICATION_JSON_VALUE)
 	public OperationStatus<JinferRemoteModelInfo> describeJinferModel(@RequestParam("kind") JinferModelKind kind,
-			@RequestParam("ref") String ref) {
+			@RequestParam("ref") String ref,
+			@RequestParam(value = "secretCode", required = false) String secretCode) {
 		try {
-			return OperationStatus.of(store.describe(kind, ref));
+			return OperationStatus.of(store.describe(kind, ref, credentials.token(secretCode)));
 		} catch (Throwable e) {
 			LOGGER.error("Cannot describe the jinfer model " + ref, e);
 			return OperationStatus.of(e);
@@ -98,7 +102,8 @@ public class JinferModelsHubController {
 		LOGGER.info("jinfer " + request.getKind() + " download requested: " + request.getRef() + " companions "
 				+ request.getCompanions());
 		try {
-			return OperationStatus.of(downloads.start(request.getKind(), request.getRef(), request.getCompanions()));
+			return OperationStatus.of(downloads.start(request.getKind(), request.getRef(), request.getCompanions(),
+					request.getSecretCode()));
 		} catch (Throwable e) {
 			LOGGER.error("Cannot start the jinfer download of " + request.getRef(), e);
 			return OperationStatus.of(e);

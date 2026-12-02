@@ -18,7 +18,7 @@
        scroll) clips it. On the LLMs admin tab the provider list was cut at the
        bottom edge of the panel. -->
   <p-select styleClass="w-full" appendTo="body" [options]="options" optionLabel="description" optionValue="code"
-    [placeholder]="placeholder" [(ngModel)]="value"  [loading]="loading" [disabled]="disabled"
+    [placeholder]="placeholder" [(ngModel)]="value"  [loading]="loading" [disabled]="disabled" [showClear]="clearable"
     (onChange)="changedValue($event)" >
     <ng-template let-item pTemplate="item">
       @if (item.code!==createNewValueCodeConstant) {

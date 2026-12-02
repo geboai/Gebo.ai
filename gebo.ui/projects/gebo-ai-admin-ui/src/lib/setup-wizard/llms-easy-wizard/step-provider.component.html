@@ -19,25 +19,18 @@
   </div>
 
   @if (vendor) {
-    @if (vendor.parentModel.expertsOnly === true) {
-      <div class="col-12">
-        <gebo-ai-jinfer-experts-warning></gebo-ai-jinfer-experts-warning>
-      </div>
-    }
     <div class="col-12 md:col-3">
       <gebo-ai-field id="ProviderWebSite" label="Provider web site"
         help="Click here for general provider information.">
         <a [href]="vendor.parentModel.webSite" target="_blank" gebo-ai-field-element>{{vendor.parentModel.webSite}}</a>
       </gebo-ai-field>
     </div>
-    @if (vendor.parentModel.acquireKeyUrl) {
-      <div class="col-12 md:col-3">
-        <gebo-ai-field id="ProviderAcquireKey" label="Purchase provider's credit"
-          help="Click here to buy credit for your api key(s).">
-          <a [href]="vendor.parentModel.acquireKeyUrl" target="_blank" gebo-ai-field-element>{{vendor.parentModel.acquireKeyUrl}}</a>
-        </gebo-ai-field>
-      </div>
-    }
+    <div class="col-12 md:col-3">
+      <gebo-ai-field id="ProviderAcquireKey" label="Purchase provider's credit"
+        help="Click here to buy credit for your api key(s).">
+        <a [href]="vendor.parentModel.acquireKeyUrl" target="_blank" gebo-ai-field-element>{{vendor.parentModel.acquireKeyUrl}}</a>
+      </gebo-ai-field>
+    </div>
 
     @if (vendor.parentModel.requiresCustomUrl===true) {
       <div class="col-12 md:col-9">
@@ -47,7 +40,7 @@
         </gebo-ai-field>
       </div>
     }
-    @if (vendor.parentModel.requiresApiKey!==true && !runsInProcess) {
+    @if (vendor.parentModel.requiresApiKey!==true) {
       <div class="col-12 md:col-3">
         <gebo-ai-field id="ProviderRequireKey" label="The provider requires credentials"
           help="The provider/server is configured for authenticated access via api key or other credentials">
@@ -57,19 +50,11 @@
       </div>
     }
 
-    @if (vendor.parentModel.vendorId === 'jinfer') {
-      <div class="col-12">
-        <span id="JinferDownloadFirst" gebo-ai-text>The models are saved only once their files are on this node: download the ones you will choose in the next step.</span>
-        <gebo-ai-jinfer-models-folder></gebo-ai-jinfer-models-folder>
-      </div>
-    }
-    @if (!runsInProcess) {
     <div class="col-12">
       <gebo-ai-api-key-component formControlName="secretId" [contextCode]="secretContext" [secretTypes]="vendor.parentModel.secretTypes"
         [apiKeyDescription]="secretDescription" [backendValidation]="validateCredentials"
         [backendValidationOnChange]="true"></gebo-ai-api-key-component>
     </div>
-    }
   }
 </div>
 <!-- Treated By refactory robot GeboAIHtmlMultilanguageBot -->

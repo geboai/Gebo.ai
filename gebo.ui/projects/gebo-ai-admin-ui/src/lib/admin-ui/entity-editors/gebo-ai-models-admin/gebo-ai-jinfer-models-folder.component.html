@@ -32,7 +32,7 @@
       }
     </div>
     <div class="col-12 gebo-status-meta">
-      <span id="JinferModelsFolder" gebo-ai-text>Models folder</span>: {{ runtime.modelsDirectory }}@if (kind) {/{{ folderOf(kind) }}}
+      <span id="JinferModelsFolder" gebo-ai-text>Models folder</span>: {{ runtime.modelsDirectory }}/{{ folderOf(kind) }}
       @if (runtime.offline) {
         &nbsp;<span id="JinferOffline" gebo-ai-text>(offline: nothing is downloaded)</span>
       }
@@ -65,7 +65,12 @@
           </td>
           <td>{{ (row.model.kinds ?? []).join(", ") }}</td>
           <td>
-            @if (row.model.cached) {
+            @if (isMoved(row.download)) {
+              <p-tag severity="warn"><i class="pi pi-arrow-right mr-1"></i><span id="JinferStateMoved" gebo-ai-text>Moved to another folder</span></p-tag>
+              <div class="gebo-status-meta">
+                <span id="JinferStateMovedDetail" gebo-ai-text>The downloaded model is of another kind: it is in the folder</span> {{ folderOf(row.download?.storedKind) }}
+              </div>
+            } @else if (row.model.cached) {
               <p-tag severity="success"><i class="pi pi-check mr-1"></i><span id="JinferStateDownloaded" gebo-ai-text>Downloaded</span></p-tag>
               <span class="gebo-status-meta">&nbsp;{{ formatBytes(row.model.sizeBytes) }}</span>
             } @else if (isRunning(row.download)) {
@@ -104,20 +109,12 @@
   <div class="col-12 mt-2">
     <span id="JinferRepositoryTitle" class="font-semibold" gebo-ai-text>Download from a repository</span>
   </div>
-  <div class="col-12" [ngClass]="kind ? 'md:col-9' : 'md:col-5'">
+  <div class="col-12 md:col-9">
     <gebo-ai-field id="JinferRepository" label="Repository" help="A Hugging Face repository as owner/name, optionally owner/name@revision; hf.co/ and modelscope.cn/ prefixes are accepted. The GGUF files (and .bin companions) of its top folder are listed.">
       <input pInputText id="JinferRepository" [(ngModel)]="repository" [ngModelOptions]="{standalone: true}"
         placeholder="owner/name" class="w-full" gebo-ai-field-element (keydown.enter)="listRepository()" />
     </gebo-ai-field>
   </div>
-  @if (!kind) {
-    <div class="col-12 md:col-4">
-      <gebo-ai-field id="JinferRepositoryKind" label="Kind of model" help="The kind of model the files are for: they are downloaded into the folder of that kind">
-        <p-select id="JinferRepositoryKind" [options]="kindOptions" [(ngModel)]="repositoryKind" [ngModelOptions]="{standalone: true}"
-          optionLabel="label" optionValue="value" styleClass="w-full" gebo-ai-field-element (onChange)="repositoryKindChanged()"></p-select>
-      </gebo-ai-field>
-    </div>
-  }
   <div class="col-12 md:col-3 flex align-items-center">
     <p-button id="JinferListRepositoryBtn" gebo-ai-label icon="pi pi-search" label="List files" [outlined]="true"
       [disabled]="!repository.trim() || runtime?.offline === true" [loading]="listingRepository" (onClick)="listRepository()"></p-button>
@@ -144,7 +141,12 @@
               </td>
               <td>{{ formatBytes(file.sizeBytes) }}</td>
               <td>
-                @if (file.cached) {
+                @if (isMoved(downloadOf(file.ref))) {
+                  <p-tag severity="warn"><i class="pi pi-arrow-right mr-1"></i><span id="JinferRepositoryMoved" gebo-ai-text>Moved to another folder</span></p-tag>
+                  <div class="gebo-status-meta">
+                    <span id="JinferRepositoryMovedDetail" gebo-ai-text>The downloaded model is of another kind: it is in the folder</span> {{ folderOf(downloadOf(file.ref)?.storedKind) }}
+                  </div>
+                } @else if (file.cached) {
                   <p-tag severity="success"><i class="pi pi-check mr-1"></i><span id="JinferRepositoryDownloaded" gebo-ai-text>Downloaded</span></p-tag>
                 } @else if (isRunning(downloadOf(file.ref))) {
                   <p-progressbar mode="indeterminate" [style]="{ height: '6px', 'min-width': '8rem' }"></p-progressbar>
@@ -155,7 +157,7 @@
                 }
               </td>
               <td class="text-right">
-                @if (!file.cached && !isRunning(downloadOf(file.ref))) {
+                @if (!file.cached && !isRunning(downloadOf(file.ref)) && !isMoved(downloadOf(file.ref))) {
                   <p-button id="JinferRepositoryDownloadBtn" gebo-ai-label icon="pi pi-download" label="Download" size="small"
                     [outlined]="true" [disabled]="runtime?.offline === true" (onClick)="downloadFile(file)"></p-button>
                 }
@@ -174,9 +176,6 @@
         <ng-template pTemplate="header">
           <tr>
             <th id="JinferFileHeader" gebo-ai-text>File</th>
-            @if (!kind) {
-              <th id="JinferFileFolderHeader" gebo-ai-text>Folder</th>
-            }
             <th id="JinferFileSizeHeader" gebo-ai-text>Size</th>
             <th id="JinferFileUsedByHeader" gebo-ai-text>Used by</th>
             <th></th>
@@ -185,9 +184,6 @@
         <ng-template pTemplate="body" let-file>
           <tr>
             <td>{{ file.ref }}</td>
-            @if (!kind) {
-              <td>{{ folderOf(file.kind) }}</td>
-            }
             <td>{{ formatBytes(file.sizeBytes) }}</td>
             <td>{{ (file.usedBy ?? []).join(", ") }}</td>
             <td class="text-right">

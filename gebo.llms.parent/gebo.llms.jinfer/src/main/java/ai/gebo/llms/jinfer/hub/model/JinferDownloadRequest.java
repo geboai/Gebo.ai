@@ -24,4 +24,9 @@ public class JinferDownloadRequest {
 	private JinferModelKind kind = null;
 	private String ref = null;
 	private Map<String, String> companions = new HashMap<>();
+	/**
+	 * The code of an optional Hugging Face access token (a TOKEN secret): needed only for gated or
+	 * private repositories, and it raises the hub's download rate limits.
+	 */
+	private String secretCode = null;
 }
