@@ -217,7 +217,11 @@ too.
 
 From `geboai/platform:3.0` on, `geboai/gebo.ai` and every microservice image run
 as the **non-root user `gebo`, uid/gid `10001`**, on a shell-less Java 25 runtime
-(`dockers/gebo.ai.platform/Dockerfile`). In the all-in-one
+(`dockers/gebo.ai.platform/Dockerfile`). That runtime is still Ubuntu 24.04 LTS
+(its `os-release` says so), but a chiselled one: only the slices of the Ubuntu
+packages the JVM and the bundled native libraries need (glibc, libstdc++, nss,
+fonts, the `C.utf8` locale), plus a jlinked Ubuntu OpenJDK 25. No shell, no apt,
+no coreutils. In the all-in-one
 `geboai/easyinstall.gebo.ai`, supervisord still starts as root but runs the
 Gebo.ai program as the same uid 10001. A *fresh* named volume is seeded from the
 image already owned by 10001. Volumes created by an **older, root-running image
