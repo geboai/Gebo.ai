@@ -18,9 +18,10 @@
 		     docker:// prefix makes Jib read it from the LOCAL Docker daemon (that is
 		     where dockers/gebo.ai.platform/create-image builds it); drop the prefix
 		     once geboai/platform is published to a registry.
-		     3.0 is the hardened Java 25 base: no shell, non-root uid 10001, UTF-8
-		     locale, /usr/bin/tini (dockers/gebo.ai.platform/Dockerfile). -->
-		<gebo.docker.from>docker://geboai/platform:3.0</gebo.docker.from>
+		     3.1 is the hardened Java 25 base (Docker Hardened Images Temurin 25 JRE):
+		     no shell, non-root uid 10001, UTF-8 locale, /usr/bin/tini
+		     (dockers/gebo.ai.platform/Dockerfile). -->
+		<gebo.docker.from>docker://geboai/platform:3.1</gebo.docker.from>
 	</properties>
 
 	<modules>

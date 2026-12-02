@@ -35,7 +35,7 @@
 # directory) so the file also works with no environment set up at all.
 #
 # Create EVERY per-service directory first and give the tree to uid 10001, as
-# above: the images run as that non-root user (geboai/platform:3.0). A bind
+# above: the images run as that non-root user (geboai/platform:3.1). A bind
 # source that Docker has to create itself is root-owned, and the service then
 # cannot write its audit trail - logback reports it once and the service runs on
 # WITHOUT one. The base file's gebo-volumes-owner service only fixes named

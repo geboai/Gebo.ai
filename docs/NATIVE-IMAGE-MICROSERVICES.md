@@ -76,8 +76,8 @@ reachability-metadata surface, **not** blockers.
 - **Images are JVM-only.** Microservice containers are built with
   `jib-maven-plugin` (goal `dockerBuild`) under the `-P docker` profile in
   `gebo.apps.parent/gebo.microservices.apps.parent/pom.xml`, onto the JRE base
-  `geboai/platform:3.0` (chiselled Ubuntu 24.04 + jlinked OpenJDK 25, no shell,
-  uid 10001), started as `tini -- java <flags> -cp @jib-classpath-file
+  `geboai/platform:3.1` (Docker Hardened Images Eclipse Temurin 25 JRE on
+  Debian 13, no shell, uid 10001), started as `tini -- java <flags> -cp @jib-classpath-file
   @jib-main-class-file`. A static native binary cannot reuse this flow.
 - **No devtools obstacle** — devtools is not on the runtime classpath of the
   candidates.

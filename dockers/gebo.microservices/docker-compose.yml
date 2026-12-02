@@ -126,7 +126,7 @@ services:
 
   # ---------------- Volume ownership (one-shot, runs first and exits) --------
   # Every Gebo image runs as the NON-ROOT uid 10001 since the Java 25 base
-  # (geboai/platform:3.0). Volumes created by older images, which ran as root,
+  # (geboai/platform:3.1). Volumes created by older images, which ran as root,
   # are root-owned, and a service cannot write its home/work/logs there - the JVM
   # does not even start. This hands every one of them over before anything else
   # starts: eureka waits for it to COMPLETE, and every backend and the gateway
