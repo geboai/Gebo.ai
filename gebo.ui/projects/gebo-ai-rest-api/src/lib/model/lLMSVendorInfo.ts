@@ -24,6 +24,7 @@ export interface LLMSVendorInfo {
     apiKeySecretContext: string;
     minContextWindow?: number;
     supportsAutoconfig?: boolean;
+    expertsOnly?: boolean;
 }
 export namespace LLMSVendorInfo {
     export type SecretTypesEnum = 'USERNAME_PASSWORD' | 'TOKEN' | 'SSH_KEY' | 'CUSTOM_SECRET' | 'OAUTH2_STANDARD' | 'OAUTH2_GOOGLE' | 'GOOGLE_CLOUD_JSON_CREDENTIALS' | 'OAUTH2_AUTHORIZED_CLIENT' | 'AWS_CONNECTION';
