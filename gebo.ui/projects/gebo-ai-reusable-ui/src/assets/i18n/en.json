@@ -2769,7 +2769,529 @@
           "label": "set this as default decision model",
           "help": "If true this will be used as default decision model where decision model is not indicated"
         }
+      },
+    "GJinferChatModelConfig": {
+      "MainPanel": {
+        "label": "Editing a chat model Gebo.ai runs itself (jinfer)"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "GeneralTab": {
+        "label": "General infos"
+      },
+      "AdvancedTab": {
+        "label": "Advanced settings"
+      },
+      "AccessTab": {
+        "label": "Model access settings"
+      },
+      "ModelsFolderTab": {
+        "label": "Models folder"
+      },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the chat model configuration"
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the chat model configuration"
+      },
+      "choosedModel": {
+        "label": "Jinfer chat model choice",
+        "help": "Choose the chat model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node.",
+        "placeholder": "Select a model"
+      },
+      "defaultModel": {
+        "label": "set this as default chat model",
+        "help": "If true this will be used as default chat model where chat model is not indicated"
+      },
+      "JinferChosenDownloaded": {
+        "label": "Downloaded on this node"
+      },
+      "JinferNotDownloaded": {
+        "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "topK": {
+        "label": "Top K",
+        "help": "Sample among the K most likely tokens (empty: the model's recommended value)"
+      },
+      "minP": {
+        "label": "Min P",
+        "help": "Drop the tokens less likely than this fraction of the most likely one (empty: the model's recommended value)"
+      },
+      "seed": {
+        "label": "Seed",
+        "help": "The sampling seed, for repeatable answers (empty: random)"
+      },
+      "maxReasoningTokens": {
+        "label": "Max reasoning tokens",
+        "help": "The most tokens a thinking model spends reasoning before it answers (empty: no limit of its own)"
+      },
+      "retainedSessions": {
+        "label": "Retained conversations per pipeline",
+        "help": "How many conversations each pipeline keeps cached to continue them without reading them again (empty: 1)"
+      },
+      "speculationDepth": {
+        "label": "Speculation depth",
+        "help": "Tokens drafted ahead by the model's speculation head, when it has one (empty: jinfer's default)"
+      },
+      "contextCapacity": {
+        "label": "Context capacity (tokens)",
+        "help": "Each pipeline's context, in tokens: -1 for the model's maximum (empty: the context length above, else the smaller of 4096 and the model's maximum)"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
       }
+    },
+    "GJinferEmbeddingModelConfig": {
+      "MainPanel": {
+        "label": "Editing an embedding model Gebo.ai runs itself (jinfer)"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "GeneralTab": {
+        "label": "General infos"
+      },
+      "AdvancedTab": {
+        "label": "Advanced settings"
+      },
+      "ModelsFolderTab": {
+        "label": "Models folder"
+      },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the embedding model configuration"
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the embedding model configuration"
+      },
+      "choosedModel": {
+        "label": "Jinfer embedding model choice",
+        "help": "Choose the embedding model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node.",
+        "placeholder": "Select a model"
+      },
+      "defaultModel": {
+        "label": "set this as default embedding model",
+        "help": "If true this will be used as default embedding model where embedding model is not indicated"
+      },
+      "JinferChosenDownloaded": {
+        "label": "Downloaded on this node"
+      },
+      "JinferNotDownloaded": {
+        "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "contextCapacity": {
+        "label": "Context capacity (tokens)",
+        "help": "The longest text embedded at once, in tokens (empty: the smaller of 4096 and the model's maximum)"
+      },
+      "dimensions": {
+        "label": "Dimensions",
+        "help": "The vector size, for a model trained to be truncated (empty: the model's own)"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
+      }
+    },
+    "GJinferRankerModelConfig": {
+      "MainPanel": {
+        "label": "Editing a ranking model Gebo.ai runs itself (jinfer)"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "GeneralTab": {
+        "label": "General infos"
+      },
+      "AdvancedTab": {
+        "label": "Advanced settings"
+      },
+      "ModelsFolderTab": {
+        "label": "Models folder"
+      },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the ranking model configuration"
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the ranking model configuration"
+      },
+      "choosedModel": {
+        "label": "Jinfer ranking model choice",
+        "help": "Choose the ranking model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node.",
+        "placeholder": "Select a model"
+      },
+      "defaultModel": {
+        "label": "set this as default ranking model",
+        "help": "If true this will be used as default ranking model where ranking model is not indicated"
+      },
+      "JinferChosenDownloaded": {
+        "label": "Downloaded on this node"
+      },
+      "JinferNotDownloaded": {
+        "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "contextCapacity": {
+        "label": "Context capacity (tokens)",
+        "help": "The longest query and document scored together, in tokens (empty: jinfer's default)"
+      },
+      "minScore": {
+        "label": "Minimum score",
+        "help": "Documents scoring below this are dropped (empty: none dropped)"
+      },
+      "instruction": {
+        "label": "Instruction",
+        "help": "The task the reranker is told it ranks for (empty: the model's default)"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
+      }
+    },
+    "GJinferDecisionModelConfig": {
+      "MainPanel": {
+        "label": "Editing a decision model Gebo.ai runs itself (jinfer)"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "GeneralTab": {
+        "label": "General infos"
+      },
+      "AdvancedTab": {
+        "label": "Advanced settings"
+      },
+      "ModelsFolderTab": {
+        "label": "Models folder"
+      },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the decision model configuration"
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the decision model configuration"
+      },
+      "choosedModel": {
+        "label": "Jinfer decision model choice",
+        "help": "Choose the decision model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node.",
+        "placeholder": "Select a model"
+      },
+      "defaultModel": {
+        "label": "set this as default decision model",
+        "help": "If true this will be used as default decision model where decision model is not indicated"
+      },
+      "JinferChosenDownloaded": {
+        "label": "Downloaded on this node"
+      },
+      "JinferNotDownloaded": {
+        "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "contextCapacity": {
+        "label": "Context capacity (tokens)",
+        "help": "The longest input judged at once, in tokens (empty: jinfer's default)"
+      },
+      "independent": {
+        "label": "Independent questions",
+        "help": "Each question of a request is judged on its own instead of in one pass"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
+      }
+    },
+    "GJinferTextToSpeechModelConfig": {
+      "MainPanel": {
+        "label": "Editing a text to speech model Gebo.ai runs itself (jinfer)"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "GeneralTab": {
+        "label": "General infos"
+      },
+      "AdvancedTab": {
+        "label": "Advanced settings"
+      },
+      "ModelsFolderTab": {
+        "label": "Models folder"
+      },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the text to speech model configuration"
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the text to speech model configuration"
+      },
+      "choosedModel": {
+        "label": "Jinfer text to speech model choice",
+        "help": "Choose the text to speech model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node.",
+        "placeholder": "Select a model"
+      },
+      "defaultModel": {
+        "label": "set this as default text to speech model",
+        "help": "If true this will be used as default text to speech model where text to speech model is not indicated"
+      },
+      "JinferChosenDownloaded": {
+        "label": "Downloaded on this node"
+      },
+      "JinferNotDownloaded": {
+        "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "speed": {
+        "label": "Speed",
+        "help": "The speaking speed, 1 being the model's own (empty: 1)"
+      },
+      "maxInputChars": {
+        "label": "Max input characters",
+        "help": "The longest text spoken in one request (empty: jinfer's default)"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
+      }
+    },
+    "GJinferTranscriptModelConfig": {
+      "MainPanel": {
+        "label": "Editing a transcript model Gebo.ai runs itself (jinfer)"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "GeneralTab": {
+        "label": "General infos"
+      },
+      "ModelsFolderTab": {
+        "label": "Models folder"
+      },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the transcript model configuration"
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the transcript model configuration"
+      },
+      "choosedModel": {
+        "label": "Jinfer transcript model choice",
+        "help": "Choose the transcript model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node.",
+        "placeholder": "Select a model"
+      },
+      "defaultModel": {
+        "label": "set this as default transcript model",
+        "help": "If true this will be used as default transcript model where transcript model is not indicated"
+      },
+      "JinferChosenDownloaded": {
+        "label": "Downloaded on this node"
+      },
+      "JinferNotDownloaded": {
+        "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
+      }
+    },
+    "GeboAIJinferModelsFolderComponent": {
+      "JinferRuntimeReady": {
+        "label": "This node can run the models itself:"
+      },
+      "JinferRuntimeProcessors": {
+        "label": "processors"
+      },
+      "JinferRuntimeHeap": {
+        "label": "maximum heap"
+      },
+      "JinferRuntimeNode": {
+        "label": "node"
+      },
+      "JinferRuntimeNotReady": {
+        "label": "This node cannot run the models itself: it needs Java 25 started with --add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED. It runs Java"
+      },
+      "JinferRuntimeNoVector": {
+        "label": "without the vector module"
+      },
+      "JinferModelsFolder": {
+        "label": "Models folder"
+      },
+      "JinferOffline": {
+        "label": "(offline: nothing is downloaded)"
+      },
+      "JinferReloadBtn": {
+        "label": "Refresh"
+      },
+      "JinferCatalogModelHeader": {
+        "label": "Model"
+      },
+      "JinferCatalogKindsHeader": {
+        "label": "Kinds"
+      },
+      "JinferCatalogStateHeader": {
+        "label": "On this node"
+      },
+      "JinferStateDownloaded": {
+        "label": "Downloaded"
+      },
+      "JinferDownloading": {
+        "label": "Downloading"
+      },
+      "JinferStateFailed": {
+        "label": "Download failed"
+      },
+      "JinferStateNotDownloaded": {
+        "label": "Not downloaded"
+      },
+      "JinferDownloadBtn": {
+        "label": "Download"
+      },
+      "JinferRemoveBtn": {
+        "label": "Remove"
+      },
+      "JinferUsedBy": {
+        "label": "Used by"
+      },
+      "JinferOtherFiles": {
+        "label": "Other downloaded files"
+      },
+      "JinferFileHeader": {
+        "label": "File"
+      },
+      "JinferFileSizeHeader": {
+        "label": "Size"
+      },
+      "JinferFileUsedByHeader": {
+        "label": "Used by"
+      },
+      "JinferRemoveFileBtn": {
+        "label": "Remove"
+      },
+      "JinferRemoveConfirmation": {
+        "message": "Remove this model from the models area of this node? It can be downloaded again later.",
+        "header": "Remove the model files"
+      },
+      "JinferRepositoryTitle": {
+        "label": "Download from a repository"
+      },
+      "JinferRepository": {
+        "label": "Repository",
+        "help": "A Hugging Face repository as owner/name, optionally owner/name@revision; hf.co/ and modelscope.cn/ prefixes are accepted. The GGUF files (and .bin companions) of its top folder are listed."
+      },
+      "JinferListRepositoryBtn": {
+        "label": "List files"
+      },
+      "JinferRepositoryEmpty": {
+        "label": "No GGUF or .bin file in the top folder of the repository."
+      },
+      "JinferRepositoryFileHeader": {
+        "label": "File"
+      },
+      "JinferRepositorySizeHeader": {
+        "label": "Size"
+      },
+      "JinferRepositoryStateHeader": {
+        "label": "On this node"
+      },
+      "JinferRepositoryDownloaded": {
+        "label": "Downloaded"
+      },
+      "JinferRepositoryDownloading": {
+        "label": "Downloading"
+      },
+      "JinferRepositoryFailed": {
+        "label": "Download failed"
+      },
+      "JinferRepositoryDownloadBtn": {
+        "label": "Download"
+      },
+      "JinferStateMoved": {
+        "label": "Moved to another folder"
+      },
+      "JinferStateMovedDetail": {
+        "label": "The downloaded model is of another kind: it is in the folder"
+      },
+      "JinferRepositoryMoved": {
+        "label": "Moved to another folder"
+      },
+      "JinferRepositoryMovedDetail": {
+        "label": "The downloaded model is of another kind: it is in the folder"
+      }
+    },
+    "GeboAIJinferExpertsWarningComponent": {
+      "JinferExpertsOnly": {
+        "label": "Experts configuration only, continue if you know what you are doing"
+      },
+      "JinferExpertsOnlyDetail": {
+        "label": "Jinfer: Gebo.ai runs the models itself (in-process, no external server). The model weights take the memory of the Gebo.ai process and every request takes its processors."
+      }
+    },
+    "GeboAIJinferCompanionsComponent": {
+      "JinferCompanionsTitle": {
+        "label": "Companion files"
+      },
+      "JinferCompanionsHelp": {
+        "label": "Files loaded with the model: media is the multimodal projector (pictures, sound, video), speculation a draft head that speeds up answers, lexicon and voice belong to speech models. They must be in the folder of this kind of model on this node."
+      },
+      "JinferCompanionRole": {
+        "placeholder": "Role"
+      },
+      "JinferCompanionFile": {
+        "placeholder": "A file of the models folder"
+      },
+      "JinferCompanionRemoveBtn": {
+        "help": "Remove this companion"
+      },
+      "JinferCompanionAddBtn": {
+        "label": "Add a companion file"
+      }
+    }
   },
   "GeboAIChatControlModule": {
     "GeboAIReusableChatComponent": {

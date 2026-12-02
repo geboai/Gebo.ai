@@ -263,7 +263,7 @@ way through the admin UI, not `application.yml`.
 models, a provider can serve *decision models* (Spring AI 2.1 `DecisionModel`): small, fast models
 that write no text and answer yes/no, multiple-choice and score questions about an input, with a
 probability for each answer. Gebo uses the default one to judge whether a ranked knowledge base
-fragment is useful to the question (see the irrelevance filter in §18). Three providers offer them,
+fragment is useful to the question (see the irrelevance filter in §18). Four providers offer them,
 all configured from Setup › LLMs › "New decision model", not from `application.yml`:
 
 - **OpenAI** (`decision-OpenAI`), on OpenAI's Decisions API; Spring AI's default model is
@@ -275,10 +275,71 @@ all configured from Setup › LLMs › "New decision model", not from `applicati
   bundled provider catalog under `ai.gebo.llms.generic.config.decisionModelProviders` (each entry:
   `code`, `providerId`, `description`, `baseUrl`, `optionalAuthentication`, `modelsListProvider`,
   `defaultModel`); the url typed in the model's editor wins over the entry's `baseUrl`.
+- **Jinfer** (`decision-jinfer`), a decision model Gebo.ai runs itself (Liquid AI `d1`), see §8.1.
 
 Saving a decision model asks it one short question, so a wrong key, url or model name is reported
 when the model is saved. Its calls are accounted in the LLM usage views as model type `DECISION`,
 and it appears in the data flow register beside the pipelines and networks that use it.
+
+### 8.1 Models Gebo.ai runs itself — jinfer (`ai.gebo.jinfer`)
+
+**Experts configuration only.** Through [jinfer](https://docs.spring.io/spring-ai/reference/api/chat/jinfer-chat.html)
+(the pure-Java inference engine Spring AI 2.1 integrates) Gebo.ai runs GGUF models inside its own
+JVM, on the CPU, with no external server: chat (`chat-jinfer`), embedding (`embedding-jinfer`),
+reranking (`ranker-jinfer`), decision (`decision-jinfer`), text to speech (`tts-jinfer`) and speech
+recognition (`transcript-jinfer`). They are configured only from the model editors (Admin › LLMs
+configurations, provider "Jinfer"): the guided LLMs setup does not offer them, being for advanced
+users. Not from `application.yml` either: this section only sets how many requests they serve at
+once and whether the node may download.
+
+Requirements of the node running them:
+
+- **Java 25**, started with `--add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED`,
+  as jinfer's documentation requires (the shipped images, `run.bat`, `run-prod.bat`, the compose
+  files and the Helm values already pass them). The model editors show whether the node is ready.
+- **Memory**: the weights are mapped into the JVM process (a 1.2B model at Q8_0 is about 1.2 GB, an
+  8B one about 9 GB), plus the context of each pipeline (below). Size the container or host for it.
+- **ffmpeg on the PATH** for speech recognition of the recordings browsers make (webm); WAV, AIFF
+  and AU are decoded by the JVM. Pictures sent to a chat model with a media companion are decoded
+  by the JVM for PNG, JPEG, GIF and BMP.
+
+A model's files are downloaded from Hugging Face (or ModelScope) in the background, from the model
+editors, always into the **models area `GEBO_WORK_DIRECTORY/jinfer/models`**, one folder per kind
+of model: `chat-models`, `embedding-models`, `ranker-models`, `decision-models`,
+`text-to-speech-models` and `transcript-models`. The area is not a setting: it lives in the work
+directory, which the deployments keep persistent (the `gebo-work` volume), so the downloads survive
+a restart or an image update. A model is looked for only in the folder of its kind: the same file
+used by two kinds is downloaded in both, and a copy jinfer would find in the machine's shared
+Hugging Face cache (`~/.cache/huggingface`) is not used: it is downloaded again into the area.
+
+A model editor downloads into the folder of its own kind. Once downloaded, the node reads the
+model's GGUF header, the way jinfer does when loading it: when the header proves the model is of
+another kind (a chat model downloaded from the embedding editor, say), the model and its companions
+are moved to the folder of that kind, and the editor shows where it went. A header that proves no
+kind (a companion file, a header leaving several kinds open) leaves the files where they were asked.
+
+No Hugging Face account is needed for public repositories. Each editor can choose an optional
+Hugging Face access token (a TOKEN secret of the `huggingface` context; a secret of another context
+is refused, so a key kept for another provider is never sent to Hugging Face): it is needed only to list
+and download gated or private repositories (their licence accepted on Hugging Face first), and it
+raises the hub's download rate limits. The token goes to Hugging Face only, never to the storage the
+hub redirects downloads to. The startup downloads of a saved configuration use its token.
+
+A model configuration is **saved only once its files are in the folder of its kind** on the node
+saving it. At startup each node downloads the files of the saved configurations it lacks, and
+starts each configuration when its download completes. In a deployment of several nodes or
+microservices that include the LLM modules, every node has its own work directory and downloads
+its own copy, and **every node loading a model holds its own copy of the weights in memory**.
+
+| Property | Type | Shipped default | Description |
+|---|---|---|---|
+| `ai.gebo.jinfer.parallelism` | int ≥ 1 | `5` (also the default in code) | How many requests one model serves at the same time on this node. A jinfer chat, embedding, ranking or decision pipeline runs one request at a time, so such a model builds up to this many pipelines over the same loaded weights — a new one only when every pipeline already built is busy — and further requests wait in order for a free one. Each pipeline has its own context: a chat pipeline holds a KV cache sized by the configuration's context capacity. Speech and speech recognition models serve concurrent requests in one instance and take up to this many at once. One request already uses every core through jinfer's worker pool: more pipelines let several users interleave, they do not make the CPU faster. |
+| `ai.gebo.jinfer.offline` | boolean | `false` | Serves only the files already in the models area and never contacts a hub. |
+
+jinfer's own settings apply as well, as JVM system properties or environment variables:
+`-Djinfer.threads` (worker threads; default the physical cores), `HF_TOKEN` (a node-wide Hugging
+Face token, used when an editor chose none), `HF_ENDPOINT` (a Hugging Face mirror),
+`JINFER_DOWNLOAD_THREADS`.
 
 How much knowledge base content a model call may take (`KnowledgeBaseSearchBudgetConfig`):
 

@@ -1,0 +1,35 @@
+<!--
+ This Source Code is subject to the terms of the
+ Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ and https://mozilla.org/MPL/2.0/.
+ Copyright (c) 2025+ Gebo.ai
+-->
+<div class="grid">
+  <div class="col-12">
+    <span id="JinferCompanionsTitle" class="font-semibold" gebo-ai-text>Companion files</span>
+    <div class="gebo-status-meta">
+      <span id="JinferCompanionsHelp" gebo-ai-text>Files loaded with the model: media is the multimodal projector (pictures, sound, video), speculation a draft head that speeds up answers, lexicon and voice belong to speech models. They must be in the folder of this kind of model on this node.</span>
+    </div>
+  </div>
+  @for (row of rows; track $index) {
+    <div class="col-12 md:col-3">
+      <p-select [options]="rolesFor(row)" [(ngModel)]="row.role" [ngModelOptions]="{standalone: true}" optionLabel="label"
+        optionValue="value" styleClass="w-full" (onChange)="changed()" placeholder="Role" id="JinferCompanionRole" gebo-ai-label></p-select>
+    </div>
+    <div class="col-12 md:col-8">
+      <p-select [options]="fileOptions" [(ngModel)]="row.ref" [ngModelOptions]="{standalone: true}" optionLabel="label"
+        optionValue="value" [filter]="true" filterBy="label" [editable]="true" styleClass="w-full" (onChange)="changed()"
+        placeholder="A file of the models folder" id="JinferCompanionFile" gebo-ai-label></p-select>
+    </div>
+    <div class="col-12 md:col-1 flex align-items-center">
+      <p-button id="JinferCompanionRemoveBtn" gebo-ai-label icon="pi pi-trash" [text]="true" severity="danger" title="Remove this companion"
+        (onClick)="removeRow($index)"></p-button>
+    </div>
+  }
+  <div class="col-12">
+    <p-button id="JinferCompanionAddBtn" gebo-ai-label icon="pi pi-plus" label="Add a companion file" size="small" [outlined]="true"
+      [disabled]="rows.length >= roles.length" (onClick)="add()"></p-button>
+  </div>
+</div>

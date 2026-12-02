@@ -100,6 +100,13 @@ import { ImageModelsControllerService } from './api/imageModelsController.servic
 import { IngestionFileTypesLibraryControllerService } from './api/ingestionFileTypesLibraryController.service';
 import { IntegrationInputControllerService } from './api/integrationInputController.service';
 import { IntegrationSystemsControllerService } from './api/integrationSystemsController.service';
+import { JinferChatModelsConfigurationControllerService } from './api/jinferChatModelsConfigurationController.service';
+import { JinferDecisionModelsConfigurationControllerService } from './api/jinferDecisionModelsConfigurationController.service';
+import { JinferEmbeddingModelsConfigurationControllerService } from './api/jinferEmbeddingModelsConfigurationController.service';
+import { JinferModelsHubControllerService } from './api/jinferModelsHubController.service';
+import { JinferRankerModelsConfigurationControllerService } from './api/jinferRankerModelsConfigurationController.service';
+import { JinferTextToSpeechModelsConfigurationControllerService } from './api/jinferTextToSpeechModelsConfigurationController.service';
+import { JinferTranscriptModelsConfigurationControllerService } from './api/jinferTranscriptModelsConfigurationController.service';
 import { JiraBrowsingControllerService } from './api/jiraBrowsingController.service';
 import { JiraSearchServiceControllerService } from './api/jiraSearchServiceController.service';
 import { JiraSystemsControllerService } from './api/jiraSystemsController.service';
@@ -273,6 +280,13 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     IngestionFileTypesLibraryControllerService,
     IntegrationInputControllerService,
     IntegrationSystemsControllerService,
+    JinferChatModelsConfigurationControllerService,
+    JinferDecisionModelsConfigurationControllerService,
+    JinferEmbeddingModelsConfigurationControllerService,
+    JinferModelsHubControllerService,
+    JinferRankerModelsConfigurationControllerService,
+    JinferTextToSpeechModelsConfigurationControllerService,
+    JinferTranscriptModelsConfigurationControllerService,
     JiraBrowsingControllerService,
     JiraSearchServiceControllerService,
     JiraSystemsControllerService,

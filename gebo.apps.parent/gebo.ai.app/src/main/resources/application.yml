@@ -596,3 +596,15 @@ ai.gebo.documents.chat-estimated-tokens-per-document: 5000
 ai.gebo.a2a.clients.send-files-enabled: false
 ai.gebo.a2a.clients.send-max-file-mb: 2
 ai.gebo.a2a.clients.send-max-total-mb: 4
+
+# The models Gebo.ai runs itself through jinfer (no external server). They need Java 25 with
+# --add-modules=jdk.incubator.vector. parallelism is how many requests one model serves at the
+# same time on this node: chat, embedding, ranking and decision models build up to that many
+# pipelines over the same loaded weights, only when the ones already built are busy, each with
+# its own context (a chat pipeline holds a KV cache sized by its context capacity); speech and
+# transcription models take up to that many requests at once. One request already uses every
+# core: more pipelines let several users interleave, they do not make the CPU faster.
+# The model files always go to GEBO_WORK_DIRECTORY/jinfer/models, one folder per kind
+# (chat-models, embedding-models, ...): not a setting. offline never downloads.
+ai.gebo.jinfer.parallelism: 5
+#ai.gebo.jinfer.offline: false

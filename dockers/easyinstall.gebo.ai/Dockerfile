@@ -166,7 +166,7 @@ COPY config/application.yml /opt/gebo.ai/config
 # collector and sizes the heap off the HOST memory - in an image that also runs
 # four databases), no deprecated -XX:+PrintGCDetails, no -Dsun.jnu.encoding (the
 # JDK ignores it: file-name encoding comes from LANG/LC_ALL=en_US.UTF-8 above).
-ENV  JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 --add-opens=java.base/java.nio.charset=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -Xms2g -Xmx4g -XX:MaxMetaspaceSize=512m -Xlog:gc:file=/opt/gebo.ai/logs/gc.log:time,uptime:filecount=5,filesize=20M"
+ENV  JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED -Xms2g -Xmx4g -XX:MaxMetaspaceSize=512m -Xlog:gc:file=/opt/gebo.ai/logs/gc.log:time,uptime:filecount=5,filesize=20M"
 ENV  GEBO_WORK_DIRECTORY="/opt/gebo.ai/work"
 ENV  GEBO_HOME="/opt/gebo.ai/home"
 COPY gebo.ai.sh /bin/gebo.ai.sh

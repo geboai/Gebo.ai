@@ -28,7 +28,7 @@ RUN mkdir -p /build-area/delivery
 # .deb run on any current distro, which a distro JDK does not (Ubuntu's OpenJDK 25
 # needs GLIBC_2.38). Measured: the .deb this image builds installs (apt) and runs
 # on Ubuntu 20.04, 22.04, 24.04 and Debian 12, 13. The sources still compile to
-# Java 21 bytecode (java.version in the root pom).
+# Java 25 bytecode (java.version in the root pom).
 #
 # Pinned to an update under /archive/, which Oracle keeps permanently: the moving
 # java/<major>/latest/ path disappears when Oracle stops free updates for an LTS

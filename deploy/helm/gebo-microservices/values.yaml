@@ -42,7 +42,7 @@ containerSecurityContext:
 
 # Applied to every backend (mirrors the compose x-microservice env).
 common:
-  javaToolOptions: "-Xms256m -Xmx1g"
+  javaToolOptions: "-Xms256m -Xmx1g --add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED"
   managementExposure: "health,prometheus,metrics"
   # OTLP traces endpoint; empty disables trace export.
   otlpTracingEndpoint: ""

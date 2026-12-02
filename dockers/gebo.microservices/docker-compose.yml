@@ -45,7 +45,7 @@ name: gebo-microservices
 x-microservice-env: &microservice-env
   EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka:13017/eureka/
   SPRING_CONFIG_ADDITIONAL_LOCATION: file:/opt/gebo.ai/config/
-  JAVA_TOOL_OPTIONS: "-Xms256m -Xmx1g"
+  JAVA_TOOL_OPTIONS: "-Xms256m -Xmx1g --add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED"
   MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE: health,prometheus,metrics
   MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
   # Spring Boot 4 name: the old MANAGEMENT_OTLP_TRACING_ENDPOINT is no longer read.
