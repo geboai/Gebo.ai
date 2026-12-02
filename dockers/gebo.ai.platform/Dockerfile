@@ -21,6 +21,10 @@
 #     ext4, ntfs3 and CIFS mounts by dockers/tests/unicode-filesystems/run.sh.
 #   * glibc, libstdc++, zlib, CA certificates, tzdata, and the Temurin JRE with
 #     jdk.incubator.vector (Lucene) and jdk.management.agent (JMX).
+#   * the JRE's own libjpeg and lcms, built into libjavajpeg.so and liblcms.so.
+#     3.0's Ubuntu OpenJDK linked the system libjpeg.so.8 and liblcms2.so.2,
+#     which its chiselled image lacked: JPEG and ICC-profiled pictures failed to
+#     decode (UnsatisfiedLinkError), so PDFBox could not render scanned pages.
 #
 # What this file adds, from the DHI Debian repository (dhi.io/deb, the packages
 # DHI builds itself, at the versions its dev image resolves):
