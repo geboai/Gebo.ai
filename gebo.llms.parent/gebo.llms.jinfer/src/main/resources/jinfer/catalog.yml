@@ -1,0 +1,72 @@
+# The models Gebo.ai offers to run itself through jinfer, by kind. Each entry is a jinfer
+# model reference - [host/]owner/repository[@revision][/path][:QUANT] - plus the companion
+# files it loads with (a multimodal projector as "media", a speech lexicon as "lexicon", ...).
+# No size is written here: the editors read it live from the hub.
+#
+# Every repository and file below was checked on huggingface.co on 2026-12-02. The
+# references follow the Spring AI 2.1 jinfer pages (chat, embeddings, speech,
+# transcriptions) and jinfer 0.4.0's own examples (d1 decision model). Q8_0 is the
+# quantization jinfer recommends as a balance between quality and speed.
+#
+# An admin is not limited to these: any GGUF in a Hugging Face or ModelScope repository can
+# be typed, its files listed and downloaded from the editors.
+ai.gebo.llms.jinfer-catalog:
+  models:
+    # chat ------------------------------------------------------------------------------
+    - ref: LiquidAI/LFM2.5-1.2B-Instruct-GGUF:Q8_0
+      kinds: [CHAT]
+      description: Liquid AI LFM 2.5 1.2B Instruct (small, fast on CPU, about 1.2 GB)
+      informativeUrl: https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF
+      presetDefault: true
+    - ref: unsloth/Llama-3.2-1B-Instruct-GGUF:Q8_0
+      kinds: [CHAT]
+      description: Meta Llama 3.2 1B Instruct (about 1.3 GB)
+      informativeUrl: https://huggingface.co/unsloth/Llama-3.2-1B-Instruct-GGUF
+    - ref: LiquidAI/LFM2.5-8B-A1B-GGUF:Q8_0
+      kinds: [CHAT]
+      description: Liquid AI LFM 2.5 8B-A1B mixture of experts, reliable in tool loops (about 9 GB)
+      informativeUrl: https://huggingface.co/LiquidAI/LFM2.5-8B-A1B-GGUF
+    - ref: LiquidAI/LFM2.5-VL-3B-GGUF:Q8_0
+      kinds: [CHAT]
+      description: Liquid AI LFM 2.5 VL 3B, reads images (about 2.9 GB plus a 0.6 GB projector)
+      informativeUrl: https://huggingface.co/LiquidAI/LFM2.5-VL-3B-GGUF
+      companions:
+        media: LiquidAI/LFM2.5-VL-3B-GGUF/mmproj-LFM2.5-VL-3B-Q8_0.gguf
+    - ref: unsloth/gemma-4-E2B-it-GGUF:Q8_0
+      kinds: [CHAT]
+      description: Google Gemma 4 E2B, reads images, audio and video (about 5 GB plus a 1.9 GB projector)
+      informativeUrl: https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF
+      companions:
+        media: unsloth/gemma-4-E2B-it-GGUF/mmproj-F32.gguf
+    # embedding -------------------------------------------------------------------------
+    - ref: Qwen/Qwen3-Embedding-0.6B-GGUF:Q8_0
+      kinds: [EMBEDDING]
+      description: Alibaba Qwen3 Embedding 0.6B, Matryoshka-trained (about 0.6 GB)
+      informativeUrl: https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF
+      presetDefault: true
+    # ranker ----------------------------------------------------------------------------
+    - ref: mradermacher/Qwen3-Reranker-0.6B-GGUF:Q8_0
+      kinds: [RANKER]
+      description: Alibaba Qwen3 Reranker 0.6B, scores are probabilities (about 0.6 GB)
+      informativeUrl: https://huggingface.co/mradermacher/Qwen3-Reranker-0.6B-GGUF
+      presetDefault: true
+    # decision --------------------------------------------------------------------------
+    - ref: LiquidAI/d1-2B-GGUF:Q8_0
+      kinds: [DECISION]
+      description: Liquid AI d1 2B decision model (about 1.8 GB)
+      informativeUrl: https://huggingface.co/LiquidAI/d1-2B-GGUF
+      presetDefault: true
+    # text to speech --------------------------------------------------------------------
+    - ref: remixerdec/Inflect-Nano-v2-GGUF:Q8_0
+      kinds: [TEXT_TO_SPEECH]
+      description: Inflect Nano v2 speech synthesis (a few MB with its lexicon)
+      informativeUrl: https://huggingface.co/remixerdec/Inflect-Nano-v2-GGUF
+      presetDefault: true
+      companions:
+        lexicon: remixerdec/Inflect-Nano-v2-GGUF/lexicon.bin
+    # transcription ---------------------------------------------------------------------
+    - ref: mudler/parakeet-cpp-gguf/tdt-0.6b-v3-q8_0.gguf
+      kinds: [TRANSCRIPT]
+      description: NVIDIA Parakeet TDT 0.6B v3 speech recognition (about 0.9 GB)
+      informativeUrl: https://huggingface.co/mudler/parakeet-cpp-gguf
+      presetDefault: true

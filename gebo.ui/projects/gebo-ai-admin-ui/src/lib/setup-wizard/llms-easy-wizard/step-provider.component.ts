@@ -47,6 +47,15 @@ export class LLMSEasyProviderStepComponent implements OnChanges {
         secretId: new FormControl()
     });
 
+    /**
+     * A provider needing neither an api key nor a server url runs its models inside Gebo.ai: there is
+     * no server to authenticate to, so no credentials are asked.
+     */
+    protected get runsInProcess(): boolean {
+        const info = this.vendor?.parentModel;
+        return !!info && info.requiresApiKey !== true && info.requiresCustomUrl !== true;
+    }
+
     /** Api key context / description reflect the chosen vendor, exactly as the easy tab does. */
     protected secretContext?: string;
     protected secretDescription?: string;

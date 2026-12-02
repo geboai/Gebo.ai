@@ -1,0 +1,202 @@
+<!--
+ This Source Code is subject to the terms of the
+ Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ and https://mozilla.org/MPL/2.0/.
+ Copyright (c) 2025+ Gebo.ai
+-->
+<div class="grid">
+  <div class="col-12">
+    <gebo-ai-notifications [messages]="messages"></gebo-ai-notifications>
+  </div>
+
+  @if (runtime) {
+    <div class="col-12">
+      @if (runtime.ready) {
+        <p-message severity="success" styleClass="w-full">
+          <span id="JinferRuntimeReady" gebo-ai-text>This node can run the models itself:</span>
+          &nbsp;Java {{ runtime.javaVersion }}, {{ runtime.availableProcessors }}
+          <span id="JinferRuntimeProcessors" gebo-ai-text>processors</span>,
+          <span id="JinferRuntimeHeap" gebo-ai-text>maximum heap</span> {{ formatBytes(runtime.maxHeapBytes) }},
+          <span id="JinferRuntimeNode" gebo-ai-text>node</span> {{ runtime.node }}
+        </p-message>
+      } @else {
+        <p-message severity="error" styleClass="w-full">
+          <span id="JinferRuntimeNotReady" gebo-ai-text>This node cannot run the models itself: it needs Java 25 started with --add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED. It runs Java</span>
+          &nbsp;{{ runtime.javaVersion }}
+          @if (!runtime.vectorModulePresent) {
+            <span id="JinferRuntimeNoVector" gebo-ai-text>without the vector module</span>
+          }
+        </p-message>
+      }
+    </div>
+    <div class="col-12 gebo-status-meta">
+      <span id="JinferModelsFolder" gebo-ai-text>Models folder</span>: {{ runtime.modelsDirectory }}@if (kind) {/{{ folderOf(kind) }}}
+      @if (runtime.offline) {
+        &nbsp;<span id="JinferOffline" gebo-ai-text>(offline: nothing is downloaded)</span>
+      }
+      <p-button id="JinferReloadBtn" gebo-ai-label icon="pi pi-refresh" [text]="true" size="small" label="Refresh"
+        (onClick)="reload()" [loading]="loading"></p-button>
+    </div>
+  }
+
+  <div class="col-12">
+    <p-table [value]="catalogRows" [tableStyle]="{ 'min-width': '40rem' }" size="small">
+      <ng-template pTemplate="header">
+        <tr>
+          <th id="JinferCatalogModelHeader" gebo-ai-text>Model</th>
+          <th id="JinferCatalogKindsHeader" gebo-ai-text>Kinds</th>
+          <th id="JinferCatalogStateHeader" gebo-ai-text>On this node</th>
+          <th></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-row>
+        <tr>
+          <td>
+            <div>{{ row.model.description }}</div>
+            <div class="gebo-status-meta">
+              @if (row.model.informativeUrl) {
+                <a [href]="row.model.informativeUrl" target="_blank">{{ row.model.ref }}</a>
+              } @else {
+                {{ row.model.ref }}
+              }
+            </div>
+          </td>
+          <td>{{ (row.model.kinds ?? []).join(", ") }}</td>
+          <td>
+            @if (row.model.cached) {
+              <p-tag severity="success"><i class="pi pi-check mr-1"></i><span id="JinferStateDownloaded" gebo-ai-text>Downloaded</span></p-tag>
+              <span class="gebo-status-meta">&nbsp;{{ formatBytes(row.model.sizeBytes) }}</span>
+            } @else if (isRunning(row.download)) {
+              <p-progressbar mode="indeterminate" [style]="{ height: '6px', 'min-width': '8rem' }"></p-progressbar>
+              <span class="gebo-status-meta">
+                <span id="JinferDownloading" gebo-ai-text>Downloading</span>
+                @if (row.download?.expectedBytes) { {{ formatBytes(row.download?.expectedBytes) }} }
+              </span>
+            } @else if (isFailed(row.download)) {
+              <p-tag severity="danger"><i class="pi pi-times mr-1"></i><span id="JinferStateFailed" gebo-ai-text>Download failed</span></p-tag>
+              <div class="gebo-status-meta">{{ row.download?.error }}</div>
+            } @else {
+              <p-tag severity="secondary"><span id="JinferStateNotDownloaded" gebo-ai-text>Not downloaded</span></p-tag>
+            }
+          </td>
+          <td class="text-right">
+            @if (!row.model.cached && !isRunning(row.download)) {
+              <p-button id="JinferDownloadBtn" gebo-ai-label icon="pi pi-download" label="Download" size="small"
+                [outlined]="true" [disabled]="runtime?.offline === true" (onClick)="download(row)"></p-button>
+            }
+            @if (hasFiles(row.model) && !isRunning(row.download)) {
+              <p-button id="JinferRemoveBtn" gebo-ai-label icon="pi pi-trash" label="Remove" size="small" severity="danger"
+                [text]="true" [disabled]="usedByOf(row.model).length > 0" (onClick)="removeCatalogModel(row.model)"></p-button>
+              @if (usedByOf(row.model).length > 0) {
+                <div class="gebo-status-meta">
+                  <span id="JinferUsedBy" gebo-ai-text>Used by</span> {{ usedByOf(row.model).join(", ") }}
+                </div>
+              }
+            }
+          </td>
+        </tr>
+      </ng-template>
+    </p-table>
+  </div>
+
+  <div class="col-12 mt-2">
+    <span id="JinferRepositoryTitle" class="font-semibold" gebo-ai-text>Download from a repository</span>
+  </div>
+  <div class="col-12" [ngClass]="kind ? 'md:col-9' : 'md:col-5'">
+    <gebo-ai-field id="JinferRepository" label="Repository" help="A Hugging Face repository as owner/name, optionally owner/name@revision; hf.co/ and modelscope.cn/ prefixes are accepted. The GGUF files (and .bin companions) of its top folder are listed.">
+      <input pInputText id="JinferRepository" [(ngModel)]="repository" [ngModelOptions]="{standalone: true}"
+        placeholder="owner/name" class="w-full" gebo-ai-field-element (keydown.enter)="listRepository()" />
+    </gebo-ai-field>
+  </div>
+  @if (!kind) {
+    <div class="col-12 md:col-4">
+      <gebo-ai-field id="JinferRepositoryKind" label="Kind of model" help="The kind of model the files are for: they are downloaded into the folder of that kind">
+        <p-select id="JinferRepositoryKind" [options]="kindOptions" [(ngModel)]="repositoryKind" [ngModelOptions]="{standalone: true}"
+          optionLabel="label" optionValue="value" styleClass="w-full" gebo-ai-field-element (onChange)="repositoryKindChanged()"></p-select>
+      </gebo-ai-field>
+    </div>
+  }
+  <div class="col-12 md:col-3 flex align-items-center">
+    <p-button id="JinferListRepositoryBtn" gebo-ai-label icon="pi pi-search" label="List files" [outlined]="true"
+      [disabled]="!repository.trim() || runtime?.offline === true" [loading]="listingRepository" (onClick)="listRepository()"></p-button>
+  </div>
+  @if (repositoryFiles) {
+    <div class="col-12">
+      @if (repositoryFiles.length === 0) {
+        <span id="JinferRepositoryEmpty" class="gebo-status-meta" gebo-ai-text>No GGUF or .bin file in the top folder of the repository.</span>
+      } @else {
+        <p-table [value]="repositoryFiles" [tableStyle]="{ 'min-width': '40rem' }" size="small">
+          <ng-template pTemplate="header">
+            <tr>
+              <th id="JinferRepositoryFileHeader" gebo-ai-text>File</th>
+              <th id="JinferRepositorySizeHeader" gebo-ai-text>Size</th>
+              <th id="JinferRepositoryStateHeader" gebo-ai-text>On this node</th>
+              <th></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-file>
+            <tr>
+              <td>
+                <div>{{ file.path }}</div>
+                <div class="gebo-status-meta">{{ file.ref }}</div>
+              </td>
+              <td>{{ formatBytes(file.sizeBytes) }}</td>
+              <td>
+                @if (file.cached) {
+                  <p-tag severity="success"><i class="pi pi-check mr-1"></i><span id="JinferRepositoryDownloaded" gebo-ai-text>Downloaded</span></p-tag>
+                } @else if (isRunning(downloadOf(file.ref))) {
+                  <p-progressbar mode="indeterminate" [style]="{ height: '6px', 'min-width': '8rem' }"></p-progressbar>
+                  <span class="gebo-status-meta"><span id="JinferRepositoryDownloading" gebo-ai-text>Downloading</span></span>
+                } @else if (isFailed(downloadOf(file.ref))) {
+                  <p-tag severity="danger"><i class="pi pi-times mr-1"></i><span id="JinferRepositoryFailed" gebo-ai-text>Download failed</span></p-tag>
+                  <div class="gebo-status-meta">{{ downloadOf(file.ref)?.error }}</div>
+                }
+              </td>
+              <td class="text-right">
+                @if (!file.cached && !isRunning(downloadOf(file.ref))) {
+                  <p-button id="JinferRepositoryDownloadBtn" gebo-ai-label icon="pi pi-download" label="Download" size="small"
+                    [outlined]="true" [disabled]="runtime?.offline === true" (onClick)="downloadFile(file)"></p-button>
+                }
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      }
+    </div>
+  }
+
+  @if (otherFiles.length) {
+    <div class="col-12">
+      <span id="JinferOtherFiles" class="font-semibold" gebo-ai-text>Other downloaded files</span>
+      <p-table [value]="otherFiles" [tableStyle]="{ 'min-width': '40rem' }" size="small">
+        <ng-template pTemplate="header">
+          <tr>
+            <th id="JinferFileHeader" gebo-ai-text>File</th>
+            @if (!kind) {
+              <th id="JinferFileFolderHeader" gebo-ai-text>Folder</th>
+            }
+            <th id="JinferFileSizeHeader" gebo-ai-text>Size</th>
+            <th id="JinferFileUsedByHeader" gebo-ai-text>Used by</th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-file>
+          <tr>
+            <td>{{ file.ref }}</td>
+            @if (!kind) {
+              <td>{{ folderOf(file.kind) }}</td>
+            }
+            <td>{{ formatBytes(file.sizeBytes) }}</td>
+            <td>{{ (file.usedBy ?? []).join(", ") }}</td>
+            <td class="text-right">
+              <p-button id="JinferRemoveFileBtn" gebo-ai-label icon="pi pi-trash" label="Remove" size="small" severity="danger"
+                [text]="true" [disabled]="(file.usedBy ?? []).length > 0" (onClick)="remove(file)"></p-button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+</div>

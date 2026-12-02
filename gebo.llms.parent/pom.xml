@@ -31,6 +31,8 @@
 		<module>gebo.llms.generic-openai-compatible.controllers</module>
 		<module>gebo.llms.ollama</module>
 		<module>gebo.llms.ollama.controllers</module>
+		<module>gebo.llms.jinfer</module>
+		<module>gebo.llms.jinfer.controllers</module>
 		<module>gebo.llms.onxx-embeddings</module>
 		<module>gebo.llms.onxx-embeddings.controllers</module>
 		<module>gebo.llms.anthropic3</module>
