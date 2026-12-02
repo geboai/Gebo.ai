@@ -138,9 +138,8 @@ COPY opensearch.yml /opt/opensearch-${OPENSEARCH_VERSION}/config/opensearch.yml
 COPY supervisord.conf /etc/supervisor/supervisord.conf
 
 # ======= Java runtime for Gebo.ai =======
-# Ubuntu's own OpenJDK 25 (LTS) - the same JVM build the hardened geboai/platform
-# image jlinks - kept current through the Ubuntu archive, so a rebuild picks up
-# JDK security updates. It replaces the Oracle JDK tarball, which was pinned to a
+# Ubuntu's own OpenJDK 25 (LTS), kept current through the Ubuntu archive, so a
+# rebuild picks up JDK security updates. It replaces the Oracle JDK tarball, which was pinned to a
 # 21.0.x update and went stale between bumps.
 # Neo4j keeps the OpenJDK 21 its package pulled in above: Neo4j 5.x supports
 # Java 17/21 only, and neo4j-entry.sh pins its JAVA_HOME to 21. /usr/bin/java

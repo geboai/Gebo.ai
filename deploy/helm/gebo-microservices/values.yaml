@@ -24,7 +24,7 @@ image:
 imagePullSecrets: []          # e.g. [{ name: regcred }]
 
 # Security context of every Gebo pod (eureka, gateway, backends). The images
-# (built on geboai/platform:3.0) run as the non-root uid/gid 10001 and have no
+# (built on geboai/platform:3.1) run as the non-root uid/gid 10001 and have no
 # shell; fsGroup makes the mounted home/work volumes writable by that uid.
 # Platforms that assign their own uid (OpenShift's restricted SCC) want
 # podSecurityContext: {} instead. The infra pods keep their images' own users.

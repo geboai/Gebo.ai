@@ -217,11 +217,13 @@ too.
 
 From `geboai/platform:3.0` on, `geboai/gebo.ai` and every microservice image run
 as the **non-root user `gebo`, uid/gid `10001`**, on a shell-less Java 25 runtime
-(`dockers/gebo.ai.platform/Dockerfile`). That runtime is still Ubuntu 24.04 LTS
-(its `os-release` says so), but a chiselled one: only the slices of the Ubuntu
-packages the JVM and the bundled native libraries need (glibc, libstdc++, nss,
-fonts, the `C.utf8` locale), plus a jlinked Ubuntu OpenJDK 25. No shell, no apt,
-no coreutils. In the all-in-one
+(`dockers/gebo.ai.platform/Dockerfile`). Since `geboai/platform:3.1` that runtime
+is a Docker Hardened Image, `dhi.io/eclipse-temurin:25-debian13`: the Eclipse
+Temurin 25 JRE on a minimal Debian 13, rebuilt by Docker on every Temurin or
+Debian security fix, plus fontconfig with the DejaVu fonts, `libgcc_s` (the
+native libraries bundled in the app need it) and `tini`. No shell, no apt, no
+coreutils. (`3.0` was a chiselled Ubuntu 24.04 with a jlinked Ubuntu OpenJDK 25.)
+In the all-in-one
 `geboai/easyinstall.gebo.ai`, supervisord still starts as root but runs the
 Gebo.ai program as the same uid 10001. A *fresh* named volume is seeded from the
 image already owned by 10001. Volumes created by an **older, root-running image
@@ -253,10 +255,14 @@ CJK or emoji name with `InvalidPathException`. The check lives in
 What to use instead:
 
 ```bash
-# JVM diagnostics. jcmd is in the image. Blank JAVA_TOOL_OPTIONS so the tool's own
-# JVM does not take the app's -Xlog:gc flag and rotate the app's gc.log.
-docker exec -e JAVA_TOOL_OPTIONS= <container> jcmd -l
-docker exec -e JAVA_TOOL_OPTIONS= <container> jcmd 7 Thread.print   # 7 = PID from jcmd -l
+# JVM diagnostics. The runtime has no jcmd: run it from any JDK 25 image in the
+# JVM's PID namespace, as the same uid. It reaches the JVM through /proc, so nothing
+# else is shared, and the app's JAVA_TOOL_OPTIONS (its -Xlog:gc flag) stay out of
+# the tool's own JVM.
+docker run --rm --pid container:<container> --user 10001:10001 eclipse-temurin:25-jdk jcmd -l
+docker run --rm --pid container:<container> --user 10001:10001 eclipse-temurin:25-jdk jcmd 7 Thread.print   # 7 = PID from jcmd -l
+# a thread dump with no tool at all: tini hands the signal to the JVM, the dump goes to docker logs
+docker kill --signal=QUIT <container>
 # files: docker cp works without anything in the image (a tar stream on stdout)
 docker cp <container>:/opt/gebo.ai/logs - | tar -tvf -
 # a full toolbox next to the running container (same PID namespace and volumes)
@@ -264,7 +270,7 @@ docker run --rm -it --pid container:<container> --volumes-from <container> ubunt
 ```
 
 The microservice images (Jib, `gebo.microservices.apps.parent`) build on the same
-`geboai/platform:3.0` and start through the same `tini`. Their app root
+`geboai/platform:3.1` and start through the same `tini`. Their app root
 `/opt/gebo.ai` is root-owned (Jib's layers own it), and only `home`, `work`,
 `logs` and `shares` belong to 10001. The services write nothing else there;
 `docker diff` on a running cluster shows writes only under `/tmp` and the volumes.

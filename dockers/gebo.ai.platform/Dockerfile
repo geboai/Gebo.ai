@@ -1,135 +1,100 @@
 # syntax=docker/dockerfile:1
 # ===========================================================================
-# geboai/platform:3.0 - hardened Java 25 (LTS) runtime base
+# geboai/platform:3.1 - hardened Java 25 (LTS) runtime base
 #
 # The base of geboai/gebo.ai and of every Jib microservice image
 # (gebo.microservices.apps.parent, `docker` profile).
 #
-# Built with the same recipe as Canonical's ubuntu/jre rock (github.com/
-# canonical/jre-rock, jre/21-jre-24.04/rockcraft.yaml): chisel slices of Ubuntu
-# 24.04 LTS packages for the OS layer, plus a jlinked OpenJDK runtime made from
-# Ubuntu's own openjdk-25 build. The result has no shell, no package manager, no
-# coreutils and no curl. It runs as the non-root uid 10001.
+# Built on Docker Hardened Images (DHI, Apache 2.0, definitions at
+# github.com/docker-hardened-images/catalog): dhi.io/eclipse-temurin:25-debian13,
+# the Eclipse Temurin 25 JRE on a minimal Debian 13 (trixie), signed, with SBOM
+# and provenance, rebuilt by Docker on every Temurin or Debian security fix.
+# It has no shell, no package manager and no coreutils. Pulling from dhi.io
+# needs `docker login dhi.io` (any Docker Hub account).
 #
-# Why not `FROM ubuntu/jre:25-...` directly? It was evaluated and rejected:
-#   * the 25 rock ships the whole JDK (javac, jshell, jlink, jpackage...) plus
-#     ~730 MB of native .debuginfo: 356 MB compressed against 56 MB for the 21
-#     rock, and it runs as root;
-#   * like every ubuntu/jre rock, it has NO compiled locale. The JVM then falls
-#     back to ASCII for file names (sun.jnu.encoding=ANSI_X3.4-1968), and every
-#     non-ASCII name - an accented Italian document on a Windows SMB share or an
-#     NTFS volume, Japanese, emoji - throws InvalidPathException. Verified on
-#     ext4, ntfs3 and CIFS mounts. -Dsun.jnu.encoding=UTF-8 does NOT help: the
-#     JDK ignores it. Only a UTF-8 locale does, which is why libc-bin_locale
-#     (C.utf8) is cut below and LANG/LC_ALL are set to C.UTF-8.
+# What the DHI runtime already gives, and Gebo.ai needs:
+#   * a compiled UTF-8 locale (C.utf8, plus en_US.UTF-8 in locale-archive). The
+#     JVM takes the encoding of FILE NAMES (sun.jnu.encoding) from the locale
+#     only - -Dsun.jnu.encoding=UTF-8 is ignored - and without a UTF-8 one every
+#     non-ASCII name (an accented Italian document on a Windows SMB share or an
+#     NTFS volume, Japanese, emoji) throws InvalidPathException. Verified on
+#     ext4, ntfs3 and CIFS mounts by dockers/tests/unicode-filesystems/run.sh.
+#   * glibc, libstdc++, zlib, CA certificates, tzdata, and the Temurin JRE with
+#     jdk.incubator.vector (Lucene) and jdk.management.agent (JMX).
 #
-# Swap to the Canonical rock when it is lean again: the runtime contract that
-# derived images rely on is only JAVA_HOME, `java` on PATH, /usr/bin/tini,
-# LANG=C.UTF-8, uid 10001 and the /opt/gebo.ai layout.
+# What this file adds, from the DHI Debian repository (dhi.io/deb, the packages
+# DHI builds itself, at the versions its dev image resolves):
+#   libgcc-s1   the DHI runtime leaves libgcc_s.so.1 out although its own
+#               libstdc++6 depends on it. Every C++ native library in the app
+#               needs it: onnxruntime (local embeddings), DJL tokenizers,
+#               conscrypt, netty-tcnative (gRPC). Without it they fail to load.
+#   tini        PID 1 for the derived images: forwards SIGTERM to the JVM and
+#               reaps orphans (the app spawns stdio MCP servers).
+#   fontconfig  (libfontconfig1, fontconfig-config + libfreetype6, libexpat1,
+#               libpng16-16t64, libbrotli1, libbz2-1.0) and the DejaVu fonts.
+#               Temurin bundles FreeType and HarfBuzz but finds fonts through
+#               fontconfig only. Without it Java's font calls (text measuring,
+#               rendering) throw "Fontconfig head is null", and Apache POI,
+#               which catches that, silently sizes columns and shapes wrong in
+#               the office documents the app generates.
+# Each package is unpacked with its dpkg metadata (status, status.d, info/*.list,
+# md5sums) in the same layout DHI uses, so vulnerability scanners and SBOM tools
+# see them next to the DHI ones (verified with Trivy).
+#
+# Not in this runtime: jcmd (the Temurin JRE has no jdk.jcmd/jdk.attach). Run it
+# from any JDK 25 image joining the JVM's PID namespace as the same uid 10001
+# (dockers/PERSISTENCE.md, "No shell"):
+#   docker run --rm --pid container:<c> --user 10001:10001 eclipse-temurin:25-jdk jcmd -l
+# A thread dump needs no tool at all: `docker kill --signal=QUIT <c>` (tini
+# forwards it, the dump goes to docker logs).
+#
+# The runtime contract that derived images rely on: JAVA_HOME, `java` on PATH,
+# /usr/bin/tini, LANG=C.UTF-8, uid 10001 and the /opt/gebo.ai layout.
+# JAVA_HOME is DHI's /usr/lib/jvm/temurin-25 (3.0 had /opt/java/openjdk).
 # ===========================================================================
-ARG UBUNTU_RELEASE=24.04
+ARG DHI_RUNTIME=dhi.io/eclipse-temurin:25-debian13
+ARG DHI_DEV=dhi.io/eclipse-temurin:25-jdk-debian13-dev
 
-FROM ubuntu:${UBUNTU_RELEASE} AS builder
-ARG UBUNTU_RELEASE
-# Set by buildx (amd64 | arm64). Matches both the chisel release asset names and
-# the Debian arch suffix of /usr/lib/jvm/java-<N>-openjdk-<arch>.
-ARG TARGETARCH
-ARG CHISEL_VERSION=v1.5.1
-ARG JAVA_MAJOR=25
+FROM ${DHI_RUNTIME} AS runtime
+
+FROM ${DHI_DEV} AS builder
 ARG GEBO_UID=10001
-# The JRE module set: Canonical's ubuntu/jre:21 list (java.se + the jdk.* runtime
-# modules) plus jdk.incubator.vector (Lucene) and jdk.jcmd (jcmd/jstack/jmap,
-# the only in-container diagnostics an image without a shell has). Checked with
-# jdeps against every jar in the monolith's bootable jar: the only modules it
-# references that are left out are jdk.compiler (referenced by lombok, a
-# compile-time annotation processor) and jdk.xml.dom (removed from JDK 25).
-ARG JRE_MODULES=java.se,java.smartcardio,jdk.charsets,jdk.crypto.cryptoki,jdk.crypto.ec,jdk.dynalink,jdk.httpserver,jdk.incubator.vector,jdk.jcmd,jdk.jdwp.agent,jdk.jfr,jdk.jsobject,jdk.localedata,jdk.management,jdk.management.agent,jdk.management.jfr,jdk.naming.dns,jdk.naming.rmi,jdk.net,jdk.nio.mapmode,jdk.sctp,jdk.security.auth,jdk.security.jgss,jdk.unsupported,jdk.zipfs
+ARG EXTRA_PACKAGES="libgcc-s1 tini libfontconfig1 fontconfig-config libfreetype6 libexpat1 libpng16-16t64 libbrotli1 libbz2-1.0 fonts-dejavu-core fonts-dejavu-mono"
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Build-only tools. None of this reaches the final image except what is copied
-# into /rootfs below: the JDK is only used to jlink the runtime, ca-certificates-
-# java only generates the Java trust store, tini only provides tini-static, zstd
-# only reads chisel's manifest. The apt lists are kept: this is a throwaway stage
-# and the scanner metadata step below reads them.
-RUN apt-get update \
- && apt-get install -y --no-install-recommends \
-      binutils ca-certificates ca-certificates-java curl tini zstd \
-      openjdk-${JAVA_MAJOR}-jdk-headless
+# The runtime's own users and dpkg database, to extend rather than replace.
+COPY --from=runtime /etc/passwd /etc/group /tmp/runtime/etc/
+COPY --from=runtime /var/lib/dpkg/status /tmp/runtime/dpkg/status
+COPY --from=runtime /var/lib/dpkg/status.d/ /tmp/runtime/dpkg/status.d/
 
-# chisel, pinned and checksum-verified (it verifies the Ubuntu archive
-# signatures of every package it slices on its own).
+# The added packages: unpacked, not installed (no maintainer scripts run, none
+# is needed), with the dpkg records scanners read.
 RUN set -eux; \
-    f="chisel_${CHISEL_VERSION}_linux_${TARGETARCH}.tar.gz"; \
-    cd /tmp; \
-    curl -fsSLO "https://github.com/canonical/chisel/releases/download/${CHISEL_VERSION}/${f}"; \
-    curl -fsSLO "https://github.com/canonical/chisel/releases/download/${CHISEL_VERSION}/${f}.sha384"; \
-    sha384sum -c "${f}.sha384"; \
-    tar -xzf "${f}" -C /usr/local/bin chisel; \
-    rm -f "${f}" "${f}.sha384"
+    apt-get update; \
+    mkdir -p /tmp/debs /rootfs/var/lib/dpkg/status.d /rootfs/var/lib/dpkg/info; \
+    cp /tmp/runtime/dpkg/status /rootfs/var/lib/dpkg/status; \
+    cd /tmp/debs; \
+    apt-get download ${EXTRA_PACKAGES}; \
+    for deb in *.deb; do \
+      pkg="$(dpkg-deb -f "$deb" Package)"; \
+      if [ -e "/tmp/runtime/dpkg/status.d/$pkg" ]; then \
+        echo "$pkg is already in the DHI runtime: drop it from EXTRA_PACKAGES" >&2; exit 1; \
+      fi; \
+      dpkg-deb -x "$deb" /rootfs; \
+      dpkg-deb -f "$deb" | sed '/^Package:/a Status: install ok installed' \
+        > "/rootfs/var/lib/dpkg/status.d/$pkg"; \
+      { echo; cat "/rootfs/var/lib/dpkg/status.d/$pkg"; } >> /rootfs/var/lib/dpkg/status; \
+      dpkg-deb --fsys-tarfile "$deb" | tar -t | sed -e 's#^\./#/#' -e '\#^/$#d' \
+        > "/rootfs/var/lib/dpkg/info/$pkg.list"; \
+      dpkg-deb --ctrl-tarfile "$deb" | tar -xO ./md5sums \
+        > "/rootfs/var/lib/dpkg/info/$pkg.md5sums" 2>/dev/null || true; \
+    done; \
+    ls /rootfs/var/lib/dpkg/status.d
 
-# The OS layer. Same slice set as the ubuntu/jre rock (glibc, libgcc, libstdc++,
-# zlib, pcsclite, nss) plus:
-#   ca-certificates_data  /etc/ssl/certs/ca-certificates.crt for native TLS users
-#   libc-bin_locale       the C.utf8 locale - UTF-8 file names, see the header
-#   libc-bin_nsswitch     /etc/nsswitch.conf, so /etc/hosts is read before DNS
-# libstdc++/libgcc are also what the native libraries bundled in the app need:
-# onnxruntime, DJL tokenizers, netty epoll/tcnative/quic, conscrypt and JNA all
-# load on this layer (verified as uid 10001).
-# Fonts: FreeType, HarfBuzz, fontconfig and the DejaVu families. Java lays text
-# out through them (java.awt fonts; Ubuntu's libfontmanager.so links the system
-# HarfBuzz and FreeType), and so does every library measuring text on top of it:
-# Apache POI fitting columns or shapes to their text, table cells' layout,
-# rendering. Without them such a call throws UnsatisfiedLinkError on
-# libfontmanager.so. fontconfig's config slice brings the DejaVu config with it.
+# The non-root user and the Gebo.ai layout.
 RUN set -eux; \
-    mkdir /rootfs; \
-    chisel cut --release "ubuntu-${UBUNTU_RELEASE}" --root /rootfs \
-      base-files_base base-files_chisel base-files_release-info base-passwd_data \
-      ca-certificates_data libc-bin_locale libc-bin_nsswitch \
-      libc6_libs libgcc-s1_libs libstdc++6_libs zlib1g_libs \
-      libpcsclite1_libs libnss3_libs \
-      libfreetype6_libs libharfbuzz0b_libs libfontconfig1_libs fonts-dejavu-core_fonts
-
-# Make the image's packages visible to vulnerability scanners and SBOM tools
-# (Trivy, Grype/Syft, Docker Scout, BuildKit's --sbom). They read dpkg's
-# database, which a chiselled root does not have: without this they see ZERO
-# packages and report a clean image whatever glibc, nss or openssl it carries
-# (verified with Trivy). One stanza per package chisel cut, at the exact version
-# and architecture its manifest records, in the distroless layout
-# (/var/lib/dpkg/status.d/<name>). Source: lets advisories filed against the
-# source package (glibc, nss, openssl...) match. Plus openjdk-<N>-jre-headless,
-# the package the jlinked runtime below is built from.
-RUN set -eux; \
-    status=/rootfs/var/lib/dpkg/status.d; \
-    mkdir -p "$status"; \
-    zstd -dc /rootfs/var/lib/chisel/manifest.wall \
-      | sed -nE 's/.*"kind":"package","name":"([^"]+)","version":"([^"]+)".*"arch":"([^"]+)".*/\1 \2 \3/p' \
-      | while read -r name version arch; do \
-          src="$(apt-cache show "$name" | sed -n 's/^Source: \([^ ]*\).*/\1/p' | head -n1)"; \
-          { printf 'Package: %s\nStatus: install ok installed\nArchitecture: %s\nVersion: %s\n' "$name" "$arch" "$version"; \
-            if [ -n "$src" ]; then printf 'Source: %s\n' "$src"; fi; } > "$status/$name"; \
-        done; \
-    dpkg-query -W -f='Package: ${Package}\nStatus: install ok installed\nArchitecture: ${Architecture}\nVersion: ${Version}\nSource: ${source:Package}\n' \
-      "openjdk-${JAVA_MAJOR}-jre-headless" > "$status/openjdk-${JAVA_MAJOR}-jre-headless"; \
-    ls "$status"
-
-# The Java runtime, the non-root user and the Gebo.ai layout.
-RUN set -eux; \
-    jdk="/usr/lib/jvm/java-${JAVA_MAJOR}-openjdk-${TARGETARCH}"; \
-    "$jdk/bin/jlink" --add-modules "${JRE_MODULES}" \
-      --strip-debug --no-header-files --no-man-pages \
-      --output /rootfs/opt/java/openjdk; \
-    # Ubuntu's JDK keeps native debug symbols in separate .debuginfo files that
-    # jlink copies over (that is the 730 MB in the stock 25 rock).
-    find /rootfs/opt/java/openjdk -name '*.debuginfo' -delete; \
-    # Trust store: Ubuntu's Mozilla CA bundle as converted by ca-certificates-java,
-    # i.e. what /usr/lib/jvm/*/lib/security/cacerts points at on a normal install.
-    cp -L /etc/ssl/certs/java/cacerts /rootfs/opt/java/openjdk/lib/security/cacerts; \
-    mkdir -p /rootfs/usr/bin; \
-    ln -s ../../opt/java/openjdk/bin/java /rootfs/usr/bin/java; \
-    # tini as PID 1 for the derived images: forwards SIGTERM to the JVM and reaps
-    # orphans (the app spawns stdio MCP servers). Static, so it needs nothing.
-    cp /usr/bin/tini-static /rootfs/usr/bin/tini; \
+    mkdir -p /rootfs/etc; \
+    cp /tmp/runtime/etc/passwd /tmp/runtime/etc/group /rootfs/etc/; \
     echo "gebo:x:${GEBO_UID}:${GEBO_UID}:Gebo.ai:/home/gebo:/usr/sbin/nologin" >> /rootfs/etc/passwd; \
     echo "gebo:x:${GEBO_UID}:" >> /rootfs/etc/group; \
     # ---------------------------------------------------------------------
@@ -174,17 +139,17 @@ RUN set -eux; \
           /rootfs/opt/gebo.ai/home /rootfs/opt/gebo.ai/work \
           /rootfs/opt/gebo.ai/logs /rootfs/opt/gebo.ai/shares
 
-FROM scratch
+FROM runtime
 COPY --from=builder /rootfs/ /
 LABEL org.opencontainers.image.title="Gebo.ai platform" \
-      org.opencontainers.image.version="3.0" \
-      org.opencontainers.image.description="Hardened Java 25 runtime base of the Gebo.ai images: chiselled Ubuntu 24.04 + jlinked Ubuntu OpenJDK 25, no shell, non-root" \
+      org.opencontainers.image.version="3.1" \
+      org.opencontainers.image.description="Hardened Java 25 runtime base of the Gebo.ai images: Docker Hardened Images Eclipse Temurin 25 JRE (Debian 13) + fontconfig, tini, libgcc; no shell, non-root" \
       org.opencontainers.image.vendor="Gebo.ai" \
       org.opencontainers.image.source="https://github.com/geboai/Gebo.ai" \
       org.opencontainers.image.licenses="MPL-2.0"
-ENV JAVA_HOME=/opt/java/openjdk \
-    PATH=/opt/java/openjdk/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
-    LANG=C.UTF-8 \
+# C.UTF-8 like 3.0, so the JVM's default Locale stays `en` (DHI's en_US.UTF-8,
+# also compiled in the image, would make it en_US). UTF-8 either way.
+ENV LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 # Numeric, so Kubernetes' runAsNonRoot can verify it without reading /etc/passwd.
 USER 10001:10001

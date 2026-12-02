@@ -1,6 +1,6 @@
 # The hardened Java 25 base (dockers/gebo.ai.platform): no shell, no package
 # manager, uid 10001. Overridable so a test build can point at another tag.
-ARG PLATFORM_IMAGE=geboai/platform:3.0
+ARG PLATFORM_IMAGE=geboai/platform:3.1
 FROM ${PLATFORM_IMAGE}
 LABEL mantainer=paolo.zavalloni@gebo.ai
 LABEL org.opencontainers.image.authors="paolo.zavalloni@gebo.ai"
