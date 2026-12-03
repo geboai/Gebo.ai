@@ -35,8 +35,6 @@ import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-re
 export class GeboAIJinferTextToSpeechModelAdminComponent extends BaseEntityEditingComponentAutoDeleteCheck<GJinferTextToSpeechModelConfig> {
     protected override entityName: string = "GJinferTextToSpeechModelConfig";
     protected readonly catalogKinds: string[] = ["TEXT_TO_SPEECH"];
-    /** The companion roles this kind of model accepts. */
-    protected readonly companionRoles: string[] = ["lexicon", "voice"];
     protected readonly formatBytes = formatJinferBytes;
 
     override formGroup: FormGroup<any> = new FormGroup({

@@ -36,8 +36,6 @@ import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-re
 export class GeboAIJinferTranscriptModelAdminComponent extends BaseEntityEditingComponentAutoDeleteCheck<GJinferTranscriptModelConfig> {
     protected override entityName: string = "GJinferTranscriptModelConfig";
     protected readonly catalogKinds: string[] = ["TRANSCRIPT"];
-    /** The companion roles this kind of model accepts. */
-    protected readonly companionRoles: string[] = [];
     protected readonly formatBytes = formatJinferBytes;
 
     override formGroup: FormGroup<any> = new FormGroup({

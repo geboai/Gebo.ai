@@ -65,6 +65,8 @@ public class JinferChatModelConfigurationSupportService
 	static final String[] IMAGE_TYPES = { "image/png", "image/jpeg", "image/gif", "image/bmp" };
 	/** the sound formats jinfer decodes without ffmpeg (javax.sound) */
 	static final String[] AUDIO_TYPES = { "audio/wav", "audio/x-wav", "audio/wave" };
+	/** the capability of the companion that lets a chat model read media (the multimodal projector) */
+	static final String MEDIA = "media";
 
 	static final GChatModelType type = new GChatModelType();
 	static {
@@ -93,6 +95,8 @@ public class JinferChatModelConfigurationSupportService
 		private final List<Cleaner.Cleanable> leases = new ArrayList<>();
 		/** the context capacity the pipelines really get, resolved against the loaded model */
 		private volatile Integer contextWindow = null;
+		/** whether the pipelines load a media companion (a projector): named, or found next to the model */
+		private volatile boolean media = false;
 
 		JinferConfigurableChatModel(IGDocumentContentRendererProvider rendererFactory,
 				IGToolCallbackSourceRepositoryPattern toolCallbacksRepository,
@@ -132,6 +136,7 @@ public class JinferChatModelConfigurationSupportService
 			final ChatPipelineSettings settings = new ChatPipelineSettings(modelName, contextCapacity,
 					config.getRetainedSessions(), config.getSpeculationDepth());
 			final JinferPipelines.Spec spec = support.spec(config, "chat", settings);
+			media = spec.companions().containsKey(MEDIA);
 			final JinferPipelines.Lease<JinferChatModel> lease = support.pipelines().acquire(
 					"chat model " + JinferModelSupport.nameOf(config), spec, Models::load, loaded -> {
 						final JinferChatModel.Builder builder = JinferChatModel.builder().model(loaded)
@@ -232,7 +237,7 @@ public class JinferChatModelConfigurationSupportService
 
 		@Override
 		public GModelCarriedMediaTypes getCarriedMediaTypes() {
-			return carriedMediaTypes(getConfig());
+			return carriedMediaTypes(getConfig(), media);
 		}
 
 		@Override
@@ -295,8 +300,9 @@ public class JinferChatModelConfigurationSupportService
 	 * then, and sound when the model is known to hear (its input modalities), in the formats
 	 * jinfer decodes without ffmpeg. Video is not carried: jinfer reads it from a file path.
 	 */
-	static GModelCarriedMediaTypes carriedMediaTypes(GJinferChatModelConfig config) {
-		if (config == null || config.getCompanions() == null || config.getCompanions().get("media") == null) {
+	static GModelCarriedMediaTypes carriedMediaTypes(GJinferChatModelConfig config, boolean mediaLoaded) {
+		final boolean named = config != null && config.getCompanions() != null && config.getCompanions().get(MEDIA) != null;
+		if (config == null || !named && !mediaLoaded) {
 			return GModelCarriedMediaTypes.none();
 		}
 		final GModelCarriedMediaTypes types = GModelCarriedMediaTypes.none().images(IMAGE_TYPES);
@@ -311,10 +317,16 @@ public class JinferChatModelConfigurationSupportService
 	@Override
 	public GModelCarriedMediaTypes carriedMediaTypes(String modelCode) {
 		final JinferCatalog.JinferCatalogEntry entry = support.catalog().find(modelCode);
-		if (entry != null && entry.getCompanions() != null && entry.getCompanions().get("media") != null) {
+		if (entry != null && entry.getCompanions() != null && entry.getCompanions().get(MEDIA) != null) {
 			return GModelCarriedMediaTypes.none().images(IMAGE_TYPES);
 		}
-		return GModelCarriedMediaTypes.none();
+		// a model of no catalog entry reads pictures when a projector was downloaded next to it
+		final boolean found = support.store().findCached(JinferModelKind.CHAT, modelCode)
+				.flatMap(model -> support.companions().localCompanion(JinferModelKind.CHAT, model, MEDIA)).isPresent();
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("jinfer chat model " + modelCode + (found ? " has" : " has no") + " media companion next to it");
+		}
+		return found ? GModelCarriedMediaTypes.none().images(IMAGE_TYPES) : GModelCarriedMediaTypes.none();
 	}
 
 	@Override

@@ -337,6 +337,17 @@ another kind (a chat model downloaded from the embedding editor, say), the model
 are moved to the folder of that kind, and the editor shows where it went. A header that proves no
 kind (a companion file, a header leaving several kinds open) leaves the files where they were asked.
 
+The **companion files** a model loads with its weights are not chosen by hand. jinfer declares, for
+each architecture it runs, the companions its port loads and the word their file names carry: a
+multimodal projector (`mmproj`, letting a model read pictures, sound or video), a speculation head
+(`mtp`, faster answers), the pronunciation lexicon and the voices of a speech model. When a model
+is downloaded, the node lists its repository on the hub and downloads those files with it: of
+several variants of one file (`mmproj-F16`, `mmproj-Q8_0`...) the one of the model's quantization,
+else F16, BF16, Q8_0 or F32; every voice. When the model starts they are found next to it in its
+repository folder. The editors show them under **Loaded with**; the only choice left is the voice
+of a speech model, among the voices of its repository (the first by name when none is chosen). A
+companion the catalog names for its model is used as named.
+
 No Hugging Face account is needed for public repositories. Each editor can choose an optional
 Hugging Face access token (a TOKEN secret of the `huggingface` context; a secret of another context
 is refused, so a key kept for another provider is never sent to Hugging Face): it is needed only to search for private repositories, to list

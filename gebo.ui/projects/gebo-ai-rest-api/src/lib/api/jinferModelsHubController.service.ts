@@ -26,6 +26,7 @@ import { OperationStatusBoolean } from '../model/operationStatusBoolean';
 import { OperationStatusJinferDownloadStatus } from '../model/operationStatusJinferDownloadStatus';
 import { OperationStatusJinferHubSearchPage } from '../model/operationStatusJinferHubSearchPage';
 import { OperationStatusJinferRemoteModelInfo } from '../model/operationStatusJinferRemoteModelInfo';
+import { OperationStatusListJinferModelCompanion } from '../model/operationStatusListJinferModelCompanion';
 import { OperationStatusListJinferRemoteFile } from '../model/operationStatusListJinferRemoteFile';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -116,6 +117,53 @@ export class JinferModelsHubControllerService {
         return this.httpClient.request<OperationStatusJinferRemoteModelInfo>('get',`${this.basePath}/api/admin/JinferModelsHubController/describeJinferModel`,
             {
                 params: queryParameters,
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * 
+     * 
+     * @param body 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public describeJinferModelCompanions(body: JinferDownloadRequest, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusListJinferModelCompanion>;
+    public describeJinferModelCompanions(body: JinferDownloadRequest, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusListJinferModelCompanion>>;
+    public describeJinferModelCompanions(body: JinferDownloadRequest, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusListJinferModelCompanion>>;
+    public describeJinferModelCompanions(body: JinferDownloadRequest, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+        if (body === null || body === undefined) {
+            throw new Error('Required parameter body was null or undefined when calling describeJinferModelCompanions.');
+        }
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected != undefined) {
+            headers = headers.set('Content-Type', httpContentTypeSelected);
+        }
+
+        return this.httpClient.request<OperationStatusListJinferModelCompanion>('post',`${this.basePath}/api/admin/JinferModelsHubController/describeJinferModelCompanions`,
+            {
+                body: body,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,

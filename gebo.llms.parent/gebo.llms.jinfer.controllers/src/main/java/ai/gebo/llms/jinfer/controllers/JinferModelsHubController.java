@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import ai.gebo.llms.jinfer.hub.JinferCompanionResolver;
 import ai.gebo.llms.jinfer.hub.JinferDownloadService;
 import ai.gebo.llms.jinfer.hub.JinferHubCredentials;
 import ai.gebo.llms.jinfer.hub.JinferHubSearchService;
@@ -32,6 +33,7 @@ import ai.gebo.llms.jinfer.hub.model.JinferCatalogModel;
 import ai.gebo.llms.jinfer.hub.model.JinferDownloadRequest;
 import ai.gebo.llms.jinfer.hub.model.JinferDownloadStatus;
 import ai.gebo.llms.jinfer.hub.model.JinferHubSearchPage;
+import ai.gebo.llms.jinfer.hub.model.JinferModelCompanion;
 import ai.gebo.llms.jinfer.hub.model.JinferRemoteFile;
 import ai.gebo.llms.jinfer.hub.model.JinferRemoteModelInfo;
 import ai.gebo.llms.jinfer.hub.model.JinferRuntimeInfo;
@@ -56,6 +58,7 @@ public class JinferModelsHubController {
 	final JinferHubService hub;
 	final JinferHubCredentials credentials;
 	final JinferHubSearchService search;
+	final JinferCompanionResolver companions;
 
 	@GetMapping(value = "getJinferRuntimeInfo", produces = MediaType.APPLICATION_JSON_VALUE)
 	public JinferRuntimeInfo getJinferRuntimeInfo() {
@@ -142,6 +145,29 @@ public class JinferModelsHubController {
 	@GetMapping(value = "getJinferDownloads", produces = MediaType.APPLICATION_JSON_VALUE)
 	public List<JinferDownloadStatus> getJinferDownloads() {
 		return downloads.all();
+	}
+
+	/**
+	 * The companion files a downloaded model loads with: those jinfer declares for its architecture,
+	 * each with the files of its repository folder that can serve it; the request's companions are
+	 * those the configuration names. Empty for a model not downloaded on this node.
+	 */
+	@PostMapping(value = "describeJinferModelCompanions", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public OperationStatus<List<JinferModelCompanion>> describeJinferModelCompanions(
+			@RequestBody JinferDownloadRequest request) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("jinfer " + request.getKind() + " companions asked for " + request.getRef() + " naming "
+					+ request.getCompanions());
+		}
+		try {
+			final List<JinferModelCompanion> described = store.findCached(request.getKind(), request.getRef())
+					.map(model -> companions.describe(request.getKind(), model, request.getCompanions()))
+					.orElse(List.of());
+			return OperationStatus.of(described);
+		} catch (Throwable e) {
+			LOGGER.error("Cannot describe the companions of the jinfer model " + request.getRef(), e);
+			return OperationStatus.of(e);
+		}
 	}
 
 	@PostMapping(value = "removeJinferCachedModel", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)

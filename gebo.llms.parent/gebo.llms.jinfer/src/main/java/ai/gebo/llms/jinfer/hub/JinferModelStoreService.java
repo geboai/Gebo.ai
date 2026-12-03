@@ -363,6 +363,59 @@ public class JinferModelStoreService {
 	}
 
 	/**
+	 * The paths of every file of the repository of a reference, its sub-folders included when the
+	 * hub can list them at once (Hugging Face); another hub gives its top folder only.
+	 */
+	public List<RemoteFile> repositoryTree(String reference, String token) throws IOException {
+		if (properties.isOffline()) {
+			throw new IOException("This node runs jinfer offline: the hubs are not asked");
+		}
+		ModelStore.requireRef(reference);
+		final ModelRef ref = ModelRef.parse(reference.trim());
+		final List<RemoteFile> files;
+		if (JinferHuggingFaceSource.HOST.equals(ref.host())) {
+			files = new JinferHuggingFaceSource(token).listTree(ref);
+		} else {
+			files = sourceFor(ref, token).list(ref, "");
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("The repository of " + reference + " holds " + files.size() + " file(s)");
+		}
+		return files;
+	}
+
+	/** The local folder of the repository of a downloaded file (host/owner/repository under the kind's folder), or null. */
+	public Path repositoryFolder(JinferModelKind kind, Path file) {
+		final Path root = root(kind).toAbsolutePath().normalize();
+		final Path normalized = file.toAbsolutePath().normalize();
+		if (!normalized.startsWith(root)) {
+			return null;
+		}
+		final Path relative = root.relativize(normalized);
+		return relative.getNameCount() > 3 ? root.resolve(relative.subpath(0, 3)) : null;
+	}
+
+	/**
+	 * The reference naming exactly a file of a repository folder ({@link #repositoryFolder}):
+	 * owner/repository/path, the host first when it is not Hugging Face.
+	 */
+	public String localRef(JinferModelKind kind, Path file) {
+		final Path relative = root(kind).toAbsolutePath().normalize().relativize(file.toAbsolutePath().normalize());
+		final StringBuilder out = new StringBuilder();
+		for (int i = 0; i < relative.getNameCount(); i++) {
+			final String segment = relative.getName(i).toString();
+			if (i == 0 && JinferHuggingFaceSource.HOST.equals(segment)) {
+				continue;
+			}
+			if (!out.isEmpty()) {
+				out.append('/');
+			}
+			out.append(segment);
+		}
+		return out.toString();
+	}
+
+	/**
 	 * The repository file a reference selects and its size, asked to the hub without downloading;
 	 * a reference already in the folder of the kind is answered from there.
 	 */

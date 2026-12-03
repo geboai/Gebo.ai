@@ -3354,22 +3354,34 @@
     },
     "GeboAIJinferCompanionsComponent": {
       "JinferCompanionsTitle": {
-        "label": "Companion files"
+        "label": "Loaded with"
       },
       "JinferCompanionsHelp": {
-        "label": "Files loaded with the model: media is the multimodal projector (pictures, sound, video), speculation a draft head that speeds up answers, lexicon and voice belong to speech models. They must be in the folder of this kind of model on this node."
+        "label": "The companion files jinfer loads with this model, downloaded from its repository with it: nothing to set, except the voice of a speech model."
       },
-      "JinferCompanionRole": {
-        "placeholder": "Role"
+      "JinferCompanionMedia": {
+        "label": "Projector (pictures, sound, video)"
       },
-      "JinferCompanionFile": {
-        "placeholder": "A file of the models folder"
+      "JinferCompanionSpeculation": {
+        "label": "Speculation head (faster answers)"
       },
-      "JinferCompanionRemoveBtn": {
-        "help": "Remove this companion"
+      "JinferCompanionLexicon": {
+        "label": "Pronunciation lexicon"
       },
-      "JinferCompanionAddBtn": {
-        "label": "Add a companion file"
+      "JinferCompanionVoice": {
+        "label": "Voice"
+      },
+      "JinferCompanionVoiceChoice": {
+        "placeholder": "Choose a voice"
+      },
+      "JinferCompanionNone": {
+        "label": "No such file in the model's repository"
+      },
+      "JinferCompanionDownloaded": {
+        "label": "Downloaded"
+      },
+      "JinferCompanionMissing": {
+        "label": "Not downloaded"
       }
     }
   },

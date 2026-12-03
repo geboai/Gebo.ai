@@ -1,6 +1,8 @@
 # The models Gebo.ai offers to run itself through jinfer, by kind. Each entry is a jinfer
 # model reference - [host/]owner/repository[@revision][/path][:QUANT] - plus the companion
 # files it loads with (a multimodal projector as "media", a speech lexicon as "lexicon", ...).
+# A model of no entry needs none written: the companions jinfer declares for its architecture
+# are downloaded from its repository with it and found next to it when it starts.
 # No size is written here: the editors read it live from the hub.
 #
 # Every repository and file below was checked on huggingface.co on 2026-12-02. The
@@ -57,7 +59,9 @@ ai.gebo.llms.jinfer-catalog:
       informativeUrl: https://huggingface.co/LiquidAI/d1-2B-GGUF
       presetDefault: true
     # text to speech --------------------------------------------------------------------
-    - ref: remixerdec/Inflect-Nano-v2-GGUF:Q8_0
+    # its files are named with an underscore before the quantization (inflect_nano_v2_q8_0):
+    # jinfer 0.4.0 selects a quantization only after "-" or ".", so the file is named exactly
+    - ref: remixerdec/Inflect-Nano-v2-GGUF/inflect_nano_v2_q8_0.gguf
       kinds: [TEXT_TO_SPEECH]
       description: Inflect Nano v2 speech synthesis (a few MB with its lexicon)
       informativeUrl: https://huggingface.co/remixerdec/Inflect-Nano-v2-GGUF

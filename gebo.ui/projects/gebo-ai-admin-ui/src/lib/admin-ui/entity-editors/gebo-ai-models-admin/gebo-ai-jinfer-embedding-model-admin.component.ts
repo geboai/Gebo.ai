@@ -35,8 +35,6 @@ import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-re
 export class GeboAIJinferEmbeddingModelAdminComponent extends BaseEntityEditingComponentAutoDeleteCheck<GJinferEmbeddingModelConfig> {
     protected override entityName: string = "GJinferEmbeddingModelConfig";
     protected readonly catalogKinds: string[] = ["EMBEDDING"];
-    /** The companion roles this kind of model accepts. */
-    protected readonly companionRoles: string[] = ["media"];
     protected readonly formatBytes = formatJinferBytes;
 
     override formGroup: FormGroup<any> = new FormGroup({

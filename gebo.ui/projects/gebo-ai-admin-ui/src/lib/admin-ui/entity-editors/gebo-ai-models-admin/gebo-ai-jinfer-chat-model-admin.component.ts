@@ -38,8 +38,6 @@ import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-re
 export class GeboAIJinferChatModelAdminComponent extends BaseEntityEditingComponentAutoDeleteCheck<GJinferChatModelConfig> {
     protected override entityName: string = "GJinferChatModelConfig";
     protected readonly catalogKinds: string[] = ["CHAT"];
-    /** The companion roles this kind of model accepts. */
-    protected readonly companionRoles: string[] = ["media", "speculation"];
     protected readonly formatBytes = formatJinferBytes;
 
     override formGroup: FormGroup<any> = new FormGroup({
