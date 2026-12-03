@@ -36,6 +36,8 @@ public class OpenSearchIndexBootstrapConfig {
 	public static final String FOLDING_ANALYZER = "gebo_folding";
 	/** The sub-field of a text field holding its folded text. */
 	public static final String FOLDED_SUBFIELD = "folded";
+	/** The field holding a chunk's ACL aliases. */
+	public static final String ACL_ALIASES_FIELD = "acl_aliases";
 
 	@Bean
 	public ApplicationRunner openSearchIndexBootstrap(OpenSearchClient client) {
@@ -44,12 +46,13 @@ public class OpenSearchIndexBootstrapConfig {
 		};
 	}
 
-	private static void ensureKbChunksIndex(OpenSearchClient client, String indexName) throws IOException {
+	static void ensureKbChunksIndex(OpenSearchClient client, String indexName) throws IOException {
 
 		boolean exists = client.indices().exists(ExistsRequest.of(b -> b.index(indexName))).value();
 		if (exists) {
 			LOGGER.info("OpenSearch index '{}' already exists", indexName);
 			ensureFoldedText(client, indexName);
+			ensureAclAliasesMapping(client, indexName);
 			return;
 		}
 
@@ -81,6 +84,8 @@ public class OpenSearchIndexBootstrapConfig {
 						.properties("file_name", p -> p.keyword(k -> k))
 						.properties("file_relative_path", p -> p.keyword(k -> k))
 						.properties("reference_type", p -> p.keyword(k -> k))
+						// the ACL aliases of the chunk, filtered on in ACL mode
+						.properties(ACL_ALIASES_FIELD, p -> p.long_(n -> n))
 
 						// meta: se vuoi query su meta.* usa "flattened" (consigliato)
 						.properties("meta", p -> {
@@ -124,6 +129,48 @@ public class OpenSearchIndexBootstrapConfig {
 			LOGGER.error("OpenSearch index '" + indexName
 					+ "' could not get the folded text: the searches match the text as written only", e);
 		}
+	}
+
+	/**
+	 * An index made before {@code acl_aliases} was declared gets it as {@code long}, the
+	 * type dynamic mapping gave it when a chunk carrying an ACL was indexed first. One
+	 * mapped with another type is reported: the ACL filter compares numbers, and
+	 * changing a field's type needs a reindex. Never fails the start.
+	 */
+	static void ensureAclAliasesMapping(OpenSearchClient client, String indexName) {
+		try {
+			final Property current = mappedProperty(client, indexName, ACL_ALIASES_FIELD);
+			if (current == null) {
+				client.indices().putMapping(p -> p.index(indexName).properties(ACL_ALIASES_FIELD, pp -> pp.long_(n -> n)));
+				LOGGER.info("OpenSearch index '{}': field '{}' mapped as long", indexName, ACL_ALIASES_FIELD);
+			} else if (current.isLong() || current.isInteger()) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("OpenSearch index '{}' maps '{}' as {} already", indexName, ACL_ALIASES_FIELD,
+							current._kind());
+				}
+			} else {
+				LOGGER.error("OpenSearch index '" + indexName + "' maps '" + ACL_ALIASES_FIELD + "' as "
+						+ current._kind() + ", not as a number: the ACL filter of the full-text searches compares"
+						+ " numbers to it. Reindex '" + indexName + "' with '" + ACL_ALIASES_FIELD + "' as long.");
+			}
+		} catch (IOException | RuntimeException e) {
+			LOGGER.error("OpenSearch index '" + indexName + "': could not check the mapping of '" + ACL_ALIASES_FIELD
+					+ "'", e);
+		}
+	}
+
+	/** A top-level field of the index mapping, null when the index does not map it. */
+	private static Property mappedProperty(OpenSearchClient client, String indexName, String field)
+			throws IOException {
+		final GetMappingResponse mapping = client.indices().getMapping(g -> g.index(indexName));
+		for (IndexMappingRecord record : mapping.result().values()) {
+			final TypeMapping typeMapping = record.mappings();
+			if (typeMapping != null && typeMapping.properties() != null
+					&& typeMapping.properties().containsKey(field)) {
+				return typeMapping.properties().get(field);
+			}
+		}
+		return null;
 	}
 
 	private static boolean hasFoldedText(OpenSearchClient client, String indexName) throws IOException {

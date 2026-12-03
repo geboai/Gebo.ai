@@ -13,6 +13,7 @@
 package ai.gebo.core.messages;
 
 import java.util.Date;
+import java.util.List;
 
 import ai.gebo.application.messaging.model.GBaseMessagePayload;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
@@ -41,6 +42,14 @@ public class GContentEmbeddingHandshakePayload extends GBaseMessagePayload {
     @Getter
     @Setter
     private Long fileSize = null;
+
+    /**
+     * The ACL aliases the ingested document had, as its chunks carry them
+     * ({@link GDocumentReferencePayload#normalizedAclAliases}): recorded with the
+     * acknowledgement, so that a change of the document's ACL alone can make it
+     * ingested again in ACL mode.
+     */
+    private List<Integer> aclAliases = null;
     
     // Flag indicating whether the content has been processed
     private Boolean processed = null;
@@ -67,6 +76,7 @@ public class GContentEmbeddingHandshakePayload extends GBaseMessagePayload {
         this.modificationDate = ref.getModificationDate();
         this.hash = payload.getHash();
         this.fileSize = ref.getFileSize();
+        this.aclAliases = GDocumentReferencePayload.normalizedAclAliases(ref.getAclAliases());
         this.processed = true;
         this.correlatedPayloadId = payload.getPayloadId();
     }
@@ -159,6 +169,16 @@ public class GContentEmbeddingHandshakePayload extends GBaseMessagePayload {
      */
     public void setProcessed(Boolean processed) {
         this.processed = processed;
+    }
+
+    /** @return the ACL aliases the ingested document had (distinct, sorted; empty for none) */
+    public List<Integer> getAclAliases() {
+        return aclAliases;
+    }
+
+    /** @param aclAliases the ACL aliases the ingested document had */
+    public void setAclAliases(List<Integer> aclAliases) {
+        this.aclAliases = aclAliases;
     }
 
     /**

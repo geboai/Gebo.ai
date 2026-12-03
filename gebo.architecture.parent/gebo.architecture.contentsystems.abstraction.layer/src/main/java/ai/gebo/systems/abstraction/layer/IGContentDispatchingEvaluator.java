@@ -107,4 +107,16 @@ public interface IGContentDispatchingEvaluator {
      */
     public long forgetIngestedOfDataSource(String projectCode, String endpointCode);
 
+    /**
+     * Whether a change of a document's ACL makes it ingested again, as a change of its
+     * content does: in ACL mode only, where the ACL on the chunks filters what each
+     * user retrieves. The content handler tells the chunker so on each document it
+     * sends ({@code GDocumentReferencePayload.aclChangeReingests}).
+     *
+     * @return true in ACL mode
+     */
+    public default boolean isAclChangeReingesting() {
+        return false;
+    }
+
 }

@@ -89,6 +89,11 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 	private long batchDocumentInput = 0l, batchSentToNextStep = 0l, batchDocumentsProcessingErrors = 0l,
 			batchDocumentsProcessed = 0l, batchDiscardedInput = 0l;
 	private final WorkflowContext workflowContext;
+	/**
+	 * Whether a change of a document's ACL alone makes it ingested again (ACL mode),
+	 * decided once for the whole publication.
+	 */
+	private final boolean aclChangeReingests;
 
 	GIOCContentConsumer(EnricherMappers enrich, GJobStatus jobStatus, IGContentDispatchingEvaluator evaluator,
 			IGContentManagementSystemHandler<SystemIntegrationType, ProjectEndpointType, ContentConsumingSessionParamType> handler,
@@ -115,6 +120,11 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 		this.uniqueIds = uniqueIds;
 		this.workflowContext = new WorkflowContext(jobStatus.getKnowledgeBaseCode(), jobStatus.getProjectCode(),
 				jobStatus.getProjectEndpointReference());
+		this.aclChangeReingests = evaluator.isAclChangeReingesting();
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Job " + jobStatus.getCode() + ": an ACL change "
+					+ (aclChangeReingests ? "makes a document ingested again" : "does not make a document ingested again"));
+		}
 	}
 
 	private final GIOCModuleContentsDispatcher<SystemIntegrationType, ProjectEndpointType, ContentConsumingSessionParamType> dispatcher;
@@ -191,7 +201,11 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 							payload.setLastIngestedHash(lastIngested.getHash());
 							payload.setLastIngestedModificationDate(lastIngested.getModificationDate());
 							payload.setLastIngestedFileSize(lastIngested.getFileSize());
+							payload.setLastIngestedAclAliases(lastIngested.getAclAliases());
 						}
+						// in ACL mode the chunks must carry the document's current ACL: a change of it
+						// alone makes the chunker ingest the document again
+						payload.setAclChangeReingests(aclChangeReingests);
 						payload.setJobId(jobStatus.getCode());
 						enrichers.getContentPayloadMapper().apply(payload);
 						WorkflowMessageContext messageContext = new WorkflowMessageContext(workflowContext, payload);

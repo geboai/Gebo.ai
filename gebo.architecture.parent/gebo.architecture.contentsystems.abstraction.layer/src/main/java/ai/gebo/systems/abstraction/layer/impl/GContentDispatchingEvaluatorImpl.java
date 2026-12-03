@@ -25,9 +25,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.documents.access.StreamingPurpose;
 import ai.gebo.core.messages.GAbstractContentMessageFragmentPayload;
@@ -42,6 +44,7 @@ import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler.IngestionHan
 import ai.gebo.system.ingestion.IGDocumentsHashingService;
 import ai.gebo.systems.abstraction.layer.IGContentDispatchingEvaluator;
 import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
+import ai.gebo.security.services.IGSecurityService;
 import ai.gebo.systems.abstraction.layer.impl.repository.ContentHandshakeDataRepository;
 import ai.gebo.systems.abstraction.layer.model.ContentHandshakeData;
 
@@ -63,6 +66,14 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 
 	@Autowired
 	IGDocumentsHashingService hashingService;
+
+	/**
+	 * Tells whether the platform is in ACL mode; absent, it is not. Resolved when a
+	 * crawl asks, not at start, so that this bean never waits for the security
+	 * services.
+	 */
+	@Autowired
+	ObjectProvider<IGSecurityService> securityService;
 
 	// Service for estimating token counts in documents.
 	JTokkitTokenCountEstimator tokenCountEstimator = new JTokkitTokenCountEstimator();
@@ -154,6 +165,18 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 			.comparing(ContentHandshakeData::getReceivedDate, Comparator.nullsFirst(Comparator.naturalOrder()))
 			.thenComparing(ContentHandshakeData::getModificationDate,
 					Comparator.nullsFirst(Comparator.naturalOrder()));
+
+	@Override
+	public boolean isAclChangeReingesting() {
+		final IGSecurityService security = securityService != null ? securityService.getIfAvailable() : null;
+		final boolean aclMode = security != null
+				&& security.getPlatformContentAccessPolicy() == ContentAccessPolicy.ACL_BASED;
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Content access policy: " + (security == null ? "no security service" : (aclMode ? "ACL_BASED" : "not ACL_BASED"))
+					+ " => an ACL change " + (aclMode ? "makes a document ingested again" : "is not looked at"));
+		}
+		return aclMode;
+	}
 
 	@Override
 	public ContentHandshakeData lastIngested(String contentCode) {
