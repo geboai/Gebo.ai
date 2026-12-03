@@ -221,8 +221,9 @@ as the **non-root user `gebo`, uid/gid `10001`**, on a shell-less Java 25 runtim
 is a Docker Hardened Image, `dhi.io/eclipse-temurin:25-debian13`: the Eclipse
 Temurin 25 JRE on a minimal Debian 13, rebuilt by Docker on every Temurin or
 Debian security fix, plus fontconfig with the DejaVu fonts, `libgcc_s` (the
-native libraries bundled in the app need it) and `tini`. No shell, no apt, no
-coreutils. (`3.0` was a chiselled Ubuntu 24.04 with a jlinked Ubuntu OpenJDK 25.)
+native libraries bundled in the app need it), `tini`, and the `ffmpeg` and
+`espeak-ng` programs the models Gebo.ai runs itself call (jinfer: browser
+recordings, WebP pictures, Kokoro speech). No shell, no apt, no coreutils. (`3.0` was a chiselled Ubuntu 24.04 with a jlinked Ubuntu OpenJDK 25.)
 In the all-in-one
 `geboai/easyinstall.gebo.ai`, supervisord still starts as root but runs the
 Gebo.ai program as the same uid 10001. A *fresh* named volume is seeded from the

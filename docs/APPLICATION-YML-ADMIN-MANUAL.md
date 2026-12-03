@@ -301,7 +301,14 @@ Requirements of the node running them:
   8B one about 9 GB), plus the context of each pipeline (below). Size the container or host for it.
 - **ffmpeg on the PATH** for speech recognition of the recordings browsers make (webm); WAV, AIFF
   and AU are decoded by the JVM. Pictures sent to a chat model with a media companion are decoded
-  by the JVM for PNG, JPEG, GIF and BMP.
+  by the JVM for PNG, JPEG, GIF and BMP, by ffmpeg for the others (WebP).
+- **espeak-ng on the PATH** for Kokoro speech models, which refuse to load without it (their
+  phonemizer). Inflect needs it only without its lexicon, which is downloaded with the model.
+
+The shipped images (`geboai/platform:3.1` and every image built on it, amd64 and arm64) carry
+both ffmpeg and espeak-ng; a node run outside them installs them itself (`apt install ffmpeg
+espeak-ng`, `brew install ffmpeg espeak-ng`, on Windows the ffmpeg and eSpeak NG installers, with
+their folders on the PATH).
 
 A model's files are downloaded from Hugging Face (or ModelScope) in the background, from the model
 editors, always into the **models area `GEBO_WORK_DIRECTORY/jinfer/models`**, one folder per kind
