@@ -152,6 +152,16 @@ RUN apt-get update \
  && /opt/java/openjdk/bin/java -version
 ENV JAVA_HOME=/opt/java/openjdk
 ENV PATH=$JAVA_HOME/bin:$PATH
+# ======= Programs of the models Gebo.ai runs itself (jinfer) =======
+# The same two geboai/platform:3.1 carries. ffmpeg decodes what the JVM cannot:
+# the recordings browsers make (webm, ogg, mp4) for speech recognition, WebP
+# pictures, video frames. espeak-ng is the phonemizer of Kokoro speech models,
+# which refuse to load without it (Inflect uses it only without its lexicon).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg espeak-ng \
+ && rm -rf /var/lib/apt/lists/* \
+ && ffmpeg -hide_banner -version | head -1 \
+ && espeak-ng --version
 ENV JAVA_EXTRA_SECURITY_DIR=/opt/
 ENV LANG=en_US.UTF-8
 ENV LC_ALL=en_US.UTF-8

@@ -305,8 +305,8 @@ Requirements of the node running them:
 - **espeak-ng on the PATH** for Kokoro speech models, which refuse to load without it (their
   phonemizer). Inflect needs it only without its lexicon, which is downloaded with the model.
 
-The shipped images (`geboai/platform:3.1` and every image built on it, amd64 and arm64) carry
-both ffmpeg and espeak-ng; a node run outside them installs them itself (`apt install ffmpeg
+The shipped images (`geboai/platform:3.1` and every image built on it, and the all-in-one
+`geboai/easyinstall.gebo.ai`, amd64 and arm64) carry both ffmpeg and espeak-ng; a node run outside them installs them itself (`apt install ffmpeg
 espeak-ng`, `brew install ffmpeg espeak-ng`, on Windows the ffmpeg and eSpeak NG installers, with
 their folders on the PATH).
 
