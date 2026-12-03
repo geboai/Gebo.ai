@@ -22,7 +22,6 @@ import org.springframework.stereotype.Component;
 import ai.gebo.application.messaging.GAbstractMessageReceiverFactory;
 import ai.gebo.application.messaging.IGMessageReceiver;
 import ai.gebo.application.messaging.SystemComponentType;
-import ai.gebo.application.messaging.model.GContentAclChangePayload;
 import ai.gebo.application.messaging.model.GInternalDeletionMessagePayload;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
@@ -39,13 +38,6 @@ import ai.gebo.ragsystem.content.fulltext.processor.config.GeboFullTextProcessor
  * it to OpenSearch ({@code kb_chunks}) are deleted too, as the vectorizator's and the
  * knowledge graph's erasure components delete theirs. It receives the same deletion
  * payloads, sent to every store eraser by {@code GStoreDisposers}.
- *
- * <p>
- * It is also where the ACL of a document's chunks is changed in place
- * ({@link GContentAclChangePayload}, sent by {@code GStoreAclUpdaters} when a
- * document's source reports another ACL): the change is acknowledged to the content
- * handler that asked, unless it failed.
- * </p>
  *
  * <p>
  * The chunks are matched on what the indexer stored with them: the document code
@@ -76,17 +68,12 @@ public class FullTextDisposerMessageReceiverImpl extends GAbstractMessageReceive
 		super(config.getDisposerConfig());
 	}
 
-	/**
-	 * Erases from the full-text index what a deletion payload names, and sets in place
-	 * the ACL an ACL change names.
-	 */
+	/** Erases from the full-text index what a deletion payload names. */
 	protected class FullTextDisposer implements IGMessageReceiver {
 		private final IGFullTextIngestionService ingestionService;
-		private final GContentFullTextEmitterComponent emitter;
 
-		FullTextDisposer(IGFullTextIngestionService ingestionService, GContentFullTextEmitterComponent emitter) {
+		FullTextDisposer(IGFullTextIngestionService ingestionService) {
 			this.ingestionService = ingestionService;
-			this.emitter = emitter;
 		}
 
 		@Override
@@ -116,10 +103,6 @@ public class FullTextDisposerMessageReceiverImpl extends GAbstractMessageReceive
 
 		@Override
 		public void accept(GMessageEnvelope t) {
-			if (t.getPayload() instanceof GContentAclChangePayload change) {
-				changeAcl(change, t);
-				return;
-			}
 			if (ingestionService == null) {
 				if (LOGGER.isDebugEnabled()) {
 					LOGGER.debug("Full-text index not deployed here, nothing to erase for "
@@ -134,41 +117,6 @@ public class FullTextDisposerMessageReceiverImpl extends GAbstractMessageReceive
 				LOGGER.error("Error erasing full-text index chunks on deletion; continuing", th);
 			}
 			LOGGER.info("End accept(..) deleting full-text index chunks");
-		}
-
-		/**
-		 * Sets the ACL of a document's chunks in place and acknowledges it to the content
-		 * handler that asked. A failure is logged and not acknowledged: the content
-		 * handler sends the change again at its next crawl.
-		 */
-		void changeAcl(GContentAclChangePayload change, GMessageEnvelope<?> request) {
-			if (ingestionService == null) {
-				if (LOGGER.isDebugEnabled()) {
-					LOGGER.debug("Full-text index not deployed here, no chunk ACL to change for "
-							+ change.getContentCode());
-				}
-				return;
-			}
-			if (change.getContentCode() == null) {
-				LOGGER.warn("ACL change without a content code, ignored");
-				return;
-			}
-			try {
-				if (LOGGER.isDebugEnabled()) {
-					LOGGER.debug("Begin changeAcl(..) of the full-text chunks of " + change.getContentCode()
-							+ " job:" + change.getJobId());
-				}
-				final long changed = ingestionService
-						.updateAclAliases(IGFullTextIngestionService.KBSOURCE + change.getContentCode(), change.getAclAliases());
-				FullTextAclAcknowledgements.afterChange(emitter, change.getContentCode(), change.getAclAliases(),
-						changed, request);
-				if (LOGGER.isDebugEnabled()) {
-					LOGGER.debug("End changeAcl(..) of " + change.getContentCode() + ": " + changed + " chunk(s) changed");
-				}
-			} catch (Throwable th) {
-				LOGGER.error("Error changing the ACL of the full-text chunks of " + change.getContentCode()
-						+ "; the next crawl sends it again", th);
-			}
 		}
 
 		void dispose(GMessageEnvelope t) throws Exception {
@@ -232,8 +180,7 @@ public class FullTextDisposerMessageReceiverImpl extends GAbstractMessageReceive
 	@Override
 	public List<String> getAcceptedPayloadTypes() {
 		return List.of(GDeletedProjectEndpointPayload.class.getName(), GInternalDeletionMessagePayload.class.getName(),
-				GDeletedProjectPayload.class.getName(), GDeletedKnowledgeBasePayload.class.getName(),
-				GContentAclChangePayload.class.getName());
+				GDeletedProjectPayload.class.getName(), GDeletedKnowledgeBasePayload.class.getName());
 	}
 
 	@Override
@@ -244,7 +191,6 @@ public class FullTextDisposerMessageReceiverImpl extends GAbstractMessageReceive
 	/** A disposer erasing through the full-text ingestion service, when the index is deployed. */
 	@Override
 	public IGMessageReceiver create() {
-		return new FullTextDisposer(beanFactory.getBeanProvider(IGFullTextIngestionService.class).getIfAvailable(),
-				beanFactory.getBeanProvider(GContentFullTextEmitterComponent.class).getIfAvailable());
+		return new FullTextDisposer(beanFactory.getBeanProvider(IGFullTextIngestionService.class).getIfAvailable());
 	}
 }

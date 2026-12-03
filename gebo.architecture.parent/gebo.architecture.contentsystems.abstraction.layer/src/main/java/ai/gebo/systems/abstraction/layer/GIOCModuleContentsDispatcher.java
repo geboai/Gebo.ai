@@ -24,8 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.SystemComponentType;
-import ai.gebo.application.messaging.model.GContentAclChangePayload;
-import ai.gebo.application.messaging.model.GContentAclHandshakePayload;
 import ai.gebo.application.messaging.model.GInternalDeletionMessagePayload;
 import ai.gebo.application.messaging.model.GInternalDeletionMessagePayload.ObjectType;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
@@ -162,7 +160,7 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 		return List.of(GDocumentMessageFragmentPayload.class.getName(),
 				GRawContentMessageFragmentPayload.class.getName(), GUserMessagePayload.class.getName(),
 				GContentsProcessingStatusUpdatePayload.class.getName(), GDocumentReferencePayload.class.getName(),
-				GInternalDeletionMessagePayload.class.getName(), GContentAclChangePayload.class.getName());
+				GInternalDeletionMessagePayload.class.getName());
 	}
 
 	/**
@@ -194,8 +192,7 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 	 */
 	@Override
 	public List<String> getAcceptedPayloadTypes() {
-		return List.of(GContentEmbeddingHandshakePayload.class.getName(),
-				GContentAclHandshakePayload.class.getName());
+		return List.of(GContentEmbeddingHandshakePayload.class.getName());
 	}
 
 	/**
@@ -217,8 +214,6 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 	public void accept(GMessageEnvelope t) {
 		if (t.getPayload() instanceof GContentEmbeddingHandshakePayload) {
 			evaluator.evaluateContentHandshake((GContentEmbeddingHandshakePayload) t.getPayload());
-		} else if (t.getPayload() instanceof GContentAclHandshakePayload aclHandshake) {
-			evaluator.evaluateAclHandshake(aclHandshake);
 		}
 	}
 

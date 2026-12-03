@@ -207,4 +207,73 @@ class ReingestionChangeDetectionTest {
 		assertEquals(1, status.getBatchSentToNextStep());
 		assertNull(payload.getHash());
 	}
+
+	// --- ACL changes (ACL mode) -------------------------------------------------------
+
+	/** A document unchanged in date, size and text, whose ACL is now {@code now}. */
+	private static GDocumentReferencePayload unchangedContent(java.util.List<Integer> now,
+			java.util.List<Integer> lastIngested, boolean aclMode) {
+		final GDocumentReferencePayload payload = payload(new Date(LAST_MODIFIED.getTime()), LAST_SIZE, LAST_HASH);
+		payload.getDocumentReference().setAclAliases(now);
+		payload.setLastIngestedAclAliases(lastIngested);
+		payload.setAclChangeReingests(aclMode);
+		return payload;
+	}
+
+	@Test
+	void inAclModeADocumentWhoseAclAloneChangedIsReadAndSentOn() throws Exception {
+		chunkedWithHash(LAST_HASH);
+		final GDocumentReferencePayload payload = unchangedContent(java.util.List.of(3, 8), java.util.List.of(3, 7),
+				true);
+
+		final GContentsProcessingStatusUpdatePayload status = receiver.acceptSingleMessage(envelope(payload));
+
+		assertEquals(1, status.getBatchSentToNextStep(), "the same text, sent on for the new ACL");
+		assertEquals(0, status.getBatchDiscardedInput());
+		verify(workflowRouter, times(1)).routeToNextSteps(any(), any(), any(), any(), any());
+	}
+
+	@Test
+	void inAclModeTheSameAclInAnotherOrderOrRepeatedIsNoChange() throws Exception {
+		final GDocumentReferencePayload payload = unchangedContent(java.util.Arrays.asList(7, 3, 7, null),
+				java.util.List.of(3, 7), true);
+
+		final GContentsProcessingStatusUpdatePayload status = receiver.acceptSingleMessage(envelope(payload));
+
+		assertEquals(1, status.getBatchDiscardedInput());
+		verify(chunkingService, never()).prepareChunks(any(IGComponentOriginatedDocument.class), any(), anyString());
+	}
+
+	@Test
+	void inAclModeNoAclIsTheEmptyAcl() throws Exception {
+		final GDocumentReferencePayload payload = unchangedContent(null, java.util.List.of(), true);
+
+		assertEquals(1, receiver.acceptSingleMessage(envelope(payload)).getBatchDiscardedInput());
+	}
+
+	@Test
+	void inAclModeAnAclNotRecordedAtTheLastIngestionCountsAsChanged() throws Exception {
+		chunkedWithHash(LAST_HASH);
+		final GDocumentReferencePayload payload = unchangedContent(java.util.List.of(3), null, true);
+
+		assertEquals(1, receiver.acceptSingleMessage(envelope(payload)).getBatchSentToNextStep());
+	}
+
+	@Test
+	void outsideAclModeTheAclIsNotLookedAt() throws Exception {
+		final GDocumentReferencePayload changed = unchangedContent(java.util.List.of(3, 8), java.util.List.of(3, 7),
+				false);
+		final GDocumentReferencePayload unknown = unchangedContent(java.util.List.of(3), null, false);
+
+		assertEquals(1, receiver.acceptSingleMessage(envelope(changed)).getBatchDiscardedInput());
+		assertEquals(1, receiver.acceptSingleMessage(envelope(unknown)).getBatchDiscardedInput());
+		verify(chunkingService, never()).prepareChunks(any(IGComponentOriginatedDocument.class), any(), anyString());
+	}
+
+	@Test
+	void theAclIsRecordedAndComparedDistinctSortedAndNeverNull() {
+		assertEquals(java.util.List.of(1, 2, 5),
+				GDocumentReferencePayload.normalizedAclAliases(java.util.Arrays.asList(5, 1, null, 2, 5)));
+		assertEquals(java.util.List.of(), GDocumentReferencePayload.normalizedAclAliases(null));
+	}
 }

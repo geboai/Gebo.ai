@@ -18,7 +18,6 @@ import org.springframework.stereotype.Component;
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.IGMessageEmitter;
 import ai.gebo.application.messaging.SystemComponentType;
-import ai.gebo.application.messaging.model.GContentAclHandshakePayload;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 import ai.gebo.core.messages.GContentEmbeddingHandshakePayload;
@@ -89,8 +88,7 @@ public class GContentFullTextEmitterComponent implements IGMessageEmitter {
 	 */
 	@Override
 	public List<String> getEmittedPayloadTypes() {
-		return List.of(GUserMessagePayload.class.getName(), GContentsProcessingStatusUpdatePayload.class.getName(),
-				GContentAclHandshakePayload.class.getName());
+		return List.of(GUserMessagePayload.class.getName(), GContentsProcessingStatusUpdatePayload.class.getName());
 	}
 
 	/**

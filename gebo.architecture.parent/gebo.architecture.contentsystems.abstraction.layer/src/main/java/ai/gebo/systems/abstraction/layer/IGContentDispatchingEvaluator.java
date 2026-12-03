@@ -15,8 +15,6 @@ package ai.gebo.systems.abstraction.layer;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import ai.gebo.application.messaging.model.GContentAclHandshakePayload;
-import ai.gebo.application.messaging.workflow.model.WorkflowContext;
 import ai.gebo.core.messages.GAbstractContentMessageFragmentPayload;
 import ai.gebo.core.messages.GContentEmbeddingHandshakePayload;
 import ai.gebo.systems.abstraction.layer.model.ContentHandshakeData;
@@ -110,29 +108,15 @@ public interface IGContentDispatchingEvaluator {
     public long forgetIngestedOfDataSource(String projectCode, String endpointCode);
 
     /**
-     * Whether the full-text chunks of a content must be given the ACL its source
-     * reports now, in place (see {@code GStoreAclUpdaters}): only in ACL mode, only
-     * where full-text indexing is enabled for the content, and only when the ACL the
-     * full-text store last confirmed differs from the reported one, or was never
-     * confirmed for a content already ingested. A content never ingested gets its
-     * ACL when it is indexed.
+     * Whether a change of a document's ACL makes it ingested again, as a change of its
+     * content does: in ACL mode only, where the ACL on the chunks filters what each
+     * user retrieves. The content handler tells the chunker so on each document it
+     * sends ({@code GDocumentReferencePayload.aclChangeReingests}).
      *
-     * @param docref       the content as its source reports it at this crawl
-     * @param lastIngested its last ingestion acknowledgement, null if never ingested
-     * @param context      the workflow context of the crawl
-     * @return true when the ACL change must be sent
+     * @return true in ACL mode
      */
-    public default boolean isFullTextAclToUpdate(GDocumentReference docref, ContentHandshakeData lastIngested,
-            WorkflowContext context) {
+    public default boolean isAclChangeReingesting() {
         return false;
-    }
-
-    /**
-     * Records the ACL a store confirmed it holds on the chunks of a content.
-     *
-     * @param handshake the store's answer
-     */
-    public default void evaluateAclHandshake(GContentAclHandshakePayload handshake) {
     }
 
 }

@@ -87,6 +87,7 @@ class LastIngestedTest {
 		document.setCode("doc-1");
 		document.setModificationDate(new Date(5_000l));
 		document.setFileSize(4321l);
+		document.setAclAliases(java.util.Arrays.asList(9, 2, 9, null));
 		final GDocumentMessageFragmentPayload indexed = new GDocumentMessageFragmentPayload();
 		indexed.setDocumentReference(document);
 		indexed.setHash("ABCD");
@@ -100,5 +101,47 @@ class LastIngestedTest {
 		assertEquals(new Date(5_000l), saved.getValue().getModificationDate());
 		assertEquals(Boolean.TRUE, saved.getValue().getProcessed());
 		org.junit.jupiter.api.Assertions.assertNotNull(saved.getValue().getReceivedDate());
+		assertEquals(java.util.List.of(2, 9), saved.getValue().getAclAliases(),
+				"the ACL the chunks were written with, distinct and sorted");
+	}
+
+	@Test
+	void aDocumentIngestedWithoutAclRecordsTheEmptyAclNotAnUnknownOne() {
+		final GDocumentReference document = new GDocumentReference();
+		document.setCode("doc-1");
+		final GDocumentMessageFragmentPayload indexed = new GDocumentMessageFragmentPayload();
+		indexed.setDocumentReference(document);
+
+		evaluator.evaluateContentHandshake(GContentEmbeddingHandshakePayload.ack(indexed));
+
+		final ArgumentCaptor<ContentHandshakeData> saved = ArgumentCaptor.forClass(ContentHandshakeData.class);
+		Mockito.verify(repository).save(saved.capture());
+		assertEquals(java.util.List.of(), saved.getValue().getAclAliases());
+	}
+
+	@SuppressWarnings("unchecked")
+	private static org.springframework.beans.factory.ObjectProvider<ai.gebo.security.services.IGSecurityService> security(
+			ai.gebo.acl.ContentAccessPolicy policy) {
+		final org.springframework.beans.factory.ObjectProvider<ai.gebo.security.services.IGSecurityService> provider = Mockito
+				.mock(org.springframework.beans.factory.ObjectProvider.class);
+		if (policy != null) {
+			final ai.gebo.security.services.IGSecurityService service = Mockito
+					.mock(ai.gebo.security.services.IGSecurityService.class);
+			when(service.getPlatformContentAccessPolicy()).thenReturn(policy);
+			when(provider.getIfAvailable()).thenReturn(service);
+		}
+		return provider;
+	}
+
+	@Test
+	void anAclChangeReingestsOnlyInAclMode() {
+		evaluator.securityService = security(ai.gebo.acl.ContentAccessPolicy.ACL_BASED);
+		org.junit.jupiter.api.Assertions.assertTrue(evaluator.isAclChangeReingesting());
+
+		evaluator.securityService = security(ai.gebo.acl.ContentAccessPolicy.GROUP_BASED);
+		org.junit.jupiter.api.Assertions.assertFalse(evaluator.isAclChangeReingesting());
+
+		evaluator.securityService = security(null);
+		org.junit.jupiter.api.Assertions.assertFalse(evaluator.isAclChangeReingesting(), "no security service");
 	}
 }

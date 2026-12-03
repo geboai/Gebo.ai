@@ -23,7 +23,6 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import ai.gebo.systems.abstraction.layer.impl.repository.ContentAclStateRepository;
 import ai.gebo.systems.abstraction.layer.impl.repository.ContentHandshakeDataRepository;
 
 /**
@@ -34,7 +33,6 @@ import ai.gebo.systems.abstraction.layer.impl.repository.ContentHandshakeDataRep
  */
 class ForgetIngestedOfDataSourceTest {
 	private ContentHandshakeDataRepository repository;
-	private ContentAclStateRepository aclStates;
 	private GContentDispatchingEvaluatorImpl evaluator;
 
 	@BeforeEach
@@ -42,8 +40,6 @@ class ForgetIngestedOfDataSourceTest {
 		repository = mock(ContentHandshakeDataRepository.class);
 		evaluator = new GContentDispatchingEvaluatorImpl();
 		evaluator.chRepository = repository;
-		aclStates = mock(ContentAclStateRepository.class);
-		evaluator.aclStateRepository = aclStates;
 	}
 
 	private static boolean matches(String project, String endpoint, String contentCode) {
@@ -73,9 +69,6 @@ class ForgetIngestedOfDataSourceTest {
 				"pj-docs"))).thenReturn(3l);
 
 		assertEquals(3l, evaluator.forgetIngestedOfDataSource("pj", "pj-docs"));
-		// the ACL the stores confirmed on those contents goes with them
-		verify(aclStates).deleteByContentCodeMatching(
-				GContentDispatchingEvaluatorImpl.dataSourceContentsRegex("pj", "pj-docs"));
 	}
 
 	@Test
@@ -83,6 +76,5 @@ class ForgetIngestedOfDataSourceTest {
 		assertEquals(0l, evaluator.forgetIngestedOfDataSource(null, "pj-docs"));
 		assertEquals(0l, evaluator.forgetIngestedOfDataSource("pj", null));
 		verify(repository, never()).deleteByContentCodeMatching(anyString());
-		verify(aclStates, never()).deleteByContentCodeMatching(anyString());
 	}
 }

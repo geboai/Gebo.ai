@@ -59,16 +59,6 @@ public class GFullTextIngestionServiceImpl implements IGFullTextIngestionService
 	}
 
 	@Override
-	public long updateAclAliases(String documentCode, List<Integer> aclAliases) throws FullTextException {
-		try {
-			return indexService.updateAclAliases(documentCode, aclAliases);
-		} catch (IOException | RuntimeException e) {
-			// RuntimeException covers OpenSearchException and the refused updates
-			throw new FullTextException("Exception in updateAclAliases of " + documentCode, e);
-		}
-	}
-
-	@Override
 	public void upsert(List<FullTextChunk> chunks) throws FullTextException {
 		try {
 			indexService.bulkUpsertChunks(chunks);

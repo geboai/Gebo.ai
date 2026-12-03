@@ -10,9 +10,7 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ai.gebo.application.messaging.GStoreAclUpdaters;
 import ai.gebo.application.messaging.GStoreDisposers;
-import ai.gebo.application.messaging.model.GContentAclChangePayload;
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.SystemComponentType;
 import ai.gebo.application.messaging.model.GInternalDeletionMessagePayload;
@@ -91,6 +89,11 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 	private long batchDocumentInput = 0l, batchSentToNextStep = 0l, batchDocumentsProcessingErrors = 0l,
 			batchDocumentsProcessed = 0l, batchDiscardedInput = 0l;
 	private final WorkflowContext workflowContext;
+	/**
+	 * Whether a change of a document's ACL alone makes it ingested again (ACL mode),
+	 * decided once for the whole publication.
+	 */
+	private final boolean aclChangeReingests;
 
 	GIOCContentConsumer(EnricherMappers enrich, GJobStatus jobStatus, IGContentDispatchingEvaluator evaluator,
 			IGContentManagementSystemHandler<SystemIntegrationType, ProjectEndpointType, ContentConsumingSessionParamType> handler,
@@ -117,6 +120,11 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 		this.uniqueIds = uniqueIds;
 		this.workflowContext = new WorkflowContext(jobStatus.getKnowledgeBaseCode(), jobStatus.getProjectCode(),
 				jobStatus.getProjectEndpointReference());
+		this.aclChangeReingests = evaluator.isAclChangeReingesting();
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Job " + jobStatus.getCode() + ": an ACL change "
+					+ (aclChangeReingests ? "makes a document ingested again" : "does not make a document ingested again"));
+		}
 	}
 
 	private final GIOCModuleContentsDispatcher<SystemIntegrationType, ProjectEndpointType, ContentConsumingSessionParamType> dispatcher;
@@ -193,7 +201,11 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 							payload.setLastIngestedHash(lastIngested.getHash());
 							payload.setLastIngestedModificationDate(lastIngested.getModificationDate());
 							payload.setLastIngestedFileSize(lastIngested.getFileSize());
+							payload.setLastIngestedAclAliases(lastIngested.getAclAliases());
 						}
+						// in ACL mode the chunks must carry the document's current ACL: a change of it
+						// alone makes the chunker ingest the document again
+						payload.setAclChangeReingests(aclChangeReingests);
 						payload.setJobId(jobStatus.getCode());
 						enrichers.getContentPayloadMapper().apply(payload);
 						WorkflowMessageContext messageContext = new WorkflowMessageContext(workflowContext, payload);
@@ -204,7 +216,6 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 								this.jobStatus.getWorkflowId(), GStandardWorkflowStep.DOCUMENT_DISCOVERY.name(),
 								messageContext, dispatcher);
 						batchSentToNextStep++;
-						sendFullTextAclChange(docref, lastIngested);
 					} else {
 						batchDiscardedInput++;
 					}
@@ -256,32 +267,6 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 			}
 		}
 
-	}
-
-	/**
-	 * Sends the ACL the source reports for a content to the full-text store, to be set
-	 * in place on the content's chunks, when it is not the one the store last confirmed
-	 * (decided by the evaluator: ACL mode only). The content goes on through the
-	 * ingestion all the same; a failure here costs the ACL change, which the next
-	 * crawl sends again, never the content.
-	 */
-	private void sendFullTextAclChange(GDocumentReference docref, ContentHandshakeData lastIngested) {
-		try {
-			if (!evaluator.isFullTextAclToUpdate(docref, lastIngested, workflowContext)) {
-				return;
-			}
-			final GContentAclChangePayload change = new GContentAclChangePayload(docref.getCode(),
-					docref.getAclAliases() != null ? new ArrayList<Integer>(docref.getAclAliases())
-							: new ArrayList<Integer>(),
-					jobStatus.getCode());
-			final int sent = GStoreAclUpdaters.send(broker,
-					() -> GMessageEnvelope.newMessageFrom(this.dispatcher, change));
-			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("ACL change of " + docref.getCode() + " sent to " + sent + " store(s)");
-			}
-		} catch (Throwable th) {
-			LOGGER.error("Error sending the ACL change of " + docref.getCode() + " to the stores", th);
-		}
 	}
 
 	@Override

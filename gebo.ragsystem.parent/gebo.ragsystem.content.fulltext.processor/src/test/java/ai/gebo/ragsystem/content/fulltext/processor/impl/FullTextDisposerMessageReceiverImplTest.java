@@ -23,9 +23,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 
-import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.application.messaging.model.GContentAclChangePayload;
-import ai.gebo.application.messaging.model.GContentAclHandshakePayload;
 import ai.gebo.application.messaging.model.GInternalDeletionMessagePayload;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
@@ -48,16 +45,14 @@ import ai.gebo.ragsystem.content.fulltext.processor.config.GeboFullTextProcessor
 class FullTextDisposerMessageReceiverImplTest {
 
 	private IGFullTextIngestionService ingestion;
-	private IGMessageBroker broker;
 	private FullTextDisposerMessageReceiverImpl.FullTextDisposer disposer;
 
 	@BeforeEach
 	void setUp() {
 		ingestion = mock(IGFullTextIngestionService.class);
-		broker = mock(IGMessageBroker.class);
 		FullTextDisposerMessageReceiverImpl factory = new FullTextDisposerMessageReceiverImpl(
 				new GeboFullTextProcessorConfig());
-		disposer = factory.new FullTextDisposer(ingestion, new GContentFullTextEmitterComponent(broker));
+		disposer = factory.new FullTextDisposer(ingestion);
 	}
 
 	@SuppressWarnings({ "rawtypes", "unchecked" })
@@ -75,8 +70,7 @@ class FullTextDisposerMessageReceiverImplTest {
 		assertEquals(GStandardModulesConstraints.FULLTEXT_DISPOSE_COMPONENT, factory.getMessagingSystemId());
 		assertEquals(List.of(GDeletedProjectEndpointPayload.class.getName(),
 				GInternalDeletionMessagePayload.class.getName(), GDeletedProjectPayload.class.getName(),
-				GDeletedKnowledgeBasePayload.class.getName(), GContentAclChangePayload.class.getName()),
-				factory.getAcceptedPayloadTypes());
+				GDeletedKnowledgeBasePayload.class.getName()), factory.getAcceptedPayloadTypes());
 	}
 
 	@SuppressWarnings("unchecked")
@@ -182,62 +176,5 @@ class FullTextDisposerMessageReceiverImplTest {
 			}
 		}
 		verifyNoInteractions(ingestion);
-	}
-
-	// --- ACL changes ----------------------------------------------------------------
-
-	@SuppressWarnings({ "rawtypes", "unchecked" })
-	private GMessageEnvelope aclChangeFromTheContentHandler(List<Integer> acl) {
-		GMessageEnvelope envelope = new GMessageEnvelope();
-		envelope.setPayload(new GContentAclChangePayload("kb/project/source/a.pdf", acl, "job-1"));
-		envelope.setSourceModule("filesystem-module");
-		envelope.setSourceComponent(GStandardModulesConstraints.MODULE_IOC_DISPATCHER_COMPONENT);
-		return envelope;
-	}
-
-	@SuppressWarnings("unchecked")
-	@Test
-	void anAclChangeSetsTheChunksAclByTheCodeTheIndexerGaveThemAndIsAcknowledged() throws Exception {
-		when(ingestion.updateAclAliases(anyString(), org.mockito.ArgumentMatchers.anyList())).thenReturn(4L);
-
-		disposer.accept(aclChangeFromTheContentHandler(List.of(9, 3, 3)));
-
-		verify(ingestion).updateAclAliases(IGFullTextIngestionService.KBSOURCE + "kb/project/source/a.pdf",
-				List.of(9, 3, 3));
-		ArgumentCaptor<GMessageEnvelope<GContentAclHandshakePayload>> sent = ArgumentCaptor
-				.forClass(GMessageEnvelope.class);
-		verify(broker).accept(sent.capture());
-		GMessageEnvelope<GContentAclHandshakePayload> ack = sent.getValue();
-		assertEquals("filesystem-module", ack.getTargetModule());
-		assertEquals(GStandardModulesConstraints.MODULE_IOC_DISPATCHER_COMPONENT, ack.getTargetComponent());
-		assertEquals(GStandardModulesConstraints.FULLTEXT_MODULE, ack.getSourceModule());
-		assertEquals("kb/project/source/a.pdf", ack.getPayload().getContentCode());
-		assertEquals(GContentAclHandshakePayload.FULLTEXT_STORE, ack.getPayload().getStore());
-		assertEquals(List.of(3, 9), ack.getPayload().getAclAliases());
-		assertEquals(4L, ack.getPayload().getChunksChanged());
-	}
-
-	@Test
-	void aFailedAclChangeIsNotAcknowledgedSoTheNextCrawlSendsItAgain() throws Exception {
-		when(ingestion.updateAclAliases(anyString(), org.mockito.ArgumentMatchers.anyList()))
-				.thenThrow(new FullTextException("down", null));
-
-		// logged, not rethrown
-		disposer.accept(aclChangeFromTheContentHandler(List.of(3)));
-
-		verifyNoInteractions(broker);
-	}
-
-	@SuppressWarnings("rawtypes")
-	@Test
-	void withoutTheFullTextIndexAnAclChangeChangesNothing() {
-		FullTextDisposerMessageReceiverImpl factory = new FullTextDisposerMessageReceiverImpl(
-				new GeboFullTextProcessorConfig());
-		factory.beanFactory = new DefaultListableBeanFactory();
-		GMessageEnvelope envelope = aclChangeFromTheContentHandler(List.of(3));
-
-		factory.create().accept(envelope);
-
-		verifyNoInteractions(broker);
 	}
 }

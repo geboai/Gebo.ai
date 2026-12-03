@@ -10,8 +10,7 @@
 package ai.gebo.architecture.opensearch.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -87,8 +86,8 @@ class FullTextAclOnARealIndexTest {
 		}
 		OpenSearchIndexBootstrapConfig.ensureKbChunksIndex(client, INDEX);
 		service = new OpenSearchFullTextChunkIndexService(client);
-		service.bulkUpsertChunks(List.of(chunk(DOC_A, "a1", List.of(7, 3)), chunk(DOC_A, "a2", List.of(3, 7)),
-				chunk(DOC_B, "b1", List.of(3, 7))));
+		service.bulkUpsertChunks(List.of(chunk(DOC_A, "a1", List.of(7, 3)), chunk(DOC_A, "a2", List.of(3, 9)),
+				chunk(DOC_B, "b1", List.of(3))));
 		client.indices().refresh(r -> r.index(INDEX));
 	}
 
@@ -127,47 +126,22 @@ class FullTextAclOnARealIndexTest {
 		return response.hits().hits().stream().map(Hit::id).sorted().toList();
 	}
 
-	@Test
-	void theIndexMapsTheAclAsLongAndTheIndexerWritesItSorted() throws Exception {
-		assertEquals(List.of(3, 7), sources().get("a1").get("acl_aliases"));
-		assertEquals(List.of("a1", "a2", "b1"), visibleTo(7));
-	}
-
 	@SuppressWarnings("rawtypes")
 	@Test
-	void anAclChangeReachesOnlyTheChunksOfItsDocumentInBothPlaces() throws Exception {
-		assertEquals(2L, service.updateAclAliases(DOC_A, List.of(12, 5, 12)));
-
+	void theAclIsAListOfNumbersAndTheFilterMatchesAnyOfThem() throws Exception {
 		Map<String, Map> sources = sources();
-		for (String id : List.of("a1", "a2")) {
-			assertEquals(List.of(5, 12), sources.get(id).get("acl_aliases"));
-			assertEquals(List.of(5, 12), ((Map) sources.get(id).get("meta")).get(DocumentMetaInfos.GEBO_ACL_ALIASES));
-		}
-		assertEquals(List.of(3, 7), sources.get("b1").get("acl_aliases"));
-		assertEquals(List.of("a1", "a2"), visibleTo(12));
-		assertEquals(List.of("b1"), visibleTo(7));
+		assertEquals(List.of(7, 3), sources.get("a1").get("acl_aliases"));
+		assertEquals(List.of(7, 3),
+				((Map) sources.get("a1").get("meta")).get(DocumentMetaInfos.GEBO_ACL_ALIASES));
+		assertEquals(List.of("a1", "a2", "b1"), visibleTo(3));
+		assertEquals(List.of("a2"), visibleTo(9));
+		assertEquals(List.of(), visibleTo(12));
 	}
 
 	@Test
-	void theSameAclAgainChangesNothing() throws Exception {
-		assertEquals(0L, service.updateAclAliases(DOC_A, List.of(7, 3)));
-	}
-
-	@SuppressWarnings("rawtypes")
-	@Test
-	void noAclRemovesItFromBothPlaces() throws Exception {
-		assertEquals(2L, service.updateAclAliases(DOC_A, List.of()));
-
-		Map<String, Map> sources = sources();
-		assertNull(sources.get("a1").get("acl_aliases"));
-		assertFalse(((Map) sources.get("a1").get("meta")).containsKey(DocumentMetaInfos.GEBO_ACL_ALIASES));
-		assertEquals(List.of("b1"), visibleTo(3));
-		assertEquals(0L, service.updateAclAliases(DOC_A, null));
-	}
-
-	@Test
-	void aDocumentWithoutChunksIsNoError() throws Exception {
-		assertEquals(0L, service.updateAclAliases("kbsource:kb/p/s/none.pdf", List.of(1)));
+	void theIndexMapsTheAclAsLong() throws Exception {
+		assertTrue(client.indices().getMapping(g -> g.index(INDEX)).result().get(INDEX).mappings().properties()
+				.get(OpenSearchIndexBootstrapConfig.ACL_ALIASES_FIELD).isLong());
 	}
 
 	@Test
