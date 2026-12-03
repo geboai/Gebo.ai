@@ -25,6 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -79,13 +80,22 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 	@Autowired
 	ContentAclStateRepository aclStateRepository;
 
-	/** Tells whether the platform is in ACL mode; absent, it is not. */
-	@Autowired(required = false)
-	IGSecurityService securityService;
+	/**
+	 * Tells whether the platform is in ACL mode; absent, it is not. Resolved when a
+	 * crawl asks, not at start: like the step enablers below, it must not make this
+	 * bean wait for others.
+	 */
+	@Autowired
+	ObjectProvider<IGSecurityService> securityService;
 
-	/** Tells whether full-text indexing is enabled for a crawl's contents. */
-	@Autowired(required = false)
-	IWorkflowStepEnabledHandlerRepositoryPattern stepEnablers;
+	/**
+	 * Tells whether full-text indexing is enabled for a crawl's contents. Resolved when
+	 * a crawl asks, not at start: the step enablers reach, through the search and tool
+	 * services, the content handlers' consuming services, which need this evaluator.
+	 * Injected directly, they made a cycle that stopped the application from starting.
+	 */
+	@Autowired
+	ObjectProvider<IWorkflowStepEnabledHandlerRepositoryPattern> stepEnablers;
 
 	// Service for estimating token counts in documents.
 	JTokkitTokenCountEstimator tokenCountEstimator = new JTokkitTokenCountEstimator();
@@ -197,8 +207,8 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 
 	/** Whether the platform filters contents by their ACL. */
 	boolean isAclMode() {
-		return securityService != null
-				&& securityService.getPlatformContentAccessPolicy() == ContentAccessPolicy.ACL_BASED;
+		final IGSecurityService security = securityService != null ? securityService.getIfAvailable() : null;
+		return security != null && security.getPlatformContentAccessPolicy() == ContentAccessPolicy.ACL_BASED;
 	}
 
 	/**
@@ -206,10 +216,13 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 	 * the workflow router asks it before forwarding a content to the full-text indexer.
 	 */
 	boolean isFullTextIndexingEnabled(WorkflowContext context) {
-		if (stepEnablers == null) {
+		final IWorkflowStepEnabledHandlerRepositoryPattern enablers = stepEnablers != null
+				? stepEnablers.getIfAvailable()
+				: null;
+		if (enablers == null) {
 			return false;
 		}
-		final IWorkflowStepEnabledHandler handler = stepEnablers.findByWorkflowsTypeAndWorkflowIdAndWorkflowStepId(
+		final IWorkflowStepEnabledHandler handler = enablers.findByWorkflowsTypeAndWorkflowIdAndWorkflowStepId(
 				GWorkflowType.STANDARD, GStandardWorkflow.INGESTION.name(),
 				GStandardWorkflowStep.FULLTEXT_INDEXING.name());
 		return handler != null && handler.isEnabled(GStandardWorkflow.INGESTION.name(),

@@ -28,6 +28,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.ObjectProvider;
 
 import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.application.messaging.model.GContentAclHandshakePayload;
@@ -74,8 +75,16 @@ class FullTextAclToUpdateTest {
 				.thenReturn(fullTextStep);
 		evaluator = new GContentDispatchingEvaluatorImpl();
 		evaluator.aclStateRepository = aclStates;
-		evaluator.securityService = security;
-		evaluator.stepEnablers = stepEnablers;
+		evaluator.securityService = providerOf(security);
+		evaluator.stepEnablers = providerOf(stepEnablers);
+	}
+
+	/** A provider as Spring injects it: resolved at call time, empty when absent. */
+	@SuppressWarnings("unchecked")
+	private static <T> ObjectProvider<T> providerOf(T bean) {
+		ObjectProvider<T> provider = mock(ObjectProvider.class);
+		when(provider.getIfAvailable()).thenReturn(bean);
+		return provider;
 	}
 
 	private static GDocumentReference document(List<Integer> acl) {
@@ -136,7 +145,7 @@ class FullTextAclToUpdateTest {
 
 	@Test
 	void withoutASecurityServiceNothingIsUpdated() {
-		evaluator.securityService = null;
+		evaluator.securityService = providerOf(null);
 
 		assertFalse(evaluator.isFullTextAclToUpdate(document(List.of(3)), new ContentHandshakeData(), context));
 	}
@@ -147,7 +156,7 @@ class FullTextAclToUpdateTest {
 		when(fullTextStep.isEnabled(any(), any(), eq(context))).thenReturn(false);
 
 		assertFalse(evaluator.isFullTextAclToUpdate(document(List.of(3)), new ContentHandshakeData(), context));
-		evaluator.stepEnablers = null;
+		evaluator.stepEnablers = providerOf(null);
 		assertFalse(evaluator.isFullTextAclToUpdate(document(List.of(3)), new ContentHandshakeData(), context));
 	}
 
