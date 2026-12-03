@@ -312,6 +312,25 @@ a restart or an image update. A model is looked for only in the folder of its ki
 used by two kinds is downloaded in both, and a copy jinfer would find in the machine's shared
 Hugging Face cache (`~/.cache/huggingface`) is not used: it is downloaded again into the area.
 
+Besides the models of the bundled catalog, an editor downloads from a repository chosen in the
+**Choose a model on Hugging Face** window: a table of the Hugging Face repositories jinfer runs as the
+editor's kind, the most downloaded of the last 30 days first, 30 per page, with their architecture,
+parameters, context length, declared task, downloads, likes, last change, licence and access (open,
+gated, private). Hugging Face cannot be searched by GGUF architecture, so the node runs one search
+of the GGUF repositories per task of the kind (text generation and image-text-to-text for chat,
+feature extraction and sentence similarity for embedding, text ranking, text to speech, automatic
+speech recognition) and one per architecture a jinfer port loads as the kind, and keeps a
+repository only when the architecture of its GGUF header is one of the kind's. A repository that
+declares another task is left out; one that declares no task at all is listed, marked **Kind not
+declared**: its architecture fits, but it may be another kind of model (the check after the
+download, below, moves it). A name typed in the window searches Hugging Face again. Hugging Face has
+no task for decision models: the decision editor offers its catalog models only. The last row of
+the window takes an exact repository (`owner/name`, optionally `@revision`) the search does not
+show, such as a private one. Each search is kept by the node for one hour, so paging and reopening
+an editor do not ask Hugging Face again. When Hugging Face cannot be reached (or the node runs
+`offline`), the window says so and the catalog models and the files already downloaded remain
+available in the models folder.
+
 A model editor downloads into the folder of its own kind. Once downloaded, the node reads the
 model's GGUF header, the way jinfer does when loading it: when the header proves the model is of
 another kind (a chat model downloaded from the embedding editor, say), the model and its companions
@@ -320,7 +339,7 @@ kind (a companion file, a header leaving several kinds open) leaves the files wh
 
 No Hugging Face account is needed for public repositories. Each editor can choose an optional
 Hugging Face access token (a TOKEN secret of the `huggingface` context; a secret of another context
-is refused, so a key kept for another provider is never sent to Hugging Face): it is needed only to list
+is refused, so a key kept for another provider is never sent to Hugging Face): it is needed only to search for private repositories, to list
 and download gated or private repositories (their licence accepted on Hugging Face first), and it
 raises the hub's download rate limits. The token goes to Hugging Face only, never to the storage the
 hub redirects downloads to. The startup downloads of a saved configuration use its token.

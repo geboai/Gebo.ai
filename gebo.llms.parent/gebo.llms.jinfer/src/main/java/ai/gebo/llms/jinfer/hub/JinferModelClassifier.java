@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.ServiceConfigurationError;
 import java.util.ServiceLoader;
 import java.util.Set;
+import java.util.TreeSet;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -145,6 +146,23 @@ public class JinferModelClassifier {
 		}
 		return new Classification(architecture, possible, null,
 				"the header leaves " + possible + " open");
+	}
+
+	/**
+	 * The GGUF architectures ({@code general.architecture}) jinfer loads as a kind: those of every
+	 * port implementing that kind's load, in their alphabetical order.
+	 */
+	public Set<String> architecturesOf(JinferModelKind kind) {
+		final Set<String> architectures = new TreeSet<>();
+		for (ModelProvider provider : providers) {
+			if (kindsOf(provider).contains(kind)) {
+				architectures.addAll(provider.architectures());
+			}
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("jinfer " + kind + " architectures: " + architectures);
+		}
+		return architectures;
 	}
 
 	/** The kinds a port loads: the load methods it implements rather than inherits. */

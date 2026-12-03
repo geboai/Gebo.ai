@@ -1,0 +1,124 @@
+<!--
+ This Source Code is subject to the terms of the
+ Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ and https://mozilla.org/MPL/2.0/.
+ Copyright (c) 2025+ Gebo.ai
+-->
+<p-dialog id="JinferHubSearchDialog" gebo-ai-label header="Choose a model on Hugging Face" [visible]="visible"
+  (visibleChange)="visible = $event; visibleChange.emit($event)" (onShow)="onShow()" [modal]="true"
+  [maximizable]="true" [style]="{ width: '90vw' }" [closable]="true">
+  <div class="grid">
+    <div class="col-12">
+      <gebo-ai-notifications [messages]="messages"></gebo-ai-notifications>
+    </div>
+
+    @if (!searchable) {
+      <div class="col-12">
+        <p-message severity="info" styleClass="w-full">
+          <span id="JinferHubNotSearchable" gebo-ai-text>Hugging Face has no task for this kind of model: choose a model of the catalog in the models folder, or type an exact repository below.</span>
+        </p-message>
+      </div>
+    } @else {
+      @if (!reachable) {
+        <div class="col-12">
+          <p-message severity="warn" styleClass="w-full">
+            <span id="JinferHubUnreachable" gebo-ai-text>Hugging Face cannot be searched now: the catalog models and the files already downloaded are in the models folder.</span>
+            @if (note) { <div class="gebo-status-meta">{{ note }}</div> }
+          </p-message>
+        </div>
+      }
+      <div class="col-12 md:col-6">
+        <gebo-ai-field id="JinferHubFilter" label="Name" help="Part of the repository name, such as qwen3 or kokoro: Hugging Face is searched again with it.">
+          <input pInputText id="JinferHubFilter" [(ngModel)]="filter" [ngModelOptions]="{standalone: true}"
+            (ngModelChange)="onFilterChanged($event)" placeholder="Filter by name" class="w-full" gebo-ai-field-element />
+        </gebo-ai-field>
+      </div>
+      <div class="col-12 md:col-6 flex align-items-center gebo-status-meta">
+        <span id="JinferHubOrder" gebo-ai-text>The repositories jinfer can run as this kind of model, the most downloaded of the last 30 days first.</span>
+      </div>
+      <div class="col-12">
+        <p-table [value]="models" [lazy]="true" [lazyLoadOnInit]="false" (onLazyLoad)="onLazyLoad($event)"
+          [paginator]="true" [first]="first" [rows]="pageSize" [totalRecords]="totalRecords" [loading]="loading"
+          [tableStyle]="{ 'min-width': '70rem' }" size="small" [scrollable]="true" scrollHeight="55vh">
+          <ng-template pTemplate="header">
+            <tr>
+              <th id="JinferHubRepositoryHeader" gebo-ai-text>Repository</th>
+              <th id="JinferHubArchitectureHeader" gebo-ai-text>Architecture</th>
+              <th id="JinferHubParametersHeader" gebo-ai-text>Parameters</th>
+              <th id="JinferHubContextHeader" gebo-ai-text>Context</th>
+              <th id="JinferHubTaskHeader" gebo-ai-text>Task</th>
+              <th id="JinferHubDownloadsHeader" gebo-ai-text>Downloads</th>
+              <th id="JinferHubLikesHeader" gebo-ai-text>Likes</th>
+              <th id="JinferHubUpdatedHeader" gebo-ai-text>Updated</th>
+              <th id="JinferHubLicenseHeader" gebo-ai-text>Licence</th>
+              <th id="JinferHubAccessHeader" gebo-ai-text>Access</th>
+              <th></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-model>
+            <tr>
+              <td>
+                <a [href]="hubUrl(model.repository)" target="_blank" rel="noopener">{{ model.repository }}</a>
+                @if (model.inCatalog) {
+                  <p-tag severity="info" styleClass="ml-1"><span id="JinferHubInCatalog" gebo-ai-text>Catalog</span></p-tag>
+                }
+              </td>
+              <td>{{ model.architecture }}</td>
+              <td>{{ formatParameters(model.parameters) }}</td>
+              <td>{{ model.contextLength | number }}</td>
+              <td>
+                @if (model.kindDeclared) {
+                  {{ model.task }}
+                } @else {
+                  <p-tag severity="warn"><span id="JinferHubKindNotDeclared" gebo-ai-text>Kind not declared</span></p-tag>
+                }
+              </td>
+              <td>{{ model.downloads | number }}</td>
+              <td>{{ model.likes | number }}</td>
+              <td>{{ model.lastModified | date: 'yyyy-MM-dd' }}</td>
+              <td>{{ model.license }}</td>
+              <td>
+                @if (model.privateRepository) {
+                  <p-tag severity="secondary"><i class="pi pi-eye-slash mr-1"></i><span id="JinferHubPrivate" gebo-ai-text>Private</span></p-tag>
+                } @else if (model.gated) {
+                  <p-tag severity="warn"><i class="pi pi-lock mr-1"></i><span id="JinferHubGated" gebo-ai-text>Gated</span></p-tag>
+                } @else {
+                  <p-tag severity="success"><span id="JinferHubOpen" gebo-ai-text>Open</span></p-tag>
+                }
+              </td>
+              <td class="text-right">
+                <p-button id="JinferHubChooseBtn" gebo-ai-label icon="pi pi-list" label="List files" size="small"
+                  [outlined]="true" (onClick)="choose(model.repository)"></p-button>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="11">
+                @if (!loading && reachable) {
+                  <span id="JinferHubEmpty" class="gebo-status-meta" gebo-ai-text>No repository jinfer can run as this kind of model matches the name.</span>
+                }
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="col-12 gebo-status-meta">
+        <span id="JinferHubNotDeclaredHint" gebo-ai-text>A repository marked "Kind not declared" names no task: its architecture fits, but it may be another kind of model. After the download the node checks the file and moves a model of another kind to its own folder.</span>
+      </div>
+    }
+
+    <div class="col-12 md:col-9">
+      <gebo-ai-field id="JinferHubRepository" label="Other repository" help="An exact Hugging Face repository as owner/name, optionally owner/name@revision, such as a private repository or one the search does not show; hf.co/ and modelscope.cn/ prefixes are accepted.">
+        <input pInputText id="JinferHubRepository" [(ngModel)]="repository" [ngModelOptions]="{standalone: true}"
+          placeholder="owner/name" class="w-full" gebo-ai-field-element (keydown.enter)="choose(repository)" />
+      </gebo-ai-field>
+    </div>
+    <div class="col-12 md:col-3 flex align-items-center">
+      <p-button id="JinferHubRepositoryBtn" gebo-ai-label icon="pi pi-list" label="List files" [outlined]="true"
+        [disabled]="!repository.trim()" (onClick)="choose(repository)"></p-button>
+    </div>
+  </div>
+</p-dialog>

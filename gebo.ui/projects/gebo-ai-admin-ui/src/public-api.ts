@@ -94,6 +94,7 @@ export * from "./lib/admin-ui/entity-editors/gebo-ai-models-admin/gebo-ai-jinfer
 export * from "./lib/admin-ui/entity-editors/gebo-ai-models-admin/gebo-ai-jinfer-models-folder.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-models-admin/gebo-ai-jinfer-companions.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-models-admin/gebo-ai-jinfer-experts-warning.component";
+export * from "./lib/admin-ui/entity-editors/gebo-ai-models-admin/gebo-ai-jinfer-hub-search.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-models-admin/gebo-ai-jinfer-bytes";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-models-admin/gebo-ai-generic-openai-api-decision-model-admin.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-chat-profile-admin/gebo-ai-chat-profile-admin.component";
