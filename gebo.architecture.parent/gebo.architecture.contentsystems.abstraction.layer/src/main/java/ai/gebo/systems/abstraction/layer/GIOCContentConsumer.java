@@ -10,7 +10,9 @@ import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ai.gebo.application.messaging.GStoreAclUpdaters;
 import ai.gebo.application.messaging.GStoreDisposers;
+import ai.gebo.application.messaging.model.GContentAclChangePayload;
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.SystemComponentType;
 import ai.gebo.application.messaging.model.GInternalDeletionMessagePayload;
@@ -202,6 +204,7 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 								this.jobStatus.getWorkflowId(), GStandardWorkflowStep.DOCUMENT_DISCOVERY.name(),
 								messageContext, dispatcher);
 						batchSentToNextStep++;
+						sendFullTextAclChange(docref, lastIngested);
 					} else {
 						batchDiscardedInput++;
 					}
@@ -253,6 +256,32 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 			}
 		}
 
+	}
+
+	/**
+	 * Sends the ACL the source reports for a content to the full-text store, to be set
+	 * in place on the content's chunks, when it is not the one the store last confirmed
+	 * (decided by the evaluator: ACL mode only). The content goes on through the
+	 * ingestion all the same; a failure here costs the ACL change, which the next
+	 * crawl sends again, never the content.
+	 */
+	private void sendFullTextAclChange(GDocumentReference docref, ContentHandshakeData lastIngested) {
+		try {
+			if (!evaluator.isFullTextAclToUpdate(docref, lastIngested, workflowContext)) {
+				return;
+			}
+			final GContentAclChangePayload change = new GContentAclChangePayload(docref.getCode(),
+					docref.getAclAliases() != null ? new ArrayList<Integer>(docref.getAclAliases())
+							: new ArrayList<Integer>(),
+					jobStatus.getCode());
+			final int sent = GStoreAclUpdaters.send(broker,
+					() -> GMessageEnvelope.newMessageFrom(this.dispatcher, change));
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("ACL change of " + docref.getCode() + " sent to " + sent + " store(s)");
+			}
+		} catch (Throwable th) {
+			LOGGER.error("Error sending the ACL change of " + docref.getCode() + " to the stores", th);
+		}
 	}
 
 	@Override

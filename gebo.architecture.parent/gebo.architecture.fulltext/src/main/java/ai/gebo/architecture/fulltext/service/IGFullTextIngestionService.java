@@ -43,4 +43,21 @@ public interface IGFullTextIngestionService {
 	 */
 	public long deleteByProjectEndpoint(String projectCode, String endpointCode) throws FullTextException;
 
+	/**
+	 * Sets the ACL aliases of every indexed chunk of a document, in place: nothing is
+	 * re-chunked or re-indexed, the text is not read. An empty or null list removes
+	 * the ACL from the chunks, which is what indexing a document without ACL writes.
+	 * A document with no chunk in the index is no error: nothing is changed.
+	 *
+	 * @param documentCode the code of the document as indexed ({@link #KBSOURCE}
+	 *                     followed by the code of its document reference), the code
+	 *                     {@link #deleteDocuments} takes
+	 * @param aclAliases   the ACL aliases the chunks must carry
+	 * @return how many chunks were changed (chunks already carrying the ACL are not
+	 *         counted)
+	 */
+	public default long updateAclAliases(String documentCode, List<Integer> aclAliases) throws FullTextException {
+		throw new FullTextException(getClass().getName() + " cannot change the ACL of indexed chunks");
+	}
+
 }

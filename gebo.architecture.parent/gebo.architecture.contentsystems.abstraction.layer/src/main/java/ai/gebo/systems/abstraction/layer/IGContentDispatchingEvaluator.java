@@ -15,6 +15,8 @@ package ai.gebo.systems.abstraction.layer;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import ai.gebo.application.messaging.model.GContentAclHandshakePayload;
+import ai.gebo.application.messaging.workflow.model.WorkflowContext;
 import ai.gebo.core.messages.GAbstractContentMessageFragmentPayload;
 import ai.gebo.core.messages.GContentEmbeddingHandshakePayload;
 import ai.gebo.systems.abstraction.layer.model.ContentHandshakeData;
@@ -106,5 +108,31 @@ public interface IGContentDispatchingEvaluator {
      * @return the number of acknowledgements forgotten
      */
     public long forgetIngestedOfDataSource(String projectCode, String endpointCode);
+
+    /**
+     * Whether the full-text chunks of a content must be given the ACL its source
+     * reports now, in place (see {@code GStoreAclUpdaters}): only in ACL mode, only
+     * where full-text indexing is enabled for the content, and only when the ACL the
+     * full-text store last confirmed differs from the reported one, or was never
+     * confirmed for a content already ingested. A content never ingested gets its
+     * ACL when it is indexed.
+     *
+     * @param docref       the content as its source reports it at this crawl
+     * @param lastIngested its last ingestion acknowledgement, null if never ingested
+     * @param context      the workflow context of the crawl
+     * @return true when the ACL change must be sent
+     */
+    public default boolean isFullTextAclToUpdate(GDocumentReference docref, ContentHandshakeData lastIngested,
+            WorkflowContext context) {
+        return false;
+    }
+
+    /**
+     * Records the ACL a store confirmed it holds on the chunks of a content.
+     *
+     * @param handshake the store's answer
+     */
+    public default void evaluateAclHandshake(GContentAclHandshakePayload handshake) {
+    }
 
 }

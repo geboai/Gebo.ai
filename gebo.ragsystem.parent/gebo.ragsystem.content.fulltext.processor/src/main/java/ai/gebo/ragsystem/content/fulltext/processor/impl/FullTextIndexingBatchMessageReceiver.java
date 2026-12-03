@@ -82,6 +82,9 @@ public class FullTextIndexingBatchMessageReceiver implements IGBatchMessagesRece
 						} else
 							chunkResponse = null;
 					}
+					// the chunks carry the document's ACL now: the content handler records it,
+					// and sends an ACL change only when the source reports another one
+					FullTextAclAcknowledgements.afterIndexing(emitter, docref, singleMsg);
 				} catch (Throwable th) {
 					LOGGER.error("Exception in acceptMessages(..)", th);
 					status.setBatchDocumentsProcessingErrors(1);

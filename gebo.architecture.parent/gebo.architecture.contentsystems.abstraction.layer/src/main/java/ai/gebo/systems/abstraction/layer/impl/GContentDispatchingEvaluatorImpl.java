@@ -28,6 +28,14 @@ import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.acl.ContentAccessPolicy;
+import ai.gebo.application.messaging.model.GContentAclHandshakePayload;
+import ai.gebo.application.messaging.workflow.GStandardWorkflow;
+import ai.gebo.application.messaging.workflow.GStandardWorkflowStep;
+import ai.gebo.application.messaging.workflow.GWorkflowType;
+import ai.gebo.application.messaging.workflow.IWorkflowStepEnabledHandler;
+import ai.gebo.application.messaging.workflow.IWorkflowStepEnabledHandlerRepositoryPattern;
+import ai.gebo.application.messaging.workflow.model.WorkflowContext;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.documents.access.StreamingPurpose;
 import ai.gebo.core.messages.GAbstractContentMessageFragmentPayload;
@@ -42,7 +50,10 @@ import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler.IngestionHan
 import ai.gebo.system.ingestion.IGDocumentsHashingService;
 import ai.gebo.systems.abstraction.layer.IGContentDispatchingEvaluator;
 import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
+import ai.gebo.security.services.IGSecurityService;
+import ai.gebo.systems.abstraction.layer.impl.repository.ContentAclStateRepository;
 import ai.gebo.systems.abstraction.layer.impl.repository.ContentHandshakeDataRepository;
+import ai.gebo.systems.abstraction.layer.model.ContentAclState;
 import ai.gebo.systems.abstraction.layer.model.ContentHandshakeData;
 
 /**
@@ -63,6 +74,18 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 
 	@Autowired
 	IGDocumentsHashingService hashingService;
+
+	/** The ACL the stores confirmed on the chunks of each content. */
+	@Autowired
+	ContentAclStateRepository aclStateRepository;
+
+	/** Tells whether the platform is in ACL mode; absent, it is not. */
+	@Autowired(required = false)
+	IGSecurityService securityService;
+
+	/** Tells whether full-text indexing is enabled for a crawl's contents. */
+	@Autowired(required = false)
+	IWorkflowStepEnabledHandlerRepositoryPattern stepEnablers;
 
 	// Service for estimating token counts in documents.
 	JTokkitTokenCountEstimator tokenCountEstimator = new JTokkitTokenCountEstimator();
@@ -99,6 +122,8 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 					+ " content(s) whose stores were erased");
 		}
 		chRepository.deleteByContentCodeIn(new java.util.ArrayList<String>(contentCodes));
+		// their chunks are gone from the stores: no ACL is held on them any more
+		aclStateRepository.deleteByContentCodeIn(contentCodes);
 	}
 
 	@Override
@@ -114,6 +139,10 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 					+ " of project " + projectCode + " (content codes matching " + regex + ")");
 		}
 		final long forgotten = chRepository.deleteByContentCodeMatching(regex);
+		final long aclStatesForgotten = aclStateRepository.deleteByContentCodeMatching(regex);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Forgotten " + aclStatesForgotten + " confirmed chunk ACL(s) of the data source " + endpointCode);
+		}
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Forgotten " + forgotten + " ingestion acknowledgement(s) of the data source " + endpointCode);
 		}
@@ -154,6 +183,96 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 			.comparing(ContentHandshakeData::getReceivedDate, Comparator.nullsFirst(Comparator.naturalOrder()))
 			.thenComparing(ContentHandshakeData::getModificationDate,
 					Comparator.nullsFirst(Comparator.naturalOrder()));
+
+	/**
+	 * The ACL as the stores hold it on the chunks: distinct, sorted, without nulls;
+	 * empty for none (null and empty are the same: no ACL on the chunks).
+	 */
+	static List<Integer> normalizedAcl(List<Integer> aclAliases) {
+		if (aclAliases == null) {
+			return List.of();
+		}
+		return aclAliases.stream().filter(java.util.Objects::nonNull).distinct().sorted().toList();
+	}
+
+	/** Whether the platform filters contents by their ACL. */
+	boolean isAclMode() {
+		return securityService != null
+				&& securityService.getPlatformContentAccessPolicy() == ContentAccessPolicy.ACL_BASED;
+	}
+
+	/**
+	 * Whether full-text indexing is enabled for the contents of this context, asked as
+	 * the workflow router asks it before forwarding a content to the full-text indexer.
+	 */
+	boolean isFullTextIndexingEnabled(WorkflowContext context) {
+		if (stepEnablers == null) {
+			return false;
+		}
+		final IWorkflowStepEnabledHandler handler = stepEnablers.findByWorkflowsTypeAndWorkflowIdAndWorkflowStepId(
+				GWorkflowType.STANDARD, GStandardWorkflow.INGESTION.name(),
+				GStandardWorkflowStep.FULLTEXT_INDEXING.name());
+		return handler != null && handler.isEnabled(GStandardWorkflow.INGESTION.name(),
+				GStandardWorkflowStep.FULLTEXT_INDEXING.name(), context);
+	}
+
+	@Override
+	public boolean isFullTextAclToUpdate(GDocumentReference docref, ContentHandshakeData lastIngested,
+			WorkflowContext context) {
+		if (docref == null || docref.getCode() == null || !isAclMode() || !isFullTextIndexingEnabled(context)) {
+			return false;
+		}
+		final List<Integer> reported = normalizedAcl(docref.getAclAliases());
+		final ContentAclState state = aclStateRepository.findById(docref.getCode()).orElse(null);
+		final List<Integer> confirmed = state != null ? state.getFullTextAclAliases() : null;
+		final boolean toUpdate;
+		if (confirmed == null) {
+			// never confirmed: its chunks carry the ACL of their indexing, unknown here
+			// (indexed before the ACL was recorded). A content never ingested gets its
+			// ACL when it is indexed, and the indexer confirms it then.
+			toUpdate = lastIngested != null;
+		} else {
+			toUpdate = !normalizedAcl(confirmed).equals(reported);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Full-text ACL of " + docref.getCode() + ": "
+					+ (confirmed == null ? (lastIngested != null ? "never confirmed" : "never ingested")
+							: (toUpdate ? "changed at its source" : "unchanged"))
+					+ (toUpdate ? ", to be updated" : ""));
+		}
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("Full-text ACL of " + docref.getCode() + " confirmed:" + confirmed + " reported:" + reported);
+		}
+		return toUpdate;
+	}
+
+	@Override
+	public void evaluateAclHandshake(GContentAclHandshakePayload handshake) {
+		if (handshake == null || handshake.getContentCode() == null) {
+			LOGGER.warn("Chunk ACL acknowledgement without a content code, ignored");
+			return;
+		}
+		if (!GContentAclHandshakePayload.FULLTEXT_STORE.equals(handshake.getStore())) {
+			LOGGER.warn("Chunk ACL acknowledgement of " + handshake.getContentCode() + " from an unknown store "
+					+ handshake.getStore() + ", ignored");
+			return;
+		}
+		final ContentAclState state = aclStateRepository.findById(handshake.getContentCode()).orElseGet(() -> {
+			final ContentAclState created = new ContentAclState();
+			created.setContentCode(handshake.getContentCode());
+			return created;
+		});
+		state.setFullTextAclAliases(normalizedAcl(handshake.getAclAliases()));
+		state.setFullTextConfirmedDate(new Date());
+		aclStateRepository.save(state);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Full-text ACL of " + handshake.getContentCode() + " confirmed ("
+					+ handshake.getChunksChanged() + " chunk(s) changed)");
+		}
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("Full-text ACL of " + handshake.getContentCode() + " is " + state.getFullTextAclAliases());
+		}
+	}
 
 	@Override
 	public ContentHandshakeData lastIngested(String contentCode) {

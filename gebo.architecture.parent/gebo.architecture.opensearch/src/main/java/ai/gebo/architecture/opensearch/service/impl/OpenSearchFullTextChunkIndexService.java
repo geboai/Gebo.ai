@@ -10,6 +10,9 @@ import org.opensearch.client.opensearch.core.BulkRequest;
 import org.opensearch.client.opensearch.core.BulkResponse;
 import org.opensearch.client.opensearch.core.DeleteByQueryRequest;
 import org.opensearch.client.opensearch.core.DeleteByQueryResponse;
+import org.opensearch.client.opensearch.core.UpdateByQueryRequest;
+import org.opensearch.client.opensearch.core.UpdateByQueryResponse;
+import org.opensearch.client.json.JsonData;
 import org.opensearch.client.opensearch.core.bulk.BulkOperation;
 import org.opensearch.client.opensearch.core.bulk.BulkResponseItem;
 import org.slf4j.Logger;
@@ -159,7 +162,11 @@ public class OpenSearchFullTextChunkIndexService {
 			String mapEntryCode) {
 		if (m.containsKey(mapEntryCode) && m.get(mapEntryCode) instanceof List list && !list.isEmpty()
 				&& list.get(0) instanceof Number) {
-			doc.put(fieldName, list);
+			// distinct and sorted, as updateAclAliases writes it, so that an update with
+			// the same ACL finds it equal and leaves the chunk as it is
+			final List<Integer> acl = ((List<Object>) list).stream().filter(Number.class::isInstance)
+					.map(x -> ((Number) x).intValue()).distinct().sorted().toList();
+			doc.put(fieldName, acl);
 		}
 
 	}
@@ -247,6 +254,69 @@ public class OpenSearchFullTextChunkIndexService {
 				.filter(f -> f.term(t -> t.field("project_code").value(FieldValue.of(projectCode))))
 				.filter(f -> f.wildcard(w -> w.field("content_code").value(pattern))))),
 				"data source " + projectCode + "/" + endpointCode);
+	}
+
+	/**
+	 * The script that sets the ACL of a chunk in its two places: the top-level
+	 * {@code acl_aliases} the searches filter on, and the copy in {@code meta}, which
+	 * the read-back prefers (see {@code OpenSearchFullTextChunkSearchService.fromSource}).
+	 * An empty list removes both, as an indexing without ACL leaves them. A chunk
+	 * that already carries the ACL is left as it is ({@code noop}).
+	 */
+	static final String SET_ACL_SCRIPT = String.join("\n", //
+			"List acl = params.acl;", //
+			"boolean none = acl == null || acl.isEmpty();", //
+			"def current = ctx._source.acl_aliases;", //
+			"if (none ? current == null : acl.equals(current)) { ctx.op = 'noop'; return; }", //
+			"if (none) {", //
+			"  ctx._source.remove('acl_aliases');", //
+			"  if (ctx._source.meta != null) { ctx._source.meta.remove('" + DocumentMetaInfos.GEBO_ACL_ALIASES + "'); }", //
+			"} else {", //
+			"  ctx._source.acl_aliases = acl;", //
+			"  if (ctx._source.meta == null) { ctx._source.meta = new HashMap(); }", //
+			"  ctx._source.meta['" + DocumentMetaInfos.GEBO_ACL_ALIASES + "'] = acl;", //
+			"}");
+
+	/**
+	 * Sets the ACL of every chunk of a document in place, selecting them as
+	 * {@link #deleteByDocuments} does ({@code document_code}).
+	 *
+	 * @param documentCode the indexed document code ({@code kbsource:<code>})
+	 * @param aclAliases   the ACL; empty or null removes it
+	 * @return how many chunks were changed
+	 */
+	public long updateAclAliases(String documentCode, List<Integer> aclAliases) throws OpenSearchException, IOException {
+		if (isBlank(documentCode)) {
+			throw new IllegalArgumentException("A document code is required to change the ACL of its chunks");
+		}
+		final List<Integer> acl = normalizedAcl(aclAliases);
+		final String code = documentCode.trim();
+		final UpdateByQueryRequest req = new UpdateByQueryRequest.Builder().index(indexName)
+				.query(q -> q.term(t -> t.field("document_code").value(FieldValue.of(code))))
+				.script(s -> s.inline(i -> i.source(SET_ACL_SCRIPT).params("acl", JsonData.of(acl))))
+				.conflicts(Conflicts.Proceed).refresh(Refresh.True).build();
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("OpenSearch updateAclAliases document " + code + " acl " + acl);
+		}
+		final UpdateByQueryResponse resp = client.updateByQuery(req);
+		if (resp.failures() != null && !resp.failures().isEmpty()) {
+			throw new IllegalStateException("OpenSearch could not change the ACL of " + resp.failures().size()
+					+ " chunk(s) of document " + code + ": " + resp.failures().get(0));
+		}
+		final long updated = resp.updated() != null ? resp.updated() : 0L;
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("OpenSearch ACL of document " + code + ": " + updated + " chunk(s) changed, "
+					+ (resp.noops() != null ? resp.noops() : 0L) + " already carrying it (index=" + indexName + ")");
+		}
+		return updated;
+	}
+
+	/** The ACL as written on the chunks: distinct, sorted, without nulls; empty for none. */
+	static List<Integer> normalizedAcl(List<Integer> aclAliases) {
+		if (aclAliases == null) {
+			return List.of();
+		}
+		return aclAliases.stream().filter(Objects::nonNull).distinct().sorted().toList();
 	}
 
 	private long deleteByQuery(Query query, String scope) throws OpenSearchException, IOException {

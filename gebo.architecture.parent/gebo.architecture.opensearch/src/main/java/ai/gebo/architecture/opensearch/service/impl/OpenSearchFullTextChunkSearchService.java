@@ -189,9 +189,15 @@ public class OpenSearchFullTextChunkSearchService {
 	private List<FullTextChunkSearchHit> runSearch(SearchRequest.Builder sb, Query finalQuery,
 			FullTextSearchMetaDataFilter filter, String what, int topK) throws OpenSearchException, IOException {
 		if (LOGGER.isDebugEnabled()) {
+			final List<Integer> acl = filter != null ? filter.getAclAliases() : null;
 			LOGGER.debug("Begin search(...) index:" + indexName + " " + what + " topK:" + topK + " knowledge bases:"
 					+ (filter != null ? filter.getKnowledgebaseCodes() : null) + " collapseByDocument:"
-					+ (filter != null && filter.isCollapseByDocument()));
+					+ (filter != null && filter.isCollapseByDocument()) + " ACL filter:"
+					+ (acl != null && !acl.isEmpty() ? acl.size() + " alias(es)" : "none"));
+		}
+		if (LOGGER.isTraceEnabled() && filter != null && filter.getAclAliases() != null
+				&& !filter.getAclAliases().isEmpty()) {
+			LOGGER.trace("Full-text search ACL aliases: " + filter.getAclAliases());
 		}
 		if (LOGGER.isTraceEnabled()) {
 			LOGGER.trace("<FULLTEXT_QUERY index=" + indexName + ">");
