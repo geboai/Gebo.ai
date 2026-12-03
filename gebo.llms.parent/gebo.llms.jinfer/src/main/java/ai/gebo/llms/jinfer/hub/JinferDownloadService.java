@@ -51,14 +51,16 @@ public class JinferDownloadService {
 	private final JinferModelClassifier classifier;
 	private final JinferHubCredentials credentials;
 	private final ApplicationEventPublisher publisher;
+	private final JinferCompanionResolver companions;
 	private final Map<String, JinferDownloadStatus> downloads = new ConcurrentHashMap<>();
 
 	public JinferDownloadService(JinferModelStoreService storeService, JinferModelClassifier classifier,
-			JinferHubCredentials credentials, ApplicationEventPublisher publisher) {
+			JinferHubCredentials credentials, ApplicationEventPublisher publisher, JinferCompanionResolver companions) {
 		this.storeService = storeService;
 		this.classifier = classifier;
 		this.credentials = credentials;
 		this.publisher = publisher;
+		this.companions = companions;
 	}
 
 	/**
@@ -166,6 +168,7 @@ public class JinferDownloadService {
 				paths = storeService.relocate(status.getKind(), stored, status.getFiles());
 			}
 			status.setStoredKind(stored);
+			downloadCompanions(status, stored, paths.get(0), token);
 			status.setState(State.COMPLETED);
 			status.setEndedAt(new Date());
 			LOGGER.info("jinfer download of " + status.getRef() + " completed in "
@@ -223,6 +226,46 @@ public class JinferDownloadService {
 			LOGGER.warn("Cannot read the header of the jinfer model " + model + ": kept in the "
 					+ status.getKind().folderName() + " folder", e);
 			return status.getKind();
+		}
+	}
+
+	/**
+	 * Downloads, into the folder of the kind holding the model, the companion files jinfer declares
+	 * for its architecture and its repository carries (a projector, a lexicon, the voices), those the
+	 * download names itself left out; they join the files and the companions of the download.
+	 */
+	void downloadCompanions(JinferDownloadStatus status, JinferModelKind kind, Path model, String token)
+			throws IOException {
+		final List<JinferCompanionResolver.RepositoryFile> wanted = companions.remoteCompanions(kind,
+				status.getRef(), model, status.getCompanions().keySet(), token);
+		if (wanted.isEmpty()) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("jinfer model " + status.getRef() + " has no companion to download");
+			}
+			return;
+		}
+		final List<String> refs = new ArrayList<>();
+		long expected = status.getExpectedBytes() != null ? status.getExpectedBytes() : 0;
+		boolean sizesKnown = status.getExpectedBytes() != null;
+		for (JinferCompanionResolver.RepositoryFile file : wanted) {
+			refs.add(companions.refOf(kind, model, file.path()));
+			if (file.sizeBytes() >= 0 && storeService.findCached(kind, refs.get(refs.size() - 1)).isEmpty()) {
+				expected += file.sizeBytes();
+			} else if (file.sizeBytes() < 0) {
+				sizesKnown = false;
+			}
+		}
+		if (sizesKnown) {
+			status.setExpectedBytes(expected);
+		}
+		final List<String> files = new ArrayList<>(status.getFiles());
+		refs.stream().filter(ref -> !files.contains(ref)).forEach(files::add);
+		status.setFiles(files);
+		LOGGER.info("Downloading the " + refs.size() + " companion file(s) of the jinfer model " + status.getRef()
+				+ " into " + storeService.root(kind) + ": " + refs);
+		storeService.download(kind, refs, token);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("jinfer companions of " + status.getRef() + " downloaded: " + refs);
 		}
 	}
 

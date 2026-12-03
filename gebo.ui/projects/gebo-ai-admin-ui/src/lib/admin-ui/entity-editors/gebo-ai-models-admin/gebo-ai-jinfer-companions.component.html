@@ -6,30 +6,45 @@
  and https://mozilla.org/MPL/2.0/.
  Copyright (c) 2025+ Gebo.ai
 -->
-<div class="grid">
-  <div class="col-12">
-    <span id="JinferCompanionsTitle" class="font-semibold" gebo-ai-text>Companion files</span>
-    <div class="gebo-status-meta">
-      <span id="JinferCompanionsHelp" gebo-ai-text>Files loaded with the model: media is the multimodal projector (pictures, sound, video), speculation a draft head that speeds up answers, lexicon and voice belong to speech models. They must be in the folder of this kind of model on this node.</span>
+@if (companions.length > 0) {
+  <div class="grid">
+    <div class="col-12">
+      <span id="JinferCompanionsTitle" class="font-semibold" gebo-ai-text>Loaded with</span>
+      <div class="gebo-status-meta">
+        <span id="JinferCompanionsHelp" gebo-ai-text>The companion files jinfer loads with this model, downloaded from its repository with it: nothing to set, except the voice of a speech model.</span>
+      </div>
     </div>
+    @for (companion of companions; track companion.capability) {
+      <div class="col-12 md:col-3 flex align-items-center">
+        @switch (companion.capability) {
+          @case ("media") { <span id="JinferCompanionMedia" gebo-ai-text>Projector (pictures, sound, video)</span> }
+          @case ("speculation") { <span id="JinferCompanionSpeculation" gebo-ai-text>Speculation head (faster answers)</span> }
+          @case ("lexicon") { <span id="JinferCompanionLexicon" gebo-ai-text>Pronunciation lexicon</span> }
+          @case ("voice") { <span id="JinferCompanionVoice" gebo-ai-text>Voice</span> }
+          @default { <span>{{ companion.capability }}</span> }
+        }
+      </div>
+      <div class="col-12 md:col-6 flex align-items-center">
+        @if (companion.choosable && (companion.candidates?.length ?? 0) > 1) {
+          <p-select [options]="voiceOptions(companion)" [ngModel]="companion.ref" [ngModelOptions]="{standalone: true}"
+            optionLabel="label" optionValue="value" [filter]="true" filterBy="label" styleClass="w-full"
+            (onChange)="voiceChosen(companion, $event.value)" id="JinferCompanionVoiceChoice" gebo-ai-label
+            placeholder="Choose a voice"></p-select>
+        } @else if (companion.ref) {
+          <span [title]="companion.ref">{{ fileName(companion.ref) }}</span>
+        } @else {
+          <span id="JinferCompanionNone" class="gebo-status-meta" gebo-ai-text>No such file in the model's repository</span>
+        }
+      </div>
+      <div class="col-12 md:col-3 flex align-items-center">
+        @if (companion.ref) {
+          @if (companion.downloaded) {
+            <p-tag severity="success"><i class="pi pi-check mr-1"></i><span id="JinferCompanionDownloaded" gebo-ai-text>Downloaded</span></p-tag>
+          } @else {
+            <p-tag severity="warn"><span id="JinferCompanionMissing" gebo-ai-text>Not downloaded</span></p-tag>
+          }
+        }
+      </div>
+    }
   </div>
-  @for (row of rows; track $index) {
-    <div class="col-12 md:col-3">
-      <p-select [options]="rolesFor(row)" [(ngModel)]="row.role" [ngModelOptions]="{standalone: true}" optionLabel="label"
-        optionValue="value" styleClass="w-full" (onChange)="changed()" placeholder="Role" id="JinferCompanionRole" gebo-ai-label></p-select>
-    </div>
-    <div class="col-12 md:col-8">
-      <p-select [options]="fileOptions" [(ngModel)]="row.ref" [ngModelOptions]="{standalone: true}" optionLabel="label"
-        optionValue="value" [filter]="true" filterBy="label" [editable]="true" styleClass="w-full" (onChange)="changed()"
-        placeholder="A file of the models folder" id="JinferCompanionFile" gebo-ai-label></p-select>
-    </div>
-    <div class="col-12 md:col-1 flex align-items-center">
-      <p-button id="JinferCompanionRemoveBtn" gebo-ai-label icon="pi pi-trash" [text]="true" severity="danger" title="Remove this companion"
-        (onClick)="removeRow($index)"></p-button>
-    </div>
-  }
-  <div class="col-12">
-    <p-button id="JinferCompanionAddBtn" gebo-ai-label icon="pi pi-plus" label="Add a companion file" size="small" [outlined]="true"
-      [disabled]="rows.length >= roles.length" (onClick)="add()"></p-button>
-  </div>
-</div>
+}

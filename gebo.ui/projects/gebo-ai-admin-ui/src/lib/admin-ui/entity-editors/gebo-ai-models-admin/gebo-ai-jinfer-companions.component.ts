@@ -8,22 +8,18 @@
  */
 
 /**
- * The companion files a jinfer model loads with its weights, by role: "media" (the multimodal
- * projector that lets a chat or embedding model read pictures, sound or video), "speculation" (a
- * draft head that speeds up a chat model), "lexicon" and "voice" (of a speech model). Each is a
- * file of the folder of the model's kind in the models area. The roles offered are those the model kind accepts; the
- * catalog's models bring their companions when chosen, any other model gets them here.
- * Edits the "companions" control (a map role -> file reference) of the editor's form.
+ * The companion files the chosen jinfer model loads with its weights, as the node finds them: jinfer
+ * declares them for the model's architecture ("media", the multimodal projector letting a model read
+ * pictures, sound or video; "speculation", a draft head speeding up answers; "lexicon" and "voice"
+ * of a speech model), they are downloaded from the model's repository with it and found next to it.
+ * Nothing is to be set, except the voice of a speech model, one of the voices of its repository:
+ * the choice goes in the "companions" control (a map capability -> file reference) of the editor's form.
  */
-import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from "@angular/core";
 import { FormGroup } from "@angular/forms";
-import { JinferModelsHubControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { JinferModelCompanion, JinferModelsHubControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
-
-interface CompanionRow {
-    role?: string;
-    ref?: string;
-}
+import { Subscription } from "rxjs";
 
 @Component({
     selector: "gebo-ai-jinfer-companions",
@@ -35,87 +31,74 @@ interface CompanionRow {
         { provide: GEBO_AI_FIELD_HOST, useValue: fieldHostComponentName("GeboAIJinferCompanionsComponent"), multi: false }
     ]
 })
-export class GeboAIJinferCompanionsComponent implements OnInit, OnChanges {
-    /** The editor's form, holding the "companions" control. */
+export class GeboAIJinferCompanionsComponent implements OnInit, OnChanges, OnDestroy {
+    /** The editor's form, holding the "choosedModel" and "companions" controls. */
     @Input() form?: FormGroup;
-    /** The kind of the model (CHAT, EMBEDDING, TEXT_TO_SPEECH...): its folder holds the files offered. */
+    /** The kind of the model (CHAT, EMBEDDING, TEXT_TO_SPEECH...): its folder holds the files. */
     @Input() kind?: string;
-    /** The roles this model kind accepts. */
-    @Input() roles: string[] = [];
-    /** Changed by the editor when a download completed, to read the downloaded files again. */
+    /** Changed by the editor when a download completed, to read the files again. */
     @Input() filesVersion: number = 0;
 
-    protected rows: CompanionRow[] = [];
-    protected fileOptions: { label: string, value: string }[] = [];
-    protected roleOptions: { label: string, value: string }[] = [];
+    protected companions: JinferModelCompanion[] = [];
+    private subscriptions = new Subscription();
+    private lastAsked?: string;
 
     constructor(private hubService: JinferModelsHubControllerService) { }
 
     ngOnInit(): void {
-        this.readControl();
-        this.form?.controls["companions"]?.valueChanges.subscribe(() => this.readControl());
-        this.loadFiles();
+        const choosed = this.form?.controls["choosedModel"];
+        if (choosed) {
+            this.subscriptions.add(choosed.valueChanges.subscribe(() => this.load()));
+        }
+        this.load();
+    }
+
+    ngOnDestroy(): void {
+        this.subscriptions.unsubscribe();
     }
 
     ngOnChanges(changes: SimpleChanges): void {
-        if (changes["roles"]) {
-            this.roleOptions = (this.roles ?? []).map(r => ({ label: r, value: r }));
-        }
         if (changes["filesVersion"] && !changes["filesVersion"].firstChange) {
-            this.loadFiles();
+            this.lastAsked = undefined;
+            this.load();
         }
     }
 
-    protected add(): void {
-        const used = new Set(this.rows.map(r => r.role));
-        this.rows = [...this.rows, { role: this.roles.find(r => !used.has(r)) }];
+    /** The file name of a reference, as people read it. */
+    protected fileName(ref?: string): string {
+        return ref ? ref.substring(ref.lastIndexOf("/") + 1) : "";
     }
 
-    protected removeRow(index: number): void {
-        this.rows = this.rows.filter((_, i) => i !== index);
-        this.writeControl();
+    protected voiceOptions(companion: JinferModelCompanion): { label: string, value: string }[] {
+        return (companion.candidates ?? []).map(c => ({ label: this.fileName(c), value: c }));
     }
 
-    protected changed(): void {
-        this.writeControl();
-    }
-
-    /** A role already taken by another row is not offered again. */
-    protected rolesFor(row: CompanionRow): { label: string, value: string }[] {
-        const taken = new Set(this.rows.filter(r => r !== row).map(r => r.role));
-        return this.roleOptions.filter(o => !taken.has(o.value));
-    }
-
-    private loadFiles(): void {
-        this.hubService.getJinferCachedModels(this.kind).subscribe({
-            next: (files) => {
-                this.fileOptions = (files ?? []).filter(f => f.ref).map(f => ({ label: f.ref as string, value: f.ref as string }));
-                // a companion set to a file not listed (typed, or of another node) stays choosable
-                this.rows.filter(r => r.ref && !this.fileOptions.some(o => o.value === r.ref))
-                    .forEach(r => this.fileOptions.push({ label: r.ref as string, value: r.ref as string }));
-            }
-        });
-    }
-
-    private readControl(): void {
-        const value: { [key: string]: string } = this.form?.controls["companions"]?.value ?? {};
-        const current = this.toMap();
-        if (JSON.stringify(current) === JSON.stringify(value)) return;
-        this.rows = Object.keys(value).map(role => ({ role: role, ref: value[role] }));
-        this.rows.filter(r => r.ref && !this.fileOptions.some(o => o.value === r.ref))
-            .forEach(r => this.fileOptions.push({ label: r.ref as string, value: r.ref as string }));
-    }
-
-    private toMap(): { [key: string]: string } {
-        const map: { [key: string]: string } = {};
-        this.rows.filter(r => r.role && r.ref).forEach(r => map[r.role as string] = r.ref as string);
-        return map;
-    }
-
-    private writeControl(): void {
+    /** The voice chosen goes in the configuration; the other companions are found by the node. */
+    protected voiceChosen(companion: JinferModelCompanion, ref: string): void {
         const control = this.form?.controls["companions"];
-        if (!control) return;
-        control.setValue(this.toMap());
+        if (!control || !companion.capability) return;
+        const value: { [key: string]: string } = { ...(control.value ?? {}) };
+        value[companion.capability] = ref;
+        control.setValue(value);
         control.markAsDirty();
+        companion.ref = ref;
+        companion.declared = true;
+    }
+
+    private load(): void {
+        const ref: string | undefined = this.form?.controls["choosedModel"]?.value?.code;
+        const named: { [key: string]: string } = this.form?.controls["companions"]?.value ?? {};
+        const asked = JSON.stringify([this.kind, ref, named]);
+        if (asked === this.lastAsked) return;
+        this.lastAsked = asked;
+        if (!this.kind || !ref) {
+            this.companions = [];
+            return;
+        }
+        this.hubService.describeJinferModelCompanions({ kind: this.kind as any, ref: ref, companions: named })
+            .subscribe({
+                next: (status) => { this.companions = status?.result ?? []; },
+                error: () => { this.companions = []; }
+            });
     }
 }

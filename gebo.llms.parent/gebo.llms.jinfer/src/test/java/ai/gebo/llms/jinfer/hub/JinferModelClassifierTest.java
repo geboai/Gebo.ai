@@ -98,7 +98,8 @@ class JinferModelClassifierTest {
 		final String ref = "hf.co/owner/Chat-GGUF/chat-q8_0.gguf";
 
 		final JinferDownloadService downloads = new JinferDownloadService(store, classifier,
-				mock(JinferHubCredentials.class), mock(ApplicationEventPublisher.class));
+				mock(JinferHubCredentials.class), mock(ApplicationEventPublisher.class),
+				mock(JinferCompanionResolver.class));
 		final JinferDownloadStatus status = new JinferDownloadStatus();
 		status.setKind(JinferModelKind.EMBEDDING);
 		status.setRef(ref);

@@ -14,7 +14,8 @@
  * uses. Every kind of model has its own folder in the area (GEBO_WORK_DIRECTORY/jinfer/models), and
  * this folder is the one of the editor's kind: a download goes there, unless the header of the
  * downloaded model proves it is another kind, and then the node moves it to that kind's folder and
- * the download says so. An optional Hugging Face token (the editor's secret) opens gated or private
+ * the download says so. A repository is chosen in a window listing the Hugging Face repositories
+ * jinfer runs as the kind, or typed there when the search does not show it. An optional Hugging Face token (the editor's secret) opens gated or private
  * repositories. A model configuration is saved only once its files are in the folder of its kind,
  * so the model editors download from here first.
  */
@@ -57,8 +58,10 @@ export class GeboAIJinferModelsFolderComponent implements OnInit, OnDestroy {
     /** The downloaded files that are not a catalog model or one of its companions. */
     protected otherFiles: JinferCachedModel[] = [];
     protected messages: GUserMessage[] = [];
-    /** The repository typed to download a model that is not in the catalog (owner/name[@revision]). */
+    /** The repository chosen on Hugging Face, or typed, to download a model that is not in the catalog (owner/name[@revision]). */
     protected repository: string = "";
+    /** Whether the window choosing a repository on Hugging Face is open. */
+    protected hubSearchVisible: boolean = false;
     /** The model files of the repository last listed, null before any listing. */
     protected repositoryFiles: JinferRemoteFile[] | null = null;
     protected listingRepository: boolean = false;
@@ -136,7 +139,14 @@ export class GeboAIJinferModelsFolderComponent implements OnInit, OnDestroy {
         return !!a && !!b && a.ref === b.ref && a.kind === b.kind;
     }
 
-    /** Lists the model files (GGUF, and .bin companions) of the top folder of the repository typed. */
+    /** A repository chosen in the Hugging Face window: its files are listed. */
+    protected onRepositoryChosen(repository: string): void {
+        this.repository = repository;
+        this.repositoryFiles = null;
+        this.listRepository();
+    }
+
+    /** Lists the model files (GGUF, and .bin companions) of the top folder of the repository chosen. */
     protected listRepository(): void {
         const repository = this.repository?.trim();
         if (!repository || !this.kind) return;

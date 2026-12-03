@@ -35,8 +35,6 @@ import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-re
 export class GeboAIJinferRankerModelAdminComponent extends BaseEntityEditingComponentAutoDeleteCheck<GJinferRankerModelConfig> {
     protected override entityName: string = "GJinferRankerModelConfig";
     protected readonly catalogKinds: string[] = ["RANKER"];
-    /** The companion roles this kind of model accepts. */
-    protected readonly companionRoles: string[] = [];
     protected readonly formatBytes = formatJinferBytes;
 
     override formGroup: FormGroup<any> = new FormGroup({

@@ -100,6 +100,53 @@ public class JinferHuggingFaceSource implements ModelSource {
 		return files;
 	}
 
+	/**
+	 * Every file of a repository, its sub-folders included ({@code ?recursive=true}), page after page
+	 * as the hub links them: the companion files of a model may sit in a folder of their own (the
+	 * voices of a speech model).
+	 */
+	public List<RemoteFile> listTree(ModelRef ref) throws IOException {
+		String url = base + "/api/models/" + ref.repoId() + "/tree/" + revision(ref) + "?recursive=true";
+		final List<RemoteFile> files = new ArrayList<>();
+		while (url != null) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Listing " + url + (token != null ? " with a Hugging Face token" : ""));
+			}
+			final HttpResponse<String> response = send(url, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+			check(ref, response.statusCode(), url);
+			for (Object entry : Json.parseList(response.body())) {
+				if (!(entry instanceof Map<?, ?> map) || !"file".equals(map.get("type"))) {
+					continue;
+				}
+				final String sha256 = map.get("lfs") instanceof Map<?, ?> lfs && lfs.get("oid") instanceof String oid
+						? oid
+						: null;
+				final long size = map.get("size") instanceof Number n ? n.longValue() : -1;
+				files.add(new RemoteFile(String.valueOf(map.get("path")), size, sha256));
+			}
+			url = next(response.headers().firstValue("Link").orElse(null));
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("The repository " + ref.repoId() + " holds " + files.size() + " files");
+		}
+		return files;
+	}
+
+	/** The {@code rel="next"} target of a Link header, or null. */
+	static String next(String link) {
+		if (link == null) {
+			return null;
+		}
+		for (String part : link.split(",")) {
+			final int open = part.indexOf('<');
+			final int close = part.indexOf('>');
+			if (open >= 0 && close > open && part.substring(close).replace(" ", "").contains("rel=\"next\"")) {
+				return part.substring(open + 1, close).trim();
+			}
+		}
+		return null;
+	}
+
 	@Override
 	public void fetch(ModelRef ref, RemoteFile file, Path into) throws IOException {
 		final String url = base + "/" + ref.repoId() + "/resolve/" + revision(ref) + "/" + encoded(file.path());

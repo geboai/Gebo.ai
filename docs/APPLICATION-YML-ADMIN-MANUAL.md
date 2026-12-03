@@ -301,7 +301,14 @@ Requirements of the node running them:
   8B one about 9 GB), plus the context of each pipeline (below). Size the container or host for it.
 - **ffmpeg on the PATH** for speech recognition of the recordings browsers make (webm); WAV, AIFF
   and AU are decoded by the JVM. Pictures sent to a chat model with a media companion are decoded
-  by the JVM for PNG, JPEG, GIF and BMP.
+  by the JVM for PNG, JPEG, GIF and BMP, by ffmpeg for the others (WebP).
+- **espeak-ng on the PATH** for Kokoro speech models, which refuse to load without it (their
+  phonemizer). Inflect needs it only without its lexicon, which is downloaded with the model.
+
+The shipped images (`geboai/platform:3.1` and every image built on it, and the all-in-one
+`geboai/easyinstall.gebo.ai`, amd64 and arm64) carry both ffmpeg and espeak-ng; a node run outside them installs them itself (`apt install ffmpeg
+espeak-ng`, `brew install ffmpeg espeak-ng`, on Windows the ffmpeg and eSpeak NG installers, with
+their folders on the PATH).
 
 A model's files are downloaded from Hugging Face (or ModelScope) in the background, from the model
 editors, always into the **models area `GEBO_WORK_DIRECTORY/jinfer/models`**, one folder per kind
@@ -312,15 +319,45 @@ a restart or an image update. A model is looked for only in the folder of its ki
 used by two kinds is downloaded in both, and a copy jinfer would find in the machine's shared
 Hugging Face cache (`~/.cache/huggingface`) is not used: it is downloaded again into the area.
 
+Besides the models of the bundled catalog, an editor downloads from a repository chosen in the
+**Choose a model on Hugging Face** window: a table of the Hugging Face repositories jinfer runs as the
+editor's kind, the most downloaded of the last 30 days first, 30 per page, with their architecture,
+parameters, context length, declared task, downloads, likes, last change, licence and access (open,
+gated, private). Hugging Face cannot be searched by GGUF architecture, so the node runs one search
+of the GGUF repositories per task of the kind (text generation and image-text-to-text for chat,
+feature extraction and sentence similarity for embedding, text ranking, text to speech, automatic
+speech recognition) and one per architecture a jinfer port loads as the kind, and keeps a
+repository only when the architecture of its GGUF header is one of the kind's. A repository that
+declares another task is left out; one that declares no task at all is listed, marked **Kind not
+declared**: its architecture fits, but it may be another kind of model (the check after the
+download, below, moves it). A name typed in the window searches Hugging Face again. Hugging Face has
+no task for decision models: the decision editor offers its catalog models only. The last row of
+the window takes an exact repository (`owner/name`, optionally `@revision`) the search does not
+show, such as a private one. Each search is kept by the node for one hour, so paging and reopening
+an editor do not ask Hugging Face again. When Hugging Face cannot be reached (or the node runs
+`offline`), the window says so and the catalog models and the files already downloaded remain
+available in the models folder.
+
 A model editor downloads into the folder of its own kind. Once downloaded, the node reads the
 model's GGUF header, the way jinfer does when loading it: when the header proves the model is of
 another kind (a chat model downloaded from the embedding editor, say), the model and its companions
 are moved to the folder of that kind, and the editor shows where it went. A header that proves no
 kind (a companion file, a header leaving several kinds open) leaves the files where they were asked.
 
+The **companion files** a model loads with its weights are not chosen by hand. jinfer declares, for
+each architecture it runs, the companions its port loads and the word their file names carry: a
+multimodal projector (`mmproj`, letting a model read pictures, sound or video), a speculation head
+(`mtp`, faster answers), the pronunciation lexicon and the voices of a speech model. When a model
+is downloaded, the node lists its repository on the hub and downloads those files with it: of
+several variants of one file (`mmproj-F16`, `mmproj-Q8_0`...) the one of the model's quantization,
+else F16, BF16, Q8_0 or F32; every voice. When the model starts they are found next to it in its
+repository folder. The editors show them under **Loaded with**; the only choice left is the voice
+of a speech model, among the voices of its repository (the first by name when none is chosen). A
+companion the catalog names for its model is used as named.
+
 No Hugging Face account is needed for public repositories. Each editor can choose an optional
 Hugging Face access token (a TOKEN secret of the `huggingface` context; a secret of another context
-is refused, so a key kept for another provider is never sent to Hugging Face): it is needed only to list
+is refused, so a key kept for another provider is never sent to Hugging Face): it is needed only to search for private repositories, to list
 and download gated or private repositories (their licence accepted on Hugging Face first), and it
 raises the hub's download rate limits. The token goes to Hugging Face only, never to the storage the
 hub redirects downloads to. The startup downloads of a saved configuration use its token.

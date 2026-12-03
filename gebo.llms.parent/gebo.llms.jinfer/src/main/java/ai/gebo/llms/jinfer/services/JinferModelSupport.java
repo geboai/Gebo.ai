@@ -29,6 +29,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseModelChoice;
 import ai.gebo.llms.abstraction.layer.model.GBaseModelConfig;
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
 import ai.gebo.llms.jinfer.config.JinferCatalog;
+import ai.gebo.llms.jinfer.hub.JinferCompanionResolver;
 import ai.gebo.llms.jinfer.hub.JinferModelStoreService;
 import ai.gebo.llms.jinfer.model.IGJinferModelChoice;
 import ai.gebo.llms.jinfer.model.IGJinferModelConfig;
@@ -48,11 +49,18 @@ public class JinferModelSupport {
 	private final JinferModelStoreService store;
 	private final JinferCatalog catalog;
 	private final JinferPipelines pipelines;
+	private final JinferCompanionResolver companions;
 
-	public JinferModelSupport(JinferModelStoreService store, JinferCatalog catalog, JinferPipelines pipelines) {
+	public JinferModelSupport(JinferModelStoreService store, JinferCatalog catalog, JinferPipelines pipelines,
+			JinferCompanionResolver companions) {
 		this.store = store;
 		this.catalog = catalog;
 		this.pipelines = pipelines;
+		this.companions = companions;
+	}
+
+	public JinferCompanionResolver companions() {
+		return companions;
 	}
 
 	public JinferModelStoreService store() {
@@ -112,7 +120,15 @@ public class JinferModelSupport {
 				// a companion file (a lexicon, a voice) is not a model to choose
 				continue;
 			}
-			if (store.findCached(kind, file.ref()).map(listedFiles::contains).orElse(false)) {
+			final java.util.Optional<Path> local = store.findCached(kind, file.ref());
+			if (local.map(listedFiles::contains).orElse(false)) {
+				continue;
+			}
+			if (local.isPresent() && companions.isCompanionFile(kind, local.get())) {
+				// a voice of a speech model, next to its model: chosen with the model, not as one
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("jinfer " + kind + " file " + file.ref() + " is a companion of a model of its folder");
+				}
 				continue;
 			}
 			final C choice = factory.get();
@@ -174,6 +190,8 @@ public class JinferModelSupport {
 	/**
 	 * The pool spec of a configuration: its model file and companion files, all required in the
 	 * local folder (a model starts only from files already downloaded), the loader and settings.
+	 * The companions the configuration names (the catalog's, a chosen voice) come first; jinfer's
+	 * other companions of the model are the files found next to it in its repository folder.
 	 */
 	public JinferPipelines.Spec spec(GBaseModelConfig<?> config, String loader, Object settings)
 			throws LLMConfigException {
@@ -183,9 +201,14 @@ public class JinferModelSupport {
 			throw new LLMConfigException("The jinfer model configuration " + config.getCode() + " is of no known kind");
 		}
 		final Path model = store.requireCached(kind, "model", ref);
-		final Map<String, Path> companions = store.requireCachedCompanions(kind,
-				config instanceof IGJinferModelConfig jinfer ? jinfer.getCompanions() : null);
-		return new JinferPipelines.Spec(loader, model, companions, settings);
+		final Map<String, String> named = config instanceof IGJinferModelConfig jinfer ? jinfer.getCompanions() : null;
+		final Map<String, Path> files = new java.util.LinkedHashMap<>(store.requireCachedCompanions(kind, named));
+		companions.localCompanions(kind, model, files.keySet()).forEach(files::putIfAbsent);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("jinfer " + kind + " configuration " + config.getCode() + " loads " + model.getFileName()
+					+ " with the companions " + files);
+		}
+		return new JinferPipelines.Spec(loader, model, files, settings);
 	}
 
 	/** The name the logs give a configuration's model. */

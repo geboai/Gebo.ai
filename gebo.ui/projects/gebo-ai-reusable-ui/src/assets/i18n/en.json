@@ -3220,12 +3220,11 @@
       "JinferRepositoryTitle": {
         "label": "Download from a repository"
       },
-      "JinferRepository": {
-        "label": "Repository",
-        "help": "A Hugging Face repository as owner/name, optionally owner/name@revision; hf.co/ and modelscope.cn/ prefixes are accepted. The GGUF files (and .bin companions) of its top folder are listed."
+      "JinferHubSearchBtn": {
+        "label": "Choose a model on Hugging Face"
       },
-      "JinferListRepositoryBtn": {
-        "label": "List files"
+      "JinferRepositoryChosen": {
+        "label": "Repository"
       },
       "JinferRepositoryEmpty": {
         "label": "No GGUF or .bin file in the top folder of the repository."
@@ -3264,6 +3263,87 @@
         "label": "The downloaded model is of another kind: it is in the folder"
       }
     },
+    "GeboAIJinferHubSearchComponent": {
+      "JinferHubSearchDialog": {
+        "label": "Choose a model on Hugging Face"
+      },
+      "JinferHubNotSearchable": {
+        "label": "Hugging Face has no task for this kind of model: choose a model of the catalog in the models folder, or type an exact repository below."
+      },
+      "JinferHubUnreachable": {
+        "label": "Hugging Face cannot be searched now: the catalog models and the files already downloaded are in the models folder."
+      },
+      "JinferHubFilter": {
+        "label": "Name",
+        "help": "Part of the repository name, such as qwen3 or kokoro: Hugging Face is searched again with it.",
+        "placeholder": "Filter by name"
+      },
+      "JinferHubOrder": {
+        "label": "The repositories jinfer can run as this kind of model, the most downloaded of the last 30 days first."
+      },
+      "JinferHubRepositoryHeader": {
+        "label": "Repository"
+      },
+      "JinferHubArchitectureHeader": {
+        "label": "Architecture"
+      },
+      "JinferHubParametersHeader": {
+        "label": "Parameters"
+      },
+      "JinferHubContextHeader": {
+        "label": "Context"
+      },
+      "JinferHubTaskHeader": {
+        "label": "Task"
+      },
+      "JinferHubDownloadsHeader": {
+        "label": "Downloads"
+      },
+      "JinferHubLikesHeader": {
+        "label": "Likes"
+      },
+      "JinferHubUpdatedHeader": {
+        "label": "Updated"
+      },
+      "JinferHubLicenseHeader": {
+        "label": "Licence"
+      },
+      "JinferHubAccessHeader": {
+        "label": "Access"
+      },
+      "JinferHubInCatalog": {
+        "label": "Catalog"
+      },
+      "JinferHubKindNotDeclared": {
+        "label": "Kind not declared"
+      },
+      "JinferHubPrivate": {
+        "label": "Private"
+      },
+      "JinferHubGated": {
+        "label": "Gated"
+      },
+      "JinferHubOpen": {
+        "label": "Open"
+      },
+      "JinferHubChooseBtn": {
+        "label": "List files"
+      },
+      "JinferHubEmpty": {
+        "label": "No repository jinfer can run as this kind of model matches the name."
+      },
+      "JinferHubNotDeclaredHint": {
+        "label": "A repository marked \"Kind not declared\" names no task: its architecture fits, but it may be another kind of model. After the download the node checks the file and moves a model of another kind to its own folder."
+      },
+      "JinferHubRepository": {
+        "label": "Other repository",
+        "help": "An exact Hugging Face repository as owner/name, optionally owner/name@revision, such as a private repository or one the search does not show; hf.co/ and modelscope.cn/ prefixes are accepted.",
+        "placeholder": "owner/name"
+      },
+      "JinferHubRepositoryBtn": {
+        "label": "List files"
+      }
+    },
     "GeboAIJinferExpertsWarningComponent": {
       "JinferExpertsOnly": {
         "label": "Experts configuration only, continue if you know what you are doing"
@@ -3274,22 +3354,34 @@
     },
     "GeboAIJinferCompanionsComponent": {
       "JinferCompanionsTitle": {
-        "label": "Companion files"
+        "label": "Loaded with"
       },
       "JinferCompanionsHelp": {
-        "label": "Files loaded with the model: media is the multimodal projector (pictures, sound, video), speculation a draft head that speeds up answers, lexicon and voice belong to speech models. They must be in the folder of this kind of model on this node."
+        "label": "The companion files jinfer loads with this model, downloaded from its repository with it: nothing to set, except the voice of a speech model."
       },
-      "JinferCompanionRole": {
-        "placeholder": "Role"
+      "JinferCompanionMedia": {
+        "label": "Projector (pictures, sound, video)"
       },
-      "JinferCompanionFile": {
-        "placeholder": "A file of the models folder"
+      "JinferCompanionSpeculation": {
+        "label": "Speculation head (faster answers)"
       },
-      "JinferCompanionRemoveBtn": {
-        "help": "Remove this companion"
+      "JinferCompanionLexicon": {
+        "label": "Pronunciation lexicon"
       },
-      "JinferCompanionAddBtn": {
-        "label": "Add a companion file"
+      "JinferCompanionVoice": {
+        "label": "Voice"
+      },
+      "JinferCompanionVoiceChoice": {
+        "placeholder": "Choose a voice"
+      },
+      "JinferCompanionNone": {
+        "label": "No such file in the model's repository"
+      },
+      "JinferCompanionDownloaded": {
+        "label": "Downloaded"
+      },
+      "JinferCompanionMissing": {
+        "label": "Not downloaded"
       }
     }
   },
