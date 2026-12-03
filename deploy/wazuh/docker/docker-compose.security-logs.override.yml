@@ -34,13 +34,14 @@
 # GEBO_SECURITY_LOG_BASE defaults to ./security-logs (i.e. inside the compose
 # directory) so the file also works with no environment set up at all.
 #
-# Create EVERY per-service directory first and give the tree to uid 10001, as
-# above: the images run as that non-root user (geboai/platform:3.1). A bind
-# source that Docker has to create itself is root-owned, and the service then
-# cannot write its audit trail - logback reports it once and the service runs on
-# WITHOUT one. The base file's gebo-volumes-owner service only fixes named
-# volumes; it cannot see these host directories. The chown -R also hands over
-# files written by an older, root-running image.
+# The services run as the non-root uid 10001 (geboai/platform:3.1). A bind
+# source that Docker has to create itself is root-owned, as are files written by
+# an older, root-running image: the images' gebo-start hands the directory to
+# 10001 when the service starts (the base file's gebo-volumes-owner service only
+# fixes named volumes). The mkdir and chown above are still what to do when the
+# services start as 10001 (user: "10001:10001") or without the CHOWN capability:
+# a root-owned directory then leaves the service WITHOUT its audit trail -
+# logback reports it once and the service runs on.
 #
 # Each service gets its own subdirectory, which is what keeps the files apart -
 # but the events themselves are already self-identifying: every audit line

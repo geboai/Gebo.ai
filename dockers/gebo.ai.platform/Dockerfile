@@ -52,6 +52,12 @@
 #   espeak-ng   (MEDIA_PACKAGES) the phonemizer of jinfer's speech synthesis:
 #               Kokoro refuses to load without it, Inflect needs it only when
 #               its lexicon is missing. About 20 packages and 40 MB.
+#   gebo-start  (/usr/local/bin, built here from gebo-start.c, static) the
+#               first program of the app images, which start as root to use
+#               it: it hands home, work and logs volumes left root-owned by the
+#               root images (up to 2.5) to uid 10001, then drops to 10001 and
+#               runs tini. A container started as 10001 (Kubernetes runAsUser,
+#               --user) skips straight to the program.
 # Each package is unpacked with its dpkg metadata (status, status.d, info/*.list,
 # md5sums) in the same layout DHI uses, so vulnerability scanners and SBOM tools
 # see them next to the DHI ones (verified with Trivy). Their maintainer scripts
@@ -68,7 +74,8 @@
 # forwards it, the dump goes to docker logs).
 #
 # The runtime contract that derived images rely on: JAVA_HOME, `java` on PATH,
-# /usr/bin/tini, LANG=C.UTF-8, uid 10001 and the /opt/gebo.ai layout.
+# /usr/bin/tini, /usr/local/bin/gebo-start, LANG=C.UTF-8, uid 10001 and the
+# /opt/gebo.ai layout.
 # JAVA_HOME is DHI's /usr/lib/jvm/temurin-25 (3.0 had /opt/java/openjdk).
 # ===========================================================================
 ARG DHI_RUNTIME=dhi.io/eclipse-temurin:25-debian13
@@ -191,6 +198,16 @@ RUN set -eux; \
           /rootfs/opt/gebo.ai/home /rootfs/opt/gebo.ai/work \
           /rootfs/opt/gebo.ai/logs /rootfs/opt/gebo.ai/shares
 
+# gebo-start, static: the runtime has no compiler, and its C library may lag the
+# one of this stage.
+COPY gebo-start.c /tmp/gebo-start.c
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends gcc libc6-dev; \
+    mkdir -p /rootfs/usr/local/bin; \
+    gcc -O2 -Wall -Wextra -Werror -static -o /rootfs/usr/local/bin/gebo-start /tmp/gebo-start.c; \
+    strip /rootfs/usr/local/bin/gebo-start
+
 FROM runtime
 COPY --from=builder /rootfs/ /
 LABEL org.opencontainers.image.title="Gebo.ai platform" \
@@ -204,5 +221,7 @@ LABEL org.opencontainers.image.title="Gebo.ai platform" \
 ENV LANG=C.UTF-8 \
     LC_ALL=C.UTF-8
 # Numeric, so Kubernetes' runAsNonRoot can verify it without reading /etc/passwd.
+# An image built on this base runs as 10001 unless it opts in to gebo-start: the
+# app images set USER 0:0 and put /usr/local/bin/gebo-start first in ENTRYPOINT.
 USER 10001:10001
 WORKDIR /opt/gebo.ai

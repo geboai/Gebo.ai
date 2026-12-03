@@ -228,20 +228,39 @@ In the all-in-one
 `geboai/easyinstall.gebo.ai`, supervisord still starts as root but runs the
 Gebo.ai program as the same uid 10001. A *fresh* named volume is seeded from the
 image already owned by 10001. Volumes created by an **older, root-running image
-are root-owned**, and the app cannot write to them. That is not a degraded mode:
-the JVM refuses to start (`Error opening log file '/opt/gebo.ai/logs/gc.log':
-Permission denied`) and the container crash-loops.
+are root-owned**, and uid 10001 cannot write to them: the JVM would refuse to
+start (`Error opening log file '/opt/gebo.ai/logs/gc.log': Permission denied`)
+and the container would crash-loop.
+
+**The images hand those volumes over themselves.** `geboai/gebo.ai`, the Pro and
+Enterprise images and every microservice image start as root only to run
+`/usr/local/bin/gebo-start` (from `geboai/platform`, source in
+`dockers/gebo.ai.platform/gebo-start.c`). It re-owns each of
+`/opt/gebo.ai/{home,work,logs}` whose top directory is not owned by 10001, with
+its whole tree (symbolic links are not followed, filesystems mounted inside are
+not entered), then switches to `10001:10001` and runs tini, which runs the JVM:
+nothing after it runs as root. It checks only each top directory, so it walks the
+data once, on the first start after the upgrade, and does nothing afterwards.
+`shares`, `config` and Enterprise's `jdbc-drivers` are never touched. Started as
+10001 (`user: "10001:10001"`, `--user`, Kubernetes `runAsUser`) it runs tini
+straight away. If root cannot switch to 10001 because every capability was
+dropped (`cap_drop: [ALL]`), it stops with a message instead of running the app
+as root.
+
+So an upgrade works with any compose file, old ones without the owner service
+included, and with plain `docker run`:
 
 | Deployment | What you do |
 |---|---|
-| `docker-compose-deploy/docker-compose.yml`, `gebo.ai/windows/docker-compose.yml` | Nothing. The one-shot `gebo-volumes-owner` service re-owns `gebo-work`, `gebo-home` and `gebo-logs` before `gebo.ai` starts. It checks only each volume's top directory, so it walks the data once, on the first upgrade, and is a no-op afterwards. |
-| `gebo.microservices/docker-compose.yml` | Nothing. Its `gebo-volumes-owner` service re-owns all 59 `<svc>-home` / `<svc>-work` / `<svc>-logs` volumes; `eureka` waits for it to complete, and everything else starts after eureka. A new service's volumes must be added to it. |
-| `deploy/wazuh/docker/docker-compose.security-logs.override.yml` | Its `<svc>-logs` are **host binds**, which the owner service cannot see. Create every per-service directory and `chown -R 10001:10001` the tree before `up`; the file's header has the command. A directory Docker creates on its own is root-owned, and the service then runs **without** its audit trail. |
+| Any compose file, including those from before 1.0.6.0 | Nothing. `gebo-start` re-owns the volumes on the first start. The shipped files also keep their one-shot `gebo-volumes-owner` service (`docker-compose-deploy`, `gebo.ai/windows`, and in `gebo.microservices` for all 59 `<svc>-home` / `<svc>-work` / `<svc>-logs` volumes), which does the same before the app starts. |
+| `deploy/wazuh/docker/docker-compose.security-logs.override.yml` | Nothing: its `<svc>-logs` host binds are mounted on `/opt/gebo.ai/logs`, so `gebo-start` hands them to 10001, including a directory Docker created root-owned by itself. |
 | `geboai/easyinstall.gebo.ai` | Nothing. `container-start.sh` does the same for `/opt/gebo.ai/{home,work,logs}` and `/var/log/gebo.ai` before it starts supervisord. |
-| `geboai/gebo.ai` with plain `docker run` | Once, with the container stopped: `docker run --rm -v <volume>:/v alpine chown -R 10001:10001 /v` for the work, home and logs volumes. |
-| Host **bind** mounts for work/home/logs | `sudo chown -R 10001:10001 <host dir>` once. |
+| `geboai/gebo.ai` with plain `docker run` | Nothing. |
+| Host **bind** mounts for work/home/logs | Nothing: re-owned on the first start, as `sudo chown -R 10001:10001 <host dir>` would. Where root in the container cannot change owners on the host (rootless Docker without a subuid range, NFS with `root_squash`), `gebo-start` says so in the log: run that `chown` on the host yourself. |
+| Containers started as 10001 | `gebo-start` re-owns nothing then: hand old volumes over once, with the container stopped, `docker run --rm -v <volume>:/v alpine chown -R 10001:10001 /v` for the work, home and logs volumes. |
+| Every capability dropped (`cap_drop: [ALL]`) | Started as root, the container stops (`gebo-start: cannot switch to uid 10001`). Start it as `user: "10001:10001"` and hand old volumes over once, as in the row above; or keep the `CHOWN`, `SETUID` and `SETGID` capabilities (`cap_add`). |
 | `/opt/gebo.ai/shares` | Never re-owned; the app only reads it. uid 10001 needs read access (`o+rX`). Windows paths on Docker Desktop, CIFS/SMB mounts (default `file_mode`/`dir_mode` 0755) and NTFS volumes (ntfs3 default umask) are readable as they are. |
-| Kubernetes (`deploy/helm/gebo-microservices`) | Nothing. The chart runs every Gebo pod as uid 10001 with `fsGroup: 10001` (`podSecurityContext` / `containerSecurityContext` in `values.yaml`). |
+| Kubernetes (`deploy/helm/gebo-microservices`) | Nothing. The chart runs every Gebo pod as uid 10001 with `fsGroup: 10001` (`podSecurityContext` / `containerSecurityContext` in `values.yaml`). A pod spec of your own that sets `runAsNonRoot: true` must also set `runAsUser: 10001`: the images declare user 0. |
 
 **File names on Windows / SMB / NTFS shares.** The images run with a UTF-8 locale
 (`LANG=C.UTF-8` in the Java 25 base, `en_US.UTF-8` in easyinstall). The JVM
@@ -253,6 +272,9 @@ CJK or emoji name with `InvalidPathException`. The check lives in
 (kernel `ntfs3`) and SMB/CIFS mounts of the same Unicode fixture.
 
 **No shell in `geboai/gebo.ai`.** `docker exec … bash` no longer works, by design.
+`docker exec` runs as the image's user, root, unless told otherwise: pass
+`-u 10001:10001`, so that anything it writes in the volumes stays the app's (a
+`java` started as root would rotate `gc.log` into a root-owned file).
 What to use instead:
 
 ```bash

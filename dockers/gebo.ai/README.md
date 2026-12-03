@@ -152,7 +152,7 @@ All data is kept on Docker named volumes, so it survives updates and upgrades â€
 ## The image
 
 - **Java 25 (LTS)**: built on the Docker Hardened Image of the Eclipse Temurin 25 JRE (Debian 13), which Docker rebuilds on every Temurin or Debian security fix. The image has **no shell, no package manager and no curl**.
-- Runs as the **non-root user `gebo` (uid 10001)**. Volumes created by an older, root-running image are handed over automatically by the Compose stack; for plain `docker run` installs see [Upgrading to the Java 25 images](https://github.com/geboai/Gebo.ai/blob/develop/dockers/PERSISTENCE.md#4a-upgrading-to-the-java-25-images--they-run-as-uid-10001-not-root).
+- The application runs as the **non-root user `gebo` (uid 10001)**. The container starts as root only to hand volumes created by an older, root-running image over to uid 10001, once, then drops to 10001: an upgrade works with any compose file and with plain `docker run`. See [Upgrading to the Java 25 images](https://github.com/geboai/Gebo.ai/blob/develop/dockers/PERSISTENCE.md#4a-upgrading-to-the-java-25-images--they-run-as-uid-10001-not-root).
 - **Unicode file names** on mounted Windows, SMB/CIFS and NTFS shares are read correctly (UTF-8 locale built in).
 - Diagnostics without a shell: `jcmd` from a JDK container in the app's PID namespace, `docker run --rm --pid container:<container> --user 10001:10001 eclipse-temurin:25-jdk jcmd -l` (then `jcmd <pid> Thread.print`, `GC.heap_info`â€¦), a thread dump with `docker kill --signal=QUIT <container>`, and `docker cp` for files.
 
