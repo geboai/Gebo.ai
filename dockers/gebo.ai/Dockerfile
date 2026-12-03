@@ -53,10 +53,12 @@ VOLUME /opt/gebo.ai/home
 VOLUME /opt/gebo.ai/work
 VOLUME /opt/gebo.ai/logs
 VOLUME /opt/gebo.ai/shares
-# Runs as uid 10001 (USER is inherited from the base). Volumes created by an
-# older, root-running image are root-owned: the compose files fix that with a
-# one-shot init service, and dockers/PERSISTENCE.md section 4 has the one-liner
-# for plain `docker run` installs.
+# The app runs as uid 10001. The container starts as root only for gebo-start
+# (from the base): it hands volumes left root-owned by the older, root-running
+# images to 10001, then drops to 10001 and runs tini, so any compose file or
+# plain `docker run` upgrades as it is. Started as 10001 (Kubernetes runAsUser,
+# --user 10001:10001) it skips straight to tini. See dockers/PERSISTENCE.md 4a.
+USER 0:0
 #
 # JAVA_TOOL_OPTIONS is read by the JVM itself, so the entrypoint does not repeat
 # it. No -XX:+AggressiveHeap: it silently swaps G1 for the throughput collector.
@@ -73,8 +75,8 @@ ENV  GEBO_WORK_DIRECTORY="/opt/gebo.ai/work"
 ENV  GEBO_HOME="/opt/gebo.ai/home"
 EXPOSE 12999
 WORKDIR /opt/gebo.ai
-# Exec form, no shell: tini is PID 1, hands docker's SIGTERM to the JVM (which
-# then shuts down gracefully instead of being SIGKILLed at the stop timeout) and
-# reaps the orphaned children of the processes the application starts (stdio MCP
-# servers).
-ENTRYPOINT ["/usr/bin/tini", "--", "java", "-jar", "/opt/gebo.ai/gebo.ai.app-1.0.7.0-SNAPSHOT-bootable.jar"]
+# Exec form, no shell: gebo-start execs tini, which stays PID 1 as uid 10001,
+# hands docker's SIGTERM to the JVM (which then shuts down gracefully instead of
+# being SIGKILLed at the stop timeout) and reaps the orphaned children of the
+# processes the application starts (stdio MCP servers).
+ENTRYPOINT ["/usr/local/bin/gebo-start", "/usr/bin/tini", "--", "java", "-jar", "/opt/gebo.ai/gebo.ai.app-1.0.7.0-SNAPSHOT-bootable.jar"]
