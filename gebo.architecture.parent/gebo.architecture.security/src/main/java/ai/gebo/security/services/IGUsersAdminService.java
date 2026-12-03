@@ -161,7 +161,11 @@ public interface IGUsersAdminService {
 	 * another one: a sign-in that carries another is refused before it gets here, and
 	 * is refused here again. An identity that carries no e-mail leaves the stored one.
 	 * Nothing is written, and nothing audited, when the user already carries it all.
-	 * 
+	 *
+	 * Every OAuth2 sign-in of an existing user comes here, under every login policy,
+	 * so it also registers the ACL aliases the user lacks (one per grant type), after
+	 * the refusals above.
+	 *
 	 * @param identity The identity the sign-in resolved, with the username of the
 	 *                 user to write on.
 	 * @return The user as it is stored after the call.

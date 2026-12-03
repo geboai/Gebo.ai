@@ -304,6 +304,77 @@ class GUsersAdminServiceImplSoleConfigurationAndAliasesTest {
 				.doesNotContainKey("aclAliasesAdded");
 	}
 
+	/** A user bound to its configuration, with its permanent id and e-mail: nothing for a sign-in to record. */
+	private User boundUser(String username) {
+		User stored = storedBeforeLoginConfigurations(username);
+		stored.setOauth2RegistrationId(KEYCLOAK_LOGIN);
+		stored.setOauth2Subject("permanent-id");
+		stored.setEmail(username);
+		return stored;
+	}
+
+	@Test
+	void aSignInUnderAPolicyForExistingUsersOnlyRestoresTheMissingAliases() {
+		// USER_SELF_REGISTERS / REQUIRE_INVITATION never reach createUserIfNotExists:
+		// recordOauth2Identity is the call every sign-in of an existing user makes
+		loginConfigurations(AuthProvider.keycloak, KEYCLOAK_LOGIN);
+		boundUser("jdoe@example.org");
+		when(aliases.findAlias(any())).thenReturn(null);
+		when(aliases.findAlias(new GAclEntry("user:jdoe@example.org", AclGrantType.READ))).thenReturn(7);
+
+		service.recordOauth2Identity(new Oauth2UserIdentity("jdoe@example.org", AuthProvider.keycloak,
+				KEYCLOAK_LOGIN, "permanent-id", "jdoe@example.org"));
+
+		verify(aliases, never()).addAcl(new GAclEntry("user:jdoe@example.org", AclGrantType.READ));
+		verify(aliases).addAcl(new GAclEntry("user:jdoe@example.org", AclGrantType.WRITE));
+		verify(aliases).addAcl(new GAclEntry("user:jdoe@example.org", AclGrantType.EXECUTE));
+		verify(users, never()).save(any(User.class));
+		assertThat(auditLogger.events).hasSize(1);
+		assertThat(auditLogger.events.get(0).getAction())
+				.isEqualTo(SecurityAuditTaxonomy.Action.USER_OAUTH2_IDENTITY_RECORD);
+		assertThat(auditLogger.events.get(0).getDetails()).containsEntry("aclAliasesAdded", 2);
+	}
+
+	@Test
+	void aSignInOfAUserWithItsAliasesAndNothingToRecordLeavesNoEvent() {
+		loginConfigurations(AuthProvider.keycloak, KEYCLOAK_LOGIN);
+		boundUser("jdoe@example.org");
+		when(aliases.findAlias(any())).thenReturn(5);
+
+		service.recordOauth2Identity(new Oauth2UserIdentity("jdoe@example.org", AuthProvider.keycloak,
+				KEYCLOAK_LOGIN, "permanent-id", "jdoe@example.org"));
+
+		verify(aliases, never()).addAcl(any());
+		verify(users, never()).save(any(User.class));
+		assertThat(auditLogger.events).isEmpty();
+	}
+
+	@Test
+	void aSignInThatRecordsSomethingCountsTheRestoredAliasesInItsEvent() {
+		loginConfigurations(AuthProvider.keycloak, KEYCLOAK_LOGIN);
+		boundUser("jdoe@example.org");
+		when(aliases.findAlias(any())).thenReturn(null);
+
+		service.recordOauth2Identity(new Oauth2UserIdentity("jdoe@example.org", AuthProvider.keycloak,
+				KEYCLOAK_LOGIN, "permanent-id", "new.address@example.org"));
+
+		assertThat(saved().getEmail()).isEqualTo("new.address@example.org");
+		assertThat(auditLogger.events.get(auditLogger.events.size() - 1).getDetails())
+				.containsEntry("emailChanged", true).containsEntry("aclAliasesAdded", 3);
+	}
+
+	@Test
+	void aRefusedSignInRegistersNoAlias() {
+		loginConfigurations(AuthProvider.keycloak, KEYCLOAK_LOGIN, "keycloak-partners");
+		boundUser("jdoe@example.org").setOauth2RegistrationId("keycloak-partners");
+		when(aliases.findAlias(any())).thenReturn(null);
+
+		assertThatThrownBy(() -> service.recordOauth2Identity(new Oauth2UserIdentity("jdoe@example.org",
+				AuthProvider.keycloak, KEYCLOAK_LOGIN, "permanent-id", null)))
+				.isInstanceOf(IllegalStateException.class);
+		verify(aliases, never()).addAcl(any());
+	}
+
 	// --- the ACL aliases of a deleted user or group ---------------------------------
 
 	@Test

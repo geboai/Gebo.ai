@@ -529,8 +529,12 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			if (aclAliasesDao.findAlias(entry) == null) {
 				aclAliasesDao.addAcl(entry);
 				added++;
+				if (LOGGER.isTraceEnabled())
+					LOGGER.trace("Registered the " + aclGrantType + " ACL alias of " + aclUniqueId);
 			}
 		}
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("ACL aliases of " + aclUniqueId + ": " + added + " missing one(s) registered");
 		return added;
 	}
 
@@ -691,6 +695,12 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	 * in the event. A call that finds nothing to write is every later sign-in of the
 	 * same person, and leaves no event.
 	 * </p>
+	 *
+	 * <p>
+	 * It also registers the ACL aliases the user lacks, one per grant type, whatever
+	 * the login policy: the count goes in the event as {@code aclAliasesAdded}, in an
+	 * event of its own when nothing else was written.
+	 * </p>
 	 */
 	@Override
 	public EditableUser recordOauth2Identity(Oauth2UserIdentity identity) {
@@ -719,15 +729,28 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			if (usr.getOauth2Subject() != null && subject != null && !usr.getOauth2Subject().equals(subject))
 				throw new IllegalStateException("The user carries another permanent id (oauth2Subject)");
 			boolean registrationIdRecorded = !bound;
+			if (registrationIdRecorded)
+				checkLoginConfiguration(usr.getProvider(), registrationId);
 			boolean subjectRecorded = usr.getOauth2Subject() == null && subject != null;
 			// A sign-in that carries no e-mail says nothing of the stored one.
 			boolean emailChanged = identity.getEmail() != null && !identity.getEmail().equals(usr.getEmail());
-			if (!registrationIdRecorded && !subjectRecorded && !emailChanged)
+			// Every OAuth2 sign-in of an existing user comes through here, under every login
+			// policy and whichever sync handler runs: the policies that admit only existing
+			// users never reach createUserIfNotExists, which repairs them too. So a user left
+			// without some of its ACL aliases (a sign-up interrupted after the user row) gets
+			// them back here. After every refusal above: a refused sign-in registers nothing.
+			int aclAliasesAdded = addMissingAclAliases(userAclUniqueId(usr.getUsername()));
+			if (!registrationIdRecorded && !subjectRecorded && !emailChanged) {
+				if (aclAliasesAdded > 0) {
+					SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
+					event.getDetails().put("aclAliasesAdded", aclAliasesAdded);
+					logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_OAUTH2_IDENTITY_RECORD, RESOURCE_TYPE_USER,
+							usr.getUsername(), SecurityAuditTaxonomy.Outcome.SUCCESS);
+				}
 				return new EditableUser(usr);
-			if (registrationIdRecorded) {
-				checkLoginConfiguration(usr.getProvider(), registrationId);
-				usr.setOauth2RegistrationId(registrationId);
 			}
+			if (registrationIdRecorded)
+				usr.setOauth2RegistrationId(registrationId);
 			if (subjectRecorded)
 				usr.setOauth2Subject(subject);
 			if (emailChanged)
@@ -738,6 +761,8 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			event.getDetails().put("oauth2RegistrationIdRecorded", registrationIdRecorded);
 			event.getDetails().put("oauth2SubjectRecorded", subjectRecorded);
 			event.getDetails().put("emailChanged", emailChanged);
+			if (aclAliasesAdded > 0)
+				event.getDetails().put("aclAliasesAdded", aclAliasesAdded);
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_OAUTH2_IDENTITY_RECORD, RESOURCE_TYPE_USER,
 					usr.getUsername(), SecurityAuditTaxonomy.Outcome.SUCCESS);
 			return out;
