@@ -27,6 +27,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
 
+import ai.gebo.acl.AclGrantType;
+import ai.gebo.acl.IAclAliasesDao;
 import ai.gebo.architecture.fastsetup.system.configuration.SystemInitializationAdminConfiguration;
 import ai.gebo.architecture.fastsetup.system.services.SystemInitializationAdminService;
 import ai.gebo.knlowledgebase.model.licence.GeboLicence;
@@ -48,16 +50,12 @@ import ai.gebo.security.services.impl.CustomUserDetailsService;
  *
  * <h2>Why this needs its own test</h2>
  * <p>
- * The other way in - the browser setup wizard - goes through
- * {@code IGUsersAdminService.insertUser}, which is the chokepoint where the
- * password-as-a-secret behaviour lives, so it inherited the change for free and is
- * covered wherever a suite provisions its admin. This path does <b>not</b> go
- * through that chokepoint: it writes the user document itself, and it was the only
- * place outside the security modules that used to set a password on it directly.
- * It is therefore the one place where the two stores could silently drift apart -
- * a user row written here with its password left behind in the old field would be
- * an admin account nobody could sign in as, on an installation whose <i>only</i>
- * account it is.
+ * Like the browser setup wizard, this path goes through
+ * {@code IGUsersAdminService.insertUser}, the chokepoint where the password secret
+ * and the ACL aliases of a user are written. It used to write the user document
+ * itself, and so created an admin with no ACL aliases. Its account is the
+ * installation's <i>only</i> one: it must sign in, and have its aliases, as every
+ * user does.
  * </p>
  *
  * <h2>Why the tick is called rather than waited for</h2>
@@ -110,6 +108,9 @@ public class SystemInitializationAdminIntegrationTest extends AbstractBaseIntegr
 
 	@Autowired
 	private MongoTemplate mongoTemplate;
+
+	@Autowired
+	private IAclAliasesDao aclAliasesDao;
 
 	/**
 	 * The property contract itself. Spelled exactly as an operator writes it in
@@ -167,6 +168,23 @@ public class SystemInitializationAdminIntegrationTest extends AbstractBaseIntegr
 		UserDetails details = customUserDetailsService.loadUserByUsername(ADMIN_USERNAME);
 		assertTrue(passwordEncoder.matches(ADMIN_PASSWORD, details.getPassword()));
 		assertFalse(passwordEncoder.matches("TheWrongPassword1!", details.getPassword()));
+	}
+
+	/** Every user has ACL aliases, one per grant type: the configured admin too. */
+	@Test
+	public void theConfiguredAdminHasItsAclAliases() {
+		givenAFreshInstallation();
+		final String aclUniqueId = "user:" + ADMIN_USERNAME;
+		final List<Integer> left = aclAliasesDao.findAliasesByAclGrantedUniqueId(aclUniqueId);
+		if (left != null) {
+			left.forEach(aclAliasesDao::removeAcl);
+		}
+
+		systemInitializationAdminService.onTick();
+
+		final List<Integer> aliases = aclAliasesDao.findAliasesByAclGrantedUniqueId(aclUniqueId);
+		assertNotNull(aliases);
+		assertEquals(AclGrantType.values().length, aliases.size(), "one ACL alias per grant type");
 	}
 
 	/** The silent registration also signs the licence, which is half of what marks the install as done. */
