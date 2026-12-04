@@ -113,11 +113,7 @@ public class AccessListsToAclMigration {
 				once(mongo, LISTS + kind.getCollection(), done, () -> transcode(mongo, lifecycle, kind));
 			}
 		}
-		for (MongoPersistentEntity<?> kind : kinds) {
-			if (lifecycle.isHierarchical(kind.getType())) {
-				once(mongo, PARENTS + kind.getCollection(), done, () -> inherit(mongo, lifecycle, kind));
-			}
-		}
+		inheritAcrossKinds(mongo, lifecycle, kinds, done);
 		for (IGAclMigrationStep step : steps) {
 			once(mongo, STEP + step.getId(), done, step::migrate);
 		}
@@ -145,6 +141,53 @@ public class AccessListsToAclMigration {
 		} catch (RuntimeException e) {
 			LOGGER.error("Passage to the ACL-only model: " + id + " failed, it is tried again at the next start", e);
 		}
+	}
+
+	/**
+	 * Step 2 over the kinds that have a parent. The parent of a record is often of
+	 * another kind (a data source's is a project, a project's a knowledge base), kept
+	 * in another collection that may come later in the list: the kinds are gone
+	 * through again until a whole round changes nothing, and only then recorded as
+	 * done. A kind whose pass fails is left out and tried again at the next start.
+	 */
+	private void inheritAcrossKinds(MongoOperations mongo, IGAclLifecycle lifecycle,
+			List<MongoPersistentEntity<?>> kinds, Map<String, Long> done) {
+		final Map<MongoPersistentEntity<?>, Long> pending = new LinkedHashMap<>();
+		for (MongoPersistentEntity<?> kind : kinds) {
+			if (!lifecycle.isHierarchical(kind.getType())) {
+				continue;
+			}
+			if (mongo.exists(Query.query(Criteria.where("_id").is(PARENTS + kind.getCollection())), STATE_COLLECTION)) {
+				LOGGER.debug("Access lists migration: {} already done", PARENTS + kind.getCollection());
+				continue;
+			}
+			pending.put(kind, 0L);
+		}
+		for (int round = 0; round < MAX_PASSES && !pending.isEmpty(); round++) {
+			long inRound = 0;
+			for (MongoPersistentEntity<?> kind : new ArrayList<>(pending.keySet())) {
+				try {
+					final long changed = inherit(mongo, lifecycle, kind);
+					pending.merge(kind, changed, Long::sum);
+					inRound += changed;
+				} catch (RuntimeException e) {
+					pending.remove(kind);
+					LOGGER.error("Passage to the ACL-only model: " + PARENTS + kind.getCollection()
+							+ " failed, it is tried again at the next start", e);
+				}
+			}
+			LOGGER.debug("Access lists migration: round {} over the kinds with a parent, {} records changed", round,
+					inRound);
+			if (inRound == 0) {
+				break;
+			}
+		}
+		pending.forEach((kind, changed) -> {
+			final String id = PARENTS + kind.getCollection();
+			mongo.save(new Document("_id", id).append("done", new Date()).append("changed", changed), STATE_COLLECTION);
+			done.put(id, changed);
+			LOGGER.info("Passage to the ACL-only model: {} done, {} records changed", id, changed);
+		});
 	}
 
 	/** The stored kinds of records that carry an ACL, one per collection. */
