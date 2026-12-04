@@ -130,6 +130,7 @@ class ChunkPositionsTest {
 		}
 		document = new GDocumentReference();
 		document.setCode("contracts.pdf");
+		document.setAclAliases(new java.util.ArrayList<>(java.util.Arrays.asList(13, 10, null, 13)));
 		return service.getChunkSet(document, params, null);
 	}
 
@@ -171,6 +172,15 @@ class ChunkPositionsTest {
 		when(operations.findById(saved.getValue().getId())).thenReturn(Optional.of(saved.getValue()));
 		assertEquals(expected, service.getNextChunkSet(document, saved.getValue().getId(),
 				saved.getValue().getChunkSetsList().get(0), null).getContentHash(), "given back when read again");
+	}
+
+	@Test
+	void theDocumentsAclIsKeptWithTheChunksNormalized() throws Exception {
+		chunk(ChunkingPolicy.SPLIT_CHUNKS);
+
+		ArgumentCaptor<DocumentChunkOperation> saved = ArgumentCaptor.forClass(DocumentChunkOperation.class);
+		verify(operations).insert(saved.capture());
+		assertEquals(List.of(10, 13), saved.getValue().getAclAliases(), "the ACL the chunks were made under");
 	}
 
 	@Test

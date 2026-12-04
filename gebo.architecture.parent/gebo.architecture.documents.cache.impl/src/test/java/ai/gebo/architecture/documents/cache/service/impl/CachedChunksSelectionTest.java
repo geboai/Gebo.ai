@@ -262,6 +262,53 @@ class CachedChunksSelectionTest {
 	}
 
 	@Test
+	void noChunksAreReusedThatWereMadeUnderAnotherAcl() throws Exception {
+		// the chunks carry the ACL in their metadata: an ACL changed alone makes them again
+		final java.util.Map<String, DocumentChunkOperation> stored = storedRecords();
+		document.setAclAliases(List.of(13));
+		final DocumentChunkOperation underTheOldAcl = producible("old-acl", "tool-session", 1_000L, true);
+		underTheOldAcl.setAclAliases(List.of(10));
+		stored.put(underTheOldAcl.getId(), underTheOldAcl);
+		when(operations.findByOriginalDocumentCode(document.getCode())).thenReturn(List.of(underTheOldAcl));
+
+		service.getChunkSet(document, params(), "job-session");
+
+		verify(operations, never()).insert(any(DocumentChunkOperation.class));
+	}
+
+	@Test
+	void noChunksAreReusedWhoseAclWasNotRecorded() throws Exception {
+		final java.util.Map<String, DocumentChunkOperation> stored = storedRecords();
+		final DocumentChunkOperation beforeTheAcl = producible("before-acl", "tool-session", 1_000L, true);
+		beforeTheAcl.setAclAliases(null);
+		stored.put(beforeTheAcl.getId(), beforeTheAcl);
+		when(operations.findByOriginalDocumentCode(document.getCode())).thenReturn(List.of(beforeTheAcl));
+
+		service.getChunkSet(document, params(), "job-session");
+
+		verify(operations, never()).insert(any(DocumentChunkOperation.class));
+	}
+
+	@Test
+	void chunksMadeUnderTheSameAclInAnotherOrderAreReusedWithIt() throws Exception {
+		final java.util.Map<String, DocumentChunkOperation> stored = storedRecords();
+		document.setAclAliases(new java.util.ArrayList<>(java.util.Arrays.asList(13, 10, null, 13)));
+		final DocumentChunkOperation underTheAcl = producible("same-acl", "tool-session", 1_000L, true);
+		underTheAcl.setAclAliases(List.of(10, 13));
+		final DocumentChunkOperation underAnother = producible("other-acl", "tool-session", 2_000L, true);
+		underAnother.setAclAliases(List.of(10));
+		stored.put(underTheAcl.getId(), underTheAcl);
+		stored.put(underAnother.getId(), underAnother);
+		when(operations.findByOriginalDocumentCode(document.getCode())).thenReturn(List.of(underTheAcl, underAnother));
+
+		final DocumentChunkingResponse response = service.getChunkSet(document, params(), "job-session");
+
+		final DocumentChunkOperation own = stored.get(response.getId());
+		assertEquals(underTheAcl.getChunkSetsList(), own.getChunkSetsList(), "the files made under the same ACL");
+		assertEquals(List.of(10, 13), own.getAclAliases(), "recorded on the session's own record");
+	}
+
+	@Test
 	void aLateReadOfADisposedSessionProducesItsChunksAgain() throws Exception {
 		final java.util.Map<String, DocumentChunkOperation> stored = storedRecords();
 		final DocumentChunkOperation released = producible("released", "job-session", 1_000L, false);
@@ -347,6 +394,7 @@ class CachedChunksSelectionTest {
 		final DocumentChunkOperation operation = operation(id, session, createdMillis, fileWritten);
 		operation.setChunkingParams(params());
 		operation.setDocumentModificationDate(document.getModificationDate());
+		operation.setAclAliases(List.of());
 		return operation;
 	}
 
