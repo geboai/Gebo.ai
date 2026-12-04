@@ -55,6 +55,13 @@
 		     here with the other pins so every edition built on this parent gets it.
 		     DROP once the parent manages 10.17.1.0 or later. -->
 		<derby.version>10.17.1.0</derby.version>
+		<!-- Jackson, both lines on the latest release. Boot 4.2.0 manages 2.21.8 and
+		     3.1.8, already past CVE-2026-110879 (critical, polymorphic type-ID
+		     validation bypass); these pins take the newest 2.x and 3.x on top of that.
+		     DROP each one as soon as the parent manages that version or later, or it
+		     starts pinning Jackson DOWN. -->
+		<jackson-2-bom.version>2.23.0</jackson-2-bom.version>
+		<jackson-bom.version>3.3.0</jackson-bom.version>
 		<version.swagger.codegen>2.4.44</version.swagger.codegen>
 		<!-- Bouncy Castle expects its bc* artifacts to move as a matched set; see the
 		     dependencyManagement entries below. bcprov sometimes ships an extra patch
