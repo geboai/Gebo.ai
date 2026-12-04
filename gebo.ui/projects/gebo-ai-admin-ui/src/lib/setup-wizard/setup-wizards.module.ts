@@ -26,44 +26,48 @@ import { LLMSetupWizardComponent } from "./llms-setup-wizard.component";
 import { AlwaysTrueStatusService, EditableListboxModule, GEBO_AI_MODULE, GeboAIFieldTranslationContainerModule, ProjectAddContextMenuModule, SetupWizardPanelModule, SetupWizardsSection, VFilesystemSelectorModule, WIZARD_SECTION, WIZARD_SECTION_GROUP, TranslableModule, GeboAIApiKeyModule, GeboAINotificationsModule } from "@Gebo.ai/reusable-ui";
 import { LLMSetupWizardService } from "./llms-setup-wizard.service";
 import { SetupWizardsComponent } from "./setup-wizards.component";
-import { DialogModule } from "primeng/dialog";
-import { RadioButtonModule } from "primeng/radiobutton";
-import { FieldsetModule } from "primeng/fieldset";
-import { PanelModule } from "primeng/panel";
-import { BlockUIModule } from "primeng/blockui";
-import { ToggleButtonModule } from "primeng/togglebutton";
-import { ButtonModule } from "primeng/button";
-import { InputTextModule } from "primeng/inputtext";
-import { TextareaModule } from "primeng/textarea";
+import { DialogModule } from "@openng/optimus-ui/dialog";
+import { RadioButtonModule } from "@openng/optimus-ui/radiobutton";
+import { FieldsetModule } from "@openng/optimus-ui/fieldset";
+import { PanelModule } from "@openng/optimus-ui/panel";
+import { BlockUIModule } from "@openng/optimus-ui/blockui";
+import { ToggleButtonModule } from "@openng/optimus-ui/togglebutton";
+import { ButtonModule } from "@openng/optimus-ui/button";
+import { InputTextModule } from "@openng/optimus-ui/inputtext";
+import { TextareaModule } from "@openng/optimus-ui/textarea";
 
-import { TableModule } from 'primeng/table';
-import { CheckboxModule } from "primeng/checkbox";
+import { TableModule } from '@openng/optimus-ui/table';
+import { CheckboxModule } from "@openng/optimus-ui/checkbox";
 import { WorkFolderWizardComponent, WorkFolderWizardEnabledService, WorkFolderWizardStatusService } from "./work-folder-wizard.component";
 import { SharedFilesystemAlreadySetupService, SharedFilesystemEnabledService, SharedFilesystemWizardComponent } from "./shared-filesystem-wizard.component";
 import { KnowledgeBasePresentService, KnowledgeBaseWizardComponent } from "./knowledge-base-wizard.component";
 import { GeboAiAdminModule } from "../admin-ui/gebo-ai-admin.module";
 import { GeboSetupWizardService } from "./gebo-setup-wizards.service";
 import { ChatProfileStatusService, ChatProfileWizardComponent } from "./chat-profile-wizard.component";
-import { PaginatorModule } from "primeng/paginator";
+import { PaginatorModule } from "@openng/optimus-ui/paginator";
 import { UsersWizardComponent } from "./users-wizard.component";
 import { ConfluenceInstalledModuleService, ConfluenceWizardComponent, ConfuenceStatusService } from "./confluence-wizard.component";
 import { SharepointInstalledModuleService, SharepointStatusService, SharepointWizardComponent } from "./sharepoint-wizard.component";
 import { WebdavInstalledModuleService, WebdavStatusService, WebdavWizardComponent } from "./webdav-wizard.component";
+import { RedmineInstalledModuleService, RedmineStatusService, RedmineWizardComponent } from "./redmine-wizard.component";
+import { GlpiInstalledModuleService, GlpiStatusService, GlpiWizardComponent } from "./glpi-wizard.component";
+import { OpenProjectInstalledModuleService, OpenProjectStatusService, OpenProjectWizardComponent } from "./openproject-wizard.component";
+import { ZammadInstalledModuleService, ZammadStatusService, ZammadWizardComponent } from "./zammad-wizard.component";
 import { AwsS3InstalledModuleService, AwsS3StatusService, AwsS3WizardComponent } from "./aws-s3-wizard.component";
 import { GoogleWorkspacesInstalledModuleService, GoogleWorkspacesStatusService, GoogleWorkspacesWizardComponent } from "./google-workspace-wizard.component";
 import { JiraInstalledModuleService, JiraStatusService, JiraWizardComponent } from "./jira-wizard.component";
 import { Oauth2SetupEnabledService, Oauth2SetupWizardService, Oauth2WizardComponent } from "./oauth2-wizard.component";
 import { GraphRagStatusService, GraphRagWizardComponent, Neo4jModuleEnabledService } from "./graphrag-wizard.component";
-import { AccordionModule } from 'primeng/accordion';
+import { AccordionModule } from '@openng/optimus-ui/accordion';
 import { GeboAILLMSVendorConfiguration } from "./llms-setup-components/llms-vendor-configuration.component";
 import { GeboAILlmsVendorModelTypeConfig } from "./llms-setup-components/llms-vendor-modeltype.component";
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { TabsModule } from 'primeng/tabs';
-import { MultiSelectModule } from 'primeng/multiselect';
-import { InputNumberModule } from 'primeng/inputnumber';
-import { ChipModule } from 'primeng/chip';
-import { MessageModule } from 'primeng/message';
-import { PopoverModule } from 'primeng/popover';
+import { SelectButtonModule } from '@openng/optimus-ui/selectbutton';
+import { TabsModule } from '@openng/optimus-ui/tabs';
+import { MultiSelectModule } from '@openng/optimus-ui/multiselect';
+import { InputNumberModule } from '@openng/optimus-ui/inputnumber';
+import { ChipModule } from '@openng/optimus-ui/chip';
+import { MessageModule } from '@openng/optimus-ui/message';
+import { PopoverModule } from '@openng/optimus-ui/popover';
 import { ProviderDealsWizardComponent } from "./provider-deals/provider-deals-wizard.component";
 import { AgenticChatNetworksEnabledService, AgenticChatNetworksWizardComponent } from "./agentic-chat-networks/agentic-chat-networks-wizard.component";
 
@@ -72,7 +76,7 @@ import { GeboAIWebSearchWizardComponent, WebSearchStatusService } from "./web-se
 import { GeboAIDeepSearchWizardComponent } from "./deep-search-wizard.component";
 import { GeboAIRagAutotuneWizardComponent, RagAutotuneStatusService } from "./rag-autotune-wizard.component";
 import { GeboAIChatPipelinesToolingWizardComponent } from "./chat-pipelines-tooling-wizard.component";
-import { TreeModule } from "primeng/tree";
+import { TreeModule } from "@openng/optimus-ui/tree";
 import { GeboAIChooseLLMFunctionsModule } from "@Gebo.ai/reusable-ui";
 import { GeboAIEasyVendorConfigurationComponent } from "./llms-setup-components/easy-vendor-configuration.component";
 import { AgentsNetworksSetupWizardComponent, AgentsNetworksStatusService } from "./agents-networks-setup-wizard.component";
@@ -81,15 +85,15 @@ import { GeboAIMCPServerWizardComponent, GeboAIMcpServerWizardStatusService } fr
 import { A2AImportWizardComponent, A2AImportWizardStatusService } from "./a2a-import-wizard.component";
 import { A2AExportWizardComponent, A2AExportWizardStatusService } from "./a2a-export-wizard.component";
 import { GeneratedAdminApiKeyWizardComponent, GeneratedAdminApiKeyEnabledService } from "./generated-admin-api-key-wizard.component";
-import { SelectModule } from 'primeng/select';
-import { StepsModule } from 'primeng/steps';
+import { SelectModule } from '@openng/optimus-ui/select';
+import { StepsModule } from '@openng/optimus-ui/steps';
 import { LLMSEasySetupWizardComponent } from "./llms-easy-wizard/llms-easy-setup-wizard.component";
 import { LLMSEasyIntroStepComponent } from "./llms-easy-wizard/step-intro.component";
 import { LLMSEasyProviderStepComponent } from "./llms-easy-wizard/step-provider.component";
 import { LLMSEasyModelsStepComponent } from "./llms-easy-wizard/step-models.component";
 import { LLMSEasySummaryStepComponent } from "./llms-easy-wizard/step-summary.component";
 import { LLMSEasyClassStatusComponent } from "./llms-easy-wizard/class-status.component";
-import { DatePickerModule } from 'primeng/datepicker';
+import { DatePickerModule } from '@openng/optimus-ui/datepicker';
 import { AI_MODELS_AGENTS_SETUP_GROUP_ID, aiModelsAgentsSetupGroup, ENTERPRISE_INTEGRATIONS_SETUP_GROUP_ID, enterpriseIntegrationsSetupGroup, EXTERNAL_SEARCH_SETUP_GROUP_ID, externalSearchSetupGroup, KNOWLEDGE_CHAT_SETUP_GROUP_ID, knowledgeChatSetupGroup, PLATFORM_SETUP_GROUP_ID, platformSetupGroup, SECURITY_SETUP_GROUP_ID, securitySetupGroup } from "./setup-wizard-groups";
 /**
  * Setup section for administrator user account configuration.
@@ -309,6 +313,58 @@ const webdavSystemSetupSection: SetupWizardsSection = {
     mandatory: false
 };
 
+const redmineSystemSetupSection: SetupWizardsSection = {
+    orderEntry: 12.6,
+    label: "Redmine integration",
+    description: "Redmine projects: issues with their notes and attachments, wiki pages and files",
+    installedModule: RedmineInstalledModuleService,
+    enabledService: AlwaysTrueStatusService,
+    setupCompletedService: RedmineStatusService,
+    wizardComponent: RedmineWizardComponent,
+    wizardSectionId: "redmineSystemSetupSection",
+    groupId: ENTERPRISE_INTEGRATIONS_SETUP_GROUP_ID,
+    mandatory: false
+};
+
+const glpiSystemSetupSection: SetupWizardsSection = {
+    orderEntry: 12.7,
+    label: "GLPI integration",
+    description: "GLPI service management: helpdesk tickets with their follow-ups, tasks, solutions and documents, and knowledge base articles",
+    installedModule: GlpiInstalledModuleService,
+    enabledService: AlwaysTrueStatusService,
+    setupCompletedService: GlpiStatusService,
+    wizardComponent: GlpiWizardComponent,
+    wizardSectionId: "glpiSystemSetupSection",
+    groupId: ENTERPRISE_INTEGRATIONS_SETUP_GROUP_ID,
+    mandatory: false
+};
+
+const openProjectSystemSetupSection: SetupWizardsSection = {
+    orderEntry: 12.8,
+    label: "OpenProject integration",
+    description: "OpenProject projects: work packages with their activity, relations and attachments, documents, meetings and news",
+    installedModule: OpenProjectInstalledModuleService,
+    enabledService: AlwaysTrueStatusService,
+    setupCompletedService: OpenProjectStatusService,
+    wizardComponent: OpenProjectWizardComponent,
+    wizardSectionId: "openProjectSystemSetupSection",
+    groupId: ENTERPRISE_INTEGRATIONS_SETUP_GROUP_ID,
+    mandatory: false
+};
+
+const zammadSystemSetupSection: SetupWizardsSection = {
+    orderEntry: 12.9,
+    label: "Zammad integration",
+    description: "Zammad helpdesk: the tickets of the chosen groups with their conversations and attachments, and the knowledge base answers",
+    installedModule: ZammadInstalledModuleService,
+    enabledService: AlwaysTrueStatusService,
+    setupCompletedService: ZammadStatusService,
+    wizardComponent: ZammadWizardComponent,
+    wizardSectionId: "zammadSystemSetupSection",
+    groupId: ENTERPRISE_INTEGRATIONS_SETUP_GROUP_ID,
+    mandatory: false
+};
+
 /**
  * Setup section for knowledge base configuration.
  * This optional section requires work directory, vector store, and LLMs to be configured first.
@@ -506,7 +562,7 @@ const generatedAdminApiKeySetupSection: SetupWizardsSection = {
  */
 @NgModule({
     imports: [TreeModule, GeboAIChooseLLMFunctionsModule, PopoverModule, CommonModule, ReactiveFormsModule, FormsModule, SetupWizardPanelModule, DialogModule, EditableListboxModule, RadioButtonModule, FieldsetModule, PanelModule, BlockUIModule, ToggleButtonModule, ButtonModule, InputTextModule, GeboAINotificationsModule, TableModule, CheckboxModule, VFilesystemSelectorModule, ProjectAddContextMenuModule, GeboAiAdminModule, PaginatorModule, TextareaModule, GeboAIFieldTranslationContainerModule, AccordionModule, TranslableModule, SelectButtonModule, TabsModule, GeboAIApiKeyModule, GeboAINotificationsModule, SelectModule, DatePickerModule, StepsModule, MultiSelectModule, InputNumberModule, ChipModule, MessageModule],
-    declarations: [LLMSetupWizardComponent, LLMSEasySetupWizardComponent, LLMSEasyIntroStepComponent, LLMSEasyProviderStepComponent, LLMSEasyModelsStepComponent, LLMSEasySummaryStepComponent, LLMSEasyClassStatusComponent, SetupWizardsComponent, WorkFolderWizardComponent, SharedFilesystemWizardComponent, KnowledgeBaseWizardComponent, ChatProfileWizardComponent, UsersWizardComponent, ConfluenceWizardComponent, SharepointWizardComponent, WebdavWizardComponent, AwsS3WizardComponent, GoogleWorkspacesWizardComponent, JiraWizardComponent, Oauth2WizardComponent, GraphRagWizardComponent, GeboAILLMSVendorConfiguration, GeboAILlmsVendorModelTypeConfig, GeboAIGoogleSearchWizardComponent, GeboAIWebSearchWizardComponent, GeboAIDeepSearchWizardComponent, GeboAIRagAutotuneWizardComponent, GeboAIChatPipelinesToolingWizardComponent, GeboAIEasyVendorConfigurationComponent, AgentsNetworksSetupWizardComponent, McpServerWizardComponent, GeboAIMCPServerWizardComponent, A2AImportWizardComponent, A2AExportWizardComponent, GeneratedAdminApiKeyWizardComponent, ProviderDealsWizardComponent, AgenticChatNetworksWizardComponent],
+    declarations: [LLMSetupWizardComponent, LLMSEasySetupWizardComponent, LLMSEasyIntroStepComponent, LLMSEasyProviderStepComponent, LLMSEasyModelsStepComponent, LLMSEasySummaryStepComponent, LLMSEasyClassStatusComponent, SetupWizardsComponent, WorkFolderWizardComponent, SharedFilesystemWizardComponent, KnowledgeBaseWizardComponent, ChatProfileWizardComponent, UsersWizardComponent, ConfluenceWizardComponent, SharepointWizardComponent, WebdavWizardComponent, RedmineWizardComponent, GlpiWizardComponent, OpenProjectWizardComponent, ZammadWizardComponent, AwsS3WizardComponent, GoogleWorkspacesWizardComponent, JiraWizardComponent, Oauth2WizardComponent, GraphRagWizardComponent, GeboAILLMSVendorConfiguration, GeboAILlmsVendorModelTypeConfig, GeboAIGoogleSearchWizardComponent, GeboAIWebSearchWizardComponent, GeboAIDeepSearchWizardComponent, GeboAIRagAutotuneWizardComponent, GeboAIChatPipelinesToolingWizardComponent, GeboAIEasyVendorConfigurationComponent, AgentsNetworksSetupWizardComponent, McpServerWizardComponent, GeboAIMCPServerWizardComponent, A2AImportWizardComponent, A2AExportWizardComponent, GeneratedAdminApiKeyWizardComponent, ProviderDealsWizardComponent, AgenticChatNetworksWizardComponent],
     exports: [SetupWizardsComponent],
     providers: [
         Oauth2SetupWizardService,
@@ -523,11 +579,19 @@ const generatedAdminApiKeySetupSection: SetupWizardsSection = {
         ChatProfileStatusService,
         SharepointStatusService,
         WebdavStatusService,
+        RedmineStatusService,
+        GlpiStatusService,
+        OpenProjectStatusService,
+        ZammadStatusService,
         AwsS3StatusService,
         GoogleWorkspacesStatusService,
         ConfluenceInstalledModuleService,
         SharepointInstalledModuleService,
         WebdavInstalledModuleService,
+        RedmineInstalledModuleService,
+        GlpiInstalledModuleService,
+        OpenProjectInstalledModuleService,
+        ZammadInstalledModuleService,
         AwsS3InstalledModuleService,
         GoogleWorkspacesInstalledModuleService,
         JiraInstalledModuleService,
@@ -556,6 +620,10 @@ const generatedAdminApiKeySetupSection: SetupWizardsSection = {
         { provide: WIZARD_SECTION, useValue: awsS3SystemSetupSection, multi: true },
         { provide: WIZARD_SECTION, useValue: googleDriveWorkspacesSystemSetupSection, multi: true },
         { provide: WIZARD_SECTION, useValue: webdavSystemSetupSection, multi: true },
+        { provide: WIZARD_SECTION, useValue: redmineSystemSetupSection, multi: true },
+        { provide: WIZARD_SECTION, useValue: glpiSystemSetupSection, multi: true },
+        { provide: WIZARD_SECTION, useValue: openProjectSystemSetupSection, multi: true },
+        { provide: WIZARD_SECTION, useValue: zammadSystemSetupSection, multi: true },
         { provide: WIZARD_SECTION, useValue: firstKnowledgeBaseSetupSection, multi: true },
         { provide: WIZARD_SECTION, useValue: firstChatProfileBaseSetupSection, multi: true },
         { provide: WIZARD_SECTION, useValue: ragAutotuneSetupSection, multi: true },

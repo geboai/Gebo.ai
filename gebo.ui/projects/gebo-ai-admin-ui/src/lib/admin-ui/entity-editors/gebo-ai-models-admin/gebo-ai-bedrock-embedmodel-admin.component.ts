@@ -7,15 +7,16 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { Component, forwardRef, Injector } from "@angular/core";
+import { Component, forwardRef, Injector, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
 import { GBaseChatModelChoice, GBedrockEmbeddingModelConfig, BedrockEmbeddingModelsConfigurationControllerService, SecretInfo, SecretsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { BaseEntityEditingComponentAutoDeleteCheck, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
-import { ConfirmationService } from "primeng/api";
+import { ConfirmationService } from "@openng/optimus-ui/api";
 import { map, Observable } from "rxjs";
 import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-request-factory";
 
 import { alignChoosedModel } from "../utils/choosed-model-alignment";
+import { saveAskingOnDefaultEmbeddingModelChange } from "../utils/default-embedding-model-change";
 /**
  * Component for administering AWS Bedrock embedding model configurations
  * (Amazon Titan / Cohere).
@@ -23,7 +24,8 @@ import { alignChoosedModel } from "../utils/choosed-model-alignment";
 @Component({
     selector: "gebo-ai-bedrock-embed-model-admin-component",
     templateUrl: "gebo-ai-bedrock-embedmodel-admin.component.html",
-    standalone: false, providers: [
+    standalone: false, changeDetection: ChangeDetectionStrategy.Eager,
+ providers: [
         { provide: GEBO_AI_MODULE, useValue: "GeboAiLargeLanguageModelsModule", multi: false },
         { provide: GEBO_AI_FIELD_HOST, useExisting: forwardRef(() => GeboAIBedrockEmbedModelAdminComponent), multi: false }
     ]
@@ -91,6 +93,15 @@ export class GeboAIBedrockEmbedModelAdminComponent extends BaseEntityEditingComp
 
     override findByCode(code: string): Observable<GBedrockEmbeddingModelConfig | null> {
         return this.bedrockEmbedModelConfigService.findBedrockEmbeddingModelConfigByCode(code);
+    }
+
+    /**
+     * A save that changes which embedding model is the default one asks the user first:
+     * what was ingested with the previous default may no longer be reached.
+     */
+    override doSave(successfulActionCallback?: (data: GBedrockEmbeddingModelConfig) => void): void {
+        saveAskingOnDefaultEmbeddingModelChange(this.injector, this.entity?.defaultModel === true,
+            this.formGroup.value?.defaultModel === true, () => super.doSave(successfulActionCallback));
     }
 
     override save(value: GBedrockEmbeddingModelConfig): Observable<GBedrockEmbeddingModelConfig> {

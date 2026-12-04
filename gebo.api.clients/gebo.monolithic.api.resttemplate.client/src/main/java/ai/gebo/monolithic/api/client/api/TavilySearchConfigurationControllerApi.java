@@ -4,6 +4,7 @@ import ai.gebo.monolithic.api.client.invoker.ApiClient;
 
 import ai.gebo.monolithic.api.client.model.ComponentSetupStatus;
 import ai.gebo.monolithic.api.client.model.GTavilySearchApiCredentials;
+import ai.gebo.monolithic.api.client.model.OperationStatusGTavilySearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.TavilySearchConfig;
 
 import java.util.ArrayList;
@@ -24,7 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-08T10:33:08.754105800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
 
 public class TavilySearchConfigurationControllerApi {
     private ApiClient apiClient;
@@ -92,10 +93,10 @@ public class TavilySearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GTavilySearchApiCredentials
+     * @return OperationStatusGTavilySearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GTavilySearchApiCredentials fastInsertTavilySearchApiCredentials(TavilySearchConfig body) throws RestClientException {
+    public OperationStatusGTavilySearchApiCredentials fastInsertTavilySearchApiCredentials(TavilySearchConfig body) throws RestClientException {
         return fastInsertTavilySearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -104,10 +105,10 @@ public class TavilySearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GTavilySearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGTavilySearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GTavilySearchApiCredentials> fastInsertTavilySearchApiCredentialsWithHttpInfo(TavilySearchConfig body) throws RestClientException {
+    public ResponseEntity<OperationStatusGTavilySearchApiCredentials> fastInsertTavilySearchApiCredentialsWithHttpInfo(TavilySearchConfig body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -130,7 +131,7 @@ public class TavilySearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GTavilySearchApiCredentials> returnType = new ParameterizedTypeReference<GTavilySearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGTavilySearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGTavilySearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
@@ -214,10 +215,10 @@ public class TavilySearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GTavilySearchApiCredentials
+     * @return OperationStatusGTavilySearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GTavilySearchApiCredentials insertGTavilySearchApiCredentials(GTavilySearchApiCredentials body) throws RestClientException {
+    public OperationStatusGTavilySearchApiCredentials insertGTavilySearchApiCredentials(GTavilySearchApiCredentials body) throws RestClientException {
         return insertGTavilySearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -226,10 +227,10 @@ public class TavilySearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GTavilySearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGTavilySearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GTavilySearchApiCredentials> insertGTavilySearchApiCredentialsWithHttpInfo(GTavilySearchApiCredentials body) throws RestClientException {
+    public ResponseEntity<OperationStatusGTavilySearchApiCredentials> insertGTavilySearchApiCredentialsWithHttpInfo(GTavilySearchApiCredentials body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -252,7 +253,7 @@ public class TavilySearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GTavilySearchApiCredentials> returnType = new ParameterizedTypeReference<GTavilySearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGTavilySearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGTavilySearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
@@ -305,10 +306,10 @@ public class TavilySearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GTavilySearchApiCredentials
+     * @return OperationStatusGTavilySearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GTavilySearchApiCredentials updateGTavilySearchApiCredentials(GTavilySearchApiCredentials body) throws RestClientException {
+    public OperationStatusGTavilySearchApiCredentials updateGTavilySearchApiCredentials(GTavilySearchApiCredentials body) throws RestClientException {
         return updateGTavilySearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -317,10 +318,10 @@ public class TavilySearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GTavilySearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGTavilySearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GTavilySearchApiCredentials> updateGTavilySearchApiCredentialsWithHttpInfo(GTavilySearchApiCredentials body) throws RestClientException {
+    public ResponseEntity<OperationStatusGTavilySearchApiCredentials> updateGTavilySearchApiCredentialsWithHttpInfo(GTavilySearchApiCredentials body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -343,7 +344,7 @@ public class TavilySearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GTavilySearchApiCredentials> returnType = new ParameterizedTypeReference<GTavilySearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGTavilySearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGTavilySearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
 }

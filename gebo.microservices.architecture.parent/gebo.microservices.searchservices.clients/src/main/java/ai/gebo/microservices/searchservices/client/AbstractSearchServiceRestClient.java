@@ -50,7 +50,7 @@ import reactor.core.publisher.Mono;
 
 /**
  * Topology-aware REST client base for a per-connector {@link ISearchService}
- * hosted on its own content microservice (jira/confluence/sharepoint/googledrive).
+ * hosted on its own content microservice (jira/confluence/sharepoint/googledrive/redmine).
  * Mirrors the secrets/ACL cluster-client pattern: the target base url is resolved
  * per call from {@link GeboMicroserviceUrlResolver} (so it follows the
  * deployment's load-balancer/gateway/direct strategy), the caller's bearer token
@@ -312,9 +312,12 @@ public abstract class AbstractSearchServiceRestClient<C extends BaseSearchResult
 				.toUri();
 	}
 
+	// The value is a URI variable: expanded after the template is encoded, it is encoded
+	// strictly, so a '+' (of a plus-addressed e-mail, for one) reaches the server as
+	// "%2B" and not as a literal '+', which a query string reads as a space.
 	protected URI uri(String endpointPath, String paramName, String paramValue) {
 		return UriComponentsBuilder.fromUriString(baseUrl() + "/" + basePath + "/" + endpointPath)
-				.queryParam(paramName, paramValue).build().encode().toUri();
+				.queryParam(paramName, "{value}").encode().buildAndExpand(paramValue).toUri();
 	}
 
 	protected URI uri(String endpointPath, Map<String, String> params) {

@@ -74,15 +74,18 @@
                     </div>
                     <div class="col-6">
                       <gebo-ai-field id="agentRoleCode" label="Agent role"
-                        help="The role the agent plays, from the role library the prompts are built with. Mandatory." [required]="true" placeholder="Choose the role">
+                        help="The role the agent plays, from the role library the prompts are built with." [required]="isBuildingPrompts()" placeholder="Choose the role">
                         <p-select id="AgentRoleSelect" formControlName="agentRoleCode" [options]="roles" optionLabel="description" optionValue="code" dataKey="code"
-                          [required]="true" styleClass="w-full" appendTo="body" [filter]="true" filterBy="code,description" gebo-ai-field-element>
+                          [required]="isBuildingPrompts()" [showClear]="!isBuildingPrompts()" styleClass="w-full" appendTo="body" [filter]="true" filterBy="code,description" gebo-ai-field-element>
                           <ng-template #item let-role>
                             <span>{{role.description}}</span>
                             <span class="ml-2 text-xs text-muted-color font-monospace">{{role.code}}</span>
                           </ng-template>
                         </p-select>
                       </gebo-ai-field>
+                      @if (!isBuildingPrompts()) {
+                        <small class="text-muted-color"><span id="RoleNotNeededHint" gebo-ai-text>This agent builds no prompt of its own: it needs no role.</span></small>
+                      }
                     </div>
                     @if (isNetworkAdapterService(formGroup.controls['agentServiceId'].value)) {
                       <div class="col-6">
@@ -129,7 +132,7 @@
                               formControlName="useDefaultChatModel" name="useDefaultChatModel"
                             label="choose" [value]="false" [required]="true"></p-radioButton>
                             <p-select id="ChatModelSelect" gebo-ai-label styleClass="w-full"
-                              formControlName="chatModelReference" styleClass="w-full"
+                              formControlName="chatModelReference" styleClass="w-full" [required]="isBuildingPrompts()"
                               [options]="chatModelsData" optionLabel="configuration.description"
                               optionValue="objectReference"
                             placeholder="Select a chat model configuration"></p-select>
@@ -152,13 +155,43 @@
                     </div>
 
                     <div class="col-12">
+                      <gebo-ai-field id="toolsNeedingConfirmation" label="Tools a person confirms"
+                        help="The tools this agent runs only once a person allows each call: the call, with its arguments, is put to the user of the conversation (or answered in the processes area) and the work waits for the answer; a refused call does not run and the agent is given the person's message instead.">
+                        <p-multiSelect id="toolsNeedingConfirmation" formControlName="toolsNeedingConfirmation"
+                          [options]="toolChoices" optionLabel="code" optionValue="code" display="chip" [filter]="true"
+                          [maxSelectedLabels]="100" [showClear]="true" styleClass="w-full" appendTo="body" gebo-ai-field-element />
+                      </gebo-ai-field>
+                    </div>
+
+                    <div class="col-12">
                       <gebo-ai-field id="libraryTypeIds" label="Libraries of tools and resources"
-                        help="The libraries this agent works with, whole: a library is a bundle of tools and the resources they work on - a working directory with its file tools, a sandbox with its code tools. Every tool of a chosen library is mounted, none is picked one by one, and the resources are those of the instance the run holds; in a run holding none, its tools say the library is not available.">
+                        help="The libraries this agent names, mounted whole: a library is a bundle of tools and the resources they work on - a working directory with its file tools, a sandbox with its code tools. Every tool of a library is mounted, none is picked one by one, and the resources are those of the instance the run holds; in a run holding none, its tools say the library is not available.">
                         <p-multiSelect id="libraryTypeIds" formControlName="libraryTypeIds"
                           [options]="libraryTypes" optionLabel="description" optionValue="id" display="chip"
                           [maxSelectedLabels]="100" [showClear]="true" styleClass="w-full" appendTo="body" gebo-ai-field-element />
                       </gebo-ai-field>
                     </div>
+
+                    <div class="col-12 md:col-4">
+                      <gebo-ai-field id="subscribeAllLibraries" label="Every library of the installation"
+                        help="Mount every library this installation has, the ones added later too, but the ones left out: the libraries named above are mounted in any case.">
+                        <p-check-box formControlName="subscribeAllLibraries" [binary]="true" [trueValue]="true" [falseValue]="false"
+                          gebo-ai-field-element></p-check-box>
+                      </gebo-ai-field>
+                    </div>
+                    @if (formGroup.controls['subscribeAllLibraries'].value) {
+                      <div class="col-12 md:col-8">
+                        <gebo-ai-field id="excludedLibraryTypeIds" label="Libraries left out"
+                          help="With every library mounted, these libraries are never mounted on this agent, unless named above.">
+                          <p-multiSelect id="excludedLibraryTypeIds" formControlName="excludedLibraryTypeIds"
+                            [options]="librariesMountedByEveryLibrary()" optionLabel="description" optionValue="id" display="chip"
+                            [maxSelectedLabels]="100" [showClear]="true" styleClass="w-full" appendTo="body" gebo-ai-field-element />
+                        </gebo-ai-field>
+                        @if (librariesMountedOnlyWhenNamed()) {
+                          <small class="text-muted-color"><span id="LibrariesOnlyWhenNamedHint" gebo-ai-text>Mounted only when named above:</span> {{librariesMountedOnlyWhenNamed()}}</small>
+                        }
+                      </div>
+                    }
 
                     @if (toolCollisions.length) {
                       <div class="col-12">
@@ -191,23 +224,44 @@
 
                     <div class="col-4">
                       <gebo-ai-field id="temperature" label="Temperature"
-                        help="Temperature the model will respond, from 0 to 1 (if unsure leave empty)">
-                        <p-inputNumber id="temperature" formControlName="temperature" [min]="0" [max]="1"
-                          [maxFractionDigits]="2" styleClass="w-full" gebo-ai-field-element />
+                        help="Temperature the model will respond (if unsure leave empty)">
+                        <p-inputNumber id="temperature" formControlName="temperature" [min]="parameters.min('temperature', 0)"
+                          [max]="parameters.max('temperature', 1)" [maxFractionDigits]="2" styleClass="w-full" gebo-ai-field-element />
+                        @if (parameters.never('temperature')) {
+                          <small class="text-muted-color"><span id="TemperatureNotSentLabel" gebo-ai-text>Not sent: the agent's model does not take it</span></small>
+                        } @else {
+                          <small class="text-muted-color"><span id="TemperatureRangeLabel" gebo-ai-text>Allowed range:</span> {{parameters.min('temperature', 0)}} - {{parameters.max('temperature', 1)}}</small>
+                          @if (parameters.withoutThinkingOnly('temperature')) {
+                            <small class="text-muted-color block"><span id="TemperatureWithoutThinkingLabel" gebo-ai-text>Sent only with thinking disabled</span></small>
+                          }
+                        }
                         </gebo-ai-field>
                       </div>
                       <div class="col-4">
                         <gebo-ai-field id="topP" label="TopP"
-                          help="TopP parameter, from 0 to 1 (if unsure leave empty)">
-                          <p-inputNumber id="topP" formControlName="topP" [min]="0" [max]="1"
-                            [maxFractionDigits]="2" styleClass="w-full" gebo-ai-field-element />
+                          help="TopP parameter (if unsure leave empty)">
+                          <p-inputNumber id="topP" formControlName="topP" [min]="parameters.min('topP', 0)"
+                            [max]="parameters.max('topP', 1)" [maxFractionDigits]="2" styleClass="w-full" gebo-ai-field-element />
+                          @if (parameters.never('topP')) {
+                            <small class="text-muted-color"><span id="TopPNotSentLabel" gebo-ai-text>Not sent: the agent's model does not take it</span></small>
+                          } @else {
+                            <small class="text-muted-color"><span id="TopPRangeLabel" gebo-ai-text>Allowed range:</span> {{parameters.min('topP', 0)}} - {{parameters.max('topP', 1)}}</small>
+                            @if (parameters.withoutThinkingOnly('topP')) {
+                              <small class="text-muted-color block"><span id="TopPWithoutThinkingLabel" gebo-ai-text>Sent only with thinking disabled</span></small>
+                            }
+                          }
                           </gebo-ai-field>
                         </div>
                         <div class="col-4">
                           <gebo-ai-field id="thinking" label="Thinking efforts"
                             help="Configure thinking efforts the model will do (not all model supports this)">
                             <geboai-editable-listbox-component formControlName="thinking"
-                              [data]="thinkingOptions"  gebo-ai-field-element  />
+                              [data]="offeredThinkingOptions" [onSingleOptionAutomaticallySelect]="false" gebo-ai-field-element  />
+                            @if (parameters.thinkingUnavailable) {
+                              <small class="text-muted-color"><span id="ThinkingNotSentLabel" gebo-ai-text>No thinking choice reaches the agent's model</span></small>
+                            } @else if (parameters.thinkingNotSent) {
+                              <small class="text-muted-color"><span id="ThinkingSavedNotSentLabel" gebo-ai-text>The saved choice sends nothing to the agent's model: pick one of the list</span></small>
+                            }
                             </gebo-ai-field>
                           </div>
                         </div>
@@ -239,11 +293,14 @@
                         <div class="grid standardTabDialogueHeight">
                           <div class="col-12 md:col-6">
                             <gebo-ai-field id="mainLoopPromptUseCode" label="Choose main loop prompt template"
-                              help="The prompt template the agent runs its main loop with. Customize it to edit a copy of it for this agent only." placeholder="Select the Prompt Template type">
-                              <geboai-editable-listbox-component formControlName="mainLoopPromptUseCode" [required]="true" [readonly]="promptCustomized"
+                              help="The prompt template the agent runs its main loop with. Customize it to edit a copy of it for this agent only." [required]="isBuildingPrompts()" placeholder="Select the Prompt Template type">
+                              <geboai-editable-listbox-component formControlName="mainLoopPromptUseCode" [required]="isBuildingPrompts()" [readonly]="promptCustomized"
                                 [optionsObservable]="promptLoadingObservable" gebo-ai-field-element>
                               </geboai-editable-listbox-component>
                             </gebo-ai-field>
+                            @if (!isBuildingPrompts()) {
+                              <small class="text-muted-color"><span id="PromptNotNeededHint" gebo-ai-text>This agent builds no prompt of its own: it needs no prompt template.</span></small>
+                            }
                           </div>
                           <div class="col-12 md:col-6 flex align-items-start gap-2 pt-4">
                             <p-button id="CustomizePromptBtn" gebo-ai-label label="Customize prompt" icon="pi pi-pencil" [outlined]="true"

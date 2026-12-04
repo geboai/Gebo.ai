@@ -26,7 +26,7 @@ import java.util.List;
  * GOpenAIChatModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:17:58.760686001+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
 
 public class GOpenAIChatModelConfig {
   @JsonProperty("code")
@@ -76,9 +76,6 @@ public class GOpenAIChatModelConfig {
 
   @JsonProperty("accessibleToAll")
   private Boolean accessibleToAll = null;
-
-  @JsonProperty("enabledFunctions")
-  private List<String> enabledFunctions = null;
 
   @JsonProperty("temperature")
   private Double temperature = null;
@@ -193,6 +190,43 @@ public class GOpenAIChatModelConfig {
 
   @JsonProperty("maxGeneratedTokens")
   private Integer maxGeneratedTokens = null;
+
+  /**
+   * Gets or Sets inputModalities
+   */
+  public enum InputModalitiesEnum {
+    TEXT("TEXT"),
+    IMAGE("IMAGE"),
+    AUDIO("AUDIO"),
+    VIDEO("VIDEO"),
+    DOCUMENT("DOCUMENT");
+
+    private String value;
+
+    InputModalitiesEnum(String value) {
+      this.value = value;
+    }
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+    @JsonCreator
+    public static InputModalitiesEnum fromValue(String input) {
+      for (InputModalitiesEnum b : InputModalitiesEnum.values()) {
+        if (b.value.equals(input)) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+  }  @JsonProperty("inputModalities")
+  private List<InputModalitiesEnum> inputModalities = null;
 
   public GOpenAIChatModelConfig code(String code) {
     this.code = code;
@@ -498,32 +532,6 @@ public class GOpenAIChatModelConfig {
     this.accessibleToAll = accessibleToAll;
   }
 
-  public GOpenAIChatModelConfig enabledFunctions(List<String> enabledFunctions) {
-    this.enabledFunctions = enabledFunctions;
-    return this;
-  }
-
-  public GOpenAIChatModelConfig addEnabledFunctionsItem(String enabledFunctionsItem) {
-    if (this.enabledFunctions == null) {
-      this.enabledFunctions = new ArrayList<>();
-    }
-    this.enabledFunctions.add(enabledFunctionsItem);
-    return this;
-  }
-
-   /**
-   * Get enabledFunctions
-   * @return enabledFunctions
-  **/
-  @Schema(description = "")
-  public List<String> getEnabledFunctions() {
-    return enabledFunctions;
-  }
-
-  public void setEnabledFunctions(List<String> enabledFunctions) {
-    this.enabledFunctions = enabledFunctions;
-  }
-
   public GOpenAIChatModelConfig temperature(Double temperature) {
     this.temperature = temperature;
     return this;
@@ -630,6 +638,32 @@ public class GOpenAIChatModelConfig {
     this.maxGeneratedTokens = maxGeneratedTokens;
   }
 
+  public GOpenAIChatModelConfig inputModalities(List<InputModalitiesEnum> inputModalities) {
+    this.inputModalities = inputModalities;
+    return this;
+  }
+
+  public GOpenAIChatModelConfig addInputModalitiesItem(InputModalitiesEnum inputModalitiesItem) {
+    if (this.inputModalities == null) {
+      this.inputModalities = new ArrayList<>();
+    }
+    this.inputModalities.add(inputModalitiesItem);
+    return this;
+  }
+
+   /**
+   * Get inputModalities
+   * @return inputModalities
+  **/
+  @Schema(description = "")
+  public List<InputModalitiesEnum> getInputModalities() {
+    return inputModalities;
+  }
+
+  public void setInputModalities(List<InputModalitiesEnum> inputModalities) {
+    this.inputModalities = inputModalities;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -656,17 +690,17 @@ public class GOpenAIChatModelConfig {
         Objects.equals(this.accessibleGroups, gopenAIChatModelConfig.accessibleGroups) &&
         Objects.equals(this.accessibleUsers, gopenAIChatModelConfig.accessibleUsers) &&
         Objects.equals(this.accessibleToAll, gopenAIChatModelConfig.accessibleToAll) &&
-        Objects.equals(this.enabledFunctions, gopenAIChatModelConfig.enabledFunctions) &&
         Objects.equals(this.temperature, gopenAIChatModelConfig.temperature) &&
         Objects.equals(this.forUses, gopenAIChatModelConfig.forUses) &&
         Objects.equals(this.features, gopenAIChatModelConfig.features) &&
         Objects.equals(this.thinking, gopenAIChatModelConfig.thinking) &&
-        Objects.equals(this.maxGeneratedTokens, gopenAIChatModelConfig.maxGeneratedTokens);
+        Objects.equals(this.maxGeneratedTokens, gopenAIChatModelConfig.maxGeneratedTokens) &&
+        Objects.equals(this.inputModalities, gopenAIChatModelConfig.inputModalities);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, accessibleGroups, accessibleUsers, accessibleToAll, enabledFunctions, temperature, forUses, features, thinking, maxGeneratedTokens);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, accessibleGroups, accessibleUsers, accessibleToAll, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities);
   }
 
 
@@ -691,12 +725,12 @@ public class GOpenAIChatModelConfig {
     sb.append("    accessibleGroups: ").append(toIndentedString(accessibleGroups)).append("\n");
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
-    sb.append("    enabledFunctions: ").append(toIndentedString(enabledFunctions)).append("\n");
     sb.append("    temperature: ").append(toIndentedString(temperature)).append("\n");
     sb.append("    forUses: ").append(toIndentedString(forUses)).append("\n");
     sb.append("    features: ").append(toIndentedString(features)).append("\n");
     sb.append("    thinking: ").append(toIndentedString(thinking)).append("\n");
     sb.append("    maxGeneratedTokens: ").append(toIndentedString(maxGeneratedTokens)).append("\n");
+    sb.append("    inputModalities: ").append(toIndentedString(inputModalities)).append("\n");
     sb.append("}");
     return sb.toString();
   }

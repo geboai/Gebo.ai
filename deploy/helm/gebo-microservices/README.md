@@ -82,6 +82,15 @@ Keeps **Eureka** + client-side load balancing (topology `url.strategy: LOAD_BALA
 matching the compose deployment — no application changes. Instances register by pod
 IP (`eureka.instance.prefer-ip-address=true`) so cross-pod discovery works in-cluster.
 
+## Callers' addresses
+
+The gateway writes in `X-Forwarded-For` the address it is called from, and the services
+record it as a session's address on the administrator's sessions page. By default
+(`gateway.trustedProxies: "(?!)"`) it believes no proxy in front of it and drops any
+`X-Forwarded-*` a client sends. Behind an Ingress, set `gateway.trustedProxies` to the
+ingress controller's pod address range (a Java regex, e.g. `"10\\.42\\.\\d+\\.\\d+"`), so
+the address of the caller the ingress saw goes through instead of the ingress's own.
+
 ## Observability (optional)
 
 Off by default. Enable the in-cluster stack (otel-collector → Tempo for traces,

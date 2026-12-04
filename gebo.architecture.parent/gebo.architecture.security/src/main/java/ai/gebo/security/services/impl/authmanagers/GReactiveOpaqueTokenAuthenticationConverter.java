@@ -16,7 +16,6 @@ import java.util.Collection;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.oauth2.core.DefaultOAuth2AuthenticatedPrincipal;
 import org.springframework.security.oauth2.core.OAuth2AccessToken;
@@ -38,13 +37,13 @@ import reactor.core.scheduler.Schedulers;
  */
 public class GReactiveOpaqueTokenAuthenticationConverter implements ReactiveOpaqueTokenAuthenticationConverter {
 
-	private final UserDetailsService userDetailsService;
+	private final Oauth2TokenUserLoader userLoader;
 	private final GOauth2ResourceServerUserProvisioner provisioner;
 	private final Oauth2RuntimeConfiguration runtimeConfig;
 
-	public GReactiveOpaqueTokenAuthenticationConverter(UserDetailsService userDetailsService,
+	public GReactiveOpaqueTokenAuthenticationConverter(Oauth2TokenUserLoader userLoader,
 			GOauth2ResourceServerUserProvisioner provisioner, Oauth2RuntimeConfiguration runtimeConfig) {
-		this.userDetailsService = userDetailsService;
+		this.userLoader = userLoader;
 		this.provisioner = provisioner;
 		this.runtimeConfig = runtimeConfig;
 	}
@@ -57,13 +56,9 @@ public class GReactiveOpaqueTokenAuthenticationConverter implements ReactiveOpaq
 	}
 
 	private Authentication convertBlocking(String introspectedToken, OAuth2AuthenticatedPrincipal principal) {
-		// Shared claim ladder (see OAuth2UsernameClaims): the lookup key must match the
-		// key the provisioner creates under, or a just-provisioned Cognito identity
-		// cannot be re-loaded and auth fails after a successful provisioning.
-		String username = OAuth2UsernameClaims.resolveUsername(principal.getAttributes());
-		if (username == null)
-			username = principal.getAttribute("sub");
-		UserDetails user = loadOrProvision(username, introspectedToken, principal);
+		// The same rule as the servlet converter and the browser login (see
+		// Oauth2UserResolver), with the configuration that introspected the token.
+		UserDetails user = loadOrProvision(introspectedToken, principal);
 		Collection<GrantedAuthority> authorities = new ArrayList<GrantedAuthority>(user.getAuthorities());
 		DefaultOAuth2AuthenticatedPrincipal customPrincipal = new DefaultOAuth2AuthenticatedPrincipal(
 				user.getUsername(), principal.getAttributes(), authorities);
@@ -72,13 +67,13 @@ public class GReactiveOpaqueTokenAuthenticationConverter implements ReactiveOpaq
 		return new BearerTokenAuthentication(customPrincipal, accessToken, authorities);
 	}
 
-	private UserDetails loadOrProvision(String username, String introspectedToken, OAuth2AuthenticatedPrincipal principal) {
+	private UserDetails loadOrProvision(String introspectedToken, OAuth2AuthenticatedPrincipal principal) {
 		try {
-			return userDetailsService.loadUserByUsername(username);
+			return userLoader.loadUser(runtimeConfig, principal.getAttributes());
 		} catch (UsernameNotFoundException notFound) {
 			if (provisioner != null && provisioner.provisionOnValidatedUnknownUser(runtimeConfig, introspectedToken,
 					principal.getAttributes())) {
-				return userDetailsService.loadUserByUsername(username);
+				return userLoader.loadUser(runtimeConfig, principal.getAttributes());
 			}
 			throw notFound;
 		}

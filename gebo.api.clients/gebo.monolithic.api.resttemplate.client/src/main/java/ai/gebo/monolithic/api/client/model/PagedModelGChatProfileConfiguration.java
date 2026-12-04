@@ -26,11 +26,11 @@ import java.util.List;
  * PagedModelGChatProfileConfiguration
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-08T10:33:08.754105800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
 
 public class PagedModelGChatProfileConfiguration {
   @JsonProperty("content")
-  private List<GChatProfileConfiguration> content = null;
+  private List<GChatProfileConfiguration> content = new ArrayList<>();
 
   @JsonProperty("page")
   private PageMetadata page = null;
@@ -41,9 +41,6 @@ public class PagedModelGChatProfileConfiguration {
   }
 
   public PagedModelGChatProfileConfiguration addContentItem(GChatProfileConfiguration contentItem) {
-    if (this.content == null) {
-      this.content = new ArrayList<>();
-    }
     this.content.add(contentItem);
     return this;
   }
@@ -52,7 +49,7 @@ public class PagedModelGChatProfileConfiguration {
    * Get content
    * @return content
   **/
-  @Schema(description = "")
+  @Schema(required = true, description = "")
   public List<GChatProfileConfiguration> getContent() {
     return content;
   }
@@ -70,7 +67,7 @@ public class PagedModelGChatProfileConfiguration {
    * Get page
    * @return page
   **/
-  @Schema(description = "")
+  @Schema(required = true, description = "")
   public PageMetadata getPage() {
     return page;
   }

@@ -1,11 +1,11 @@
 @if (hasLibraries) {
-  <p-button id="OpenLibrariesBtn" gebo-ai-label icon="pi pi-folder-open" text rounded class="custom-blue-btn"
-    label="Files built by the agents" [disabled]="disabled" (onClick)="open()">
+  <p-button id="OpenLibrariesBtn" gebo-ai-label icon="pi pi-folder-open" [outlined]="true" size="small"
+    class="custom-blue-btn" label="Files built by the agents" [disabled]="disabled" (onClick)="open()">
   </p-button>
 }
 
 <p-dialog id="LibrariesDialog" gebo-ai-label header="Files built by the agents" [(visible)]="visible" [modal]="true"
-  [style]="{ width: '40rem', maxWidth: '95vw' }" appendTo="body">
+  [style]="{ width: '90vw', maxHeight: '90vh' }" [contentStyle]="{ overflow: 'auto' }" appendTo="body">
   <p id="LibrariesHint" gebo-ai-text>What the agents of this conversation work on: each library and the resources it holds. A resource that can be taken away as a file has a download button; the file is what the library holds at this moment.</p>
   @if (loading) {
     <p-progressSpinner styleClass="w-2rem h-2rem"></p-progressSpinner>
@@ -30,6 +30,9 @@
               @if (resource.description) {
                 <div class="text-sm">{{ resource.description }}</div>
               }
+              @if (writtenInRequests(instance, resource); as requests) {
+                <div class="text-sm"><i class="pi pi-file-edit"></i> <span id="WrittenInRequestsText" gebo-ai-text>Written by the tools in request</span> {{ requests }}@if (isChangedResource(instance, resource)) {<span>; </span><span id="WrittenChangedSinceText" gebo-ai-text>changed since by something else than the tools</span>}</div>
+              }
             </td>
             <td>{{ resource.resourceType?.description || resource.resourceType?.id }}</td>
             <td style="text-align: right;">
@@ -48,6 +51,14 @@
           </tr>
         </ng-template>
       </p-table>
+      @if (writtenWithin(instance).length) {
+        <p id="WrittenWithinText" class="text-sm mt-2 mb-1" gebo-ai-text>Written here by the tools, part of the library's whole download:</p>
+        <ul class="text-sm mt-0">
+          @for (file of writtenWithin(instance); track file.path) {
+            <li><strong>{{ file.path }}</strong> - <span id="WrittenInRequestText" gebo-ai-text>request</span> {{ requestsOf(file) }}@if (isChanged(file)) {<span>; </span><span id="WrittenWithinChangedText" gebo-ai-text>changed since by something else than the tools</span>}</li>
+          }
+        </ul>
+      }
     </p-fieldset>
   }
 </p-dialog>

@@ -12,6 +12,7 @@ package ai.gebo.serpapisearch.handler.impl;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.net.URI;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -41,9 +42,9 @@ class SerpapiSearchApiTest {
 
 		@SuppressWarnings("unchecked")
 		@Override
-		public <T> ResponseEntity<T> exchange(String url, HttpMethod method, HttpEntity<?> requestEntity,
+		public <T> ResponseEntity<T> exchange(URI url, HttpMethod method, HttpEntity<?> requestEntity,
 				Class<T> responseType) {
-			this.capturedUrl = url;
+			this.capturedUrl = url.toString();
 			return (ResponseEntity<T>) ResponseEntity.ok(toReturn);
 		}
 	}
@@ -93,5 +94,20 @@ class SerpapiSearchApiTest {
 		assertTrue(rest.capturedUrl.contains("hl=en"), "hl missing: " + rest.capturedUrl);
 		assertTrue(rest.capturedUrl.contains("tbs=qdr%3Am") || rest.capturedUrl.contains("tbs=qdr:m"),
 				"tbs missing: " + rest.capturedUrl);
+	}
+
+	/**
+	 * The query reaches SerpApi as it was typed: a '+' as %2B (a query string reads a
+	 * bare '+' as a space), everything encoded once.
+	 */
+	@Test
+	void aPlusInTheQueryIsSentEncodedAndNothingIsEncodedTwice() throws Exception {
+		CapturingRest rest = new CapturingRest(oneResult());
+		SerpapiSearchApi api = new SerpapiSearchApi(rest);
+
+		api.callApi("SECRET_KEY", "C++ & Java", 5, null, null, null, null);
+
+		assertTrue(rest.capturedUrl.contains("q=C%2B%2B%20%26%20Java"), "query not encoded strictly: " + rest.capturedUrl);
+		assertTrue(!rest.capturedUrl.contains("%25"), "encoded twice: " + rest.capturedUrl);
 	}
 }

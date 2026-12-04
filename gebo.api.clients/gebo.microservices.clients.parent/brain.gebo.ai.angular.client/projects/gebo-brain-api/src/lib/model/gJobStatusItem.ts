@@ -13,16 +13,16 @@ import { GObjectRefGProjectEndpoint } from './gObjectRefGProjectEndpoint';
 
 export interface GJobStatusItem { 
     description?: string;
-    code?: string;
+    jobType?: GJobStatusItem.JobTypeEnum;
     workflowType?: string;
     workflowId?: string;
     projectEndpointReference?: GObjectRefGProjectEndpoint;
-    error?: boolean;
+    code?: string;
     startDateTime?: Date;
     endDateTime?: Date;
+    error?: boolean;
     processing?: boolean;
     finished?: boolean;
-    jobType?: GJobStatusItem.JobTypeEnum;
 }
 export namespace GJobStatusItem {
     export type JobTypeEnum = 'CONTENTS_READING' | 'VECTORIZING_CONTENTS' | 'CONTENTS_READING_VECTORIZING';

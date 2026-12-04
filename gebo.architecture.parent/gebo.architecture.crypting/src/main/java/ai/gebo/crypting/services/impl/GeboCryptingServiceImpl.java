@@ -61,9 +61,8 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.stereotype.Service;
 
-import tools.jackson.databind.ObjectMapper;
-
 import ai.gebo.crypting.config.GeboCryptingConfig;
+import ai.gebo.crypting.config.KeyStoreConfig;
 import ai.gebo.crypting.model.GeboCryptedKeySetRaw;
 import ai.gebo.crypting.model.GeboKeyPair;
 import ai.gebo.crypting.model.GeboKeySetRawData;
@@ -256,11 +255,13 @@ public class GeboCryptingServiceImpl implements ApplicationListener<ContextRefre
 				} catch (Throwable th) {
 					LOGGER.error(
 							"/*******************************************************************************************");
-					try {
-						ObjectMapper mapper = new ObjectMapper();
-						LOGGER.error("*" + mapper.writeValueAsString(geboCryptConfig.getKeystoreConfig()));
-					} catch (Throwable th11) {
-					}
+					KeyStoreConfig keystoreConfig = geboCryptConfig.getKeystoreConfig();
+					// the passwords never reach the log: only whether they are set
+					LOGGER.error("*keyStoreType=" + keystoreConfig.getKeyStoreType() + ", keyStorePath="
+							+ keystoreConfig.getKeyStorePath() + ", keyAlgorithm=" + keystoreConfig.getKeyAlgorithm()
+							+ ", keyName=" + keystoreConfig.getKeyName() + ", keyStorePassword="
+							+ (keystoreConfig.getKeyStorePassword() != null ? "******" : "null") + ", keyPassword="
+							+ (keystoreConfig.getKeyPassword() != null ? "******" : "null"));
 					LOGGER.error("*Cannot access the keystore or the key correctly", th);
 					LOGGER.error(
 							"********************************************************************************************/");

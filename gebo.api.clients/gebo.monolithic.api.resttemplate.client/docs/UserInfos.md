@@ -8,3 +8,6 @@ Name | Type | Description | Notes
 **sourname** | **String** |  |  [optional]
 **roles** | **List&lt;String&gt;** |  |  [optional]
 **disabled** | **Boolean** |  |  [optional]
+**email** | **String** |  |  [optional]
+**oauth2RegistrationId** | **String** |  |  [optional]
+**oauth2Subject** | **String** |  |  [optional]

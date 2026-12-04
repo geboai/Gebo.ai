@@ -4,13 +4,10 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.core.convert.converter.Converter;
-import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.oauth2.jwt.Jwt;
 
 import ai.gebo.security.model.SecurityHeaderData;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
@@ -22,7 +19,7 @@ public final class MultiOauth2ConfigJwtAuthenticationManager implements Authenti
 
 	final SecurityHeaderData header;
 	final List<Oauth2RuntimeConfiguration> oauth2AuthenticationConfigs;
-	final Converter<Jwt, AbstractAuthenticationToken> converter;
+	final IGOauth2JwtAuthenticationConverter converter;
 	final JwtDecoderCache decoderCache;
 	final GOauth2ResourceServerUserProvisioner provisioner;
 

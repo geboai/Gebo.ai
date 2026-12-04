@@ -13,16 +13,16 @@
 package ai.gebo.llms.deepseek.services;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.llms.abstraction.layer.model.GModelInputModality;
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
 import ai.gebo.llms.abstraction.layer.services.IGModelChoiceMetaInfoEnricherService;
@@ -124,12 +124,9 @@ public class DeepseekModelsLookupService {
 			if (secret.type() == GeboSecretType.TOKEN) {
 				// Use token to authenticate with Deepseek API
 				GeboTokenContent tokenContent = (GeboTokenContent) secret;
-				Map<String, Object> rawHeaders = new HashMap<>();
-				rawHeaders.put("Authorization", "Bearer " + tokenContent.getToken());
-				org.springframework.util.MultiValueMap header = org.springframework.util.MultiValueMap
-						.fromSingleValue(rawHeaders);
-
-				HttpEntity requestEntity = new HttpEntity<>(header);
+				HttpHeaders headers = new HttpHeaders();
+				headers.setBearerAuth(tokenContent.getToken());
+				HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
 				ResponseEntity<DeepseekModelsList> data = restTemplateWrapperService.exchange(
 						modelsUrl(config.getBaseUrl()), HttpMethod.GET, requestEntity, DeepseekModelsList.class);
 				if (data.hasBody()) {
@@ -204,8 +201,13 @@ public class DeepseekModelsLookupService {
 		meta.setSupportsFunctionCalls(true);
 		meta.setContextLength(model.getContext_window());
 		meta.setMaxOutputToken(model.getMax_output_tokens());
-		if (model.getInput_modalities() != null)
+		if (model.getInput_modalities() != null) {
 			meta.setSupportsVision(model.getInput_modalities().contains("image"));
+			meta.setInputModalities(GModelInputModality.fromProvider(model.getInput_modalities()));
+		}
+		if (model.getOutput_modalities() != null) {
+			meta.setOutputModalities(GModelInputModality.fromProvider(model.getOutput_modalities()));
+		}
 		if (model.getEffort() != null) {
 			List<String> levels = model.getEffort().getSupported_levels() != null
 					? List.copyOf(model.getEffort().getSupported_levels())

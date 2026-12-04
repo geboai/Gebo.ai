@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.systems</groupId>
 		<artifactId>gebo.systems.parent</artifactId>
-		<version>1.0.6.1</version>
+		<version>1.0.7.0</version>
 	</parent>
 	<artifactId>gebo.sharepoint.handler</artifactId>
 	<dependencies>
@@ -63,6 +63,13 @@
 			<groupId>com.microsoft.graph</groupId>
 			<artifactId>microsoft-graph</artifactId>
 			<version>6.69.0</version>
+		</dependency>
+		<!-- GMicrosoftGraphClientFactory builds the Graph OkHttpClient: graph brings
+		     okhttp, which for OkHttp 5 is an empty jar in Maven; the classes are in
+		     okhttp-jvm (version from the okhttp-bom in ai.gebo.parent) -->
+		<dependency>
+			<groupId>com.squareup.okhttp3</groupId>
+			<artifactId>okhttp-jvm</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>com.azure</groupId>

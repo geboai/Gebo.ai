@@ -2,6 +2,7 @@ package ai.gebo.llms.abstraction.layer.dto;
 
 import ai.gebo.core.messages.LLMCallOutcome;
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
+import ai.gebo.llms.abstraction.layer.model.GBaseDecisionModelConfig;
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
 import ai.gebo.llms.abstraction.layer.model.GBaseImageModelConfig;
 import ai.gebo.llms.abstraction.layer.model.GBaseModelConfig;
@@ -47,6 +48,13 @@ public class LLMUsageDetailDto {
 	private Double cost;
 	/** ISO 4217 currency of {@link #cost}. */
 	private String currencyCode;
+	/**
+	 * The part of {@link #cost} due to the input tokens; null when the call is not
+	 * priced per token. A price per request is in {@link #cost} only.
+	 */
+	private Double inputCost;
+	/** The part of {@link #cost} due to the output tokens; null as {@link #inputCost}. */
+	private Double outputCost;
 	private long inputToken;
 	private long outputToken;
 	private long totalToken;
@@ -93,6 +101,8 @@ public class LLMUsageDetailDto {
 			detail.setModelType(ModelType.TTS);
 		} else if (config instanceof GBaseTranscriptModelConfig) {
 			detail.setModelType(ModelType.TRANSCRIPT);
+		} else if (config instanceof GBaseDecisionModelConfig) {
+			detail.setModelType(ModelType.DECISION);
 		}
 		return detail;
 	}

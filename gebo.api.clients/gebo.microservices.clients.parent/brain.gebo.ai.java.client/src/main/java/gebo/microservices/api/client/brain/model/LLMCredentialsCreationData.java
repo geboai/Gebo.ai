@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * LLMCredentialsCreationData
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:17:58.760686001+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
 
 public class LLMCredentialsCreationData {
   /**
@@ -34,7 +34,8 @@ public class LLMCredentialsCreationData {
     RANKING("RANKING"),
     IMAGESGEN("IMAGESGEN"),
     TTS("TTS"),
-    TRANSCRIPT("TRANSCRIPT");
+    TRANSCRIPT("TRANSCRIPT"),
+    DECISION("DECISION");
 
     private String value;
 

@@ -217,24 +217,50 @@ too.
 
 From `geboai/platform:3.0` on, `geboai/gebo.ai` and every microservice image run
 as the **non-root user `gebo`, uid/gid `10001`**, on a shell-less Java 25 runtime
-(`dockers/gebo.ai.platform/Dockerfile`). In the all-in-one
+(`dockers/gebo.ai.platform/Dockerfile`). Since `geboai/platform:3.1` that runtime
+is a Docker Hardened Image, `dhi.io/eclipse-temurin:25-debian13`: the Eclipse
+Temurin 25 JRE on a minimal Debian 13, rebuilt by Docker on every Temurin or
+Debian security fix, plus fontconfig with the DejaVu fonts, `libgcc_s` (the
+native libraries bundled in the app need it), `tini`, and the `ffmpeg` and
+`espeak-ng` programs the models Gebo.ai runs itself call (jinfer: browser
+recordings, WebP pictures, Kokoro speech). No shell, no apt, no coreutils. (`3.0` was a chiselled Ubuntu 24.04 with a jlinked Ubuntu OpenJDK 25.)
+In the all-in-one
 `geboai/easyinstall.gebo.ai`, supervisord still starts as root but runs the
 Gebo.ai program as the same uid 10001. A *fresh* named volume is seeded from the
 image already owned by 10001. Volumes created by an **older, root-running image
-are root-owned**, and the app cannot write to them. That is not a degraded mode:
-the JVM refuses to start (`Error opening log file '/opt/gebo.ai/logs/gc.log':
-Permission denied`) and the container crash-loops.
+are root-owned**, and uid 10001 cannot write to them: the JVM would refuse to
+start (`Error opening log file '/opt/gebo.ai/logs/gc.log': Permission denied`)
+and the container would crash-loop.
+
+**The images hand those volumes over themselves.** `geboai/gebo.ai`, the Pro and
+Enterprise images and every microservice image start as root only to run
+`/usr/local/bin/gebo-start` (from `geboai/platform`, source in
+`dockers/gebo.ai.platform/gebo-start.c`). It re-owns each of
+`/opt/gebo.ai/{home,work,logs}` whose top directory is not owned by 10001, with
+its whole tree (symbolic links are not followed, filesystems mounted inside are
+not entered), then switches to `10001:10001` and runs tini, which runs the JVM:
+nothing after it runs as root. It checks only each top directory, so it walks the
+data once, on the first start after the upgrade, and does nothing afterwards.
+`shares`, `config` and Enterprise's `jdbc-drivers` are never touched. Started as
+10001 (`user: "10001:10001"`, `--user`, Kubernetes `runAsUser`) it runs tini
+straight away. If root cannot switch to 10001 because every capability was
+dropped (`cap_drop: [ALL]`), it stops with a message instead of running the app
+as root.
+
+So an upgrade works with any compose file, old ones without the owner service
+included, and with plain `docker run`:
 
 | Deployment | What you do |
 |---|---|
-| `docker-compose-deploy/docker-compose.yml`, `gebo.ai/windows/docker-compose.yml` | Nothing. The one-shot `gebo-volumes-owner` service re-owns `gebo-work`, `gebo-home` and `gebo-logs` before `gebo.ai` starts. It checks only each volume's top directory, so it walks the data once, on the first upgrade, and is a no-op afterwards. |
-| `gebo.microservices/docker-compose.yml` | Nothing. Its `gebo-volumes-owner` service re-owns all 59 `<svc>-home` / `<svc>-work` / `<svc>-logs` volumes; `eureka` waits for it to complete, and everything else starts after eureka. A new service's volumes must be added to it. |
-| `deploy/wazuh/docker/docker-compose.security-logs.override.yml` | Its `<svc>-logs` are **host binds**, which the owner service cannot see. Create every per-service directory and `chown -R 10001:10001` the tree before `up`; the file's header has the command. A directory Docker creates on its own is root-owned, and the service then runs **without** its audit trail. |
+| Any compose file, including those from before 1.0.6.0 | Nothing. `gebo-start` re-owns the volumes on the first start. The shipped files also keep their one-shot `gebo-volumes-owner` service (`docker-compose-deploy`, `gebo.ai/windows`, and in `gebo.microservices` for all 59 `<svc>-home` / `<svc>-work` / `<svc>-logs` volumes), which does the same before the app starts. |
+| `deploy/wazuh/docker/docker-compose.security-logs.override.yml` | Nothing: its `<svc>-logs` host binds are mounted on `/opt/gebo.ai/logs`, so `gebo-start` hands them to 10001, including a directory Docker created root-owned by itself. |
 | `geboai/easyinstall.gebo.ai` | Nothing. `container-start.sh` does the same for `/opt/gebo.ai/{home,work,logs}` and `/var/log/gebo.ai` before it starts supervisord. |
-| `geboai/gebo.ai` with plain `docker run` | Once, with the container stopped: `docker run --rm -v <volume>:/v alpine chown -R 10001:10001 /v` for the work, home and logs volumes. |
-| Host **bind** mounts for work/home/logs | `sudo chown -R 10001:10001 <host dir>` once. |
+| `geboai/gebo.ai` with plain `docker run` | Nothing. |
+| Host **bind** mounts for work/home/logs | Nothing: re-owned on the first start, as `sudo chown -R 10001:10001 <host dir>` would. Where root in the container cannot change owners on the host (rootless Docker without a subuid range, NFS with `root_squash`), `gebo-start` says so in the log: run that `chown` on the host yourself. |
+| Containers started as 10001 | `gebo-start` re-owns nothing then: hand old volumes over once, with the container stopped, `docker run --rm -v <volume>:/v alpine chown -R 10001:10001 /v` for the work, home and logs volumes. |
+| Every capability dropped (`cap_drop: [ALL]`) | Started as root, the container stops (`gebo-start: cannot switch to uid 10001`). Start it as `user: "10001:10001"` and hand old volumes over once, as in the row above; or keep the `CHOWN`, `SETUID` and `SETGID` capabilities (`cap_add`). |
 | `/opt/gebo.ai/shares` | Never re-owned; the app only reads it. uid 10001 needs read access (`o+rX`). Windows paths on Docker Desktop, CIFS/SMB mounts (default `file_mode`/`dir_mode` 0755) and NTFS volumes (ntfs3 default umask) are readable as they are. |
-| Kubernetes (`deploy/helm/gebo-microservices`) | Nothing. The chart runs every Gebo pod as uid 10001 with `fsGroup: 10001` (`podSecurityContext` / `containerSecurityContext` in `values.yaml`). |
+| Kubernetes (`deploy/helm/gebo-microservices`) | Nothing. The chart runs every Gebo pod as uid 10001 with `fsGroup: 10001` (`podSecurityContext` / `containerSecurityContext` in `values.yaml`). A pod spec of your own that sets `runAsNonRoot: true` must also set `runAsUser: 10001`: the images declare user 0. |
 
 **File names on Windows / SMB / NTFS shares.** The images run with a UTF-8 locale
 (`LANG=C.UTF-8` in the Java 25 base, `en_US.UTF-8` in easyinstall). The JVM
@@ -246,13 +272,20 @@ CJK or emoji name with `InvalidPathException`. The check lives in
 (kernel `ntfs3`) and SMB/CIFS mounts of the same Unicode fixture.
 
 **No shell in `geboai/gebo.ai`.** `docker exec … bash` no longer works, by design.
+`docker exec` runs as the image's user, root, unless told otherwise: pass
+`-u 10001:10001`, so that anything it writes in the volumes stays the app's (a
+`java` started as root would rotate `gc.log` into a root-owned file).
 What to use instead:
 
 ```bash
-# JVM diagnostics. jcmd is in the image. Blank JAVA_TOOL_OPTIONS so the tool's own
-# JVM does not take the app's -Xlog:gc flag and rotate the app's gc.log.
-docker exec -e JAVA_TOOL_OPTIONS= <container> jcmd -l
-docker exec -e JAVA_TOOL_OPTIONS= <container> jcmd 7 Thread.print   # 7 = PID from jcmd -l
+# JVM diagnostics. The runtime has no jcmd: run it from any JDK 25 image in the
+# JVM's PID namespace, as the same uid. It reaches the JVM through /proc, so nothing
+# else is shared, and the app's JAVA_TOOL_OPTIONS (its -Xlog:gc flag) stay out of
+# the tool's own JVM.
+docker run --rm --pid container:<container> --user 10001:10001 eclipse-temurin:25-jdk jcmd -l
+docker run --rm --pid container:<container> --user 10001:10001 eclipse-temurin:25-jdk jcmd 7 Thread.print   # 7 = PID from jcmd -l
+# a thread dump with no tool at all: tini hands the signal to the JVM, the dump goes to docker logs
+docker kill --signal=QUIT <container>
 # files: docker cp works without anything in the image (a tar stream on stdout)
 docker cp <container>:/opt/gebo.ai/logs - | tar -tvf -
 # a full toolbox next to the running container (same PID namespace and volumes)
@@ -260,7 +293,7 @@ docker run --rm -it --pid container:<container> --volumes-from <container> ubunt
 ```
 
 The microservice images (Jib, `gebo.microservices.apps.parent`) build on the same
-`geboai/platform:3.0` and start through the same `tini`. Their app root
+`geboai/platform:3.1` and start through the same `tini`. Their app root
 `/opt/gebo.ai` is root-owned (Jib's layers own it), and only `home`, `work`,
 `logs` and `shares` belong to 10001. The services write nothing else there;
 `docker diff` on a running cluster shows writes only under `/tmp` and the volumes.

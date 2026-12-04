@@ -15,11 +15,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.secrets.model.GeboOauth2SecretContent;
@@ -29,6 +32,7 @@ import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2ProviderConfig;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
+import ai.gebo.security.model.oauth2.Oauth2UserMatching;
 import ai.gebo.security.repository.Oauth2RuntimeConfigurationRepository;
 import ai.gebo.security.services.IGOauth2ProvidersLibraryDao;
 
@@ -164,5 +168,130 @@ class GOauth2RuntimeConfigurationDaoImplTest {
                 .isEqualTo("https://sso.example.com/realms/company");
         assertThat(written.getValue().getClient()).isNull();
         verify(secrets, org.mockito.Mockito.never()).getSecretContentById(anyString());
+    }
+
+    /**
+     * How the users of a login configuration are matched is the configuration's own:
+     * neither the library nor the secret store holds it, so what is written must carry
+     * it, or a configuration matched by login name would come back matched by e-mail.
+     */
+    @Test
+    void theUserMatchingIsWrittenToTheStore() throws Exception {
+        Oauth2RuntimeConfiguration configuration = stored();
+        configuration.setUserMatching(Oauth2UserMatching.LOGIN_NAME);
+
+        dao.insert(configuration);
+        dao.save(configuration);
+
+        ArgumentCaptor<Oauth2RuntimeConfiguration> written = ArgumentCaptor
+                .forClass(Oauth2RuntimeConfiguration.class);
+        verify(repository).insert(written.capture());
+        assertThat(written.getValue().getUserMatching()).isEqualTo(Oauth2UserMatching.LOGIN_NAME);
+        verify(repository).save(written.capture());
+        assertThat(written.getValue().getUserMatching()).isEqualTo(Oauth2UserMatching.LOGIN_NAME);
+    }
+
+    /** A read hands out a resolved copy of what is stored: the copy keeps the matching. */
+    @Test
+    void theUserMatchingComesBackWithTheResolvedConfiguration() throws Exception {
+        Oauth2RuntimeConfiguration storedConfiguration = stored();
+        storedConfiguration.setUserMatching(Oauth2UserMatching.LOGIN_NAME);
+        when(repository.findById(REGISTRATION)).thenReturn(Optional.of(storedConfiguration));
+        when(secrets.getSecretContentById(SECRET_ID)).thenReturn(storedClient());
+
+        Oauth2RuntimeConfiguration read = dao.findByCode(REGISTRATION);
+
+        assertThat(read).isNotSameAs(storedConfiguration);
+        assertThat(read.getUserMatching()).isEqualTo(Oauth2UserMatching.LOGIN_NAME);
+        assertThat(read.effectiveUserMatching()).isEqualTo(Oauth2UserMatching.LOGIN_NAME);
+    }
+
+    /**
+     * A configuration saved before the choice existed states no matching, and keeps
+     * matching by e-mail as it always did.
+     */
+    @Test
+    void aConfigurationThatStatesNoMatchingMatchesByEmail() throws Exception {
+        when(repository.findById(REGISTRATION)).thenReturn(Optional.of(stored()));
+        when(secrets.getSecretContentById(SECRET_ID)).thenReturn(storedClient());
+
+        Oauth2RuntimeConfiguration read = dao.findByCode(REGISTRATION);
+
+        assertThat(read.getUserMatching()).isNull();
+        assertThat(read.effectiveUserMatching()).isEqualTo(Oauth2UserMatching.EMAIL);
+    }
+
+    /**
+     * A configuration declared in the application configuration states its matching
+     * under ai.gebo.security.oauth2configs[].userMatching, and the dao serves it as it
+     * was bound.
+     */
+    @Test
+    void theUserMatchingIsBoundFromTheApplicationConfiguration() {
+        Map<String, String> properties = new LinkedHashMap<>();
+        properties.put("ai.gebo.security.oauth2configs[0].registrationId", "keycloak-company");
+        properties.put("ai.gebo.security.oauth2configs[0].provider", "keycloak");
+        properties.put("ai.gebo.security.oauth2configs[0].configurationType", "AUTHENTICATION");
+        properties.put("ai.gebo.security.oauth2configs[0].userMatching", "LOGIN_NAME");
+        properties.put("ai.gebo.security.oauth2configs[0].client.clientId", "gebo-ai");
+        properties.put("ai.gebo.security.oauth2configs[0].client.secret", "a-client-secret");
+        properties.put("ai.gebo.security.oauth2configs[1].registrationId", "keycloak-other");
+        properties.put("ai.gebo.security.oauth2configs[1].provider", "keycloak");
+        properties.put("ai.gebo.security.oauth2configs[1].configurationType", "AUTHENTICATION");
+        properties.put("ai.gebo.security.oauth2configs[1].client.clientId", "gebo-ai");
+        properties.put("ai.gebo.security.oauth2configs[1].client.secret", "a-client-secret");
+        GeboSecurityConfig bound = new Binder(new MapConfigurationPropertySource(properties))
+                .bind("ai.gebo.security", GeboSecurityConfig.class).get();
+
+        GOauth2RuntimeConfigurationDaoImpl declared = new GOauth2RuntimeConfigurationDaoImpl(bound, repository,
+                library, secrets);
+
+        Oauth2RuntimeConfiguration byLoginName = declared.findByCode("keycloak-company");
+        assertThat(byLoginName.getUserMatching()).isEqualTo(Oauth2UserMatching.LOGIN_NAME);
+        assertThat(byLoginName.getReadOnly()).isTrue();
+        // none declared is by e-mail
+        assertThat(declared.findByCode("keycloak-other").effectiveUserMatching()).isEqualTo(Oauth2UserMatching.EMAIL);
+    }
+
+    /**
+     * The purpose of a declared configuration is bound from configurationType only:
+     * a misspelled key is bound to nothing, the configuration is left with no
+     * purpose, and that is said at startup.
+     */
+    @Test
+    void aDeclaredConfigurationWithoutPurposeIsWarnedAbout() {
+        Map<String, String> properties = new LinkedHashMap<>();
+        properties.put("ai.gebo.security.oauth2configs[0].registrationId", "keycloak-misspelled");
+        properties.put("ai.gebo.security.oauth2configs[0].provider", "oauth2_generic");
+        properties.put("ai.gebo.security.oauth2configs[0].configurationTypes", "AUTHENTICATION");
+        properties.put("ai.gebo.security.oauth2configs[0].client.clientId", "gebo-ai");
+        properties.put("ai.gebo.security.oauth2configs[0].client.secret", "a-client-secret");
+        properties.put("ai.gebo.security.oauth2configs[1].registrationId", "keycloak-company");
+        properties.put("ai.gebo.security.oauth2configs[1].provider", "keycloak");
+        properties.put("ai.gebo.security.oauth2configs[1].configurationType", "AUTHENTICATION");
+        properties.put("ai.gebo.security.oauth2configs[1].client.clientId", "gebo-ai");
+        properties.put("ai.gebo.security.oauth2configs[1].client.secret", "a-client-secret");
+        GeboSecurityConfig bound = new Binder(new MapConfigurationPropertySource(properties))
+                .bind("ai.gebo.security", GeboSecurityConfig.class).get();
+        ch.qos.logback.classic.Logger logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory
+                .getLogger(GOauth2RuntimeConfigurationDaoImpl.class);
+        ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent> appender = new ch.qos.logback.core.read.ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            GOauth2RuntimeConfigurationDaoImpl declared = new GOauth2RuntimeConfigurationDaoImpl(bound, repository,
+                    library, secrets);
+
+            assertThat(declared.findByCode("keycloak-misspelled").getConfigurationType()).isNull();
+            assertThat(declared.findByCode("keycloak-company").getConfigurationType())
+                    .isEqualTo(Oauth2ConfigurationType.AUTHENTICATION);
+        } finally {
+            logger.detachAppender(appender);
+        }
+        // one warning, for the configuration without purpose only
+        assertThat(appender.list).filteredOn(e -> e.getLevel() == ch.qos.logback.classic.Level.WARN)
+                .extracting(ch.qos.logback.classic.spi.ILoggingEvent::getFormattedMessage)
+                .filteredOn(m -> m.contains("configurationType")).singleElement().asString()
+                .contains("keycloak-misspelled");
     }
 }

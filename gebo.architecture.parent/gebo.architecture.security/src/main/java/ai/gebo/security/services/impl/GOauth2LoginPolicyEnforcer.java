@@ -8,6 +8,8 @@
  */
 package ai.gebo.security.services.impl;
 
+import java.util.ArrayList;
+
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
@@ -17,6 +19,7 @@ import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.Oauth2SyncUsersData;
 import ai.gebo.security.model.oauth2.GeboOauth2Exception;
 import ai.gebo.security.model.oauth2.Oauth2ClientRegistration;
+import ai.gebo.security.model.oauth2.Oauth2UserMatching;
 import ai.gebo.security.services.IGOauth2ConfigurationService;
 import ai.gebo.security.services.IGOauth2UserSyncService;
 import ai.gebo.security.services.IGOauth2UserSyncServiceConditionedImplementationProvider;
@@ -24,7 +27,6 @@ import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.security.services.IGUsersAdminService;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
-import lombok.AllArgsConstructor;
 
 /**
  * Where {@code ai.gebo.security.loginPolicy} decides whether an identity arriving
@@ -58,8 +60,16 @@ import lombok.AllArgsConstructor;
  * requests that followed refused it, with an error rather than the login page's
  * refusal.
  * </p>
+ *
+ * <h2>Which user</h2>
+ * <p>
+ * Which Gebo.ai user the identity is, is not decided here: {@link Oauth2UserResolver}
+ * says it, by the rule the configuration states, for this login as for a provider's
+ * token presented to the API. This class used to read the {@code email} attribute
+ * itself. What the resolver refuses is refused here whatever the policy, and audited
+ * with its reason.
+ * </p>
  */
-@AllArgsConstructor
 public class GOauth2LoginPolicyEnforcer {
 
 	private final IGOauth2ConfigurationService oauth2ConfigService;
@@ -67,6 +77,19 @@ public class GOauth2LoginPolicyEnforcer {
 	private final GeboSecurityConfig securityProperties;
 	private final IGOauth2UserSyncServiceConditionedImplementationProvider oauth2SyncService;
 	private final IGSecurityAuditLoggerService securityAuditLoggerService;
+	private final Oauth2UserResolver userResolver;
+
+	public GOauth2LoginPolicyEnforcer(IGOauth2ConfigurationService oauth2ConfigService,
+			IGUsersAdminService userService, GeboSecurityConfig securityProperties,
+			IGOauth2UserSyncServiceConditionedImplementationProvider oauth2SyncService,
+			IGSecurityAuditLoggerService securityAuditLoggerService) {
+		this.oauth2ConfigService = oauth2ConfigService;
+		this.userService = userService;
+		this.securityProperties = securityProperties;
+		this.oauth2SyncService = oauth2SyncService;
+		this.securityAuditLoggerService = securityAuditLoggerService;
+		this.userResolver = new Oauth2UserResolver(userService);
+	}
 
 	private static final String RESOURCE_TYPE_USER = "user";
 
@@ -125,19 +148,56 @@ public class GOauth2LoginPolicyEnforcer {
 			throw new OAuth2AuthenticationException("oauth2 configuration not found");
 		}
 
-		String email = oauth2User.getAttribute("email"); // o "preferred_username", dipende dal provider
-		if (email == null)
-			throw new OAuth2AuthenticationException("Missing email attribute");
-		EditableUser user = userService.findUserByUsername(email);
-		Oauth2SyncUsersData data = new Oauth2SyncUsersData(user, oauth2User, config);
-		IGOauth2UserSyncService service = oauth2SyncService.handlerOf(data);
+		Oauth2UserResolution resolution = userResolver.resolve(config.getRuntimeConfiguration(),
+				oauth2User.getAttributes());
+		// The stored username of the user found, else the one the configured field
+		// gives; null when the provider did not say that field.
+		String username = resolution.getIdentity().getUsername();
+		EditableUser user = resolution.isUserFound() ? resolution.getUser() : null;
 
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("flow", flow);
 		event.getDetails().put("registrationId", registrationId);
 		event.getDetails().put("loginPolicy", String.valueOf(securityProperties.getLoginPolicy()));
 		event.getDetails().put("authProvider", String.valueOf(authProvider));
+		event.getDetails().put("userMatching", String.valueOf(config.getRuntimeConfiguration().effectiveUserMatching()));
 		event.getDetails().put("alreadyExisted", user != null);
+		// How the user was matched, and the NAME of the claim that named it: never what
+		// the claim holds.
+		event.getDetails().put("matchedBy",
+				resolution.getMatchedBy() != null ? resolution.getMatchedBy().name() : null);
+		event.getDetails().put("usernameClaim", resolution.getUsernameClaim());
+		if (resolution.isFieldMissing()) {
+			// It used to be refused with no event at all. The provider did not say the field
+			// this configuration matches its users by: a matter of the provider's scopes or
+			// of the configuration's matching, which only this event tells from any other
+			// failed login.
+			event.getDetails().put("reason", resolution.getReasonCode());
+			event.getDetails().put("lookedForClaims", new ArrayList<>(resolution.getFieldClaims()));
+			logProvisioningEvent(event, SecurityAuditTaxonomy.Action.OAUTH2_IDENTITY_PROVISION, null,
+					SecurityAuditTaxonomy.Outcome.DENIED);
+			throw new OAuth2AuthenticationException("Missing "
+					+ (config.getRuntimeConfiguration().effectiveUserMatching() == Oauth2UserMatching.LOGIN_NAME
+							? "login name"
+							: "email")
+					+ " attribute");
+		}
+		if (resolution.isRefused()) {
+			// The refusal, with its reason and its username. The failure handler further
+			// down the chain will log the login failure, but it sees neither: an account
+			// registered against a DIFFERENT provider (someone presenting an account of the
+			// same name from another IdP), one that belongs to another configuration, and a
+			// name that somebody else now holds at the provider look identical there.
+			event.getDetails().put("reason", resolution.getReasonCode());
+			if (resolution.getUser() != null)
+				event.getDetails().put("registeredAuthProvider",
+						String.valueOf(resolution.getUser().getAuthProvider()));
+			logProvisioningEvent(event, SecurityAuditTaxonomy.Action.OAUTH2_IDENTITY_PROVISION, username,
+					SecurityAuditTaxonomy.Outcome.DENIED);
+			throw new OAuth2AuthenticationException("User not authorized");
+		}
+		Oauth2SyncUsersData data = new Oauth2SyncUsersData(user, oauth2User, config, resolution.getIdentity());
+		IGOauth2UserSyncService service = oauth2SyncService.handlerOf(data);
 		// Which handler would do the write: a custom IGOauth2UserSyncService does not go
 		// through the audited IGUsersAdminService path, so this is the only place the
 		// identity of the writer is recorded.
@@ -148,48 +208,69 @@ public class GOauth2LoginPolicyEnforcer {
 				: SecurityAuditTaxonomy.Action.OAUTH2_IDENTITY_SYNC;
 		switch (securityProperties.getLoginPolicy()) {
 		case TRUST_EVERY_OAUTH_IDENTITY: {
-			refuseIfDisabled(event, user, email);
+			refuseIfDisabled(event, user, username);
 			try {
-				service.createOrSyncUser(data);
+				service.createOrSyncUser(recordedOnAnExistingUser(data));
+				// A new user is there to write on only after the handler, whichever handler
+				// made it. On one that existed it was recorded before the handler.
+				if (user == null)
+					userService.recordOauth2Identity(resolution.getIdentity());
 			} catch (RuntimeException e) {
 				event.getDetails().put("error", e.getMessage());
-				logProvisioningEvent(event, action, email, SecurityAuditTaxonomy.Outcome.FAILURE);
+				logProvisioningEvent(event, action, username, SecurityAuditTaxonomy.Outcome.FAILURE);
 				throw e;
 			}
-			logProvisioningEvent(event, action, email, SecurityAuditTaxonomy.Outcome.SUCCESS);
+			logProvisioningEvent(event, action, username, SecurityAuditTaxonomy.Outcome.SUCCESS);
 		}
 			break;
 		case USER_SELF_REGISTERS:
 		case REQUIRE_INVITATION: {
 
-			if (user == null || user.getAuthProvider() != authProvider) {
-				// The refusal, with its reason and its username. The failure handler further
-				// down the chain will log the login failure, but it sees neither: an identity
-				// turned away because it was never invited, and one turned away because it is
-				// registered against a DIFFERENT provider (someone presenting an account of
-				// the same name from another IdP) look identical there.
-				event.getDetails().put("reason", user == null ? "unknownIdentity" : "authProviderMismatch");
-				if (user != null)
-					event.getDetails().put("registeredAuthProvider", String.valueOf(user.getAuthProvider()));
-				logProvisioningEvent(event, SecurityAuditTaxonomy.Action.OAUTH2_IDENTITY_PROVISION, email,
+			if (user == null) {
+				// An identity turned away because it was never invited. One registered
+				// against another provider was refused above, by the resolver, as under
+				// every policy.
+				event.getDetails().put("reason", resolution.getReasonCode());
+				logProvisioningEvent(event, SecurityAuditTaxonomy.Action.OAUTH2_IDENTITY_PROVISION, username,
 						SecurityAuditTaxonomy.Outcome.DENIED);
 				throw new OAuth2AuthenticationException("User not authorized");
 			}
 			// after the provider check: an account claimed through another provider is the
 			// more telling reason to record, disabled or not
-			refuseIfDisabled(event, user, email);
+			refuseIfDisabled(event, user, username);
 			try {
-				service.syncUser(data);
+				service.syncUser(recordedOnAnExistingUser(data));
 			} catch (RuntimeException e) {
 				event.getDetails().put("error", e.getMessage());
-				logProvisioningEvent(event, SecurityAuditTaxonomy.Action.OAUTH2_IDENTITY_SYNC, email,
+				logProvisioningEvent(event, SecurityAuditTaxonomy.Action.OAUTH2_IDENTITY_SYNC, username,
 						SecurityAuditTaxonomy.Outcome.FAILURE);
 				throw e;
 			}
-			logProvisioningEvent(event, SecurityAuditTaxonomy.Action.OAUTH2_IDENTITY_SYNC, email,
+			logProvisioningEvent(event, SecurityAuditTaxonomy.Action.OAUTH2_IDENTITY_SYNC, username,
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
 		}
 		}
+	}
+
+	/**
+	 * What a handler is given to work on. For a user that exists, what this sign-in
+	 * learned is recorded first, and the handler gets the user as it is stored then.
+	 *
+	 * <p>
+	 * A handler saves the user it syncs, and a user of an OAuth2 provider is not saved
+	 * without its login configuration: one stored before users were bound to a
+	 * configuration would fail its first sign-in in the handler, before the record
+	 * that followed the handler could bind it. A new user has nothing to record on
+	 * yet: the handler creates it from the identity, and the caller records after
+	 * the handler, which covers a handler that creates it otherwise.
+	 * </p>
+	 */
+	private Oauth2SyncUsersData recordedOnAnExistingUser(Oauth2SyncUsersData data) {
+		if (data.getUser() == null)
+			return data;
+		EditableUser stored = userService.recordOauth2Identity(data.getIdentity());
+		return new Oauth2SyncUsersData(stored != null ? stored : data.getUser(), data.getOauth2User(),
+				data.getConfig(), data.getIdentity());
 	}
 
 	/**

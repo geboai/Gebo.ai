@@ -1,15 +1,19 @@
 package ai.gebo.architecture.mcpclients.model;
 
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import java.util.List;
 import java.util.Map;
 
 import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.model.IGObjectWithSecurity;
 import ai.gebo.model.base.GBaseObject;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
+@Document
 public class MCPClientConfig extends GBaseObject implements IAclGrantedResource, IGObjectWithSecurity {
 	// Base MCP Server url for example http://localhost:8081 .
 	// Required for the HTTP based transports (STREAMABLE_HTTP / SSE_LEGACY); it is
@@ -25,6 +29,11 @@ public class MCPClientConfig extends GBaseObject implements IAclGrantedResource,
 	// This can be null and points to a GeboSecret by IGGeboSecretService that can
 	// be an API_KEY or other type of credentials
 	private String secretCode;
+	// API_KEY / STATIC_BEARER_TOKEN modes only: the header the server reads its key
+	// from (for example X-API-Key), the bare key sent in it and no Authorization
+	// header. Blank: the key goes as Authorization: Bearer <key>. The MCP
+	// specification has no way for a server to declare it, so it is configured here.
+	private String apiKeyHeaderName = null;
 	// Points to an oauth2 domain client the actual user can be autenticated to
 	// Points to a oauth2 configuration that can be reached with:
 	// IGOauth2RuntimeConfigurationDao
@@ -36,6 +45,11 @@ public class MCPClientConfig extends GBaseObject implements IAclGrantedResource,
 	private List<String> stdioArgs = null;
 	// STDIO transport only: extra environment variables for the spawned process.
 	private Map<String, String> stdioEnvironment = null;
+	// How long, in seconds, a request to this server waits for its answer (the call
+	// of a tool, the reading of a resource). Not set: the time of the installation,
+	// ai.gebo.mcp.clients.request-timeout-seconds.
+	@Min(1)
+	private Integer requestTimeoutSeconds = null;
 
 	@NotNull
 	private MCPTransportType transportType;

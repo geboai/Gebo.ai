@@ -25,9 +25,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.tokenizer.JTokkitTokenCountEstimator;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.documents.access.StreamingPurpose;
 import ai.gebo.core.messages.GAbstractContentMessageFragmentPayload;
@@ -42,6 +44,7 @@ import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler.IngestionHan
 import ai.gebo.system.ingestion.IGDocumentsHashingService;
 import ai.gebo.systems.abstraction.layer.IGContentDispatchingEvaluator;
 import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
+import ai.gebo.security.services.IGSecurityService;
 import ai.gebo.systems.abstraction.layer.impl.repository.ContentHandshakeDataRepository;
 import ai.gebo.systems.abstraction.layer.model.ContentHandshakeData;
 
@@ -63,6 +66,14 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 
 	@Autowired
 	IGDocumentsHashingService hashingService;
+
+	/**
+	 * Tells whether the platform is in ACL mode; absent, it is not. Resolved when a
+	 * crawl asks, not at start, so that this bean never waits for the security
+	 * services.
+	 */
+	@Autowired
+	ObjectProvider<IGSecurityService> securityService;
 
 	// Service for estimating token counts in documents.
 	JTokkitTokenCountEstimator tokenCountEstimator = new JTokkitTokenCountEstimator();
@@ -89,6 +100,63 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 		chRepository.save(ContentHandshakeData.of(handshake));
 	}
 
+	@Override
+	public void forgetIngested(java.util.Collection<String> contentCodes) {
+		if (contentCodes == null || contentCodes.isEmpty()) {
+			return;
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Forgetting the ingestion acknowledgements of " + contentCodes.size()
+					+ " content(s) whose stores were erased");
+		}
+		chRepository.deleteByContentCodeIn(new java.util.ArrayList<String>(contentCodes));
+	}
+
+	@Override
+	public long forgetIngestedOfDataSource(String projectCode, String endpointCode) {
+		if (projectCode == null || endpointCode == null) {
+			LOGGER.warn("Cannot forget the ingestion acknowledgements of the data source " + endpointCode
+					+ " of project " + projectCode + ": a code is missing");
+			return 0;
+		}
+		final String regex = dataSourceContentsRegex(projectCode, endpointCode);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Forgetting the ingestion acknowledgements of the data source " + endpointCode
+					+ " of project " + projectCode + " (content codes matching " + regex + ")");
+		}
+		final long forgotten = chRepository.deleteByContentCodeMatching(regex);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Forgotten " + forgotten + " ingestion acknowledgement(s) of the data source " + endpointCode);
+		}
+		return forgotten;
+	}
+
+	/**
+	 * The regular expression of the codes of a data source's contents:
+	 * {@code <any knowledge base>/<project>/<data source>/} at the start, the codes
+	 * matched literally. A knowledge base code holds no {@code /}.
+	 */
+	static String dataSourceContentsRegex(String projectCode, String endpointCode) {
+		return "^[^/]+/" + literal(projectCode) + "/" + literal(endpointCode) + "/";
+	}
+
+	/**
+	 * The text as a literal of a regular expression: every character that is not a
+	 * letter or a digit escaped (a backslash before it is always literal, in Java
+	 * as in MongoDB's PCRE).
+	 */
+	private static String literal(String text) {
+		final StringBuilder sb = new StringBuilder(text.length() * 2);
+		for (int i = 0; i < text.length(); i++) {
+			final char c = text.charAt(i);
+			if (!Character.isLetterOrDigit(c)) {
+				sb.append('\\');
+			}
+			sb.append(c);
+		}
+		return sb.toString();
+	}
+
 	/**
 	 * The newest acknowledgement first by when it was received (the ones stored
 	 * before it was recorded have none), then by the content's modification date.
@@ -97,6 +165,18 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 			.comparing(ContentHandshakeData::getReceivedDate, Comparator.nullsFirst(Comparator.naturalOrder()))
 			.thenComparing(ContentHandshakeData::getModificationDate,
 					Comparator.nullsFirst(Comparator.naturalOrder()));
+
+	@Override
+	public boolean isAclChangeReingesting() {
+		final IGSecurityService security = securityService != null ? securityService.getIfAvailable() : null;
+		final boolean aclMode = security != null
+				&& security.getPlatformContentAccessPolicy() == ContentAccessPolicy.ACL_BASED;
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Content access policy: " + (security == null ? "no security service" : (aclMode ? "ACL_BASED" : "not ACL_BASED"))
+					+ " => an ACL change " + (aclMode ? "makes a document ingested again" : "is not looked at"));
+		}
+		return aclMode;
+	}
 
 	@Override
 	public ContentHandshakeData lastIngested(String contentCode) {
@@ -258,28 +338,31 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 		if (!data.isHashableContent() || reference.getModificationDate() == null) {
 			return internalStream(reference, data, null);
 		}
-		Stream<ContentHandshakeData> feedbacks = chRepository.findByContentCode(reference.getCode());
 		TreeMap<Date, List<ContentHandshakeData>> bymodificationDate = new TreeMap<>();
 		List<ContentHandshakeData> withoutDate = new ArrayList<>();
-		if (feedbacks != null) {
-			feedbacks = feedbacks.filter(x -> {
-				return x.getProcessed() != null && x.getProcessed();
-			});
-			feedbacks.forEach(x -> {
-				if (x.getModificationDate() != null) {
-					if (!bymodificationDate.containsKey(x.getModificationDate())) {
-						bymodificationDate.put(x.getModificationDate(), new ArrayList<>());
+		// closed when read: the stream holds an open cursor on the database
+		try (Stream<ContentHandshakeData> found = chRepository.findByContentCode(reference.getCode())) {
+			Stream<ContentHandshakeData> feedbacks = found;
+			if (feedbacks != null) {
+				feedbacks = feedbacks.filter(x -> {
+					return x.getProcessed() != null && x.getProcessed();
+				});
+				feedbacks.forEach(x -> {
+					if (x.getModificationDate() != null) {
+						if (!bymodificationDate.containsKey(x.getModificationDate())) {
+							bymodificationDate.put(x.getModificationDate(), new ArrayList<>());
+						}
+						bymodificationDate.get(x.getModificationDate()).add(x);
+					} else if (x.getCreationdDate() != null) {
+						if (!bymodificationDate.containsKey(x.getCreationdDate())) {
+							bymodificationDate.put(x.getCreationdDate(), new ArrayList<>());
+						}
+						bymodificationDate.get(x.getCreationdDate()).add(x);
+					} else {
+						withoutDate.add(x);
 					}
-					bymodificationDate.get(x.getModificationDate()).add(x);
-				} else if (x.getCreationdDate() != null) {
-					if (!bymodificationDate.containsKey(x.getCreationdDate())) {
-						bymodificationDate.put(x.getCreationdDate(), new ArrayList<>());
-					}
-					bymodificationDate.get(x.getCreationdDate()).add(x);
-				} else {
-					withoutDate.add(x);
-				}
-			});
+				});
+			}
 		}
 		List<ContentHandshakeData> instances = bymodificationDate.get(reference.getModificationDate());
 		if (instances == null) {

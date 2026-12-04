@@ -16,9 +16,11 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -50,6 +52,7 @@ import ai.gebo.knlowledgebase.model.contents.ObjectSpaceType;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
 import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
+import ai.gebo.knowledgebase.repositories.KnowledgeBaseRepository;
 import ai.gebo.knowledgebase.repositories.ProjectRepository;
 import ai.gebo.model.GUserMessage;
 import ai.gebo.model.OperationStatus;
@@ -91,6 +94,7 @@ public class UserspaceService {
 	final IGKnowledgebaseVisibilityService knowledgeBasesVisibilityService;
 	final IGSecurityService securityService;
 	final IGPersistentObjectManager persistentObjectManager;
+	final KnowledgeBaseRepository knowledgeBaseRepository;
 
 	public List<UserspaceKnowledgebaseDto> listChildPersonalKnowledgebases(@RequestBody List<String> codes) {
 		List<GKnowledgeBase> visibles = knowledgeBasesVisibilityService.visiblesAndChildKnowledgebases(codes);
@@ -183,22 +187,62 @@ public class UserspaceService {
 	}
 
 	/**
-	 * Deletes a user knowledgebase
+	 * The user's own knowledge base the DTO names, before its deletion: refused when it is not theirs.
 	 * 
 	 * @param object The knowledgebase DTO to delete
+	 * @return the knowledge base to delete
 	 * @throws GeboPersistenceException If there's an error deleting from the
 	 *                                  database
 	 */
 
-	public void deleteUserKnowledgebase(UserspaceKnowledgebaseDto object) throws GeboPersistenceException {
+	public GKnowledgeBase ownedKnowledgebaseToDelete(UserspaceKnowledgebaseDto object)
+			throws GeboPersistenceException {
 		final UserInfos user = securityService.getCurrentUser();
 		final String owner = user.getUsername();
 		if (object.code == null)
 			throw new RuntimeException("Cannot update an object not having a code");
 		GKnowledgeBase knowledgeBase = persistentObjectManager.findById(GKnowledgeBase.class, object.code);
+		if (knowledgeBase == null) {
+			throw new RuntimeException("Knowledge base does not exist");
+		}
 		if (!(knowledgeBase.getUsername() != null && knowledgeBase.getUsername().equals(owner))) {
 			throw new RuntimeException("Cannot update an object not owned");
 		}
+		return knowledgeBase;
+	}
+
+	/**
+	 * The knowledge bases the user made under one of their own: they go with it.
+	 *
+	 * @param knowledgeBase the knowledge base
+	 * @return its child knowledge bases the user owns
+	 */
+	public List<GKnowledgeBase> ownedChildKnowledgebases(GKnowledgeBase knowledgeBase) {
+		final String owner = securityService.getCurrentUser().getUsername();
+		return knowledgeBaseRepository.findByParentKnowledgebaseCode(knowledgeBase.getCode()).stream()
+				.filter(k -> owner != null && owner.equals(k.getUsername())).toList();
+	}
+
+	/**
+	 * The folders of a userspace knowledge base.
+	 *
+	 * @param knowledgeBaseCode the knowledge base code
+	 * @return its folders
+	 */
+	public List<GProject> foldersOf(String knowledgeBaseCode) {
+		try (Stream<GProject> projects = projectRepository.findByRootKnowledgeBaseCode(knowledgeBaseCode)) {
+			return projects.toList();
+		}
+	}
+
+	/**
+	 * The data sources holding the uploads of a userspace folder.
+	 *
+	 * @param folderCode the folder (project) code
+	 * @return its upload data sources
+	 */
+	public List<GUserspaceProjectEndpoint> uploadsOf(String folderCode) {
+		return endpointRepository.findByParentProjectCode(folderCode);
 	}
 
 	/**
@@ -215,6 +259,9 @@ public class UserspaceService {
 		GProject project = persistentObjectManager.findById(GProject.class, code);
 		if (project == null)
 			return null;
+		if (!isAccessible(project)) {
+			throw new RuntimeException("Cannot access this userspace");
+		}
 		UserspaceFolderDto folder = new UserspaceFolderDto();
 		folder.code = project.getCode();
 		folder.description = project.getDescription();
@@ -261,14 +308,15 @@ public class UserspaceService {
 	}
 
 	/**
-	 * Deletes a userspace folder
+	 * The folder the DTO names, before its deletion: refused when its knowledge base is not the user's or it is not in it.
 	 * 
 	 * @param folderdto The folder DTO to delete
+	 * @return the folder (project) to delete
 	 * @throws GeboPersistenceException If there's an error deleting from the
 	 *                                  database
 	 */
 
-	public void deleteUserspaceFolder(UserspaceFolderDto folderdto) throws GeboPersistenceException {
+	public GProject ownedFolderToDelete(UserspaceFolderDto folderdto) throws GeboPersistenceException {
 		if (folderdto.code == null || folderdto.uploadCode == null
 				|| folderdto.parentUserspaceKnowledgebaseCode == null) {
 			throw new RuntimeException("Folder with null code or uploadCode or parentUserspaceKnowledgebaseCode");
@@ -285,8 +333,12 @@ public class UserspaceService {
 			throw new RuntimeException("Cannot update an object not owned");
 		}
 		GProject pj = persistentObjectManager.findById(GProject.class, folderdto.code);
-		GUserspaceProjectEndpoint endpoint = persistentObjectManager.findById(GUserspaceProjectEndpoint.class,
-				folderdto.uploadCode);
+		// the folder has to be one of the user's own knowledge base: otherwise any
+		// folder could be named next to a knowledge base of one's own
+		if (pj == null || !folderdto.parentUserspaceKnowledgebaseCode.equals(pj.getRootKnowledgeBaseCode())) {
+			throw new RuntimeException("The folder is not in this knowledge base");
+		}
+		return pj;
 	}
 
 	/**
@@ -306,19 +358,20 @@ public class UserspaceService {
 		final UserInfos user = securityService.getCurrentUser();
 		final String owner = user.getUsername();
 		final TreeMap<String, UserspaceFolderDto> folders = new TreeMap<String, UserspaceFolderDto>();
-		Stream<GProject> projects = projectRepository.findByRootKnowledgeBaseCode(userspaceKnowledgeBase);
-		projects.forEach(x -> {
-			UserspaceFolderDto folder = new UserspaceFolderDto();
-			folder.code = x.getCode();
-			folder.description = x.getDescription();
-			folder.parentUserspaceKnowledgebaseCode = userspaceKnowledgeBase;
-			folder.owner = x.getUserCreated() != null && x.getUserCreated().equals(owner);
-			List<GUserspaceProjectEndpoint> endpoints = endpointRepository.findByParentProjectCode(folder.code);
-			if (!endpoints.isEmpty()) {
-				folder.uploadCode = endpoints.get(0).getCode();
-				folders.put(folder.code, folder);
-			}
-		});
+		try (Stream<GProject> projects = projectRepository.findByRootKnowledgeBaseCode(userspaceKnowledgeBase)) {
+			projects.forEach(x -> {
+				UserspaceFolderDto folder = new UserspaceFolderDto();
+				folder.code = x.getCode();
+				folder.description = x.getDescription();
+				folder.parentUserspaceKnowledgebaseCode = userspaceKnowledgeBase;
+				folder.owner = x.getUserCreated() != null && x.getUserCreated().equals(owner);
+				List<GUserspaceProjectEndpoint> endpoints = endpointRepository.findByParentProjectCode(folder.code);
+				if (!endpoints.isEmpty()) {
+					folder.uploadCode = endpoints.get(0).getCode();
+					folders.put(folder.code, folder);
+				}
+			});
+		}
 		return new ArrayList<UserspaceFolderDto>(folders.values());
 	}
 
@@ -338,8 +391,7 @@ public class UserspaceService {
 	public List<UserspaceFileDto> listUserspaceFiles(String userspaceUploadCode)
 			throws GeboPersistenceException, GeboContentHandlerSystemException, IOException {
 
-		GUserspaceProjectEndpoint endpoint = persistentObjectManager.findById(GUserspaceProjectEndpoint.class,
-				userspaceUploadCode);
+		GUserspaceProjectEndpoint endpoint = accessibleUploads(userspaceUploadCode, "Cannot access this userspace");
 		String folder = localFolderService.getLocalPersistentFolder(handler.getSystem(endpoint), endpoint);
 		final TreeMap<String, UserspaceFileDto> list = new TreeMap<String, UserspaceFileDto>();
 		final UserInfos user = securityService.getCurrentUser();
@@ -352,38 +404,42 @@ public class UserspaceService {
 			mappedFiles.put(x.getName(), x);
 		});
 		if (Files.exists(path) && Files.isDirectory(path) && Files.isReadable(path)) {
-			Stream<Path> paths = Files.list(path);
-			paths.forEach(x -> {
-				if (x.getFileName() != null) {
-					UserspaceFileDto userspacefile = new UserspaceFileDto();
-					userspacefile.name = x.getFileName().toString();
-					int lastDot = userspacefile.name.lastIndexOf(".");
-					userspacefile.extension = lastDot >= 0 ? userspacefile.name.substring(lastDot).toLowerCase() : null;
-					userspacefile.parentUserspaceUploadCode = endpoint.getCode();
-					userspacefile.owner = false;
-					File file = x.toFile();
-					if (file != null) {
-						userspacefile.size = file.length();
-						userspacefile.modificationTime = file.lastModified() > 0 ? new Date(file.lastModified()) : null;
+			// closed once listed: the stream holds the folder's file handle
+			try (Stream<Path> paths = Files.list(path)) {
+				paths.forEach(x -> {
+					if (x.getFileName() != null) {
+						UserspaceFileDto userspacefile = new UserspaceFileDto();
+						userspacefile.name = x.getFileName().toString();
+						int lastDot = userspacefile.name.lastIndexOf(".");
+						userspacefile.extension = lastDot >= 0 ? userspacefile.name.substring(lastDot).toLowerCase() : null;
+						userspacefile.parentUserspaceUploadCode = endpoint.getCode();
+						userspacefile.owner = false;
+						File file = x.toFile();
+						if (file != null) {
+							userspacefile.size = file.length();
+							userspacefile.modificationTime = file.lastModified() > 0 ? new Date(file.lastModified()) : null;
+						}
+						GUserspaceFile mappedFile = mappedFiles.get(userspacefile.name);
+						if (mappedFile != null && owner != null && mappedFile.getUserCreated() != null) {
+							userspacefile.owner = owner.equals(mappedFile.getUserCreated());
+						}
+						list.put(userspacefile.name, userspacefile);
 					}
-					GUserspaceFile mappedFile = mappedFiles.get(userspacefile.name);
-					if (mappedFile != null && owner != null && mappedFile.getUserCreated() != null) {
-						userspacefile.owner = owner.equals(mappedFile.getUserCreated());
+				});
+			}
+		}
+		// closed once read: the stream holds an open cursor on the database
+		try (Stream<GDocumentReference> documents = documentReferenceRepository.findByProjectEndpoint(endpoint)) {
+			documents.forEach(doc -> {
+				if (doc.getName() != null) {
+					UserspaceFileDto usfile = list.get(doc.getName());
+					if (usfile != null) {
+						usfile.code = doc.getCode();
+						usfile.processed = true;
 					}
-					list.put(userspacefile.name, userspacefile);
 				}
 			});
 		}
-		Stream<GDocumentReference> documents = documentReferenceRepository.findByProjectEndpoint(endpoint);
-		documents.forEach(doc -> {
-			if (doc.getName() != null) {
-				UserspaceFileDto usfile = list.get(doc.getName());
-				if (usfile != null) {
-					usfile.code = doc.getCode();
-					usfile.processed = true;
-				}
-			}
-		});
 		List<GUserspaceFile> filesObjects = filesRepository.findByUserspaceEndpointCode(endpoint.getCode());
 		filesObjects.forEach(x -> {
 			if (x.getName() != null) {
@@ -397,13 +453,113 @@ public class UserspaceService {
 	}
 
 	/**
-	 * Deletes userspace files
-	 * 
-	 * @param files The list of file DTOs to delete
+	 * Deletes userspace files: each is removed from its folder's files and its
+	 * upload record is marked deleted. As for any data source whose files go, the
+	 * knowledge base loses their documents at the folder's next publish: the
+	 * handler hands the documents of the deleted records over as deleted, and the
+	 * end of the ingestion erases their vectors, graph and full-text fragments.
+	 * Every file is checked before any is deleted.
+	 *
+	 * @param files           The list of file DTOs to delete
+	 * @param allowedToDelete whether the current user may delete the contents of a
+	 *                        folder's data source
+	 * @throws GeboPersistenceException          If a file is not one the user may
+	 *                                           delete, or the database fails
+	 * @throws GeboContentHandlerSystemException If the folder's files cannot be
+	 *                                           located
+	 * @throws IOException                       If a file cannot be deleted
 	 */
 
-	public void deleteUserspaceFiles(List<UserspaceFileDto> files) {
-		// Method implementation is empty
+	public void deleteUserspaceFiles(List<UserspaceFileDto> files,
+			Predicate<GUserspaceProjectEndpoint> allowedToDelete)
+			throws GeboPersistenceException, GeboContentHandlerSystemException, IOException {
+		final Map<String, GUserspaceProjectEndpoint> endpoints = new HashMap<String, GUserspaceProjectEndpoint>();
+		final Map<UserspaceFileDto, Path> targets = new LinkedHashMap<UserspaceFileDto, Path>();
+		for (UserspaceFileDto file : files) {
+			if (file.parentUserspaceUploadCode == null || file.name == null) {
+				throw new RuntimeException("File with null name or parentUserspaceUploadCode");
+			}
+			GUserspaceProjectEndpoint endpoint = endpoints.get(file.parentUserspaceUploadCode);
+			if (endpoint == null) {
+				endpoint = persistentObjectManager.findById(GUserspaceProjectEndpoint.class,
+						file.parentUserspaceUploadCode);
+				if (endpoint == null) {
+					throw new RuntimeException("The folder of " + file.name + " does not exist");
+				}
+				endpoints.put(endpoint.getCode(), endpoint);
+			}
+			// the folder's owner or an administrator, or who uploaded the file
+			if (!allowedToDelete.test(endpoint) && !uploadedByCurrentUser(endpoint, file.name)) {
+				throw new GeboPersistenceException(
+						"Only the folder's owner, an administrator or who uploaded it can delete " + file.name);
+			}
+			final Path folder = Path.of(localFolderService.getLocalPersistentFolder(handler.getSystem(endpoint), endpoint))
+					.toAbsolutePath().normalize();
+			final Path target = folder.resolve(file.name).normalize();
+			// only a file of this folder: a name cannot lead elsewhere
+			if (!folder.equals(target.getParent()) || Files.isDirectory(target)) {
+				throw new RuntimeException("The file " + file.name + " is not in this folder");
+			}
+			targets.put(file, target);
+		}
+		for (Map.Entry<UserspaceFileDto, Path> entry : targets.entrySet()) {
+			final UserspaceFileDto file = entry.getKey();
+			Files.deleteIfExists(entry.getValue());
+			final String recordCode = file.parentUserspaceUploadCode + "/" + entry.getValue().getFileName();
+			GUserspaceFile record = filesRepository.findById(recordCode).orElse(null);
+			if (record == null) {
+				record = new GUserspaceFile();
+				record.setCode(recordCode);
+				record.setName(entry.getValue().getFileName().toString());
+				record.setUserspaceEndpointCode(file.parentUserspaceUploadCode);
+			}
+			record.setDeleted(true);
+			filesRepository.save(record);
+		}
+	}
+
+	/**
+	 * Whether the current user uploaded the folder's file of this name.
+	 */
+	private boolean uploadedByCurrentUser(GUserspaceProjectEndpoint endpoint, String name) {
+		final UserInfos user = securityService.getCurrentUser();
+		final GUserspaceFile record = filesRepository.findById(endpoint.getCode() + "/" + Path.of(name).getFileName())
+				.orElse(null);
+		return user != null && record != null && record.getUserCreated() != null
+				&& record.getUserCreated().equals(user.getUsername());
+	}
+
+	/**
+	 * The uploads data source of a folder the current user can access: whoever can
+	 * access its knowledge base, found from the data source itself and not from the
+	 * request.
+	 *
+	 * @param uploadCode the code of the folder's uploads data source
+	 * @param refusal    the message of the refusal
+	 */
+	private GUserspaceProjectEndpoint accessibleUploads(String uploadCode, String refusal)
+			throws GeboPersistenceException {
+		final GUserspaceProjectEndpoint endpoint = uploadCode != null
+				? persistentObjectManager.findById(GUserspaceProjectEndpoint.class, uploadCode)
+				: null;
+		if (endpoint == null) {
+			throw new RuntimeException("The folder's uploads do not exist");
+		}
+		if (!isAccessible(persistentObjectManager.findById(GProject.class, endpoint.getParentProjectCode()))) {
+			throw new RuntimeException(refusal);
+		}
+		return endpoint;
+	}
+
+	/**
+	 * Whether the current user can access a userspace folder: they can access its
+	 * knowledge base (as listing the knowledge base's folders requires).
+	 */
+	private boolean isAccessible(GProject folder) throws GeboPersistenceException {
+		final GKnowledgeBase knowledgebase = folder != null && folder.getRootKnowledgeBaseCode() != null
+				? persistentObjectManager.findById(GKnowledgeBase.class, folder.getRootKnowledgeBaseCode())
+				: null;
+		return knowledgebase != null && securityService.isCanAccess(knowledgebase, false);
 	}
 
 	/**
@@ -415,14 +571,8 @@ public class UserspaceService {
 	 */
 
 	public PublishingStatus getPublishingStatus(UserspaceFolderDto folder) throws GeboPersistenceException {
-		GProject project = persistentObjectManager.findById(GProject.class, folder.code);
-		GKnowledgeBase knowledgebase = persistentObjectManager.findById(GKnowledgeBase.class,
-				folder.parentUserspaceKnowledgebaseCode);
-		if (!securityService.isCanAccess(knowledgebase, false)) {
-			throw new RuntimeException("Cannot modify or upload on this knowledge base");
-		}
-		GUserspaceProjectEndpoint endpoint = persistentObjectManager.findById(GUserspaceProjectEndpoint.class,
-				folder.uploadCode);
+		GUserspaceProjectEndpoint endpoint = accessibleUploads(folder.uploadCode,
+				"Cannot modify or upload on this knowledge base");
 		boolean running = this.jobQueueService.isRunningSyncJob(endpoint);
 		PublishingStatus status = new PublishingStatus();
 		status.folder = folder;
@@ -440,14 +590,8 @@ public class UserspaceService {
 	 */
 
 	public OperationStatus<PublishingStatus> publishFolder(UserspaceFolderDto folder) throws GeboPersistenceException {
-		GProject project = persistentObjectManager.findById(GProject.class, folder.code);
-		GKnowledgeBase knowledgebase = persistentObjectManager.findById(GKnowledgeBase.class,
-				folder.parentUserspaceKnowledgebaseCode);
-		if (!securityService.isCanAccess(knowledgebase, false)) {
-			throw new RuntimeException("Cannot modify or upload on this knowledge base");
-		}
-		GUserspaceProjectEndpoint endpoint = persistentObjectManager.findById(GUserspaceProjectEndpoint.class,
-				folder.uploadCode);
+		GUserspaceProjectEndpoint endpoint = accessibleUploads(folder.uploadCode,
+				"Cannot modify or upload on this knowledge base");
 		boolean running = this.jobQueueService.isRunningSyncJob(endpoint);
 		PublishingStatus status = new PublishingStatus();
 		status.folder = folder;
@@ -484,7 +628,7 @@ public class UserspaceService {
 	 * @return List of file DTOs
 	 */
 
-	public List<UserspaceFileDto> findUserspaceFileByCodes(List<String> codes) {
+	public List<UserspaceFileDto> findUserspaceFileByCodes(List<String> codes) throws GeboPersistenceException {
 		final UserInfos user = securityService.getCurrentUser();
 		final String owner = user.getUsername();
 		List<UserspaceFileDto> files = new ArrayList<UserspaceFileDto>();
@@ -507,6 +651,10 @@ public class UserspaceService {
 		if (!sameEndpoint.isEmpty()) {
 			List<GUserspaceProjectEndpoint> endpoints = endpointRepository.findAllById(sameEndpoint.keySet());
 			for (GUserspaceProjectEndpoint endpoint : endpoints) {
+				// only the files of the folders the user can access
+				if (!isAccessible(persistentObjectManager.findById(GProject.class, endpoint.getParentProjectCode()))) {
+					continue;
+				}
 				List<GDocumentReference> documentList = sameEndpoint.get(endpoint.getCode());
 				List<GUserspaceFile> uploadedFiles = filesRepository.findByUserspaceEndpointCode(endpoint.getCode());
 				for (GDocumentReference doc : documentList) {

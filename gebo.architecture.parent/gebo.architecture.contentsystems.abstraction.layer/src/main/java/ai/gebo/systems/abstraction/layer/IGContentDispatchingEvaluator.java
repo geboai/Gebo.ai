@@ -84,4 +84,39 @@ public interface IGContentDispatchingEvaluator {
      */
     public ContentHandshakeData lastIngested(String contentCode);
 
+    /**
+     * Forgets the acknowledgements of the contents: their stores were erased, so
+     * nothing of them is ingested any more. A content met again is then ingested as
+     * one never seen, whatever it was when last ingested.
+     *
+     * @param contentCodes the codes of the contents (their document references)
+     */
+    public void forgetIngested(java.util.Collection<String> contentCodes);
+
+    /**
+     * Forgets the acknowledgements of every content of a data source: the data
+     * source is deleted, its stores erased. Its contents are found by their codes,
+     * which all start with {@code <knowledge base>/<project>/<data source>/}, so
+     * this works once the document references are gone too. A data source made
+     * again under the same name, and so with the same code, then ingests its
+     * contents as never seen, instead of skipping the unchanged ones.
+     *
+     * @param projectCode  the code of the data source's project
+     * @param endpointCode the code of the data source
+     * @return the number of acknowledgements forgotten
+     */
+    public long forgetIngestedOfDataSource(String projectCode, String endpointCode);
+
+    /**
+     * Whether a change of a document's ACL makes it ingested again, as a change of its
+     * content does: in ACL mode only, where the ACL on the chunks filters what each
+     * user retrieves. The content handler tells the chunker so on each document it
+     * sends ({@code GDocumentReferencePayload.aclChangeReingests}).
+     *
+     * @return true in ACL mode
+     */
+    public default boolean isAclChangeReingesting() {
+        return false;
+    }
+
 }

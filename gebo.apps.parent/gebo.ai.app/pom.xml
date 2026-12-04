@@ -5,7 +5,7 @@
 	<parent>
 		<artifactId>gebo.apps.parent</artifactId>
 		<groupId>ai.gebo.apps</groupId>
-		<version>1.0.6.1</version>
+		<version>1.0.7.0</version>
 	</parent>
 	<artifactId>gebo.ai.app</artifactId>
 	<dependencies>
@@ -42,6 +42,7 @@
 						<configuration>
 							<argLine>
 								--add-opens=java.base/java.nio.charset=ALL-UNNAMED
+								--add-modules=jdk.incubator.vector
 								--enable-native-access=ALL-UNNAMED
 							</argLine>
 							<forkCount>1</forkCount>
@@ -53,7 +54,8 @@
 						<artifactId>spring-boot-maven-plugin</artifactId>
 						<configuration>
 							<jvmArguments>
-								--add-opens=java.base/java.nio.charset=ALL-UNNAMED</jvmArguments>
+								--add-opens=java.base/java.nio.charset=ALL-UNNAMED
+								--add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED</jvmArguments>
 							<mainClass>ai.gebo.monolithic.app.Main</mainClass>
 							<excludeDevtools>false</excludeDevtools>
 							<layout>JAR</layout>
@@ -116,7 +118,8 @@
 
 						<configuration>
 							<jvmArguments>
-								--add-opens=java.base/java.nio.charset=ALL-UNNAMED</jvmArguments>
+								--add-opens=java.base/java.nio.charset=ALL-UNNAMED
+								--add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED</jvmArguments>
 							<mainClass>ai.gebo.monolithic.app.Main</mainClass>
 							<excludeDevtools>false</excludeDevtools>
 							<layout>JAR</layout>
@@ -160,7 +163,8 @@
 
 						<configuration>
 							<jvmArguments>
-								--add-opens=java.base/java.nio.charset=ALL-UNNAMED</jvmArguments>
+								--add-opens=java.base/java.nio.charset=ALL-UNNAMED
+								--add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED</jvmArguments>
 							<mainClass>ai.gebo.monolithic.app.Main</mainClass>
 							<excludeDevtools>false</excludeDevtools>
 							<layout>JAR</layout>
@@ -242,6 +246,12 @@
 									</appContentPaths>
 									<verbose>true</verbose>
 									<!-- Volendo puoi passare anche system properties -->
+									<!-- the runtime jlink builds: the default modules, plus the incubating
+									     Vector API jinfer needs (incubator modules are never default) -->
+									<addModules>
+										<addModule>ALL-DEFAULT</addModule>
+										<addModule>jdk.incubator.vector</addModule>
+									</addModules>
 									<javaOptions>
 										<option>-Djava.net.preferIPv4Stack=true</option>
 										<option>-Dspring.config.additional-location=file:/etc/gebo-ai/</option>
@@ -252,6 +262,8 @@
 										<option>-Dfile.encoding=UTF-8</option>
 										<option>--add-opens=java.base/java.nio.charset=ALL-UNNAMED</option>
 										<option>--enable-native-access=ALL-UNNAMED</option>
+										<!-- jinfer, the in-process model runtime, needs the incubating Vector API -->
+										<option>--add-modules=jdk.incubator.vector</option>
 										<!-- Heap sized for a server install. Deliberately NOT
 										     -XX:+AggressiveHeap: it silently replaces G1 with the
 										     throughput collector. Deliberately NOT
@@ -308,7 +320,8 @@
 
 						<configuration>
 							<jvmArguments>
-								--add-opens=java.base/java.nio.charset=ALL-UNNAMED</jvmArguments>
+								--add-opens=java.base/java.nio.charset=ALL-UNNAMED
+								--add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED</jvmArguments>
 							<mainClass>ai.gebo.monolithic.app.Main</mainClass>
 							<excludeDevtools>false</excludeDevtools>
 							<layout>JAR</layout>
@@ -397,6 +410,12 @@
 									<!-- script/resources specifici RPM -->
 									<resourceDir>${project.basedir}/src/packaging/rpm/resources</resourceDir>
 									<verbose>true</verbose>
+									<!-- the runtime jlink builds: the default modules, plus the incubating
+									     Vector API jinfer needs (incubator modules are never default) -->
+									<addModules>
+										<addModule>ALL-DEFAULT</addModule>
+										<addModule>jdk.incubator.vector</addModule>
+									</addModules>
 									<javaOptions>
 										<option>-Djava.net.preferIPv4Stack=true</option>
 										<option>-Dspring.config.additional-location=file:/etc/gebo-ai/</option>
@@ -407,6 +426,8 @@
 										<option>-Dfile.encoding=UTF-8</option>
 										<option>--add-opens=java.base/java.nio.charset=ALL-UNNAMED</option>
 										<option>--enable-native-access=ALL-UNNAMED</option>
+										<!-- jinfer, the in-process model runtime, needs the incubating Vector API -->
+										<option>--add-modules=jdk.incubator.vector</option>
 										<!-- Heap sized for a server install. Deliberately NOT
 										     -XX:+AggressiveHeap: it silently replaces G1 with the
 										     throughput collector. Deliberately NOT
@@ -462,7 +483,8 @@
 
 						<configuration>
 							<jvmArguments>
-								--add-opens=java.base/java.nio.charset=ALL-UNNAMED</jvmArguments>
+								--add-opens=java.base/java.nio.charset=ALL-UNNAMED
+								--add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED</jvmArguments>
 							<mainClass>ai.gebo.monolithic.app.Main</mainClass>
 							<excludeDevtools>false</excludeDevtools>
 							<layout>JAR</layout>
@@ -583,6 +605,12 @@
 									<!-- <winPerUserInstall>true</winPerUserInstall> -->
 									<verbose>true</verbose>
 									<!-- JVM options (ogni option è un argomento singolo) -->
+									<!-- the runtime jlink builds: the default modules, plus the incubating
+									     Vector API jinfer needs (incubator modules are never default) -->
+									<addModules>
+										<addModule>ALL-DEFAULT</addModule>
+										<addModule>jdk.incubator.vector</addModule>
+									</addModules>
 									<javaOptions>
 										<!-- dove vuoi che la tua app creda sia la "home" su Windows -->
 										<option>-Duser.dir=$APPDIR\instance</option>
@@ -595,6 +623,8 @@
 										<option>-Dfile.encoding=UTF-8</option>
 										<option>--add-opens=java.base/java.nio.charset=ALL-UNNAMED</option>
 										<option>--enable-native-access=ALL-UNNAMED</option>
+										<!-- jinfer, the in-process model runtime, needs the incubating Vector API -->
+										<option>--add-modules=jdk.incubator.vector</option>
 										<!-- Heap sized for a server install. Deliberately NOT
 										     -XX:+AggressiveHeap: it silently replaces G1 with the
 										     throughput collector. Deliberately NOT
@@ -624,6 +654,7 @@
 				<configuration>
 					<argLine>
 						--add-opens=java.base/java.nio.charset=ALL-UNNAMED
+						--add-modules=jdk.incubator.vector
 						--enable-native-access=ALL-UNNAMED
 					</argLine>
 					<forkCount>1</forkCount>

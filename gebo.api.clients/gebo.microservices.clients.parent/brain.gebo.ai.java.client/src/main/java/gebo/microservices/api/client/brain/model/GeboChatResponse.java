@@ -20,10 +20,12 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import gebo.microservices.api.client.brain.model.AdditionalContent;
 import gebo.microservices.api.client.brain.model.CalledFunction;
 import gebo.microservices.api.client.brain.model.ChatModelRequestContextWindowStats;
+import gebo.microservices.api.client.brain.model.GConversationFile;
 import gebo.microservices.api.client.brain.model.GResponseDocumentRef;
 import gebo.microservices.api.client.brain.model.GUserMessage;
 import gebo.microservices.api.client.brain.model.GeboWorkingMemoryWindowOccupation;
 import gebo.microservices.api.client.brain.model.LLMGeneratedResource;
+import gebo.microservices.api.client.brain.model.NetworkOfAgentsSuspendedState;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -33,7 +35,7 @@ import java.util.Map;
  * GeboChatResponse
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:17:58.760686001+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
 
 public class GeboChatResponse {
   @JsonProperty("id")
@@ -72,6 +74,9 @@ public class GeboChatResponse {
   @JsonProperty("listedDocumentNames")
   private List<String> listedDocumentNames = null;
 
+  @JsonProperty("writtenFiles")
+  private List<GConversationFile> writtenFiles = null;
+
   @JsonProperty("calledFunctions")
   private List<CalledFunction> calledFunctions = null;
 
@@ -89,6 +94,9 @@ public class GeboChatResponse {
 
   @JsonProperty("deepSearchRequestId")
   private String deepSearchRequestId = null;
+
+  @JsonProperty("networkOfAgentsSuspendedState")
+  private NetworkOfAgentsSuspendedState networkOfAgentsSuspendedState = null;
 
   @JsonProperty("additionalContents")
   private List<AdditionalContent> additionalContents = null;
@@ -349,6 +357,32 @@ public class GeboChatResponse {
     this.listedDocumentNames = listedDocumentNames;
   }
 
+  public GeboChatResponse writtenFiles(List<GConversationFile> writtenFiles) {
+    this.writtenFiles = writtenFiles;
+    return this;
+  }
+
+  public GeboChatResponse addWrittenFilesItem(GConversationFile writtenFilesItem) {
+    if (this.writtenFiles == null) {
+      this.writtenFiles = new ArrayList<>();
+    }
+    this.writtenFiles.add(writtenFilesItem);
+    return this;
+  }
+
+   /**
+   * Get writtenFiles
+   * @return writtenFiles
+  **/
+  @Schema(description = "")
+  public List<GConversationFile> getWrittenFiles() {
+    return writtenFiles;
+  }
+
+  public void setWrittenFiles(List<GConversationFile> writtenFiles) {
+    this.writtenFiles = writtenFiles;
+  }
+
   public GeboChatResponse calledFunctions(List<CalledFunction> calledFunctions) {
     this.calledFunctions = calledFunctions;
     return this;
@@ -481,6 +515,24 @@ public class GeboChatResponse {
     this.deepSearchRequestId = deepSearchRequestId;
   }
 
+  public GeboChatResponse networkOfAgentsSuspendedState(NetworkOfAgentsSuspendedState networkOfAgentsSuspendedState) {
+    this.networkOfAgentsSuspendedState = networkOfAgentsSuspendedState;
+    return this;
+  }
+
+   /**
+   * Get networkOfAgentsSuspendedState
+   * @return networkOfAgentsSuspendedState
+  **/
+  @Schema(description = "")
+  public NetworkOfAgentsSuspendedState getNetworkOfAgentsSuspendedState() {
+    return networkOfAgentsSuspendedState;
+  }
+
+  public void setNetworkOfAgentsSuspendedState(NetworkOfAgentsSuspendedState networkOfAgentsSuspendedState) {
+    this.networkOfAgentsSuspendedState = networkOfAgentsSuspendedState;
+  }
+
   public GeboChatResponse additionalContents(List<AdditionalContent> additionalContents) {
     this.additionalContents = additionalContents;
     return this;
@@ -529,18 +581,20 @@ public class GeboChatResponse {
         Objects.equals(this.forcedDocumentsRef, geboChatResponse.forcedDocumentsRef) &&
         Objects.equals(this.documentsRef, geboChatResponse.documentsRef) &&
         Objects.equals(this.listedDocumentNames, geboChatResponse.listedDocumentNames) &&
+        Objects.equals(this.writtenFiles, geboChatResponse.writtenFiles) &&
         Objects.equals(this.calledFunctions, geboChatResponse.calledFunctions) &&
         Objects.equals(this.contextWindowStats, geboChatResponse.contextWindowStats) &&
         Objects.equals(this.generatedResources, geboChatResponse.generatedResources) &&
         Objects.equals(this.pipelineRouterDecisionCode, geboChatResponse.pipelineRouterDecisionCode) &&
         Objects.equals(this.pipelineParams, geboChatResponse.pipelineParams) &&
         Objects.equals(this.deepSearchRequestId, geboChatResponse.deepSearchRequestId) &&
+        Objects.equals(this.networkOfAgentsSuspendedState, geboChatResponse.networkOfAgentsSuspendedState) &&
         Objects.equals(this.additionalContents, geboChatResponse.additionalContents);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, userChatContextCode, usedChatModelCode, usedChatModelProvider, queryResponse, windowOccupation, query, thinkingOutputs, backendMessages, forcedDocumentsRef, documentsRef, listedDocumentNames, calledFunctions, contextWindowStats, generatedResources, pipelineRouterDecisionCode, pipelineParams, deepSearchRequestId, additionalContents);
+    return Objects.hash(id, userChatContextCode, usedChatModelCode, usedChatModelProvider, queryResponse, windowOccupation, query, thinkingOutputs, backendMessages, forcedDocumentsRef, documentsRef, listedDocumentNames, writtenFiles, calledFunctions, contextWindowStats, generatedResources, pipelineRouterDecisionCode, pipelineParams, deepSearchRequestId, networkOfAgentsSuspendedState, additionalContents);
   }
 
 
@@ -561,12 +615,14 @@ public class GeboChatResponse {
     sb.append("    forcedDocumentsRef: ").append(toIndentedString(forcedDocumentsRef)).append("\n");
     sb.append("    documentsRef: ").append(toIndentedString(documentsRef)).append("\n");
     sb.append("    listedDocumentNames: ").append(toIndentedString(listedDocumentNames)).append("\n");
+    sb.append("    writtenFiles: ").append(toIndentedString(writtenFiles)).append("\n");
     sb.append("    calledFunctions: ").append(toIndentedString(calledFunctions)).append("\n");
     sb.append("    contextWindowStats: ").append(toIndentedString(contextWindowStats)).append("\n");
     sb.append("    generatedResources: ").append(toIndentedString(generatedResources)).append("\n");
     sb.append("    pipelineRouterDecisionCode: ").append(toIndentedString(pipelineRouterDecisionCode)).append("\n");
     sb.append("    pipelineParams: ").append(toIndentedString(pipelineParams)).append("\n");
     sb.append("    deepSearchRequestId: ").append(toIndentedString(deepSearchRequestId)).append("\n");
+    sb.append("    networkOfAgentsSuspendedState: ").append(toIndentedString(networkOfAgentsSuspendedState)).append("\n");
     sb.append("    additionalContents: ").append(toIndentedString(additionalContents)).append("\n");
     sb.append("}");
     return sb.toString();

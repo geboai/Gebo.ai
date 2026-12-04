@@ -19,12 +19,12 @@ Name | Type | Description | Notes
 **accessibleGroups** | **List&lt;String&gt;** |  |  [optional]
 **accessibleUsers** | **List&lt;String&gt;** |  |  [optional]
 **accessibleToAll** | **Boolean** |  |  [optional]
-**enabledFunctions** | **List&lt;String&gt;** |  |  [optional]
 **temperature** | **Double** |  |  [optional]
 **forUses** | [**List&lt;ForUsesEnum&gt;**](#List&lt;ForUsesEnum&gt;) |  |  [optional]
 **features** | [**List&lt;FeaturesEnum&gt;**](#List&lt;FeaturesEnum&gt;) |  |  [optional]
 **thinking** | [**ThinkingEnum**](#ThinkingEnum) |  |  [optional]
 **maxGeneratedTokens** | **Integer** |  |  [optional]
+**inputModalities** | [**List&lt;InputModalitiesEnum&gt;**](#List&lt;InputModalitiesEnum&gt;) |  |  [optional]
 
 <a name="List<ForUsesEnum>"></a>
 ## Enum: List&lt;ForUsesEnum&gt;
@@ -52,3 +52,13 @@ LOW_THINKING | &quot;LOW_THINKING&quot;
 MEDIUM_THINKING | &quot;MEDIUM_THINKING&quot;
 HIGH_THINKING | &quot;HIGH_THINKING&quot;
 AUTO | &quot;AUTO&quot;
+
+<a name="List<InputModalitiesEnum>"></a>
+## Enum: List&lt;InputModalitiesEnum&gt;
+Name | Value
+---- | -----
+TEXT | &quot;TEXT&quot;
+IMAGE | &quot;IMAGE&quot;
+AUDIO | &quot;AUDIO&quot;
+VIDEO | &quot;VIDEO&quot;
+DOCUMENT | &quot;DOCUMENT&quot;

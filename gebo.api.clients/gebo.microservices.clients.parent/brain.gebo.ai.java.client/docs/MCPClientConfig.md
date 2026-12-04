@@ -13,10 +13,12 @@ Name | Type | Description | Notes
 **mcpEndpoint** | **String** |  |  [optional]
 **sseEndpoint** | **String** |  |  [optional]
 **secretCode** | **String** |  |  [optional]
+**apiKeyHeaderName** | **String** |  |  [optional]
 **oauth2AuthenticatorCode** | **String** |  |  [optional]
 **stdioCommand** | **String** |  |  [optional]
 **stdioArgs** | **List&lt;String&gt;** |  |  [optional]
 **stdioEnvironment** | **Map&lt;String, String&gt;** |  |  [optional]
+**requestTimeoutSeconds** | **Integer** |  |  [optional]
 **transportType** | [**TransportTypeEnum**](#TransportTypeEnum) |  | 
 **authMode** | [**AuthModeEnum**](#AuthModeEnum) |  | 
 **exportingPrefix** | **String** |  | 

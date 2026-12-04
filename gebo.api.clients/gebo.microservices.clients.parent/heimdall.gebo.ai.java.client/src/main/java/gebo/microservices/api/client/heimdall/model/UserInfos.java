@@ -24,14 +24,14 @@ import java.util.List;
  * UserInfos
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:18:52.907609785+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T19:58:45.518994758+01:00[Europe/Rome]")
 
 public class UserInfos {
-  @JsonProperty("username")
-  private String username = null;
-
   @JsonProperty("name")
   private String name = null;
+
+  @JsonProperty("username")
+  private String username = null;
 
   @JsonProperty("roles")
   private List<String> roles = null;
@@ -42,23 +42,14 @@ public class UserInfos {
   @JsonProperty("sourname")
   private String sourname = null;
 
-  public UserInfos username(String username) {
-    this.username = username;
-    return this;
-  }
+  @JsonProperty("email")
+  private String email = null;
 
-   /**
-   * Get username
-   * @return username
-  **/
-  @Schema(description = "")
-  public String getUsername() {
-    return username;
-  }
+  @JsonProperty("oauth2RegistrationId")
+  private String oauth2RegistrationId = null;
 
-  public void setUsername(String username) {
-    this.username = username;
-  }
+  @JsonProperty("oauth2Subject")
+  private String oauth2Subject = null;
 
   public UserInfos name(String name) {
     this.name = name;
@@ -76,6 +67,24 @@ public class UserInfos {
 
   public void setName(String name) {
     this.name = name;
+  }
+
+  public UserInfos username(String username) {
+    this.username = username;
+    return this;
+  }
+
+   /**
+   * Get username
+   * @return username
+  **/
+  @Schema(description = "")
+  public String getUsername() {
+    return username;
+  }
+
+  public void setUsername(String username) {
+    this.username = username;
   }
 
   public UserInfos roles(List<String> roles) {
@@ -140,6 +149,60 @@ public class UserInfos {
     this.sourname = sourname;
   }
 
+  public UserInfos email(String email) {
+    this.email = email;
+    return this;
+  }
+
+   /**
+   * Get email
+   * @return email
+  **/
+  @Schema(description = "")
+  public String getEmail() {
+    return email;
+  }
+
+  public void setEmail(String email) {
+    this.email = email;
+  }
+
+  public UserInfos oauth2RegistrationId(String oauth2RegistrationId) {
+    this.oauth2RegistrationId = oauth2RegistrationId;
+    return this;
+  }
+
+   /**
+   * Get oauth2RegistrationId
+   * @return oauth2RegistrationId
+  **/
+  @Schema(description = "")
+  public String getOauth2RegistrationId() {
+    return oauth2RegistrationId;
+  }
+
+  public void setOauth2RegistrationId(String oauth2RegistrationId) {
+    this.oauth2RegistrationId = oauth2RegistrationId;
+  }
+
+  public UserInfos oauth2Subject(String oauth2Subject) {
+    this.oauth2Subject = oauth2Subject;
+    return this;
+  }
+
+   /**
+   * Get oauth2Subject
+   * @return oauth2Subject
+  **/
+  @Schema(description = "")
+  public String getOauth2Subject() {
+    return oauth2Subject;
+  }
+
+  public void setOauth2Subject(String oauth2Subject) {
+    this.oauth2Subject = oauth2Subject;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -150,16 +213,19 @@ public class UserInfos {
       return false;
     }
     UserInfos userInfos = (UserInfos) o;
-    return Objects.equals(this.username, userInfos.username) &&
-        Objects.equals(this.name, userInfos.name) &&
+    return Objects.equals(this.name, userInfos.name) &&
+        Objects.equals(this.username, userInfos.username) &&
         Objects.equals(this.roles, userInfos.roles) &&
         Objects.equals(this.disabled, userInfos.disabled) &&
-        Objects.equals(this.sourname, userInfos.sourname);
+        Objects.equals(this.sourname, userInfos.sourname) &&
+        Objects.equals(this.email, userInfos.email) &&
+        Objects.equals(this.oauth2RegistrationId, userInfos.oauth2RegistrationId) &&
+        Objects.equals(this.oauth2Subject, userInfos.oauth2Subject);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(username, name, roles, disabled, sourname);
+    return Objects.hash(name, username, roles, disabled, sourname, email, oauth2RegistrationId, oauth2Subject);
   }
 
 
@@ -168,11 +234,14 @@ public class UserInfos {
     StringBuilder sb = new StringBuilder();
     sb.append("class UserInfos {\n");
     
-    sb.append("    username: ").append(toIndentedString(username)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
+    sb.append("    username: ").append(toIndentedString(username)).append("\n");
     sb.append("    roles: ").append(toIndentedString(roles)).append("\n");
     sb.append("    disabled: ").append(toIndentedString(disabled)).append("\n");
     sb.append("    sourname: ").append(toIndentedString(sourname)).append("\n");
+    sb.append("    email: ").append(toIndentedString(email)).append("\n");
+    sb.append("    oauth2RegistrationId: ").append(toIndentedString(oauth2RegistrationId)).append("\n");
+    sb.append("    oauth2Subject: ").append(toIndentedString(oauth2Subject)).append("\n");
     sb.append("}");
     return sb.toString();
   }

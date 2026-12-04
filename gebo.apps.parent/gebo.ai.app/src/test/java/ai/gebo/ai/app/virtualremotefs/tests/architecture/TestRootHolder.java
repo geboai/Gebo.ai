@@ -27,6 +27,12 @@ public class TestRootHolder {
      */
     public static TestVirtualFilesystemNode rootNode = null;
 
+    /** The ids of the folders whose listing fails, as a remote system refusing it. */
+    public static final java.util.Set<String> failingListings = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** When set, every listing waits for it to open: a reading held running. */
+    public static volatile java.util.concurrent.CountDownLatch listingGate = null;
+
     /**
      * Finds a node in the virtual filesystem by its unique identifier.
      *

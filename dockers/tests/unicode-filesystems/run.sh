@@ -26,7 +26,7 @@
 # image's own user.
 #
 # Usage:   dockers/tests/unicode-filesystems/run.sh <image> [<image> ...]
-#   e.g.   dockers/tests/unicode-filesystems/run.sh geboai/gebo.ai geboai/platform:3.0
+#   e.g.   dockers/tests/unicode-filesystems/run.sh geboai/gebo.ai geboai/platform:3.1
 # Exit status is non-zero if any image fails on any filesystem.
 #
 # Needs: a Linux Docker host (the NTFS and SMB rows use privileged helper containers,

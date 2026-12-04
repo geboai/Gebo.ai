@@ -21,6 +21,7 @@ import static org.mockito.Mockito.when;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.ObjectProvider;
 
 import ai.gebo.architecture.agents.model.AgentMountedTools;
 import ai.gebo.architecture.agents.model.GAgentConfig;
@@ -31,6 +32,7 @@ import ai.gebo.architecture.agents.services.IAgentConfigDao;
 import ai.gebo.architecture.agents.services.IGAgentServiceRuntimeDao;
 import ai.gebo.architecture.agents.services.IGAgenticChatDefaultNetworkOfAgentsService;
 import ai.gebo.architecture.agents.services.IGGenericAgentService;
+import ai.gebo.architecture.ai.model.AIToolsAndResourcesLibraryType;
 import ai.gebo.architecture.ai.model.ToolCategoriesTree;
 import ai.gebo.architecture.ai.service.IGAIToolsLibraryInstancesService;
 import ai.gebo.architecture.ai.service.IGToolCallbackSourceRepositoryPattern;
@@ -48,8 +50,11 @@ class ChatAgentsToolsDescriberImplTest {
 	private final IAgentConfigDao configs = mock(IAgentConfigDao.class);
 	private final IGAgentServiceRuntimeDao services = mock(IGAgentServiceRuntimeDao.class);
 	private final IGToolCallbackSourceRepositoryPattern tools = mock(IGToolCallbackSourceRepositoryPattern.class);
+	private final IGAIToolsLibraryInstancesService instances = mock(IGAIToolsLibraryInstancesService.class);
+	@SuppressWarnings("unchecked")
+	private final ObjectProvider<IGAIToolsLibraryInstancesService> instancesProvider = mock(ObjectProvider.class);
 	private final ChatAgentsToolsDescriberImpl describer = new ChatAgentsToolsDescriberImpl(defaults, configs,
-			services, tools);
+			services, tools, instancesProvider);
 
 	@Test
 	void nothingWhenTheAgenticChatsAreOff() {
@@ -154,5 +159,81 @@ class ChatAgentsToolsDescriberImplTest {
 		assertEquals("ghost", infos.get(0).getAgentName());
 		assertNull(infos.get(0).getAgentServiceId());
 		assertTrue(infos.get(0).getTools().isEmpty());
+	}
+
+	@Test
+	void theLibrariesOfTheNetworkAgentsConfiguredThenImpliedEachOnce() {
+		when(defaults.isAgenticChatNetworksEnabled()).thenReturn(true);
+		GChatProfileConfiguration profile = new GChatProfileConfiguration();
+		profile.setCode("docs-profile");
+		profile.setDefaultChatNetworkOfAgents("DOCS_NETWORK");
+		GAgentsNetwork network = new GAgentsNetwork();
+		network.setCode("DOCS_NETWORK");
+		AgentNetworkParticipant adapter = new AgentNetworkParticipant();
+		adapter.setAgentConfigCode("adapter");
+		AgentNetworkParticipant writer = new AgentNetworkParticipant();
+		writer.setAgentConfigCode("writer");
+		AgentNetworkParticipant ghost = new AgentNetworkParticipant();
+		ghost.setAgentConfigCode("ghost");
+		network.setAgents(List.of(adapter, writer, ghost));
+		when(defaults.resolveChatNetwork(PipelineType.RAG_PIPELINE, "DOCS_NETWORK")).thenReturn(network);
+		GAgentConfig adapterConfig = new GAgentConfig();
+		adapterConfig.setCode("adapter");
+		adapterConfig.setAgentServiceId("adapterService");
+		when(configs.findByCode("adapter")).thenReturn(adapterConfig);
+		GAgentConfig writerConfig = new GAgentConfig();
+		writerConfig.setCode("writer");
+		writerConfig.setAgentServiceId("loopService");
+		writerConfig.setLibraryTypeIds(List.of("text-documents-folder", "presentations-folder", " "));
+		when(configs.findByCode("writer")).thenReturn(writerConfig);
+		IGGenericAgentService loop = mock(IGGenericAgentService.class);
+		when(loop.getImpliedLibraryTypeIds()).thenReturn(List.of("user-questions", "text-documents-folder"));
+		when(services.findByCode("loopService")).thenReturn(loop);
+
+		assertEquals(List.of("text-documents-folder", "presentations-folder", "user-questions"),
+				describer.libraryTypeIds(profile), "configured first, then implied, each once; no blank; none for a"
+						+ " participant without configuration or service");
+	}
+
+	@Test
+	void anAgentMountingEveryLibraryGetsTheInstalledOnesButTheExcludedAndTheOnesAskedForOnly() {
+		when(defaults.isAgenticChatNetworksEnabled()).thenReturn(true);
+		GAgentsNetwork network = new GAgentsNetwork();
+		network.setCode("LOOP");
+		AgentNetworkParticipant loopAgent = new AgentNetworkParticipant();
+		loopAgent.setAgentConfigCode("loop");
+		network.setAgents(List.of(loopAgent));
+		when(defaults.resolveChatNetwork(PipelineType.PURE_CHAT_PIPELINE, null)).thenReturn(network);
+		GAgentConfig loop = new GAgentConfig();
+		loop.setCode("loop");
+		loop.setAgentServiceId("loopService");
+		loop.setLibraryTypeIds(List.of("user-questions"));
+		loop.setSubscribeAllLibraries(true);
+		loop.setExcludedLibraryTypeIds(List.of("working-directory", "user-questions"));
+		when(configs.findByCode("loop")).thenReturn(loop);
+		when(instancesProvider.getIfAvailable()).thenReturn(instances);
+		when(instances.installedTypes()).thenReturn(List.of(type("user-questions", false),
+				type("working-directory", false), type("presentations-folder", false),
+				type("human-in-the-loop-requests", true), type("spreadsheets-folder", false)));
+
+		assertEquals(List.of("user-questions", "presentations-folder", "spreadsheets-folder"),
+				describer.libraryTypeIds(null), "named first, never excluded; then the installed ones, but the"
+						+ " excluded and the ones mounted only when asked");
+	}
+
+	private static AIToolsAndResourcesLibraryType type(String id, boolean onlyWhenAsked) {
+		AIToolsAndResourcesLibraryType type = new AIToolsAndResourcesLibraryType();
+		type.setId(id);
+		type.setMountedOnlyWhenAsked(onlyWhenAsked);
+		return type;
+	}
+
+	@Test
+	void noLibrariesWhenTheAgenticChatsAreOffOrNoNetworkResolves() {
+		when(defaults.isAgenticChatNetworksEnabled()).thenReturn(false);
+		assertTrue(describer.libraryTypeIds(null).isEmpty());
+		when(defaults.isAgenticChatNetworksEnabled()).thenReturn(true);
+		when(defaults.resolveChatNetwork(PipelineType.PURE_CHAT_PIPELINE, null)).thenReturn(null);
+		assertTrue(describer.libraryTypeIds(null).isEmpty());
 	}
 }

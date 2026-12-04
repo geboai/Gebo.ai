@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.integrations.clients</groupId>
 		<artifactId>gebo.integrations.clients.parent</artifactId>
-		<version>1.0.6.1</version>
+		<version>1.0.7.0</version>
 	</parent>
 
 	<artifactId>gebo.ranker.api</artifactId>
@@ -17,10 +17,9 @@
 			<version>${spring.ai.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>org.springframework.retry</groupId>
-			<artifactId>spring-retry</artifactId>
-			<version>${spring-retry.version}</version>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
 		</dependency>
-		
 	</dependencies>
 </project>

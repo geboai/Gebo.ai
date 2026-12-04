@@ -281,6 +281,7 @@ services:
       # the image's UTF-8 locale (LANG=C.UTF-8), which is what lets the app read
       # Unicode names on mounted Windows / SMB / NTFS shares.
       JAVA_TOOL_OPTIONS:
+        --add-modules=jdk.incubator.vector
         --enable-native-access=ALL-UNNAMED
         -Dfile.encoding=UTF-8
         -Dai.gebo.neo4j.enabled=true

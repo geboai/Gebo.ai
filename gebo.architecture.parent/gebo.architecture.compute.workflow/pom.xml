@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.architecture</groupId>
 		<artifactId>gebo.architecture.parent</artifactId>
-		<version>1.0.6.1</version>
+		<version>1.0.7.0</version>
 	</parent>
 	<artifactId>gebo.architecture.compute.workflow</artifactId>
 	<dependencies>
@@ -60,6 +60,12 @@
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.utils</artifactId>
 			<version>${project.version}</version>
+		</dependency>
+		<!-- The LLM usage export as an Excel workbook. -->
+		<dependency>
+			<groupId>org.apache.poi</groupId>
+			<artifactId>poi-ooxml</artifactId>
+			<version>${apache-poi.version}</version>
 		</dependency>
 		<!-- Test only: JUnit 5 + Mockito for the daily usage consolidation test. -->
 		<dependency>

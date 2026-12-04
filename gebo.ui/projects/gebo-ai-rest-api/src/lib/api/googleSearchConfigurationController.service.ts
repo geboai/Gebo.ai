@@ -20,6 +20,7 @@ import { Observable }                                        from 'rxjs';
 import { ComponentSetupStatus } from '../model/componentSetupStatus';
 import { GGoogleSearchApiCredentials } from '../model/gGoogleSearchApiCredentials';
 import { GoogleSearchConfig } from '../model/googleSearchConfig';
+import { OperationStatusGGoogleSearchApiCredentials } from '../model/operationStatusGGoogleSearchApiCredentials';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
 import { Configuration }                                     from '../configuration';
@@ -28,7 +29,7 @@ import { Configuration }                                     from '../configurat
 @Injectable()
 export class GoogleSearchConfigurationControllerService {
 
-    protected basePath = 'http://localhost:13999';
+    protected basePath = 'http://localhost:12999';
     public defaultHeaders = new HttpHeaders();
     public configuration = new Configuration();
 
@@ -110,9 +111,9 @@ export class GoogleSearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public fastInsertGoogleSearchApiCredentials(body: GoogleSearchConfig, observe?: 'body', reportProgress?: boolean): Observable<GGoogleSearchApiCredentials>;
-    public fastInsertGoogleSearchApiCredentials(body: GoogleSearchConfig, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GGoogleSearchApiCredentials>>;
-    public fastInsertGoogleSearchApiCredentials(body: GoogleSearchConfig, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GGoogleSearchApiCredentials>>;
+    public fastInsertGoogleSearchApiCredentials(body: GoogleSearchConfig, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGGoogleSearchApiCredentials>;
+    public fastInsertGoogleSearchApiCredentials(body: GoogleSearchConfig, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGGoogleSearchApiCredentials>>;
+    public fastInsertGoogleSearchApiCredentials(body: GoogleSearchConfig, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGGoogleSearchApiCredentials>>;
     public fastInsertGoogleSearchApiCredentials(body: GoogleSearchConfig, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -139,7 +140,7 @@ export class GoogleSearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GGoogleSearchApiCredentials>('post',`${this.basePath}/api/admin/GoogleSearchConfigurationController/fastInsertGoogleSearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGGoogleSearchApiCredentials>('post',`${this.basePath}/api/admin/GoogleSearchConfigurationController/fastInsertGoogleSearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,
@@ -229,9 +230,9 @@ export class GoogleSearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public insertGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<GGoogleSearchApiCredentials>;
-    public insertGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GGoogleSearchApiCredentials>>;
-    public insertGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GGoogleSearchApiCredentials>>;
+    public insertGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGGoogleSearchApiCredentials>;
+    public insertGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGGoogleSearchApiCredentials>>;
+    public insertGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGGoogleSearchApiCredentials>>;
     public insertGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -258,7 +259,7 @@ export class GoogleSearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GGoogleSearchApiCredentials>('post',`${this.basePath}/api/admin/GoogleSearchConfigurationController/insertGGoogleSearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGGoogleSearchApiCredentials>('post',`${this.basePath}/api/admin/GoogleSearchConfigurationController/insertGGoogleSearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,
@@ -323,9 +324,9 @@ export class GoogleSearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public updateGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<GGoogleSearchApiCredentials>;
-    public updateGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GGoogleSearchApiCredentials>>;
-    public updateGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GGoogleSearchApiCredentials>>;
+    public updateGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGGoogleSearchApiCredentials>;
+    public updateGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGGoogleSearchApiCredentials>>;
+    public updateGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGGoogleSearchApiCredentials>>;
     public updateGGoogleSearchApiCredentials(body: GGoogleSearchApiCredentials, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -352,7 +353,7 @@ export class GoogleSearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GGoogleSearchApiCredentials>('post',`${this.basePath}/api/admin/GoogleSearchConfigurationController/updateGGoogleSearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGGoogleSearchApiCredentials>('post',`${this.basePath}/api/admin/GoogleSearchConfigurationController/updateGGoogleSearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,

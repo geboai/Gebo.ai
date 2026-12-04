@@ -12,7 +12,7 @@ RUN update-locale LANG=en_US.UTF-8
 LABEL mantainer=paolo.zavalloni@gebo.ai
 LABEL org.opencontainers.image.authors="paolo.zavalloni@gebo.ai"
 LABEL org.opencontainers.image.title="Gebo.ai"
-LABEL org.opencontainers.image.version="1.0.6.1"
+LABEL org.opencontainers.image.version="1.0.7.0"
 LABEL org.opencontainers.image.description="Gebo.ai enterprise rag & agents/chatbot platform"
 LABEL org.opencontainers.image.vendor="Gebo.ai"
 LABEL org.opencontainers.image.source="https://github.com/geboai/Gebo.ai"
@@ -138,9 +138,8 @@ COPY opensearch.yml /opt/opensearch-${OPENSEARCH_VERSION}/config/opensearch.yml
 COPY supervisord.conf /etc/supervisor/supervisord.conf
 
 # ======= Java runtime for Gebo.ai =======
-# Ubuntu's own OpenJDK 25 (LTS) - the same JVM build the hardened geboai/platform
-# image jlinks - kept current through the Ubuntu archive, so a rebuild picks up
-# JDK security updates. It replaces the Oracle JDK tarball, which was pinned to a
+# Ubuntu's own OpenJDK 25 (LTS), kept current through the Ubuntu archive, so a
+# rebuild picks up JDK security updates. It replaces the Oracle JDK tarball, which was pinned to a
 # 21.0.x update and went stale between bumps.
 # Neo4j keeps the OpenJDK 21 its package pulled in above: Neo4j 5.x supports
 # Java 17/21 only, and neo4j-entry.sh pins its JAVA_HOME to 21. /usr/bin/java
@@ -153,13 +152,23 @@ RUN apt-get update \
  && /opt/java/openjdk/bin/java -version
 ENV JAVA_HOME=/opt/java/openjdk
 ENV PATH=$JAVA_HOME/bin:$PATH
+# ======= Programs of the models Gebo.ai runs itself (jinfer) =======
+# The same two geboai/platform:3.1 carries. ffmpeg decodes what the JVM cannot:
+# the recordings browsers make (webm, ogg, mp4) for speech recognition, WebP
+# pictures, video frames. espeak-ng is the phonemizer of Kokoro speech models,
+# which refuse to load without it (Inflect uses it only without its lexicon).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ffmpeg espeak-ng \
+ && rm -rf /var/lib/apt/lists/* \
+ && ffmpeg -hide_banner -version | head -1 \
+ && espeak-ng --version
 ENV JAVA_EXTRA_SECURITY_DIR=/opt/
 ENV LANG=en_US.UTF-8
 ENV LC_ALL=en_US.UTF-8
 RUN useradd --uid 10001 --user-group --create-home --home-dir /home/gebo --shell /usr/sbin/nologin gebo \
  && mkdir -p /opt/gebo.ai/home /opt/gebo.ai/config /opt/gebo.ai/work /opt/gebo.ai/logs /opt/gebo.ai/shares /var/log/gebo.ai \
  && chown gebo:gebo /opt/gebo.ai/home /opt/gebo.ai/work /opt/gebo.ai/logs /opt/gebo.ai/shares /var/log/gebo.ai
-COPY gebo.ai.app-1.0.6.1-bootable.jar /opt/gebo.ai
+COPY gebo.ai.app-1.0.7.0-bootable.jar /opt/gebo.ai
 COPY application.cdx.json  /opt/gebo.ai/sbom.cdx.json
 COPY config/application.yml /opt/gebo.ai/config
 # Same flags as dockers/gebo.ai/Dockerfile (supervisord.conf sets them again for
@@ -167,7 +176,7 @@ COPY config/application.yml /opt/gebo.ai/config
 # collector and sizes the heap off the HOST memory - in an image that also runs
 # four databases), no deprecated -XX:+PrintGCDetails, no -Dsun.jnu.encoding (the
 # JDK ignores it: file-name encoding comes from LANG/LC_ALL=en_US.UTF-8 above).
-ENV  JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 --add-opens=java.base/java.nio.charset=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -Xms2g -Xmx4g -XX:MaxMetaspaceSize=512m -Xlog:gc:file=/opt/gebo.ai/logs/gc.log:time,uptime:filecount=5,filesize=20M"
+ENV  JAVA_TOOL_OPTIONS="-Dfile.encoding=UTF-8 --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED -Xms2g -Xmx4g -XX:MaxMetaspaceSize=512m -Xlog:gc:file=/opt/gebo.ai/logs/gc.log:time,uptime:filecount=5,filesize=20M"
 ENV  GEBO_WORK_DIRECTORY="/opt/gebo.ai/work"
 ENV  GEBO_HOME="/opt/gebo.ai/home"
 COPY gebo.ai.sh /bin/gebo.ai.sh

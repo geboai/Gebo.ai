@@ -9,6 +9,9 @@
 
 package ai.gebo.searxngsearch.handler.controllers;
 
+import ai.gebo.architecture.search.service.WebSearchConnectionCheck;
+import ai.gebo.model.OperationStatus;
+import ai.gebo.searxngsearch.handler.impl.SearxngSearchTestService;
 import java.util.List;
 import java.util.Optional;
 
@@ -49,6 +52,7 @@ public class SearxngSearchConfigurationController {
 	private final GSearxngSearchApiCredentialsRepository repository;
 	private final IGPersistentObjectManager persistentObjectManager;
 	private final IGeboSecretsAccessService secretAccessService;
+	private final SearxngSearchTestService testService;
 	/**
 	 * The changes to the web search credentials are security events: they decide
 	 * which external search service the questions of the users are sent to.
@@ -62,27 +66,39 @@ public class SearxngSearchConfigurationController {
 	}
 
 	@PostMapping(value = "insertGSearxngSearchApiCredentials", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GSearxngSearchApiCredentials insertGSearxngSearchApiCredentials(
+	public OperationStatus<GSearxngSearchApiCredentials> insertGSearxngSearchApiCredentials(
 			@Valid @RequestBody GSearxngSearchApiCredentials value) {
+		// the settings are tested with one search first, as the content systems are:
+		// refused, nothing is stored and the administrator reads why
+		final OperationStatus<GSearxngSearchApiCredentials> tested = testService.test(value);
+		if (tested.isHasErrorMessages()) {
+			return tested;
+		}
 		// created on entry, so the event's caller stack points at this endpoint
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("provider", "searxng");
-		return ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
+		return WebSearchConnectionCheck.saved(tested, ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION, SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_INSERT,
 				SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG, value != null ? value.getCode() : null, null,
-				() -> repository.insert(value));
+				() -> repository.insert(value)));
 	}
 
 	@PostMapping(value = "updateGSearxngSearchApiCredentials", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GSearxngSearchApiCredentials updateGSearxngSearchApiCredentials(
+	public OperationStatus<GSearxngSearchApiCredentials> updateGSearxngSearchApiCredentials(
 			@Valid @RequestBody GSearxngSearchApiCredentials value) {
+		// the settings are tested with one search first, as the content systems are:
+		// refused, nothing is stored and the administrator reads why
+		final OperationStatus<GSearxngSearchApiCredentials> tested = testService.test(value);
+		if (tested.isHasErrorMessages()) {
+			return tested;
+		}
 		// created on entry, so the event's caller stack points at this endpoint
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("provider", "searxng");
-		return ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
+		return WebSearchConnectionCheck.saved(tested, ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION, SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_UPDATE,
 				SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG, value != null ? value.getCode() : null, null,
-				() -> repository.save(value));
+				() -> repository.save(value)));
 	}
 
 	@PostMapping(value = "deleteGSearxngSearchApiCredentials", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -108,9 +124,15 @@ public class SearxngSearchConfigurationController {
 	}
 
 	@PostMapping(value = "fastInsertSearxngSearchApiCredentials", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
-	public GSearxngSearchApiCredentials fastInsertSearxngSearchApiCredentials(
+	public OperationStatus<GSearxngSearchApiCredentials> fastInsertSearxngSearchApiCredentials(
 			@RequestBody @Valid @NotNull SearxngSearchConfig config)
 			throws GeboCryptSecretException, GeboPersistenceException {
+		// the settings are tested with one search first, as the content systems are:
+		// refused, nothing is stored and the administrator reads why
+		final OperationStatus<GSearxngSearchApiCredentials> tested = testService.<GSearxngSearchApiCredentials>test(config.getBaseUrl(), config.getApiKey(), null);
+		if (tested.isHasErrorMessages()) {
+			return tested;
+		}
 		GSearxngSearchApiCredentials credentials = new GSearxngSearchApiCredentials();
 		credentials.setBaseUrl(config.getBaseUrl());
 		credentials.setDescription("SearXNG search instance");
@@ -127,9 +149,9 @@ public class SearxngSearchConfigurationController {
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.getDetails().put("provider", "searxng");
 		event.getDetails().put("fastSetup", true);
-		return ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
+		return WebSearchConnectionCheck.saved(tested, ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION, SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_INSERT,
 				SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG, null, null,
-				() -> persistentObjectManager.insert(credentials));
+				() -> persistentObjectManager.insert(credentials)));
 	}
 }

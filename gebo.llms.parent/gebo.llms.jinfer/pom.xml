@@ -1,0 +1,78 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>ai.gebo.llms</groupId>
+		<artifactId>gebo.llms.parent</artifactId>
+		<version>1.0.7.0</version>
+	</parent>
+	<artifactId>gebo.llms.jinfer</artifactId>
+	<description>
+		Models run by Gebo.ai itself: GGUF checkpoints executed inside the JVM by jinfer
+		(com.qxotic), with the models resolved and downloaded through jinfer-hub. Needs
+		Java 25 and the JVM flags --add-modules=jdk.incubator.vector
+		--enable-native-access=ALL-UNNAMED.
+	</description>
+	<properties>
+		<jinfer.version>0.4.0</jinfer.version>
+	</properties>
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>com.qxotic</groupId>
+				<artifactId>jinfer-bom</artifactId>
+				<version>${jinfer.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+	<dependencies>
+		<!-- the Spring AI models: chat, embedding, reranking, decision, speech, transcription -->
+		<dependency>
+			<groupId>com.qxotic</groupId>
+			<artifactId>jinfer-spring-ai</artifactId>
+		</dependency>
+		<!-- model references, the local cache and the downloads -->
+		<dependency>
+			<groupId>com.qxotic</groupId>
+			<artifactId>jinfer-hub</artifactId>
+		</dependency>
+		<!-- every model architecture jinfer runs (code only, no weights) -->
+		<dependency>
+			<groupId>com.qxotic</groupId>
+			<artifactId>jinfer-models-all</artifactId>
+		</dependency>
+		<!-- optional matrix-multiplication backends: native SIMD kernels first, the Vector
+		     API ones as fallback, else jinfer's built-in kernels -->
+		<dependency>
+			<groupId>com.qxotic</groupId>
+			<artifactId>jam-native</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.qxotic</groupId>
+			<artifactId>jam-vector</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<!-- JinferDocumentPostProcessor implements the RAG DocumentPostProcessor (optional in
+		     jinfer-spring-ai) -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-rag</artifactId>
+			<version>${spring.ai.version}</version>
+		</dependency>
+		<!-- GEBO_HOME, under which the models folder lives by default -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.environment</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+</project>

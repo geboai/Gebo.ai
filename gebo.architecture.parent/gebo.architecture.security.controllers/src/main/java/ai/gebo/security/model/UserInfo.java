@@ -9,6 +9,7 @@ import java.util.List;
 public class UserInfo {
 	private String username;
 	private List<String> roles = new ArrayList<String>();
+	private String email;
 
 	/**
 	 * Gets the username of the user.
@@ -26,6 +27,18 @@ public class UserInfo {
 	 */
 	public void setUsername(String email) {
 		this.username = email;
+	}
+
+	/**
+	 * The user's e-mail address, when the user has one: a single sign-on writes the
+	 * one the provider gives, an administrator may type one.
+	 */
+	public String getEmail() {
+		return email;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
 	}
 
 	/**

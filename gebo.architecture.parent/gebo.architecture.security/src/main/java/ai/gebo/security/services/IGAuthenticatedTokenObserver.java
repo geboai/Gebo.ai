@@ -29,4 +29,17 @@ public interface IGAuthenticatedTokenObserver {
 	 * @param userAgent the caller's user agent, or {@code null}
 	 */
 	void onAuthenticated(String tokenId, Map<String, Object> claims, String clientIp, String userAgent);
+
+	/**
+	 * A token authenticated a request on another service of the platform, which
+	 * reports it later, in a batch, with when it happened there. Told like
+	 * {@link #onAuthenticated}; by default as if it happened now.
+	 *
+	 * @param seenAt when the other service authenticated the request, in epoch
+	 *               milliseconds
+	 */
+	default void onAuthenticatedElsewhere(String tokenId, Map<String, Object> claims, String clientIp,
+			String userAgent, long seenAt) {
+		onAuthenticated(tokenId, claims, clientIp, userAgent);
+	}
 }

@@ -21,7 +21,11 @@ export interface Oauth2ProviderModifiableData {
     authGrantType?: Oauth2ProviderModifiableData.AuthGrantTypeEnum;
     configurationType: Oauth2ProviderModifiableData.ConfigurationTypeEnum;
     description: string;
+    resourceServerAudiences?: Array<string>;
     readOnly: boolean;
+    userMatching?: Oauth2ProviderModifiableData.UserMatchingEnum;
+    userCount?: number;
+    usedBy?: Array<string>;
 }
 export namespace Oauth2ProviderModifiableData {
     export type AuthProviderEnum = 'local' | 'google' | 'microsoft' | 'microsoft_multitenant' | 'aws_cognito' | 'aws_identity_center' | 'keycloak' | 'oauth2_generic' | 'ldap';
@@ -60,5 +64,10 @@ export namespace Oauth2ProviderModifiableData {
     export const ConfigurationTypeEnum = {
         AUTHENTICATION: 'AUTHENTICATION' as ConfigurationTypeEnum,
         INTEGRATION: 'INTEGRATION' as ConfigurationTypeEnum
+    };
+    export type UserMatchingEnum = 'EMAIL' | 'LOGIN_NAME';
+    export const UserMatchingEnum = {
+        EMAIL: 'EMAIL' as UserMatchingEnum,
+        LOGINNAME: 'LOGIN_NAME' as UserMatchingEnum
     };
 }

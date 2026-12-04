@@ -16,10 +16,10 @@
  * It extends AncestorPanelComponent and implements OnInit and OnChanges interfaces.
  */
 
-import { Component, inject, OnChanges, OnInit, SimpleChanges } from "@angular/core";
+import { Component, inject, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import { DataPage, EditableUser, GUserSession, PagedModelGUserSession, PagedModelUserInfos, PagedModelUsersGroup, SessionsAdminControllerService, SessionsQuery, UserInfos, UsersAdminControllerService, UsersGroup } from "@Gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionType, GeboAITranslationService, GeboUIActionRequest, GeboUIActionRoutingService } from "@Gebo.ai/reusable-ui";
-import { PaginatorState } from "primeng/paginator";
+import { PaginatorState } from "@openng/optimus-ui/paginator";
 import { AncestorPanelComponent } from "../ancestor-panel/ancestor-admin-panel.component";
 
 /**
@@ -30,6 +30,7 @@ import { AncestorPanelComponent } from "../ancestor-panel/ancestor-admin-panel.c
     selector: "users-management-component",
     templateUrl: "users-management.component.html",
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: GEBO_AI_MODULE, useValue: "GeboAIUsersGroupPanelModule", multi: false }, {
         provide: GEBO_AI_FIELD_HOST, multi: false, useValue: fieldHostComponentName("GeboAIUsersManagementComponent")
     }]
@@ -47,7 +48,7 @@ export class GeboAIUsersManagementComponent extends AncestorPanelComponent imple
     // The live sessions: tokens in use, by whom and from where, and their revocation
     loadingSessions: boolean = false;
     sessionsPage: DataPage = { page: 0, pageSize: 20 };
-    sessionsPaged: PagedModelGUserSession = { content: [] };
+    sessionsPaged: PagedModelGUserSession = { content: [], page: { size: 0, number: 0, totalElements: 0, totalPages: 0 } };
     sessionsQuery: SessionsQuery = { username: '', activeWithinMinutes: 15, includeRevoked: false, includeExpired: false };
     private translationService = inject(GeboAITranslationService);
     private moduleId = inject(GEBO_AI_MODULE, { optional: true });
@@ -84,16 +85,19 @@ export class GeboAIUsersManagementComponent extends AncestorPanelComponent imple
 
     // Container for paginated user information
     usersPaged: PagedModelUserInfos = {
-        content: []
+        content: [],
+        page: { size: 0, number: 0, totalElements: 0, totalPages: 0 }
     };
 
     // Container for paginated group information
     groupsPaged: PagedModelUsersGroup = {
-        content: []
+        content: [],
+        page: { size: 0, number: 0, totalElements: 0, totalPages: 0 }
     };
 
     // Filter variables for user search
     searchUsername: string = '';
+    searchEmail: string = '';
     searchName: string = '';
     searchSourname: string = '';
     searchRole: string = '';
@@ -271,6 +275,9 @@ export class GeboAIUsersManagementComponent extends AncestorPanelComponent imple
         const qbeUser: any = {};
         if (this.searchUsername) {
             qbeUser.username = this.searchUsername;
+        }
+        if (this.searchEmail) {
+            qbeUser.email = this.searchEmail;
         }
         if (this.searchName) {
             qbeUser.name = this.searchName;

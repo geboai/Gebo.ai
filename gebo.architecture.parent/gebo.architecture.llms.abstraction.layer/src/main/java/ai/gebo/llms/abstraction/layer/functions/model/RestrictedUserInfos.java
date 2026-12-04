@@ -33,7 +33,9 @@ public class RestrictedUserInfos {
 		ui.name = infos.getName();
 		ui.sourname = infos.getSourname();
 		ui.username = infos.getUsername();
-		ui.email = infos.getUsername();
+		// The username was the e-mail for as long as the two were one thing. A user has
+		// an e-mail of its own now; one that has none is still told by its username.
+		ui.email = infos.getEmail() != null ? infos.getEmail() : infos.getUsername();
 		return ui;
 	}
 
@@ -48,7 +50,9 @@ public class RestrictedUserInfos {
 		ui.name = infos.getName();
 		ui.sourname = infos.getSourname();
 		ui.username = infos.getUsername();
-		ui.email = infos.getUsername();
+		// The username was the e-mail for as long as the two were one thing. A user has
+		// an e-mail of its own now; one that has none is still told by its username.
+		ui.email = infos.getEmail() != null ? infos.getEmail() : infos.getUsername();
 		return ui;
 	}
 

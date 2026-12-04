@@ -21,13 +21,13 @@
  * The component manages various states including loading, validation, backend operations,
  * and user messages, providing a consistent interface for entity management operations.
  */
-import { Component, EventEmitter, Injector, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from "@angular/core";
+import { Component, EventEmitter, Injector, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import { FormControlStatus, FormGroup } from "@angular/forms";
-import { ToastMessageOptions } from "primeng/api";
+import { ToastMessageOptions } from "@openng/optimus-ui/api";
 import { Observable, of, Subject, Subscription } from "rxjs";
 import { GeboUIOutputForwardingService } from "../../architecture/gebo-ui-output-forwarding.service";
 import { GeboFormGroupsService } from "../../architecture/gebo-form-groups.service";
-import { ConfirmationService } from "primeng/api";
+import { ConfirmationService } from "@openng/optimus-ui/api";
 import { GObjectRef, GUserMessage } from "@Gebo.ai/gebo-ai-rest-api";
 import { GeboAIEntitiesSettingWizardConfiguration, WizardButtonsBarData } from "./entities-modification-wizard";
 import { errorStatus, IOperationStatus } from "./operation-status";
@@ -46,6 +46,7 @@ import { GeboAITranslationService } from "../field-translation-container/gebo-tr
 @Component({
   selector: "base-entity-component",
   template: "",
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export abstract class BaseEntityEditingComponent<RecordType extends { code?: string, description?: string }> implements OnInit, OnChanges, OnDestroy, GeboAIFieldHost {
@@ -687,7 +688,7 @@ export abstract class BaseEntityEditingComponent<RecordType extends { code?: str
    */
   private checkCanBeDeleted(value: RecordType): void {
     this.canBeDeletedCheckBackend = true;
-    let check: Observable<{ canBeDeleted: boolean; message: string; }>;
+    let check: Observable<{ canBeDeleted: boolean; message: string; messageId?: string; }>;
     try {
       check = this.canBeDeleted(value);
     } catch (e) {
@@ -709,7 +710,7 @@ export abstract class BaseEntityEditingComponent<RecordType extends { code?: str
             severity: "WARN"
           }];
         } else if (!this.canDelete) {
-          this.userMessages = [{ id: "CANNOT-DELETE", detail: returned.message, severity: "WARN" }];
+          this.userMessages = [{ id: returned.messageId ?? "CANNOT-DELETE", detail: returned.message, severity: "WARN" }];
         }
       },
       error: (error) => {
@@ -1037,9 +1038,11 @@ export abstract class BaseEntityEditingComponent<RecordType extends { code?: str
    * Must be implemented by child classes
    * 
    * @param value - The entity to check
-   * @returns An Observable that resolves to an object indicating if deletion is allowed
+   * @returns An Observable that resolves to an object indicating if deletion is allowed;
+   *          messageId, when given, is the id the message is shown and translated under
+   *          (CANNOT-DELETE otherwise): an editor with more than one reason gives each its own
    */
-  abstract canBeDeleted(value: RecordType): Observable<{ canBeDeleted: boolean, message: string }>;
+  abstract canBeDeleted(value: RecordType): Observable<{ canBeDeleted: boolean, message: string, messageId?: string }>;
 
   /**
    * Creates a reference to the backend object

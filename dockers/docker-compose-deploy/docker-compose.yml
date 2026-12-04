@@ -52,8 +52,9 @@
 #   gebo-os      OpenSearch full-text index
 #   gebo-work    GEBO_WORK_DIRECTORY - DURABLE user data: chat SESSIONS_AREA,
 #                per-endpoint content mirrors, the document cache, uploads,
-#                Google Workspace OAuth tokens. Mongo only INDEXES it; the bytes
-#                live here, so gebo-mongo and gebo-work are ONE backup unit.
+#                Google Workspace OAuth tokens, the models Gebo.ai runs itself
+#                (jinfer/models). Mongo only INDEXES it; the bytes live here, so
+#                gebo-mongo and gebo-work are ONE backup unit.
 #   gebo-home    GEBO_HOME
 #   gebo-logs    security-log.jsonl, the append-only GDPR Art.32 / NIS2 Art.21
 #                audit trail, plus gc.log
@@ -279,8 +280,9 @@ services:
     # every one of them is named.
     volumes:
       # THE one to back up. GEBO_WORK_DIRECTORY holds the chat SESSIONS_AREA,
-      # per-endpoint content mirrors, the document cache, uploads and the Google
-      # Workspace OAuth tokens. Mongo only INDEXES it; the bytes are here.
+      # per-endpoint content mirrors, the document cache, uploads, the Google
+      # Workspace OAuth tokens and the downloaded jinfer models (jinfer/models).
+      # Mongo only INDEXES it; the bytes are here.
       - gebo-work:/opt/gebo.ai/work
       - gebo-home:/opt/gebo.ai/home
       # security-log.jsonl - the append-only GDPR Art.32 / NIS2 Art.21 audit
@@ -314,6 +316,7 @@ services:
       # the image's UTF-8 locale (LANG=C.UTF-8), which is what lets the app read
       # Unicode names on mounted Windows / SMB / NTFS shares.
       JAVA_TOOL_OPTIONS:
+        --add-modules=jdk.incubator.vector
         --enable-native-access=ALL-UNNAMED
         -Dfile.encoding=UTF-8
         -Dai.gebo.neo4j.enabled=true

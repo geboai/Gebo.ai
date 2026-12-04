@@ -61,8 +61,8 @@
                         <div class="col-4">
                             <gebo-ai-field id="enabled" label="Enabled"
                                 help="When enabled, the endpoint is published and callable.">
-                                <p-toggleswitch id="enabled" formControlName="enabled" gebo-ai-field-element
-                                    [disabled]="readonly"></p-toggleswitch>
+                                <p-checkbox id="enabled" formControlName="enabled" [binary]="true" [trueValue]="true"
+                                    [falseValue]="false" gebo-ai-field-element [disabled]="readonly"></p-checkbox>
                             </gebo-ai-field>
                         </div>
                         <div class="col-12">
@@ -82,7 +82,7 @@
                         <ng-template pTemplate="header">
                             <tr>
                                 <th id="KindHeader" gebo-ai-text>Kind</th>
-                                <th id="ExportCodeHeader" gebo-ai-text>Network / Agent code</th>
+                                <th id="ExportCodeHeader" gebo-ai-text>Network / Agent</th>
                                 <th id="SkillNameHeader" gebo-ai-text>Skill name</th>
                                 <th id="ChatProfileHeader" gebo-ai-text>Chat profile</th>
                                 <th></th>
@@ -91,9 +91,24 @@
                         <ng-template pTemplate="body" let-item let-i="rowIndex">
                             <tr>
                                 <td>{{ isNetwork(item) ? 'Network' : 'Agent' }}</td>
-                                <td>{{ isNetwork(item) ? item.networkCode : item.agentConfigCode }}</td>
+                                <td>
+                                    {{ exportDescription(item) }}
+                                    @if (isGoneExport(item)) {
+                                        <br /><small class="text-xs text-red-600">
+                                            @if (isNetwork(item)) {
+                                                <span id="GoneExportedNetworkWarning" gebo-ai-text>This network of agents no longer exists: remove the export, or export another network.</span>
+                                            } @else {
+                                                <span id="GoneExportedAgentWarning" gebo-ai-text>This agent no longer exists: remove the export, or export another agent.</span>
+                                            }
+                                        </small>
+                                    }
+                                </td>
                                 <td>{{ item.skillName }}</td>
-                                <td>{{ item.chatProfileCode }}</td>
+                                <td>
+                                    <span *ngIf="item.chatProfileCode">{{ chatProfileDescription(item.chatProfileCode) }}</span>
+                                    <span id="DefaultChatProfileText" *ngIf="!item.chatProfileCode && isNetwork(item)"
+                                        class="text-secondary" gebo-ai-text>Default chat profile</span>
+                                </td>
                                 <td>
                                     <p-button icon="pi pi-trash" severity="danger" [text]="true"
                                         (onClick)="removeEntry(i)" [disabled]="readonly"></p-button>
@@ -116,14 +131,17 @@
                             </gebo-ai-field>
                         </div>
                         <div class="col-5">
-                            <gebo-ai-field id="newCode" label="Network / Agent code"
-                                help="The GAgentsNetwork code (network) or GAgentConfig code (agent) to export.">
-                                <input *ngIf="isNetwork(newEntry)" pInputText id="newNetworkCode"
+                            <gebo-ai-field id="newCode" label="Network / Agent"
+                                help="The network of agents or the agent to export, following the kind chosen."
+                                placeholder="Select the network or the agent">
+                                <p-select *ngIf="isNetwork(newEntry)" id="newNetworkCode" styleClass="w-full"
                                     [(ngModel)]="newEntry.networkCode" [ngModelOptions]="{standalone: true}"
-                                    class="col-12" gebo-ai-field-element />
-                                <input *ngIf="!isNetwork(newEntry)" pInputText id="newAgentCode"
+                                    [options]="networks" optionLabel="description" optionValue="code" dataKey="code" [filter]="true"
+                                    filterBy="description" appendTo="body" gebo-ai-field-element></p-select>
+                                <p-select *ngIf="!isNetwork(newEntry)" id="newAgentCode" styleClass="w-full"
                                     [(ngModel)]="newEntry.agentConfigCode" [ngModelOptions]="{standalone: true}"
-                                    class="col-12" gebo-ai-field-element />
+                                    [options]="agents" optionLabel="description" optionValue="code" dataKey="code" [filter]="true"
+                                    filterBy="description" appendTo="body" gebo-ai-field-element></p-select>
                             </gebo-ai-field>
                         </div>
                         <div class="col-3">
@@ -135,9 +153,13 @@
                         </div>
                         <div class="col-3" *ngIf="isNetwork(newEntry)">
                             <gebo-ai-field id="newChatProfileCode" label="Chat profile"
-                                help="The chat profile this export works with: its knowledge bases, its models and its retrieval settings, so the network works here as it does in a chat. Left empty it sees every knowledge base the calling account can see.">
-                                <input pInputText id="newChatProfileCode" [(ngModel)]="newEntry.chatProfileCode"
-                                    [ngModelOptions]="{standalone: true}" class="col-12" gebo-ai-field-element />
+                                help="The chat profile this export works with: its knowledge bases, its models and its retrieval settings, so the network works here as it does in a chat. When none is selected the default chat profile is used."
+                                placeholder="Default chat profile">
+                                <p-select id="newChatProfileCode" styleClass="w-full" [(ngModel)]="newEntry.chatProfileCode"
+                                    [ngModelOptions]="{standalone: true}" [options]="chatProfiles"
+                                    optionLabel="description" optionValue="code" [filter]="true"
+                                    filterBy="description" [showClear]="true" appendTo="body"
+                                    gebo-ai-field-element></p-select>
                             </gebo-ai-field>
                         </div>
                         <div class="col-1" style="display: flex; align-items: flex-end;">

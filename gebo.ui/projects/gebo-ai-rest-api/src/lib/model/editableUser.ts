@@ -19,6 +19,9 @@ export interface EditableUser {
     authProvider: EditableUser.AuthProviderEnum;
     langCode?: string;
     customInfos?: { [key: string]: any; };
+    email?: string;
+    oauth2RegistrationId?: string;
+    oauth2Subject?: string;
 }
 export namespace EditableUser {
     export type AuthProviderEnum = 'local' | 'google' | 'microsoft' | 'microsoft_multitenant' | 'aws_cognito' | 'aws_identity_center' | 'keycloak' | 'oauth2_generic' | 'ldap';

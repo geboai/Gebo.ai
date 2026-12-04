@@ -24,7 +24,7 @@ import java.util.List;
  * LLMCreateModelData
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:17:58.760686001+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
 
 public class LLMCreateModelData {
   /**
@@ -36,7 +36,8 @@ public class LLMCreateModelData {
     RANKING("RANKING"),
     IMAGESGEN("IMAGESGEN"),
     TTS("TTS"),
-    TRANSCRIPT("TRANSCRIPT");
+    TRANSCRIPT("TRANSCRIPT"),
+    DECISION("DECISION");
 
     private String value;
 
@@ -73,9 +74,6 @@ public class LLMCreateModelData {
 
   @JsonProperty("setAsDefaultModel")
   private Boolean setAsDefaultModel = null;
-
-  @JsonProperty("enableAllFunctions")
-  private Boolean enableAllFunctions = null;
 
   @JsonProperty("secretId")
   private String secretId = null;
@@ -163,6 +161,43 @@ public class LLMCreateModelData {
   }  @JsonProperty("thinking")
   private ThinkingEnum thinking = null;
 
+  /**
+   * Gets or Sets inputModalities
+   */
+  public enum InputModalitiesEnum {
+    TEXT("TEXT"),
+    IMAGE("IMAGE"),
+    AUDIO("AUDIO"),
+    VIDEO("VIDEO"),
+    DOCUMENT("DOCUMENT");
+
+    private String value;
+
+    InputModalitiesEnum(String value) {
+      this.value = value;
+    }
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+    @JsonCreator
+    public static InputModalitiesEnum fromValue(String input) {
+      for (InputModalitiesEnum b : InputModalitiesEnum.values()) {
+        if (b.value.equals(input)) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+  }  @JsonProperty("inputModalities")
+  private List<InputModalitiesEnum> inputModalities = null;
+
   @JsonProperty("temperature")
   private Double temperature = null;
 
@@ -236,24 +271,6 @@ public class LLMCreateModelData {
 
   public void setSetAsDefaultModel(Boolean setAsDefaultModel) {
     this.setAsDefaultModel = setAsDefaultModel;
-  }
-
-  public LLMCreateModelData enableAllFunctions(Boolean enableAllFunctions) {
-    this.enableAllFunctions = enableAllFunctions;
-    return this;
-  }
-
-   /**
-   * Get enableAllFunctions
-   * @return enableAllFunctions
-  **/
-  @Schema(description = "")
-  public Boolean isEnableAllFunctions() {
-    return enableAllFunctions;
-  }
-
-  public void setEnableAllFunctions(Boolean enableAllFunctions) {
-    this.enableAllFunctions = enableAllFunctions;
   }
 
   public LLMCreateModelData secretId(String secretId) {
@@ -390,6 +407,32 @@ public class LLMCreateModelData {
     this.thinking = thinking;
   }
 
+  public LLMCreateModelData inputModalities(List<InputModalitiesEnum> inputModalities) {
+    this.inputModalities = inputModalities;
+    return this;
+  }
+
+  public LLMCreateModelData addInputModalitiesItem(InputModalitiesEnum inputModalitiesItem) {
+    if (this.inputModalities == null) {
+      this.inputModalities = new ArrayList<>();
+    }
+    this.inputModalities.add(inputModalitiesItem);
+    return this;
+  }
+
+   /**
+   * Get inputModalities
+   * @return inputModalities
+  **/
+  @Schema(description = "")
+  public List<InputModalitiesEnum> getInputModalities() {
+    return inputModalities;
+  }
+
+  public void setInputModalities(List<InputModalitiesEnum> inputModalities) {
+    this.inputModalities = inputModalities;
+  }
+
   public LLMCreateModelData temperature(Double temperature) {
     this.temperature = temperature;
     return this;
@@ -422,7 +465,6 @@ public class LLMCreateModelData {
         Objects.equals(this.doModelsLookup, llMCreateModelData.doModelsLookup) &&
         Objects.equals(this.serviceHandler, llMCreateModelData.serviceHandler) &&
         Objects.equals(this.setAsDefaultModel, llMCreateModelData.setAsDefaultModel) &&
-        Objects.equals(this.enableAllFunctions, llMCreateModelData.enableAllFunctions) &&
         Objects.equals(this.secretId, llMCreateModelData.secretId) &&
         Objects.equals(this.modelCode, llMCreateModelData.modelCode) &&
         Objects.equals(this.baseUrl, llMCreateModelData.baseUrl) &&
@@ -430,12 +472,13 @@ public class LLMCreateModelData {
         Objects.equals(this.uses, llMCreateModelData.uses) &&
         Objects.equals(this.maxGeneratedTokens, llMCreateModelData.maxGeneratedTokens) &&
         Objects.equals(this.thinking, llMCreateModelData.thinking) &&
+        Objects.equals(this.inputModalities, llMCreateModelData.inputModalities) &&
         Objects.equals(this.temperature, llMCreateModelData.temperature);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(type, doModelsLookup, serviceHandler, setAsDefaultModel, enableAllFunctions, secretId, modelCode, baseUrl, contextWindow, uses, maxGeneratedTokens, thinking, temperature);
+    return Objects.hash(type, doModelsLookup, serviceHandler, setAsDefaultModel, secretId, modelCode, baseUrl, contextWindow, uses, maxGeneratedTokens, thinking, inputModalities, temperature);
   }
 
 
@@ -448,7 +491,6 @@ public class LLMCreateModelData {
     sb.append("    doModelsLookup: ").append(toIndentedString(doModelsLookup)).append("\n");
     sb.append("    serviceHandler: ").append(toIndentedString(serviceHandler)).append("\n");
     sb.append("    setAsDefaultModel: ").append(toIndentedString(setAsDefaultModel)).append("\n");
-    sb.append("    enableAllFunctions: ").append(toIndentedString(enableAllFunctions)).append("\n");
     sb.append("    secretId: ").append(toIndentedString(secretId)).append("\n");
     sb.append("    modelCode: ").append(toIndentedString(modelCode)).append("\n");
     sb.append("    baseUrl: ").append(toIndentedString(baseUrl)).append("\n");
@@ -456,6 +498,7 @@ public class LLMCreateModelData {
     sb.append("    uses: ").append(toIndentedString(uses)).append("\n");
     sb.append("    maxGeneratedTokens: ").append(toIndentedString(maxGeneratedTokens)).append("\n");
     sb.append("    thinking: ").append(toIndentedString(thinking)).append("\n");
+    sb.append("    inputModalities: ").append(toIndentedString(inputModalities)).append("\n");
     sb.append("    temperature: ").append(toIndentedString(temperature)).append("\n");
     sb.append("}");
     return sb.toString();

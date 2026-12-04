@@ -52,11 +52,23 @@ class CompatibleModelsLibrarySegmentsTest {
 		assertTrue(library.findParameterRules("xai", "grok-4.3").acceptsEffort("none"));
 		assertTrue(library.findParameterRules("nvidia", "nvidia/nemotron-3-super-120b-a12b").acceptsEffort("none"));
 		assertEquals("passage", library.findParameterRules("nvidia", "nvidia/nemotron-3-embed-1b").getDocumentInputType());
+		assertEquals("query", library.findParameterRules("nvidia", "nvidia/nemotron-3.5-embed-1b").getQueryInputType());
+		assertFalse(library.findParameterRules("nvidia", "nvidia/nemotron-3-ultra-550b-a55b").acceptsEffort("low"));
 		assertNotNull(library.findByProviderIdAndModelId("nvidia", "bigcode/starcoder2-15b"), "nvidia's models info");
 		assertEquals("pcm",
 				library.findParameterRules("openrouter.ai", "google/gemini-3.1-flash-tts-preview").getSpeechFormat());
 		assertEquals(ai.gebo.llms.models.metainfos.ModelParameterRules.Sampling.PROVIDER_DEFAULT,
 				library.findParameterRules("openrouter.ai", "google/gemini-3.8-flash").getSampling());
 		assertNull(library.findParameterRules("openrouter.ai", "google/gemini-2.5-flash"));
+
+		// what the models take as input, from the providers' pages
+		assertEquals(List.of(ai.gebo.llms.abstraction.layer.model.GModelInputModality.TEXT),
+				library.findByProviderIdAndModelId("groq", "openai/gpt-oss-20b").getInputModalities());
+		assertEquals(List.of(ai.gebo.llms.abstraction.layer.model.GModelInputModality.TEXT,
+				ai.gebo.llms.abstraction.layer.model.GModelInputModality.IMAGE,
+				ai.gebo.llms.abstraction.layer.model.GModelInputModality.AUDIO,
+				ai.gebo.llms.abstraction.layer.model.GModelInputModality.VIDEO),
+				library.findByProviderIdAndModelId("nvidia", "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning")
+						.getInputModalities());
 	}
 }

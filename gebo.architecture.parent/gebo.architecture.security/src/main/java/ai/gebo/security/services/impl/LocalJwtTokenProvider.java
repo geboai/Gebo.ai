@@ -12,10 +12,10 @@ package ai.gebo.security.services.impl;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.Date;
-import java.util.GregorianCalendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -96,6 +96,12 @@ public class LocalJwtTokenProvider {
 	 * unit tests): what it mints, it accepts.
 	 */
 	public static final String STANDALONE_INSTALLATION_ID = "standalone-installation";
+	/**
+	 * A session token is renewed only when it expires within this time. A renewal
+	 * asked earlier gives back the token it was asked with: the browser asks every
+	 * minute, and a token with most of its life ahead needs no replacement.
+	 */
+	public static final Duration RENEWAL_WINDOW = Duration.ofMinutes(10);
 	// Logger instance for logging events
 	private static final Logger logger = LoggerFactory.getLogger(LocalJwtTokenProvider.class);
 	public static final String TEMPORARY_OAUTH2_COOKIENAME = "GeboTemporaryAcquired";
@@ -348,7 +354,20 @@ public class LocalJwtTokenProvider {
 				.signWith(SignatureAlgorithm.HS512, appProperties.getAuth().getTokenSecret()).compact();
 	}
 
-	public String createToken(DefaultOidcUser principal, AuthProvider authProvider, String registrationId) {
+	/**
+	 * Mints the session token of a browser login through an OAuth2 provider.
+	 *
+	 * @param username       the username of the Gebo.ai user the login was resolved
+	 *                       to (see {@link Oauth2UserResolver}), which becomes the
+	 *                       subject. It used to be the provider's e-mail as the
+	 *                       provider wrote it, which is not the username of a user
+	 *                       matched by login name, nor of one stored lower-cased
+	 * @param principal      the identity the provider described, for the expiry
+	 * @param authProvider   the provider of the configuration
+	 * @param registrationId the configuration the login came through
+	 */
+	public String createToken(String username, DefaultOidcUser principal, AuthProvider authProvider,
+			String registrationId) {
 		Date now = new Date();
 		// Define token expiration date
 		Date expiryDate = new Date(now.getTime() + appProperties.getAuth().getTokenExpirationMsec());
@@ -370,7 +389,7 @@ public class LocalJwtTokenProvider {
 		claims.put(INSTALLATION_ID_CLAIM, installationId());
 		builder.addClaims(claims);
 		// Build and sign the JWT
-		return builder.setId(newTokenId()).setSubject(principal.getEmail()).setIssuedAt(new Date())
+		return builder.setId(newTokenId()).setSubject(username).setIssuedAt(new Date())
 				.setExpiration(expiryDate).signWith(SignatureAlgorithm.HS512, appProperties.getAuth().getTokenSecret())
 				.compact();
 	}
@@ -441,20 +460,38 @@ public class LocalJwtTokenProvider {
 		return false;
 	}
 
+	/**
+	 * Renews a session token that is about to expire.
+	 *
+	 * <p>
+	 * A new token is minted only for a valid local session token that expires within
+	 * {@link #RENEWAL_WINDOW}. Every other request gets back the token it presented:
+	 * a token with more life than that ahead, an API key, a token that is not a local
+	 * one, and a token that does not verify.
+	 * </p>
+	 *
+	 * @param data the token presented, with the authentication type it was sent with
+	 * @return the renewed token, or {@code data} itself when nothing is renewed
+	 */
 	public SecurityHeaderData renew(SecurityHeaderData data) {
 		if (data.getAuthType() == XAuthType.LOCAL_JWT && validateToken(data.getToken())) {
-			GregorianCalendar calendar = new GregorianCalendar();
-			calendar.add(GregorianCalendar.SECOND, -120);
 			Jws<Claims> jwtData = Jwts.parser().setSigningKey(appProperties.getAuth().getTokenSecret())
 					.parseClaimsJws(data.getToken());
-			if (jwtData.getBody().getExpiration().before(calendar.getTime())) {
-				return data;
-			}
 			// An API key lives as long as its record says and is never turned into a
 			// session token, which no deletion could reach
 			if (isApiKey(jwtData.getBody())) {
+				logger.debug("Token renewal: an API key is never renewed, returned as it is");
 				return data;
 			}
+			long remainingMsec = jwtData.getBody().getExpiration().getTime() - System.currentTimeMillis();
+			if (remainingMsec > RENEWAL_WINDOW.toMillis()) {
+				logger.debug(
+						"Token renewal: the token expires in {} s, beyond the {} s renewal window, returned as it is",
+						remainingMsec / 1000, RENEWAL_WINDOW.toSeconds());
+				return data;
+			}
+			logger.debug("Token renewal: the token expires in {} s, within the {} s renewal window, renewing it",
+					remainingMsec / 1000, RENEWAL_WINDOW.toSeconds());
 			String authProviderType = jwtData.getBody().get(AUTH_TYPE_CLAIM, String.class);
 			String authProvider = jwtData.getBody().get(AUTH_PROVIDER_CLAIM, String.class);
 			String registrationId = jwtData.getBody().get(AUTH_PROVIDER_REGISTRATION_ID, String.class);
@@ -468,8 +505,11 @@ public class LocalJwtTokenProvider {
 					sessionId != null ? sessionId : newSessionId());
 			return new SecurityHeaderData(token, data.getAuthType(), data.getAuthProviderId(), data.getAuthTenantId(),
 					false);
-		} else
+		} else {
+			logger.debug("Token renewal: not a valid local token (authentication type {}), returned as it is",
+					data.getAuthType());
 			return data;
+		}
 	}
 
 	/**

@@ -20,9 +20,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.AbstractOAuth2TokenAuthenticationToken;
 import org.springframework.util.StringUtils;
 import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -34,6 +38,7 @@ import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.UserInfosImpl;
 import ai.gebo.security.model.UsersGroup;
 import ai.gebo.security.model.UserInfos;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.security.services.IGSecurityDirectory;
@@ -84,12 +89,25 @@ import ai.gebo.security.services.SecurityAuditTaxonomy;
  * caller just supplied, not a fact about the user.
  * </p>
  *
+ * <p>
+ * <b>The lookups of the OAuth2 user matching are not cached either</b>, in either layer:
+ * {@code findUserByOauth2Subject}, {@code findUsersByEmail},
+ * {@code countUsersOfOauth2Configuration}. The count is what a guard decides on (may
+ * this configuration be deleted, may its matching change): answered from a cache, a
+ * configuration that just got its first user could still be deleted. The other two say
+ * who carries a permanent id or an e-mail, which every first sign-in changes through
+ * {@code IGUsersAdminService.recordOauth2Identity} - a write that does not go through
+ * this client, so nothing here could drop the entry it made stale - and what is decided
+ * on them is which account a person is: a caller that can live with an older answer
+ * keeps it for as long as it knows it can.
+ * </p>
+ *
  * <h2>Auditing</h2>
  * <p>
  * Only {@code createUserIfNotExists} is audited - the one method here that <b>writes</b>.
- * It is the OAuth2 resource-server auto-provisioning hop: on a service that does not own
- * the user store, {@code GJwtAuthenticationConverter} admits an unknown bearer identity
- * by calling it, and the write itself then happens on heimdall. The event recorded here
+ * It is the automatic onboarding hop: on a service that does not own the user
+ * store, a caller that admits an unknown identity asks for its user here, and the write
+ * itself then happens on heimdall. The event recorded here
  * is this service's own "I asked heimdall to admit this identity", which heimdall cannot
  * produce (from its side the request is indistinguishable from any other cluster
  * caller); the two correlate by {@code correlationId}. Reads are not audited - they run
@@ -136,7 +154,7 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 	public UserInfos findUserByUsername(String username) {
 		// L1 (this request) -> L2 (this credential, for the TTL) -> heimdall.
 		return cached("user:" + username,
-				() -> cache.get(credentialKey("user:" + username), () -> call("findUserByUsername",
+				() -> credentialCached("user:" + username, () -> call("findUserByUsername",
 						() -> webClient.get().uri(uri("findUserByUsername", "username", username))
 								.headers(this::applyCallerToken).accept(MediaType.APPLICATION_JSON).retrieve()
 								.bodyToMono(UserInfosImpl.class).block())));
@@ -145,7 +163,7 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 	@Override
 	public List<UsersGroup> findGroupsOfUser(String username) {
 		UsersGroup[] groups = cached("groupsOf:" + username,
-				() -> cache.get(credentialKey("groupsOf:" + username), () -> call("findGroupsOfUser",
+				() -> credentialCached("groupsOf:" + username, () -> call("findGroupsOfUser",
 						() -> webClient.get().uri(uri("findGroupsOfUser", "username", username))
 								.headers(this::applyCallerToken).accept(MediaType.APPLICATION_JSON).retrieve()
 								.bodyToMono(UsersGroup[].class).block())));
@@ -155,7 +173,7 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 	@Override
 	public List<UsersGroup> findAllGroups() {
 		UsersGroup[] groups = cached("allGroups",
-				() -> cache.get(credentialKey("allGroups"), () -> call("findAllGroups",
+				() -> credentialCached("allGroups", () -> call("findAllGroups",
 						() -> webClient.get().uri(uri("findAllGroups")).headers(this::applyCallerToken)
 								.accept(MediaType.APPLICATION_JSON).retrieve().bodyToMono(UsersGroup[].class)
 								.block())));
@@ -177,19 +195,21 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 	}
 
 	@Override
-	public UserInfos createUserIfNotExists(String username, Map<String, Object> attributes,
-			AuthProvider authProvider) {
+	public UserInfos createUserIfNotExists(Oauth2UserIdentity identity) {
+		String username = identity.getUsername();
+		AuthProvider authProvider = identity.getProvider();
 		// A write, so - per GeboTtlCache's own documented convention - clear L2 after it,
 		// and drop this user's L1 (request-scope) entry too: the typical caller shape is
 		// "findUserByUsername -> null -> createUserIfNotExists -> findUserByUsername
-		// again" within ONE request (see GJwtAuthenticationConverter), and without
+		// again" within ONE request, and without
 		// clearing L1 that retry would replay the request-scoped negative result cached
 		// by the first call instead of actually asking again.
 		clearCachedLookup(username);
-		Map<String, Object> request = new LinkedHashMap<>();
-		request.put("username", username);
-		request.put("attributes", attributes);
-		request.put("authProvider", authProvider);
+		// The whole identity the sign-in resolved: the service that owns the user store
+		// creates the user with its login configuration, permanent id and e-mail, and
+		// refuses the user of an OAuth2 provider that comes without a login
+		// configuration.
+		Map<String, Object> request = identityBody(identity);
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		event.setEventType(SecurityAuditTaxonomy.EventType.USER_ADMINISTRATION);
 		event.setCategory(SecurityAuditTaxonomy.Category.USER_ADMINISTRATION);
@@ -200,6 +220,8 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 		event.getDetails().put("remote", true);
 		event.getDetails().put("securityMicroserviceId", microserviceId);
 		event.getDetails().put("authProvider", String.valueOf(authProvider));
+		// The login configuration, never the permanent id: that one is not for the logs.
+		event.getDetails().put("oauth2RegistrationId", identity.getOauth2RegistrationId());
 		try {
 			UserInfos created = call("createUserIfNotExists",
 					() -> webClient.post().uri(uri("createUserIfNotExists")).headers(this::applyCallerToken)
@@ -293,15 +315,55 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 	}
 
 	/**
-	 * The L2 key: the lookup, scoped to the credential it was made with.
+	 * L2: the lookup, kept for the TTL under the token the caller presented to this
+	 * service.
 	 *
 	 * <p>
 	 * Two callers presenting different tokens never share an entry, even for the same
 	 * username - so a cached identity can never outlive the credential that earned it.
+	 * The key is never the token this service sends to heimdall: while a request is
+	 * being authenticated, and on a thread of no caller, that one is the system
+	 * identity's, minted anew for every call, and an entry kept under it was never
+	 * found again. With no presented token nothing is kept: the lookup goes to
+	 * heimdall.
 	 * </p>
 	 */
-	private String credentialKey(String lookup) {
-		return GeboTtlCache.tokenKey(tokenPropagator.currentToken()) + "|" + lookup;
+	private <T> T credentialCached(String lookup, Supplier<T> loader) {
+		String presented = presentedToken();
+		if (presented == null) {
+			return loader.get();
+		}
+		return cache.get(GeboTtlCache.tokenKey(presented) + "|" + lookup, loader);
+	}
+
+	/**
+	 * The token the caller presented to this service: the one its authentication
+	 * holds once the request is authenticated (and on the threads its identity is
+	 * carried to), else the bearer token of the request being authenticated, which
+	 * nothing has bound to the thread yet. {@code null} for none: a job, a consumer, an
+	 * identity made up without a token.
+	 */
+	private static String presentedToken() {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		if (authentication != null && authentication.isAuthenticated()) {
+			if (authentication instanceof AbstractOAuth2TokenAuthenticationToken<?> tokenAuthentication) {
+				String token = tokenAuthentication.getToken().getTokenValue();
+				if (StringUtils.hasText(token)) {
+					return token;
+				}
+			} else if (authentication.getCredentials() instanceof String credentials
+					&& StringUtils.hasText(credentials)) {
+				return credentials;
+			}
+		}
+		if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes request) {
+			String authorization = request.getRequest().getHeader(HttpHeaders.AUTHORIZATION);
+			if (authorization != null && authorization.startsWith("Bearer ")
+					&& StringUtils.hasText(authorization.substring(7))) {
+				return authorization.substring(7);
+			}
+		}
+		return null;
 	}
 
 	/** Adds the caller's bearer token, read on this - the calling - thread. */
@@ -317,9 +379,70 @@ public class RestSecurityDirectory implements IGSecurityDirectory {
 				.toUri();
 	}
 
+	// The value is a URI variable: expanded after the template is encoded, it is encoded
+	// strictly, so a '+' (of a plus-addressed e-mail, for one) reaches the server as
+	// "%2B" and not as a literal '+', which a query string reads as a space.
 	private URI uri(String endpoint, String paramName, String paramValue) {
 		return UriComponentsBuilder.fromUriString(baseUrl() + "/" + basePath + "/" + endpoint)
-				.queryParam(paramName, paramValue).build().encode().toUri();
+				.queryParam(paramName, "{value}").encode().buildAndExpand(paramValue).toUri();
+	}
+
+	// The three lookups of the OAuth2 user matching, answered by the service that owns
+	// the user store. Their arguments travel in a body, not in the url: the provider's
+	// permanent id is kept out of what an access log writes, and the '+' of an e-mail
+	// does not survive a query string. None of them is cached: see the class comment.
+	@Override
+	public UserInfos findUserByOauth2Subject(String oauth2RegistrationId, String oauth2Subject) {
+		Map<String, Object> request = new LinkedHashMap<>();
+		request.put("oauth2RegistrationId", oauth2RegistrationId);
+		request.put("oauth2Subject", oauth2Subject);
+		// More than one user carrying the id is an error on heimdall, and so one here:
+		// the IllegalStateException the interface asks for.
+		return call("findUserByOauth2Subject",
+				() -> webClient.post().uri(uri("findUserByOauth2Subject")).headers(this::applyCallerToken)
+						.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)
+						.bodyValue(request).retrieve().bodyToMono(UserInfosImpl.class).block());
+	}
+
+	@Override
+	public List<UserInfos> findUsersByEmail(String email, String oauth2RegistrationId) {
+		Map<String, Object> request = new LinkedHashMap<>();
+		request.put("email", email);
+		request.put("oauth2RegistrationId", oauth2RegistrationId);
+		UserInfosImpl[] users = call("findUsersByEmail",
+				() -> webClient.post().uri(uri("findUsersByEmail")).headers(this::applyCallerToken)
+						.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)
+						.bodyValue(request).retrieve().bodyToMono(UserInfosImpl[].class).block());
+		return users == null ? List.of() : List.of(users);
+	}
+
+	@Override
+	public long countUsersOfOauth2Configuration(String oauth2RegistrationId, AuthProvider provider) {
+		Map<String, Object> request = new LinkedHashMap<>();
+		request.put("oauth2RegistrationId", oauth2RegistrationId);
+		request.put("provider", provider);
+		Long count = call("countUsersOfOauth2Configuration",
+				() -> webClient.post().uri(uri("countUsersOfOauth2Configuration")).headers(this::applyCallerToken)
+						.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON)
+						.bodyValue(request).retrieve().bodyToMono(Long.class).block());
+		if (count == null) {
+			// No answer is not "no users": the guards that ask let a configuration be
+			// deleted on 0.
+			throw new IllegalStateException(
+					"Security directory call 'countUsersOfOauth2Configuration' failed: no answer");
+		}
+		return count;
+	}
+
+	/** An identity as the cluster endpoints take it: every field the sign-in resolved. */
+	private static Map<String, Object> identityBody(Oauth2UserIdentity identity) {
+		Map<String, Object> body = new LinkedHashMap<>();
+		body.put("username", identity.getUsername());
+		body.put("authProvider", identity.getProvider());
+		body.put("oauth2RegistrationId", identity.getOauth2RegistrationId());
+		body.put("oauth2Subject", identity.getOauth2Subject());
+		body.put("email", identity.getEmail());
+		return body;
 	}
 
 	private String baseUrl() {

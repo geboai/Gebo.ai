@@ -1,13 +1,19 @@
 package ai.gebo.architecture.a2aclients.service.impl;
 
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandlers;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -39,10 +45,17 @@ import org.a2aproject.sdk.jsonrpc.common.wrappers.SendMessageRequest;
 import org.a2aproject.sdk.jsonrpc.common.wrappers.SendMessageResponse;
 import org.a2aproject.sdk.jsonrpc.common.wrappers.SendStreamingMessageRequest;
 import org.a2aproject.sdk.jsonrpc.common.wrappers.SendStreamingMessageResponse;
+import org.a2aproject.sdk.spec.APIKeySecurityScheme;
 import org.a2aproject.sdk.spec.AgentCard;
 import org.a2aproject.sdk.spec.EventKind;
+import org.a2aproject.sdk.spec.HTTPAuthSecurityScheme;
 import org.a2aproject.sdk.spec.Message;
 import org.a2aproject.sdk.spec.MessageSendParams;
+import org.a2aproject.sdk.spec.MutualTLSSecurityScheme;
+import org.a2aproject.sdk.spec.OAuth2SecurityScheme;
+import org.a2aproject.sdk.spec.OpenIdConnectSecurityScheme;
+import org.a2aproject.sdk.spec.SecurityRequirement;
+import org.a2aproject.sdk.spec.SecurityScheme;
 import org.a2aproject.sdk.spec.StreamingEventKind;
 import org.a2aproject.sdk.spec.TextPart;
 import reactor.core.publisher.Flux;
@@ -58,7 +71,9 @@ import reactor.core.scheduler.Schedulers;
  * <p>
  * The {@code Authorization} header is resolved per call for the configured
  * {@link A2AAuthMode}, reusing the platform credential services exactly as the MCP
- * client connector does.
+ * client connector does. An API key or static token goes where the agent's card
+ * declares it (see {@link #keyPlacement(AgentCard)}): a header, query parameter or
+ * cookie it names, or {@code Authorization: Bearer}.
  */
 @Service
 @AllArgsConstructor
@@ -95,7 +110,9 @@ public class A2AClientConnector {
 
 	/**
 	 * Fetches and parses the remote Agent Card (a plain HTTP GET of the well-known
-	 * card document — not a JSON-RPC call). Blocking: used during discovery.
+	 * card document — not a JSON-RPC call). Blocking: used during discovery. An API key
+	 * or static token goes on this request as {@code Authorization: Bearer}: where else
+	 * it goes is what the card itself tells.
 	 *
 	 * @throws Exception if the card cannot be fetched or parsed
 	 */
@@ -124,16 +141,93 @@ public class A2AClientConnector {
 	 * @throws Exception on transport failure or a JSON-RPC error response
 	 */
 	public EventKind sendMessage(A2ARemoteAgentConfig config, String text, String contextId) throws Exception {
+		return sendMessage(config, text, contextId, null);
+	}
+
+	/** A file sent to a remote agent with a message, bytes included. */
+	public record OutboundFile(String name, String mimeType, byte[] bytes) {
+	}
+
+	/**
+	 * The media types the remote agent says it takes as input: its card's default
+	 * input modes and those of its skills, lower case. Read with the card and held as
+	 * long as the endpoint is; empty when the card cannot be read or tells none.
+	 */
+	public java.util.Set<String> acceptedInputModes(A2ARemoteAgentConfig config) {
+		if (config == null || isBlank(config.getAgentCardUrl())) {
+			return java.util.Set.of();
+		}
+		final long now = System.currentTimeMillis();
+		final CachedModes cached = inputModesCache.get(config.getAgentCardUrl());
+		if (cached != null && cached.expiresAt > now) {
+			return cached.modes;
+		}
+		final java.util.Set<String> modes;
+		try {
+			modes = inputModesOf(fetchAgentCard(config));
+		} catch (Exception e) {
+			LOGGER.warn("The card of remote A2A agent " + config.getExportingPrefix()
+					+ " cannot be read to know the files it takes: " + e.getMessage());
+			return java.util.Set.of();
+		}
+		inputModesCache.put(config.getAgentCardUrl(), new CachedModes(modes, now + ENDPOINT_CACHE_TTL.toMillis()));
+		return modes;
+	}
+
+	/** The card's default input modes and those of its skills, lower case. */
+	private static java.util.Set<String> inputModesOf(AgentCard card) {
+		final java.util.Set<String> modes = new java.util.LinkedHashSet<>();
+		if (card.defaultInputModes() != null) {
+			card.defaultInputModes().forEach(mode -> addMode(modes, mode));
+		}
+		if (card.skills() != null) {
+			card.skills().forEach(skill -> {
+				if (skill != null && skill.inputModes() != null) {
+					skill.inputModes().forEach(mode -> addMode(modes, mode));
+				}
+			});
+		}
+		return java.util.Collections.unmodifiableSet(modes);
+	}
+
+	private static void addMode(java.util.Set<String> modes, String mode) {
+		if (mode != null && !mode.isBlank()) {
+			modes.add(mode.trim().toLowerCase(java.util.Locale.ROOT));
+		}
+	}
+
+	/** Whether a file of this type is among the input modes: the type itself, its family (image/*) or anything. */
+	public static boolean takes(java.util.Set<String> inputModes, String mimeType) {
+		if (inputModes == null || mimeType == null || !mimeType.contains("/")) {
+			return false;
+		}
+		String type = mimeType.trim().toLowerCase(java.util.Locale.ROOT);
+		if (type.contains(";")) {
+			type = type.substring(0, type.indexOf(';')).trim();
+		}
+		return inputModes.contains(type) || inputModes.contains(type.substring(0, type.indexOf('/')) + "/*")
+				|| inputModes.contains("*/*");
+	}
+
+	private final java.util.Map<String, CachedModes> inputModesCache = new java.util.concurrent.ConcurrentHashMap<>();
+
+	private record CachedModes(java.util.Set<String> modes, long expiresAt) {
+	}
+
+	/** The same, with files the remote agent's card says it takes, sent as file parts with their bytes. */
+	public EventKind sendMessage(A2ARemoteAgentConfig config, String text, String contextId,
+			List<OutboundFile> files) throws Exception {
 		requireJsonRpcTransport(config);
 		requireAgentCardUrl(config);
-		String authorization = resolveAuthorizationHeader(config);
-		MessageSendParams params = buildParams(text, contextId);
+		String endpoint = resolveRpcEndpointUrl(config);
+		CallCredentials credentials = resolveCallCredentials(config);
+		MessageSendParams params = buildParams(text, contextId, files);
 		SendMessageRequest request = new SendMessageRequest(UUID.randomUUID().toString(), params);
 		String requestBody = JsonUtil.toJson(request);
-		HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(resolveRpcEndpointUrl(config)))
-				.timeout(REQUEST_TIMEOUT).header("Content-Type", "application/json").header("Accept", "application/json")
+		HttpRequest.Builder builder = HttpRequest.newBuilder().timeout(REQUEST_TIMEOUT)
+				.header("Content-Type", "application/json").header("Accept", "application/json")
 				.POST(BodyPublishers.ofString(requestBody));
-		applyAuth(builder, authorization);
+		applyCredentials(builder, endpoint, credentials);
 		HttpResponse<String> response = newHttpClient().send(builder.build(), BodyHandlers.ofString());
 		if (response.statusCode() / 100 != 2) {
 			throw new IllegalStateException("message/send failed with HTTP " + response.statusCode());
@@ -156,15 +250,15 @@ public class A2AClientConnector {
 		final HttpRequest request;
 		try {
 			requireAgentCardUrl(config);
-			String authorization = resolveAuthorizationHeader(config);
+			String endpoint = resolveRpcEndpointUrl(config);
+			CallCredentials credentials = resolveCallCredentials(config);
 			MessageSendParams params = buildParams(text, contextId);
 			SendStreamingMessageRequest streamRequest = new SendStreamingMessageRequest(UUID.randomUUID().toString(),
 					params);
-			HttpRequest.Builder builder = HttpRequest.newBuilder()
-					.uri(URI.create(resolveRpcEndpointUrl(config))).timeout(REQUEST_TIMEOUT)
+			HttpRequest.Builder builder = HttpRequest.newBuilder().timeout(REQUEST_TIMEOUT)
 					.header("Content-Type", "application/json").header("Accept", "text/event-stream")
 					.POST(BodyPublishers.ofString(JsonUtil.toJson(streamRequest)));
-			applyAuth(builder, authorization);
+			applyCredentials(builder, endpoint, credentials);
 			request = builder.build();
 		} catch (Exception e) {
 			return Flux.error(e);
@@ -199,6 +293,79 @@ public class A2AClientConnector {
 	}
 
 	// ---------------------------------------------------------------------
+	// files an answer names by address
+	// ---------------------------------------------------------------------
+
+	/** The size in bytes a file named by address may have to be fetched. */
+	static final long MAX_LINKED_FILE_BYTES = 20L * 1024 * 1024;
+
+	/** A file fetched from the remote agent: its bytes and the type its server told. */
+	public record LinkedFile(byte[] bytes, String contentType) {
+	}
+
+	/**
+	 * Whether an address a remote agent's answer names is the agent's own: same
+	 * scheme, host and port as its Agent Card or as the endpoint its calls go to.
+	 * Only such an address is fetched, with the credentials the agent is called
+	 * with: an address elsewhere would have this installation call, and hand its
+	 * credentials to, whatever host an answer names.
+	 */
+	public boolean isOwnAddress(A2ARemoteAgentConfig config, String uri) {
+		if (config == null || isBlank(uri) || isBlank(config.getAgentCardUrl())) {
+			return false;
+		}
+		final String origin = originOf(uri);
+		if (origin == null || !(origin.startsWith("http://") || origin.startsWith("https://"))) {
+			return false;
+		}
+		if (origin.equalsIgnoreCase(originOf(config.getAgentCardUrl()))) {
+			return true;
+		}
+		try {
+			return origin.equalsIgnoreCase(originOf(resolveRpcEndpointUrl(config)));
+		} catch (Exception e) {
+			LOGGER.warn("The endpoint of remote A2A agent " + config.getExportingPrefix()
+					+ " cannot be resolved to compare an address with: " + e.getMessage());
+			return false;
+		}
+	}
+
+	/**
+	 * Fetches a file the remote agent's answer names by an address of its own (see
+	 * {@link #isOwnAddress}); null when the address is not the agent's. Redirects are
+	 * not followed, and a file larger than {@link #MAX_LINKED_FILE_BYTES} is refused.
+	 */
+	public LinkedFile fetchLinkedFile(A2ARemoteAgentConfig config, String uri) throws Exception {
+		if (!isOwnAddress(config, uri)) {
+			return null;
+		}
+		HttpRequest.Builder builder = HttpRequest.newBuilder().timeout(REQUEST_TIMEOUT).GET();
+		applyCredentials(builder, uri, resolveCallCredentials(config));
+		HttpResponse<java.io.InputStream> response = newHttpClient().send(builder.build(),
+				BodyHandlers.ofInputStream());
+		try (java.io.InputStream body = response.body()) {
+			if (response.statusCode() / 100 != 2) {
+				throw new IllegalStateException("The file fetch failed with HTTP " + response.statusCode());
+			}
+			final long declared = response.headers().firstValueAsLong("Content-Length").orElse(-1);
+			if (declared > MAX_LINKED_FILE_BYTES) {
+				throw new IllegalStateException("The file is of " + declared + " bytes, more than "
+						+ MAX_LINKED_FILE_BYTES + " that are fetched");
+			}
+			final byte[] bytes = body.readNBytes((int) MAX_LINKED_FILE_BYTES + 1);
+			if (bytes.length > MAX_LINKED_FILE_BYTES) {
+				throw new IllegalStateException(
+						"The file is of more than " + MAX_LINKED_FILE_BYTES + " bytes that are fetched");
+			}
+			String type = response.headers().firstValue("Content-Type").orElse(null);
+			if (type != null && type.contains(";")) {
+				type = type.substring(0, type.indexOf(';')).trim();
+			}
+			return new LinkedFile(bytes, type);
+		}
+	}
+
+	// ---------------------------------------------------------------------
 	// helpers
 	// ---------------------------------------------------------------------
 
@@ -215,8 +382,23 @@ public class A2AClientConnector {
 	}
 
 	private MessageSendParams buildParams(String text, String contextId) {
+		return buildParams(text, contextId, null);
+	}
+
+	private MessageSendParams buildParams(String text, String contextId, List<OutboundFile> files) {
+		final List<org.a2aproject.sdk.spec.Part<?>> parts = new java.util.ArrayList<>();
+		parts.add(new TextPart(text != null ? text : ""));
+		if (files != null) {
+			for (OutboundFile file : files) {
+				if (file != null && file.bytes() != null && file.bytes().length > 0) {
+					parts.add(new org.a2aproject.sdk.spec.FilePart(new org.a2aproject.sdk.spec.FileWithBytes(
+							file.mimeType() != null ? file.mimeType() : "application/octet-stream", file.name(),
+							file.bytes())));
+				}
+			}
+		}
 		Message.Builder messageBuilder = Message.builder().role(Message.Role.ROLE_USER)
-				.messageId(UUID.randomUUID().toString()).parts(new TextPart(text != null ? text : ""));
+				.messageId(UUID.randomUUID().toString()).parts(parts);
 		if (contextId != null && !contextId.isBlank()) {
 			messageBuilder.contextId(contextId);
 		}
@@ -242,16 +424,59 @@ public class A2AClientConnector {
 		if (!isBlank(override)) {
 			return override.startsWith("http") ? override : originOf(config.getAgentCardUrl()) + override;
 		}
+		return cardFacts(config).url;
+	}
+
+	/**
+	 * What the calls take from the remote Agent Card, its endpoint and where an API key
+	 * goes, read with one fetch of the card and held for {@link #ENDPOINT_CACHE_TTL}.
+	 */
+	private CachedEndpoint cardFacts(A2ARemoteAgentConfig config) throws Exception {
 		String key = config.getAgentCardUrl();
 		long now = System.currentTimeMillis();
 		CachedEndpoint cached = endpointCache.get(key);
 		if (cached != null && cached.expiresAt > now) {
-			return cached.url;
+			return cached;
 		}
-		AgentCard card = fetchAgentCard(config);
+		CachedEndpoint fresh = factsOf(config, fetchAgentCard(config), now + ENDPOINT_CACHE_TTL.toMillis());
+		endpointCache.put(key, fresh);
+		return fresh;
+	}
+
+	/** The endpoint and the key placement a card gives, held until {@code expiresAt}. */
+	private CachedEndpoint factsOf(A2ARemoteAgentConfig config, AgentCard card, long expiresAt) {
 		String resolved = jsonRpcEndpointFromCard(card, originOf(config.getAgentCardUrl()));
-		endpointCache.put(key, new CachedEndpoint(resolved, now + ENDPOINT_CACHE_TTL.toMillis()));
-		return resolved;
+		KeyPlacement placement = keyPlacement(card);
+		if (placement.unsatisfiable()) {
+			LOGGER.warn("Remote A2A agent " + config.getExportingPrefix() + ": " + placement.explanation());
+		}
+		return new CachedEndpoint(resolved, placement, expiresAt);
+	}
+
+	/** What the calls take from a remote Agent Card, as read again by {@link #refreshAgentCard}. */
+	public record RefreshedCard(AgentCard card, String endpoint, KeyPlacement placement,
+			java.util.Set<String> inputModes) {
+	}
+
+	/**
+	 * Reads the remote Agent Card again and makes the calls use it at once, instead of
+	 * the card held for up to {@link #ENDPOINT_CACHE_TTL}: what was held for its card URL
+	 * is dropped, and the endpoint, the key placement and the accepted input modes are
+	 * taken from this one fetch. The endpoint answered is the one the calls use, the
+	 * configured JSON-RPC endpoint when set. Only this instance's calls are affected.
+	 *
+	 * @throws Exception if the card cannot be fetched or parsed: nothing is then held,
+	 *                   and the next call reads the card itself
+	 */
+	public RefreshedCard refreshAgentCard(A2ARemoteAgentConfig config) throws Exception {
+		invalidateEndpointCache(config);
+		AgentCard card = fetchAgentCard(config);
+		long expiresAt = System.currentTimeMillis() + ENDPOINT_CACHE_TTL.toMillis();
+		CachedEndpoint facts = factsOf(config, card, expiresAt);
+		java.util.Set<String> modes = inputModesOf(card);
+		endpointCache.put(config.getAgentCardUrl(), facts);
+		inputModesCache.put(config.getAgentCardUrl(), new CachedModes(modes, expiresAt));
+		return new RefreshedCard(card, resolveRpcEndpointUrl(config), facts.placement, modes);
 	}
 
 	/**
@@ -291,18 +516,262 @@ public class A2AClientConnector {
 	/** Drops any cached endpoint for a remote, so the next call re-resolves from the card. */
 	public void invalidateEndpointCache(A2ARemoteAgentConfig config) {
 		if (config != null && config.getAgentCardUrl() != null) {
+			inputModesCache.remove(config.getAgentCardUrl());
 			endpointCache.remove(config.getAgentCardUrl());
 		}
 	}
 
 	private static final class CachedEndpoint {
 		private final String url;
+		private final KeyPlacement placement;
 		private final long expiresAt;
 
-		private CachedEndpoint(String url, long expiresAt) {
+		private CachedEndpoint(String url, KeyPlacement placement, long expiresAt) {
 			this.url = url;
+			this.placement = placement;
 			this.expiresAt = expiresAt;
 		}
+	}
+
+	// ---------------------------------------------------------------------
+	// where an API key goes
+	// ---------------------------------------------------------------------
+
+	/** Where an API key or static token goes on a call. */
+	public enum KeyLocation {
+		/** {@code Authorization: Bearer <key>}. */
+		BEARER,
+		/** The bare key in a header the card names. */
+		HEADER,
+		/** The key in a query parameter the card names. */
+		QUERY,
+		/** The key in a cookie the card names. */
+		COOKIE
+	}
+
+	/** One place the key goes: its location and the name the card gives it (none for the bearer token). */
+	public record KeyPlace(KeyLocation location, String name) {
+		@Override
+		public String toString() {
+			return switch (location) {
+			case BEARER -> "Authorization: Bearer";
+			case HEADER -> "header " + name;
+			case QUERY -> "query parameter " + name;
+			case COOKIE -> "cookie " + name;
+			};
+		}
+	}
+
+	/**
+	 * Where the key goes on the calls to an agent, decided from its card: the places,
+	 * whether the card asks only for credentials a key cannot give (then the key goes as
+	 * a bearer token, as when the card declares nothing) and the reason, in words.
+	 */
+	public record KeyPlacement(List<KeyPlace> places, boolean unsatisfiable, String explanation) {
+	}
+
+	private static final KeyPlace BEARER_PLACE = new KeyPlace(KeyLocation.BEARER, null);
+
+	/** Whether the configured mode sends a stored API key or static token, the ones placed from the card. */
+	public static boolean usesStaticKey(A2ARemoteAgentConfig config) {
+		A2AAuthMode mode = config != null ? config.getAuthMode() : null;
+		return mode == A2AAuthMode.API_KEY || mode == A2AAuthMode.STATIC_BEARER_TOKEN;
+	}
+
+	/**
+	 * Decides where an API key goes from the card's security schemes and requirements.
+	 * The requirements are alternatives, each naming schemes that must all be met: the
+	 * one chosen is made only of schemes a key meets (an {@code apiKey} scheme, its key
+	 * in the header, query parameter or cookie it names, or an HTTP {@code bearer}
+	 * scheme), the one with fewest schemes, the first listed among equals; the key goes
+	 * in each place it names. A card with schemes and no requirement offers each scheme
+	 * as an alternative, the least exposed first (header, bearer, cookie, query). A card
+	 * declaring no scheme gets {@code Authorization: Bearer}, and so does a card asking
+	 * only for what a key cannot give (OAuth2, OpenID Connect, mutual TLS, HTTP basic),
+	 * marked {@link KeyPlacement#unsatisfiable()}.
+	 */
+	public static KeyPlacement keyPlacement(AgentCard card) {
+		Map<String, SecurityScheme> schemes = card != null ? card.securitySchemes() : null;
+		if (schemes == null || schemes.isEmpty()) {
+			return new KeyPlacement(List.of(BEARER_PLACE), false,
+					"The key is sent as Authorization: Bearer: the agent card declares no security scheme.");
+		}
+		List<Map<String, List<String>>> alternatives = new ArrayList<>();
+		if (card.securityRequirements() != null && !card.securityRequirements().isEmpty()) {
+			for (SecurityRequirement requirement : card.securityRequirements()) {
+				alternatives.add(requirement != null ? requirement.schemes() : null);
+			}
+		} else {
+			schemes.keySet().stream()
+					.sorted(Comparator.comparingInt((String name) -> exposure(placeOf(schemes.get(name))))
+							.thenComparing(Comparator.naturalOrder()))
+					.forEach(name -> alternatives.add(Map.of(name, List.of())));
+		}
+		List<KeyPlace> chosen = null;
+		List<String> chosenNames = null;
+		boolean anonymous = false;
+		for (Map<String, List<String>> requirement : alternatives) {
+			if (requirement == null || requirement.isEmpty()) {
+				anonymous = true;
+				continue;
+			}
+			List<KeyPlace> places = new ArrayList<>();
+			for (String name : requirement.keySet()) {
+				KeyPlace place = placeOf(schemes.get(name));
+				if (place == null) {
+					places = null;
+					break;
+				}
+				places.add(place);
+			}
+			if (places != null && (chosen == null || places.size() < chosen.size())) {
+				chosen = places;
+				chosenNames = new ArrayList<>(requirement.keySet());
+			}
+		}
+		if (chosen != null) {
+			return new KeyPlacement(List.copyOf(chosen), false, "The key is sent in "
+					+ String.join(" and in ", chosen.stream().map(KeyPlace::toString).toList())
+					+ ", as the agent card declares (security scheme" + (chosenNames.size() > 1 ? "s " : " ")
+					+ quoted(chosenNames) + ").");
+		}
+		if (anonymous) {
+			return new KeyPlacement(List.of(BEARER_PLACE), false,
+					"The key is sent as Authorization: Bearer: the agent card lets callers in without credentials"
+							+ " and names no place an API key goes.");
+		}
+		List<String> declared = new ArrayList<>();
+		schemes.entrySet().stream().sorted(Map.Entry.comparingByKey())
+				.forEach(e -> declared.add(kindOf(e.getValue()) + " '" + e.getKey() + "'"));
+		return new KeyPlacement(List.of(BEARER_PLACE), true,
+				"The agent card asks for credentials an API key cannot give (" + String.join(", ", declared)
+						+ "): the key is sent as Authorization: Bearer, and the agent may refuse it.");
+	}
+
+	/** Where a scheme wants the key, or null when a key cannot meet it. */
+	private static KeyPlace placeOf(SecurityScheme scheme) {
+		if (scheme instanceof APIKeySecurityScheme apiKey && apiKey.location() != null && !isBlank(apiKey.name())) {
+			return switch (apiKey.location()) {
+			case HEADER -> new KeyPlace(KeyLocation.HEADER, apiKey.name().trim());
+			case QUERY -> new KeyPlace(KeyLocation.QUERY, apiKey.name().trim());
+			case COOKIE -> new KeyPlace(KeyLocation.COOKIE, apiKey.name().trim());
+			};
+		}
+		if (scheme instanceof HTTPAuthSecurityScheme http && http.scheme() != null
+				&& "bearer".equalsIgnoreCase(http.scheme().trim())) {
+			return BEARER_PLACE;
+		}
+		return null;
+	}
+
+	/** How exposed a key is in a place, lower is less: a URL is logged more often than a header. */
+	private static int exposure(KeyPlace place) {
+		if (place == null) {
+			return Integer.MAX_VALUE;
+		}
+		return switch (place.location()) {
+		case HEADER -> 0;
+		case BEARER -> 1;
+		case COOKIE -> 2;
+		case QUERY -> 3;
+		};
+	}
+
+	private static String kindOf(SecurityScheme scheme) {
+		if (scheme instanceof APIKeySecurityScheme) {
+			return "apiKey";
+		}
+		if (scheme instanceof HTTPAuthSecurityScheme http) {
+			return "http " + http.scheme();
+		}
+		if (scheme instanceof OAuth2SecurityScheme) {
+			return "oauth2";
+		}
+		if (scheme instanceof OpenIdConnectSecurityScheme) {
+			return "openIdConnect";
+		}
+		if (scheme instanceof MutualTLSSecurityScheme) {
+			return "mutualTLS";
+		}
+		return "undeclared";
+	}
+
+	private static String quoted(List<String> names) {
+		return String.join(", ", names.stream().map(name -> "'" + name + "'").toList());
+	}
+
+	/**
+	 * Where the key goes on the calls to this agent: from the card, read with its
+	 * endpoint. A card that cannot be read while an endpoint override spares the read
+	 * leaves the key as a bearer token, as before the card was consulted.
+	 */
+	private KeyPlacement resolveKeyPlacement(A2ARemoteAgentConfig config) {
+		try {
+			return cardFacts(config).placement;
+		} catch (Exception e) {
+			LOGGER.warn("The card of remote A2A agent " + config.getExportingPrefix()
+					+ " cannot be read to know where its key goes, sent as Authorization: Bearer: " + e.getMessage());
+			return new KeyPlacement(List.of(BEARER_PLACE), false, "The agent card cannot be read.");
+		}
+	}
+
+	/**
+	 * The credentials of one call to the agent: the {@code Authorization} header of the
+	 * configured mode or, for an API key or static token, the key and where it goes.
+	 */
+	private record CallCredentials(String authorization, String key, KeyPlacement placement) {
+	}
+
+	private CallCredentials resolveCallCredentials(A2ARemoteAgentConfig config) throws Exception {
+		if (usesStaticKey(config)) {
+			String key = resolveStaticSecretToken(config, config.getAuthMode());
+			return new CallCredentials(null, key, resolveKeyPlacement(config));
+		}
+		return new CallCredentials(resolveAuthorizationHeader(config), null, null);
+	}
+
+	/**
+	 * Sets the address of a call and its credentials: the {@code Authorization} header,
+	 * or the key in each place the card wants it, a query parameter added to the address
+	 * and the cookies in one {@code Cookie} header.
+	 */
+	private void applyCredentials(HttpRequest.Builder builder, String url, CallCredentials credentials) {
+		if (credentials.key() == null) {
+			builder.uri(URI.create(url));
+			applyAuth(builder, credentials.authorization());
+			return;
+		}
+		String target = url;
+		List<String> cookies = new ArrayList<>();
+		for (KeyPlace place : credentials.placement().places()) {
+			switch (place.location()) {
+			case BEARER -> builder.header("Authorization", "Bearer " + credentials.key());
+			case HEADER -> builder.header(place.name(), credentials.key());
+			case QUERY -> target = withQueryParameter(target, place.name(), credentials.key());
+			case COOKIE -> cookies.add(place.name() + "=" + credentials.key());
+			}
+		}
+		if (!cookies.isEmpty()) {
+			builder.header("Cookie", String.join("; ", cookies));
+		}
+		builder.uri(URI.create(target));
+	}
+
+	/** The address with one more query parameter, before its fragment if it has one. */
+	static String withQueryParameter(String url, String name, String value) {
+		String base = url;
+		String fragment = "";
+		int hash = base.indexOf('#');
+		if (hash >= 0) {
+			fragment = base.substring(hash);
+			base = base.substring(0, hash);
+		}
+		String separator = base.indexOf('?') < 0 ? "?" : (base.endsWith("?") || base.endsWith("&") ? "" : "&");
+		return base + separator + encodeQueryPart(name) + "=" + encodeQueryPart(value) + fragment;
+	}
+
+	private static String encodeQueryPart(String value) {
+		return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
 	}
 
 	/**
@@ -323,15 +792,9 @@ public class A2AClientConnector {
 			return "Bearer " + resolveClientCredentialsToken(config);
 		case OAUTH2_AUTHORIZATION_CODE_PER_USER:
 		case USER_TOKEN_RELAY:
-			// Per-user delegation: relay the stored authorized-client token when a
-			// secretCode is configured; otherwise fall back to token exchange and relay
-			// the caller's own live identity.
-			if (isBlank(config.getSecretCode())) {
-				return "Bearer " + exchangeCurrentUserToken();
-			}
-			return "Bearer " + resolveStoredOauthAccessToken(config, authMode);
 		case TOKEN_EXCHANGE:
-			// Always relay the caller's live identity.
+			// Per-user modes: always the caller's own identity, never a stored token,
+			// which would make every caller act as the person it belongs to.
 			return "Bearer " + exchangeCurrentUserToken();
 		default:
 			throw new UnsupportedOperationException("Unsupported A2A auth mode: " + authMode);
@@ -359,18 +822,6 @@ public class A2AClientConnector {
 				+ " cannot be used as an API key / bearer token");
 	}
 
-	private String resolveStoredOauthAccessToken(A2ARemoteAgentConfig config, A2AAuthMode authMode) throws Exception {
-		if (isBlank(config.getSecretCode())) {
-			throw new IllegalStateException("authMode " + authMode
-					+ " requires a secretCode pointing to a stored OAuth2 authorized-client token");
-		}
-		AbstractGeboSecretContent content = secretsAccessService.getSecretContentById(config.getSecretCode());
-		if (content instanceof GeboOauth2TokenSecretContent oauthToken && oauthToken.getAccessToken() != null) {
-			return oauthToken.getAccessToken().getTokenValue();
-		}
-		throw new IllegalStateException("authMode " + authMode + " requires secretCode '" + config.getSecretCode()
-				+ "' to reference an OAuth2 authorized-client token (GeboOauth2TokenSecretContent) with an access token");
-	}
 
 	private String resolveClientCredentialsToken(A2ARemoteAgentConfig config) throws Exception {
 		if (isBlank(config.getOauth2AuthenticatorCode())) {

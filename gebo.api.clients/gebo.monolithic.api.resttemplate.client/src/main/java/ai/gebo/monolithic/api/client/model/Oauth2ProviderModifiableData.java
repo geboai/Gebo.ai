@@ -26,7 +26,7 @@ import java.util.List;
  * Oauth2ProviderModifiableData
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-08T10:33:08.754105800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-30T13:46:21.203988786+01:00[Europe/Rome]")
 
 public class Oauth2ProviderModifiableData {
   @JsonProperty("code")
@@ -199,6 +199,46 @@ public class Oauth2ProviderModifiableData {
 
   @JsonProperty("readOnly")
   private Boolean readOnly = null;
+
+  /**
+   * Gets or Sets userMatching
+   */
+  public enum UserMatchingEnum {
+    EMAIL("EMAIL"),
+    LOGIN_NAME("LOGIN_NAME");
+
+    private String value;
+
+    UserMatchingEnum(String value) {
+      this.value = value;
+    }
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+    @JsonCreator
+    public static UserMatchingEnum fromValue(String input) {
+      for (UserMatchingEnum b : UserMatchingEnum.values()) {
+        if (b.value.equals(input)) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+  }  @JsonProperty("userMatching")
+  private UserMatchingEnum userMatching = null;
+
+  @JsonProperty("userCount")
+  private Long userCount = null;
+
+  @JsonProperty("usedBy")
+  private List<String> usedBy = null;
 
   public Oauth2ProviderModifiableData code(String code) {
     this.code = code;
@@ -388,6 +428,68 @@ public class Oauth2ProviderModifiableData {
     this.readOnly = readOnly;
   }
 
+  public Oauth2ProviderModifiableData userMatching(UserMatchingEnum userMatching) {
+    this.userMatching = userMatching;
+    return this;
+  }
+
+   /**
+   * Get userMatching
+   * @return userMatching
+  **/
+  @Schema(description = "")
+  public UserMatchingEnum getUserMatching() {
+    return userMatching;
+  }
+
+  public void setUserMatching(UserMatchingEnum userMatching) {
+    this.userMatching = userMatching;
+  }
+
+  public Oauth2ProviderModifiableData userCount(Long userCount) {
+    this.userCount = userCount;
+    return this;
+  }
+
+   /**
+   * Get userCount
+   * @return userCount
+  **/
+  @Schema(description = "")
+  public Long getUserCount() {
+    return userCount;
+  }
+
+  public void setUserCount(Long userCount) {
+    this.userCount = userCount;
+  }
+
+  public Oauth2ProviderModifiableData usedBy(List<String> usedBy) {
+    this.usedBy = usedBy;
+    return this;
+  }
+
+  public Oauth2ProviderModifiableData addUsedByItem(String usedByItem) {
+    if (this.usedBy == null) {
+      this.usedBy = new ArrayList<>();
+    }
+    this.usedBy.add(usedByItem);
+    return this;
+  }
+
+   /**
+   * Get usedBy
+   * @return usedBy
+  **/
+  @Schema(description = "")
+  public List<String> getUsedBy() {
+    return usedBy;
+  }
+
+  public void setUsedBy(List<String> usedBy) {
+    this.usedBy = usedBy;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -407,12 +509,15 @@ public class Oauth2ProviderModifiableData {
         Objects.equals(this.configurationType, oauth2ProviderModifiableData.configurationType) &&
         Objects.equals(this.description, oauth2ProviderModifiableData.description) &&
         Objects.equals(this.resourceServerAudiences, oauth2ProviderModifiableData.resourceServerAudiences) &&
-        Objects.equals(this.readOnly, oauth2ProviderModifiableData.readOnly);
+        Objects.equals(this.readOnly, oauth2ProviderModifiableData.readOnly) &&
+        Objects.equals(this.userMatching, oauth2ProviderModifiableData.userMatching) &&
+        Objects.equals(this.userCount, oauth2ProviderModifiableData.userCount) &&
+        Objects.equals(this.usedBy, oauth2ProviderModifiableData.usedBy);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, authProvider, providerConfiguration, oauth2ClientContent, authClientMethod, authGrantType, configurationType, description, resourceServerAudiences, readOnly);
+    return Objects.hash(code, authProvider, providerConfiguration, oauth2ClientContent, authClientMethod, authGrantType, configurationType, description, resourceServerAudiences, readOnly, userMatching, userCount, usedBy);
   }
 
 
@@ -431,6 +536,9 @@ public class Oauth2ProviderModifiableData {
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    resourceServerAudiences: ").append(toIndentedString(resourceServerAudiences)).append("\n");
     sb.append("    readOnly: ").append(toIndentedString(readOnly)).append("\n");
+    sb.append("    userMatching: ").append(toIndentedString(userMatching)).append("\n");
+    sb.append("    userCount: ").append(toIndentedString(userCount)).append("\n");
+    sb.append("    usedBy: ").append(toIndentedString(usedBy)).append("\n");
     sb.append("}");
     return sb.toString();
   }

@@ -22,35 +22,17 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * SortObject
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:19:24.171841609+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:48.033728654+01:00[Europe/Rome]")
 
 public class SortObject {
-  @JsonProperty("sorted")
-  private Boolean sorted = null;
-
   @JsonProperty("empty")
   private Boolean empty = null;
 
+  @JsonProperty("sorted")
+  private Boolean sorted = null;
+
   @JsonProperty("unsorted")
   private Boolean unsorted = null;
-
-  public SortObject sorted(Boolean sorted) {
-    this.sorted = sorted;
-    return this;
-  }
-
-   /**
-   * Get sorted
-   * @return sorted
-  **/
-  @Schema(description = "")
-  public Boolean isSorted() {
-    return sorted;
-  }
-
-  public void setSorted(Boolean sorted) {
-    this.sorted = sorted;
-  }
 
   public SortObject empty(Boolean empty) {
     this.empty = empty;
@@ -68,6 +50,24 @@ public class SortObject {
 
   public void setEmpty(Boolean empty) {
     this.empty = empty;
+  }
+
+  public SortObject sorted(Boolean sorted) {
+    this.sorted = sorted;
+    return this;
+  }
+
+   /**
+   * Get sorted
+   * @return sorted
+  **/
+  @Schema(description = "")
+  public Boolean isSorted() {
+    return sorted;
+  }
+
+  public void setSorted(Boolean sorted) {
+    this.sorted = sorted;
   }
 
   public SortObject unsorted(Boolean unsorted) {
@@ -98,14 +98,14 @@ public class SortObject {
       return false;
     }
     SortObject sortObject = (SortObject) o;
-    return Objects.equals(this.sorted, sortObject.sorted) &&
-        Objects.equals(this.empty, sortObject.empty) &&
+    return Objects.equals(this.empty, sortObject.empty) &&
+        Objects.equals(this.sorted, sortObject.sorted) &&
         Objects.equals(this.unsorted, sortObject.unsorted);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(sorted, empty, unsorted);
+    return Objects.hash(empty, sorted, unsorted);
   }
 
 
@@ -114,8 +114,8 @@ public class SortObject {
     StringBuilder sb = new StringBuilder();
     sb.append("class SortObject {\n");
     
-    sb.append("    sorted: ").append(toIndentedString(sorted)).append("\n");
     sb.append("    empty: ").append(toIndentedString(empty)).append("\n");
+    sb.append("    sorted: ").append(toIndentedString(sorted)).append("\n");
     sb.append("    unsorted: ").append(toIndentedString(unsorted)).append("\n");
     sb.append("}");
     return sb.toString();

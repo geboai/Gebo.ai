@@ -87,6 +87,23 @@ for how this plugs into the bundled Grafana/Prometheus/Tempo stack.)*
 | `management.opentelemetry.tracing.export.otlp.endpoint` | URL | unset (env: `MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT`) | Where OTLP traces are exported, e.g. `http://otel-collector:4318/v1/traces` — the bundled `otel-collector` of the observability overlay. Unset, no span exporter is created, so an installation without a collector logs no export failures. Spring Boot 4 no longer reads the old `management.otlp.tracing.endpoint` / `MANAGEMENT_OTLP_TRACING_ENDPOINT`. |
 | `management.server.port` | port | unset (env: `MANAGEMENT_SERVER_PORT`) | Moves the actuator to a separate management port, where `/actuator/health` and `/actuator/prometheus` answer **anonymously**, for Prometheus and health probes. Never publish this port: the observability overlay sets `12998` and keeps it on the internal network. Unset (or equal to `server.port`), every actuator call needs an authenticated user, as before. Every other actuator endpoint (`metrics` included) always needs one. |
 
+**Outgoing calls.** Gebo.ai observes the HTTP calls it makes, under the same settings as the
+incoming requests:
+- **Which calls:** the content integrations (Confluence, SharePoint, Jira, WebDAV), the web
+  search providers, the LLM providers and rankers, the OAuth2 token requests and the model
+  lookups.
+- **Traces:** each call is a client span inside the request or job that made it, and it sends
+  the trace on to the server called (the W3C `traceparent` header).
+- **Metrics:** each call is measured as `http_client_requests_seconds`, by method, status, host
+  (`client_name`) and `uri`. The `uri` is the path template, such as `/v1/chat/completions` or
+  `/rest/api/content/{id}`; a URL written out in full is measured as `none`, so ids never
+  multiply the series. The providers called through the OpenAI SDK (OpenAI itself and the
+  OpenAI-compatible ones, such as regolo.ai) are measured by Spring AI's own client as
+  `okhttp_requests_seconds`, by target host, method and status, with the same spans and trace
+  header.
+- **What is recorded:** URLs are recorded without their query string or user info, since some
+  providers take their API key in the query.
+
 ## 6. Security — authentication, tokens, CORS, SSO
 
 Bound by `GeboSecurityConfig` (`ai.gebo.security`) except `cors.allowedOrigins`, which is a
@@ -95,7 +112,7 @@ separate, **required** `@Value` binding (`WebMvcConfig`) — the app fails to st
 | Property | Type | Shipped default | Description |
 |---|---|---|---|
 | `ai.gebo.security.auth.tokenSecret` | String | 🔒 shipped with a placeholder value | HMAC secret signing local JWTs. **Must be changed** to a unique high-entropy value before production. |
-| `ai.gebo.security.auth.tokenExpirationMsec` | long (ms) | `1800000` (30 min) | User session JWT lifetime. |
+| `ai.gebo.security.auth.tokenExpirationMsec` | long (ms) | `1800000` (30 min) | User session JWT lifetime. An open browser asks for a renewal every minute and gets a new token only when the current one expires within 10 minutes; a lifetime of 10 minutes or less is therefore renewed at every request. |
 | `ai.gebo.security.cors.allowedOrigins` | String\[] (comma-separated) | `http://localhost:12999,http://localhost:4200` | Allowed CORS origins for the Angular front end / any external client. **Required** — startup fails if unset. |
 | `ai.gebo.security.systemUser.username` | String | `heimdall@bifrost.gebo.ai` *(baked-in only)* | Identity used for background/no-user-thread calls (scheduler jobs, LLM client init, MCP reconnects). |
 | `ai.gebo.security.systemUser.roles` | List\<String> | `[SYSTEM, ADMIN]` *(baked-in only)* | Roles granted to the system identity. |
@@ -122,6 +139,7 @@ it can be pre-seeded here.
 | `client.scopes` | List\<String> | Requested OAuth2 scopes. |
 | `client.customAttributes` | Map\<String,String> | Provider-specific extras (e.g. `tenantId` for Entra multi-tenant — there is **no** dedicated `tenantId` field, it goes here). |
 | `configurationType` | enum (`Oauth2ConfigurationType`) | `AUTHENTICATION` \| `INTEGRATION`. ⚠️ Note the **singular** field name — see §22. |
+| `userMatching` | enum (`Oauth2UserMatching`) | `EMAIL` \| `LOGIN_NAME`. For a login configuration (`AUTHENTICATION`): how a person who signs in at the provider is matched to a Gebo.ai user. `EMAIL`, the default when empty: the provider's e-mail, lower-cased, is the Gebo.ai username. `LOGIN_NAME`: the username is the provider's login name (`preferred_username`; `cognito:username` for Cognito); not available for Google and AWS IAM Identity Center. Set it before the configuration has users: the application refuses the change from the administration screens while users reference the configuration, but cannot refuse an edit of this file. A configuration with no `configurationType` signs nobody in. |
 | `clientAuthMethod` | enum | Token-endpoint auth method. |
 | `authGrantType` | enum | Defaults to `AUTHORIZATION_CODE`. |
 | `providerConfig.*` | object | Only used when `provider: oauth2_generic` — `authorizationUri`, `tokenUri`, `userInfoUri`, `introspectionUri`, `issuerUri`, `jwkSetUri`, `userNameAttribute`. |
@@ -240,6 +258,125 @@ xAI/Grok, NVIDIA, Groq, Regolo.ai and OpenRouter.ai have **no individual `*Enabl
 registered generically as OpenAI-API-compatible endpoints (`GenericOpenAICompatibleProvidersConfig`,
 sourced from a bundled provider catalog), and any further OpenAI-compatible server is added the same
 way through the admin UI, not `application.yml`.
+
+**Decision models.** Besides chat, embedding, ranker, image, text to speech and transcription
+models, a provider can serve *decision models* (Spring AI 2.1 `DecisionModel`): small, fast models
+that write no text and answer yes/no, multiple-choice and score questions about an input, with a
+probability for each answer. Gebo uses the default one to judge whether a ranked knowledge base
+fragment is useful to the question (see the irrelevance filter in §18). Four providers offer them,
+all configured from Setup › LLMs › "New decision model", not from `application.yml`:
+
+- **OpenAI** (`decision-OpenAI`), on OpenAI's Decisions API; Spring AI's default model is
+  `gpt-6-luna`.
+- **Ollama** (`decision-ollama`), on the server's System One endpoint (`/v1/systemone`, Ollama
+  0.40.4 or later). The model list shows only the models whose capabilities include `decision`,
+  for instance `d1-omni:600m` or `d1-omni:2b`.
+- **Any server exposing an OpenAI style Decisions API** (`decision-generic-openai`), declared in the
+  bundled provider catalog under `ai.gebo.llms.generic.config.decisionModelProviders` (each entry:
+  `code`, `providerId`, `description`, `baseUrl`, `optionalAuthentication`, `modelsListProvider`,
+  `defaultModel`); the url typed in the model's editor wins over the entry's `baseUrl`.
+- **Jinfer** (`decision-jinfer`), a decision model Gebo.ai runs itself (Liquid AI `d1`), see §8.1.
+
+Saving a decision model asks it one short question, so a wrong key, url or model name is reported
+when the model is saved. Its calls are accounted in the LLM usage views as model type `DECISION`,
+and it appears in the data flow register beside the pipelines and networks that use it.
+
+### 8.1 Models Gebo.ai runs itself — jinfer (`ai.gebo.jinfer`)
+
+**Experts configuration only.** Through [jinfer](https://docs.spring.io/spring-ai/reference/api/chat/jinfer-chat.html)
+(the pure-Java inference engine Spring AI 2.1 integrates) Gebo.ai runs GGUF models inside its own
+JVM, on the CPU, with no external server: chat (`chat-jinfer`), embedding (`embedding-jinfer`),
+reranking (`ranker-jinfer`), decision (`decision-jinfer`), text to speech (`tts-jinfer`) and speech
+recognition (`transcript-jinfer`). They are configured only from the model editors (Admin › LLMs
+configurations, provider "Jinfer"): the guided LLMs setup does not offer them, being for advanced
+users. Not from `application.yml` either: this section only sets how many requests they serve at
+once and whether the node may download.
+
+Requirements of the node running them:
+
+- **Java 25**, started with `--add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED`,
+  as jinfer's documentation requires (the shipped images, `run.bat`, `run-prod.bat`, the compose
+  files and the Helm values already pass them). The model editors show whether the node is ready.
+- **Memory**: the weights are mapped into the JVM process (a 1.2B model at Q8_0 is about 1.2 GB, an
+  8B one about 9 GB), plus the context of each pipeline (below). Size the container or host for it.
+- **ffmpeg on the PATH** for speech recognition of the recordings browsers make (webm); WAV, AIFF
+  and AU are decoded by the JVM. Pictures sent to a chat model with a media companion are decoded
+  by the JVM for PNG, JPEG, GIF and BMP, by ffmpeg for the others (WebP).
+- **espeak-ng on the PATH** for Kokoro speech models, which refuse to load without it (their
+  phonemizer). Inflect needs it only without its lexicon, which is downloaded with the model.
+
+The shipped images (`geboai/platform:3.1` and every image built on it, and the all-in-one
+`geboai/easyinstall.gebo.ai`, amd64 and arm64) carry both ffmpeg and espeak-ng; a node run outside them installs them itself (`apt install ffmpeg
+espeak-ng`, `brew install ffmpeg espeak-ng`, on Windows the ffmpeg and eSpeak NG installers, with
+their folders on the PATH).
+
+A model's files are downloaded from Hugging Face (or ModelScope) in the background, from the model
+editors, always into the **models area `GEBO_WORK_DIRECTORY/jinfer/models`**, one folder per kind
+of model: `chat-models`, `embedding-models`, `ranker-models`, `decision-models`,
+`text-to-speech-models` and `transcript-models`. The area is not a setting: it lives in the work
+directory, which the deployments keep persistent (the `gebo-work` volume), so the downloads survive
+a restart or an image update. A model is looked for only in the folder of its kind: the same file
+used by two kinds is downloaded in both, and a copy jinfer would find in the machine's shared
+Hugging Face cache (`~/.cache/huggingface`) is not used: it is downloaded again into the area.
+
+Besides the models of the bundled catalog, an editor downloads from a repository chosen in the
+**Choose a model on Hugging Face** window: a table of the Hugging Face repositories jinfer runs as the
+editor's kind, the most downloaded of the last 30 days first, 30 per page, with their architecture,
+parameters, context length, declared task, downloads, likes, last change, licence and access (open,
+gated, private). Hugging Face cannot be searched by GGUF architecture, so the node runs one search
+of the GGUF repositories per task of the kind (text generation and image-text-to-text for chat,
+feature extraction and sentence similarity for embedding, text ranking, text to speech, automatic
+speech recognition) and one per architecture a jinfer port loads as the kind, and keeps a
+repository only when the architecture of its GGUF header is one of the kind's. A repository that
+declares another task is left out; one that declares no task at all is listed, marked **Kind not
+declared**: its architecture fits, but it may be another kind of model (the check after the
+download, below, moves it). A name typed in the window searches Hugging Face again. Hugging Face has
+no task for decision models: the decision editor offers its catalog models only. The last row of
+the window takes an exact repository (`owner/name`, optionally `@revision`) the search does not
+show, such as a private one. Each search is kept by the node for one hour, so paging and reopening
+an editor do not ask Hugging Face again. When Hugging Face cannot be reached (or the node runs
+`offline`), the window says so and the catalog models and the files already downloaded remain
+available in the models folder.
+
+A model editor downloads into the folder of its own kind. Once downloaded, the node reads the
+model's GGUF header, the way jinfer does when loading it: when the header proves the model is of
+another kind (a chat model downloaded from the embedding editor, say), the model and its companions
+are moved to the folder of that kind, and the editor shows where it went. A header that proves no
+kind (a companion file, a header leaving several kinds open) leaves the files where they were asked.
+
+The **companion files** a model loads with its weights are not chosen by hand. jinfer declares, for
+each architecture it runs, the companions its port loads and the word their file names carry: a
+multimodal projector (`mmproj`, letting a model read pictures, sound or video), a speculation head
+(`mtp`, faster answers), the pronunciation lexicon and the voices of a speech model. When a model
+is downloaded, the node lists its repository on the hub and downloads those files with it: of
+several variants of one file (`mmproj-F16`, `mmproj-Q8_0`...) the one of the model's quantization,
+else F16, BF16, Q8_0 or F32; every voice. When the model starts they are found next to it in its
+repository folder. The editors show them under **Loaded with**; the only choice left is the voice
+of a speech model, among the voices of its repository (the first by name when none is chosen). A
+companion the catalog names for its model is used as named.
+
+No Hugging Face account is needed for public repositories. Each editor can choose an optional
+Hugging Face access token (a TOKEN secret of the `huggingface` context; a secret of another context
+is refused, so a key kept for another provider is never sent to Hugging Face): it is needed only to search for private repositories, to list
+and download gated or private repositories (their licence accepted on Hugging Face first), and it
+raises the hub's download rate limits. The token goes to Hugging Face only, never to the storage the
+hub redirects downloads to. The startup downloads of a saved configuration use its token.
+
+A model configuration is **saved only once its files are in the folder of its kind** on the node
+saving it. At startup each node downloads the files of the saved configurations it lacks, and
+starts each configuration when its download completes. In a deployment of several nodes or
+microservices that include the LLM modules, every node has its own work directory and downloads
+its own copy, and **every node loading a model holds its own copy of the weights in memory**.
+
+| Property | Type | Shipped default | Description |
+|---|---|---|---|
+| `ai.gebo.jinfer.parallelism` | int ≥ 1 | `5` (also the default in code) | How many requests one model serves at the same time on this node. A jinfer chat, embedding, ranking or decision pipeline runs one request at a time, so such a model builds up to this many pipelines over the same loaded weights — a new one only when every pipeline already built is busy — and further requests wait in order for a free one. Each pipeline has its own context: a chat pipeline holds a KV cache sized by the configuration's context capacity. Speech and speech recognition models serve concurrent requests in one instance and take up to this many at once. One request already uses every core through jinfer's worker pool: more pipelines let several users interleave, they do not make the CPU faster. |
+| `ai.gebo.jinfer.offline` | boolean | `false` | Serves only the files already in the models area and never contacts a hub. |
+
+jinfer's own settings apply as well, as JVM system properties or environment variables:
+`-Djinfer.threads` (worker threads; default the physical cores), `HF_TOKEN` (a node-wide Hugging
+Face token, used when an editor chose none), `HF_ENDPOINT` (a Hugging Face mirror),
+`JINFER_DOWNLOAD_THREADS`.
 
 How much knowledge base content a model call may take (`KnowledgeBaseSearchBudgetConfig`):
 
@@ -630,6 +767,17 @@ large-scale ingestion tuning.
 | `ai.gebo.agents.standard.deep-search-tools.coverage.min-documents-found` | int | `3` | Documents used or left unread by the analysis before `min-documents-used` applies. |
 | `ai.gebo.agents.standard.deep-search-tools.coverage.barely-read-fragments` | int | `2` | Knowledge base only (its documents can be read whole): a source read in at most this many fragments of a longer document is read in part, and named for a full read. |
 | `ai.gebo.agents.standard.deep-search-tools.coverage.barely-read-share` | double | `0.5` | Knowledge base only: the coverage is thin when more than this share of the sources were read in part (a value outside 0..1 means the default). |
+| `ai.gebo.ragsearch.config.default-top-k` | int | `15` | Fragments a knowledge base search keeps by default. With a ranker model configured, twice as many are retrieved and the ranker keeps the best `default-top-k`. |
+| `ai.gebo.ragsearch.config.default-similarity-threshold` | double 0..1 | `0.57` *(built-in `0.50`)* | Minimum cosine similarity of a fragment retrieved by the semantic search. The value suits the shipped embedding models; an embedding model scoring lower similarities (some small local ones) retrieves more with a lower value. |
+| `ai.gebo.ragsearch.config.hybrid-search-enabled` | boolean | `true` | Runs the lexical (full text) search beside the semantic one, the two sharing the requested fragments, so questions carrying rare literal terms (exact phrases, proper nouns, codes) find them. Set to `false` for the semantic search alone, the lexical one completing it only when it under delivers. |
+| `ai.gebo.ragsearch.config.hybrid-full-text-share` | double 0..1 | `0.5` | Share of the requested fragments given to the lexical search when the hybrid search is on; lower it to favour semantic recall, raise it to favour literal matches. |
+| `ai.gebo.ragsearch.config.ranker-irrelevance-filter-enabled` | boolean | `true` | Second relevance stage after the ranker model: the ranked fragments useless for the question are dropped before they reach the answering model. The best ranked fragment is always kept. Set to `false` to pass the ranker's output as it is. |
+| `ai.gebo.ragsearch.config.ranker-irrelevance-filter-uses-decision-model` | boolean | `true` | The filter judges each fragment with the default decision model when one is configured (one yes/no question per fragment, kept when the yes probability is at least 0.5), else with the internal services chat model and its prompt. Set to `false` to keep judging with the chat model. |
+| `ai.gebo.ragsearch.config.ranker-irrelevance-filter-min-documents` | int | `5` | The filter runs on at least this many ranked fragments; on fewer the extra model calls are not worth their latency. |
+| `ai.gebo.ragsearch.config.ranker-irrelevance-filter-protected-top-fragments` | int | `2` | The best ranked fragments the filter never judges, so a model's verdict cannot drop the ranker's strongest picks. `0` lets it judge the whole list. |
+| `ai.gebo.ragsearch.config.ranker-irrelevance-filter-context-fraction` | double 0..1 | `0.5` | Chat model judging only: share of its context window filled by one batch of fragments. |
+| `ai.gebo.ragsearch.config.ranker-irrelevance-filter-max-fragments-per-batch` | int | `15` | Chat model judging only: most fragments in one batch, on top of the context budget, so the model judges them one by one. |
+| `ai.gebo.ragsearch.config.ranker-irrelevance-filter-warn-rate` | double 0..1 | `0.6` | Share of discarded fragments above which the filter logs a WARN naming the question: a sustained high rate means the searches are off target for the questions asked. |
 | `ai.gebo.chatpipes.defaultPipelineStepIsChatAgent` | boolean | `true` | **Currently has no effect** - the value is read and never used. The behaviour it describes (agentic flow vs. the LLM routing/decision step) is governed by `ai.gebo.agents.standard.enabled` instead. See [`CHAT-PIPELINE-ROUTING-ARCHITECTURE.md`](./CHAT-PIPELINE-ROUTING-ARCHITECTURE.md) §8. |
 
 ## 19. Web search tool (Google Custom Search)

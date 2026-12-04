@@ -9,6 +9,14 @@
 
 package ai.gebo.llms.abstraction.layer.services;
 
+import ai.gebo.llms.abstraction.layer.services.toolcalling.GToolShownFiles;
+import ai.gebo.architecture.ai.files.IGToolShownFiles;
+import ai.gebo.llms.abstraction.layer.model.GModelInputModality;
+import ai.gebo.llms.abstraction.layer.model.GModelCarriedMediaTypes;
+import ai.gebo.llms.abstraction.layer.model.GModelMediaGuard;
+import ai.gebo.llms.abstraction.layer.model.IChatRequestMedia;
+import org.springframework.util.MimeTypeUtils;
+import org.springframework.ai.content.Media;
 import ai.gebo.llms.abstraction.layer.model.GModelPricingConditions;
 
 import java.io.IOException;
@@ -53,6 +61,7 @@ import ai.gebo.architecture.ai.service.IGDocumentContentRenderer;
 import ai.gebo.architecture.ai.service.IGDocumentContentRendererProvider;
 import ai.gebo.architecture.ai.service.IGToolCallbackSourceRepositoryPattern;
 import ai.gebo.architecture.ai.service.ToolsTokenBudget;
+import ai.gebo.llms.abstraction.layer.services.impl.RefusedFilesNotifier;
 import ai.gebo.llms.abstraction.layer.services.toolcalling.GeboToolCalling;
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
@@ -170,6 +179,17 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 	public IGPromptContextProviders getPromptContextProviders() {
 		return promptContextProviders;
 	}
+
+	/**
+	 * Tells the person asking and the administrators of the files a provider refused
+	 * (see {@link RefusedFilesRetryingChatModel}); attached by the runtime DAO, null
+	 * telling nobody.
+	 */
+	protected volatile RefusedFilesNotifier refusedFilesNotifier = null;
+
+	public void setRefusedFilesNotifier(RefusedFilesNotifier refusedFilesNotifier) {
+		this.refusedFilesNotifier = refusedFilesNotifier;
+	}
 	/**
 	 * The parameter rules of the model the configuration names, resolved each time it is
 	 * initialized; null when none covers it.
@@ -272,13 +292,28 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 		this.config = config;
 		final ModelConfig requestConfig = requestConfig(config);
 		this.model = configureModel(requestConfig, type);
-		Builder builder = ChatClient.builder(configureModel(requestConfig, type));
+		// a file the provider refuses does not sink the answer: the call is made again without
+		// the files (RefusedFilesRetryingChatModel), and the person asking and the
+		// administrators are told
+		Builder builder = ChatClient.builder(
+				RefusedFilesRetryingChatModel.wrap(configureModel(requestConfig, type), this::tellFilesLeftOut));
 		// Priced through this model's getPricingConditions(), read when each call ends; a
 		// call's answer read from its answer generation, not from a reasoning one; the
 		// reasoning of every model round apart from the answer, every provider alike.
 		this.chatClient = builder.defaultAdvisors(usageAdvisorFactory.create(config, this::getPricingConditions,
 				this::getProviderId), new AnswerFirstGenerations.Advisor(this::isReasoningGeneration),
-				thinkingNormalization()).build();
+				thinkingNormalization(),
+				// every round of a streamed call's tool calling loop runs with the identity of
+				// who asks (StreamedCallIdentity)
+				new StreamedCallIdentity.Carrier(), new StreamedCallIdentity.Restorer()).build();
+	}
+
+	/** Tells of the files a request to this model was made again without, where somebody is to be told. */
+	private void tellFilesLeftOut(List<Media> files, Throwable refusal, String asking) {
+		final RefusedFilesNotifier notifier = refusedFilesNotifier;
+		if (notifier != null && config != null) {
+			notifier.filesLeftOut(config.getCode(), config.getDescription(), getProviderId(), files, refusal, asking);
+		}
 	}
 
 	/**
@@ -374,43 +409,76 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 
 	/**
 	 * The reasoning effort a request sends for a thinking option, as the OpenAI compatible
-	 * APIs spell it ({@code reasoning_effort}): {@code none} for no thinking, low, medium
-	 * and high as asked, each only when the model's parameter rules list it; null to send
-	 * none and leave the provider default. Without rules knowing the model's efforts, low,
-	 * medium and high are sent as asked and no thinking sends nothing, the value that
-	 * turns the reasoning off differing per backend.
+	 * APIs spell it ({@code reasoning_effort}), see
+	 * {@link #reasoningEffortFor(ChatModelThinkingOption, ModelParameterRules)}.
 	 */
 	protected String reasoningEffortFor(ChatModelThinkingOption option) {
-		if (option == null)
+		final String effort = reasoningEffortFor(option, parameterRules);
+		if (LOGGER.isDebugEnabled() && option != null && option != ChatModelThinkingOption.AUTO) {
+			LOGGER.debug("Chat model code=" + getCode() + " thinking " + option + " sent as effort " + effort
+					+ " (efforts " + (parameterRules != null ? parameterRules.getReasoningEfforts() : null) + ")");
+		}
+		return effort;
+	}
+
+	/**
+	 * The reasoning effort a request sends for a thinking option, as the OpenAI compatible
+	 * APIs spell it ({@code reasoning_effort}); null to send none and leave the provider
+	 * default. Automatic sends none.
+	 * <p>
+	 * Where the model's parameter rules list its efforts, the effort is one of them, the
+	 * nearest on {@link ModelParameterRules#EFFORT_SCALE}: no thinking is {@code none}
+	 * where listed, else the least reasoning listed; low and medium are the listed value
+	 * nearest to theirs, the nearest lower one on a tie, never {@code none} (asking some
+	 * thinking does not turn it off); high is the most reasoning listed, as the Anthropic
+	 * and DeepSeek integrations read it. An effort a model lists off the scale is never
+	 * chosen.
+	 * <p>
+	 * Without rules knowing the model's efforts, low, medium and high are sent as asked
+	 * and no thinking sends nothing, the value that turns the reasoning off differing per
+	 * backend.
+	 */
+	public static String reasoningEffortFor(ChatModelThinkingOption option, ModelParameterRules rules) {
+		if (option == null || option == ChatModelThinkingOption.AUTO)
 			return null;
-		final String effort;
+		final String asked = switch (option) {
+		case NO_THINKING -> ModelParameterRules.NO_REASONING_EFFORT;
+		case LOW_THINKING -> "low";
+		case MEDIUM_THINKING -> "medium";
+		case HIGH_THINKING -> "high";
+		default -> null;
+		};
+		if (asked == null)
+			return null;
+		if (rules == null || !rules.knowsEfforts())
+			return option == ChatModelThinkingOption.NO_THINKING ? null : asked;
+		final List<String> scale = ModelParameterRules.EFFORT_SCALE;
+		final List<String> listed = scale.stream().filter(rules::acceptsEffort).toList();
 		switch (option) {
 		case NO_THINKING:
-			effort = ModelParameterRules.NO_REASONING_EFFORT;
-			break;
-		case LOW_THINKING:
-			effort = "low";
-			break;
-		case MEDIUM_THINKING:
-			effort = "medium";
-			break;
-		case HIGH_THINKING:
-			effort = "high";
-			break;
-		default:
-			// AUTO: the provider default
-			return null;
+			return listed.isEmpty() ? null : listed.get(0);
+		case HIGH_THINKING: {
+			final List<String> reasoning = listed.stream()
+					.filter(e -> !ModelParameterRules.NO_REASONING_EFFORT.equals(e)).toList();
+			return reasoning.isEmpty() ? null : reasoning.get(reasoning.size() - 1);
 		}
-		if (parameterRules == null || !parameterRules.knowsEfforts())
-			return option == ChatModelThinkingOption.NO_THINKING ? null : effort;
-		if (parameterRules.acceptsEffort(effort))
-			return effort;
-		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Chat model code=" + getCode() + " thinking " + option + ": effort " + effort
-					+ " is not among the accepted " + parameterRules.getReasoningEfforts()
-					+ ", the provider default is left");
+		default: {
+			final int target = scale.indexOf(asked);
+			String nearest = null;
+			int distance = Integer.MAX_VALUE;
+			for (String effort : listed) {
+				if (ModelParameterRules.NO_REASONING_EFFORT.equals(effort))
+					continue;
+				final int d = Math.abs(scale.indexOf(effort) - target);
+				// listed from the least reasoning: a tie keeps the lower one
+				if (d < distance) {
+					distance = d;
+					nearest = effort;
+				}
+			}
+			return nearest;
 		}
-		return null;
+		}
 	}
 
 	/**
@@ -737,11 +805,12 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 
 	/**
 	 * How the provider's Spring AI model gives the reasoning apart from the answer. The
-	 * OpenAI reading by default (the reasoning_content of the OpenAI compatible APIs, as
-	 * Spring AI's OpenAI model keeps it): a provider keeping it otherwise gives its own.
+	 * reasoning parts of the assistant message by default, as every Spring AI model keeps
+	 * it since 2.1 (a model keeping it in the reasoning_content metadata, the way before
+	 * the parts, is read there): a provider keeping it otherwise gives its own.
 	 */
 	protected IGReasoningExtractor reasoningExtractor() {
-		return IGReasoningExtractor.OPENAI;
+		return IGReasoningExtractor.PARTS;
 	}
 
 	/** The advisor giving every model round's answer and reasoning the same shape. */
@@ -817,6 +886,10 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 			tools = withMandatoryTools(tools, toolCalling.getMandatoryTools(), runAs, toolCallListener,
 					toolsResultsClosing);
 		}
+		if (toolCalling != null) {
+			// what the controlling software puts around the tools (a person's confirmation)
+			tools = toolCalling.decorated(tools);
+		}
 		reqObject = reqObject.tools(tools);
 		// chat histroy in user, assistant format
 		reqObject = reqObject.messages(messages);
@@ -829,13 +902,24 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 		if (!tools.isEmpty()) {
 			toolContext = withToolsRoom(toolContext, messages, tools, LOGGER.isDebugEnabled() ? tokens : -1);
 		}
+		// the files the tools show to the model (a picture they extracted or received): only
+		// in the calls whose loop Gebo runs, for a model that takes files at all, and
+		// while the installation sends files of some kind it takes (GModelFilesDelivery)
+		GToolShownFiles shownFiles = null;
+		if (toolCalling != null && !tools.isEmpty()
+				&& !ai.gebo.llms.abstraction.layer.model.GModelFilesDelivery.delivered(getEffectiveInputMimeTypes())
+						.isEmpty()) {
+			shownFiles = new GToolShownFiles(this::acceptsMedia);
+			toolContext = toolContext != null ? new HashMap<>(toolContext) : new HashMap<>();
+			toolContext.put(IGToolShownFiles.TOOLS_CONTEXT_KEY, shownFiles);
+		}
 		if (toolContext != null) {
 			reqObject = reqObject.toolContext(toolContext);
 		}
 		if (toolCalling != null) {
 			// the call's own tool calling loop, in place of the one the chat client
 			// registers by default (see GeboToolCallingAdvisor)
-			reqObject = reqObject.advisors(toolCalling.advisor(observationRegistry));
+			reqObject = reqObject.advisors(toolCalling.advisor(observationRegistry, shownFiles));
 		}
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("End prepareCall(" + prompt.getPromptUse() + ", ...,...)");
@@ -1088,7 +1172,98 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 		allParams.put(IChatRequestContext.CONSOLIDATED_HISTORY_PROMPT_PARAM,
 				chatContext.getConsolidatedHistory() != null ? chatContext.getConsolidatedHistory() : "");
 		String content = promptTemplate.render(withUserLanguage(allParams, chatContext));
-		return new UserMessage(content);
+		List<Media> media = mediaToAttach(chatContext);
+		if (media.isEmpty()) {
+			return new UserMessage(content);
+		}
+		return UserMessage.builder().text(content).media(media).build();
+	}
+
+	/**
+	 * The files of the request that go to this model as they are: the ones its
+	 * configuration declares and its provider's integration carries
+	 * ({@link GModelMediaGuard}), of the kinds the installation sends to its models and
+	 * within their limits ({@link ai.gebo.llms.abstraction.layer.model.GModelFilesDelivery}),
+	 * as bytes. A file that stays out is logged with the
+	 * reason and never fails the call, and so does one that cannot be read.
+	 */
+	protected List<Media> mediaToAttach(IChatRequestContext chatContext) {
+		final List<IChatRequestMedia> candidates = chatContext != null ? chatContext.getMedia() : null;
+		if (candidates == null || candidates.isEmpty()) {
+			return List.of();
+		}
+		final List<GModelInputModality> declared = getInputModalities();
+		final GModelCarriedMediaTypes carried = getCarriedMediaTypes();
+		final List<Media> media = new ArrayList<>();
+		// the last word on what leaves: the kinds the installation sends to its models,
+		// each within its limits, whoever gathered the candidates
+		final ai.gebo.llms.abstraction.layer.model.GModelFilesDelivery.Admission admission = new ai.gebo.llms.abstraction.layer.model.GModelFilesDelivery.Admission();
+		for (IChatRequestMedia candidate : candidates) {
+			if (candidate == null) {
+				continue;
+			}
+			if (!ai.gebo.llms.abstraction.layer.model.GModelFilesDelivery.delivers(candidate.getMimeType())) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Chat model code=" + getCode() + " file " + candidate.getName() + " ("
+							+ candidate.getMimeType() + ") is not sent: files of its kind are not sent to the models");
+				}
+				continue;
+			}
+			final GModelMediaGuard.Outcome outcome = GModelMediaGuard.decide(declared, carried,
+					candidate.getMimeType());
+			if (outcome != GModelMediaGuard.Outcome.SENT) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Chat model code=" + getCode() + " file " + candidate.getName() + " ("
+							+ candidate.getMimeType() + ") is not sent: " + outcome);
+				}
+				continue;
+			}
+			try {
+				final byte[] bytes = candidate.readBytes();
+				if (bytes == null || bytes.length == 0) {
+					continue;
+				}
+				if (!admission.admit(candidate.getMimeType(), bytes.length)) {
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("Chat model code=" + getCode() + " file " + candidate.getName() + " ("
+								+ candidate.getMimeType() + ", " + bytes.length
+								+ " bytes) is not sent: beyond the limits of its kind");
+					}
+					continue;
+				}
+				media.add(Media.builder().mimeType(MimeTypeUtils.parseMimeType(sentMimeType(candidate.getMimeType())))
+						.data(bytes).name(mediaName(candidate.getName(), media.size())).build());
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Chat model code=" + getCode() + " file " + candidate.getName() + " ("
+							+ candidate.getMimeType() + ", " + bytes.length + " bytes) is sent to the model");
+				}
+			} catch (IOException | RuntimeException e) {
+				LOGGER.error("Chat model code=" + getCode() + " cannot read the file " + candidate.getName()
+						+ ", the request goes without it", e);
+			}
+		}
+		return media;
+	}
+
+	/**
+	 * The MIME type a file is sent with: its own without parameters, mp3 audio as
+	 * {@code audio/mp3} - Spring AI's OpenAI chat model declares an audio file MP3 only
+	 * when its type contains "mp3" and WAV otherwise, and {@code audio/mpeg} is the
+	 * registered name of mp3.
+	 */
+	static String sentMimeType(String mimeType) {
+		final String type = GModelCarriedMediaTypes.essence(mimeType);
+		return "audio/mpeg".equals(type) ? "audio/mp3" : type;
+	}
+
+	/**
+	 * A name for a file part: letters, digits, spaces, hyphens, parentheses and square
+	 * brackets only, as Bedrock's document names require; a position when nothing is left.
+	 */
+	static String mediaName(String name, int position) {
+		String cleaned = name != null ? name.replaceAll("[^A-Za-z0-9 \\-()\\[\\]]", "-").replaceAll("\\s+", " ").trim()
+				: "";
+		return cleaned.isEmpty() ? "file-" + (position + 1) : cleaned;
 	}
 
 	/**
@@ -1456,6 +1631,8 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 			if (handler instanceof GAbstractConfigurableChatModel clone) {
 				// the clone fills its prompts as this model does
 				clone.promptContextProviders = this.promptContextProviders;
+				// and tells of the files its provider refuses as this model does
+				clone.refusedFilesNotifier = this.refusedFilesNotifier;
 				clone.toolNames = configOptions.getToolsName() != null ? List.copyOf(configOptions.getToolsName())
 						: List.of();
 				if (configOptions.getAdditionalTools() != null) {

@@ -49,12 +49,12 @@ check_artifacts() {
 }
 
 build_platform() {
-  echo "=== Building geboai/platform:3.0 (local) ==="
+  echo "=== Building geboai/platform:3.1 (local) ==="
   docker buildx build \
     --network=host \
     --platform linux/amd64 \
     --load \
-    -t geboai/platform:3.0 \
+    -t geboai/platform:3.1 \
     "$REPO_ROOT/dockers/gebo.ai.platform"
 }
 

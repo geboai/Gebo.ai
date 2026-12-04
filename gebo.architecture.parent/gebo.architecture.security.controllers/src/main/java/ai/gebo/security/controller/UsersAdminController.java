@@ -71,7 +71,8 @@ public class UsersAdminController {
 		@NotNull
 		@Valid
 		public EditableUser user = null;
-		@NotNull
+		// not mandatory: a user that signs in at an OAuth2 provider or at LDAP has none.
+		// The users service refuses an empty one for a local user.
 		public String password = null;
 	}
 

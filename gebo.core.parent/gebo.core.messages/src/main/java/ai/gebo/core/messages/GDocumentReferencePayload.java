@@ -12,7 +12,10 @@
 
 package ai.gebo.core.messages;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
+import java.util.Objects;
 
 import lombok.Getter;
 import lombok.Setter;
@@ -38,11 +41,41 @@ public class GDocumentReferencePayload extends GAbstractContentMessageFragmentPa
     private Long lastIngestedFileSize = null;
 
     /**
+     * The ACL aliases the document had when it was last ingested, as its
+     * acknowledgement recorded them ({@link #normalizedAclAliases}); null when the
+     * acknowledgement recorded none (made before the ACL was recorded) or when the
+     * document never was ingested.
+     */
+    private List<Integer> lastIngestedAclAliases = null;
+
+    /**
+     * Whether a change of the document's ACL makes it ingested again, as a change of
+     * its content does: set by the content handler in ACL mode only, where the ACL on
+     * the chunks filters what each user retrieves. The chunks carry the ACL of their
+     * ingestion, so a document whose ACL changed while its content did not is
+     * ingested again for its chunks to carry the new one; an unknown last ingested
+     * ACL counts as changed.
+     */
+    private boolean aclChangeReingests = false;
+
+    /**
      * Default constructor for creating an instance of GDocumentReferencePayload.
      * Initializes a new instance without setting any initial properties or values.
      */
     public GDocumentReferencePayload() {
         // No specific initialization required for this constructor
+    }
+
+    /**
+     * An ACL as it is recorded and compared: distinct aliases, sorted, without nulls;
+     * an empty list for no ACL (never null, so that "no ACL" is told apart from
+     * "not recorded").
+     */
+    public static List<Integer> normalizedAclAliases(List<Integer> aclAliases) {
+        if (aclAliases == null) {
+            return new ArrayList<Integer>();
+        }
+        return new ArrayList<Integer>(aclAliases.stream().filter(Objects::nonNull).distinct().sorted().toList());
     }
 
 }

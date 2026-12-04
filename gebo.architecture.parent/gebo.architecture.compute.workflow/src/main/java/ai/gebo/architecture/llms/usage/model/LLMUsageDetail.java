@@ -4,7 +4,7 @@ import ai.gebo.core.messages.LLMCallOutcome;
 import java.util.UUID;
 
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.index.HashIndexed;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.data.mongodb.core.mapping.Field;
 
@@ -50,6 +50,13 @@ public class LLMUsageDetail {
 	private Double cost;
 	/** ISO 4217 currency of {@link #cost}. */
 	private String currencyCode;
+	/**
+	 * The part of {@link #cost} due to the input tokens; null when the call is not
+	 * priced per token, and on the records written before it existed.
+	 */
+	private Double inputCost;
+	/** The part of {@link #cost} due to the output tokens; null as {@link #inputCost}. */
+	private Double outputCost;
 	private long inputToken;
 	private long outputToken;
 	private long totalToken;
@@ -61,6 +68,6 @@ public class LLMUsageDetail {
 	 * key. Null in the records written before it existed.
 	 */
 	private String apiSecretCode;
-	@HashIndexed
+	@Indexed
 	private long timestamp = System.currentTimeMillis();
 }

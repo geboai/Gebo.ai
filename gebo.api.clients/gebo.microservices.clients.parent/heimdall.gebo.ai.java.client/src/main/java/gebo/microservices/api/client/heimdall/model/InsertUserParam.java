@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * InsertUserParam
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:18:52.907609785+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T19:58:45.518994758+01:00[Europe/Rome]")
 
 public class InsertUserParam {
   @JsonProperty("user")
@@ -59,7 +59,7 @@ public class InsertUserParam {
    * Get password
    * @return password
   **/
-  @Schema(required = true, description = "")
+  @Schema(description = "")
   public String getPassword() {
     return password;
   }

@@ -10,7 +10,9 @@
 package ai.gebo.searxngsearch.handler.impl;
 
 import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,8 +54,10 @@ public class SearxngSearchApi {
 	 * answering on a sloppy network does not hold the search forever.
 	 */
 	@Autowired
-	public SearxngSearchApi(SearchCallsConfig searchCalls) {
-		this(RestTemplateWrapperService.withTimeouts(searchCalls.httpConnectTimeout(), searchCalls.httpReadTimeout()));
+	public SearxngSearchApi(SearchCallsConfig searchCalls, RestTemplateWrapperService sharedClient) {
+		// the shared client's settings, its observation of the calls among them, with the
+		// search calls' timeouts
+		this(sharedClient.timingOut(searchCalls.httpConnectTimeout(), searchCalls.httpReadTimeout()));
 	}
 
 	SearxngSearchApi(RestTemplateWrapperService restTemplateService) {
@@ -62,8 +66,7 @@ public class SearxngSearchApi {
 
 	/** This API called with an HTTP client of its own whose timeouts are the call parameters'. */
 	SearxngSearchApi using(SearchCallParameters parameters) {
-		return new SearxngSearchApi(
-				RestTemplateWrapperService.withTimeouts(parameters.connectTimeout(), parameters.readTimeout()));
+		return new SearxngSearchApi(restTemplateService.timingOut(parameters.connectTimeout(), parameters.readTimeout()));
 	}
 
 	private static String searchEndpoint(String baseUrl) {
@@ -87,18 +90,25 @@ public class SearxngSearchApi {
 		if (baseUrl == null || baseUrl.isBlank()) {
 			throw new IllegalArgumentException("SearXNG base URL must be provided");
 		}
-		UriComponentsBuilder b = UriComponentsBuilder.fromUriString(searchEndpoint(baseUrl)).queryParam("q", query)
-				.queryParam("format", "json");
+		// The values are URI variables, encoded strictly: a '+' of the query ("C++") goes out
+		// as %2B, which a query string would otherwise read as a space. The URI is handed
+		// over as a URI, which the wrapper sends as it is: as a string it was encoded a
+		// second time, and a space went out as %2520.
+		Map<String, Object> values = new LinkedHashMap<>();
+		values.put("q", query);
+		values.put("format", "json");
 		if (StringUtils.hasText(categories)) {
-			b.queryParam("categories", categories);
+			values.put("categories", categories);
 		}
 		if (StringUtils.hasText(timeRange)) {
-			b.queryParam("time_range", timeRange);
+			values.put("time_range", timeRange);
 		}
 		if (StringUtils.hasText(language)) {
-			b.queryParam("language", language);
+			values.put("language", language);
 		}
-		URI uri = b.encode().build().toUri();
+		UriComponentsBuilder b = UriComponentsBuilder.fromUriString(searchEndpoint(baseUrl));
+		values.keySet().forEach(name -> b.queryParam(name, "{" + name + "}"));
+		URI uri = b.encode().buildAndExpand(values).toUri();
 
 		HttpHeaders headers = new HttpHeaders();
 		headers.setAccept(List.of(MediaType.APPLICATION_JSON));
@@ -106,8 +116,7 @@ public class SearxngSearchApi {
 			headers.setBearerAuth(apiKey);
 		}
 
-		HttpEntity<Void> entity = new HttpEntity<Void>(headers);
-		ResponseEntity<SearxngApiResponse> resp = restTemplateService.exchange(uri.toString(), HttpMethod.GET, entity,
+		ResponseEntity<SearxngApiResponse> resp = restTemplateService.exchange(uri, HttpMethod.GET, new HttpEntity<Void>(headers),
 				SearxngApiResponse.class);
 		return resp.getBody();
 	}

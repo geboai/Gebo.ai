@@ -37,10 +37,12 @@ import ai.gebo.secrets.model.GeboTokenContent;
 import ai.gebo.security.config.GeboSecurityConfig;
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.GeboLoginPolicy;
+import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.services.impl.authmanagers.GOauth2ResourceServerUserProvisioner;
 import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.UsersGroup;
+import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.security.services.IGUserPasswordService;
@@ -79,6 +81,11 @@ public class SecurityAuditLoggingIntegrationTest extends AbstractBaseIntegration
 
 	@Autowired
 	private GeboSecurityConfig geboSecurityConfig;
+
+	@Autowired
+	private IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao;
+
+	private static final String AUDIT_TEST_REGISTRATION = "audit-test-registration";
 
 	private Logger securityLogger;
 	private ListAppender<ILoggingEvent> listAppender;
@@ -391,11 +398,32 @@ public class SecurityAuditLoggingIntegrationTest extends AbstractBaseIntegration
 		}
 	}
 
+	/**
+	 * The login configuration the tokens of these tests were validated against. It is
+	 * a stored one: a user that signs in through an OAuth2 provider belongs to a login
+	 * configuration that exists, so an identity cannot be provisioned under one that
+	 * was only made up for the call.
+	 */
 	private Oauth2RuntimeConfiguration testRuntimeConfig() {
-		Oauth2RuntimeConfiguration config = new Oauth2RuntimeConfiguration();
-		config.setRegistrationId("audit-test-registration");
-		config.setProvider(AuthProvider.oauth2_generic);
+		Oauth2RuntimeConfiguration config = oauth2RuntimeConfigurationDao.findByCode(AUDIT_TEST_REGISTRATION);
+		if (config == null) {
+			config = new Oauth2RuntimeConfiguration();
+			config.setRegistrationId(AUDIT_TEST_REGISTRATION);
+			config.setDescription("Security audit log test login configuration");
+			config.setProvider(AuthProvider.oauth2_generic);
+			config.setConfigurationType(Oauth2ConfigurationType.AUTHENTICATION);
+			oauth2RuntimeConfigurationDao.insert(config);
+		}
 		return config;
+	}
+
+	/** Dropped after each test: stored without a client, it is of no use to any other test. */
+	@AfterEach
+	public void dropTestLoginConfiguration() {
+		Oauth2RuntimeConfiguration config = oauth2RuntimeConfigurationDao.findByCode(AUDIT_TEST_REGISTRATION);
+		if (config != null) {
+			oauth2RuntimeConfigurationDao.delete(config);
+		}
 	}
 
 	@Test

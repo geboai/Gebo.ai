@@ -84,6 +84,40 @@ public class GeboSecurityClientProperties {
 	/** Hard bound on cached identities; past it the cache is emptied rather than grown. */
 	private int cacheMaxEntries = 10000;
 
+	/**
+	 * How long this service keeps heimdall's answer to "was this token revoked?", per
+	 * session (per API key, per provider token). A session an administrator ends, or an
+	 * API key that is deleted, is refused here at the latest this long after. Short on
+	 * purpose; zero asks heimdall on every request that carries such a token.
+	 */
+	private Duration revocationCacheTtl = Duration.ofSeconds(10);
+
+	public Duration getRevocationCacheTtl() {
+		return revocationCacheTtl;
+	}
+
+	public void setRevocationCacheTtl(Duration revocationCacheTtl) {
+		this.revocationCacheTtl = revocationCacheTtl;
+	}
+
+	/**
+	 * How often this service forwards to heimdall the activity of the sessions its
+	 * requests were authenticated with (last activity, address, user agent), for the
+	 * administrator's sessions page: in one call, each session at most once an
+	 * interval. The page shows that activity at the latest this long after it
+	 * happened, with the time it happened. Must be positive. Between two calls at most
+	 * {@link #getCacheMaxEntries() cache-max-entries} sessions are kept.
+	 */
+	private Duration sessionActivityInterval = Duration.ofMinutes(2);
+
+	public Duration getSessionActivityInterval() {
+		return sessionActivityInterval;
+	}
+
+	public void setSessionActivityInterval(Duration sessionActivityInterval) {
+		this.sessionActivityInterval = sessionActivityInterval;
+	}
+
 	/** Arbitrary extra headers added to every request (tenant, correlation, ...). */
 	private Map<String, String> headers = new LinkedHashMap<>();
 	/** Heimdall's installation controller, under its /public/ path. */

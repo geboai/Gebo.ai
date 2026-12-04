@@ -9,6 +9,7 @@
 
 package ai.gebo.security.config;
 
+import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGAuthenticatedTokenObserver;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -218,6 +219,9 @@ public class GeboAISecurityConfig {
 	private final IGSecurityAuditLoggerService securityAuditLoggerService;
 	// The sessions store, when present: the resolvers tell it of every token that authenticates
 	private final ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers;
+	// Present in microservices only: the observers are told the address and user agent
+	// of the requests the gateway forwarded only (see GatewayRequestOrigins)
+	private final ObjectProvider<GatewayRequestOrigins> gatewayRequestOrigins;
 
 	/**************************************************************************************************
 	 * Building the dynamic oauth2 management in the constructor
@@ -238,8 +242,10 @@ public class GeboAISecurityConfig {
 			IGSecurityDirectory securityDirectory,
 			IGSecurityAuditLoggerService securityAuditLoggerService,
 			IGOauth2UserSyncServiceConditionedImplementationProvider oauth2UserSyncProvider,
-			ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers) {
+			ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers,
+			ObjectProvider<GatewayRequestOrigins> gatewayRequestOrigins) {
 		this.tokenObservers = tokenObservers;
+		this.gatewayRequestOrigins = gatewayRequestOrigins;
 		this.oauth2UserSyncProvider = oauth2UserSyncProvider;
 		this.securityAuditLoggerService = securityAuditLoggerService;
 		this.oauth2ConfigurationService = oauth2ConfigurationService;
@@ -446,8 +452,8 @@ public class GeboAISecurityConfig {
 	public IGHttpRequestAuthenticationManagerResolver authenticationManagerResolver(
 			GOauth2ResourceServerUserProvisioner resourceServerUserProvisioner) {
 		return new GHttpRequestAuthenticationManagerResolverImpl(userDetailsService, passwordEncoder,
-				oauth2RuntimeConfigurationDao, tokenProvider, directoryBackedUserDetailsService, securityConfig,
-				securityDirectory, resourceServerUserProvisioner, securityAuditLoggerService, tokenObservers);
+				oauth2RuntimeConfigurationDao, tokenProvider, directoryBackedUserDetailsService, userAdminService,
+				resourceServerUserProvisioner, tokenObservers, gatewayRequestOrigins.getIfAvailable() != null);
 	}
 
 	/**
@@ -460,7 +466,8 @@ public class GeboAISecurityConfig {
 	public GReactiveHttpRequestAuthenticationManagerResolverImpl reactiveAuthenticationManagerResolver(
 			GOauth2ResourceServerUserProvisioner resourceServerUserProvisioner) {
 		return new GReactiveHttpRequestAuthenticationManagerResolverImpl(directoryBackedUserDetailsService,
-				oauth2RuntimeConfigurationDao, tokenProvider, resourceServerUserProvisioner, tokenObservers);
+				oauth2RuntimeConfigurationDao, tokenProvider, userAdminService, resourceServerUserProvisioner,
+				tokenObservers, gatewayRequestOrigins.getIfAvailable() != null);
 	}
 
 }

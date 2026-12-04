@@ -5,22 +5,23 @@
 	<parent>
 		<groupId>ai.gebo.apps</groupId>
 		<artifactId>gebo.apps.parent</artifactId>
-		<version>1.0.6.1</version>
+		<version>1.0.7.0</version>
 	</parent>
 	<groupId>ai.gebo.apps.microservices</groupId>
 	<artifactId>gebo.microservices.apps.parent</artifactId>
 	<packaging>pom</packaging>
 
 	<properties>
-		<spring-cloud.version>2025.1.2</spring-cloud.version>
+		<spring-cloud.version>2026.0.0</spring-cloud.version>
 		<jib.version>3.4.4</jib.version>
 		<!-- Base image for the per-microservice Jib images (docker profile). The
 		     docker:// prefix makes Jib read it from the LOCAL Docker daemon (that is
 		     where dockers/gebo.ai.platform/create-image builds it); drop the prefix
 		     once geboai/platform is published to a registry.
-		     3.0 is the hardened Java 25 base: no shell, non-root uid 10001, UTF-8
-		     locale, /usr/bin/tini (dockers/gebo.ai.platform/Dockerfile). -->
-		<gebo.docker.from>docker://geboai/platform:3.0</gebo.docker.from>
+		     3.1 is the hardened Java 25 base (Docker Hardened Images Temurin 25 JRE):
+		     no shell, non-root uid 10001, UTF-8 locale, /usr/bin/tini
+		     (dockers/gebo.ai.platform/Dockerfile). -->
+		<gebo.docker.from>docker://geboai/platform:3.1</gebo.docker.from>
 	</properties>
 
 	<modules>
@@ -44,6 +45,10 @@
 		<module>googledrive.gebo.ai</module>
 		<module>mcpclient.gebo.ai</module>
 		<module>webdav.gebo.ai</module>
+		<module>redmine.gebo.ai</module>
+		<module>glpi.gebo.ai</module>
+		<module>openproject.gebo.ai</module>
+		<module>zammad.gebo.ai</module>
 		<module>integration.gebo.ai</module>
 		<module>fulltextor.gebo.ai</module>
 		<module>tyr.gebo.ai</module>
@@ -189,8 +194,12 @@
 								  tini as PID 1, the same as the monolith image: it hands docker's
 								  SIGTERM to the JVM (graceful Spring shutdown instead of a SIGKILL at
 								  the stop timeout) and reaps orphaned children - mcpclient.gebo.ai
-								  spawns stdio MCP servers. The base provides /usr/bin/tini and runs
-								  as uid 10001; Jib keeps the base image's USER.
+								  spawns stdio MCP servers. The base provides /usr/bin/tini and
+								  /usr/local/bin/gebo-start. The image starts as root (<user> below)
+								  only for gebo-start: it hands home, work and logs volumes left
+								  root-owned by the older, root-running images to uid 10001, then
+								  drops to 10001 and runs tini. Started as 10001 (the Helm chart's
+								  runAsUser, the user option of docker run) it runs tini straight away.
 
 								  A custom entrypoint makes Jib ignore <jvmFlags> and <mainClass>, so
 								  the flags live here and the classpath / main class come from the
@@ -199,7 +208,9 @@
 								  comes from the base's LANG=C.UTF-8, which is what makes Unicode
 								  names on mounted Windows / SMB / NTFS shares readable.
 								-->
+								<user>0:0</user>
 								<entrypoint>
+									<arg>/usr/local/bin/gebo-start</arg>
 									<arg>/usr/bin/tini</arg>
 									<arg>--</arg>
 									<arg>java</arg>

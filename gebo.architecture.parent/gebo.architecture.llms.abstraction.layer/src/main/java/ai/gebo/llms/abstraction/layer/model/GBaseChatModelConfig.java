@@ -68,4 +68,13 @@ public class GBaseChatModelConfig<ModelChoice extends GBaseChatModelChoice> exte
 	protected List<ChatModelFeatures> features = null;
 	protected ChatModelThinkingOption thinking = null;
 	protected Integer maxGeneratedTokens = null;
+	/**
+	 * What the model accepts as input (text, images, audio, video, documents), set at
+	 * setup from the presets or the model's metadata, or by hand. Null or empty means
+	 * text only: a configuration made before it existed stays text only until it is
+	 * edited or given its model's metadata. A file of a request goes to the model as it
+	 * is only when its modality is declared here and the provider's integration
+	 * carries its type, see {@link GModelMediaGuard}.
+	 */
+	protected List<GModelInputModality> inputModalities = null;
 }

@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo</groupId>
 		<artifactId>ai.gebo.parent</artifactId>
-		<version>1.0.6.1</version>
+		<version>1.0.7.0</version>
 	</parent>
 	<artifactId>gebo.llms.parent</artifactId>
 	<groupId>ai.gebo.llms</groupId>
@@ -31,6 +31,8 @@
 		<module>gebo.llms.generic-openai-compatible.controllers</module>
 		<module>gebo.llms.ollama</module>
 		<module>gebo.llms.ollama.controllers</module>
+		<module>gebo.llms.jinfer</module>
+		<module>gebo.llms.jinfer.controllers</module>
 		<module>gebo.llms.onxx-embeddings</module>
 		<module>gebo.llms.onxx-embeddings.controllers</module>
 		<module>gebo.llms.anthropic3</module>

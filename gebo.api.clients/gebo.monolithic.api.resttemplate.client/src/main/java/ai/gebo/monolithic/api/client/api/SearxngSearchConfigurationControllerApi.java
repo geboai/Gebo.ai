@@ -4,6 +4,7 @@ import ai.gebo.monolithic.api.client.invoker.ApiClient;
 
 import ai.gebo.monolithic.api.client.model.ComponentSetupStatus;
 import ai.gebo.monolithic.api.client.model.GSearxngSearchApiCredentials;
+import ai.gebo.monolithic.api.client.model.OperationStatusGSearxngSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.SearxngSearchConfig;
 
 import java.util.ArrayList;
@@ -24,7 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-08T10:33:08.754105800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
 
 public class SearxngSearchConfigurationControllerApi {
     private ApiClient apiClient;
@@ -92,10 +93,10 @@ public class SearxngSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GSearxngSearchApiCredentials
+     * @return OperationStatusGSearxngSearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GSearxngSearchApiCredentials fastInsertSearxngSearchApiCredentials(SearxngSearchConfig body) throws RestClientException {
+    public OperationStatusGSearxngSearchApiCredentials fastInsertSearxngSearchApiCredentials(SearxngSearchConfig body) throws RestClientException {
         return fastInsertSearxngSearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -104,10 +105,10 @@ public class SearxngSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GSearxngSearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGSearxngSearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GSearxngSearchApiCredentials> fastInsertSearxngSearchApiCredentialsWithHttpInfo(SearxngSearchConfig body) throws RestClientException {
+    public ResponseEntity<OperationStatusGSearxngSearchApiCredentials> fastInsertSearxngSearchApiCredentialsWithHttpInfo(SearxngSearchConfig body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -130,7 +131,7 @@ public class SearxngSearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GSearxngSearchApiCredentials> returnType = new ParameterizedTypeReference<GSearxngSearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGSearxngSearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGSearxngSearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
@@ -214,10 +215,10 @@ public class SearxngSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GSearxngSearchApiCredentials
+     * @return OperationStatusGSearxngSearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GSearxngSearchApiCredentials insertGSearxngSearchApiCredentials(GSearxngSearchApiCredentials body) throws RestClientException {
+    public OperationStatusGSearxngSearchApiCredentials insertGSearxngSearchApiCredentials(GSearxngSearchApiCredentials body) throws RestClientException {
         return insertGSearxngSearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -226,10 +227,10 @@ public class SearxngSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GSearxngSearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGSearxngSearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GSearxngSearchApiCredentials> insertGSearxngSearchApiCredentialsWithHttpInfo(GSearxngSearchApiCredentials body) throws RestClientException {
+    public ResponseEntity<OperationStatusGSearxngSearchApiCredentials> insertGSearxngSearchApiCredentialsWithHttpInfo(GSearxngSearchApiCredentials body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -252,7 +253,7 @@ public class SearxngSearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GSearxngSearchApiCredentials> returnType = new ParameterizedTypeReference<GSearxngSearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGSearxngSearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGSearxngSearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
@@ -305,10 +306,10 @@ public class SearxngSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GSearxngSearchApiCredentials
+     * @return OperationStatusGSearxngSearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GSearxngSearchApiCredentials updateGSearxngSearchApiCredentials(GSearxngSearchApiCredentials body) throws RestClientException {
+    public OperationStatusGSearxngSearchApiCredentials updateGSearxngSearchApiCredentials(GSearxngSearchApiCredentials body) throws RestClientException {
         return updateGSearxngSearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -317,10 +318,10 @@ public class SearxngSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GSearxngSearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGSearxngSearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GSearxngSearchApiCredentials> updateGSearxngSearchApiCredentialsWithHttpInfo(GSearxngSearchApiCredentials body) throws RestClientException {
+    public ResponseEntity<OperationStatusGSearxngSearchApiCredentials> updateGSearxngSearchApiCredentialsWithHttpInfo(GSearxngSearchApiCredentials body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -343,7 +344,7 @@ public class SearxngSearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GSearxngSearchApiCredentials> returnType = new ParameterizedTypeReference<GSearxngSearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGSearxngSearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGSearxngSearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
 }

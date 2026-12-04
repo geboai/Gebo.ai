@@ -23,71 +23,35 @@ import java.util.Date;
  * GUserChatInfo
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-08T10:33:08.754105800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
 
 public class GUserChatInfo {
-  @JsonProperty("chatCreationDateTime")
-  private Date chatCreationDateTime = null;
-
-  @JsonProperty("username")
-  private String username = null;
-
   @JsonProperty("description")
   private String description = null;
 
   @JsonProperty("code")
   private String code = null;
 
-  @JsonProperty("chatProfileCode")
-  private String chatProfileCode = null;
-
-  @JsonProperty("chatModelCode")
-  private String chatModelCode = null;
+  @JsonProperty("username")
+  private String username = null;
 
   @JsonProperty("pipelineCode")
   private String pipelineCode = null;
 
-  @JsonProperty("ragChat")
-  private Boolean ragChat = null;
+  @JsonProperty("chatModelCode")
+  private String chatModelCode = null;
+
+  @JsonProperty("chatProfileCode")
+  private String chatProfileCode = null;
 
   @JsonProperty("contextCode")
   private String contextCode = null;
 
-  public GUserChatInfo chatCreationDateTime(Date chatCreationDateTime) {
-    this.chatCreationDateTime = chatCreationDateTime;
-    return this;
-  }
+  @JsonProperty("ragChat")
+  private Boolean ragChat = null;
 
-   /**
-   * Get chatCreationDateTime
-   * @return chatCreationDateTime
-  **/
-  @Schema(description = "")
-  public Date getChatCreationDateTime() {
-    return chatCreationDateTime;
-  }
-
-  public void setChatCreationDateTime(Date chatCreationDateTime) {
-    this.chatCreationDateTime = chatCreationDateTime;
-  }
-
-  public GUserChatInfo username(String username) {
-    this.username = username;
-    return this;
-  }
-
-   /**
-   * Get username
-   * @return username
-  **/
-  @Schema(description = "")
-  public String getUsername() {
-    return username;
-  }
-
-  public void setUsername(String username) {
-    this.username = username;
-  }
+  @JsonProperty("chatCreationDateTime")
+  private Date chatCreationDateTime = null;
 
   public GUserChatInfo description(String description) {
     this.description = description;
@@ -125,40 +89,22 @@ public class GUserChatInfo {
     this.code = code;
   }
 
-  public GUserChatInfo chatProfileCode(String chatProfileCode) {
-    this.chatProfileCode = chatProfileCode;
+  public GUserChatInfo username(String username) {
+    this.username = username;
     return this;
   }
 
    /**
-   * Get chatProfileCode
-   * @return chatProfileCode
+   * Get username
+   * @return username
   **/
   @Schema(description = "")
-  public String getChatProfileCode() {
-    return chatProfileCode;
+  public String getUsername() {
+    return username;
   }
 
-  public void setChatProfileCode(String chatProfileCode) {
-    this.chatProfileCode = chatProfileCode;
-  }
-
-  public GUserChatInfo chatModelCode(String chatModelCode) {
-    this.chatModelCode = chatModelCode;
-    return this;
-  }
-
-   /**
-   * Get chatModelCode
-   * @return chatModelCode
-  **/
-  @Schema(description = "")
-  public String getChatModelCode() {
-    return chatModelCode;
-  }
-
-  public void setChatModelCode(String chatModelCode) {
-    this.chatModelCode = chatModelCode;
+  public void setUsername(String username) {
+    this.username = username;
   }
 
   public GUserChatInfo pipelineCode(String pipelineCode) {
@@ -179,22 +125,40 @@ public class GUserChatInfo {
     this.pipelineCode = pipelineCode;
   }
 
-  public GUserChatInfo ragChat(Boolean ragChat) {
-    this.ragChat = ragChat;
+  public GUserChatInfo chatModelCode(String chatModelCode) {
+    this.chatModelCode = chatModelCode;
     return this;
   }
 
    /**
-   * Get ragChat
-   * @return ragChat
+   * Get chatModelCode
+   * @return chatModelCode
   **/
   @Schema(description = "")
-  public Boolean isRagChat() {
-    return ragChat;
+  public String getChatModelCode() {
+    return chatModelCode;
   }
 
-  public void setRagChat(Boolean ragChat) {
-    this.ragChat = ragChat;
+  public void setChatModelCode(String chatModelCode) {
+    this.chatModelCode = chatModelCode;
+  }
+
+  public GUserChatInfo chatProfileCode(String chatProfileCode) {
+    this.chatProfileCode = chatProfileCode;
+    return this;
+  }
+
+   /**
+   * Get chatProfileCode
+   * @return chatProfileCode
+  **/
+  @Schema(description = "")
+  public String getChatProfileCode() {
+    return chatProfileCode;
+  }
+
+  public void setChatProfileCode(String chatProfileCode) {
+    this.chatProfileCode = chatProfileCode;
   }
 
   public GUserChatInfo contextCode(String contextCode) {
@@ -215,6 +179,42 @@ public class GUserChatInfo {
     this.contextCode = contextCode;
   }
 
+  public GUserChatInfo ragChat(Boolean ragChat) {
+    this.ragChat = ragChat;
+    return this;
+  }
+
+   /**
+   * Get ragChat
+   * @return ragChat
+  **/
+  @Schema(description = "")
+  public Boolean isRagChat() {
+    return ragChat;
+  }
+
+  public void setRagChat(Boolean ragChat) {
+    this.ragChat = ragChat;
+  }
+
+  public GUserChatInfo chatCreationDateTime(Date chatCreationDateTime) {
+    this.chatCreationDateTime = chatCreationDateTime;
+    return this;
+  }
+
+   /**
+   * Get chatCreationDateTime
+   * @return chatCreationDateTime
+  **/
+  @Schema(description = "")
+  public Date getChatCreationDateTime() {
+    return chatCreationDateTime;
+  }
+
+  public void setChatCreationDateTime(Date chatCreationDateTime) {
+    this.chatCreationDateTime = chatCreationDateTime;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -225,20 +225,20 @@ public class GUserChatInfo {
       return false;
     }
     GUserChatInfo guserChatInfo = (GUserChatInfo) o;
-    return Objects.equals(this.chatCreationDateTime, guserChatInfo.chatCreationDateTime) &&
-        Objects.equals(this.username, guserChatInfo.username) &&
-        Objects.equals(this.description, guserChatInfo.description) &&
+    return Objects.equals(this.description, guserChatInfo.description) &&
         Objects.equals(this.code, guserChatInfo.code) &&
-        Objects.equals(this.chatProfileCode, guserChatInfo.chatProfileCode) &&
-        Objects.equals(this.chatModelCode, guserChatInfo.chatModelCode) &&
+        Objects.equals(this.username, guserChatInfo.username) &&
         Objects.equals(this.pipelineCode, guserChatInfo.pipelineCode) &&
+        Objects.equals(this.chatModelCode, guserChatInfo.chatModelCode) &&
+        Objects.equals(this.chatProfileCode, guserChatInfo.chatProfileCode) &&
+        Objects.equals(this.contextCode, guserChatInfo.contextCode) &&
         Objects.equals(this.ragChat, guserChatInfo.ragChat) &&
-        Objects.equals(this.contextCode, guserChatInfo.contextCode);
+        Objects.equals(this.chatCreationDateTime, guserChatInfo.chatCreationDateTime);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(chatCreationDateTime, username, description, code, chatProfileCode, chatModelCode, pipelineCode, ragChat, contextCode);
+    return Objects.hash(description, code, username, pipelineCode, chatModelCode, chatProfileCode, contextCode, ragChat, chatCreationDateTime);
   }
 
 
@@ -247,15 +247,15 @@ public class GUserChatInfo {
     StringBuilder sb = new StringBuilder();
     sb.append("class GUserChatInfo {\n");
     
-    sb.append("    chatCreationDateTime: ").append(toIndentedString(chatCreationDateTime)).append("\n");
-    sb.append("    username: ").append(toIndentedString(username)).append("\n");
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    code: ").append(toIndentedString(code)).append("\n");
-    sb.append("    chatProfileCode: ").append(toIndentedString(chatProfileCode)).append("\n");
-    sb.append("    chatModelCode: ").append(toIndentedString(chatModelCode)).append("\n");
+    sb.append("    username: ").append(toIndentedString(username)).append("\n");
     sb.append("    pipelineCode: ").append(toIndentedString(pipelineCode)).append("\n");
-    sb.append("    ragChat: ").append(toIndentedString(ragChat)).append("\n");
+    sb.append("    chatModelCode: ").append(toIndentedString(chatModelCode)).append("\n");
+    sb.append("    chatProfileCode: ").append(toIndentedString(chatProfileCode)).append("\n");
     sb.append("    contextCode: ").append(toIndentedString(contextCode)).append("\n");
+    sb.append("    ragChat: ").append(toIndentedString(ragChat)).append("\n");
+    sb.append("    chatCreationDateTime: ").append(toIndentedString(chatCreationDateTime)).append("\n");
     sb.append("}");
     return sb.toString();
   }

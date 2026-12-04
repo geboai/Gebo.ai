@@ -1,6 +1,6 @@
 # SerpapiSearchConfigurationControllerApi
 
-All URIs are relative to *http://localhost:13999*
+All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
@@ -56,7 +56,7 @@ No authorization required
 
 <a name="fastInsertSerpapiSearchApiCredentials"></a>
 # **fastInsertSerpapiSearchApiCredentials**
-> GSerpapiSearchApiCredentials fastInsertSerpapiSearchApiCredentials(body)
+> OperationStatusGSerpapiSearchApiCredentials fastInsertSerpapiSearchApiCredentials(body)
 
 
 
@@ -70,7 +70,7 @@ No authorization required
 SerpapiSearchConfigurationControllerApi apiInstance = new SerpapiSearchConfigurationControllerApi();
 SerpapiSearchConfig body = new SerpapiSearchConfig(); // SerpapiSearchConfig | 
 try {
-    GSerpapiSearchApiCredentials result = apiInstance.fastInsertSerpapiSearchApiCredentials(body);
+    OperationStatusGSerpapiSearchApiCredentials result = apiInstance.fastInsertSerpapiSearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling SerpapiSearchConfigurationControllerApi#fastInsertSerpapiSearchApiCredentials");
@@ -86,7 +86,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GSerpapiSearchApiCredentials**](GSerpapiSearchApiCredentials.md)
+[**OperationStatusGSerpapiSearchApiCredentials**](OperationStatusGSerpapiSearchApiCredentials.md)
 
 ### Authorization
 
@@ -177,7 +177,7 @@ No authorization required
 
 <a name="insertGSerpapiSearchApiCredentials"></a>
 # **insertGSerpapiSearchApiCredentials**
-> GSerpapiSearchApiCredentials insertGSerpapiSearchApiCredentials(body)
+> OperationStatusGSerpapiSearchApiCredentials insertGSerpapiSearchApiCredentials(body)
 
 
 
@@ -191,7 +191,7 @@ No authorization required
 SerpapiSearchConfigurationControllerApi apiInstance = new SerpapiSearchConfigurationControllerApi();
 GSerpapiSearchApiCredentials body = new GSerpapiSearchApiCredentials(); // GSerpapiSearchApiCredentials | 
 try {
-    GSerpapiSearchApiCredentials result = apiInstance.insertGSerpapiSearchApiCredentials(body);
+    OperationStatusGSerpapiSearchApiCredentials result = apiInstance.insertGSerpapiSearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling SerpapiSearchConfigurationControllerApi#insertGSerpapiSearchApiCredentials");
@@ -207,7 +207,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GSerpapiSearchApiCredentials**](GSerpapiSearchApiCredentials.md)
+[**OperationStatusGSerpapiSearchApiCredentials**](OperationStatusGSerpapiSearchApiCredentials.md)
 
 ### Authorization
 
@@ -263,7 +263,7 @@ No authorization required
 
 <a name="updateGSerpapiSearchApiCredentials"></a>
 # **updateGSerpapiSearchApiCredentials**
-> GSerpapiSearchApiCredentials updateGSerpapiSearchApiCredentials(body)
+> OperationStatusGSerpapiSearchApiCredentials updateGSerpapiSearchApiCredentials(body)
 
 
 
@@ -277,7 +277,7 @@ No authorization required
 SerpapiSearchConfigurationControllerApi apiInstance = new SerpapiSearchConfigurationControllerApi();
 GSerpapiSearchApiCredentials body = new GSerpapiSearchApiCredentials(); // GSerpapiSearchApiCredentials | 
 try {
-    GSerpapiSearchApiCredentials result = apiInstance.updateGSerpapiSearchApiCredentials(body);
+    OperationStatusGSerpapiSearchApiCredentials result = apiInstance.updateGSerpapiSearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling SerpapiSearchConfigurationControllerApi#updateGSerpapiSearchApiCredentials");
@@ -293,7 +293,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GSerpapiSearchApiCredentials**](GSerpapiSearchApiCredentials.md)
+[**OperationStatusGSerpapiSearchApiCredentials**](OperationStatusGSerpapiSearchApiCredentials.md)
 
 ### Authorization
 

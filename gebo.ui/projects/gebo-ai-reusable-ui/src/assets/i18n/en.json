@@ -38,6 +38,7 @@
       "ProcessedSeries": { "label": "Processed" },
       "SentToNextStepSeries": { "label": "Sent to next step" },
       "DiscardedSeries": { "label": "Discarded" },
+      "DeletedSeries": { "label": "Deleted" },
       "ErrorsSeries": { "label": "Errors" },
       "ChunksSeries": { "label": "Chunks" },
       "TokensSeries": { "label": "Tokens (k)" }
@@ -96,7 +97,10 @@
   },
   "LoginModule": {
     "LoginComponent": {
-      "username": { "label": "e-mail", "help": "E-mail as username to login" },
+      "username": {
+        "label": "E-mail or username",
+        "help": "E-mail or username to login"
+      },
       "password": { "label": "Password", "help": "Password to login" },
       "LoginPanel": { "label": "Login to gebo.ai" },
       "LoginBtn": { "label": "Login" },
@@ -112,7 +116,7 @@
       },
       "SsoRefusedMessage": {
         "summary": "Access refused",
-        "detail": "Your identity provider recognised you, but this Gebo.ai installation did not accept the login. Ask an administrator to add your account, with the e-mail address the provider knows you by."
+        "detail": "Your identity provider recognised you, but this Gebo.ai installation did not accept the login. Ask an administrator to add your account, with the e-mail address or the login name the provider knows you by."
       }
     },
     "message": {
@@ -147,7 +151,11 @@
       "DescriptionHeader": { "label": "Description" },
       "MainPanel": { "label": "Oauth2 security settings" },
       "IdHeader": { "label": "Id" },
-      "ModifyBtn": { "label": "Modify" }
+      "ModifyBtn": { "label": "Modify" },
+      "UserMatchingHeader": { "label": "Users matched by" },
+      "UserCountHeader": { "label": "Users" },
+      "EmailMatching": { "label": "E-mail" },
+      "LoginNameMatching": { "label": "Login name" }
     },
     "SetupWizardPanelComponent": {
       "SETUP-OK": { "summary": "Gebo.ai setup OK!" },
@@ -276,6 +284,14 @@
       "webdavSystemSetupSection": {
         "label": "WebDAV integration",
         "description": "WebDAV compatible servers: Nextcloud, ownCloud, OpenCloud, Pydio Cells, Seafile/SeafDAV, ONLYOFFICE Workspace, Synology DSM WebDAV Server ..."
+      },
+      "redmineSystemSetupSection": {
+        "label": "Redmine integration",
+        "description": "Redmine projects: issues with their notes and attachments, wiki pages and files"
+      },
+      "glpiSystemSetupSection": {
+        "label": "GLPI integration",
+        "description": "GLPI service management: helpdesk tickets with their follow-ups, tasks, solutions and documents, and knowledge base articles"
       },
       "webSearchApiSetupSection": {
         "label": "Configure web search",
@@ -556,6 +572,38 @@
       "AuthTypeHeader": { "label": "Auth type" },
       "EditBtn": { "label": "Edit system" }
     },
+    "RedmineWizardComponent": {
+      "MainPanel": { "label": "Setup company Redmine systems" },
+      "RedmineSystemBtn": { "label": "Redmine system" },
+      "ConfigCodeHeader": { "label": "Config code" },
+      "DescriptionHeader": { "label": "Description" },
+      "BaseUriHeader": { "label": "Server address" },
+      "EditBtn": { "label": "Edit system" }
+    },
+    "GlpiWizardComponent": {
+      "MainPanel": { "label": "Setup company GLPI systems" },
+      "GlpiSystemBtn": { "label": "GLPI system" },
+      "ConfigCodeHeader": { "label": "Config code" },
+      "DescriptionHeader": { "label": "Description" },
+      "AddressHeader": { "label": "GLPI address" },
+      "EditBtn": { "label": "Edit system" }
+    },
+    "OpenProjectWizardComponent": {
+      "MainPanel": { "label": "Setup company OpenProject systems" },
+      "OpenProjectSystemBtn": { "label": "OpenProject system" },
+      "ConfigCodeHeader": { "label": "Config code" },
+      "DescriptionHeader": { "label": "Description" },
+      "BaseUriHeader": { "label": "Server address" },
+      "EditBtn": { "label": "Edit system" }
+    },
+    "ZammadWizardComponent": {
+      "MainPanel": { "label": "Setup company Zammad systems" },
+      "ZammadSystemBtn": { "label": "Zammad system" },
+      "ConfigCodeHeader": { "label": "Config code" },
+      "DescriptionHeader": { "label": "Description" },
+      "BaseUriHeader": { "label": "Server address" },
+      "EditBtn": { "label": "Edit system" }
+    },
     "McpServerWizardComponent": {
       "McpAddBtn": { "label": "Add MCP Server" },
       "MainPanel": { "label": "Setup MCP Server Connections" },
@@ -713,7 +761,29 @@
       "CancelBtn": { "label": "Cancel" },
       "DeleteBtn": { "label": "Delete" },
       "RedirectUrls": { "label": "Redirect urls to enable on oauth2 provider" },
-      "RefererUrls": { "label": "Referer urls to enable on oauth2 provider" }
+      "RefererUrls": { "label": "Referer urls to enable on oauth2 provider" },
+      "userMatching": {
+        "label": "Match users by",
+        "help": "How a person who signs in at the provider is matched to a Gebo.ai user. E-mail: the e-mail address the provider gives becomes the Gebo.ai username. Login name: the username is the name the person types to sign in at the provider.",
+        "placeholder": "Select how users are matched"
+      },
+      "EmailMatchingOption": { "label": "E-mail" },
+      "LoginNameMatchingOption": { "label": "Login name" },
+      "UsersLockMessage": {
+        "label": "Users of this configuration: {count}. How users are matched and the purpose can change, and the configuration can be deleted, only when no user references it."
+      },
+      "UsesLockMessage": {
+        "label": "Used by: {uses}. The purpose can change, and the configuration can be deleted, only when nothing uses it."
+      },
+      "UsesDeletionLockMessage": {
+        "label": "Used by: {uses}. The configuration can be deleted only when nothing uses it."
+      },
+      "CANNOT-DELETE": {
+        "detail": "This configuration has users: it can be deleted only when no user references it."
+      },
+      "CANNOT-DELETE-IN-USE": {
+        "detail": "This configuration is in use: it can be deleted only when nothing uses it."
+      }
     }
   },
   "GeboOauth2SecretModule": {
@@ -922,7 +992,9 @@
       "searchUsernameInput": { "placeholder": "Search username" },
       "SearchUsersBtn": { "label": "search" },
       "searchRoleDropdown": { "placeholder": "Select role" },
-      "searchSournameInput": { "placeholder": "Search surname" }
+      "searchSournameInput": { "placeholder": "Search surname" },
+      "EmailHeader": { "label": "e-mail" },
+      "searchEmailInput": { "placeholder": "Search e-mail" }
     }
   },
   "GeboAIUsersGroupModule": {
@@ -960,7 +1032,30 @@
         "detail": "search the user with the users page"
       },
       "USER_UPDATED_OK": { "summary": "User updated successfully" },
-      "USER_DELETED_OK": { "summary": "User deleted successfully" }
+      "USER_DELETED_OK": { "summary": "User deleted successfully" },
+      "email": {
+        "label": "E-mail",
+        "help": "The person's e-mail address. A single sign-on writes here the one the provider gives."
+      },
+      "oauth2RegistrationId": {
+        "label": "Login configuration",
+        "help": "The single sign-on configuration this user signs in through: it says whether the username is the provider's e-mail or its login name.",
+        "placeholder": "Select a login configuration"
+      },
+      "UsernameEmailHint": {
+        "label": "With the chosen login configuration the username is the e-mail address the provider knows the person by."
+      },
+      "UsernameLoginNameHint": {
+        "label": "With the chosen login configuration the username is the login name the person types at the provider."
+      },
+      "oauth2Subject": {
+        "label": "Permanent id at the provider",
+        "help": "Written by a sign-in, never typed: it recognises the person whatever name the provider gives them. Clear it to let the person in again after the provider gave them another id."
+      },
+      "ClearOauth2SubjectBtn": { "label": "Clear" },
+      "Oauth2SubjectClearedHint": {
+        "label": "The permanent id is emptied when you save."
+      }
     },
     "UsersGroup": {
       "NewGroupTitle": { "label": "New user group" },
@@ -1399,6 +1494,10 @@
       "RoleDefaultChat": { "label": "Default chat model" },
       "RoleService": { "label": "Default service model" },
       "RoleChat": { "label": "Chat model" },
+      "AcceptsHeader": { "label": "Accepts" },
+      "MetadataInputsLabel": { "label": "metadata:" },
+      "ApplyModelsMetadataInputsNote": { "label": "Some models are set to text only although their metadata say they accept more." },
+      "ApplyModelsMetadataInputsBtn": { "label": "Use the models' metadata" },
       "RoleDefault": { "label": "Default model" },
       "NewEmbeddingModelConfigurationBtn": {
         "label": "New embedding model configuration"
@@ -1483,10 +1582,45 @@
       "CodeHeader4": { "label": "Code" },
       "ModelHeader4": { "label": "Model " },
       "TextToSpeechModelsZone": { "label": "Configured text to speech models" },
-      "ConfigureBtn4": { "label": "configure" }
+      "ConfigureBtn4": { "label": "configure" },
+        "decision": {
+          "label": "New decision model",
+          "help": "Select the supplier to add a new decision model: a small model answering yes/no, choice and score questions, used to judge the relevance of the retrieved fragments",
+          "placeholder": "Select the decision model provider"
+        },
+        "NewDecisionModelConfigurationBtn": {
+          "label": "New decision model configuration"
+        },
+        "DecisionModelsZone": {
+          "label": "Configured decision models"
+        },
+        "CodeHeader7": {
+          "label": "Code"
+        },
+        "DescriptionHeader7": {
+          "label": "Description"
+        },
+        "ModelProviderHeader7": {
+          "label": "Model provider"
+        },
+        "ModelHeader7": {
+          "label": "Model "
+        },
+        "RoleHeader7": {
+          "label": "Role"
+        },
+        "ConfigureBtn7": {
+          "label": "configure"
+        }
     }
   },
   "GeboAiLargeLanguageModelsModule": {
+    "DefaultEmbeddingModelChange": {
+      "DefaultEmbeddingModelChangeConfirmation": {
+        "message": "The default embedding model is changing: contents already ingested with the present default embedding model could become unreachable by the searches. Do you want to save?",
+        "header": "Default embedding model change"
+      }
+    },
     "GeboAITestChatComponent": {
       "TestingModelDialog": { "label": "Testing model" },
       "TestChatBtn": { "label": "Test chat" }
@@ -2507,6 +2641,748 @@
         "summary": "OK!",
         "detail": "Operation done successfully"
       }
+    },
+      "GOpenAIDecisionModelConfig": {
+        "MainPanel": {
+          "label": "Editing OpenAI decision model configuration"
+        },
+        "SaveBtn": {
+          "label": "Save"
+        },
+        "CancelBtn": {
+          "label": "Cancel"
+        },
+        "DeleteBtn": {
+          "label": "Delete"
+        },
+        "DecisionModelUseNote": {
+          "label": "A decision model answers yes/no, choice and score questions about a text. The default one judges the relevance of the retrieved fragments in place of the service chat model."
+        },
+        "description": {
+          "label": "Description",
+          "help": "Enter the description of the decision model configuration"
+        },
+        "code": {
+          "label": "Unique Code",
+          "help": "Automatically generated unique code of the decision model configuration"
+        },
+        "apiSecretCode": {
+          "label": "OpenAI token",
+          "help": "Choose the OpenAI token to be used for this model",
+          "placeholder": "Select a token"
+        },
+        "choosedModel": {
+          "label": "OpenAI decision model choice",
+          "help": "Choose the OpenAI decision model to work with.",
+          "placeholder": "Select a model"
+        },
+        "defaultModel": {
+          "label": "set this as default decision model",
+          "help": "If true this will be used as default decision model where decision model is not indicated"
+        }
+      },
+      "GOllamaDecisionModelConfig": {
+        "MainPanel": {
+          "label": "Editing Ollama local (or lan) decision model configuration"
+        },
+        "SaveBtn": {
+          "label": "Save"
+        },
+        "CancelBtn": {
+          "label": "Cancel"
+        },
+        "DeleteBtn": {
+          "label": "Delete"
+        },
+        "DecisionModelUseNote": {
+          "label": "A decision model answers yes/no, choice and score questions about a text. The default one judges the relevance of the retrieved fragments in place of the service chat model. Only the models the Ollama server reports with the decision capability (such as d1-omni) are offered."
+        },
+        "description": {
+          "label": "Description",
+          "help": "Enter the description of the decision model configuration"
+        },
+        "code": {
+          "label": "Unique Code",
+          "help": "Automatically generated unique code of the decision model configuration"
+        },
+        "baseUrl": {
+          "label": "Base ollama server address",
+          "help": "Base address (like http://servername:234/) the ollama local or lan server responds."
+        },
+        "apiSecretCode": {
+          "label": "Ollama token",
+          "help": "Choose the Ollama token to be used for this model",
+          "placeholder": "Select a token"
+        },
+        "choosedModel": {
+          "label": "Ollama decision model choice",
+          "help": "Choose the Ollama decision model to work with.",
+          "placeholder": "Select a model"
+        },
+        "defaultModel": {
+          "label": "set this as default decision model",
+          "help": "If true this will be used as default decision model where decision model is not indicated"
+        }
+      },
+      "GenericOpenAIAPIDecisionModelConfig": {
+        "MainPanel": {
+          "label": "Editing decision model configuration"
+        },
+        "SaveBtn": {
+          "label": "Save"
+        },
+        "CancelBtn": {
+          "label": "Cancel"
+        },
+        "DeleteBtn": {
+          "label": "Delete"
+        },
+        "TitleFragment": {
+          "label": "Editing decision model provider:"
+        },
+        "DecisionModelUseNote": {
+          "label": "A decision model answers yes/no, choice and score questions about a text through the provider's Decisions API. The default one judges the relevance of the retrieved fragments in place of the service chat model."
+        },
+        "description": {
+          "label": "Description",
+          "help": "Enter the description of the model configuration"
+        },
+        "code": {
+          "label": "Unique Code",
+          "help": "Automatically generated unique code of the model configuration"
+        },
+        "baseUrl": {
+          "label": "Decisions API base server address",
+          "help": "Base address of the server exposing the Decisions API."
+        },
+        "apiSecretCode": {
+          "label": "Decisions API token",
+          "help": "Choose the API token to be used for this model (optional when the server accepts anonymous calls)",
+          "placeholder": "Select a token"
+        },
+        "choosedModel": {
+          "label": "Decision model choice",
+          "help": "Choose the decision model to work with, among the ones the server lists.",
+          "placeholder": "Select a model"
+        },
+        "defaultModel": {
+          "label": "set this as default decision model",
+          "help": "If true this will be used as default decision model where decision model is not indicated"
+        }
+      },
+    "GJinferChatModelConfig": {
+      "MainPanel": {
+        "label": "Editing a chat model Gebo.ai runs itself (jinfer)"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "GeneralTab": {
+        "label": "General infos"
+      },
+      "AdvancedTab": {
+        "label": "Advanced settings"
+      },
+      "AccessTab": {
+        "label": "Model access settings"
+      },
+      "ModelsFolderTab": {
+        "label": "Models folder"
+      },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the chat model configuration"
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the chat model configuration"
+      },
+      "choosedModel": {
+        "label": "Jinfer chat model choice",
+        "help": "Choose the chat model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node.",
+        "placeholder": "Select a model"
+      },
+      "defaultModel": {
+        "label": "set this as default chat model",
+        "help": "If true this will be used as default chat model where chat model is not indicated"
+      },
+      "JinferChosenDownloaded": {
+        "label": "Downloaded on this node"
+      },
+      "JinferNotDownloaded": {
+        "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "topK": {
+        "label": "Top K",
+        "help": "Sample among the K most likely tokens (empty: the model's recommended value)"
+      },
+      "minP": {
+        "label": "Min P",
+        "help": "Drop the tokens less likely than this fraction of the most likely one (empty: the model's recommended value)"
+      },
+      "seed": {
+        "label": "Seed",
+        "help": "The sampling seed, for repeatable answers (empty: random)"
+      },
+      "maxReasoningTokens": {
+        "label": "Max reasoning tokens",
+        "help": "The most tokens a thinking model spends reasoning before it answers (empty: no limit of its own)"
+      },
+      "retainedSessions": {
+        "label": "Retained conversations per pipeline",
+        "help": "How many conversations each pipeline keeps cached to continue them without reading them again (empty: 1)"
+      },
+      "speculationDepth": {
+        "label": "Speculation depth",
+        "help": "Tokens drafted ahead by the model's speculation head, when it has one (empty: jinfer's default)"
+      },
+      "contextCapacity": {
+        "label": "Context capacity (tokens)",
+        "help": "Each pipeline's context, in tokens: -1 for the model's maximum (empty: the context length above, else the smaller of 4096 and the model's maximum)"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
+      }
+    },
+    "GJinferEmbeddingModelConfig": {
+      "MainPanel": {
+        "label": "Editing an embedding model Gebo.ai runs itself (jinfer)"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "GeneralTab": {
+        "label": "General infos"
+      },
+      "AdvancedTab": {
+        "label": "Advanced settings"
+      },
+      "ModelsFolderTab": {
+        "label": "Models folder"
+      },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the embedding model configuration"
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the embedding model configuration"
+      },
+      "choosedModel": {
+        "label": "Jinfer embedding model choice",
+        "help": "Choose the embedding model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node.",
+        "placeholder": "Select a model"
+      },
+      "defaultModel": {
+        "label": "set this as default embedding model",
+        "help": "If true this will be used as default embedding model where embedding model is not indicated"
+      },
+      "JinferChosenDownloaded": {
+        "label": "Downloaded on this node"
+      },
+      "JinferNotDownloaded": {
+        "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "contextCapacity": {
+        "label": "Context capacity (tokens)",
+        "help": "The longest text embedded at once, in tokens (empty: the smaller of 4096 and the model's maximum)"
+      },
+      "dimensions": {
+        "label": "Dimensions",
+        "help": "The vector size, for a model trained to be truncated (empty: the model's own)"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
+      }
+    },
+    "GJinferRankerModelConfig": {
+      "MainPanel": {
+        "label": "Editing a ranking model Gebo.ai runs itself (jinfer)"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "GeneralTab": {
+        "label": "General infos"
+      },
+      "AdvancedTab": {
+        "label": "Advanced settings"
+      },
+      "ModelsFolderTab": {
+        "label": "Models folder"
+      },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the ranking model configuration"
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the ranking model configuration"
+      },
+      "choosedModel": {
+        "label": "Jinfer ranking model choice",
+        "help": "Choose the ranking model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node.",
+        "placeholder": "Select a model"
+      },
+      "defaultModel": {
+        "label": "set this as default ranking model",
+        "help": "If true this will be used as default ranking model where ranking model is not indicated"
+      },
+      "JinferChosenDownloaded": {
+        "label": "Downloaded on this node"
+      },
+      "JinferNotDownloaded": {
+        "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "contextCapacity": {
+        "label": "Context capacity (tokens)",
+        "help": "The longest query and document scored together, in tokens (empty: jinfer's default)"
+      },
+      "minScore": {
+        "label": "Minimum score",
+        "help": "Documents scoring below this are dropped (empty: none dropped)"
+      },
+      "instruction": {
+        "label": "Instruction",
+        "help": "The task the reranker is told it ranks for (empty: the model's default)"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
+      }
+    },
+    "GJinferDecisionModelConfig": {
+      "MainPanel": {
+        "label": "Editing a decision model Gebo.ai runs itself (jinfer)"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "GeneralTab": {
+        "label": "General infos"
+      },
+      "AdvancedTab": {
+        "label": "Advanced settings"
+      },
+      "ModelsFolderTab": {
+        "label": "Models folder"
+      },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the decision model configuration"
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the decision model configuration"
+      },
+      "choosedModel": {
+        "label": "Jinfer decision model choice",
+        "help": "Choose the decision model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node.",
+        "placeholder": "Select a model"
+      },
+      "defaultModel": {
+        "label": "set this as default decision model",
+        "help": "If true this will be used as default decision model where decision model is not indicated"
+      },
+      "JinferChosenDownloaded": {
+        "label": "Downloaded on this node"
+      },
+      "JinferNotDownloaded": {
+        "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "contextCapacity": {
+        "label": "Context capacity (tokens)",
+        "help": "The longest input judged at once, in tokens (empty: jinfer's default)"
+      },
+      "independent": {
+        "label": "Independent questions",
+        "help": "Each question of a request is judged on its own instead of in one pass"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
+      }
+    },
+    "GJinferTextToSpeechModelConfig": {
+      "MainPanel": {
+        "label": "Editing a text to speech model Gebo.ai runs itself (jinfer)"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "GeneralTab": {
+        "label": "General infos"
+      },
+      "AdvancedTab": {
+        "label": "Advanced settings"
+      },
+      "ModelsFolderTab": {
+        "label": "Models folder"
+      },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the text to speech model configuration"
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the text to speech model configuration"
+      },
+      "choosedModel": {
+        "label": "Jinfer text to speech model choice",
+        "help": "Choose the text to speech model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node.",
+        "placeholder": "Select a model"
+      },
+      "defaultModel": {
+        "label": "set this as default text to speech model",
+        "help": "If true this will be used as default text to speech model where text to speech model is not indicated"
+      },
+      "JinferChosenDownloaded": {
+        "label": "Downloaded on this node"
+      },
+      "JinferNotDownloaded": {
+        "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "speed": {
+        "label": "Speed",
+        "help": "The speaking speed, 1 being the model's own (empty: 1)"
+      },
+      "maxInputChars": {
+        "label": "Max input characters",
+        "help": "The longest text spoken in one request (empty: jinfer's default)"
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
+      }
+    },
+    "GJinferTranscriptModelConfig": {
+      "MainPanel": {
+        "label": "Editing a transcript model Gebo.ai runs itself (jinfer)"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "GeneralTab": {
+        "label": "General infos"
+      },
+      "ModelsFolderTab": {
+        "label": "Models folder"
+      },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the transcript model configuration"
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the transcript model configuration"
+      },
+      "choosedModel": {
+        "label": "Jinfer transcript model choice",
+        "help": "Choose the transcript model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node.",
+        "placeholder": "Select a model"
+      },
+      "defaultModel": {
+        "label": "set this as default transcript model",
+        "help": "If true this will be used as default transcript model where transcript model is not indicated"
+      },
+      "JinferChosenDownloaded": {
+        "label": "Downloaded on this node"
+      },
+      "JinferNotDownloaded": {
+        "label": "The files of this model are not on this node yet: download them in the Models folder tab, then save."
+      },
+      "apiSecretCode": {
+        "label": "Hugging Face token (optional)",
+        "help": "Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token.",
+        "placeholder": "No token"
+      }
+    },
+    "GeboAIJinferModelsFolderComponent": {
+      "JinferRuntimeReady": {
+        "label": "This node can run the models itself:"
+      },
+      "JinferRuntimeProcessors": {
+        "label": "processors"
+      },
+      "JinferRuntimeHeap": {
+        "label": "maximum heap"
+      },
+      "JinferRuntimeNode": {
+        "label": "node"
+      },
+      "JinferRuntimeNotReady": {
+        "label": "This node cannot run the models itself: it needs Java 25 started with --add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED. It runs Java"
+      },
+      "JinferRuntimeNoVector": {
+        "label": "without the vector module"
+      },
+      "JinferModelsFolder": {
+        "label": "Models folder"
+      },
+      "JinferOffline": {
+        "label": "(offline: nothing is downloaded)"
+      },
+      "JinferReloadBtn": {
+        "label": "Refresh"
+      },
+      "JinferCatalogModelHeader": {
+        "label": "Model"
+      },
+      "JinferCatalogKindsHeader": {
+        "label": "Kinds"
+      },
+      "JinferCatalogStateHeader": {
+        "label": "On this node"
+      },
+      "JinferStateDownloaded": {
+        "label": "Downloaded"
+      },
+      "JinferDownloading": {
+        "label": "Downloading"
+      },
+      "JinferStateFailed": {
+        "label": "Download failed"
+      },
+      "JinferStateNotDownloaded": {
+        "label": "Not downloaded"
+      },
+      "JinferDownloadBtn": {
+        "label": "Download"
+      },
+      "JinferRemoveBtn": {
+        "label": "Remove"
+      },
+      "JinferUsedBy": {
+        "label": "Used by"
+      },
+      "JinferOtherFiles": {
+        "label": "Other downloaded files"
+      },
+      "JinferFileHeader": {
+        "label": "File"
+      },
+      "JinferFileSizeHeader": {
+        "label": "Size"
+      },
+      "JinferFileUsedByHeader": {
+        "label": "Used by"
+      },
+      "JinferRemoveFileBtn": {
+        "label": "Remove"
+      },
+      "JinferRemoveConfirmation": {
+        "message": "Remove this model from the models area of this node? It can be downloaded again later.",
+        "header": "Remove the model files"
+      },
+      "JinferRepositoryTitle": {
+        "label": "Download from a repository"
+      },
+      "JinferHubSearchBtn": {
+        "label": "Choose a model on Hugging Face"
+      },
+      "JinferRepositoryChosen": {
+        "label": "Repository"
+      },
+      "JinferRepositoryEmpty": {
+        "label": "No GGUF or .bin file in the top folder of the repository."
+      },
+      "JinferRepositoryFileHeader": {
+        "label": "File"
+      },
+      "JinferRepositorySizeHeader": {
+        "label": "Size"
+      },
+      "JinferRepositoryStateHeader": {
+        "label": "On this node"
+      },
+      "JinferRepositoryDownloaded": {
+        "label": "Downloaded"
+      },
+      "JinferRepositoryDownloading": {
+        "label": "Downloading"
+      },
+      "JinferRepositoryFailed": {
+        "label": "Download failed"
+      },
+      "JinferRepositoryDownloadBtn": {
+        "label": "Download"
+      },
+      "JinferStateMoved": {
+        "label": "Moved to another folder"
+      },
+      "JinferStateMovedDetail": {
+        "label": "The downloaded model is of another kind: it is in the folder"
+      },
+      "JinferRepositoryMoved": {
+        "label": "Moved to another folder"
+      },
+      "JinferRepositoryMovedDetail": {
+        "label": "The downloaded model is of another kind: it is in the folder"
+      }
+    },
+    "GeboAIJinferHubSearchComponent": {
+      "JinferHubSearchDialog": {
+        "label": "Choose a model on Hugging Face"
+      },
+      "JinferHubNotSearchable": {
+        "label": "Hugging Face has no task for this kind of model: choose a model of the catalog in the models folder, or type an exact repository below."
+      },
+      "JinferHubUnreachable": {
+        "label": "Hugging Face cannot be searched now: the catalog models and the files already downloaded are in the models folder."
+      },
+      "JinferHubFilter": {
+        "label": "Name",
+        "help": "Part of the repository name, such as qwen3 or kokoro: Hugging Face is searched again with it.",
+        "placeholder": "Filter by name"
+      },
+      "JinferHubOrder": {
+        "label": "The repositories jinfer can run as this kind of model, the most downloaded of the last 30 days first."
+      },
+      "JinferHubRepositoryHeader": {
+        "label": "Repository"
+      },
+      "JinferHubArchitectureHeader": {
+        "label": "Architecture"
+      },
+      "JinferHubParametersHeader": {
+        "label": "Parameters"
+      },
+      "JinferHubContextHeader": {
+        "label": "Context"
+      },
+      "JinferHubTaskHeader": {
+        "label": "Task"
+      },
+      "JinferHubDownloadsHeader": {
+        "label": "Downloads"
+      },
+      "JinferHubLikesHeader": {
+        "label": "Likes"
+      },
+      "JinferHubUpdatedHeader": {
+        "label": "Updated"
+      },
+      "JinferHubLicenseHeader": {
+        "label": "Licence"
+      },
+      "JinferHubAccessHeader": {
+        "label": "Access"
+      },
+      "JinferHubInCatalog": {
+        "label": "Catalog"
+      },
+      "JinferHubKindNotDeclared": {
+        "label": "Kind not declared"
+      },
+      "JinferHubPrivate": {
+        "label": "Private"
+      },
+      "JinferHubGated": {
+        "label": "Gated"
+      },
+      "JinferHubOpen": {
+        "label": "Open"
+      },
+      "JinferHubChooseBtn": {
+        "label": "List files"
+      },
+      "JinferHubEmpty": {
+        "label": "No repository jinfer can run as this kind of model matches the name."
+      },
+      "JinferHubNotDeclaredHint": {
+        "label": "A repository marked \"Kind not declared\" names no task: its architecture fits, but it may be another kind of model. After the download the node checks the file and moves a model of another kind to its own folder."
+      },
+      "JinferHubRepository": {
+        "label": "Other repository",
+        "help": "An exact Hugging Face repository as owner/name, optionally owner/name@revision, such as a private repository or one the search does not show; hf.co/ and modelscope.cn/ prefixes are accepted.",
+        "placeholder": "owner/name"
+      },
+      "JinferHubRepositoryBtn": {
+        "label": "List files"
+      }
+    },
+    "GeboAIJinferExpertsWarningComponent": {
+      "JinferExpertsOnly": {
+        "label": "Experts configuration only, continue if you know what you are doing"
+      },
+      "JinferExpertsOnlyDetail": {
+        "label": "Jinfer: Gebo.ai runs the models itself (in-process, no external server). The model weights take the memory of the Gebo.ai process and every request takes its processors."
+      }
+    },
+    "GeboAIJinferCompanionsComponent": {
+      "JinferCompanionsTitle": {
+        "label": "Loaded with"
+      },
+      "JinferCompanionsHelp": {
+        "label": "The companion files jinfer loads with this model, downloaded from its repository with it: nothing to set, except the voice of a speech model."
+      },
+      "JinferCompanionMedia": {
+        "label": "Projector (pictures, sound, video)"
+      },
+      "JinferCompanionSpeculation": {
+        "label": "Speculation head (faster answers)"
+      },
+      "JinferCompanionLexicon": {
+        "label": "Pronunciation lexicon"
+      },
+      "JinferCompanionVoice": {
+        "label": "Voice"
+      },
+      "JinferCompanionVoiceChoice": {
+        "placeholder": "Choose a voice"
+      },
+      "JinferCompanionNone": {
+        "label": "No such file in the model's repository"
+      },
+      "JinferCompanionDownloaded": {
+        "label": "Downloaded"
+      },
+      "JinferCompanionMissing": {
+        "label": "Not downloaded"
+      }
     }
   },
   "GeboAIChatControlModule": {
@@ -2696,6 +3572,7 @@
       },
       "CalledFunctionsListBtn": { "help": "Show the functions called" },
       "ThinkingLabel": { "label": "Reasoning:" },
+      "ToolCallLabel": { "label": "Calling" },
       "PreviewTitle": { "label": "Displaying external content" },
       "NoUrlSetYet": { "label": "No url set yet" },
       "PreviewGeboTitle": { "label": "Displaying content" },
@@ -2828,6 +3705,32 @@
         "help": "Clear all selected documents"
       },
       "SELECTED_CHAT_DOCS_WINDOW": { "label": "Documents to chat with" }
+    },
+    "GeboAIChatSuspensionAnswerComponent": {
+      "SuspensionTitle": { "label": "The agents need your answer before going on" },
+      "OneByOneHint": { "label": "You can answer some now and the others later." },
+      "OptionalCondition": { "label": "(optional)" },
+      "WaitedFrom": { "label": "Waited from" },
+      "SolvedCondition": { "label": "Answered" },
+      "ExplanationInput": { "placeholder": "Or explain in your own words" },
+      "ValueInput": { "placeholder": "Your answer" },
+      "GoOnWithoutCondition": { "label": "No answer: let the agents go on without it" },
+      "skipSuspensionBtn": { "label": "Skip and go on" },
+      "abandonSuspensionBtn": { "label": "Abandon the run" },
+      "goOnWithoutSuspensionBtn": { "label": "Go on without the missing answers" },
+      "answerSuspensionBtn": { "label": "Answer" },
+      "ToolConfirmQuestion": { "label": "Allow the agent to run the tool" },
+      "ToolConfirmWithArguments": { "label": "with these arguments?" },
+      "ToolConfirmAllow": { "label": "Allow" },
+      "ToolConfirmAllowDescription": { "label": "The tool runs with these arguments" },
+      "ToolConfirmDeny": { "label": "Deny" },
+      "ToolConfirmDenyDescription": { "label": "The tool does not run; you may tell the agent why or what to do instead" },
+      "ToolConfirmMessagePlaceholder": { "label": "A message for the agent, with either choice (optional)" },
+      "ToolConfirmMessageNote": { "label": "(You may add a message for the agent to either choice.)" },
+      "WaitsForSomething": { "label": "The work waits for something from you." },
+      "MoreThanOneNote": { "label": "(You may choose more than one.)" },
+      "OwnWordsLine": { "label": "or explain in your own words" },
+      "MayLeaveUnansweredNote": { "label": "(You may leave this unanswered and go on.)" }
     }
   },
   "GeboAIAudioControlModule": {
@@ -2924,7 +3827,7 @@
     "GeboAIStandardChatModelSettings": {
       "temperature": {
         "label": "Temperature",
-        "help": "Temperature the model will respond, from 0 to 1 (if unsure leave empty)"
+        "help": "Temperature the model will respond (if unsure leave empty)"
       },
       "contextLength": {
         "label": "Context length (tokens)",
@@ -2944,7 +3847,27 @@
       },
       "TemperatureRangeLabel": { "label": "Allowed range:" },
       "TopPRangeLabel": { "label": "Allowed range:" },
-      "ContextLengthDefaultLabel": { "label": "Used when not set:" }
+      "TemperatureNotSentLabel": { "label": "Not sent: this model does not take it" },
+      "TemperatureWithoutThinkingLabel": { "label": "Sent only with thinking disabled" },
+      "TemperatureProviderDefaultLabel": { "label": "Empty: the provider's default" },
+      "TemperatureZeroDefaultLabel": { "label": "Empty: 0, for answers that do not vary" },
+      "TopPNotSentLabel": { "label": "Not sent: this model does not take it" },
+      "TopPWithoutThinkingLabel": { "label": "Sent only with thinking disabled" },
+      "ThinkingNotSentLabel": { "label": "No thinking choice reaches this model" },
+      "ThinkingSavedNotSentLabel": { "label": "The saved choice sends nothing to this model: pick one of the list" },
+      "ContextLengthDefaultLabel": { "label": "Used when not set:" },
+      "inputModalities": { "label": "Accepts as input", "help": "What the model takes as input, as its provider or the models library tells; empty means text only. A file goes to the model as it is when the model accepts its kind here and this provider's integration can deliver its type." },
+      "SentFileTypesLabel": { "label": "Files sent to this model as they are:" },
+      "DeclaredNotCarriedLabel": { "label": "Not delivered through this provider's integration:" },
+      "DeclaredNotSentLabel": { "label": "Not sent, this installation does not send these kinds of file to its models (settings ai.gebo.*.chat-enabled):" },
+      "ModelInputModalitiesLabel": { "label": "The model's metadata says:" },
+      "ModelInputModalitiesFilledLabel": { "label": "Filled in from the model's metadata" },
+      "UseModelInputModalities": { "label": "use these" },
+      "TextInputOption": { "label": "Text" },
+      "ImageInputOption": { "label": "Images" },
+      "AudioInputOption": { "label": "Audio" },
+      "VideoInputOption": { "label": "Video" },
+      "DocumentInputOption": { "label": "Documents (PDF)" }
     }
   },
   "GeboAIAdvancedChatModelModule": {
@@ -3245,6 +4168,10 @@
         "label": "Configure build systems",
         "help": "List of build/packaging systems to inspect for meta informations and additional artifacts infos (leave empty if no software code is contained)"
       },
+      "syncOnFilesModifications": {
+        "label": "Sync on files modifications",
+        "help": "When checked, the files written, changed and removed in the selected folders are synchronized shortly after they change, between one publication and the next, once the data source is published. Unchecked, the contents are refreshed by the publications, launched by hand or by the schedule above."
+      },
       "personalData": {
         "label": "Contains personal data",
         "help": "Mark if this data source holds personal data (GDPR/NIS2). Data flows originating from it are treated as carrying personal data in the compliance register."
@@ -3491,7 +4418,8 @@
   "GeboAIUserProfileModule": {
     "GeboAIUserProfileComponent": {
       "ChangePasswdBtn": { "label": "Change password" },
-      "YourUserName": { "label": "Your user name" }
+      "YourUserName": { "label": "Your user name" },
+      "YourEmail": { "label": "Your e-mail" }
     },
     "GeboAIChangePasswordComponent": {
       "oldPassword": {
@@ -3499,7 +4427,7 @@
         "help": "Actual password to login"
       },
       "newPassword": { "label": "New password", "help": "new password" },
-      "username": { "label": "E-mail", "help": "E-mail as username to login" },
+      "username": { "label": "Username", "help": "Your username" },
       "ChangePasswordUI": { "label": "Change password form" },
       "CancelBtn": { "label": "Cancel" },
       "ChangePwdBtn": { "label": "change password" },
@@ -3650,7 +4578,15 @@
         "label": "Upload contents",
         "help": "Upload contents control"
       },
-      "FilesUploadPanel": { "label": "Files upload" }
+      "FilesUploadPanel": { "label": "Files upload" },
+      "DeleteSelectedFilesBtn": {
+        "label": "Delete selected files",
+        "help": "Delete the files you selected from this folder"
+      },
+      "DeleteSelectedFilesConfirmation": {
+        "header": "Delete files",
+        "message": "Delete the selected files from this folder? Their contents leave the knowledge base at the next publish of the folder."
+      }
     },
     "GeboAIUserspaceFolderComponent": {
       "description": {
@@ -3685,6 +4621,14 @@
       "ai_gebo_atlassian_jira_handler_GJiraProjectEndpoint": {
         "label": "+jira",
         "help": "add an Atlassian Jira data source"
+      },
+      "ai_gebo_redmine_handler_GRedmineProjectEndpoint": {
+        "label": "+redmine",
+        "help": "add a Redmine data source (issues, wiki pages and files)"
+      },
+      "ai_gebo_glpi_handler_GGlpiProjectEndpoint": {
+        "label": "+glpi",
+        "help": "add a GLPI data source (helpdesk tickets and knowledge base articles)"
       },
       "ai_gebo_git_content_handler_GGitProjectEndpoint": {
         "label": "+git repo",
@@ -3731,7 +4675,8 @@
         "dataset-0-label": "Received docs",
         "dataset-1-label": "Processed docs",
         "dataset-2-label": "Error docs",
-        "dataset-3-label": "Discarded docs"
+        "dataset-3-label": "Discarded docs",
+        "dataset-4-label": "Deleted docs"
       },
       "TOKENIZATION": { "description": "Documents tokenization" },
       "TOKENIZATION-docs-histogram": {
@@ -3803,7 +4748,8 @@
         "dataset-0-label": "Received docs",
         "dataset-1-label": "Processed docs",
         "dataset-2-label": "Error docs",
-        "dataset-3-label": "Discarded docs"
+        "dataset-3-label": "Discarded docs",
+        "dataset-4-label": "Deleted docs"
       },
       "TOKENIZATION-docs-histogram": {
         "label-0": "Not treated docs",
@@ -3921,6 +4867,7 @@
       },
       "ModelTypePanel": { "label": "Add new models" },
       "ModelsChoices": { "label": "Models choices" },
+      "ChosenChatModelInputsLabel": { "label": "Accepts as input:" },
       "PresetsAccordionPanel": { "label": "Suggested models selection" },
       "embeddingPresetChoice": {
         "label": "Embedding model",
@@ -4067,7 +5014,20 @@
         "label": "set as default",
         "help": "Set this model as the default text to speech model (overrides the current one if any)."
       },
-      "TtsCurDef": { "label": "Current default" }
+      "TtsCurDef": { "label": "Current default" },
+      "decisionPresetChoice": {
+        "label": "Default decision model",
+        "help": "Select one of the predefined decision models. It is created as the default decision model, which judges whether each retrieved fragment is useful to the question."
+      },
+      "decisionAdvancedChoice": {
+        "label": "Decision model",
+        "help": "Select one of the supplier published decision models."
+      },
+      "decisionAdvancedSetAsDefault": {
+        "label": "set as default",
+        "help": "Set this model as the default decision model (overrides the current one if any)."
+      },
+      "DecCurDef": { "label": "Current default" }
     },
     "GeboAIEasyVendorConfigurationComponent": {
       "CreateAdvancedBtn": { "label": "Create and activate" },
@@ -4116,6 +5076,10 @@
       "ImagesModel": {
         "label": "Default image generation model",
         "help": "This model will be responsible of doing image generation"
+      },
+      "DecisionModel": {
+        "label": "Default decision model",
+        "help": "This model judges whether each retrieved fragment is useful to the question"
       },
       "PresetNotOfferedText": {
         "label": "Preconfigured model is not in this provider anymore, please select one"
@@ -4192,6 +5156,10 @@
       "ClassImages": {
         "label": "Image generation model",
         "help": "Generates images from text prompts."
+      },
+      "ClassDecision": {
+        "label": "Decision model",
+        "help": "A small, fast model answering yes/no questions: it judges whether each retrieved fragment is useful to the question, so the answering model works on relevant material."
       },
       "SupportedByLabel": { "label": "Supported by providers:" }
     },
@@ -4326,7 +5294,17 @@
       "ClassImagesDeprecated": {
         "label": "The provider has deprecated this model"
       },
-      "ClassImagesReplacement": { "label": "It suggests in its place" }
+      "ClassImagesReplacement": { "label": "It suggests in its place" },
+      "ClassDecision": {
+        "label": "Decision model",
+        "help": "A small, fast model answering yes/no questions: it judges whether each retrieved fragment is useful to the question, so the answering model works on relevant material."
+      },
+      "ClassDecisionNotOffered": { "label": "The provider does not offer this model type" },
+      "ClassDecisionModify": { "label": "Change this model" },
+      "ClassDecisionEnable": { "label": "Configure this model" },
+      "ClassDecisionRetires": { "label": "The provider retires this model on" },
+      "ClassDecisionDeprecated": { "label": "The provider has deprecated this model" },
+      "ClassDecisionReplacement": { "label": "It suggests in its place" }
     },
     "LLMSEasySummaryStepComponent": {
       "SummaryComplete": {
@@ -4349,7 +5327,9 @@
       "ClassTts": { "label": "Text to speech model" },
       "ClassTtsSummaryNone": { "label": "Not configured" },
       "ClassImages": { "label": "Image generation model" },
-      "ClassImagesSummaryNone": { "label": "Not configured" }
+      "ClassImagesSummaryNone": { "label": "Not configured" },
+      "ClassDecision": { "label": "Decision model" },
+      "ClassDecisionSummaryNone": { "label": "Not configured" }
     },
     "LLMSEasyClassStatusComponent": {
       "ClassStatusNotConfigured": { "label": "Not configured yet" },
@@ -4433,6 +5413,8 @@
       "RemoveAll": { "help": "Remove all" },
       "UploadPending": { "label": "Pending for upload" },
       "CompletedData": { "label": "Completed" },
+      "ToolsOnlyFilesNote": { "label": "Also accepted for the agents' tools, which work on them:" },
+      "ModelFilesNote": { "label": "This chat's model also reads these files as they are:" },
       "d8f96632c90e4cff48e942f0c17690b6c00956ba98d6d7897f7b7d955f2d299f": {
         "summary": "OK!",
         "detail": "Operation done successfully"
@@ -4761,17 +5743,38 @@
         "label": "Tools of this agent",
         "help": "Mount every registered tool, or pick the ones this agent may call: by category, by name, or one by one."
       },
+      "toolsNeedingConfirmation": {
+        "label": "Tools a person confirms",
+        "help": "The tools this agent runs only once a person allows each call: the call, with its arguments, is put to the user of the conversation (or answered in the processes area) and the work waits for the answer; a refused call does not run and the agent is given the person's message instead."
+      },
       "excludedToolSources": {
         "label": "Tool sources left out",
         "help": "With every registered tool mounted, the tools of these sources are never mounted on this agent: for instance the searches that other agents of the network already run. The system settings may keep other tools out as well; the network editor shows every tool left out and why."
       },
       "libraryTypeIds": {
         "label": "Libraries of tools and resources",
-        "help": "The libraries this agent works with, whole: a library is a bundle of tools and the resources they work on - a working directory with its file tools, a sandbox with its code tools. Every tool of a chosen library is mounted, none is picked one by one, and the resources are those of the instance the run holds; in a run holding none, its tools say the library is not available."
+        "help": "The libraries this agent names, mounted whole: a library is a bundle of tools and the resources they work on - a working directory with its file tools, a sandbox with its code tools. Every tool of a library is mounted, none is picked one by one, and the resources are those of the instance the run holds; in a run holding none, its tools say the library is not available."
       },
+      "subscribeAllLibraries": {
+        "label": "Every library of the installation",
+        "help": "Mount every library this installation has, the ones added later too, but the ones left out: the libraries named above are mounted in any case."
+      },
+      "excludedLibraryTypeIds": {
+        "label": "Libraries left out",
+        "help": "With every library mounted, these libraries are never mounted on this agent, unless named above."
+      },
+      "LibrariesOnlyWhenNamedHint": { "label": "Mounted only when named above:" },
+      "TemperatureNotSentLabel": { "label": "Not sent: the agent's model does not take it" },
+      "TemperatureRangeLabel": { "label": "Allowed range:" },
+      "TemperatureWithoutThinkingLabel": { "label": "Sent only with thinking disabled" },
+      "TopPNotSentLabel": { "label": "Not sent: the agent's model does not take it" },
+      "TopPRangeLabel": { "label": "Allowed range:" },
+      "TopPWithoutThinkingLabel": { "label": "Sent only with thinking disabled" },
+      "ThinkingNotSentLabel": { "label": "No thinking choice reaches the agent's model" },
+      "ThinkingSavedNotSentLabel": { "label": "The saved choice sends nothing to the agent's model: pick one of the list" },
       "temperature": {
         "label": "Temperature",
-        "help": "Temperature the model will respond, from 0 to 1 (if unsure leave empty)"
+        "help": "Temperature the model will respond (if unsure leave empty)"
       },
       "thinking": {
         "label": "Thinking efforts",
@@ -4779,7 +5782,7 @@
       },
       "topP": {
         "label": "TopP",
-        "help": "TopP parameter, from 0 to 1 (if unsure leave empty)"
+        "help": "TopP parameter (if unsure leave empty)"
       },
       "warnSystemAgent": {
         "label": "This is a default system agent, you cannot change its configuration"
@@ -4801,10 +5804,12 @@
       },
       "agentRoleCode": {
         "label": "Agent role",
-        "help": "The role the agent plays, from the role library the prompts are built with. Mandatory.",
+        "help": "The role the agent plays, from the role library the prompts are built with.",
         "placeholder": "Choose the role"
       },
       "AgentRoleSelect": { "placeholder": "Choose the role" },
+      "RoleNotNeededHint": { "label": "This agent builds no prompt of its own: it needs no role." },
+      "PromptNotNeededHint": { "label": "This agent builds no prompt of its own: it needs no prompt template." },
       "adaptedAgentNetworkCode": {
         "label": "Delegates to network",
         "help": "The network of agents this agent runs as one agent: its contract must match the input and output of the adapter service.",
@@ -5253,8 +6258,442 @@
       }
     }
   },
+  "GeboAIRedmineModule": {
+    "GRedmineSystem": {
+      "MainPanel": { "label": "Editing Redmine system" },
+      "SaveBtn": { "label": "Save" },
+      "TestBtn": { "label": "Test connection" },
+      "CancelBtn": { "label": "Cancel" },
+      "DeleteBtn": { "label": "Delete" },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the Redmine system."
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the Redmine system."
+      },
+      "baseUri": {
+        "label": "Base internet address",
+        "help": "Address of the Redmine server, for example https://redmine.example.com. The REST web service must be enabled in Administration, Settings, API."
+      },
+      "secretCode": {
+        "label": "Identity used",
+        "help": "The Redmine account Gebo.ai reads with: an API key (token) or a username and password. Gebo.ai sees what this account sees, private notes and private issues included.",
+        "placeholder": "Select an identity"
+      }
+    },
+    "GRedmineProjectEndpoint": {
+      "MainPanel": { "label": "Sharing Redmine contents" },
+      "SaveBtn": { "label": "Save" },
+      "PublishBtn": {
+        "label": "Publish!",
+        "help": "Saves and let these contents be available in knowledge base for LLMs"
+      },
+      "CancelBtn": { "label": "Cancel" },
+      "DeleteBtn": { "label": "Delete" },
+      "SettingsTab": { "label": "Settings" },
+      "LogsTab": { "label": "Logs" },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the Redmine data source."
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the contents."
+      },
+      "parentProjectCode": {
+        "label": "Project",
+        "help": "Parent project reference.",
+        "placeholder": "Select a project"
+      },
+      "redmineSystemCode": {
+        "label": "Redmine system",
+        "help": "Already configured Redmine system reference.",
+        "placeholder": "Select a Redmine server"
+      },
+      "tree": {
+        "label": "Selected Redmine contents",
+        "help": "Projects, or their issues, wiki and files sections, single issues (with their notes, attachments and sub-issues), wiki pages (with their child pages) and files"
+      },
+      "catalogingCriteria": {
+        "label": "Contents organization criteria",
+        "help": "Please explain here how the projects, issues and wiki pages shared with Gebo.ai are organized"
+      },
+      "programmedTables": {
+        "label": "Contents updates checks schedule",
+        "help": "Configure the scheduling of changed contents to keep the RAG system updated"
+      },
+      "openZips": {
+        "label": "Open zip attachments",
+        "help": "Read the documents inside zip attachments and files"
+      },
+      "personalData": {
+        "label": "Contains personal data",
+        "help": "Mark if this data source holds personal data (GDPR/NIS2). Data flows originating from it are treated as carrying personal data in the compliance register."
+      }
+    },
+    "GeboAIRedmineSystemFastComponent": {
+      "MainPanel": { "label": "Create Redmine system configuration" },
+      "CreateBtn": { "label": "Create" },
+      "CancelBtn": { "label": "Cancel" },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the Redmine system."
+      },
+      "authType": {
+        "label": "Authentication method",
+        "help": "How Gebo.ai signs in to Redmine. The API key is in My account, API access key, once the REST web service is enabled in Administration, Settings, API.",
+        "placeholder": "Select authentication method"
+      },
+      "baseUri": {
+        "label": "Base internet address",
+        "help": "Address of the Redmine server (e.g. https://redmine.example.com)"
+      },
+      "apiKeyUsername": {
+        "label": "Account",
+        "help": "Login of the Redmine account the API key belongs to (for reference only)"
+      },
+      "apiKey": {
+        "label": "API key",
+        "help": "API access key of the Redmine account Gebo.ai reads with"
+      },
+      "username": {
+        "label": "User name",
+        "help": "Login of the Redmine account Gebo.ai reads with"
+      },
+      "password": {
+        "label": "Password",
+        "help": "Password of the Redmine account"
+      },
+      "VisibilityNote": {
+        "label": "Gebo.ai reads what this account can see in Redmine, private issues and private notes included: use an account limited to the projects you want to share."
+      }
+    }
+  },
+  "GeboAIGlpiModule": {
+    "GGlpiSystem": {
+      "MainPanel": { "label": "Editing GLPI system" },
+      "SaveBtn": { "label": "Save" },
+      "TestBtn": { "label": "Test connection" },
+      "CancelBtn": { "label": "Cancel" },
+      "DeleteBtn": { "label": "Delete" },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the GLPI system."
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the GLPI system."
+      },
+      "baseUri": {
+        "label": "GLPI address",
+        "help": "Address of the GLPI web interface (e.g. https://glpi.example.com). The API is reached under its /api.php."
+      },
+      "oauthClientSecretCode": {
+        "label": "OAuth client",
+        "help": "Client id and secret of the OAuth client registered in GLPI (Setup > OAuth clients) with the password grant and the api scope.",
+        "placeholder": "Select or create the OAuth client"
+      },
+      "secretCode": {
+        "label": "GLPI user",
+        "help": "Username and password of the GLPI user: the tickets and articles it can see in GLPI are the ones read.",
+        "placeholder": "Select or create the GLPI user"
+      }
+    },
+    "GGlpiProjectEndpoint": {
+      "MainPanel": { "label": "Sharing GLPI tickets and knowledge base" },
+      "SaveBtn": { "label": "Save" },
+      "PublishBtn": {
+        "label": "Publish!",
+        "help": "Saves and let these contents be available in knowledge base for LLMs"
+      },
+      "CancelBtn": { "label": "Cancel" },
+      "DeleteBtn": { "label": "Delete" },
+      "SettingsTab": { "label": "Settings" },
+      "LogsTab": { "label": "Logs" },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the GLPI data source."
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the contents."
+      },
+      "parentProjectCode": {
+        "label": "Project",
+        "help": "Parent project reference.",
+        "placeholder": "Select a project"
+      },
+      "glpiSystemCode": {
+        "label": "GLPI system",
+        "help": "Already configured GLPI system reference.",
+        "placeholder": "Select a GLPI system"
+      },
+      "tree": {
+        "label": "Selected GLPI entities, tickets and articles",
+        "help": "Select whole entities, their Tickets or Knowledge base sections, single tickets or single articles"
+      },
+      "openZips": {
+        "label": "Open zip files",
+        "help": "Enable zip files opening and content extraction"
+      },
+      "catalogingCriteria": {
+        "label": "Tickets and articles organization criteria",
+        "help": "Please explain here how entities, ticket categories and knowledge base articles are organized in the GLPI contents shared with Gebo.ai"
+      },
+      "programmedTables": {
+        "label": "Contents updates checks schedule",
+        "help": "Configure the scheduling of changed contents to keep the RAG system updated"
+      },
+      "personalData": {
+        "label": "Contains personal data",
+        "help": "Mark if this data source holds personal data (GDPR/NIS2). Data flows originating from it are treated as carrying personal data in the compliance register."
+      }
+    },
+    "GeboAIGlpiSystemFastComponent": {
+      "MainPanel": { "label": "Create GLPI system configuration" },
+      "CreateBtn": { "label": "Create" },
+      "CancelBtn": { "label": "Cancel" },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the GLPI system."
+      },
+      "baseUri": {
+        "label": "GLPI address",
+        "help": "Address of the GLPI web interface (e.g. https://glpi.example.com)"
+      },
+      "OauthClientFieldset": { "label": "OAuth client" },
+      "OauthClientHint": { "label": "Register an OAuth client in GLPI (Setup > OAuth clients) allowing the Password grant and the api scope, then copy here its client id and secret." },
+      "clientId": {
+        "label": "Client id",
+        "help": "Client id of the OAuth client registered in GLPI"
+      },
+      "clientSecret": {
+        "label": "Client secret",
+        "help": "Client secret of the OAuth client registered in GLPI"
+      },
+      "GlpiUserFieldset": { "label": "GLPI user" },
+      "GlpiUserHint": { "label": "The tickets and knowledge base articles this GLPI user can see in GLPI are the ones Gebo.ai reads." },
+      "username": {
+        "label": "User name",
+        "help": "Login of the GLPI user"
+      },
+      "password": {
+        "label": "Password",
+        "help": "Password of the GLPI user"
+      }
+    }
+  },
+  "GeboAIOpenProjectModule": {
+    "GOpenProjectSystem": {
+      "MainPanel": { "label": "Editing OpenProject system" },
+      "SaveBtn": { "label": "Save" },
+      "TestBtn": { "label": "Test connection" },
+      "CancelBtn": { "label": "Cancel" },
+      "DeleteBtn": { "label": "Delete" },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the OpenProject system."
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the OpenProject system."
+      },
+      "baseUri": {
+        "label": "Base internet address",
+        "help": "Address of the OpenProject server without /api/v3, for example https://openproject.example.com. The API must be enabled in Administration, API and webhooks."
+      },
+      "secretCode": {
+        "label": "Identity used",
+        "placeholder": "Select an identity",
+        "help": "The API key (token) of the OpenProject account Gebo.ai reads with. Gebo.ai sees what this account sees, internal comments included."
+      }
+    },
+    "GOpenProjectProjectEndpoint": {
+      "MainPanel": { "label": "Sharing OpenProject contents" },
+      "SaveBtn": { "label": "Save" },
+      "PublishBtn": {
+        "label": "Publish!",
+        "help": "Saves and let these contents be available in knowledge base for LLMs"
+      },
+      "CancelBtn": { "label": "Cancel" },
+      "DeleteBtn": { "label": "Delete" },
+      "SettingsTab": { "label": "Settings" },
+      "LogsTab": { "label": "Logs" },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the OpenProject data source."
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the contents."
+      },
+      "parentProjectCode": {
+        "label": "Project",
+        "placeholder": "Select a project",
+        "help": "Parent project reference."
+      },
+      "openProjectSystemCode": {
+        "label": "OpenProject system",
+        "placeholder": "Select an OpenProject server",
+        "help": "Already configured OpenProject system reference."
+      },
+      "tree": {
+        "label": "Selected OpenProject contents",
+        "help": "Projects, or their work packages, documents, meetings and news sections, single work packages (with their activity, attachments and children), documents, meetings and news"
+      },
+      "catalogingCriteria": {
+        "label": "Contents organization criteria",
+        "help": "Please explain here how the projects, work packages and documents shared with Gebo.ai are organized"
+      },
+      "programmedTables": {
+        "label": "Contents updates checks schedule",
+        "help": "Configure the scheduling of changed contents to keep the RAG system updated"
+      },
+      "openZips": {
+        "label": "Open zip attachments",
+        "help": "Read the documents inside zip attachments and files"
+      },
+      "personalData": {
+        "label": "Contains personal data",
+        "help": "Mark if this data source holds personal data (GDPR/NIS2). Data flows originating from it are treated as carrying personal data in the compliance register."
+      }
+    },
+    "GeboAIOpenProjectSystemFastComponent": {
+      "MainPanel": { "label": "Create OpenProject system configuration" },
+      "CreateBtn": { "label": "Create" },
+      "CancelBtn": { "label": "Cancel" },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the OpenProject system."
+      },
+      "baseUri": {
+        "label": "Base internet address",
+        "help": "Address of the OpenProject server, without /api/v3 (e.g. https://openproject.example.com)"
+      },
+      "apiKey": {
+        "label": "API key",
+        "help": "API key of the OpenProject account Gebo.ai reads with: My account, Access tokens, API"
+      },
+      "VisibilityNote": { "label": "Gebo.ai reads what this account can see in OpenProject, internal comments included: use an account limited to the projects you want to share." }
+    }
+  },
+  "GeboAIZammadModule": {
+    "GZammadSystem": {
+      "MainPanel": { "label": "Editing Zammad system" },
+      "SaveBtn": { "label": "Save" },
+      "TestBtn": { "label": "Test connection" },
+      "CancelBtn": { "label": "Cancel" },
+      "DeleteBtn": { "label": "Delete" },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the Zammad system."
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the Zammad system."
+      },
+      "baseUri": {
+        "label": "Base internet address",
+        "help": "Address of the Zammad server without /api/v1, for example https://helpdesk.example.com. Token access must be enabled in Settings, System, API."
+      },
+      "secretCode": {
+        "label": "Identity used",
+        "placeholder": "Select an identity",
+        "help": "The access token (or the username and password) of the Zammad account Gebo.ai reads with. Gebo.ai sees what this account sees, internal notes and internal answers included."
+      }
+    },
+    "GZammadProjectEndpoint": {
+      "MainPanel": { "label": "Sharing Zammad contents" },
+      "SaveBtn": { "label": "Save" },
+      "PublishBtn": {
+        "label": "Publish!",
+        "help": "Saves and let these contents be available in knowledge base for LLMs"
+      },
+      "CancelBtn": { "label": "Cancel" },
+      "DeleteBtn": { "label": "Delete" },
+      "SettingsTab": { "label": "Settings" },
+      "LogsTab": { "label": "Logs" },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the Zammad data source."
+      },
+      "code": {
+        "label": "Unique Code",
+        "help": "Automatically generated unique code of the contents."
+      },
+      "parentProjectCode": {
+        "label": "Project",
+        "placeholder": "Select a project",
+        "help": "Parent project reference."
+      },
+      "zammadSystemCode": {
+        "label": "Zammad system",
+        "placeholder": "Select a Zammad server",
+        "help": "Already configured Zammad system reference."
+      },
+      "tree": {
+        "label": "Selected Zammad contents",
+        "help": "Groups (all their tickets, each with its conversation and attachments) or single tickets; knowledge bases, their categories or single answers (published and internal ones, with their attachments)"
+      },
+      "catalogingCriteria": {
+        "label": "Contents organization criteria",
+        "help": "Please explain here how the groups, tickets and knowledge base answers shared with Gebo.ai are organized"
+      },
+      "programmedTables": {
+        "label": "Contents updates checks schedule",
+        "help": "Configure the scheduling of changed contents to keep the RAG system updated"
+      },
+      "openZips": {
+        "label": "Open zip attachments",
+        "help": "Read the documents inside zip attachments and files"
+      },
+      "personalData": {
+        "label": "Contains personal data",
+        "help": "Mark if this data source holds personal data (GDPR/NIS2). Data flows originating from it are treated as carrying personal data in the compliance register."
+      }
+    },
+    "GeboAIZammadSystemFastComponent": {
+      "MainPanel": { "label": "Create Zammad system configuration" },
+      "CreateBtn": { "label": "Create" },
+      "CancelBtn": { "label": "Cancel" },
+      "description": {
+        "label": "Description",
+        "help": "Enter the description of the Zammad system."
+      },
+      "baseUri": {
+        "label": "Base internet address",
+        "help": "Address of the Zammad server, without /api/v1 (e.g. https://helpdesk.example.com)"
+      },
+      "accessToken": {
+        "label": "Access token",
+        "help": "Access token of the Zammad account Gebo.ai reads with (Profile, Token Access), with the ticket.agent and knowledge_base.reader permissions. Token access must be enabled in Settings, System, API."
+      },
+      "VisibilityNote": { "label": "Gebo.ai reads what this account can see in Zammad, internal notes and internal answers included: use an agent limited to the groups you want to share." }
+    }
+  },
   "GeboAIMcpClientAdminModule": {
     "MCPClientConfig": {
+      "apiKeyHeaderName": {
+        "label": "API key header",
+        "help": "The header the MCP Server reads its key from, for example X-API-Key: the key is sent bare in it, with no Authorization header. Leave it empty to send the key as Authorization: Bearer <value>. MCP gives servers no way to declare it: see the server's documentation.",
+        "placeholder": "X-API-Key"
+      },
+      "ApiKeyHeaderNameInvalid": { "label": "Not an HTTP header name: use letters, digits and ! # $ % & ' * + - . ^ _ ` | ~ only, with no spaces or colons." },
+      "CheckConnectivityBtn": { "label": "Check MCP Server connectivity" },
+      "RefreshExportsBtn": { "label": "Refresh MCP Server exports" },
+      "EditPermissionsBtn": { "label": "Edit Permissions" },
+      "DeletedOnServerText": { "label": "Deleted on Server" },
+      "AddedOnServerText": { "label": "Added on Server" },
+      "SynchronizedText": { "label": "Synchronized" },
+      "AccessibleToEveryoneLabel": { "label": "Accessible to everyone" },
+      "AllowedGroupsLabel": { "label": "Allowed Groups" },
+      "AllowedUsersLabel": { "label": "Allowed Users" },
+      "itemAccessibleGroups": { "placeholder": "Select groups" },
+      "itemAccessibleUsers": { "placeholder": "Select users" },
+      "PermissionsCancelBtn": { "label": "Cancel" },
+      "PermissionsSaveBtn": { "label": "Save" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "MainPanel": { "label": "Editing MCP Client Configuration" },
@@ -5272,11 +6711,15 @@
       "PromptStatusHeader": { "label": "Status" },
       "authMode": {
         "label": "Authentication Mode",
-        "help": "Select how to authenticate calls to the MCP Server."
+        "help": "Select how to authenticate calls to the MCP Server: none, or an API key, sent as Authorization: Bearer <value> or in the API key header when one is set."
       },
       "exportingPrefix": {
         "label": "Exporting Prefix",
         "help": "Prefix added to exported tools/resources on this server."
+      },
+      "requestTimeoutSeconds": {
+        "label": "Request timeout (seconds)",
+        "help": "How long a request to this MCP Server waits for its answer, a tool call for example. Left empty, the time of the installation applies: the field shows it."
       },
       "code": {
         "label": "Unique Code",
@@ -5321,13 +6764,12 @@
       },
       "secretCode": {
         "label": "Identity credential (secret)",
-        "help": "Select or create the secret credentials.",
-        "placeholder": "Select an identity"
+        "help": "The token sent with each call: as Authorization: Bearer <value>, or bare in the API key header when one is set. Only the tokens kept for this kind of connection are offered: choose one, or create a new one.",
+        "placeholder": "Select a token"
       },
-      "oauth2AuthenticatorCode": {
-        "label": "OAuth2 Authenticator code",
-        "help": "Unique code of the OAuth2 registration/authenticator."
-      }
+      "GoneSecretWarning": { "label": "The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists." },
+      "LegacyAuthModeWarning": { "label": "This mode is no longer offered: choose None or API Key. Until then the connection keeps working as saved." },
+      "LegacyTransportWarning": { "label": "STDIO is no longer offered: choose Streamable HTTP or SSE Legacy. Until then the connection keeps working as saved." }
     }
   },
   "GeboAIMCPClientModule": {
@@ -5410,7 +6852,28 @@
       "GeneralSettingsTab": { "label": "General settings" },
       "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "ToolsTab": { "label": "Exported Tools" },
-      "ResourcesTab": { "label": "Exported Resources" }
+      "ResourcesTab": { "label": "Exported Resources" },
+      "AgentToolsHeader": { "label": "Agents exported as tools" },
+      "AgentToolsDescription": { "label": "Each agent becomes a tool that takes a request in natural language and answers with the agent's text, run as the caller over the knowledge bases the caller can see." },
+      "AgentToolAgentHeader": { "label": "Agent" },
+      "AgentToolNameHeader": { "label": "Tool name" },
+      "NoAgentToolsText": { "label": "No agent exported as a tool." },
+      "GoneAgentToolWarning": { "label": "This agent no longer exists: remove the tool, or export another agent." },
+      "newAgentToolCode": { "label": "Agent", "help": "The agent configuration to export as a tool.", "placeholder": "Select an agent" },
+      "newAgentToolName": { "label": "Tool name", "help": "The name MCP clients see (defaults to the agent code)." },
+      "AddAgentToolBtn": { "label": "Add" },
+      "NetworkToolsHeader": { "label": "Networks of agents exported as tools" },
+      "NetworkToolsDescription": { "label": "Each network becomes a tool that takes a request in natural language, run as the caller in a conversation of its chat profile, and answers with the text the network produced and the files it produced too. When no chat profile is selected the default one is used." },
+      "NetworkToolNetworkHeader": { "label": "Network of agents" },
+      "NetworkToolNameHeader": { "label": "Tool name" },
+      "NetworkToolChatProfileHeader": { "label": "Chat profile" },
+      "NoNetworkToolsText": { "label": "No network of agents exported as a tool." },
+      "GoneNetworkToolWarning": { "label": "This network of agents no longer exists: remove the tool, or export another network." },
+      "newNetworkToolCode": { "label": "Network of agents", "help": "The network of agents to export as a tool.", "placeholder": "Select a network of agents" },
+      "newNetworkToolName": { "label": "Tool name", "help": "The name MCP clients see (defaults to the network code)." },
+      "newNetworkToolChatProfile": { "label": "Chat profile", "help": "The chat profile the network works with when called as this tool: its knowledge bases, its models and its retrieval settings. Each call runs in a conversation of its own, and the tool answers with the files the network generated or wrote (pictures, documents) beside its text. When none is selected the default chat profile is used.", "placeholder": "Default chat profile" },
+      "NetworkToolDefaultChatProfileText": { "label": "Default chat profile" },
+      "AddNetworkToolBtn": { "label": "Add" }
     }
   },
   "GeboAIA2AClientAdminModule": {
@@ -5433,11 +6896,11 @@
       },
       "transportType": {
         "label": "Transport Type",
-        "help": "A2A transport. JSON-RPC is the default."
+        "help": "A2A transport: JSON-RPC, the only one this client supports for now."
       },
       "authMode": {
         "label": "Authentication Mode",
-        "help": "How outbound calls to the remote agent authenticate."
+        "help": "How outbound calls to the remote agent authenticate: none, or an API key, sent where the agent card declares it (a header, query parameter or cookie it names), otherwise as Authorization: Bearer <value>."
       },
       "exportingPrefix": {
         "label": "Exporting Prefix",
@@ -5451,28 +6914,18 @@
       "CancelBtn": { "label": "Cancel" },
       "DeleteBtn": { "label": "Delete" },
       "DiscoverBtn": { "label": "Test connectivity & discover skills" },
+      "RefreshCardBtn": { "label": "Refresh agent card" },
       "MainPanel": { "label": "Editing A2A Remote Agent" },
       "GeneralSettingsTab": { "label": "General settings" },
       "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "DiscoveredSkillsTab": { "label": "Discovered Skills" },
-      "oauth2AuthenticatorCode": {
-        "label": "OAuth2 Authenticator Code",
-        "help": "Code of the OAuth2 runtime configuration used for the client-credentials grant."
-      },
       "secretCode": {
-        "label": "Credential Secret",
-        "help": "The stored secret (API key / bearer token) presented to the remote agent."
+        "label": "Identity credential (secret)",
+        "help": "The token sent with each call, where the remote agent card declares it (a header, query parameter or cookie it names), otherwise as Authorization: Bearer <value>. Only the tokens kept for this kind of connection are offered: choose one, or create a new one.",
+        "placeholder": "Select a token"
       },
-      "secretCodeRelay": {
-        "label": "Credential Secret (optional)",
-        "help": "A stored OAuth2 authorized-client token to relay. Leave empty to relay the calling user's own identity (token exchange)."
-      },
-      "RelayIdentityInfoText": {
-        "label": "With no secret set, the calling user's own authentication is relayed: the inbound OAuth2 token when this platform runs as an OAuth2 resource server, otherwise a short-lived JWT minted for the user."
-      },
-      "TokenExchangeInfoText": {
-        "label": "Token exchange: the calling user's own authentication is relayed to the remote agent — the inbound OAuth2 token when this platform runs as an OAuth2 resource server, otherwise a short-lived JWT minted for the user. No stored secret is used."
-      },
+      "GoneSecretWarning": { "label": "The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists." },
+      "LegacyAuthModeWarning": { "label": "This mode is no longer offered: choose None or API Key. Until then the connection keeps working as saved." },
       "SkillIdHeader": { "label": "Id" },
       "SkillNameHeader": { "label": "Name" },
       "SkillDescriptionHeader": { "label": "Description" }
@@ -5501,8 +6954,9 @@
       "MainPanel": { "label": "Editing A2A Server (export)" },
       "DeleteBtn": { "label": "Delete" },
       "newCode": {
-        "label": "Network / Agent code",
-        "help": "The GAgentsNetwork code (network) or GAgentConfig code (agent) to export."
+        "label": "Network / Agent",
+        "help": "The network of agents or the agent to export, following the kind chosen.",
+        "placeholder": "Select the network or the agent"
       },
       "newKind": {
         "label": "Kind",
@@ -5514,8 +6968,10 @@
       },
       "newChatProfileCode": {
         "label": "Chat profile",
-        "help": "The chat profile this export works with: its knowledge bases, its models and its retrieval settings, so the network works here as it does in a chat. Left empty it sees every knowledge base the calling account can see."
+        "help": "The chat profile this export works with: its knowledge bases, its models and its retrieval settings, so the network works here as it does in a chat. When none is selected the default chat profile is used.",
+        "placeholder": "Default chat profile"
       },
+      "DefaultChatProfileText": { "label": "Default chat profile" },
       "ChatProfileHeader": { "label": "Chat profile" },
       "GeneralSettingsTab": { "label": "General settings" },
       "ExportedAgentsTab": { "label": "Exported agents & networks" },
@@ -5524,7 +6980,9 @@
         "label": "Callers authenticate through this platform's active security (self-issued JWT / API key, or OAuth2 resource server) — there is no per-server credential here. The exported network runs impersonating the resolved caller and honours that user's access rights; the served Agent Card advertises the active scheme."
       },
       "KindHeader": { "label": "Kind" },
-      "ExportCodeHeader": { "label": "Network / Agent code" },
+      "ExportCodeHeader": { "label": "Network / Agent" },
+      "GoneExportedNetworkWarning": { "label": "This network of agents no longer exists: remove the export, or export another network." },
+      "GoneExportedAgentWarning": { "label": "This agent no longer exists: remove the export, or export another agent." },
       "SkillNameHeader": { "label": "Skill name" },
       "NoExportsText": { "label": "No agents or networks exported yet." }
     }
@@ -5782,11 +7240,15 @@
       "CfgNoRoleWarning": {
         "label": "required: the backend refuses a configuration without a role"
       },
+      "CfgNoRoleNeeded": { "label": "not needed: this agent builds no prompt of its own" },
       "CfgPromptLabel": { "label": "Main loop prompt" },
       "CfgModelLabel": { "label": "Chat model" },
       "CfgDefaultModel": { "label": "system default" },
       "CfgToolsLabel": { "label": "Tools" },
       "CfgAllTools": { "label": "every registered tool" },
+      "CfgLibrariesLabel": { "label": "Libraries" },
+      "CfgAllLibraries": { "label": "every library" },
+      "CfgExcludedLibrariesLabel": { "label": "left out" },
       "CfgExcludedSourcesLabel": {
         "label": "tool source(s) left out by this configuration"
       },
@@ -6265,7 +7727,14 @@
       "UsernameFilterChip": { "label": "User" },
       "CallerStackFilterChip": { "label": "Caller stack" },
       "YearFilterChip": { "label": "Year" },
-      "MonthFilterChip": { "label": "Month" }
+      "MonthFilterChip": { "label": "Month" },
+      "ExportExcelBtn": {
+        "label": "Export to Excel",
+        "help": "Save the usage shown as an Excel workbook: one line per user, month, provider and model, with tokens and costs"
+      },
+      "ExportExcelFailedLabel": {
+        "label": "The usage could not be exported: try again."
+      }
     },
     "GeboAILLMSUsageUserDashboardComponent": {
       "noLLMStatsLabel": { "label": "no llms traffic generated yet" },
@@ -6353,7 +7822,14 @@
       "UsernameFilterChip": { "label": "User" },
       "CallerStackFilterChip": { "label": "Caller stack" },
       "YearFilterChip": { "label": "Year" },
-      "MonthFilterChip": { "label": "Month" }
+      "MonthFilterChip": { "label": "Month" },
+      "ExportExcelBtn": {
+        "label": "Export to Excel",
+        "help": "Save the usage shown as an Excel workbook: one line per user, month, provider and model, with tokens and costs"
+      },
+      "ExportExcelFailedLabel": {
+        "label": "The usage could not be exported: try again."
+      }
     }
   },
   "GeboAIChatModelRoleModule": {

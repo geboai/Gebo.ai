@@ -161,6 +161,10 @@ modules, none of which touch `gebo.core`, `gebo.architecture.contentsystems.abst
 or any other messaging-bearing module — matches `GeboStandardMicroservices`'s empty
 `.build()` entry.
 
+It makes one REST call to another service, outside this catalog: it asks brain what uses an OAuth2
+configuration (`BrainOauth2ConfigurationUsage` → `Oauth2ConfigurationUsesClusterController`),
+see `MICROSERVICES-INTEGRATION.md` §2.3.
+
 ## Infrastructure, not a per-service "owned" identity
 
 `RabbitMqExternalMessageEmitter`/`RabbitMqExternalMessageReceiver`

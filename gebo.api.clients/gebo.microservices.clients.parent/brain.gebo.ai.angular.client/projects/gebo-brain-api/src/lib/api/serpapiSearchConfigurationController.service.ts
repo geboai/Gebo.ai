@@ -19,6 +19,7 @@ import { Observable }                                        from 'rxjs';
 
 import { ComponentSetupStatus } from '../model/componentSetupStatus';
 import { GSerpapiSearchApiCredentials } from '../model/gSerpapiSearchApiCredentials';
+import { OperationStatusGSerpapiSearchApiCredentials } from '../model/operationStatusGSerpapiSearchApiCredentials';
 import { SerpapiSearchConfig } from '../model/serpapiSearchConfig';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -110,9 +111,9 @@ export class SerpapiSearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public fastInsertSerpapiSearchApiCredentials(body: SerpapiSearchConfig, observe?: 'body', reportProgress?: boolean): Observable<GSerpapiSearchApiCredentials>;
-    public fastInsertSerpapiSearchApiCredentials(body: SerpapiSearchConfig, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GSerpapiSearchApiCredentials>>;
-    public fastInsertSerpapiSearchApiCredentials(body: SerpapiSearchConfig, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GSerpapiSearchApiCredentials>>;
+    public fastInsertSerpapiSearchApiCredentials(body: SerpapiSearchConfig, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGSerpapiSearchApiCredentials>;
+    public fastInsertSerpapiSearchApiCredentials(body: SerpapiSearchConfig, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGSerpapiSearchApiCredentials>>;
+    public fastInsertSerpapiSearchApiCredentials(body: SerpapiSearchConfig, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGSerpapiSearchApiCredentials>>;
     public fastInsertSerpapiSearchApiCredentials(body: SerpapiSearchConfig, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -139,7 +140,7 @@ export class SerpapiSearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GSerpapiSearchApiCredentials>('post',`${this.basePath}/api/admin/SerpapiSearchConfigurationController/fastInsertSerpapiSearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGSerpapiSearchApiCredentials>('post',`${this.basePath}/api/admin/SerpapiSearchConfigurationController/fastInsertSerpapiSearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,
@@ -229,9 +230,9 @@ export class SerpapiSearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public insertGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<GSerpapiSearchApiCredentials>;
-    public insertGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GSerpapiSearchApiCredentials>>;
-    public insertGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GSerpapiSearchApiCredentials>>;
+    public insertGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGSerpapiSearchApiCredentials>;
+    public insertGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGSerpapiSearchApiCredentials>>;
+    public insertGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGSerpapiSearchApiCredentials>>;
     public insertGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -258,7 +259,7 @@ export class SerpapiSearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GSerpapiSearchApiCredentials>('post',`${this.basePath}/api/admin/SerpapiSearchConfigurationController/insertGSerpapiSearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGSerpapiSearchApiCredentials>('post',`${this.basePath}/api/admin/SerpapiSearchConfigurationController/insertGSerpapiSearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,
@@ -323,9 +324,9 @@ export class SerpapiSearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public updateGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<GSerpapiSearchApiCredentials>;
-    public updateGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GSerpapiSearchApiCredentials>>;
-    public updateGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GSerpapiSearchApiCredentials>>;
+    public updateGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGSerpapiSearchApiCredentials>;
+    public updateGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGSerpapiSearchApiCredentials>>;
+    public updateGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGSerpapiSearchApiCredentials>>;
     public updateGSerpapiSearchApiCredentials(body: GSerpapiSearchApiCredentials, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -352,7 +353,7 @@ export class SerpapiSearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GSerpapiSearchApiCredentials>('post',`${this.basePath}/api/admin/SerpapiSearchConfigurationController/updateGSerpapiSearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGSerpapiSearchApiCredentials>('post',`${this.basePath}/api/admin/SerpapiSearchConfigurationController/updateGSerpapiSearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,

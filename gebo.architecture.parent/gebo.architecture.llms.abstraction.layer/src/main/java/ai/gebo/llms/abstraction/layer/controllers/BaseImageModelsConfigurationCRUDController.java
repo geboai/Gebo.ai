@@ -16,12 +16,12 @@ import org.slf4j.LoggerFactory;
 
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
-import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
 import ai.gebo.llms.abstraction.layer.model.GBaseImageModelChoice;
 import ai.gebo.llms.abstraction.layer.model.GBaseImageModelConfig;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableImageModel;
 import ai.gebo.llms.abstraction.layer.services.IGImageModelConfigurationSupportService;
 import ai.gebo.llms.abstraction.layer.services.IGImageModelRuntimeConfigurationDao;
+import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
@@ -120,13 +120,25 @@ public class BaseImageModelsConfigurationCRUDController<ImageModelConfigType ext
 	 */
 	protected void handleDefaultModel(ImageModelConfigType config) throws GeboPersistenceException {
 		if (config.getDefaultModel() != null && config.getDefaultModel()) {
-			List<GBaseChatModelConfig> all = persistentObjectManager.findAllExtendingType(GBaseChatModelConfig.class);
-			for (GBaseChatModelConfig gBaseChatModelConfig : all) {
+			List<GBaseImageModelConfig> all = persistentObjectManager.findAllExtendingType(GBaseImageModelConfig.class);
+			for (GBaseImageModelConfig gBaseChatModelConfig : all) {
 				if (!(gBaseChatModelConfig.getClass().getName().equals(config.getClass().getName())
 						&& gBaseChatModelConfig.getCode().equals(config.getCode()))) {
 					if (gBaseChatModelConfig.getDefaultModel() != null && gBaseChatModelConfig.getDefaultModel()) {
 						gBaseChatModelConfig.setDefaultModel(false);
 						persistentObjectManager.update(gBaseChatModelConfig);
+						// the model as it runs loses the default too: it kept it until the next start,
+						// and the first default found among the running models is the one used
+						IGConfigurableImageModel running = modelRuntimeConfigurationDao
+								.findByCode(gBaseChatModelConfig.getCode());
+						if (running != null) {
+							try {
+								running.reconfigure(gBaseChatModelConfig);
+							} catch (LLMConfigException e) {
+								LOGGER.error("Error in reconfigure the model " + gBaseChatModelConfig.getCode()
+										+ " that is no longer the default", e);
+							}
+						}
 					}
 				}
 			}

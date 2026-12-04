@@ -8,9 +8,9 @@ import java.util.Objects;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.Document;
+import org.springframework.core.retry.RetryTemplate;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.retry.support.RetryTemplate;
 import org.springframework.web.client.RestClient;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -43,15 +43,17 @@ public class GeboStandardRankerClient implements RankerModel {
 
 			Integer modelContextWindowTokens, Integer maxDocumentsPerRequest, Integer maxDocumentTokens,
 			Integer responseReserveTokens) {
-		Objects.requireNonNull(apiKey, "apiKey is required");
-
 		this.serviceUrl = normalizeServiceUrl(Objects.requireNonNull(serviceUrl, "serviceUrl is required"));
 		this.model = Objects.requireNonNull(model, "model is required");
 
 		RestClient.Builder builder = restClientBuilder != null ? restClientBuilder : RestClient.builder();
-
-		this.restClient = builder.baseUrl(this.serviceUrl).defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey)
-				.defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+		builder = builder.baseUrl(this.serviceUrl);
+		// A provider declaring optional authentication is called without a key: no
+		// Authorization header at all rather than "Bearer null"
+		if (apiKey != null && !apiKey.isBlank()) {
+			builder = builder.defaultHeader(HttpHeaders.AUTHORIZATION, "Bearer " + apiKey);
+		}
+		this.restClient = builder.defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
 				.defaultHeader(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE).build();
 
 		this.retryTemplate = Objects.requireNonNull(retryTemplate, "retryTemplate is required");
@@ -83,7 +85,8 @@ public class GeboStandardRankerClient implements RankerModel {
 		for (List<DocumentBatchItem> batch : batches) {
 			StandardRerankRequest request = toRequest(query, batch, requestedTopK);
 
-			StandardRerankResponse response = retryTemplate.execute(context -> execute(request));
+			// invoke rethrows the last failure as it was, as spring-retry did
+			StandardRerankResponse response = retryTemplate.invoke(() -> execute(request));
 
 			if (response == null || response.getResults() == null) {
 				continue;

@@ -7,11 +7,11 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { Component, forwardRef, Injector } from "@angular/core";
+import { Component, forwardRef, Injector, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { A2AExportedAgent, A2AServerConfig, GeboA2AServerAdminControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { A2AExportedAgent, A2AServerConfig, GBaseObject, GChatProfileConfiguration, GeboA2AServerAdminControllerService, GeboAdminChatProfilesConfigurationControllerService, GeboAgentsNetworkAdminControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { BaseEntityEditingComponent, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
-import { ConfirmationService } from "primeng/api";
+import { ConfirmationService } from "@openng/optimus-ui/api";
 import { map, Observable, of } from "rxjs";
 
 /**
@@ -23,6 +23,7 @@ import { map, Observable, of } from "rxjs";
     selector: "gebo-ai-a2a-server-admin-component",
     templateUrl: "gebo-ai-a2a-server-admin.component.html",
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [
         { provide: GEBO_AI_MODULE, useValue: "GeboAIA2AServerAdminModule", multi: false },
         { provide: GEBO_AI_FIELD_HOST, useExisting: forwardRef(() => GeboAIA2AServerAdminComponent), multi: false }
@@ -65,6 +66,19 @@ export class GeboAIA2AServerAdminComponent extends BaseEntityEditingComponent<A2
     /** New-entry form state. */
     public newEntry: A2AExportedAgent = this.blankEntry();
 
+    /** The chat profiles an exported network can be given; with none chosen it works with the default one. */
+    public chatProfiles: GChatProfileConfiguration[] = [];
+
+    /** The agent configurations a single agent export can be, read by their description. */
+    public agents: GBaseObject[] = [];
+
+    /** The networks of agents a network export can be, read by their description. */
+    public networks: GBaseObject[] = [];
+
+    /** Whether the agents and the networks are listed: nothing is told gone before. */
+    private agentsListed: boolean = false;
+    private networksListed: boolean = false;
+
     public readonly: boolean = false;
 
     constructor(
@@ -73,11 +87,59 @@ export class GeboAIA2AServerAdminComponent extends BaseEntityEditingComponent<A2
         confirmationService: ConfirmationService,
         geboUIActionRoutingService: GeboUIActionRoutingService,
         outputForwardingService: GeboUIOutputForwardingService,
-        private service: GeboA2AServerAdminControllerService
+        private service: GeboA2AServerAdminControllerService,
+        private chatProfilesService: GeboAdminChatProfilesConfigurationControllerService,
+        private agentsNetworkService: GeboAgentsNetworkAdminControllerService
     ) {
         super(injector, geboFormGroupsService, confirmationService, geboUIActionRoutingService, outputForwardingService);
         this.manageOperationStatus = true;
         this.readExportKinds();
+        this.readChatProfiles();
+        this.readAgentsAndNetworks();
+    }
+
+    /** Reads the agent configurations and the networks of agents the screen offers to export. */
+    private readAgentsAndNetworks(): void {
+        this.agentsNetworkService.getAgentConfigs().subscribe({
+            next: (agents) => {
+                this.agents = (agents || []).map(x => ({ code: x.code, description: x.description || x.code }));
+                this.agentsListed = true;
+            }
+        });
+        this.agentsNetworkService.getAgentsNetwork().subscribe({
+            next: (networks) => {
+                this.networks = (networks || []).map(x => ({ code: x.code, description: x.description || x.code }));
+                this.networksListed = true;
+            }
+        });
+    }
+
+    /** How an export is shown in the list: by the description of its network or agent, by its code when that no longer exists. */
+    public exportDescription(entry: A2AExportedAgent): string {
+        const code = this.isNetwork(entry) ? entry.networkCode : entry.agentConfigCode;
+        const listed = this.isNetwork(entry) ? this.networks : this.agents;
+        return listed.find((x) => x.code === code)?.description || code || "";
+    }
+
+    /** Whether the network or the agent of an export no longer exists. */
+    public isGoneExport(entry: A2AExportedAgent): boolean {
+        const code = this.isNetwork(entry) ? entry.networkCode : entry.agentConfigCode;
+        const listed = this.isNetwork(entry) ? this.networksListed : this.agentsListed;
+        const known = this.isNetwork(entry) ? this.networks : this.agents;
+        return listed && !!code && !known.find((x) => x.code === code);
+    }
+
+    /** Reads the chat profiles the screen offers for an exported network. */
+    private readChatProfiles(): void {
+        this.chatProfilesService.getAllChatProfileConfiguration({ page: 0, pageSize: 1000 }).subscribe({
+            next: (page) => { this.chatProfiles = page?.content || []; }
+        });
+    }
+
+    /** How a chat profile is shown in the list of the exports: by its description. */
+    public chatProfileDescription(code?: string): string {
+        const profile = this.chatProfiles.find((x) => x.code === code);
+        return profile?.description || code || "";
     }
 
     /**
@@ -123,8 +185,7 @@ export class GeboAIA2AServerAdminComponent extends BaseEntityEditingComponent<A2
             kind: A2AExportedAgent.KindEnum.NETWORK,
             networkCode: '',
             agentConfigCode: '',
-            skillName: '',
-            chatProfileCode: ''
+            skillName: ''
         };
     }
 
@@ -137,12 +198,14 @@ export class GeboAIA2AServerAdminComponent extends BaseEntityEditingComponent<A2
         const entry = { ...this.newEntry };
         const code = this.isNetwork(entry) ? entry.networkCode : entry.agentConfigCode;
         if (!code || !code.trim()) {
-            this.userMessages = [{ severity: "warn", summary: "Missing code", detail: "Enter the network or agent code to export." }];
+            this.userMessages = [{ severity: "warn", summary: "Missing network or agent", detail: "Choose the network or the agent to export." }];
             return;
         }
         if (!entry.skillName || !entry.skillName.trim()) {
             entry.skillName = code;
         }
+        // no chat profile chosen: the export works with the default one
+        entry.chatProfileCode = entry.chatProfileCode ? entry.chatProfileCode : undefined;
         this.exportedAgents = [...this.exportedAgents, entry];
         this.formGroup.patchValue({ exportedAgents: this.exportedAgents });
         this.formGroup.markAsDirty();

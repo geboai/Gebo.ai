@@ -16,16 +16,17 @@
  * Provides functionality for creating, editing, and deleting users with role management.
  * Handles form control for user properties and displays messages for operation outcomes.
  */
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from "@angular/core";
-import { FormControl, FormGroup } from "@angular/forms";
-import { AuthProviderDto, AuthProvidersControllerService, EditableUser, UsersAdminControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
+import { FormControl, FormGroup, Validators } from "@angular/forms";
+import { AuthProviderDto, AuthProvidersControllerService, EditableUser, OAuth2AdminControllerService, Oauth2LoginConfigurationInfo, UsersAdminControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
-import { ConfirmationService, ToastMessageOptions } from "primeng/api";
+import { ConfirmationService, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { map, Observable } from "rxjs";
 @Component({
     selector: "gebo-ai-user-component",
     templateUrl: "gebo-ai-user.component.html",
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [
         { provide: GEBO_AI_MODULE, useValue: "GeboAIUsersGroupModule", multi: false },
         // useValue, as in the change password component: this component has no getEntityName(),
@@ -53,7 +54,10 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
         username: new FormControl(),
         disabled: new FormControl(),
         roles: new FormControl(),
-        authProvider: new FormControl()
+        authProvider: new FormControl(),
+        email: new FormControl(null, Validators.email),
+        oauth2RegistrationId: new FormControl(),
+        oauth2Subject: new FormControl()
     });
 
     /** Form group for managing password input */
@@ -64,6 +68,13 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
     /** Available roles for user assignment */
     protected rolesList: string[] = ["USER", "ADMIN", "APPLICATION"];
     protected actualAuthProvider?: AuthProviderDto.ProviderEnum;
+    /** Every login configuration, and whether the list arrived: nothing is decided on the user's one before. */
+    private loginConfigurations: Oauth2LoginConfigurationInfo[] = [];
+    private loginConfigurationsLoaded: boolean = false;
+    /** The login configurations of the chosen provider, as the listbox shows them. */
+    protected loginConfigurationsData: { code?: string; description?: string }[] = [];
+    /** The permanent id the user was loaded with: shown until a save answers without it. */
+    protected storedOauth2Subject?: string;
     protected authProviderObservable: Observable<{ code?: string; description?: string }[]> = this.authProvidersControllerService.listAuthProviders().pipe(map((x: AuthProviderDto[]) => {
 
         return x?.map(y => {
@@ -83,8 +94,81 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
      */
     constructor(private usersAdminControllerService: UsersAdminControllerService,
         private authProvidersControllerService: AuthProvidersControllerService,
+        private oauth2AdminControllerService: OAuth2AdminControllerService,
         private confirmService: ConfirmationService) {
 
+    }
+
+    /** True for a user that signs in through an OAuth2 provider: neither a local nor an LDAP one. */
+    protected get signsInByOauth2(): boolean {
+        return !!this.actualAuthProvider && this.actualAuthProvider !== "local" && this.actualAuthProvider !== "ldap";
+    }
+
+    /** How the chosen login configuration matches its users, which is what the username has to be. */
+    protected get usernameExpectation(): Oauth2LoginConfigurationInfo.UserMatchingEnum | undefined {
+        const registrationId = this.formGroup.controls["oauth2RegistrationId"].value;
+        if (!this.signsInByOauth2 || !registrationId) {
+            return undefined;
+        }
+        return this.loginConfigurations.find(x => x.registrationId === registrationId)?.userMatching;
+    }
+
+    /**
+     * The login configuration follows the provider: required and limited to the provider's
+     * ones for a single sign-on user, the only one chosen by itself, one of another provider
+     * dropped; none for a local or LDAP user. The backend refuses the rest without saying why.
+     */
+    private alignLoginConfiguration(): void {
+        const control = this.formGroup.controls["oauth2RegistrationId"];
+        const oauth2 = this.signsInByOauth2;
+        this.loginConfigurationsData = oauth2 ? this.loginConfigurations.filter(x => x.provider === this.actualAuthProvider).map(x => {
+            return { code: x.registrationId, description: x.description ? x.description + " (" + x.registrationId + ")" : x.registrationId };
+        }) : [];
+        if (oauth2) {
+            control.setValidators(Validators.required);
+            if (this.loginConfigurationsLoaded) {
+                if (control.value && !this.loginConfigurationsData.find(x => x.code === control.value)) {
+                    control.setValue(null);
+                }
+                if (!control.value && this.loginConfigurationsData.length === 1) {
+                    control.setValue(this.loginConfigurationsData[0].code);
+                }
+            }
+        } else {
+            control.clearValidators();
+            if (control.value) {
+                control.setValue(null);
+            }
+        }
+        control.updateValueAndValidity();
+    }
+
+    /** Shows what the backend answered, the user's login configuration and permanent id among it. */
+    private showUser(value: EditableUser): void {
+        this.formGroup.patchValue(value);
+        this.storedOauth2Subject = value.oauth2Subject ? value.oauth2Subject : undefined;
+        // an answer without these leaves the controls as they were
+        if (!value.oauth2Subject) {
+            this.formGroup.controls["oauth2Subject"].setValue(null);
+        }
+        if (!value.oauth2RegistrationId) {
+            this.formGroup.controls["oauth2RegistrationId"].setValue(null);
+        }
+        this.alignLoginConfiguration();
+    }
+
+    /** The administrator never writes a permanent id: emptied here, it is cleared by the save. */
+    protected clearOauth2Subject(): void {
+        this.formGroup.controls["oauth2Subject"].setValue(null);
+    }
+
+    /** The user as the form holds it, with an e-mail left blank sent as none. */
+    private userOfForm(): EditableUser {
+        const user: EditableUser = { ...this.formGroup.value };
+        if (!user.email || !user.email.trim()) {
+            user.email = undefined;
+        }
+        return user;
     }
 
     /**
@@ -95,6 +179,12 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
     ngOnInit(): void {
         this.formGroup.controls["authProvider"].valueChanges.subscribe((x?: AuthProviderDto.ProviderEnum) => {
             this.actualAuthProvider = x;
+            this.alignLoginConfiguration();
+        });
+        this.oauth2AdminControllerService.getOauth2LoginConfigurations().subscribe(configurations => {
+            this.loginConfigurations = configurations ?? [];
+            this.loginConfigurationsLoaded = true;
+            this.alignLoginConfiguration();
         });
         this.formGroup.controls["roles"].valueChanges.subscribe(x => {
             const array: string[] = x;
@@ -132,7 +222,7 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
                     if (!value.roles) {
                         value.roles = ["USER"];
                     }
-                    this.formGroup.patchValue(value);
+                    this.showUser(value);
 
                 },
                 complete: () => {
@@ -147,7 +237,7 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
      * Checks if username already exists before creating the user
      */
     doInsert(): void {
-        const user: EditableUser = this.formGroup.value;
+        const user: EditableUser = this.userOfForm();
         const pwdFormValue = this.pwdFormGroup.value;
         this.loading = true;
         this.usersAdminControllerService.findUserByUsername(user.username).subscribe({
@@ -159,7 +249,7 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
                     }).subscribe({
                         next: (returnedValue) => {
                             this.mode = "EDIT";
-                            this.formGroup.patchValue(returnedValue);
+                            this.showUser(returnedValue);
                             this.changedData.emit(returnedValue);
                             this.userMessages = [{
                                 id: "USER_INSERTED_OK",
@@ -199,13 +289,13 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
      * Updates the user data and notifies parent components
      */
     doSave(): void {
-        const value: EditableUser = this.formGroup.value;
+        const value: EditableUser = this.userOfForm();
 
         this.loading = true;
         this.usersAdminControllerService.updateUser(value).subscribe({
             next: (value) => {
                 this.mode = "EDIT";
-                this.formGroup.patchValue(value);
+                this.showUser(value);
                 this.changedData.emit(value);
                 this.userMessages = [{
                     id: "USER_UPDATED_OK",

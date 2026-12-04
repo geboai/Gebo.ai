@@ -25,10 +25,15 @@ import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 
+import ai.gebo.architecture.a2aserver.model.A2AExportedAgent;
+import ai.gebo.architecture.a2aserver.model.A2AServerConfig;
 import ai.gebo.architecture.angular.persistence.model.SimpleGObjectRef;
 import ai.gebo.architecture.angular.persistence.service.GeboAngularFormGroupMetaInfoService;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
+import ai.gebo.architecture.mcpserver.model.GeboMCPAgentsNetworkTool;
+import ai.gebo.architecture.mcpserver.model.GeboMCPServerConfig;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
+import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.DeliverableIntent;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.model.GChatProfileConfiguration;
@@ -36,6 +41,8 @@ import ai.gebo.llms.chat.abstraction.layer.repository.GUserChatSessionRepository
 import ai.gebo.llms.chat.abstraction.layer.session.model.ChatInteractions;
 import ai.gebo.llms.chat.abstraction.layer.session.model.GUserChatSession;
 import ai.gebo.llms.chat.client.rest.controllers.GeboAdminChatProfilesConfigurationController;
+import ai.gebo.llms.openai.model.GOpenAIChatModelConfig;
+import ai.gebo.model.base.GObjectRef;
 
 /**
  * A chat profile a conversation runs with is not deletable: the conversation's
@@ -160,6 +167,99 @@ public class ChatProfileDeletableStatusTest extends AbstractBaseIntegrationTest 
 			if (persistenceManager.findById(GChatProfileConfiguration.class, profile.getCode()) != null) {
 				persistenceManager.delete(profile);
 			}
+		}
+	}
+
+	/**
+	 * A network exported over A2A names its chat profile in an element of the list of
+	 * the exports of its server: the profile is not deletable while an export names it.
+	 */
+	@Test
+	public void aProfileAnA2AExportWorksWithIsNotDeletable() throws Exception {
+		final GChatProfileConfiguration profile = aProfile("Profile an A2A export works with");
+		final GChatProfileConfiguration other = aProfile("Profile no export works with");
+		final A2AExportedAgent first = new A2AExportedAgent();
+		first.setNetworkCode("a-network");
+		first.setSkillName("first");
+		final A2AExportedAgent second = new A2AExportedAgent();
+		second.setNetworkCode("a-network");
+		second.setSkillName("second");
+		second.setChatProfileCode(profile.getCode());
+		A2AServerConfig server = new A2AServerConfig();
+		server.setDescription("A2A server of the profile deletable test");
+		server.setExportedRelativeUrl("deletable-test-" + UUID.randomUUID());
+		server.setExportedAgents(List.of(first, second));
+		server = persistenceManager.insert(server);
+		try {
+			assertFalse(persistenceManager.isDeletable(profile), "an export of the server names the profile");
+			assertFalse(deletableFromTheAdminUi(profile), "the admin UI's check sees the export");
+			assertThrows(GeboPersistenceException.class, () -> profilesController.deleteChatProfile(profile),
+					"the endpoint refuses as well");
+			assertTrue(persistenceManager.isDeletable(other), "a profile no export names can go");
+
+			persistenceManager.delete(server);
+			server = null;
+			assertTrue(deletableFromTheAdminUi(profile), "once the server is gone the profile can go");
+		} finally {
+			if (server != null) {
+				persistenceManager.delete(server);
+			}
+			persistenceManager.delete(profile);
+			persistenceManager.delete(other);
+		}
+	}
+
+	/** The same for a network exported as a tool of an MCP server. */
+	@Test
+	public void aProfileAnMcpNetworkToolWorksWithIsNotDeletable() throws Exception {
+		final GChatProfileConfiguration profile = aProfile("Profile an MCP tool works with");
+		final GeboMCPAgentsNetworkTool tool = new GeboMCPAgentsNetworkTool();
+		tool.setAgentsNetworkCode("a-network");
+		tool.setToolName("ask");
+		tool.setChatProfileCode(profile.getCode());
+		GeboMCPServerConfig server = new GeboMCPServerConfig();
+		server.setDescription("MCP server of the profile deletable test");
+		server.setExportedUniqueRelativeUrl("deletable-test-" + UUID.randomUUID());
+		server.setAgentNetworkAsTools(List.of(tool));
+		server = persistenceManager.insert(server);
+		try {
+			assertFalse(persistenceManager.isDeletable(profile), "a tool of the server names the profile");
+			assertFalse(deletableFromTheAdminUi(profile), "the admin UI's check sees the tool");
+			assertThrows(GeboPersistenceException.class, () -> profilesController.deleteChatProfile(profile),
+					"the endpoint refuses as well");
+
+			persistenceManager.delete(server);
+			server = null;
+			assertTrue(deletableFromTheAdminUi(profile), "once the server is gone the profile can go");
+		} finally {
+			if (server != null) {
+				persistenceManager.delete(server);
+			}
+			persistenceManager.delete(profile);
+		}
+	}
+
+	/**
+	 * A chat model is checked through the profiles that run with it. A fresh
+	 * profile holds no initialized property besides its reference, so the example
+	 * has nothing to ignore: the check must still run, not fail, and see the
+	 * profile.
+	 */
+	@Test
+	public void aChatModelAProfileRunsWithIsNotDeletable() throws Exception {
+		final GBaseChatModelConfig model = new GOpenAIChatModelConfig();
+		model.setCode("deletable-test-chat-model-" + UUID.randomUUID());
+		model.setDescription("Chat model of the deletable test");
+		assertTrue(persistenceManager.isDeletable(model), "no profile runs with the model yet");
+
+		final GChatProfileConfiguration profile = new GChatProfileConfiguration();
+		profile.setDescription("Profile running with the test chat model");
+		profile.setChatModelReference(GObjectRef.of(model));
+		final GChatProfileConfiguration saved = persistenceManager.insert(profile);
+		try {
+			assertFalse(persistenceManager.isDeletable(model), "the profile runs with the model");
+		} finally {
+			persistenceManager.delete(saved);
 		}
 	}
 }

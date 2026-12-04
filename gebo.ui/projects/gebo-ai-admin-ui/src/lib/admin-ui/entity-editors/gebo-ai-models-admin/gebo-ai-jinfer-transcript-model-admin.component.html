@@ -1,0 +1,102 @@
+<!--
+ This Source Code is subject to the terms of the
+ Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ and https://mozilla.org/MPL/2.0/.
+ Copyright (c) 2025+ Gebo.ai
+-->
+<p-blockUI id="BlockUILock" [target]="JinferUI" [blocked]="loading">
+  <i class="pi pi-lock" style="font-size: 3rem"></i>
+</p-blockUI>
+<p-panel id="MainPanel" gebo-ai-label #JinferUI header="Editing a transcript model Gebo.ai runs itself (jinfer)" [formGroup]="formGroup">
+  @if (!isWizardMode) {
+    <div class="grid geboLargeButtonsBar">
+      <div class="col-4">
+        <p-button id="SaveBtn" gebo-ai-label [outlined]="true" label="Save" (onClick)="doSave()" icon="pi pi-save" severity="success"
+          [disabled]="this.formGroup.invalid || canSave===false || !chosenDownloaded" styleClass="w-full"></p-button>
+      </div>
+      <div class="col-4">
+        <p-button id="CancelBtn" gebo-ai-label [outlined]="true" label="Cancel" severity="contrast" (onClick)="cancelAction.emit(true)" styleClass="w-full" />
+      </div>
+      <div class="col-4">
+        <p-button id="DeleteBtn" gebo-ai-label [outlined]="true" label="Delete" severity="danger" icon="pi pi-trash" (onClick)="doDelete()" styleClass="w-full"
+          [disabled]="canDelete===false" />
+      </div>
+    </div>
+  }
+
+  <div class="geboDialogContent">
+    <gebo-ai-jinfer-experts-warning></gebo-ai-jinfer-experts-warning>
+    <gebo-ai-notifications [messages]="userMessages"></gebo-ai-notifications>
+
+    <p-tabs [value]="0" id="TabViewTabView" class="standardTabDialogueHeight">
+      <p-tablist>
+          <p-tab [value]="0"><span id="GeneralTab" gebo-ai-text>General infos</span></p-tab>
+          <p-tab [value]="9"><span id="ModelsFolderTab" gebo-ai-text>Models folder</span></p-tab>
+      </p-tablist>
+      <p-tabpanels>
+        <p-tabpanel [value]="0">
+          <div class="grid">
+      <div class="col-6">
+        <gebo-ai-field id="description" label="Description" help="Enter the description of the transcript model configuration" [required]="true">
+          <input pInputText id="description" formControlName="description" maxlength="120" [required]="true" gebo-ai-field-element />
+        </gebo-ai-field>
+      </div>
+      <div class="col-6">
+        <gebo-ai-field id="code" label="Unique Code" help="Automatically generated unique code of the transcript model configuration">
+          <input pInputText id="code" formControlName="code" readonly="true" gebo-ai-field-element />
+        </gebo-ai-field>
+      </div>
+      <div class="col-6">
+        <gebo-ai-field id="choosedModel" label="Jinfer transcript model choice" help="Choose the transcript model Gebo.ai runs itself: the catalog's models first, then the other files downloaded on this node." [required]="true" placeholder="Select a model">
+          <p-select styleClass="w-full" id="choosedModel" formControlName="choosedModel" dataKey="code" [required]="true"
+            [options]="modelChoicesData" optionLabel="description" [filter]="true" filterBy="description,code" gebo-ai-field-element
+            (onChange)="onModelChosen($event.value)">
+            <ng-template let-item pTemplate="item">
+              <div class="flex align-items-center gap-2">
+                <i [class]="item.cached ? 'pi pi-check text-green-500' : 'pi pi-download'"></i>
+                <span>{{ item.description }}</span>
+              </div>
+            </ng-template>
+          </p-select>
+        </gebo-ai-field>
+      </div>
+      <div class="col-6">
+        <gebo-ai-field id="defaultModel" label="set this as default transcript model" help="If true this will be used as default transcript model where transcript model is not indicated">
+          <p-checkbox formControlName="defaultModel" id="defaultModel" [binary]="true" [trueValue]="true" [falseValue]="false" gebo-ai-field-element></p-checkbox>
+        </gebo-ai-field>
+      </div>
+      <div class="col-6">
+        <gebo-ai-field id="apiSecretCode" label="Hugging Face token (optional)" help="Optional: a Hugging Face access token, needed only to list and download gated or private repositories (accept their licence on Hugging Face first); it also raises the hub's download rate limits. Public models need no token." placeholder="No token">
+          <geboai-editable-listbox-component formControlName="apiSecretCode" [required]="false"
+            [onSingleOptionAutomaticallySelect]="false" [clearable]="true"
+            [optionsObservable]="identitiesObservable" [createNewRecordRequest]="newSecretAction"
+            gebo-ai-field-element>
+          </geboai-editable-listbox-component>
+        </gebo-ai-field>
+      </div>
+      @if (chosen) {
+        <div class="col-12">
+          @if (chosenDownloaded) {
+            <p-tag severity="success"><i class="pi pi-check mr-1"></i><span id="JinferChosenDownloaded" gebo-ai-text>Downloaded on this node</span></p-tag>
+            <span class="gebo-status-meta">&nbsp;{{ formatBytes(chosen.sizeBytes) }}</span>
+          } @else {
+            <p-message severity="warn" styleClass="w-full">
+              <span id="JinferNotDownloaded" gebo-ai-text>The files of this model are not on this node yet: download them in the Models folder tab, then save.</span>
+            </p-message>
+          }
+      <div class="col-12">
+        <gebo-ai-jinfer-companions [form]="formGroup" [kind]="catalogKinds[0]" [filesVersion]="filesVersion"></gebo-ai-jinfer-companions>
+      </div>
+        </div>
+      }
+          </div>
+        </p-tabpanel>
+        <p-tabpanel [value]="9">
+          <gebo-ai-jinfer-models-folder [kind]="catalogKinds[0]" [secretCode]="formGroup.controls['apiSecretCode'].value" (downloaded)="onDownloaded()"></gebo-ai-jinfer-models-folder>
+        </p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  </div>
+</p-panel>

@@ -14,6 +14,12 @@ import ai.gebo.security.services.IGInstallationIdProvider;
 import ai.gebo.security.config.GeboSecurityConfig;
 
 import ai.gebo.microservices.security.client.RestInstallationIdProvider;
+import ai.gebo.microservices.security.client.RestIssuedTokenRevocationChecker;
+import ai.gebo.microservices.security.client.SessionActivityForwarder;
+import ai.gebo.security.services.GatewayRequestOrigins;
+import ai.gebo.security.services.IGIssuedTokenRevocationChecker;
+
+import java.time.Duration;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -83,6 +89,9 @@ public class GeboSecurityMicroserviceClientAutoConfiguration {
 	static final String WEB_CLIENT_BEAN = "geboSecurityClientWebClient";
 	/** The property heimdall's address is bound from when the topology is off. */
 	static final String BASE_URL_PROPERTY = GeboSecurityClientProperties.PREFIX + ".base-url";
+	/** The property the sessions activity is forwarded every so often by. */
+	static final String SESSION_ACTIVITY_INTERVAL_PROPERTY = GeboSecurityClientProperties.PREFIX
+			+ ".session-activity-interval";
 
 	/**
 	 * Heimdall's url resolver, chosen once for every client bean below (and logged
@@ -180,6 +189,56 @@ public class GeboSecurityMicroserviceClientAutoConfiguration {
 		GeboMicroserviceUrlResolver urlResolver = heimdallUrlResolver(topologyResolver, properties);
 		return new RestInstallationIdProvider(geboSecurityClientWebClient, urlResolver, securityConfig,
 				properties.getMicroserviceId(), properties.getInstallationBasePath(), applicationName);
+	}
+
+	/**
+	 * The revocations are kept on heimdall (its sessions and its generated API keys):
+	 * a service that packages this module validates tokens locally and asks heimdall
+	 * whether one was revoked, as heimdall asks its own checkers. Heimdall does not
+	 * include this module.
+	 */
+	@Bean
+	public IGIssuedTokenRevocationChecker restIssuedTokenRevocationChecker(
+			@Qualifier(WEB_CLIENT_BEAN) WebClient geboSecurityClientWebClient,
+			ObjectProvider<GeboMicroserviceUrlResolver> topologyResolver, IGeboCallerTokenPropagator tokenPropagator,
+			GeboSecurityClientProperties properties) {
+		GeboMicroserviceUrlResolver urlResolver = heimdallUrlResolver(topologyResolver, properties);
+		return new RestIssuedTokenRevocationChecker(geboSecurityClientWebClient, urlResolver, tokenPropagator,
+				properties.getMicroserviceId(), properties.getBasePath(),
+				new GeboTtlCache(properties.getRevocationCacheTtl(), properties.getCacheMaxEntries()));
+	}
+
+	/**
+	 * The sessions store is on heimdall, which sees only the requests it serves: a
+	 * service that packages this module records the activity of the sessions its
+	 * requests are authenticated with and forwards it there, in batches, every
+	 * {@code session-activity-interval}. Heimdall and the monolith record it
+	 * themselves and do not include this module.
+	 */
+	@Bean(initMethod = "start", destroyMethod = "stop")
+	public SessionActivityForwarder sessionActivityForwarder(
+			@Qualifier(WEB_CLIENT_BEAN) WebClient geboSecurityClientWebClient,
+			ObjectProvider<GeboMicroserviceUrlResolver> topologyResolver, IGeboCallerTokenPropagator tokenPropagator,
+			GeboSecurityClientProperties properties) {
+		Duration interval = properties.getSessionActivityInterval();
+		if (interval == null || interval.isZero() || interval.isNegative()) {
+			throw new IllegalStateException(SESSION_ACTIVITY_INTERVAL_PROPERTY + " must be positive, it is " + interval);
+		}
+		GeboMicroserviceUrlResolver urlResolver = heimdallUrlResolver(topologyResolver, properties);
+		return new SessionActivityForwarder(geboSecurityClientWebClient, urlResolver, tokenPropagator,
+				properties.getMicroserviceId(), properties.getBasePath(), interval, properties.getCacheMaxEntries());
+	}
+
+	/**
+	 * This service sits behind the gateway: its token observers are told a request's
+	 * address and user agent only when the gateway forwarded it, never those of a call
+	 * from another service carrying the person's token. Heimdall's own comes from
+	 * {@code gebo.microservices.security.controller}; the monolith has neither.
+	 */
+	@Bean
+	@ConditionalOnMissingBean
+	public GatewayRequestOrigins gatewayRequestOrigins() {
+		return new GatewayRequestOrigins();
 	}
 
 	@Bean

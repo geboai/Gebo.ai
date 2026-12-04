@@ -1,7 +1,8 @@
-import { Component, Injectable } from "@angular/core";
+import { Component, Injectable, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
 import { GGoogleSearchApiCredentials, GoogleSearchConfig, GoogleSearchConfigurationControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { ToastMessageOptions } from "@openng/optimus-ui/api";
 import { map, Observable } from "rxjs";
 
 @Injectable()
@@ -24,6 +25,7 @@ export class GoogleSearcStatusService extends AbstractStatusService {
     selector: "gebo-ai-google-search-wizard-component",
     templateUrl: "google-search-wizard.component.html",
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: GEBO_AI_FIELD_HOST, multi: false, useValue: fieldHostComponentName("GeboAIGoogleSearchWizardComponent") }]
 })
 export class GeboAIGoogleSearchWizardComponent extends BaseWizardSectionComponent {
@@ -57,10 +59,17 @@ export class GeboAIGoogleSearchWizardComponent extends BaseWizardSectionComponen
     protected saveGoogleSearchCredentials() {
         const googleSearchConfig=this.formGroup.value;
         this.loading=true;
+        this.userMessages=[];
         this.geboGoogleSearchService.fastInsertGoogleSearchApiCredentials(googleSearchConfig).subscribe({
-            next:(credentials)=>{
+            next:(status)=>{
+                // tested with one search before it is stored: refused, the reason is shown
+                // and the form stays open to fix it
+                this.userMessages=(status?.messages ?? []) as ToastMessageOptions[];
+                if (status?.hasErrorMessages === true || !status?.result) {
+                    return;
+                }
                 this.googleSearchConfig=undefined;
-                this.googleSearchCredentials=[credentials];
+                this.googleSearchCredentials=[status.result];
             },
             complete:()=>{
                 this.loading=false;

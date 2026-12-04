@@ -9,6 +9,7 @@
  * https://github.com/swagger-api/swagger-codegen.git
  * Do not edit the class manually.
  */
+import { AgentConditionsExpiry } from './agentConditionsExpiry';
 import { GObjectRefGBaseChatModelConfig } from './gObjectRefGBaseChatModelConfig';
 import { GPromptTemplateConfig } from './gPromptTemplateConfig';
 
@@ -26,21 +27,27 @@ export interface GAgentConfig {
     mainLoopPromptUseCode?: string;
     customLoopPrompt?: GPromptTemplateConfig;
     subscribeAllTools?: boolean;
-    agentRoleCode: string;
+    agentRoleCode?: string;
     useDefaultChatModel?: boolean;
     useChatModelWithUse?: GAgentConfig.UseChatModelWithUseEnum;
     chatModelReference?: GObjectRefGBaseChatModelConfig;
-    maxLoopIterations: number;
     aclAliases?: Array<number>;
     defaultConfiguration?: boolean;
     topP?: number;
     temperature?: number;
     thinking?: GAgentConfig.ThinkingEnum;
     readOnly?: boolean;
+    conditionsExpiry?: AgentConditionsExpiry;
     accessibleGroups?: Array<string>;
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
     enabledFunctions?: Array<string>;
+    excludedToolSources?: Array<string>;
+    additionalToolSources?: Array<string>;
+    libraryTypeIds?: Array<string>;
+    subscribeAllLibraries?: boolean;
+    excludedLibraryTypeIds?: Array<string>;
+    toolsNeedingConfirmation?: Array<string>;
 }
 export namespace GAgentConfig {
     export type AgentTypeEnum = 'AGENT' | 'AGENTS_NETWORK';

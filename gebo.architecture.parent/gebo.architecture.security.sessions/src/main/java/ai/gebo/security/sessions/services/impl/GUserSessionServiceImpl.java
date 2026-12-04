@@ -121,27 +121,41 @@ public class GUserSessionServiceImpl implements IGUserSessionService {
 
 	@Override
 	public void touch(String tokenId, Map<String, Object> claims, String clientIp, String userAgent) {
+		touch(tokenId, claims, clientIp, userAgent, System.currentTimeMillis());
+	}
+
+	@Override
+	public void touch(String tokenId, Map<String, Object> claims, String clientIp, String userAgent, long seenAt) {
 		try {
 			String sessionId = sessionIdOf(tokenId, claims);
 			if (sessionId == null) {
 				return;
 			}
 			long now = System.currentTimeMillis();
+			long seen = Math.min(seenAt, now);
 			Long previous = lastTouch.get(sessionId);
-			if (previous != null && now - previous < TOUCH_PERIOD_MILLIS) {
+			// a touch reported late that is older than the last one recorded is skipped
+			// too: the last activity never goes back
+			if (previous != null && seen - previous < TOUCH_PERIOD_MILLIS) {
 				return;
 			}
-			lastTouch.put(sessionId, now);
-			Date nowDate = new Date(now);
-			Update update = new Update().set("lastSeen", nowDate).set("lastTokenId", tokenId)
-					.set("lastClientIp", clientIp).set("lastUserAgent", userAgent)
+			lastTouch.put(sessionId, seen);
+			Date seenDate = new Date(seen);
+			Update update = new Update().set("lastSeen", seenDate).set("lastTokenId", tokenId)
 					.setOnInsert("username", text(claims.get("sub"))).setOnInsert("kind", kindOf(claims).name())
 					.setOnInsert("authType", text(claims.get(LocalJwtTokenProvider.AUTH_TYPE_CLAIM)))
 					.setOnInsert("authProvider", text(claims.get(LocalJwtTokenProvider.AUTH_PROVIDER_REGISTRATION_ID) != null
 							? claims.get(LocalJwtTokenProvider.AUTH_PROVIDER_REGISTRATION_ID)
 							: claims.get(LocalJwtTokenProvider.AUTH_PROVIDER_CLAIM)))
-					.setOnInsert("firstSeen", nowDate).setOnInsert("dateCreated", nowDate)
+					.setOnInsert("firstSeen", seenDate).setOnInsert("dateCreated", seenDate)
 					.setOnInsert("revoked", false);
+			// a touch without an address or a user agent keeps the ones last recorded
+			if (clientIp != null) {
+				update.set("lastClientIp", clientIp);
+			}
+			if (userAgent != null) {
+				update.set("lastUserAgent", userAgent);
+			}
 			Date expiresAt = expirationOf(claims);
 			if (expiresAt != null) {
 				update.set("expiresAt", expiresAt);

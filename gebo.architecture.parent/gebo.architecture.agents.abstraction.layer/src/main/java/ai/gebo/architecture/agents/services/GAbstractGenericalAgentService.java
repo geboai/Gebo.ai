@@ -401,10 +401,40 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 	protected GPromptTemplateConfig promptOfTheTurn(GPromptTemplateConfig prompt, AgentLibraries libraries,
 			AgentPrivateSessionContext<?, ?> mySessionContext) {
 		final String rules = libraries != null ? libraries.rules() : "";
+		// an agent holding libraries is told of the files their tools wrote in the conversation
+		final boolean holdsLibraries = libraries != null && libraries.tools() != null && !libraries.tools().isEmpty();
 		if (mySessionContext != null) {
 			mySessionContext.setAdditionalRules(rules);
+			mySessionContext.setConversationFilesContext(holdsLibraries ? libraries.context() : null);
 		}
-		return AgentAdditionalRules.withSlot(prompt, rules);
+		// where the prompt names no place for those files, the additional rules slot takes them
+		final boolean filesInTheSlot = holdsLibraries && prompt != null
+				&& !prompt.getPlaceholders().containsKey(AgentPromptTemplateParams.CONVERSATION_FILES_TEMPLATE_PARAM);
+		return AgentAdditionalRules.withSlot(prompt, rules, filesInTheSlot);
+	}
+
+	/** Who tells the agents of the files of their conversation; null in an installation without it. */
+	protected ConversationFilesRenderer conversationFilesRenderer() {
+		try {
+			return runtimeBinder != null ? runtimeBinder.getImplementationOf(ConversationFilesRenderer.class) : null;
+		} catch (RuntimeException none) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("The agents are not told of the files of their conversation: " + none);
+			}
+			return null;
+		}
+	}
+
+	/**
+	 * The files the tools of the conversation wrote, as the agent of this private
+	 * context is told of them within its budget of tokens; null when it holds no
+	 * library or there are none.
+	 */
+	protected String conversationFilesText(AgentPrivateSessionContext<?, ?> mySessionContext, int tokenBudget) {
+		final IChatRequestContext context = mySessionContext != null ? mySessionContext.getConversationFilesContext()
+				: null;
+		final ConversationFilesRenderer renderer = context != null ? conversationFilesRenderer() : null;
+		return renderer != null ? renderer.render(context, tokenBudget) : null;
 	}
 
 	/** Who keeps the library instances; null in an installation keeping none. */
@@ -417,6 +447,30 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 				LOGGER.debug("No library instances are kept in this installation: " + none);
 			}
 			return null;
+		}
+	}
+
+	/**
+	 * Reserves for the conversation the handles of the libraries the configuration
+	 * mounts, as the network starts a run: the agents of the run then reclaim what is
+	 * recorded already, whatever the order they work in. No instance is allocated.
+	 */
+	@Override
+	public void initializeForRun(IChatRequestContext chatRequestContext, GAgentConfig agentConfig) {
+		final List<String> libraryTypeIds = libraryTypeIdsOf(agentConfig);
+		if (chatRequestContext == null || chatRequestContext.getSessionID() == null || agentConfig == null
+				|| libraryTypeIds.isEmpty()) {
+			return;
+		}
+		final IGAIToolsLibraryInstancesService instances = libraryInstances();
+		if (instances == null) {
+			return;
+		}
+		instances.reserve(chatRequestContext.getSessionID(), libraryTypeIds);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Agent config code:" + agentConfig.getCode() + " initialized for a run of conversation:"
+					+ chatRequestContext.getSessionID() + ": the handles of its library types " + libraryTypeIds
+					+ " are reserved, for agent service id:" + getId());
 		}
 	}
 
@@ -477,28 +531,20 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 	}
 
 	/**
-	 * The library types an agent mounts: the ones its configuration names, then the
-	 * ones this service implies for every agent running on it
+	 * The library types an agent mounts ({@link GAgentLibraryTypes#mountedBy}): the
+	 * ones its configuration names, every one the installation has when it mounts
+	 * every library, then the ones this service implies for every agent running on it
 	 * ({@link #getImpliedLibraryTypeIds()}), each once; empty when there are none.
 	 */
 	protected List<String> libraryTypeIdsOf(GAgentConfig agentConfig) {
-		final Set<String> ids = new LinkedHashSet<>();
-		if (agentConfig != null && agentConfig.getLibraryTypeIds() != null) {
-			for (String id : agentConfig.getLibraryTypeIds()) {
-				if (id != null && !id.isBlank()) {
-					ids.add(id);
-				}
-			}
+		final IGAIToolsLibraryInstancesService instances = agentConfig != null
+				&& Boolean.TRUE.equals(agentConfig.getSubscribeAllLibraries()) ? libraryInstances() : null;
+		final List<String> ids = libraryTypeIdsOf(agentConfig, instances != null ? instances.installedTypes() : null);
+		if (LOGGER.isDebugEnabled() && instances != null) {
+			LOGGER.debug("Agent config code:" + agentConfig.getCode() + " mounts every library but "
+					+ agentConfig.getExcludedLibraryTypeIds() + ": " + ids);
 		}
-		final List<String> implied = getImpliedLibraryTypeIds();
-		if (implied != null) {
-			for (String id : implied) {
-				if (id != null && !id.isBlank()) {
-					ids.add(id);
-				}
-			}
-		}
-		return List.copyOf(ids);
+		return ids;
 	}
 
 	/**
@@ -1224,9 +1270,26 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 			remainingBudget -= ITokensCountable.stringsTokensSize(renderedInput);
 			tracePlaceholder(AgentPromptTemplateParams.INPUT_TEMPLATE_PARAM, renderedInput, remainingBudget);
 		}
+		// the files the conversation's tools wrote: where the prompt names them, else in the rules slot
+		final String conversationFiles = placeholders
+				.containsKey(AgentPromptTemplateParams.CONVERSATION_FILES_TEMPLATE_PARAM)
+				|| placeholders.containsKey(AgentPromptTemplateParams.ADDITIONAL_RULES_SLOT_TEMPLATE_PARAM)
+						? conversationFilesText(mySessionContext, tokenBudget)
+						: null;
+		if (placeholders.containsKey(AgentPromptTemplateParams.CONVERSATION_FILES_TEMPLATE_PARAM)) {
+			final String files = conversationFiles != null ? conversationFiles : "none";
+			constantParams.put(AgentPromptTemplateParams.CONVERSATION_FILES_TEMPLATE_PARAM, files);
+			remainingBudget -= ITokensCountable.stringsTokensSize(files);
+			tracePlaceholder(AgentPromptTemplateParams.CONVERSATION_FILES_TEMPLATE_PARAM, files, remainingBudget);
+		}
 		if (placeholders.containsKey(AgentPromptTemplateParams.ADDITIONAL_RULES_SLOT_TEMPLATE_PARAM)) {
 			// always filled: an empty text when nothing is added to the prompt
 			String additionalRules = mySessionContext != null ? nullToEmpty(mySessionContext.getAdditionalRules()) : "";
+			if (conversationFiles != null
+					&& !placeholders.containsKey(AgentPromptTemplateParams.CONVERSATION_FILES_TEMPLATE_PARAM)) {
+				additionalRules = additionalRules.isBlank() ? conversationFiles
+						: additionalRules + "\n\n" + conversationFiles;
+			}
 			constantParams.put(AgentPromptTemplateParams.ADDITIONAL_RULES_SLOT_TEMPLATE_PARAM, additionalRules);
 			remainingBudget -= ITokensCountable.stringsTokensSize(additionalRules);
 			tracePlaceholder(AgentPromptTemplateParams.ADDITIONAL_RULES_SLOT_TEMPLATE_PARAM, additionalRules,

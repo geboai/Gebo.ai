@@ -33,6 +33,10 @@
                   placeholder="Search username" class="w-full p-inputtext-sm" />
                 </th>
                 <th>
+                  <input pInputText id="searchEmailInput" [(ngModel)]="searchEmail" gebo-ai-label
+                    placeholder="Search e-mail" class="w-full p-inputtext-sm" />
+                </th>
+                <th>
                   <input pInputText id="searchNameInput" [(ngModel)]="searchName" placeholder="Search name"
                     gebo-ai-label class="w-full p-inputtext-sm" />
                   </th>
@@ -53,6 +57,7 @@
                   </tr>
                   <tr>
                     <th id="UsernameHeader" gebo-ai-text>username</th>
+                    <th id="EmailHeader" gebo-ai-text>e-mail</th>
                     <th id="NameHeader" gebo-ai-text>name</th>
                     <th id="SournameHeader" gebo-ai-text>surname</th>
                     <th id="RolesHeader" gebo-ai-text>roles</th>
@@ -63,6 +68,7 @@
                 <ng-template pTemplate="body" let-user>
                   <tr>
                     <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
                     <td>{{ user.name }}</td>
                     <td>{{ user.sourname }}</td>
                     <td>{{ user.roles }}</td>
@@ -78,7 +84,7 @@
             @if (usersPaged?.content?.length) {
               <p-paginator id="PaginatorUsers" gebo-ai-label (onPageChange)="onUsersPageChange($event)"
                 [first]="(usersPage.page ?? 0) * (usersPage.pageSize ?? 20)" [rows]="usersPage.pageSize"
-                [totalRecords]="usersPaged?.page?.totalElements"
+                [totalRecords]="$safeNavigationMigration(usersPaged?.page?.totalElements)"
                 [rowsPerPageOptions]="[10, 20, 30]" />
             }
           </div>
@@ -123,7 +129,7 @@
             @if (groupsPaged?.content?.length) {
               <p-paginator id="PaginatorGroups" gebo-ai-label (onPageChange)="onGroupsPageChange($event)" [first]="0"
                 [rows]="groupsPage.pageSize"
-                [totalRecords]="groupsPaged?.page?.totalElements" [rowsPerPageOptions]="[10, 20, 30]" />
+                [totalRecords]="$safeNavigationMigration(groupsPaged?.page?.totalElements)" [rowsPerPageOptions]="[10, 20, 30]" />
             }
           </div>
 
@@ -215,7 +221,7 @@
             @if (sessionsPaged?.content?.length) {
               <p-paginator id="PaginatorSessions" gebo-ai-label (onPageChange)="onSessionsPageChange($event)"
                 [first]="(sessionsPage.page ?? 0) * (sessionsPage.pageSize ?? 20)" [rows]="sessionsPage.pageSize"
-                [totalRecords]="sessionsPaged?.page?.totalElements" [rowsPerPageOptions]="[10, 20, 50]" />
+                [totalRecords]="$safeNavigationMigration(sessionsPaged?.page?.totalElements)" [rowsPerPageOptions]="[10, 20, 50]" />
             }
           </div>
         </div>

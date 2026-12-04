@@ -27,7 +27,7 @@ import java.util.List;
  * PageUsersGroup
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:18:52.907609785+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:38.516142171+01:00[Europe/Rome]")
 
 public class PageUsersGroup {
   @JsonProperty("totalPages")
@@ -35,9 +35,6 @@ public class PageUsersGroup {
 
   @JsonProperty("totalElements")
   private Long totalElements = null;
-
-  @JsonProperty("pageable")
-  private PageableObject pageable = null;
 
   @JsonProperty("size")
   private Integer size = null;
@@ -51,14 +48,17 @@ public class PageUsersGroup {
   @JsonProperty("sort")
   private SortObject sort = null;
 
+  @JsonProperty("pageable")
+  private PageableObject pageable = null;
+
+  @JsonProperty("numberOfElements")
+  private Integer numberOfElements = null;
+
   @JsonProperty("first")
   private Boolean first = null;
 
   @JsonProperty("last")
   private Boolean last = null;
-
-  @JsonProperty("numberOfElements")
-  private Integer numberOfElements = null;
 
   @JsonProperty("empty")
   private Boolean empty = null;
@@ -97,24 +97,6 @@ public class PageUsersGroup {
 
   public void setTotalElements(Long totalElements) {
     this.totalElements = totalElements;
-  }
-
-  public PageUsersGroup pageable(PageableObject pageable) {
-    this.pageable = pageable;
-    return this;
-  }
-
-   /**
-   * Get pageable
-   * @return pageable
-  **/
-  @Schema(description = "")
-  public PageableObject getPageable() {
-    return pageable;
-  }
-
-  public void setPageable(PageableObject pageable) {
-    this.pageable = pageable;
   }
 
   public PageUsersGroup size(Integer size) {
@@ -197,6 +179,42 @@ public class PageUsersGroup {
     this.sort = sort;
   }
 
+  public PageUsersGroup pageable(PageableObject pageable) {
+    this.pageable = pageable;
+    return this;
+  }
+
+   /**
+   * Get pageable
+   * @return pageable
+  **/
+  @Schema(description = "")
+  public PageableObject getPageable() {
+    return pageable;
+  }
+
+  public void setPageable(PageableObject pageable) {
+    this.pageable = pageable;
+  }
+
+  public PageUsersGroup numberOfElements(Integer numberOfElements) {
+    this.numberOfElements = numberOfElements;
+    return this;
+  }
+
+   /**
+   * Get numberOfElements
+   * @return numberOfElements
+  **/
+  @Schema(description = "")
+  public Integer getNumberOfElements() {
+    return numberOfElements;
+  }
+
+  public void setNumberOfElements(Integer numberOfElements) {
+    this.numberOfElements = numberOfElements;
+  }
+
   public PageUsersGroup first(Boolean first) {
     this.first = first;
     return this;
@@ -233,24 +251,6 @@ public class PageUsersGroup {
     this.last = last;
   }
 
-  public PageUsersGroup numberOfElements(Integer numberOfElements) {
-    this.numberOfElements = numberOfElements;
-    return this;
-  }
-
-   /**
-   * Get numberOfElements
-   * @return numberOfElements
-  **/
-  @Schema(description = "")
-  public Integer getNumberOfElements() {
-    return numberOfElements;
-  }
-
-  public void setNumberOfElements(Integer numberOfElements) {
-    this.numberOfElements = numberOfElements;
-  }
-
   public PageUsersGroup empty(Boolean empty) {
     this.empty = empty;
     return this;
@@ -281,20 +281,20 @@ public class PageUsersGroup {
     PageUsersGroup pageUsersGroup = (PageUsersGroup) o;
     return Objects.equals(this.totalPages, pageUsersGroup.totalPages) &&
         Objects.equals(this.totalElements, pageUsersGroup.totalElements) &&
-        Objects.equals(this.pageable, pageUsersGroup.pageable) &&
         Objects.equals(this.size, pageUsersGroup.size) &&
         Objects.equals(this.content, pageUsersGroup.content) &&
         Objects.equals(this.number, pageUsersGroup.number) &&
         Objects.equals(this.sort, pageUsersGroup.sort) &&
+        Objects.equals(this.pageable, pageUsersGroup.pageable) &&
+        Objects.equals(this.numberOfElements, pageUsersGroup.numberOfElements) &&
         Objects.equals(this.first, pageUsersGroup.first) &&
         Objects.equals(this.last, pageUsersGroup.last) &&
-        Objects.equals(this.numberOfElements, pageUsersGroup.numberOfElements) &&
         Objects.equals(this.empty, pageUsersGroup.empty);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(totalPages, totalElements, pageable, size, content, number, sort, first, last, numberOfElements, empty);
+    return Objects.hash(totalPages, totalElements, size, content, number, sort, pageable, numberOfElements, first, last, empty);
   }
 
 
@@ -305,14 +305,14 @@ public class PageUsersGroup {
     
     sb.append("    totalPages: ").append(toIndentedString(totalPages)).append("\n");
     sb.append("    totalElements: ").append(toIndentedString(totalElements)).append("\n");
-    sb.append("    pageable: ").append(toIndentedString(pageable)).append("\n");
     sb.append("    size: ").append(toIndentedString(size)).append("\n");
     sb.append("    content: ").append(toIndentedString(content)).append("\n");
     sb.append("    number: ").append(toIndentedString(number)).append("\n");
     sb.append("    sort: ").append(toIndentedString(sort)).append("\n");
+    sb.append("    pageable: ").append(toIndentedString(pageable)).append("\n");
+    sb.append("    numberOfElements: ").append(toIndentedString(numberOfElements)).append("\n");
     sb.append("    first: ").append(toIndentedString(first)).append("\n");
     sb.append("    last: ").append(toIndentedString(last)).append("\n");
-    sb.append("    numberOfElements: ").append(toIndentedString(numberOfElements)).append("\n");
     sb.append("    empty: ").append(toIndentedString(empty)).append("\n");
     sb.append("}");
     return sb.toString();

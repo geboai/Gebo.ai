@@ -15,6 +15,7 @@
  */
 package ai.gebo.llms.openai.services;
 
+import ai.gebo.llms.abstraction.layer.model.GModelCarriedMediaTypes;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -22,8 +23,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.model.tool.ToolCallingManager;
 import org.springframework.ai.openai.OpenAiChatModel;
-import org.springframework.ai.openai.setup.OpenAiSetup;
 import org.springframework.ai.openai.OpenAiChatOptions;
+import org.springframework.ai.openai.http.okhttp.OpenAiHttpClientBuilderCustomizer;
+import org.springframework.ai.openai.responses.OpenAiResponsesChatModel;
+import org.springframework.ai.openai.responses.OpenAiResponsesChatOptions;
 import org.springframework.ai.openai.OpenAiChatOptions.Builder;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +47,8 @@ import ai.gebo.llms.abstraction.layer.services.IGLlmsServiceClientsProviderFacto
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
 import ai.gebo.llms.abstraction.layer.services.ModelRuntimeConfigureHandler;
 import ai.gebo.llms.models.metainfos.ModelMetaInfo;
+import ai.gebo.llms.models.metainfos.ModelParameterRules;
+import ai.gebo.llms.abstraction.layer.model.GChatModelParametersSupport;
 import ai.gebo.llms.openai.api.utils.IGOpenAIApiUtil;
 import ai.gebo.llms.openai.http.OpenAiClientCustomizer;
 import ai.gebo.llms.openai.model.GOpenAIChatModelChoice;
@@ -91,6 +96,13 @@ public class OpenAIChatModelConfigurationSupportService
 	 * the creation and configuration of OpenAI chat models.
 	 */
 	class OpenAIConfigurableChatModel extends GAbstractConfigurableChatModel<GOpenAIChatModelConfig, ChatModel> {
+
+		@Override
+		public GModelCarriedMediaTypes getCarriedMediaTypes() {
+			return carriedMediaTypes(getConfig() != null && getConfig().getChoosedModel() != null
+					? getConfig().getChoosedModel().getCode()
+					: null);
+		}
 
 		public OpenAIConfigurableChatModel(IGDocumentContentRendererProvider rendererFactory,
 				IGToolCallbackSourceRepositoryPattern toolCallbacksRepository,
@@ -172,10 +184,14 @@ public class OpenAIChatModelConfigurationSupportService
 			if (maxGeneratedTokens != null) {
 				builder.maxCompletionTokens(maxGeneratedTokens);
 			}
-			// The effort among the ones the model's parameter rules list: no thinking is
-			// sent as none where the model takes it, an effort the model refuses leaves its
-			// default (see GAbstractConfigurableChatModel.reasoningEffortFor).
-			final String effort = reasoningEffortFor(config.getThinking());
+			// The effort among the ones the model's parameter rules list, the nearest to the
+			// thinking asked (see GAbstractConfigurableChatModel.reasoningEffortFor); none to
+			// a model its metadata or the models library say does not reason, which refuses
+			// the parameter.
+			final String effort = Boolean.FALSE.equals(modelReasons(
+					config.getChoosedModel() != null ? config.getChoosedModel().getCode() : null,
+					config.getChoosedModel() != null ? config.getChoosedModel().getMetaInfos() : null)) ? null
+							: reasoningEffortFor(config.getThinking());
 			if (effort != null) {
 				builder.reasoningEffort(effort);
 			}
@@ -193,23 +209,20 @@ public class OpenAIChatModelConfigurationSupportService
 			OpenAiChatOptions options = builder.build();
 			ToolCallingManager toolCallingManager = functionsRepo.createToolCallingManager();
 			// The models of version 6 and later go through the Responses API, whose tool calls
-			// Chat Completions does not carry for them (OpenAiResponsesChatModel); the others
-			// stay on Spring AI's Chat Completions model
-			if (OpenAiResponsesChatModel.usesResponsesApi(options.getModel())) {
+			// Chat Completions does not carry for them, and so do the ones the models library
+			// names as taking that api only (OpenAiApiRouting): Spring AI's Responses model,
+			// configured as the Chat Completions one; the others stay on Spring AI's Chat
+			// Completions model
+			if (OpenAiApiRouting.usesResponsesApi(modelsLibrary, options.getModel())) {
 				if (LOGGER.isDebugEnabled()) {
 					LOGGER.debug("Chat model {} ({}) goes through the OpenAI Responses API", config.getCode(),
 							options.getModel());
 				}
-				return new OpenAiResponsesChatModel(OpenAiSetup.setupSyncClient(options.getBaseUrl(),
-						options.getApiKey(), null, null, null, options.getOrganizationId(), false, false,
-						options.getModel(), options.getTimeout(), options.getMaxRetries(), null, null,
-						observationRegistry, null,
-						List.of(OpenAiClientCustomizer.from(serviceClientsProviderFactory.get(getCode())))), options,
-						toolCallingManager, observationRegistry);
+				return responsesModel(OpenAiResponsesOptions.of(options), toolCallingManager, observationRegistry,
+						OpenAiClientCustomizer.from(serviceClientsProviderFactory.get(getCode())));
 			}
 			OpenAiChatModel model = OpenAiChatModel.builder()
 					.options(options)
-					.toolCallingManager(toolCallingManager)
 					.observationRegistry(observationRegistry)
 					.httpClientBuilderCustomizer(OpenAiClientCustomizer.from(serviceClientsProviderFactory.get(getCode())))
 					.build();
@@ -245,6 +258,24 @@ public class OpenAIChatModelConfigurationSupportService
 					observationRegistry, modelsLibrary);
 		}
 	};
+
+	/**
+	 * A chat model on the Responses api: Spring AI's, its HTTP client set as the Chat
+	 * Completions one's (the customizer of the provider's client settings; its calls observed
+	 * in the registry), the reasoning summaries dropped for an organization refused them
+	 * ({@link ReasoningSummariesFallbackChatModel}). Its calls are accounted as any chat
+	 * model's, by the usage advisor of the ChatClient above it.
+	 */
+	static ChatModel responsesModel(OpenAiResponsesChatOptions options, ToolCallingManager toolCallingManager,
+			ObservationRegistry observationRegistry, OpenAiHttpClientBuilderCustomizer httpClientCustomizer) {
+		final OpenAiResponsesChatModel.Builder builder = OpenAiResponsesChatModel.builder().options(options)
+				.toolCallingManager(toolCallingManager)
+				.observationRegistry(observationRegistry != null ? observationRegistry : ObservationRegistry.NOOP);
+		if (httpClientCustomizer != null) {
+			builder.httpClientBuilderCustomizer(httpClientCustomizer);
+		}
+		return new ReasoningSummariesFallbackChatModel(builder.build());
+	}
 
 	/**
 	 * Gets the model type supported by this service.
@@ -290,7 +321,10 @@ public class OpenAIChatModelConfigurationSupportService
 					return meta;
 				}, type);
 		if (result != null && result.getResult() != null) {
-			result.setResult(result.getResult().stream().filter(c -> isChatModel(c.getCode())).toList());
+			// by id, unless the models library knows the model as a chat model: one that listens
+			// or draws carries in its id the markers of the audio and image models
+			result.setResult(result.getResult().stream().filter(c -> isChatModel(c.getCode())
+					|| (modelsLibrary != null && modelsLibrary.knowsAsChatModel("openai", c.getCode()))).toList());
 		}
 		return result;
 	}
@@ -335,5 +369,59 @@ public class OpenAIChatModelConfigurationSupportService
 			throws GeboPersistenceException, LLMConfigException {
 
 		return configureHandler.insertAndConfigure(config, type);
+	}
+
+	/**
+	 * Whether a model reasons, as the chosen model's metadata tells, else the models
+	 * library's entry of the model; null when neither tells.
+	 */
+	Boolean modelReasons(String modelCode, ModelMetaInfo metaInfos) {
+		if (metaInfos != null && metaInfos.getSupportsReasoning() != null)
+			return metaInfos.getSupportsReasoning();
+		final ModelMetaInfo entry = modelsLibrary != null && modelCode != null
+				? modelsLibrary.findByProviderIdAndModelId(type.getProviderId(), modelCode)
+				: null;
+		return entry != null ? entry.getSupportsReasoning() : null;
+	}
+
+	/**
+	 * The sampling parameters as the model's parameter rules let them go, with the ranges
+	 * of OpenAI's api reference; the thinking as {@code reasoning_effort}, the nearest
+	 * effort the model lists (see GAbstractConfigurableChatModel.reasoningEffortFor),
+	 * none to a model that does not reason: what configureModel sends.
+	 */
+	@Override
+	public GChatModelParametersSupport parametersSupport(String modelCode, ModelMetaInfo metaInfos,
+			java.util.Map<String, Object> modelDetails) {
+		final String providerId = type.getProviderId();
+		final ModelParameterRules rules = modelsLibrary != null && modelCode != null
+				? modelsLibrary.findParameterRules(providerId, modelCode)
+				: null;
+		final boolean reasons = !Boolean.FALSE.equals(modelReasons(modelCode, metaInfos));
+		return GChatModelParametersSupport.of(providerId, modelCode, rules,
+				modelsLibrary != null ? modelsLibrary.findTemperatureRange(providerId, modelCode) : null,
+				modelsLibrary != null ? modelsLibrary.findTopPRange(providerId, modelCode) : null, reasons,
+				option -> GAbstractConfigurableChatModel.reasoningEffortFor(option, rules));
+	}
+
+	/**
+	 * What Spring AI's two OpenAI chat models carry (2.1.0-RC2), by the api the model
+	 * is called through, see {@link OpenAiApiRouting}:
+	 * <ul>
+	 * <li>chat completions (OpenAiChatModel): pictures, PDF as a file part, audio as
+	 * mp3 or wav bytes; any other type would be pasted into the prompt as base64
+	 * text;</li>
+	 * <li>the Responses api (OpenAiResponsesChatModel): pictures and PDF as input
+	 * files; audio raises "Audio input is not supported by the OpenAI Responses
+	 * API".</li>
+	 * </ul>
+	 */
+	@Override
+	public GModelCarriedMediaTypes carriedMediaTypes(String modelCode) {
+		if (modelCode != null && OpenAiApiRouting.usesResponsesApi(modelsLibrary, modelCode)) {
+			return GModelCarriedMediaTypes.none().images("image/*").documents("application/pdf");
+		}
+		return GModelCarriedMediaTypes.none().images("image/*").documents("application/pdf").audio("audio/mp3",
+				"audio/mpeg", "audio/wav", "audio/x-wav", "audio/wave");
 	}
 }

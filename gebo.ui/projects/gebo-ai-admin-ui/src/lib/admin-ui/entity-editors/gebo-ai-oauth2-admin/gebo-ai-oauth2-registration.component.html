@@ -33,7 +33,7 @@
             severity="danger"
             icon="pi pi-trash"
             (onClick)="doDelete()"
-            [disabled]="readonly===true"
+            [disabled]="readonly===true || hasUsers || hasUses"
           ></p-button>
         </div>
       </div>
@@ -105,13 +105,39 @@
             <geboai-editable-listbox-component
               id="configurationType"
               formControlName="configurationType"
-              [readonly]="readonly"
+              [readonly]="readonly || hasUsers || purposeLockedByUses"
               [data]="configurationTypesData"
               gebo-ai-field-element
               >
             </geboai-editable-listbox-component>
           </gebo-ai-field>
         </div>
+        @if (readonly!==true && currentConfigurationType==='AUTHENTICATION') {
+          <div class="col-6">
+            <gebo-ai-field id="userMatching" label="Match users by"
+              help="How a person who signs in at the provider is matched to a Gebo.ai user. E-mail: the e-mail address the provider gives becomes the Gebo.ai username. Login name: the username is the name the person types to sign in at the provider."
+              placeholder="Select how users are matched">
+              <geboai-editable-listbox-component
+                id="userMatching"
+                formControlName="userMatching"
+                [readonly]="hasUsers"
+                [data]="userMatchingData"
+                gebo-ai-field-element
+                >
+              </geboai-editable-listbox-component>
+            </gebo-ai-field>
+          </div>
+        }
+        @if (readonly!==true && hasUsers) {
+          <div class="col-12">
+            <i class="pi pi-lock mr-2"></i><span id="UsersLock">{{ usersLockText }}</span>
+          </div>
+        }
+        @if (readonly!==true && hasUses) {
+          <div class="col-12">
+            <i class="pi pi-lock mr-2"></i><span id="UsesLock">{{ usesLockText }}</span>
+          </div>
+        }
         @if (readonly!==true && currentConfigurationType==='AUTHENTICATION') {
           <div class="col-12">
             <gebo-ai-field id="resourceServerAudiences" label="Accepted audiences"

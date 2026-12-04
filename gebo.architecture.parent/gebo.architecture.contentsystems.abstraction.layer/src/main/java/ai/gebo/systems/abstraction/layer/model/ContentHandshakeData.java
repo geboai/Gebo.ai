@@ -14,6 +14,7 @@ package ai.gebo.systems.abstraction.layer.model;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 import org.springframework.core.annotation.Order;
 import org.springframework.data.annotation.Id;
@@ -58,6 +59,14 @@ public class ContentHandshakeData implements Serializable {
 	@Setter
 	private Long fileSize = null;
 
+	/**
+	 * The ACL aliases the content had when it was ingested (distinct, sorted; empty
+	 * for none); null in acknowledgements recorded before the ACL was, which in ACL
+	 * mode makes the content ingested again.
+	 */
+	@Getter
+	@Setter
+	private List<Integer> aclAliases = null;
 	/** When this content handler received the acknowledgement */
 	@Getter
 	@Setter
@@ -83,6 +92,7 @@ public class ContentHandshakeData implements Serializable {
 		hash = h.getHash();
 		processed = h.getProcessed();
 		fileSize = h.getFileSize();
+		aclAliases = h.getAclAliases();
 		receivedDate = new Date();
 	}
 

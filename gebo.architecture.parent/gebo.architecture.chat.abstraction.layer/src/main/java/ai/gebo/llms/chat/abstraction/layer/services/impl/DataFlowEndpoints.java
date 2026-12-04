@@ -29,6 +29,8 @@ import ai.gebo.llms.abstraction.layer.model.GBaseModelChoice;
 import ai.gebo.llms.abstraction.layer.model.GBaseModelConfig;
 import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
+import ai.gebo.llms.abstraction.layer.services.IGConfigurableDecisionModel;
+import ai.gebo.llms.abstraction.layer.services.IGDecisionModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableEmbeddingModel;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableRankerModel;
 import ai.gebo.llms.abstraction.layer.services.IGRankerModelRuntimeConfigurationDao;
@@ -64,6 +66,23 @@ public final class DataFlowEndpoints {
 	}
 
 	/** An embedding model as an LLM endpoint, null when it has no configuration. */
+	/**
+	 * The MIME types of the files a chat model receives as they are: what its
+	 * configuration declares and its provider's integration carries; none for a model
+	 * that gets text only.
+	 */
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	public static List<String> sentFileTypes(IGConfigurableChatModel model) {
+		try {
+			// of what the model takes, the kinds of file the installation sends to its models:
+			// with a kind off nothing of it leaves, and the register says nothing of it
+			final List<String> types = model != null ? model.getEffectiveInputMimeTypes() : null;
+			return types != null ? ai.gebo.llms.abstraction.layer.model.GModelFilesDelivery.delivered(types) : List.of();
+		} catch (RuntimeException e) {
+			return List.of();
+		}
+	}
+
 	public static DataEndpoint embeddingModel(IGConfigurableEmbeddingModel model) {
 		if (model == null || model.getConfig() == null) {
 			return null;
@@ -93,6 +112,28 @@ public final class DataFlowEndpoints {
 	}
 
 	/** The internal services chat model, the default one when none is set for that use. */
+	/**
+	 * The default decision model, when one is configured: it receives the query and the
+	 * retrieved fragments it judges the relevance of.
+	 */
+	public static DataEndpoint decisionModel(IGDecisionModelRuntimeConfigurationDao decisionModelsDao) {
+		if (decisionModelsDao == null) {
+			return null;
+		}
+		IGConfigurableDecisionModel model;
+		try {
+			model = decisionModelsDao.defaultHandler();
+		} catch (RuntimeException e) {
+			return null;
+		}
+		if (model == null || model.getConfig() == null) {
+			return null;
+		}
+		GBaseModelConfig config = model.getConfig();
+		return modelEndpoint("decision-model-" + model.getCode(),
+				describeModel("Decision model", model.getDescription(), config), config, "decision model");
+	}
+
 	public static IGConfigurableChatModel utilityModel(IGChatModelRuntimeConfigurationDao chatModelsDao) {
 		if (chatModelsDao == null) {
 			return null;

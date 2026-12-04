@@ -12,10 +12,12 @@
 import { AdditionalContent } from './additionalContent';
 import { CalledFunction } from './calledFunction';
 import { ChatModelRequestContextWindowStats } from './chatModelRequestContextWindowStats';
+import { GConversationFile } from './gConversationFile';
 import { GResponseDocumentRef } from './gResponseDocumentRef';
 import { GUserMessage } from './gUserMessage';
 import { GeboWorkingMemoryWindowOccupation } from './geboWorkingMemoryWindowOccupation';
 import { LLMGeneratedResource } from './lLMGeneratedResource';
+import { NetworkOfAgentsSuspendedState } from './networkOfAgentsSuspendedState';
 
 export interface GeboChatResponse { 
     id?: string;
@@ -30,11 +32,13 @@ export interface GeboChatResponse {
     forcedDocumentsRef?: Array<GResponseDocumentRef>;
     documentsRef?: Array<GResponseDocumentRef>;
     listedDocumentNames?: Array<string>;
+    writtenFiles?: Array<GConversationFile>;
     calledFunctions?: Array<CalledFunction>;
     contextWindowStats?: ChatModelRequestContextWindowStats;
     generatedResources?: Array<LLMGeneratedResource>;
     pipelineRouterDecisionCode?: string;
     pipelineParams?: { [key: string]: any; };
     deepSearchRequestId?: string;
+    networkOfAgentsSuspendedState?: NetworkOfAgentsSuspendedState;
     additionalContents?: Array<AdditionalContent>;
 }

@@ -27,7 +27,7 @@ RUN dnf -y install rpm-build
 # still INSTALLS (it requires an unversioned glibc) and the service then fails to
 # start - and it drags in ALSA/X11 libraries that jpackage then declares as
 # Requires. Oracle's own rpm requires nothing but rpm. The sources still compile
-# to Java 21 bytecode (java.version in the root pom).
+# to Java 25 bytecode (java.version in the root pom).
 #
 # Pinned to an update under /archive/, which Oracle keeps permanently: the moving
 # java/<major>/latest/ path disappears when Oracle stops free updates for an LTS

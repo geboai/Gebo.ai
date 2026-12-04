@@ -10,9 +10,9 @@
 
 
 
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { ChatModelsControllerService, ConfigurationEntryGBaseChatModelConfig, ConfigurationEntryGBaseEmbeddingModelConfig, ConfigurationEntryGBaseImageModelConfig, ConfigurationEntryGBaseRankerModelConfig, ConfigurationEntryGBaseTextToSpeachModelConfig, ConfigurationEntryGBaseTranscriptModelConfig, EmbeddingModelsControllersService, GBaseChatModelConfig, GChatModelType, GEmbeddingModelType, GImageModelType, GRankerModelType, GTextToSpeechModelType, GTranscriptModelType, ImageModelsControllerService, RankerModelsControllerService, TextToSpeechModelsControllerService, TranscriptModelsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { ChatModelInputs, ChatModelsControllerService, ConfigurationEntryGBaseChatModelConfig, ConfigurationEntryGBaseDecisionModelConfig, ConfigurationEntryGBaseEmbeddingModelConfig, ConfigurationEntryGBaseImageModelConfig, ConfigurationEntryGBaseRankerModelConfig, ConfigurationEntryGBaseTextToSpeachModelConfig, ConfigurationEntryGBaseTranscriptModelConfig, DecisionModelsControllerService, EmbeddingModelsControllersService, GBaseChatModelConfig, GChatModelType, GDecisionModelType, GEmbeddingModelType, GImageModelType, GRankerModelType, GTextToSpeechModelType, GTranscriptModelType, ImageModelsControllerService, RankerModelsControllerService, TextToSpeechModelsControllerService, TranscriptModelsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionPerformedEvent, GeboActionType, GeboUIActionRequest, GeboUIActionRoutingService } from "@Gebo.ai/reusable-ui";
 import { forkJoin } from "rxjs";
 import { ChatModelRole, chatModelRoleOf } from "../../entity-editors/controls/chat-model-role/chat-model-role.component";
@@ -37,6 +37,7 @@ import { AncestorPanelComponent } from "../ancestor-panel/ancestor-admin-panel.c
         .gebo-model-role--default { color: var(--gebo-success); background: var(--gebo-success-bg); }
         .gebo-model-role--service { color: var(--gebo-info); background: var(--gebo-info-bg); }
     `],
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: GEBO_AI_MODULE, useValue: "LlmsPanelModule", multi: false }, {
         provide: GEBO_AI_FIELD_HOST, multi: false, useValue: fieldHostComponentName("LlmsSystemsComponent")
     }]
@@ -53,6 +54,7 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
     textToSpeechModels: ConfigurationEntryGBaseTextToSpeachModelConfig[] = [];
     transcriptModels: ConfigurationEntryGBaseTranscriptModelConfig[] = [];
     imageModels: ConfigurationEntryGBaseImageModelConfig[] = [];
+    decisionModels: ConfigurationEntryGBaseDecisionModelConfig[] = [];
     chatModelsTypes: GChatModelType[] = [];
 
     embeddingModelsTypes: GEmbeddingModelType[] = [];
@@ -60,6 +62,7 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
     textToSpeechModelsTypes: GTextToSpeechModelType[] = [];
     transcriptModelsTypes: GTranscriptModelType[] = [];
     imageModelsTypes: GImageModelType[] = [];
+    decisionModelsTypes: GDecisionModelType[] = [];
     /**
      * Overrides the parent method to reload data when the panel needs to refresh
      */
@@ -81,7 +84,8 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
         rerank: new FormControl(),
         tts: new FormControl(),
         transcript: new FormControl(),
-        image: new FormControl()
+        image: new FormControl(),
+        decision: new FormControl()
     });
 
     /**
@@ -97,6 +101,7 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
         private textToSpeechModelsControllerService: TextToSpeechModelsControllerService,
         private transcriptModelsControllerService: TranscriptModelsControllerService,
         private imageModelsControllerService: ImageModelsControllerService,
+        private decisionModelsControllerService: DecisionModelsControllerService,
         private geboUIActionRouter: GeboUIActionRoutingService) {
         super()
     }
@@ -320,6 +325,42 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
             this.geboUIActionRouter.routeEvent(action);
         }
     }
+    /** A new decision model of the chosen provider: its editor opens on an empty configuration. */
+    protected configureDecisionModel() {
+        const formValue = this.createChoices.value;
+        const choosedType = this.decisionModelsTypes.find(x => x.code === formValue.decision);
+        if (choosedType) {
+            const config: any = { modelTypeCode: choosedType.code };
+            const entityName = choosedType.modelConfigurationClass;
+            const action: GeboUIActionRequest = {
+                actionType: GeboActionType.NEW,
+                context: {},
+                contextType: "LLMPage",
+                target: config,
+                targetType: entityName ? entityName : "",
+                onActionPerformed: (event: GeboActionPerformedEvent) => {
+                    this.loadData();
+                }
+            };
+            this.geboUIActionRouter.routeEvent(action);
+        }
+    }
+    protected editDecisionModel(model: ConfigurationEntryGBaseDecisionModelConfig) {
+        if (model.configuration && model.objectReference) {
+            const entityName = model.objectReference?.className;
+            const action: GeboUIActionRequest = {
+                actionType: GeboActionType.OPEN,
+                context: {},
+                contextType: "LLMPage",
+                target: model.configuration,
+                targetType: entityName ? entityName : "",
+                onActionPerformed: (event: GeboActionPerformedEvent) => {
+                    this.loadData();
+                }
+            };
+            this.geboUIActionRouter.routeEvent(action);
+        }
+    }
     protected editImageModel(model: ConfigurationEntryGBaseImageModelConfig) {
         if (model.configuration && model.objectReference) {
             const entityName = model.objectReference?.className;
@@ -354,10 +395,13 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
             this.transcriptModelsControllerService.getTranscriptModelTypes(),
             this.transcriptModelsControllerService.getRuntimeConfiguredTranscriptModels(),
             this.imageModelsControllerService.getImageModelTypes(),
-            this.imageModelsControllerService.getRuntimeConfiguredImageModels()
+            this.imageModelsControllerService.getRuntimeConfiguredImageModels(),
+            this.decisionModelsControllerService.getDecisionModelTypes(),
+            this.decisionModelsControllerService.getRuntimeConfiguredDecisionModels()
         ]).subscribe({
             next: (cfgs) => {
                 this.chatModels = cfgs[0];
+                this.loadChatModelsInputs();
                 this.embeddingModels = cfgs[1];
                 this.chatModelsTypes = cfgs[2];
                 this.embeddingModelsTypes = cfgs[3];
@@ -369,6 +413,8 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
                 this.transcriptModels = cfgs[9];
                 this.imageModelsTypes = cfgs[10];
                 this.imageModels = cfgs[11];
+                this.decisionModelsTypes = cfgs[12];
+                this.decisionModels = cfgs[13];
             },
             complete: () => {
                 this.loading = false;
@@ -388,6 +434,50 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
      * system default service model or a chat model, as the model editor's role panel
      * names them. The other model kinds only show whether they are the default.
      */
+    /** What each configured chat model takes as input, by configuration code. */
+    protected chatModelsInputs: { [code: string]: ChatModelInputs } = {};
+
+    private loadChatModelsInputs(): void {
+        this.chatModelsControllerService.getChatModelsInputs().subscribe({
+            next: (inputs) => {
+                const byCode: { [code: string]: ChatModelInputs } = {};
+                (inputs ?? []).forEach(x => { if (x.code) byCode[x.code] = x; });
+                this.chatModelsInputs = byCode;
+            }
+        });
+    }
+
+    /** What a configuration declares its model accepts; text only when it declares nothing. */
+    protected declaredInputs(code?: string): string[] {
+        const declared = code ? this.chatModelsInputs[code]?.inputModalities : undefined;
+        return declared?.length ? declared : ["TEXT"];
+    }
+
+    /**
+     * What the model's stored metadata know of a configuration that declares nothing:
+     * such a model is text only until the administrator gives it its metadata's inputs.
+     */
+    protected undeclaredMetadataInputs(code?: string): string[] {
+        const inputs = code ? this.chatModelsInputs[code] : undefined;
+        if (!inputs || inputs.inputModalities != null) return [];
+        return (inputs.metadataInputModalities ?? []).filter(x => x !== "TEXT");
+    }
+
+    /** Whether some configuration declares nothing while its model's metadata know more than text. */
+    protected get someModelsCanTakeTheirMetadataInputs(): boolean {
+        return Object.keys(this.chatModelsInputs).some(code => this.undeclaredMetadataInputs(code).length > 0);
+    }
+
+    /** Gives every configuration that declares nothing its model's metadata inputs. */
+    protected applyModelsMetadataInputs(): void {
+        this.loading = true;
+        this.chatModelsControllerService.applyModelsMetadataInputModalities().subscribe({
+            next: () => this.loadChatModelsInputs(),
+            error: () => { this.loading = false; },
+            complete: () => { this.loading = false; }
+        });
+    }
+
     protected chatModelRole(config?: GBaseChatModelConfig): ChatModelRole {
         return chatModelRoleOf(config?.forUses, config?.defaultModel);
     }

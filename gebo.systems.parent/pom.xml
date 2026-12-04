@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo</groupId>
 		<artifactId>ai.gebo.parent</artifactId>
-		<version>1.0.6.1</version>
+		<version>1.0.7.0</version>
 	</parent>
 	<groupId>ai.gebo.systems</groupId>
 	<artifactId>gebo.systems.parent</artifactId>
@@ -44,5 +44,13 @@
 		<module>gebo.mcp-client.content.handler</module>
 		<module>gebo.aws-s3.content.handler</module>
 		<module>gebo.webdav-cms.handler</module>
+		<module>gebo.redmine.search.api</module>
+		<module>gebo.redmine.handler</module>
+		<module>gebo.glpi.search.api</module>
+		<module>gebo.glpi.handler</module>
+		<module>gebo.openproject.search.api</module>
+		<module>gebo.openproject.handler</module>
+		<module>gebo.zammad.search.api</module>
+		<module>gebo.zammad.handler</module>
 	</modules>
 </project>

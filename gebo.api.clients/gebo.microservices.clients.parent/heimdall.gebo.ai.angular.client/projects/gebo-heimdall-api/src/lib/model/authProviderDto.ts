@@ -17,6 +17,9 @@ export interface AuthProviderDto {
     description: string;
     multitenant: boolean;
     customAttributes: Array<Oauth2CustomAttribute>;
+    loginNameClaims: Array<string>;
+    permanentIdClaim?: string;
+    loginNameMatchingAvailable: boolean;
 }
 export namespace AuthProviderDto {
     export type ProviderEnum = 'local' | 'google' | 'microsoft' | 'microsoft_multitenant' | 'aws_cognito' | 'aws_identity_center' | 'keycloak' | 'oauth2_generic' | 'ldap';

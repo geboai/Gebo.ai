@@ -253,6 +253,37 @@ authority named exactly `ADMIN`. Granting the system identity the `ADMIN` role m
 them. Widening each to `hasAnyRole('ADMIN','SYSTEM')` would have been a 91-file diff that
 bought nothing.
 
+### 2.3 heimdall asks brain what uses an OAuth2 configuration
+
+This is the only REST call heimdall makes to another Gebo service. The OAuth2 configurations
+are administered on heimdall (`OAuth2AdminController`, `GOauth2ConfigurationServiceImpl`),
+which refuses to delete one that something uses and lists those uses in the form
+(`usedBy`). The remote A2A agents and the MCP servers that get their tokens through one are
+registered on brain (database `brain-gebo`, shared with mcpclient), and so are the
+`IGOauth2ConfigurationUsage` beans that report them (`A2ARemoteAgentOauth2ConfigurationUsage`,
+`McpClientOauth2ConfigurationUsage`). So heimdall asks brain.
+
+| Side | Class | Packaged by | Does |
+|---|---|---|---|
+| brain | `Oauth2ConfigurationUsesClusterController` | `brain.gebo.ai` only | `GET api/cluster/Oauth2ConfigurationUsesController/oauth2ConfigurationUses?registrationId=…`: every use brain's `IGOauth2ConfigurationUsage` beans report |
+| heimdall | `BrainOauth2ConfigurationUsage` (+ `BrainOauth2ConfigurationUsageConfig`) | `heimdall.gebo.ai` only | an `IGOauth2ConfigurationUsage` that asks that endpoint |
+
+- **Guard and identity.** The endpoint checks `ClusterParticipantsGuard` like heimdall's
+  cluster controllers, and is left out of the OpenAPI specs like every `/api/cluster/**`
+  path. heimdall presents a token minted for the system identity (§2.2), never the
+  administrator's.
+- **Fails closed.** When brain cannot be resolved or reached, does not answer within
+  `ai.gebo.oauth2.uses.client.timeout` (default `5s`) or answers an error, heimdall reports one
+  use, "the remote A2A agents and MCP servers of the brain service (it does not answer now,
+  so they cannot be checked)": the configuration is not deleted and its form shows it used.
+- **Addressing.** Brain is resolved from the topology through a `@LoadBalanced` WebClient, as
+  the other services resolve heimdall (`GeboClusterClientConfigSupport`). Only with the
+  topology off is `ai.gebo.oauth2.uses.client.base-url` read, and then required. The base
+  paths are `ai.gebo.oauth2.uses.client.base-path` on heimdall and
+  `ai.gebo.oauth2.uses.cluster.base-path` on brain.
+- **Monolith.** Neither class is on its classpath: the agents, the servers and their beans
+  are in the same process as the configuration service, which asks them directly.
+
 ---
 
 ## 3. The coexistence principle (the rule that makes one codebase serve both)

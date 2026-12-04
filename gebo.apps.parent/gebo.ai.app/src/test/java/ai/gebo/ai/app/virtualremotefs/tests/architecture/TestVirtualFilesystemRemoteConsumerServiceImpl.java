@@ -212,6 +212,17 @@ public class TestVirtualFilesystemRemoteConsumerServiceImpl extends
 		TestVirtualFilesystemNativeObject last = lastNode(nativeCoordinates);
 		if (!(last.isFolder() || last.isResource()))
 			throw new RuntimeException("Data structure for test is wrong");
+		final java.util.concurrent.CountDownLatch gate = TestRootHolder.listingGate;
+		if (gate != null) {
+			try {
+				gate.await(2, java.util.concurrent.TimeUnit.MINUTES);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+			}
+		}
+		if (TestRootHolder.failingListings.contains(last.getCode())) {
+			throw new GeboContentHandlerSystemException("Listing of " + last.getCode() + " refused");
+		}
 		List<NativeCoordinatePointer> pointers = new ArrayList<NativeCoordinatePointer>();
 		if (last.isFolder()) {
 			// For folders, add each child as either a folder or resource pointer

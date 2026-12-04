@@ -1,15 +1,16 @@
-import { Component, forwardRef, Injector } from "@angular/core";
+import { Component, forwardRef, Injector, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { GeboMcpServerAdminControllerService, GeboMCPAgentsNetworkTool, GeboMCPAgentTool, GeboMCPServerConfig, GObjectRefGProjectEndpoint } from "@Gebo.ai/gebo-ai-rest-api";
+import { GBaseObject, GChatProfileConfiguration, GeboAdminChatProfilesConfigurationControllerService, GeboAgentsNetworkAdminControllerService, GeboMcpServerAdminControllerService, GeboMCPAgentsNetworkTool, GeboMCPAgentTool, GeboMCPServerConfig, GObjectRefGProjectEndpoint } from "@Gebo.ai/gebo-ai-rest-api";
 import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAIPluggableKnowledgeAdminBaseTreeSearchService, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
-import { ConfirmationService, TreeNode } from "primeng/api";
-import { TreeNodeExpandEvent } from "primeng/tree";
+import { ConfirmationService, TreeNode } from "@openng/optimus-ui/api";
+import { TreeNodeExpandEvent } from "@openng/optimus-ui/tree";
 import { map, Observable, of } from "rxjs";
 
 @Component({
     selector: "gebo-ai-mcp-server-admin-component",
     templateUrl: "gebo-ai-mcp-server-admin.component.html",
-    standalone: false, providers: [
+    standalone: false, changeDetection: ChangeDetectionStrategy.Eager,
+ providers: [
         { provide: GEBO_AI_MODULE, useValue: "GeboAIMcpServerAdminModule", multi: false },
         {
             provide: GEBO_AI_FIELD_HOST, useExisting: forwardRef(() => GeboAIMCPServerAdminComponent),
@@ -54,6 +55,15 @@ export class GeboAIMCPServerAdminComponent extends BaseEntityEditingComponent<Ge
     networkTools: GeboMCPAgentsNetworkTool[] = [];
     newAgentTool: GeboMCPAgentTool = this.blankAgentTool();
     newNetworkTool: GeboMCPAgentsNetworkTool = this.blankNetworkTool();
+    /** The chat profiles an exported network can be given; with none chosen it works with the default one. */
+    chatProfiles: GChatProfileConfiguration[] = [];
+    /** The agent configurations an agent tool exports, read by their description. */
+    agents: GBaseObject[] = [];
+    /** The networks of agents a network tool exports, read by their description. */
+    networks: GBaseObject[] = [];
+    /** Whether the agents and the networks are listed: nothing is told gone before. */
+    private agentsListed: boolean = false;
+    private networksListed: boolean = false;
 
     constructor(injector: Injector,
         geboFormGroupsService: GeboFormGroupsService,
@@ -61,8 +71,51 @@ export class GeboAIMCPServerAdminComponent extends BaseEntityEditingComponent<Ge
         geboUIActionRoutingService: GeboUIActionRoutingService,
         outputForwardingService: GeboUIOutputForwardingService,
         private service: GeboMcpServerAdminControllerService,
-        private browsingService:GeboAIPluggableKnowledgeAdminBaseTreeSearchService) {
+        private browsingService:GeboAIPluggableKnowledgeAdminBaseTreeSearchService,
+        private chatProfilesService: GeboAdminChatProfilesConfigurationControllerService,
+        private agentsNetworkService: GeboAgentsNetworkAdminControllerService) {
         super(injector, geboFormGroupsService, confirmationService, geboUIActionRoutingService, outputForwardingService);
+        this.chatProfilesService.getAllChatProfileConfiguration({ page: 0, pageSize: 1000 }).subscribe({
+            next: (page) => { this.chatProfiles = page?.content || []; }
+        });
+        this.agentsNetworkService.getAgentConfigs().subscribe({
+            next: (agents) => {
+                this.agents = (agents || []).map(x => ({ code: x.code, description: x.description || x.code }));
+                this.agentsListed = true;
+            }
+        });
+        this.agentsNetworkService.getAgentsNetwork().subscribe({
+            next: (networks) => {
+                this.networks = (networks || []).map(x => ({ code: x.code, description: x.description || x.code }));
+                this.networksListed = true;
+            }
+        });
+    }
+
+    /** How an exported agent is shown in the list: by its description, by its code when it no longer exists. */
+    agentDescription(code?: string): string {
+        return this.agents.find((x) => x.code === code)?.description || code || "";
+    }
+
+    /** Whether an exported agent no longer exists. */
+    isGoneAgent(code?: string): boolean {
+        return this.agentsListed && !!code && !this.agents.find((x) => x.code === code);
+    }
+
+    /** How an exported network is shown in the list: by its description, by its code when it no longer exists. */
+    networkDescription(code?: string): string {
+        return this.networks.find((x) => x.code === code)?.description || code || "";
+    }
+
+    /** Whether an exported network no longer exists. */
+    isGoneNetwork(code?: string): boolean {
+        return this.networksListed && !!code && !this.networks.find((x) => x.code === code);
+    }
+
+    /** How a chat profile is shown in the list of the exported networks: by its description. */
+    chatProfileDescription(code?: string): string {
+        const profile = this.chatProfiles.find((x) => x.code === code);
+        return profile?.description || code || "";
     }
 
     protected override onLoadedPersistentData(actualValue: GeboMCPServerConfig): void {
@@ -99,7 +152,7 @@ export class GeboAIMCPServerAdminComponent extends BaseEntityEditingComponent<Ge
     addAgentTool(): void {
         const entry = { ...this.newAgentTool };
         if (!entry.agentConfigCode || !entry.agentConfigCode.trim()) {
-            this.userMessages = [{ severity: "warn", summary: "Missing agent", detail: "Enter the code of the agent to export as a tool." }];
+            this.userMessages = [{ severity: "warn", summary: "Missing agent", detail: "Choose the agent to export as a tool." }];
             return;
         }
         if (!entry.toolName || !entry.toolName.trim()) {
@@ -121,12 +174,14 @@ export class GeboAIMCPServerAdminComponent extends BaseEntityEditingComponent<Ge
     addNetworkTool(): void {
         const entry = { ...this.newNetworkTool };
         if (!entry.agentsNetworkCode || !entry.agentsNetworkCode.trim()) {
-            this.userMessages = [{ severity: "warn", summary: "Missing network", detail: "Enter the code of the network of agents to export as a tool." }];
+            this.userMessages = [{ severity: "warn", summary: "Missing network", detail: "Choose the network of agents to export as a tool." }];
             return;
         }
         if (!entry.toolName || !entry.toolName.trim()) {
             entry.toolName = entry.agentsNetworkCode;
         }
+        // no chat profile chosen: the network works with the default one
+        entry.chatProfileCode = entry.chatProfileCode ? entry.chatProfileCode : undefined;
         this.networkTools = [...this.networkTools, entry];
         this.formGroup.patchValue({ agentNetworkAsTools: this.networkTools });
         this.formGroup.markAsDirty();

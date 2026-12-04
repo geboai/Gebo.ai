@@ -5,7 +5,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.data.mongodb.core.index.HashIndexed;
+import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.architecture.documents.cache.model.AbstractChunkingSpecs;
@@ -25,7 +25,7 @@ import lombok.Data;
 @Data
 public class DocumentChunkOperation extends AbstractCachedEntry {
 
-	@HashIndexed
+	@Indexed(name = "originalDocumentCode_1") // the one ChunkCacheIndexes creates
 	private String originalDocumentCode = null;
 	private List<String> chunkSetsList = new ArrayList<String>();
 	private List<AbstractChunkingSpecs> chunkingSpecs = new ArrayList<AbstractChunkingSpecs>();
@@ -37,6 +37,13 @@ public class DocumentChunkOperation extends AbstractCachedEntry {
 	private ChunkingParams chunkingParams = null;
 	/** The modification date of the document the chunks were made from, as its caller gave it. */
 	private Date documentModificationDate = null;
+	/**
+	 * The ACL of the document the chunks were made from, normalized (see
+	 * GDocumentReferencePayload#normalizedAclAliases, an empty list for no ACL): the chunks
+	 * carry it in their metadata, so chunks made under another ACL are not reused. Null for
+	 * a record written before it was recorded (not reused: its chunks' ACL is unknown).
+	 */
+	private List<Integer> aclAliases = null;
 	private boolean enrichWithMetaData = false;
 	private long totalBytesSize = 0l, totalTokensSize = 0l;
 	private int totalChunks = 0;
@@ -52,7 +59,7 @@ public class DocumentChunkOperation extends AbstractCachedEntry {
 	 * recorded.
 	 */
 	private String contentHash = null;
-	@HashIndexed
+	@Indexed(name = "chunkingSessionId_1") // the one ChunkCacheIndexes creates
 	private String chunkingSessionId = null;
 
 	public DocumentChunkOperation() {

@@ -4,4 +4,4 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **user** | [**EditableUser**](EditableUser.md) |  | 
-**password** | **String** |  | 
+**password** | **String** |  |  [optional]

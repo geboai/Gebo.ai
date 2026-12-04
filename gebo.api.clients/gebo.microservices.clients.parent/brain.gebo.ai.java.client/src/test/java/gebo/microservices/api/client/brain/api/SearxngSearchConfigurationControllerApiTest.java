@@ -14,6 +14,7 @@ package gebo.microservices.api.client.brain.api;
 
 import gebo.microservices.api.client.brain.model.ComponentSetupStatus;
 import gebo.microservices.api.client.brain.model.GSearxngSearchApiCredentials;
+import gebo.microservices.api.client.brain.model.OperationStatusGSearxngSearchApiCredentials;
 import gebo.microservices.api.client.brain.model.SearxngSearchConfig;
 import org.junit.Test;
 import org.junit.Ignore;
@@ -57,7 +58,7 @@ public class SearxngSearchConfigurationControllerApiTest {
     @Test
     public void fastInsertSearxngSearchApiCredentialsTest() {
         SearxngSearchConfig body = null;
-        GSearxngSearchApiCredentials response = api.fastInsertSearxngSearchApiCredentials(body);
+        OperationStatusGSearxngSearchApiCredentials response = api.fastInsertSearxngSearchApiCredentials(body);
 
         // TODO: test validations
     }
@@ -100,7 +101,7 @@ public class SearxngSearchConfigurationControllerApiTest {
     @Test
     public void insertGSearxngSearchApiCredentialsTest() {
         GSearxngSearchApiCredentials body = null;
-        GSearxngSearchApiCredentials response = api.insertGSearxngSearchApiCredentials(body);
+        OperationStatusGSearxngSearchApiCredentials response = api.insertGSearxngSearchApiCredentials(body);
 
         // TODO: test validations
     }
@@ -130,7 +131,7 @@ public class SearxngSearchConfigurationControllerApiTest {
     @Test
     public void updateGSearxngSearchApiCredentialsTest() {
         GSearxngSearchApiCredentials body = null;
-        GSearxngSearchApiCredentials response = api.updateGSearxngSearchApiCredentials(body);
+        OperationStatusGSearxngSearchApiCredentials response = api.updateGSearxngSearchApiCredentials(body);
 
         // TODO: test validations
     }

@@ -1,12 +1,12 @@
-import { Component, forwardRef, Input, OnChanges, OnInit, SimpleChanges, Output, EventEmitter } from "@angular/core";
+import { Component, forwardRef, Input, OnChanges, OnInit, SimpleChanges, Output, EventEmitter, ChangeDetectionStrategy } from "@angular/core";
 import { ControlValueAccessor, FormControl, FormGroup, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { GeboUserChatUploadsControllerService, IngestionFileTypesLibraryControllerService, UserUploadedContent, GUserMessage, GUserChatInfo } from "@Gebo.ai/gebo-ai-rest-api";
+import { GeboUserChatUploadsControllerService, UserUploadedContent, GUserMessage, GUserChatInfo } from "@Gebo.ai/gebo-ai-rest-api";
 import { GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAIFieldHost } from "../field-host-component-iface/field-host-component-iface";
 import { GeboAITranslationService } from "../field-translation-container/gebo-translation.service";
 
 import { getHttpHeaders } from "../../infrastructure/gebo-credentials";
 import { HttpEventType, HttpHeaders } from '@angular/common/http';
-import { FileBeforeUploadEvent, FileProgressEvent, FileSelectEvent, FileSendEvent, FileUploadErrorEvent, FileUploadEvent } from "primeng/fileupload";
+import { FileBeforeUploadEvent, FileProgressEvent, FileSelectEvent, FileSendEvent, FileUploadErrorEvent, FileUploadEvent } from "@openng/optimus-ui/fileupload";
 import { IOperationStatus } from "../base-entity-editing-component/operation-status";
 import { GeboAIBuildUrlService } from "../../services/build-gebo-url.service";
 import { GeboAIRootNotificationService } from "../../notifications/root-notification.service";
@@ -18,6 +18,7 @@ const urlPostfixCreateSession = "api/users/GeboUserChatUploadsController/chatSes
     templateUrl: "upload-chat-document.component.html",
     selector: "gebo-ai-upload-chat-documents-files",
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [ GeboAIBuildUrlService,
         {
             provide: NG_VALUE_ACCESSOR,
@@ -59,8 +60,19 @@ export class GeboAIUploadChatDocumentComponent implements OnInit, OnChanges, Con
 
     protected url!: string;
 
+    /**
+     * The files accepted only for the tools of the chat's agents: no content handler
+     * reads them, so they are not read into the chat.
+     */
+    protected toolsExtensions: string[] = [];
+    /**
+     * The MIME types of the files the chat's model takes as they are (pictures, PDF
+     * files, recordings): what its configuration declares and its provider's
+     * integration carries. The model sees these files.
+     */
+    protected modelMimeTypes: string[] = [];
+
     constructor(
-        private contentTypeService: IngestionFileTypesLibraryControllerService,
         private messageService: GeboAIRootNotificationService,
         private geboAITranslatorService: GeboAITranslationService,
         private chatDocumentsUploadService: GeboUserChatUploadsControllerService,
@@ -71,25 +83,26 @@ export class GeboAIUploadChatDocumentComponent implements OnInit, OnChanges, Con
     }
     ngOnInit(): void {
         this.headers = getHttpHeaders();
+        this.loadAcceptedFileTypes();
+    }
+
+    /**
+     * The files this chat accepts: the ones read into the chat, then the ones its
+     * agents' libraries work on - by the chat session, else by the profile a RAG chat
+     * is being created with (none for a free chat).
+     */
+    private loadAcceptedFileTypes(): void {
+        const profile = !this.userSessionCode && this.ragChat === true ? this.chatProfileCode : undefined;
         this.loading = true;
-        this.contentTypeService.getAllFileTypes().subscribe({
+        this.chatDocumentsUploadService.acceptedFileTypes(this.userSessionCode, profile).subscribe({
             next: (value) => {
-                const extensions: string[] = [];
-                value.forEach(x => {
-                    if (x.extensions) {
-                        x.extensions.forEach(e => {
-                            extensions.push(e);
-                        });
-                    }
-                });
-                let extstring: string = "";
-                extensions.forEach((e, i) => {
-                    extstring += e;
-                    if (i < extensions.length - 1) {
-                        extstring += ",";
-                    }
-                });
-                this.filesExtensionsFlatList = extstring;
+                const chat = value?.chatExtensions ?? [];
+                this.toolsExtensions = value?.toolsExtensions ?? [];
+                this.modelMimeTypes = value?.modelMimeTypes ?? [];
+                this.filesExtensionsFlatList = [...chat, ...this.toolsExtensions, ...this.modelMimeTypes].join(",");
+            },
+            error: () => {
+                this.loading = false;
             },
             complete: () => {
                 this.loading = false;
@@ -97,6 +110,11 @@ export class GeboAIUploadChatDocumentComponent implements OnInit, OnChanges, Con
         });
     }
     ngOnChanges(changes: SimpleChanges): void {
+        if ((changes['userSessionCode'] && !changes['userSessionCode'].firstChange)
+            || (changes['chatProfileCode'] && !changes['chatProfileCode'].firstChange)
+            || (changes['ragChat'] && !changes['ragChat'].firstChange)) {
+            this.loadAcceptedFileTypes();
+        }
 
         if (this.userSessionCode) {
             this.url = this.urlBulder.buildUrl(urlPostfix, this.userSessionCode);

@@ -29,7 +29,7 @@ import { Configuration }                                     from '../configurat
 @Injectable()
 export class A2AClientConfigControllerService {
 
-    protected basePath = 'http://localhost:13999';
+    protected basePath = 'http://localhost:12999';
     public defaultHeaders = new HttpHeaders();
     public configuration = new Configuration();
 
@@ -240,6 +240,53 @@ export class A2AClientConfigControllerService {
         return this.httpClient.request<PagedModelA2ARemoteAgentConfig>('get',`${this.basePath}/api/admin/A2AClientConfigController/list`,
             {
                 params: queryParameters,
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * 
+     * 
+     * @param body 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public refreshAgentCardA2AClientConfig(body: A2ARemoteAgentConfig, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusA2ARemoteAgentConfig>;
+    public refreshAgentCardA2AClientConfig(body: A2ARemoteAgentConfig, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusA2ARemoteAgentConfig>>;
+    public refreshAgentCardA2AClientConfig(body: A2ARemoteAgentConfig, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusA2ARemoteAgentConfig>>;
+    public refreshAgentCardA2AClientConfig(body: A2ARemoteAgentConfig, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+        if (body === null || body === undefined) {
+            throw new Error('Required parameter body was null or undefined when calling refreshAgentCardA2AClientConfig.');
+        }
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected != undefined) {
+            headers = headers.set('Content-Type', httpContentTypeSelected);
+        }
+
+        return this.httpClient.request<OperationStatusA2ARemoteAgentConfig>('post',`${this.basePath}/api/admin/A2AClientConfigController/refreshAgentCard`,
+            {
+                body: body,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,

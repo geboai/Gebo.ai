@@ -1,14 +1,16 @@
-import { Component, forwardRef, inject, Injector } from "@angular/core";
-import { AbstractControl, FormControl, FormGroup, Validators } from "@angular/forms";
-import { AgentServiceDescriptor, AIToolsAndResourcesLibraryType, LibraryToolCollision, ChatModelsControllerService, ConfigurationEntryGBaseChatModelConfig, FunctionsLookupControllerService, GAgentConfig, GAgentRole, GAgentsNetwork, GBaseChatModelConfig, GBaseObject, GeboAgentAdminControllerService, GeboAgentsNetworkAdminControllerService, GPromptTemplateConfig, ToolSourceInfo } from "@Gebo.ai/gebo-ai-rest-api";
+import { Component, forwardRef, inject, Injector, ChangeDetectionStrategy } from "@angular/core";
+import { AbstractControl, FormControl, FormGroup } from "@angular/forms";
+import { AgentServiceDescriptor, AIToolsAndResourcesLibraryType, LibraryToolCollision, ChatModelsControllerService, ConfigurationEntryGBaseChatModelConfig, FunctionsLookupControllerService, GAgentConfig, GAgentRole, GAgentsNetwork, GBaseChatModelConfig, GBaseObject, GeboAgentAdminControllerService, GeboAgentsNetworkAdminControllerService, GLookupEntry, GPromptTemplateConfig, ToolSourceInfo } from "@Gebo.ai/gebo-ai-rest-api";
 import { BaseEntityEditingComponent, ExtendedConfirmation, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAITranslationService, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
-import { ConfirmationService, ToastMessageOptions } from "primeng/api";
+import { ConfirmationService, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { catchError, debounceTime, forkJoin, map, merge, Observable, of, Subject, switchMap, take, tap } from "rxjs";
+import { ChatModelParametersControls, ThinkingOptionItem } from "../controls/standard-chat-model-settings/chat-model-parameters-controls";
 const systemAgentService:ToastMessageOptions={id:"systemAgentService",summary:"Default system agent",detail:"This is a default system generated agent, you cannot change its configuration",severity:"warn",life:5000};
 @Component({
     selector: "gebo-ai-agent-admin-component",
     templateUrl: "gebo-ai-agents-admin.component.html",
     standalone: false,
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: GEBO_AI_MODULE, useValue: "GeboAIAgentsAdminModule", multi: false },
     {
         provide: GEBO_AI_FIELD_HOST, useExisting: forwardRef(() => GeboAIAgentsAdminComponent),
@@ -25,7 +27,9 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
         dateModified: new FormControl(),
         dateCreated: new FormControl(),
         agentServiceId: new FormControl(),
-        agentRoleCode: new FormControl(null, Validators.required),
+        // required, as the main loop prompt, only when the service builds prompts: the
+        // template binds it (isBuildingPrompts)
+        agentRoleCode: new FormControl(),
         agentType: new FormControl(),
         adaptedAgentNetworkCode: new FormControl(),
         agentNetworkServiceCode: new FormControl(),
@@ -42,7 +46,12 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
         accessibleToAll: new FormControl(),
         enabledFunctions: new FormControl(),
         excludedToolSources: new FormControl(),
+        // the tools this agent runs only once a person allows each call
+        toolsNeedingConfirmation: new FormControl(),
         libraryTypeIds: new FormControl(),
+        // every library the installation has, but the ones left out
+        subscribeAllLibraries: new FormControl(),
+        excludedLibraryTypeIds: new FormControl(),
         aclAliases: new FormControl(),
         defaultConfiguration: new FormControl(),
         temperature: new FormControl(),
@@ -57,7 +66,7 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
     });
     protected chatModelsData: ConfigurationEntryGBaseChatModelConfig[] = [];
     protected agentTypes: GBaseObject[] = [];
-    /** The roles an agent can take; the role is mandatory. */
+    /** The roles an agent can take: one is needed when the agent's service builds prompts. */
     protected roles: GAgentRole[] = [];
     /** The services with their types and kinds, by service id. */
     protected serviceDescriptors: AgentServiceDescriptor[] = [];
@@ -65,6 +74,8 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
     protected networks: GBaseObject[] = [];
     /** The registered tool sources, by description: the ones an auto-mounting agent may leave out. */
     protected toolSources: ToolSourceInfo[] = [];
+    // every registered tool, to pick the ones a person confirms each call of
+    protected toolChoices: GLookupEntry[] = [];
     /** The library types of tools and resources this installation manages: the ones an agent works with, whole. */
     protected libraryTypes: AIToolsAndResourcesLibraryType[] = [];
     /** The tools of the libraries having the name of another tool this agent mounts, as the form stands. */
@@ -74,6 +85,13 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
     protected defaultChatModel?: ConfigurationEntryGBaseChatModelConfig;
     protected isChooseChatModel: boolean = false;
     protected thinkingOptions: { code: GBaseChatModelConfig.ThinkingEnum, description: string }[] = [{ code: "NO_THINKING", description: "Disabled" }, { code: "AUTO", description: "Automatic" }, { code: "LOW_THINKING", description: "Low" }, { code: "MEDIUM_THINKING", description: "Medium" }, { code: "HIGH_THINKING", description: "High" }];
+    /**
+     * The agent's temperature, top_p and thinking controls as the integration of its
+     * chat model - the chosen one, or the default one - tells.
+     */
+    protected parameters: ChatModelParametersControls;
+    /** The thinking choices offered for the agent's chat model. */
+    protected offeredThinkingOptions: ThinkingOptionItem[] = this.thinkingOptions;
     public constructor(injector: Injector,
         geboFormGroupsService: GeboFormGroupsService,
         protected myConfirmationService: ConfirmationService,
@@ -84,6 +102,11 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
         private networksService: GeboAgentsNetworkAdminControllerService,
         private functionsLookupService: FunctionsLookupControllerService) {
         super(injector, geboFormGroupsService, myConfirmationService, geboUIActionRoutingService, outputForwardingService);
+        this.parameters = new ChatModelParametersControls(this.formGroup, this.geboChatModelsService,
+            () => this.offeredThinkingOptions = this.parameters.thinkingOptions(this.thinkingOptions), undefined,
+            () => this.agentChatModel()?.configuration?.thinking);
+        merge(this.formGroup.controls["chatModelReference"].valueChanges, this.formGroup.controls["useDefaultChatModel"].valueChanges)
+            .subscribe(() => this.agentChatModelChanged());
         // every tool, or the tools chosen: the picker carries the switch and disables
         // the choice while every tool is mounted
         this.formGroup.controls["agentServiceId"].valueChanges.subscribe(agentServiceId => {
@@ -127,7 +150,7 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
         });
         // a library's tool takes the place of a mounted tool of its name: the administrator
         // is told while editing what would be lost
-        merge(this.collisionsCheck, ...["agentServiceId", "libraryTypeIds", "enabledFunctions", "subscribeAllTools", "excludedToolSources"]
+        merge(this.collisionsCheck, ...["agentServiceId", "libraryTypeIds", "subscribeAllLibraries", "excludedLibraryTypeIds", "enabledFunctions", "subscribeAllTools", "excludedToolSources"]
             .map(name => this.formGroup.controls[name].valueChanges))
             .pipe(debounceTime(300), switchMap(() => this.checkToolCollisions()))
             .subscribe(collisions => this.toolCollisions = collisions);
@@ -135,13 +158,12 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
         // is disabled and the standard template is chosen
         this.formGroup.controls["customLoopPrompt"].valueChanges.subscribe(() => this.syncPromptControls());
         this.syncPromptControls();
-        // Enable/disable chat model selection based on useDefaultChatModel value
+        // the chat model is chosen while the default one is not used; the template makes
+        // it required for the agents building prompts
         this.formGroup.controls["useDefaultChatModel"].valueChanges.subscribe(
             x => {
-
                 this.isChooseChatModel = x === true;
-                this.setControlEnabledAndRequired("chatModelReference", !this.isChooseChatModel);
-
+                this.setControlEnabled("chatModelReference", !this.isChooseChatModel);
             }
         );
     }
@@ -151,11 +173,41 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
         }
         super.onLoadedPersistentData(actualValue);
         this.collisionsCheck.next();
+        this.agentChatModelChanged();
     }
+    /** The chat model configuration the agent runs on: the default one, or the one chosen. */
+    private agentChatModel(): ConfigurationEntryGBaseChatModelConfig | undefined {
+        if (this.formGroup.controls["useDefaultChatModel"].value === true) {
+            return this.defaultChatModel;
+        }
+        const reference = this.formGroup.controls["chatModelReference"].value;
+        return reference ? this.chatModelsData.find(x => x.objectReference?.code === reference.code
+            && x.objectReference?.className === reference.className) : undefined;
+    }
+    /** Asks what the agent's chat model takes of temperature, top_p and thinking. */
+    private agentChatModelChanged(): void {
+        const model = this.agentChatModel();
+        this.parameters.chosen(model?.configuration?.modelTypeCode, model?.configuration?.choosedModel as any);
+    }
+    override ngOnDestroy(): void {
+        super.ngOnDestroy();
+        this.parameters.destroy();
+    }
+    /** The libraries mounting every library adds: the ones mounted only when named are not among them. */
+    protected librariesMountedByEveryLibrary(): AIToolsAndResourcesLibraryType[] {
+        return this.libraryTypes.filter(type => type.mountedOnlyWhenAsked !== true);
+    }
+
+    /** The libraries an agent gets only by naming them, for the hint of mounting every library. */
+    protected librariesMountedOnlyWhenNamed(): string {
+        return this.libraryTypes.filter(type => type.mountedOnlyWhenAsked === true)
+            .map(type => type.description || type.id).join(", ");
+    }
+
     /** The collisions of the agent as the form stands, saved or not; none with no library. */
     private checkToolCollisions(): Observable<LibraryToolCollision[]> {
         const agent: GAgentConfig = { ...this.entity, ...this.formGroup.getRawValue() };
-        if (!agent.libraryTypeIds?.length || !agent.agentServiceId) {
+        if ((!agent.libraryTypeIds?.length && agent.subscribeAllLibraries !== true) || !agent.agentServiceId) {
             return of([]);
         }
         return this.agentsAdminService.checkAgentToolCollisions(agent).pipe(
@@ -167,40 +219,19 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
             }));
     }
     /**
-     * Adds or removes the required validator for a form control
-     * 
+     * Enables or disables a form control. Whether it is required is bound in the
+     * template: a disabled control is not validated.
+     *
      * @param ctrlName Name of the form control
-     * @param required Whether the control should be required
+     * @param enabled Whether the control should be enabled
      */
-    private setControlRequired(ctrlName: string, required: boolean) {
-        const ctrl = this.formGroup.controls[ctrlName];
-        if (required) {
-            if (ctrl.hasValidator(Validators.required)) {
-                ctrl.clearValidators();
-                this.formGroup.updateValueAndValidity();
-            }
-        } else {
-            if (!ctrl.hasValidator(Validators.required)) {
-                ctrl.setValidators(Validators.required);
-                this.formGroup.updateValueAndValidity();
-            }
-        }
-    }
-    /**
-   * Enables or disables a form control and sets its required status accordingly
-   * 
-   * @param ctrlName Name of the form control
-   * @param enabled Whether the control should be enabled
-   */
-    private setControlEnabledAndRequired(ctrlName: string, enabled: boolean) {
+    private setControlEnabled(ctrlName: string, enabled: boolean) {
         const ctrl = this.formGroup.controls[ctrlName];
         if (ctrl.enabled !== enabled) {
             if (enabled === true) {
                 ctrl.enable();
-                this.setControlRequired(ctrlName, true);
             } else {
                 ctrl.disable();
-                this.setControlRequired(ctrlName, false);
             }
         }
         this.formGroup.updateValueAndValidity();
@@ -208,20 +239,22 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
     override ngOnInit(): void {
         super.ngOnInit();
         this.loadingRelatedBackend = true;
-        const observables: [Observable<ConfigurationEntryGBaseChatModelConfig[]>, Observable<GBaseObject[]>, Observable<GAgentRole[]>, Observable<AgentServiceDescriptor[]>, Observable<GBaseObject[]>, Observable<ToolSourceInfo[]>, Observable<AIToolsAndResourcesLibraryType[]>] =
-            [this.geboChatModelsService.getRuntimeConfiguredChatModels(), this.agentsAdminService.getAgentsChoices(), this.agentsAdminService.getAgentRoles(), this.networksService.getAgentServices(), this.networksService.getAgentsNetwork(), this.functionsLookupService.getToolSourceInfos(), this.functionsLookupService.getAIToolsAndResourcesLibraryType()];
+        const observables: [Observable<ConfigurationEntryGBaseChatModelConfig[]>, Observable<GBaseObject[]>, Observable<GAgentRole[]>, Observable<AgentServiceDescriptor[]>, Observable<GBaseObject[]>, Observable<ToolSourceInfo[]>, Observable<AIToolsAndResourcesLibraryType[]>, Observable<GLookupEntry[]>] =
+            [this.geboChatModelsService.getRuntimeConfiguredChatModels(), this.agentsAdminService.getAgentsChoices(), this.agentsAdminService.getAgentRoles(), this.networksService.getAgentServices(), this.networksService.getAgentsNetwork(), this.functionsLookupService.getToolSourceInfos(), this.functionsLookupService.getAIToolsAndResourcesLibraryType(), this.functionsLookupService.getAllFunctions()];
         forkJoin(observables).subscribe({
             next: (values) => {
                 this.chatModelsData = values[0];
                 if (values[0]) {
                     this.defaultChatModel = values[0].find(x => x.configuration?.defaultModel === true);
                 }
+                this.agentChatModelChanged();
                 this.agentTypes = values[1];
                 this.roles = values[2] || [];
                 this.serviceDescriptors = values[3] || [];
                 this.networks = values[4] || [];
                 this.toolSources = [...(values[5] || [])].sort((a, b) => (a.description || a.id || "").localeCompare(b.description || b.id || ""));
                 this.libraryTypes = [...(values[6] || [])].sort((a, b) => (a.description || a.id || "").localeCompare(b.description || b.id || ""));
+                this.toolChoices = [...(values[7] || [])].sort((a, b) => (a.code || "").localeCompare(b.code || ""));
                 console.debug("[agents-admin] " + this.agentTypes.length + " service(s), " + this.roles.length + " role(s), "
                     + this.serviceDescriptors.length + " descriptor(s), " + this.networks.length + " network(s), "
                     + this.toolSources.length + " tool source(s), " + this.libraryTypes.length + " library type(s)");
@@ -350,6 +383,16 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
     protected selectedServiceDescriptor(): AgentServiceDescriptor | undefined {
         const serviceId = this.formGroup.controls["agentServiceId"].value;
         return serviceId ? this.serviceDescriptors.find(s => s.serviceId === serviceId) : undefined;
+    }
+
+    /**
+     * Whether the agent builds its own prompts, so it needs a role and a main loop
+     * prompt template (the backend checks the role on save): true for an unknown
+     * service. The chat input adapter, the network adapters and the remote A2A agents
+     * build none.
+     */
+    protected isBuildingPrompts(): boolean {
+        return this.selectedServiceDescriptor()?.buildingPrompts !== false;
     }
 
     protected isNetworkAdapterService(serviceId: string | null | undefined): boolean {

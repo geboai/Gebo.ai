@@ -149,11 +149,15 @@ public class SecurityAuditTaxonomy {
 		// different things.
 		public static final String USER_AUTO_PROVISION = "userAutoProvision";
 		public static final String USER_SYNC = "userSync";
+		// The store wrote on an existing user what a single sign-on learned: its login
+		// configuration, the provider's permanent id, its e-mail. Apart from
+		// USER_UPDATE, which is an administrator's and may never set a permanent id.
+		public static final String USER_OAUTH2_IDENTITY_RECORD = "userOauth2IdentityRecord";
 
 		// The OAuth2/OIDC handler chain's own decision about an external identity,
-		// raised by GOAuth2UserService and its reactive twin (interactive oauth2Login),
-		// GJwtAuthenticationConverter (bearer JWT) and
-		// GOauth2ResourceServerUserProvisioner (bearer JWT/opaque, servlet + reactive).
+		// raised by GOAuth2UserService and its reactive twin (interactive oauth2Login)
+		// and GOauth2ResourceServerUserProvisioner (bearer JWT/opaque, servlet +
+		// reactive).
 		//
 		// Deliberately NOT the same action as USER_AUTO_PROVISION/USER_SYNC above, which
 		// they can cause: these carry what only the chain knows - the provider, the

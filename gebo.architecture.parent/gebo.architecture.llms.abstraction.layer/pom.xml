@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.architecture</groupId>
 		<artifactId>gebo.architecture.parent</artifactId>
-		<version>1.0.6.1</version>
+		<version>1.0.7.0</version>
 	</parent>
 	<artifactId>gebo.architecture.llms.abstraction.layer</artifactId>
 	<dependencies>
@@ -89,15 +89,11 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webflux</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>org.springframework.retry</groupId>
-			<artifactId>spring-retry</artifactId>
-			<version>${spring-retry.version}</version>
-		</dependency>
+		<!-- the OkHttp retry interceptor: okhttp-jvm, the artifact carrying OkHttp 5's
+		     classes for Maven (version from the okhttp-bom in ai.gebo.parent) -->
 		<dependency>
 			<groupId>com.squareup.okhttp3</groupId>
-			<artifactId>okhttp</artifactId>
-			<version>4.12.0</version>
+			<artifactId>okhttp-jvm</artifactId>
 		</dependency>
 		<!-- Test only: JUnit 5 + Mockito for the usage recording tests. -->
 		<dependency>

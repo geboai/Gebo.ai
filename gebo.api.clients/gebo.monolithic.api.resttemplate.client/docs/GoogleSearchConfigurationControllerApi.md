@@ -1,6 +1,6 @@
 # GoogleSearchConfigurationControllerApi
 
-All URIs are relative to *http://localhost:13999*
+All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
@@ -56,7 +56,7 @@ No authorization required
 
 <a name="fastInsertGoogleSearchApiCredentials"></a>
 # **fastInsertGoogleSearchApiCredentials**
-> GGoogleSearchApiCredentials fastInsertGoogleSearchApiCredentials(body)
+> OperationStatusGGoogleSearchApiCredentials fastInsertGoogleSearchApiCredentials(body)
 
 
 
@@ -70,7 +70,7 @@ No authorization required
 GoogleSearchConfigurationControllerApi apiInstance = new GoogleSearchConfigurationControllerApi();
 GoogleSearchConfig body = new GoogleSearchConfig(); // GoogleSearchConfig | 
 try {
-    GGoogleSearchApiCredentials result = apiInstance.fastInsertGoogleSearchApiCredentials(body);
+    OperationStatusGGoogleSearchApiCredentials result = apiInstance.fastInsertGoogleSearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling GoogleSearchConfigurationControllerApi#fastInsertGoogleSearchApiCredentials");
@@ -86,7 +86,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GGoogleSearchApiCredentials**](GGoogleSearchApiCredentials.md)
+[**OperationStatusGGoogleSearchApiCredentials**](OperationStatusGGoogleSearchApiCredentials.md)
 
 ### Authorization
 
@@ -177,7 +177,7 @@ No authorization required
 
 <a name="insertGGoogleSearchApiCredentials"></a>
 # **insertGGoogleSearchApiCredentials**
-> GGoogleSearchApiCredentials insertGGoogleSearchApiCredentials(body)
+> OperationStatusGGoogleSearchApiCredentials insertGGoogleSearchApiCredentials(body)
 
 
 
@@ -191,7 +191,7 @@ No authorization required
 GoogleSearchConfigurationControllerApi apiInstance = new GoogleSearchConfigurationControllerApi();
 GGoogleSearchApiCredentials body = new GGoogleSearchApiCredentials(); // GGoogleSearchApiCredentials | 
 try {
-    GGoogleSearchApiCredentials result = apiInstance.insertGGoogleSearchApiCredentials(body);
+    OperationStatusGGoogleSearchApiCredentials result = apiInstance.insertGGoogleSearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling GoogleSearchConfigurationControllerApi#insertGGoogleSearchApiCredentials");
@@ -207,7 +207,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GGoogleSearchApiCredentials**](GGoogleSearchApiCredentials.md)
+[**OperationStatusGGoogleSearchApiCredentials**](OperationStatusGGoogleSearchApiCredentials.md)
 
 ### Authorization
 
@@ -263,7 +263,7 @@ No authorization required
 
 <a name="updateGGoogleSearchApiCredentials"></a>
 # **updateGGoogleSearchApiCredentials**
-> GGoogleSearchApiCredentials updateGGoogleSearchApiCredentials(body)
+> OperationStatusGGoogleSearchApiCredentials updateGGoogleSearchApiCredentials(body)
 
 
 
@@ -277,7 +277,7 @@ No authorization required
 GoogleSearchConfigurationControllerApi apiInstance = new GoogleSearchConfigurationControllerApi();
 GGoogleSearchApiCredentials body = new GGoogleSearchApiCredentials(); // GGoogleSearchApiCredentials | 
 try {
-    GGoogleSearchApiCredentials result = apiInstance.updateGGoogleSearchApiCredentials(body);
+    OperationStatusGGoogleSearchApiCredentials result = apiInstance.updateGGoogleSearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling GoogleSearchConfigurationControllerApi#updateGGoogleSearchApiCredentials");
@@ -293,7 +293,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GGoogleSearchApiCredentials**](GGoogleSearchApiCredentials.md)
+[**OperationStatusGGoogleSearchApiCredentials**](OperationStatusGGoogleSearchApiCredentials.md)
 
 ### Authorization
 

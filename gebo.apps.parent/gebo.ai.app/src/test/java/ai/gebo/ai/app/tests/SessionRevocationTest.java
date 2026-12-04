@@ -10,6 +10,7 @@
 package ai.gebo.ai.app.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,6 +27,7 @@ import org.springframework.security.web.FilterChainProxy;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.util.ClassUtils;
 import org.springframework.web.context.WebApplicationContext;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -33,7 +35,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.AuthProviderType;
+import ai.gebo.security.services.GatewayRequestOrigins;
+import ai.gebo.security.services.IGAuthenticatedTokenObserver;
 import ai.gebo.security.services.impl.LocalJwtTokenProvider;
+import ai.gebo.security.sessions.services.impl.SessionRevocationChecker;
 
 /**
  * A login's tokens form a session that an administrator sees and revokes: the
@@ -142,6 +147,50 @@ public class SessionRevocationTest extends AbstractBaseTestLLmsIntegrationTests 
 				"Both live sessions of the user are revoked: " + revokeAll.getContentAsString());
 		assertEquals(401, status(mvc, first, MY_CHATS));
 		assertEquals(401, status(mvc, second, MY_CHATS), "The administrator revoked their own session too");
+	}
+
+	/**
+	 * The monolith keeps the sessions store and records the activity of the tokens it
+	 * authenticates itself: nothing forwards it anywhere, the forwarder of the
+	 * microservices' security client is not even on its classpath.
+	 */
+	@Test
+	public void testTheMonolithRecordsTheSessionsActivityAndForwardsItNowhere() {
+		assertTrue(context.getBeansOfType(IGAuthenticatedTokenObserver.class).values().stream()
+				.anyMatch(SessionRevocationChecker.class::isInstance), "The sessions store observes the tokens");
+		assertTrue(context.getBeansOfType(IGAuthenticatedTokenObserver.class).values().stream()
+				.noneMatch(observer -> observer.getClass().getName().startsWith("ai.gebo.microservices.security.client")),
+				"No observer forwards the activity elsewhere");
+		assertFalse(ClassUtils.isPresent("ai.gebo.microservices.security.client.SessionActivityForwarder",
+				getClass().getClassLoader()));
+	}
+
+	/**
+	 * The monolith has no gateway in front: it records the address and the user agent
+	 * of every request, with or without X-Forwarded-For.
+	 */
+	@Test
+	public void testTheMonolithRecordsTheAddressAndUserAgentOfEveryRequest() throws Exception {
+		assertTrue(context.getBeansOfType(GatewayRequestOrigins.class).isEmpty(),
+				"Only a microservice packages the gateway rule");
+		MockMvc mvc = mvc();
+		String token = login();
+		String session = claims(token).path(LocalJwtTokenProvider.SESSION_ID_CLAIM).asText();
+		assertEquals(200, mvc.perform(get(MY_CHATS).header("Authorization", "Bearer " + token)
+				.header("User-Agent", "Monolith-Test-Agent").with(request -> {
+					request.setRemoteAddr("192.0.2.44");
+					return request;
+				})).andReturn().getResponse().getStatus());
+
+		JsonNode sessionRow = null;
+		for (JsonNode row : sessions(mvc, login(), DEFAULT_ALL_ROLES_USER).path("content")) {
+			if (session.equals(row.path("code").asText())) {
+				sessionRow = row;
+			}
+		}
+		assertNotNull(sessionRow, "The session is listed");
+		assertEquals("192.0.2.44", sessionRow.path("lastClientIp").asText());
+		assertEquals("Monolith-Test-Agent", sessionRow.path("lastUserAgent").asText());
 	}
 
 	/** A token minted as a login mints it: a session of its own. */

@@ -1,5 +1,7 @@
 package ai.gebo.architecture.agents.model;
 
+import org.springframework.data.mongodb.core.mapping.Document;
+
 import java.util.List;
 
 import org.springframework.data.annotation.Transient;
@@ -20,6 +22,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 @Data
+@Document
 public class GAgentConfig extends GBaseObject
 		implements IGObjectWithSecurity, IAclGrantedResource, IJsonClonable<GAgentConfig>, IGCopiedEntity {
 	public static enum AgentType {
@@ -35,7 +38,11 @@ public class GAgentConfig extends GBaseObject
 	private String mainLoopPromptUseCode = null;
 	private GPromptTemplateConfig customLoopPrompt = null;
 	private Boolean subscribeAllTools = null;
-	@NotNull
+	/**
+	 * The role the agent plays, from the role library its prompts are built with:
+	 * needed when its service builds prompts ({@code IGGenericAgentService#isBuildingPrompts()}),
+	 * which the agents admin controller checks on save.
+	 */
 	private String agentRoleCode = null;
 
 	private Boolean useDefaultChatModel = null;
@@ -114,6 +121,33 @@ public class GAgentConfig extends GBaseObject
 	 * them. Null or empty when the agent works with no library.
 	 */
 	protected List<String> libraryTypeIds = null;
+
+	/**
+	 * Whether this agent mounts every library type the installation has, on top of the
+	 * ones it names ({@link #libraryTypeIds}): a library added to the installation
+	 * reaches it with no change to its configuration. The ones it leaves out
+	 * ({@link #excludedLibraryTypeIds}) and the ones mounted only on the agents naming
+	 * them ({@code AIToolsAndResourcesLibraryType.mountedOnlyWhenAsked}) are not
+	 * mounted: the counterpart of {@link #subscribeAllTools} for the libraries. Null
+	 * or false when the agent mounts only the libraries it names.
+	 */
+	private Boolean subscribeAllLibraries = null;
+
+	/**
+	 * The ids of the library types this agent leaves out when it mounts every library
+	 * ({@link #subscribeAllLibraries}); the ones it names ({@link #libraryTypeIds}) are
+	 * never affected. Null or empty when it leaves out none.
+	 */
+	protected List<String> excludedLibraryTypeIds = null;
+
+	/**
+	 * The names of the tools this agent runs only once a person allows each call: the
+	 * call, the tool and its arguments, is put to the conversation's user (or answered in
+	 * the processes area), the work waiting for the answer; a refused call is not run and
+	 * the model gets the person's message instead. Any tool the agent mounts can be listed,
+	 * MCP tools included. Null or empty when every call runs as the model makes it.
+	 */
+	protected List<String> toolsNeedingConfirmation = null;
 
 	/**
 	 * The code of the agent configuration this one is a copy of, only while the copy

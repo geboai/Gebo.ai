@@ -1,5 +1,6 @@
 package ai.gebo.security.services.impl;
 
+import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGAuthenticatedTokenObserver;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -9,6 +10,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -20,7 +22,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-import ai.gebo.security.config.GeboSecurityConfig;
 import ai.gebo.security.model.SecurityHeaderData;
 import ai.gebo.security.model.SecurityHeaderUtil;
 import ai.gebo.security.model.SecurityHeaderUtil.XAuthType;
@@ -28,11 +29,12 @@ import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.services.IGHttpRequestAuthenticationManagerResolver;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
-import ai.gebo.security.services.IGSecurityAuditLoggerService;
-import ai.gebo.security.services.IGSecurityDirectory;
+import ai.gebo.security.services.IGUsersAdminService;
 import ai.gebo.security.services.impl.authmanagers.GOauth2ResourceServerUserProvisioner;
 import ai.gebo.security.services.impl.authmanagers.IssuerConfigCache;
 import ai.gebo.security.services.impl.authmanagers.JwtDecoderCache;
+import ai.gebo.security.services.impl.authmanagers.Oauth2TokenUserLoader;
+import ai.gebo.security.services.impl.authmanagers.OpaqueTokenIntrospectorCache;
 import ai.gebo.security.services.impl.authmanagers.LocalJwtAuthenticationManager;
 import ai.gebo.security.services.impl.authmanagers.SessionAwareAuthenticationManager;
 import ai.gebo.security.services.impl.authmanagers.MultiOauth2ConfigJwtAuthenticationManager;
@@ -47,6 +49,16 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequestAuthenticationManagerResolver {
 	static private final Logger LOGGER = LoggerFactory.getLogger(GHttpRequestAuthenticationManagerResolverImpl.class);
+
+	/**
+	 * The client is told only that its bearer token is invalid: the reason (which may say how
+	 * authentication is configured here) goes to the server log, never into the response's
+	 * WWW-Authenticate error_description.
+	 */
+	private static InvalidBearerTokenException invalidBearerToken(String reason) {
+		LOGGER.debug("Bearer token refused: {}", reason);
+		return new InvalidBearerTokenException("Invalid bearer token");
+	}
 	private final UserDetailsService userDetailsService;
 	private final PasswordEncoder passwordEncoder;
 	private final AuthenticationManager localLoginAuthenticationManager;
@@ -55,44 +67,46 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 	private final UserDetailsService customUserDetailsService;
 	private final GJwtAuthenticationConverter jwtAuthenticationConverter;
 	private final GOpaqueTokenAuthenticationConverter tokenAuthenticationConverter;
-	// Nullable: policy-gated resource-server user provisioning/sync collaborator,
-	// used on the OAUTH2/AUTO paths where GJwtAuthenticationConverter's own
-	// TRUST_EVERY_OAUTH_IDENTITY provisioning (JWT path) does not apply, and as
-	// the sole provisioning path for opaque tokens (GOpaqueTokenAuthenticationConverter
-	// has none of its own).
+	// Nullable: policy-gated resource-server user provisioning/sync collaborator, the
+	// one place an unknown identity of a validated token becomes a user, for JWT and
+	// opaque tokens alike (neither converter creates anybody).
 	private final GOauth2ResourceServerUserProvisioner provisioner;
 	// The sessions store, when present: told of every local token that authenticates
 	private final List<IGAuthenticatedTokenObserver> tokenObservers;
+	// In microservices: the observers are told a request's address and user agent only
+	// when the gateway forwarded it (GatewayRequestOrigins)
+	private final boolean gatewayOriginsOnly;
 	// Shared per-issuer JwtDecoder cache. The resolver is a singleton, so this cache
 	// lives for the application lifetime and is reused across all per-request managers.
 	private final JwtDecoderCache jwtDecoderCache = new JwtDecoderCache();
-	// Shared per-issuer -> Oauth2RuntimeConfiguration cache, used both to pick a
-	// manager when X-AuthType is AUTO (absent) and, inside jwtAuthenticationConverter,
-	// to resolve the AuthProvider for auto-provisioning - one cache, one cost per
-	// issuer, instead of scanning every configured provider on every request either
-	// way needs it.
+	// Shared opaque token introspectors, one per configuration, for the same reason
+	private final OpaqueTokenIntrospectorCache opaqueTokenIntrospectorCache = new OpaqueTokenIntrospectorCache();
+	// Shared per-issuer -> Oauth2RuntimeConfiguration cache, used to pick a manager
+	// when X-AuthType is AUTO (absent) - one cost per issuer, instead of scanning
+	// every configured provider on every request.
 	private final IssuerConfigCache issuerConfigCache;
 
 	public GHttpRequestAuthenticationManagerResolverImpl(UserDetailsService userDetailsService,
 			PasswordEncoder passwordEncoder, IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao,
 			LocalJwtTokenProvider tokenProvider, UserDetailsService customUserDetailsService,
-			GeboSecurityConfig securityConfig, IGSecurityDirectory securityDirectory,
-			GOauth2ResourceServerUserProvisioner provisioner,
-			IGSecurityAuditLoggerService securityAuditLoggerService,
-			ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers) {
+			IGUsersAdminService usersAdminService, GOauth2ResourceServerUserProvisioner provisioner,
+			ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers, boolean gatewayOriginsOnly) {
 		this.tokenObservers = tokenObservers != null ? tokenObservers.orderedStream().toList() : List.of();
+		this.gatewayOriginsOnly = gatewayOriginsOnly;
 		this.userDetailsService = userDetailsService;
 		this.passwordEncoder = passwordEncoder;
 		this.oauth2RuntimeConfigurationDao = oauth2RuntimeConfigurationDao;
-		// before the converter below, which shares it: every lookup reads the configuration
-		// again by id, so a deleted or edited provider is seen from the next request
+		// every lookup reads the configuration again by id, so a deleted or edited
+		// provider is seen from the next request
 		this.issuerConfigCache = new IssuerConfigCache(oauth2RuntimeConfigurationDao::findByCode);
 		this.tokenProvider = tokenProvider;
 		this.customUserDetailsService = customUserDetailsService;
 		this.provisioner = provisioner;
-		this.jwtAuthenticationConverter = new GJwtAuthenticationConverter(customUserDetailsService, securityConfig,
-				oauth2RuntimeConfigurationDao, securityDirectory, issuerConfigCache, securityAuditLoggerService);
-		this.tokenAuthenticationConverter = new GOpaqueTokenAuthenticationConverter(customUserDetailsService);
+		// One rule for both converters: which Gebo.ai user a validated token is, by the
+		// configuration that validated it (the managers hand it over with every call).
+		Oauth2TokenUserLoader userLoader = new Oauth2TokenUserLoader(usersAdminService, customUserDetailsService);
+		this.jwtAuthenticationConverter = new GJwtAuthenticationConverter(userLoader);
+		this.tokenAuthenticationConverter = new GOpaqueTokenAuthenticationConverter(userLoader);
 		final DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
 		authProvider.setPasswordEncoder(passwordEncoder);
 
@@ -117,7 +131,8 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 		AuthenticationManager manager = null;
 		switch (header.getAuthType()) {
 		case LOCAL_JWT: {
-			manager = new LocalJwtAuthenticationManager(request, tokenProvider, customUserDetailsService, tokenObservers);
+			manager = new LocalJwtAuthenticationManager(request, tokenProvider, customUserDetailsService, tokenObservers,
+					tellsOrigin(request));
 		}
 			break;
 		case OAUTH2: {
@@ -130,20 +145,20 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 							jwtAuthenticationConverter, jwtDecoderCache, provisioner);
 				} else {
 					manager = new SingleOauth2ConfigOpaqueTokenAuthenticationManager(header, oauth2Configuration,
-							tokenAuthenticationConverter, provisioner);
+							tokenAuthenticationConverter, provisioner, opaqueTokenIntrospectorCache);
 				}
 			} else {
 				List<Oauth2RuntimeConfiguration> oauth2AuthenticationConfigs = oauth2RuntimeConfigurationDao
 						.findByConfigurationType(Oauth2ConfigurationType.AUTHENTICATION);
 				if (oauth2AuthenticationConfigs.isEmpty())
-					throw new RuntimeException(
+					throw invalidBearerToken(
 							"Oauth2 specified in request header but no AUTHENTICATION oauth2 configuration found");
 				if (isJwtFormatStrict(header.getToken())) {
 					manager = new MultiOauth2ConfigJwtAuthenticationManager(header, oauth2AuthenticationConfigs,
 							jwtAuthenticationConverter, jwtDecoderCache, provisioner);
 				} else {
 					manager = new MultiOauth2ConfigOpaqueTokenAuthenticationManager(header, oauth2AuthenticationConfigs,
-							tokenAuthenticationConverter, provisioner);
+							tokenAuthenticationConverter, provisioner, opaqueTokenIntrospectorCache);
 				}
 			}
 		}
@@ -159,11 +174,18 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 		}
 		if (manager != null && !(manager instanceof LocalJwtAuthenticationManager)) {
 			// a token of an external identity provider: listed and revocable by its hash
+			boolean tellsOrigin = tellsOrigin(request);
 			manager = new SessionAwareAuthenticationManager(manager, header.getToken(), tokenProvider,
-					tokenObservers, LocalJwtAuthenticationManager.clientIp(request), request.getHeader("User-Agent"),
-					header.getAuthProviderId());
+					tokenObservers, tellsOrigin ? LocalJwtAuthenticationManager.clientIp(request) : null,
+					tellsOrigin ? request.getHeader("User-Agent") : null, header.getAuthProviderId());
 		}
 		return manager;
+	}
+
+	/** Whether the observers are told the request's address and user agent. */
+	private boolean tellsOrigin(HttpServletRequest request) {
+		return GatewayRequestOrigins.tellsOrigin(gatewayOriginsOnly,
+				request.getHeader(GatewayRequestOrigins.FORWARDED_FOR));
 	}
 
 	/**
@@ -188,18 +210,19 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 			List<Oauth2RuntimeConfiguration> oauth2AuthenticationConfigs = oauth2RuntimeConfigurationDao
 					.findByConfigurationType(Oauth2ConfigurationType.AUTHENTICATION);
 			if (oauth2AuthenticationConfigs.isEmpty()) {
-				throw new RuntimeException(
+				throw invalidBearerToken(
 						"Bearer token is not a recognizable JWT and no AUTHENTICATION oauth2 configuration is "
 								+ "configured to try it as an opaque token against");
 			}
 			return new MultiOauth2ConfigOpaqueTokenAuthenticationManager(header, oauth2AuthenticationConfigs,
-					tokenAuthenticationConverter, provisioner);
+					tokenAuthenticationConverter, provisioner, opaqueTokenIntrospectorCache);
 		}
 		// Gebo's own LOCAL_JWT self-identifies with these claims (see
 		// SecurityHeaderUtil.createSelfsignedJwtSecurityHeader and LocalJwtTokenProvider) -
 		// an external IdP's JWT will not carry them.
 		if (payload.has("AUTH_TYPE") || payload.has("AUTH_PROVIDER")) {
-			return new LocalJwtAuthenticationManager(request, tokenProvider, customUserDetailsService, tokenObservers);
+			return new LocalJwtAuthenticationManager(request, tokenProvider, customUserDetailsService, tokenObservers,
+					tellsOrigin(request));
 		}
 		String issuer = payload.has("iss") ? payload.get("iss").asText() : null;
 		if (issuer != null) {
@@ -227,7 +250,8 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 		// JWT-shaped but neither self-identifies as LOCAL_JWT nor carries a recognized
 		// issuer: fall back to LOCAL_JWT, today's default - tokenProvider.validateToken()
 		// will correctly reject it (fails closed) if it isn't really one.
-		return new LocalJwtAuthenticationManager(request, tokenProvider, customUserDetailsService, tokenObservers);
+		return new LocalJwtAuthenticationManager(request, tokenProvider, customUserDetailsService, tokenObservers,
+				tellsOrigin(request));
 	}
 
 	private static ObjectMapper objectMapper = new ObjectMapper();

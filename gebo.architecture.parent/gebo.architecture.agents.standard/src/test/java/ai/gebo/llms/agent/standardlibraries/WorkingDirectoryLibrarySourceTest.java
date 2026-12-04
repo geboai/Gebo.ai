@@ -32,11 +32,15 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 
+import ai.gebo.architecture.ai.files.GLibraryFile;
+import ai.gebo.architecture.ai.files.IGFilesLocation;
 import ai.gebo.architecture.ai.model.AIResourceContent;
+import ai.gebo.model.base.TypedInputStream;
 import ai.gebo.architecture.ai.model.AIResourceType.ConsentActions;
 import ai.gebo.architecture.ai.model.AIToolsAndResourcesLibraryInstance;
 import ai.gebo.architecture.ai.model.AIToolsAndResourcesLibraryType;
 import ai.gebo.architecture.ai.model.ToolReference;
+import ai.gebo.llms.agent.standardtools.ToolsFoundDocuments;
 
 /**
  * A working directory: a folder of its own the agents build files in with the
@@ -64,7 +68,8 @@ class WorkingDirectoryLibrarySourceTest {
 	@Test
 	void theTypeDeclaresItsToolsWithTheirSchemasAndADownloadableResource() {
 		assertEquals(WorkingDirectoryLibrarySource.TYPE_ID, type.getId());
-		assertEquals(List.of("listFiles", "readFile", "writeFile", "createFolder", "deleteEntry", "moveEntry"),
+		assertEquals(List.of("listFiles", "readFile", "writeFile", "createFolder", "deleteEntry", "moveEntry",
+				"viewFile"),
 				type.getTools().stream().map(ToolReference::getName).toList());
 		for (ToolReference reference : type.getTools()) {
 			assertTrue(reference.getInputSchema() != null && reference.getInputSchema().contains("\"properties\""),
@@ -74,6 +79,28 @@ class WorkingDirectoryLibrarySourceTest {
 		assertTrue(type.getResourcesTypes().get(0).isDownloadable());
 		assertEquals(List.of(ConsentActions.READ_INFORMATIONS, ConsentActions.WRITE_INFORMATIONS),
 				type.getResourcesTypes().get(0).getConsented());
+	}
+
+	@Test
+	void theFolderIsCreatedUnderTheHandleWhenAnAgentAccessesItAndNeverOverAnotherOne() {
+		String handle = java.util.UUID.randomUUID().toString();
+		assertNull(source.getInstanceById(handle, "the-conversation"), "a handle is not an instance yet");
+		assertFalse(Files.exists(root.resolve(handle)), "nothing is allocated for a handle");
+
+		AIToolsAndResourcesLibraryInstance allocated = source.allocateInstance(type,
+				List.of("the-conversation", "somebody"), handle);
+
+		assertEquals(handle, allocated.getId(), "the instance has the id it was reserved");
+		assertTrue(Files.isDirectory(root.resolve(handle)));
+		assertNotNull(source.getInstanceById(handle, "the-conversation"));
+		assertNull(source.getInstanceById(handle, "somebody-else"), "not theirs");
+
+		org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class,
+				() -> source.allocateInstance(type, List.of("somebody-else"), handle),
+				"a handle is allocated once: nobody takes the folder of another");
+		assertNotNull(source.getInstanceById(handle, "the-conversation"), "still its owner's");
+		org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+				() -> source.allocateInstance(type, List.of("the-conversation"), "../elsewhere"));
 	}
 
 	@Test
@@ -182,5 +209,76 @@ class WorkingDirectoryLibrarySourceTest {
 		assertFalse(Files.exists(root.resolve(instance.getId())));
 		assertNull(source.getInstanceById(instance.getId(), "the-conversation"));
 		source.dropInstance(instance);
+	}
+
+	@Test
+	void theFolderIsAFilesLocationTheOtherLibrariesReadAndWrite() throws IOException {
+		AIToolsAndResourcesLibraryInstance instance = source.createInstance(type, List.of("the-conversation"));
+		List<ToolCallback> tools = source.getToolCallbacks(instance);
+		tool(tools, "writeFile").call("{\"path\":\"data/in.csv\",\"content\":\"a,b\"}");
+
+		IGFilesLocation location = source.filesOf(instance);
+		assertEquals(WorkingDirectoryLibrarySource.TYPE_ID, location.getId());
+		assertTrue(location.isWritable());
+		assertEquals(List.of("data/in.csv"), location.list(null, true).stream().map(GLibraryFile::path).toList(),
+				"the metadata file is not part of it");
+		assertEquals("a,b", new String(location.read("data/in.csv").content().getInputStream().readAllBytes(),
+				StandardCharsets.UTF_8));
+		location.write("data/out.csv", TypedInputStream.of(
+				new java.io.ByteArrayInputStream("c,d".getBytes(StandardCharsets.UTF_8)), "text/csv", ".csv"),
+				IGFilesLocation.ABSENT);
+		assertEquals("c,d", tool(tools, "readFile").call("{\"path\":\"data/out.csv\"}").replace("\"", ""));
+		assertThrows(IllegalArgumentException.class, () -> location.read(".gebo-working-directory.json"));
+
+		source.dropInstance(instance);
+		assertNull(source.filesOf(instance), "a folder gone holds no files");
+	}
+
+	@Test
+	void theFilesTheToolsHandleAreReportedToTheRunTheyArePartOf() {
+		AIToolsAndResourcesLibraryInstance instance = source.createInstance(type, List.of("the-conversation"));
+		List<ToolCallback> tools = source.getToolCallbacks(instance);
+		ToolsFoundDocuments run = new ToolsFoundDocuments();
+		ToolContext context = new ToolContext(Map.of(ToolsFoundDocuments.TOOLS_CONTEXT_KEY, run));
+		tool(tools, "writeFile").call("{\"path\":\"report/total.md\",\"content\":\"151.5\"}", context);
+		tool(tools, "readFile").call("{\"path\":\"report/total.md\"}", context);
+		tool(tools, "moveEntry").call("{\"from\":\"report/total.md\",\"to\":\"total.md\"}", context);
+		tool(tools, "createFolder").call("{\"path\":\"empty\"}", context);
+		tool(tools, "listFiles").call("{\"recursive\":true}", context);
+		assertEquals(List.of("report/total.md", "total.md"), run.getHandledNames(),
+				"files written, read, moved and listed, once each; no folder");
+		tool(tools, "readFile").call("{\"path\":\"total.md\"}");
+		assertEquals(2, run.getHandledNames().size(), "a call outside the run reports to nobody");
+	}
+
+	@Test
+	void aPictureOfTheWorkingDirectoryIsShownToAModelThatTakesPictures() throws Exception {
+		AIToolsAndResourcesLibraryInstance instance = source.createInstance(type, List.of("the-conversation"));
+		Path folder = root.resolve(instance.getId());
+		Files.createDirectories(folder.resolve("charts"));
+		Files.write(folder.resolve("charts/sales.png"), new byte[] { 1, 2, 3 });
+		WorkingDirectoryLibrarySource.ViewParam param = new WorkingDirectoryLibrarySource.ViewParam();
+		param.setPath("charts/sales.png");
+
+		List<String> shown = new ArrayList<>();
+		ai.gebo.architecture.ai.files.IGToolShownFiles viewer = (name, mimeType, data) -> {
+			shown.add(name + " " + mimeType + " " + data.length);
+			return true;
+		};
+		String told = source.viewFile(folder, param, new ToolContext(
+				Map.of(ai.gebo.architecture.ai.files.IGToolShownFiles.TOOLS_CONTEXT_KEY, viewer)));
+		assertEquals(List.of("sales.png image/png 3"), shown);
+		assertTrue(told.contains("is shown to you in the next message"), told);
+
+		// a model that does not take pictures, and a call with no way to show files, are told so
+		ai.gebo.architecture.ai.files.IGToolShownFiles blind = (name, mimeType, data) -> false;
+		assertTrue(source.viewFile(folder, param, new ToolContext(
+				Map.of(ai.gebo.architecture.ai.files.IGToolShownFiles.TOOLS_CONTEXT_KEY, blind)))
+				.contains("cannot be shown"));
+		assertTrue(source.viewFile(folder, param, new ToolContext(Map.of())).contains("cannot be shown in this call"));
+
+		// nothing outside the working directory is reached
+		param.setPath("../outside.png");
+		assertThrows(IllegalArgumentException.class, () -> source.viewFile(folder, param, new ToolContext(Map.of())));
 	}
 }

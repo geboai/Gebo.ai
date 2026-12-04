@@ -3,6 +3,7 @@ package ai.gebo.systems.abstraction.layer;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -44,6 +45,7 @@ import ai.gebo.model.base.GBaseVersionableObject;
 import ai.gebo.systems.abstraction.layer.IGContentDispatchingEvaluator.SendEvaluationPolicy;
 import ai.gebo.systems.abstraction.layer.IGDocumentReferenceEnricherMapFactory.EnricherMappers;
 import ai.gebo.systems.abstraction.layer.model.ContentHandshakeData;
+import ai.gebo.systems.abstraction.layer.model.ContentsAccessError;
 
 /********************************************************************************************************************
  * Consumer that implements the IOC on the infrastructure via content system
@@ -62,6 +64,12 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 	private final EnricherMappers enrichers;
 	private final GJobStatus jobStatus;
 	private final Map<String, Integer> docsCounters = new HashMap<String, Integer>();
+	/**
+	 * The codes of the documents their source reported deleted in this session (a
+	 * watched folder, a user's space) and did not hand over again live: their stores are
+	 * erased when the session ends, as those of the documents its deletions check finds.
+	 */
+	private final java.util.Set<String> deletedBySource = new java.util.LinkedHashSet<String>();
 	private final Map<String, Object> handlerCache = new HashMap<String, Object>();
 	private final IGContentsAccessErrorConsumer errorConsumer;
 	private final IGUserMessagesConsumer userMessagesConsumer;
@@ -70,9 +78,22 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 	private final DocumentReferenceRepository documentReferenceRepository;
 	private final VirtualFolderRepository virtualFolderRepository;
 	private final VirtualFilesystemUniqueIds uniqueIds;
+	/**
+	 * Whether the session, when it read with no error, ends by deleting every content
+	 * of the data source it did not meet. A session reading the whole data source does;
+	 * one fed with what its caller found changed ({@link ChangedContentsConsumingSessionParam})
+	 * tells its own deletions and does not, nor does one reading only what its
+	 * operations add, nor one of a data source that selects nothing.
+	 */
+	private final boolean checksWhatWasNotMet;
 	private long batchDocumentInput = 0l, batchSentToNextStep = 0l, batchDocumentsProcessingErrors = 0l,
 			batchDocumentsProcessed = 0l, batchDiscardedInput = 0l;
 	private final WorkflowContext workflowContext;
+	/**
+	 * Whether a change of a document's ACL alone makes it ingested again (ACL mode),
+	 * decided once for the whole publication.
+	 */
+	private final boolean aclChangeReingests;
 
 	GIOCContentConsumer(EnricherMappers enrich, GJobStatus jobStatus, IGContentDispatchingEvaluator evaluator,
 			IGContentManagementSystemHandler<SystemIntegrationType, ProjectEndpointType, ContentConsumingSessionParamType> handler,
@@ -81,7 +102,8 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 			IGUserMessagesConsumer userMessagesConsumer, IGContentsAccessErrorConsumer errorConsumer,
 			IGContentConsumer documentConsumer, IGMessageBroker broker,
 			DocumentReferenceRepository documentReferenceRepository, VirtualFolderRepository virtualFolderRepository,
-			VirtualFilesystemUniqueIds uniqueIds) {
+			VirtualFilesystemUniqueIds uniqueIds, boolean checksWhatWasNotMet) {
+		this.checksWhatWasNotMet = checksWhatWasNotMet;
 		this.enrichers = enrich;
 		this.jobStatus = jobStatus;
 		this.evaluator = evaluator;
@@ -98,6 +120,11 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 		this.uniqueIds = uniqueIds;
 		this.workflowContext = new WorkflowContext(jobStatus.getKnowledgeBaseCode(), jobStatus.getProjectCode(),
 				jobStatus.getProjectEndpointReference());
+		this.aclChangeReingests = evaluator.isAclChangeReingesting();
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Job " + jobStatus.getCode() + ": an ACL change "
+					+ (aclChangeReingests ? "makes a document ingested again" : "does not make a document ingested again"));
+		}
 	}
 
 	private final GIOCModuleContentsDispatcher<SystemIntegrationType, ProjectEndpointType, ContentConsumingSessionParamType> dispatcher;
@@ -120,9 +147,21 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 				}
 			}
 		}
-		if (t instanceof GDocumentReference) {
+		// a document its source reports deleted: its record is saved deleted, as below,
+		// and nothing of it goes to the ingestion - there is nothing left to read
+		final boolean reportedDeleted = t instanceof GDocumentReference reported && reported.getCode() != null
+				&& Boolean.TRUE.equals(reported.getDeleted());
+		if (reportedDeleted) {
+			deletedBySource.add(t.getCode());
+		}
+		if (t instanceof GDocumentReference && !reportedDeleted) {
 			GDocumentReference docref = (GDocumentReference) t;
+			// handed over live after being reported deleted in this session: it is there
+			deletedBySource.remove(docref.getCode());
 			batchDocumentInput++;
+			// a document this session already met (the same code): it was sent to the
+			// ingestion at its first arrival, this one is input the session discards
+			boolean alreadyMet = false;
 			if (docref.getCode() != null) {
 				if (!docsCounters.containsKey(docref.getCode())) {
 					docsCounters.put(docref.getCode(), 1);
@@ -130,12 +169,15 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 					Integer count = docsCounters.get(docref.getCode());
 					count = count.intValue() + 1;
 					docsCounters.put(docref.getCode(), count);
-					LOGGER.warn("Duplicated code:" + docref.getCode() + " count=" + count);
+					alreadyMet = true;
+					LOGGER.warn("Duplicated code:" + docref.getCode() + " count=" + count
+							+ ", not sent to the ingestion again");
 				}
 			}
 
 			// skipped vectorization contents are not sent to vectorization or indexing
-			if (docref.getSkippedVectorizationContent() == null || !docref.getSkippedVectorizationContent()) {
+			if (!alreadyMet && (docref.getSkippedVectorizationContent() == null
+					|| !docref.getSkippedVectorizationContent())) {
 				try {
 
 					boolean forwardIngestionHandling = evaluator.isProcessable(evaluationPolicy, docref, handler,
@@ -159,7 +201,11 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 							payload.setLastIngestedHash(lastIngested.getHash());
 							payload.setLastIngestedModificationDate(lastIngested.getModificationDate());
 							payload.setLastIngestedFileSize(lastIngested.getFileSize());
+							payload.setLastIngestedAclAliases(lastIngested.getAclAliases());
 						}
+						// in ACL mode the chunks must carry the document's current ACL: a change of it
+						// alone makes the chunker ingest the document again
+						payload.setAclChangeReingests(aclChangeReingests);
 						payload.setJobId(jobStatus.getCode());
 						enrichers.getContentPayloadMapper().apply(payload);
 						WorkflowMessageContext messageContext = new WorkflowMessageContext(workflowContext, payload);
@@ -226,26 +272,44 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 	@Override
 	public void endConsuming() {
 		documentConsumer.endConsuming();
-		if (!errorConsumer.hasErrors()) {
+		// the documents deleted in this session: the ones their source reported and the
+		// ones the deletions check below finds; counted on the session's last message
+		long batchDeletedDocuments = deletedBySource.size();
+		if (!deletedBySource.isEmpty()) {
 			try {
-				Stream<GDocumentReference> documentsToCheckStream = documentReferenceRepository
-						.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCodeAndDeletedFalseAndLastesJobIdNot(
-								endpoint.getClass().getName(), endpoint.getCode(), jobStatus.getCode());
-				Stream<GVirtualFolder> foltersToCheckStream = virtualFolderRepository
-						.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCodeAndDeletedFalseAndLastesJobIdNot(
-								endpoint.getClass().getName(), endpoint.getCode(), jobStatus.getCode());
+				GInternalDeletionMessagePayload reportedDeletedPayload = new GInternalDeletionMessagePayload();
+				reportedDeletedPayload.setCodes4deletion(new ArrayList<String>(deletedBySource));
+				reportedDeletedPayload.setObjectsType(ObjectType.DOCUMENTREF);
+				// as for the documents the deletions check below finds: every store holding
+				// their contents erases them, their records stay, deleted
+				GStoreDisposers.send(broker,
+						() -> GMessageEnvelope.newMessageFrom(this.dispatcher, reportedDeletedPayload));
+				// met again, they are ingested again: nothing of them is in the stores
+				evaluator.forgetIngested(deletedBySource);
+			} catch (Throwable th) {
+				LOGGER.error("Error erasing the stores of the documents reported deleted", th);
+			}
+		}
+		if (checksWhatWasNotMet && !errorConsumer.hasErrors()) {
+			// both streams are closed when the check is done: each holds an open cursor
+			try (Stream<GDocumentReference> documentsToCheckStream = documentReferenceRepository
+					.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCodeAndDeletedFalseAndLastesJobIdNot(
+							endpoint.getClass().getName(), endpoint.getCode(), jobStatus.getCode());
+					Stream<GVirtualFolder> foltersToCheckStream = virtualFolderRepository
+							.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCodeAndDeletedFalseAndLastesJobIdNot(
+									endpoint.getClass().getName(), endpoint.getCode(), jobStatus.getCode())) {
 				Stream<GAbstractVirtualFilesystemObject> documents = documentsToCheckStream.map(x -> x);
 				Stream<GAbstractVirtualFilesystemObject> folders = foltersToCheckStream.map(x -> x);
-				Stream<GAbstractVirtualFilesystemObject> updated = handler.checkUpdatedOrDeleted(endpoint,
-						Stream.concat(documents, folders), errorConsumer);
 				final Map<String, Boolean> deletedDocsCodes = new HashMap<String, Boolean>();
-				updated.filter(d -> d != null).forEach((x) -> {
+				// a whole reading with no error met everything the data source still holds:
+				// what it did not meet is gone from it (removed, moved, deselected, no longer
+				// visible) and is deleted, a folder as a document (a folder has no stores)
+				Stream.concat(documents, folders).forEach((x) -> {
 
 					x.setLastesJobId(jobStatus.getCode());
 					x.setDateModified(new Date());
-					if (x.getDeleted() == null || !x.getDeleted()) {
-						accept(x);
-					} else if (x instanceof GDocumentReference) {
+					x.setDeleted(true);
+					if (x instanceof GDocumentReference) {
 						GDocumentReference doc = (GDocumentReference) x;
 						deletedDocsCodes.put(doc.getCode(), true);
 						documentReferenceRepository.save(doc);
@@ -254,6 +318,7 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 						accept(x);
 					}
 				});
+				batchDeletedDocuments += deletedDocsCodes.size();
 				if (!deletedDocsCodes.isEmpty()) {
 					GInternalDeletionMessagePayload deletedDocumentPayload = new GInternalDeletionMessagePayload();
 					deletedDocumentPayload.setCodes4deletion(new ArrayList<String>(deletedDocsCodes.keySet()));
@@ -262,6 +327,8 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 					// store, the knowledge graph and the full-text index where deployed
 					GStoreDisposers.send(broker,
 							() -> GMessageEnvelope.newMessageFrom(this.dispatcher, deletedDocumentPayload));
+					// met again, they are ingested again: nothing of them is in the stores
+					evaluator.forgetIngested(deletedDocsCodes.keySet());
 				}
 			} catch (Throwable th) {
 				LOGGER.error("Error in deletions check", th);
@@ -274,10 +341,15 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 			payload.setWorkflowId(jobStatus.getWorkflowId());
 			payload.setWorkflowStepId(GStandardWorkflowStep.DOCUMENT_DISCOVERY.name());
 			payload.setBatchDocumentsInput(batchDocumentInput);
-			payload.setBatchDocumentsProcessingErrors(batchDocumentsProcessingErrors);
+			// what could not be read is among the errors of the session, so the job shows
+			// them; the earlier stats messages never carry these, they are counted once here
+			final List<ContentsAccessError> accessErrors = errorConsumer.getErrors();
+			payload.setBatchDocumentsProcessingErrors(
+					batchDocumentsProcessingErrors + (accessErrors != null ? accessErrors.size() : 0));
 			payload.setBatchDocumentsProcessed(batchDocumentsProcessed);
 			payload.setBatchSentToNextStep(batchSentToNextStep);
 			payload.setBatchDiscardedInput(batchDiscardedInput);
+			payload.setBatchDeletedDocuments(batchDeletedDocuments);
 			payload.setLastMessage(true);
 			payload.setTimestamp(new Date());
 			GMessageEnvelope<GContentsProcessingStatusUpdatePayload> cmessage = GMessageEnvelope

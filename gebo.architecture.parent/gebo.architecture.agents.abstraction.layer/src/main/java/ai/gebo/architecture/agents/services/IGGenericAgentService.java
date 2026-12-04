@@ -1,11 +1,13 @@
 package ai.gebo.architecture.agents.services;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 import ai.gebo.architecture.agents.model.AgentCapabilities;
 import ai.gebo.architecture.agents.model.AgentMountedTools;
 import ai.gebo.architecture.agents.model.GAgentConfig;
+import ai.gebo.architecture.ai.model.AIToolsAndResourcesLibraryType;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
 
 public interface IGGenericAgentService {
@@ -33,6 +35,32 @@ public interface IGGenericAgentService {
 	}
 
 	/**
+	 * The library types an agent of this service mounts with the given configuration,
+	 * among the ones the installation has ({@link GAgentLibraryTypes#mountedBy}): the
+	 * ones it names, every installed one when it mounts every library, and the ones
+	 * this service implies.
+	 *
+	 * @param agentConfig the configuration
+	 * @param installed   the library types the installation has
+	 */
+	/**
+	 * Called by a network as a run starts, once for each agent of the network with
+	 * its configuration, one agent at a time and before any message is delivered: an
+	 * agent prepares here what must be in place before the agents work at the same
+	 * time - the handles of the libraries it works with, reserved for the
+	 * conversation. Nothing costly is done here: what an agent may never use is
+	 * allocated when it uses it. The default does nothing.
+	 */
+	public default void initializeForRun(ai.gebo.llms.abstraction.layer.model.IChatRequestContext chatRequestContext,
+			GAgentConfig agentConfig) {
+	}
+
+	public default List<String> libraryTypeIdsOf(GAgentConfig agentConfig,
+			Collection<AIToolsAndResourcesLibraryType> installed) {
+		return GAgentLibraryTypes.mountedBy(agentConfig, getImpliedLibraryTypeIds(), installed);
+	}
+
+	/**
 	 * Exports the capabilities, catalogs, resources and tools this agent makes
 	 * available for the given configuration, so they can be rendered into the shared
 	 * network-of-agents description used by coordinating agents to reason about their
@@ -54,6 +82,18 @@ public interface IGGenericAgentService {
 	 * agents calling one.
 	 */
 	public default boolean isCallingChatModel() {
+		return true;
+	}
+
+	/**
+	 * Whether the agent builds its own prompts, from the role
+	 * ({@link GAgentConfig#getAgentRoleCode()}) and the main loop prompt template
+	 * ({@link GAgentConfig#getMainLoopPromptUseCode()}) its configuration names: then
+	 * the configuration needs a role. True for every agent but the ones building none,
+	 * which run without either: the chat input adapter, the network adapters (the
+	 * agents of the adapted network build them) and the remote A2A agents.
+	 */
+	public default boolean isBuildingPrompts() {
 		return true;
 	}
 

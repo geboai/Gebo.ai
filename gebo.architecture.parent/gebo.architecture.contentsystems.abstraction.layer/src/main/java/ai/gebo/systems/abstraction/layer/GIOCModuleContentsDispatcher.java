@@ -9,6 +9,7 @@
 
 package ai.gebo.systems.abstraction.layer;
 
+import ai.gebo.systems.abstraction.layer.model.ContentsAccessError;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -233,6 +234,13 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 		try {
 			this.handler.consume(endpoint, sessionParam, consumers.getContentConsumer(),
 					consumers.getUserMessagesConsumer(), consumers.getErrorConsumer());
+		} catch (Throwable failure) {
+			// a reading that failed did not get to the contents it did not meet: they are
+			// not gone. The failure, an Error too, is among the errors of the session, so
+			// the session does not end by telling them deleted
+			consumers.getErrorConsumer().accept(ContentsAccessError.of(failure,
+					ContentsAccessError.ContentsAccessedObjectType.FOLDER, endpoint != null ? endpoint.getCode() : null));
+			throw failure;
 		} finally {
 			consumers.getContentConsumer().endConsuming();
 			consumers.getUserMessagesConsumer().endConsuming();
@@ -256,7 +264,7 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 	@Override
 	public Consumers dispatchContentsConsumers(final ProjectEndpointType endpoint, ContentConsumingSessionParamType sessionParam, final GJobStatus jobStatus)
 			throws GeboContentHandlerSystemException {
-		final IGContentsAccessErrorConsumer errorConsumer = IGContentsAccessErrorConsumer.defaultImplementation();
+		final IGContentsAccessErrorConsumer heldErrors = IGContentsAccessErrorConsumer.defaultImplementation();
 		final boolean indexingServiceOnline = broker.checkReceivingComponentPresent(
 				GStandardModulesConstraints.FULLTEXT_MODULE, GStandardModulesConstraints.FULLTEXT_INDEXING_COMPONENT);
 		final IGUserMessagesConsumer userMessagesConsumer = new IGUserMessagesConsumer() {
@@ -277,13 +285,45 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 
 			}
 		};
+		// a content that could not be read is told to whoever follows the job, as an
+		// error, besides being held for the end of the session (which counts it among
+		// the session's errors and does not tell deleted what was not met)
+		final IGContentsAccessErrorConsumer errorConsumer = new IGContentsAccessErrorConsumer() {
+
+			@Override
+			public void accept(ContentsAccessError error) {
+				heldErrors.accept(error);
+				userMessagesConsumer.accept(GUserMessage.errorMessage(
+						"Contents not read"
+								+ (error.getObjectType() != null
+										? " (" + error.getObjectType().name().toLowerCase() + ")"
+										: "")
+								+ (error.getResourceCode() != null ? ": " + error.getResourceCode() : ""),
+						error.getMsg() != null ? error.getMsg() : "No detail given"));
+			}
+
+			@Override
+			public List<ContentsAccessError> getErrors() {
+				return heldErrors.getErrors();
+			}
+		};
 
 		final EnricherMappers enrichers = mapperFactory.mappers(endpoint);
 		final IGContentConsumer documentConsumer = consumerFactory.create(endpoint);
 
 		final IGContentConsumer documentSenderConsumerWrapper = new GIOCContentConsumer<SystemIntegrationType, ProjectEndpointType,ContentConsumingSessionParamType>(
 				enrichers, jobStatus, evaluator, handler, endpoint, workflowRouter, this, userMessagesConsumer,
-				errorConsumer, documentConsumer, broker, documentReferenceRepository, virtualFolderRepository, uniqueIds);
+				errorConsumer, documentConsumer, broker, documentReferenceRepository, virtualFolderRepository, uniqueIds,
+				// only a reading of the whole data source tells deleted what it did not meet:
+				// not a session fed with what its caller found changed (it tells its own
+				// deletions), not one reading the items its operations add, not one of a
+				// data source that selects nothing (it meets nothing of what it holds), and
+				// not one of a handler whose data sources keep what their source no longer has
+				handler.isDeletingNotMetContents()
+						&& !(sessionParam instanceof ChangedContentsConsumingSessionParam)
+						&& !(sessionParam instanceof RemoteVirtualFileSystemContentConsumingSessionParam incremental
+								&& incremental.getOperations() != null && !incremental.getOperations().isEmpty())
+						&& !handler.isNothingSelected(endpoint));
 
 		return new Consumers(documentSenderConsumerWrapper, userMessagesConsumer, errorConsumer);
 	}

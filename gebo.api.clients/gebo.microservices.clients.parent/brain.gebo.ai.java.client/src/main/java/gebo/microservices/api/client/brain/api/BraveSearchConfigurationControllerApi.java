@@ -5,6 +5,7 @@ import gebo.microservices.api.client.brain.invoker.ApiClient;
 import gebo.microservices.api.client.brain.model.BraveSearchConfig;
 import gebo.microservices.api.client.brain.model.ComponentSetupStatus;
 import gebo.microservices.api.client.brain.model.GBraveSearchApiCredentials;
+import gebo.microservices.api.client.brain.model.OperationStatusGBraveSearchApiCredentials;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,7 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:17:58.760686001+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-30T07:20:42.273970+01:00[Europe/Rome]")
 
 public class BraveSearchConfigurationControllerApi {
     private ApiClient apiClient;
@@ -92,10 +93,10 @@ public class BraveSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GBraveSearchApiCredentials
+     * @return OperationStatusGBraveSearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GBraveSearchApiCredentials fastInsertBraveSearchApiCredentials(BraveSearchConfig body) throws RestClientException {
+    public OperationStatusGBraveSearchApiCredentials fastInsertBraveSearchApiCredentials(BraveSearchConfig body) throws RestClientException {
         return fastInsertBraveSearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -104,10 +105,10 @@ public class BraveSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GBraveSearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGBraveSearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GBraveSearchApiCredentials> fastInsertBraveSearchApiCredentialsWithHttpInfo(BraveSearchConfig body) throws RestClientException {
+    public ResponseEntity<OperationStatusGBraveSearchApiCredentials> fastInsertBraveSearchApiCredentialsWithHttpInfo(BraveSearchConfig body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -130,7 +131,7 @@ public class BraveSearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GBraveSearchApiCredentials> returnType = new ParameterizedTypeReference<GBraveSearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGBraveSearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGBraveSearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
@@ -214,10 +215,10 @@ public class BraveSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GBraveSearchApiCredentials
+     * @return OperationStatusGBraveSearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GBraveSearchApiCredentials insertGBraveSearchApiCredentials(GBraveSearchApiCredentials body) throws RestClientException {
+    public OperationStatusGBraveSearchApiCredentials insertGBraveSearchApiCredentials(GBraveSearchApiCredentials body) throws RestClientException {
         return insertGBraveSearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -226,10 +227,10 @@ public class BraveSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GBraveSearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGBraveSearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GBraveSearchApiCredentials> insertGBraveSearchApiCredentialsWithHttpInfo(GBraveSearchApiCredentials body) throws RestClientException {
+    public ResponseEntity<OperationStatusGBraveSearchApiCredentials> insertGBraveSearchApiCredentialsWithHttpInfo(GBraveSearchApiCredentials body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -252,7 +253,7 @@ public class BraveSearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GBraveSearchApiCredentials> returnType = new ParameterizedTypeReference<GBraveSearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGBraveSearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGBraveSearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
@@ -305,10 +306,10 @@ public class BraveSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GBraveSearchApiCredentials
+     * @return OperationStatusGBraveSearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GBraveSearchApiCredentials updateGBraveSearchApiCredentials(GBraveSearchApiCredentials body) throws RestClientException {
+    public OperationStatusGBraveSearchApiCredentials updateGBraveSearchApiCredentials(GBraveSearchApiCredentials body) throws RestClientException {
         return updateGBraveSearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -317,10 +318,10 @@ public class BraveSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GBraveSearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGBraveSearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GBraveSearchApiCredentials> updateGBraveSearchApiCredentialsWithHttpInfo(GBraveSearchApiCredentials body) throws RestClientException {
+    public ResponseEntity<OperationStatusGBraveSearchApiCredentials> updateGBraveSearchApiCredentialsWithHttpInfo(GBraveSearchApiCredentials body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -343,7 +344,7 @@ public class BraveSearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GBraveSearchApiCredentials> returnType = new ParameterizedTypeReference<GBraveSearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGBraveSearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGBraveSearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
 }

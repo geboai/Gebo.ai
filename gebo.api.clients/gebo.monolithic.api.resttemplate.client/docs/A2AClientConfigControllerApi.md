@@ -1,6 +1,6 @@
 # A2AClientConfigControllerApi
 
-All URIs are relative to *http://localhost:13999*
+All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
@@ -8,6 +8,7 @@ Method | HTTP request | Description
 [**findByCodeA2AClientConfig**](A2AClientConfigControllerApi.md#findByCodeA2AClientConfig) | **GET** /api/admin/A2AClientConfigController/findByCode | 
 [**insertA2AClientConfig**](A2AClientConfigControllerApi.md#insertA2AClientConfig) | **POST** /api/admin/A2AClientConfigController/insertA2AAgent | 
 [**listA2AClientConfig**](A2AClientConfigControllerApi.md#listA2AClientConfig) | **GET** /api/admin/A2AClientConfigController/list | 
+[**refreshAgentCardA2AClientConfig**](A2AClientConfigControllerApi.md#refreshAgentCardA2AClientConfig) | **POST** /api/admin/A2AClientConfigController/refreshAgentCard | 
 [**testAndDiscoveryA2AClientConfig**](A2AClientConfigControllerApi.md#testAndDiscoveryA2AClientConfig) | **POST** /api/admin/A2AClientConfigController/testAndDiscovery | 
 [**updateA2AClientConfig**](A2AClientConfigControllerApi.md#updateA2AClientConfig) | **POST** /api/admin/A2AClientConfigController/updateA2AAgent | 
 
@@ -183,6 +184,49 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="refreshAgentCardA2AClientConfig"></a>
+# **refreshAgentCardA2AClientConfig**
+> OperationStatusA2ARemoteAgentConfig refreshAgentCardA2AClientConfig(body)
+
+
+
+### Example
+```java
+// Import classes:
+//import ai.gebo.monolithic.api.client.invoker.ApiException;
+//import ai.gebo.monolithic.api.client.api.A2AClientConfigControllerApi;
+
+
+A2AClientConfigControllerApi apiInstance = new A2AClientConfigControllerApi();
+A2ARemoteAgentConfig body = new A2ARemoteAgentConfig(); // A2ARemoteAgentConfig | 
+try {
+    OperationStatusA2ARemoteAgentConfig result = apiInstance.refreshAgentCardA2AClientConfig(body);
+    System.out.println(result);
+} catch (ApiException e) {
+    System.err.println("Exception when calling A2AClientConfigControllerApi#refreshAgentCardA2AClientConfig");
+    e.printStackTrace();
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**A2ARemoteAgentConfig**](A2ARemoteAgentConfig.md)|  |
+
+### Return type
+
+[**OperationStatusA2ARemoteAgentConfig**](OperationStatusA2ARemoteAgentConfig.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 <a name="testAndDiscoveryA2AClientConfig"></a>

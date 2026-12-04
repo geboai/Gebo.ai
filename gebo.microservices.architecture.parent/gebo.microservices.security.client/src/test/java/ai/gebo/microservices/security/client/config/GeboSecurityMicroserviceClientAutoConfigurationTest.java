@@ -12,18 +12,24 @@ package ai.gebo.microservices.security.client.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
+import java.time.Duration;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import ai.gebo.microservices.cluster.config.GeboClusterCommonsAutoConfiguration;
+import ai.gebo.microservices.security.client.SessionActivityForwarder;
 import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
 import ai.gebo.microservices.topology.config.GeboMicroservicesTopologyAutoConfiguration;
 import ai.gebo.security.config.GeboSecurityConfig;
+import ai.gebo.security.services.GatewayRequestOrigins;
+import ai.gebo.security.services.IGAuthenticatedTokenObserver;
 import ai.gebo.security.services.IGInstallationIdProvider;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityDirectory;
+import ai.gebo.security.services.IGIssuedTokenRevocationChecker;
 import ai.gebo.security.services.IGUsersAdminService;
 
 /**
@@ -51,13 +57,15 @@ class GeboSecurityMicroserviceClientAutoConfigurationTest {
 			assertThat(context).hasNotFailed()
 					.hasBean(GeboSecurityMicroserviceClientAutoConfiguration.WEB_CLIENT_BUILDER_BEAN)
 					.hasBean(GeboSecurityMicroserviceClientAutoConfiguration.WEB_CLIENT_BEAN)
-					.hasSingleBean(IGSecurityDirectory.class).hasSingleBean(IGUsersAdminService.class);
+					.hasSingleBean(IGSecurityDirectory.class).hasSingleBean(IGUsersAdminService.class)
+					.hasSingleBean(IGIssuedTokenRevocationChecker.class);
 			assertThat(context.getBeanFactory()
 					.getBeanDefinition(GeboSecurityMicroserviceClientAutoConfiguration.WEB_CLIENT_BEAN)
 					.getFactoryMethodName()).isEqualTo("geboSecurityClientWebClient");
 			GeboMicroserviceUrlResolver topology = context.getBean(GeboMicroserviceUrlResolver.class);
 			assertThat(urlResolverOf(context.getBean(IGSecurityDirectory.class))).isSameAs(topology);
 			assertThat(urlResolverOf(context.getBean(IGUsersAdminService.class))).isSameAs(topology);
+			assertThat(urlResolverOf(context.getBean(IGIssuedTokenRevocationChecker.class))).isSameAs(topology);
 		});
 	}
 
@@ -86,5 +94,32 @@ class GeboSecurityMicroserviceClientAutoConfigurationTest {
 		runner.withPropertyValues("gebo.microservices.topology.enabled=false")
 				.run(context -> assertThat(context).hasFailed().getFailure().rootCause()
 						.hasMessageContaining("ai.gebo.security.client.base-url"));
+	}
+
+	/**
+	 * The sessions activity of a service is forwarded to heimdall by an observer of the
+	 * tokens that authenticate its requests, every two minutes unless configured.
+	 */
+	@Test
+	void theSessionsActivityIsForwardedToHeimdall() {
+		runner.run(context -> {
+			assertThat(context).hasNotFailed().hasSingleBean(IGAuthenticatedTokenObserver.class)
+					// the service sits behind the gateway
+					.hasSingleBean(GatewayRequestOrigins.class);
+			SessionActivityForwarder forwarder = context.getBean(SessionActivityForwarder.class);
+			assertThat(urlResolverOf(forwarder)).isSameAs(context.getBean(GeboMicroserviceUrlResolver.class));
+			assertThat(ReflectionTestUtils.getField(forwarder, "interval")).isEqualTo(Duration.ofMinutes(2));
+		});
+		runner.withPropertyValues("ai.gebo.security.client.session-activity-interval=30s")
+				.run(context -> assertThat(
+						ReflectionTestUtils.getField(context.getBean(SessionActivityForwarder.class), "interval"))
+						.isEqualTo(Duration.ofSeconds(30)));
+	}
+
+	@Test
+	void anIntervalThatIsNotPositiveStopsTheService() {
+		runner.withPropertyValues("ai.gebo.security.client.session-activity-interval=0s")
+				.run(context -> assertThat(context).hasFailed().getFailure().rootCause()
+						.hasMessageContaining("ai.gebo.security.client.session-activity-interval"));
 	}
 }

@@ -18,6 +18,8 @@ import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 import { Observable }                                        from 'rxjs';
 
 import { AuthProviderDto } from '../model/authProviderDto';
+import { Oauth2ConfigurationInfo } from '../model/oauth2ConfigurationInfo';
+import { Oauth2LoginConfigurationInfo } from '../model/oauth2LoginConfigurationInfo';
 import { Oauth2ProviderModifiableData } from '../model/oauth2ProviderModifiableData';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -141,6 +143,78 @@ export class OAuth2AdminControllerService {
         return this.httpClient.request<Oauth2ProviderModifiableData>('get',`${this.basePath}/api/admin/OAuth2AdminController/findOauth2ProviderRegistrationByRegistrationId`,
             {
                 params: queryParameters,
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * 
+     * 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public getOauth2Configurations(observe?: 'body', reportProgress?: boolean): Observable<Array<Oauth2ConfigurationInfo>>;
+    public getOauth2Configurations(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<Oauth2ConfigurationInfo>>>;
+    public getOauth2Configurations(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<Oauth2ConfigurationInfo>>>;
+    public getOauth2Configurations(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+        ];
+
+        return this.httpClient.request<Array<Oauth2ConfigurationInfo>>('get',`${this.basePath}/api/admin/OAuth2AdminController/getOauth2Configurations`,
+            {
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * 
+     * 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public getOauth2LoginConfigurations(observe?: 'body', reportProgress?: boolean): Observable<Array<Oauth2LoginConfigurationInfo>>;
+    public getOauth2LoginConfigurations(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<Oauth2LoginConfigurationInfo>>>;
+    public getOauth2LoginConfigurations(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<Oauth2LoginConfigurationInfo>>>;
+    public getOauth2LoginConfigurations(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+        ];
+
+        return this.httpClient.request<Array<Oauth2LoginConfigurationInfo>>('get',`${this.basePath}/api/admin/OAuth2AdminController/getOauth2LoginConfigurations`,
+            {
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,

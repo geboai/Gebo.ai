@@ -26,7 +26,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.ai.document.Document;
 import org.springframework.ai.tool.ToolCallback;
-import org.springframework.ai.util.json.JsonParser;
+import org.springframework.ai.util.JsonHelper;
 import org.springframework.stereotype.Service;
 
 import ai.gebo.architecture.agents.model.AgentCapabilities;
@@ -38,8 +38,11 @@ import ai.gebo.architecture.agents.model.GAgentsNetwork;
 import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
 import ai.gebo.architecture.agents.model.IGPartialOperation;
 import ai.gebo.architecture.agents.services.AgentException;
+import ai.gebo.architecture.ai.model.ITokensCountable;
 import ai.gebo.architecture.agents.services.IAgentRoleDao;
 import ai.gebo.architecture.agents.services.AgentPromptTemplateParams;
+import ai.gebo.architecture.agents.services.ConversationFilesRenderer;
+import ai.gebo.architecture.ai.files.GConversationFile;
 import ai.gebo.architecture.agents.services.INotificationSink;
 import ai.gebo.architecture.ai.model.GPromptTemplateConfig;
 import ai.gebo.architecture.ai.model.LLMtInteractionContextThreadLocal.CalledFunction;
@@ -109,6 +112,9 @@ import ai.gebo.llms.agent.standardlibraries.UserQuestionsLibrarySource;
  */
 @Service
 public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAgentServiceImpl {
+	/** Spring AI's JSON, the one its tool result converter writes. */
+	private static final JsonHelper JSON_HELPER = new JsonHelper();
+
 	public static final String AGENTIC_LOOP_NETWORK_AGENT_SERVICE = "AgenticLoopNetworkAgentService";
 	private static final String DESCRIPTION = "Single agent that operates every available tool in a loop and decides by itself when the answer is complete";
 	/** The iterations (cycles) the loop may run at most. */
@@ -124,6 +130,35 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 	 * after each answer, models copied them into their own.
 	 */
 	static final String EARLIER_ANSWERS_DOCUMENTS_PARAM = "EARLIER_ANSWERS_DOCUMENTS";
+	/** Where the iterations find the run's {@link ConversationFilesMemo}: never given to the prompt. */
+	static final String CONVERSATION_FILES_MEMO_PARAM = "geboConversationFilesMemo";
+
+	/**
+	 * The files of the conversation as the iterations of a run are told of them:
+	 * rendered again only when the tools of the request wrote a file since the last
+	 * time, else the same text.
+	 */
+	static final class ConversationFilesMemo {
+		private final java.util.function.Supplier<String> render;
+		private final java.util.function.Supplier<List<ai.gebo.architecture.ai.files.GConversationFile>> written;
+		private List<ai.gebo.architecture.ai.files.GConversationFile> lastWritten = null;
+		private String text = null;
+
+		ConversationFilesMemo(java.util.function.Supplier<String> render,
+				java.util.function.Supplier<List<ai.gebo.architecture.ai.files.GConversationFile>> written) {
+			this.render = render;
+			this.written = written;
+		}
+
+		synchronized String text() {
+			final List<ai.gebo.architecture.ai.files.GConversationFile> now = written.get();
+			if (lastWritten == null || !lastWritten.equals(now)) {
+				lastWritten = now;
+				text = render.get();
+			}
+			return text;
+		}
+	}
 	/** The language the answer is written in, named (see {@link #sessionUserLanguage}). */
 	static final String USER_LANGUAGE_PARAM = "userLanguage";
 	/** What the prompts say of the answer's language when the user's one was not detected. */
@@ -193,9 +228,75 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		return notificationSink != null && contextAgentPersona != null && contextAgentPersona.isAllowedToNotifyUser();
 	}
 
+	/**
+	 * What a loop keeps from an iteration to the next: the story of its iterations, the
+	 * documents its tools found, what was taken out of its answers, how far the deep
+	 * searches covered, the cycle its answer is at. A loop running in one execution of
+	 * its agent makes its own and forgets it with the answer
+	 * ({@link #createResponse}); a loop that stops before its answer and goes on when
+	 * its agent is executed again (see {@link #stopsTheLoop}) is given the same one at
+	 * each execution ({@link #loopResponse}).
+	 */
+	protected static final class LoopRun {
+		final List<LoopIteration> history = new ArrayList<>();
+		final ToolsFoundDocuments toolDocuments = new ToolsFoundDocuments();
+		final Set<String> removedAddresses = java.util.Collections.synchronizedSet(new LinkedHashSet<>());
+		/** The coverage gate of the run, kept once its first execution made it. */
+		CoverageGate coverage = null;
+		/** The cycle the answer is at, and the documents the cycles' answers rest on so far (see {@link CycleRenderer}). */
+		int cycle = 1;
+		List<GResponseDocumentRef> documentsSoFar = null;
+
+		/** The iterations made before the ones of the story, by a loop whose story was lost (see {@link #startAfter}). */
+		private int startedAfter = 0;
+
+		public LoopRun() {
+		}
+
+		/** The iterations run so far: none in a loop not yet executed. */
+		public int iterations() {
+			return history.isEmpty() ? startedAfter : Math.max(startedAfter, history.get(history.size() - 1).number());
+		}
+
+		/**
+		 * Makes a loop not yet executed here go on after the given number of iterations:
+		 * what a loop does whose earlier executions ran elsewhere, their story lost, so
+		 * that it does not count again the iterations they took. A loop that ran more
+		 * iterations here is left as it is.
+		 */
+		public void startAfter(int iterations) {
+			startedAfter = Math.max(startedAfter, iterations);
+		}
+
+		/** Whether the last iteration stopped the loop before its answer. */
+		public boolean stopped() {
+			return !history.isEmpty() && history.get(history.size() - 1).stopped();
+		}
+	}
+
 	/** One iteration of the loop: what the model wrote and the tools it called. */
 	record LoopIteration(int number, String text, List<ToolCallExecuted> calls, String discardedFor,
-			boolean draftToBuildOn, boolean cut) {
+			boolean draftToBuildOn, boolean cut, String stoppedFor) {
+		/** An iteration that did not stop the loop. */
+		LoopIteration(int number, String text, List<ToolCallExecuted> calls, String discardedFor,
+				boolean draftToBuildOn, boolean cut) {
+			this(number, text, calls, discardedFor, draftToBuildOn, cut, null);
+		}
+
+		/**
+		 * An iteration that stopped the loop before its answer, for the given reason (see
+		 * {@link AgenticLoopReactiveAgentServiceImpl#stopsTheLoop}): what it wrote, if
+		 * anything, was shown.
+		 */
+		static LoopIteration stopped(int number, String text, List<ToolCallExecuted> calls, String stoppedFor) {
+			return new LoopIteration(number, text, calls, null, false, false, stoppedFor);
+		}
+
+		/** Whether the loop stopped at this iteration before its answer: then why. */
+		boolean stopped() {
+			return stoppedFor != null;
+		}
+
 		/** An iteration the model's output limit did not cut. */
 		LoopIteration(int number, String text, List<ToolCallExecuted> calls, String discardedFor,
 				boolean draftToBuildOn) {
@@ -544,11 +645,35 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			IGConfigurableChatModel agentModel, GAgentRole agentRole, GPromptTemplateConfig agentPrompt,
 			ReactiveIdentityUtil runAs, ToolCallsListener callBacksListener, GeboToolCalling toolCalling)
 			throws LLMConfigException, AgentException {
+		return loopResponse(chatRequestContext, agentConfig, request, network, contextAgentPersona, notificationSink,
+				session, mySessionContext, agentModel, agentRole, agentPrompt, runAs, callBacksListener, toolCalling,
+				new LoopRun());
+	}
+
+	/**
+	 * The response of the loop over the given run: a run of its own is the whole loop,
+	 * from its first iteration to its answer; a run kept from an earlier execution that
+	 * stopped before its answer (see {@link #stopsTheLoop}) goes on from the iteration
+	 * after the one it stopped at, with the story, the documents and the cycle it had.
+	 * The listener given records the tool calls of the whole run: a run going on is
+	 * given the one its first execution had.
+	 */
+	protected Flux<IGPartialOperation<GeboChatMessageEnvelope>> loopResponse(IChatRequestContext chatRequestContext,
+			GAgentConfig agentConfig, String request, GAgentsNetwork network,
+			AgentNetworkParticipant contextAgentPersona, INotificationSink notificationSink,
+			AgentsCollaborationSessionContext session,
+			AgentPrivateSessionContext<String, GeboChatMessageEnvelope> mySessionContext,
+			IGConfigurableChatModel agentModel, GAgentRole agentRole, GPromptTemplateConfig agentPrompt,
+			ReactiveIdentityUtil runAs, ToolCallsListener callBacksListener, GeboToolCalling toolCalling, LoopRun run)
+			throws LLMConfigException, AgentException {
+		// the iterations the run made in the executions before this one: none in a loop of one execution
+		final int iterationsBefore = run.iterations();
 		final int maxIterations = maxIterations(network, contextAgentPersona);
 		final int budget = agentTokenBudget(agentModel, agentPrompt, chatRequestContext);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Begin createResponse(...) agentic loop agent id:" + getId() + " maxIterations:"
-					+ maxIterations + " budget:" + budget + " (tok)");
+					+ maxIterations + " budget:" + budget + " (tok)"
+					+ (iterationsBefore > 0 ? ", going on after " + iterationsBefore + " iteration(s)" : ""));
 		}
 		// The kind of deliverable the user asked for (a direct answer, an analysis...)
 		// shapes every iteration, as it shapes the report writer's answer.
@@ -569,11 +694,24 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 					+ userIntent.name() + ", search requested:" + searchRequested + ", answer's language:"
 					+ deliverableParams.get(USER_LANGUAGE_PARAM));
 		}
-		final List<LoopIteration> history = new ArrayList<>();
+		// the files the conversation's tools wrote, told in every iteration as they are then
+		final IChatRequestContext filesContext = mySessionContext != null
+				? mySessionContext.getConversationFilesContext()
+				: null;
+		final ConversationFilesRenderer filesRenderer = filesContext != null && agentPrompt != null
+				&& agentPrompt.getPlaceholders().containsKey(AgentPromptTemplateParams.CONVERSATION_FILES_TEMPLATE_PARAM)
+						? conversationFilesRenderer()
+						: null;
+		if (filesRenderer != null) {
+			deliverableParams.put(CONVERSATION_FILES_MEMO_PARAM,
+					new ConversationFilesMemo(() -> filesRenderer.render(filesContext, budget),
+							() -> ConversationFilesRenderer.writtenInThisRequest(filesContext)));
+		}
+		final List<LoopIteration> history = run.history;
 		// The search and deep search tools called by the loop add their documents to this
 		// collector, shared through the tools context of the loop's model calls: they
 		// become the answer's documents.
-		final ToolsFoundDocuments toolDocuments = new ToolsFoundDocuments();
+		final ToolsFoundDocuments toolDocuments = run.toolDocuments;
 		IChatRequestContext loopContext = toolDocuments.sharedThrough(chatRequestContext);
 		if (mayNotifyUser(contextAgentPersona, notificationSink)) {
 			// as the other tool-calling agents of the network, each tool used is told to the
@@ -593,8 +731,10 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		// completed once before it is shown (see CoverageGate): the deep search tells
 		// its coverage by the depth the agent asked, a precise answer is never thin
 		final MountedSearchTools mounted = searchTools(agentModel);
-		final CoverageGate coverage = searchForbidden || mounted.deepSearches().isEmpty() ? null
-				: new CoverageGate(mounted.searches(), mounted.deepSearches(), mounted.knowledgeBaseTools());
+		final CoverageGate coverage = iterationsBefore > 0 ? run.coverage
+				: searchForbidden || mounted.deepSearches().isEmpty() ? null
+						: new CoverageGate(mounted.searches(), mounted.deepSearches(), mounted.knowledgeBaseTools());
+		run.coverage = coverage;
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Agentic loop agent id:" + getId() + " coverage gate:" + (coverage != null)
 					+ (coverage != null ? " deep searches:" + coverage.deepSearchTools() + " knowledge base tools:"
@@ -620,12 +760,16 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			LOGGER.debug("Agentic loop agent id:" + getId() + " evidence required:" + gate.evidenceRequired()
 					+ " answer held until a search:" + !gate.tools().isEmpty());
 		}
-		final Flux<String> iterations = iteration(1, maxIterations, budget, history, agentModel, agentPrompt,
-				loopContext, contextAgentPersona, notificationSink, callBacksListener, deliverableParams, gate, runAs,
-				toolCalling);
+		// a run going on that searched the sources already is not held for a search again
+		final SourceGate firstGate = iterationsBefore > 0 && usedEvidenceTool(callBacksListener, 0, gate.tools())
+				? SourceGate.continuing(coverage)
+				: gate;
+		final Flux<String> iterations = iteration(Math.min(iterationsBefore + 1, maxIterations), maxIterations, budget,
+				history, agentModel, agentPrompt, loopContext, contextAgentPersona, notificationSink,
+				callBacksListener, deliverableParams, firstGate, runAs, toolCalling);
 		// an address no tool returned, nor the user or the chat gave, is made up: removed as
 		// the answer streams
-		final Set<String> removedAddresses = java.util.Collections.synchronizedSet(new LinkedHashSet<>());
+		final Set<String> removedAddresses = run.removedAddresses;
 		final KnownAddresses knownAddresses = new KnownAddresses(chatRequestContext, callBacksListener, toolDocuments);
 		Flux<String> text = CitedAddresses.guarded(iterations, knownAddresses::isKnown, address -> {
 			if (removedAddresses.add(address)) {
@@ -661,7 +805,16 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 					warnAboutThinCoverage(answer, coverage);
 					warnAboutEmptyAnswer(answer);
 					warnAboutCutAnswer(answer, history);
-				});
+				}, answerText -> {
+					// the files the tools wrote in this request that the answer does not name
+					final String closing = unnamedWrittenFiles(answerText,
+							ConversationFilesRenderer.writtenInThisRequest(chatRequestContext));
+					if (!closing.isEmpty()) {
+						LOGGER.info("Agentic loop agent id:" + getId() + " the answer names not every file the tools"
+								+ " wrote in the request: the others are listed after it");
+					}
+					return closing;
+				}, run);
 		return cycles.render(text);
 	}
 
@@ -728,7 +881,11 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		private final Consumer<GeboChatResponse> answerDocuments;
 		/** Completes the last answer with the warnings for the user. */
 		private final Consumer<GeboChatResponse> lastAnswer;
+		/** The text closing the last answer, given its text: empty for none (see {@link #unnamedWrittenFiles}). */
+		private final java.util.function.UnaryOperator<String> lastAnswerClosing;
 		private final StringBuilder cycleText = new StringBuilder();
+		/** The run of the loop: a loop that stopped before its answer goes on from its cycle (see {@link LoopRun}). */
+		private final LoopRun run;
 		/** The documents the answers of the cycles so far rest on, no one twice. */
 		private List<GResponseDocumentRef> documentsSoFar = null;
 		private int cycle = 1;
@@ -738,6 +895,24 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		CycleRenderer(int maxCycles, AgentNetworkParticipant persona, INotificationSink notificationSink,
 				ToolCallsListener callBacksListener, Consumer<GeboChatResponse> answerDocuments,
 				Consumer<GeboChatResponse> lastAnswer) {
+			this(maxCycles, persona, notificationSink, callBacksListener, answerDocuments, lastAnswer, text -> "");
+		}
+
+		CycleRenderer(int maxCycles, AgentNetworkParticipant persona, INotificationSink notificationSink,
+				ToolCallsListener callBacksListener, Consumer<GeboChatResponse> answerDocuments,
+				Consumer<GeboChatResponse> lastAnswer, java.util.function.UnaryOperator<String> lastAnswerClosing) {
+			this(maxCycles, persona, notificationSink, callBacksListener, answerDocuments, lastAnswer,
+					lastAnswerClosing, new LoopRun());
+		}
+
+		CycleRenderer(int maxCycles, AgentNetworkParticipant persona, INotificationSink notificationSink,
+				ToolCallsListener callBacksListener, Consumer<GeboChatResponse> answerDocuments,
+				Consumer<GeboChatResponse> lastAnswer, java.util.function.UnaryOperator<String> lastAnswerClosing,
+				LoopRun run) {
+			this.run = run;
+			this.cycle = run.cycle;
+			this.documentsSoFar = run.documentsSoFar;
+			this.lastAnswerClosing = lastAnswerClosing;
 			this.maxCycles = maxCycles;
 			this.persona = persona;
 			this.notificationSink = notificationSink;
@@ -749,7 +924,23 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		/** The chat's messages of the loop's streamed text. */
 		Flux<IGPartialOperation<GeboChatMessageEnvelope>> render(Flux<String> text) {
 			return text.concatMap(chunk -> Flux.fromIterable(accept(chunk)))
-					.concatWith(Flux.defer(() -> Flux.fromIterable(complete())));
+					.concatWith(Flux.defer(() -> Flux.fromIterable(run.stopped() ? stopped() : complete())));
+		}
+
+		/**
+		 * The stream of a loop that stopped before its answer ends with no answer: the
+		 * cycle it is at and the documents so far are kept with the run, for the execution
+		 * that goes on.
+		 */
+		List<IGPartialOperation<GeboChatMessageEnvelope>> stopped() {
+			run.cycle = cycle;
+			run.documentsSoFar = documentsSoFar;
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Agentic loop agent id:" + getId() + " stopped before its answer at cycle " + cycle
+						+ " of at most " + maxCycles + ": no response, the loop goes on when the agent is executed"
+						+ " again");
+			}
+			return new ArrayList<>();
 		}
 
 		/** The messages of a streamed chunk: its text, and the cycles ending in it. */
@@ -769,8 +960,16 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			return out;
 		}
 
-		/** The messages ending the stream: the last cycle's answer, the agent's response. */
+		/**
+		 * The messages ending the stream: the text closing the last cycle's answer, when
+		 * any, streamed as the rest of it, then that answer, the agent's response.
+		 */
 		List<IGPartialOperation<GeboChatMessageEnvelope>> complete() {
+			final List<IGPartialOperation<GeboChatMessageEnvelope>> out = new ArrayList<>();
+			final String closing = lastAnswerClosing.apply(answerText());
+			if (closing != null && !closing.isEmpty()) {
+				streamed(closing, out);
+			}
 			final GeboChatResponse answer = answer();
 			lastAnswer.accept(answer);
 			notificationSink.next("Agent: " + persona.getNetworkAgentName() + " has finished",
@@ -787,7 +986,14 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 				LOGGER.trace(String.valueOf(answer.getQueryResponse()));
 				LOGGER.trace("</AGENTIC_LOOP_FINAL_ANSWER>");
 			}
-			return List.of(IGPartialOperation.of(new GeboChatMessageEnvelope(answer), false));
+			out.add(IGPartialOperation.of(new GeboChatMessageEnvelope(answer), false));
+			return out;
+		}
+
+		/** The text of the cycle's answer as it stands: the one written again after a cut one. */
+		private String answerText() {
+			return restartAt >= 0 && restartAt <= cycleText.length() ? cycleText.substring(restartAt)
+					: cycleText.toString();
 		}
 
 		private void streamed(String piece, List<IGPartialOperation<GeboChatMessageEnvelope>> out) {
@@ -892,6 +1098,44 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		}
 		LOGGER.warn("Agentic loop agent id:" + getId() + " the answer was cut by the output limit: the user is told");
 		response.getBackendMessages().add(CutAnswer.incompleteWarning());
+	}
+
+	/** What introduces the files the tools wrote that the answer does not name. */
+	static final String UNNAMED_WRITTEN_FILES_LABEL = "Also written in this request: ";
+
+	/**
+	 * The line naming the files the tools wrote in the request that the answer does not
+	 * name, each as its location and path; empty when the answer names them all, or none
+	 * was written. A file is named when the answer holds its file name, in any case: a
+	 * model writing one part per file may leave some out.
+	 */
+	static String unnamedWrittenFiles(String answer, List<GConversationFile> written) {
+		if (written == null || written.isEmpty()) {
+			return "";
+		}
+		final String text = answer != null ? answer.toLowerCase(java.util.Locale.ROOT) : "";
+		final List<String> unnamed = new ArrayList<>();
+		for (GConversationFile file : written) {
+			if (file == null || file.getPath() == null || file.getPath().isBlank()) {
+				continue;
+			}
+			final String path = file.getPath();
+			final String name = path.substring(path.lastIndexOf('/') + 1);
+			if (!text.contains(name.toLowerCase(java.util.Locale.ROOT))) {
+				final String shown = "`" + (file.getLocation() != null ? file.getLocation() + "/" : "") + path + "`";
+				if (!unnamed.contains(shown)) {
+					unnamed.add(shown);
+				}
+			}
+		}
+		if (unnamed.isEmpty()) {
+			return "";
+		}
+		// a paragraph of its own after the answer
+		final String end = answer != null ? answer.stripTrailing() : "";
+		final String before = end.isEmpty() ? "" : answer.substring(end.length()).contains("\n\n") ? ""
+				: answer.endsWith("\n") ? "\n" : "\n\n";
+		return before + UNNAMED_WRITTEN_FILES_LABEL + String.join(", ", unnamed);
 	}
 
 	/**
@@ -1350,6 +1594,21 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 	}
 
 	/**
+	 * The names a gate lets an answer cite, with the files the libraries' tools
+	 * handled in this request so far: the gate is made before the iteration runs,
+	 * and a library tool - no search - can produce, in that iteration, the file
+	 * the answer names.
+	 */
+	static List<String> withHandledFiles(Collection<String> gateNames, IChatRequestContext chatRequestContext) {
+		final List<String> names = new ArrayList<>(gateNames != null ? gateNames : List.of());
+		final ToolsFoundDocuments collector = collectorOf(chatRequestContext);
+		if (collector != null) {
+			names.addAll(collector.getHandledNames());
+		}
+		return names;
+	}
+
+	/**
 	 * The names an answer may cite a document by after the tools ran in this request:
 	 * the chat's own documents and every document the tools returned or listed so far.
 	 */
@@ -1358,6 +1617,8 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		final ToolsFoundDocuments collector = collectorOf(chatRequestContext);
 		if (collector != null) {
 			names.addAll(collector.getListedNames());
+			// the files the libraries' tools handled: what the answer says of them comes from this run
+			names.addAll(collector.getHandledNames());
 			for (GResponseDocumentRef ref : collector.getDocuments()) {
 				names.addAll(citableNames(ref));
 			}
@@ -1386,6 +1647,17 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			names.addAll(citableNames(ref));
 		}
 		names.addAll(earlierAnswersListedNames(chatRequestContext));
+		// the files the tools of the earlier requests wrote: the chat built them, an answer may name them
+		if (chatRequestContext != null && chatRequestContext.getEarlierWrittenFiles() != null) {
+			for (ai.gebo.architecture.ai.files.GConversationFilesText.Entry written : chatRequestContext
+					.getEarlierWrittenFiles()) {
+				if (written != null && written.file() != null && written.file().getPath() != null) {
+					final String path = written.file().getPath();
+					names.add(path);
+					names.add(path.substring(path.lastIndexOf('/') + 1));
+				}
+			}
+		}
 		return names;
 	}
 
@@ -1524,6 +1796,7 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		}
 		if (toolDocuments != null) {
 			readNames.addAll(toolDocuments.getListedNames());
+			readNames.addAll(toolDocuments.getHandledNames());
 			// every document the tools read counts as read, also the ones the answer does
 			// not rest on (not among its documents)
 			for (GResponseDocumentRef ref : toolDocuments.getDocuments()) {
@@ -1565,12 +1838,22 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			INotificationSink notificationSink, ToolCallsListener callBacksListener,
 			Map<String, Object> deliverableParams, SourceGate gate, ReactiveIdentityUtil runAs, GeboToolCalling toolCalling) {
 		return Flux.defer(() -> {
+			iterationStarts(number, maxIterations, toolCalling);
 			final Map<String, Object> params = new HashMap<>(deliverableParams);
+			final String conversationFiles = params.remove(CONVERSATION_FILES_MEMO_PARAM) instanceof ConversationFilesMemo memo
+					? memo.text()
+					: null;
+			// what the files take is not left to the story of the iterations
+			final int storyBudget = conversationFiles != null
+					? Math.max(0, budget - ITokensCountable.stringsTokensSize(conversationFiles))
+					: budget;
+			params.put(AgentPromptTemplateParams.CONVERSATION_FILES_TEMPLATE_PARAM,
+					conversationFiles != null ? conversationFiles : "none");
 			params.put(CURRENT_ITERATION_PROMPT_PARAM, number);
 			params.put(MAX_ITERATIONS_PARAM, maxIterations);
 			params.put(AGENT_CONTROL_FINISHED_PROMPT_PARAM, AGENT_CONTROL_FINISHED);
 			params.put(AGENT_CONTROL_CONTINUE_PROMPT_PARAM, AGENT_CONTROL_MORE_TOOLS);
-			params.put(AGENT_SESSION_STORY_PROMPT_PARAM, loopStory(history, budget, collectorOf(chatRequestContext)));
+			params.put(AGENT_SESSION_STORY_PROMPT_PARAM, loopStory(history, storyBudget, collectorOf(chatRequestContext)));
 			params.put(RULES_TO_FOLLOW_PARAM, rulesToFollow(chatRequestContext));
 			params.put(EARLIER_ANSWERS_DOCUMENTS_PARAM, earlierAnswersDocumentsText(chatRequestContext));
 			// the prompts name the answer's language: never missing, whoever started the loop
@@ -1618,7 +1901,10 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			// the coverage the deep searches of this iteration ask to complete, re-read as calls arrive
 			final CoverageWatch coverageWatch = new CoverageWatch(gate != null ? gate.coverage() : null,
 					callBacksListener, callsBefore);
-			Flux<String> visible = modelText.map(chunk -> {
+			// once a tool of the iteration stopped the loop (see stopsTheLoop), what still arrives
+			// is the word of the tools that ended the model's call, returned in its place: the
+			// model did not write it, so it is neither shown nor kept as what the iteration wrote
+			Flux<String> visible = modelText.filter(chunk -> stopsTheLoop(number, toolCalling) == null).map(chunk -> {
 				String out = stripper.accept(chunk);
 				text.append(out);
 				return passed(out, held, open, callBacksListener, callsBefore, gate.tools(), coverageWatch);
@@ -1631,6 +1917,30 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 				List<ToolCallExecuted> calls = callBacksListener.getCalls();
 				final List<ToolCallExecuted> iterationCalls = new ArrayList<>(
 						calls.subList(Math.min(callsBefore, calls.size()), calls.size()));
+				// the iteration stopped the loop before its answer (see stopsTheLoop): what it
+				// wrote is shown as it stands, and the loop goes on from it when the agent is
+				// executed again
+				final String stoppedFor = stopsTheLoop(number, toolCalling);
+				if (stoppedFor != null) {
+					history.add(LoopIteration.stopped(number, text.toString(), iterationCalls, stoppedFor));
+					LOGGER.info("Agentic loop agent id:" + getId() + " iteration " + number + " of " + maxIterations
+							+ " stopped the loop before its answer after " + iterationCalls.size() + " tool call(s) and "
+							+ text.length() + " text character(s): " + stoppedFor);
+					if (LOGGER.isTraceEnabled()) {
+						LOGGER.trace("<AGENTIC_LOOP_STOPPED_ITERATION number=" + number + ">");
+						LOGGER.trace(text.toString());
+						LOGGER.trace("</AGENTIC_LOOP_STOPPED_ITERATION>");
+					}
+					// a text held back for a search is shown: nothing checks it before the loop goes on
+					final Flux<String> shown = open[0] ? Flux.<String>empty()
+							: Flux.just(held.toString()).filter(chunk -> !chunk.isEmpty());
+					if (text.toString().isBlank()) {
+						return shown;
+					}
+					recordAnswerDocuments(chatRequestContext, stripper, number);
+					// what it wrote is the cycle's answer: the execution going on writes it again
+					return shown.concatWith(Flux.just(CYCLE_END_MARK));
+				}
 				// the model's output limit cut this iteration (see CutAnswer)
 				final boolean cut = CutAnswer.isCut(finishReason.get());
 				// cut while its reasoning took the output limit: the next iteration asks for less
@@ -1646,7 +1956,7 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 						&& usedEvidenceTool(callBacksListener, callsBefore, gate.tools());
 				// no search used: the answer has not been shown yet
 				final List<String> unread = open[0] || heldForCoverage || gate.evidenceRequired() ? List.of()
-						: unreadCitations(text.toString(), gate.readDocumentNames());
+						: unreadCitations(text.toString(), withHandledFiles(gate.readDocumentNames(), chatRequestContext));
 				final boolean discard = !open[0] && !heldForCoverage
 						&& (gate.evidenceRequired() || !unread.isEmpty());
 				Flux<String> released = Flux.empty();
@@ -1895,6 +2205,7 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			finishReason.set(chunk.finishReason());
 		}
 		thinkingTo(ui, thinking.delta(chunk.thinking()));
+		toolCallsTo(ui, chunk.toolCalls());
 		if (!chunk.answer().isBlank()) {
 			// the text starts: the reasoning ended
 			thinkingTo(ui, thinking.complete());
@@ -2113,7 +2424,7 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			return null;
 		}
 		try {
-			final Map<String, Object> read = JsonParser.fromJson(result, Map.class);
+			final Map<String, Object> read = JSON_HELPER.fromJson(result, Map.class);
 			final Object coverage = read != null ? read.get("coverage") : null;
 			if (coverage instanceof Map<?, ?> fields) {
 				final boolean required = Boolean.TRUE.equals(fields.get("completionRequired"));
@@ -2129,6 +2440,27 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			return new CoverageVerdict(true, note.find() ? note.group(1).replace("\\\"", "\"") : null);
 		}
 	}
+
+	/**
+	 * Called as an iteration starts, before its model call, with what the model calls of
+	 * the run are made with: nothing to do in a loop that runs to its answer in one
+	 * execution.
+	 */
+	protected void iterationStarts(int number, int maxIterations, GeboToolCalling toolCalling) {
+	}
+
+	/**
+	 * Whether the iteration that just ended stops the loop before its answer, the agent
+	 * being executed again later to go on from it (see {@link #loopResponse}): null,
+	 * the default, in a loop that runs to its answer in one execution; else why, as the
+	 * iterations after it are told in the story.
+	 */
+	protected String stopsTheLoop(int number, GeboToolCalling toolCalling) {
+		return null;
+	}
+
+	/** Introduces, in the story, why an iteration stopped the loop before its answer. */
+	static final String STOPPED_HERE = "THE WORK STOPPED HERE: ";
 
 	/** The same, without the documents the tools returned. */
 	protected String loopStory(List<LoopIteration> history, int budget) {
@@ -2157,7 +2489,8 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		for (int i = 0; i < history.size(); i++) {
 			if (history.get(i).discarded()) {
 				lastDraft = i;
-			} else {
+			} else if (!history.get(i).stopped() || !history.get(i).text().isBlank()) {
+				// an iteration that stopped the loop having written nothing showed no answer
 				lastShown = i;
 			}
 		}
@@ -2173,7 +2506,12 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 				piece.append("TOOL-CALLED-").append(i + 1).append(": ").append(functions.get(i).getFunctionName())
 						.append(" params:").append(functions.get(i).getParamsDescription()).append(NEWLINE);
 			}
-			if (!iteration.discarded() && index == lastShown) {
+			if (iteration.stopped()) {
+				piece.append(STOPPED_HERE).append(iteration.stoppedFor()).append(NEWLINE);
+			}
+			if (iteration.stopped() && iteration.text().isBlank()) {
+				// it wrote nothing: no answer of its own to recall
+			} else if (!iteration.discarded() && index == lastShown) {
 				// the answer the user sees now: the next iteration writes it again, improved
 				piece.append(LAST_ANSWER).append(iteration.text()).append(NEWLINE);
 				if (iteration.calls() == null || iteration.calls().isEmpty()) {
@@ -2531,32 +2869,101 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		if (start < 0) {
 			return null;
 		}
+		final int length = text.length();
 		final int idsStart = start + token.length();
-		int end = idsStart;
-		while (end < text.length() && isDocumentsLineChar(text.charAt(end))) {
+		int idsFrom = idsStart;
+		while (idsFrom < length && isBlank(text.charAt(idsFrom))) {
+			idsFrom++;
+		}
+		if (idsFrom < length && isLineEnd(text.charAt(idsFrom))) {
+			// nothing after the start on its line: the ids may be on the next one, only
+			// when that line begins with an id (a heading "## ..." is the answer's text)
+			int next = idsFrom;
+			while (next < length && Character.isWhitespace(text.charAt(next))) {
+				next++;
+			}
+			final int id = idAt(text, next);
+			if (id < 0 && !ended) {
+				return new DocumentsLine(start, length, text.subSequence(idsStart, length).toString(), false, false);
+			}
+			if (id > 0) {
+				idsFrom = next;
+			}
+		}
+		int end = idsFrom;
+		while (end < length && isDocumentsLineChar(text.charAt(end))) {
 			end++;
 		}
 		final String ids = text.subSequence(idsStart, end).toString();
 		final boolean gaveIds = DOCUMENT_ID_NUMBER.matcher(ids).find();
 		final boolean marker = gaveIds || !token.equals("ANSWER-DOCUMENTS");
-		if (end < text.length() || ended) {
-			// the closing tag of the tag form goes with the line
-			if (end < text.length() && text.toString().regionMatches(true, end, ANSWER_DOCUMENTS_CLOSE, 0,
-					Math.min(ANSWER_DOCUMENTS_CLOSE.length(), text.length() - end))) {
-				if (text.length() - end < ANSWER_DOCUMENTS_CLOSE.length() && !ended) {
-					return new DocumentsLine(start, end, ids, marker, false);
-				}
-				end = Math.min(text.length(), end + ANSWER_DOCUMENTS_CLOSE.length());
-			}
-			return new DocumentsLine(start, end, ids, marker, true);
+		if (end == length && !ended) {
+			// the ids may go on in the next chunk
+			return new DocumentsLine(start, end, ids, marker, false);
 		}
-		return new DocumentsLine(start, end, ids, marker, false);
+		// the closing tag of the tag form goes with the line
+		if (end < length && text.toString().regionMatches(true, end, ANSWER_DOCUMENTS_CLOSE, 0,
+				Math.min(ANSWER_DOCUMENTS_CLOSE.length(), length - end))) {
+			if (length - end < ANSWER_DOCUMENTS_CLOSE.length() && !ended) {
+				return new DocumentsLine(start, end, ids, marker, false);
+			}
+			end = Math.min(length, end + ANSWER_DOCUMENTS_CLOSE.length());
+		}
+		if (!marker) {
+			return new DocumentsLine(start, end, ids, false, true);
+		}
+		// the line's end goes with it, and the blank lines after it when nothing follows
+		// them; when the answer goes on, only the line's own end
+		int after = end;
+		while (after < length && Character.isWhitespace(text.charAt(after))) {
+			after++;
+		}
+		if (after == length) {
+			return new DocumentsLine(start, after, ids, true, ended || after == end);
+		}
+		if (isLineEnd(text.charAt(end))) {
+			end += text.charAt(end) == '\r' && end + 1 < length && text.charAt(end + 1) == '\n' ? 2 : 1;
+		}
+		return new DocumentsLine(start, end, ids, true, true);
 	}
 
-	/** The ids of a documents line, their separators and line ends. */
+	/**
+	 * The ids of a documents line and their separators, on one line: numbers, "#", the
+	 * brackets of a list ("[]", "[#1, #2]"), the blanks between them.
+	 */
 	private static boolean isDocumentsLineChar(char c) {
-		return Character.isWhitespace(c) || Character.isDigit(c) || c == '#' || c == ',' || c == ';' || c == ':'
-				|| c == '>';
+		return isBlank(c) || Character.isDigit(c) || c == '#' || c == ',' || c == ';' || c == ':' || c == '>'
+				|| c == '[' || c == ']';
+	}
+
+	private static boolean isBlank(char c) {
+		return c == ' ' || c == '\t' || c == ' ';
+	}
+
+	private static boolean isLineEnd(char c) {
+		return c == '\n' || c == '\r';
+	}
+
+	/**
+	 * Whether an id starts at a position: 1 for a number, "#" and a number, or a
+	 * list's bracket; 0 for anything else (a heading's "##", text); -1 when the text
+	 * ends before it is known.
+	 */
+	private static int idAt(CharSequence text, int index) {
+		if (index >= text.length()) {
+			return -1;
+		}
+		final char c = text.charAt(index);
+		if (Character.isDigit(c) || c == '[') {
+			return 1;
+		}
+		if (c != '#') {
+			return 0;
+		}
+		if (index + 1 >= text.length()) {
+			return -1;
+		}
+		return Character.isDigit(text.charAt(index + 1)) ? 1 : 0;
 	}
 
 	private static final Pattern DOCUMENT_ID_NUMBER = Pattern.compile("\\d");

@@ -9,6 +9,7 @@
 
 package ai.gebo.llms.models.metainfos;
 
+import ai.gebo.llms.abstraction.layer.model.GModelInputModality;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
@@ -51,8 +52,48 @@ public class ModelParameterRules {
 		 * temperatures may loop or degrade reasoning): a configuration setting none
 		 * sends none, instead of Gebo's deterministic 0; one setting it is sent.
 		 */
-		PROVIDER_DEFAULT
+		PROVIDER_DEFAULT,
+		/**
+		 * Ignored by the provider: a request carrying them does not fail, the model's own
+		 * values apply whatever is sent (Gemini 3.6 Flash and later). Not sent, as refused
+		 * ones.
+		 */
+		IGNORED
 	}
+
+	/** The range a numeric parameter takes, its bounds included; a bound left null is unknown. */
+	@Getter
+	@Setter
+	public static class ValueRange {
+		private Double min = null;
+		private Double max = null;
+
+		public ValueRange() {
+		}
+
+		public ValueRange(Double min, Double max) {
+			this.min = min;
+			this.max = max;
+		}
+
+		/** Whether the range tells a bound. */
+		public boolean isKnown() {
+			return min != null || max != null;
+		}
+
+		@Override
+		public String toString() {
+			return "[" + min + ", " + max + "]";
+		}
+	}
+
+	/**
+	 * The reasoning effort values OpenAI's reasoning guide names, from the least reasoning
+	 * to the most: the scale the efforts a model lists are placed on to find the nearest
+	 * one to a thinking level.
+	 */
+	public static final List<String> EFFORT_SCALE = List.of("none", "minimal", "low", "medium", "high", "xhigh",
+			"max");
 
 	/** The effort value that turns the reasoning off. */
 	public static final String NO_REASONING_EFFORT = "none";
@@ -83,6 +124,31 @@ public class ModelParameterRules {
 	 * mp3 asked by default.
 	 */
 	private String speechFormat = null;
+	/**
+	 * What the covered models accept as input, for the models whose provider's api does
+	 * not tell it and that have no entry of their own in the library: one rule covers a
+	 * family and its dated variants. Empty when the rule says nothing of it. Read
+	 * apart from the parameters, see
+	 * {@link IGModelsLibraryDao#findInputModalities(String, String)}.
+	 */
+	private List<GModelInputModality> inputModalities = new ArrayList<>();
+	/**
+	 * The api of its provider the covered models are called through, for a provider
+	 * serving its models through several apis and these models through one only (OpenAI:
+	 * {@code responses}); null when the rule says nothing of it, the module then choosing
+	 * the api as it does without the library. Read apart from the parameters, see
+	 * {@link IGModelsLibraryDao#findApi(String, String)}.
+	 */
+	private String api = null;
+	/**
+	 * The range of the temperature the covered models take, as their provider's api
+	 * reference states it; null when the rule says nothing of it. Read apart from the
+	 * parameters, see {@link IGModelsLibraryDao#findTemperatureRange(String, String)}: a
+	 * rule naming every model of its provider ({@code *}) gives the provider's range.
+	 */
+	private ValueRange temperatureRange = null;
+	/** The range of the top_p the covered models take, as {@link #temperatureRange}. */
+	private ValueRange topPRange = null;
 	/** Where the rule comes from: the provider page it was read on, and when. */
 	private String source = null;
 
@@ -119,6 +185,36 @@ public class ModelParameterRules {
 	}
 
 	/** Whether the effort is among the ones the rule lists; false when it lists none. */
+	/** Whether the rule tells what its models accept as input. */
+	public boolean knowsInputModalities() {
+		return inputModalities != null && !inputModalities.isEmpty();
+	}
+
+	/** Whether the rule tells the temperature range of its models. */
+	public boolean statesTemperatureRange() {
+		return temperatureRange != null && temperatureRange.isKnown();
+	}
+
+	/** Whether the rule tells the top_p range of its models. */
+	public boolean statesTopPRange() {
+		return topPRange != null && topPRange.isKnown();
+	}
+
+	/** Whether the rule tells the api its models are called through. */
+	public boolean statesApi() {
+		return api != null && !api.isBlank();
+	}
+
+	/**
+	 * Whether the rule says anything of the request parameters. A rule that only tells
+	 * the input modalities, the api or the ranges does not, and is skipped when the parameter rules
+	 * of a model are looked for, so that it never hides the rule after it.
+	 */
+	public boolean statesParameters() {
+		return sampling != null || knowsEfforts() || queryInputType != null || documentInputType != null
+				|| speechFormat != null;
+	}
+
 	public boolean acceptsEffort(String effort) {
 		return effort != null && reasoningEfforts != null && reasoningEfforts.contains(effort);
 	}
@@ -145,6 +241,7 @@ public class ModelParameterRules {
 		case WITHOUT_REASONING:
 			return reasoningOff;
 		case REJECTED:
+		case IGNORED:
 		default:
 			return false;
 		}
@@ -162,7 +259,8 @@ public class ModelParameterRules {
 	 * The rules of a model from what its provider's models api told (live) and from the
 	 * models library: the live efforts win when known, a live REJECTED sampling wins (the
 	 * api says the model takes no temperature), any other sampling is the library's when
-	 * it has one; the embedding and speech fields are the library's. Either may be null.
+	 * it has one; the embedding and speech fields, the api and the ranges are the
+	 * library's. Either may be null.
 	 */
 	public static ModelParameterRules merge(ModelParameterRules live, ModelParameterRules library) {
 		if (live == null)
@@ -181,6 +279,11 @@ public class ModelParameterRules {
 		merged.queryInputType = library.queryInputType;
 		merged.documentInputType = library.documentInputType;
 		merged.speechFormat = library.speechFormat;
+		merged.api = library.api;
+		merged.temperatureRange = library.temperatureRange;
+		merged.topPRange = library.topPRange;
+		merged.inputModalities = new ArrayList<>(live.knowsInputModalities() ? live.inputModalities
+				: library.inputModalities != null ? library.inputModalities : List.of());
 		merged.source = live.source + "; " + library.source;
 		return merged;
 	}
@@ -195,6 +298,8 @@ public class ModelParameterRules {
 	public String toString() {
 		return "ModelParameterRules[providerId=" + providerId + ", models=" + models + ", sampling=" + sampling
 				+ ", reasoningEfforts=" + reasoningEfforts + ", queryInputType=" + queryInputType
-				+ ", documentInputType=" + documentInputType + ", speechFormat=" + speechFormat + "]";
+				+ ", documentInputType=" + documentInputType + ", speechFormat=" + speechFormat
+				+ ", inputModalities=" + inputModalities + ", api=" + api + ", temperatureRange=" + temperatureRange
+				+ ", topPRange=" + topPRange + "]";
 	}
 }

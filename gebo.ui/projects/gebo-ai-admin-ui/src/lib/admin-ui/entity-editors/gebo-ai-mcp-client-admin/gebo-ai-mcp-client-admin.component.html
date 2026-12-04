@@ -54,23 +54,18 @@
                             </gebo-ai-field>
                         </div>
 
-                        <div class="col-4">
+                        <div class="col-6">
                             <gebo-ai-field id="transportType" label="Transport Type"
                                 help="Select the communication protocol with the MCP server." [required]="true">
                                 <p-select id="transportType" formControlName="transportType"
                                     [options]="transportTypes" optionLabel="label" optionValue="value"
                                     gebo-ai-field-element [disabled]="readonly"></p-select>
                             </gebo-ai-field>
+                            @if (isLegacyTransportType) {
+                                <small class="text-xs text-red-600"><span id="LegacyTransportWarning" gebo-ai-text>STDIO is no longer offered: choose Streamable HTTP or SSE Legacy. Until then the connection keeps working as saved.</span></small>
+                            }
                         </div>
-                        <div class="col-4">
-                            <gebo-ai-field id="authMode" label="Authentication Mode"
-                                help="Select how to authenticate calls to the MCP Server." [required]="true">
-                                <p-select id="authMode" formControlName="authMode" [options]="authModes"
-                                    optionLabel="label" optionValue="value" gebo-ai-field-element
-                                    [disabled]="readonly"></p-select>
-                            </gebo-ai-field>
-                        </div>
-                        <div class="col-4">
+                        <div class="col-6">
                             <gebo-ai-field id="exportingPrefix" label="Exporting Prefix"
                                 help="Prefix added to exported tools/resources on this server." [required]="true">
                                 <input pInputText id="exportingPrefix" formControlName="exportingPrefix"
@@ -131,35 +126,64 @@
                             </div>
                         </ng-container>
 
-                        <!-- Authentication details -->
-                        <ng-container *ngIf="formGroup.get('authMode')?.value !== 'NONE'">
-                            <div class="col-6">
-                                <gebo-ai-field id="secretCode" label="Identity credential (secret)"
-                                    help="Select or create the secret credentials." placeholder="Select an identity">
-                                    <geboai-editable-listbox-component formControlName="secretCode" id="secretCode" [optionsObservable]="identitiesObservable"
-                                        [createNewRecordRequest]="newSecretAction" gebo-ai-field-element
-                                        [disabled]="readonly"></geboai-editable-listbox-component>
-                                </gebo-ai-field>
-                            </div>
-                            <div class="col-6">
-                                <gebo-ai-field id="oauth2AuthenticatorCode" label="OAuth2 Authenticator code"
-                                    help="Unique code of the OAuth2 registration/authenticator.">
-                                    <input pInputText id="oauth2AuthenticatorCode"
-                                        formControlName="oauth2AuthenticatorCode" class="col-12" gebo-ai-field-element
-                                        [readonly]="readonly" />
-                                </gebo-ai-field>
-                            </div>
-                        </ng-container>
+                        <!-- The mode, and on its right the secret it sends and the header it goes in: enabled in the API key mode only. -->
+                        <div class="col-4">
+                            <gebo-ai-field id="authMode" label="Authentication Mode"
+                                help="Select how to authenticate calls to the MCP Server: none, or an API key, sent as Authorization: Bearer &lt;value&gt; or in the API key header when one is set." [required]="true">
+                                <p-select id="authMode" formControlName="authMode" [options]="authModes"
+                                    optionLabel="label" optionValue="value" gebo-ai-field-element
+                                    (onChange)="onAuthModeChosen($event.value)"
+                                    [disabled]="readonly"></p-select>
+                            </gebo-ai-field>
+                            @if (isLegacyAuthMode) {
+                                <small class="text-xs text-red-600"><span id="LegacyAuthModeWarning" gebo-ai-text>This mode is no longer offered: choose None or API Key. Until then the connection keeps working as saved.</span></small>
+                            }
+                        </div>
+                        <div class="col-4">
+                            <gebo-ai-field id="secretCode" label="Identity credential (secret)"
+                                help="The token sent with each call: as Authorization: Bearer &lt;value&gt;, or bare in the API key header when one is set. Only the tokens kept for this kind of connection are offered: choose one, or create a new one."
+                                placeholder="Select a token" [required]="isApiKeyMode">
+                                <geboai-editable-listbox-component formControlName="secretCode" id="secretCode"
+                                    [optionsObservable]="identitiesObservable"
+                                    [createNewRecordRequest]="newSecretAction" gebo-ai-field-element
+                                    [disabled]="readonly"></geboai-editable-listbox-component>
+                            </gebo-ai-field>
+                            @if (isApiKeyMode && goneSecretCode && formGroup.get('secretCode')?.value === goneSecretCode) {
+                                <small class="text-xs text-red-600"><span id="GoneSecretWarning" gebo-ai-text>The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists.</span></small>
+                            }
+                        </div>
+
+                        <div class="col-4">
+                            <gebo-ai-field id="apiKeyHeaderName" label="API key header"
+                                help="The header the MCP Server reads its key from, for example X-API-Key: the key is sent bare in it, with no Authorization header. Leave it empty to send the key as Authorization: Bearer &lt;value&gt;. MCP gives servers no way to declare it: see the server's documentation."
+                                placeholder="X-API-Key">
+                                <input pInputText id="apiKeyHeaderName" formControlName="apiKeyHeaderName" class="w-full"
+                                    gebo-ai-field-element [readonly]="readonly" />
+                            </gebo-ai-field>
+                            @if (formGroup.get('apiKeyHeaderName')?.hasError('pattern')) {
+                                <small class="text-xs text-red-600"><span id="ApiKeyHeaderNameInvalid" gebo-ai-text>Not an HTTP header name: use letters, digits and ! # $ % &amp; ' * + - . ^ _ ` | ~ only, with no spaces or colons.</span></small>
+                            }
+                        </div>
+
+                        <div class="col-6">
+                            <gebo-ai-field id="requestTimeoutSeconds" label="Request timeout (seconds)"
+                                help="How long a request to this MCP Server waits for its answer, a tool call for example. Left empty, the time of the installation applies: the field shows it.">
+                                <p-inputNumber id="requestTimeoutSeconds" formControlName="requestTimeoutSeconds"
+                                    [min]="1" [maxFractionDigits]="0" [useGrouping]="false"
+                                    [placeholder]="defaultRequestTimeoutSeconds" gebo-ai-field-element
+                                    [readonly]="readonly"></p-inputNumber>
+                            </gebo-ai-field>
+                        </div>
 
                         <!-- Connectivity Test Buttons -->
                         <div class="col-12 flex justify-content-end mt-3 gap-2">
                             <p-button *ngIf="mode === 'NEW' || !formGroup.get('code')?.value"
-                                label="Check MCP Server connectivity" (onClick)="testAndDiscoveryConnection()"
+                                id="CheckConnectivityBtn" gebo-ai-label label="Check MCP Server connectivity" (onClick)="testAndDiscoveryConnection()"
                                 [disabled]="loading || formGroup.get('description')?.invalid || (formGroup.get('transportType')?.value === 'STDIO' && formGroup.get('stdioCommand')?.invalid) || ((formGroup.get('transportType')?.value === 'SSE_LEGACY' || formGroup.get('transportType')?.value === 'STREAMABLE_HTTP') && formGroup.get('baseUrl')?.invalid)"
                                 icon="pi pi-check-circle" [outlined]="true"></p-button>
 
                             <p-button *ngIf="mode === 'EDIT' && formGroup.get('code')?.value"
-                                label="Refresh MCP Server exports" (onClick)="testAndDiscoveryConnection()"
+                                id="RefreshExportsBtn" gebo-ai-label label="Refresh MCP Server exports" (onClick)="testAndDiscoveryConnection()"
                                 [disabled]="loading" icon="pi pi-refresh" [outlined]="true"></p-button>
                         </div>
                     </div>
@@ -202,14 +226,14 @@
                                         </td>
                                         <td>
                                             <span *ngIf="item.deletedOnMCPServer"
-                                                class="text-red-500 font-semibold">Deleted on Server</span>
+                                                id="DeletedOnServerText" gebo-ai-text class="text-red-500 font-semibold">Deleted on Server</span>
                                             <span *ngIf="item.addedOnMCPServer"
-                                                class="text-green-500 font-semibold">Added on Server</span>
+                                                id="AddedOnServerText" gebo-ai-text class="text-green-500 font-semibold">Added on Server</span>
                                             <span
-                                                *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer">Synchronized</span>
+                                                *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer" id="SynchronizedText" gebo-ai-text>Synchronized</span>
                                         </td>
                                         <td>
-                                            <p-button label="Edit Permissions" icon="pi pi-shield" [outlined]="true"
+                                            <p-button id="EditPermissionsBtn" gebo-ai-label label="Edit Permissions" icon="pi pi-shield" [outlined]="true"
                                                 (onClick)="editItemPermissions('tool', i, item)"
                                                 [disabled]="readonly"></p-button>
                                         </td>
@@ -247,14 +271,14 @@
                                         </td>
                                         <td>
                                             <span *ngIf="item.deletedOnMCPServer"
-                                                class="text-red-500 font-semibold">Deleted on Server</span>
+                                                id="DeletedOnServerText" gebo-ai-text class="text-red-500 font-semibold">Deleted on Server</span>
                                             <span *ngIf="item.addedOnMCPServer"
-                                                class="text-green-500 font-semibold">Added on Server</span>
+                                                id="AddedOnServerText" gebo-ai-text class="text-green-500 font-semibold">Added on Server</span>
                                             <span
-                                                *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer">Synchronized</span>
+                                                *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer" id="SynchronizedText" gebo-ai-text>Synchronized</span>
                                         </td>
                                         <td>
-                                            <p-button label="Edit Permissions" icon="pi pi-shield" [outlined]="true"
+                                            <p-button id="EditPermissionsBtn" gebo-ai-label label="Edit Permissions" icon="pi pi-shield" [outlined]="true"
                                                 (onClick)="editItemPermissions('resource', i, item)"
                                                 [disabled]="readonly"></p-button>
                                         </td>
@@ -289,14 +313,14 @@
                                         </td>
                                         <td>
                                             <span *ngIf="item.deletedOnMCPServer"
-                                                class="text-red-500 font-semibold">Deleted on Server</span>
+                                                id="DeletedOnServerText" gebo-ai-text class="text-red-500 font-semibold">Deleted on Server</span>
                                             <span *ngIf="item.addedOnMCPServer"
-                                                class="text-green-500 font-semibold">Added on Server</span>
+                                                id="AddedOnServerText" gebo-ai-text class="text-green-500 font-semibold">Added on Server</span>
                                             <span
-                                                *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer">Synchronized</span>
+                                                *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer" id="SynchronizedText" gebo-ai-text>Synchronized</span>
                                         </td>
                                         <td>
-                                            <p-button label="Edit Permissions" icon="pi pi-shield" [outlined]="true"
+                                            <p-button id="EditPermissionsBtn" gebo-ai-label label="Edit Permissions" icon="pi pi-shield" [outlined]="true"
                                                 (onClick)="editItemPermissions('prompt', i, item)"
                                                 [disabled]="readonly"></p-button>
                                         </td>
@@ -321,20 +345,20 @@
         <div class="col-12 flex align-items-center gap-2">
             <p-checkbox [(ngModel)]="editingItemPermissions.accessibleToAll" [binary]="true" id="itemAccessibleToAll"
                 inputId="itemAccessibleToAllInput"></p-checkbox>
-            <label for="itemAccessibleToAllInput">Accessible to everyone</label>
+            <label for="itemAccessibleToAllInput" id="AccessibleToEveryoneLabel" gebo-ai-text>Accessible to everyone</label>
         </div>
 
         <div class="col-12">
-            <label for="itemAccessibleGroups" class="font-semibold mb-1 block text-sm">Allowed Groups</label>
-            <p-multiSelect id="itemAccessibleGroups" [(ngModel)]="editingItemPermissions.accessibleGroups"
+            <label for="itemAccessibleGroups" id="AllowedGroupsLabel" gebo-ai-text class="font-semibold mb-1 block text-sm">Allowed Groups</label>
+            <p-multiSelect id="itemAccessibleGroups" gebo-ai-label [(ngModel)]="editingItemPermissions.accessibleGroups"
                 [options]="groups" optionLabel="description" optionValue="code"
                 [disabled]="editingItemPermissions.accessibleToAll === true" placeholder="Select groups"
                 display="chip"></p-multiSelect>
         </div>
 
         <div class="col-12">
-            <label for="itemAccessibleUsers" class="font-semibold mb-1 block text-sm">Allowed Users</label>
-            <p-multiSelect id="itemAccessibleUsers" [(ngModel)]="editingItemPermissions.accessibleUsers"
+            <label for="itemAccessibleUsers" id="AllowedUsersLabel" gebo-ai-text class="font-semibold mb-1 block text-sm">Allowed Users</label>
+            <p-multiSelect id="itemAccessibleUsers" gebo-ai-label [(ngModel)]="editingItemPermissions.accessibleUsers"
                 [options]="users" optionLabel="username" optionValue="username"
                 [disabled]="editingItemPermissions.accessibleToAll === true" placeholder="Select users"
                 display="chip"></p-multiSelect>
@@ -342,8 +366,8 @@
     </div>
 
     <ng-template pTemplate="footer">
-        <button pButton label="Cancel" icon="pi pi-times" class="p-button-text p-button-secondary"
+        <button pButton id="PermissionsCancelBtn" gebo-ai-label label="Cancel" icon="pi pi-times" class="p-button-text p-button-secondary"
             (click)="showPermissionsDialog = false"></button>
-        <button pButton label="Save" icon="pi pi-check" class="p-button-primary" (click)="savePermissions()"></button>
+        <button pButton id="PermissionsSaveBtn" gebo-ai-label label="Save" icon="pi pi-check" class="p-button-primary" (click)="savePermissions()"></button>
     </ng-template>
 </p-dialog>

@@ -4,24 +4,29 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>ai.gebo</groupId>
 	<artifactId>ai.gebo.parent</artifactId>
-	<version>1.0.6.1</version>
+	<version>1.0.7.0</version>
 	<packaging>pom</packaging>
 
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.2</version>
+		<version>4.2.0</version>
 	</parent>
 	<properties>
-		<java.version>21</java.version>
+		<java.version>25</java.version>
 		<maven.compiler.source>${java.version}</maven.compiler.source>
 		<maven.compiler.target>${java.version}</maven.compiler.target>
-		<!-- TODO: Test if works ok
-		<org.eclipse.jgit.version>6.10.1.202505221210-r</org.eclipse.jgit.version> -->
-		<org.eclipse.jgit.version>7.3.0.202506031305-r</org.eclipse.jgit.version>
-		<apache-poi.version>5.5.1</apache-poi.version>
-		<spring.ai.version>2.0.2</spring.ai.version>
-		<springdoc.version>3.0.3</springdoc.version>
+		<!-- gebo.git.content.handler declares jgit and jgit.ssh.jsch with this version;
+		     kept on the release Spring Cloud 2026.0.0 manages, so the microservices that
+		     import the Cloud BOM and the monolith run the same jgit. -->
+		<org.eclipse.jgit.version>7.8.1.202611041320-r</org.eclipse.jgit.version>
+		<!-- POI 6 needs Java 17+. No tika release is built on it yet (tika 4.2.0
+		     still compiles against 5.5.1): tika's office parsers run on 6.0.0 here. -->
+		<apache-poi.version>6.0.0</apache-poi.version>
+		<odfdom.version>0.13.0</odfdom.version>
+		<spring.ai.version>2.1.0</spring.ai.version>
+		<springdoc.version>3.2.1</springdoc.version>
+		<swagger.version>3.0.0</swagger.version>
 		<!-- Official Agent2Agent (A2A) Java SDK (org.a2aproject.sdk, the current group;
 		     the old io.github.a2asdk group is frozen at 0.3.x). gebo.architecture.a2a-*
 		     consume ONLY a2a-java-sdk-spec (the Gson wire types: AgentCard, Message/Part,
@@ -32,12 +37,6 @@
 		     imported (it manages junit/mockito at test scope and would leak into the
 		     whole reactor); the a2a module poms pin this version on their single dep. -->
 		<a2a.sdk.version>1.3.0.Final</a2a.sdk.version>
-		<!-- Required, not an override: gebo.ranker.api and
-		     gebo.architecture.llms.abstraction.layer declare spring-retry with
-		     <version>${spring-retry.version}</version>, and Spring Boot does not
-		     manage spring-retry, so the build does not resolve without it. 2.0.13 is
-		     the current release (it also carries the fix for CVE-2026-41710). -->
-		<spring-retry.version>2.0.13</spring-retry.version>
 		<!-- Security fixes are normally taken by bumping spring-boot-starter-parent
 		     (and spring.ai.version), NOT by pinning single libraries: an override
 		     drifts out of date and starts pinning its library DOWN once the parent
@@ -45,60 +44,35 @@
 		     11.0.27 managed), netty (4.2.18.Final pinned, 4.2.19.Final managed) and
 		     jackson (3.1.7 / 2.21.7, now managed) pins, which are gone. The pins
 		     below are the exceptions, each with the condition under which it must go.
-		     Jackson 2 (com.fasterxml.jackson:jackson-bom, property jackson-2-bom.version):
-		     Boot 4.1.2 manages 2.21.7, affected by CVE-2026-110879 (critical, CVSS 9.8:
-		     polymorphic type-ID validation bypass through generic type arguments - an
-		     incomplete fix of CVE-2026-54512), fixed in 2.21.8 / 2.22.4. 2.23.0 is the
-		     current release past that fix.
-		     DROP this property as soon as the parent manages 2.23.0 or later. -->
-		<jackson-2-bom.version>2.23.0</jackson-2-bom.version>
-		<!-- Jackson 3 (tools.jackson:jackson-bom, property jackson-bom.version):
-		     Boot 4.1.2 manages 3.1.7, affected by the same CVE-2026-110879 as the
-		     Jackson 2 line above, fixed in 3.1.8 / 3.2.4.
-		     DROP this property as soon as the parent manages 3.1.8 or later. -->
-		<jackson-bom.version>3.1.8</jackson-bom.version>
-		<!-- MongoDB Java driver: Boot 4.1.2 still manages 5.8.1, affected by
-		     CVE-2026-18710 (a credential could be written to log output, fixed in
-		     5.9.2) and by CVE-2026-88032 / CVE-2026-88033 (use-after-free in reactive
-		     client-side encryption, GridFS query injection), fixed only from 5.11.1 -
-		     there is no backport to an older minor.
-		     DROP this property as soon as the parent manages 5.11.1 or later. -->
-		<mongodb.version>5.11.1</mongodb.version>
-		<!-- Hazelcast: Boot 4.1.2 manages 5.5.0, affected by CVE-2026-107726
-		     (critical, arbitrary member memory access by a low-privileged client) and
-		     CVE-2026-107725 (authorization bypass in the IMap predicates API), both
-		     fixed only in 5.7.0 (GA, same 5.x API, still Apache 2.0).
-		     DROP this property as soon as the parent manages 5.7.0 or later. -->
-		<hazelcast.version>5.7.0</hazelcast.version>
-		<!-- OpenTelemetry: Boot 4.1.2 manages 1.62.0, affected by CVE-2026-118259
-		     (quadratic CPU in W3C tracestate parsing, reachable from any inbound
-		     request header), fixed in 1.67.0. The API is the stable 1.x line, so
-		     the jump stays compatible with the micrometer tracing bridge.
-		     DROP this property as soon as the parent manages 1.67.0 or later. -->
-		<opentelemetry.version>1.67.0</opentelemetry.version>
-		<!-- RabbitMQ Java client (microservices, via spring-boot-starter-amqp): Boot
-		     4.1.2 manages 5.30.0, affected by CVE-2026-69219, -69220, -63337, -75516
-		     (high) and six moderate/low advisories published 2026-08..10; the last
-		     of them (CVE-2026-106121) is fixed after 5.36.0, and 5.37.0 is the first
-		     release past it. Same 5.x line spring-amqp is built against.
-		     DROP this property as soon as the parent manages 5.37.0 or later. -->
-		<rabbit-amqp-client.version>5.37.0</rabbit-amqp-client.version>
-		<!-- Derby: Boot 4.1.2 manages 10.16.1.1, affected by CVE-2022-46337
+		     Boot 4.2 made the former mongodb (5.11.1 pinned, 5.13.0 managed),
+		     hazelcast (5.7.0, now managed), opentelemetry (1.67.0, now managed) and
+		     rabbit-amqp-client (5.37.0: Boot 4.2 manages it as rabbitmq-client.version,
+		     so the old property no longer pinned anything) pins obsolete; all are gone.
+		     Derby: Boot 4.2.0 still manages 10.16.1.1, affected by CVE-2022-46337
 		     (critical, LDAP injection in the authenticator). The 10.16.1.2 fix was
 		     never published to Maven Central; 10.17.1.0 carries it, needs Java 21
 		     (the build already targets it) and is still Derby's latest release. Kept
 		     here with the other pins so every edition built on this parent gets it.
 		     DROP once the parent manages 10.17.1.0 or later. -->
 		<derby.version>10.17.1.0</derby.version>
-		<maven-source-plugin.version>3.3.0</maven-source-plugin.version>
-		<maven-javadoc-plugin.version>3.6.0</maven-javadoc-plugin.version>
+		<!-- Jackson, both lines on the latest release. Boot 4.2.0 manages 2.21.8 and
+		     3.1.8, already past CVE-2026-110879 (critical, polymorphic type-ID
+		     validation bypass); these pins take the newest 2.x and 3.x on top of that.
+		     DROP each one as soon as the parent manages that version or later, or it
+		     starts pinning Jackson DOWN. -->
+		<jackson-2-bom.version>2.23.0</jackson-2-bom.version>
+		<jackson-bom.version>3.3.0</jackson-bom.version>
 		<version.swagger.codegen>2.4.44</version.swagger.codegen>
 		<!-- Bouncy Castle expects its bc* artifacts to move as a matched set; see the
-		     dependencyManagement entries below. bcprov ships an extra patch release
-		     (1.85.2) that the other artifacts don't, so the provider carries its own
-		     property — that pairing is the combination BC itself publishes. -->
-		<bouncycastle.version>1.85</bouncycastle.version>
-		<bouncycastle.prov.version>1.85.2</bouncycastle.prov.version>
+		     dependencyManagement entries below. bcprov sometimes ships an extra patch
+		     release (1.85.2 did) that the other artifacts don't, so the provider keeps
+		     its own property; on 1.87 the whole set is on one version. Keep it at or
+		     above the set Spring Cloud manages (1.86 in 2026.0.0): these entries win
+		     over the Cloud BOM, so a lower value pins the microservices DOWN. -->
+		<bouncycastle.version>1.87</bouncycastle.version>
+		<bouncycastle.prov.version>1.87</bouncycastle.prov.version>
+		<okhttp.version>5.5.1</okhttp.version>
+		<tika.version>4.2.0</tika.version>
 		<maven.compiler.release></maven.compiler.release>
 	</properties>
 	<modules>
@@ -133,26 +107,6 @@
 
 	</dependencies>
 
-	<repositories>
-		<repository>
-			<id>spring-milestones</id>
-			<name>Spring Milestones</name>
-			<url>https://repo.spring.io/milestone</url>
-			<snapshots>
-				<enabled>false</enabled>
-			</snapshots>
-		</repository>
-		<repository>
-			<id>spring-snapshots</id>
-			<name>Spring Snapshots</name>
-			<url>https://repo.spring.io/snapshot</url>
-			<releases>
-				<enabled>false</enabled>
-			</releases>
-		</repository>
-
-
-	</repositories>
 	<build>
 		<pluginManagement>
 			<plugins>
@@ -184,7 +138,7 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-source-plugin</artifactId>
-					<version>${maven-source-plugin.version}</version>
+					<!-- version managed by spring-boot-starter-parent -->
 					<executions>
 						<execution>
 							<id>attach-sources</id>
@@ -200,7 +154,7 @@
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-javadoc-plugin</artifactId>
-					<version>${maven-javadoc-plugin.version}</version>
+					<!-- version managed by spring-boot-starter-parent -->
 					<executions>
 						<execution>
 							<id>attach-javadocs</id>
@@ -249,75 +203,144 @@
 	</distributionManagement>
 	<dependencyManagement>
 		<dependencies>
+			<!-- The MCP Java SDK version Spring AI's MCP modules are built against: Spring
+			     AI 2.1.0 compiles spring-ai-mcp against mcp 2.2.0 (the SDK that
+			     speaks the 2026-07-28 "modern" protocol), while this BOM used to import
+			     2.0.0 and so pinned the SDK DOWN under those jars - a compile-clean
+			     NoSuchMethodError waiting for the first MCP call. Keep it on the version
+			     the spring-ai-mcp pom of ${spring.ai.version} declares, and move it with
+			     every spring.ai.version bump: nothing else manages the SDK here (this
+			     pom imports no Spring AI BOM, and spring-ai-bom 2.1.0 does not manage
+			     io.modelcontextprotocol.sdk either). -->
 			<dependency>
 				<groupId>io.modelcontextprotocol.sdk</groupId>
 				<artifactId>mcp-bom</artifactId>
-				<version>2.0.0</version>
+				<version>2.2.0</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
-			<!-- org.json:json arrives transitively (Spring Boot does not manage it and no
-			     module declares it) at 20231013, affected by CVE-2026-59171
-			     (GHSA-ghc9-756g-vrcv: JSONTokener unbounded numeric-string
-			     resource-exhaustion DoS, moderate). 20260719 is the fix.
-			     DROP once a managed dependency brings 20260719 or later. -->
+			<!-- One OkHttp, 5.x. Everything that ships OkHttp asks for 4.12.0 (Spring AI's
+			     OpenAI and Anthropic modules, google-genai, Microsoft Graph and kiota, the
+			     OpenSandbox SDK, the vault clients, the Kubernetes client) while the
+			     OpenTelemetry okhttp sender brings okhttp-jvm 5.x: unmanaged, both carried
+			     the same okhttp3 classes on one classpath and the first jar listed won.
+			     Each of those consumers links against 5.5.1 with no missing member (checked
+			     on their bytecode). For Maven, OkHttp 5's `okhttp` artifact is an empty jar
+			     (Gradle follows its module metadata to okhttp-jvm, Maven does not), so a
+			     module whose own code uses okhttp3 declares okhttp-jvm, as
+			     gebo.architecture.llms.abstraction.layer and gebo.sharepoint.handler do.
+			     Boot 4.2 does not manage OkHttp, and Spring Cloud 2026.0.0 does, at 4.12.1
+			     (spring-cloud-commons-dependencies imports okhttp-bom 4.12.1): an imported
+			     okhttp-bom would lose to it in every module that imports Spring Cloud itself
+			     (the microservices and containers.gebo.ai.pro), so the three artifacts that
+			     ship are managed here by name, which beats any imported BOM. Okio follows
+			     OkHttp (3.18.1 for 5.5.1): the okio pin that kept okhttp 4.12's okio 3.6.0
+			     off the classpath is gone with it. -->
 			<dependency>
-				<groupId>org.json</groupId>
-				<artifactId>json</artifactId>
-				<version>20260719</version>
+				<groupId>com.squareup.okhttp3</groupId>
+				<artifactId>okhttp</artifactId>
+				<version>${okhttp.version}</version>
 			</dependency>
-			<!-- Tika arrives transitively through io.github.twwch:markdown2office, which
-			     asks for 3.2.2 while dragging tika-langdetect-optimaize 3.2.3 — the family
-			     was already resolving out of sync. 3.2.x is affected by CVE-2026-66755
-			     (tika-core and tika-langdetect-optimaize); 3.3.2 is the fix and stays on
-			     the same major. Importing the BOM keeps every tika-* artifact on one
-			     version instead of pinning them one by one, and it also lifts junrar:
-			     tika-parent 3.3.2 sets junrar.version=7.6.0, above the 7.5.10 that fixes
-			     CVE-2026-41245 (for the later CVE-2026-86071 see the junrar pin below). -->
+			<dependency>
+				<groupId>com.squareup.okhttp3</groupId>
+				<artifactId>okhttp-jvm</artifactId>
+				<version>${okhttp.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.squareup.okhttp3</groupId>
+				<artifactId>logging-interceptor</artifactId>
+				<version>${okhttp.version}</version>
+			</dependency>
+			<!-- Tika 4.2.0. Spring AI 2.1's spring-ai-tika-document-reader (the ingestion
+			     fallback reader) is built on Tika 4 and brings 4.x modules (the encoding
+			     detectors, tika-ml-*), while io.github.twwch:markdown2office and
+			     tika-langdetect-optimaize asked for 3.x: on 3.3.2 the classpath mixed the
+			     two majors. 4.2.0 also brings junrar 8.1.2, past the 7.6.1 that fixes
+			     CVE-2026-86071 (the junrar pin is gone).
+			     Managed by name, NOT through tika-bom: from 4.x tika-bom has tika-parent
+			     as its parent, and importing it imports tika-parent's dependencyManagement
+			     too, which moved some 250 third-party versions of the platform (Jackson 2,
+			     jna...) and fixed 770 more. The entry points are enough: the parser modules
+			     come from tika-parsers-standard-package, which names them at its own
+			     version. In 4.x tika-parsers-standard-package is pom-packaged (Spring AI
+			     declares it so); markdown2office, which asks for it as a jar, excludes it in
+			     gebo.architecture.chat.abstraction.layer. -->
 			<dependency>
 				<groupId>org.apache.tika</groupId>
-				<artifactId>tika-bom</artifactId>
-				<version>3.3.2</version>
+				<artifactId>tika-core</artifactId>
+				<version>${tika.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.tika</groupId>
+				<artifactId>tika-parsers-standard-package</artifactId>
+				<version>${tika.version}</version>
 				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-			<!-- junrar 7.6.0, the version tika 3.3.2 brings, is affected by CVE-2026-86071
-			     (LocalFolderExtractor mkdir escape, low); 7.6.1 is the fix, and no tika 3.3.x
-			     newer than 3.3.2 exists to bring it (the next line is 4.0.0). A version
-			     declared here wins over the imported tika-bom. DROP this once tika-bom
-			     manages 7.6.1 or later. -->
-			<dependency>
-				<groupId>com.github.junrar</groupId>
-				<artifactId>junrar</artifactId>
-				<version>7.6.1</version>
-			</dependency>
-			<!-- opentelemetry-semconv is pulled transitively at 1.41.1, which is inside the
-			     range of CVE-2026-39883 (>=1.15.0,<1.43.0). Spring Boot manages the
-			     OpenTelemetry BOM but not this artifact, which versions on its own line.
-			     1.43.0 is the fix; the artifact carries generated attribute constants, so
-			     moving it does not change behaviour. -->
-			<dependency>
-				<groupId>io.opentelemetry.semconv</groupId>
-				<artifactId>opentelemetry-semconv</artifactId>
-				<version>1.43.0</version>
-			</dependency>
-			<!-- gebo.architecture.llms.abstraction.layer pins okhttp:4.12.0, which pulls
-			     okio-jvm:3.6.0; the OpenTelemetry okhttp sender (auto-configured on every
-			     microservice via tracing) pulls okhttp-jvm:5.3.2, which requires
-			     okio-jvm:3.16.4. Without this override, Maven's nearest-wins mediation
-			     keeps the older 3.6.0 on the runtime classpath alongside okhttp-jvm 5.3.2,
-			     which is missing the Socket-based Okio.socket(Socket) overload that
-			     version calls, failing with NoSuchMethodError at embedding-model/vector
-			     store initialization. 3.16.4 satisfies both okhttp consumers. -->
-			<dependency>
-				<groupId>com.squareup.okio</groupId>
-				<artifactId>okio</artifactId>
-				<version>3.16.4</version>
 			</dependency>
 			<dependency>
-				<groupId>com.squareup.okio</groupId>
-				<artifactId>okio-jvm</artifactId>
-				<version>3.16.4</version>
+				<groupId>org.apache.tika</groupId>
+				<artifactId>tika-langdetect-optimaize</artifactId>
+				<version>${tika.version}</version>
+			</dependency>
+			<!-- The whole POI family on ${apache-poi.version}. Tika's microsoft module
+			     brings poi-ooxml-full at its own poi.version (5.5.1 in tika 4.2.0)
+			     next to the poi-ooxml-lite of our poi-ooxml: unmanaged, the two
+			     majors would meet on one classpath. Declared here, they win over the
+			     Tika modules. -->
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi</artifactId>
+				<version>${apache-poi.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi-ooxml</artifactId>
+				<version>${apache-poi.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi-ooxml-lite</artifactId>
+				<version>${apache-poi.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi-ooxml-full</artifactId>
+				<version>${apache-poi.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.poi</groupId>
+				<artifactId>poi-scratchpad</artifactId>
+				<version>${apache-poi.version}</version>
+			</dependency>
+			<!-- OpenDocument, which POI does not read nor write: one version and one set
+			     of exclusions for whoever uses it (ingestion, the spreadsheet library).
+			     The logging bridges would fight Spring Boot's; commons-validator and
+			     commons-beanutils are taken at the versions the app declares. -->
+			<dependency>
+				<groupId>org.odftoolkit</groupId>
+				<artifactId>odfdom-java</artifactId>
+				<version>${odfdom.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>org.slf4j</groupId>
+						<artifactId>slf4j-api</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>org.slf4j</groupId>
+						<artifactId>jcl-over-slf4j</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>org.slf4j</groupId>
+						<artifactId>slf4j-simple</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>commons-validator</groupId>
+						<artifactId>commons-validator</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>commons-beanutils</groupId>
+						<artifactId>commons-beanutils</artifactId>
+					</exclusion>
+				</exclusions>
 			</dependency>
 			<!-- gebo.architecture.crypting, gebo.secrets.services and gebo.secrets.impl
 			     each hardcoded their own bcprov/bcpkix version (1.84 vs 1.78.1), so
@@ -355,7 +378,7 @@
 			     gebo.architecture.search.abstraction.layer and gebo.llms.standard.functions,
 			     1.20.1 in gebo.system.ingestion - so nearest-wins mediation put the oldest,
 			     1.18.1, on the assembled app's runtime classpath. Those direct declarations
-			     also override the tika-bom imported above, which manages 1.22.2, so the
+			     also overrode the 1.22.2 Tika asked for, so the
 			     module pins were actively holding jsoup down. 1.18.1 is affected by
 			     CVE-2026-71497 (Cleaner may emit active markup for custom Safelists that
 			     permit raw-text elements); 1.23.1 is the fix and 1.23.2 is current. Managing
@@ -364,6 +387,37 @@
 				<groupId>org.jsoup</groupId>
 				<artifactId>jsoup</artifactId>
 				<version>1.23.2</version>
+			</dependency>
+			<!-- One swagger annotations API. springdoc 3.2.1 (built on Boot 4.2) moves to
+			     swagger-core 3.0.0, whose artifacts are Jakarta under their plain names
+			     (swagger-annotations, swagger-core, swagger-models: there is no 3.x
+			     -jakarta artifact); Spring AI 2.1's spring-ai-model still brings
+			     swagger-annotations-jakarta 2.2.38, and the generated REST clients
+			     swagger-annotations 2.2.42. Both jars carry the same
+			     io.swagger.v3.oas.annotations classes, and the copy loaded first wins:
+			     2.2.38 lacks SecurityRequirementEntry, the kind of skew that ended in
+			     NoSuchMethodError before (see gebo.llms.openai). 2.2.56, the last of
+			     the -jakarta line, has the same classes and members as 3.0.0 (checked
+			     with javap): with both managed here either copy serves. -->
+			<dependency>
+				<groupId>io.swagger.core.v3</groupId>
+				<artifactId>swagger-annotations</artifactId>
+				<version>${swagger.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.swagger.core.v3</groupId>
+				<artifactId>swagger-core</artifactId>
+				<version>${swagger.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.swagger.core.v3</groupId>
+				<artifactId>swagger-models</artifactId>
+				<version>${swagger.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>io.swagger.core.v3</groupId>
+				<artifactId>swagger-annotations-jakarta</artifactId>
+				<version>2.2.56</version>
 			</dependency>
 			<!-- Guava reaches the apps from six directions at six versions: 18.0 through
 			     tika-langdetect-optimaize's language-detector 0.6 (in every module that
@@ -384,13 +438,22 @@
 			     gebo.system.ingestion hardcoded 2.18.0 and 2.19.0, and nearest-wins
 			     mediation left 2.11.0 in the build-system handler (via maven-invoker
 			     3.3.0) and 2.13.0 behind milton 4.0.x, both affected by CVE-2024-47554
-			     (high, XmlStreamReader DoS, fixed 2.14.0).
-			     2.20.0 is the highest the build already ran on (testcontainers 2.x asks
-			     for it); the module versions are gone, so every consumer moves with it. -->
+			     (high, XmlStreamReader DoS, fixed 2.14.0). The module versions are gone,
+			     so every consumer moves with this one. Keep it at the highest a consumer
+			     asks for (2.22.0, current release): below, it pins commons-io DOWN. -->
 			<dependency>
 				<groupId>commons-io</groupId>
 				<artifactId>commons-io</artifactId>
-				<version>2.20.0</version>
+				<version>2.22.0</version>
+			</dependency>
+			<!-- org.json: Tika 3.3.2 brings 20251224 and milton-server-ce 4.2.0 (the
+			     WebDAV handler) 20240303, both affected by CVE-2026-59171 (moderate,
+			     JSONTokener unbounded numeric string DoS, fixed 20260719). 20260814 is
+			     the current release. DROP once every consumer brings 20260719 or later. -->
+			<dependency>
+				<groupId>org.json</groupId>
+				<artifactId>json</artifactId>
+				<version>20260814</version>
 			</dependency>
 			<!-- commons-compress: testcontainers 1.20.4, still used by some test
 			     scopes, drags 1.24.0, affected by CVE-2024-25710 and CVE-2024-26308

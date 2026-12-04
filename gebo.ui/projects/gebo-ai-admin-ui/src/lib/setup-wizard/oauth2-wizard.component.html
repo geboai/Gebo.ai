@@ -20,6 +20,8 @@
                 <th id="IdHeader" gebo-ai-text>Id</th>
                 <th id="ProviderNameHeader" gebo-ai-text>Provider name</th>
                 <th id="DescriptionHeader" gebo-ai-text>Description</th>
+                <th id="UserMatchingHeader" gebo-ai-text>Users matched by</th>
+                <th id="UserCountHeader" gebo-ai-text>Users</th>
                 <th></th>
             </tr>
         </ng-template>
@@ -28,6 +30,19 @@
                 <td>{{ item.registrationId }}</td>
                 <td>{{ item.providerName }}</td>
                 <td>{{ item.description }}</td>
+                @if (loginConfigurations[item.registrationId]; as login) {
+                    <td>
+                        @if (login.userMatching === 'LOGIN_NAME') {
+                            <span id="LoginNameMatching" gebo-ai-text>Login name</span>
+                        } @else {
+                            <span id="EmailMatching" gebo-ai-text>E-mail</span>
+                        }
+                    </td>
+                    <td>{{ login.userCount }}</td>
+                } @else {
+                    <td></td>
+                    <td></td>
+                }
                 <td>
                     <p-button id="ModifyBtn" gebo-ai-label [outlined]="true" label="Modify"
                         (onClick)="editOauth2(item)" icon="pi pi-pen-to-square"></p-button>

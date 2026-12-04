@@ -24,7 +24,7 @@ image:
 imagePullSecrets: []          # e.g. [{ name: regcred }]
 
 # Security context of every Gebo pod (eureka, gateway, backends). The images
-# (built on geboai/platform:3.0) run as the non-root uid/gid 10001 and have no
+# (built on geboai/platform:3.1) run as the non-root uid/gid 10001 and have no
 # shell; fsGroup makes the mounted home/work volumes writable by that uid.
 # Platforms that assign their own uid (OpenShift's restricted SCC) want
 # podSecurityContext: {} instead. The infra pods keep their images' own users.
@@ -42,7 +42,7 @@ containerSecurityContext:
 
 # Applied to every backend (mirrors the compose x-microservice env).
 common:
-  javaToolOptions: "-Xms256m -Xmx1g"
+  javaToolOptions: "-Xms256m -Xmx1g --add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED"
   managementExposure: "health,prometheus,metrics"
   # OTLP traces endpoint; empty disables trace export.
   otlpTracingEndpoint: ""
@@ -74,6 +74,13 @@ eureka:
 # --- API gateway (the edge) -----------------------------------------------
 gateway:
   port: 13000
+  # The proxies in front of the gateway believed about the caller's address, a Java
+  # regex over theirs (GEBO_GATEWAY_TRUSTED_PROXIES). "(?!)" matches none: the
+  # gateway drops any X-Forwarded-* a client sends and writes the address it is
+  # called from, which the services record as a session's address. Behind an
+  # Ingress, set it to the ingress controller's pod address range (e.g.
+  # "10\\.42\\.\\d+\\.\\d+"), so the caller's own address goes through.
+  trustedProxies: "(?!)"
   service:
     type: ClusterIP           # LoadBalancer/NodePort to expose without an Ingress
   ingress:
@@ -115,6 +122,10 @@ backends:
   mcpclient:    { port: 13014, enabled: true }
   integration:  { port: 13015, enabled: true }
   webdav:       { port: 13020, enabled: true }
+  redmine:      { port: 13021, enabled: true }
+  glpi:         { port: 13022, enabled: true }
+  openproject:  { port: 13023, enabled: true }
+  zammad:       { port: 13024, enabled: true }
 
 # --- Stateful dependencies -------------------------------------------------
 # enabled:true  -> deployed in-cluster (StatefulSet + PVC + Service).

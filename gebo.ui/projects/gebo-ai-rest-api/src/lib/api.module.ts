@@ -28,6 +28,7 @@ import { ConfluenceSystemsControllerService } from './api/confluenceSystemsContr
 import { ContentMetaInfosControllerService } from './api/contentMetaInfosController.service';
 import { ContentsResetControllerService } from './api/contentsResetController.service';
 import { DataFlowMetaInfoControllerService } from './api/dataFlowMetaInfoController.service';
+import { DecisionModelsControllerService } from './api/decisionModelsController.service';
 import { DeepseekChatModelsConfigurationControllerService } from './api/deepseekChatModelsConfigurationController.service';
 import { DocumentContentStreamerControllerService } from './api/documentContentStreamerController.service';
 import { EmbeddingModelsControllersService } from './api/embeddingModelsControllers.service';
@@ -74,6 +75,7 @@ import { GeboUserChatsControllerService } from './api/geboUserChatsController.se
 import { GeboUserKnowledgeBaseSemanticSearchControllerService } from './api/geboUserKnowledgeBaseSemanticSearchController.service';
 import { GeneratedAdminApiKeyControllerService } from './api/generatedAdminApiKeyController.service';
 import { GeneratedUserApiKeyControllerService } from './api/generatedUserApiKeyController.service';
+import { GenericOpenAiDecisionModelsConfigurationControllerService } from './api/genericOpenAiDecisionModelsConfigurationController.service';
 import { GenericOpenAiRankerModelsConfigurationControllerService } from './api/genericOpenAiRankerModelsConfigurationController.service';
 import { GenericOpenAiapiChatModelsConfigurationControllerService } from './api/genericOpenAiapiChatModelsConfigurationController.service';
 import { GenericOpenAiapiEmbeddingModelsConfigurationControllerService } from './api/genericOpenAiapiEmbeddingModelsConfigurationController.service';
@@ -82,6 +84,9 @@ import { GenericOpenAiapiTextToSpeechModelsConfigurationControllerService } from
 import { GenericOpenAiapiTranscriptModelsConfigurationControllerService } from './api/genericOpenAiapiTranscriptModelsConfigurationController.service';
 import { GenericalPublisherControllerService } from './api/genericalPublisherController.service';
 import { GitSystemsControllerService } from './api/gitSystemsController.service';
+import { GlpiBrowsingControllerService } from './api/glpiBrowsingController.service';
+import { GlpiSearchServiceControllerService } from './api/glpiSearchServiceController.service';
+import { GlpiSystemsControllerService } from './api/glpiSystemsController.service';
 import { GoogleDriveBrowsingControllerService } from './api/googleDriveBrowsingController.service';
 import { GoogleDriveSearchServiceControllerService } from './api/googleDriveSearchServiceController.service';
 import { GoogleDriveSystemsControllerService } from './api/googleDriveSystemsController.service';
@@ -95,6 +100,13 @@ import { ImageModelsControllerService } from './api/imageModelsController.servic
 import { IngestionFileTypesLibraryControllerService } from './api/ingestionFileTypesLibraryController.service';
 import { IntegrationInputControllerService } from './api/integrationInputController.service';
 import { IntegrationSystemsControllerService } from './api/integrationSystemsController.service';
+import { JinferChatModelsConfigurationControllerService } from './api/jinferChatModelsConfigurationController.service';
+import { JinferDecisionModelsConfigurationControllerService } from './api/jinferDecisionModelsConfigurationController.service';
+import { JinferEmbeddingModelsConfigurationControllerService } from './api/jinferEmbeddingModelsConfigurationController.service';
+import { JinferModelsHubControllerService } from './api/jinferModelsHubController.service';
+import { JinferRankerModelsConfigurationControllerService } from './api/jinferRankerModelsConfigurationController.service';
+import { JinferTextToSpeechModelsConfigurationControllerService } from './api/jinferTextToSpeechModelsConfigurationController.service';
+import { JinferTranscriptModelsConfigurationControllerService } from './api/jinferTranscriptModelsConfigurationController.service';
 import { JiraBrowsingControllerService } from './api/jiraBrowsingController.service';
 import { JiraSearchServiceControllerService } from './api/jiraSearchServiceController.service';
 import { JiraSystemsControllerService } from './api/jiraSystemsController.service';
@@ -114,17 +126,25 @@ import { NetworkOfAgentsConditionEventsControllerService } from './api/networkOf
 import { OAuth2AdminControllerService } from './api/oAuth2AdminController.service';
 import { Oauth2ModuleStatusControllerService } from './api/oauth2ModuleStatusController.service';
 import { OllamaChatModelsConfigurationControllerService } from './api/ollamaChatModelsConfigurationController.service';
+import { OllamaDecisionModelsConfigurationControllerService } from './api/ollamaDecisionModelsConfigurationController.service';
 import { OllamaEmbeddingModelsConfigurationControllerService } from './api/ollamaEmbeddingModelsConfigurationController.service';
 import { OnnxTransformersEmbeddingModelsConfigurationControllerService } from './api/onnxTransformersEmbeddingModelsConfigurationController.service';
 import { OpenAiChatModelsConfigurationControllerService } from './api/openAiChatModelsConfigurationController.service';
+import { OpenAiDecisionModelsConfigurationControllerService } from './api/openAiDecisionModelsConfigurationController.service';
 import { OpenAiEmbeddingModelsConfigurationControllerService } from './api/openAiEmbeddingModelsConfigurationController.service';
 import { OpenAiImageModelsConfigurationControllerService } from './api/openAiImageModelsConfigurationController.service';
 import { OpenAiTextToSpeechModelsConfigurationControllerService } from './api/openAiTextToSpeechModelsConfigurationController.service';
 import { OpenAiTranscriptModelsConfigurationControllerService } from './api/openAiTranscriptModelsConfigurationController.service';
+import { OpenProjectBrowsingControllerService } from './api/openProjectBrowsingController.service';
+import { OpenProjectSearchServiceControllerService } from './api/openProjectSearchServiceController.service';
+import { OpenProjectSystemsControllerService } from './api/openProjectSystemsController.service';
 import { ProjectsControllerService } from './api/projectsController.service';
 import { PromptTemplatesControllerService } from './api/promptTemplatesController.service';
 import { ProviderDealsControllerService } from './api/providerDealsController.service';
 import { RankerModelsControllerService } from './api/rankerModelsController.service';
+import { RedmineBrowsingControllerService } from './api/redmineBrowsingController.service';
+import { RedmineSearchServiceControllerService } from './api/redmineSearchServiceController.service';
+import { RedmineSystemsControllerService } from './api/redmineSystemsController.service';
 import { ReindexingFrequencyOptionsControllerService } from './api/reindexingFrequencyOptionsController.service';
 import { SearxngSearchConfigurationControllerService } from './api/searxngSearchConfigurationController.service';
 import { SecretsControllerService } from './api/secretsController.service';
@@ -154,6 +174,9 @@ import { WaitingConditionsControllerService } from './api/waitingConditionsContr
 import { WebdavBrowsingControllerService } from './api/webdavBrowsingController.service';
 import { WebdavSystemsControllerService } from './api/webdavSystemsController.service';
 import { WorkflowStatsAdminLevelControllerService } from './api/workflowStatsAdminLevelController.service';
+import { ZammadBrowsingControllerService } from './api/zammadBrowsingController.service';
+import { ZammadSearchServiceControllerService } from './api/zammadSearchServiceController.service';
+import { ZammadSystemsControllerService } from './api/zammadSystemsController.service';
 
 @NgModule({
   imports:      [],
@@ -185,6 +208,7 @@ import { WorkflowStatsAdminLevelControllerService } from './api/workflowStatsAdm
     ContentMetaInfosControllerService,
     ContentsResetControllerService,
     DataFlowMetaInfoControllerService,
+    DecisionModelsControllerService,
     DeepseekChatModelsConfigurationControllerService,
     DocumentContentStreamerControllerService,
     EmbeddingModelsControllersService,
@@ -231,6 +255,7 @@ import { WorkflowStatsAdminLevelControllerService } from './api/workflowStatsAdm
     GeboUserKnowledgeBaseSemanticSearchControllerService,
     GeneratedAdminApiKeyControllerService,
     GeneratedUserApiKeyControllerService,
+    GenericOpenAiDecisionModelsConfigurationControllerService,
     GenericOpenAiRankerModelsConfigurationControllerService,
     GenericOpenAiapiChatModelsConfigurationControllerService,
     GenericOpenAiapiEmbeddingModelsConfigurationControllerService,
@@ -239,6 +264,9 @@ import { WorkflowStatsAdminLevelControllerService } from './api/workflowStatsAdm
     GenericOpenAiapiTranscriptModelsConfigurationControllerService,
     GenericalPublisherControllerService,
     GitSystemsControllerService,
+    GlpiBrowsingControllerService,
+    GlpiSearchServiceControllerService,
+    GlpiSystemsControllerService,
     GoogleDriveBrowsingControllerService,
     GoogleDriveSearchServiceControllerService,
     GoogleDriveSystemsControllerService,
@@ -252,6 +280,13 @@ import { WorkflowStatsAdminLevelControllerService } from './api/workflowStatsAdm
     IngestionFileTypesLibraryControllerService,
     IntegrationInputControllerService,
     IntegrationSystemsControllerService,
+    JinferChatModelsConfigurationControllerService,
+    JinferDecisionModelsConfigurationControllerService,
+    JinferEmbeddingModelsConfigurationControllerService,
+    JinferModelsHubControllerService,
+    JinferRankerModelsConfigurationControllerService,
+    JinferTextToSpeechModelsConfigurationControllerService,
+    JinferTranscriptModelsConfigurationControllerService,
     JiraBrowsingControllerService,
     JiraSearchServiceControllerService,
     JiraSystemsControllerService,
@@ -271,17 +306,25 @@ import { WorkflowStatsAdminLevelControllerService } from './api/workflowStatsAdm
     OAuth2AdminControllerService,
     Oauth2ModuleStatusControllerService,
     OllamaChatModelsConfigurationControllerService,
+    OllamaDecisionModelsConfigurationControllerService,
     OllamaEmbeddingModelsConfigurationControllerService,
     OnnxTransformersEmbeddingModelsConfigurationControllerService,
     OpenAiChatModelsConfigurationControllerService,
+    OpenAiDecisionModelsConfigurationControllerService,
     OpenAiEmbeddingModelsConfigurationControllerService,
     OpenAiImageModelsConfigurationControllerService,
     OpenAiTextToSpeechModelsConfigurationControllerService,
     OpenAiTranscriptModelsConfigurationControllerService,
+    OpenProjectBrowsingControllerService,
+    OpenProjectSearchServiceControllerService,
+    OpenProjectSystemsControllerService,
     ProjectsControllerService,
     PromptTemplatesControllerService,
     ProviderDealsControllerService,
     RankerModelsControllerService,
+    RedmineBrowsingControllerService,
+    RedmineSearchServiceControllerService,
+    RedmineSystemsControllerService,
     ReindexingFrequencyOptionsControllerService,
     SearxngSearchConfigurationControllerService,
     SecretsControllerService,
@@ -310,7 +353,10 @@ import { WorkflowStatsAdminLevelControllerService } from './api/workflowStatsAdm
     WaitingConditionsControllerService,
     WebdavBrowsingControllerService,
     WebdavSystemsControllerService,
-    WorkflowStatsAdminLevelControllerService ]
+    WorkflowStatsAdminLevelControllerService,
+    ZammadBrowsingControllerService,
+    ZammadSearchServiceControllerService,
+    ZammadSystemsControllerService ]
 })
 export class ApiModule {
     public static forRoot(configurationFactory: () => Configuration): ModuleWithProviders<ApiModule> {

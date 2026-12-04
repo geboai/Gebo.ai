@@ -25,7 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:17:58.760686001+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-01T15:15:13.324267251+01:00[Europe/Rome]")
 
 public class A2AClientConfigControllerApi {
     private ApiClient apiClient;
@@ -225,6 +225,52 @@ public class A2AClientConfigControllerApi {
 
         ParameterizedTypeReference<PageA2ARemoteAgentConfig> returnType = new ParameterizedTypeReference<PageA2ARemoteAgentConfig>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
+    }
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param body  (required)
+     * @return OperationStatusA2ARemoteAgentConfig
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public OperationStatusA2ARemoteAgentConfig refreshAgentCardA2AClientConfig(A2ARemoteAgentConfig body) throws RestClientException {
+        return refreshAgentCardA2AClientConfigWithHttpInfo(body).getBody();
+    }
+
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param body  (required)
+     * @return ResponseEntity&lt;OperationStatusA2ARemoteAgentConfig&gt;
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ResponseEntity<OperationStatusA2ARemoteAgentConfig> refreshAgentCardA2AClientConfigWithHttpInfo(A2ARemoteAgentConfig body) throws RestClientException {
+        Object postBody = body;
+        // verify the required parameter 'body' is set
+        if (body == null) {
+            throw new HttpClientErrorException(HttpStatus.BAD_REQUEST, "Missing the required parameter 'body' when calling refreshAgentCardA2AClientConfig");
+        }
+        String localVarPath = UriComponentsBuilder.fromPath("/api/admin/A2AClientConfigController/refreshAgentCard").build().toUriString();
+        
+        final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+        final HttpHeaders headerParams = new HttpHeaders();
+        final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+
+        final String[] accepts = { 
+            "application/json"
+         };
+        final List<MediaType> accept = apiClient.selectHeaderAccept(accepts);
+        final String[] contentTypes = { 
+            "application/json"
+         };
+        final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
+
+        String[] authNames = new String[] {  };
+
+        ParameterizedTypeReference<OperationStatusA2ARemoteAgentConfig> returnType = new ParameterizedTypeReference<OperationStatusA2ARemoteAgentConfig>() {};
+        return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
      * 

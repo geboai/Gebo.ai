@@ -43,6 +43,7 @@ import ai.gebo.llms.abstraction.layer.services.IGConfigurableEmbeddingModel;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableRankerModel;
 import ai.gebo.llms.abstraction.layer.services.IGEmbeddingModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.services.IGRankerModelRuntimeConfigurationDao;
+import ai.gebo.llms.abstraction.layer.services.IGDecisionModelRuntimeConfigurationDao;
 import ai.gebo.llms.chat.abstraction.layer.model.GChatProfileConfiguration;
 import ai.gebo.llms.chat.abstraction.layer.repository.ChatProfilesRepository;
 import ai.gebo.llms.chat.abstraction.layer.services.IGChatProfileChatModel;
@@ -111,6 +112,7 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 	private final ObjectProvider<IGChatModelRuntimeConfigurationDao> chatModelsDaoProvider;
 	private final ObjectProvider<IGEmbeddingModelRuntimeConfigurationDao> embeddingModelsDaoProvider;
 	private final ObjectProvider<IGRankerModelRuntimeConfigurationDao> rankerModelsDaoProvider;
+	private final ObjectProvider<IGDecisionModelRuntimeConfigurationDao> decisionModelsDaoProvider;
 	private final ObjectProvider<ISearchServiceRepositoryPattern> searchServicesProvider;
 	private final ObjectProvider<IGFullTextSearchDocumentsCachedDao> fullTextSearchProvider;
 	private final ObjectProvider<IKnowledgeGraphSearchService> knowledgeGraphSearchProvider;
@@ -121,6 +123,7 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 			@Autowired ObjectProvider<IGChatModelRuntimeConfigurationDao> chatModelsDaoProvider,
 			@Autowired ObjectProvider<IGEmbeddingModelRuntimeConfigurationDao> embeddingModelsDaoProvider,
 			@Autowired ObjectProvider<IGRankerModelRuntimeConfigurationDao> rankerModelsDaoProvider,
+			@Autowired ObjectProvider<IGDecisionModelRuntimeConfigurationDao> decisionModelsDaoProvider,
 			@Autowired ObjectProvider<ISearchServiceRepositoryPattern> searchServicesProvider,
 			@Autowired ObjectProvider<IGFullTextSearchDocumentsCachedDao> fullTextSearchProvider,
 			@Autowired ObjectProvider<IKnowledgeGraphSearchService> knowledgeGraphSearchProvider) {
@@ -129,6 +132,7 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 		this.chatModelsDaoProvider = chatModelsDaoProvider;
 		this.embeddingModelsDaoProvider = embeddingModelsDaoProvider;
 		this.rankerModelsDaoProvider = rankerModelsDaoProvider;
+		this.decisionModelsDaoProvider = decisionModelsDaoProvider;
 		this.searchServicesProvider = searchServicesProvider;
 		this.fullTextSearchProvider = fullTextSearchProvider;
 		this.knowledgeGraphSearchProvider = knowledgeGraphSearchProvider;
@@ -202,6 +206,12 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 		if (rankerModel != null) {
 			addUnique(flow, rankerModel);
 		}
+		// The decision model, when configured, judges the relevance of the ranked chunks
+		// (query and fragments) in place of the service model; shared across profiles.
+		DataEndpoint decisionModel = describeDecisionModel();
+		if (decisionModel != null) {
+			addUnique(flow, decisionModel);
+		}
 
 		// the responder models of the profiles: deep search writes its answer with the
 		// chat's own model, which is one of them
@@ -229,13 +239,22 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 			flow.getDataEndpoints().add(query);
 
 			// Responder (CHAT) model - gets the query plus retrieved KB content.
-			DataEndpoint responder = describeChatModel("chat", responderModel(profile, chatProfileModelsDao),
-					"Responder chat model");
+			final IGConfigurableChatModel responderChatModel = responderModel(profile, chatProfileModelsDao);
+			DataEndpoint responder = describeChatModel("chat", responderChatModel, "Responder chat model");
 			if (responder != null) {
 				addUnique(flow, responder);
 				processed(flow, "answer", profileCode, "RAG answer generation (query + retrieved content)",
 						MetaEndpointType.CHAT_SESSION, MetaEndpointType.LLM_ENDPOINT, flow.qualifiedId(query.getId()),
 						flow.qualifiedId(responder.getId()));
+				// the conversation's files this model takes as they are (pictures, PDF files,
+				// recordings): they leave for the model's provider as content, not as text
+				final List<String> files = DataFlowEndpoints.sentFileTypes(responderChatModel);
+				if (!files.isEmpty()) {
+					processed(flow, "files", profileCode,
+							"Conversation files sent to the model as they are (" + String.join(", ", files) + ")",
+							MetaEndpointType.CHAT_SESSION, MetaEndpointType.LLM_ENDPOINT,
+							flow.qualifiedId(query.getId()), flow.qualifiedId(responder.getId()));
+				}
 			}
 			if (serviceModel != null) {
 				processed(flow, "rewrite", profileCode, "Query rewriting / tool calls", MetaEndpointType.CHAT_SESSION,
@@ -246,6 +265,11 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 				processed(flow, "rerank", profileCode, "Reranking retrieved chunks", MetaEndpointType.CHAT_SESSION,
 						MetaEndpointType.LLM_ENDPOINT, flow.qualifiedId(query.getId()),
 						flow.qualifiedId(rankerModel.getId()));
+			}
+			if (decisionModel != null) {
+				processed(flow, "relevance", profileCode, "Relevance judgement of the ranked chunks (query + chunk)",
+						MetaEndpointType.CHAT_SESSION, MetaEndpointType.LLM_ENDPOINT, flow.qualifiedId(query.getId()),
+						flow.qualifiedId(decisionModel.getId()));
 			}
 
 			// Embedding model - vectorises the query for semantic retrieval.
@@ -281,6 +305,7 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 
 		addDeepSearch(flow, legs, serviceModel, rankerModel, responders,
 				DataFlowEndpoints.embeddingModel(defaultEmbeddingModel(embeddingModelsDao)));
+		addDirectChat(flow, chatModelsDao);
 
 		return flow.getDataEndpoints().isEmpty() ? null : flow;
 	}
@@ -430,6 +455,62 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 
 	private DataEndpoint describeRankerModel() {
 		return DataFlowEndpoints.rankerModel(rankerModelsDaoProvider.getIfAvailable());
+	}
+
+	private DataEndpoint describeDecisionModel() {
+		return DataFlowEndpoints.decisionModel(
+				decisionModelsDaoProvider != null ? decisionModelsDaoProvider.getIfAvailable() : null);
+	}
+
+	/**
+	 * The chat with a model directly, without a profile: the conversation - and the
+	 * files of it the model takes as they are - goes to the model the user picked, any
+	 * of the configured ones. No knowledge base is read on this path.
+	 */
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	void addDirectChat(GDataFlowMetaInfos flow, IGChatModelRuntimeConfigurationDao chatModelsDao) {
+		if (chatModelsDao == null) {
+			return;
+		}
+		final List<IGConfigurableChatModel> models;
+		try {
+			models = chatModelsDao.getConfigurations();
+		} catch (RuntimeException unreadable) {
+			return;
+		}
+		if (models == null || models.isEmpty()) {
+			return;
+		}
+		DataEndpoint query = null;
+		for (IGConfigurableChatModel model : models) {
+			final DataEndpoint reached = describeChatModel("chat", model, "Responder chat model");
+			if (reached == null) {
+				continue;
+			}
+			if (query == null) {
+				query = new DataEndpoint();
+				query.setId("direct-chat-query");
+				query.setDescription("Chat query - directly with a model, without a profile");
+				query.setProduct("Chat");
+				query.setEndpoint("direct-chat", "any-model", null, null);
+				query.setInput(true);
+				query.setTypes(list(MetaEndpointType.CHAT_SESSION));
+				query.setPersonalData(false);
+				query.setLocality(DataEndpointLocality.LOCAL_DEPLOYMENT);
+				flow.getDataEndpoints().add(query);
+			}
+			addUnique(flow, reached);
+			processed(flow, "direct-answer", model.getCode(), "Direct chat answer generation (the conversation)",
+					MetaEndpointType.CHAT_SESSION, MetaEndpointType.LLM_ENDPOINT, flow.qualifiedId(query.getId()),
+					flow.qualifiedId(reached.getId()));
+			final List<String> files = DataFlowEndpoints.sentFileTypes(model);
+			if (!files.isEmpty()) {
+				processed(flow, "direct-files", model.getCode(),
+						"Conversation files sent to the model as they are (" + String.join(", ", files) + ")",
+						MetaEndpointType.CHAT_SESSION, MetaEndpointType.LLM_ENDPOINT, flow.qualifiedId(query.getId()),
+						flow.qualifiedId(reached.getId()));
+			}
+		}
 	}
 
 	private IGConfigurableChatModel utilityModel(IGChatModelRuntimeConfigurationDao chatModelsDao) {

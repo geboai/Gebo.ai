@@ -9,6 +9,7 @@
 
 package ai.gebo.llms.ollama.services;
 
+import ai.gebo.llms.abstraction.layer.model.GModelCarriedMediaTypes;
 import java.util.List;
 import java.util.Map;
 
@@ -21,7 +22,6 @@ import org.springframework.ai.ollama.api.OllamaApi;
 import org.springframework.ai.ollama.api.OllamaChatOptions;
 import org.springframework.ai.ollama.management.ModelManagementOptions;
 import org.springframework.ai.tool.ToolCallback;
-import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Service;
 
 import ai.gebo.architecture.ai.service.IGDocumentContentRendererProvider;
@@ -35,7 +35,6 @@ import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
 import ai.gebo.llms.abstraction.layer.services.IGLlmsServiceClientsProvider;
 import ai.gebo.llms.abstraction.layer.services.IGLlmsServiceClientsProviderFactory;
 import ai.gebo.llms.abstraction.layer.services.IGModelChoiceMetaInfoEnricherService;
-import ai.gebo.llms.abstraction.layer.services.IGReasoningExtractor;
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
 import ai.gebo.llms.abstraction.layer.services.ModelRuntimeConfigureHandler;
 import ai.gebo.llms.abstraction.layer.services.ThinkTagSkippingOutputConverter;
@@ -45,6 +44,9 @@ import ai.gebo.llms.ollama.model.GOllamaChatModelConfig;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import ai.gebo.llms.models.metainfos.IGModelsLibraryDao;
+import ai.gebo.llms.models.metainfos.ModelParameterRules;
+import ai.gebo.llms.abstraction.layer.model.GChatModelParametersSupport;
+import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig.ChatModelThinkingOption;
 import io.micrometer.observation.ObservationRegistry;
 import jakarta.el.MethodNotFoundException;
 import lombok.AllArgsConstructor;
@@ -110,6 +112,13 @@ public class OllamaChatModelConfigurationSupportService
 	 */
 	class OllamaConfigurableChatModel extends GAbstractConfigurableChatModel<GOllamaChatModelConfig, OllamaChatModel> {
 
+		@Override
+		public GModelCarriedMediaTypes getCarriedMediaTypes() {
+			return carriedMediaTypes(getConfig() != null && getConfig().getChoosedModel() != null
+					? getConfig().getChoosedModel().getCode()
+					: null);
+		}
+
 		public OllamaConfigurableChatModel(IGDocumentContentRendererProvider rendererFactory,
 				IGToolCallbackSourceRepositoryPattern toolCallbacksRepository,
 				IChatModelUsageAdvisorFactory usageAdvisorFactory, ObservationRegistry observationRegistry, IGModelsLibraryDao modelsLibrary) {
@@ -135,7 +144,6 @@ public class OllamaChatModelConfigurationSupportService
 			org.springframework.web.client.RestClient.Builder restClient = clientsProvider.getRestClientBuilder();
 			org.springframework.web.reactive.function.client.WebClient.Builder webClient = clientsProvider
 					.getWebClientBuilder();
-			RetryTemplate retryTemplate = clientsProvider.getRetryTemplate();
 			apiBuilder.restClientBuilder(restClient);
 			apiBuilder.webClientBuilder(webClient);
 			OllamaApi ollamaapi = apiBuilder.build();
@@ -160,35 +168,25 @@ public class OllamaChatModelConfigurationSupportService
 						? config.getChoosedModel().getModelDetails()
 						: null;
 				final Boolean thinks = thinkingCapability(details);
-				if (Boolean.FALSE.equals(thinks)) {
+				final String think = thinkOf(config.getThinking(), thinks, thinkingLevels(details));
+				if (think == null) {
 					if (LOGGER.isDebugEnabled()) {
-						LOGGER.debug("Chat model {} asks for thinking {} but its model does not think: no think sent",
-								config.getCode(), config.getThinking());
+						LOGGER.debug("Chat model {} asks for thinking {}: no think sent (model thinks: {})",
+								config.getCode(), config.getThinking(), thinks);
 					}
 				} else {
-					switch (config.getThinking()) {
-					case NO_THINKING:
+					switch (think) {
+					case THINK_OFF:
 						builder.disableThinking();
 						break;
-					case AUTO:
+					case "low":
+						builder.thinkLow();
 						break;
-					case LOW_THINKING:
-						if (thinkingLevels(details).contains("low"))
-							builder.thinkLow();
-						else
-							builder.enableThinking();
+					case "medium":
+						builder.thinkMedium();
 						break;
-					case MEDIUM_THINKING:
-						if (thinkingLevels(details).contains("medium"))
-							builder.thinkMedium();
-						else
-							builder.enableThinking();
-						break;
-					case HIGH_THINKING:
-						if (thinkingLevels(details).contains("high"))
-							builder.thinkHigh();
-						else
-							builder.enableThinking();
+					case "high":
+						builder.thinkHigh();
 						break;
 					default:
 						builder.enableThinking();
@@ -264,12 +262,6 @@ public class OllamaChatModelConfigurationSupportService
 			return true;
 		}
 
-		/** Ollama's thinking, as its chunks give it ({@link #REASONING}). */
-		@Override
-		protected IGReasoningExtractor reasoningExtractor() {
-			return REASONING;
-		}
-
 		@Override
 		public <T> BeanOutputConverter<T> createConverter(Class<T> type) {
 			return new ThinkTagSkippingOutputConverter<T>(type);
@@ -282,13 +274,6 @@ public class OllamaChatModelConfigurationSupportService
 					observationRegistry, modelsLibrary);
 		}
 	};
-
-	/**
-	 * Ollama's thinking (the think api): Spring AI's OllamaChatModel keeps it in the
-	 * "thinking" metadata of each chunk's message, the piece the chunk adds (the whole of
-	 * it on a blocking call's answer).
-	 */
-	static final IGReasoningExtractor REASONING = IGReasoningExtractor.metadataPieces("thinking");
 
 	/**
 	 * Returns the type of chat model this service supports
@@ -321,6 +306,61 @@ public class OllamaChatModelConfigurationSupportService
 	 * Whether the model thinks, from the capabilities its /api/show reported; null when
 	 * they are unknown.
 	 */
+	/** The think a request sends to turn the thinking off. */
+	static final String THINK_OFF = "false";
+	/** The think a request sends to turn the thinking on with no level. */
+	static final String THINK_ON = "true";
+
+	/**
+	 * The think a request sends for a thinking option: nothing to a model that does not
+	 * think, or for Automatic; false for no thinking; a level the model lists in its
+	 * thinking values as that level, otherwise the thinking just switched on. What
+	 * configureModel sends, and what the editors are told.
+	 *
+	 * @param thinks whether the model thinks, its /api/show capabilities; null when unknown
+	 * @param levels the levels the model lists
+	 */
+	static String thinkOf(ChatModelThinkingOption option, Boolean thinks, List<String> levels) {
+		if (option == null || Boolean.FALSE.equals(thinks))
+			return null;
+		switch (option) {
+		case NO_THINKING:
+			return THINK_OFF;
+		case AUTO:
+			return null;
+		case LOW_THINKING:
+			return levels.contains("low") ? "low" : THINK_ON;
+		case MEDIUM_THINKING:
+			return levels.contains("medium") ? "medium" : THINK_ON;
+		case HIGH_THINKING:
+			return levels.contains("high") ? "high" : THINK_ON;
+		default:
+			return THINK_ON;
+		}
+	}
+
+	/**
+	 * The sampling parameters as the model's parameter rules let them go; the thinking as
+	 * {@link #thinkOf} sends it, by the /api/show details the chosen model carries.
+	 */
+	@Override
+	public GChatModelParametersSupport parametersSupport(String modelCode, ModelMetaInfo metaInfos,
+			Map<String, Object> modelDetails) {
+		final String providerId = type.getProviderId();
+		final ModelParameterRules rules = modelsLibrary != null && modelCode != null
+				? modelsLibrary.findParameterRules(providerId, modelCode)
+				: null;
+		final Boolean thinks = thinkingCapability(modelDetails);
+		final List<String> levels = thinkingLevels(modelDetails);
+		return GChatModelParametersSupport.of(providerId, modelCode, rules,
+				modelsLibrary != null ? modelsLibrary.findTemperatureRange(providerId, modelCode) : null,
+				modelsLibrary != null ? modelsLibrary.findTopPRange(providerId, modelCode) : null,
+				!Boolean.FALSE.equals(thinks), option -> {
+					final String think = thinkOf(option, thinks, levels);
+					return think != null ? "think: " + think : null;
+				});
+	}
+
 	static Boolean thinkingCapability(Map<String, Object> details) {
 		if (details != null && details.get("capabilities") instanceof List<?> capabilities) {
 			return capabilities.contains("thinking");
@@ -379,5 +419,14 @@ public class OllamaChatModelConfigurationSupportService
 			throws GeboPersistenceException, LLMConfigException {
 
 		return configureHandler.insertAndConfigure(config, type);
+	}
+
+	/**
+	 * Spring AI's Ollama chat model sends every media of a user message in the
+	 * message's images, whatever its type (OllamaChatModel, 2.1.0-RC2): pictures only.
+	 */
+	@Override
+	public GModelCarriedMediaTypes carriedMediaTypes(String modelCode) {
+		return GModelCarriedMediaTypes.none().images("image/*");
 	}
 }

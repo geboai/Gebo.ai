@@ -56,7 +56,7 @@ No authorization required
 
 <a name="fastInsertSearxngSearchApiCredentials"></a>
 # **fastInsertSearxngSearchApiCredentials**
-> GSearxngSearchApiCredentials fastInsertSearxngSearchApiCredentials(body)
+> OperationStatusGSearxngSearchApiCredentials fastInsertSearxngSearchApiCredentials(body)
 
 
 
@@ -70,7 +70,7 @@ No authorization required
 SearxngSearchConfigurationControllerApi apiInstance = new SearxngSearchConfigurationControllerApi();
 SearxngSearchConfig body = new SearxngSearchConfig(); // SearxngSearchConfig | 
 try {
-    GSearxngSearchApiCredentials result = apiInstance.fastInsertSearxngSearchApiCredentials(body);
+    OperationStatusGSearxngSearchApiCredentials result = apiInstance.fastInsertSearxngSearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling SearxngSearchConfigurationControllerApi#fastInsertSearxngSearchApiCredentials");
@@ -86,7 +86,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GSearxngSearchApiCredentials**](GSearxngSearchApiCredentials.md)
+[**OperationStatusGSearxngSearchApiCredentials**](OperationStatusGSearxngSearchApiCredentials.md)
 
 ### Authorization
 
@@ -177,7 +177,7 @@ No authorization required
 
 <a name="insertGSearxngSearchApiCredentials"></a>
 # **insertGSearxngSearchApiCredentials**
-> GSearxngSearchApiCredentials insertGSearxngSearchApiCredentials(body)
+> OperationStatusGSearxngSearchApiCredentials insertGSearxngSearchApiCredentials(body)
 
 
 
@@ -191,7 +191,7 @@ No authorization required
 SearxngSearchConfigurationControllerApi apiInstance = new SearxngSearchConfigurationControllerApi();
 GSearxngSearchApiCredentials body = new GSearxngSearchApiCredentials(); // GSearxngSearchApiCredentials | 
 try {
-    GSearxngSearchApiCredentials result = apiInstance.insertGSearxngSearchApiCredentials(body);
+    OperationStatusGSearxngSearchApiCredentials result = apiInstance.insertGSearxngSearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling SearxngSearchConfigurationControllerApi#insertGSearxngSearchApiCredentials");
@@ -207,7 +207,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GSearxngSearchApiCredentials**](GSearxngSearchApiCredentials.md)
+[**OperationStatusGSearxngSearchApiCredentials**](OperationStatusGSearxngSearchApiCredentials.md)
 
 ### Authorization
 
@@ -263,7 +263,7 @@ No authorization required
 
 <a name="updateGSearxngSearchApiCredentials"></a>
 # **updateGSearxngSearchApiCredentials**
-> GSearxngSearchApiCredentials updateGSearxngSearchApiCredentials(body)
+> OperationStatusGSearxngSearchApiCredentials updateGSearxngSearchApiCredentials(body)
 
 
 
@@ -277,7 +277,7 @@ No authorization required
 SearxngSearchConfigurationControllerApi apiInstance = new SearxngSearchConfigurationControllerApi();
 GSearxngSearchApiCredentials body = new GSearxngSearchApiCredentials(); // GSearxngSearchApiCredentials | 
 try {
-    GSearxngSearchApiCredentials result = apiInstance.updateGSearxngSearchApiCredentials(body);
+    OperationStatusGSearxngSearchApiCredentials result = apiInstance.updateGSearxngSearchApiCredentials(body);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling SearxngSearchConfigurationControllerApi#updateGSearxngSearchApiCredentials");
@@ -293,7 +293,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GSearxngSearchApiCredentials**](GSearxngSearchApiCredentials.md)
+[**OperationStatusGSearxngSearchApiCredentials**](OperationStatusGSearxngSearchApiCredentials.md)
 
 ### Authorization
 

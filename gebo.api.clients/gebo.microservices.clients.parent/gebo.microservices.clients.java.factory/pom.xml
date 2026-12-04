@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>gebo.microservices.api.clients</groupId>
 		<artifactId>gebo.microservices.clients.parent</artifactId>
-		<version>1.0.6.1</version>
+		<version>1.0.7.0</version>
 	</parent>
 	<artifactId>gebo.microservices.clients.java.factory</artifactId>
 	<packaging>jar</packaging>
@@ -144,6 +144,26 @@
 		<dependency>
 			<groupId>gebo.microservices.api.clients</groupId>
 			<artifactId>tyr.gebo.ai.java.client</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>gebo.microservices.api.clients</groupId>
+			<artifactId>redmine.gebo.ai.java.client</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>gebo.microservices.api.clients</groupId>
+			<artifactId>glpi.gebo.ai.java.client</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>gebo.microservices.api.clients</groupId>
+			<artifactId>openproject.gebo.ai.java.client</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>gebo.microservices.api.clients</groupId>
+			<artifactId>zammad.gebo.ai.java.client</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 

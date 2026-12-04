@@ -11,7 +11,6 @@ package ai.gebo.security.directory.mongo;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,16 +26,21 @@ import ai.gebo.acl.GAclEntry;
 import ai.gebo.acl.IAclAliasesDao;
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.security.model.AuthProvider;
+import ai.gebo.security.model.AuthProviderType;
 import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.User;
 import ai.gebo.security.model.UserInfosImpl;
 import ai.gebo.security.model.UsersGroup;
+import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
+import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
+import ai.gebo.security.model.oauth2.Oauth2UserIdentity;
 import ai.gebo.security.repository.UserRepository;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.repository.UsersGroupRepository;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.security.services.IGeboSystemUserService;
+import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IGUserPasswordService;
 import ai.gebo.security.services.IGUsersAdminService;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
@@ -100,6 +104,10 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	final IAclAliasesDao aclAliasesDao;
 	final IGeboSystemUserService systemUserService;
 	final IGSecurityAuditLoggerService securityAuditLoggerService;
+	// Read to check the login configuration a single sign-on user is bound to. The dao,
+	// not IGOauth2ConfigurationService: that service asks the directory how many users
+	// a configuration has, and the two would depend on each other.
+	final IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao;
 
 	/** {@code resourceType} of the events raised for a user identity. */
 	private static final String RESOURCE_TYPE_USER = "user";
@@ -141,6 +149,65 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	}
 
 	/**
+	 * Gives a user of an OAuth2 provider that carries no login configuration the only
+	 * one its provider has, if it has exactly one: then there is nothing to choose, and
+	 * the sign-in will run through that one. With none or several the user is left as
+	 * it is, and {@link #checkLoginConfiguration} decides. A configuration the user
+	 * already carries is never replaced.
+	 */
+	private void fillSoleLoginConfiguration(User user, SecurityEvent event) {
+		AuthProvider provider = user.getProvider();
+		if (provider == null || provider.getType() != AuthProviderType.OAUTH2
+				|| (user.getOauth2RegistrationId() != null && !user.getOauth2RegistrationId().isBlank()))
+			return;
+		List<Oauth2RuntimeConfiguration> logins = oauth2RuntimeConfigurationDao.findByProviderAndConfigurationType(
+				provider, Oauth2ConfigurationType.AUTHENTICATION);
+		if (logins == null || logins.size() != 1 || logins.get(0).getRegistrationId() == null)
+			return;
+		user.setOauth2RegistrationId(logins.get(0).getRegistrationId().trim());
+		event.getDetails().put("oauth2RegistrationIdFilled", true);
+	}
+
+	/**
+	 * Checks the OAuth2 login configuration a user is bound to, against the way the
+	 * user authenticates.
+	 *
+	 * <p>
+	 * A user that signs in through an OAuth2 provider belongs to one login
+	 * configuration: the sign-in looks for its user among those of the configuration
+	 * it ran through, so a user bound to none, to one that does not exist, to one that
+	 * is not for logins or to one of another provider could never be found by it. A
+	 * local or LDAP user signs in through no configuration, and a reference to one
+	 * would count it among that configuration's users for nothing.
+	 * </p>
+	 *
+	 * @throws IllegalStateException if the reference is missing, wrong, or there where
+	 *                               none belongs
+	 */
+	private void checkLoginConfiguration(AuthProvider provider, String oauth2RegistrationId) {
+		boolean signsInByOauth2 = provider != null && provider.getType() == AuthProviderType.OAUTH2;
+		if (!signsInByOauth2) {
+			if (oauth2RegistrationId != null)
+				throw new IllegalStateException("A user of the authentication provider " + provider
+						+ " signs in through no oauth2 login configuration: its oauth2RegistrationId must be empty");
+			return;
+		}
+		if (oauth2RegistrationId == null)
+			throw new IllegalStateException("A user of the authentication provider " + provider
+					+ " needs the oauth2 login configuration it signs in through (oauth2RegistrationId)");
+		Oauth2RuntimeConfiguration configuration = oauth2RuntimeConfigurationDao.findByCode(oauth2RegistrationId);
+		if (configuration == null)
+			throw new IllegalStateException("The oauth2 configuration " + oauth2RegistrationId + " does not exist");
+		if (configuration.getConfigurationType() != Oauth2ConfigurationType.AUTHENTICATION)
+			throw new IllegalStateException(
+					"The oauth2 configuration " + oauth2RegistrationId + " is not a login configuration");
+		if (configuration.getProvider() != provider)
+			throw new IllegalStateException("The oauth2 configuration " + oauth2RegistrationId
+					+ " is of the authentication provider " + configuration.getProvider() + ", the user of "
+					+ provider);
+	}
+
+	/**
 	 * The security-relevant shape of a group: its membership, which is what grants
 	 * whatever the group is granted.
 	 */
@@ -165,9 +232,27 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 		// Opened before the reserved-identity guard below, so that an attempt to create
 		// the system user is itself audited (as DENIED) rather than only rejected.
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
+		return insertUser(event, user, password, true);
+	}
+
+	/**
+	 * The insert itself, for the two callers that reach it: an administrator
+	 * ({@link #insertUser(EditableUser, String)}) and the automatic onboarding of a
+	 * single sign-on identity ({@link #createUserIfNotExists}).
+	 *
+	 * @param event           the audit event of this insert, opened by the caller so
+	 *                        that its caller-stack starts at the method that was asked
+	 * @param byAdministrator whether the user comes from an administrator, who may
+	 *                        not write a permanent id: the onboarding of a person who
+	 *                        signed in writes the one the provider gave
+	 */
+	private EditableUser insertUser(SecurityEvent event, EditableUser user, String password,
+			boolean byAdministrator) {
 		String username = user != null ? user.getUsername() : null;
-		if (user != null)
+		if (user != null) {
 			describeUser(event, "new", user.getRoles(), user.getDisabled(), user.getAuthProvider());
+			event.getDetails().put("newOauth2RegistrationId", user.getOauth2RegistrationId());
+		}
 		// The system identity is virtual: it is defined by configuration, has no Mongo
 		// document, and must never acquire one - a persisted row would shadow the
 		// configured identity (and could be given a real, loginable password, turning
@@ -199,8 +284,24 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 				LOGGER.debug("insertUser refused for " + username + ": no authentication provider");
 				throw new IllegalStateException("A user needs an authentication provider");
 			}
-			if (password == null || password.trim().length() == 0)
-				throw new IllegalStateException("Empty password forbidden");
+			fillSoleLoginConfiguration(u, event);
+			// Checked here too, before anything is written, and for the automatic onboarding
+			// as for an administrator: the sign-in knows which configuration it ran through.
+			checkLoginConfiguration(u.getProvider(), u.getOauth2RegistrationId());
+			// The permanent id is what the provider said of a person who signed in. Typed
+			// by hand it would bind the account to whoever holds that id at the provider.
+			if (byAdministrator && u.getOauth2Subject() != null)
+				throw new IllegalStateException(
+						"The permanent id of a user (oauth2Subject) is written by a sign-in only");
+			if (password == null || password.trim().length() == 0) {
+				if (u.getProvider().getType() == AuthProviderType.LOCAL_JWT)
+					throw new IllegalStateException("Empty password forbidden");
+				// A user that signs in at an OAuth2 provider or at LDAP has no password here,
+				// and the form that inserts one asks for none. The store still wants a secret
+				// per user: a random one nobody knows, as the automatic onboarding writes. It
+				// opens nothing, the local login admits users of the local provider only.
+				password = UUID.randomUUID().toString();
+			}
 			// Written BEFORE the user row, and keyed on the username assignValues just
 			// normalised. The two stores cannot be updated atomically, so the order is chosen
 			// for which half is safe to have on its own: a password secret with no user is
@@ -213,13 +314,7 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 				throw new IllegalStateException("Cannot store the password of user " + u.getUsername(), e);
 			}
 			EditableUser out = new EditableUser(u = userRepo.insert(u));
-			String id = grantedAccessorService.getUniqueId(new UserInfosImpl(u));
-			AclGrantType[] allPossibleGrants = AclGrantType.values();
-			for (int i = 0; i < allPossibleGrants.length; i++) {
-				AclGrantType aclGrantType = allPossibleGrants[i];
-				GAclEntry entry = new GAclEntry(id, aclGrantType);
-				aclAliasesDao.addAcl(entry);
-			}
+			addMissingAclAliases(grantedAccessorService.getUniqueId(new UserInfosImpl(u)));
 			// The persisted username, not the one asked for: assignValues lower-cases it, and
 			// the persisted form is what every later event about this identity will carry.
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_INSERT, RESOURCE_TYPE_USER, u.getUsername(),
@@ -255,7 +350,27 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			List<String> previousRoles = usr.getRoles() == null ? List.of() : new ArrayList<>(usr.getRoles());
 			Boolean previousDisabled = usr.getDisabled();
 			AuthProvider previousProvider = usr.getProvider();
+			String previousRegistrationId = usr.getOauth2RegistrationId();
+			String previousSubject = usr.getOauth2Subject();
 			usr.assignValues(user);
+			fillSoleLoginConfiguration(usr, event);
+			event.getDetails().put("previousOauth2RegistrationId", previousRegistrationId);
+			event.getDetails().put("newOauth2RegistrationId", usr.getOauth2RegistrationId());
+			// Also for a single sign-on user stored before users were bound to a
+			// configuration: saving it is when it gets one.
+			checkLoginConfiguration(usr.getProvider(), usr.getOauth2RegistrationId());
+			// Only a sign-in writes the permanent id. What comes back here is the one that
+			// was read, or none: an administrator clears it to let in again a person the
+			// provider now knows under another id, and never chooses it.
+			if (usr.getOauth2Subject() != null && !usr.getOauth2Subject().equals(previousSubject))
+				throw new IllegalStateException(
+						"The permanent id of a user (oauth2Subject) is written by a sign-in only: it can be cleared, not set");
+			// A permanent id is one of a configuration's provider. Moved to another
+			// configuration, or to none, the user would carry an id that means nothing
+			// there: the next sign-in writes the right one.
+			if (!Objects.equals(previousRegistrationId, usr.getOauth2RegistrationId()))
+				usr.setOauth2Subject(null);
+			event.getDetails().put("oauth2SubjectCleared", previousSubject != null && usr.getOauth2Subject() == null);
 			EditableUser out = new EditableUser(userRepo.save(usr));
 			describeUser(event, "previous", previousRoles, previousDisabled, previousProvider);
 			describeUser(event, "new", usr.getRoles(), usr.getDisabled(), usr.getProvider());
@@ -294,6 +409,12 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			} catch (GeboCryptSecretException e) {
 				throw new IllegalStateException("Cannot delete the password of user " + username, e);
 			}
+			// The ACL aliases go with the user. They are keyed by the username only, so a
+			// later account given the same name would find them and take every grant made to
+			// this one. Grants already recorded on resources keep the removed alias ids,
+			// which match nobody from now on. After the row, as the password: a failure
+			// leaves aliases with no user (the earlier state), never a user with none.
+			event.getDetails().put("aclAliasesRemoved", removeAclAliases(userAclUniqueId(username)));
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_DELETE, RESOURCE_TYPE_USER, username,
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
 		} catch (RuntimeException e) {
@@ -317,13 +438,7 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 		describeGroup(event, "new", group);
 		try {
 			group = groupsRepo.insert(group);
-			String id = grantedAccessorService.getUniqueId(group);
-			AclGrantType[] allPossibleGrants = AclGrantType.values();
-			for (int i = 0; i < allPossibleGrants.length; i++) {
-				AclGrantType aclGrantType = allPossibleGrants[i];
-				GAclEntry entry = new GAclEntry(id, aclGrantType);
-				aclAliasesDao.addAcl(entry);
-			}
+			addMissingAclAliases(grantedAccessorService.getUniqueId(group));
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_INSERT, RESOURCE_TYPE_GROUP, group.getCode(),
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
 			return group;
@@ -352,6 +467,10 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			Optional<UsersGroup> previous = code == null ? Optional.empty() : groupsRepo.findById(code);
 			describeGroup(event, "previous", previous.orElse(null));
 			describeGroup(event, "new", group);
+			// As for a user: an unknown code is refused, the save would create a group
+			// without its ACL aliases.
+			if (previous.isEmpty())
+				throw new RuntimeException("Non existent group");
 			event.getDetails().put("created", previous.isEmpty());
 			UsersGroup saved = groupsRepo.save(group);
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_UPDATE, RESOURCE_TYPE_GROUP, code,
@@ -377,6 +496,8 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 		describeGroup(event, "deleted", group);
 		try {
 			groupsRepo.delete(group);
+			// As for a user: a later group given the same code would take this one's grants.
+			event.getDetails().put("aclAliasesRemoved", removeAclAliases(grantedAccessorService.getUniqueId(group)));
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_DELETE, RESOURCE_TYPE_GROUP, code,
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
 		} catch (RuntimeException e) {
@@ -385,6 +506,55 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 					SecurityAuditTaxonomy.Outcome.FAILURE);
 			throw e;
 		}
+	}
+
+	/** The ACL identity a username is granted under, as the insert registers it. */
+	private String userAclUniqueId(String username) {
+		UserInfosImpl infos = new UserInfosImpl();
+		infos.setUsername(username);
+		return grantedAccessorService.getUniqueId(infos);
+	}
+
+	/**
+	 * Registers the ACL aliases an identity lacks, one per grant type. One already
+	 * registered is kept, not doubled: Enterprise registers the aliases of a person its
+	 * imported ACLs name before that person has an account here.
+	 *
+	 * @return how many were added
+	 */
+	private int addMissingAclAliases(String aclUniqueId) {
+		int added = 0;
+		for (AclGrantType aclGrantType : AclGrantType.values()) {
+			GAclEntry entry = new GAclEntry(aclUniqueId, aclGrantType);
+			if (aclAliasesDao.findAlias(entry) == null) {
+				aclAliasesDao.addAcl(entry);
+				added++;
+				if (LOGGER.isTraceEnabled())
+					LOGGER.trace("Registered the " + aclGrantType + " ACL alias of " + aclUniqueId);
+			}
+		}
+		if (LOGGER.isDebugEnabled())
+			LOGGER.debug("ACL aliases of " + aclUniqueId + ": " + added + " missing one(s) registered");
+		return added;
+	}
+
+	/**
+	 * Removes every ACL alias registered for an identity, whatever its grant type.
+	 *
+	 * @return how many were removed
+	 */
+	private int removeAclAliases(String aclUniqueId) {
+		List<Integer> aliases = aclAliasesDao.findAliasesByAclGrantedUniqueId(aclUniqueId);
+		int removed = 0;
+		if (aliases != null) {
+			for (Integer alias : aliases) {
+				if (alias != null) {
+					aclAliasesDao.removeAcl(alias);
+					removed++;
+				}
+			}
+		}
+		return removed;
 	}
 
 	/**
@@ -462,9 +632,10 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	}
 
 	/**
-	 * Auto-provisioning/sync chokepoint for the OAuth2 bearer-token (resource-server)
-	 * authentication path - reached locally when this service owns the user store, or
-	 * remotely via {@code UsersAdminClusterController} when a peer microservice's
+	 * The automatic onboarding of a person who signed in through an OAuth2 login
+	 * configuration, from the browser login or from a provider's token presented to
+	 * the API - reached locally when this service owns the user store, or remotely via
+	 * {@code UsersAdminClusterController} when a peer microservice's
 	 * {@code RestUsersAdminService} calls it. Audited with its own
 	 * {@code userAutoProvision} action - distinct from the {@code userInsert} that
 	 * {@link #insertUser} raises when this decides to create - so that the log
@@ -472,24 +643,38 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	 * created an account", even though the first produces the second.
 	 */
 	@Override
-	public void createUserIfNotExists(String email, Map<String, Object> attributes, AuthProvider authProvider) {
+	public void createUserIfNotExists(Oauth2UserIdentity identity) {
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
+		String username = identity != null ? identity.getUsername() : null;
 		event.setEventType(SecurityAuditTaxonomy.EventType.USER_ADMINISTRATION);
 		event.setCategory(SecurityAuditTaxonomy.Category.USER_ADMINISTRATION);
 		event.setAction(SecurityAuditTaxonomy.Action.USER_AUTO_PROVISION);
-		event.setResourceId(email);
+		event.setResourceId(username);
 		try {
-			EditableUser user = this.findUserByUsername(email);
+			if (username == null)
+				throw new IllegalStateException("An identity with no username cannot become a user");
+			EditableUser user = this.findUserByUsername(username);
 			if (user == null) {
 				user = new EditableUser();
-				user.setUsername(email);
+				user.setUsername(username);
 				user.setRoles(List.of("USER"));
 				user.setDisabled(false);
-				user.setAuthProvider(authProvider);
-				this.insertUser(user, UUID.randomUUID().toString());
+				user.setAuthProvider(identity.getProvider());
+				user.setOauth2RegistrationId(identity.getOauth2RegistrationId());
+				user.setOauth2Subject(identity.getOauth2Subject());
+				user.setEmail(identity.getEmail());
+				// Not as an administrator: the permanent id is the one the provider gave the
+				// person who signed in. The login configuration is checked as for anyone.
+				this.insertUser(securityAuditLoggerService.newSecurityEvent(), user, UUID.randomUUID().toString(),
+						false);
 				event.getDetails().put("created", true);
 			} else {
 				event.getDetails().put("created", false);
+				// A sign-up interrupted after the user row was written left the user without
+				// some or all of its ACL aliases, and nothing else would ever add them.
+				int aclAliasesAdded = addMissingAclAliases(userAclUniqueId(user.getUsername()));
+				if (aclAliasesAdded > 0)
+					event.getDetails().put("aclAliasesAdded", aclAliasesAdded);
 			}
 			event.setOutcome(SecurityAuditTaxonomy.Outcome.SUCCESS);
 		} catch (RuntimeException e) {
@@ -497,6 +682,97 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			throw e;
 		} finally {
 			securityAuditLoggerService.log(event);
+		}
+	}
+
+	/**
+	 * Writes on an existing user what a sign-in learned. See the interface for what it
+	 * never replaces.
+	 *
+	 * <p>
+	 * It is audited as {@code userOauth2IdentityRecord} when it writes or refuses,
+	 * with which of the three fields were written; the permanent id itself is not put
+	 * in the event. A call that finds nothing to write is every later sign-in of the
+	 * same person, and leaves no event.
+	 * </p>
+	 *
+	 * <p>
+	 * It also registers the ACL aliases the user lacks, one per grant type, whatever
+	 * the login policy: the count goes in the event as {@code aclAliasesAdded}, in an
+	 * event of its own when nothing else was written.
+	 * </p>
+	 */
+	@Override
+	public EditableUser recordOauth2Identity(Oauth2UserIdentity identity) {
+		String username = identity != null ? identity.getUsername() : null;
+		try {
+			if (username == null)
+				throw new IllegalStateException("An identity with no username cannot be recorded");
+			Optional<User> stored = userRepo.findById(username);
+			if (stored.isEmpty())
+				throw new IllegalStateException("Non existent user");
+			User usr = stored.get();
+			if (usr.getProvider() != identity.getProvider())
+				throw new IllegalStateException("The user is of the authentication provider " + usr.getProvider()
+						+ ", the sign-in of " + identity.getProvider());
+			String registrationId = identity.getOauth2RegistrationId();
+			String subject = identity.getOauth2Subject();
+			// The resolver refused these two before the sign-in was accepted. Checked
+			// again where the write is, so that no caller can rebind an account.
+			// Only a configuration the user carries binds it: none, or an empty one, is what a
+			// user stored before users were bound to a configuration has, and this sign-in
+			// gives it one.
+			boolean bound = usr.getOauth2RegistrationId() != null && !usr.getOauth2RegistrationId().isBlank();
+			if (bound && !usr.getOauth2RegistrationId().equals(registrationId))
+				throw new IllegalStateException(
+						"The user belongs to the oauth2 login configuration " + usr.getOauth2RegistrationId());
+			if (usr.getOauth2Subject() != null && subject != null && !usr.getOauth2Subject().equals(subject))
+				throw new IllegalStateException("The user carries another permanent id (oauth2Subject)");
+			boolean registrationIdRecorded = !bound;
+			if (registrationIdRecorded)
+				checkLoginConfiguration(usr.getProvider(), registrationId);
+			boolean subjectRecorded = usr.getOauth2Subject() == null && subject != null;
+			// A sign-in that carries no e-mail says nothing of the stored one.
+			boolean emailChanged = identity.getEmail() != null && !identity.getEmail().equals(usr.getEmail());
+			// Every OAuth2 sign-in of an existing user comes through here, under every login
+			// policy and whichever sync handler runs: the policies that admit only existing
+			// users never reach createUserIfNotExists, which repairs them too. So a user left
+			// without some of its ACL aliases (a sign-up interrupted after the user row) gets
+			// them back here. After every refusal above: a refused sign-in registers nothing.
+			int aclAliasesAdded = addMissingAclAliases(userAclUniqueId(usr.getUsername()));
+			if (!registrationIdRecorded && !subjectRecorded && !emailChanged) {
+				if (aclAliasesAdded > 0) {
+					SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
+					event.getDetails().put("aclAliasesAdded", aclAliasesAdded);
+					logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_OAUTH2_IDENTITY_RECORD, RESOURCE_TYPE_USER,
+							usr.getUsername(), SecurityAuditTaxonomy.Outcome.SUCCESS);
+				}
+				return new EditableUser(usr);
+			}
+			if (registrationIdRecorded)
+				usr.setOauth2RegistrationId(registrationId);
+			if (subjectRecorded)
+				usr.setOauth2Subject(subject);
+			if (emailChanged)
+				usr.setEmail(identity.getEmail());
+			EditableUser out = new EditableUser(userRepo.save(usr));
+			SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
+			event.getDetails().put("oauth2RegistrationId", usr.getOauth2RegistrationId());
+			event.getDetails().put("oauth2RegistrationIdRecorded", registrationIdRecorded);
+			event.getDetails().put("oauth2SubjectRecorded", subjectRecorded);
+			event.getDetails().put("emailChanged", emailChanged);
+			if (aclAliasesAdded > 0)
+				event.getDetails().put("aclAliasesAdded", aclAliasesAdded);
+			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_OAUTH2_IDENTITY_RECORD, RESOURCE_TYPE_USER,
+					usr.getUsername(), SecurityAuditTaxonomy.Outcome.SUCCESS);
+			return out;
+		} catch (RuntimeException e) {
+			SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
+			event.getDetails().put("oauth2RegistrationId", identity != null ? identity.getOauth2RegistrationId() : null);
+			event.getDetails().put("error", e.getMessage());
+			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_OAUTH2_IDENTITY_RECORD, RESOURCE_TYPE_USER,
+					username, SecurityAuditTaxonomy.Outcome.FAILURE);
+			throw e;
 		}
 	}
 
@@ -532,6 +808,22 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	@Override
 	public Page<UserInfos> findUserByQbe(EditableUser qbe, Pageable pageable) {
 		return this.userRepo.findByQbe(qbe, pageable);
+	}
+
+	@Override
+	public EditableUser findUserByOauth2Subject(String oauth2RegistrationId, String oauth2Subject) {
+		User user = UserLookups.byOauth2Subject(userRepo, oauth2RegistrationId, oauth2Subject);
+		return user != null ? new EditableUser(user) : null;
+	}
+
+	@Override
+	public List<EditableUser> findUsersByEmail(String email, String oauth2RegistrationId) {
+		return UserLookups.byEmail(userRepo, email, oauth2RegistrationId).stream().map(EditableUser::new).toList();
+	}
+
+	@Override
+	public long countUsersOfOauth2Configuration(String oauth2RegistrationId, AuthProvider provider) {
+		return userRepo.countUsersOfOauth2Configuration(oauth2RegistrationId, provider);
 	}
 
 }

@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +31,7 @@ import ai.gebo.architecture.mcpclients.model.MCPPrompt;
 import ai.gebo.architecture.mcpclients.model.MCPResource;
 import ai.gebo.architecture.mcpclients.model.MCPTool;
 import ai.gebo.architecture.mcpclients.model.MCPTransportType;
+import ai.gebo.architecture.mcpclients.model.McpAuthMode;
 import ai.gebo.architecture.mcpclients.repository.McpClientConfigRepository;
 import ai.gebo.architecture.mcpclients.service.McpClientManagementService;
 import ai.gebo.model.GUserMessage;
@@ -102,7 +104,12 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 			return OperationStatus.of(config, messages);
 		} catch (Throwable t) {
 			LOGGER.error("Error during MCP testAndDiscovery for code:" + config.getCode(), t);
-			messages.add(GUserMessage.errorMessage("Cannot reach the MCP server", t));
+			String refusal = McpClientConnector.describeAuthorizationRefusal(t);
+			if (refusal == null) {
+				refusal = connector.probeSseRefusal(config);
+			}
+			messages.add(refusal != null ? GUserMessage.errorMessage("The MCP server refused the credentials", refusal)
+					: GUserMessage.errorMessage("Cannot reach the MCP server", t));
 			return reject(messages);
 		} finally {
 			connector.closeQuietly(client);
@@ -402,7 +409,19 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 		if (config.getAuthMode() == null) {
 			messages.add(GUserMessage.errorMessage("Missing authMode", "The MCP client must declare an auth mode"));
 		}
+		if ((config.getAuthMode() == McpAuthMode.API_KEY || config.getAuthMode() == McpAuthMode.STATIC_BEARER_TOKEN)
+				&& !isBlank(config.getApiKeyHeaderName())
+				&& !HTTP_HEADER_NAME.matcher(config.getApiKeyHeaderName().trim()).matches()) {
+			messages.add(GUserMessage.errorMessage("Invalid API key header name", "'"
+					+ config.getApiKeyHeaderName().trim()
+					+ "' is not an HTTP header name: use only letters, digits and ! # $ % & ' * + - . ^ _ ` | ~,"
+					+ " with no spaces or colons (for example X-API-Key), or leave it empty to send the key as"
+					+ " Authorization: Bearer"));
+		}
 	}
+
+	/** An HTTP header name: a token of RFC 9110 (section 5.6.2). */
+	private static final Pattern HTTP_HEADER_NAME = Pattern.compile("[!#$%&'*+\\-.^_`|~0-9A-Za-z]+");
 
 	private String currentUsername() {
 		UserInfos user = securityService.getCurrentUser();

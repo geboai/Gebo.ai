@@ -19,6 +19,7 @@ import { Observable }                                        from 'rxjs';
 
 import { ComponentSetupStatus } from '../model/componentSetupStatus';
 import { GTavilySearchApiCredentials } from '../model/gTavilySearchApiCredentials';
+import { OperationStatusGTavilySearchApiCredentials } from '../model/operationStatusGTavilySearchApiCredentials';
 import { TavilySearchConfig } from '../model/tavilySearchConfig';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -28,7 +29,7 @@ import { Configuration }                                     from '../configurat
 @Injectable()
 export class TavilySearchConfigurationControllerService {
 
-    protected basePath = 'http://localhost:13999';
+    protected basePath = 'http://localhost:12999';
     public defaultHeaders = new HttpHeaders();
     public configuration = new Configuration();
 
@@ -110,9 +111,9 @@ export class TavilySearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public fastInsertTavilySearchApiCredentials(body: TavilySearchConfig, observe?: 'body', reportProgress?: boolean): Observable<GTavilySearchApiCredentials>;
-    public fastInsertTavilySearchApiCredentials(body: TavilySearchConfig, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GTavilySearchApiCredentials>>;
-    public fastInsertTavilySearchApiCredentials(body: TavilySearchConfig, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GTavilySearchApiCredentials>>;
+    public fastInsertTavilySearchApiCredentials(body: TavilySearchConfig, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGTavilySearchApiCredentials>;
+    public fastInsertTavilySearchApiCredentials(body: TavilySearchConfig, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGTavilySearchApiCredentials>>;
+    public fastInsertTavilySearchApiCredentials(body: TavilySearchConfig, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGTavilySearchApiCredentials>>;
     public fastInsertTavilySearchApiCredentials(body: TavilySearchConfig, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -139,7 +140,7 @@ export class TavilySearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GTavilySearchApiCredentials>('post',`${this.basePath}/api/admin/TavilySearchConfigurationController/fastInsertTavilySearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGTavilySearchApiCredentials>('post',`${this.basePath}/api/admin/TavilySearchConfigurationController/fastInsertTavilySearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,
@@ -229,9 +230,9 @@ export class TavilySearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public insertGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<GTavilySearchApiCredentials>;
-    public insertGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GTavilySearchApiCredentials>>;
-    public insertGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GTavilySearchApiCredentials>>;
+    public insertGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGTavilySearchApiCredentials>;
+    public insertGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGTavilySearchApiCredentials>>;
+    public insertGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGTavilySearchApiCredentials>>;
     public insertGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -258,7 +259,7 @@ export class TavilySearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GTavilySearchApiCredentials>('post',`${this.basePath}/api/admin/TavilySearchConfigurationController/insertGTavilySearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGTavilySearchApiCredentials>('post',`${this.basePath}/api/admin/TavilySearchConfigurationController/insertGTavilySearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,
@@ -323,9 +324,9 @@ export class TavilySearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public updateGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<GTavilySearchApiCredentials>;
-    public updateGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GTavilySearchApiCredentials>>;
-    public updateGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GTavilySearchApiCredentials>>;
+    public updateGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGTavilySearchApiCredentials>;
+    public updateGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGTavilySearchApiCredentials>>;
+    public updateGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGTavilySearchApiCredentials>>;
     public updateGTavilySearchApiCredentials(body: GTavilySearchApiCredentials, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -352,7 +353,7 @@ export class TavilySearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GTavilySearchApiCredentials>('post',`${this.basePath}/api/admin/TavilySearchConfigurationController/updateGTavilySearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGTavilySearchApiCredentials>('post',`${this.basePath}/api/admin/TavilySearchConfigurationController/updateGTavilySearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,

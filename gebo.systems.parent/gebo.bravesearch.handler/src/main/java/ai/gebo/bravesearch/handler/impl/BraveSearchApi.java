@@ -10,7 +10,9 @@
 package ai.gebo.bravesearch.handler.impl;
 
 import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,8 +55,10 @@ public class BraveSearchApi {
 	 * answering on a sloppy network does not hold the search forever.
 	 */
 	@Autowired
-	public BraveSearchApi(SearchCallsConfig searchCalls) {
-		this(RestTemplateWrapperService.withTimeouts(searchCalls.httpConnectTimeout(), searchCalls.httpReadTimeout()));
+	public BraveSearchApi(SearchCallsConfig searchCalls, RestTemplateWrapperService sharedClient) {
+		// the shared client's settings, its observation of the calls among them, with the
+		// search calls' timeouts
+		this(sharedClient.timingOut(searchCalls.httpConnectTimeout(), searchCalls.httpReadTimeout()));
 	}
 
 	BraveSearchApi(RestTemplateWrapperService restTemplateService) {
@@ -63,8 +67,7 @@ public class BraveSearchApi {
 
 	/** This API called with an HTTP client of its own whose timeouts are the call parameters'. */
 	BraveSearchApi using(SearchCallParameters parameters) {
-		return new BraveSearchApi(
-				RestTemplateWrapperService.withTimeouts(parameters.connectTimeout(), parameters.readTimeout()));
+		return new BraveSearchApi(restTemplateService.timingOut(parameters.connectTimeout(), parameters.readTimeout()));
 	}
 
 	BraveApiResponse callApi(String apiKey, String query, Integer topN) throws GeboRestIntegrationException {
@@ -79,26 +82,32 @@ public class BraveSearchApi {
 		if (apiKey == null || apiKey.isBlank()) {
 			throw new IllegalArgumentException("apiKey must be provided");
 		}
-		UriComponentsBuilder b = UriComponentsBuilder.fromUriString(BRAVE_SEARCH_URL).queryParam("q", query)
-				.queryParam("count", topN != null && topN > 0 ? topN : DEFAULT_COUNT);
+		// The values are URI variables, encoded strictly: a '+' of the query ("C++") goes out
+		// as %2B, which a query string would otherwise read as a space. The URI is handed
+		// over as a URI, which the wrapper sends as it is: as a string it was encoded a
+		// second time, and a space went out as %2520.
+		Map<String, Object> values = new LinkedHashMap<>();
+		values.put("q", query);
+		values.put("count", topN != null && topN > 0 ? topN : DEFAULT_COUNT);
 		if (StringUtils.hasText(freshness)) {
-			b.queryParam("freshness", freshness);
+			values.put("freshness", freshness);
 		}
 		if (StringUtils.hasText(country)) {
-			b.queryParam("country", country);
+			values.put("country", country);
 		}
 		if (StringUtils.hasText(safesearch)) {
-			b.queryParam("safesearch", safesearch);
+			values.put("safesearch", safesearch);
 		}
-		URI uri = b.encode().build().toUri();
+		UriComponentsBuilder b = UriComponentsBuilder.fromUriString(BRAVE_SEARCH_URL);
+		values.keySet().forEach(name -> b.queryParam(name, "{" + name + "}"));
+		URI uri = b.encode().buildAndExpand(values).toUri();
 
 		HttpHeaders headers = new HttpHeaders();
 		headers.set("X-Subscription-Token", apiKey);
 		headers.set("Accept-Encoding", "gzip");
 		headers.setAccept(List.of(MediaType.APPLICATION_JSON));
 
-		HttpEntity<Void> entity = new HttpEntity<Void>(headers);
-		ResponseEntity<BraveApiResponse> resp = restTemplateService.exchange(uri.toString(), HttpMethod.GET, entity,
+		ResponseEntity<BraveApiResponse> resp = restTemplateService.exchange(uri, HttpMethod.GET, new HttpEntity<Void>(headers),
 				BraveApiResponse.class);
 		return resp.getBody();
 	}

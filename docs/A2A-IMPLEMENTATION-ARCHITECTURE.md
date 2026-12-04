@@ -25,7 +25,7 @@
 | Admin API (export) | `api/admin/GeboA2AServerAdminController/*` (role `ADMIN`) |
 | Transport (impl) | JDK `java.net.http.HttpClient`, pinned HTTP/1.1 (no Vert.x/gRPC/Reactor-Netty pulled in) |
 | Secure by default | Every import/export is admin-created, `enabled=false` by default, and never externally visible until switched on |
-| Identity model | Inbound authenticated by the platform Spring Security chain → exported network runs impersonating that principal; outbound relays the caller's identity via token exchange when no service secret is set |
+| Identity model | Inbound authenticated by the platform Spring Security chain → exported network runs impersonating that principal; outbound per-user modes always relay the caller's own identity via token exchange, never a stored token |
 | Wired into | `gebo.apps.monolithic.starter` (monolith) and `brain.gebo.ai` (microservice) |
 | Agent-network execution | `IGAgentsNetworkServiceFactory.create(...).executeNetwork()` via the text-typed `A2AStringNetworkService` (factory id `A2A_STRING_NETWORK`) |
 
@@ -192,7 +192,13 @@ them.
   wins (absolute, or resolved against the card URL's origin); otherwise the endpoint is taken from
   the fetched card (`jsonRpcEndpointFromCard`: preferred-transport `url`, else a JSONRPC entry in
   supported/additional interfaces, else the card `url`, else the origin). Resolved values are
-  cached per `agentCardUrl` with a 10-minute TTL.
+  cached per `agentCardUrl` with a 10-minute TTL, as are the input types the card declares.
+- **Card refresh** — `refreshAgentCard(config)` (`POST api/admin/A2AClientConfigController/refreshAgentCard`,
+  the "Refresh agent card" button of a saved remote agent) drops what is cached for the card URL,
+  reads the card once and refills the endpoint, the key placement and the input types from that
+  fetch, so the calls use the current card at once; it reconciles the skills as `testAndDiscovery`
+  does and says what the calls now use. It reaches only the instance that serves it
+  (`docs/HA-GAPS.md`, entry 4).
 
 ### 5.5 Import sequence
 
@@ -245,7 +251,10 @@ because both platform auth modes present a bearer token that the security chain 
 
 `handleRpc` reads the raw body, extracts `method`, and parses into a `SendMessageRequest`
 (both send and stream carry `MessageSendParams` + id). It renders the inbound message's text parts,
-reads `contextId`, and extracts the target `skillId` from the message metadata (`metadata.skillId`).
+reads `contextId`, and extracts the target `skillId` from the message metadata (`metadata.skillId`)
+when the caller states one. A call is answered under the name protocol 1.0 gives it (`SendMessage`,
+`SendStreamingMessage`, the names the SDK writes) and under the older one (`message/send`,
+`message/stream`).
 
 - `message/send` → `handleSend` runs the bridge synchronously and returns a `SendMessageResponse`
   wrapping an agent `Message`.
@@ -259,8 +268,9 @@ reads `contextId`, and extracts the target `skillId` from the message metadata (
 
 `runtime/A2ATaskBridge.java` is the heart of the export side:
 
-1. `resolveExport(serverConfig, skillId)` — match the export entry by `skillName`, falling back to
-   the underlying network/agent code.
+1. `resolveExport(serverConfig, skillId)` — a server exporting one entry runs it for a call that
+   names no skill: the address is what tells the agent. Otherwise match the export entry by
+   `skillName`, falling back to the underlying network/agent code.
 2. `resolveNetwork(exported)`:
    - `NETWORK` → `IAgentsNetworkDao.findByCode(networkCode)` (works for Mongo or code-generated
      networks).
@@ -334,15 +344,37 @@ network exported over A2A and consumed by another Gebo instance runs as the orig
 
 ### 7.2 Outbound (import side) — `A2AAuthMode`
 
-`A2AClientConnector.resolveAuthorizationHeader(config)`:
+`A2AClientConnector.resolveAuthorizationHeader(config)`, and for a stored key
+`A2AClientConnector.keyPlacement(card)`:
 
 | Mode | Behaviour |
 | --- | --- |
 | `NONE` | No `Authorization` header. |
-| `API_KEY` / `STATIC_BEARER_TOKEN` | `Bearer <secret>` from `secretCode` via `IGeboSecretsAccessService`. |
+| `API_KEY` / `STATIC_BEARER_TOKEN` | The secret from `secretCode` via `IGeboSecretsAccessService`, sent where the remote Agent Card declares it (see below). |
 | `OAUTH2_CLIENT_CREDENTIALS` | `Bearer <token>` minted from the `oauth2AuthenticatorCode` runtime config (`tokenUri` + `clientSecretId`) via `IGOauth2AccessTokenService`. |
-| `OAUTH2_AUTHORIZATION_CODE_PER_USER` / `USER_TOKEN_RELAY` | If `secretCode` is set → relay the stored authorized-client token; **if `secretCode` is blank → token exchange** (relay the caller's live identity). |
-| `TOKEN_EXCHANGE` | Always relay the caller's live identity. |
+| `OAUTH2_AUTHORIZATION_CODE_PER_USER` / `USER_TOKEN_RELAY` / `TOKEN_EXCHANGE` | Always relay the caller's live identity (token exchange). A stored secret is never used in these modes: it would make every caller act as the person the token belongs to. |
+
+**Where a stored key goes.** The card's `securityRequirements` are alternatives, each
+naming schemes of `securitySchemes` that must all be met. The connector picks the
+requirement made only of schemes a key meets, the one with fewest schemes, the first
+listed among equals, and sends the key in each place it names:
+
+| What the card declares | Where the key goes |
+| --- | --- |
+| an `apiKey` scheme, `location` header / query / cookie, `name` N | header N (the bare key) / query parameter N / cookie N |
+| an HTTP scheme `bearer` | `Authorization: Bearer <key>` |
+| no security scheme | `Authorization: Bearer <key>` |
+| only schemes a key cannot meet (`oauth2`, `openIdConnect`, `mutualTLS`, HTTP `basic`) | `Authorization: Bearer <key>`, with a warning in the log and in the connection test |
+
+A card with schemes but no requirement offers each scheme as an alternative, the
+least exposed first (header, bearer, cookie, query). The decision is read with the
+JSON-RPC endpoint, from the same card fetch, and held in the endpoint cache (10
+minutes); with an `rpcEndpoint` override the card is still read, once per cache
+period. `message/send`, `message/stream` and the fetch of a file the agent's answer
+names (its own address only) all carry the key where decided; the card fetch itself
+sends it as `Authorization: Bearer`, since the card is what tells where it goes. The
+connection test (`testAndDiscovery`) adds a message saying where the key will be sent
+and why.
 
 ### 7.3 Token exchange — `exchangeCurrentUserToken()`
 

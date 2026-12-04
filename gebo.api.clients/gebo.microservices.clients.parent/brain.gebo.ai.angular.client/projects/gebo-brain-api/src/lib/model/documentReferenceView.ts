@@ -14,14 +14,14 @@ export interface DocumentReferenceView {
     name?: string;
     extension?: string;
     description?: string;
-    code?: string;
-    messagingModuleId?: string;
     rootKnowledgebaseCode?: string;
     parentProjectCode?: string;
     parentVirtualFolderCode?: string;
     modificationDate?: Date;
     relativePath?: string;
     deleted?: boolean;
+    messagingModuleId?: string;
+    code?: string;
     creationDate?: Date;
     contentType?: string;
 }

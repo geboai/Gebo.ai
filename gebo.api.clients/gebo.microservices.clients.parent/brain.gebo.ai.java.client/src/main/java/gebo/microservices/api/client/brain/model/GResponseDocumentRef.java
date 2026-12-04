@@ -26,7 +26,7 @@ import java.util.List;
  * GResponseDocumentRef
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:17:58.760686001+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
 
 public class GResponseDocumentRef {
   /**
@@ -111,14 +111,14 @@ public class GResponseDocumentRef {
   @JsonProperty("shortCode")
   private String shortCode = null;
 
-  @JsonProperty("nbytesRelevant")
-  private Long nbytesRelevant = null;
-
   @JsonProperty("ntokensRelevant")
   private Long ntokensRelevant = null;
 
   @JsonProperty("ntotalContentTokens")
   private Long ntotalContentTokens = null;
+
+  @JsonProperty("nbytesRelevant")
+  private Long nbytesRelevant = null;
 
   public GResponseDocumentRef referenceType(ReferenceTypeEnum referenceType) {
     this.referenceType = referenceType;
@@ -434,24 +434,6 @@ public class GResponseDocumentRef {
     this.shortCode = shortCode;
   }
 
-  public GResponseDocumentRef nbytesRelevant(Long nbytesRelevant) {
-    this.nbytesRelevant = nbytesRelevant;
-    return this;
-  }
-
-   /**
-   * Get nbytesRelevant
-   * @return nbytesRelevant
-  **/
-  @Schema(description = "")
-  public Long getNbytesRelevant() {
-    return nbytesRelevant;
-  }
-
-  public void setNbytesRelevant(Long nbytesRelevant) {
-    this.nbytesRelevant = nbytesRelevant;
-  }
-
   public GResponseDocumentRef ntokensRelevant(Long ntokensRelevant) {
     this.ntokensRelevant = ntokensRelevant;
     return this;
@@ -488,6 +470,24 @@ public class GResponseDocumentRef {
     this.ntotalContentTokens = ntotalContentTokens;
   }
 
+  public GResponseDocumentRef nbytesRelevant(Long nbytesRelevant) {
+    this.nbytesRelevant = nbytesRelevant;
+    return this;
+  }
+
+   /**
+   * Get nbytesRelevant
+   * @return nbytesRelevant
+  **/
+  @Schema(description = "")
+  public Long getNbytesRelevant() {
+    return nbytesRelevant;
+  }
+
+  public void setNbytesRelevant(Long nbytesRelevant) {
+    this.nbytesRelevant = nbytesRelevant;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -515,14 +515,14 @@ public class GResponseDocumentRef {
         Objects.equals(this.loadPercentage, gresponseDocumentRef.loadPercentage) &&
         Objects.equals(this.references, gresponseDocumentRef.references) &&
         Objects.equals(this.shortCode, gresponseDocumentRef.shortCode) &&
-        Objects.equals(this.nbytesRelevant, gresponseDocumentRef.nbytesRelevant) &&
         Objects.equals(this.ntokensRelevant, gresponseDocumentRef.ntokensRelevant) &&
-        Objects.equals(this.ntotalContentTokens, gresponseDocumentRef.ntotalContentTokens);
+        Objects.equals(this.ntotalContentTokens, gresponseDocumentRef.ntotalContentTokens) &&
+        Objects.equals(this.nbytesRelevant, gresponseDocumentRef.nbytesRelevant);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(referenceType, uuid, documentCode, description, contentType, extension, knowledgeBaseCode, projectCode, geboTreatAs, geboFileTypeDescription, geboFileTypeId, name, knowledgeBaseDocument, nestedSearchResult, loadPercentage, references, shortCode, nbytesRelevant, ntokensRelevant, ntotalContentTokens);
+    return Objects.hash(referenceType, uuid, documentCode, description, contentType, extension, knowledgeBaseCode, projectCode, geboTreatAs, geboFileTypeDescription, geboFileTypeId, name, knowledgeBaseDocument, nestedSearchResult, loadPercentage, references, shortCode, ntokensRelevant, ntotalContentTokens, nbytesRelevant);
   }
 
 
@@ -548,9 +548,9 @@ public class GResponseDocumentRef {
     sb.append("    loadPercentage: ").append(toIndentedString(loadPercentage)).append("\n");
     sb.append("    references: ").append(toIndentedString(references)).append("\n");
     sb.append("    shortCode: ").append(toIndentedString(shortCode)).append("\n");
-    sb.append("    nbytesRelevant: ").append(toIndentedString(nbytesRelevant)).append("\n");
     sb.append("    ntokensRelevant: ").append(toIndentedString(ntokensRelevant)).append("\n");
     sb.append("    ntotalContentTokens: ").append(toIndentedString(ntotalContentTokens)).append("\n");
+    sb.append("    nbytesRelevant: ").append(toIndentedString(nbytesRelevant)).append("\n");
     sb.append("}");
     return sb.toString();
   }

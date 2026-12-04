@@ -16,16 +16,17 @@
  * It includes functionality for creating, editing, and managing embedding model configurations
  * with support for different model types, API secrets, and base URLs.
  */
-import { Component, forwardRef, Injector } from "@angular/core";
+import { Component, forwardRef, Injector, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
 import { GBaseChatModelChoice, GenericOpenAIAPIEmbeddingModelConfig, GenericOpenAiapiEmbeddingModelsConfigurationControllerService, GenericOpenAIEmbeddingModelTypeConfig, SecretInfo, SecretsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { BaseEntityEditingComponent, BaseEntityEditingComponentAutoDeleteCheck, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
-import { ConfirmationService } from "primeng/api";
+import { ConfirmationService } from "@openng/optimus-ui/api";
 import { map, Observable, of } from "rxjs";
 import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-request-factory";
 import { isValidUrl } from "../utils/url-ok";
 
 import { alignChoosedModel } from "../utils/choosed-model-alignment";
+import { saveAskingOnDefaultEmbeddingModelChange } from "../utils/default-embedding-model-change";
 /**
  * Component for managing OpenAI API embedding model configurations.
  * This component extends BaseEntityEditingComponent and provides an interface
@@ -39,7 +40,8 @@ import { alignChoosedModel } from "../utils/choosed-model-alignment";
 @Component({
     selector: "gebo-ai-generic-open-ai-api-embed-model-admin-component",
     templateUrl: "gebo-ai-generic-openai-api-embedmodel-admin.component.html",
-    standalone: false, providers: [ { provide: GEBO_AI_MODULE, useValue: "GeboAiLargeLanguageModelsModule", multi: false }, 
+    standalone: false, changeDetection: ChangeDetectionStrategy.Eager,
+ providers: [ { provide: GEBO_AI_MODULE, useValue: "GeboAiLargeLanguageModelsModule", multi: false }, 
         { provide: GEBO_AI_FIELD_HOST, useExisting: forwardRef(() => GeboAIGenericOpenAIAPIEmbedModelAdminComponent),
         multi: false
     }]
@@ -226,6 +228,15 @@ export class GeboAIGenericOpenAIAPIEmbedModelAdminComponent extends BaseEntityEd
      */
     override findByCode(code: string): Observable<GenericOpenAIAPIEmbeddingModelConfig | null> {
         return this.openaiEmbedModelConfigService.findGenericOpenAIAPIEmbeddingModelConfigByCode(code)
+    }
+
+    /**
+     * A save that changes which embedding model is the default one asks the user first:
+     * what was ingested with the previous default may no longer be reached.
+     */
+    override doSave(successfulActionCallback?: (data: GenericOpenAIAPIEmbeddingModelConfig) => void): void {
+        saveAskingOnDefaultEmbeddingModelChange(this.injector, this.entity?.defaultModel === true,
+            this.formGroup.value?.defaultModel === true, () => super.doSave(successfulActionCallback));
     }
 
     /**

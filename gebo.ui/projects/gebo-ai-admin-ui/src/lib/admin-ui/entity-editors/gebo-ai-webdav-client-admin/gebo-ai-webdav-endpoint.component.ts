@@ -1,13 +1,18 @@
-import { Component, forwardRef, Injector, Input } from "@angular/core";
+import { Component, forwardRef, Injector, Input, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
 import { BrowseParam, GProject, JobLauncherControllerService, ProjectsControllerService, GWebdavContentManagementSystem, SecretInfo, SecretsControllerService, GWebdavProjectEndpoint, WebdavBrowsingControllerService, WebdavSystemsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionPerformedEvent, GeboActionType, GeboFormGroupsService, GeboUIActionRequest, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
-import { ConfirmationService, ToastMessageOptions } from "primeng/api";
+import { ConfirmationService, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { forkJoin, map, Observable, of } from "rxjs";
 import { doSaveAndPublishCall } from '../utils/save-publish-callback';
 import { loadRootsObservableCallback, browsePathObservableCallback } from "@Gebo.ai/reusable-ui";
 
-const webdavCode: string = "webdab-cms-module";
+// the WebDAV system type code: the backend types the WebDAV systems with it and the
+// fast setup stores their secrets under it, so the identities are looked for there
+const webdavCode: string = "WEBDAB-CMS";
+// the identity context these editors used before: the identities created under it
+// stay listed
+const legacyWebdavIdentityContext: string = "webdab-cms-module";
 
 @Component({
     selector: "gebo-ai-webdav-endpoint-component",
@@ -16,6 +21,7 @@ const webdavCode: string = "webdab-cms-module";
         { provide: GEBO_AI_MODULE, useValue: "GeboAIWebdavModule", multi: false },
         { provide: GEBO_AI_FIELD_HOST, useExisting: forwardRef(() => GeboAIWebdavEndpointComponent), multi: false }
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class GeboAIWebdavEndpointComponent extends BaseEntityEditingComponent<GWebdavProjectEndpoint> {
@@ -102,11 +108,11 @@ export class GeboAIWebdavEndpointComponent extends BaseEntityEditingComponent<GW
     }
 
     public checkExistentAccountAndSystem(system?: GWebdavContentManagementSystem) {
-        const observables: [Observable<SecretInfo[]>, Observable<GWebdavContentManagementSystem[]>] = [this.secretControllerService.getSecretsByContextCode(this.actualIdentityContext), this.webdavControllerService.getWebdavSystems()];
+        const observables: [Observable<SecretInfo[]>, Observable<GWebdavContentManagementSystem[]>, Observable<SecretInfo[]>] = [this.secretControllerService.getSecretsByContextCode(this.actualIdentityContext), this.webdavControllerService.getWebdavSystems(), this.secretControllerService.getSecretsByContextCode(legacyWebdavIdentityContext)];
         this.loadingRelatedBackend = true;
         forkJoin(observables).subscribe({
             next: (data) => {
-                this.identities = data[0];
+                this.identities = [...(data[0] ?? []), ...(data[2] ?? []).filter(l => !(data[0] ?? []).some(c => c.code === l.code))];
                 this.webdavServersData = data[1];
                 this.noAccountsAndSystems = (!this.identities || this.identities.length === 0) && (!this.webdavServersData || this.webdavServersData.length === 0);
                 if (system && system.code) {

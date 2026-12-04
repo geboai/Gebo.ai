@@ -19,6 +19,7 @@ import { Observable }                                        from 'rxjs';
 
 import { ComponentSetupStatus } from '../model/componentSetupStatus';
 import { GSearxngSearchApiCredentials } from '../model/gSearxngSearchApiCredentials';
+import { OperationStatusGSearxngSearchApiCredentials } from '../model/operationStatusGSearxngSearchApiCredentials';
 import { SearxngSearchConfig } from '../model/searxngSearchConfig';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -28,7 +29,7 @@ import { Configuration }                                     from '../configurat
 @Injectable()
 export class SearxngSearchConfigurationControllerService {
 
-    protected basePath = 'http://localhost:13999';
+    protected basePath = 'http://localhost:12999';
     public defaultHeaders = new HttpHeaders();
     public configuration = new Configuration();
 
@@ -110,9 +111,9 @@ export class SearxngSearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public fastInsertSearxngSearchApiCredentials(body: SearxngSearchConfig, observe?: 'body', reportProgress?: boolean): Observable<GSearxngSearchApiCredentials>;
-    public fastInsertSearxngSearchApiCredentials(body: SearxngSearchConfig, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GSearxngSearchApiCredentials>>;
-    public fastInsertSearxngSearchApiCredentials(body: SearxngSearchConfig, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GSearxngSearchApiCredentials>>;
+    public fastInsertSearxngSearchApiCredentials(body: SearxngSearchConfig, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGSearxngSearchApiCredentials>;
+    public fastInsertSearxngSearchApiCredentials(body: SearxngSearchConfig, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGSearxngSearchApiCredentials>>;
+    public fastInsertSearxngSearchApiCredentials(body: SearxngSearchConfig, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGSearxngSearchApiCredentials>>;
     public fastInsertSearxngSearchApiCredentials(body: SearxngSearchConfig, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -139,7 +140,7 @@ export class SearxngSearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GSearxngSearchApiCredentials>('post',`${this.basePath}/api/admin/SearxngSearchConfigurationController/fastInsertSearxngSearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGSearxngSearchApiCredentials>('post',`${this.basePath}/api/admin/SearxngSearchConfigurationController/fastInsertSearxngSearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,
@@ -229,9 +230,9 @@ export class SearxngSearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public insertGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<GSearxngSearchApiCredentials>;
-    public insertGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GSearxngSearchApiCredentials>>;
-    public insertGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GSearxngSearchApiCredentials>>;
+    public insertGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGSearxngSearchApiCredentials>;
+    public insertGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGSearxngSearchApiCredentials>>;
+    public insertGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGSearxngSearchApiCredentials>>;
     public insertGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -258,7 +259,7 @@ export class SearxngSearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GSearxngSearchApiCredentials>('post',`${this.basePath}/api/admin/SearxngSearchConfigurationController/insertGSearxngSearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGSearxngSearchApiCredentials>('post',`${this.basePath}/api/admin/SearxngSearchConfigurationController/insertGSearxngSearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,
@@ -323,9 +324,9 @@ export class SearxngSearchConfigurationControllerService {
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public updateGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<GSearxngSearchApiCredentials>;
-    public updateGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<GSearxngSearchApiCredentials>>;
-    public updateGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<GSearxngSearchApiCredentials>>;
+    public updateGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGSearxngSearchApiCredentials>;
+    public updateGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGSearxngSearchApiCredentials>>;
+    public updateGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGSearxngSearchApiCredentials>>;
     public updateGSearxngSearchApiCredentials(body: GSearxngSearchApiCredentials, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
 
         if (body === null || body === undefined) {
@@ -352,7 +353,7 @@ export class SearxngSearchConfigurationControllerService {
             headers = headers.set('Content-Type', httpContentTypeSelected);
         }
 
-        return this.httpClient.request<GSearxngSearchApiCredentials>('post',`${this.basePath}/api/admin/SearxngSearchConfigurationController/updateGSearxngSearchApiCredentials`,
+        return this.httpClient.request<OperationStatusGSearxngSearchApiCredentials>('post',`${this.basePath}/api/admin/SearxngSearchConfigurationController/updateGSearxngSearchApiCredentials`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,

@@ -9,6 +9,7 @@
 
 package ai.gebo.llms.mistralai.services;
 
+import ai.gebo.llms.abstraction.layer.model.GModelCarriedMediaTypes;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -17,7 +18,6 @@ import org.springframework.ai.mistralai.MistralAiChatModel;
 import org.springframework.ai.mistralai.MistralAiChatOptions;
 import org.springframework.ai.mistralai.api.MistralAiApi;
 import org.springframework.ai.mistralai.api.MistralAiApi.Builder;
-import org.springframework.ai.model.tool.ToolCallingManager;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +32,6 @@ import ai.gebo.llms.abstraction.layer.services.IGChatModelConfigurationSupportSe
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
 import ai.gebo.llms.abstraction.layer.services.IGLlmsServiceClientsProvider;
 import ai.gebo.llms.abstraction.layer.services.IGLlmsServiceClientsProviderFactory;
-import ai.gebo.llms.abstraction.layer.services.IGReasoningExtractor;
 import ai.gebo.llms.abstraction.layer.services.ILLMTypeFiltrerRepositoryPattern;
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
 import ai.gebo.llms.abstraction.layer.services.ModelRuntimeConfigureHandler;
@@ -44,6 +43,10 @@ import ai.gebo.secrets.model.GeboSecretType;
 import ai.gebo.secrets.model.GeboTokenContent;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import ai.gebo.llms.models.metainfos.IGModelsLibraryDao;
+import ai.gebo.llms.models.metainfos.ModelMetaInfo;
+import ai.gebo.llms.models.metainfos.ModelParameterRules;
+import ai.gebo.llms.abstraction.layer.model.GChatModelParametersSupport;
+import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig.ChatModelThinkingOption;
 import io.micrometer.observation.ObservationRegistry;
 import lombok.AllArgsConstructor;
 
@@ -95,6 +98,13 @@ public class MistralChatModelConfigurationSupportService
 	 */
 	class MistralConfigurableChatModel
 			extends GAbstractConfigurableChatModel<GMistralChatModelConfig, MistralAiChatModel> {
+
+		@Override
+		public GModelCarriedMediaTypes getCarriedMediaTypes() {
+			return carriedMediaTypes(getConfig() != null && getConfig().getChoosedModel() != null
+					? getConfig().getChoosedModel().getCode()
+					: null);
+		}
 
 		public MistralConfigurableChatModel(IGDocumentContentRendererProvider rendererFactory,
 				IGToolCallbackSourceRepositoryPattern toolCallbacksRepository,
@@ -175,23 +185,8 @@ public class MistralChatModelConfigurationSupportService
 						&& config.getChoosedModel().getMetaInfos() != null
 								? config.getChoosedModel().getMetaInfos().getSupportsReasoning()
 								: null;
-				MistralAiApi.ChatCompletionRequest.ReasoningEffort effort = null;
-				if (!Boolean.FALSE.equals(reasons)) {
-					switch (config.getThinking()) {
-					case NO_THINKING:
-						if (acceptsEffort("none"))
-							effort = MistralAiApi.ChatCompletionRequest.ReasoningEffort.NONE;
-						break;
-					case LOW_THINKING:
-					case MEDIUM_THINKING:
-					case HIGH_THINKING:
-						if (acceptsEffort("high"))
-							effort = MistralAiApi.ChatCompletionRequest.ReasoningEffort.HIGH;
-						break;
-					default:
-						break;
-					}
-				}
+				final MistralAiApi.ChatCompletionRequest.ReasoningEffort effort = reasoningEffortOf(config.getThinking(),
+						reasons, parameterRules);
 				if (effort != null) {
 					builder = builder.reasoningEffort(effort);
 				}
@@ -218,8 +213,6 @@ public class MistralChatModelConfigurationSupportService
 			MistralAiChatModel model = MistralAiChatModel.builder()
 					.mistralAiApi(mistralApi)
 					.options(options)
-					.toolCallingManager(
-							functionsRepo.createToolCallingManager())
 					.retryTemplate(retryTemplate)
 					.observationRegistry(observationRegistry)
 					.build();
@@ -247,12 +240,6 @@ public class MistralChatModelConfigurationSupportService
 			return true;
 		}
 
-		/** Mistral's reasoning, as its chunks give it ({@link #REASONING}). */
-		@Override
-		protected IGReasoningExtractor reasoningExtractor() {
-			return REASONING;
-		}
-
 		@Override
 		protected IGConfigurableChatModel cloneMeWithInjection() {
 
@@ -260,15 +247,6 @@ public class MistralChatModelConfigurationSupportService
 					observationRegistry, modelsLibrary);
 		}
 	};
-
-	/**
-	 * Mistral's reasoning (Magistral's thinking): Spring AI's MistralAiChatModel keeps it in
-	 * the {@value MistralAiChatModel#THINKING_CONTENT_METADATA} metadata, the piece each
-	 * streamed chunk adds (the whole of it on a blocking call's answer), the text holding
-	 * the answer only.
-	 */
-	static final IGReasoningExtractor REASONING = IGReasoningExtractor
-			.metadataPieces(MistralAiChatModel.THINKING_CONTENT_METADATA);
 
 	/**
 	 * Returns the type of this chat model service.
@@ -330,5 +308,68 @@ public class MistralChatModelConfigurationSupportService
 			throws GeboPersistenceException, LLMConfigException {
 
 		return configureHandler.insertAndConfigure(config, type);
+	}
+
+	/**
+	 * Spring AI's Mistral chat model sends every media of a user message as an image
+	 * url chunk, whatever its type (MistralAiChatModel, 2.1.0-RC2): pictures only, an
+	 * audio file or a PDF would reach Mistral as a picture.
+	 */
+	@Override
+	public GModelCarriedMediaTypes carriedMediaTypes(String modelCode) {
+		return GModelCarriedMediaTypes.none().images("image/*");
+	}
+
+	/**
+	 * The reasoning_effort a request sends for a thinking option: none to a model whose
+	 * card says it does not reason; NONE for no thinking and HIGH for the three levels,
+	 * each only where the model's parameter rules list it (or list no effort); nothing for
+	 * Automatic. What configureModel sends, and what the editors are told.
+	 *
+	 * @param reasons whether the model reasons, as its card tells; null when unknown
+	 * @param rules   the model's parameter rules, may be null
+	 */
+	static MistralAiApi.ChatCompletionRequest.ReasoningEffort reasoningEffortOf(ChatModelThinkingOption option,
+			Boolean reasons, ModelParameterRules rules) {
+		if (option == null || Boolean.FALSE.equals(reasons))
+			return null;
+		switch (option) {
+		case NO_THINKING:
+			return accepts(rules, "none") ? MistralAiApi.ChatCompletionRequest.ReasoningEffort.NONE : null;
+		case LOW_THINKING:
+		case MEDIUM_THINKING:
+		case HIGH_THINKING:
+			return accepts(rules, "high") ? MistralAiApi.ChatCompletionRequest.ReasoningEffort.HIGH : null;
+		default:
+			return null;
+		}
+	}
+
+	/** As GAbstractConfigurableChatModel.acceptsEffort: true unless the rules list efforts without it. */
+	private static boolean accepts(ModelParameterRules rules, String effort) {
+		return rules == null || !rules.knowsEfforts() || rules.acceptsEffort(effort);
+	}
+
+	/**
+	 * The sampling parameters as the model's parameter rules let them go; the thinking as
+	 * {@link #reasoningEffortOf} sends it, by the reasoning capability the chosen model's
+	 * card carries.
+	 */
+	@Override
+	public GChatModelParametersSupport parametersSupport(String modelCode, ModelMetaInfo metaInfos,
+			java.util.Map<String, Object> modelDetails) {
+		final String providerId = type.getProviderId();
+		final ModelParameterRules rules = modelsLibrary != null && modelCode != null
+				? modelsLibrary.findParameterRules(providerId, modelCode)
+				: null;
+		final Boolean reasons = metaInfos != null ? metaInfos.getSupportsReasoning() : null;
+		return GChatModelParametersSupport.of(providerId, modelCode, rules,
+				modelsLibrary != null ? modelsLibrary.findTemperatureRange(providerId, modelCode) : null,
+				modelsLibrary != null ? modelsLibrary.findTopPRange(providerId, modelCode) : null,
+				!Boolean.FALSE.equals(reasons), option -> {
+					final MistralAiApi.ChatCompletionRequest.ReasoningEffort effort = reasoningEffortOf(option,
+							reasons, rules);
+					return effort != null ? effort.name().toLowerCase(java.util.Locale.ROOT) : null;
+				});
 	}
 }

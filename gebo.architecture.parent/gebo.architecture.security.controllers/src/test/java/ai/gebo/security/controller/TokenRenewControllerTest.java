@@ -1,0 +1,134 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+
+package ai.gebo.security.controller;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Date;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.mock.web.MockHttpServletRequest;
+
+import ai.gebo.security.config.GeboSecurityConfig;
+import ai.gebo.security.model.AuthProvider;
+import ai.gebo.security.model.AuthProviderType;
+import ai.gebo.security.model.SecurityHeaderData;
+import ai.gebo.security.model.SecurityHeaderUtil;
+import ai.gebo.security.model.SecurityHeaderUtil.XAuthType;
+import ai.gebo.security.services.IGSecurityAuditLoggerService;
+import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
+import ai.gebo.security.services.SecurityAuditTaxonomy;
+import ai.gebo.security.services.impl.LocalJwtTokenProvider;
+
+/**
+ * The browser asks for a renewal every minute. It gets a new token only when the
+ * one it holds is about to expire, and only then a security event is written: an
+ * answer that hands back the same token is not a renewal and is not recorded.
+ */
+class TokenRenewControllerTest {
+
+	private static final String SECRET = "c4d6e8f0a2b4c6d8e0f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6"
+			+ "c4d6e8f0a2b4c6d8e0f2a4b6c8d0e2f4a6b8c0d2e4f6a8b0c2d4e6f8a0b2c4d6";
+	private static final String USER = "someone@demo-company.example";
+
+	private LocalJwtTokenProvider tokens;
+	private IGSecurityAuditLoggerService audit;
+	private TokenRenewController controller;
+
+	@BeforeEach
+	void setUp() {
+		GeboSecurityConfig securityConfig = new GeboSecurityConfig();
+		securityConfig.getAuth().setTokenSecret(SECRET);
+		securityConfig.getAuth().setTokenExpirationMsec(1_800_000L);
+		tokens = new LocalJwtTokenProvider(securityConfig);
+		audit = mock(IGSecurityAuditLoggerService.class);
+		// a real event, so that what the controller sets on it can be read back
+		when(audit.newSecurityEvent())
+				.thenAnswer(call -> new SecurityEvent(null, USER, null, null, null, null, null, null, null));
+		controller = new TokenRenewController(tokens, audit);
+	}
+
+	/** A session token of the user, expiring after the given time. */
+	private String sessionTokenExpiringIn(long msec) {
+		return tokens.createToken(USER, AuthProviderType.LOCAL_JWT, AuthProvider.local, null,
+				System.currentTimeMillis() + msec);
+	}
+
+	/** The request a client sends to renew the given local token. */
+	private MockHttpServletRequest renewalOf(String token) {
+		MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/TokenRenewController/renew");
+		request.addHeader(SecurityHeaderUtil.AUTHORIZATION, "Bearer " + token);
+		request.addHeader(SecurityHeaderUtil.AUTHORIZATION_TYPE, XAuthType.LOCAL_JWT.name());
+		return request;
+	}
+
+	@Test
+	void aTokenFarFromItsExpiryComesBackAsItIsAndNothingIsRecorded() {
+		String token = sessionTokenExpiringIn(LocalJwtTokenProvider.RENEWAL_WINDOW.toMillis() + 60_000L);
+
+		SecurityHeaderData answer = controller.renew(renewalOf(token));
+
+		assertEquals(token, answer.getToken(), "the very same token comes back");
+		verify(audit, never()).newSecurityEvent();
+		verify(audit, never()).log(any());
+	}
+
+	@Test
+	void aTokenAboutToExpireIsRenewedAndTheRenewalIsRecorded() {
+		String token = sessionTokenExpiringIn(LocalJwtTokenProvider.RENEWAL_WINDOW.toMillis() - 60_000L);
+
+		SecurityHeaderData answer = controller.renew(renewalOf(token));
+
+		assertNotEquals(token, answer.getToken(), "a new token");
+		ArgumentCaptor<SecurityEvent> recorded = ArgumentCaptor.forClass(SecurityEvent.class);
+		verify(audit, times(1)).log(recorded.capture());
+		assertEquals(SecurityAuditTaxonomy.Action.SESSION_TOKEN_RENEW, recorded.getValue().getAction());
+		assertEquals(SecurityAuditTaxonomy.EventType.SESSION_MANAGEMENT, recorded.getValue().getEventType());
+		assertEquals(SecurityAuditTaxonomy.Category.SESSION_MANAGEMENT, recorded.getValue().getCategory());
+		assertEquals(SecurityAuditTaxonomy.Outcome.SUCCESS, recorded.getValue().getOutcome());
+	}
+
+	@Test
+	void anApiKeyComesBackAsItIsAndNothingIsRecorded() {
+		// about to expire, and still never renewed: an API key lives as long as its record
+		String key = tokens.createApiKeyToken(USER, new Date(System.currentTimeMillis() + 60_000L), "a-key-record",
+				LocalJwtTokenProvider.API_KEY_KIND_USER);
+
+		SecurityHeaderData answer = controller.renew(renewalOf(key));
+
+		assertEquals(key, answer.getToken());
+		verify(audit, never()).log(any());
+	}
+
+	@Test
+	void aRenewalThatFailsIsRecordedAsAFailure() {
+		LocalJwtTokenProvider failing = mock(LocalJwtTokenProvider.class);
+		when(failing.renew(any())).thenThrow(new IllegalStateException("the renewal broke"));
+		TokenRenewController failingController = new TokenRenewController(failing, audit);
+
+		assertThrows(IllegalStateException.class,
+				() -> failingController.renew(renewalOf(sessionTokenExpiringIn(60_000L))));
+
+		ArgumentCaptor<SecurityEvent> recorded = ArgumentCaptor.forClass(SecurityEvent.class);
+		verify(audit, times(1)).log(recorded.capture());
+		assertEquals(SecurityAuditTaxonomy.Action.SESSION_TOKEN_RENEW, recorded.getValue().getAction());
+		assertEquals(SecurityAuditTaxonomy.Outcome.FAILURE, recorded.getValue().getOutcome());
+	}
+}

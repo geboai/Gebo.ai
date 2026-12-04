@@ -62,6 +62,7 @@ import ai.gebo.architecture.search.model.SearchResult;
 import ai.gebo.architecture.search.model.SearchServiceException;
 import ai.gebo.architecture.search.service.IKeywordMatcherService;
 import ai.gebo.config.service.IGGeboConfigService;
+import ai.gebo.core.messages.GDocumentReferencePayload;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.knlowledgebase.model.projects.GProject;
@@ -94,6 +95,44 @@ public class DocumentsChunkServiceImpl
 	private static final String CANNOT_SERIALIZE_SEARCH_RESULT = "Cannot serialize searchResult";
 	private final DocumentChunkOperationRepository documentChunkOperationRepository;
 	private static final String CHUNKS_CACHE_DIRECTORY_NAME = ".CHCACHE";
+	/**
+	 * The metadata header of a document's chunks - knowledge base, project, data source,
+	 * category - or null when its context cannot be resolved: enrichment is best effort
+	 * and never aborts the batch.
+	 */
+	private MetaDataHeaderInfos metaDataHeaderOf(Document doc, GDocumentReference dr) {
+		try {
+			GProject project = dr.getParentProjectCode() != null
+					? persistentObjectManager.findById(GProject.class,
+							dr.getParentProjectCode())
+					: null;
+			GKnowledgeBase knowledgeBase = dr.getRootKnowledgebaseCode() != null
+					? persistentObjectManager.findById(GKnowledgeBase.class,
+							dr.getRootKnowledgebaseCode())
+					: null;
+			GProjectEndpoint endpoint = dr.getProjectEndpointReference() != null
+					? persistentObjectManager.findByReference(dr.getProjectEndpointReference(),
+							GProjectEndpoint.class)
+					: null;
+
+			return this.metaDataEnricher.createMetaDataHeader(List.of(doc), dr,
+					knowledgeBase, project, endpoint);
+		} catch (GeboPersistenceException e) {
+			// Metadata enrichment is best-effort flavor on top of the chunk (its own text
+			// content is already resolved by this point) - a failure here, e.g. resolving
+			// a content-handler-specific GProjectEndpoint subtype's class on a
+			// content-handler-agnostic service like chunker (which does not and should
+			// not carry every content-handler's model classes on its classpath), must not
+			// abort the whole batch. metaDataHeader stays null, which the caller already
+			// treats as "nothing to enrich with".
+			LOGGER.warn("Could not resolve metadata enrichment context for document "
+					+ dr.getCode() + "; proceeding without it", e);
+		}
+		return null;
+	}
+
+	/** The bytes of media a chunk set holds before it is written and another begun. */
+	static final long MEDIA_BYTES_PER_CHUNK_SET = 8L * 1024 * 1024;
 	private final static Map<String, TokenTextSplitter> splittersCache = new Hashtable<String, TokenTextSplitter>();
 	static {
 		get(TextChunkingSpecs.DEFAULT_SPECS);
@@ -228,12 +267,15 @@ public class DocumentsChunkServiceImpl
 		// if no chunking specification is added than is an invalid call
 		if (chunkingSpecs == null || chunkingSpecs.isEmpty())
 			throw new DocumentCacheAccessException("No chunking specs");
-		// if there is an imaging chunking request we do not handle it actually (but we
-		// will in the future)
-		Optional<AbstractChunkingSpecs> imageConfig = chunkingSpecs.stream()
-				.filter(x -> x.getChunkType() == DocumentChunkType.IMAGE).findFirst();
-		if (imageConfig.isPresent())
-			throw new MethodNotFoundException("The images chunking is not yet implemented");
+		// the media asked beside the texts (images, recordings, videos): the ones the readers
+		// give are returned as they are, whole, each a chunk of its kind; none asked, none
+		// returned. A sample of a document, and the chunks picked by keywords, are text only
+		final java.util.Set<DocumentChunkType> mediaAsked = new java.util.HashSet<>();
+		if (!samplingMode && (params.getChunkingPolicy() == null
+				|| params.getChunkingPolicy() == ChunkingPolicy.SPLIT_CHUNKS)) {
+			chunkingSpecs.stream().filter(x -> x.getChunkType() != null && x.getChunkType().isMedia())
+					.forEach(x -> mediaAsked.add(x.getChunkType()));
+		}
 		// the chunks already made of this document version with the same parameters, by any
 		// session, whose files are here: reused, the session recording its own record
 		final DocumentChunkingResponse reused = reuse(document, params, chunkSessionId);
@@ -275,7 +317,8 @@ public class DocumentsChunkServiceImpl
 
 				if (!content.isUnmanagedContent()) {
 					// if we have an handled content from the ingestion layer we proceed
-					Stream<Document> docsStream = content.getStream();
+					Stream<Document> docsStream = mediaAsked.isEmpty() ? content.getStream()
+							: content.getStreamWithMedia();
 					// We use streaming so huge files or huge datasets are streamed directly to the
 					// disk in chunks without heavy memory use
 					// Start filling the chunkOperation to remain saved in mongodb for later use and
@@ -287,6 +330,8 @@ public class DocumentsChunkServiceImpl
 					// what makes the chunks reusable by another session, and producible again
 					chunkOperation.setChunkingParams(params);
 					chunkOperation.setDocumentModificationDate(document.getModificationDate());
+					// the ACL the chunks' metadata carry: chunks made under another ACL are not reused
+					chunkOperation.setAclAliases(aclOf(document));
 					chunkOperation.setOriginalDocumentCode(document.getCode());
 					chunkOperation.setChunkingSessionId(chunkSessionId);
 					if (LOGGER.isDebugEnabled()) {
@@ -308,39 +353,89 @@ public class DocumentsChunkServiceImpl
 						if (contentHash != null && doc.isText()) {
 							contentHash.add(doc.getText());
 						}
+						if (!doc.isText()) {
+							// a media of the document: returned as it is, whole, when its kind was asked
+							try {
+								final org.springframework.ai.content.Media media = doc.getMedia();
+								final String mediaType = media != null && media.getMimeType() != null
+										? media.getMimeType().toString()
+										: null;
+								final DocumentChunkType kind = DocumentChunkType.ofMediaMimeType(mediaType);
+								if (kind == null || !mediaAsked.contains(kind)) {
+									return;
+								}
+								final byte[] bytes = media.getDataAsByteArray();
+								final DocumentChunk chunk = DocumentChunk.ofMedia(document.getCode(), mediaType, bytes,
+										doc.getMetadata());
+								if (chunk == null) {
+									return;
+								}
+								// the header the text chunks open with, for whoever writes the media as text
+								if (enrichWithMetaData && document instanceof GDocumentReference dr) {
+									try {
+										final MetaDataHeaderInfos header = metaDataHeaderOf(doc, dr);
+										if (header != null && header.metaDataHeader != null
+												&& !header.metaDataHeader.isBlank()) {
+											chunk.getMetaData().put(DocumentMetaInfos.GEBO_EMBEDDING_METADATA,
+													header.metaDataHeader);
+										}
+									} catch (RuntimeException noHeader) {
+										LOGGER.debug("No metadata header for a media of " + document.getCode() + ": "
+												+ noHeader);
+									}
+								}
+								if (contentHash != null) {
+									// a changed image changes the document, as a changed text does
+									contentHash.add(mediaType + ":" + bytes.length + ":" + java.util.Arrays.hashCode(bytes));
+								}
+								chunk.setChunkPosition(atomicLong.incrementAndGet());
+								chunk.setBytesSize((long) bytes.length);
+								chunk.setTokensSize(0l);
+								chunk.setChunkingSessionId(chunkSessionId);
+								chunk.getMetaData().put(DocumentMetaInfos.GEBO_BYTES_LENGTH, bytes.length);
+								response.setEmpty(false);
+								chunkOperation.setTotalBytesSize(chunkOperation.getTotalBytesSize() + bytes.length);
+								chunkOperation.setTotalChunks(chunkOperation.getTotalChunks() + 1);
+								DocumentChunksSet currentChunkSet = null;
+								if (chunkSets.isEmpty()) {
+									currentChunkSet = new DocumentChunksSet();
+									currentChunkSet.setChunkingSessionId(chunkSessionId);
+									chunkSets.add(currentChunkSet);
+									chunkOperation.getChunkSetsList().add(currentChunkSet.getId());
+								} else {
+									currentChunkSet = chunkSets.get(0);
+								}
+								currentChunkSet.getChunks().add(chunk);
+								currentChunkSet.setTotalBytes(currentChunkSet.getTotalBytes() + chunk.getBytesSize());
+								// a set holding media is written once it weighs enough: its files stay of a
+								// size that is read and sent in one piece
+								if (currentChunkSet.getTotalBytes() > MEDIA_BYTES_PER_CHUNK_SET) {
+									Path writtenFile = Path.of(workDirectory, CHUNKS_CACHE_DIRECTORY_NAME,
+											currentChunkSet.getId());
+									objectMapper.writeValue(writtenFile.toFile(), currentChunkSet);
+									chunkSets.clear();
+								}
+								if (response.getCurrentChunkSet() == null) {
+									response.setCurrentChunkSet(currentChunkSet);
+								}
+								if (LOGGER.isDebugEnabled()) {
+									LOGGER.debug("document " + document.getCode() + " media chunk " + kind + " "
+											+ mediaType + " of " + bytes.length + " byte(s) at position "
+											+ chunk.getChunkPosition());
+								}
+							} catch (Throwable th) {
+								LOGGER.error("Exception in taking a media of file " + document.getCode(), th);
+								exceptions.add(th);
+							}
+							return;
+						}
 						try {
 							MetaDataHeaderInfos metaDataHeader = null;
 							// We calculate metaDataHeader if enrichWithMetaData is true (it will be the
 							// same metadata for all other chunks)
 							if (enrichWithMetaData && metaDataHeader == null && doc.isText()
 									&& document instanceof GDocumentReference dr) {
-								try {
-									GProject project = dr.getParentProjectCode() != null
-											? persistentObjectManager.findById(GProject.class,
-													dr.getParentProjectCode())
-											: null;
-									GKnowledgeBase knowledgeBase = dr.getRootKnowledgebaseCode() != null
-											? persistentObjectManager.findById(GKnowledgeBase.class,
-													dr.getRootKnowledgebaseCode())
-											: null;
-									GProjectEndpoint endpoint = dr.getProjectEndpointReference() != null
-											? persistentObjectManager.findByReference(dr.getProjectEndpointReference(),
-													GProjectEndpoint.class)
-											: null;
-
-									metaDataHeader = this.metaDataEnricher.createMetaDataHeader(List.of(doc), dr,
-											knowledgeBase, project, endpoint);
-								} catch (GeboPersistenceException e) {
-									// Metadata enrichment is best-effort flavor on top of the chunk (its own text
-									// content is already resolved by this point) - a failure here, e.g. resolving
-									// a content-handler-specific GProjectEndpoint subtype's class on a
-									// content-handler-agnostic service like chunker (which does not and should
-									// not carry every content-handler's model classes on its classpath), must not
-									// abort the whole batch. metaDataHeader stays null, which the caller already
-									// treats as "nothing to enrich with".
-									LOGGER.warn("Could not resolve metadata enrichment context for document "
-											+ dr.getCode() + "; proceeding without it", e);
-								}
+								metaDataHeader = metaDataHeaderOf(doc, dr);
 							}
 							// discard zero length contents
 							if (usedSplitter != null && doc.isText() && doc.getText() != null
@@ -787,23 +882,54 @@ public class DocumentsChunkServiceImpl
 	}
 
 	/**
-	 * The chunks already made of this version of the document with the same parameters,
-	 * by any session, whose files are in this work directory; null when there are none.
-	 * Another session's chunks are recorded for this session too (its own record, naming
-	 * the same files): sessions never share a record, and the files stay while a record of
-	 * a living session names them (see OrphanedCacheEntriesCleaner).
+	 * The ACL a document's chunks carry in their metadata, normalized: the document
+	 * reference's (the ingestion handler writes it into every chunk), none for any other
+	 * document (a search result).
+	 */
+	static List<Integer> aclOf(IGComponentOriginatedDocument document) {
+		return GDocumentReferencePayload
+				.normalizedAclAliases(document instanceof GDocumentReference dr ? dr.getAclAliases() : null);
+	}
+
+	/**
+	 * Whether a record's chunks carry the ACL the document has now. False for a record
+	 * written before its ACL was recorded: its chunks' ACL is unknown.
+	 */
+	static boolean sameAcl(DocumentChunkOperation recorded, IGComponentOriginatedDocument document) {
+		return recorded.getAclAliases() != null
+				&& GDocumentReferencePayload.normalizedAclAliases(recorded.getAclAliases()).equals(aclOf(document));
+	}
+
+	/**
+	 * The chunks already made of this version of the document with the same parameters
+	 * and under the same ACL (the chunks carry it in their metadata: an ACL changed alone
+	 * makes them again), by any session, whose files are in this work directory; null when
+	 * there are none. Another session's chunks are recorded for this session too (its own
+	 * record, naming the same files): sessions never share a record, and the files stay
+	 * while a record of a living session names them (see OrphanedCacheEntriesCleaner).
 	 */
 	private DocumentChunkingResponse reuse(IGComponentOriginatedDocument document, ChunkingParams params,
 			String chunkSessionId) throws DocumentCacheAccessException, IOException {
 		final List<DocumentChunkOperation> records = repository.findByOriginalDocumentCode(document.getCode());
-		final Optional<DocumentChunkOperation> same = records.stream()
+		final List<DocumentChunkOperation> sameVersion = records.stream()
 				.filter(op -> sameChunking(op.getChunkingParams(), params)
 						&& Objects.equals(op.getDocumentModificationDate(), document.getModificationDate()))
+				.toList();
+		final Optional<DocumentChunkOperation> same = sameVersion.stream().filter(op -> sameAcl(op, document))
 				.sorted(NEWEST_FIRST).filter(this::hasChunkFiles).findFirst();
 		if (same.isEmpty()) {
 			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("reuse(" + document.getCode() + ") no chunks of this version with these parameters here ("
-						+ records.size() + " record(s) of the document): chunking it for session " + chunkSessionId);
+				if (sameVersion.isEmpty()) {
+					LOGGER.debug("reuse(" + document.getCode()
+							+ ") no chunks of this version with these parameters here (" + records.size()
+							+ " record(s) of the document): chunking it for session " + chunkSessionId);
+				} else {
+					LOGGER.debug("reuse(" + document.getCode() + ") " + sameVersion.size()
+							+ " record(s) of this version with these parameters, none with its files here under its ACL "
+							+ aclOf(document) + " (recorded: "
+							+ sameVersion.stream().map(DocumentChunkOperation::getAclAliases).toList()
+							+ "): chunking it for session " + chunkSessionId);
+				}
 			}
 			return null;
 		}
@@ -824,6 +950,7 @@ public class DocumentsChunkServiceImpl
 		own.setChunkingSpecs(source.getChunkingSpecs());
 		own.setChunkingParams(source.getChunkingParams());
 		own.setDocumentModificationDate(source.getDocumentModificationDate());
+		own.setAclAliases(source.getAclAliases());
 		own.setEnrichWithMetaData(source.isEnrichWithMetaData());
 		own.setTotalBytesSize(source.getTotalBytesSize());
 		own.setTotalTokensSize(source.getTotalTokensSize());

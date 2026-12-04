@@ -5,6 +5,7 @@ import ai.gebo.monolithic.api.client.invoker.ApiClient;
 import ai.gebo.monolithic.api.client.model.ComponentSetupStatus;
 import ai.gebo.monolithic.api.client.model.GGoogleSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.GoogleSearchConfig;
+import ai.gebo.monolithic.api.client.model.OperationStatusGGoogleSearchApiCredentials;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,7 +25,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-08T10:33:08.754105800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
 
 public class GoogleSearchConfigurationControllerApi {
     private ApiClient apiClient;
@@ -92,10 +93,10 @@ public class GoogleSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GGoogleSearchApiCredentials
+     * @return OperationStatusGGoogleSearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GGoogleSearchApiCredentials fastInsertGoogleSearchApiCredentials(GoogleSearchConfig body) throws RestClientException {
+    public OperationStatusGGoogleSearchApiCredentials fastInsertGoogleSearchApiCredentials(GoogleSearchConfig body) throws RestClientException {
         return fastInsertGoogleSearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -104,10 +105,10 @@ public class GoogleSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GGoogleSearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGGoogleSearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GGoogleSearchApiCredentials> fastInsertGoogleSearchApiCredentialsWithHttpInfo(GoogleSearchConfig body) throws RestClientException {
+    public ResponseEntity<OperationStatusGGoogleSearchApiCredentials> fastInsertGoogleSearchApiCredentialsWithHttpInfo(GoogleSearchConfig body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -130,7 +131,7 @@ public class GoogleSearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GGoogleSearchApiCredentials> returnType = new ParameterizedTypeReference<GGoogleSearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGGoogleSearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGGoogleSearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
@@ -214,10 +215,10 @@ public class GoogleSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GGoogleSearchApiCredentials
+     * @return OperationStatusGGoogleSearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GGoogleSearchApiCredentials insertGGoogleSearchApiCredentials(GGoogleSearchApiCredentials body) throws RestClientException {
+    public OperationStatusGGoogleSearchApiCredentials insertGGoogleSearchApiCredentials(GGoogleSearchApiCredentials body) throws RestClientException {
         return insertGGoogleSearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -226,10 +227,10 @@ public class GoogleSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GGoogleSearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGGoogleSearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GGoogleSearchApiCredentials> insertGGoogleSearchApiCredentialsWithHttpInfo(GGoogleSearchApiCredentials body) throws RestClientException {
+    public ResponseEntity<OperationStatusGGoogleSearchApiCredentials> insertGGoogleSearchApiCredentialsWithHttpInfo(GGoogleSearchApiCredentials body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -252,7 +253,7 @@ public class GoogleSearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GGoogleSearchApiCredentials> returnType = new ParameterizedTypeReference<GGoogleSearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGGoogleSearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGGoogleSearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
@@ -305,10 +306,10 @@ public class GoogleSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return GGoogleSearchApiCredentials
+     * @return OperationStatusGGoogleSearchApiCredentials
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public GGoogleSearchApiCredentials updateGGoogleSearchApiCredentials(GGoogleSearchApiCredentials body) throws RestClientException {
+    public OperationStatusGGoogleSearchApiCredentials updateGGoogleSearchApiCredentials(GGoogleSearchApiCredentials body) throws RestClientException {
         return updateGGoogleSearchApiCredentialsWithHttpInfo(body).getBody();
     }
 
@@ -317,10 +318,10 @@ public class GoogleSearchConfigurationControllerApi {
      * 
      * <p><b>200</b> - OK
      * @param body  (required)
-     * @return ResponseEntity&lt;GGoogleSearchApiCredentials&gt;
+     * @return ResponseEntity&lt;OperationStatusGGoogleSearchApiCredentials&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<GGoogleSearchApiCredentials> updateGGoogleSearchApiCredentialsWithHttpInfo(GGoogleSearchApiCredentials body) throws RestClientException {
+    public ResponseEntity<OperationStatusGGoogleSearchApiCredentials> updateGGoogleSearchApiCredentialsWithHttpInfo(GGoogleSearchApiCredentials body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -343,7 +344,7 @@ public class GoogleSearchConfigurationControllerApi {
 
         String[] authNames = new String[] {  };
 
-        ParameterizedTypeReference<GGoogleSearchApiCredentials> returnType = new ParameterizedTypeReference<GGoogleSearchApiCredentials>() {};
+        ParameterizedTypeReference<OperationStatusGGoogleSearchApiCredentials> returnType = new ParameterizedTypeReference<OperationStatusGGoogleSearchApiCredentials>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
 }

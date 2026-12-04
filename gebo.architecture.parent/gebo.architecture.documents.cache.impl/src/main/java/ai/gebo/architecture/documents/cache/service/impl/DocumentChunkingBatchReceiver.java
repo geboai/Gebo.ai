@@ -140,14 +140,16 @@ public class DocumentChunkingBatchReceiver implements IGBatchMessagesReceiver {
 	 * last ingestion known, with the same modification date, and the same size or no
 	 * size on either side (a source giving no size, as a wiki page). A date unknown
 	 * on either side, or a size known on one side only, tells nothing: the document
-	 * is read.
+	 * is read. In ACL mode the ACL must be the one last ingested too
+	 * ({@link #sameAclAsLastIngested}).
 	 */
 	static boolean unchangedSinceLastIngestion(GDocumentReferencePayload payload) {
 		final GDocumentReference document = payload.getDocumentReference();
 		final boolean unchanged = payload.getLastIngestedHash() != null && document != null
 				&& document.getModificationDate() != null && payload.getLastIngestedModificationDate() != null
 				&& document.getModificationDate().getTime() == payload.getLastIngestedModificationDate().getTime()
-				&& sameSize(document.getFileSize(), payload.getLastIngestedFileSize());
+				&& sameSize(document.getFileSize(), payload.getLastIngestedFileSize())
+				&& sameAclAsLastIngested(payload);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Document:" + (document != null ? document.getCode() : null) + " modificationDate:"
 					+ (document != null ? document.getModificationDate() : null) + " fileSize:"
@@ -170,11 +172,44 @@ public class DocumentChunkingBatchReceiver implements IGBatchMessagesReceiver {
 	}
 
 	/**
+	 * Whether the document's ACL is the one its chunks carry, when its content handler
+	 * asks for it ({@code aclChangeReingests}, ACL mode only; otherwise the ACL is not
+	 * looked at). The chunks carry the ACL of their ingestion, and in ACL mode they
+	 * filter what each user retrieves: a document whose ACL changed is ingested again,
+	 * whatever its dates, size and text. An ACL the last ingestion did not record
+	 * (acknowledged before the ACL was) counts as changed.
+	 */
+	static boolean sameAclAsLastIngested(GDocumentReferencePayload payload) {
+		if (!payload.isAclChangeReingests()) {
+			return true;
+		}
+		final GDocumentReference document = payload.getDocumentReference();
+		final List<Integer> recorded = payload.getLastIngestedAclAliases();
+		final List<Integer> current = GDocumentReferencePayload
+				.normalizedAclAliases(document != null ? document.getAclAliases() : null);
+		final boolean same = recorded != null
+				&& GDocumentReferencePayload.normalizedAclAliases(recorded).equals(current);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Document:" + (document != null ? document.getCode() : null) + " ACL "
+					+ (recorded == null ? "not recorded at its last ingestion" : (same ? "unchanged" : "changed"))
+					+ (same ? "" : " => ingested again"));
+		}
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("Document:" + (document != null ? document.getCode() : null) + " ACL now:" + current
+					+ " last ingested:" + recorded);
+		}
+		return same;
+	}
+
+	/**
 	 * Whether the text read is the one last ingested: its hash equal to the last
-	 * ingested one, both known.
+	 * ingested one, both known, and in ACL mode the ACL the one last ingested too
+	 * ({@link #sameAclAsLastIngested}): a document whose ACL alone changed is read and
+	 * sent on, for its chunks to carry the new ACL.
 	 */
 	static boolean sameTextAsLastIngested(GDocumentReferencePayload payload, String contentHash) {
-		final boolean same = contentHash != null && contentHash.equals(payload.getLastIngestedHash());
+		final boolean same = contentHash != null && contentHash.equals(payload.getLastIngestedHash())
+				&& sameAclAsLastIngested(payload);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Document:"
 					+ (payload.getDocumentReference() != null ? payload.getDocumentReference().getCode() : null)

@@ -17,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.llms.abstraction.layer.model.GModelInputModality;
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelChoice;
 import ai.gebo.llms.abstraction.layer.model.GBaseImageModelChoice;
@@ -37,6 +38,10 @@ import ai.gebo.openrouter.client.OpenRouterClientException;
 import ai.gebo.openrouter.client.model.ModelPricing;
 import ai.gebo.openrouter.client.model.OpenRouterModel;
 import lombok.AllArgsConstructor;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.web.client.RestClient;
+import ai.gebo.restintegration.abstraction.layer.GeboHttpClientObservations;
+import io.micrometer.observation.ObservationRegistry;
 
 /**
  * Lists the models exposed by the OpenRouter.ai aggregator, using the plain
@@ -77,6 +82,8 @@ public class OpenRouterModelsListProviderService implements IGModelsListProvider
 	private static final String OPENROUTER_AI_MODELS_LIST = "openrouter-ai-models-list";
 
 	final IGModelChoiceMetaInfoEnricherService enricherService;
+	/** The registry the calls to OpenRouter are observed in (see GeboHttpClientObservations). */
+	final ObjectProvider<ObservationRegistry> observationRegistry;
 
 	@Override
 	public String getId() {
@@ -90,7 +97,8 @@ public class OpenRouterModelsListProviderService implements IGModelsListProvider
 			ModelType modelType) {
 		List<ModelChoice> models = new ArrayList<ModelChoice>();
 		try {
-			OpenRouterAiClient client = new OpenRouterAiClient(clearApiKey);
+			OpenRouterAiClient client = new OpenRouterAiClient(clearApiKey, null, GeboHttpClientObservations
+					.observed(RestClient.builder(), GeboHttpClientObservations.registryOf(observationRegistry)).build());
 			if (GBaseEmbeddingModelChoice.class.isAssignableFrom(choiceType)) {
 				List<GBaseEmbeddingModelChoice> embeddingModels = new ArrayList<GBaseEmbeddingModelChoice>();
 				for (OpenRouterModel m : client.listModelsByType(OutputModality.EMBEDDINGS)) {
@@ -203,6 +211,10 @@ public class OpenRouterModelsListProviderService implements IGModelsListProvider
 		}
 		if (model.getArchitecture() != null && model.getArchitecture().getInputModalities() != null) {
 			meta.setSupportsVision(model.getArchitecture().getInputModalities().contains("image"));
+			meta.setInputModalities(GModelInputModality.fromProvider(model.getArchitecture().getInputModalities()));
+		}
+		if (model.getArchitecture() != null && model.getArchitecture().getOutputModalities() != null) {
+			meta.setOutputModalities(GModelInputModality.fromProvider(model.getArchitecture().getOutputModalities()));
 		}
 		if (model.getExpirationDate() != null && !model.getExpirationDate().isBlank()) {
 			meta.setDeprecated(true);

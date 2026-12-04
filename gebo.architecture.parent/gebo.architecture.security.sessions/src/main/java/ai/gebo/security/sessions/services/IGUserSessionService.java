@@ -44,9 +44,18 @@ public interface IGUserSessionService {
 
 	/**
 	 * A token of the session just authenticated a request: the session is
-	 * recorded the first time, refreshed afterwards. Never throws.
+	 * recorded the first time, refreshed afterwards. A {@code null} address or user
+	 * agent keeps the one last recorded (none on a new record). Never throws.
 	 */
 	void touch(String tokenId, Map<String, Object> claims, String clientIp, String userAgent);
+
+	/**
+	 * A token of the session authenticated a request on another service at
+	 * {@code seenAt} (epoch milliseconds, a later time than now is taken as now):
+	 * recorded like {@link #touch(String, Map, String, String)}, as of that time.
+	 * Never throws.
+	 */
+	void touch(String tokenId, Map<String, Object> claims, String clientIp, String userAgent, long seenAt);
 
 	boolean isRevoked(String sessionId);
 

@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.llms.abstraction.layer.model.GModelInputModality;
 import ai.gebo.llms.models.metainfos.GProviderModelsLibrary;
 import ai.gebo.llms.models.metainfos.IGModelsLibraryDao;
 import ai.gebo.llms.models.metainfos.ModelMetaInfo;
@@ -96,9 +97,54 @@ public class GModelsLibraryDaoImpl implements IGModelsLibraryDao {
 	public ModelParameterRules findParameterRules(String providerId, String modelId) {
 		final ModelParameterRules found = all(ModelsLibraryConfig::getParameterRules,
 				GProviderModelsLibrary::getParameterRules).stream().filter(Objects::nonNull)
+				.filter(ModelParameterRules::statesParameters)
 				.filter(rule -> rule.covers(providerId, modelId)).findFirst().orElse(null);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("findParameterRules(" + providerId + ", " + modelId + ") => " + found);
+		}
+		return found;
+	}
+
+	@Override
+	public List<GModelInputModality> findInputModalities(String providerId, String modelId) {
+		final List<GModelInputModality> found = all(ModelsLibraryConfig::getParameterRules,
+				GProviderModelsLibrary::getParameterRules).stream().filter(Objects::nonNull)
+				.filter(ModelParameterRules::knowsInputModalities)
+				.filter(rule -> rule.covers(providerId, modelId)).findFirst()
+				.map(rule -> List.copyOf(rule.getInputModalities())).orElse(null);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("findInputModalities(" + providerId + ", " + modelId + ") => " + found);
+		}
+		return found;
+	}
+
+	@Override
+	public ModelParameterRules.ValueRange findTemperatureRange(String providerId, String modelId) {
+		return firstRule(providerId, modelId, ModelParameterRules::statesTemperatureRange)
+				.map(ModelParameterRules::getTemperatureRange).orElse(null);
+	}
+
+	@Override
+	public ModelParameterRules.ValueRange findTopPRange(String providerId, String modelId) {
+		return firstRule(providerId, modelId, ModelParameterRules::statesTopPRange).map(ModelParameterRules::getTopPRange)
+				.orElse(null);
+	}
+
+	/** The first rule covering the model that tells what is asked, the installation's first. */
+	private java.util.Optional<ModelParameterRules> firstRule(String providerId, String modelId,
+			Predicate<ModelParameterRules> telling) {
+		return all(ModelsLibraryConfig::getParameterRules, GProviderModelsLibrary::getParameterRules).stream()
+				.filter(Objects::nonNull).filter(telling).filter(rule -> rule.covers(providerId, modelId)).findFirst();
+	}
+
+	@Override
+	public String findApi(String providerId, String modelId) {
+		final String found = all(ModelsLibraryConfig::getParameterRules, GProviderModelsLibrary::getParameterRules)
+				.stream().filter(Objects::nonNull).filter(ModelParameterRules::statesApi)
+				.filter(rule -> rule.covers(providerId, modelId)).findFirst().map(ModelParameterRules::getApi)
+				.map(String::trim).orElse(null);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("findApi(" + providerId + ", " + modelId + ") => " + found);
 		}
 		return found;
 	}

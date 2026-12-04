@@ -13,6 +13,7 @@ import ai.gebo.security.services.impl.authmanagers.SessionAwareReactiveAuthentic
 
 import io.jsonwebtoken.Claims;
 
+import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGAuthenticatedTokenObserver;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -26,6 +27,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.ReactiveAuthenticationManager;
 import org.springframework.security.authentication.ReactiveAuthenticationManagerResolver;
@@ -37,7 +39,7 @@ import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
 import org.springframework.security.oauth2.server.resource.authentication.JwtReactiveAuthenticationManager;
 import org.springframework.security.oauth2.server.resource.authentication.OpaqueTokenReactiveAuthenticationManager;
-import org.springframework.security.oauth2.server.resource.introspection.SpringReactiveOpaqueTokenIntrospector;
+import org.springframework.security.oauth2.server.resource.introspection.ReactiveOpaqueTokenIntrospector;
 import org.springframework.web.server.ServerWebExchange;
 
 import ai.gebo.security.model.SecurityHeaderData;
@@ -45,9 +47,12 @@ import ai.gebo.security.model.SecurityHeaderUtil;
 import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
+import ai.gebo.security.services.IGUsersAdminService;
 import ai.gebo.security.services.impl.authmanagers.GOauth2ResourceServerUserProvisioner;
 import ai.gebo.security.services.impl.authmanagers.GReactiveJwtAuthenticationConverter;
 import ai.gebo.security.services.impl.authmanagers.GReactiveOpaqueTokenAuthenticationConverter;
+import ai.gebo.security.services.impl.authmanagers.Oauth2TokenUserLoader;
+import ai.gebo.security.services.impl.authmanagers.OpaqueTokenIntrospectorCache;
 import ai.gebo.security.services.impl.authmanagers.ReactiveJwtDecoderCache;
 import ai.gebo.security.services.impl.authmanagers.ReactiveSecurityHeaderUtil;
 import reactor.core.publisher.Flux;
@@ -83,24 +88,42 @@ public class GReactiveHttpRequestAuthenticationManagerResolverImpl
 
 	private static final Logger LOGGER = LoggerFactory
 			.getLogger(GReactiveHttpRequestAuthenticationManagerResolverImpl.class);
+
+	/**
+	 * The client is told only that its bearer token is invalid: the reason (which may say how
+	 * authentication is configured here) goes to the server log, never into the response's
+	 * WWW-Authenticate error_description.
+	 */
+	private static InvalidBearerTokenException invalidBearerToken(String reason) {
+		LOGGER.debug("Bearer token refused: {}", reason);
+		return new InvalidBearerTokenException("Invalid bearer token");
+	}
 	private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
 	private final UserDetailsService customUserDetailsService;
+	// Which Gebo.ai user a validated provider's token is, for the converters built below
+	private final Oauth2TokenUserLoader oauth2TokenUserLoader;
 	private final IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao;
 	private final LocalJwtTokenProvider tokenProvider;
 	// Nullable: policy-gated resource-server provisioner (as on the servlet path).
 	private final GOauth2ResourceServerUserProvisioner provisioner;
 	private final ReactiveJwtDecoderCache reactiveJwtDecoderCache = new ReactiveJwtDecoderCache();
+	private final OpaqueTokenIntrospectorCache opaqueTokenIntrospectorCache = new OpaqueTokenIntrospectorCache();
 
 	// The sessions store, when present: told of every local token that authenticates
 	private final List<IGAuthenticatedTokenObserver> tokenObservers;
+	// In microservices: the observers are told a request's address and user agent only
+	// when the gateway forwarded it (GatewayRequestOrigins)
+	private final boolean gatewayOriginsOnly;
 
 	public GReactiveHttpRequestAuthenticationManagerResolverImpl(UserDetailsService customUserDetailsService,
 			IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao, LocalJwtTokenProvider tokenProvider,
-			GOauth2ResourceServerUserProvisioner provisioner,
-			ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers) {
+			IGUsersAdminService usersAdminService, GOauth2ResourceServerUserProvisioner provisioner,
+			ObjectProvider<IGAuthenticatedTokenObserver> tokenObservers, boolean gatewayOriginsOnly) {
 		this.tokenObservers = tokenObservers != null ? tokenObservers.orderedStream().toList() : List.of();
+		this.gatewayOriginsOnly = gatewayOriginsOnly;
 		this.customUserDetailsService = customUserDetailsService;
+		this.oauth2TokenUserLoader = new Oauth2TokenUserLoader(usersAdminService, customUserDetailsService);
 		this.oauth2RuntimeConfigurationDao = oauth2RuntimeConfigurationDao;
 		this.tokenProvider = tokenProvider;
 		this.provisioner = provisioner;
@@ -137,7 +160,7 @@ public class GReactiveHttpRequestAuthenticationManagerResolverImpl
 		List<Oauth2RuntimeConfiguration> oauth2AuthenticationConfigs = oauth2RuntimeConfigurationDao
 				.findByConfigurationType(Oauth2ConfigurationType.AUTHENTICATION);
 		if (oauth2AuthenticationConfigs.isEmpty())
-			throw new RuntimeException(
+			throw invalidBearerToken(
 					"Oauth2 specified in request header but no AUTHENTICATION oauth2 configuration found");
 		return isJwtFormatStrict(header.getToken()) ? multiJwt(oauth2AuthenticationConfigs)
 				: multiOpaque(oauth2AuthenticationConfigs);
@@ -147,17 +170,15 @@ public class GReactiveHttpRequestAuthenticationManagerResolverImpl
 		ReactiveJwtDecoder decoder = reactiveJwtDecoderCache.forConfiguration(cfg);
 		JwtReactiveAuthenticationManager manager = new JwtReactiveAuthenticationManager(decoder);
 		manager.setJwtAuthenticationConverter(
-				new GReactiveJwtAuthenticationConverter(customUserDetailsService, provisioner, cfg));
+				new GReactiveJwtAuthenticationConverter(oauth2TokenUserLoader, provisioner, cfg));
 		return manager;
 	}
 
 	private ReactiveAuthenticationManager singleOpaque(Oauth2RuntimeConfiguration cfg) {
-		SpringReactiveOpaqueTokenIntrospector introspector = new SpringReactiveOpaqueTokenIntrospector(
-				cfg.getProviderConfig().getIntrospectionUri(), cfg.getClient().getClientId(),
-				cfg.getClient().getSecret());
+		ReactiveOpaqueTokenIntrospector introspector = opaqueTokenIntrospectorCache.reactiveForConfiguration(cfg);
 		OpaqueTokenReactiveAuthenticationManager manager = new OpaqueTokenReactiveAuthenticationManager(introspector);
 		manager.setAuthenticationConverter(
-				new GReactiveOpaqueTokenAuthenticationConverter(customUserDetailsService, provisioner, cfg));
+				new GReactiveOpaqueTokenAuthenticationConverter(oauth2TokenUserLoader, provisioner, cfg));
 		return manager;
 	}
 
@@ -197,9 +218,12 @@ public class GReactiveHttpRequestAuthenticationManagerResolverImpl
 		}).subscribeOn(Schedulers.boundedElastic());
 	}
 
-	/** The caller's address, behind a reverse proxy the first forwarded one. */
-	private static String clientIp(ServerWebExchange exchange) {
-		if (exchange == null || exchange.getRequest() == null) {
+	/**
+	 * The caller's address, behind a reverse proxy the first forwarded one; {@code null}
+	 * when the observers are not told it.
+	 */
+	private String clientIp(ServerWebExchange exchange) {
+		if (exchange == null || exchange.getRequest() == null || !tellsOrigin(exchange)) {
 			return null;
 		}
 		String forwarded = exchange.getRequest().getHeaders().getFirst("X-Forwarded-For");
@@ -211,10 +235,17 @@ public class GReactiveHttpRequestAuthenticationManagerResolverImpl
 				: null;
 	}
 
-	private static String userAgent(ServerWebExchange exchange) {
-		return exchange != null && exchange.getRequest() != null
+	/** The caller's user agent; {@code null} when the observers are not told it. */
+	private String userAgent(ServerWebExchange exchange) {
+		return exchange != null && exchange.getRequest() != null && tellsOrigin(exchange)
 				? exchange.getRequest().getHeaders().getFirst("User-Agent")
 				: null;
+	}
+
+	/** Whether the observers are told the request's address and user agent. */
+	private boolean tellsOrigin(ServerWebExchange exchange) {
+		return GatewayRequestOrigins.tellsOrigin(gatewayOriginsOnly,
+				exchange.getRequest().getHeaders().getFirst(GatewayRequestOrigins.FORWARDED_FOR));
 	}
 
 	/** The sessions store learns of the token and where the request came from. */

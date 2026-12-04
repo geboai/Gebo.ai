@@ -28,12 +28,12 @@ export interface GOllamaChatModelConfig {
     accessibleGroups?: Array<string>;
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
-    enabledFunctions?: Array<string>;
     temperature?: number;
     forUses?: Array<GOllamaChatModelConfig.ForUsesEnum>;
     features?: Array<GOllamaChatModelConfig.FeaturesEnum>;
     thinking?: GOllamaChatModelConfig.ThinkingEnum;
     maxGeneratedTokens?: number;
+    inputModalities?: Array<GOllamaChatModelConfig.InputModalitiesEnum>;
 }
 export namespace GOllamaChatModelConfig {
     export type ForUsesEnum = 'CHAT' | 'INTERNAL_SERVICES';
@@ -56,5 +56,13 @@ export namespace GOllamaChatModelConfig {
         MEDIUMTHINKING: 'MEDIUM_THINKING' as ThinkingEnum,
         HIGHTHINKING: 'HIGH_THINKING' as ThinkingEnum,
         AUTO: 'AUTO' as ThinkingEnum
+    };
+    export type InputModalitiesEnum = 'TEXT' | 'IMAGE' | 'AUDIO' | 'VIDEO' | 'DOCUMENT';
+    export const InputModalitiesEnum = {
+        TEXT: 'TEXT' as InputModalitiesEnum,
+        IMAGE: 'IMAGE' as InputModalitiesEnum,
+        AUDIO: 'AUDIO' as InputModalitiesEnum,
+        VIDEO: 'VIDEO' as InputModalitiesEnum,
+        DOCUMENT: 'DOCUMENT' as InputModalitiesEnum
     };
 }
