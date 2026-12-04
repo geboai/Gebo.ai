@@ -102,7 +102,6 @@ public class A2AGeboCallsGeboIntegrationTest extends AbstractBaseTestLLmsIntegra
 		server.setDescription("Gebo to Gebo test server");
 		server.setExportedRelativeUrl(url);
 		server.setEnabled(true);
-		server.setAccessibleToAll(true);
 		server.setExportedAgents(List.of(exported));
 		final OperationStatus<A2AServerConfig> published = serverController.insertA2AServer(server);
 		assertNotNull(published.getResult(), "the server is published: " + published.getMessages());
@@ -114,7 +113,6 @@ public class A2AGeboCallsGeboIntegrationTest extends AbstractBaseTestLLmsIntegra
 		remote.setAuthMode(A2AAuthMode.TOKEN_EXCHANGE);
 		remote.setExportingPrefix("gebo-peer-");
 		remote.setEnabled(true);
-		remote.setAccessibleToAll(true);
 		final OperationStatus<A2ARemoteAgentConfig> discovered = clientController
 				.testAndDiscoveryA2AClientConfig(remote);
 		assertNotNull(discovered.getResult(), "the card of the server is read: " + discovered.getMessages());

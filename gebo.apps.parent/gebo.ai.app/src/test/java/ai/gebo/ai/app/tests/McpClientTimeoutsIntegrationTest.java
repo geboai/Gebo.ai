@@ -214,7 +214,6 @@ public class McpClientTimeoutsIntegrationTest extends AbstractBaseTestLLmsIntegr
 		config.setTransportType(MCPTransportType.STREAMABLE_HTTP);
 		config.setAuthMode(McpAuthMode.NONE);
 		config.setExportingPrefix(prefix);
-		config.setAccessibleToAll(true);
 		config.setRequestTimeoutSeconds(requestTimeoutSeconds);
 		return config;
 	}

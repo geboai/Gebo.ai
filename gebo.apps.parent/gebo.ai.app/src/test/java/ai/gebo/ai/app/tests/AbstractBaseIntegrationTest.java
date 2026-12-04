@@ -13,16 +13,22 @@
 
 package ai.gebo.ai.app.tests;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import ai.gebo.security.services.IGSecurityService;
+import ai.gebo.security.repository.UsersGroupRepository;
+import ai.gebo.security.model.UsersGroup;
+import ai.gebo.acl.AclGrantType;
 import ai.gebo.architecture.integration.tests.AbstractGeboMonolithicIntegrationTestsWithFakeLLMS;
 import ai.gebo.monolithic.app.Main;
 
@@ -33,6 +39,10 @@ import ai.gebo.monolithic.app.Main;
  */
 @SpringBootTest(classes = Main.class)
 public abstract class AbstractBaseIntegrationTest extends AbstractGeboMonolithicIntegrationTestsWithFakeLLMS {
+	@Autowired
+	private IGSecurityService aclTestSecurity;
+	@Autowired
+	private UsersGroupRepository aclTestGroups;
 
 	// Paths to various test files used in the integration tests
 	public static final String TEST_001_PDF_FILE = "TEST-CONTENTS-001/v4man.pdf";
@@ -66,6 +76,38 @@ public abstract class AbstractBaseIntegrationTest extends AbstractGeboMonolithic
 	@AfterEach
 	public void clearImpersonatedAdminUser() {
 		SecurityContextHolder.clearContext();
+	}
+
+	/** The user is in the directory: an ACL names only who exists. */
+	protected void knownUser(String username) {
+		if (getUser(username) == null) {
+			createUser(username, List.of("USER"));
+		}
+	}
+
+	/** The group is in the directory: an ACL names only who exists. */
+	protected void knownGroup(String code) {
+		if (!aclTestGroups.existsById(code)) {
+			UsersGroup group = new UsersGroup();
+			group.setCode(code);
+			group.setDescription(code);
+			aclTestGroups.save(group);
+		}
+	}
+
+	/**
+	 * The ACL granting the named users and groups, which are put in the directory
+	 * when they are not there: what a test sets on a record to share it.
+	 */
+	protected List<Integer> aclOf(Collection<String> usernames, Collection<String> groupCodes,
+			AclGrantType... grants) {
+		if (usernames != null) {
+			usernames.forEach(this::knownUser);
+		}
+		if (groupCodes != null) {
+			groupCodes.forEach(this::knownGroup);
+		}
+		return aclTestSecurity.acl().aliasesFor(false, usernames, groupCodes, grants);
 	}
 
 }

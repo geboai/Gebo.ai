@@ -28,6 +28,7 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.multipart.MultipartFile;
 
+import ai.gebo.acl.AclGrantType;
 import ai.gebo.application.messaging.workflow.GStandardWorkflow;
 import ai.gebo.application.messaging.workflow.GWorkflowType;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
@@ -283,7 +284,7 @@ public class UserspaceDeletionIntegrationTest extends AbstractBaseTestLLmsIntegr
 		final UserspaceKnowledgebaseDto knowledgeBase = newKnowledgeBase("shared knowledge base");
 		final UserspaceFolderDto folder = newFolder(knowledgeBase, "shared folder");
 		final GKnowledgeBase shared = persistentObjectManager.findById(GKnowledgeBase.class, knowledgeBase.code);
-		shared.setAccessibleUsers(List.of(OWNER, SOMEONE_ELSE));
+		shared.setAclAliases(aclOf(List.of(OWNER, SOMEONE_ELSE), null, AclGrantType.READ));
 		persistentObjectManager.update(shared);
 		final GUserspaceProjectEndpoint uploads = persistentObjectManager.findById(GUserspaceProjectEndpoint.class,
 				folder.uploadCode);
@@ -359,7 +360,7 @@ public class UserspaceDeletionIntegrationTest extends AbstractBaseTestLLmsIntegr
 				"nor its documents' files");
 
 		final GKnowledgeBase shared = persistentObjectManager.findById(GKnowledgeBase.class, knowledgeBase.code);
-		shared.setAccessibleUsers(List.of(OWNER, SOMEONE_ELSE));
+		shared.setAclAliases(aclOf(List.of(OWNER, SOMEONE_ELSE), null, AclGrantType.READ));
 		persistentObjectManager.update(shared);
 		assertNotNull(userspaceController.findUserspaceFolderByCode(folder.code), "shared with them, they read it");
 		assertTrue(userspaceController.listUserspaceFiles(uploads.getCode()).size() == 1, "and its files");

@@ -28,6 +28,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import ai.gebo.acl.AclGrantType;
 import ai.gebo.architecture.ai.model.ContextContentRequired;
 import ai.gebo.architecture.ai.model.GPromptTemplateConfig;
 import ai.gebo.llms.abstraction.layer.model.IChatRequestContext;
@@ -159,7 +160,8 @@ public class ChatRulesTest extends AbstractBaseTestLLmsIntegrationTests {
 
 		impersonate(DEFAULT_ALL_ROLES_USER, GeboAISecurityConfig.ADMIN_ROLE, GeboAISecurityConfig.USER_ROLE);
 		GChatRule shared = draft(null, null, "Never disclose prices");
-		shared.setAccessibleUsers(List.of(OTHER_USER));
+		shared.setAclAliases(aclOf(List.of(OTHER_USER), null, AclGrantType.READ));
+		knownUser(THIRD_USER);
 		shared = adminRulesController.createSharedRule(shared);
 		assertEquals(ChatRuleScope.SHARED, shared.getScope());
 		assertEquals(1, adminRulesController.getSharedRules().size());
@@ -185,7 +187,9 @@ public class ChatRulesTest extends AbstractBaseTestLLmsIntegrationTests {
 		group.setUserIds(List.of(THIRD_USER));
 		groupRepository.save(group);
 		GChatRule shared = draft(null, null, "Answer formally");
-		shared.setAccessibleGroups(List.of(RULES_GROUP));
+		knownUser(THIRD_USER);
+		knownUser(OTHER_USER);
+		shared.setAclAliases(aclOf(null, List.of(RULES_GROUP), AclGrantType.READ));
 		shared = adminRulesController.createSharedRule(shared);
 
 		impersonate(THIRD_USER, GeboAISecurityConfig.USER_ROLE);
@@ -198,7 +202,7 @@ public class ChatRulesTest extends AbstractBaseTestLLmsIntegrationTests {
 	@Test
 	public void testApplicableRulesAreOrderedAndFiltered() throws Exception {
 		GChatRule shared = draft(null, null, "Never disclose prices");
-		shared.setAccessibleUsers(List.of(DEFAULT_ALL_ROLES_USER));
+		shared.setAclAliases(aclOf(List.of(DEFAULT_ALL_ROLES_USER), null, AclGrantType.READ));
 		shared = adminRulesController.createSharedRule(shared);
 		String chat = newSession();
 		String otherChat = newSessionNamed("another chat");
@@ -221,7 +225,7 @@ public class ChatRulesTest extends AbstractBaseTestLLmsIntegrationTests {
 	@Test
 	public void testApplicableRulesReachTheModelPrompt() throws Exception {
 		GChatRule shared = draft(null, null, "Never disclose prices");
-		shared.setAccessibleUsers(List.of(DEFAULT_ALL_ROLES_USER));
+		shared.setAclAliases(aclOf(List.of(DEFAULT_ALL_ROLES_USER), null, AclGrantType.READ));
 		adminRulesController.createSharedRule(shared);
 		String chat = newSession();
 		rulesController.createRule(draft(ChatRuleScope.USER, null, "Cite the sources"));
