@@ -62,6 +62,7 @@ import ai.gebo.architecture.search.model.SearchResult;
 import ai.gebo.architecture.search.model.SearchServiceException;
 import ai.gebo.architecture.search.service.IKeywordMatcherService;
 import ai.gebo.config.service.IGGeboConfigService;
+import ai.gebo.core.messages.GDocumentReferencePayload;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.knlowledgebase.model.projects.GProject;
@@ -329,6 +330,8 @@ public class DocumentsChunkServiceImpl
 					// what makes the chunks reusable by another session, and producible again
 					chunkOperation.setChunkingParams(params);
 					chunkOperation.setDocumentModificationDate(document.getModificationDate());
+					// the ACL the chunks' metadata carry: chunks made under another ACL are not reused
+					chunkOperation.setAclAliases(aclOf(document));
 					chunkOperation.setOriginalDocumentCode(document.getCode());
 					chunkOperation.setChunkingSessionId(chunkSessionId);
 					if (LOGGER.isDebugEnabled()) {
@@ -879,23 +882,54 @@ public class DocumentsChunkServiceImpl
 	}
 
 	/**
-	 * The chunks already made of this version of the document with the same parameters,
-	 * by any session, whose files are in this work directory; null when there are none.
-	 * Another session's chunks are recorded for this session too (its own record, naming
-	 * the same files): sessions never share a record, and the files stay while a record of
-	 * a living session names them (see OrphanedCacheEntriesCleaner).
+	 * The ACL a document's chunks carry in their metadata, normalized: the document
+	 * reference's (the ingestion handler writes it into every chunk), none for any other
+	 * document (a search result).
+	 */
+	static List<Integer> aclOf(IGComponentOriginatedDocument document) {
+		return GDocumentReferencePayload
+				.normalizedAclAliases(document instanceof GDocumentReference dr ? dr.getAclAliases() : null);
+	}
+
+	/**
+	 * Whether a record's chunks carry the ACL the document has now. False for a record
+	 * written before its ACL was recorded: its chunks' ACL is unknown.
+	 */
+	static boolean sameAcl(DocumentChunkOperation recorded, IGComponentOriginatedDocument document) {
+		return recorded.getAclAliases() != null
+				&& GDocumentReferencePayload.normalizedAclAliases(recorded.getAclAliases()).equals(aclOf(document));
+	}
+
+	/**
+	 * The chunks already made of this version of the document with the same parameters
+	 * and under the same ACL (the chunks carry it in their metadata: an ACL changed alone
+	 * makes them again), by any session, whose files are in this work directory; null when
+	 * there are none. Another session's chunks are recorded for this session too (its own
+	 * record, naming the same files): sessions never share a record, and the files stay
+	 * while a record of a living session names them (see OrphanedCacheEntriesCleaner).
 	 */
 	private DocumentChunkingResponse reuse(IGComponentOriginatedDocument document, ChunkingParams params,
 			String chunkSessionId) throws DocumentCacheAccessException, IOException {
 		final List<DocumentChunkOperation> records = repository.findByOriginalDocumentCode(document.getCode());
-		final Optional<DocumentChunkOperation> same = records.stream()
+		final List<DocumentChunkOperation> sameVersion = records.stream()
 				.filter(op -> sameChunking(op.getChunkingParams(), params)
 						&& Objects.equals(op.getDocumentModificationDate(), document.getModificationDate()))
+				.toList();
+		final Optional<DocumentChunkOperation> same = sameVersion.stream().filter(op -> sameAcl(op, document))
 				.sorted(NEWEST_FIRST).filter(this::hasChunkFiles).findFirst();
 		if (same.isEmpty()) {
 			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("reuse(" + document.getCode() + ") no chunks of this version with these parameters here ("
-						+ records.size() + " record(s) of the document): chunking it for session " + chunkSessionId);
+				if (sameVersion.isEmpty()) {
+					LOGGER.debug("reuse(" + document.getCode()
+							+ ") no chunks of this version with these parameters here (" + records.size()
+							+ " record(s) of the document): chunking it for session " + chunkSessionId);
+				} else {
+					LOGGER.debug("reuse(" + document.getCode() + ") " + sameVersion.size()
+							+ " record(s) of this version with these parameters, none with its files here under its ACL "
+							+ aclOf(document) + " (recorded: "
+							+ sameVersion.stream().map(DocumentChunkOperation::getAclAliases).toList()
+							+ "): chunking it for session " + chunkSessionId);
+				}
 			}
 			return null;
 		}
@@ -916,6 +950,7 @@ public class DocumentsChunkServiceImpl
 		own.setChunkingSpecs(source.getChunkingSpecs());
 		own.setChunkingParams(source.getChunkingParams());
 		own.setDocumentModificationDate(source.getDocumentModificationDate());
+		own.setAclAliases(source.getAclAliases());
 		own.setEnrichWithMetaData(source.isEnrichWithMetaData());
 		own.setTotalBytesSize(source.getTotalBytesSize());
 		own.setTotalTokensSize(source.getTotalTokensSize());

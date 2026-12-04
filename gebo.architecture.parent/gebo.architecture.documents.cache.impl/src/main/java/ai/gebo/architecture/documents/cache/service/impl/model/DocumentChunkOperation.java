@@ -37,6 +37,13 @@ public class DocumentChunkOperation extends AbstractCachedEntry {
 	private ChunkingParams chunkingParams = null;
 	/** The modification date of the document the chunks were made from, as its caller gave it. */
 	private Date documentModificationDate = null;
+	/**
+	 * The ACL of the document the chunks were made from, normalized (see
+	 * GDocumentReferencePayload#normalizedAclAliases, an empty list for no ACL): the chunks
+	 * carry it in their metadata, so chunks made under another ACL are not reused. Null for
+	 * a record written before it was recorded (not reused: its chunks' ACL is unknown).
+	 */
+	private List<Integer> aclAliases = null;
 	private boolean enrichWithMetaData = false;
 	private long totalBytesSize = 0l, totalTokensSize = 0l;
 	private int totalChunks = 0;
