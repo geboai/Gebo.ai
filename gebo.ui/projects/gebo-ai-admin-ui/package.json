@@ -1,6 +1,6 @@
 {
   "name": "@Gebo.ai/admin-ui",
-  "version": "1.0.7.0-SNAPSHOT",
+  "version": "1.0.7.0",
   "peerDependencies": {
     "@angular/common": "^22.2.6",
     "@angular/core": "^22.2.6",

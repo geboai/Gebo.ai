@@ -223,7 +223,7 @@ services:
 
   # ---------------- Service registry ----------------
   eureka:
-    image: geboai/eureka.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/eureka.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     restart: unless-stopped
     # Everything else starts after eureka, so this one condition keeps every
     # service off its volumes until their ownership is right - see above.
@@ -241,7 +241,7 @@ services:
 
   # ---------------- API gateway (the edge: Angular UI + aggregated API) --------
   gateway:
-    image: geboai/gateway.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/gateway.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     restart: unless-stopped
     depends_on: [eureka]
     environment:
@@ -336,7 +336,7 @@ services:
       - heimdall-home:/opt/gebo.ai/home
       - heimdall-work:/opt/gebo.ai/work
       - heimdall-logs:/opt/gebo.ai/logs
-    image: geboai/heimdall.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/heimdall.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13018:13018"
 
@@ -352,7 +352,7 @@ services:
       - brain-home:/opt/gebo.ai/home
       - brain-work:/opt/gebo.ai/work
       - brain-logs:/opt/gebo.ai/logs
-    image: geboai/brain.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/brain.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     # Neo4j is configured per service, not in the shared overlay: brain and
     # graphicator are the only two that own a graph connection.
     environment:
@@ -375,7 +375,7 @@ services:
       - vectorizator-home:/opt/gebo.ai/home
       - vectorizator-work:/opt/gebo.ai/work
       - vectorizator-logs:/opt/gebo.ai/logs
-    image: geboai/vectorizator.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/vectorizator.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     depends_on: [eureka, rabbit, mongo, qdrant]
     ports:
       - "13002:13002"
@@ -387,7 +387,7 @@ services:
       - graphicator-home:/opt/gebo.ai/home
       - graphicator-work:/opt/gebo.ai/work
       - graphicator-logs:/opt/gebo.ai/logs
-    image: geboai/graphicator.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/graphicator.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     # Neo4j is configured per service, not in the shared overlay: brain and
     # graphicator are the only two that own a graph connection.
     environment:
@@ -404,7 +404,7 @@ services:
       - chunker-home:/opt/gebo.ai/home
       - chunker-work:/opt/gebo.ai/work
       - chunker-logs:/opt/gebo.ai/logs
-    image: geboai/chunker.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/chunker.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13004:13004"
 
@@ -415,7 +415,7 @@ services:
       - fulltextor-home:/opt/gebo.ai/home
       - fulltextor-work:/opt/gebo.ai/work
       - fulltextor-logs:/opt/gebo.ai/logs
-    image: geboai/fulltextor.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/fulltextor.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     depends_on: [eureka, rabbit, mongo, opensearch]
     ports:
       - "13016:13016"
@@ -428,12 +428,12 @@ services:
       - git-home:/opt/gebo.ai/home
       - git-work:/opt/gebo.ai/work
       - git-logs:/opt/gebo.ai/logs
-    image: geboai/git.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/git.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13005:13005"
   filesystem:
     <<: *microservice
-    image: geboai/filesystem.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/filesystem.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     environment:
       <<: *microservice-env
       # Off by default (GeboAiFilesystemsConfig) since it lets an admin point a
@@ -461,7 +461,7 @@ services:
       - uploads-home:/opt/gebo.ai/home
       - uploads-work:/opt/gebo.ai/work
       - uploads-logs:/opt/gebo.ai/logs
-    image: geboai/uploads.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/uploads.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13007:13007"
   userspace:
@@ -471,7 +471,7 @@ services:
       - userspace-home:/opt/gebo.ai/home
       - userspace-work:/opt/gebo.ai/work
       - userspace-logs:/opt/gebo.ai/logs
-    image: geboai/userspace.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/userspace.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13008:13008"
   sharepoint:
@@ -481,7 +481,7 @@ services:
       - sharepoint-home:/opt/gebo.ai/home
       - sharepoint-work:/opt/gebo.ai/work
       - sharepoint-logs:/opt/gebo.ai/logs
-    image: geboai/sharepoint.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/sharepoint.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13009:13009"
   confluence:
@@ -491,7 +491,7 @@ services:
       - confluence-home:/opt/gebo.ai/home
       - confluence-work:/opt/gebo.ai/work
       - confluence-logs:/opt/gebo.ai/logs
-    image: geboai/confluence.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/confluence.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13010:13010"
   jira:
@@ -501,7 +501,7 @@ services:
       - jira-home:/opt/gebo.ai/home
       - jira-work:/opt/gebo.ai/work
       - jira-logs:/opt/gebo.ai/logs
-    image: geboai/jira.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/jira.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13011:13011"
   aws-s3:
@@ -511,7 +511,7 @@ services:
       - aws-s3-home:/opt/gebo.ai/home
       - aws-s3-work:/opt/gebo.ai/work
       - aws-s3-logs:/opt/gebo.ai/logs
-    image: geboai/aws-s3.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/aws-s3.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13012:13012"
   googledrive:
@@ -521,7 +521,7 @@ services:
       - googledrive-home:/opt/gebo.ai/home
       - googledrive-work:/opt/gebo.ai/work
       - googledrive-logs:/opt/gebo.ai/logs
-    image: geboai/googledrive.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/googledrive.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13013:13013"
   mcpclient:
@@ -531,7 +531,7 @@ services:
       - mcpclient-home:/opt/gebo.ai/home
       - mcpclient-work:/opt/gebo.ai/work
       - mcpclient-logs:/opt/gebo.ai/logs
-    image: geboai/mcpclient.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/mcpclient.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13014:13014"
   webdav:
@@ -541,7 +541,7 @@ services:
       - webdav-home:/opt/gebo.ai/home
       - webdav-work:/opt/gebo.ai/work
       - webdav-logs:/opt/gebo.ai/logs
-    image: geboai/webdav.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/webdav.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13020:13020"
   redmine:
@@ -551,7 +551,7 @@ services:
       - redmine-home:/opt/gebo.ai/home
       - redmine-work:/opt/gebo.ai/work
       - redmine-logs:/opt/gebo.ai/logs
-    image: geboai/redmine.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/redmine.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13021:13021"
   glpi:
@@ -561,7 +561,7 @@ services:
       - glpi-home:/opt/gebo.ai/home
       - glpi-work:/opt/gebo.ai/work
       - glpi-logs:/opt/gebo.ai/logs
-    image: geboai/glpi.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/glpi.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13022:13022"
   openproject:
@@ -571,7 +571,7 @@ services:
       - openproject-home:/opt/gebo.ai/home
       - openproject-work:/opt/gebo.ai/work
       - openproject-logs:/opt/gebo.ai/logs
-    image: geboai/openproject.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/openproject.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13023:13023"
   zammad:
@@ -581,7 +581,7 @@ services:
       - zammad-home:/opt/gebo.ai/home
       - zammad-work:/opt/gebo.ai/work
       - zammad-logs:/opt/gebo.ai/logs
-    image: geboai/zammad.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/zammad.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13024:13024"
   integration:
@@ -591,7 +591,7 @@ services:
       - integration-home:/opt/gebo.ai/home
       - integration-work:/opt/gebo.ai/work
       - integration-logs:/opt/gebo.ai/logs
-    image: geboai/integration.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/integration.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13015:13015"
   tyr:
@@ -601,7 +601,7 @@ services:
       - tyr-home:/opt/gebo.ai/home
       - tyr-work:/opt/gebo.ai/work
       - tyr-logs:/opt/gebo.ai/logs
-    image: geboai/tyr.gebo.ai:${GEBO_VERSION:-1.0.7.0-SNAPSHOT}
+    image: geboai/tyr.gebo.ai:${GEBO_VERSION:-1.0.7.0}
     ports:
       - "13019:13019"
 

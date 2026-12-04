@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.integrations.clients</groupId>
 		<artifactId>gebo.integrations.clients.parent</artifactId>
-		<version>1.0.7.0-SNAPSHOT</version>
+		<version>1.0.7.0</version>
 	</parent>
 	<artifactId>gebo.glpi.client</artifactId>
 	<description>GLPI 11 high-level API v2.3.0 (JSON spec) client, generated with OpenAPI Generator (java, restclient on Spring Boot 4 / Jackson 3).</description>
