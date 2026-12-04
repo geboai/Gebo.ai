@@ -9,6 +9,7 @@
 
 package ai.gebo.architecture.contenthandling.interfaces.impl;
 
+import ai.gebo.acl.IGAclLifecycle;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -93,6 +94,7 @@ public class GDocumentReferenceFactoryImpl implements IGDocumentReferenceFactory
 			String mimeType = Files.probeContentType(file);
 			String extension = getExtension(file);
 			GDocumentReference reference = new GDocumentReference();
+			inheritAcl(reference, virtualFolder);
 			reference.setReferenceType(ReferenceType.FILE);
 			reference.setAbsolutePath(file.toAbsolutePath().toString());
 			reference.setName(file.getFileName().toString());
@@ -217,6 +219,7 @@ public class GDocumentReferenceFactoryImpl implements IGDocumentReferenceFactory
 			String mimeType = Files.probeContentType(Path.of(entry.getName()));
 			String extension = extIdx >= 0 ? entry.getName().substring(extIdx) : "";
 			GDocumentReference reference = new GDocumentReference();
+			inheritAcl(reference, virtualFolder);
 			reference.setReferenceType(ReferenceType.FILE);
 			reference.setAbsolutePath(originalFile.toAbsolutePath().toString() + "#" + entry.getName());
 			reference.setCode(codePrefix + "#" + entry.getName());
@@ -284,6 +287,7 @@ public class GDocumentReferenceFactoryImpl implements IGDocumentReferenceFactory
 		assert projectEndpoint != null;
 		assert spaceFolder != null;
 		GDocumentReference reference = new GDocumentReference();
+		inheritAcl(reference, spaceFolder);
 		reference.setReferenceType(ReferenceType.WEB);
 		reference.setAbsolutePath(null);
 		reference.setCode(spaceFolder.getCode() + "/" + code);
@@ -358,4 +362,17 @@ public class GDocumentReferenceFactoryImpl implements IGDocumentReferenceFactory
 		reference.setCustomMetaInfos(new HashMap<String, Object>());
 		return reference;
 	}
+
+	/**
+	 * A document takes the ACL of the folder it is in; a connector that reads the
+	 * document's own entries on the source system sets them afterwards.
+	 */
+	private static void inheritAcl(GDocumentReference reference, GVirtualFolder folder) {
+		final boolean taken = IGAclLifecycle.inherit(reference, folder);
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("Document reference ACL taken from its folder "
+					+ (folder != null ? folder.getCode() : null) + ": " + taken + " " + reference.getAclAliases());
+		}
+	}
+
 }

@@ -86,7 +86,7 @@
               <gebo-ai-standard-chat-model-settings-component [formGroup]="formGroup"></gebo-ai-standard-chat-model-settings-component>
             </p-tabpanel>
             <p-tabpanel [value]="2">
-              <gebo-ai-access-control [formGroup]="formGroup"></gebo-ai-access-control>
+              <gebo-ai-acl-settings-component [formGroup]="formGroup" [defaultGrants]="['READ']" [isNew]="mode==='NEW'"></gebo-ai-acl-settings-component>
             </p-tabpanel>
           </p-tabpanels>
           </p-tabs>

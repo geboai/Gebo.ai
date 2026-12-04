@@ -88,9 +88,6 @@ public class A2AClientsRuntimeConfig {
 				agentConfig.setSubscribeAllTools(false);
 				agentConfig.setEnabledFunctions(List.of());
 				// Carry the remote agent's ACLs so filterCanDoAction gates access the same way.
-				agentConfig.setAccessibleToAll(cfg.getAccessibleToAll());
-				agentConfig.setAccessibleUsers(cfg.getAccessibleUsers());
-				agentConfig.setAccessibleGroups(cfg.getAccessibleGroups());
 				agentConfig.setAclAliases(cfg.getAclAliases());
 				configs.add(agentConfig);
 			}

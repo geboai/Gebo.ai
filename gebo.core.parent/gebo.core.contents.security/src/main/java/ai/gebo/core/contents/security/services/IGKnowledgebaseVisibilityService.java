@@ -90,4 +90,16 @@ public interface IGKnowledgebaseVisibilityService {
 
 	/** How many documents the user can see match the query. */
 	public long countVisibleDocuments(VirtualFilesystemQuery query);
+
+	/**
+	 * Which of the given documents the current user may read: every one of them
+	 * for who reads every content (an administrator, a user a product lets bypass
+	 * the ACL), else those whose ACL gives them a READ. For the readers that
+	 * reach documents by their code, outside the filtered searches.
+	 *
+	 * @param documentCodes codes of document references; null counts as none
+	 * @return the readable ones among them
+	 */
+	public java.util.Set<String> readableDocumentCodes(java.util.Collection<String> documentCodes);
+
 }

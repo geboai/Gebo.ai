@@ -9,13 +9,16 @@
 
 package ai.gebo.security.services;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import ai.gebo.acl.IAclGrantedResource;
+import java.util.function.Function;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ai.gebo.model.IGObjectWithSecurity;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
@@ -48,6 +51,9 @@ public final class ConfigurationAuditSupport {
 	public static final String DETAIL_ACCESSIBLE_TO_ALL = "accessibleToAll";
 	public static final String DETAIL_ACCESSIBLE_GROUPS = "accessibleGroups";
 	public static final String DETAIL_ACCESSIBLE_USERS_COUNT = "accessibleUsersCount";
+	/** How many alias numbers the ACL of the audited configuration holds. */
+	public static final String DETAIL_ACL_ALIASES_COUNT = "aclAliasesCount";
+	private static volatile Function<List<Integer>, IGAclSupport.AclDescription> aclDescriber = null;
 	public static final String DETAIL_ERROR = "error";
 	public static final String DETAIL_MESSAGES_COUNT = "messagesCount";
 
@@ -193,18 +199,43 @@ public final class ConfigurationAuditSupport {
 	 * e-mail addresses, personal data a security log has no need for).
 	 */
 	public static void describeAccess(SecurityEvent event, Object subject) {
-		if (!(subject instanceof IGObjectWithSecurity secured)) {
+		if (!(subject instanceof IAclGrantedResource secured)) {
 			return;
 		}
-		event.getDetails().put(DETAIL_ACCESSIBLE_TO_ALL, secured.getAccessibleToAll());
-		List<String> groups = secured.getAccessibleGroups();
-		event.getDetails().put(DETAIL_ACCESSIBLE_GROUPS, groups != null ? new ArrayList<>(groups) : List.of());
-		List<String> users = secured.getAccessibleUsers();
-		event.getDetails().put(DETAIL_ACCESSIBLE_USERS_COUNT, users != null ? users.size() : 0);
-		if (LOGGER.isTraceEnabled()) {
-			LOGGER.trace("Access of the audited configuration: toAll:" + secured.getAccessibleToAll() + " groups:"
-					+ groups + " users:" + (users != null ? users.size() : 0));
+		event.getDetails().putAll(accessDetails(secured.getAclAliases()));
+	}
+
+	/**
+	 * Who an ACL names, as the details of an audit event: whether everyone, the
+	 * groups by code, the users only as a count, and how many alias numbers it
+	 * holds. Read for any grant: the access lists are no longer what decides.
+	 */
+	public static Map<String, Object> accessDetails(List<Integer> aliases) {
+		final Map<String, Object> details = new LinkedHashMap<>();
+		final Function<List<Integer>, IGAclSupport.AclDescription> describer = aclDescriber;
+		final IGAclSupport.AclDescription access = describer != null ? describer.apply(aliases) : null;
+		details.put(DETAIL_ACL_ALIASES_COUNT, aliases != null ? aliases.size() : 0);
+		if (access == null) {
+			LOGGER.debug("No ACL describer installed: the audited access is reported as its number of aliases");
+			return details;
 		}
+		details.put(DETAIL_ACCESSIBLE_TO_ALL, access.everyone());
+		details.put(DETAIL_ACCESSIBLE_GROUPS, new ArrayList<>(access.groups()));
+		details.put(DETAIL_ACCESSIBLE_USERS_COUNT, access.users().size());
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("Access of the audited configuration: toAll:" + access.everyone() + " groups:"
+					+ access.groups() + " users:" + access.users().size());
+		}
+		return details;
+	}
+
+	/**
+	 * Installs what reads an ACL for the audit events: the ACL support service does
+	 * it when it is built. Static, as the whole of this class is: its callers are the
+	 * controllers, which hold no instance of it.
+	 */
+	public static void setAclDescriber(Function<List<Integer>, IGAclSupport.AclDescription> describer) {
+		aclDescriber = describer;
 	}
 
 	/**

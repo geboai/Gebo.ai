@@ -351,7 +351,10 @@ export class ComplianceComponent extends AncestorPanelComponent implements OnIni
     }
 
     /**
-     * An access rule as the access model in force applies it. A users/groups rule
+     * An access rule as the access model in force applies it. The platform has one
+     * model, the ACL: every rule now comes as ACL_ONLY and is read from its entries.
+     * The other mechanisms are still understood for a node of a cluster that runs
+     * an earlier version. Before: a users/groups rule
      * (chat profile, model, deep search) reads its lists in either model; a content
      * rule (knowledge base, project, network of agents) reads its lists in the
      * users/groups model and its ACL entries for its grant in the ACL model - the
@@ -381,7 +384,8 @@ export class ComplianceComponent extends AncestorPanelComponent implements OnIni
             scope: rule.scope || "",
             note: rule.note,
             mode: mode,
-            everyone: (lists && rule.accessibleToAll === true)
+            // a rule with no ACL of its own that is open by default says so with the flag
+            everyone: rule.accessibleToAll === true
                 || entries.some(entry => entry.principal === ComplianceComponent.EVERYONE_PRINCIPAL),
             users: lists ? (rule.users || []) : [],
             groups: lists ? (rule.groups || []).map(code => this.groupLabel(code)) : [],

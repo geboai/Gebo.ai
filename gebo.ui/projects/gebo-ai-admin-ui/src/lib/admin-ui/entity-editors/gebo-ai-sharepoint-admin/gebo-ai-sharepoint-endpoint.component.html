@@ -84,6 +84,9 @@
                         ></geboai-editable-listbox-component>
                       </gebo-ai-field>
                     </div>
+                    <div class="col-12">
+                      <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
+                    </div>
                     <div class="col-6">
                       <gebo-ai-field id="sharePointSystemCode" label="sharepoint system" help="Already configured SharePoint/OneDrive system reference." [required]="true" placeholder="Select a sharepoint server">
                         <geboai-editable-listbox-component

@@ -9,6 +9,7 @@
 
 package ai.gebo.systems.abstraction.layer;
 
+import ai.gebo.acl.IGAclLifecycle;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -422,7 +423,16 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 		String url = node.getUrl();
 		GVirtualFolder child = createChildItem(parent, endpoint, code, name, name, url,
 				node.getResourceReferenceMetaInfos());
-		child.setAclAliases(node.getAclAliases());
+		// the entries the connector read on the source system are the folder's own ACL;
+		// without them it keeps the one taken from its parent folder
+		final boolean own = node.getAclAliases() != null && !node.getAclAliases().isEmpty();
+		if (own) {
+			child.setAclAliases(node.getAclAliases());
+		}
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("Folder " + child.getCode() + " ACL " + (own ? "set by the connector" : "taken from its parent")
+					+ ": " + child.getAclAliases());
+		}
 		return child;
 	}
 
@@ -533,7 +543,8 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 		childItem.setMessagingModuleId(getMessagingModuleId());
 		childItem.setUri(webUrl);
 		childItem.setCustomMetaInfos(customMap != null ? customMap : new HashMap<String, Object>());
-		
+		// a folder with no ACL of its own takes its parent folder's
+		IGAclLifecycle.inherit(childItem, parent);
 		return childItem;
 
 	}

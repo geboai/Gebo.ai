@@ -37,6 +37,7 @@ export interface MCPClientConfig {
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     tools?: Array<MCPTool>;
     resources?: Array<MCPResource>;
     prompts?: Array<MCPPrompt>;

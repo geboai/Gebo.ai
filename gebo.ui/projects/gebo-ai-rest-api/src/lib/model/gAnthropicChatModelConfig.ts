@@ -28,6 +28,7 @@ export interface GAnthropicChatModelConfig {
     accessibleGroups?: Array<string>;
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
+    aclAliases?: Array<number>;
     temperature?: number;
     forUses?: Array<GAnthropicChatModelConfig.ForUsesEnum>;
     features?: Array<GAnthropicChatModelConfig.FeaturesEnum>;

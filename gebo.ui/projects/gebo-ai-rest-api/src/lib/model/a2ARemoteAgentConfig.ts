@@ -31,6 +31,7 @@ export interface A2ARemoteAgentConfig {
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
 }
 export namespace A2ARemoteAgentConfig {
     export type TransportTypeEnum = 'JSONRPC' | 'REST' | 'GRPC';

@@ -9,6 +9,12 @@
 
 package ai.gebo.architecture.persistence;
 
+import ai.gebo.acl.AclPrincipalCreatedEvent;
+import ai.gebo.model.IGObjectWithSecurity;
+import ai.gebo.acl.IAclInheritingResource;
+import org.springframework.beans.factory.ObjectProvider;
+import ai.gebo.acl.IGAclLifecycle;
+import ai.gebo.acl.IAclGrantedResource;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -22,6 +28,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.event.ContextRefreshedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.core.Ordered;
 
 import ai.gebo.model.base.GBaseObject;
@@ -174,12 +181,117 @@ public abstract class GAbstractDeclaredEntitiesSeeder<EntityType extends GBaseOb
 						+ "' is declared in the configuration but one with that code was created through the admin UI:"
 						+ " the configuration will not overwrite it. Rename the declaration, or delete the existing one first.");
 			}
-			setReadonly(entity, Boolean.TRUE);
-			applyDeclarationDefaults(entity);
-			repository.save(entity);
+			store(entity, existing);
 			LOGGER.info("The {} {} declared in the configuration is available", describeKind(), entity.getCode());
 		}
 		releaseUndeclared(declared);
+	}
+
+	/** Writes a declared record over the stored one, with the ACL its declaration stands for. */
+	private void store(EntityType entity, Optional<EntityType> existing) {
+		setReadonly(entity, Boolean.TRUE);
+		applyDeclarationDefaults(entity);
+		// a declaration is written anew at every start: without an ACL of its own it takes
+		// its parent's, or the one its kind is born with, as a record created by hand does
+		final IGAclLifecycle acl = aclLifecycle();
+		if (acl != null && entity instanceof IAclGrantedResource resource) {
+			declaredListsToAcl(acl, resource);
+			acl.beforeInsert(resource);
+			LOGGER.debug("The {} {} declared in the configuration has an ACL of {} aliases", describeKind(),
+					entity.getCode(), resource.getAclAliases() != null ? resource.getAclAliases().size() : 0);
+		}
+		repository.save(entity);
+		if (acl != null && entity instanceof IAclGrantedResource resource) {
+			acl.afterStore(resource,
+					existing.isPresent() && existing.get() instanceof IAclGrantedResource was ? was : null);
+		}
+	}
+
+	/**
+	 * A user or a group was created: the declared records that name it, and could
+	 * not grant it while it did not exist, are written again with the ACL their
+	 * declaration now stands for, and what takes their ACL follows. The records
+	 * that do not name it are left alone.
+	 */
+	@EventListener
+	public void onAclPrincipalCreated(AclPrincipalCreatedEvent created) {
+		if (created == null || created.aclUniqueId() == null || aclLifecycle() == null) {
+			return;
+		}
+		for (EntityType entity : getDeclarations()) {
+			if (!(entity instanceof IGObjectWithSecurity declared) || !names(declared, created)) {
+				continue;
+			}
+			Optional<EntityType> existing = repository.findById(entity.getCode());
+			if (existing.isEmpty() || !Boolean.TRUE.equals(getReadonly(existing.get()))) {
+				LOGGER.debug("The {} {} names {} but is not a stored declared record: left as it is",
+						describeKind(), entity.getCode(), created.aclUniqueId());
+				continue;
+			}
+			// the declaration object holds the ACL translated at the start: translated again
+			if (entity instanceof IAclGrantedResource resource) {
+				resource.setAclAliases(null);
+				if (resource instanceof IAclInheritingResource inheriting) {
+					inheriting.setAclInherited(null);
+				}
+			}
+			store(entity, existing);
+			LOGGER.info("The {} {} declared in the configuration now grants {}, which was created", describeKind(),
+					entity.getCode(), created.aclUniqueId());
+		}
+	}
+
+	/** Whether the access lists of a declaration name the principal. */
+	private static boolean names(IGObjectWithSecurity declared, AclPrincipalCreatedEvent created) {
+		return (declared.getAccessibleUsers() != null
+				&& declared.getAccessibleUsers().stream().anyMatch(created::isUser))
+				|| (declared.getAccessibleGroups() != null
+						&& declared.getAccessibleGroups().stream().anyMatch(created::isGroup));
+	}
+
+	/**
+	 * A declaration cannot name alias numbers, which are made by the installation:
+	 * it says who may use the record with {@code accessibleToAll},
+	 * {@code accessibleUsers} and {@code accessibleGroups}, and that is translated
+	 * here. {@code accessibleToAll: false} with nobody named, or naming only users
+	 * and groups that do not exist, closes the record to everybody but the
+	 * administrators.
+	 */
+	private void declaredListsToAcl(IGAclLifecycle acl, IAclGrantedResource resource) {
+		if (!(resource instanceof IGObjectWithSecurity declared)
+				|| (resource.getAclAliases() != null && !resource.getAclAliases().isEmpty())) {
+			return;
+		}
+		List<Integer> aliases = acl.aliasesOfLegacyLists(resource, declared.getAccessibleToAll(),
+				declared.getAccessibleUsers(), declared.getAccessibleGroups());
+		final boolean someoneNamed = (declared.getAccessibleUsers() != null && !declared.getAccessibleUsers().isEmpty())
+				|| (declared.getAccessibleGroups() != null && !declared.getAccessibleGroups().isEmpty());
+		if (aliases.isEmpty() && (Boolean.FALSE.equals(declared.getAccessibleToAll()) || someoneNamed)) {
+			// a restriction that names only users or groups that do not exist stays a
+			// restriction: the record must not fall back to the open default of its kind
+			if (someoneNamed) {
+				LOGGER.warn("The {} {} declares an access for users or groups that do not exist: "
+						+ "it is closed to everybody but the administrators", describeKind(),
+						resource instanceof GBaseObject base ? base.getCode() : "");
+			}
+			aliases = acl.nobodyAliases();
+		}
+		if (!aliases.isEmpty()) {
+			resource.setAclAliases(aliases);
+			if (resource instanceof IAclInheritingResource inheriting) {
+				inheriting.setAclInherited(Boolean.FALSE);
+			}
+			LOGGER.debug("The access declared for a {} was translated to an ACL of {} aliases", describeKind(),
+					aliases.size());
+		}
+	}
+
+	/** The ACL rules, when the security module is part of this application. */
+	private IGAclLifecycle aclLifecycle() {
+		final ObjectProvider<IGAclLifecycle> provider = applicationContext != null
+				? applicationContext.getBeanProvider(IGAclLifecycle.class)
+				: null;
+		return provider != null ? provider.getIfAvailable() : null;
 	}
 
 	/**

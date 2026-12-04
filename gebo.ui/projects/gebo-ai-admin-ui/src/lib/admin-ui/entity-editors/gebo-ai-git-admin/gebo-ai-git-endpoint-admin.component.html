@@ -66,6 +66,9 @@
                     </geboai-editable-listbox-component>
                   </gebo-ai-field>
                 </div>
+                <div class="col-12">
+                  <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
+                </div>
                 <div class="col-6">
                   <gebo-ai-field id="contentManagementSystem" label="Git system" help="Already configured git system reference." [required]="true" placeholder="Select a git server setting">
                     <geboai-editable-listbox-component formControlName="contentManagementSystem" [required]="true" [readonly]="mode!=='NEW'" [optionsObservable]="gitSystemsObservable" [readonly]="cantModifyGitSystem" gebo-ai-field-element>

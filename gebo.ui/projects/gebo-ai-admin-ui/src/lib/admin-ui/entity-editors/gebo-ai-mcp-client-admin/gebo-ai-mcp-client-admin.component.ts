@@ -141,7 +141,8 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
     public permissionsDialogHeader: string = '';
     public editingItemType: 'tool' | 'resource' | 'prompt' = 'tool';
     public editingItemIndex: number = -1;
-    public editingItemPermissions: { accessibleToAll?: boolean, accessibleGroups?: string[], accessibleUsers?: string[] } = {};
+    /** The ACL of the tool, resource or prompt being edited: alias numbers, own or the client's. */
+    public itemAclFormGroup: FormGroup = new FormGroup({ aclAliases: new FormControl(), aclInherited: new FormControl() });
 
     constructor(
         injector: Injector,
@@ -344,16 +345,22 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         });
     }
 
+    /** The ACL of the client itself, as the form holds it: what its items take when they have no list of their own. */
+    public get clientAclAliases(): number[] {
+        return this.formGroup.controls["aclAliases"]?.value ?? [];
+    }
+
     // Export permissions editing
     public editItemPermissions(type: 'tool' | 'resource' | 'prompt', index: number, item: any): void {
         this.editingItemType = type;
         this.editingItemIndex = index;
         this.permissionsDialogHeader = `Edit Permissions for ${type}: ${item.name}`;
-        this.editingItemPermissions = {
-            accessibleToAll: item.accessibleToAll !== false,
-            accessibleGroups: item.accessibleGroups ? [...item.accessibleGroups] : [],
-            accessibleUsers: item.accessibleUsers ? [...item.accessibleUsers] : []
-        };
+        // an item without a list of its own shows the client's, which it follows
+        const own: boolean = item.aclInherited === false;
+        this.itemAclFormGroup = new FormGroup({
+            aclAliases: new FormControl(own ? [...(item.aclAliases ?? [])] : [...this.clientAclAliases]),
+            aclInherited: new FormControl(!own)
+        });
         this.showPermissionsDialog = true;
     }
 
@@ -365,9 +372,8 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
                            this.prompts;
 
         if (targetList[this.editingItemIndex]) {
-            targetList[this.editingItemIndex].accessibleToAll = this.editingItemPermissions.accessibleToAll;
-            targetList[this.editingItemIndex].accessibleGroups = this.editingItemPermissions.accessibleGroups;
-            targetList[this.editingItemIndex].accessibleUsers = this.editingItemPermissions.accessibleUsers;
+            targetList[this.editingItemIndex].aclAliases = this.itemAclFormGroup.controls["aclAliases"].value ?? [];
+            targetList[this.editingItemIndex].aclInherited = this.itemAclFormGroup.controls["aclInherited"].value === true;
         }
 
         const controlName = this.editingItemType === 'tool' ? 'tools' : 

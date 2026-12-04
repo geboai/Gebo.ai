@@ -139,9 +139,8 @@ public class GeboDeepSearchAdminController {
 				continue;
 			}
 			Map<String, Object> described = new LinkedHashMap<>();
-			described.put("accessibleToAll", access.getAccessibleToAll());
-			described.put("accessibleGroups", access.getAccessibleGroups() != null ? access.getAccessibleGroups() : List.of());
-			described.put("accessibleUsersCount", access.getAccessibleUsers() != null ? access.getAccessibleUsers().size() : 0);
+			// who the ACL of the source's row names
+			described.putAll(ConfigurationAuditSupport.accessDetails(access.getAclAliases()));
 			perDataSource.put(access.getDataSourceId(), described);
 		}
 		event.getDetails().put("dataSourcesAccesses", perDataSource);

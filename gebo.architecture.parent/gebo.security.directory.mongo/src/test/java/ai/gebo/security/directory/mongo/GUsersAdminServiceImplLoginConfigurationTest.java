@@ -70,7 +70,7 @@ class GUsersAdminServiceImplLoginConfigurationTest {
 		when(accessors.getUniqueId(any(ai.gebo.security.model.UserInfos.class))).thenReturn("user:someone");
 		service = new GUsersAdminServiceImpl(users, mock(UsersGroupRepository.class), passwords, accessors,
 				mock(IAclAliasesDao.class), mock(IGeboSystemUserService.class), auditLogger, configurations,
-				new GUserAdminHookServiceRepositoryPatternImpl(null));
+				new GUserAdminHookServiceRepositoryPatternImpl(null), null);
 		when(users.findById(anyString())).thenReturn(Optional.empty());
 		when(users.insert(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 		when(users.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));

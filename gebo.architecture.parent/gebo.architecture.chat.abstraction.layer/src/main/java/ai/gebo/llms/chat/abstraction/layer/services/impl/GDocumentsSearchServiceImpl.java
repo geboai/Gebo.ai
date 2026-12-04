@@ -316,6 +316,19 @@ public class GDocumentsSearchServiceImpl implements IGDocumentsSearchService {
 				try {
 					List<KnowledgeGraphSearchResult> hits = knowledgeGraphSearchService.knowledgeGraphSearch(userQuery,
 							knowledgeBases, globalTopK - out.countFragments());
+					// the graph is not filtered by the ACL as the other legs' stores are: what it
+					// finds is kept only where the user may read the document it comes from
+					if (hits != null && !hits.isEmpty() && securityService.isContentAclEnforced()) {
+						final java.util.Set<String> readable = knowledgeBaseVisibilityService.readableDocumentCodes(
+								hits.stream().map(KnowledgeGraphSearchResult::getDocumentReferenceId).toList());
+						final int found = hits.size();
+						hits = hits.stream().filter(hit -> hit.getDocumentReferenceId() != null
+								&& readable.contains(hit.getDocumentReferenceId())).toList();
+						if (LOGGER.isDebugEnabled()) {
+							LOGGER.debug("Knowledge graph leg: " + hits.size() + " of " + found
+									+ " hits come from documents the user may read");
+						}
+					}
 					AIDocumentsSet graphRagDocSet = knowledgeGraphSearchService.toRagDocumentsCachedDaoResult(hits);
 					if (graphRagDocSet != null) {
 						if (LOGGER.isDebugEnabled()) {

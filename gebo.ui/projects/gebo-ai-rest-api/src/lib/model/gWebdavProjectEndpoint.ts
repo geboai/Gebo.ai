@@ -32,6 +32,7 @@ export interface GWebdavProjectEndpoint {
     synchroStrategy?: GWebdavProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: GWebdavProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
     paths?: Array<VFilesystemReference>;
     webdavSystemCode?: string;

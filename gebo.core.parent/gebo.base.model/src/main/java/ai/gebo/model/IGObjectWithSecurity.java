@@ -12,10 +12,9 @@
 
 package ai.gebo.model;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Predicate;
+
+import ai.gebo.acl.IAclGrantedResource;
 
 /**
  * Interface representing an object with security features.
@@ -23,7 +22,7 @@ import java.util.function.Predicate;
  * 
  * AI generated comments
  */
-public interface IGObjectWithSecurity {
+public interface IGObjectWithSecurity extends IAclGrantedResource {
 
     /**
      * Retrieves the owner of the object.
@@ -52,53 +51,6 @@ public interface IGObjectWithSecurity {
      * @return List of accessible group identifiers
      */
     public List<String> getAccessibleGroups();
-
-    /**
-     * Generates a predicate to evaluate whether an object of type OS is accessible
-     * based on the provided user security profile.
-     * 
-     * @param <OS>    the type that extends IGObjectWithSecurity
-     * @param profile the user security profile used to check access permissions
-     * @return a Predicate that determines if the object is accessible
-     */
-    public static <OS extends IGObjectWithSecurity> Predicate<OS> getAccessiblePredicate(
-            final IGUserSecurityProfile profile) {
-
-        // Map to track group access based on the user profile
-        final Map<String, Boolean> groups = new HashMap<String, Boolean>();
-        // Map to track role access (not used in current logic)
-        final Map<String, Boolean> roles = new HashMap<String, Boolean>();
-        
-        // Populate groups map with user's groups from the profile
-        final List<String> groupsList = profile.getUserGroups();
-        if (groupsList != null) {
-            groupsList.stream().forEach(x -> {
-                groups.put(x, true);
-            });
-        }
-
-        // Define predicate for accessibility based on user and group access
-        final Predicate<OS> outPredicate = (OS object) -> {
-            if (profile == null)
-                return false; // No access if profile is null
-
-            boolean accessible = object.getAccessibleToAll() != null && object.getAccessibleToAll();
-
-            if (!accessible) {
-                // Check user-specific accessibility
-                if (object.getAccessibleUsers() != null && !object.getAccessibleUsers().isEmpty()) {
-                    accessible = object.getAccessibleUsers().contains(profile.getUsername());
-                }
-                // Check group-specific accessibility
-                if (!accessible && object.getAccessibleGroups() != null && !object.getAccessibleGroups().isEmpty()) {
-                    accessible = object.getAccessibleGroups().stream().anyMatch((x -> groups.containsKey(x)));
-                }
-            }
-            return accessible;
-        };
-
-        return outPredicate;
-    }
 
     /**
      * Determines if the provided user profile matches the owner of the object.

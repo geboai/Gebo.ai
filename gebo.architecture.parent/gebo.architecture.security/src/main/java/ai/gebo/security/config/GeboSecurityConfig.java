@@ -43,6 +43,11 @@ public class GeboSecurityConfig {
 	// create/sync only when its token is not (or no longer) in this cache, so the
 	// sync runs at most once per token per TTL window instead of on every request.
 	private long oauth2ResourceServerSyncCacheTtlSeconds = 300;
+	/**
+	 * No longer read: the access model is the ACL only. Kept so a configuration
+	 * that still sets {@code ai.gebo.security.useAcl} keeps binding.
+	 */
+	@Deprecated
 	private boolean useAcl = false;
 
 	/**
@@ -242,12 +247,18 @@ public class GeboSecurityConfig {
 		this.oauth2ResourceServerEnabled = oauth2ResourceServerEnabled;
 	}
 
+	/** @deprecated no decision reads it: the access model is the ACL only. */
+	@Deprecated
 	public boolean isUseAcl() {
 		return useAcl;
 	}
 
+	/** @deprecated no decision reads it: the access model is the ACL only. */
+	@Deprecated
 	public void setUseAcl(boolean useAcl) {
 		this.useAcl = useAcl;
+		org.slf4j.LoggerFactory.getLogger(GeboSecurityConfig.class).info(
+				"ai.gebo.security.useAcl is set to {} and is no longer read: the access model is the ACL only", useAcl);
 	}
 
 }

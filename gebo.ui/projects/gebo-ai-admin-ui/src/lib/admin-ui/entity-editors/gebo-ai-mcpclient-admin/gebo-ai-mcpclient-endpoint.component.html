@@ -71,6 +71,9 @@
                       </geboai-editable-listbox-component>
                     </gebo-ai-field>
                   </div>
+                  <div class="col-12">
+                    <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
+                  </div>
                   <div class="col-6">
                     <gebo-ai-field id="mcpClientConfigCode" label="MCP server" [required]="true"
                       help="Choose the configured MCP client (transport, endpoint and credentials) whose resources this virtual drive integrates." placeholder="Select an MCP server">

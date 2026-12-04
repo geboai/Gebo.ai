@@ -73,7 +73,7 @@ class GUsersAdminServiceImplHooksTest {
 		service = new GUsersAdminServiceImpl(users, groups, mock(IGUserPasswordService.class),
 				mock(AclGrantedAccessorServiceImpl.class), mock(IAclAliasesDao.class),
 				mock(IGeboSystemUserService.class), auditLogger, configurations,
-				new GUserAdminHookServiceRepositoryPatternImpl(new ArrayList<>(List.of(first, second))));
+				new GUserAdminHookServiceRepositoryPatternImpl(new ArrayList<>(List.of(first, second))), null);
 		when(users.findById(anyString())).thenReturn(Optional.empty());
 		when(users.insert(any(User.class))).thenAnswer(x -> x.getArgument(0));
 		when(users.save(any(User.class))).thenAnswer(x -> x.getArgument(0));

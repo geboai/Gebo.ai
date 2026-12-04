@@ -9,6 +9,11 @@
 
 package ai.gebo.systems.abstraction.layer.impl;
 
+import ai.gebo.security.services.IGSecurityService;
+import ai.gebo.model.base.GBaseObject;
+import ai.gebo.acl.IContentAclResource;
+import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -61,8 +66,10 @@ public class GKnowledgeBaseBrowsingServiceImpl implements IGKnowledgeBaseBrowsin
 	private static final String ENDPOINT_PREFIX = "endpoint:";
 	private static final String VIRTUAL_FOLDER_PREFIX = "vfolder:";
 	private static final String DOCUMENT_PREFIX = "document:";
+	private static final Logger LOGGER = LoggerFactory.getLogger(GKnowledgeBaseBrowsingServiceImpl.class);
 	final IGKnowledgebaseVisibilityService visibilityService;
 	final IGPersistentObjectManager persistenceManager;
+	final IGSecurityService securityService;
 	/**
 	 * Converts a knowledge base to a virtual filesystem root.
 	 */
@@ -109,17 +116,31 @@ public class GKnowledgeBaseBrowsingServiceImpl implements IGKnowledgeBaseBrowsin
 				if (param.path != null) {
 					if (param.path.absolutePath.startsWith(PROJECT_PREFIX)) {
 						String pjCodeInPath = param.path.absolutePath.substring(PROJECT_PREFIX.length());
+						if (!mayBrowse(GProject.class, pjCodeInPath)) {
+							return OperationStatus.of(new ArrayList<PathInfo>());
+						}
 						return browseProject(pjCodeInPath);
 					} else if (param.path.absolutePath.startsWith(ENDPOINT_PREFIX)) {
 						String endpointCompositCode = param.path.absolutePath.substring(ENDPOINT_PREFIX.length());
+						if (!mayBrowseEndpoint(endpointCompositCode)) {
+							return OperationStatus.of(new ArrayList<PathInfo>());
+						}
 						return browseEndpoint(endpointCompositCode);
 					} else if (param.path.absolutePath.startsWith(VIRTUAL_FOLDER_PREFIX)) {
 						String vfolderCode = param.path.absolutePath.substring(VIRTUAL_FOLDER_PREFIX.length());
+						if (!mayBrowse(GVirtualFolder.class, vfolderCode)) {
+							return OperationStatus.of(new ArrayList<PathInfo>());
+						}
 						return browseVFolder(vfolderCode);
 					} else {
 						throw new RuntimeException("Browsing node:" + param.path.absolutePath + " of unknown type");
 					}
 				} else {
+					if (visibilityService.getVisibleKnowledgeBaseByCodes(List.of(kbCode)).isEmpty()) {
+						LOGGER.debug("Browsing refused: the knowledge base {} is not visible to the current user",
+								kbCode);
+						return OperationStatus.of(new ArrayList<PathInfo>());
+					}
 					return browseKnowledgeBase(kbCode);
 				}
 			} else {
@@ -127,6 +148,44 @@ public class GKnowledgeBaseBrowsingServiceImpl implements IGKnowledgeBaseBrowsin
 			}
 		} else {
 			throw new RuntimeException("Browsing param without root is not accepted");
+		}
+	}
+
+	/**
+	 * Whether the current user may list what a container holds: they must be able
+	 * to read the container itself, whatever its children's ACLs say. A container
+	 * they may not read lists as empty, as one that does not exist.
+	 */
+	private <T extends GBaseObject & IContentAclResource> boolean mayBrowse(Class<T> type, String code) {
+		T container = null;
+		try {
+			container = persistenceManager.findById(type, code);
+		} catch (GeboPersistenceException e) {
+			LOGGER.warn("Browsing: the " + type.getSimpleName() + " " + code + " could not be looked up", e);
+		}
+		final boolean readable = container != null && securityService.isCanReadContent(container);
+		LOGGER.debug("Browsing the {} {}: found: {}, readable by the current user: {}", type.getSimpleName(), code,
+				container != null, readable);
+		return readable;
+	}
+
+	/** As {@link #mayBrowse(Class, String)}, for a data source named as {@code code:className}. */
+	@SuppressWarnings("unchecked")
+	private boolean mayBrowseEndpoint(String endpointCompositCode) {
+		final int separator = endpointCompositCode.indexOf(':');
+		if (separator <= 0) {
+			return false;
+		}
+		try {
+			final Class<?> type = Class.forName(endpointCompositCode.substring(separator + 1));
+			if (!GProjectEndpoint.class.isAssignableFrom(type)) {
+				LOGGER.debug("Browsing refused: {} is not a data source type", type.getName());
+				return false;
+			}
+			return mayBrowse((Class<GProjectEndpoint>) type, endpointCompositCode.substring(0, separator));
+		} catch (ClassNotFoundException e) {
+			LOGGER.debug("Browsing refused: unknown data source type in {}", endpointCompositCode);
+			return false;
 		}
 	}
 

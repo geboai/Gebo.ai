@@ -23,13 +23,12 @@ import lombok.NoArgsConstructor;
  * deep search configuration...), with what it decides.
  *
  * <p>
- * The platform has two access models, chosen system-wide
- * ({@code ai.gebo.security.useAcl}): the users/groups lists of
- * {@link IGObjectWithSecurity}, or ACL entries ({@code IAclGrantedResource}
- * aliases). A rule records both what its object holds and which of them the
- * check that applies it reads ({@link #mechanism}, {@link #grant}), so the
- * register can show the list actually in force; the ACL aliases are decoded, and
- * the system-wide model set, by the register when it is collected.
+ * The platform has one access model: ACL entries ({@code IAclGrantedResource}
+ * aliases). A rule records the aliases its object holds and the grant the check
+ * that applies it asks for ({@link #grant}); the aliases are decoded by the
+ * register when it is collected. {@link #mechanism}, {@link #users} and
+ * {@link #groups} are kept for the clients of the register: the mechanism is
+ * always {@link Mechanism#ACL_ONLY}, the lists stay empty.
  * </p>
  */
 @Data
@@ -84,12 +83,13 @@ public class DataEndpointAccess {
 	private String note = null;
 
 	/**
-	 * A rule read from the users/groups lists of an object.
+	 * A rule read from the ACL of an object: its alias numbers, decoded by the
+	 * register when it is collected. The users/groups lists are no longer read.
 	 *
 	 * @param object    the object the rule is configured on
 	 * @param grantedBy that object, for a reader
 	 * @param scope     what the rule decides, for a reader
-	 * @param mechanism which lists the check applying it reads
+	 * @param mechanism kept for the callers; every rule is now {@link Mechanism#ACL_ONLY}
 	 * @return the rule
 	 */
 	public static DataEndpointAccess of(IGObjectWithSecurity object, String grantedBy, String scope,
@@ -97,15 +97,10 @@ public class DataEndpointAccess {
 		DataEndpointAccess access = new DataEndpointAccess();
 		access.setGrantedBy(grantedBy);
 		access.setScope(scope);
-		access.setMechanism(mechanism);
+		// one access model: whatever the caller named, the rule is the object's ACL entries
+		access.setMechanism(Mechanism.ACL_ONLY);
 		if (object != null) {
-			access.setAccessibleToAll(Boolean.TRUE.equals(object.getAccessibleToAll()));
-			if (object.getAccessibleUsers() != null) {
-				access.getUsers().addAll(object.getAccessibleUsers());
-			}
-			if (object.getAccessibleGroups() != null) {
-				access.getGroups().addAll(object.getAccessibleGroups());
-			}
+			access.withAclAliases(object.getAclAliases());
 		}
 		return access;
 	}
@@ -113,7 +108,11 @@ public class DataEndpointAccess {
 	/** Adds the object's ACL aliases, read when the ACL model is in force. */
 	public DataEndpointAccess withAclAliases(List<Integer> aliases) {
 		if (aliases != null) {
-			aclAliases.addAll(aliases);
+			for (Integer alias : aliases) {
+				if (alias != null && !aclAliases.contains(alias)) {
+					aclAliases.add(alias);
+				}
+			}
 		}
 		return this;
 	}

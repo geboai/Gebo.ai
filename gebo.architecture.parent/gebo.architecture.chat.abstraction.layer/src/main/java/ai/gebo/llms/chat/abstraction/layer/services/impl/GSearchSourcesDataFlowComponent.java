@@ -168,7 +168,7 @@ public class GSearchSourcesDataFlowComponent implements IGMessageEmitter {
 			access = new DataEndpointAccess();
 			access.setGrantedBy("Deep search settings - default for external sources");
 			access.setScope(scope);
-			access.setMechanism(DataEndpointAccess.Mechanism.USERS_GROUPS);
+			access.setMechanism(DataEndpointAccess.Mechanism.ACL_ONLY);
 			access.setAccessibleToAll(rule.openByDefault());
 			access.setNote(rule.openByDefault()
 					? "No users or groups are given access to it, so it is open to every user "

@@ -15,6 +15,7 @@ export interface MCPTool {
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     name?: string;
     deletedOnMCPServer?: boolean;
     addedOnMCPServer?: boolean;

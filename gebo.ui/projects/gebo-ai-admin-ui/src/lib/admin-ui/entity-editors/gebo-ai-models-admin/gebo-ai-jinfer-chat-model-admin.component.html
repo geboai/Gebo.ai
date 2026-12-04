@@ -142,7 +142,7 @@
           </div>
         </p-tabpanel>
         <p-tabpanel [value]="2">
-          <gebo-ai-access-control [formGroup]="formGroup"></gebo-ai-access-control>
+          <gebo-ai-acl-settings-component [formGroup]="formGroup" [defaultGrants]="['READ']" [isNew]="mode==='NEW'"></gebo-ai-acl-settings-component>
         </p-tabpanel>
         <p-tabpanel [value]="3">
           <gebo-ai-jinfer-models-folder [kind]="catalogKinds[0]" [secretCode]="formGroup.controls['apiSecretCode'].value" (downloaded)="onDownloaded()"></gebo-ai-jinfer-models-folder>

@@ -42,9 +42,10 @@ class ContentAclEnforcedTest {
 		assertFalse(security(ContentAccessPolicy.ACL_BASED, false, true).isContentAclEnforced());
 	}
 
+	/** The ACL is the one model: what a policy value of before says no longer opens the contents. */
 	@Test
-	void nothingIsEnforcedUnderTheGroupPolicy() {
-		assertFalse(security(ContentAccessPolicy.GROUP_BASED, false, false).isContentAclEnforced());
+	void theAclIsEnforcedWhateverThePolicyOfBeforeSays() {
+		assertTrue(security(ContentAccessPolicy.GROUP_BASED, false, false).isContentAclEnforced());
 	}
 
 	@Test

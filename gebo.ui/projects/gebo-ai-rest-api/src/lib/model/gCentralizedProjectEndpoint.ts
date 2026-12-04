@@ -32,6 +32,7 @@ export interface GCentralizedProjectEndpoint {
     synchroStrategy?: GCentralizedProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: GCentralizedProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
     remoteProjectReference?: GObjectRefGProjectEndpoint;
 }

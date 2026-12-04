@@ -58,9 +58,12 @@ export class GeboAiProjectAdminComponent extends BaseEntityEditingComponentAutoD
         description: new FormControl(),
         rootKnowledgeBaseCode: new FormControl(),
         parentProjectCode: new FormControl(),
+        // the lists of before the ACL-only model: carried unchanged, read by nothing
         accessibleGroups: new FormControl(),
         accessibleUsers: new FormControl(),
         accessibleToAll: new FormControl(),
+        aclAliases: new FormControl(),
+        aclInherited: new FormControl(),
         objectSpaceType: new FormControl()
     }
     );
@@ -114,7 +117,37 @@ export class GeboAiProjectAdminComponent extends BaseEntityEditingComponentAutoD
             if (parentProjectCode) {
                 this.projectsControllerService.findProjectByCode(parentProjectCode).subscribe(parent => {
                     this.parentProject = parent;
+                    // a project under another takes that one's access list
+                    this.parentAclAliases = parent?.aclAliases ?? [];
+                    this.parentAclDescription = parent?.description;
                 });
+            } else {
+                this.loadKnowledgeBaseAcl(this.formGroup.controls["rootKnowledgeBaseCode"].value);
+            }
+        });
+        this.formGroup.controls["rootKnowledgeBaseCode"].valueChanges.subscribe((knowledgeBaseCode: string) => {
+            if (!this.formGroup.controls["parentProjectCode"].value) {
+                this.loadKnowledgeBaseAcl(knowledgeBaseCode);
+            }
+        });
+    }
+
+    /** The access list of what the project is under: its parent project, else its knowledge base. */
+    public parentAclAliases?: number[];
+    /** How the parent is named beside the list. */
+    public parentAclDescription?: string;
+    private knowledgeBaseAclOf?: string;
+
+    /** A root project takes the access list of its knowledge base. */
+    private loadKnowledgeBaseAcl(knowledgeBaseCode?: string): void {
+        if (!knowledgeBaseCode || this.knowledgeBaseAclOf === knowledgeBaseCode) {
+            return;
+        }
+        this.knowledgeBaseAclOf = knowledgeBaseCode;
+        this.knowledgeBaseControllerService.findKnowledgeBaseByCode(knowledgeBaseCode).subscribe(knowledgeBase => {
+            if (!this.formGroup.controls["parentProjectCode"].value) {
+                this.parentAclAliases = knowledgeBase?.aclAliases ?? [];
+                this.parentAclDescription = knowledgeBase?.description;
             }
         });
     }

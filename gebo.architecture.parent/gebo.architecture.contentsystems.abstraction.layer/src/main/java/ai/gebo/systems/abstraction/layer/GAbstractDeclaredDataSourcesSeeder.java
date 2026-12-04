@@ -9,6 +9,7 @@
 
 package ai.gebo.systems.abstraction.layer;
 
+import ai.gebo.acl.IGAclLifecycle;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -109,6 +110,9 @@ public abstract class GAbstractDeclaredDataSourcesSeeder<EndpointType extends GP
 	 */
 	@Autowired(required = false)
 	private IAclAliasesDao aclAliasesDao;
+	/** The creation and copy-down rules of the ACLs; optional, as the alias store is. */
+	@Autowired(required = false)
+	private IGAclLifecycle aclLifecycle;
 
 	/**
 	 * Keeps the declarations as they were bound. Validation and translation happen
@@ -212,10 +216,36 @@ public abstract class GAbstractDeclaredDataSourcesSeeder<EndpointType extends GP
 						+ "' is declared in the configuration but a data source with that code was created through the admin UI:"
 						+ " the configuration will not overwrite it. Rename the declaration, or delete the existing data source first.");
 			}
+			applyAcl(declared);
 			repository.save(declared);
+			if (aclLifecycle != null) {
+				aclLifecycle.afterStore(declared, existing.orElse(null));
+			}
 			LOGGER.info("Data source {} declared in the configuration is available", declared.getCode());
 		}
 		releaseUndeclared(declaredEndpoints);
+	}
+
+	/**
+	 * The ACL of a declared source that declares none: its project's, as a source
+	 * created by hand takes it. The ingested documents take the source's in turn.
+	 * Without the ACL rules, or under a project that has no ACL either, a declared
+	 * source is part of the deployment and its content is readable by everyone.
+	 */
+	private void applyAcl(EndpointType declared) {
+		if (aclLifecycle != null) {
+			aclLifecycle.beforeInsert(declared);
+		}
+		if (declared.getAclAliases() == null || declared.getAclAliases().isEmpty()) {
+			List<Integer> everyoneRead = everyoneReadAliases();
+			if (everyoneRead != null) {
+				declared.setAclAliases(everyoneRead);
+				declared.setAclInherited(Boolean.FALSE);
+			}
+		}
+		LOGGER.debug("Data source {} declared in the configuration: ACL of {} aliases, inherited: {}",
+				declared.getCode(), declared.getAclAliases() != null ? declared.getAclAliases().size() : 0,
+				declared.getAclInherited());
 	}
 
 	/**
@@ -305,16 +335,6 @@ public abstract class GAbstractDeclaredDataSourcesSeeder<EndpointType extends GP
 		// delete in the admin UI, what the controller write paths refuse on, and what
 		// tells a later boot that this record is the seeder's to overwrite.
 		endpoint.setReadonly(true);
-		// A declared source is part of the deployment, so its content is readable by
-		// everyone unless the declaration already set an ACL. The endpoint's aclAliases
-		// are what the ingested documents inherit, so this is where "everyone read" has
-		// to land for a data source - GProjectEndpoint has no accessibleToAll flag.
-		if (endpoint.getAclAliases() == null || endpoint.getAclAliases().isEmpty()) {
-			List<Integer> everyoneRead = everyoneReadAliases();
-			if (everyoneRead != null) {
-				endpoint.setAclAliases(everyoneRead);
-			}
-		}
 		setPaths(endpoint, translatePaths(declaration));
 		return endpoint;
 	}

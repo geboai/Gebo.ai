@@ -31,6 +31,7 @@ export interface GProjectEndpoint {
     synchroStrategy?: GProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: GProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
 }
 export namespace GProjectEndpoint {

@@ -88,6 +88,7 @@ export * from "./lib/services/filetypes.service";
 export * from "./lib/controls/audio-control/audio-control.module";
 export * from "./lib/controls/choose-documents-panel/choose-documents-panel.module";
 export * from "./lib/controls/strings-list-table-control/string-list.module";
+export * from "./lib/controls/acl-settings-component/acl-settings.module";
 export * from "./lib/controls/userspace-files-component/userspace-files.module";
 export * from "./lib/controls/prompt-editing-component/prompt-editing.module";
 export * from "./lib/infrastructure/gebo-credentials";
@@ -125,6 +126,7 @@ export * from "./lib/directives/blockable-container/blockable-container.directiv
 export * from "./lib/setup-wizard/setup-wizard-panel.component";
 export * from "./lib/controls/add-project-endpoint-component/project-add-context-menu.component";
 export * from "./lib/controls/strings-list-table-control/string-list.component";
+export * from "./lib/controls/acl-settings-component/acl-settings.component";
 export * from "./lib/controls/prompt-editing-component/prompt-editing.component";
 export * from "./lib/controls/gebo-oauth2-secret-component/gebo-oauth2-secret.component";
 export * from "./lib/controls/content-selection-filter-component/content-selection-filter.component";

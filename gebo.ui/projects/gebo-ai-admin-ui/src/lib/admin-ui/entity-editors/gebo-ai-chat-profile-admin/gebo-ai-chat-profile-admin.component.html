@@ -228,7 +228,7 @@
                   }
                   <p-tabpanel [value]="3">
                     <div class="standardTabDialogueHeight">
-                      <gebo-ai-access-control [formGroup]="formGroup"></gebo-ai-access-control>
+                      <gebo-ai-acl-settings-component [formGroup]="formGroup" [defaultGrants]="['READ']" [isNew]="mode==='NEW'"></gebo-ai-acl-settings-component>
                     </div>
                   </p-tabpanel>
                 </p-tabpanels>

@@ -10,11 +10,19 @@
  * Do not edit the class manually.
  */
 
-export interface GAclEntry { 
-    aclGrantedUniqueId?: string;
-    grant?: GAclEntry.GrantEnum;
+export interface AclEntryView { 
+    kind: AclEntryView.KindEnum;
+    name?: string;
+    grant: AclEntryView.GrantEnum;
 }
-export namespace GAclEntry {
+export namespace AclEntryView {
+    export type KindEnum = 'EVERYONE' | 'NOBODY' | 'USER' | 'GROUP';
+    export const KindEnum = {
+        EVERYONE: 'EVERYONE' as KindEnum,
+        NOBODY: 'NOBODY' as KindEnum,
+        USER: 'USER' as KindEnum,
+        GROUP: 'GROUP' as KindEnum
+    };
     export type GrantEnum = 'READ' | 'WRITE' | 'EXECUTE';
     export const GrantEnum = {
         READ: 'READ' as GrantEnum,

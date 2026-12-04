@@ -26,6 +26,7 @@ export interface GeboMCPServerConfig {
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     shareAllPersonallyVisible?: boolean;
     enabledTools?: Array<string>;
     exportedKnowledgeBasesAsResources?: Array<string>;

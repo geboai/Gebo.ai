@@ -60,6 +60,9 @@
               </geboai-editable-listbox-component>
             </gebo-ai-field>
           </div>
+          <div class="col-12">
+            <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
+          </div>
           <div class="col-6">
             <gebo-ai-field id="driveSystemCode" label="Google drive configuration" help="Already configured google drive system reference." [required]="true" placeholder="Select a google drive configuration">
               <geboai-editable-listbox-component formControlName="driveSystemCode" [required]="true" [optionsObservable]="drivesObservable" [readonly]="mode==='EDIT'" [createNewRecordRequest]="newGoogleDriveRequest" gebo-ai-field-element>

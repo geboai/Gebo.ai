@@ -15,12 +15,14 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import ai.gebo.acl.AclPrincipalCreatedEvent;
 import ai.gebo.acl.AclGrantType;
 import ai.gebo.acl.GAclEntry;
 import ai.gebo.acl.IAclAliasesDao;
@@ -113,6 +115,8 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	// change once it is stored and audited. A hook that fails is logged by the
 	// repository pattern and changes nothing here.
 	final IGUserAdminHookServiceRepositoryPattern userAdminHooks;
+	// Tells the application that a user or a group now exists; may be null (nobody is told).
+	final ApplicationEventPublisher eventPublisher;
 
 	/** {@code resourceType} of the events raised for a user identity. */
 	private static final String RESOURCE_TYPE_USER = "user";
@@ -320,6 +324,7 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			}
 			EditableUser out = new EditableUser(u = userRepo.insert(u));
 			addMissingAclAliases(grantedAccessorService.getUniqueId(new UserInfosImpl(u)));
+			tellItNowExists(grantedAccessorService.getUniqueId(new UserInfosImpl(u)));
 			// The persisted username, not the one asked for: assignValues lower-cases it, and
 			// the persisted form is what every later event about this identity will carry.
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_INSERT, RESOURCE_TYPE_USER, u.getUsername(),
@@ -455,6 +460,7 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 		try {
 			group = groupsRepo.insert(group);
 			addMissingAclAliases(grantedAccessorService.getUniqueId(group));
+			tellItNowExists(grantedAccessorService.getUniqueId(group));
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_INSERT, RESOURCE_TYPE_GROUP, group.getCode(),
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
 			userAdminHooks.notifyGroupCreated(group);
@@ -555,6 +561,26 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 		if (LOGGER.isDebugEnabled())
 			LOGGER.debug("ACL aliases of " + aclUniqueId + ": " + added + " missing one(s) registered");
 		return added;
+	}
+
+	/**
+	 * Tells the application that a user or a group was created, so that what names
+	 * it and waited for it (a record declared in the configuration) grants it now.
+	 * A listener that fails does not undo the creation.
+	 */
+	private void tellItNowExists(String aclUniqueId) {
+		if (eventPublisher == null) {
+			LOGGER.debug("No event publisher: nobody is told that " + aclUniqueId + " now exists");
+			return;
+		}
+		try {
+			if (LOGGER.isDebugEnabled())
+				LOGGER.debug("Telling the application that " + aclUniqueId + " now exists");
+			eventPublisher.publishEvent(new AclPrincipalCreatedEvent(aclUniqueId));
+		} catch (RuntimeException e) {
+			LOGGER.error("What waited for " + aclUniqueId + " to exist could not be granted to it now;"
+					+ " it will be at the next start", e);
+		}
 	}
 
 	/**

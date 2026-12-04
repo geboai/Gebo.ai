@@ -9,6 +9,7 @@
 
 package ai.gebo.systems.abstraction.layer;
 
+import ai.gebo.acl.IGAclLifecycle;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -588,6 +589,8 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 		childItem.setProjectEndpointReference(GObjectRef.of(endpoint));
 		childItem.setMessagingModuleId(getMessagingSystemId());
 		childItem.setUri(parent.getUri() + "/" + urlPart);
+		// a folder with no ACL of its own takes its parent folder's
+		IGAclLifecycle.inherit(childItem, parent);
 		return childItem;
 	}
 

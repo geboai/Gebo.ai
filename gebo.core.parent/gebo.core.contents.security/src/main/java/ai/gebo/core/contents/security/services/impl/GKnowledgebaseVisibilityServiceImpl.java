@@ -299,4 +299,26 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 	private static boolean notBlank(String value) {
 		return value != null && !value.isBlank();
 	}
+
+	@Override
+	public java.util.Set<String> readableDocumentCodes(java.util.Collection<String> documentCodes) {
+		final java.util.Set<String> asked = new java.util.LinkedHashSet<>();
+		if (documentCodes != null) {
+			documentCodes.stream().filter(code -> code != null).forEach(asked::add);
+		}
+		if (asked.isEmpty() || !securityService.isContentAclEnforced()) {
+			return asked;
+		}
+		final List<Integer> aliases = securityService.getCurrentAclGrantedAccessor(AclGrantType.READ)
+				.getAllOwnedAclAliases();
+		final java.util.Set<String> readable = new java.util.LinkedHashSet<>();
+		documentsRepository.findDocumentReferenceViewByCodeInAndAclAliasesIn(new java.util.ArrayList<>(asked), aliases)
+				.forEach(view -> readable.add(view.getCode()));
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("readableDocumentCodes: " + readable.size() + " of " + asked.size()
+					+ " documents are readable by the current user");
+		}
+		return readable;
+	}
+
 }

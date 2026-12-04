@@ -1411,7 +1411,8 @@
       "DeleteBtn": { "label": "Delete" },
       "IndexBtn": { "label": "Index", "help": "Reindex contents" },
       "SaveBtn": { "label": "Save" },
-      "CancelBtn": { "label": "Cancel" }
+      "CancelBtn": { "label": "Cancel" },
+      "ProjectAccessFieldset": { "label": "Who can access" }
     },
     "GeboAiKnowledgeBaseTreeComponent": {
       "addNewAnchor": { "label": "+ Add item/project", "help": "add new..." },
@@ -5629,12 +5630,14 @@
         "label": "Per data source user/groups access",
         "help": "Deep search will be enabled for each external data source and user or group"
       },
-      "SIMPLEMODE": { "label": "Simple per user/group access" },
+      "SIMPLEMODE": { "label": "Access to every external source" },
       "PERDATASOURCEMODE": { "label": "Per data source user/group access" },
       "externalSourceSearchEnabledByDefault": {
         "label": "External sources searchable by everyone by default",
         "help": "The configured external search sources (the internal knowledge base excluded) can be searched by every user, except where a users/groups access is configured below"
-      }
+      },
+      "SimpleModeHint": { "label": "With nobody listed, the default above applies to every external source." },
+      "PerDataSourceHint": { "label": "A source with nobody listed follows the default above." }
     }
   },
   "GeboAIApiKeyModule": {
@@ -6700,14 +6703,14 @@
       "DeleteBtn": { "label": "Delete" },
       "ToolNameHeader": { "label": "Name" },
       "ToolDescriptionHeader": { "label": "Description" },
-      "ToolAccessibleHeader": { "label": "Everyone Uses" },
+      "ToolAccessibleHeader": { "label": "Access" },
       "ToolStatusHeader": { "label": "Status" },
       "ResNameHeader": { "label": "Name" },
       "ResStatusHeader": { "label": "Status" },
-      "ResAccessibleHeader": { "label": "Everyone Uses" },
+      "ResAccessibleHeader": { "label": "Access" },
       "ResUriHeader": { "label": "URI" },
       "PromptNameHeader": { "label": "Name" },
-      "PromptAccessibleHeader": { "label": "Everyone Uses" },
+      "PromptAccessibleHeader": { "label": "Access" },
       "PromptStatusHeader": { "label": "Status" },
       "authMode": {
         "label": "Authentication Mode",
@@ -6769,7 +6772,13 @@
       },
       "GoneSecretWarning": { "label": "The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists." },
       "LegacyAuthModeWarning": { "label": "This mode is no longer offered: choose None or API Key. Until then the connection keeps working as saved." },
-      "LegacyTransportWarning": { "label": "STDIO is no longer offered: choose Streamable HTTP or SSE Legacy. Until then the connection keeps working as saved." }
+      "LegacyTransportWarning": { "label": "STDIO is no longer offered: choose Streamable HTTP or SSE Legacy. Until then the connection keeps working as saved." },
+      "ToolOwnAccessText": { "label": "Own list" },
+      "ToolClientAccessText": { "label": "As the client" },
+      "ResourceOwnAccessText": { "label": "Own list" },
+      "ResourceClientAccessText": { "label": "As the client" },
+      "PromptOwnAccessText": { "label": "Own list" },
+      "PromptClientAccessText": { "label": "As the client" }
     }
   },
   "GeboAIMCPClientModule": {
@@ -7892,6 +7901,38 @@
       "CodeHeader": { "label": "Code" },
       "DescriptionHeader": { "label": "Description" },
       "ConfigureBtn": { "label": "configure" }
+    }
+  },
+  "GeboAIAclSettingsModule": {
+    "GeboAIAclSettingsComponent": {
+      "AclInheritedTag": { "label": "As the parent" },
+      "AclInheritedHint": { "label": "This list is the one of the parent and follows it when it changes. Change it here to give this record its own." },
+      "AclOwnTag": { "label": "Own list" },
+      "AclAsTheParentBtn": { "label": "Use the parent's list" },
+      "AclWhoHeader": { "label": "Who" },
+      "AclReadHeader": { "label": "Read" },
+      "AclWriteHeader": { "label": "Write" },
+      "AclExecuteHeader": { "label": "Use" },
+      "AclEveryoneRow": { "label": "Everyone" },
+      "AclNobodyMessage": { "label": "Nobody is granted: only the administrators reach this record." },
+      "AclEmptyMessage": { "label": "No one is listed yet." },
+      "AclUnresolvedHint": { "label": "Some entries of this list name users or groups that no longer exist and are not shown." },
+      "AclNewKind": {
+        "label": "Add",
+        "help": "Who to add to the list: everyone, a group or a user"
+      },
+      "AclNewName": {
+        "label": "Name",
+        "help": "The group or the user to add",
+        "placeholder": "Choose"
+      },
+      "AclAddBtn": { "label": "Add to the list" }
+    }
+  },
+  "GeboAIDataSourceAclModule": {
+    "GeboAIDataSourceAclComponent": {
+      "DataSourceAccessFieldset": { "label": "Who can read its contents" },
+      "DataSourceAccessHint": { "label": "The folders and the documents of this data source take this list when it is published; a change reaches the documents already ingested at the next publication." }
     }
   }
 }

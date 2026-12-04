@@ -80,7 +80,6 @@ public class GChatProfileManagementServiceImpl implements IGChatProfileManagemen
 		// Create and configure a new default chat profile
 		GChatProfileConfiguration configuration = new GChatProfileConfiguration();
 		configuration.setUserChoosesKnowledgeBases(true);
-		configuration.setAccessibleToAll(true);
 		configuration.setChatModelReference(null);
 		configuration.setEmbeddingModelReference(null);
 		configuration.setDescription("Chat with knowledge bases");
@@ -89,6 +88,8 @@ public class GChatProfileManagementServiceImpl implements IGChatProfileManagemen
 		configuration.setOtherSearchSimilarityThreshold(ragConfig.getDefaultSimilarityThreshold());
 		configuration.setCode(GChatProfileConfiguration.DEFAULT_CHAT_PROFILE_CODE);
 
+		// born with the ACL of its kind: everyone may choose the default profile
+		securityService.acl().applyCreationRule(configuration);
 		// Save the new default chat profile to the repository
 		this.chatProfilesRepository.insert(configuration);
 		return configuration;

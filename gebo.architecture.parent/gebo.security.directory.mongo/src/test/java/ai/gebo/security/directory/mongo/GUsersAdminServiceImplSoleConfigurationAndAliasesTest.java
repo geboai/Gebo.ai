@@ -15,10 +15,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import ai.gebo.acl.AclPrincipalCreatedEvent;
 import ai.gebo.acl.AclGrantType;
 import ai.gebo.acl.GAclEntry;
 import ai.gebo.acl.IAclAliasesDao;
@@ -65,6 +67,7 @@ class GUsersAdminServiceImplSoleConfigurationAndAliasesTest {
 	private IGOauth2RuntimeConfigurationDao configurations;
 	private IAclAliasesDao aliases;
 	private RecordingAuditLogger auditLogger;
+	private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
 	private GUsersAdminServiceImpl service;
 
 	@BeforeEach
@@ -81,7 +84,7 @@ class GUsersAdminServiceImplSoleConfigurationAndAliasesTest {
 				.thenAnswer(x -> "group:" + x.getArgument(0, UsersGroup.class).getCode());
 		service = new GUsersAdminServiceImpl(users, groups, mock(IGUserPasswordService.class), accessors, aliases,
 				mock(IGeboSystemUserService.class), auditLogger, configurations,
-				new GUserAdminHookServiceRepositoryPatternImpl(null));
+				new GUserAdminHookServiceRepositoryPatternImpl(null), events);
 		when(users.findById(anyString())).thenReturn(Optional.empty());
 		when(users.insert(any(User.class))).thenAnswer(x -> x.getArgument(0));
 		when(users.save(any(User.class))).thenAnswer(x -> x.getArgument(0));
@@ -257,6 +260,25 @@ class GUsersAdminServiceImplSoleConfigurationAndAliasesTest {
 		verify(aliases, never()).addAcl(new GAclEntry("user:jdoe", AclGrantType.READ));
 		verify(aliases).addAcl(new GAclEntry("user:jdoe", AclGrantType.WRITE));
 		verify(aliases).addAcl(new GAclEntry("user:jdoe", AclGrantType.EXECUTE));
+	}
+
+	@Test
+	void aCreatedUserAndACreatedGroupAreToldToTheApplication() {
+		UsersGroup sales = new UsersGroup();
+		sales.setCode("sales");
+		service.insertGroup(sales);
+
+		verify(events).publishEvent(new AclPrincipalCreatedEvent("group:sales"));
+	}
+
+	@Test
+	void aListenerThatFailsDoesNotUndoTheCreation() {
+		org.mockito.Mockito.doThrow(new IllegalStateException("listener")).when(events)
+				.publishEvent(any(AclPrincipalCreatedEvent.class));
+		UsersGroup sales = new UsersGroup();
+		sales.setCode("sales");
+
+		assertThat(service.insertGroup(sales)).isNotNull();
 	}
 
 	@Test

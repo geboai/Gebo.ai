@@ -202,8 +202,9 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 				// a run from outside a chat: what it is, and who else works in it
 				s.setTransientRun(options.isTransientRun() ? Boolean.TRUE : null);
 				s.setRunOrigin(options.getRunOrigin());
-				s.setAccessibleUsers(othersThan(options.getSharedWithUsers(), user.getUsername()));
-				s.setAccessibleGroups(othersThan(options.getSharedWithGroups(), null));
+				// who else works in it may read it and write in it
+				s.setAclAliases(sharedWith(othersThan(options.getSharedWithUsers(), user.getUsername()),
+						othersThan(options.getSharedWithGroups(), null)));
 			}
 			if (request.getChatProfileCode() != null) {
 				Optional<GChatProfileConfiguration> data = this.chatProfilesRepository
@@ -261,6 +262,17 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 		return others.isEmpty() ? null : new ArrayList<String>(others);
 	}
 
+	/**
+	 * The ACL sharing a chat with the users and the groups: they read it and write
+	 * in it. Null when there is nobody to share it with.
+	 */
+	private List<Integer> sharedWith(List<String> users, List<String> groups) {
+		if ((users == null || users.isEmpty()) && (groups == null || groups.isEmpty())) {
+			return null;
+		}
+		return securityService.acl().aliasesFor(false, users, groups, AclGrantType.READ, AclGrantType.WRITE);
+	}
+
 	@Override
 	public void shareChatSession(String code, List<String> users, List<String> groups)
 			throws GeboChatSessionLifecycleException {
@@ -271,33 +283,17 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 				.orElseThrow(GeboChatSessionLifecycleException::new);
 		final List<String> moreUsers = othersThan(users, session.getUsername());
 		final List<String> moreGroups = othersThan(groups, null);
-		boolean changed = false;
-		if (moreUsers != null) {
-			final List<String> granted = new ArrayList<String>(
-					session.getAccessibleUsers() != null ? session.getAccessibleUsers() : List.of());
-			for (String name : moreUsers) {
-				if (!granted.contains(name)) {
-					granted.add(name);
-					changed = true;
-				}
-			}
-			session.setAccessibleUsers(granted);
-		}
-		if (moreGroups != null) {
-			final List<String> granted = new ArrayList<String>(
-					session.getAccessibleGroups() != null ? session.getAccessibleGroups() : List.of());
-			for (String name : moreGroups) {
-				if (!granted.contains(name)) {
-					granted.add(name);
-					changed = true;
-				}
-			}
-			session.setAccessibleGroups(granted);
-		}
+		final List<Integer> more = sharedWith(moreUsers, moreGroups);
+		final List<Integer> granted = securityService.acl().merge(session.getAclAliases(), more);
+		final boolean changed = granted.size() != (session.getAclAliases() != null
+				? new java.util.HashSet<Integer>(session.getAclAliases()).size()
+				: 0);
 		if (changed) {
+			session.setAclAliases(granted);
 			this.sessionRepository.save(session);
-			LOGGER.debug("Chat {} is now shared with users:{} groups:{}", code, session.getAccessibleUsers(),
-					session.getAccessibleGroups());
+			LOGGER.debug("Chat {} is now shared with {} more users and {} more groups: {} ACL aliases", code,
+					moreUsers != null ? moreUsers.size() : 0, moreGroups != null ? moreGroups.size() : 0,
+					granted.size());
 		}
 	}
 

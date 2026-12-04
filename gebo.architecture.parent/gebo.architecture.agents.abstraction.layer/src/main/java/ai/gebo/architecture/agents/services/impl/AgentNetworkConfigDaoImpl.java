@@ -1,5 +1,6 @@
 package ai.gebo.architecture.agents.services.impl;
 
+import ai.gebo.acl.IGAclLifecycle;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,8 +26,9 @@ public class AgentNetworkConfigDaoImpl extends GAbstractRuntimeConfigurationDao<
 	private final IGPersistentObjectManager persistentObjectManager;
 
 	public AgentNetworkConfigDaoImpl(@Autowired(required = false) List<IDynamicAgentsNetworkDataSource> dataSources,
-			AgentsNetworkRepository networksRepo, IGPersistentObjectManager persistentObjectManager) {
-		super(new ArrayList<>(), compose(dataSources, networksRepo));
+			AgentsNetworkRepository networksRepo, IGPersistentObjectManager persistentObjectManager,
+			@Autowired(required = false) IGAclLifecycle aclLifecycle) {
+		super(new ArrayList<>(), compose(dataSources, networksRepo, aclLifecycle));
 		this.persistentObjectManager = persistentObjectManager;
 
 	}
@@ -47,7 +49,7 @@ public class AgentNetworkConfigDaoImpl extends GAbstractRuntimeConfigurationDao<
 	}
 
 	private static IGDynamicConfigurationSource<GAgentsNetwork> compose(List<IDynamicAgentsNetworkDataSource> dataSources,
-			AgentsNetworkRepository agentsRepo) {
+			AgentsNetworkRepository agentsRepo, final IGAclLifecycle aclLifecycle) {
 		IGDynamicConfigurationSource staticDss = new IGDynamicConfigurationSource<GAgentsNetwork>() {
 
 			@Override
@@ -63,6 +65,10 @@ public class AgentNetworkConfigDaoImpl extends GAbstractRuntimeConfigurationDao<
 						for (GAgentsNetwork cfg : cfgs) {
 							GAgentsNetwork clone = cfg.jsonClone();
 							clone.setReadOnly(true);
+							// declared in code, never stored: born with the ACL of its kind
+							if (aclLifecycle != null) {
+								aclLifecycle.beforeInsert(clone);
+							}
 							configurations.add(clone);
 						}
 					}

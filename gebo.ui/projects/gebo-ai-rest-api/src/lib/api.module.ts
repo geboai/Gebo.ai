@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 
 
 import { A2AClientConfigControllerService } from './api/a2AClientConfigController.service';
+import { AclEntriesControllerService } from './api/aclEntriesController.service';
 import { AgenticChatDefaultNetworksAdminControllerService } from './api/agenticChatDefaultNetworksAdminController.service';
 import { AnthropicChatModelsConfigurationControllerService } from './api/anthropicChatModelsConfigurationController.service';
 import { AuthControllerService } from './api/authController.service';
@@ -184,6 +185,7 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
   exports:      [],
   providers: [
     A2AClientConfigControllerService,
+    AclEntriesControllerService,
     AgenticChatDefaultNetworksAdminControllerService,
     AnthropicChatModelsConfigurationControllerService,
     AuthControllerService,

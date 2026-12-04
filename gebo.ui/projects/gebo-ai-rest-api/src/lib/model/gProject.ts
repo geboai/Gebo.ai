@@ -26,6 +26,7 @@ export interface GProject {
     rootKnowledgeBaseCode?: string;
     objectSpaceType?: GProject.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     parentProjectCode?: string;
     readonly?: boolean;
 }

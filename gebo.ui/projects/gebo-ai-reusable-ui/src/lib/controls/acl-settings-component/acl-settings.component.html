@@ -1,0 +1,103 @@
+<!--
+/**
+* This Source Code is subject to the terms of the
+* Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+* If a copy of the LICENCE was not distributed with this file, You can obtain one at
+* https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+* and https://mozilla.org/MPL/2.0/.
+* Copyright (c) 2025+ Gebo.ai
+*/
+-->
+
+@if (formGroup) {
+  <div class="grid">
+    <div class="col-12 flex align-items-center gap-2">
+      @if (inherited && hasParent) {
+        <p-tag severity="info"><span id="AclInheritedTag" gebo-ai-text>As the parent</span></p-tag>
+        <small id="AclInheritedHint" gebo-ai-text class="text-muted-color">This list is the one of the parent and follows it when it changes. Change it here to give this record its own.</small>
+      } @else if (hasParent) {
+        <p-tag severity="secondary"><span id="AclOwnTag" gebo-ai-text>Own list</span></p-tag>
+        <p-button id="AclAsTheParentBtn" gebo-ai-label label="Use the parent's list" icon="pi pi-undo" [outlined]="true" size="small"
+          [disabled]="readonly" (onClick)="asTheParent()"></p-button>
+      }
+      @if (parentDescription && hasParent) {
+        <small class="text-muted-color">{{parentDescription}}</small>
+      }
+    </div>
+    <div class="col-12">
+      <p-table [value]="rows" [loading]="loading" size="small">
+        <ng-template #header>
+          <tr>
+            <th><span id="AclWhoHeader" gebo-ai-text>Who</span></th>
+            @for (grant of grants; track grant) {
+              <th style="width: 7rem; text-align: center;">
+                @switch (grant) {
+                  @case ('READ') { <span id="AclReadHeader" gebo-ai-text>Read</span> }
+                  @case ('WRITE') { <span id="AclWriteHeader" gebo-ai-text>Write</span> }
+                  @case ('EXECUTE') { <span id="AclExecuteHeader" gebo-ai-text>Use</span> }
+                }
+              </th>
+            }
+            <th style="width: 4rem;"></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-row>
+          <tr>
+            <td>
+              @switch (row.kind) {
+                @case ('EVERYONE') { <i class="pi pi-globe mr-2"></i><span id="AclEveryoneRow" gebo-ai-text>Everyone</span> }
+                @case ('GROUP') { <i class="pi pi-users mr-2"></i><span>{{row.label}}</span> }
+                @case ('USER') { <i class="pi pi-user mr-2"></i><span>{{row.label}}</span> }
+              }
+            </td>
+            @for (grant of grants; track grant) {
+              <td style="text-align: center;">
+                <p-checkbox [binary]="true" [(ngModel)]="row[grant]" [ngModelOptions]="{standalone: true}"
+                  [disabled]="readonly" (onChange)="changed()"></p-checkbox>
+              </td>
+            }
+            <td>
+              <p-button icon="pi pi-trash" [text]="true" severity="danger" [disabled]="readonly" (onClick)="remove(row)"></p-button>
+            </td>
+          </tr>
+        </ng-template>
+        <ng-template #emptymessage>
+          <tr>
+            <td [attr.colspan]="grants.length + 2">
+              @if (nobody) {
+                <span id="AclNobodyMessage" gebo-ai-text>Nobody is granted: only the administrators reach this record.</span>
+              } @else {
+                <span id="AclEmptyMessage" gebo-ai-text>No one is listed yet.</span>
+              }
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+    @if (unresolvedAliases.length > 0) {
+      <div class="col-12">
+        <small id="AclUnresolvedHint" gebo-ai-text class="text-muted-color">Some entries of this list name users or groups that no longer exist and are not shown.</small>
+      </div>
+    }
+    @if (!readonly) {
+      <div class="col-12 md:col-3">
+        <gebo-ai-field id="AclNewKind" label="Add" help="Who to add to the list: everyone, a group or a user">
+          <p-select [options]="kindOptions" optionLabel="label" optionValue="value" [(ngModel)]="newKind"
+            [ngModelOptions]="{standalone: true}" (onChange)="newName=undefined" gebo-ai-field-element></p-select>
+        </gebo-ai-field>
+      </div>
+      <div class="col-12 md:col-6">
+        @if (newKind !== 'EVERYONE') {
+          <gebo-ai-field id="AclNewName" label="Name" help="The group or the user to add" placeholder="Choose">
+            <p-select [options]="nameOptions" optionLabel="label" optionValue="value" [(ngModel)]="newName"
+              [ngModelOptions]="{standalone: true}" [filter]="true" [showClear]="true" gebo-ai-field-element></p-select>
+          </gebo-ai-field>
+        }
+      </div>
+      <div class="col-12 md:col-3 flex align-items-end">
+        <p-button id="AclAddBtn" gebo-ai-label label="Add to the list" icon="pi pi-plus" [outlined]="true" [disabled]="!canAdd"
+          (onClick)="add()"></p-button>
+      </div>
+    }
+  </div>
+}

@@ -31,6 +31,7 @@ export interface GUserspaceProjectEndpoint {
     synchroStrategy?: GUserspaceProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: GUserspaceProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
     username: string;
 }

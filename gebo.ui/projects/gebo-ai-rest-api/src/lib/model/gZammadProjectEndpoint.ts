@@ -32,6 +32,7 @@ export interface GZammadProjectEndpoint {
     synchroStrategy?: GZammadProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: GZammadProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
     paths?: Array<VFilesystemReference>;
     zammadSystemCode?: string;

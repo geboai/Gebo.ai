@@ -90,6 +90,8 @@ class ConditionEventsServiceImplTest {
 	/** What a respawn does to the block it respawns: by default it consumes it. */
 	private Consumer<GNetworkOfAgentsSuspension> respawn = block -> block.setRespawnedAt(new Date(clock.millis()));
 
+	private final SharedConversations shared = new SharedConversations();
+
 	@BeforeEach
 	void setUp() throws Exception {
 		final GNetworkOfAgentsSuspensionRepository blocksRepository = mock(GNetworkOfAgentsSuspensionRepository.class);
@@ -134,13 +136,14 @@ class ConditionEventsServiceImplTest {
 		when(accounts.getIfAvailable()).thenReturn(users);
 
 		store = new InMemoryConditionEventsStore(blocks::values);
-		final ConditionEventMatcher matcher = new ConditionEventMatcher(store, transport, config);
+		final ConditionEventMatcher matcher = new ConditionEventMatcher(store, transport, config,
+				shared.responders(null));
 		final ConditionEventTexts texts = new ConditionEventTexts(
 				List.of(new DefaultConditionEventTextRenderer(), new ClarificationConditionEventTextRenderer()));
 		final ConditionEventDispatcher dispatcher = new ConditionEventDispatcher(store, matcher, blocksRepository,
 				sessions, transport, texts, pipelines, accounts, config, clock);
 		service = new ConditionEventsServiceImpl(store, matcher, dispatcher, sessions, blocksRepository,
-				new ConditionEventsAuthorizationImpl(config), config, Runnable::run, clock);
+				new ConditionEventsAuthorizationImpl(config, shared.responders(null)), config, Runnable::run, clock);
 		recorder = new ConditionEventsReactionRecorder(service, store, dispatcher, transport, Runnable::run);
 	}
 
@@ -887,7 +890,7 @@ class ConditionEventsServiceImplTest {
 		block(question("year", true, "2023", "2024"));
 		assertEquals(Outcome.REFUSED, service.deliver(choice(SESSION + ":year", "2024"), user("colleague")).getOutcome());
 
-		session.setAccessibleUsers(List.of("colleague"));
+		shared.users.add("colleague");
 
 		assertEquals(Outcome.ACCEPTED, service.deliver(choice(SESSION + ":year", "2024"), user("colleague")).getOutcome());
 	}
@@ -896,7 +899,7 @@ class ConditionEventsServiceImplTest {
 	void someoneElseAnsweringInTheChatIsNamedAndCannotGoOnWithout() {
 		final GNetworkOfAgentsSuspension block = block(question("year", true, "2023", "2024"),
 				question("month", false, "May", "June"));
-		session.setAccessibleUsers(List.of("colleague"));
+		shared.users.add("colleague");
 		final NetworkOfAgentsSuspendedStateReaction reaction = chatChoosing(block, "year", "2024");
 		final AgentSuspendedWaitingConditionReactionDto goOn = new AgentSuspendedWaitingConditionReactionDto();
 		goOn.setConditionId("month");

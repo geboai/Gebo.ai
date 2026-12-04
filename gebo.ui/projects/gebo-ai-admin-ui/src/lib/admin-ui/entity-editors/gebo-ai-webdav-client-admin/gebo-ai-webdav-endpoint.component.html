@@ -54,6 +54,9 @@
                 </geboai-editable-listbox-component>
               </gebo-ai-field>
             </div>
+            <div class="col-12">
+              <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
+            </div>
             <div class="col-6">
               <gebo-ai-field id="webdavSystemCode" label="WebDAV system" help="Already configured WebDAV system reference." [required]="true" placeholder="Select a WebDAV server">
                 <geboai-editable-listbox-component formControlName="webdavSystemCode" [required]="true" [data]="webdavServersData" [readonly]="mode==='EDIT'" [createNewRecordRequest]="newWebdavServerRequest" gebo-ai-field-element>
