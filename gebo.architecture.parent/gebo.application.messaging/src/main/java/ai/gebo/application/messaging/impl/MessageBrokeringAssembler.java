@@ -18,10 +18,8 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.ApplicationListener;
+import org.springframework.context.SmartLifecycle;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.event.ContextRefreshedEvent;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.IGMessageEmitter;
@@ -39,10 +37,24 @@ import ai.gebo.application.messaging.orchestration.MultiThreadedMessagesOrchestr
 /**
  * AI generated comments
  * MessageBrokeringAssembler is responsible for assembling the message brokering components and initializing
- * them when the application context is refreshed. It integrates both internal and external message emitters and receivers.
+ * them at startup. It integrates both internal and external message emitters and receivers.
+ * <p>
+ * The broker is assembled when the application context starts its lifecycle beans, in
+ * a phase before the web server starts ({@link #PHASE}) and before the message listener
+ * containers: a request or an inbound message always finds the components registered.
+ * Assembled on the context refresh event instead, it was assembled seconds after the web
+ * server took requests, and the envelopes a request sent meanwhile (a publication) were
+ * not routed ("impossible to be routed"): its job never ended.
+ * </p>
  */
 @Configuration
-public class MessageBrokeringAssembler implements ApplicationListener<ContextRefreshedEvent> {
+public class MessageBrokeringAssembler implements SmartLifecycle {
+
+	/**
+	 * Before the web server starts (Spring Boot's phase {@code SmartLifecycle.DEFAULT_PHASE - 2048})
+	 * and before the message listener containers ({@code SmartLifecycle.DEFAULT_PHASE}).
+	 */
+	public static final int PHASE = SmartLifecycle.DEFAULT_PHASE - 4096;
     
     // Logger for logging information and warnings
 	private final static Logger LOGGER = LoggerFactory.getLogger(MessageBrokeringAssembler.class);
@@ -65,10 +77,8 @@ public class MessageBrokeringAssembler implements ApplicationListener<ContextRef
 	// Repository pattern to manage external message receiver sources
 	IGExternalMessageReceiverProviderSourceRepositoryPattern externalMessageReceiverProviderSourceRepositoryPattern = null;
 
-	// This bean's own application context, so onApplicationEvent can ignore a
-	// ContextRefreshedEvent bubbling up from an unrelated descendant context (see
-	// below).
-	private final ApplicationContext applicationContext;
+	// Whether the broker was assembled: once, at the first start
+	private volatile boolean assembled = false;
 
     /**
      * Constructs a new MessageBrokeringAssembler with the specified dependencies.
@@ -79,46 +89,67 @@ public class MessageBrokeringAssembler implements ApplicationListener<ContextRef
      * @param threadOrchestrator the orchestrator for threaded message operations
      * @param externalMessageEmitterSourceRepositoryPattern repository for external message emitter sources
      * @param externalMessageReceiverSourceRepositoryPattern repository for external message receiver sources
-     * @param applicationContext this bean's own application context
      */
 	public MessageBrokeringAssembler(@Autowired IGMessageBroker broker,
 			@Autowired(required = false) List<IGMessageReceiver> receivers,
 			@Autowired(required = false) List<IGMessageEmitter> emitters,
 			MultiThreadedMessagesOrchestrator threadOrchestrator,
 			IGExternalMessageEmitterSourceProviderRepositoryPattern externalMessageEmitterSourceRepositoryPattern,
-			IGExternalMessageReceiverProviderSourceRepositoryPattern externalMessageReceiverSourceRepositoryPattern,
-			ApplicationContext applicationContext) {
+			IGExternalMessageReceiverProviderSourceRepositoryPattern externalMessageReceiverSourceRepositoryPattern) {
 		this.broker = broker;
 		this.receivers = receivers != null ? receivers : new ArrayList<IGMessageReceiver>();
 		this.emitters = emitters != null ? emitters : new ArrayList<IGMessageEmitter>();
 		this.threadOrchestrator = threadOrchestrator;
 		this.externalMessageEmitterProviderSourceRepositoryPattern = externalMessageEmitterSourceRepositoryPattern;
 		this.externalMessageReceiverProviderSourceRepositoryPattern = externalMessageReceiverSourceRepositoryPattern;
-		this.applicationContext = applicationContext;
 	}
 
-    /**
-     * Handles the ContextRefreshedEvent to initialize the message brokering process.
-     * It adds both internal and external message emitters and receivers to the broker.
-     *
-     * <p>
-     * {@link ContextRefreshedEvent} bubbles up to this listener from every
-     * descendant context too - including the short-lived per-service child
-     * contexts Spring Cloud LoadBalancer and the RabbitMQ external bridge create
-     * lazily. Re-running this method for one of those would try to register the
-     * same components a second time - {@code addSystemComponent} rejects a
-     * second, distinct instance under an identity already taken, and the
-     * external providers mint a new instance per call - so only the event for
-     * this bean's own context may proceed.
-     * </p>
-     *
-     * @param event the context refreshed event
-     */
 	@Override
-	public void onApplicationEvent(ContextRefreshedEvent event) {
-		if (event.getApplicationContext() != applicationContext) {
+	public int getPhase() {
+		return PHASE;
+	}
+
+	@Override
+	public boolean isRunning() {
+		return assembled;
+	}
+
+	/**
+	 * Assembles the broker, once: a start again (a context stopped and started again)
+	 * finds it assembled. Only this bean's own context starts it: the short-lived child
+	 * contexts (Spring Cloud LoadBalancer's, the RabbitMQ bridge's) never assemble the
+	 * broker a second time ({@code addSystemComponent} rejects a second, distinct
+	 * instance under an identity already taken, and the external providers mint a new
+	 * instance per call).
+	 */
+	@Override
+	public synchronized void start() {
+		if (assembled) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Message brokering already initialized: nothing to do");
+			}
 			return;
 		}
+		assemble();
+		assembled = true;
+	}
+
+	/**
+	 * The components stay registered: a stopped context sends and receives nothing,
+	 * and a start again finds the broker as it was.
+	 */
+	@Override
+	public void stop() {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Message brokering stop: the components stay registered");
+		}
+	}
+
+	/**
+	 * Initializes the message brokering process: adds both internal and external
+	 * message emitters and receivers to the broker.
+	 */
+	void assemble() {
 		if (LOGGER.isInfoEnabled()) {
 			LOGGER.info("Begin initializing message brokering");
 		}

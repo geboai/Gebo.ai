@@ -93,9 +93,8 @@ public abstract class GAbstractDeclaredDataSourcesSeeder<EndpointType extends GP
 
 	/**
 	 * This bean's own application context, so a {@link ContextRefreshedEvent}
-	 * bubbling up from an unrelated descendant context does not re-run the seeding
-	 * - the same guard {@code MessageBrokeringAssembler} applies for the same
-	 * reason.
+	 * bubbling up from an unrelated descendant context (Spring Cloud LoadBalancer's,
+	 * the RabbitMQ bridge's) does not re-run the seeding.
 	 */
 	private final ApplicationContext applicationContext;
 

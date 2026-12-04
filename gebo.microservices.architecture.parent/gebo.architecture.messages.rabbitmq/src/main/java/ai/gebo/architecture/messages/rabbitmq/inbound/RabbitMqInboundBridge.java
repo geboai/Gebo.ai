@@ -44,8 +44,8 @@ import jakarta.annotation.PreDestroy;
  * <p>
  * The container is started on {@link ApplicationReadyEvent} — after
  * {@code MessageBrokeringAssembler} has registered the external emitters in the
- * broker (which happens on {@code ContextRefreshedEvent}) — so inbound envelopes
- * always find their source emitter already registered.
+ * broker (which happens at startup, before the web server starts) — so inbound
+ * envelopes always find their source emitter already registered.
  * </p>
  *
  * Gebo.ai comment agent

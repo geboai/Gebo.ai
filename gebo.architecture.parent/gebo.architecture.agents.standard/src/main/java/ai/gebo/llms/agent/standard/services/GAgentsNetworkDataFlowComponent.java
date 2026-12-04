@@ -832,8 +832,8 @@ public class GAgentsNetworkDataFlowComponent implements IGMessageEmitter {
 	 * Enumerates the configured networks under the platform's own system identity.
 	 *
 	 * <p>
-	 * The register is assembled from a {@code ContextRefreshedEvent} (see
-	 * {@code MessageBrokeringAssembler}), on a thread that carries no caller identity,
+	 * The register is assembled at startup (see {@code MessageBrokeringAssembler}),
+	 * on a thread that carries no caller identity,
 	 * while building each network configuration transitively reaches security checks -
 	 * {@code GSecurityServiceImpl.isCurrentUserAdmin()} through the tool repository -
 	 * that require an authenticated {@code SecurityContext}. Without one the MCP tool
