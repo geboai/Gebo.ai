@@ -1,5 +1,6 @@
 package ai.gebo.architecture.agents.model;
 
+import ai.gebo.acl.IAclInheritingResource;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
@@ -19,7 +20,7 @@ import lombok.Data;
 @Data
 @Document
 public class GAgentsNetwork extends GBaseObject
-		implements IJsonClonable<GAgentsNetwork>, IGObjectWithSecurity, IAclGrantedResource, IGCopiedEntity {
+		implements IJsonClonable<GAgentsNetwork>, IGObjectWithSecurity, IAclInheritingResource, IGCopiedEntity {
 	/*
 	 * public String owner(); public Boolean getAccessibleToAll(); public
 	 * List<String> getAccessibleUsers(); public List<String> getAccessibleGroups();
@@ -42,6 +43,8 @@ public class GAgentsNetwork extends GBaseObject
 	List<String> accessibleUsers = null;
 	List<String> accessibleGroups = null;
 	List<Integer> aclAliases = null;
+	/** Whether the ACL was taken from the parent and follows it; null or false: its own. */
+	private Boolean aclInherited = null;
 
 	@Data
 	public static class AgentNetworkParticipant {

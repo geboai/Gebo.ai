@@ -1,5 +1,6 @@
 package ai.gebo.architecture.a2aclients.model;
 
+import ai.gebo.acl.IAclInheritingResource;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
@@ -29,7 +30,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Document
-public class A2ARemoteAgentConfig extends GBaseObject implements IAclGrantedResource, IGObjectWithSecurity {
+public class A2ARemoteAgentConfig extends GBaseObject implements IAclInheritingResource, IGObjectWithSecurity {
 
 	/**
 	 * Full URL of the remote Agent Card, e.g.
@@ -89,6 +90,8 @@ public class A2ARemoteAgentConfig extends GBaseObject implements IAclGrantedReso
 	private List<String> accessibleUsers = null;
 	private Boolean accessibleToAll = null;
 	private List<Integer> aclAliases = null;
+	/** Whether the ACL was taken from the parent and follows it; null or false: its own. */
+	private Boolean aclInherited = null;
 
 	@Override
 	public String owner() {

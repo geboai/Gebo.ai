@@ -9,12 +9,12 @@
 
 package ai.gebo.knlowledgebase.model.contents;
 
+import ai.gebo.acl.IAclInheritingResource;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import ai.gebo.acl.GAclEntry;
 import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.acl.IContentAclResource;
 import ai.gebo.model.IGObjectWithSecurity;
@@ -29,7 +29,7 @@ import lombok.Data;
  */
 @Document
 @Data
-public class GKnowledgeBase extends GBaseObject implements IGObjectWithSecurity, IContentAclResource {
+public class GKnowledgeBase extends GBaseObject implements IGObjectWithSecurity, IContentAclResource, IAclInheritingResource {
 
 	/** Serial version UID for serialization. */
 	private static final long serialVersionUID = 2198630339276800089L;
@@ -60,10 +60,10 @@ public class GKnowledgeBase extends GBaseObject implements IGObjectWithSecurity,
 
 	/** Type of the object space. */
 	private ObjectSpaceType objectSpaceType = null;
-	// Acl implementation
-	private List<GAclEntry> acl = null;
 
 	private List<Integer> aclAliases = null;
+	/** Whether the ACL was taken from the parent and follows it; null or false: its own. */
+	private Boolean aclInherited = null;
 
 	/**
 	 * Whether this record is owned by the deployment's configuration rather than by

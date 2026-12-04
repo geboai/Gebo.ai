@@ -16,7 +16,11 @@ import org.springframework.stereotype.Service;
 
 import ai.gebo.architecture.persistence.GAbstractDeclaredEntitiesSeeder;
 import ai.gebo.core.config.GeboKnowledgeBaseHierarchyConfig;
+import org.springframework.beans.factory.annotation.Autowired;
+import ai.gebo.acl.AclGrantType;
 import ai.gebo.acl.GAclEntry;
+import ai.gebo.acl.IAclAliasesDao;
+import ai.gebo.acl.IAclGrantedAccess;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import java.util.List;
 import ai.gebo.knowledgebase.repositories.KnowledgeBaseRepository;
@@ -37,6 +41,13 @@ public class GeboDeclaredKnowledgeBasesSeeder
 		extends GAbstractDeclaredEntitiesSeeder<GKnowledgeBase, KnowledgeBaseRepository> {
 
 	private final GeboKnowledgeBaseHierarchyConfig config;
+	/**
+	 * Field-injected and optional, as in the declared data sources seeder: a
+	 * deployment without the ACL aliases store still starts, and a declared
+	 * knowledge base then carries no ACL.
+	 */
+	@Autowired(required = false)
+	private IAclAliasesDao aclAliasesDao;
 
 	/**
 	 * @param config             the declared hierarchy.
@@ -77,16 +88,40 @@ public class GeboDeclaredKnowledgeBasesSeeder
 	/**
 	 * A declared knowledge base is part of the deployment, so it is readable by
 	 * everyone unless the declaration says otherwise: {@code accessibleToAll} and
-	 * an everyone-read ACL entry, both applied only when left unset so an explicit
-	 * restriction in the file is honoured.
+	 * the alias number of the everyone-read ACL entry, both applied only when left
+	 * unset so an explicit restriction in the file is honoured.
 	 */
 	@Override
 	protected void applyDeclarationDefaults(GKnowledgeBase kb) {
 		if (kb.getAccessibleToAll() == null) {
 			kb.setAccessibleToAll(Boolean.TRUE);
 		}
-		if (kb.getAcl() == null) {
-			kb.setAcl(List.of(GAclEntry.EVERYONE_READ_ACCESS));
+		if (kb.getAclAliases() == null || kb.getAclAliases().isEmpty()) {
+			List<Integer> everyoneRead = everyoneReadAliases();
+			if (everyoneRead != null) {
+				kb.setAclAliases(everyoneRead);
+				LOGGER.debug("Declared knowledge base {}: no ACL declared, readable by everyone (aliases {})",
+						kb.getCode(), everyoneRead);
+			} else {
+				LOGGER.debug("Declared knowledge base {}: no ACL declared and no ACL aliases store, left without ACL",
+						kb.getCode());
+			}
 		}
+	}
+
+	/**
+	 * The alias numbers of the everyone-read ACL entry, created when missing; null
+	 * in a deployment without the ACL aliases store.
+	 */
+	private List<Integer> everyoneReadAliases() {
+		if (aclAliasesDao == null) {
+			return null;
+		}
+		List<Integer> aliases = aclAliasesDao.findAliasesByAclGrantedUniqueIdAndAclGrantType(
+				IAclGrantedAccess.EVERYONE_ACL_UNIQUE_ID, AclGrantType.READ);
+		if (aliases != null && !aliases.isEmpty()) {
+			return aliases;
+		}
+		return List.of(aclAliasesDao.addAcl(GAclEntry.EVERYONE_READ_ACCESS));
 	}
 }

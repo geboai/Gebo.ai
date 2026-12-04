@@ -1,9 +1,86 @@
 # Plan: ACL as the only resource security model, always on, with inheritance
 
-> **Status:** plan, nothing implemented. Written 2026-11-30 on `develop` at `cfb772937`. Updated 2026-12-01: a content's own ACL is propagated to its chunks by document code (4.7, phase 4).
+> **Status:** being implemented on `feature/ACL-migration` since 2026-12-04. Written 2026-11-30 at `cfb772937`; re-grounded 2026-12-04 at `f86b43a7b` (1.0.8.0-SNAPSHOT). **Section R below overrides every later section it names.**
 > **Basis:** `SECURITY-MODELS.md` (how the two models work today), re-grounded for this plan in a second pass over the code. Part 1 lists the facts the design rests on, each with its source.
 > **Audience:** the architect who decides (Part 7 holds the open decisions), the developers who implement (Parts 4-6), and LLM agents (Part 10 is a machine-readable digest).
 > **Paths** are repository-relative.
+
+---
+
+## R. Re-grounding and decisions of 2026-12-04
+
+Read before the rest: where this section and a later one disagree, this one holds.
+
+### R.1 What the code changed since the plan was written
+
+| # | Fact now | Source | Effect on the plan |
+|---|---|---|---|
+| R1 | In ACL mode the ACL is a condition of the re-ingestion filter, next to modification date, size and text hash. The ingestion acknowledgement records the ACL the chunks were written with; an acknowledgement without one counts as changed. | PR #491, #492; `DocumentChunkingBatchReceiver.sameAclAsLastIngested`; `ContentHandshakeData.aclAliases`; `GContentDispatchingEvaluatorImpl.isAclChangeReingesting`; `docs/ACL-FULLTEXT-PLAN.md` | **4.7, phase 4, fact 14, decisions D11-D13 and Part 6 change 7 are superseded.** A changed ACL reaches the chunks by re-ingestion. No metadata-only write, no `CONTENT_CODE` index. |
+| R2 | **Fact 3 was wrong.** Chunks carry `KNOWLEDGEBASE_CODE`, `PROJECT_CODE` and `CONTENT_CODE`. They do not carry `PROJECT_ENDPOINT_CODE`: the ingestion never writes it, and `project_endpoint_code` is empty in the full-text index. | `GDocumentReferenceIngestionHandlerImpl.manageMetaInfo`; `OpenSearchFullTextChunkIndexService` | The by-data-source filter of 4.3 cannot work. Replaced by R.2. |
+| R3 | The data source's ACL already reaches its contents at publication: `createRootItem` copies the data source's `aclAliases` to the root folder, `createVirtualFolder` copies each node's, the document reference carries them, and the ingestion copies them to the chunk metadata. | `GAbstractContentManagementSystemHandler.java:560`; `GAbstractRemoteVirtualFilesystemConsumingService.java:425`; `GDocumentReferenceIngestionHandlerImpl.java:147-148` | This is the mechanism the target keeps (R.2). |
+| R4 | Every user has ACL aliases: registered at insert, restored at every OAuth2 sign-in, and set for the administrator created from the configuration. | PR #490, #495 | The alias list of a user is never empty. |
+| R5 | The security primitives are now called from 89 places in 36 files (were 88 in 35). | same `git grep` as fact 1 | Appendix A to refresh in the phase that uses it. |
+
+### R.2 Decisions taken by the architect
+
+| # | Decision | Replaces |
+|---|---|---|
+| A1 | **The architecture is ACL only after this work.** | Goal, unchanged |
+| D1 | **A child narrows, never widens** (2.2). | D1, as recommended |
+| D3 | **Legacy list fields kept one release**: accepted in input, returned in output, mirrored in Mongo; removed in the next. | D3, as recommended |
+| C1 | **The publication computes a content's ACL and puts it on the `GDocumentReference`; the ingestion copies it to the chunk metadata** (R3, already so). A document carries the ACL of its data source, or the one its connector sets. | 2.4, 4.3 filter, 4.7 |
+| C2 | **Knowledge base and project are checked at query time**, on `KNOWLEDGEBASE_CODE` and `PROJECT_CODE`, which the chunks carry. The combined ACL of the chain cannot be one alias list under D1 (a user may pass two levels through two different groups), so it is not copied down. | 4.3 filter |
+| C3 | **A data source with no ACL of its own: its contents are for administrators only.** No `contentAclPolicy`, no `INHERIT`/`OWN`: every data source behaves as `OWN`. | 2.4, D5, D10 |
+| C4 | **An ACL change re-ingests the document** (R1), for every data source once the platform is ACL only. | D11-D13 |
+| C5 | **Installations coming from default mode: their existing chunks are ingested again once**, at the first publication after the upgrade, because their recorded ACL is unknown (decision F2 of `ACL-FULLTEXT-PLAN.md`). Until a data source is republished its contents are readable by administrators only. | criterion 4, 5.2 "not touched" |
+
+Consequences to carry into the sections below:
+
+- **Criterion 4** now reads: the porting rewrites no content; the first publication after the upgrade re-ingests each data source once; a change of ACL on a knowledge base or project re-ingests nothing; a change on a data source re-ingests its documents.
+- **Content filter (4.3):** `KNOWLEDGEBASE_CODE in readable knowledge bases AND PROJECT_CODE in readable projects AND GEBO_ACL_ALIASES in my READ aliases`, in the three dialects.
+- **Porting rule (5.2), decided:** P1 below.
+
+| # | Decision | Replaces |
+|---|---|---|
+| P1 | **Porting.** Every user's and group's ACL aliases are created where missing. On each object the access lists are transcoded to ACL entries by a migration that runs once, **only where the object's ACL is null or empty**. An object that already has an ACL keeps it as it is. | 5.2 (both tables), "dormant aliases set aside" |
+| D2 | **A listed user or group receives every grant the class's checks ask for.** | D2, as recommended |
+| D4 | **The unchecked content paths are closed in this work**: `ContentMetaInfosController`, `DocumentContentStreamerController`, `GKnowledgeBaseBrowsingServiceImpl.browse`, the knowledge-graph leg. | D4, as recommended |
+
+| H1 | **Copy-down inheritance.** At creation and at publication each entity takes the ACL of its parent when it is given none of its own, along knowledge base → project → data source → virtual folder → virtual folder → `GDocumentReference`. | C2 for the levels below the knowledge base, C3, 2.2 "empty ACL = inherit" at decision time |
+| H2 | **Children follow.** Each entity records whether its ACL is its own or taken from its parent. A change on a parent is copied down to the children that inherit; the documents below are ingested again at the next publication (C4). | fact 4 "rewrites nothing", criterion 4 |
+| U1 | **One reusable ACL list component** in the UI replaces the "everyone flag + users list + groups list" component in every editor. When an entity is created, the component shows the ACL **pre-filled with the parent entity's**. | 4.6 |
+| N1 | **A root entity is created with `everyone` READ** (chat models, knowledge bases, agents, networks of agents and the other entities without a parent), shown pre-filled in the ACL component and editable. | 2.2 "a root with no ACL is for administrators and its owner", 4.4 seeders row |
+| N3 | **Root entities whose use is checked with EXECUTE are created with `everyone` READ + EXECUTE**: agents, networks of agents, remote A2A agents, MCP client configurations (and their tools), the MCP server and A2A server configurations. The others (knowledge bases, chat models, chat profiles, chat rules) get READ only. | N1 for those classes |
+| N2 | **Administrators always hold READ, WRITE and EXECUTE and skip every ACL check.** | 2.1 "administrators keep passing at the call sites where they pass today"; the `adminAll` argument of the primitives loses its meaning |
+| S1 | **Entities store and carry alias numbers only; no ACL in clear on them.** The UI component reads and sends the entries in clear (principal + grant) through a dedicated REST service that translates with `IGAclCodec`. | 2.3, 4.1 "`acl` on `IAclGrantedResource`", the persistence hook |
+| D8 | **Shared chats are re-opened**: the lists of a shared chat are transcoded to READ + WRITE in every installation. | D8, as recommended |
+| U2 | **Untouched = inherited.** An ACL saved as pre-filled from the parent is marked inherited and follows it; an edited one is the entity's own. The component shows which, and lets the user go back to "as the parent". | the reading to confirm below |
+| L1 | **Legacy lists kept, frozen**: the fields stay on the classes and in Mongo, deprecated; no decision reads them and nothing updates them after the migration. Removed in the next release. | D3 "mirrored in Mongo", 5.3 |
+| G1 | **Local commit per phase** on `feature/ACL-migration`, no push. | |
+| X1 | **The same changes are made in the downstream products** built on this repository (their model classes, handlers, UIs), after the OSS phases they depend on. | phase 9 "extensions adapted" |
+| D6, D9 | Taken as recommended, not asked again: deep search keeps its own order (row, else configuration, else default), only its lists become ACLs; the enforcement gaps outside the model stay a separate work. | D6, D9 |
+
+Consequences of H1 and H2:
+
+- **A stored ACL is always the effective one.** A check reads the entity's own `aclAliases`; no chain walk at decision time for these levels. "Administrators only" (C3) is what remains when nothing up to the knowledge base has an ACL.
+- **A data source of a default-mode installation** has no lists to transcode (P1), so it takes its project's ACL, which takes its knowledge base's: its contents are read by who reads the knowledge base, as before the upgrade, once republished (C5).
+- **A marker is needed** on `GProject`, `GProjectEndpoint`, folders and documents: ACL own or inherited. Connector-set ACLs (R3, fact 9) are "own".
+- **D1 still holds through the gates that exist**: retrieval checks the knowledge base and then the chunk, so an own ACL on a lower level cannot let in someone the knowledge base refuses.
+- **Cost:** changing the ACL of a knowledge base re-ingests, at the next publication, every document below it that inherits.
+
+Nothing open. D7 follows from H1: a project's ACL reaches the documents below it by copy-down.
+
+### R.3 Progress on `feature/ACL-migration`
+
+| Step | State |
+|---|---|
+| Phase 1: `none` principal (`IAclGrantedAccess.NONE_ACL_UNIQUE_ID`, presets seeded by `AclAliasesDaoImpl`) | written |
+| Phase 1: `IGAclCodec` / `AclDecoding` (`gebo.acl.services`), `GAclCodecImpl` (`gebo.architecture.security`), `GAclCodecImplTest` (9 tests) | written, tests pass |
+| Phase 1: `IAclInheritingResource` (the `aclInherited` marker) on `GKnowledgeBase`, `GProject`, `GProjectEndpoint`, `GAgentConfig`, `GAgentsNetwork`, `A2ARemoteAgentConfig`, `A2AServerConfig`, `MCPClientConfig`, `BaseMCPObject`, `GeboMCPServerConfig`, `GUserChatSession` | written |
+| Phase 1: `everyone` in the single-object check (`AclGrantedAccessorServiceImpl.fromUser(UserInfos)`) | written |
+| Phase 1: REST service that reads and writes an object's ACL in clear through the codec (S1) | to do |
+| Who sets `aclInherited` (phase 2, copy-down); `GCategory`, `GContentManagementSystem`, folders and documents not marked yet | open |
+| `GKnowledgeBase.acl` removed (S1); `GeboDeclaredKnowledgeBasesSeeder` sets the everyone-read alias number instead. The Angular stubs still list the field until regenerated; a yml declaration cannot name an ACL | written |
 
 ---
 

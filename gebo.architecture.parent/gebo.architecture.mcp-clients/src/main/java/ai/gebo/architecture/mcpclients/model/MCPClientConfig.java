@@ -1,5 +1,6 @@
 package ai.gebo.architecture.mcpclients.model;
 
+import ai.gebo.acl.IAclInheritingResource;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
@@ -14,7 +15,7 @@ import lombok.Data;
 
 @Data
 @Document
-public class MCPClientConfig extends GBaseObject implements IAclGrantedResource, IGObjectWithSecurity {
+public class MCPClientConfig extends GBaseObject implements IAclInheritingResource, IGObjectWithSecurity {
 	// Base MCP Server url for example http://localhost:8081 .
 	// Required for the HTTP based transports (STREAMABLE_HTTP / SSE_LEGACY); it is
 	// not used by the STDIO transport, which spawns a local process instead, so it
@@ -67,6 +68,8 @@ public class MCPClientConfig extends GBaseObject implements IAclGrantedResource,
 	private Boolean accessibleToAll = null;
 
 	private List<Integer> aclAliases = null;
+	/** Whether the ACL was taken from the parent and follows it; null or false: its own. */
+	private Boolean aclInherited = null;
 	private List<MCPTool> tools = null;
 	private List<MCPResource> resources = null;
 	private List<MCPPrompt> prompts = null;

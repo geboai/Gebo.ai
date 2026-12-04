@@ -91,7 +91,8 @@ public class AclAliasesDaoImpl implements IAclAliasesDao, ApplicationListener<Co
 	@Override
 	public void onApplicationEvent(ContextRefreshedEvent event) {
 		List<GAclEntry> presets = List.of(GAclEntry.EVERYONE_READ_ACCESS, GAclEntry.EVERYONE_WRITE_ACCESS,
-				GAclEntry.EVERYONE_EXECUTE_ACCESS);
+				GAclEntry.EVERYONE_EXECUTE_ACCESS, GAclEntry.NONE_READ_ACCESS, GAclEntry.NONE_WRITE_ACCESS,
+				GAclEntry.NONE_EXECUTE_ACCESS);
 		for (GAclEntry data : presets) {
 			if (findAlias(data) == null) {
 				addAcl(data);

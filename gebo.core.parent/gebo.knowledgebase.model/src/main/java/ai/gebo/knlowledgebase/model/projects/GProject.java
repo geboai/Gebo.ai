@@ -9,6 +9,7 @@
 
 package ai.gebo.knlowledgebase.model.projects;
 
+import ai.gebo.acl.IAclInheritingResource;
 import java.util.List;
 
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -32,7 +33,7 @@ import lombok.Data;
 @Document
 @EntityDescription(description = "Project/item")
 @Data
-public class GProject extends GBaseVersionableObject implements IGObjectWithSecurity, IContentAclResource {
+public class GProject extends GBaseVersionableObject implements IGObjectWithSecurity, IContentAclResource, IAclInheritingResource {
 
 	// List of group IDs or names that have access to this project.
 	private List<String> accessibleGroups = null;
@@ -51,6 +52,8 @@ public class GProject extends GBaseVersionableObject implements IGObjectWithSecu
 	private ObjectSpaceType objectSpaceType = null;
 	
 	private List<Integer> aclAliases = null;
+	/** Whether the ACL was taken from the parent and follows it; null or false: its own. */
+	private Boolean aclInherited = null;
 	/**
 	 * Serialization identifier for ensuring class consistency during serialization.
 	 */

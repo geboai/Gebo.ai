@@ -1,5 +1,6 @@
 package ai.gebo.architecture.mcpserver.model;
 
+import ai.gebo.acl.IAclInheritingResource;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
@@ -14,7 +15,7 @@ import lombok.Data;
 
 @Data
 @Document
-public class GeboMCPServerConfig extends GBaseObject implements IGObjectWithSecurity, IAclGrantedResource {
+public class GeboMCPServerConfig extends GBaseObject implements IGObjectWithSecurity, IAclInheritingResource {
 	@NotNull
 	private String exportedUniqueRelativeUrl = null;
 
@@ -31,6 +32,8 @@ public class GeboMCPServerConfig extends GBaseObject implements IGObjectWithSecu
 	// Indicates whether the project is accessible to all users.
 	private Boolean accessibleToAll = null;
 	private List<Integer> aclAliases = null;
+	/** Whether the ACL was taken from the parent and follows it; null or false: its own. */
+	private Boolean aclInherited = null;
 	private Boolean shareAllPersonallyVisible = null;
 	private List<String> enabledTools = null;
 	private List<String> exportedKnowledgeBasesAsResources = null;
