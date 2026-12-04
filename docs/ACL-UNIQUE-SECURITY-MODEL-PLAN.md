@@ -59,6 +59,13 @@ Consequences to carry into the sections below:
 | G1 | **Local commit per phase** on `feature/ACL-migration`, no push. | |
 | X1 | **The same changes are made in the downstream products** built on this repository (their model classes, handlers, UIs), after the OSS phases they depend on. | phase 9 "extensions adapted" |
 | D6, D9 | Taken as recommended, not asked again: deep search keeps its own order (row, else configuration, else default), only its lists become ACLs; the enforcement gaps outside the model stay a separate work. | D6, D9 |
+| N4 | **Root kinds of the downstream products follow N1 and N3**: one that is run is created with `everyone` READ + EXECUTE, one that is only read with `everyone` READ. | N1, N3 for those classes |
+| N5 | **A kind that is written to is created for its creator only.** Where using the entity means writing through it (a folder contents are published to), the check asks WRITE, the entity is created with READ + WRITE for who creates it and nobody else, and stays so until an administrator grants others. | N1 for those classes |
+| Y1 | **Declarations in yml that name people.** All the users and groups named are unknown: the declaration is closed to all but the administrators, with a warning. Some are unknown: the known ones are granted, with a warning. A user or group created later is granted **when it is created** (`AclPrincipalCreatedEvent`, in the application that creates it; the other services of a split deployment at their next start), not at the next restart. | 5.2 for declarations |
+| I1 | **An ACL a connector imports from its source system is the item's whole ACL**: it replaces the copy the item took from its parent folder, it does not widen it. Importing the access rights of a source system is a feature of the downstream connectors; here there is only the seam (`node.getAclAliases()`). | H1 for imported ACLs |
+| I2 | **"Grant nothing" is written, not left empty.** When an imported ACL cannot be resolved and the connector's policy is to grant nothing, or when the ACL was read and grants nobody, the item gets the administrators-only entry: left without aliases it would keep its parent's ACL. | C3 for imported ACLs |
+| I3 | **An item its source system gives no entries for takes its parent's ACL**, down from the data source, as every other item (H1). | H1 |
+| M1 | **The migration step of the published contents runs in every installation**, whatever its mode before: a folder or document without an ACL takes its data source's. | P1 for folders and documents |
 
 Consequences of H1 and H2:
 
@@ -88,9 +95,11 @@ Nothing open. D7 follows from H1: a project's ACL reaches the documents below it
 | Phase 2: one-time migration (P1). `AccessListsToAclMigration` at application ready: per collection, lists → ACL where the ACL is empty (embedded MCP objects and deep search rows included), then the hierarchical kinds take their parent's, then the modules' steps (`IGAclMigrationStep`): `PublishedContentsAclMigrationStep` gives the folders and documents already published their data source's ACL. Each collection and step is recorded in `gebo_acl_only_migration` and never done twice | written |
 | Phase 2: REST service of the editors (S1). `AclEntriesController`: `decodeAclAliases`, `encodeAclEntries` | written |
 | Data-flow register. `DataEndpointAccess.of` reads the alias numbers; the mechanism reported is always `ACL_ONLY` | written |
-| Phase 3: the ACL list component in the UI (U1, U2), in every editor; stubs regenerated; i18n | to do |
-| Phase 4: documentation (`SECURITY-MODELS.md`, the administrator manual for `useAcl`, this plan's body) | to do |
-| Phase 5: the downstream products (X1) | to do |
+| Phase 2: principals created later (Y1). `AclPrincipalCreatedEvent`, published by `GUsersAdminServiceImpl` after a user or group is inserted; `GAbstractDeclaredEntitiesSeeder` stores again the declarations that name it | written, `GAbstractDeclaredEntitiesSeederAclTest` |
+| Phase 3: the ACL list component in the UI (U1, U2). `GeboAIAclSettingsComponent` in every editor; `GeboAIDataSourceAclComponent` (the list of a data source beside its project's) in every data source editor, both in the reusable library; stubs regenerated; i18n keys | written, the UI builds; not yet seen in a browser |
+| Phase 4: documentation (`SECURITY-MODELS.md`, the administrator manual for `useAcl` and the declarations) | written; sections 0-10 of this plan are still the text of before the decisions |
+| Phase 5: the downstream products (X1, N4, N5, I1-I3) | written on their own `feature/ACL-migration` branches; they build against the UI libraries of this branch |
+| Tests. Unit tests of the whole reactor; of the application's integration tests the ones that share records or touch access (the six that granted through the lists now grant through ACLs, `aclOf` in `AbstractBaseIntegrationTest`) | pass; the rest of the application's integration tests and a test of the migration over a database of before are still owed |
 
 ---
 
