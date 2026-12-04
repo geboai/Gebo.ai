@@ -169,4 +169,3 @@ export * from "./lib/setup-wizard/a2a-export-wizard.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-users-admin/gebo-ai-change-user-password.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-mcp-server-admin/gebo-ai-mcp-server-admin.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-mcpclient-admin/gebo-ai-mcpclient-endpoint.component";
-export * from "./lib/admin-ui/entity-editors/controls/data-source-acl/data-source-acl.component";
