@@ -34,6 +34,7 @@ import ai.gebo.security.services.IGUserPasswordService;
 import ai.gebo.security.services.IGeboSystemUserService;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
 import ai.gebo.security.services.impl.AclGrantedAccessorServiceImpl;
+import ai.gebo.security.services.impl.GUserAdminHookServiceRepositoryPatternImpl;
 
 /**
  * A user that signs in through an OAuth2 provider belongs to one login
@@ -68,7 +69,8 @@ class GUsersAdminServiceImplLoginConfigurationTest {
 		AclGrantedAccessorServiceImpl accessors = mock(AclGrantedAccessorServiceImpl.class);
 		when(accessors.getUniqueId(any(ai.gebo.security.model.UserInfos.class))).thenReturn("user:someone");
 		service = new GUsersAdminServiceImpl(users, mock(UsersGroupRepository.class), passwords, accessors,
-				mock(IAclAliasesDao.class), mock(IGeboSystemUserService.class), auditLogger, configurations);
+				mock(IAclAliasesDao.class), mock(IGeboSystemUserService.class), auditLogger, configurations,
+				new GUserAdminHookServiceRepositoryPatternImpl(null));
 		when(users.findById(anyString())).thenReturn(Optional.empty());
 		when(users.insert(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 		when(users.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));

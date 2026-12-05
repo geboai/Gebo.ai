@@ -28,6 +28,7 @@ import ai.gebo.security.repository.UserRepository;
 import ai.gebo.security.repository.UsersGroupRepository;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
+import ai.gebo.security.services.IGUserAdminHookServiceRepositoryPattern;
 import ai.gebo.security.services.IGSecurityDirectory;
 import ai.gebo.security.services.IGUserPasswordService;
 import ai.gebo.security.services.IGUsersAdminService;
@@ -87,9 +88,11 @@ public class GeboMongoSecurityDirectoryAutoConfiguration {
 			IGUserPasswordService userPasswordService, AclGrantedAccessorServiceImpl grantedAccessorService,
 			IAclAliasesDao aclAliasesDao, IGeboSystemUserService systemUserService,
 			IGSecurityAuditLoggerService securityAuditLoggerService,
-			IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao) {
+			IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao,
+			IGUserAdminHookServiceRepositoryPattern userAdminHooks) {
 		return new GUsersAdminServiceImpl(usersRepo, groupsRepo, userPasswordService, grantedAccessorService,
-				aclAliasesDao, systemUserService, securityAuditLoggerService, oauth2RuntimeConfigurationDao);
+				aclAliasesDao, systemUserService, securityAuditLoggerService, oauth2RuntimeConfigurationDao,
+				userAdminHooks);
 	}
 
 	/**

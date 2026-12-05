@@ -39,6 +39,7 @@ import ai.gebo.security.services.IGUserPasswordService;
 import ai.gebo.security.services.IGeboSystemUserService;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
 import ai.gebo.security.services.impl.AclGrantedAccessorServiceImpl;
+import ai.gebo.security.services.impl.GUserAdminHookServiceRepositoryPatternImpl;
 
 /**
  * Three rules of the service that writes users.
@@ -79,7 +80,8 @@ class GUsersAdminServiceImplSoleConfigurationAndAliasesTest {
 		when(accessors.getUniqueId(any(UsersGroup.class)))
 				.thenAnswer(x -> "group:" + x.getArgument(0, UsersGroup.class).getCode());
 		service = new GUsersAdminServiceImpl(users, groups, mock(IGUserPasswordService.class), accessors, aliases,
-				mock(IGeboSystemUserService.class), auditLogger, configurations);
+				mock(IGeboSystemUserService.class), auditLogger, configurations,
+				new GUserAdminHookServiceRepositoryPatternImpl(null));
 		when(users.findById(anyString())).thenReturn(Optional.empty());
 		when(users.insert(any(User.class))).thenAnswer(x -> x.getArgument(0));
 		when(users.save(any(User.class))).thenAnswer(x -> x.getArgument(0));
