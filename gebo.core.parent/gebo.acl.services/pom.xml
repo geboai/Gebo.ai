@@ -17,7 +17,7 @@
 		  IAclGrantedAccess
 		  IAclGrantedResource     what is being asked for
 		  AclAccessCheck          the decision itself - a pure function
-		  AclGrantType, GAclEntry, ContentAccessPolicy
+		  AclGrantType, GAclEntry
 
 		Every service carries this, because every service makes authorization
 		decisions locally: AclAccessCheck runs over the caller's own objects. What a

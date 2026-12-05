@@ -11,41 +11,33 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import ai.gebo.acl.AclGrantType;
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.acl.IContentAclResource;
 import ai.gebo.security.services.IGSecurityService;
 
 /**
- * The one rule of the content filters: the ACL aliases apply when the policy is
- * ACL based and the user is neither an administrator nor bypassed by a product's
- * rule (see IGContentAclBypass).
+ * The one rule of the content filters: the ACL aliases apply when the user is
+ * neither an administrator nor bypassed by a product's rule (see
+ * IGContentAclBypass).
  */
 class ContentAclEnforcedTest {
 
-	private static IGSecurityService security(ContentAccessPolicy policy, boolean admin, boolean bypassed) {
+	private static IGSecurityService security(boolean admin, boolean bypassed) {
 		IGSecurityService security = mock(IGSecurityService.class, CALLS_REAL_METHODS);
-		when(security.getPlatformContentAccessPolicy()).thenReturn(policy);
 		when(security.isCurrentUserAdmin()).thenReturn(admin);
 		when(security.isContentAclBypassed()).thenReturn(bypassed);
 		return security;
 	}
 
 	@Test
-	void theAclIsEnforcedOnAPlainUserUnderTheAclPolicy() {
-		assertTrue(security(ContentAccessPolicy.ACL_BASED, false, false).isContentAclEnforced());
+	void theAclIsEnforcedOnAPlainUser() {
+		assertTrue(security(false, false).isContentAclEnforced());
 	}
 
 	@Test
 	void administratorsAndBypassedUsersReadEverything() {
-		assertFalse(security(ContentAccessPolicy.ACL_BASED, true, false).isContentAclEnforced());
-		assertFalse(security(ContentAccessPolicy.ACL_BASED, false, true).isContentAclEnforced());
-	}
-
-	/** The ACL is the one model: what a policy value of before says no longer opens the contents. */
-	@Test
-	void theAclIsEnforcedWhateverThePolicyOfBeforeSays() {
-		assertTrue(security(ContentAccessPolicy.GROUP_BASED, false, false).isContentAclEnforced());
+		assertFalse(security(true, false).isContentAclEnforced());
+		assertFalse(security(false, true).isContentAclEnforced());
 	}
 
 	@Test

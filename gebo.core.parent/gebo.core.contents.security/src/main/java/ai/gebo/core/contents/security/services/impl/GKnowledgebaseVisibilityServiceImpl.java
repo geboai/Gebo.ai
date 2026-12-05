@@ -26,7 +26,6 @@ import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.stereotype.Service;
 
 import ai.gebo.acl.AclGrantType;
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.acl.IAclGrantedAccessor;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;

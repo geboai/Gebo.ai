@@ -257,7 +257,7 @@ public class GeboSecurityConfig {
 	@Deprecated
 	public void setUseAcl(boolean useAcl) {
 		this.useAcl = useAcl;
-		org.slf4j.LoggerFactory.getLogger(GeboSecurityConfig.class).info(
+		org.slf4j.LoggerFactory.getLogger(GeboSecurityConfig.class).warn(
 				"ai.gebo.security.useAcl is set to {} and is no longer read: the access model is the ACL only", useAcl);
 	}
 

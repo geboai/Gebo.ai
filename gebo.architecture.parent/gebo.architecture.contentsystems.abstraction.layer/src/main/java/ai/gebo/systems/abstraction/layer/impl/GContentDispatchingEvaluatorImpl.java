@@ -29,7 +29,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.documents.access.StreamingPurpose;
 import ai.gebo.core.messages.GAbstractContentMessageFragmentPayload;
@@ -169,13 +168,13 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 	@Override
 	public boolean isAclChangeReingesting() {
 		final IGSecurityService security = securityService != null ? securityService.getIfAvailable() : null;
-		final boolean aclMode = security != null
-				&& security.getPlatformContentAccessPolicy() == ContentAccessPolicy.ACL_BASED;
+		// the ACLs are the one access model: only where no security service runs they are not looked at
+		final boolean reingests = security != null;
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Content access policy: " + (security == null ? "no security service" : (aclMode ? "ACL_BASED" : "not ACL_BASED"))
-					+ " => an ACL change " + (aclMode ? "makes a document ingested again" : "is not looked at"));
+			LOGGER.debug("Security service " + (reingests ? "available" : "not available") + " => an ACL change "
+					+ (reingests ? "makes a document ingested again" : "is not looked at"));
 		}
-		return aclMode;
+		return reingests;
 	}
 
 	@Override

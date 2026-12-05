@@ -20,7 +20,6 @@ import org.springframework.stereotype.Service;
 
 import ai.gebo.acl.AclAccessCheck;
 import ai.gebo.acl.AclGrantType;
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.acl.IAclAliasesDao;
 import ai.gebo.acl.IAclGrantedAccess;
 import ai.gebo.acl.IAclGrantedAccessor;
@@ -330,15 +329,6 @@ public class GSecurityServiceImpl implements IGSecurityService {
 				return true;
 		}
 		return false;
-	}
-
-	/**
-	 * The one security model of the platform: the ACLs. Kept for the callers that
-	 * read it; it no longer depends on any setting.
-	 */
-	@Override
-	public ContentAccessPolicy getPlatformContentAccessPolicy() {
-		return ContentAccessPolicy.ACL_BASED;
 	}
 
 	@Override

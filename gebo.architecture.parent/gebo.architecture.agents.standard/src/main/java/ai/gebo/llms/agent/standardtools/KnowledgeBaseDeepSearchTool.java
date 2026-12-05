@@ -18,7 +18,6 @@ import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.document.Document;
 
 import ai.gebo.acl.AclGrantType;
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.architecture.ai.service.ToolCallbackDeclarationUtil;
 import ai.gebo.architecture.fulltext.model.FullTextSearchMetaDataFilter;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentsSet;

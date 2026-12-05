@@ -16,12 +16,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Completes the access rules of a collected register: the access model in force
- * system-wide, the ACL aliases decoded into entries, the groups named.
+ * Completes the access rules of a collected register: the ACL aliases decoded
+ * into entries, the groups named.
  *
  * <p>
- * Done once on the collected report rather than in each reporter: the access
- * model, the ACL aliases store and the users directory are the security layer's,
+ * Done once on the collected report rather than in each reporter: the ACL
+ * aliases store and the users directory are the security layer's,
  * which the reporters do not depend on, and an alias decodes the same whichever
  * component reported it.
  * </p>
@@ -38,17 +38,15 @@ public final class DataFlowAccessResolution {
 	 * Completes the access rules of every endpoint of the report.
 	 *
 	 * @param report      the collected register
-	 * @param policy      the access model in force system-wide, null when unknown
 	 * @param aclDecoder  decodes an ACL alias into its entry, null when the alias is
 	 *                    unknown; null when no ACL store is reachable here
 	 * @param groupNames  the description of every group, by code; may be null
 	 */
-	public static void apply(GDataFlowReport report, String policy, IntFunction<DataEndpointAccess.AclEntry> aclDecoder,
+	public static void apply(GDataFlowReport report, IntFunction<DataEndpointAccess.AclEntry> aclDecoder,
 			Map<String, String> groupNames) {
 		if (report == null) {
 			return;
 		}
-		report.setContentAccessPolicy(policy);
 		int rules = 0;
 		int decoded = 0;
 		for (GModuleMetaInfo module : report.getModules()) {
@@ -76,7 +74,7 @@ public final class DataFlowAccessResolution {
 			}
 		}
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Register access rules completed: policy=" + policy + " rules=" + rules
+			LOGGER.debug("Register access rules completed: rules=" + rules
 					+ " decoded ACL entries=" + decoded + " groups named=" + report.getGroupDescriptions().size());
 		}
 	}

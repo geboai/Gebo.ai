@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.Map;
 
 import ai.gebo.acl.AclGrantType;
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.architecture.ai.model.GPromptTemplateConfig;
 import ai.gebo.architecture.ai.service.IGPromptConfigDao;
 import ai.gebo.architecture.fulltext.model.FullTextSearchMetaDataFilter;

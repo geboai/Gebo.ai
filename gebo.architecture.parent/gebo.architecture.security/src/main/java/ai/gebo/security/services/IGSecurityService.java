@@ -14,7 +14,6 @@ import java.util.List;
 
 import ai.gebo.acl.AclGrantType;
 import ai.gebo.acl.IContentAclResource;
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.acl.IAclGrantedAccessor;
 import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
@@ -236,8 +235,6 @@ public interface IGSecurityService {
 			List<AclOwnerInfo> acls) throws GeboPersistenceException {
 		setAclAliasesForOwners(List.of(aclGrantedObject), acls);
 	}
-
-	public ContentAccessPolicy getPlatformContentAccessPolicy();
 
 	/**
 	 * What the code that writes and reads ACLs needs beside these checks: the alias

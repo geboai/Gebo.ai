@@ -121,27 +121,23 @@ class LastIngestedTest {
 
 	@SuppressWarnings("unchecked")
 	private static org.springframework.beans.factory.ObjectProvider<ai.gebo.security.services.IGSecurityService> security(
-			ai.gebo.acl.ContentAccessPolicy policy) {
+			boolean available) {
 		final org.springframework.beans.factory.ObjectProvider<ai.gebo.security.services.IGSecurityService> provider = Mockito
 				.mock(org.springframework.beans.factory.ObjectProvider.class);
-		if (policy != null) {
+		if (available) {
 			final ai.gebo.security.services.IGSecurityService service = Mockito
 					.mock(ai.gebo.security.services.IGSecurityService.class);
-			when(service.getPlatformContentAccessPolicy()).thenReturn(policy);
 			when(provider.getIfAvailable()).thenReturn(service);
 		}
 		return provider;
 	}
 
 	@Test
-	void anAclChangeReingestsOnlyInAclMode() {
-		evaluator.securityService = security(ai.gebo.acl.ContentAccessPolicy.ACL_BASED);
+	void anAclChangeReingestsWhereverASecurityServiceRuns() {
+		evaluator.securityService = security(true);
 		org.junit.jupiter.api.Assertions.assertTrue(evaluator.isAclChangeReingesting());
 
-		evaluator.securityService = security(ai.gebo.acl.ContentAccessPolicy.GROUP_BASED);
-		org.junit.jupiter.api.Assertions.assertFalse(evaluator.isAclChangeReingesting());
-
-		evaluator.securityService = security(null);
+		evaluator.securityService = security(false);
 		org.junit.jupiter.api.Assertions.assertFalse(evaluator.isAclChangeReingesting(), "no security service");
 	}
 }
