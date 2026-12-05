@@ -41,6 +41,7 @@ import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.security.services.IGeboSystemUserService;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
+import ai.gebo.security.services.IGUserAdminHookServiceRepositoryPattern;
 import ai.gebo.security.services.IGUserPasswordService;
 import ai.gebo.security.services.IGUsersAdminService;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
@@ -108,6 +109,10 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	// not IGOauth2ConfigurationService: that service asks the directory how many users
 	// a configuration has, and the two would depend on each other.
 	final IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao;
+	// Every IGUserAdminHookService of the application: told of each user and group
+	// change once it is stored and audited. A hook that fails is logged by the
+	// repository pattern and changes nothing here.
+	final IGUserAdminHookServiceRepositoryPattern userAdminHooks;
 
 	/** {@code resourceType} of the events raised for a user identity. */
 	private static final String RESOURCE_TYPE_USER = "user";
@@ -319,6 +324,9 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			// the persisted form is what every later event about this identity will carry.
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_INSERT, RESOURCE_TYPE_USER, u.getUsername(),
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
+			// The single chokepoint of user creation (see above), so the hooks hear of the
+			// users an administrator creates and of those a first sign-in onboards alike.
+			userAdminHooks.notifyUserCreated(UserInfos.of(u));
 			return out;
 		} catch (RuntimeException e) {
 			event.getDetails().put("error", e.getMessage());
@@ -371,7 +379,8 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			if (!Objects.equals(previousRegistrationId, usr.getOauth2RegistrationId()))
 				usr.setOauth2Subject(null);
 			event.getDetails().put("oauth2SubjectCleared", previousSubject != null && usr.getOauth2Subject() == null);
-			EditableUser out = new EditableUser(userRepo.save(usr));
+			User saved = userRepo.save(usr);
+			EditableUser out = new EditableUser(saved);
 			describeUser(event, "previous", previousRoles, previousDisabled, previousProvider);
 			describeUser(event, "new", usr.getRoles(), usr.getDisabled(), usr.getProvider());
 			event.getDetails().put("rolesChanged",
@@ -379,6 +388,12 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			event.getDetails().put("disabledChanged", !Objects.equals(previousDisabled, usr.getDisabled()));
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_UPDATE, RESOURCE_TYPE_USER, usr.getUsername(),
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
+			// A change that turns an enabled user into a disabled one is a disablement;
+			// every other change, re-enabling included, a modification.
+			if (!Boolean.TRUE.equals(previousDisabled) && Boolean.TRUE.equals(saved.getDisabled()))
+				userAdminHooks.notifyUserDisabled(UserInfos.of(saved));
+			else
+				userAdminHooks.notifyUserModified(UserInfos.of(saved));
 			return out;
 		} catch (RuntimeException e) {
 			event.getDetails().put("error", e.getMessage());
@@ -417,6 +432,7 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			event.getDetails().put("aclAliasesRemoved", removeAclAliases(userAclUniqueId(username)));
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_DELETE, RESOURCE_TYPE_USER, username,
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
+			userAdminHooks.notifyUserDeleted(username);
 		} catch (RuntimeException e) {
 			event.getDetails().put("error", e.getMessage());
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_DELETE, RESOURCE_TYPE_USER, username,
@@ -441,6 +457,7 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			addMissingAclAliases(grantedAccessorService.getUniqueId(group));
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_INSERT, RESOURCE_TYPE_GROUP, group.getCode(),
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
+			userAdminHooks.notifyGroupCreated(group);
 			return group;
 		} catch (RuntimeException e) {
 			event.getDetails().put("error", e.getMessage());
@@ -475,6 +492,7 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			UsersGroup saved = groupsRepo.save(group);
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_UPDATE, RESOURCE_TYPE_GROUP, code,
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
+			userAdminHooks.notifyGroupModified(saved);
 			return saved;
 		} catch (RuntimeException e) {
 			event.getDetails().put("error", e.getMessage());
@@ -500,6 +518,7 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			event.getDetails().put("aclAliasesRemoved", removeAclAliases(grantedAccessorService.getUniqueId(group)));
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_DELETE, RESOURCE_TYPE_GROUP, code,
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
+			userAdminHooks.notifyGroupDeleted(code);
 		} catch (RuntimeException e) {
 			event.getDetails().put("error", e.getMessage());
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_DELETE, RESOURCE_TYPE_GROUP, code,
@@ -755,7 +774,8 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 				usr.setOauth2Subject(subject);
 			if (emailChanged)
 				usr.setEmail(identity.getEmail());
-			EditableUser out = new EditableUser(userRepo.save(usr));
+			User saved = userRepo.save(usr);
+			EditableUser out = new EditableUser(saved);
 			SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 			event.getDetails().put("oauth2RegistrationId", usr.getOauth2RegistrationId());
 			event.getDetails().put("oauth2RegistrationIdRecorded", registrationIdRecorded);
@@ -765,6 +785,9 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 				event.getDetails().put("aclAliasesAdded", aclAliasesAdded);
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.USER_OAUTH2_IDENTITY_RECORD, RESOURCE_TYPE_USER,
 					usr.getUsername(), SecurityAuditTaxonomy.Outcome.SUCCESS);
+			// The sign-in changed what is stored of the user (its login configuration,
+			// permanent id or e-mail).
+			userAdminHooks.notifyUserModified(UserInfos.of(saved));
 			return out;
 		} catch (RuntimeException e) {
 			SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
