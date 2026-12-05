@@ -54,6 +54,9 @@
                 </geboai-editable-listbox-component>
               </gebo-ai-field>
             </div>
+            <div class="col-12">
+              <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
+            </div>
             <div class="col-6">
               <gebo-ai-field id="zammadSystemCode" label="Zammad system" help="Already configured Zammad system reference." [required]="true" placeholder="Select a Zammad server">
                 <geboai-editable-listbox-component formControlName="zammadSystemCode" [required]="true" [data]="zammadSystemsData" [readonly]="mode==='EDIT'" [createNewRecordRequest]="newZammadSystemRequest" gebo-ai-field-element>

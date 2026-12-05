@@ -9,6 +9,7 @@
 
 package ai.gebo.userspace.handler.service;
 
+import ai.gebo.acl.AclGrantType;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -83,6 +84,7 @@ import lombok.AllArgsConstructor;
 @Service
 @AllArgsConstructor
 public class UserspaceService {
+	private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(UserspaceService.class);
 
 	final IGLocalPersistentFolderDiscoveryService localFolderService;
 	final IGUserspaceContentManagementSystemHandler handler;
@@ -137,9 +139,7 @@ public class UserspaceService {
 		knowledgeBase.setParentKnowledgebaseCode(object.parentKnowledgebaseCode);
 		knowledgeBase.setDescription(object.description);
 		knowledgeBase.setUsername(user.getUsername());
-		knowledgeBase.setAccessibleToAll(false);
-		knowledgeBase.setAccessibleUsers(List.of(user.getUsername()));
-		knowledgeBase.setAccessibleGroups(object.accessibleGroups);
+		knowledgeBase.setAclAliases(personalAcl(user, object.accessibleGroups));
 		knowledgeBase = persistentObjectManager.insert(knowledgeBase);
 		UserspaceKnowledgebaseDto i = new UserspaceKnowledgebaseDto();
 		i.code = knowledgeBase.getCode();
@@ -147,6 +147,35 @@ public class UserspaceService {
 		i.parentKnowledgebaseCode = knowledgeBase.getParentKnowledgebaseCode();
 		i.owned = true;
 		return i;
+	}
+
+	/**
+	 * The ACL of a personal knowledge base: its owner and the groups it is shared
+	 * with read it, as every knowledge base is only read; what its owner alone does
+	 * on it is decided by the user name it is stored with. It can be shared only
+	 * with groups its owner belongs to.
+	 */
+	private List<Integer> personalAcl(UserInfos owner, List<String> sharedWithGroups) {
+		final List<String> groups = sharedWithGroups != null
+				? sharedWithGroups.stream().filter(code -> code != null && !code.isBlank()).distinct().toList()
+				: List.of();
+		if (!groups.isEmpty()) {
+			final List<String> own = securityService.getCurrentUserGroups().stream().map(group -> group.getCode())
+					.toList();
+			final List<String> foreign = groups.stream().filter(code -> !own.contains(code)).toList();
+			if (!foreign.isEmpty()) {
+				throw new RuntimeException(
+						"A personal knowledge base can be shared only with your own groups, not with: " + foreign);
+			}
+		}
+		final List<Integer> acl = securityService.acl().merge(
+				securityService.acl().aliasesFor(false, List.of(owner.getUsername()), null, AclGrantType.READ),
+				securityService.acl().aliasesFor(false, null, groups, AclGrantType.READ));
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("ACL of a personal knowledge base: its owner and " + groups.size() + " groups, "
+					+ acl.size() + " aliases");
+		}
+		return acl;
 	}
 
 	public UserspaceKnowledgebaseDto findUserKnowledgebaseByCode(String code) throws GeboPersistenceException {
@@ -176,7 +205,7 @@ public class UserspaceService {
 		}
 		knowledgeBase.setObjectSpaceType(ObjectSpaceType.USERSPACE);
 		knowledgeBase.setDescription(object.description);
-		knowledgeBase.setAccessibleGroups(object.accessibleGroups);
+		knowledgeBase.setAclAliases(personalAcl(user, object.accessibleGroups));
 		knowledgeBase = persistentObjectManager.update(knowledgeBase);
 		UserspaceKnowledgebaseDto i = new UserspaceKnowledgebaseDto();
 		i.code = knowledgeBase.getCode();

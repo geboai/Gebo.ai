@@ -34,6 +34,7 @@ import ch.qos.logback.core.read.ListAppender;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
+import ai.gebo.acl.AclGrantType;
 import ai.gebo.architecture.a2aclients.controllers.A2AClientConfigController;
 import ai.gebo.architecture.a2aclients.model.A2ARemoteAgentConfig;
 import ai.gebo.architecture.a2aserver.controllers.GeboA2AServerAdminController;
@@ -200,9 +201,8 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 		assertEquals(copy.getCode(), copyEvent.get("details").get("copyCode").asText());
 
 		copy.setDescription("Copy changed by the configuration audit test");
-		copy.setAccessibleToAll(false);
-		copy.setAccessibleGroups(new ArrayList<>(List.of("SALES_TEAM")));
-		copy.setAccessibleUsers(new ArrayList<>(List.of("someone@gebo.ai")));
+		copy.setAclAliases(aclOf(List.of("someone@gebo.ai"), List.of("SALES_TEAM"), AclGrantType.READ,
+				AclGrantType.EXECUTE));
 		OperationStatus<GAgentsNetwork> updated = networkController.updateAgentsNetwork(copy);
 		assertFalse(updated.isHasErrorMessages(), "The copy must be updatable: " + updated.getMessages());
 		JsonNode updateEvent = singleConfigurationEvent(SecurityAuditTaxonomy.EventType.AGENTS_CONFIGURATION,
@@ -336,9 +336,8 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 		config.setTransportType(MCPTransportType.STREAMABLE_HTTP);
 		config.setAuthMode(McpAuthMode.NONE);
 		config.setExportingPrefix("auditmcp");
-		config.setAccessibleToAll(false);
-		config.setAccessibleGroups(new ArrayList<>(List.of("HR", "LEGAL")));
-		config.setAccessibleUsers(new ArrayList<>(List.of("someone@gebo.ai", "someone.else@gebo.ai")));
+		config.setAclAliases(aclOf(List.of("someone@gebo.ai", "someone.else@gebo.ai"), List.of("HR", "LEGAL"),
+				AclGrantType.READ, AclGrantType.EXECUTE));
 
 		OperationStatus<MCPClientConfig> inserted = mcpClientController.insertMCPClientConfig(config);
 		assertFalse(inserted.isHasErrorMessages(), "The MCP configuration must be inserted: " + inserted.getMessages());
@@ -479,8 +478,7 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 		// no code: generated on insert, and taken from what was saved
 		GChatProfileConfiguration profile = new GChatProfileConfiguration();
 		profile.setDescription("Chat profile of the configuration audit test");
-		profile.setAccessibleToAll(false);
-		profile.setAccessibleGroups(new ArrayList<>(List.of("SUPPORT")));
+		profile.setAclAliases(aclOf(null, List.of("SUPPORT"), AclGrantType.READ));
 		GChatProfileConfiguration saved = chatProfilesController.insertChatProfile(profile);
 		String code = saved.getCode();
 		assertNotNull(code);
@@ -507,8 +505,7 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 		// no code: generated on insert, and taken from what was saved
 		GKnowledgeBase kb = new GKnowledgeBase();
 		kb.setDescription("Knowledge base of the configuration audit test " + UUID.randomUUID());
-		kb.setAccessibleToAll(false);
-		kb.setAccessibleGroups(new ArrayList<>(List.of("HR")));
+		kb.setAclAliases(aclOf(null, List.of("HR"), AclGrantType.READ));
 		GKnowledgeBase savedKb = knowledgeBaseController.insertKnowledgeBase(kb);
 		assertNotNull(savedKb.getCode());
 		singleConfigurationEvent(SecurityAuditTaxonomy.EventType.KNOWLEDGE_CONFIGURATION,
@@ -529,7 +526,7 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 				SecurityAuditTaxonomy.Action.PROJECT_UPDATE, SecurityAuditTaxonomy.ResourceType.PROJECT,
 				savedProject.getCode(), SecurityAuditTaxonomy.Outcome.SUCCESS);
 
-		savedKb.setAccessibleGroups(new ArrayList<>(List.of("HR", "MANAGEMENT")));
+		savedKb.setAclAliases(aclOf(null, List.of("HR", "MANAGEMENT"), AclGrantType.READ));
 		savedKb = knowledgeBaseController.updateKnowledgeBase(savedKb);
 		JsonNode kbUpdate = singleConfigurationEvent(SecurityAuditTaxonomy.EventType.KNOWLEDGE_CONFIGURATION,
 				SecurityAuditTaxonomy.Action.KNOWLEDGE_BASE_UPDATE, SecurityAuditTaxonomy.ResourceType.KNOWLEDGE_BASE,
@@ -558,8 +555,7 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 		config.setDescription("Deep search configuration of the configuration audit test");
 		config.setDefaultConfig(false);
 		config.setPerDataSourceConfigured(false);
-		config.setAccessibleToAll(false);
-		config.setAccessibleGroups(new ArrayList<>(List.of("MANAGEMENT")));
+		config.setAclAliases(aclOf(null, List.of("MANAGEMENT"), AclGrantType.READ));
 		DeepSearchConfig saved = deepSearchController.insertDeepSearchConfig(config);
 		String code = saved.getCode();
 		assertNotNull(code, "The code is generated on insert");

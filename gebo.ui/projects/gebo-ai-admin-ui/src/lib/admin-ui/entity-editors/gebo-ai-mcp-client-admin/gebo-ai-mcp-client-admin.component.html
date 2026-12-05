@@ -194,7 +194,7 @@
             <p-tabpanel [value]="1">
                 <ng-container>
                     <div class="standardTabDialogueHeight">
-                        <gebo-ai-access-control [formGroup]="formGroup"></gebo-ai-access-control>
+                        <gebo-ai-acl-settings-component [formGroup]="formGroup" [defaultGrants]="['READ','EXECUTE']" [isNew]="mode==='NEW'"></gebo-ai-acl-settings-component>
                     </div>
                 </ng-container>
             </p-tabpanel>
@@ -211,7 +211,7 @@
                                     <tr>
                                         <th id="ToolNameHeader" gebo-ai-text>Name</th>
                                         <th id="ToolDescriptionHeader" gebo-ai-text>Description</th>
-                                        <th id="ToolAccessibleHeader" gebo-ai-text>Everyone Uses</th>
+                                        <th id="ToolAccessibleHeader" gebo-ai-text>Access</th>
                                         <th id="ToolStatusHeader" gebo-ai-text>Status</th>
                                         <th></th>
                                     </tr>
@@ -221,8 +221,11 @@
                                         <td>{{ item.name }}</td>
                                         <td>{{ item.description }}</td>
                                         <td>
-                                            <i class="pi" [class.pi-check]="item.accessibleToAll !== false"
-                                                [class.pi-times]="item.accessibleToAll === false"></i>
+                                            @if (item.aclInherited === false) {
+                                              <span id="ToolOwnAccessText" gebo-ai-text>Own list</span>
+                                            } @else {
+                                              <span id="ToolClientAccessText" gebo-ai-text>As the client</span>
+                                            }
                                         </td>
                                         <td>
                                             <span *ngIf="item.deletedOnMCPServer"
@@ -256,7 +259,7 @@
                                     <tr>
                                         <th id="ResNameHeader" gebo-ai-text>Name</th>
                                         <th id="ResUriHeader" gebo-ai-text>URI</th>
-                                        <th id="ResAccessibleHeader" gebo-ai-text>Everyone Uses</th>
+                                        <th id="ResAccessibleHeader" gebo-ai-text>Access</th>
                                         <th id="ResStatusHeader" gebo-ai-text>Status</th>
                                         <th></th>
                                     </tr>
@@ -266,8 +269,11 @@
                                         <td>{{ item.name }}</td>
                                         <td>{{ item.uri }}</td>
                                         <td>
-                                            <i class="pi" [class.pi-check]="item.accessibleToAll !== false"
-                                                [class.pi-times]="item.accessibleToAll === false"></i>
+                                            @if (item.aclInherited === false) {
+                                              <span id="ResourceOwnAccessText" gebo-ai-text>Own list</span>
+                                            } @else {
+                                              <span id="ResourceClientAccessText" gebo-ai-text>As the client</span>
+                                            }
                                         </td>
                                         <td>
                                             <span *ngIf="item.deletedOnMCPServer"
@@ -299,7 +305,7 @@
                                 <ng-template #header pTemplate="header">
                                     <tr>
                                         <th id="PromptNameHeader" gebo-ai-text>Name</th>
-                                        <th id="PromptAccessibleHeader" gebo-ai-text>Everyone Uses</th>
+                                        <th id="PromptAccessibleHeader" gebo-ai-text>Access</th>
                                         <th id="PromptStatusHeader" gebo-ai-text>Status</th>
                                         <th></th>
                                     </tr>
@@ -308,8 +314,11 @@
                                     <tr>
                                         <td>{{ item.name }}</td>
                                         <td>
-                                            <i class="pi" [class.pi-check]="item.accessibleToAll !== false"
-                                                [class.pi-times]="item.accessibleToAll === false"></i>
+                                            @if (item.aclInherited === false) {
+                                              <span id="PromptOwnAccessText" gebo-ai-text>Own list</span>
+                                            } @else {
+                                              <span id="PromptClientAccessText" gebo-ai-text>As the client</span>
+                                            }
                                         </td>
                                         <td>
                                             <span *ngIf="item.deletedOnMCPServer"
@@ -340,29 +349,12 @@
 
 <!-- Permissions Modal Dialog -->
 <p-dialog [(visible)]="showPermissionsDialog" [header]="permissionsDialogHeader" [modal]="true"
-    [style]="{width: '520px'}" styleClass="p-fluid" [dismissableMask]="true">
-    <div class="grid gap-3 p-3">
-        <div class="col-12 flex align-items-center gap-2">
-            <p-checkbox [(ngModel)]="editingItemPermissions.accessibleToAll" [binary]="true" id="itemAccessibleToAll"
-                inputId="itemAccessibleToAllInput"></p-checkbox>
-            <label for="itemAccessibleToAllInput" id="AccessibleToEveryoneLabel" gebo-ai-text>Accessible to everyone</label>
-        </div>
-
-        <div class="col-12">
-            <label for="itemAccessibleGroups" id="AllowedGroupsLabel" gebo-ai-text class="font-semibold mb-1 block text-sm">Allowed Groups</label>
-            <p-multiSelect id="itemAccessibleGroups" gebo-ai-label [(ngModel)]="editingItemPermissions.accessibleGroups"
-                [options]="groups" optionLabel="description" optionValue="code"
-                [disabled]="editingItemPermissions.accessibleToAll === true" placeholder="Select groups"
-                display="chip"></p-multiSelect>
-        </div>
-
-        <div class="col-12">
-            <label for="itemAccessibleUsers" id="AllowedUsersLabel" gebo-ai-text class="font-semibold mb-1 block text-sm">Allowed Users</label>
-            <p-multiSelect id="itemAccessibleUsers" gebo-ai-label [(ngModel)]="editingItemPermissions.accessibleUsers"
-                [options]="users" optionLabel="username" optionValue="username"
-                [disabled]="editingItemPermissions.accessibleToAll === true" placeholder="Select users"
-                display="chip"></p-multiSelect>
-        </div>
+    [style]="{width: '760px'}" styleClass="p-fluid" [dismissableMask]="true">
+    <div class="p-3">
+        @if (showPermissionsDialog) {
+            <gebo-ai-acl-settings-component [formGroup]="itemAclFormGroup" [parentAclAliases]="clientAclAliases"
+                [defaultGrants]="['READ','EXECUTE']"></gebo-ai-acl-settings-component>
+        }
     </div>
 
     <ng-template pTemplate="footer">

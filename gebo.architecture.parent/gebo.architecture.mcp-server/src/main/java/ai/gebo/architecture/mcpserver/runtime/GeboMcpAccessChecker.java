@@ -12,7 +12,6 @@ package ai.gebo.architecture.mcpserver.runtime;
 import org.springframework.stereotype.Service;
 
 import ai.gebo.acl.AclGrantType;
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.architecture.mcpserver.model.GeboMCPServerConfig;
 import ai.gebo.model.IGObjectWithSecurity;
@@ -73,10 +72,7 @@ public class GeboMcpAccessChecker {
 			return securityService.isCanDo(castSecured(secured), true, AclGrantType.READ);
 		}
 		if (resource instanceof IAclGrantedResource aclResource) {
-			if (securityService.getPlatformContentAccessPolicy() == ContentAccessPolicy.ACL_BASED) {
-				return securityService.isCanDoAction(aclResource, true, AclGrantType.READ);
-			}
-			return true;
+			return securityService.isCanDoAction(aclResource, true, AclGrantType.READ);
 		}
 		// Unknown shape: deny by default.
 		return false;

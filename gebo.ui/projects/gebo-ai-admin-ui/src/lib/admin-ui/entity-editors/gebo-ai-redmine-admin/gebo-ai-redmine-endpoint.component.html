@@ -54,6 +54,9 @@
                 </geboai-editable-listbox-component>
               </gebo-ai-field>
             </div>
+            <div class="col-12">
+              <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
+            </div>
             <div class="col-6">
               <gebo-ai-field id="redmineSystemCode" label="Redmine system" help="Already configured Redmine system reference." [required]="true" placeholder="Select a Redmine server">
                 <geboai-editable-listbox-component formControlName="redmineSystemCode" [required]="true" [data]="redmineSystemsData" [readonly]="mode==='EDIT'" [createNewRecordRequest]="newRedmineSystemRequest" gebo-ai-field-element>

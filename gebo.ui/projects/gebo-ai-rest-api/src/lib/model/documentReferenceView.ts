@@ -13,15 +13,15 @@
 export interface DocumentReferenceView { 
     name?: string;
     extension?: string;
-    contentType?: string;
     description?: string;
-    parentProjectCode?: string;
-    messagingModuleId?: string;
-    rootKnowledgebaseCode?: string;
     code?: string;
-    creationDate?: Date;
-    modificationDate?: Date;
-    deleted?: boolean;
+    messagingModuleId?: string;
     parentVirtualFolderCode?: string;
     relativePath?: string;
+    parentProjectCode?: string;
+    rootKnowledgebaseCode?: string;
+    modificationDate?: Date;
+    creationDate?: Date;
+    deleted?: boolean;
+    contentType?: string;
 }

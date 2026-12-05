@@ -28,6 +28,7 @@ export interface GMistralChatModelConfig {
     accessibleGroups?: Array<string>;
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
+    aclAliases?: Array<number>;
     temperature?: number;
     forUses?: Array<GMistralChatModelConfig.ForUsesEnum>;
     features?: Array<GMistralChatModelConfig.FeaturesEnum>;

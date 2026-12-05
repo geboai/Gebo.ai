@@ -20,6 +20,7 @@ export interface GChatRule {
     accessibleToAll?: boolean;
     accessibleUsers?: Array<string>;
     accessibleGroups?: Array<string>;
+    aclAliases?: Array<number>;
     chatProfileCode?: string;
     pipelineCode?: string;
     enabled?: boolean;

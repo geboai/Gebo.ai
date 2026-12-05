@@ -1,5 +1,6 @@
 package ai.gebo.architecture.agents.services.impl;
 
+import ai.gebo.acl.IGAclLifecycle;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -24,8 +25,9 @@ public class AgentConfigDaoImpl extends GAbstractRuntimeConfigurationDao<GAgentC
 	private final IGPersistentObjectManager persistentObjectManager;
 
 	public AgentConfigDaoImpl(@Autowired(required = false) List<IGDynamicAgentConfigDataSource> dataSources,
-			AgentConfigRepository agentsRepo, IGPersistentObjectManager persistentObjectManager) {
-		super(new ArrayList<>(), compose(dataSources, agentsRepo));
+			AgentConfigRepository agentsRepo, IGPersistentObjectManager persistentObjectManager,
+			@Autowired(required = false) IGAclLifecycle aclLifecycle) {
+		super(new ArrayList<>(), compose(dataSources, agentsRepo, aclLifecycle));
 		this.persistentObjectManager = persistentObjectManager;
 
 	}
@@ -46,7 +48,7 @@ public class AgentConfigDaoImpl extends GAbstractRuntimeConfigurationDao<GAgentC
 	}
 
 	private static IGDynamicConfigurationSource<GAgentConfig> compose(List<IGDynamicAgentConfigDataSource> dataSources,
-			AgentConfigRepository agentsRepo) {
+			AgentConfigRepository agentsRepo, final IGAclLifecycle aclLifecycle) {
 		IGDynamicConfigurationSource staticDss = new IGDynamicConfigurationSource<GAgentConfig>() {
 
 			@Override
@@ -62,6 +64,10 @@ public class AgentConfigDaoImpl extends GAbstractRuntimeConfigurationDao<GAgentC
 						for (GAgentConfig cfg : cfgs) {
 							GAgentConfig clone = cfg.jsonClone();
 							clone.setReadOnly(true);
+							// declared in code, never stored: born with the ACL of its kind
+							if (aclLifecycle != null) {
+								aclLifecycle.beforeInsert(clone);
+							}
 							configurations.add(clone);
 						}
 					}

@@ -122,23 +122,26 @@ class GSearchSourcesDataFlowComponentTest {
 
 		assertTrue(access.isAccessibleToAll());
 		assertEquals("Deep search settings - default for external sources", access.getGrantedBy());
-		assertEquals(DataEndpointAccess.Mechanism.USERS_GROUPS, access.getMechanism());
+		assertEquals(DataEndpointAccess.Mechanism.ACL_ONLY, access.getMechanism());
 	}
 
 	@Test
 	void theRowOfTheSourceDecidesWhenTheGridIsInUse() throws Exception {
 		ISearchService jira = service(ISearchService.class, "jira-search", true);
 		DeepSearchConfig config = new DeepSearchConfig();
-		config.setAccessibleGroups(List.of("everyone-else"));
+		config.setAclAliases(List.of(9));
 		config.setPerDataSourceConfigured(true);
-		config.getDataSourcesAccesses()
-				.add(new DeepSearchDataSourceAccess(List.of("hr"), List.of("anna@example.com"), null, "jira-search"));
+		// the lists of the row are no longer read: its ACL is what the register shows
+		config.getDataSourcesAccesses().add(new DeepSearchDataSourceAccess(List.of("legacy"),
+				List.of("legacy@example.com"), null, "jira-search", List.of(3, 4)));
 
 		DataEndpointAccess access = GSearchSourcesDataFlowComponent.access(jira, config).get(0);
 
 		assertEquals("Deep search settings - access to 'jira-search'", access.getGrantedBy());
-		assertEquals(List.of("hr"), access.getGroups());
-		assertEquals(List.of("anna@example.com"), access.getUsers());
+		assertEquals(List.of(3, 4), access.getAclAliases());
+		assertEquals(DataEndpointAccess.Mechanism.ACL_ONLY, access.getMechanism());
+		assertTrue(access.getGroups().isEmpty());
+		assertTrue(access.getUsers().isEmpty());
 		assertFalse(access.isAccessibleToAll());
 	}
 
@@ -146,12 +149,12 @@ class GSearchSourcesDataFlowComponentTest {
 	void theSettingsForEverySourceDecideWithoutTheGrid() throws Exception {
 		ISearchService jira = service(ISearchService.class, "jira-search", true);
 		DeepSearchConfig config = new DeepSearchConfig();
-		config.setAccessibleGroups(List.of("hr"));
+		config.setAclAliases(List.of(7));
 		config.setExternalSourceSearchEnabledByDefault(false);
 
 		DataEndpointAccess access = GSearchSourcesDataFlowComponent.access(jira, config).get(0);
 
 		assertEquals("Deep search settings - access to every external source", access.getGrantedBy());
-		assertEquals(List.of("hr"), access.getGroups());
+		assertEquals(List.of(7), access.getAclAliases());
 	}
 }

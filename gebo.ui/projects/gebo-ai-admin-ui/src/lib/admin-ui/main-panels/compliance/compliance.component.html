@@ -243,13 +243,7 @@
 
   <div class="flex flex-column gap-3">
     <div class="text-sm">
-      @if (contentAccessPolicy === 'ACL_BASED') {
-        <span id="AccessModelAclText" gebo-ai-text>Access model of this installation: ACL entries.</span>
-      } @else if (contentAccessPolicy === 'GROUP_BASED') {
-        <span id="AccessModelGroupsText" gebo-ai-text>Access model of this installation: users and groups.</span>
-      } @else {
-        <span id="AccessModelUnknownText" gebo-ai-text>The access model of this installation could not be read.</span>
-      }
+      <span id="AccessModelAclText" gebo-ai-text>Access model of this installation: ACL entries.</span>
     </div>
 
     @for (rule of accessRules; track $index) {

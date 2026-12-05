@@ -80,11 +80,6 @@ export class ComplianceComponent extends AncestorPanelComponent implements OnIni
     protected selectedTab: string = ALL_FLOWS_TAB;
     protected readonly allFlowsTab = ALL_FLOWS_TAB;
 
-    /**
-     * The access model in force system-wide (GROUP_BASED: users and groups;
-     * ACL_BASED: ACL entries), which says which lists of an access rule apply.
-     */
-    protected contentAccessPolicy?: string;
     /** Group descriptions by code, for the groups the access rules name. */
     private groupDescriptions: { [code: string]: string } = {};
     /** The endpoint the access dialog shows, and that dialog's visibility. */
@@ -326,7 +321,6 @@ export class ComplianceComponent extends AncestorPanelComponent implements OnIni
             this.selectedTab = ALL_FLOWS_TAB;
         }
 
-        this.contentAccessPolicy = report?.contentAccessPolicy;
         this.groupDescriptions = report?.groupDescriptions || {};
         this.endpoints = endpoints;
         this.transformations = transformations;
@@ -351,23 +345,22 @@ export class ComplianceComponent extends AncestorPanelComponent implements OnIni
     }
 
     /**
-     * An access rule as the access model in force applies it. A users/groups rule
-     * (chat profile, model, deep search) reads its lists in either model; a content
-     * rule (knowledge base, project, network of agents) reads its lists in the
-     * users/groups model and its ACL entries for its grant in the ACL model - the
-     * lists counting too for a READ; a documents rule reads ACL entries in the ACL
-     * model only. Mirrors GSecurityServiceImpl.isCanAccess / filterCanDoAction.
+     * An access rule as the platform applies it. The platform has one access model,
+     * the ACL: every rule comes as ACL_ONLY and is read from its entries. The other
+     * mechanisms are still understood for a node of a cluster that runs an earlier
+     * version: a users/groups rule (chat profile, model, deep search) reads its
+     * lists; a content rule (knowledge base, project, network of agents) reads its
+     * ACL entries for its grant, the lists counting too for a READ.
      */
     private accessView(rule: DataEndpointAccess): AccessRuleView {
-        const acl = this.contentAccessPolicy === "ACL_BASED";
         const grant = rule.grant || "READ";
         let mode: AccessRuleView["mode"];
         switch (rule.mechanism) {
             case "ACL_ONLY":
-                mode = acl ? "ACL" : "NOT_APPLIED";
+                mode = "ACL";
                 break;
             case "CONTENT":
-                mode = acl ? (grant === "READ" ? "ACL_AND_LISTS" : "ACL") : "LISTS";
+                mode = grant === "READ" ? "ACL_AND_LISTS" : "ACL";
                 break;
             default:
                 mode = "LISTS";
@@ -381,7 +374,8 @@ export class ComplianceComponent extends AncestorPanelComponent implements OnIni
             scope: rule.scope || "",
             note: rule.note,
             mode: mode,
-            everyone: (lists && rule.accessibleToAll === true)
+            // a rule with no ACL of its own that is open by default says so with the flag
+            everyone: rule.accessibleToAll === true
                 || entries.some(entry => entry.principal === ComplianceComponent.EVERYONE_PRINCIPAL),
             users: lists ? (rule.users || []) : [],
             groups: lists ? (rule.groups || []).map(code => this.groupLabel(code)) : [],

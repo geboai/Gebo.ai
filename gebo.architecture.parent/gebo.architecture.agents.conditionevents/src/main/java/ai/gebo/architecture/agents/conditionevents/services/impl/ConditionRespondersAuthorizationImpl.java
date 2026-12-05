@@ -8,6 +8,9 @@
  */
 package ai.gebo.architecture.agents.conditionevents.services.impl;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import ai.gebo.security.services.IGAclSupport;
+import ai.gebo.acl.AclGrantType;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,9 +45,18 @@ public class ConditionRespondersAuthorizationImpl implements IConditionResponder
 	static final String NOT_TARGETED = "The condition is waited from %s only";
 	static final String NO_ACCESS = "The answer is not from the conversation's owner, from anyone with access to the conversation, nor from an account delivering for others";
 	private final ObjectProvider<IGSecurityDirectory> directory;
+	private final ObjectProvider<IGAclSupport> acl;
 
+	/** Sharing not taken into account: the check has no ACL support. */
 	public ConditionRespondersAuthorizationImpl(ObjectProvider<IGSecurityDirectory> directory) {
+		this(directory, null);
+	}
+
+	@Autowired
+	public ConditionRespondersAuthorizationImpl(ObjectProvider<IGSecurityDirectory> directory,
+			ObjectProvider<IGAclSupport> acl) {
 		this.directory = directory;
+		this.acl = acl;
 	}
 
 	@Override
@@ -103,23 +115,20 @@ public class ConditionRespondersAuthorizationImpl implements IConditionResponder
 		return source.getId().strip();
 	}
 
-	/** Whether the conversation is shared with the user: with everyone, with them, or with a group of theirs. */
+	/**
+	 * Whether the conversation is shared with the user: its ACL lets them read it or
+	 * write in it, themselves, through a group of theirs, or as everyone.
+	 */
 	private boolean hasAccess(GUserChatSession session, String username) {
-		if (Boolean.TRUE.equals(session.getAccessibleToAll())) {
-			return true;
-		}
-		if (session.getAccessibleUsers() != null && session.getAccessibleUsers().contains(username)) {
-			return true;
-		}
-		if (session.getAccessibleGroups() == null || session.getAccessibleGroups().isEmpty()) {
+		final IGAclSupport support = acl != null ? acl.getIfAvailable() : null;
+		if (support == null) {
+			LOGGER.debug("No ACL support here: the sharing of conversation {} is not taken into account",
+					session.getCode());
 			return false;
 		}
-		for (String group : groupsOf(username)) {
-			if (session.getAccessibleGroups().contains(group)) {
-				return true;
-			}
-		}
-		return false;
+		final boolean granted = support.isGranted(username, session, AclGrantType.READ, AclGrantType.WRITE);
+		LOGGER.debug("Conversation {} shared with the responder: {}", session.getCode(), granted);
+		return granted;
 	}
 
 	@Override

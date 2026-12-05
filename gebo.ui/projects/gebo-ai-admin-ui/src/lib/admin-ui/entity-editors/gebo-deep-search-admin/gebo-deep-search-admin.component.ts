@@ -8,7 +8,6 @@ import { forkJoin, map, Observable, of } from "rxjs";
 export interface DataSourceAccessRow {
     dataSource: GBaseObject;
     formGroup: FormGroup;
-    availableUsers: UserInfos[];
 }
 @Component({
     selector: "gebo-ai-deep-search-admin-component",
@@ -45,9 +44,8 @@ export class GeboAIDeepSearchConfigAdminComponent extends BaseEntityEditingCompo
         graphRagTopN: new FormControl(),
         tokensLimit: new FormControl(),
         defaultConfig: new FormControl(),
-        accessibleGroups: new FormControl(),
-        accessibleUsers: new FormControl(),
-        accessibleToAll: new FormControl(),
+        aclAliases: new FormControl(),
+        aclInherited: new FormControl(),
         dataSourcesAccesses: new FormArray([]),
         perDataSourceConfigured: new FormControl(),
         externalSourceSearchEnabledByDefault: new FormControl(true)
@@ -56,8 +54,6 @@ export class GeboAIDeepSearchConfigAdminComponent extends BaseEntityEditingCompo
     protected defaultConfiguration?: DeepSearchConfig;
     protected searchType?: DeepSearchConfig.SearchTypeEnum = "MULTI_HOP";
     protected searchTypeOptions: { code: DeepSearchConfig.SearchTypeEnum, description: string }[] = [{ code: "MULTI_HOP", description: "Multi hop search" }, { code: "SINGLE_HOP", description: "Single semantic search" }];
-    protected users: UserInfos[] = [];
-    protected groups: UsersGroup[] = [];
     protected dataSources: GBaseObject[] = [];
     protected dsAccessRows: DataSourceAccessRow[] = [];
     constructor(injector: Injector,
@@ -78,31 +74,15 @@ export class GeboAIDeepSearchConfigAdminComponent extends BaseEntityEditingCompo
                 this.toggleAccessModes(value === true);
             }
         });
-
-        this.formGroup.controls["accessibleToAll"].valueChanges.subscribe({
-            next: (value) => {
-                if (!this.formGroup.controls["perDataSourceConfigured"].value) {
-                    if (value) {
-                        this.formGroup.controls['accessibleGroups'].disable();
-                        this.formGroup.controls['accessibleUsers'].disable();
-                    } else {
-                        this.formGroup.controls['accessibleGroups'].enable();
-                        this.formGroup.controls['accessibleUsers'].enable();
-                    }
-                }
-            }
-        });
     }
     override ngOnInit(): void {
         super.ngOnInit();
         this.loadingRelatedBackend = true;
 
-        const ug: [Observable<UserInfos[]>, Observable<UsersGroup[]>, Observable<GBaseObject[]>] = [this.usersService.getAllUsers(), this.usersService.getAllGroups(), this.deepSearchConfigService.getConfigurableDataSources()];
+        const ug: [Observable<GBaseObject[]>] = [this.deepSearchConfigService.getConfigurableDataSources()];
         forkJoin(ug).subscribe({
             next: (data) => {
-                this.users = data[0];
-                this.groups = data[1];
-                this.dataSources = data[2];
+                this.dataSources = data[0];
                 this.buildDsAccessRows(this.formGroup.value.dataSourcesAccesses);
                 this.toggleAccessModes(this.formGroup.controls["perDataSourceConfigured"].value === true);
             },
@@ -136,43 +116,24 @@ export class GeboAIDeepSearchConfigAdminComponent extends BaseEntityEditingCompo
         }
     }
 
+    /** The grid of the sources is what counts when the access is set per data source, the list for every source otherwise. */
+    public perDataSource: boolean = false;
+
     private toggleAccessModes(perDataSource: boolean) {
+        this.perDataSource = perDataSource;
         const accessesArray = this.formGroup.controls['dataSourcesAccesses'] as FormArray;
-        const accessibleToAllCtrl = this.formGroup.controls['accessibleToAll'];
-        const accessibleGroupsCtrl = this.formGroup.controls['accessibleGroups'];
-        const accessibleUsersCtrl = this.formGroup.controls['accessibleUsers'];
-
         if (perDataSource) {
-            accessibleToAllCtrl.disable();
-            accessibleGroupsCtrl.disable();
-            accessibleUsersCtrl.disable();
-
             accessesArray.enable();
-            // Re-apply inner constraints sequentially
-            this.dsAccessRows.forEach(row => {
-                const rowGroup = row.formGroup;
-                if (rowGroup.controls['accessibleToAll'].value) {
-                    rowGroup.controls['accessibleGroups'].disable();
-                    rowGroup.controls['accessibleUsers'].disable();
-                }
-            });
         } else {
-            accessibleToAllCtrl.enable();
-            if (accessibleToAllCtrl.value) {
-                accessibleGroupsCtrl.disable();
-                accessibleUsersCtrl.disable();
-            } else {
-                accessibleGroupsCtrl.enable();
-                accessibleUsersCtrl.enable();
-            }
             accessesArray.disable();
         }
     }
 
+    /** One row per configurable source, each with the ACL of its row of the grid (alias numbers). */
     protected buildDsAccessRows(incomingAccesses?: DeepSearchDataSourceAccess[]) {
         if (!this.dataSources || this.dataSources.length === 0) return;
 
-        let currentAccesses: DeepSearchDataSourceAccess[] = incomingAccesses || this.formGroup.value.dataSourcesAccesses || [];
+        let currentAccesses: DeepSearchDataSourceAccess[] = incomingAccesses || this.formGroup.getRawValue().dataSourcesAccesses || [];
 
         let accessesArray = this.formGroup.controls['dataSourcesAccesses'] as FormArray;
         if (!accessesArray) {
@@ -182,82 +143,18 @@ export class GeboAIDeepSearchConfigAdminComponent extends BaseEntityEditingCompo
         accessesArray.clear();
 
         this.dsAccessRows = this.dataSources.map(ds => {
-            let access = currentAccesses.find(a => a.dataSourceId === ds.code);
-            if (!access) {
-                access = {
-                    dataSourceId: ds.code,
-                    accessibleToAll: true,
-                    accessibleGroups: [],
-                    accessibleUsers: []
-                };
-            }
-
+            const access = currentAccesses.find(a => a.dataSourceId === ds.code);
             const group = new FormGroup({
-                dataSourceId: new FormControl(access.dataSourceId),
-                accessibleToAll: new FormControl(access.accessibleToAll),
-                accessibleGroups: new FormControl(access.accessibleGroups),
-                accessibleUsers: new FormControl(access.accessibleUsers)
+                dataSourceId: new FormControl(ds.code),
+                aclAliases: new FormControl(access?.aclAliases ? [...access.aclAliases] : [])
             });
-
+            group.controls['aclAliases'].valueChanges.subscribe(() => this.formGroup.markAsDirty());
             accessesArray.push(group);
-
-            const row: DataSourceAccessRow = {
-                dataSource: ds,
-                formGroup: group,
-                availableUsers: this.users || []
-            };
-
-            group.controls['accessibleGroups'].valueChanges.subscribe(() => {
-                this.updateAvailableUsers(row);
-            });
-
-            group.controls['accessibleToAll'].valueChanges.subscribe((accessibleToAll) => {
-                if (accessibleToAll) {
-                    group.controls['accessibleGroups'].disable();
-                    group.controls['accessibleUsers'].disable();
-                } else {
-                    group.controls['accessibleGroups'].enable();
-                    group.controls['accessibleUsers'].enable();
-                }
-            });
-
-            // Set initial disabled state
-            if (access.accessibleToAll) {
-                group.controls['accessibleGroups'].disable();
-                group.controls['accessibleUsers'].disable();
-            }
-
-            this.updateAvailableUsers(row);
+            const row: DataSourceAccessRow = { dataSource: ds, formGroup: group };
             return row;
         });
-    }
-
-    private updateAvailableUsers(row: DataSourceAccessRow) {
-        const accessibleGroups = row.formGroup.controls['accessibleGroups'].value;
-        const accessibleUsersControl = row.formGroup.controls['accessibleUsers'];
-
-        if (!accessibleGroups || accessibleGroups.length === 0) {
-            row.availableUsers = this.users || [];
-            return;
-        }
-
-        const excludedUserIds = new Set<string>();
-        accessibleGroups.forEach((groupCode: string) => {
-            const group = this.groups.find(g => g.code === groupCode);
-            if (group && group.userIds) {
-                group.userIds.forEach(uid => excludedUserIds.add(uid));
-            }
-        });
-
-        row.availableUsers = (this.users || []).filter(u => u.username && !excludedUserIds.has(u.username));
-
-        const currentAccessibleUsers = accessibleUsersControl.value;
-        if (currentAccessibleUsers && currentAccessibleUsers.length > 0) {
-            const allowedJids = row.availableUsers.map(u => u.username);
-            const filteredUsers = currentAccessibleUsers.filter((u: string) => u && allowedJids.includes(u));
-            if (filteredUsers.length !== currentAccessibleUsers.length) {
-                accessibleUsersControl.setValue(filteredUsers, { emitEvent: false });
-            }
+        if (!this.perDataSource) {
+            accessesArray.disable();
         }
     }
 

@@ -334,8 +334,7 @@ export class GeboAiKnowledgeBaseTreeComponent implements OnInit, OnChanges {
   createRootProject(node: TreeNode) {
     const data: GKnowledgeBase = node.data.info
     const project: GProject = {
-      rootKnowledgeBaseCode: data.code,
-      accessibleToAll: true
+      rootKnowledgeBaseCode: data.code
     };
     this.actionServices.routeEvent({
       actionType: GeboActionType.NEW,

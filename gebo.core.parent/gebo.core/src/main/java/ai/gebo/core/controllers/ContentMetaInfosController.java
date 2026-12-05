@@ -9,6 +9,10 @@
 
 package ai.gebo.core.controllers;
 
+import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
+import ai.gebo.security.services.IGSecurityService;
+import ai.gebo.acl.AclGrantType;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -50,6 +54,7 @@ import jakarta.validation.constraints.NotNull;
 @RestController
 @RequestMapping("api/users/ContentMetaInfosController")
 public class ContentMetaInfosController {
+	private static final Logger LOGGER = LoggerFactory.getLogger(ContentMetaInfosController.class);
 	// Injects the repository to handle document references
 	@Autowired
 	DocumentReferenceRepository repository;
@@ -58,6 +63,10 @@ public class ContentMetaInfosController {
 	// name search when the caller does not pin it to a specific set.
 	@Autowired
 	IGKnowledgebaseVisibilityService visibilityService;
+
+	// Says whether the current user may read a document, and with which ACL aliases
+	@Autowired
+	IGSecurityService securityService;
 
 	/**
 	 * Class to hold metadata information about content.
@@ -99,7 +108,7 @@ public class ContentMetaInfosController {
 	@GetMapping(value = "getContentMetaInfos", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ContentMetaInfo getContentMetaInfos(@RequestParam("code") String code) {
 		ContentMetaInfo meta = null;
-		Optional<GDocumentReference> content = repository.findById(code);
+		Optional<GDocumentReference> content = readable(repository.findById(code));
 		// Check if content exists
 		if (content.isPresent()) {
 			meta = new ContentMetaInfo();
@@ -145,7 +154,7 @@ public class ContentMetaInfosController {
 	@GetMapping(value = "getContentObject", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ContentObject getContentObject(@RequestParam("code") String code) throws FileNotFoundException, IOException {
 
-		Optional<GDocumentReference> content = repository.findById(code);
+		Optional<GDocumentReference> content = readable(repository.findById(code));
 
 		if (content.isPresent()) {
 			GDocumentReference document = content.get();
@@ -211,7 +220,13 @@ public class ContentMetaInfosController {
 	 */
 	@PostMapping(value = "findDocumentReferenceViewByCode", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public List<DocumentReferenceView> findDocumentReferenceViewByCode(@RequestBody List<String> codes) {
-		List<DocumentReferenceView> view = this.repository.findDocumentReferenceViewByCodeIn(codes);
+		final List<Integer> aliases = readerAliases();
+		List<DocumentReferenceView> view = aliases == null ? this.repository.findDocumentReferenceViewByCodeIn(codes)
+				: this.repository.findDocumentReferenceViewByCodeInAndAclAliasesIn(codes, aliases);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("findDocumentReferenceViewByCode: " + (codes != null ? codes.size() : 0) + " asked, "
+					+ view.size() + " readable, ACL enforced: " + (aliases != null));
+		}
 		return view;
 	}
 
@@ -247,8 +262,14 @@ public class ContentMetaInfosController {
 	public Page<DocumentReferenceView> searchByDocumentNamePaged(
 			@NotNull @Valid @RequestBody SearchDocumentByNamePagedParam param) {
 		Pageable pageable = param.page.toPageable();
-		return repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContains(
-				resolveKnowledgeBaseCodes(param.knowledgeBaseCodes), param.name, pageable);
+		final List<Integer> aliases = readerAliases();
+		final List<String> knowledgeBases = resolveKnowledgeBaseCodes(param.knowledgeBaseCodes);
+		if (aliases != null) {
+			return repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesIn(
+					knowledgeBases, param.name, aliases, pageable);
+		}
+		return repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContains(knowledgeBases,
+				param.name, pageable);
 	}
 
 	/**
@@ -261,23 +282,61 @@ public class ContentMetaInfosController {
 	public List<DocumentReferenceView> searchByDocumentName(
 			@NotNull @Valid @RequestBody SearchDocumentByNameParam param) {
 
-		return repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContains(
-				resolveKnowledgeBaseCodes(param.knowledgeBaseCodes), param.name);
+		final List<Integer> aliases = readerAliases();
+		final List<String> knowledgeBases = resolveKnowledgeBaseCodes(param.knowledgeBaseCodes);
+		if (aliases != null) {
+			return repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesIn(
+					knowledgeBases, param.name, aliases);
+		}
+		return repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContains(knowledgeBases,
+				param.name);
 	}
 
 	/**
-	 * Returns the knowledge base codes to search within: the caller's selection when
-	 * it pinned one, otherwise every root knowledge base the current user is allowed
-	 * to see. Keeping the resolution server-side ensures the ACL is always applied and
-	 * a name search never leaks documents from knowledge bases the user cannot access.
+	 * The document, when the current user may read it: a document that is not
+	 * theirs to read answers as one that does not exist.
+	 */
+	private Optional<GDocumentReference> readable(Optional<GDocumentReference> content) {
+		if (content.isPresent() && !securityService.isCanReadContent(content.get())) {
+			LOGGER.debug("Document {} is not readable by the current user: answered as not existing",
+					content.get().getCode());
+			return Optional.empty();
+		}
+		return content;
+	}
+
+	/**
+	 * The ACL aliases the current user reads the documents with; null for who reads
+	 * every document (an administrator, a user a product lets bypass the ACL).
+	 */
+	private List<Integer> readerAliases() {
+		if (!securityService.isContentAclEnforced()) {
+			return null;
+		}
+		return securityService.getCurrentAclGrantedAccessor(AclGrantType.READ).getAllOwnedAclAliases();
+	}
+
+	/**
+	 * Returns the knowledge base codes to search within: every root knowledge base
+	 * the current user is allowed to see, narrowed to the caller's selection when
+	 * it pinned one. Keeping the resolution server-side ensures the ACL is always
+	 * applied and a name search never leaks documents from knowledge bases the user
+	 * cannot access, whatever codes the caller sends.
 	 *
 	 * @param requested the codes the caller asked for, possibly null or empty.
 	 * @return a non-null, ACL-scoped list of knowledge base codes to search.
 	 */
 	private List<String> resolveKnowledgeBaseCodes(List<String> requested) {
-		if (requested != null && !requested.isEmpty()) {
-			return requested;
+		if (requested == null || requested.isEmpty()) {
+			return visibilityService.allVisibleRootKnowledgebases().stream().map(GKnowledgeBase::getCode).toList();
 		}
-		return visibilityService.allVisibleRootKnowledgebases().stream().map(GKnowledgeBase::getCode).toList();
+		final List<String> allowed = visibilityService.getVisibleKnowledgeBaseByCodes(requested).stream()
+				.map(GKnowledgeBase::getCode).toList();
+		if (allowed.size() != requested.size() && LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Name search: " + (requested.size() - allowed.size()) + " of the " + requested.size()
+					+ " knowledge bases asked are not visible to the current user and are left out");
+		}
+		return allowed;
 	}
+
 }

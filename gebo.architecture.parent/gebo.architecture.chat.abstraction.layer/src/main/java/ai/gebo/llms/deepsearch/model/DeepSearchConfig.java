@@ -29,6 +29,8 @@ public class DeepSearchConfig extends GBaseObject implements IGObjectWithSecurit
 		// Indicates whether the project is accessible to all users.
 		private Boolean accessibleToAll = null;
 		private String dataSourceId = null;
+		/** The ACL of this source: alias numbers; the lists above are no longer read. */
+		private List<Integer> aclAliases = null;
 
 		public String owner() {
 			return "anonymous";
@@ -64,12 +66,17 @@ public class DeepSearchConfig extends GBaseObject implements IGObjectWithSecurit
 	 * true.
 	 */
 	private Boolean externalSourceSearchEnabledByDefault = null;
+	/**
+	 * The ACL: the alias numbers of the principals and grants it names. The access
+	 * lists above are no longer read by any decision.
+	 */
+	private List<Integer> aclAliases = null;
 
 	public DeepSearchConfig(DeepSearchConfig c) {
 		this(c.searchType, c.ragQueryOptions, c.firstHopSimilarityThreashold, c.secondHopSimilarityThreashold,
 				c.graphRagTopN, c.tokensLimit, c.manualThreasholdsConfiguration, c.defaultConfig, c.accessibleGroups,
 				c.accessibleUsers, c.accessibleToAll, c.dataSourcesAccesses, c.perDataSourceConfigured,
-				c.externalSourceSearchEnabledByDefault);
+				c.externalSourceSearchEnabledByDefault, c.aclAliases);
 		this.setCode(c.getCode());
 		this.setDescription(c.getDescription());
 	}

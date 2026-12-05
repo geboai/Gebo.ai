@@ -180,7 +180,9 @@ class GAbstractContentManagementSystemHandlerDataFlowTest {
 		project.setCode("hr-docs");
 		project.setDescription("HR documents");
 		project.setRootKnowledgeBaseCode("company");
+		// the lists are no longer what grants: the register shows the ACL only
 		project.setAccessibleUsers(List.of("anna@example.com"));
+		project.setAclAliases(List.of(5));
 		GKnowledgeBase knowledgeBase = new GKnowledgeBase();
 		knowledgeBase.setCode("company");
 		knowledgeBase.setDescription("Company");
@@ -195,10 +197,11 @@ class GAbstractContentManagementSystemHandlerDataFlowTest {
 
 		assertEquals(List.of("Knowledge base 'Company'", "Project 'HR documents'", "Data source 'Payroll'"),
 				access.stream().map(DataEndpointAccess::getGrantedBy).toList());
-		assertEquals(List.of("hr"), access.get(0).getGroups());
+		assertEquals(List.of(), access.get(0).getGroups());
 		assertEquals(List.of(3), access.get(0).getAclAliases());
-		assertEquals(DataEndpointAccess.Mechanism.CONTENT, access.get(0).getMechanism());
-		assertEquals(List.of("anna@example.com"), access.get(1).getUsers());
+		assertEquals(DataEndpointAccess.Mechanism.ACL_ONLY, access.get(0).getMechanism());
+		assertEquals(List.of(), access.get(1).getUsers());
+		assertEquals(List.of(5), access.get(1).getAclAliases());
 		assertEquals(DataEndpointAccess.Mechanism.ACL_ONLY, access.get(2).getMechanism());
 		assertEquals(List.of(7), access.get(2).getAclAliases());
 	}

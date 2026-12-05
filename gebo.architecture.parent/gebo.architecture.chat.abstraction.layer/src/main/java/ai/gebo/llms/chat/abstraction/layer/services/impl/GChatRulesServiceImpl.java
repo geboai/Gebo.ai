@@ -181,9 +181,8 @@ public class GChatRulesServiceImpl implements IGChatRulesService {
 	}
 
 	private void setAudience(GChatRule rule, GChatRule from) {
-		rule.setAccessibleToAll(from.getAccessibleToAll());
-		rule.setAccessibleUsers(from.getAccessibleUsers());
-		rule.setAccessibleGroups(from.getAccessibleGroups());
+		// who a shared rule applies to is its ACL: the READ grant
+		rule.setAclAliases(from.getAclAliases() != null ? new ArrayList<Integer>(from.getAclAliases()) : null);
 	}
 
 	private void requireAdmin() {

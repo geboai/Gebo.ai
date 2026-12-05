@@ -40,9 +40,6 @@ public class GDataFlowReport {
   @JsonProperty("modules")
   private List<GModuleMetaInfo> modules = null;
 
-  @JsonProperty("contentAccessPolicy")
-  private String contentAccessPolicy = null;
-
   @JsonProperty("groupDescriptions")
   private Map<String, String> groupDescriptions = null;
 
@@ -108,24 +105,6 @@ public class GDataFlowReport {
     this.modules = modules;
   }
 
-  public GDataFlowReport contentAccessPolicy(String contentAccessPolicy) {
-    this.contentAccessPolicy = contentAccessPolicy;
-    return this;
-  }
-
-   /**
-   * Get contentAccessPolicy
-   * @return contentAccessPolicy
-  **/
-  @Schema(description = "")
-  public String getContentAccessPolicy() {
-    return contentAccessPolicy;
-  }
-
-  public void setContentAccessPolicy(String contentAccessPolicy) {
-    this.contentAccessPolicy = contentAccessPolicy;
-  }
-
   public GDataFlowReport groupDescriptions(Map<String, String> groupDescriptions) {
     this.groupDescriptions = groupDescriptions;
     return this;
@@ -165,13 +144,12 @@ public class GDataFlowReport {
     return Objects.equals(this.nodeId, gdataFlowReport.nodeId) &&
         Objects.equals(this.collectedAt, gdataFlowReport.collectedAt) &&
         Objects.equals(this.modules, gdataFlowReport.modules) &&
-        Objects.equals(this.contentAccessPolicy, gdataFlowReport.contentAccessPolicy) &&
         Objects.equals(this.groupDescriptions, gdataFlowReport.groupDescriptions);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(nodeId, collectedAt, modules, contentAccessPolicy, groupDescriptions);
+    return Objects.hash(nodeId, collectedAt, modules, groupDescriptions);
   }
 
 
@@ -183,7 +161,6 @@ public class GDataFlowReport {
     sb.append("    nodeId: ").append(toIndentedString(nodeId)).append("\n");
     sb.append("    collectedAt: ").append(toIndentedString(collectedAt)).append("\n");
     sb.append("    modules: ").append(toIndentedString(modules)).append("\n");
-    sb.append("    contentAccessPolicy: ").append(toIndentedString(contentAccessPolicy)).append("\n");
     sb.append("    groupDescriptions: ").append(toIndentedString(groupDescriptions)).append("\n");
     sb.append("}");
     return sb.toString();

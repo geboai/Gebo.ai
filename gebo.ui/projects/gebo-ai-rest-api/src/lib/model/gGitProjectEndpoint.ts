@@ -31,6 +31,7 @@ export interface GGitProjectEndpoint {
     synchroStrategy?: GGitProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: GGitProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
     repositoryUri?: string;
     branch?: string;

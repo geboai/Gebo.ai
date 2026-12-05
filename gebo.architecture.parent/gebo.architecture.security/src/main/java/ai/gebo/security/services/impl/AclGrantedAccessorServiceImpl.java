@@ -110,6 +110,27 @@ public class AclGrantedAccessorServiceImpl implements IAclGrantedAccessorService
 			}
 		};
 		accesses.add(thisAccess);
+		// Every user is "everyone": without this the check of one object never matched an
+		// entry granted to everyone, while the filters over a list (which build their
+		// accessor per grant, below) did. Its alias numbers are already in the user's own
+		// access above, so none are repeated here.
+		accesses.add(new IAclGrantedAccess() {
+
+			@Override
+			public String getAclUniqueId() {
+				return EVERYONE_ACL_UNIQUE_ID;
+			}
+
+			@Override
+			public String getObjectType() {
+				return "everyone";
+			}
+
+			@Override
+			public List<Integer> getOwnedAclAliases() {
+				return List.of();
+			}
+		});
 		for (IAclGrantedAccessor groupLevel : groupsAccessors) {
 			accesses.addAll(groupLevel.getAccesses());
 		}

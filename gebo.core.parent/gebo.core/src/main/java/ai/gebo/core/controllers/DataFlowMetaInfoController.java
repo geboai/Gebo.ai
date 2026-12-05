@@ -131,19 +131,8 @@ public class DataFlowMetaInfoController {
 		// personal-data source flows into as personal data too, so the transitive
 		// scope is answered here once rather than re-derived by each consumer.
 		DataFlowPersonalDataPropagation.apply(report);
-		DataFlowAccessResolution.apply(report, contentAccessPolicy(), aclDecoder(), groupNames());
+		DataFlowAccessResolution.apply(report, aclDecoder(), groupNames());
 		return report;
-	}
-
-	/** The access model in force system-wide, null when it cannot be read here. */
-	private String contentAccessPolicy() {
-		try {
-			IGSecurityService securityService = securityServiceProvider.getIfAvailable();
-			return securityService != null ? securityService.getPlatformContentAccessPolicy().name() : null;
-		} catch (RuntimeException e) {
-			LOGGER.error("Cannot read the access model for the data-flow register", e);
-			return null;
-		}
 	}
 
 	/** Decodes an ACL alias into its entry, null when no ACL store is reachable here. */

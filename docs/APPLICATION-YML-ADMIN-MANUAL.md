@@ -121,7 +121,7 @@ separate, **required** `@Value` binding (`WebMvcConfig`) — the app fails to st
 | `ai.gebo.security.oauth2UISetupEnabled` | boolean | `true` *(baked-in only)* | Shows/hides OAuth2 provider setup in the admin UI. |
 | `ai.gebo.security.oauth2LoginEnabled` | boolean | `true` *(baked-in only)* | Master switch for OAuth2/OIDC login. |
 | `ai.gebo.security.oauth2ResourceServerEnabled` | boolean | `true` *(baked-in only)* | Enables validating bearer tokens issued by external OIDC providers (resource-server mode). |
-| `ai.gebo.security.useAcl` | boolean | `false` *(baked-in only)* | Enables fine-grained ACL enforcement (chatbot/knowledge-base per-user/group access grants). |
+| `ai.gebo.security.useAcl` | boolean | *(ignored)* | **Deprecated, has no effect.** The access control list (ACL) is the one access model of the platform; the property is still accepted so existing files keep loading, and a value set in it is only logged at startup. |
 
 ### 6.1 `ai.gebo.security.oauth2configs` — SSO provider registrations (list)
 
@@ -709,6 +709,18 @@ the startup rather than being replaced, and a record whose declaration is remove
 `readonly` marker cleared rather than being deleted — deleting a project or knowledge base means
 disposing of everything beneath it, which a repository write cannot do.
 
+`accessibleToAll`, `accessibleUsers` and `accessibleGroups` are how a declaration says who can
+read the record. They are **translated into the record's access control list at every start**
+(a READ entry for everyone, for each user, for each group named) — the stored record is checked
+through that list only. A user or a group named in the file that does not exist is left out
+with a warning in the log. `accessibleToAll: false` with nobody named, or a declaration naming
+only users and groups that do not exist, closes the record to everybody but the
+administrators. When a user or a group named in a declaration is created later, the records
+that name it are granted to it at once, without a restart (in a deployment split into
+services, in the service that created it; the others pick it up at their next start). A declaration that says nothing follows the rule of its kind: a knowledge base
+is readable by everyone, a project takes the list of its knowledge base (or of its parent
+project) and a data source the one of its project, and they follow it when it changes.
+
 ### 16.4 What `readonly` means for a declared system, data source, project or knowledge base
 
 Everything declared in §16.1, §16.2 and §16.3 carries `readonly: true`. The admin UI reads that marker in
@@ -725,9 +737,9 @@ The filesystem and MCP handlers already used this flag for their own non-editabl
 system, so no new concept was introduced for it.
 
 Declared records are also opened to everyone by default, since they belong to the deployment: a
-knowledge base and project get `accessibleToAll: true` (the knowledge base an everyone-read ACL
-entry too), and a data source gets the everyone-read ACL alias its documents inherit — each only
-when the declaration left visibility unset, so an explicit restriction in the file is kept.
+knowledge base declared without access fields gets an everyone-read access list, which its
+projects, their data sources and the documents they publish take in turn — each only when the
+declaration left the access unset, so an explicit restriction in the file is kept.
 
 ## 17. Ingestion pipeline tuning — chunking, embedding, GraphRAG
 

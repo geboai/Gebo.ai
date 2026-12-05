@@ -28,7 +28,6 @@ import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.beans.factory.ObjectProvider;
 
 import ai.gebo.acl.AclGrantType;
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.acl.IAclGrantedAccessor;
 import ai.gebo.core.contents.security.services.IGKnowledgebaseVisibilityService;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
@@ -84,7 +83,6 @@ class KnowledgeBaseDocumentIdentitySearchTest {
 		defaultStore = mock(IGExtendedVectorStore.class);
 		IGConfigurableEmbeddingModel defaultModel = model("default", defaultStore);
 		when(models.defaultHandler()).thenReturn(defaultModel);
-		when(security.getPlatformContentAccessPolicy()).thenReturn(ContentAccessPolicy.ACL_BASED);
 		when(security.isContentAclEnforced()).thenReturn(true);
 		when(security.isCurrentUserAdmin()).thenReturn(false);
 		IAclGrantedAccessor accessor = mock(IAclGrantedAccessor.class);

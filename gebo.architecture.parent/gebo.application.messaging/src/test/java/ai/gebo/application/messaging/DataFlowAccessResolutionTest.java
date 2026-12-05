@@ -54,13 +54,12 @@ class DataFlowAccessResolutionTest {
 		access.withAclAliases(List.of(1, 2, 3));
 		GDataFlowReport report = reportWith(access);
 
-		DataFlowAccessResolution.apply(report, "ACL_BASED", alias -> switch (alias) {
+		DataFlowAccessResolution.apply(report, alias -> switch (alias) {
 		case 1 -> new DataEndpointAccess.AclEntry("group:legal", "READ");
 		case 2 -> new DataEndpointAccess.AclEntry("user:anna@example.com", "EXECUTE");
 		default -> null;
 		}, Map.of("hr", "Human resources", "legal", "Legal office", "sales", "Sales"));
 
-		assertEquals("ACL_BASED", report.getContentAccessPolicy());
 		assertEquals(List.of(new DataEndpointAccess.AclEntry("group:legal", "READ"),
 				new DataEndpointAccess.AclEntry("user:anna@example.com", "EXECUTE")), access.getAclEntries(),
 				"the unknown alias 3 is left out");
@@ -74,9 +73,8 @@ class DataFlowAccessResolutionTest {
 		access.withAclAliases(List.of(1));
 		GDataFlowReport report = reportWith(access);
 
-		DataFlowAccessResolution.apply(report, "GROUP_BASED", null, null);
+		DataFlowAccessResolution.apply(report, null, null);
 
-		assertEquals("GROUP_BASED", report.getContentAccessPolicy());
 		assertTrue(access.getAclEntries().isEmpty());
 		assertEquals(List.of(1), access.getAclAliases());
 	}

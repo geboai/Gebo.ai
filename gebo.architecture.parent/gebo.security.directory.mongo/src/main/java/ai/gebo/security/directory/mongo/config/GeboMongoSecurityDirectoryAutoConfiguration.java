@@ -9,6 +9,7 @@
 
 package ai.gebo.security.directory.mongo.config;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -89,10 +90,10 @@ public class GeboMongoSecurityDirectoryAutoConfiguration {
 			IAclAliasesDao aclAliasesDao, IGeboSystemUserService systemUserService,
 			IGSecurityAuditLoggerService securityAuditLoggerService,
 			IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao,
-			IGUserAdminHookServiceRepositoryPattern userAdminHooks) {
+			IGUserAdminHookServiceRepositoryPattern userAdminHooks, ApplicationEventPublisher eventPublisher) {
 		return new GUsersAdminServiceImpl(usersRepo, groupsRepo, userPasswordService, grantedAccessorService,
 				aclAliasesDao, systemUserService, securityAuditLoggerService, oauth2RuntimeConfigurationDao,
-				userAdminHooks);
+				userAdminHooks, eventPublisher);
 	}
 
 	/**

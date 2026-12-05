@@ -1,5 +1,6 @@
 package ai.gebo.architecture.agents.model;
 
+import ai.gebo.acl.IAclInheritingResource;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
@@ -24,7 +25,7 @@ import lombok.Data;
 @Data
 @Document
 public class GAgentConfig extends GBaseObject
-		implements IGObjectWithSecurity, IAclGrantedResource, IJsonClonable<GAgentConfig>, IGCopiedEntity {
+		implements IGObjectWithSecurity, IAclInheritingResource, IJsonClonable<GAgentConfig>, IGCopiedEntity {
 	public static enum AgentType {
 		AGENT, AGENTS_NETWORK
 	}
@@ -50,6 +51,8 @@ public class GAgentConfig extends GBaseObject
 	@GObjectReference(referencedType = GBaseChatModelConfig.class, referencesExtensions = true)
 	private GObjectRef<GBaseChatModelConfig> chatModelReference = null;
 	private List<Integer> aclAliases = null;
+	/** Whether the ACL was taken from the parent and follows it; null or false: its own. */
+	private Boolean aclInherited = null;
 	private Boolean defaultConfiguration = null;
 	/**
 	 * The probability threshold used for sampling, null by default.

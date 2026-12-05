@@ -14,14 +14,14 @@ import { GObjectRefGProjectEndpoint } from './gObjectRefGProjectEndpoint';
 export interface GJobStatusItem { 
     description?: string;
     error?: boolean;
+    code?: string;
+    startDateTime?: Date;
+    endDateTime?: Date;
     workflowId?: string;
     workflowType?: string;
-    jobType?: GJobStatusItem.JobTypeEnum;
-    startDateTime?: Date;
-    code?: string;
     processing?: boolean;
-    endDateTime?: Date;
     finished?: boolean;
+    jobType?: GJobStatusItem.JobTypeEnum;
     projectEndpointReference?: GObjectRefGProjectEndpoint;
 }
 export namespace GJobStatusItem {

@@ -23,6 +23,7 @@ export interface GAgentsNetwork {
     accessibleUsers?: Array<string>;
     accessibleGroups?: Array<string>;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     agentsNetworkServiceFactoryId: string;
     scenarioDescription: string;
     agents: Array<AgentNetworkParticipant>;

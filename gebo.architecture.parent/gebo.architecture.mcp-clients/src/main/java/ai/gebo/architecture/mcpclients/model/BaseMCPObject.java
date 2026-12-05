@@ -1,5 +1,6 @@
 package ai.gebo.architecture.mcpclients.model;
 
+import ai.gebo.acl.IAclInheritingResource;
 import java.util.List;
 
 import ai.gebo.acl.IAclGrantedResource;
@@ -7,7 +8,7 @@ import ai.gebo.model.IGObjectWithSecurity;
 import lombok.Data;
 
 @Data
-public class BaseMCPObject implements IAclGrantedResource, IGObjectWithSecurity {
+public class BaseMCPObject implements IAclInheritingResource, IGObjectWithSecurity {
 	// List of group IDs or names that have access to this project.
 	private List<String> accessibleGroups = null;
 
@@ -18,6 +19,8 @@ public class BaseMCPObject implements IAclGrantedResource, IGObjectWithSecurity 
 	private Boolean accessibleToAll = null;
 
 	private List<Integer> aclAliases = null;
+	/** Whether the ACL was taken from the parent and follows it; null or false: its own. */
+	private Boolean aclInherited = null;
 
 	// Logical identity of the discovered MCP feature (tool/prompt name, resource
 	// name). This is the key used by McpClientManagementService.testAndDiscovery to

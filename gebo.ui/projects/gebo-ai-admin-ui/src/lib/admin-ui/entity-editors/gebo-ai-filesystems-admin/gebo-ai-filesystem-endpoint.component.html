@@ -73,6 +73,9 @@
                       </geboai-editable-listbox-component>
                     </gebo-ai-field>
                   </div>
+                  <div class="col-12">
+                    <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
+                  </div>
                   <div class="col-6"></div>
                   <div class="col-12">
                     <gebo-ai-field id="tree" label="Selected files or folders" [required]="true"

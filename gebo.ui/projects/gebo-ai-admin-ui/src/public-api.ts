@@ -101,7 +101,6 @@ export * from "./lib/admin-ui/entity-editors/gebo-ai-chat-profile-admin/gebo-ai-
 export * from "./lib/admin-ui/entity-editors/gebo-ai-prompt-admin/gebo-ai-prompt-admin.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-users-admin/gebo-ai-user.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-users-admin/gebo-ai-group.component";
-export * from "./lib/admin-ui/entity-editors/controls/access-control-group/access-control-group.component";
 export * from "./lib/admin-ui/entity-editors/controls/prompt-wizard/prompt-wizard.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-uploads-admin/gebo-ai-uploads-endpoint.component";
 export * from "./lib/admin-ui/main-panels/ancestor-panel/ancestor-admin-panel.component";
@@ -170,5 +169,3 @@ export * from "./lib/setup-wizard/a2a-export-wizard.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-users-admin/gebo-ai-change-user-password.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-mcp-server-admin/gebo-ai-mcp-server-admin.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-mcpclient-admin/gebo-ai-mcpclient-endpoint.component";
-
-

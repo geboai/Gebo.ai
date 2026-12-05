@@ -14,7 +14,6 @@ import java.util.List;
 
 import ai.gebo.acl.AclGrantType;
 import ai.gebo.acl.IContentAclResource;
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.acl.IAclGrantedAccessor;
 import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
@@ -65,21 +64,32 @@ public interface IGSecurityService {
 
 	/**
 	 * Whether the contents the current user reads are filtered by the ACL aliases:
-	 * the platform's content access policy is ACL based and the user is neither an
-	 * administrator nor one a product lets bypass the ACL (see
+	 * the user is neither an administrator nor one a product lets bypass the ACL (see
 	 * {@link IGContentAclBypass}). The one rule of every content filter: the
 	 * searches, the deep searches, the browsing and the reading of the knowledge
 	 * bases' documents.
 	 */
 	public default boolean isContentAclEnforced() {
-		return getPlatformContentAccessPolicy() == ContentAccessPolicy.ACL_BASED && !isCurrentUserAdmin()
-				&& !isContentAclBypassed();
+		return !isCurrentUserAdmin() && !isContentAclBypassed();
 	}
 
 	/**
 	 * Whether a product lets the current user read every content regardless of the
 	 * ACL aliases (see {@link IGContentAclBypass}); false when none does.
 	 */
+	/**
+	 * Whether the current user may read a content of the knowledge bases (a
+	 * document, a folder...): an administrator and a user a product lets bypass the
+	 * ACL read every content, anyone else needs a READ entry in its ACL. The
+	 * question of the readers that open one content by its code.
+	 */
+	public default boolean isCanReadContent(IContentAclResource content) {
+		if (content == null) {
+			return false;
+		}
+		return !isContentAclEnforced() || isCanDoAction(content, true, AclGrantType.READ);
+	}
+
 	public default boolean isContentAclBypassed() {
 		return false;
 	}
@@ -127,13 +137,7 @@ public interface IGSecurityService {
 
 	public default <T extends IGObjectWithSecurity & IAclGrantedResource> boolean isCanDo(T object,
 			boolean adminCanDoAll, AclGrantType... grantType) {
-		switch (getPlatformContentAccessPolicy()) {
-		case ACL_BASED: {
-			return isCanDoAction(object, adminCanDoAll, grantType);
-		}
-		default:
-			return isCanAccess(object, adminCanDoAll);
-		}
+		return isCanDoAction(object, adminCanDoAll, grantType);
 	}
 
 	public <T extends IGObjectWithSecurity & IAclGrantedResource> List<T> filterCanDoAction(Collection<T> objects,
@@ -232,7 +236,14 @@ public interface IGSecurityService {
 		setAclAliasesForOwners(List.of(aclGrantedObject), acls);
 	}
 
-	public ContentAccessPolicy getPlatformContentAccessPolicy();
+	/**
+	 * What the code that writes and reads ACLs needs beside these checks: the alias
+	 * numbers of the people a resource is given to, the check for a user who is not
+	 * the current one, who an ACL names (see {@link IGAclSupport}).
+	 */
+	public default IGAclSupport acl() {
+		throw new UnsupportedOperationException("This security service has no ACL support");
+	}
 
 	public boolean checkActualUserPassword(String confirmpassword) throws GeboCryptSecretException;
 }

@@ -107,7 +107,6 @@ public class A2AServerAddressOnlyCallIntegrationTest extends AbstractBaseTestLLm
 		A2AServerConfig server = new A2AServerConfig();
 		server.setExportedRelativeUrl(url);
 		server.setEnabled(true);
-		server.setAccessibleToAll(true);
 		server.setExportedAgents(List.of(exports));
 		return server;
 	}

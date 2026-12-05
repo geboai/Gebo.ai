@@ -40,8 +40,8 @@ class ConditionRespondersAuthorizationImplTest {
 	private final IGSecurityDirectory directory = mock(IGSecurityDirectory.class);
 	@SuppressWarnings("unchecked")
 	private final ObjectProvider<IGSecurityDirectory> provider = mock(ObjectProvider.class);
-	private final ConditionRespondersAuthorizationImpl authorization = new ConditionRespondersAuthorizationImpl(
-			provider);
+	private final SharedConversations shared = new SharedConversations();
+	private final ConditionRespondersAuthorizationImpl authorization = shared.responders(provider);
 	private GUserChatSession session;
 
 	@BeforeEach
@@ -68,18 +68,25 @@ class ConditionRespondersAuthorizationImplTest {
 		assertEquals(ConditionRespondersAuthorizationImpl.NO_ACCESS,
 				authorization.refusal(null, session, ConditionResponder.person("bverdi", false)));
 
+		// the legacy lists are not read any more: only the ACL of the conversation shares it
 		session.setAccessibleUsers(List.of("bverdi"));
-		assertNull(authorization.refusal(null, session, ConditionResponder.person("bverdi", false)), "shared with them");
+		session.setAccessibleToAll(true);
+		assertEquals(ConditionRespondersAuthorizationImpl.NO_ACCESS,
+				authorization.refusal(null, session, ConditionResponder.person("bverdi", false)));
 
-		session.setAccessibleGroups(List.of("finance"));
-		assertNull(authorization.refusal(null, session, ConditionResponder.person("cneri", false)),
-				"shared with a group of theirs");
+		shared.users.add("bverdi");
+		assertNull(authorization.refusal(null, session, ConditionResponder.person("bverdi", false)), "shared with them");
 		assertEquals(ConditionRespondersAuthorizationImpl.NO_ACCESS,
 				authorization.refusal(null, session, ConditionResponder.person("dbianchi", false)));
+	}
 
-		session.setAccessibleToAll(true);
-		assertNull(authorization.refusal(null, session, ConditionResponder.person("dbianchi", false)),
-				"shared with everyone");
+	@Test
+	void withoutAclSupportTheSharingIsNotTakenIntoAccount() {
+		final ConditionRespondersAuthorizationImpl alone = new ConditionRespondersAuthorizationImpl(provider);
+
+		assertNull(alone.refusal(null, session, ConditionResponder.person(OWNER, false)));
+		assertEquals(ConditionRespondersAuthorizationImpl.NO_ACCESS,
+				alone.refusal(null, session, ConditionResponder.person("bverdi", false)));
 	}
 
 	@Test
@@ -119,7 +126,7 @@ class ConditionRespondersAuthorizationImplTest {
 
 	@Test
 	void withATargetAccessToTheConversationIsNotEnough() {
-		session.setAccessibleToAll(true);
+		shared.users.add("dbianchi");
 		final ConditionTarget target = ConditionTarget.of(List.of("bverdi"), null, null);
 
 		assertFalse(authorization.mayAnswer(target, session, ConditionResponder.person("dbianchi", false)));

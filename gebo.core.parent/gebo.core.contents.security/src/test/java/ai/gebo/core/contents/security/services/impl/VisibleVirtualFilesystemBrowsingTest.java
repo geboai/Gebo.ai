@@ -31,7 +31,6 @@ import org.springframework.data.mongodb.core.MongoOperations;
 import org.springframework.data.mongodb.core.query.Query;
 
 import ai.gebo.acl.AclGrantType;
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.acl.IAclGrantedAccessor;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.core.contents.security.services.VirtualFilesystemQuery;
@@ -64,8 +63,7 @@ class VisibleVirtualFilesystemBrowsingTest {
 
 	private void aclBasedUser(List<Integer> aliases) {
 		when(security.isCurrentUserAdmin()).thenReturn(false);
-		when(security.getPlatformContentAccessPolicy()).thenReturn(ContentAccessPolicy.ACL_BASED);
-		// the one gate: ACL based policy, not an administrator, no product bypass
+		// the one gate: not an administrator, no product bypass
 		when(security.isContentAclEnforced()).thenReturn(true);
 		IAclGrantedAccessor accessor = mock(IAclGrantedAccessor.class);
 		when(accessor.getAllOwnedAclAliases()).thenReturn(aliases);

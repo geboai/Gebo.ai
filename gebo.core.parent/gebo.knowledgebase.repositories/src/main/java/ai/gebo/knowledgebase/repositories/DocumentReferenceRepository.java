@@ -173,4 +173,28 @@ public interface DocumentReferenceRepository extends IGAbstractVirtualFilesystem
 	}
 
 	
+
+	/**
+	 * As {@link #findDocumentReferenceViewByCodeIn(List)}, only the documents whose
+	 * ACL holds one of the given alias numbers.
+	 */
+	public List<DocumentReferenceView> findDocumentReferenceViewByCodeInAndAclAliasesIn(List<String> id,
+			List<Integer> aclAliases);
+
+	/**
+	 * As
+	 * {@link #findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContains(List, String, Pageable)},
+	 * only the documents whose ACL holds one of the given alias numbers.
+	 */
+	public Page<DocumentReferenceView> findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesIn(
+			List<String> rootKnowledgeBaseCodes, String name, List<Integer> aclAliases, Pageable pageable);
+
+	/**
+	 * As
+	 * {@link #findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContains(List, String)},
+	 * only the documents whose ACL holds one of the given alias numbers.
+	 */
+	public List<DocumentReferenceView> findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesIn(
+			List<String> rootKnowledgeBaseCodes, String name, List<Integer> aclAliases);
+
 }

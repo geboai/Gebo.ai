@@ -54,6 +54,11 @@ public class GBaseChatModelConfig<ModelChoice extends GBaseChatModelChoice> exte
 	 * A boolean flag indicating if access is granted to all users.
 	 */
 	protected Boolean accessibleToAll = null;
+	/**
+	 * The ACL: the alias numbers of the principals and grants it names. The access
+	 * lists above are no longer read by any decision.
+	 */
+	protected List<Integer> aclAliases = null;
 
 	/**
 	 * The temperature setting of the model, which affects randomness in responses.

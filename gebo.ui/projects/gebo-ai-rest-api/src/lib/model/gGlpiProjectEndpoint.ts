@@ -32,6 +32,7 @@ export interface GGlpiProjectEndpoint {
     synchroStrategy?: GGlpiProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: GGlpiProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
     paths?: Array<VFilesystemReference>;
     glpiSystemCode?: string;

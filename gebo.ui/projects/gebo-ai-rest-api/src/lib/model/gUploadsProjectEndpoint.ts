@@ -31,6 +31,7 @@ export interface GUploadsProjectEndpoint {
     synchroStrategy?: GUploadsProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: GUploadsProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
     uploadHandshakeCode?: string;
 }

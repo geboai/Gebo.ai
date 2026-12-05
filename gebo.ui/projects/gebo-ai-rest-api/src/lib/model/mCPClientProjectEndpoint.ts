@@ -32,6 +32,7 @@ export interface MCPClientProjectEndpoint {
     synchroStrategy?: MCPClientProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: MCPClientProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
     paths?: Array<VFilesystemReference>;
     mcpClientConfigCode?: string;

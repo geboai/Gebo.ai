@@ -54,6 +54,9 @@
                 </geboai-editable-listbox-component>
               </gebo-ai-field>
             </div>
+            <div class="col-12">
+              <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
+            </div>
             <div class="col-6">
               <gebo-ai-field id="glpiSystemCode" label="GLPI system" help="Already configured GLPI system reference." [required]="true" placeholder="Select a GLPI system">
                 <geboai-editable-listbox-component formControlName="glpiSystemCode" [required]="true" [optionsObservable]="glpiSystemsObservable" [readonly]="mode==='EDIT'" [createNewRecordRequest]="newGlpiSystemRequest" gebo-ai-field-element>

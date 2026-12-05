@@ -89,6 +89,9 @@
                         </geboai-editable-listbox-component>
                       </gebo-ai-field>
                     </div>
+                    <div class="col-12">
+                      <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
+                    </div>
                     <div class="col-6">
                       <gebo-ai-field id="confluenceSystemCode" label="Confluence system" help="Already configured confluence system reference." [required]="true" placeholder="Select a confluence server">
                         <geboai-editable-listbox-component

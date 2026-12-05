@@ -54,6 +54,9 @@
                 </geboai-editable-listbox-component>
               </gebo-ai-field>
             </div>
+            <div class="col-12">
+              <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
+            </div>
             <div class="col-6">
               <gebo-ai-field id="openProjectSystemCode" label="OpenProject system" help="Already configured OpenProject system reference." [required]="true" placeholder="Select an OpenProject server">
                 <geboai-editable-listbox-component formControlName="openProjectSystemCode" [required]="true" [data]="openProjectSystemsData" [readonly]="mode==='EDIT'" [createNewRecordRequest]="newOpenProjectSystemRequest" gebo-ai-field-element>

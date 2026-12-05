@@ -9,6 +9,8 @@
 
 package ai.gebo.architecture.persistence.impl;
 
+import ai.gebo.acl.IGAclLifecycle;
+import ai.gebo.acl.IAclGrantedResource;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -70,6 +72,55 @@ public class GPersistentObjectManagerImpl implements IGPersistentObjectManager {
 	/** Finds the entities whose list elements hold a reference, which no example can match. */
 	@Autowired(required = false)
 	private MongoOperations mongoOperations;
+	/**
+	 * The creation, change and copy-down rules of the ACLs, applied around every
+	 * insert and update of a resource that has one. Optional: without the security
+	 * module a resource is stored with the ACL it is given.
+	 */
+	@Autowired(required = false)
+	private IGAclLifecycle aclLifecycle;
+
+	private void aclBeforeInsert(Object element) {
+		if (aclLifecycle != null && element instanceof IAclGrantedResource resource) {
+			aclLifecycle.beforeInsert(resource);
+		}
+	}
+
+	private void aclBeforeUpdate(Object element, Object stored) {
+		if (aclLifecycle != null && element instanceof IAclGrantedResource resource) {
+			aclLifecycle.beforeUpdate(resource, stored instanceof IAclGrantedResource was ? was : null);
+		}
+	}
+
+	/**
+	 * @param previousAliases the ACL the element had in the store, null when it had
+	 *                        none or is new
+	 * @param known           whether the previous state was read at all
+	 */
+	private void aclAfterStore(Object element, List<Integer> previousAliases, boolean known) {
+		if (aclLifecycle != null && element instanceof IAclGrantedResource resource) {
+			aclLifecycle.afterStore(resource, known ? new PreviousAcl(previousAliases) : null);
+		}
+	}
+
+	/** The ACL a resource had before it was stored again. */
+	private static final class PreviousAcl implements IAclGrantedResource {
+		private final List<Integer> aliases;
+
+		PreviousAcl(List<Integer> aliases) {
+			this.aliases = aliases != null ? new ArrayList<>(aliases) : null;
+		}
+
+		@Override
+		public List<Integer> getAclAliases() {
+			return aliases;
+		}
+
+		@Override
+		public void setAclAliases(List<Integer> acl) {
+			throw new UnsupportedOperationException();
+		}
+	}
 
 	/**
 	 * Represents an item in a dependency tree, containing the type and lists of
@@ -412,7 +463,12 @@ public class GPersistentObjectManagerImpl implements IGPersistentObjectManager {
 		}
 		element.setDateModified(new Date());
 		element.setUserModified(getActualUID());
-		return handler.save(element);
+		final List<Integer> previousAliases = stored.isPresent()
+				&& stored.get() instanceof IAclGrantedResource was ? was.getAclAliases() : null;
+		aclBeforeUpdate(element, stored.orElse(null));
+		final T saved = handler.save(element);
+		aclAfterStore(saved, previousAliases, stored.isPresent());
+		return saved;
 	}
 
 	/**
@@ -639,6 +695,7 @@ public class GPersistentObjectManagerImpl implements IGPersistentObjectManager {
 					+ " with code=>" + element.getCode());
 		element.setDateCreated(new Date());
 		element.setUserCreated(getActualUID());
+		aclBeforeInsert(element);
 		return handler.insert(element);
 	}
 
@@ -907,6 +964,7 @@ public class GPersistentObjectManagerImpl implements IGPersistentObjectManager {
 
 			data.setCode(code);
 		}
+		aclBeforeInsert(data);
 		return (SpecificType) handler.insert(data);
 	}
 
@@ -926,7 +984,13 @@ public class GPersistentObjectManagerImpl implements IGPersistentObjectManager {
 		IGBaseMongoDBRepository handler = repoPattern.findByManagedType(type);
 		if (handler == null)
 			throw new GeboPersistenceException("Cannot find a repository for entity:" + type.getName());
-		return (SpecificType) handler.save(data);
+		final Optional<?> stored = data.getCode() != null ? handler.findById(data.getCode()) : Optional.empty();
+		final List<Integer> previousAliases = stored.isPresent()
+				&& stored.get() instanceof IAclGrantedResource was ? was.getAclAliases() : null;
+		aclBeforeUpdate(data, stored.orElse(null));
+		final SpecificType saved = (SpecificType) handler.save(data);
+		aclAfterStore(saved, previousAliases, stored.isPresent());
+		return saved;
 	}
 
 	/**

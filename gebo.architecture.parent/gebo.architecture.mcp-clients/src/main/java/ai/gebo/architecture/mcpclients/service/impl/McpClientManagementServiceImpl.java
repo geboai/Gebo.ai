@@ -344,10 +344,9 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 	 * feature, as required by the discovery contract.
 	 */
 	private void applySecurity(BaseMCPObject target, MCPClientConfig config) {
-		target.setAccessibleGroups(config.getAccessibleGroups());
-		target.setAccessibleUsers(config.getAccessibleUsers());
-		target.setAccessibleToAll(config.getAccessibleToAll());
-		target.setAclAliases(config.getAclAliases());
+		// its ACL is the client's, and follows it until an administrator gives it its own
+		target.setAclAliases(config.getAclAliases() != null ? new ArrayList<>(config.getAclAliases()) : null);
+		target.setAclInherited(Boolean.TRUE);
 	}
 
 	private List<McpSchema.Tool> listToolsSafe(McpSyncClient client, List<GUserMessage> messages) {

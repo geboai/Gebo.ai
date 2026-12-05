@@ -61,6 +61,11 @@ public class GChatProfileConfiguration extends GBaseObject implements IGObjectWi
 	 * Determines if the chat profile is accessible to all.
 	 */
 	private Boolean accessibleToAll = null;
+	/**
+	 * The ACL: the alias numbers of the principals and grants it names. The access
+	 * lists above are no longer read by any decision.
+	 */
+	private List<Integer> aclAliases = null;
 
 	/**
 	 * Determines if the user can choose knowledge bases.

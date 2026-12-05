@@ -34,6 +34,11 @@ public class GChatRule implements IGObjectWithSecurity {
 	private Boolean accessibleToAll = null;
 	private List<String> accessibleUsers = null;
 	private List<String> accessibleGroups = null;
+	/**
+	 * The ACL: the alias numbers of the principals and grants it names. The access
+	 * lists above are no longer read by any decision.
+	 */
+	private List<Integer> aclAliases = null;
 	// Optional restrictions: when set, the rule applies only to chats of that profile / pipeline.
 	private String chatProfileCode = null;
 	private String pipelineCode = null;

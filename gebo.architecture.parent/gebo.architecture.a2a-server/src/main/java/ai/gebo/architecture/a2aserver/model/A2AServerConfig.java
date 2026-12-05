@@ -1,5 +1,6 @@
 package ai.gebo.architecture.a2aserver.model;
 
+import ai.gebo.acl.IAclInheritingResource;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.util.List;
@@ -29,7 +30,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Document
-public class A2AServerConfig extends GBaseObject implements IGObjectWithSecurity, IAclGrantedResource {
+public class A2AServerConfig extends GBaseObject implements IGObjectWithSecurity, IAclInheritingResource {
 
 	/**
 	 * Unique relative URL segment the endpoint is served under (e.g. {@code sales});
@@ -56,4 +57,6 @@ public class A2AServerConfig extends GBaseObject implements IGObjectWithSecurity
 	private List<String> accessibleUsers = null;
 	private Boolean accessibleToAll = null;
 	private List<Integer> aclAliases = null;
+	/** Whether the ACL was taken from the parent and follows it; null or false: its own. */
+	private Boolean aclInherited = null;
 }

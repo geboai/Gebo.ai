@@ -9,6 +9,7 @@
 
 package ai.gebo.knlowledgebase.model.projects;
 
+import ai.gebo.acl.IAclInheritingResource;
 import java.util.List;
 
 import ai.gebo.acl.GAclEntry;
@@ -26,7 +27,7 @@ import lombok.Data;
  * within the knowledge base system. AI generated comments
  */
 @Data
-public class GProjectEndpoint extends GBaseObject implements IContentAclResource {
+public class GProjectEndpoint extends GBaseObject implements IContentAclResource, IAclInheritingResource {
 
 	/**
 	 * FilesSynchronizationStrategy defines strategies for synchronizing files.
@@ -54,6 +55,8 @@ public class GProjectEndpoint extends GBaseObject implements IContentAclResource
 	private ObjectSpaceType objectSpaceType = null; // The type of object space
 
 	private List<Integer> aclAliases = null;
+	/** Whether the ACL was taken from the parent and follows it; null or false: its own. */
+	private Boolean aclInherited = null;
 
 	// Whether this data source is known to hold personal data (GDPR). Set by the
 	// data controller per source; the compliance data-flow register treats a flow

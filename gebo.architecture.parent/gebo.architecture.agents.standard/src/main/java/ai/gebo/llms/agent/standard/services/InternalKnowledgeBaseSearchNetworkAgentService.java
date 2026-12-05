@@ -7,7 +7,6 @@ import java.util.Map;
 import org.springframework.ai.document.Document;
 
 import ai.gebo.acl.AclGrantType;
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.architecture.agents.model.AgentCapabilities;
 import ai.gebo.architecture.agents.model.AgentCapabilityResource;
 import ai.gebo.architecture.agents.model.AgentPrivateSessionContext;

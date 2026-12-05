@@ -75,7 +75,7 @@
                 <p-tabpanel [value]="1">
                   <ng-container>
                     <div class="standardTabDialogueHeight">
-                      <gebo-ai-access-control [formGroup]="formGroup"></gebo-ai-access-control>
+                      <gebo-ai-acl-settings-component [formGroup]="formGroup" [defaultGrants]="['READ','EXECUTE']" [isNew]="mode==='NEW'"></gebo-ai-acl-settings-component>
                     </div>
                   </ng-container>
                 </p-tabpanel>

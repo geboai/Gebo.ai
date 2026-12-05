@@ -28,6 +28,7 @@ export interface GOpenAIChatModelConfig {
     accessibleGroups?: Array<string>;
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
+    aclAliases?: Array<number>;
     temperature?: number;
     forUses?: Array<GOpenAIChatModelConfig.ForUsesEnum>;
     features?: Array<GOpenAIChatModelConfig.FeaturesEnum>;

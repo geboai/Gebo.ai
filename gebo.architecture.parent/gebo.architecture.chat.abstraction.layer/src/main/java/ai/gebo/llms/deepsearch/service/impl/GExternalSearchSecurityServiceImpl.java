@@ -1,5 +1,6 @@
 package ai.gebo.llms.deepsearch.service.impl;
 
+import ai.gebo.acl.IAclGrantedResource;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -70,7 +71,7 @@ public class GExternalSearchSecurityServiceImpl implements IGExternalSearchSecur
 
 	/**
 	 * The rule deciding whether a user who is not an admin may search an external
-	 * source: the users/groups of {@link #governing()}, or, when it is null, the
+	 * source: the ACL of {@link #governing()}, or, when it is null, the
 	 * default {@link #openByDefault()}.
 	 */
 	public static record AccessRule(IGObjectWithSecurity governing, boolean openByDefault, AccessOrigin origin) {
@@ -98,14 +99,12 @@ public class GExternalSearchSecurityServiceImpl implements IGExternalSearchSecur
 			final DeepSearchDataSourceAccess gridCell = accesses.stream()
 					.filter(x -> x.getDataSourceId() != null && x.getDataSourceId().equals(dataSourceId)).findFirst()
 					.orElse(null);
-			if (gridCell != null && accessConfigured(gridCell.getAccessibleToAll(), gridCell.getAccessibleUsers(),
-					gridCell.getAccessibleGroups())) {
+			if (gridCell != null && accessConfigured(gridCell)) {
 				return new AccessRule(gridCell, openByDefault, AccessOrigin.PER_DATA_SOURCE);
 			}
 			return new AccessRule(null, openByDefault, AccessOrigin.PER_DATA_SOURCE_NOT_SET);
 		}
-		if (accessConfigured(deepSearchConfig.getAccessibleToAll(), deepSearchConfig.getAccessibleUsers(),
-				deepSearchConfig.getAccessibleGroups())) {
+		if (accessConfigured(deepSearchConfig)) {
 			return new AccessRule(deepSearchConfig, openByDefault, AccessOrigin.EVERY_SOURCE);
 		}
 		return new AccessRule(null, openByDefault, AccessOrigin.NOT_SET);
@@ -162,10 +161,9 @@ public class GExternalSearchSecurityServiceImpl implements IGExternalSearchSecur
 				|| deepSearchConfig.getExternalSourceSearchEnabledByDefault();
 	}
 
-	/** Whether someone is given access: everyone, or some users or groups. */
-	static boolean accessConfigured(Boolean accessibleToAll, List<String> users, List<String> groups) {
-		return Boolean.TRUE.equals(accessibleToAll) || (users != null && !users.isEmpty())
-				|| (groups != null && !groups.isEmpty());
+	/** Whether someone is given access: the ACL names somebody. */
+	static boolean accessConfigured(IAclGrantedResource access) {
+		return access != null && access.getAclAliases() != null && !access.getAclAliases().isEmpty();
 	}
 
 }

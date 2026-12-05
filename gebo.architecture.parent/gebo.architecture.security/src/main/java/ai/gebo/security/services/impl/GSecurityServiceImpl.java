@@ -9,6 +9,7 @@
 
 package ai.gebo.security.services.impl;
 
+import ai.gebo.security.services.IGAclSupport;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -19,11 +20,13 @@ import org.springframework.stereotype.Service;
 
 import ai.gebo.acl.AclAccessCheck;
 import ai.gebo.acl.AclGrantType;
-import ai.gebo.acl.ContentAccessPolicy;
 import ai.gebo.acl.IAclAliasesDao;
 import ai.gebo.acl.IAclGrantedAccess;
 import ai.gebo.acl.IAclGrantedAccessor;
 import ai.gebo.acl.IAclGrantedResource;
+import ai.gebo.acl.IAclInheritingResource;
+import ai.gebo.acl.IGAclCodec;
+import ai.gebo.acl.GAclEntry;
 import ai.gebo.acl.IContentAclResource;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -65,6 +68,14 @@ public class GSecurityServiceImpl implements IGSecurityService {
 	final IGSecurityDirectory directory;
 	final IAclGrantedAccessorService aclGrantedAccessorService;
 	final IAclAliasesDao aclAliasesDao;
+	/** The one translation between an ACL in clear and its alias numbers. */
+	final IGAclCodec aclCodec;
+	final IGAclSupport aclSupport;
+
+	@Override
+	public IGAclSupport acl() {
+		return aclSupport;
+	}
 	final GeboSecurityConfig securityConfig;
 	final IGeboCryptingService cryptService;
 	final IGPersistentObjectManager persistenceManager;
@@ -194,28 +205,18 @@ public class GSecurityServiceImpl implements IGSecurityService {
 		UserInfos user = getCurrentUser();
 		if (user.getDisabled() != null && user.getDisabled())
 			throw new RuntimeException("Current user is disabled");
-		boolean accessibleFromAll = object.getAccessibleToAll() != null && object.getAccessibleToAll();
-		if (accessibleFromAll)
-			return true;
-		List<String> roles = user.getRoles();
-		boolean isAdmin = roles != null && roles.contains("ADMIN");
-		if (isAdmin && adminCanDoAll)
-			return true;
-		if (object.getAccessibleUsers() != null && object.getAccessibleUsers().contains(user.getUsername()))
-			return true;
-		List<UsersGroup> groups = directory.findGroupsOfUser(user.getUsername());
-		if (object.getAccessibleGroups() != null) {
-			for (UsersGroup usersGroup : groups) {
-				if (object.getAccessibleGroups().contains(usersGroup.getCode()))
-					return true;
-			}
+		// reading is the READ grant of the object's ACL; the access lists decide nothing
+		final boolean can = isCanDoAction(object, adminCanDoAll, AclGrantType.READ);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Access of user:" + user.getUsername() + " to " + object.getClass().getSimpleName() + ": "
+					+ can);
 		}
-		return false;
+		return can;
 	}
 
 	/**
-	 * Filters a collection of objects, returning only those accessible by the
-	 * current user.
+	 * Filters a collection of objects, returning only those the current user can
+	 * read by their ACL.
 	 *
 	 * @param objects       The collection of objects to filter.
 	 * @param adminCanDoAll Whether admins can access all objects.
@@ -225,13 +226,10 @@ public class GSecurityServiceImpl implements IGSecurityService {
 	 */
 	@Override
 	public <T extends IGObjectWithSecurity> List<T> filterAccessible(Collection<T> objects, boolean adminCanDoAll) {
-
-		List<T> outObjects = new ArrayList<T>();
-		for (T t : objects) {
-			if (isCanAccess(t, adminCanDoAll))
-				outObjects.add(t);
-		}
-		return outObjects;
+		UserInfos user = getCurrentUser();
+		if (user.getDisabled() != null && user.getDisabled())
+			throw new RuntimeException("Current user is disabled");
+		return filterAclCanDoAction(objects, adminCanDoAll, AclGrantType.READ);
 	}
 
 	/**
@@ -320,137 +318,53 @@ public class GSecurityServiceImpl implements IGSecurityService {
 	@Override
 	public boolean isCanDoAction(IAclGrantedResource resource, boolean adminCanDoAll, AclGrantType... grantType)
 			throws SecurityException {
-		switch (getPlatformContentAccessPolicy()) {
-		case GROUP_BASED: {
+		if (readsAsAdministrator(adminCanDoAll, resource, grantType))
 			return true;
-		}
-		case ACL_BASED: {
-			if (readsAsAdministrator(adminCanDoAll, resource, grantType))
-				return true;
-			if (grantType == null || grantType.length == 0l)
-				return false;
-			for (AclGrantType grant : grantType) {
-				boolean ok = AclAccessCheck.hasAccess(aclAliasesDao, getCurrentAclGrantedAccessor(), resource, grant,
-						!securityConfig.isUseAcl());
-				if (ok)
-					return true;
-			}
+		if (resource == null || grantType == null || grantType.length == 0l)
 			return false;
+		final IAclGrantedAccessor accessor = getCurrentAclGrantedAccessor();
+		for (AclGrantType grant : grantType) {
+			// an empty ACL grants nothing: the resource is for administrators only
+			if (AclAccessCheck.hasAccess(aclAliasesDao, accessor, resource, grant, false))
+				return true;
 		}
-		default: {
-			return true;
-		}
-		}
-
-	}
-
-	@Override
-	public ContentAccessPolicy getPlatformContentAccessPolicy() {
-		return securityConfig.isUseAcl() ? ContentAccessPolicy.ACL_BASED : ContentAccessPolicy.GROUP_BASED;
+		return false;
 	}
 
 	@Override
 	public <T extends IGObjectWithSecurity & IAclGrantedResource> List<T> filterCanDoAction(Collection<T> objects,
 			boolean adminCanDoAll, AclGrantType... grantType) {
-		if (adminCanDoAll && isCurrentUserAdmin())
-			return new ArrayList<T>(objects);
-		switch (getPlatformContentAccessPolicy()) {
-		case ACL_BASED: {
-			// a content ACL bypass opens the contents of the knowledge bases to a read, never
-			// a configuration (see IGSecurityService.readsAsAdministrator)
-			final boolean contentBypass = IGSecurityService.readOnly(grantType) && isContentAclBypassed();
-			final List<IAclGrantedAccess> accesses = new ArrayList<>();
-			IAclGrantedAccessor firstGrantsAcc = null;
-			for (AclGrantType grant : grantType) {
-				IAclGrantedAccessor grantsAcc = getCurrentAclGrantedAccessor(grant);
-				if (firstGrantsAcc == null)
-					firstGrantsAcc = grantsAcc;
-				accesses.addAll(grantsAcc.getAccesses());
-			}
-			final IAclGrantedAccessor sampledGrantsAcc = firstGrantsAcc;
-			IAclGrantedAccessor jointedAccessor = new IAclGrantedAccessor() {
-				@Override
-				public String getMainAclUniqueId() {
-
-					return sampledGrantsAcc != null ? sampledGrantsAcc.getMainAclUniqueId() : "UNKNOWN";
-				}
-
-				@Override
-				public List<IAclGrantedAccess> getAccesses() {
-
-					return accesses;
-				}
-			};
-			List<T> out = objects.stream().filter(object -> {
-				if (contentBypass && object instanceof IContentAclResource) {
-					return true;
-				}
-				for (AclGrantType grant : grantType) {
-					if (AclAccessCheck.hasAccess(aclAliasesDao, jointedAccessor, object, grant, false))
-						return true;
-					else if (grant == AclGrantType.READ && isCanAccess(object, adminCanDoAll)) {
-						return true;
-					}
-				}
-				return false;
-			}).toList();
-			return out;
-		}
-
-		default:
-			return filterAccessible(objects, adminCanDoAll);
-		}
-
+		return filterAclCanDoAction(objects, adminCanDoAll, grantType);
 	}
 
 	@Override
 	public <T extends IAclGrantedResource> List<T> filterAclCanDoAction(Collection<T> objects, boolean adminCanDoAll,
 			AclGrantType... grantType) {
+		if (objects == null)
+			return new ArrayList<T>();
 		if (adminCanDoAll && isCurrentUserAdmin())
 			return new ArrayList<T>(objects);
-		switch (getPlatformContentAccessPolicy()) {
-		case ACL_BASED: {
-			// a content ACL bypass opens the contents of the knowledge bases to a read, never
-			// a configuration (see IGSecurityService.readsAsAdministrator)
-			final boolean contentBypass = IGSecurityService.readOnly(grantType) && isContentAclBypassed();
-			final List<IAclGrantedAccess> accesses = new ArrayList<>();
-			IAclGrantedAccessor firstGrantsAcc = null;
-			for (AclGrantType grant : grantType) {
-				IAclGrantedAccessor grantsAcc = getCurrentAclGrantedAccessor(grant);
-				if (firstGrantsAcc == null)
-					firstGrantsAcc = grantsAcc;
-				accesses.addAll(grantsAcc.getAccesses());
+		if (grantType == null || grantType.length == 0)
+			return new ArrayList<T>();
+		// a content ACL bypass opens the contents of the knowledge bases to a read, never
+		// a configuration (see IGSecurityService.readsAsAdministrator)
+		final boolean contentBypass = IGSecurityService.readOnly(grantType) && isContentAclBypassed();
+		// built once for the whole collection: the user, its groups and everyone
+		final IAclGrantedAccessor accessor = getCurrentAclGrantedAccessor();
+		List<T> out = objects.stream().filter(object -> {
+			if (contentBypass && object instanceof IContentAclResource) {
+				return true;
 			}
-			final IAclGrantedAccessor sampledGrantsAcc = firstGrantsAcc;
-			IAclGrantedAccessor jointedAccessor = new IAclGrantedAccessor() {
-				@Override
-				public String getMainAclUniqueId() {
-					return sampledGrantsAcc != null ? sampledGrantsAcc.getMainAclUniqueId() : "UNKNOWN";
-				}
-
-				@Override
-				public List<IAclGrantedAccess> getAccesses() {
-
-					return accesses;
-				}
-			};
-			List<T> out = objects.stream().filter(object -> {
-				if (contentBypass && object instanceof IContentAclResource) {
+			for (AclGrantType grant : grantType) {
+				if (AclAccessCheck.hasAccess(aclAliasesDao, accessor, object, grant, false))
 					return true;
-				}
-				for (AclGrantType grant : grantType) {
-					if (AclAccessCheck.hasAccess(aclAliasesDao, jointedAccessor, object, grant, false))
-						return true;
-				}
-				return false;
-			}).toList();
-			return out;
+			}
+			return false;
+		}).toList();
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("ACL filter: " + out.size() + " of " + objects.size() + " resources granted");
 		}
-		case GROUP_BASED:
-		default: {
-			return new ArrayList<>(objects);
-		}
-		}
+		return new ArrayList<T>(out);
 	}
 
 	@Override
@@ -465,29 +379,29 @@ public class GSecurityServiceImpl implements IGSecurityService {
 	@Override
 	public <T extends GBaseObject & IAclGrantedResource> void setAclAliases(List<T> aclGrantedObject,
 			List<AclInfo> acls) throws GeboPersistenceException {
-
-		List<Integer> acl = new ArrayList<>();
-		for (AclInfo aclInfo : acls) {
-			if (aclInfo.getGrants() != null) {
-				for (AclGrantType grant : aclInfo.getGrants()) {
-					List<Integer> aclId = aclAliasesDao
-							.findAliasesByAclGrantedUniqueIdAndAclGrantType(aclInfo.getUniqueId(), grant);
-					if (aclId == null || aclId.isEmpty()) {
-						LOGGER.error("Acl: " + aclInfo.getUniqueId() + " " + grant + " is not existing!!");
-					} else
-						acl.addAll(aclId);
+		final List<GAclEntry> entries = new ArrayList<>();
+		if (acls != null) {
+			for (AclInfo aclInfo : acls) {
+				if (aclInfo.getGrants() != null) {
+					for (AclGrantType grant : aclInfo.getGrants()) {
+						entries.add(new GAclEntry(aclInfo.getUniqueId(), grant));
+					}
 				}
 			}
 		}
-		if (!acl.isEmpty()) {
-			for (T toBeGranted : aclGrantedObject) {
-				toBeGranted.setAclAliases(acl);
-				this.persistenceManager.update(toBeGranted);				
-			}
-		} else {
-			LOGGER.error("Cannot set an empty acl");
+		// an unknown principal is refused by the codec; an empty list clears the ACL
+		final List<Integer> acl = aclCodec.toAliases(entries);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Setting an ACL of " + acl.size() + " aliases on " + aclGrantedObject.size() + " objects");
 		}
-
+		for (T toBeGranted : aclGrantedObject) {
+			toBeGranted.setAclAliases(new ArrayList<>(acl));
+			if (toBeGranted instanceof IAclInheritingResource inheriting) {
+				// an ACL set by hand is the object's own, unless it was cleared
+				inheriting.setAclInherited(acl.isEmpty() ? null : Boolean.FALSE);
+			}
+			this.persistenceManager.update(toBeGranted);
+		}
 	}
 
 	@Override

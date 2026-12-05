@@ -9,6 +9,7 @@
 
 package ai.gebo.llms.chat.abstraction.layer.session.model;
 
+import ai.gebo.acl.IAclInheritingResource;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.CompoundIndexes;
 import java.util.ArrayList;
@@ -44,7 +45,7 @@ import lombok.Data;
 		@CompoundIndex(name = "transientRun_dateCreated", def = "{'transientRun': 1, 'dateCreated': 1}") })
 @Document
 @Data
-public class GUserChatSession extends GBaseObject implements IGObjectWithSecurity, IAclGrantedResource {
+public class GUserChatSession extends GBaseObject implements IGObjectWithSecurity, IAclInheritingResource {
 
 	private static final String EMPTY_TEXT = "<<empty text>>";
 	private Date chatCreationDateTime = null; // Timestamp for chat creation
@@ -85,6 +86,8 @@ public class GUserChatSession extends GBaseObject implements IGObjectWithSecurit
 
 	/** The access control lists this conversation is granted through. */
 	private List<Integer> aclAliases = null;
+	/** Whether the ACL was taken from the parent and follows it; null or false: its own. */
+	private Boolean aclInherited = null;
 	// indexed with username and transientRun (on the class)
 	private String contextCode = null; // Code of the external context this chat belongs to
 	/**

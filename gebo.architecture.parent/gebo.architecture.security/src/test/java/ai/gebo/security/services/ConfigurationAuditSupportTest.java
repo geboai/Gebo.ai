@@ -55,6 +55,7 @@ class ConfigurationAuditSupportTest {
 		private final Boolean toAll;
 		private final List<String> users;
 		private final List<String> groups;
+		private List<Integer> aclAliases = null;
 
 		SecuredConfig(String code, Boolean toAll, List<String> users, List<String> groups) {
 			setCode(code);
@@ -81,6 +82,16 @@ class ConfigurationAuditSupportTest {
 		@Override
 		public List<String> getAccessibleGroups() {
 			return groups;
+		}
+
+		@Override
+		public List<Integer> getAclAliases() {
+			return aclAliases;
+		}
+
+		@Override
+		public void setAclAliases(List<Integer> acl) {
+			this.aclAliases = acl;
 		}
 	}
 
@@ -190,14 +201,24 @@ class ConfigurationAuditSupportTest {
 		SecurityEvent event = auditLogger.newSecurityEvent();
 		SecuredConfig config = new SecuredConfig("kb-hr", false, List.of("alice@example.com", "bob@example.com"),
 				List.of("HR", "MANAGEMENT"));
-		ConfigurationAuditSupport.audited(auditLogger, event, SecurityAuditTaxonomy.EventType.KNOWLEDGE_CONFIGURATION,
-				SecurityAuditTaxonomy.Action.KNOWLEDGE_BASE_UPDATE, SecurityAuditTaxonomy.ResourceType.KNOWLEDGE_BASE,
-				config.getCode(), config, () -> config);
+		// what decides is the ACL: four alias numbers, standing for two users and two groups
+		config.setAclAliases(List.of(11, 12, 21, 22));
+		ConfigurationAuditSupport.setAclDescriber(aliases -> new IGAclSupport.AclDescription(false,
+				List.of("alice@example.com", "bob@example.com"), List.of("HR", "MANAGEMENT"), false));
+		try {
+			ConfigurationAuditSupport.audited(auditLogger, event,
+					SecurityAuditTaxonomy.EventType.KNOWLEDGE_CONFIGURATION,
+					SecurityAuditTaxonomy.Action.KNOWLEDGE_BASE_UPDATE,
+					SecurityAuditTaxonomy.ResourceType.KNOWLEDGE_BASE, config.getCode(), config, () -> config);
+		} finally {
+			ConfigurationAuditSupport.setAclDescriber(null);
+		}
 
 		SecurityEvent logged = onlyEvent();
 		assertThat(logged.getDetails()).containsEntry(ConfigurationAuditSupport.DETAIL_ACCESSIBLE_TO_ALL, false)
 				.containsEntry(ConfigurationAuditSupport.DETAIL_ACCESSIBLE_GROUPS, List.of("HR", "MANAGEMENT"))
-				.containsEntry(ConfigurationAuditSupport.DETAIL_ACCESSIBLE_USERS_COUNT, 2);
+				.containsEntry(ConfigurationAuditSupport.DETAIL_ACCESSIBLE_USERS_COUNT, 2)
+				.containsEntry(ConfigurationAuditSupport.DETAIL_ACL_ALIASES_COUNT, 4);
 		// the user ids are e-mail addresses: nowhere in the event's details
 		assertThat(String.valueOf(logged.getDetails())).doesNotContain("alice@example.com", "bob@example.com");
 	}

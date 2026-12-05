@@ -101,7 +101,6 @@ public class DeepSearchDefaultConfig extends DeepSearchConfig {
 				new ArrayList<>(List.of(DeliverableIntent.HOWTO, DeliverableIntent.SUMMARY)), 2));
 		this.sufficiencyMinimumAnalysedBatches.add(new DeepSearchSufficiencyMinimum(
 				new ArrayList<>(List.of(DeliverableIntent.DECISION, DeliverableIntent.ANALISYS)), 3));
-		this.setAccessibleToAll(true);
 		this.setPerDataSourceConfigured(false);
 		this.setExternalSourceSearchEnabledByDefault(true);
 	}

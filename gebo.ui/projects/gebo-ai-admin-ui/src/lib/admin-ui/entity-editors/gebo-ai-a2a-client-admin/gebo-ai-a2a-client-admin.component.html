@@ -134,7 +134,7 @@
 
                 <!-- Security access -->
                 <p-tabpanel [value]="1">
-                    <gebo-ai-access-control [formGroup]="formGroup"></gebo-ai-access-control>
+                    <gebo-ai-acl-settings-component [formGroup]="formGroup" [defaultGrants]="['READ','EXECUTE']" [isNew]="mode==='NEW'"></gebo-ai-acl-settings-component>
                 </p-tabpanel>
 
                 <!-- Discovered skills -->

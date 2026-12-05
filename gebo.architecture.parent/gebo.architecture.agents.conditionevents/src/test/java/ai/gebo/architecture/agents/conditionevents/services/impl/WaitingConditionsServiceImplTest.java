@@ -100,6 +100,8 @@ class WaitingConditionsServiceImplTest {
 	private ConditionEventsServiceImpl events;
 	private ConditionEventsReactionRecorder recorder;
 
+	private final SharedConversations shared = new SharedConversations();
+
 	@BeforeEach
 	void setUp() throws Exception {
 		final GNetworkOfAgentsSuspensionRepository repository = mock(GNetworkOfAgentsSuspensionRepository.class);
@@ -146,18 +148,20 @@ class WaitingConditionsServiceImplTest {
 		final ObjectProvider<org.springframework.data.mongodb.core.MongoOperations> noMongo = mock(ObjectProvider.class);
 
 		store = new InMemoryConditionEventsStore(blocks::values);
-		final ConditionEventMatcher matcher = new ConditionEventMatcher(store, transport, config);
+		final ConditionEventMatcher matcher = new ConditionEventMatcher(store, transport, config,
+				shared.responders(null));
 		final ConditionEventTexts texts = new ConditionEventTexts(
 				List.of(new DefaultConditionEventTextRenderer(), new ClarificationConditionEventTextRenderer()));
 		final ConditionEventDispatcher dispatcher = new ConditionEventDispatcher(store, matcher, repository, sessions,
 				transport, texts, pipelines, accounts, config, clock);
 		waiting = new WaitingConditionsServiceImpl(repository, sessions, store, matcher, dispatcher, transport, notifier,
-				noMongo, Runnable::run, clock);
+				noMongo, Runnable::run, clock, shared.responders(null));
 		final ObjectProvider<ai.gebo.architecture.agents.conditionevents.services.IWaitingConditionsService> waitingProvider = mock(
 				ObjectProvider.class);
 		when(waitingProvider.getIfAvailable()).thenReturn(waiting);
 		events = new ConditionEventsServiceImpl(store, matcher, dispatcher, sessions, repository,
-				new ConditionEventsAuthorizationImpl(config), config, Runnable::run, clock, waitingProvider);
+				new ConditionEventsAuthorizationImpl(config, shared.responders(null)), config, Runnable::run, clock,
+				waitingProvider);
 		recorder = new ConditionEventsReactionRecorder(events, store, dispatcher, transport, Runnable::run);
 	}
 
@@ -475,7 +479,7 @@ class WaitingConditionsServiceImplTest {
 		block(question("approval", true));
 		assertTrue(waiting.waitingFor("colleague").isEmpty());
 
-		session.setAccessibleUsers(List.of("colleague"));
+		shared.users.add("colleague");
 
 		final List<WaitingBlockView> shared = waiting.waitingFor("colleague");
 		assertEquals(1, shared.size());

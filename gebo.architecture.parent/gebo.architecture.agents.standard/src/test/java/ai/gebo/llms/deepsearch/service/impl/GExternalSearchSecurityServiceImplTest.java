@@ -60,8 +60,9 @@ class GExternalSearchSecurityServiceImplTest {
 		return config;
 	}
 
-	private static DeepSearchDataSourceAccess row(String dataSourceId, Boolean all, List<String> users) {
-		return new DeepSearchDataSourceAccess(new ArrayList<>(), users, all, dataSourceId);
+	/** A row of the grid whose ACL names somebody. */
+	private static DeepSearchDataSourceAccess row(String dataSourceId, List<Integer> aclAliases) {
+		return new DeepSearchDataSourceAccess(null, null, null, dataSourceId, aclAliases);
 	}
 
 	@Test
@@ -87,7 +88,9 @@ class GExternalSearchSecurityServiceImplTest {
 	@Test
 	void aSavedConfigurationWithoutTheFlagIsOpenWhereNobodyIsGivenAccess() throws Exception {
 		DeepSearchConfig config = saved();
+		// the legacy lists are not read: a configuration naming someone only there has no ACL
 		config.setAccessibleToAll(false);
+		config.setAccessibleUsers(List.of("someone-else"));
 		when(configProvider.get()).thenReturn(config);
 
 		assertTrue(check.isEnabledForCurrentUser(jira));
@@ -96,7 +99,7 @@ class GExternalSearchSecurityServiceImplTest {
 	@Test
 	void theConfiguredUsersAndGroupsDecideWhereTheyAreSet() throws Exception {
 		DeepSearchConfig config = saved();
-		config.setAccessibleUsers(List.of("someone-else"));
+		config.setAclAliases(List.of(5));
 		when(configProvider.get()).thenReturn(config);
 		when(securityService.isCanAccess(any(), anyBoolean())).thenReturn(false);
 		assertFalse(check.isEnabledForCurrentUser(jira));
@@ -109,12 +112,12 @@ class GExternalSearchSecurityServiceImplTest {
 	void perDataSourceTheRowDecidesAndAMissingRowFallsBackToTheFlag() throws Exception {
 		DeepSearchConfig config = saved();
 		config.setPerDataSourceConfigured(true);
-		config.setDataSourcesAccesses(new ArrayList<>(List.of(row("jira-search-service", false, List.of("someone-else")))));
+		config.setDataSourcesAccesses(new ArrayList<>(List.of(row("jira-search-service", List.of(5)))));
 		when(configProvider.get()).thenReturn(config);
 		when(securityService.isCanAccess(any(), anyBoolean())).thenReturn(false);
 		assertFalse(check.isEnabledForCurrentUser(jira));
 
-		config.setDataSourcesAccesses(new ArrayList<>(List.of(row("confluence-search-service", false, List.of("x")))));
+		config.setDataSourcesAccesses(new ArrayList<>(List.of(row("confluence-search-service", List.of(6)))));
 		assertTrue(check.isEnabledForCurrentUser(jira));
 
 		config.setExternalSourceSearchEnabledByDefault(false);
@@ -134,7 +137,7 @@ class GExternalSearchSecurityServiceImplTest {
 	@Test
 	void adminsKeepTheirAccess() throws Exception {
 		DeepSearchConfig config = saved();
-		config.setAccessibleUsers(List.of("someone-else"));
+		config.setAclAliases(List.of(5));
 		config.setExternalSourceSearchEnabledByDefault(false);
 		when(configProvider.get()).thenReturn(config);
 		when(securityService.isCurrentUserAdmin()).thenReturn(true);
