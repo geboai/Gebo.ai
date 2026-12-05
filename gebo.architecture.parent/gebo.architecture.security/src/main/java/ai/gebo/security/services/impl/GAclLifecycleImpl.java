@@ -27,6 +27,7 @@ import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.acl.IAclInheritingResource;
 import ai.gebo.acl.IGAclClassPolicy;
 import ai.gebo.acl.IGAclLifecycle;
+import ai.gebo.model.IGObjectWithSecurity;
 
 /**
  * The creation, change and copy-down rules of the ACLs (see
@@ -184,6 +185,32 @@ public class GAclLifecycleImpl implements IGAclLifecycle {
 			}
 		}
 		return false;
+	}
+
+	@Override
+	public IAclGrantedResource parentOf(IAclGrantedResource resource) {
+		final IGAclClassPolicy policy = policyOf(resource);
+		return policy != null ? policy.parentOf(resource) : null;
+	}
+
+	@Override
+	public List<Integer> aliasesOnceMigrated(IAclGrantedResource resource) {
+		IAclGrantedResource current = resource;
+		for (int depth = 0; current != null && depth <= MAX_DEPTH; depth++) {
+			if (!empty(current.getAclAliases())) {
+				return new ArrayList<>(current.getAclAliases());
+			}
+			if (current instanceof IGObjectWithSecurity lists) {
+				final List<Integer> ofTheLists = aliasesOfLegacyLists(current, lists.getAccessibleToAll(),
+						lists.getAccessibleUsers(), lists.getAccessibleGroups());
+				if (!ofTheLists.isEmpty()) {
+					return ofTheLists;
+				}
+			}
+			// neither an ACL nor lists that name anybody: it takes its parent's
+			current = parentOf(current);
+		}
+		return new ArrayList<>();
 	}
 
 	@Override

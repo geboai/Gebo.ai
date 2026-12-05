@@ -150,9 +150,10 @@ public class UserspaceService {
 	}
 
 	/**
-	 * The ACL of a personal knowledge base: its owner does everything on it, the
-	 * groups it is shared with read it. It can be shared only with groups its owner
-	 * belongs to.
+	 * The ACL of a personal knowledge base: its owner and the groups it is shared
+	 * with read it, as every knowledge base is only read; what its owner alone does
+	 * on it is decided by the user name it is stored with. It can be shared only
+	 * with groups its owner belongs to.
 	 */
 	private List<Integer> personalAcl(UserInfos owner, List<String> sharedWithGroups) {
 		final List<String> groups = sharedWithGroups != null
@@ -168,8 +169,7 @@ public class UserspaceService {
 			}
 		}
 		final List<Integer> acl = securityService.acl().merge(
-				securityService.acl().aliasesFor(false, List.of(owner.getUsername()), null, AclGrantType.READ,
-						AclGrantType.WRITE, AclGrantType.EXECUTE),
+				securityService.acl().aliasesFor(false, List.of(owner.getUsername()), null, AclGrantType.READ),
 				securityService.acl().aliasesFor(false, null, groups, AclGrantType.READ));
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("ACL of a personal knowledge base: its owner and " + groups.size() + " groups, "

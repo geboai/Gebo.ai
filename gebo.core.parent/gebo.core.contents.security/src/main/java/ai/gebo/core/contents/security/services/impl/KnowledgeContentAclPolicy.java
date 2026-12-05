@@ -146,6 +146,12 @@ public class KnowledgeContentAclPolicy implements IGAclClassPolicy {
 	}
 
 	@Override
+	public List<AclGrantType> legacyListsGrants(IAclGrantedResource resource) {
+		// knowledge bases, projects and data sources are read: no check asks more of them
+		return List.of(AclGrantType.READ);
+	}
+
+	@Override
 	public List<AclGrantType> everyoneGrantsAtCreation(IAclGrantedResource resource) {
 		// a knowledge base created without an ACL is readable by everyone; a personal one
 		// is created with its owner's ACL and never gets here

@@ -87,7 +87,7 @@
             </div>
           </p-tabpanel>
           <p-tabpanel [value]="1">
-            <gebo-ai-acl-settings-component [formGroup]="formGroup" [defaultGrants]="['READ']" [isNew]="mode==='NEW'"></gebo-ai-acl-settings-component>
+            <gebo-ai-acl-settings-component [formGroup]="formGroup" [defaultGrants]="['READ']" [grants]="['READ']" [isNew]="mode==='NEW'"></gebo-ai-acl-settings-component>
           </p-tabpanel>
         </p-tabpanels>
           </p-tabs>

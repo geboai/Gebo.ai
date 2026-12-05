@@ -242,8 +242,15 @@ public class AccessListsToAclMigration {
 			final IAclGrantedResource resource = (IAclGrantedResource) record;
 			if (ownLists && fromLists(lifecycle, resource)) {
 				update.set(ACL_FIELD, resource.getAclAliases());
-				if (resource instanceof IAclInheritingResource) {
-					update.set(INHERITED_FIELD, Boolean.FALSE);
+				if (resource instanceof IAclInheritingResource inheriting) {
+					// lists that said what the parent's say were no choice of its own: it follows the parent
+					final boolean asTheParent = sameAsTheParent(lifecycle, resource);
+					inheriting.setAclInherited(asTheParent);
+					update.set(INHERITED_FIELD, asTheParent);
+					if (asTheParent) {
+						LOGGER.debug("Access lists migration: {} {} had the lists of its parent, it follows it",
+								kind.getType().getSimpleName(), kind.getIdentifierAccessor(record).getIdentifier());
+					}
 				}
 				touched = true;
 			}
@@ -265,6 +272,24 @@ public class AccessListsToAclMigration {
 			}
 		}
 		return changed;
+	}
+
+	/**
+	 * Whether the ACL a record just took from its lists is the one its parent ends
+	 * the migration with: such a record is marked as inheriting, so that a later
+	 * change of the parent reaches it. A root, and a record whose lists differ from
+	 * its parent's, keep the ACL as their own.
+	 */
+	private static boolean sameAsTheParent(IGAclLifecycle lifecycle, IAclGrantedResource resource) {
+		if (!lifecycle.isHierarchical(resource.getClass())) {
+			return false;
+		}
+		final IAclGrantedResource parent = lifecycle.parentOf(resource);
+		if (parent == null) {
+			return false;
+		}
+		final List<Integer> ofTheParent = lifecycle.aliasesOnceMigrated(parent);
+		return !ofTheParent.isEmpty() && IGAclLifecycle.sameAcl(resource.getAclAliases(), ofTheParent);
 	}
 
 	/** Gives the record the ACL of its lists when it has none; true when it now has one. */

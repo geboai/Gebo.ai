@@ -141,6 +141,14 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 	@Autowired
 	protected IGSecurityAuditLoggerService securityAuditLoggerService;
 
+	/**
+	 * What the modules add to the ACL the contents of a data source are published
+	 * with (see {@link IGDataSourceContentsAclContributor}); none in a deployment
+	 * without such a module.
+	 */
+	@Autowired
+	protected ObjectProvider<IGDataSourceContentsAclContributor> contentsAclContributors;
+
 	// Resolves the active STANDARD ingestion workflow so a data source can be linked
 	// to the pipeline steps actually enabled for it. Held through an ObjectProvider
 	// and resolved lazily at getDataFlowMetaInfos() call time, NOT injected eagerly:
@@ -558,11 +566,45 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 			rootItem.setProjectEndpointReference(GObjectRef.of(endpoint));
 			rootItem.setParentVirtualFolderCode(null);
 			rootItem.setMessagingModuleId(getMessagingSystemId());
-			rootItem.setAclAliases(endpoint.getAclAliases());
+			rootItem.setAclAliases(contentsAclOf(endpoint));
 			return rootItem;
 		} catch (GeboPersistenceException e) {
 			throw new GeboContentHandlerSystemException("exception in createRootItem(...)", e);
 		}
+	}
+
+	/**
+	 * The ACL the contents of a data source are published with: the data source's,
+	 * and what the modules add to it (see
+	 * {@link IGDataSourceContentsAclContributor}). A data source without an ACL
+	 * publishes contents without one, whatever is added: they are for the
+	 * administrators only.
+	 */
+	protected List<Integer> contentsAclOf(ProjectEndpointType endpoint) {
+		final List<Integer> own = endpoint.getAclAliases();
+		if (own == null || own.isEmpty() || contentsAclContributors == null) {
+			return own;
+		}
+		final List<Integer> acl = new ArrayList<Integer>(own);
+		for (IGDataSourceContentsAclContributor contributor : contentsAclContributors) {
+			final List<Integer> added = contributor.additionalAclAliases(endpoint);
+			if (added == null) {
+				continue;
+			}
+			for (Integer alias : added) {
+				if (alias != null && !acl.contains(alias)) {
+					acl.add(alias);
+				}
+			}
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Data source " + endpoint.getCode() + ": its contents are published with " + own.size()
+					+ " aliases of its own and " + (acl.size() - own.size()) + " added by the modules");
+		}
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("Data source " + endpoint.getCode() + " contents ACL: " + acl);
+		}
+		return acl;
 	}
 
 	/**

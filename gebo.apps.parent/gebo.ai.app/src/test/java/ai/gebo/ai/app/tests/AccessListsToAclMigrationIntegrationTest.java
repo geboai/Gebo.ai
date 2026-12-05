@@ -37,6 +37,11 @@ import ai.gebo.model.base.GObjectRef;
 import ai.gebo.security.services.IGAclSupport.AclDescription;
 import ai.gebo.security.services.IGSecurityService;
 import ai.gebo.security.services.impl.AccessListsToAclMigration;
+import ai.gebo.system.messages.model.GSystemMessage;
+import ai.gebo.system.messages.services.IGSystemMessagesService;
+import ai.gebo.system.messages.services.impl.AclMigrationNoticeSystemMessages;
+import ai.gebo.systems.abstraction.layer.impl.RepublicationNoticeAclMigrationStep;
+import ai.gebo.systems.abstraction.layer.model.ContentHandshakeData;
 
 /**
  * The passage of a database of before the ACL-only model: records written the way
@@ -54,6 +59,8 @@ public class AccessListsToAclMigrationIntegrationTest extends AbstractBaseIntegr
 	private MongoOperations mongo;
 	@Autowired
 	private IGSecurityService securityService;
+	@Autowired
+	private IGSystemMessagesService systemMessages;
 
 	/** Nothing is recorded as migrated yet, and who the lists name is in the directory. */
 	@BeforeEach
@@ -173,6 +180,95 @@ public class AccessListsToAclMigrationIntegrationTest extends AbstractBaseIntegr
 		assertEquals(List.of(READER), who(ofTheChat, AclGrantType.READ).users());
 		assertEquals(List.of(READER), who(ofTheChat, AclGrantType.WRITE).users(),
 				"who a chat is shared with also writes in it");
+	}
+
+	@Test
+	public void aProjectWithTheListsOfItsKnowledgeBaseFollowsItAndOneWithItsOwnDoesNot() {
+		GKnowledgeBase knowledgeBase = knowledgeBase("Knowledge base for everyone, with projects");
+		knowledgeBase.setAccessibleToAll(true);
+		mongo.save(knowledgeBase);
+		GProject sameLists = new GProject();
+		sameLists.setCode(code("project-same"));
+		sameLists.setDescription("Project for everyone, as its knowledge base");
+		sameLists.setRootKnowledgeBaseCode(knowledgeBase.getCode());
+		sameLists.setAccessibleToAll(true);
+		mongo.save(sameLists);
+		GProject ownLists = new GProject();
+		ownLists.setCode(code("project-own"));
+		ownLists.setDescription("Project for a group only");
+		ownLists.setRootKnowledgeBaseCode(knowledgeBase.getCode());
+		ownLists.setAccessibleGroups(List.of(TEAM));
+		mongo.save(ownLists);
+		// a project under a project that follows the knowledge base, with the same lists again
+		GProject below = new GProject();
+		below.setCode(code("project-below"));
+		below.setDescription("Sub-project for everyone, as its project");
+		below.setRootKnowledgeBaseCode(knowledgeBase.getCode());
+		below.setParentProjectCode(sameLists.getCode());
+		below.setAccessibleToAll(true);
+		mongo.save(below);
+
+		migration.migrate();
+
+		List<Integer> ofTheKnowledgeBase = mongo.findById(knowledgeBase.getCode(), GKnowledgeBase.class)
+				.getAclAliases();
+		assertTrue(who(ofTheKnowledgeBase, AclGrantType.READ).everyone());
+		assertFalse(securityService.acl().describe(ofTheKnowledgeBase, AclGrantType.WRITE).everyone(),
+				"a knowledge base is only read: its lists stand for READ");
+		assertFalse(securityService.acl().describe(ofTheKnowledgeBase, AclGrantType.EXECUTE).everyone());
+		GProject same = mongo.findById(sameLists.getCode(), GProject.class);
+		assertEquals(ofTheKnowledgeBase, same.getAclAliases());
+		assertEquals(Boolean.TRUE, same.getAclInherited(), "lists equal to the parent's: it follows the parent");
+		GProject own = mongo.findById(ownLists.getCode(), GProject.class);
+		assertEquals(List.of(TEAM), who(own.getAclAliases(), AclGrantType.READ).groups());
+		assertEquals(Boolean.FALSE, own.getAclInherited(), "lists of its own: the ACL is its own");
+		GProject under = mongo.findById(below.getCode(), GProject.class);
+		assertEquals(ofTheKnowledgeBase, under.getAclAliases());
+		assertEquals(Boolean.TRUE, under.getAclInherited());
+	}
+
+	@Test
+	public void theAdministratorsAreToldWhichDataSourcesToPublishAgain() {
+		GKnowledgeBase knowledgeBase = knowledgeBase("Knowledge base with a published data source");
+		knowledgeBase.setAccessibleToAll(true);
+		mongo.save(knowledgeBase);
+		GProject project = new GProject();
+		project.setCode(code("project"));
+		project.setDescription("Project with a published data source");
+		project.setRootKnowledgeBaseCode(knowledgeBase.getCode());
+		mongo.save(project);
+		GFilesystemProjectEndpoint published = new GFilesystemProjectEndpoint();
+		published.setCode(code("datasource-published"));
+		published.setDescription("Data source published before the upgrade");
+		published.setParentProjectCode(project.getCode());
+		mongo.save(published);
+		GFilesystemProjectEndpoint never = new GFilesystemProjectEndpoint();
+		never.setCode(code("datasource-never"));
+		never.setDescription("Data source never published");
+		never.setParentProjectCode(project.getCode());
+		mongo.save(never);
+		GDocumentReference document = new GDocumentReference();
+		document.setCode(code("document"));
+		document.setProjectEndpointReference(new GObjectRef<>(published));
+		mongo.save(document);
+		// ingested the way the versions before did: the acknowledgement records no ACL
+		ContentHandshakeData acknowledgement = new ContentHandshakeData();
+		acknowledgement.setId(code("ack"));
+		acknowledgement.setContentCode(document.getCode());
+		mongo.save(acknowledgement);
+
+		migration.migrate();
+
+		GSystemMessage told = systemMessages.findVisibleFor(DEFAULT_ALL_ROLES_USER, true).stream()
+				.filter(x -> AclMigrationNoticeSystemMessages.MESSAGES_SOURCE.equals(x.getSource())
+						&& RepublicationNoticeAclMigrationStep.NOTICE_KEY.equals(x.getKey()))
+				.findFirst().orElse(null);
+		assertNotNull(told, "the administrators are told");
+		assertTrue(told.getDetail().contains("Data source published before the upgrade"), told.getDetail());
+		assertFalse(told.getDetail().contains("Data source never published"), told.getDetail());
+		assertTrue(systemMessages.findVisibleFor(READER, false).stream()
+				.noneMatch(x -> AclMigrationNoticeSystemMessages.MESSAGES_SOURCE.equals(x.getSource())),
+				"a user who is not an administrator is told nothing");
 	}
 
 	@Test

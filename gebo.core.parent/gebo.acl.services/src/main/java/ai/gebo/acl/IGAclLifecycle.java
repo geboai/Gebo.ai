@@ -61,6 +61,18 @@ public interface IGAclLifecycle {
 	/** Whether the resources of this type have a parent they can take the ACL from. */
 	public boolean isHierarchical(Class<?> type);
 
+	/** The parent the resource takes its ACL from; null when it is a root or its kind has no rules. */
+	public IAclGrantedResource parentOf(IAclGrantedResource resource);
+
+	/**
+	 * The ACL a record stored before the ACL-only model ends with once it is
+	 * ported: its own when it has one, else the one its legacy access lists stand
+	 * for, else the one its parent ends with. Nothing is stored.
+	 *
+	 * @return the alias numbers; empty when nothing up to the root names anybody
+	 */
+	public java.util.List<Integer> aliasesOnceMigrated(IAclGrantedResource resource);
+
 	/**
 	 * The ACL that names nobody ({@link IAclGrantedAccess#NONE_ACL_UNIQUE_ID}): what
 	 * closes to everybody but the administrators a resource that would otherwise be

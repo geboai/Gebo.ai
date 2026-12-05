@@ -41,7 +41,7 @@ Every user has aliases: they are registered when the user is created, restored a
 
 | Kind | Listing / opening | Using |
 |---|---|---|
-| Knowledge base, project, data source | `READ` | — |
+| Knowledge base, project, data source | `READ` (the only grant these kinds are given) | — |
 | Folder, document, chunk (search results, browsing, streaming, graph and name search) | `READ` on the document's own aliases | — |
 | Chat profile, chat model, chat rule | `READ` | — |
 | Agent, network of agents, MCP client and its tools/resources/prompts, MCP server, A2A client and server | `READ` | `EXECUTE` |
@@ -78,7 +78,7 @@ knowledge base → project → (sub)project → data source → folder → folde
 | Agent, network of agents, MCP client, MCP server, A2A client, A2A server | everyone `READ` + `EXECUTE` |
 | MCP tool, resource, prompt | the client's list (inherited) |
 | Chat rule, chat, deep search configuration | none: the creator's (and the administrators') until shared |
-| Personal knowledge base | the owner `READ` + `WRITE` + `EXECUTE`, and `READ` for the groups of the owner it is shared with |
+| Personal knowledge base | `READ` for the owner and for the groups of the owner it is shared with (what the owner alone does on it is decided by the user name it is stored with) |
 
 "Administrators only" on a kind that is born open is said with the **nobody** principal; the screens send it when a list is emptied.
 
@@ -91,8 +91,10 @@ A knowledge base, project, data source, agent or other record declared in `appli
 `AccessListsToAclMigration` runs once, when the application is ready, and records what it did in the collection `gebo_acl_only_migration` (one row per step; a step that is recorded is not run again).
 
 1. **Lists → ACL** for every stored kind that has an ACL, only where the record has **no** ACL: `accessibleToAll` becomes everyone, each user and group one entry, with the grants the checks of the kind ask for (Part 2.2). Names that no longer exist are left out. A record that had an ACL keeps it, whatever the mode the installation ran in.
+   A project whose lists stand for the same ACL its parent ends with is marked as inheriting: it follows its knowledge base (or its parent project) when that one changes later. A project with lists of its own keeps them as its own.
 2. **Parents:** projects and data sources left without a list take their parent's and are marked as inheriting.
 3. **Published contents:** folders and documents already published take their data source's list where they have none. The chunks follow at the next publication, by re-ingestion.
+4. **Notice to the administrators:** when some ingestion of before recorded no ACL, a system message for the administrators names the data sources that have published documents: until each is published again, what it published is found by the administrators only. When to publish is their choice, since an ingestion costs embedding calls.
 
 A record whose lists gave access to nobody stays without ACL: administrators only, as before.
 
