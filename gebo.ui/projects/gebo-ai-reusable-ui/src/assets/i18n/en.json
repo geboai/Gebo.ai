@@ -842,6 +842,7 @@
       }
     },
     "GConfluenceProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "PublishBtn": {
         "label": "Publish!",
         "help": "Saves and let these contents being available in knowledge base to LLm's"
@@ -1121,6 +1122,7 @@
       }
     },
     "GJiraProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "DeleteBtn": { "label": "Delete" },
       "SaveBtn": { "label": "Save" },
       "PublishBtn": {
@@ -1231,6 +1233,7 @@
       }
     },
     "GSharepointProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "CancelBtn": { "label": "Cancel" },
       "SaveBtn": { "label": "Save" },
       "PublishBtn": {
@@ -1372,6 +1375,7 @@
   },
   "GeboAiKnowledgeBaseModule": {
     "GKnowledgeBase": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "GeneralInfosTab": { "label": "General infos" },
       "MainPanel": { "label": "Editing a Knowledge base" },
       "AccessSettingsTab": { "label": "Knowledge base access settings" },
@@ -1395,6 +1399,8 @@
       "CANNOT-DELETE": { "detail": "You cannot delete this" }
     },
     "GProject": {
+      "GeneralInfosTab": { "label": "General infos" },
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "MainPanel": { "label": "Editing a project or item" },
       "code": {
         "label": "Unique Code",
@@ -1627,6 +1633,7 @@
       "TestChatBtn": { "label": "Test chat" }
     },
     "GOpenAIChatModelConfig": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "DeleteBtn": { "label": "Delete" },
@@ -1706,6 +1713,7 @@
       }
     },
     "GOllamaChatModelConfig": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "code": {
@@ -1749,6 +1757,7 @@
       }
     },
     "GAnthropicChatModelConfig": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "DeleteBtn": { "label": "Delete" },
@@ -1785,6 +1794,7 @@
       }
     },
     "GMistralChatModelConfig": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "description": {
         "label": "Description",
@@ -1821,6 +1831,7 @@
       }
     },
     "GGoogleVertexChatModelConfig": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "defaultModel": {
         "label": "set this as default chat model",
@@ -1859,6 +1870,7 @@
       }
     },
     "GDeepseekChatModelConfig": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "DeleteBtn": { "label": "Delete" },
       "CancelBtn": { "label": "Cancel" },
       "SaveBtn": { "label": "Save" },
@@ -1895,6 +1907,7 @@
       }
     },
     "GenericOpenAIAPIChatModelConfig": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "description": {
@@ -2405,6 +2418,7 @@
       }
     },
     "GBedrockChatModelConfig": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "DeleteBtn": { "label": "Delete" },
       "CancelBtn": { "label": "Cancel" },
       "SaveBtn": { "label": "Save" },
@@ -2772,6 +2786,7 @@
         }
       },
     "GJinferChatModelConfig": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "MainPanel": {
         "label": "Editing a chat model Gebo.ai runs itself (jinfer)"
       },
@@ -3965,6 +3980,7 @@
   },
   "GeboAIUploadsModule": {
     "GUploadsProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "code": {
         "label": "Unique Code",
         "help": "Automatically generated unique code of the contents."
@@ -4125,6 +4141,7 @@
   },
   "GeboAIFileSystemModule": {
     "GFilesystemProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "PublishBtn": {
         "label": "Publish!",
         "help": "Saves and let these contents being available in knowledge base to LLm's"
@@ -4210,6 +4227,7 @@
   },
   "GeboAiGitModule": {
     "GGitProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "DeleteBtn": { "label": "Delete" },
@@ -5456,6 +5474,7 @@
       }
     },
     "GGoogleDriveProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "PublishBtn": {
@@ -5568,6 +5587,7 @@
   },
   "GeboAIDeepSearchConfigAdminModule": {
     "DeepSearchConfig": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "InsertBtn": { "label": "Insert" },
       "CancelBtn": { "label": "Cancel" },
       "DeleteBtn": { "label": "Delete" },
@@ -6068,6 +6088,7 @@
       "GeneralSettingsTab": { "label": "General settings" }
     },
     "GAwsS3ProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "PublishBtn": {
         "label": "Publish!",
@@ -6178,6 +6199,7 @@
       }
     },
     "GWebdavProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "MainPanel": { "label": "Sharing WebDAV contents" },
       "CancelBtn": { "label": "Cancel" },
       "SaveBtn": { "label": "Save" },
@@ -6287,6 +6309,7 @@
       }
     },
     "GRedmineProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "MainPanel": { "label": "Sharing Redmine contents" },
       "SaveBtn": { "label": "Save" },
       "PublishBtn": {
@@ -6405,6 +6428,7 @@
       }
     },
     "GGlpiProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "MainPanel": { "label": "Sharing GLPI tickets and knowledge base" },
       "SaveBtn": { "label": "Save" },
       "PublishBtn": {
@@ -6514,6 +6538,7 @@
       }
     },
     "GOpenProjectProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "MainPanel": { "label": "Sharing OpenProject contents" },
       "SaveBtn": { "label": "Save" },
       "PublishBtn": {
@@ -6608,6 +6633,7 @@
       }
     },
     "GZammadProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "MainPanel": { "label": "Sharing Zammad contents" },
       "SaveBtn": { "label": "Save" },
       "PublishBtn": {
@@ -6783,6 +6809,7 @@
   },
   "GeboAIMCPClientModule": {
     "MCPClientProjectEndpoint": {
+      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "PublishBtn": {

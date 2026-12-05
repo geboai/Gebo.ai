@@ -38,6 +38,13 @@
 
       <div class="geboDialogContent">
         <gebo-ai-notifications [messages]="userMessages"></gebo-ai-notifications>
+        <p-tabs [value]="0" id="TabView">
+          <p-tablist>
+            <p-tab id="GeneralInfosTab" [value]="0" gebo-ai-text>General infos</p-tab>
+            <p-tab id="SecurityAccessSettingsTab" [value]="1" gebo-ai-text>Security access settings</p-tab>
+          </p-tablist>
+          <p-tabpanels>
+          <p-tabpanel [value]="0">
         <div class="grid">
 
           <div class="col-6">
@@ -75,13 +82,14 @@
                 <gebo-ai-graphrag-component [context]="graphRagContext"></gebo-ai-graphrag-component>
               </div>
             }
-            <div class="col-12">
-              <p-fieldset id="ProjectAccessFieldset" legend="Who can access" gebo-ai-label>
-                <gebo-ai-acl-settings-component [formGroup]="formGroup" [parentAclAliases]="parentAclAliases" [underParent]="true"
-                  [parentDescription]="parentAclDescription" [grants]="['READ']" [isNew]="mode==='NEW'"></gebo-ai-acl-settings-component>
-              </p-fieldset>
-            </div>
           </div>
+          </p-tabpanel>
+          <p-tabpanel [value]="1">
+            <gebo-ai-acl-settings-component [formGroup]="formGroup" [parentAclAliases]="parentAclAliases" [underParent]="true"
+              [parentDescription]="parentAclDescription" [grants]="['READ']" [isNew]="mode==='NEW'"></gebo-ai-acl-settings-component>
+          </p-tabpanel>
+          </p-tabpanels>
+        </p-tabs>
 
         </div>
       </p-panel>

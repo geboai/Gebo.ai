@@ -38,6 +38,7 @@
     <p-tabs [value]="0" id="TabView" class="standardTabDialogueHeight">
             <p-tablist>
               <p-tab id="SettingsTab" [value]="0" gebo-ai-text>Settings</p-tab>
+              <p-tab id="SecurityAccessSettingsTab" [value]="2" gebo-ai-text>Security access settings</p-tab>
               <p-tab id="LogsTab" [value]="1" gebo-ai-text [disabled]="!objectReference">Logs</p-tab>
             </p-tablist>
             <p-tabpanels>
@@ -59,9 +60,6 @@
               <geboai-editable-listbox-component formControlName="parentProjectCode" [required]="true" [optionsObservable]="projectsObservable" [readonly]="true" gebo-ai-field-element>
               </geboai-editable-listbox-component>
             </gebo-ai-field>
-          </div>
-          <div class="col-12">
-            <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
           </div>
           <div class="col-6">
             <gebo-ai-field id="driveSystemCode" label="Google drive configuration" help="Already configured google drive system reference." [required]="true" placeholder="Select a google drive configuration">
@@ -96,6 +94,9 @@
             </gebo-ai-field>
           </div>
         </div>
+      </p-tabpanel>
+      <p-tabpanel [value]="2">
+        <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
       </p-tabpanel>
       <p-tabpanel [value]="1">
         <gebo-ai-log-table-component [jobType]="'CONTENTS_READING_VECTORIZING'" [endPointReference]="objectReference" title="This shared filesystem area ingestion log"></gebo-ai-log-table-component>

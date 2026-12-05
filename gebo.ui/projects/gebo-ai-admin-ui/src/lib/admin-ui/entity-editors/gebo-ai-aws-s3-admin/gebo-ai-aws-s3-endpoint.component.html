@@ -44,6 +44,7 @@
           <p-tabs [value]="0" id="TabView" class="standardTabDialogueHeight">
             <p-tablist>
               <p-tab id="SettingsTab" [value]="0" gebo-ai-text>Settings</p-tab>
+              <p-tab id="SecurityAccessSettingsTab" [value]="2" gebo-ai-text>Security access settings</p-tab>
               <p-tab id="LogsTab" [value]="1" gebo-ai-text [disabled]="!objectReference">Logs</p-tab>
             </p-tablist>
             <p-tabpanels>
@@ -83,9 +84,6 @@
                           gebo-ai-field-element
                         ></geboai-editable-listbox-component>
                       </gebo-ai-field>
-                    </div>
-                    <div class="col-12">
-                      <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
                     </div>
                     <div class="col-6">
                       <gebo-ai-field id="s3SystemCode" label="AWS S3 system" help="Already configured AWS S3 system reference." [required]="true" placeholder="Select an AWS S3 system">
@@ -152,6 +150,9 @@
                   </gebo-ai-field>
                 </div>
                   </div>
+                </p-tabpanel>
+                <p-tabpanel [value]="2">
+                  <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
                 </p-tabpanel>
                 <p-tabpanel [value]="1">
                   <gebo-ai-log-table-component [jobType]="'CONTENTS_READING_VECTORIZING'" [endPointReference]="objectReference" title="This AWS S3 configuration ingestion log"></gebo-ai-log-table-component>
