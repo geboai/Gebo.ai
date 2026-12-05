@@ -12,7 +12,7 @@
 @if (formGroup) {
   <p-fieldset id="DataSourceAccessFieldset" legend="Who can read its contents" gebo-ai-label [toggleable]="true">
     <small id="DataSourceAccessHint" gebo-ai-text class="text-muted-color block mb-2">The folders and the documents of this data source take this list when it is published; a change reaches the documents already ingested at the next publication.</small>
-    <gebo-ai-acl-settings-component [formGroup]="formGroup" [parentAclAliases]="projectAclAliases"
+    <gebo-ai-acl-settings-component [formGroup]="formGroup" [parentAclAliases]="projectAclAliases" [underParent]="true"
       [parentDescription]="projectDescription" [grants]="['READ']" [isNew]="isNew"></gebo-ai-acl-settings-component>
   </p-fieldset>
 }

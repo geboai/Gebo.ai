@@ -58,6 +58,13 @@ export class GeboAIAclSettingsComponent implements OnInit, OnChanges, OnDestroy 
     @Input() formGroup?: FormGroup;
     /** The ACL of the parent of the record; leave it unset for a record without a parent. */
     @Input() parentAclAliases?: number[] | null;
+    /**
+     * The record is under a parent whose ACL is read after the editor opens: nothing is
+     * proposed on a new record until `parentAclAliases` arrives. Without it a new record is
+     * taken for one without a parent while its parent is still being read, and is proposed
+     * "everyone" as a list of its own.
+     */
+    @Input() underParent: boolean = false;
     /** How the parent is named in the texts, e.g. its description. */
     @Input() parentDescription?: string | null;
     /** What "everyone" is proposed on a new record without a parent. */
@@ -180,6 +187,10 @@ export class GeboAIAclSettingsComponent implements OnInit, OnChanges, OnDestroy 
             }
             this.asTheParent(false);
             return true;
+        }
+        if (this.underParent) {
+            // the parent's list is still being read: it is proposed when it arrives
+            return false;
         }
         if (!this.defaultGrants || this.defaultGrants.length === 0 || this.shownAliases !== null) {
             return false;
