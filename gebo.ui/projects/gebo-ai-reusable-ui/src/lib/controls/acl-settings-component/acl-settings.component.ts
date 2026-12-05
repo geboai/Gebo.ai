@@ -128,6 +128,10 @@ export class GeboAIAclSettingsComponent implements OnInit, OnChanges, OnDestroy 
             }
         });
         this.subscription = this.formGroup?.controls[ALIASES].valueChanges.subscribe(value => this.show(value));
+        // a record is put in the form field by field, and the list comes before the flag
+        // saying it is the parent's: the flag is read when it arrives too
+        this.subscription?.add(this.formGroup?.controls[INHERITED].valueChanges.subscribe(
+            value => { this.inherited = value === true; }));
         this.show(this.formGroup?.controls[ALIASES].value);
     }
 
