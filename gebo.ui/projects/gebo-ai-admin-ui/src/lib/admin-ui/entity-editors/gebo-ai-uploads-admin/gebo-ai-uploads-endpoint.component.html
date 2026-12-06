@@ -47,6 +47,7 @@
             <p-tablist>
               <p-tab id="SettingsTab" [value]="0" gebo-ai-text>Settings</p-tab>
               <p-tab id="UploadedFilesTab" [value]="1" gebo-ai-text>Uploaded files</p-tab>
+              <p-tab id="SecurityAccessSettingsTab" [value]="3" gebo-ai-text>Security access settings</p-tab>
               <p-tab id="LogsTab" [value]="2" gebo-ai-text [disabled]="!objectReference">Logs</p-tab>
             </p-tablist>
             <p-tabpanels>
@@ -87,9 +88,6 @@
                         </geboai-editable-listbox-component>
                       </gebo-ai-field>
                     </div>
-                    <div class="col-12">
-                      <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
-                    </div>
                     <div class="col-6">
                       <gebo-ai-field id="openZips" label="Open zip files" help="Enable zip files opening and content extraction">
                         <p-checkbox
@@ -118,6 +116,9 @@
                     [acceptedExtensions]="filesExtensionsList"
                     [disabled]="relatedBackendProcessingRunning===true"
                     (viewFile)="onViewFile($event)"></gebo-ai-uploads-files-component>
+                </p-tabpanel>
+                <p-tabpanel [value]="3">
+                  <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
                 </p-tabpanel>
                 <p-tabpanel [value]="2">
                   <gebo-ai-log-table-component [jobType]="'CONTENTS_READING_VECTORIZING'" [endPointReference]="objectReference"

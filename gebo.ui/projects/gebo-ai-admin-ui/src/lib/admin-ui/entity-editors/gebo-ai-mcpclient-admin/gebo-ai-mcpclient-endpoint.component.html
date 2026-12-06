@@ -46,6 +46,7 @@
           <p-tabs [value]="0" id="TabView" class="standardTabDialogueHeight">
             <p-tablist>
               <p-tab id="SettingsTab" [value]="0" gebo-ai-text>Settings</p-tab>
+              <p-tab id="SecurityAccessSettingsTab" [value]="2" gebo-ai-text>Security access settings</p-tab>
               <p-tab id="LogsTab" [value]="1" gebo-ai-text [disabled]="!objectReference">Logs</p-tab>
             </p-tablist>
             <p-tabpanels>
@@ -70,9 +71,6 @@
                         [optionsObservable]="projectsObservable" gebo-ai-field-element>
                       </geboai-editable-listbox-component>
                     </gebo-ai-field>
-                  </div>
-                  <div class="col-12">
-                    <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
                   </div>
                   <div class="col-6">
                     <gebo-ai-field id="mcpClientConfigCode" label="MCP server" [required]="true"
@@ -116,6 +114,9 @@
                   </gebo-ai-field>
                 </div>
               </div>
+            </p-tabpanel>
+            <p-tabpanel [value]="2">
+              <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
             </p-tabpanel>
             <p-tabpanel [value]="1">
               <gebo-ai-log-table-component id="LogTableComponent" gebo-ai-label [jobType]="'CONTENTS_READING_VECTORIZING'"

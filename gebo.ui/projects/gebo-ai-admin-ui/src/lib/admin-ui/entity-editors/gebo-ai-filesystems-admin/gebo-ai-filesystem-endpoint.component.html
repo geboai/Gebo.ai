@@ -48,6 +48,7 @@
             <p-tablist>
               <p-tab id="SettingsTab" [value]="0" gebo-ai-text>Settings</p-tab>
               <p-tab id="SourceCodeTreatmentTab" [value]="1" gebo-ai-text>Source code treatment</p-tab>
+              <p-tab id="SecurityAccessSettingsTab" [value]="3" gebo-ai-text>Security access settings</p-tab>
               <p-tab id="LogsTab" [value]="2" gebo-ai-text [disabled]="!objectReference">Logs</p-tab>
             </p-tablist>
             <p-tabpanels>
@@ -72,9 +73,6 @@
                         [optionsObservable]="projectsObservable" [readonly]="cantModifyProject" gebo-ai-field-element>
                       </geboai-editable-listbox-component>
                     </gebo-ai-field>
-                  </div>
-                  <div class="col-12">
-                    <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
                   </div>
                   <div class="col-6"></div>
                   <div class="col-12">
@@ -125,6 +123,9 @@
                 </div>
               </p-tabpanel>
               <p-tabpanel [value]="1">
+              </p-tabpanel>
+              <p-tabpanel [value]="3">
+                <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
               </p-tabpanel>
               <p-tabpanel [value]="2">
                 <gebo-ai-log-table-component id="LogTableComponent" gebo-ai-label [jobType]="'CONTENTS_READING_VECTORIZING'"

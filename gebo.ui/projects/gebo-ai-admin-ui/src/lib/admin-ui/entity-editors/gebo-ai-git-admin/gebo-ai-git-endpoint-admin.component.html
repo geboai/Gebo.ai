@@ -44,6 +44,7 @@
           <p-tabs [value]="0" class="standardTabDialogueHeight">
             <p-tablist>
               <p-tab [value]="0">Settings</p-tab>
+              <p-tab id="SecurityAccessSettingsTab" [value]="2" gebo-ai-text>Security access settings</p-tab>
               <p-tab [value]="1" [disabled]="!objectReference">Logs</p-tab>
             </p-tablist>
             <p-tabpanels>
@@ -65,9 +66,6 @@
                     <geboai-editable-listbox-component formControlName="parentProjectCode" [required]="true" [optionsObservable]="projectsObservable" [readonly]="cantModifyProject" gebo-ai-field-element>
                     </geboai-editable-listbox-component>
                   </gebo-ai-field>
-                </div>
-                <div class="col-12">
-                  <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
                 </div>
                 <div class="col-6">
                   <gebo-ai-field id="contentManagementSystem" label="Git system" help="Already configured git system reference." [required]="true" placeholder="Select a git server setting">
@@ -122,6 +120,9 @@
                 </div>
               </div>
 
+            </p-tabpanel>
+            <p-tabpanel [value]="2">
+              <gebo-ai-data-source-acl-component [formGroup]="formGroup" [isNew]="mode==='NEW'"></gebo-ai-data-source-acl-component>
             </p-tabpanel>
             <p-tabpanel [value]="1">
               <gebo-ai-log-table-component [jobType]="'CONTENTS_READING_VECTORIZING'" [endPointReference]="objectReference"
