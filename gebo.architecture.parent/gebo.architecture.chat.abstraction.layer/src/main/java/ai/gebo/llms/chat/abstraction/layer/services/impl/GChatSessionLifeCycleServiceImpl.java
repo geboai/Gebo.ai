@@ -216,6 +216,15 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 			} else {
 				s.setDescription("New chat of " + user.getUsername());
 			}
+			if (options != null) {
+				// the context the run opens the conversation in, and the name it gives it
+				if (options.getContextCode() != null && !options.getContextCode().isBlank()) {
+					s.setContextCode(options.getContextCode().trim());
+				}
+				if (options.getDescription() != null && !options.getDescription().isBlank()) {
+					s.setDescription(options.getDescription().trim());
+				}
+			}
 			s = this.persistenceManager.insert(s);
 			request.setUserChatContextCode(s.getCode());
 			LOGGER.debug("Created chat {} for user:{} profile:{} model:{}", s.getCode(), s.getUsername(),
@@ -593,6 +602,8 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 		}
 		resources.setAnswerFeedbackNotes(answerFeedbackNotes(request.getUserChatContextCode()));
 		resources.setRulesToFollow(rulesToFollow(context));
+		// what the application the chat belongs to wants every model of the chat to know
+		resources.setFixedContextObject(context.getFixedContextObject());
 		resources.setAvailableKnowledgeBaseCodes(availableKnowledgeBaseCodes(request));
 		resources.setMedia(media);
 		if (LOGGER.isDebugEnabled()) {
@@ -1510,6 +1521,32 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 			this.sessionRepository.save(fresh);
 		}
 		context.setDescription(description);
+	}
+
+	/**
+	 * Writes the fixed context object of a chat and nothing else, as the title is
+	 * written: a session saved whole would write back whatever a request that is
+	 * being served has read of it.
+	 */
+	@Override
+	public void setFixedContextObject(String sessionCode, Object fixedContextObject)
+			throws GeboChatSessionLifecycleException {
+		// who cannot write the chat does not change what its models are told
+		GUserChatSession context = get(sessionCode);
+		MongoTemplate mongoTemplate = mongoTemplateProvider != null ? mongoTemplateProvider.getIfAvailable() : null;
+		if (mongoTemplate != null) {
+			Update update = fixedContextObject != null ? new Update().set("fixedContextObject", fixedContextObject)
+					: new Update().unset("fixedContextObject");
+			mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(context.getCode())), update,
+					GUserChatSession.class);
+		} else {
+			context.setFixedContextObject(fixedContextObject);
+			this.sessionRepository.save(context);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Chat " + sessionCode + ": fixed context object "
+					+ (fixedContextObject != null ? "set, a " + fixedContextObject.getClass().getName() : "taken away"));
+		}
 	}
 
 	/** Whether the session has a saved interaction that has its answer. */

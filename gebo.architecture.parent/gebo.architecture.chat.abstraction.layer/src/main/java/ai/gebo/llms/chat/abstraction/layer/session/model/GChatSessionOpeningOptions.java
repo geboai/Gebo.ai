@@ -39,6 +39,15 @@ public class GChatSessionOpeningOptions {
 	private final List<String> sharedWithUsers;
 	/** The groups whose members may work in the conversation beside its owner. */
 	private final List<String> sharedWithGroups;
+	/**
+	 * The external context the conversation belongs to
+	 * ({@link GUserChatSession#getContextCode()}): the conversation is listed among
+	 * the chats of that context, and not among the ordinary chats of its owner.
+	 * Null for a conversation of no context.
+	 */
+	private final String contextCode;
+	/** What the conversation is called, when the run has a better name for it than the chat profile's. */
+	private final String description;
 
 	/** A conversation opened as a chat opens one: nothing special about it. */
 	public static GChatSessionOpeningOptions none() {

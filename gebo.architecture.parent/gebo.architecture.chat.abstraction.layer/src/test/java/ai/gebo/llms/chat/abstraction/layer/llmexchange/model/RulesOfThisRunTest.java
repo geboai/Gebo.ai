@@ -59,4 +59,18 @@ class RulesOfThisRunTest {
 		assertEquals(List.of("Work towards the goal."), rebuilt.createChatRequestContext().getRulesOfThisRun());
 		assertEquals(List.of("Work towards the goal."), rebuilt.createChatRequestContext().getRulesToFollow());
 	}
+
+	@Test
+	void theFixedContextObjectOfTheConversationIsGivenToEveryContextOfTheRequestAndKeptByRebuiltResources() {
+		final Object fixed = java.util.Map.of("order", "A-42");
+		final LLMChatRequestResources resources = new LLMChatRequestResources();
+		org.junit.jupiter.api.Assertions.assertNull(resources.createChatRequestContext().getFixedContextObject());
+
+		resources.setFixedContextObject(fixed);
+
+		org.junit.jupiter.api.Assertions.assertSame(fixed, resources.createChatRequestContext().getFixedContextObject());
+		final LLMChatRequestResources rebuilt = new LLMChatRequestResources();
+		rebuilt.copyRequestValuesFrom(resources);
+		org.junit.jupiter.api.Assertions.assertSame(fixed, rebuilt.createChatRequestContext().getFixedContextObject());
+	}
 }
