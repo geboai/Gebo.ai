@@ -464,14 +464,46 @@ public abstract class GAbstractAgentsNetworkService<InputType, OutputType>
 		return runtimes;
 	}
 
+	/**
+	 * The context a respawn runs with: the request's, following again the rules the
+	 * suspended run was started with, which the block kept. The request that
+	 * respawns a run is made by whoever answers what it waited for - a chat, the
+	 * events of the conversation - and carries the rules of the conversation only,
+	 * so that without the block's the agents would go on without the ones they
+	 * were working by. A request that brings rules of its run is the word of who
+	 * runs the respawn, newer than the block's: it is followed as it is.
+	 */
+	static IChatRequestContext followingTheRulesOfTheRun(IChatRequestContext respawnRequestContext,
+			GNetworkOfAgentsSuspension suspension) {
+		if (respawnRequestContext == null || suspension == null || suspension.getRulesOfTheRun() == null
+				|| suspension.getRulesOfTheRun().isEmpty()) {
+			return respawnRequestContext;
+		}
+		final List<String> ofTheRequest = respawnRequestContext.getRulesOfThisRun();
+		if (ofTheRequest != null && !ofTheRequest.isEmpty()) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("The respawn of suspension:" + suspension.getCode() + " brings " + ofTheRequest.size()
+						+ " rule(s) of its run: the " + suspension.getRulesOfTheRun().size()
+						+ " the block kept are left to them");
+			}
+			return respawnRequestContext;
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("The respawn of suspension:" + suspension.getCode() + " follows again the "
+					+ suspension.getRulesOfTheRun().size() + " rule(s) its run was started with");
+		}
+		return respawnRequestContext.withRulesOfThisRun(suspension.getRulesOfTheRun());
+	}
+
 	@Override
-	public NetworkOfAgentsExecutionResult<OutputType> respawnNetworkExecution(IChatRequestContext chatRequestContext,
+	public NetworkOfAgentsExecutionResult<OutputType> respawnNetworkExecution(IChatRequestContext respawnRequestContext,
 			GNetworkOfAgentsSuspension suspension, List<AgentSuspendedWaitingCondition<?, ?>> resolvedConditions,
 			Map<String, Object> environment, GeboToolCalling toolCalling) throws AgentException, LLMConfigException {
 		if (toolCalling == null)
 			throw new AgentException(NO_TOOL_CALLING_FOR_THE_RUN);
 		if (suspension == null)
 			throw new AgentException(NO_SUSPENSION_TO_RESPAWN);
+		final IChatRequestContext chatRequestContext = followingTheRulesOfTheRun(respawnRequestContext, suspension);
 		if (network == null || network.getCode() == null || !network.getCode().equals(suspension.getNetworkCode()))
 			throw new AgentException(SUSPENSION_OF_ANOTHER_NETWORK + suspension.getNetworkCode()
 					+ ", this service runs: " + (network != null ? network.getCode() : null));

@@ -52,6 +52,7 @@ class NetworkSuspensionAndRespawnTest {
 	private final List<Object> answersSeenByTheAsker = new ArrayList<Object>();
 	private final List<Object> answersLeftForALaterTurn = new ArrayList<Object>();
 	private final List<Object> messagesSeenByTheWriter = new ArrayList<Object>();
+	private final List<List<String>> rulesFollowedByTheWriter = new ArrayList<List<String>>();
 	private GAgentsNetwork network;
 	private TestNetworkService service;
 
@@ -144,6 +145,8 @@ class NetworkSuspensionAndRespawnTest {
 					AgentsCollaborationSessionContext session = invocation.getArgument(7,
 							AgentsCollaborationSessionContext.class);
 					messagesSeenByTheWriter.add(msg.getPayload());
+					final List<String> rules = invocation.getArgument(0, IChatRequestContext.class).getRulesToFollow();
+					rulesFollowedByTheWriter.add(rules != null ? List.copyOf(rules) : List.of());
 					return List.of(AgentsExchangeMessage.of(session, WRITER, ASKER, "wrote: " + msg.getPayload(),
 							MessageSemantic.RESPONSE));
 				});
@@ -203,6 +206,53 @@ class NetworkSuspensionAndRespawnTest {
 		assertEquals(2, block.getAgentsRuntime().size(), "the runtime of every agent of the network");
 		assertEquals(Map.of("KEY", "value"), block.getSharedState().getEnvironment());
 		assertTrue(messagesSeenByTheWriter.isEmpty(), "the writer was never given what was frozen");
+		assertNull(block.getRulesOfTheRun(), "a run started with no rule of its own keeps none");
+	}
+
+	/** The request of a run started with a rule of its own, beside the one of its conversation. */
+	private static IChatRequestContext startedWithARuleOfItsOwn() {
+		return IChatRequestContext.builder().actualUserRequest("What is new?")
+				.rulesToFollow(List.of("Answer in English.", "Work towards the goal."))
+				.rulesOfThisRun(List.of("Work towards the goal.")).build();
+	}
+
+	/** The request that respawns a run as whoever answers makes it: the rules of the conversation only. */
+	private static IChatRequestContext carryingTheRulesOfTheConversationOnly() {
+		return IChatRequestContext.builder().actualUserRequest("resume").rulesToFollow(List.of("Answer in English."))
+				.build();
+	}
+
+	@Test
+	void theBlockKeepsTheRulesOfItsRunAndARespawnThatBringsNoneFollowsThemAgain() throws Exception {
+		service.executeNetwork(startedWithARuleOfItsOwn(), "What is new?", Map.of(), TOOL_CALLING);
+		GNetworkOfAgentsSuspension block = saved.get(0);
+		assertEquals(List.of("Work towards the goal."), block.getRulesOfTheRun(),
+				"the rules of the run, not the ones of the conversation: the respawn's request brings those");
+		service = newService();
+
+		NetworkOfAgentsExecutionResult<String> respawned = service.respawnNetworkExecution(
+				carryingTheRulesOfTheConversationOnly(), block, List.of(), null, TOOL_CALLING);
+
+		assertEquals(List.of(List.of("Answer in English.", "Work towards the goal.")), rulesFollowedByTheWriter,
+				"the agents go on by the rules they were working by");
+		assertEquals(NStatus.SUSPENDED, respawned.getExecutedStatus());
+		assertEquals(List.of("Work towards the goal."), saved.get(1).getRulesOfTheRun(),
+				"the block the respawn suspends into keeps them for the next one");
+	}
+
+	@Test
+	void aRespawnThatBringsTheRulesOfItsRunIsFollowedAsItIs() throws Exception {
+		service.executeNetwork(startedWithARuleOfItsOwn(), "What is new?", Map.of(), TOOL_CALLING);
+		GNetworkOfAgentsSuspension block = saved.get(0);
+		service = newService();
+
+		service.respawnNetworkExecution(
+				carryingTheRulesOfTheConversationOnly().withRulesOfThisRun(List.of("Work towards the new goal.")),
+				block, List.of(), null, TOOL_CALLING);
+
+		assertEquals(List.of(List.of("Answer in English.", "Work towards the new goal.")), rulesFollowedByTheWriter,
+				"who runs the respawn with rules of its own says the ones to follow: the block's are older");
+		assertEquals(List.of("Work towards the new goal."), saved.get(1).getRulesOfTheRun());
 	}
 
 	@Test

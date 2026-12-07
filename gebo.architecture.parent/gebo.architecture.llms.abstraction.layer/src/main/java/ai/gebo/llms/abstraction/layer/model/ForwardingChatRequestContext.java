@@ -90,6 +90,11 @@ public abstract class ForwardingChatRequestContext implements IChatRequestContex
 	}
 
 	@Override
+	public List<String> getRulesOfThisRun() {
+		return delegate.getRulesOfThisRun();
+	}
+
+	@Override
 	public String getUserLanguage() {
 		return delegate.getUserLanguage();
 	}

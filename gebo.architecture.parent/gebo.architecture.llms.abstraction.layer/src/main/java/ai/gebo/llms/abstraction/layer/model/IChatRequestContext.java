@@ -72,6 +72,17 @@ public interface IChatRequestContext {
 	}
 
 	/**
+	 * The rules the run serving this request was started with by who started it,
+	 * beside the conversation's: they are among {@link #getRulesToFollow()}, and
+	 * they are what a suspension of the run keeps, since the request that respawns
+	 * a suspended run carries the rules of its conversation only. None for a
+	 * request of a chat.
+	 */
+	public default List<String> getRulesOfThisRun() {
+		return List.of();
+	}
+
+	/**
 	 * The files the tools of the conversation's earlier requests wrote, each at
 	 * the request that last wrote it (by its index, 0 the first) - those of the
 	 * requests summarized away too. The current request's are its tools
@@ -232,6 +243,7 @@ public interface IChatRequestContext {
 		private final Map<String, Object> pipelineInfos;
 		private final ToolCallsListener toolCallListener;
 		private final List<String> rulesToFollow;
+		private final List<String> rulesOfThisRun;
 		private final String userLanguage;
 		private final GChatRunInfo runInfo;
 		private final Map<String, Object> runEnvironment;
@@ -239,6 +251,11 @@ public interface IChatRequestContext {
 		@Override
 		public Map<String, Object> getRunEnvironment() {
 			return runEnvironment != null ? runEnvironment : Map.of();
+		}
+
+		@Override
+		public List<String> getRulesOfThisRun() {
+			return rulesOfThisRun != null ? rulesOfThisRun : List.of();
 		}
 	}
 
@@ -274,6 +291,37 @@ public interface IChatRequestContext {
 			@Override
 			public List<String> getRulesToFollow() {
 				return rules;
+			}
+		};
+	}
+
+	/**
+	 * This same context, serving a run started with these rules of its own: they
+	 * are followed after the context's own rules, the ones already among them not
+	 * twice, and they are told as the rules of the run
+	 * ({@link #getRulesOfThisRun()}); every other value is still read from this
+	 * context. The context itself when there is none.
+	 */
+	public default IChatRequestContext withRulesOfThisRun(List<String> rulesOfThisRun) {
+		if (rulesOfThisRun == null || rulesOfThisRun.isEmpty()) {
+			return this;
+		}
+		final List<String> ofTheRun = List.copyOf(rulesOfThisRun);
+		final List<String> rules = new java.util.ArrayList<>(getRulesToFollow() != null ? getRulesToFollow() : List.of());
+		for (String rule : ofTheRun) {
+			if (!rules.contains(rule)) {
+				rules.add(rule);
+			}
+		}
+		return new ForwardingChatRequestContext(this) {
+			@Override
+			public List<String> getRulesToFollow() {
+				return rules;
+			}
+
+			@Override
+			public List<String> getRulesOfThisRun() {
+				return ofTheRun;
 			}
 		};
 	}

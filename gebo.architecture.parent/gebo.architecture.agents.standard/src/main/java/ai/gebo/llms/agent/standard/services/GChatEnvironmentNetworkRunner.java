@@ -285,7 +285,7 @@ public class GChatEnvironmentNetworkRunner implements IGChatEnvironment {
 			started = true;
 			if (rulesOfThisRun != null && !rulesOfThisRun.isEmpty()) {
 				// Beside the rules the conversation and its profile already carry.
-				resources.getRulesToFollow().addAll(rulesOfThisRun);
+				resources.followInThisRun(rulesOfThisRun);
 				if (LOGGER.isDebugEnabled()) {
 					LOGGER.debug("The run follows " + rulesOfThisRun.size() + " rule(s) of its own, beside the "
 							+ "conversation's");
@@ -462,7 +462,7 @@ public class GChatEnvironmentNetworkRunner implements IGChatEnvironment {
 			started = true;
 			if (run.getRulesOfThisRun() != null && !run.getRulesOfThisRun().isEmpty()) {
 				// Beside the rules the conversation and its profile already carry.
-				resources.getRulesToFollow().addAll(run.getRulesOfThisRun());
+				resources.followInThisRun(run.getRulesOfThisRun());
 				if (LOGGER.isDebugEnabled()) {
 					LOGGER.debug("The run follows " + run.getRulesOfThisRun().size()
 							+ " rule(s) of its own, beside the conversation's");
