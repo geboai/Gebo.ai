@@ -68,12 +68,9 @@ import ai.gebo.security.services.IGUserPasswordService;
  * </ul>
  *
  * <p>
- * It runs on {@link ApplicationReadyEvent}, not {@code ContextRefreshedEvent}:
- * {@code GeboCryptingServiceImpl} loads its keystore <i>on</i>
- * {@code ContextRefreshedEvent}, so a listener of that same event could be called
- * before the crypting service can decrypt anything - the ordering between two
- * listeners of one event being exactly the kind of thing that works on one service
- * and not on the next.
+ * It runs on {@link ApplicationReadyEvent}, once the whole context is up: the
+ * crypting service has loaded its keystore since its own initialization, and every
+ * other bean the migration touches is started.
  * </p>
  *
  * Gebo.ai comment agent
