@@ -61,6 +61,13 @@ public class LLMChatRequestResources implements ITokensCountable {
 	// Request id -> note appended to that answer in the history shown to the model.
 	private Map<String, String> answerFeedbackNotes = new HashMap<String, String>();
 	private List<String> rulesToFollow = new ArrayList<String>();
+	/**
+	 * The rules the run serving this request was started with, beside the
+	 * conversation's: they are among {@link #rulesToFollow} too, and are told apart
+	 * here for the suspension of the run to keep them (see
+	 * {@link #followInThisRun(List)}).
+	 */
+	private List<String> rulesOfThisRun = new ArrayList<String>();
 	// The codes of the knowledge bases of the chat (its chat profile's), given to the
 	// tools of every model call of this request; computed per request, never persisted.
 	@JsonIgnore
@@ -104,6 +111,8 @@ public class LLMChatRequestResources implements ITokensCountable {
 			return;
 		}
 		this.rulesToFollow = request.rulesToFollow != null ? new ArrayList<String>(request.rulesToFollow)
+				: new ArrayList<String>();
+		this.rulesOfThisRun = request.rulesOfThisRun != null ? new ArrayList<String>(request.rulesOfThisRun)
 				: new ArrayList<String>();
 		this.answerFeedbackNotes = request.answerFeedbackNotes != null
 				? new HashMap<String, String>(request.answerFeedbackNotes)
@@ -266,6 +275,11 @@ public class LLMChatRequestResources implements ITokensCountable {
 		}
 
 		@Override
+		public List<String> getRulesOfThisRun() {
+			return rulesOfThisRun != null ? rulesOfThisRun : List.of();
+		}
+
+		@Override
 		public String getUserLanguage() {
 			return currentRequest != null ? currentRequest.getUserLanguage() : null;
 		}
@@ -356,6 +370,28 @@ public class LLMChatRequestResources implements ITokensCountable {
 
 	public IChatRequestContext createChatRequestContext() {
 		return new NestedChatRequestContext();
+	}
+
+	/**
+	 * The run serving this request follows these rules of its own, beside the ones
+	 * the conversation and its profile carry: they are added to the rules to follow
+	 * and told as the rules of the run, which a suspension of the run keeps.
+	 *
+	 * @return how many rules were given
+	 */
+	public int followInThisRun(List<String> rules) {
+		if (rules == null || rules.isEmpty()) {
+			return 0;
+		}
+		if (rulesToFollow == null) {
+			rulesToFollow = new ArrayList<String>();
+		}
+		if (rulesOfThisRun == null) {
+			rulesOfThisRun = new ArrayList<String>();
+		}
+		rulesToFollow.addAll(rules);
+		rulesOfThisRun.addAll(rules);
+		return rules.size();
 	}
 
 	public AIDocumentsSet allDocuments() {

@@ -111,6 +111,13 @@ public class GNetworkOfAgentsSuspension extends GBaseObject {
 	 */
 	private boolean unwatched = false;
 	/**
+	 * The rules the run was started with by who started it, beside the ones of its
+	 * conversation (see IChatRequestContext.getRulesOfThisRun): a respawn whose
+	 * request brings none of its own follows them again, since that request
+	 * carries the rules of the conversation only. Null when the run had none.
+	 */
+	private List<String> rulesOfTheRun = null;
+	/**
 	 * The earliest expiry among its conditions, written with the block and never
 	 * moved: the sweep reads the blocks due by it. Null when no condition expires.
 	 * The index is the one ConditionEventsIndexes creates (its name and sparse), so

@@ -80,6 +80,8 @@ public class GMongoNetworkOfAgentsSuspensionHandler implements IGNetworkOfAgents
 	/** The conversation and the request of the run, from its request context; null outside a chat. */
 	private volatile String conversationCode = null;
 	private volatile String requestId = null;
+	/** The rules the run was started with, from its request context: kept with the cut. */
+	private volatile List<String> rulesOfTheRun = List.of();
 	private volatile boolean suspensionState = false;
 	/** The cut, consolidated from the first agent asking to suspend the run. */
 	private GNetworkOfAgentsSuspension suspension = null;
@@ -157,6 +159,8 @@ public class GMongoNetworkOfAgentsSuspensionHandler implements IGNetworkOfAgents
 		this.requestId = chatRequestContext != null ? chatRequestContext.getRequestID() : null;
 		final GChatRunInfo run = chatRequestContext != null ? chatRequestContext.getRunInfo() : null;
 		this.unwatched = run != null && !run.isAttended();
+		final List<String> ofTheRun = chatRequestContext != null ? chatRequestContext.getRulesOfThisRun() : null;
+		this.rulesOfTheRun = ofTheRun != null ? List.copyOf(ofTheRun) : List.of();
 		this.suspensionState = false;
 		this.suspension = null;
 		this.conditions.clear();
@@ -454,6 +458,7 @@ public class GMongoNetworkOfAgentsSuspensionHandler implements IGNetworkOfAgents
 			suspension.setNetworkInputClass(networkInput != null ? networkInput.getClass().getName() : null);
 			suspension.setConversationCode(conversationCode);
 			suspension.setRequestId(requestId);
+			suspension.setRulesOfTheRun(rulesOfTheRun.isEmpty() ? null : new ArrayList<String>(rulesOfTheRun));
 			suspension.setRespawnedFromSuspensionCode(respawnedFromSuspensionCode);
 			suspension.setDescription("Suspension of the run of network: " + of.getCode());
 		}
