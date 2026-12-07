@@ -150,6 +150,16 @@ public class GUserChatSession extends GBaseObject implements IGObjectWithSecurit
 	private Object fixedContextObject = null;
 
 	/**
+	 * True once the conversation is closed: it is still read by who may read it,
+	 * and nothing more is written in it. No request is served in it any longer, and
+	 * the chat shows it with nothing to write with. Null or false for a
+	 * conversation that goes on, which is every conversation until somebody closes
+	 * it: whatever opened it for a work that has an end (a run of a process) closes
+	 * it when that work is over. A closed conversation is not opened again.
+	 */
+	private Boolean closed = null;
+
+	/**
 	 * The language of the earliest request of this chat that had one, the request
 	 * {@code excludedRequestId} left out (the one being answered); null when none had
 	 * one. The language of a chat started before its own was kept.

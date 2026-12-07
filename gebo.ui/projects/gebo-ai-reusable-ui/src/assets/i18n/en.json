@@ -3571,6 +3571,9 @@
       "AiActInteractionDisclaimer": {
         "label": "You are interacting with an AI system. Responses are AI-generated and may be inaccurate or incomplete — always verify important information before relying on it."
       },
+      "ChatClosedText": {
+        "label": "This conversation is closed: it can be read, and nothing more is written in it."
+      },
       "CalledFunctionParamsBtn": { "help": "Show the parameters" },
       "goodAnswerBtn": { "help": "Good answer" },
       "badAnswerBtn": { "help": "Bad answer" },

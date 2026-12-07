@@ -1144,8 +1144,35 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 	public void ensureChatSessionExists(GeboChatRequest request)
 			throws GeboChatSessionLifecycleException, GeboPersistenceException {
 		resolveExternalSession(request);
+		refuseAClosedSession(request);
 		if (!isSessionExisting(request))
 			createChatSession(request);
+	}
+
+	/** The text a request in a closed conversation is refused with. */
+	static String closedRefusal(String sessionCode) {
+		return "The conversation " + sessionCode + " is closed: it is read, and nothing more is written in it";
+	}
+
+	/**
+	 * No request is served in a closed conversation
+	 * ({@link GUserChatSession#getClosed()}). Asked of the database for that field
+	 * alone when it can be, so that a conversation is not read whole at every request.
+	 */
+	private void refuseAClosedSession(GeboChatRequest request) throws GeboChatSessionLifecycleException {
+		final String code = request != null ? request.getUserChatContextCode() : null;
+		if (code == null || code.isBlank()) {
+			return;
+		}
+		final MongoTemplate mongoTemplate = mongoTemplateProvider != null ? mongoTemplateProvider.getIfAvailable()
+				: null;
+		final boolean closed = mongoTemplate != null
+				? mongoTemplate.exists(new Query(Criteria.where("_id").is(code).and("closed").is(true)),
+						GUserChatSession.class)
+				: this.sessionRepository.findById(code).map(x -> Boolean.TRUE.equals(x.getClosed())).orElse(false);
+		if (closed) {
+			throw new GeboChatSessionLifecycleException(closedRefusal(code));
+		}
 	}
 
 	/**
@@ -1188,6 +1215,7 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 	public void ensureChatSessionExists(GeboChatRequest request, GChatSessionOpeningOptions options)
 			throws GeboChatSessionLifecycleException, GeboPersistenceException {
 		resolveExternalSession(request);
+		refuseAClosedSession(request);
 		if (!isSessionExisting(request)) {
 			createChatSession(request, options);
 		} else if (options != null && options.isShared()) {
@@ -1546,6 +1574,26 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Chat " + sessionCode + ": fixed context object "
 					+ (fixedContextObject != null ? "set, a " + fixedContextObject.getClass().getName() : "taken away"));
+		}
+	}
+
+	@Override
+	public void closeChatSession(String sessionCode) throws GeboChatSessionLifecycleException {
+		// who cannot write the chat does not close it
+		GUserChatSession context = get(sessionCode);
+		if (Boolean.TRUE.equals(context.getClosed())) {
+			return;
+		}
+		MongoTemplate mongoTemplate = mongoTemplateProvider != null ? mongoTemplateProvider.getIfAvailable() : null;
+		if (mongoTemplate != null) {
+			mongoTemplate.updateFirst(new Query(Criteria.where("_id").is(context.getCode())),
+					new Update().set("closed", true), GUserChatSession.class);
+		} else {
+			context.setClosed(true);
+			this.sessionRepository.save(context);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Chat " + sessionCode + ": closed, nothing more is written in it");
 		}
 	}
 

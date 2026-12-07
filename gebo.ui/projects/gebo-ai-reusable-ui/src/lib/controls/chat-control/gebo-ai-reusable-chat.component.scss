@@ -188,6 +188,19 @@
     color: var(--gebo-text-subtle, #6b7280);
     margin-right: 0.25rem;
   }
+  /* the note of a closed conversation, where the message box would be */
+  &__closed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: var(--gebo-font-size-sm, 0.8125rem);
+    color: var(--gebo-text-subtle, #6b7280);
+    text-align: center;
+  }
+
   &__disclaimer {
     display: flex;
     align-items: flex-start;
