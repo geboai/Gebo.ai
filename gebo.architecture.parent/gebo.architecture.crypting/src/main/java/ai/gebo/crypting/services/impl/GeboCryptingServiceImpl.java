@@ -56,9 +56,8 @@ import org.bouncycastle.util.Store;
 import org.bouncycastle.util.encoders.Base64Encoder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.ApplicationListener;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.context.annotation.Scope;
-import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.stereotype.Service;
 
 import ai.gebo.crypting.config.GeboCryptingConfig;
@@ -73,13 +72,19 @@ import ai.gebo.crypting.services.IGeboCryptingService;
  * GeboCryptingServiceImpl is a service implementation providing cryptographic
  * functionalities.
  * It includes methods for encryption, decryption, key management, and digital signing.
- * Implements IGeboCryptingService and listens for ContextRefreshedEvent.
  * <p>
+ * The key is loaded as soon as the bean is initialized, not on the context
+ * refresh event: the lifecycle beans start before that event is published, and
+ * one of them (the message broker assembler, which builds the systems tree and so
+ * asks the search sources whether they are enabled) already decrypts secrets.
+ * Every bean that uses this service has it injected, so it always finds the key
+ * loaded.
+ * </p>
  * AI generated comments
  */
 @Service
 @Scope("singleton")
-public class GeboCryptingServiceImpl implements ApplicationListener<ContextRefreshedEvent>, IGeboCryptingService {
+public class GeboCryptingServiceImpl implements InitializingBean, IGeboCryptingService {
 	private static final String KEYPAIR_PROVIDER = "BC";
 	private static final String KEYPAIR_ALGO = "RSA";
 	static final Logger LOGGER = LoggerFactory.getLogger(GeboCryptingServiceImpl.class);
@@ -221,14 +226,18 @@ public class GeboCryptingServiceImpl implements ApplicationListener<ContextRefre
 	}
 
 	/**
-	 * Initializes the keystore and key upon application startup.
-	 * Uses different keystores based on configuration and availability.
-	 * 
-	 * @param event ContextRefreshedEvent triggered on application startup.
+	 * Initializes the keystore and key when the bean is initialized, before any
+	 * lifecycle bean starts. Uses different keystores based on configuration and
+	 * availability.
 	 */
 	@Override
-	public void onApplicationEvent(ContextRefreshedEvent event) {
+	public void afterPropertiesSet() {
 		LOGGER.info("Starting up security environment");
+		if (_keystore != null) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Keystore already loaded in this JVM (bundled={}): nothing to read", usedBundled);
+			}
+		}
 		if (_keystore == null) {
 			if (geboCryptConfig.getKeystoreConfig() != null && geboCryptConfig.getKeystoreConfig().getKeyStorePath() != null) {
 				Path path = Path.of(geboCryptConfig.getKeystoreConfig().getKeyStorePath());

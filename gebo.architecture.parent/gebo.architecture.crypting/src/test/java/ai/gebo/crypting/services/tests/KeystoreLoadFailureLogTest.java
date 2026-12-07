@@ -79,7 +79,7 @@ public class KeystoreLoadFailureLogTest {
 		config.setKeystoreConfig(keystoreConfig);
 
 		GeboCryptingServiceImpl service = new GeboCryptingServiceImpl(config);
-		assertThrows(RuntimeException.class, () -> service.onApplicationEvent(null));
+		assertThrows(RuntimeException.class, () -> service.afterPropertiesSet());
 
 		List<String> logged = appender.list.stream().map(e -> {
 			String text = e.getFormattedMessage();
