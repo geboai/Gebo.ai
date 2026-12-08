@@ -76,17 +76,24 @@ public class GChatAnswerFeedbackServiceImpl implements IGChatAnswerFeedbackServi
 	@Override
 	public List<GChatAnswerFeedback> getChatFeedbacks(String userChatContextCode)
 			throws GeboChatSessionLifecycleException {
-		ownedSession(userChatContextCode);
+		// reading the feedbacks is reading the conversation: who is let read its history reads them with it
+		sessionOf(userChatContextCode, AclGrantType.READ);
 		return repository.findByUserChatContextCode(userChatContextCode);
 	}
 
+	/** The conversation, for who gives or takes back a feedback: its creator, or who may write in it. */
 	private GUserChatSession ownedSession(String userChatContextCode) throws GeboChatSessionLifecycleException {
+		return sessionOf(userChatContextCode, AclGrantType.WRITE);
+	}
+
+	private GUserChatSession sessionOf(String userChatContextCode, AclGrantType grant)
+			throws GeboChatSessionLifecycleException {
 		if (userChatContextCode == null) {
 			throw new GeboChatSessionLifecycleException("session id is null");
 		}
 		GUserChatSession session = sessionRepository.findById(userChatContextCode)
 				.orElseThrow(() -> new GeboChatSessionLifecycleException("Chat " + userChatContextCode + " not found"));
-		securityService.checkBeingCreatorOrGranted(session, AclGrantType.WRITE);
+		securityService.checkBeingCreatorOrGranted(session, grant);
 		return session;
 	}
 

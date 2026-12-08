@@ -68,6 +68,12 @@ public class LLMChatRequestResources implements ITokensCountable {
 	 * {@link #followInThisRun(List)}).
 	 */
 	private List<String> rulesOfThisRun = new ArrayList<String>();
+	/**
+	 * The fixed context object of the conversation, as it was when the request
+	 * started: given to every model call of the request; never persisted here.
+	 */
+	@JsonIgnore
+	private transient Object fixedContextObject = null;
 	// The codes of the knowledge bases of the chat (its chat profile's), given to the
 	// tools of every model call of this request; computed per request, never persisted.
 	@JsonIgnore
@@ -121,6 +127,7 @@ public class LLMChatRequestResources implements ITokensCountable {
 		this.availableKnowledgeBaseCodes = request.availableKnowledgeBaseCodes;
 		this.runEnvironment = request.runEnvironment;
 		this.media = request.media;
+		this.fixedContextObject = request.fixedContextObject;
 	}
 
 	@AllArgsConstructor
@@ -277,6 +284,11 @@ public class LLMChatRequestResources implements ITokensCountable {
 		@Override
 		public List<String> getRulesOfThisRun() {
 			return rulesOfThisRun != null ? rulesOfThisRun : List.of();
+		}
+
+		@Override
+		public Object getFixedContextObject() {
+			return fixedContextObject;
 		}
 
 		@Override

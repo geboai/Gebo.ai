@@ -164,6 +164,16 @@ public class GeboUserChatsController {
 	 */
 	public static class UserChatHistory extends GBaseObject {
 		private List<ChatInteractions> interactions = null;
+		/** True for a closed chat: it is read, and nothing more is written in it. */
+		private Boolean closed = null;
+
+		public Boolean getClosed() {
+			return closed;
+		}
+
+		public void setClosed(Boolean closed) {
+			this.closed = closed;
+		}
 
 		public List<ChatInteractions> getInteractions() {
 			return interactions;
@@ -185,6 +195,7 @@ public class GeboUserChatsController {
 			history.setCode(context.getCode());
 			history.setDescription(context.getDescription());
 			history.setInteractions(context.getInteractions());
+			history.setClosed(Boolean.TRUE.equals(context.getClosed()) ? Boolean.TRUE : null);
 			return history;
 		}
 

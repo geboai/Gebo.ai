@@ -577,6 +577,28 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     @Input() chatWithExternalFiles: boolean = true;
 
     /**
+     * When true the conversation is only read: its history is loaded and shown,
+     * and nothing in it can be written or changed from here. No message box, no
+     * upload, no answer to a suspended network of agents, no renaming or deleting,
+     * no new chat branched from an answer; the feedbacks given are shown and cannot
+     * be changed. For a page that shows a conversation to who is let read it and
+     * not write in it.
+     */
+    @Input() readOnly: boolean = false;
+
+    /**
+     * True when the conversation that was loaded is closed: whatever opened it for
+     * a work that has an end closed it when the work was over. It is told by the
+     * history of the conversation, and the chat is then shown as when it is only read.
+     */
+    public closed: boolean = false;
+
+    /** Nothing is written from here: the page asked so, or the conversation is closed. */
+    public get nothingToWrite(): boolean {
+        return this.readOnly === true || this.closed === true;
+    }
+
+    /**
      * External-search results the user picked to "chat with". Unlike internal
      * documents (tracked as plain codes in the forcedRequestDocuments control) these
      * cannot be addressed by a code, so their whole GResponseDocumentRef - including
@@ -971,7 +993,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
             }
             if (!this.isExternalRefChosen(dr)) {
                 this.selectedExternalRefs.push(dr);
-                this.chatInputShell.switchToChatWithDocuments();
+                this.chatInputShell?.switchToChatWithDocuments();
             }
             return;
         }
@@ -982,7 +1004,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         if (dr.documentCode) {
             actualChoosed.push(dr.documentCode);
             this.formGroup.controls["forcedRequestDocuments"].setValue(actualChoosed);
-            this.chatInputShell.switchToChatWithDocuments();
+            this.chatInputShell?.switchToChatWithDocuments();
         }
     }
     private loadAnswerFeedbacks(userChatContextCode: string): void {
@@ -1010,6 +1032,9 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
      * rating asks for an optional comment first.
      */
     public rateAnswer(interaction: GeboChatInteraction, rating: GChatAnswerFeedback.RatingEnum): void {
+        if (this.nothingToWrite) {
+            return;
+        }
         const requestId = interaction?.request?.id;
         const chatCode = this.userChatContextCode;
         if (!requestId || !chatCode || this.savingFeedback) {
@@ -1069,6 +1094,9 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
      * Creates a new chat holding this chat up to and including this answer, and hands it to the host
      */
     public branchFrom(interaction: GeboChatInteraction): void {
+        if (this.nothingToWrite) {
+            return;
+        }
         const requestId = interaction?.request?.id;
         const chatCode = this.userChatContextCode;
         if (!requestId || !chatCode || this.branching) {
@@ -1226,6 +1254,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
             this.geboUserChatsControllerService.getChatHistory(this.chatInfo?.code).subscribe({
                 next: (value) => {
                     this.interactions = value?.interactions ? value.interactions as GeboChatInteraction[] : [];
+                    this.closed = value?.closed === true;
                     this.loadingSearchResult = false;
                     this.chatInfoFormGroup.patchValue({ code: value.code, description: value.description });
                     this.lastInteractionMessages = this.interactions && this.interactions?.length > 0 ? [chat_history_loaded] : [clean_chat_loaded];
@@ -1824,7 +1853,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                     recvd = msg as IGeboChatMessage;
                 }
 
-                this.chatInputShell.onStreamMessage(recvd);
+                this.chatInputShell?.onStreamMessage(recvd);
                 this.streamEventsDisplay?.onMessage(recvd);
                 if (recvd && recvd.contentObjectType) {
                     switch (recvd.contentObjectType) {
@@ -1924,7 +1953,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                 this.lastInteractionMessages = [{ severity: "warn", summary: "The agents are waiting for your answer", detail: "Answer the question before going on" }];
             }
 
-            this.chatInputShell.onStreamError(error);
+            this.chatInputShell?.onStreamError(error);
             // a run that failed may still have written files
             this.loadConversationWrittenFiles(this.userChatContextCode);
 

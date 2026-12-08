@@ -9,6 +9,7 @@
 
 package ai.gebo.llms.chat.abstraction.layer.session.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import ai.gebo.acl.IAclInheritingResource;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.CompoundIndexes;
@@ -133,6 +134,30 @@ public class GUserChatSession extends GBaseObject implements IGObjectWithSecurit
 	 * detected.
 	 */
 	private String chatLanguage = null;
+	/**
+	 * Something the application this chat belongs to wants every model of the chat
+	 * to know, at every request: it is rendered by the renderer of its type
+	 * ({@link ai.gebo.architecture.ai.service.IGDocumentContentRenderer}) and put in
+	 * the context of each call, after the rules. Null for a chat that has none,
+	 * which is every chat a user opens.
+	 * <p>
+	 * It is set by code, never by a client: it is not read from, nor written to,
+	 * what the chat gives of itself over REST. It is kept as it is, so its class
+	 * has to be there when the chat is read; whoever sets it keeps it small, since
+	 * it is sent to the model at every call.
+	 */
+	@JsonIgnore
+	private Object fixedContextObject = null;
+
+	/**
+	 * True once the conversation is closed: it is still read by who may read it,
+	 * and nothing more is written in it. No request is served in it any longer, and
+	 * the chat shows it with nothing to write with. Null or false for a
+	 * conversation that goes on, which is every conversation until somebody closes
+	 * it: whatever opened it for a work that has an end (a run of a process) closes
+	 * it when that work is over. A closed conversation is not opened again.
+	 */
+	private Boolean closed = null;
 
 	/**
 	 * The language of the earliest request of this chat that had one, the request

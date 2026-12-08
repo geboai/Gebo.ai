@@ -83,6 +83,16 @@ public interface IChatRequestContext {
 	}
 
 	/**
+	 * What the application the conversation belongs to wants every model of the
+	 * conversation to know (the conversation's fixed context object): rendered by
+	 * the renderer of its type and put in the context of every call. Null when the
+	 * conversation has none.
+	 */
+	public default Object getFixedContextObject() {
+		return null;
+	}
+
+	/**
 	 * The files the tools of the conversation's earlier requests wrote, each at
 	 * the request that last wrote it (by its index, 0 the first) - those of the
 	 * requests summarized away too. The current request's are its tools
@@ -247,6 +257,7 @@ public interface IChatRequestContext {
 		private final String userLanguage;
 		private final GChatRunInfo runInfo;
 		private final Map<String, Object> runEnvironment;
+		private final Object fixedContextObject;
 
 		@Override
 		public Map<String, Object> getRunEnvironment() {

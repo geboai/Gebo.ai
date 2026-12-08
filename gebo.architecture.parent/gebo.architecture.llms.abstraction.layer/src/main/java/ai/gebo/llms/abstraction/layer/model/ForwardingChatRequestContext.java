@@ -95,6 +95,11 @@ public abstract class ForwardingChatRequestContext implements IChatRequestContex
 	}
 
 	@Override
+	public Object getFixedContextObject() {
+		return delegate.getFixedContextObject();
+	}
+
+	@Override
 	public String getUserLanguage() {
 		return delegate.getUserLanguage();
 	}

@@ -18,6 +18,10 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
+import ai.gebo.architecture.ai.service.IGToolCallbackSource;
+import ai.gebo.architecture.ai.service.IGToolCallbackSourceRepositoryPattern;
 import ai.gebo.architecture.agents.model.GAgentsNetwork;
 import ai.gebo.architecture.agents.model.PipelineType;
 import ai.gebo.architecture.agents.services.IDynamicAgentsNetworkDataSource;
@@ -113,5 +117,41 @@ class ChatNetworkOfAgentsChoiceTest {
 
 		assertEquals(List.of("searchWeb"), pure.filterAutoMountedTools(tools));
 		assertEquals(tools, rag.filterAutoMountedTools(tools));
+	}
+
+	/**
+	 * The loop agents mount every registered tool, the ones an installation keeps out
+	 * of the other agents' automatic mounting included; not the tools of the sources
+	 * that belong to the agents asking for them: those are of a run, not of every chat.
+	 */
+	@Test
+	void theLoopAgentsDoNotMountTheToolsOfASourceMountedOnlyWhenAsked() {
+		ToolCallback ofARun = mock(ToolCallback.class);
+		when(ofARun.getToolDefinition()).thenReturn(
+				ToolDefinition.builder().name("workIsDone").description("workIsDone").inputSchema("{}").build());
+		IGToolCallbackSource onlyWhenAsked = mock(IGToolCallbackSource.class);
+		when(onlyWhenAsked.getId()).thenReturn("work-outcome-tool-source");
+		when(onlyWhenAsked.isMountedOnlyWhenAsked()).thenReturn(true);
+		when(onlyWhenAsked.getToolCallbacks()).thenReturn(List.of(ofARun));
+		ToolCallback ofEveryChat = mock(ToolCallback.class);
+		when(ofEveryChat.getToolDefinition()).thenReturn(
+				ToolDefinition.builder().name("searchWeb").description("searchWeb").inputSchema("{}").build());
+		IGToolCallbackSource open = mock(IGToolCallbackSource.class);
+		when(open.getId()).thenReturn("web-tool-source");
+		when(open.getToolCallbacks()).thenReturn(List.of(ofEveryChat));
+		IGToolCallbackSourceRepositoryPattern repository = mock(IGToolCallbackSourceRepositoryPattern.class);
+		when(repository.getImplementations()).thenReturn(List.of(open, onlyWhenAsked));
+		AgenticLoopPureChatReactiveAgentServiceImpl pure = new AgenticLoopPureChatReactiveAgentServiceImpl(null,
+				repository, null, null, null, null, null);
+		AgenticLoopReactiveAgentServiceImpl rag = new AgenticLoopReactiveAgentServiceImpl(null, repository, null, null,
+				null, null, null);
+		List<String> registered = List.of("searchWeb", "workIsDone",
+				InternalKnowledgeBaseSearchToolSource.SEARCH_KNOWLEDGE_BASE_TOOL);
+
+		assertEquals(List.of("searchWeb", InternalKnowledgeBaseSearchToolSource.SEARCH_KNOWLEDGE_BASE_TOOL),
+				rag.filterAutoMountedTools(registered));
+		assertEquals(List.of("searchWeb"), pure.filterAutoMountedTools(registered));
+		// the agent that asks for the source is given its tools back after this, as any other agent is
+		// (see AgentAdditionalToolSourcesTest)
 	}
 }

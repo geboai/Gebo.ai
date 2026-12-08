@@ -246,6 +246,32 @@ public interface IGChatSessionLifeCycleService {
 	public List<IGConfigurableEmbeddingModel> getSessionEmbeddingModels(GeboChatRequest request)
 			throws GeboChatSessionLifecycleException;
 
+	/**
+	 * Sets, or with null takes away, the fixed context object of a chat
+	 * ({@link ai.gebo.llms.chat.abstraction.layer.session.model.GUserChatSession#getFixedContextObject()}):
+	 * what every model of the chat is told at every request, rendered by the
+	 * renderer of its type. Only this is written, so a request of the chat that is
+	 * being served loses nothing; the requests that start afterwards carry the new
+	 * value, the one being served keeps the value it started with.
+	 * <p>
+	 * Refused to who cannot write the chat.
+	 */
+	public void setFixedContextObject(String sessionCode, Object fixedContextObject)
+			throws GeboChatSessionLifecycleException;
+
+	/**
+	 * Closes a chat
+	 * ({@link ai.gebo.llms.chat.abstraction.layer.session.model.GUserChatSession#getClosed()}):
+	 * from then on it is read and nothing more is written in it, no request is
+	 * served in it ({@link #ensureChatSessionExists} refuses one), and the chat
+	 * shows it with nothing to write with. Closing a closed chat does nothing; a
+	 * closed chat is not opened again. Only this is written, as for the fixed
+	 * context object.
+	 * <p>
+	 * Refused to who cannot write the chat.
+	 */
+	public void closeChatSession(String sessionCode) throws GeboChatSessionLifecycleException;
+
 	// New chat holding the history of sessionCode up to and including the exchange of requestId.
 	public GUserChatInfo branchChatSession(String sessionCode, String requestId)
 			throws GeboChatSessionLifecycleException, GeboPersistenceException;

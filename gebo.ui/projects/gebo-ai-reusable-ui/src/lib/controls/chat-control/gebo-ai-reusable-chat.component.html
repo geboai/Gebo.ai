@@ -38,20 +38,24 @@
               [text]="true" gebo-ai-label title="Chat configuration infos"
             (onClick)="userInfoOverlayVisible=true"></p-button>
           </div>
-          <div class="gebo-ai-reusable-chat__header-icons-item">
-            <p-button id="chatNameChangeBtn" icon="pi pi-pencil" (onClick)="doChangeDescription();" gebo-ai-label
-              title="Rename the chat session" [rounded]="true" [text]="true" [disabled]="!chatInfo.code"
-            class="custom-blue-btn"></p-button>
-          </div>
+          @if (!nothingToWrite) {
+            <div class="gebo-ai-reusable-chat__header-icons-item">
+              <p-button id="chatNameChangeBtn" icon="pi pi-pencil" (onClick)="doChangeDescription();" gebo-ai-label
+                title="Rename the chat session" [rounded]="true" [text]="true" [disabled]="!chatInfo.code"
+              class="custom-blue-btn"></p-button>
+            </div>
+          }
           <div class="gebo-ai-reusable-chat__header-icons-item">
             <p-button id="chatReloadBtn" icon="pi pi-undo" class="custom-blue-btn" gebo-ai-label
               [disabled]="!(chatInfo.code && (chatStreaming!==true || isChatStreamingProbabilyFailing===true))"
             [text]="true" [rounded]="true" (onClick)="loadChatHistory()"></p-button>
           </div>
-          <div class="gebo-ai-reusable-chat__header-icons-item">
-            <p-button id="chaDeleteBtn" icon="pi pi-trash" severity="danger" (onClick)="doDeleteChat()" [rounded]="true"
-            gebo-ai-label title="Delete this chat session" [text]="true"></p-button>
-          </div>
+          @if (!nothingToWrite) {
+            <div class="gebo-ai-reusable-chat__header-icons-item">
+              <p-button id="chaDeleteBtn" icon="pi pi-trash" severity="danger" (onClick)="doDeleteChat()" [rounded]="true"
+              gebo-ai-label title="Delete this chat session" [text]="true"></p-button>
+            </div>
+          }
         </div>
       }
 
@@ -142,27 +146,29 @@
               <span class="gebo-ai-reusable-chat__interaction-feedback">
                 <p-button id="goodAnswerBtn" gebo-ai-label [rounded]="true" [text]="true"
                   [icon]="ratingOf(interaction) === 'POSITIVE' ? 'pi pi-thumbs-up-fill' : 'pi pi-thumbs-up'"
-                  [disabled]="chatStreaming || savingFeedback" (onClick)="rateAnswer(interaction, 'POSITIVE')"
+                  [disabled]="chatStreaming || savingFeedback || nothingToWrite" (onClick)="rateAnswer(interaction, 'POSITIVE')"
                 title="Good answer"></p-button>
                 <p-button id="badAnswerBtn" gebo-ai-label [rounded]="true" [text]="true"
                   [icon]="ratingOf(interaction) === 'NEGATIVE' ? 'pi pi-thumbs-down-fill' : 'pi pi-thumbs-down'"
-                  [disabled]="chatStreaming || savingFeedback" (onClick)="rateAnswer(interaction, 'NEGATIVE')"
+                  [disabled]="chatStreaming || savingFeedback || nothingToWrite" (onClick)="rateAnswer(interaction, 'NEGATIVE')"
                 title="Bad answer"></p-button>
               </span>
-              <p-button id="branchChatBtn" gebo-ai-label [rounded]="true" [text]="true"
-                [disabled]="chatStreaming || branching" [loading]="branching" (onClick)="branchFrom(interaction)"
-                title="Continue in a new chat from this answer" class="custom-blue-btn">
-                <ng-template #icon let-iconClass="class">
-                  <svg [class]="iconClass" class="gebo-ai-reusable-chat__branch-icon" viewBox="0 0 24 24" fill="none"
-                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="6" cy="5" r="2.5"></circle>
-                    <circle cx="6" cy="19" r="2.5"></circle>
-                    <circle cx="18" cy="7" r="2.5"></circle>
-                    <path d="M6 7.5v9"></path>
-                    <path d="M18 9.5c0 4-3 5.5-7 6.2-2 .35-3.5 1-4.4 1.9"></path>
-                  </svg>
-                </ng-template>
-              </p-button>
+              @if (!nothingToWrite) {
+                <p-button id="branchChatBtn" gebo-ai-label [rounded]="true" [text]="true"
+                  [disabled]="chatStreaming || branching" [loading]="branching" (onClick)="branchFrom(interaction)"
+                  title="Continue in a new chat from this answer" class="custom-blue-btn">
+                  <ng-template #icon let-iconClass="class">
+                    <svg [class]="iconClass" class="gebo-ai-reusable-chat__branch-icon" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="6" cy="5" r="2.5"></circle>
+                      <circle cx="6" cy="19" r="2.5"></circle>
+                      <circle cx="18" cy="7" r="2.5"></circle>
+                      <path d="M6 7.5v9"></path>
+                      <path d="M18 9.5c0 4-3 5.5-7 6.2-2 .35-3.5 1-4.4 1.9"></path>
+                    </svg>
+                  </ng-template>
+                </p-button>
+              }
             </div>
           }
         </div>
@@ -270,38 +276,47 @@
   </div>
   <div
     [className]="(interactions && interactions?.length)? 'gebo-ai-reusable-chat__footer':'gebo-ai-reusable-chat__clean_chat_middle'">
-    <gebo-ai-selected-chat-documents [documents]="selectedChatDocuments" [maxDisplayedDocuments]="maxDisplayedDocs"
-      [interactionDisabled]="loading" (removeDocument)="onRemoveChatDocument($event)"
-      (clearDocuments)="onClearChatDocuments()">
-    </gebo-ai-selected-chat-documents>
-    <!-- CUSTOM AREA between the message box and the controls over it, filled by the page reusing the chat -->
-    @if (aboveInputArea) {
-      <div class="gebo-ai-reusable-chat__above-input-area">
-        <ng-container *ngTemplateOutlet="aboveInputArea; context: areaContext"></ng-container>
+    <!-- A conversation that is only read has nothing to write with: no documents chosen, no answer to a suspension, no message box -->
+    @if (!nothingToWrite) {
+      <gebo-ai-selected-chat-documents [documents]="selectedChatDocuments" [maxDisplayedDocuments]="maxDisplayedDocs"
+        [interactionDisabled]="loading" (removeDocument)="onRemoveChatDocument($event)"
+        (clearDocuments)="onClearChatDocuments()">
+      </gebo-ai-selected-chat-documents>
+      <!-- CUSTOM AREA between the message box and the controls over it, filled by the page reusing the chat -->
+      @if (aboveInputArea) {
+        <div class="gebo-ai-reusable-chat__above-input-area">
+          <ng-container *ngTemplateOutlet="aboveInputArea; context: areaContext"></ng-container>
+        </div>
+      }
+      <!-- The questions of a suspended network of agents, answered to respawn it -->
+      @if (pendingSuspension) {
+        <gebo-ai-chat-suspension-answer [state]="pendingSuspension" [disabled]="chatStreaming"
+          (answer)="answerSuspension($event)" (skip)="skipSuspension()" (abandon)="abandonSuspension($event)"></gebo-ai-chat-suspension-answer>
+      }
+      <gebo-ai-chat-input-shell [interactions]="interactions" [formGroup]="formGroup" [ragsystem]="ragsystem"
+        [disableFilesBrowsers]="disableFilesBrowsers"
+        [hasExternalChatWithDocs]="chosenExternalRefs.length > 0"
+        [chatUserInfos]="chatUserInfos" [knowledgeBaseCodes]="knowledgeBaseCodes" [chatInfo]="chatInfo"
+        [userChatContextCode]="userChatContextCode" [capabilities]="capabilities" [currentAudioTrack]="currentAudioTrack"
+        [loading]="loading" [(openSelectDocumentsWindow)]="openSelectDocumentsWindow"
+        [(openedUploadDocumentsWindow)]="openedUploadDocumentsWindow"
+        (newSessionCreatedOnUpload)="onNewSessionCreatedOnUpload($event)" (speechEvent)="onSpeechEvent($event)"
+        (messageSubmit)="onSumbit()" (messageSend)="sendMessage()" (loadingChange)="loadingChatResponse=$event"
+        (deepSearchChatRequest)="onExternalModuleRequest($event)"
+        (deepsearchChatResponse)="onExternalModuleResponse($event)"
+        [routingChoiceSelector]="currentPipelineRouterDecisionCode" [streaming]="chatStreaming"
+        (nextRoutingChoice)="currentPipelineRoutingOption=$event" [pipelineChatMenu]="chatPipelinesMenu"
+        (runningPipelineRoutingChange)="runningPipelineRouting=$event"
+        (stopReactiveChat)="stopReactiveChat($event)">
+      </gebo-ai-chat-input-shell>
+    }
+
+    @if (closed) {
+      <div class="gebo-ai-reusable-chat__closed" role="note">
+        <i class="pi pi-lock" aria-hidden="true"></i>
+        <span id="ChatClosedText" gebo-ai-text>This conversation is closed: it can be read, and nothing more is written in it.</span>
       </div>
     }
-    <!-- The questions of a suspended network of agents, answered to respawn it -->
-    @if (pendingSuspension) {
-      <gebo-ai-chat-suspension-answer [state]="pendingSuspension" [disabled]="chatStreaming"
-        (answer)="answerSuspension($event)" (skip)="skipSuspension()" (abandon)="abandonSuspension($event)"></gebo-ai-chat-suspension-answer>
-    }
-    <gebo-ai-chat-input-shell [interactions]="interactions" [formGroup]="formGroup" [ragsystem]="ragsystem"
-      [disableFilesBrowsers]="disableFilesBrowsers"
-      [hasExternalChatWithDocs]="chosenExternalRefs.length > 0"
-      [chatUserInfos]="chatUserInfos" [knowledgeBaseCodes]="knowledgeBaseCodes" [chatInfo]="chatInfo"
-      [userChatContextCode]="userChatContextCode" [capabilities]="capabilities" [currentAudioTrack]="currentAudioTrack"
-      [loading]="loading" [(openSelectDocumentsWindow)]="openSelectDocumentsWindow"
-      [(openedUploadDocumentsWindow)]="openedUploadDocumentsWindow"
-      (newSessionCreatedOnUpload)="onNewSessionCreatedOnUpload($event)" (speechEvent)="onSpeechEvent($event)"
-      (messageSubmit)="onSumbit()" (messageSend)="sendMessage()" (loadingChange)="loadingChatResponse=$event"
-      (deepSearchChatRequest)="onExternalModuleRequest($event)"
-      (deepsearchChatResponse)="onExternalModuleResponse($event)"
-      [routingChoiceSelector]="currentPipelineRouterDecisionCode" [streaming]="chatStreaming"
-      (nextRoutingChoice)="currentPipelineRoutingOption=$event" [pipelineChatMenu]="chatPipelinesMenu"
-      (runningPipelineRoutingChange)="runningPipelineRouting=$event"
-      (stopReactiveChat)="stopReactiveChat($event)">
-    </gebo-ai-chat-input-shell>
-
     <!-- EU AI Act (Reg. 2024/1689) Art. 50 transparency notice -->
     <div class="gebo-ai-reusable-chat__disclaimer" role="note">
       <i class="pi pi-info-circle" aria-hidden="true"></i>

@@ -67,7 +67,9 @@ public class AgenticLoopPureChatReactiveAgentServiceImpl extends AgenticLoopReac
 		if (toolNames == null) {
 			return null;
 		}
-		List<String> filtered = toolNames.stream().filter(x -> !KNOWLEDGE_BASE_TOOLS.contains(x)).toList();
+		// as the agent it is a kind of: without the tools of the sources mounted only when asked
+		List<String> filtered = super.filterAutoMountedTools(toolNames).stream()
+				.filter(x -> !KNOWLEDGE_BASE_TOOLS.contains(x)).toList();
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Agentic loop pure chat agent id:" + getId() + " mounts " + filtered.size() + " of "
 					+ toolNames.size() + " tool(s), without the internal knowledge base tools " + KNOWLEDGE_BASE_TOOLS);
