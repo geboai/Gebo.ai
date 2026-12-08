@@ -7,9 +7,10 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, inject } from "@angular/core";
+import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, Type, inject } from "@angular/core";
 import { AgentSuspendedWaitingConditionDto, AgentSuspendedWaitingConditionReactionDto, NetworkOfAgentsSuspendedState, NetworkOfAgentsSuspendedStateReaction } from "@Gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
+import { GeboAIChatConditionEditor, GeboAIChatConditionEditorAnswer, GeboAIChatConditionEditorsRegistry } from "./chat-condition-editor";
 import { GeboAISuspensionTextsService, isToolCallConfirmation, SuspensionTexts, TOOL_CALL_ALLOW, TOOL_CALL_DENY, toolCallOptionLabel } from "./chat-suspension-texts";
 
 /** What the user answered, as the request that respawns the network carries it, and as the chat shows it. */
@@ -32,6 +33,8 @@ interface ConditionAnswer {
     value?: string;
     /** No answer: the agents go on without it, mandatory or not, told that the user chose so. */
     goOnWithout?: boolean;
+    /** What the editor registered for the type of the condition wrote, when the type has one. */
+    edited?: GeboAIChatConditionEditorAnswer;
 }
 
 /** The attribute of an answer asking to go on without the condition (read by the chat only). */
@@ -46,7 +49,8 @@ const GONE_ON_WITHOUT_TEXT = "(no answer: go on without it)";
  * kind of condition. A tool call put to a person is asked in the user's language: Allow or
  * Deny, with a message for the agent going with either. Answering respawns the network
  * with the reaction; a block whose conditions may all be left unanswered can be skipped,
- * the conversation going on.
+ * the conversation going on. A condition of a type with an editor of its own
+ * ({@link GEBO_AI_CHAT_CONDITION_EDITOR}) is answered with that editor.
  * Where the conditions are answered one at a time (the state says so) those another
  * source already solved are shown as answered, and an answer may leave others open:
  * the agents resume once every mandatory one has an answer, from whichever source.
@@ -61,6 +65,9 @@ const GONE_ON_WITHOUT_TEXT = "(no answer: go on without it)";
 })
 export class GeboAIChatSuspensionAnswerComponent {
     private suspensionTexts = inject(GeboAISuspensionTextsService);
+    private conditionEditors = inject(GeboAIChatConditionEditorsRegistry);
+    /** The inputs of the editors, kept so that an editor is given the same objects at every check. */
+    private editorInputs: { [conditionId: string]: { [input: string]: any } } = {};
     readonly toolCallAllow = TOOL_CALL_ALLOW;
     readonly toolCallDeny = TOOL_CALL_DENY;
     private _state?: NetworkOfAgentsSuspendedState;
@@ -81,6 +88,7 @@ export class GeboAIChatSuspensionAnswerComponent {
     set state(state: NetworkOfAgentsSuspendedState | undefined) {
         if (this._state?.networkOfAgentsBlockId !== state?.networkOfAgentsBlockId) {
             this.answers = {};
+            this.editorInputs = {};
         }
         this._state = state;
     }
@@ -123,6 +131,26 @@ export class GeboAIChatSuspensionAnswerComponent {
      */
     isClarification(condition: AgentSuspendedWaitingConditionDto): boolean {
         return condition.conditionType === "clarification" || !!condition.clarificationAttributes;
+    }
+
+    /** The editor registered for the type of a condition, undefined for the types the form draws by itself. */
+    editorOf(condition: AgentSuspendedWaitingConditionDto): Type<GeboAIChatConditionEditor> | undefined {
+        return this.conditionEditors.editorOf(condition.conditionType);
+    }
+
+    /** What the editor of a condition is given: the condition, the answer it fills, whether it can write. */
+    editorInputsOf(condition: AgentSuspendedWaitingConditionDto): { [input: string]: any } {
+        const id = condition.conditionId ?? "";
+        const answer = this.answerOf(condition);
+        if (!answer.edited) {
+            answer.edited = { attributes: {}, complete: false };
+        }
+        const inputs = this.editorInputs[id];
+        if (!inputs || inputs["condition"] !== condition || inputs["answer"] !== answer.edited
+            || inputs["disabled"] !== this.disabled) {
+            this.editorInputs[id] = { condition: condition, answer: answer.edited, disabled: this.disabled };
+        }
+        return this.editorInputs[id];
     }
 
     isMandatory(condition: AgentSuspendedWaitingConditionDto): boolean {
@@ -260,6 +288,10 @@ export class GeboAIChatSuspensionAnswerComponent {
         if (answer.goOnWithout === true) {
             return true;
         }
+        if (this.editorOf(condition)) {
+            // the editor of the type says when its answer can be sent
+            return answer.edited?.complete === true;
+        }
         if (this.isToolConfirmation(condition)) {
             // only Allow or Deny decide a tool call: a message alone is no answer
             return answer.chosenOption === TOOL_CALL_ALLOW || answer.chosenOption === TOOL_CALL_DENY;
@@ -314,6 +346,10 @@ export class GeboAIChatSuspensionAnswerComponent {
             if (answer.goOnWithout === true) {
                 reaction.attributes![GO_ON_WITHOUT] = true;
                 lines.push(GONE_ON_WITHOUT_TEXT);
+            } else if (this.editorOf(condition)) {
+                // as the editor of the type wrote it, in the attributes its type reads
+                Object.assign(reaction.attributes!, answer.edited?.attributes ?? {});
+                lines.push(...(answer.edited?.text ? [answer.edited.text] : []));
             } else if (this.isToolConfirmation(condition)) {
                 // the option as the backend offers it, the message beside it
                 const message = answer.customExplanation?.trim();

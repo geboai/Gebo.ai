@@ -40,7 +40,11 @@
       @if (explanationOf(condition)) {
         <div class="gebo-ai-reusable-chat__suspension-explanation"><i>{{explanationOf(condition)}}</i></div>
       }
-      @if (isToolConfirmation(condition)) {
+      @if (editorOf(condition); as editor) {
+        <div class="gebo-ai-reusable-chat__suspension-editor">
+          <ng-container *ngComponentOutlet="editor; inputs: editorInputsOf(condition)"></ng-container>
+        </div>
+      } @else if (isToolConfirmation(condition)) {
         @for (option of [toolCallAllow, toolCallDeny]; track option) {
           <div class="gebo-ai-reusable-chat__suspension-option">
             <p-radioButton [name]="'option-' + condition.conditionId" [value]="option" [inputId]="condition.conditionId + '-' + option"
