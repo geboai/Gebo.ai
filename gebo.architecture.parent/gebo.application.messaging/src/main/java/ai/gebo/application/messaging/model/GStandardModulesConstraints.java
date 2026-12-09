@@ -27,10 +27,11 @@ public class GStandardModulesConstraints {
 	/**
 	 * The jobs/workflows-concentrator module: hosts
 	 * {@code user-messages-concentrator-component}, externalized out of
-	 * {@code core-module} into its own {@code gebo.architecture.workflows-concentrator}
-	 * module so it can be split into its own deployable independently of the
-	 * rest of core-module's components (mongo-dispose-documents-component,
-	 * end-of-workflow-compute-service, session-shrinker), which stay put.
+	 * {@code core-module} into its own
+	 * {@code gebo.architecture.workflows-concentrator} module so it can be split
+	 * into its own deployable independently of the rest of core-module's components
+	 * (mongo-dispose-documents-component, end-of-workflow-compute-service,
+	 * session-shrinker), which stay put.
 	 */
 	public static final String JOBS_MASTER = "jobs-master-module";
 	public static final String BRAIN_MODULE = "brain-module";
@@ -53,6 +54,9 @@ public class GStandardModulesConstraints {
 	public static final String ZAMMAD_MODULE = "zammad-module";
 	public static final String ASYNC_PUBLISHING_JOB_MODULE = "async-publishing-job-module";
 	public static final String ASYNC_PUBLISHING_JOB_COMPONENT = "async-publishing-job-component";
+
+	public static final String CONTENT_CHANGES_NOTIFICATION_MODULE = "content-changes-notification-module";
+	public static final String CONTENT_CHANGES_NOTIFICATION_COMPONENT = "content-changes-notification-component";
 	/**
 	 * The job-status broadcast system-id hosted alongside
 	 * {@link #ASYNC_PUBLISHING_JOB_COMPONENT} under whichever module id a given
@@ -96,9 +100,10 @@ public class GStandardModulesConstraints {
 	public static final String JOB_STATUS_REPLICATION_RECEIVER = "job-status-replication-receiver";
 	/**
 	 * The LLM usage-tracking concentrator: hosts the receiver in
-	 * {@code gebo.architecture.compute.workflow} (module {@code ai.gebo.architecture.llms.usage})
-	 * that persists {@code LLMUsageDetail} on behalf of every LLM-hosting
-	 * microservice's {@code LLMSUsageCrudServiceImpl} emitter.
+	 * {@code gebo.architecture.compute.workflow} (module
+	 * {@code ai.gebo.architecture.llms.usage}) that persists {@code LLMUsageDetail}
+	 * on behalf of every LLM-hosting microservice's
+	 * {@code LLMSUsageCrudServiceImpl} emitter.
 	 */
 	public static final String LLMS_USAGE_MONITOR = "LLMS-USAGE-MONITOR";
 	public static final String USAGE_CONCENTRATOR = "USAGE-CONCENTRATOR";
@@ -137,7 +142,5 @@ public class GStandardModulesConstraints {
 	private static List<String> of(String... params) {
 		return new ArrayList<String>(List.of(params));
 	}
-
-	
 
 }

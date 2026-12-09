@@ -25,7 +25,8 @@ import ai.gebo.model.virtualfs.PathInfo;
 public abstract class AbstractNativePositionObject implements Serializable {
 	// Path information associated with the position object
 	protected PathInfo path = null;
-	protected List<Integer> aclAliases=null;
+	protected List<Integer> aclAliases = null;
+
 	/**
 	 * Gets the PathInfo object associated with this position object.
 	 *
@@ -71,6 +72,8 @@ public abstract class AbstractNativePositionObject implements Serializable {
 	 * @return true if it is a resource, false otherwise.
 	 */
 	public abstract boolean isResource();
+	
+	public abstract boolean isResourceWithChilds();
 
 	/**
 	 * Determines if the position object is a folder.
