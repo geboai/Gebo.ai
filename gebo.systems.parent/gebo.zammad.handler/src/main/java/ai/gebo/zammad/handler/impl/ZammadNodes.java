@@ -23,7 +23,8 @@ import ai.gebo.zammad.handler.model.ZammadPathNodeType;
 /**
  * Factories of the Zammad virtual filesystem nodes from the client models.
  * Codes are stable and unique among siblings, names carry the extension of the
- * content, URLs point at the Zammad agent web pages, and every node carries its
+ * content (for a ticket or an answer, the name of the document it is ingested as
+ * does), URLs point at the Zammad agent web pages, and every node carries its
  * root in its meta infos.
  */
 final class ZammadNodes {
@@ -104,10 +105,20 @@ final class ZammadNodes {
 				.meta(ZammadNativePositionObject.ZAMMAD_GROUP_ID, ticket.getGroupId());
 	}
 
+	/**
+	 * A ticket: a node to open in the navigation, ingested as an html document (its
+	 * rendered conversation) with childs (internal notes, attachments). The
+	 * document has the code and name of the ticket content, and its last update as
+	 * modification time.
+	 */
 	static ZammadNativePositionObject ticket(String baseUri, String rootCode, Ticket ticket) {
 		String id = String.valueOf(ticket.getId());
-		return ticketMeta(node(ZammadPathNodeType.TICKET, id, "ticket-" + id, ticketLabel(ticket),
-				ticketUrl(baseUri, id), rootCode), ticket);
+		Date updated = date(ticket.getUpdatedAt());
+		ZammadNativePositionObject node = ticketMeta(node(ZammadPathNodeType.TICKET, id, "ticket-" + id,
+				ticketLabel(ticket), ticketUrl(baseUri, id), rootCode), ticket);
+		node.setDocumentCode("ticket-" + id + ".html");
+		node.setDocumentName(ticketLabel(ticket) + ".html");
+		return rendered(node, updated != null ? updated : date(ticket.getCreatedAt()));
 	}
 
 	static ZammadNativePositionObject ticketContent(String baseUri, String rootCode, Ticket ticket) {
@@ -166,14 +177,22 @@ final class ZammadNodes {
 				.meta(ZammadNativePositionObject.ZAMMAD_CATEGORY_ID, id);
 	}
 
+	/**
+	 * An answer: a node to open in the navigation, ingested as an html document
+	 * (its rendered body) with its attachments as childs, with the code and name of
+	 * the answer content and its last update as modification time.
+	 */
 	static ZammadNativePositionObject answer(String baseUri, String rootCode, Long knowledgeBaseId, String localeCode,
-			Long answerId, String title) {
+			Long answerId, String title, Date modified) {
 		String id = String.valueOf(answerId);
-		return node(ZammadPathNodeType.ANSWER, id, "answer-" + id,
-				ZammadNavigationUtil.sanitizeName(title != null ? title : "Answer " + id),
+		String name = ZammadNavigationUtil.sanitizeName(title != null ? title : "Answer " + id);
+		ZammadNativePositionObject node = node(ZammadPathNodeType.ANSWER, id, "answer-" + id, name,
 				knowledgeBaseItemUrl(baseUri, knowledgeBaseId, localeCode, "answer", id), rootCode)
 				.meta(ZammadNativePositionObject.ZAMMAD_KNOWLEDGE_BASE_ID, knowledgeBaseId)
 				.meta(ZammadNativePositionObject.ZAMMAD_ANSWER_ID, id);
+		node.setDocumentCode("answer-" + id + ".html");
+		node.setDocumentName(name + ".html");
+		return rendered(node, modified);
 	}
 
 	static ZammadNativePositionObject answerContent(String baseUri, String rootCode, Long knowledgeBaseId,

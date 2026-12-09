@@ -450,13 +450,4 @@ public class TestVirtualFilesystemRemoteConsumerServiceImpl extends
 		return null;
 	}
 
-	@Override
-	protected List<GAbstractRemoteVirtualFilesystemConsumingService<TestVirtualRemoteSystem, TestVirtualRemoteProjectEndpoint, TestVirtualFilesystemNativeObject, TestVirtualfilesystemNavigationCoordinates, TestVirtualFilesystemRemoteReference>.NativeCoordinatePointer> retrieveDocumentChilds(
-			List<TestVirtualFilesystemNativeObject> parentCoordinates, TestVirtualRemoteSystem system,
-			TestVirtualRemoteProjectEndpoint endpoint, IGUserMessagesConsumer messagesConsumer,
-			Map<String, Object> environment) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
 }

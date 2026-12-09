@@ -92,7 +92,7 @@ class RedmineNavigationUtilTest {
 		String base = "http://redmine";
 		List<RedmineNativePositionObject> natives = List.of(RedmineNodes.project(base, "gebo-core", "Gebo core"),
 				RedmineNodes.section(base, "gebo-core", ai.gebo.redmine.handler.model.RedmineSection.ISSUES),
-				RedmineNodes.issue(base, "gebo-core", 12, "Crash on save"),
+				RedmineNodes.issue(base, "gebo-core", 12, "Crash on save", null),
 				RedmineNodes.issueContent(base, "gebo-core", 12, "Crash on save", null));
 		RedmineNavigationCoordinates coordinates = RedmineNavigationUtil.toCoordinates(natives);
 		assertEquals("PROJECT:gebo-core", coordinates.getRoot().getCode());

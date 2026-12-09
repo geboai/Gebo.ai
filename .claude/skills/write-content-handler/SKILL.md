@@ -81,6 +81,7 @@ Naming used below: `<X>` = the product in class names (`Redmine`), `<x>` = lower
    - for each `endpoint.paths` entry (plus session ADD operations): `toNavigationPosition` → `toNativeCoordinates`
    - for folders: create virtual folder nodes, then recurse with `retrieveChilds` / `getPositionCoordinate`
    - for resources: `createDocumentReference` (overridable, to enrich ACLs or metadata) → `consumer.accept(...)`
+   - for resources with childs (`isResourceWithChilds()`: a ticket, a page): the document, then `consumeDocumentChilds` → your `retrieveDocumentChilds`, each child a document in the same folder with `parentDocumentCode` set, recursively
    - `clearEnvironment`
 5. The ingestion pipeline later reads each document through `handler.streamContent` → `consumingService.getResourceHandle(system, endpoint, docRef, cache)` (rebuilds your resource reference from `docRef.getCustomMetaInfos()`) → `streamResource(...)`.
 6. When a job that read the whole data source ends with no access or listing error, `GIOCContentConsumer` logically deletes the documents and folders of the data source **not met in this job** (stores erased, counted deleted). Not met = removed, moved, deselected or no longer visible to the crawl account. So:
@@ -96,7 +97,8 @@ Naming used below: `<X>` = the product in class names (`Redmine`), `<x>` = lower
 - Put the encoding in one `<X>NavigationUtil` class, used by browsing, consuming and search alike.
 - Native side: `<X>NativePositionObject extends AbstractNativePositionObject`. It must answer:
   - `getCode`, `getName`, `getUrl`
-  - `isFolder`, `isResource`: exactly one is true, and it must agree with `path.folder`, or `consumeAll` throws
+  - `isFolder`, `isResource`: exactly one is true. `path.folder` must equal `isFolder() || isResourceWithChilds()`, or `consumeAll` throws
+  - `isResourceWithChilds` (default false): a resource that is also the parent of other documents (see design rule 2), with `getDocumentCode` / `getDocumentName` (default code/name) for the document it is ingested as
   - `getResourceReferenceMetaInfos()`: the map that becomes the document's custom meta infos. Put in it everything `getResourceHandle` needs to re-locate the item later.
   - `getResourceContentType`, `getResourceModificationTime` (stored as the document's modification date), `getResourceFileSize`
 - `<X>NavigationCoordinates extends AbstractNavigationCoordinates<<X>PathComponent>`: the root plus `browsingSteps` (`PathInfo`) and `browsingStepsCustom` (your typed steps, e.g. `{type: TICKET, id}`).
@@ -142,7 +144,13 @@ Two directions matter:
 ### Design rules for the mapping
 
 1. **Choose what is a root.** It is the top selectable unit, listed by `getRoots` and sampled as a "catalogue" for the search prompts: project (Jira), space (Confluence), site or drive (SharePoint), bucket (S3), collection (WebDAV). A root is always a folder.
-2. **Choose what is a folder and what is a resource.** Folders have children; resources have a content stream. An entity can be both, so split it into two nodes. Jira models an issue as a folder (`CONTAINER_TICKET`) whose first child is the issue itself as a resource (`TICKET`, the body), followed by its comments and attachments (resources) and its sub-issues (folders). A ticketing handler wants the same split: ticket folder → ticket body, journal/notes, attachments, sub-tickets.
+2. **Choose what is a folder and what is a resource.** Folders are containers with no content of their own (projects, spaces, sections); resources have a content stream. An entity that has a content **and** children (a ticket with its attachments and notes, a page with its attachments and child pages) is **one resource with childs**, never a folder holding its own body:
+   - the native object answers `isResource()` true, `isFolder()` false and `isResourceWithChilds()` true; it is ingested as one document (its body), with `hasChilds` true;
+   - the consuming service overrides `retrieveDocumentChilds(documentCoordinates, ...)` (the last coordinate is the document) and returns its children with `parentCoordinates = documentCoordinates`, so they inherit its meta infos; the body is **not** a child, the document is the body;
+   - the base ingests each child in the **same virtual folder** as its parent, with `parentDocumentCode` = the parent document's code and the parent document's ACL when the connector set none; a child with children of its own (a sub-ticket, a child page) recurses; a folder child is skipped;
+   - in the **navigation** (browsing, search, saved paths) the entity is still a node to open (`PathInfo.folder` true, from the node type, not from the native `isFolder()`), so the admin can still select one attachment; a path ending at an attachment ingests it alone with `parentDocumentCode` pointing to its ticket;
+   - give the document its body's name with the content extension through `getDocumentName()` (e.g. `"#12 subject.md"`) while `getName()` stays the navigation label, and its last update as `getResourceModificationTime()` (change detection);
+   - the reference handlers are Redmine, OpenProject, Zammad, GLPI, Jira and Confluence. Those that browse the body as a separate node collapse a selection ending at the body into the item without its childs (`contentAsDocument` / `childsExcluded`).
 3. **Encode `root.code` and `path.absolutePath` as typed, prefixed segments**, e.g. `PROJECT-KEY:<key>` and `ISSUE-KEY:<k1>|ISSUE-KEY:<k2>|ATTACHMENT-KEY:<id>`. Then decoding needs no API call, and the last segment says what the item is.
    - Keep `absolutePath` cumulative: a child's path is the parent's path + separator + its own segment.
    - Use ids that never change (numeric ids, keys), never display names.
@@ -150,14 +158,14 @@ Two directions matter:
 4. **`getCode()` of a native object must be stable and unique among its siblings.** The virtual folder code is `parent.code + "/" + node.getCode()` (`createChildItem`). The document code is `folder.code + "/" + resource.getCode()` (`GDocumentReferenceFactoryImpl.createWebDocumentReference`).
    - A code that changes between runs means a "new" document at every run, the old one deleted and re-ingested (see §1 step 6).
    - A collision between two siblings merges two documents into one.
-   - Two nodes of the same entity (the issue folder and the issue body) need different codes; prefix by type if the ids clash.
+   - All the children of many tickets now share one folder: prefix child codes by type when two id sequences can clash (Jira `comment-<id>` next to attachment ids).
 5. **`getName()` becomes the document name, and its extension the document extension** (`getExtension(name)`). `vectorizeOnlyExtensions` filters on that extension. For items you synthesise from text (ticket bodies, comments), choose a name with the extension that matches `getResourceContentType()` (e.g. `".md"`, `".html"`, `".txt"`).
 6. **Put everything streaming needs into `getResourceReferenceMetaInfos()`.** Streaming happens later, from the persisted `GDocumentReference` only. Jira stores object type, issue key, attachment id, file name, URL and mime type there.
    - The map is inherited down the path (`childrenMapsEnrich`), so a child can read its project or issue keys without repeating them.
    - Keep the values serialisable scalars (they are persisted).
    - Do not store secrets.
    - Do not store large bodies unless re-reading them is impossible: Jira stores the comment text because a comment has no cheap direct fetch.
-7. **`isFolder()` must match `PathInfo.folder`** for the same item, or `consumeAll` throws. In `browse`, set `PathInfo.folder` and a `metaType` (`PathInfoMetaType`: `FOLDER`, `FILE`, `WEB_PAGE`, `DEVICE`…), because the tree selector uses them for icons and selection rules.
+7. **`isFolder() || isResourceWithChilds()` must match `PathInfo.folder`** for the same item, or `consumeAll` throws. In `browse`, set `PathInfo.folder` and a `metaType` (`PathInfoMetaType`: `FOLDER`, `FILE`, `WEB_PAGE`, `DEVICE`…), because the tree selector uses them for icons and selection rules.
 
 ### Browsing contract (`IGVirtualFilesystemBrowsingService`, module `gebo.architecture.virtual-browsing`)
 
@@ -175,7 +183,7 @@ Two directions matter:
 For every selected reference:
 1. Decode it (`toNavigationPosition`) and resolve it to a native path (`toNativeCoordinates`). An empty list is logged and skipped. A missing item is not an error.
 2. **The last node is a folder**: the base emits one `GVirtualFolder` per node of the path (root included, under the endpoint's root folder), then recurses depth-first through `retrieveChilds`. For each folder child it emits the folder, computes its coordinates with `getPositionCoordinate(completePath)`, and descends; for each resource child it emits the document.
-3. **The last node is a resource**: the base emits the folders of the path above it, then the single document.
+3. **The last node is a resource**: the base emits the folders of the path above it, then the single document; a resource with childs is then followed by its children (`retrieveDocumentChilds`, recursively). Ancestors that are resources with childs are not emitted as folders: they give the document its `parentDocumentCode`.
 4. Errors: a `retrieveChilds` failure is reported as a FOLDER access error, and the walk goes on with the other branches. An unexpected exception on one selected path is reported, and the walk goes on with the next path. `clearEnvironment` runs at the end.
 
 So `retrieveChilds` is the only method that lists. Keep it paged and keep each call bounded to one
@@ -317,6 +325,7 @@ Methods to implement (all from the base or the interface):
 | `toNativeCoordinates(position, system, endpoint, root, consumer, ..., env)` | Fetch the native objects for root + each step. Return an empty list if any of them is gone. The **last** element decides folder vs resource. |
 | `toResourcesNativeCoordinates(position, system, env)` | Same, for search result loading (no endpoint). |
 | `retrieveChilds(nativeCoordinates, position, system, endpoint, messages, env)` | List the children of the last node as `NativeCoordinatePointer{parentCoordinates = copy of nativeCoordinates, child}`. **Page through everything**: loop on the API's page token or offset until the last page. |
+| `retrieveDocumentChilds(documentCoordinates, system, endpoint, messages, env)` | Only for resources with childs (default: none). List the children of the last coordinate (attachments, notes, sub-items, never the body) as `NativeCoordinatePointer{parentCoordinates = copy of documentCoordinates, child}`, paged to the end. |
 | `getPositionCoordinate(childCoordinates, env)` | Coordinates of a child path (reverse NavigationUtil). |
 | `getResourceHandle(system, endpoint, GAbstractVirtualFilesystemObject ref, cache)` | Rebuild a `<X>ResourceReference` from `ref.getCustomMetaInfos()`. |
 | `getResourceHandle(SearchableSystemMetaData, position, nativeCoordinates, env)` | Same, from native coordinates (search path). |

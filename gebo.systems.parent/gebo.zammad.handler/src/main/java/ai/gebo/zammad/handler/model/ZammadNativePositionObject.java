@@ -52,6 +52,14 @@ public class ZammadNativePositionObject extends AbstractNativePositionObject {
 	private Date resourceModificationTime = null;
 	private Long resourceFileSize = null;
 	private HashMap<String, Object> resourceReferenceMetaInfos = new HashMap<String, Object>();
+	/** The code and name of the document a ticket or an answer is ingested as. */
+	private String documentCode = null;
+	private String documentName = null;
+	/**
+	 * A ticket or an answer whose content alone was selected: ingested as a
+	 * document without its childs.
+	 */
+	private boolean childsExcluded = false;
 
 	public ZammadNativePositionObject() {
 	}
@@ -100,14 +108,50 @@ public class ZammadNativePositionObject extends AbstractNativePositionObject {
 		this.url = url;
 	}
 
+	/**
+	 * A resource: contents, internal notes, attachments, and the tickets and
+	 * answers, documents with childs.
+	 */
 	@Override
 	public boolean isResource() {
-		return type != null && !type.isFolder();
+		return type != null && (!type.isFolder() || type.isDocumentWithChilds());
+	}
+
+	/** A folder: groups, knowledge bases and categories. */
+	@Override
+	public boolean isFolder() {
+		return type != null && type.isFolder() && !type.isDocumentWithChilds();
 	}
 
 	@Override
-	public boolean isFolder() {
-		return type != null && type.isFolder();
+	public boolean isResourceWithChilds() {
+		return type != null && type.isDocumentWithChilds() && !childsExcluded;
+	}
+
+	@Override
+	public String getDocumentCode() {
+		return documentCode != null ? documentCode : code;
+	}
+
+	public void setDocumentCode(String documentCode) {
+		this.documentCode = documentCode;
+	}
+
+	@Override
+	public String getDocumentName() {
+		return documentName != null ? documentName : name;
+	}
+
+	public void setDocumentName(String documentName) {
+		this.documentName = documentName;
+	}
+
+	public boolean isChildsExcluded() {
+		return childsExcluded;
+	}
+
+	public void setChildsExcluded(boolean childsExcluded) {
+		this.childsExcluded = childsExcluded;
 	}
 
 	@Override

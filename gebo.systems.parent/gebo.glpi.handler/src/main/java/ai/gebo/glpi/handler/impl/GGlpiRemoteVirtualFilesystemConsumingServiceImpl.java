@@ -39,6 +39,7 @@ import ai.gebo.glpi.handler.model.GlpiNavigationCoordinates;
 import ai.gebo.glpi.handler.model.GlpiPathComponent;
 import ai.gebo.glpi.handler.model.GlpiPathNodeType;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
+import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.model.virtualfs.PathInfo;
 import ai.gebo.model.virtualfs.VFilesystemReference;
@@ -49,14 +50,16 @@ import ai.gebo.systems.abstraction.layer.model.ContentsAccessError.ContentsAcces
 
 /**
  * Walks a GLPI system for the ingestion: entity → Tickets / Knowledge base →
- * ticket folder (body, follow-ups, tasks, solutions, documents) / article.
+ * ticket / article. A ticket is ingested as a document (its body) with childs
+ * (follow-ups, tasks, solutions, documents) in the tickets section folder; in
+ * the navigation it is still a node to open, holding its body and its childs.
  */
 public class GGlpiRemoteVirtualFilesystemConsumingServiceImpl extends
 		GAbstractRemoteVirtualFilesystemConsumingService<GGlpiSystem, GGlpiProjectEndpoint, GlpiNativePositionObject, GlpiNavigationCoordinates, GlpiResourceReference>
 		implements IGGlpiVirtualFilesystemConsumingService {
 	static final String GLPI_ACCESS = "GLPI-ACCESS";
 	static final String GLPI_ROOT_URL = "GLPI-ROOT-URL";
-	/** Tickets read by a listing, kept until their folder is walked */
+	/** Tickets read by a listing, kept until their childs are listed */
 	static final String GLPI_LISTED_TICKETS = "GLPI-LISTED-TICKETS";
 	/** Tickets state read by the end-of-job existence check */
 	static final String GLPI_CHECKED_TICKETS = "GLPI-CHECKED-TICKETS";
@@ -130,13 +133,39 @@ public class GGlpiRemoteVirtualFilesystemConsumingServiceImpl extends
 			IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer,
 			Map<String, Object> environment) throws GeboContentHandlerSystemException {
 		try {
-			return resolve(position, environment);
+			return bodyAsTicketDocument(resolve(position, environment));
 		} catch (RuntimeException e) {
 			LOGGER.error("Cannot load the GLPI item " + position, e);
 			// the administrator reads the item by its name in the publication log
 			errorConsumer.accept(ContentsAccessError.of(e, ContentsAccessedObjectType.FOLDER, position.describe()));
 			throw new GeboContentHandlerSystemException("Cannot load the GLPI item " + position, e);
 		}
+	}
+
+	/**
+	 * A selected ticket body is its ticket: the ticket is the document holding the
+	 * body, ingested without its childs, as only the body was selected. The ticket
+	 * takes the path of the selected body, which is not a node to open. A path
+	 * ending elsewhere is left as it is.
+	 */
+	List<GlpiNativePositionObject> bodyAsTicketDocument(List<GlpiNativePositionObject> natives) {
+		if (natives == null || natives.size() < 2) {
+			return natives;
+		}
+		GlpiNativePositionObject last = natives.get(natives.size() - 1);
+		GlpiNativePositionObject parent = natives.get(natives.size() - 2);
+		if (parent.getType() == null || last.getType() == null || parent.getType().contentType() != last.getType()) {
+			return natives;
+		}
+		List<GlpiNativePositionObject> collapsed = new ArrayList<GlpiNativePositionObject>(
+				natives.subList(0, natives.size() - 1));
+		parent.setChildsExcluded(true);
+		parent.setPath(last.getPath());
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("GLPI " + last.getType() + " " + last.getId() + " selected: ingested as the document "
+					+ parent.getDocumentCode() + " without its childs");
+		}
+		return collapsed;
 	}
 
 	@Override
@@ -191,7 +220,7 @@ public class GGlpiRemoteVirtualFilesystemConsumingServiceImpl extends
 			case TICKET:
 				ticket = access.ticket(step.id);
 				node = ticket != null && !Boolean.TRUE.equals(ticket.getIsDeleted())
-						? GlpiNativeObjects.ticketFolder(ticket, rootUrl)
+						? GlpiNativeObjects.ticket(ticket, rootUrl)
 						: null;
 				break;
 			case TICKET_BODY: {
@@ -286,7 +315,9 @@ public class GGlpiRemoteVirtualFilesystemConsumingServiceImpl extends
 			Map<Long, Ticket> listed = listedTickets(environment);
 			for (Ticket ticket : access.tickets(entityId)) {
 				listed.put(ticket.getId(), ticket);
-				childs.add(pointer(nativeCoordinates, GlpiNativeObjects.ticketFolder(ticket, rootUrl)));
+				// a ticket is a document with childs: its childs are listed by
+				// retrieveDocumentChilds
+				childs.add(pointer(nativeCoordinates, GlpiNativeObjects.ticket(ticket, rootUrl)));
 			}
 			break;
 		}
@@ -295,36 +326,12 @@ public class GGlpiRemoteVirtualFilesystemConsumingServiceImpl extends
 				childs.add(pointer(nativeCoordinates, GlpiNativeObjects.kbArticle(article, rootUrl)));
 			}
 			break;
-		case TICKET: {
-			final long ticketId = last.getId();
-			Ticket ticket = listedTickets(environment).remove(ticketId);
-			if (ticket == null) {
-				ticket = access.ticket(ticketId);
-			}
-			if (ticket == null) {
-				LOGGER.warn("The GLPI ticket " + ticketId + " no longer exists or is no longer visible");
-				break;
-			}
-			List<GlpiNativePositionObject> items = new ArrayList<GlpiNativePositionObject>();
-			items.add(GlpiNativeObjects.ticketBody(ticket, rootUrl));
-			for (Followup followup : access.followups(ticketId)) {
-				items.add(GlpiNativeObjects.followup(ticketId, followup, rootUrl));
-			}
-			for (TicketTask task : access.tasks(ticketId)) {
-				items.add(GlpiNativeObjects.task(ticketId, task, rootUrl));
-			}
-			for (Solution solution : access.solutions(ticketId)) {
-				items.add(GlpiNativeObjects.solution(ticketId, solution, rootUrl));
-			}
-			for (Document document : access.ticketDocuments(ticketId)) {
-				items.add(GlpiNativeObjects.document(ticketId, document, rootUrl));
-			}
-			for (GlpiNativePositionObject item : items) {
-				item.meta(GlpiNativePositionObject.GLPI_TICKET_NAME, ticket.getName());
+		case TICKET:
+			// the ticket as a node of the navigation: its body and its childs
+			for (GlpiNativePositionObject item : ticketItems(last.getId(), true, environment)) {
 				childs.add(pointer(nativeCoordinates, item));
 			}
 			break;
-		}
 		default:
 			// resources have no children
 			break;
@@ -333,6 +340,84 @@ public class GGlpiRemoteVirtualFilesystemConsumingServiceImpl extends
 			LOGGER.debug("GLPI " + last.getType() + " " + last.getCode() + " has " + childs.size() + " children");
 		}
 		return childs;
+	}
+
+	/**
+	 * The childs of a ticket document: its follow-ups, tasks, solutions and
+	 * documents, but its body, which is the document itself.
+	 */
+	@Override
+	protected List<NativeCoordinatePointer> retrieveDocumentChilds(List<GlpiNativePositionObject> documentCoordinates,
+			GGlpiSystem system, GGlpiProjectEndpoint endpoint, IGUserMessagesConsumer messagesConsumer,
+			Map<String, Object> environment) throws GeboContentHandlerSystemException {
+		List<NativeCoordinatePointer> childs = new ArrayList<NativeCoordinatePointer>();
+		if (documentCoordinates.isEmpty()) {
+			return childs;
+		}
+		final GlpiNativePositionObject document = documentCoordinates.get(documentCoordinates.size() - 1);
+		if (document.getType() == null || !document.getType().isDocumentWithChilds() || document.getId() == null) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("GLPI " + document.getType() + " " + document.getCode() + " has no child documents");
+			}
+			return childs;
+		}
+		try {
+			for (GlpiNativePositionObject item : ticketItems(document.getId(), false, environment)) {
+				childs.add(pointer(documentCoordinates, item));
+			}
+		} catch (RuntimeException e) {
+			throw new GeboContentHandlerSystemException("Cannot list the childs of the GLPI " + document.getType() + " "
+					+ document.getCode(), e);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("GLPI " + document.getType() + " " + document.getCode() + " has " + childs.size()
+					+ " child documents");
+		}
+		return childs;
+	}
+
+	/**
+	 * The items of a ticket: its body (when asked), follow-ups, tasks, solutions
+	 * and documents, each naming the ticket. The ticket read by the listing of its
+	 * section is used (and forgotten) when there is one. Empty when the ticket no
+	 * longer exists.
+	 */
+	private List<GlpiNativePositionObject> ticketItems(long ticketId, boolean withBody,
+			Map<String, Object> environment) {
+		final GlpiRemoteAccess access = access(environment);
+		final String rootUrl = rootUrl(environment);
+		List<GlpiNativePositionObject> items = new ArrayList<GlpiNativePositionObject>();
+		Ticket ticket = listedTickets(environment).remove(ticketId);
+		if (ticket == null) {
+			ticket = access.ticket(ticketId);
+		}
+		if (ticket == null) {
+			LOGGER.warn("The GLPI ticket " + ticketId + " no longer exists or is no longer visible");
+			return items;
+		}
+		if (withBody) {
+			items.add(GlpiNativeObjects.ticketBody(ticket, rootUrl));
+		}
+		for (Followup followup : access.followups(ticketId)) {
+			items.add(GlpiNativeObjects.followup(ticketId, followup, rootUrl));
+		}
+		for (TicketTask task : access.tasks(ticketId)) {
+			items.add(GlpiNativeObjects.task(ticketId, task, rootUrl));
+		}
+		for (Solution solution : access.solutions(ticketId)) {
+			items.add(GlpiNativeObjects.solution(ticketId, solution, rootUrl));
+		}
+		for (Document document : access.ticketDocuments(ticketId)) {
+			items.add(GlpiNativeObjects.document(ticketId, document, rootUrl));
+		}
+		for (GlpiNativePositionObject item : items) {
+			item.meta(GlpiNativePositionObject.GLPI_TICKET_NAME, ticket.getName());
+		}
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("GLPI ticket " + ticketId + " items (body " + (withBody ? "included" : "excluded") + ") => "
+					+ items);
+		}
+		return items;
 	}
 
 	@Override
@@ -397,7 +482,10 @@ public class GGlpiRemoteVirtualFilesystemConsumingServiceImpl extends
 		if (!cache.containsKey(GLPI_ACCESS)) {
 			cache.putAll(createEnvironment(system));
 		}
-		if (reference.objectType == null || reference.objectType.isFolder() || reference.itemId == null) {
+		// a ticket is streamed as the document it is: its body
+		if (reference.objectType == null
+				|| (reference.objectType.isFolder() && !reference.objectType.isDocumentWithChilds())
+				|| reference.itemId == null) {
 			throw new GeboContentHandlerSystemException("The GLPI object " + reference + " is not streamable");
 		}
 		if (LOGGER.isDebugEnabled()) {
@@ -407,6 +495,7 @@ public class GGlpiRemoteVirtualFilesystemConsumingServiceImpl extends
 		final long id = reference.itemId;
 		InputStream stream = null;
 		switch (reference.objectType) {
+		case TICKET:
 		case TICKET_BODY: {
 			Ticket ticket = access.ticket(id);
 			stream = ticket != null ? GlpiContentRenderer.ticket(ticket) : null;
@@ -493,8 +582,15 @@ public class GGlpiRemoteVirtualFilesystemConsumingServiceImpl extends
 				break;
 			case TICKET:
 			case TICKET_BODY:
+				// a ticket stored as a document (its body) and a ticket folder (the records of
+				// before tickets were documents) are checked alike: gone with their ticket
 				if (reference.ticketId == null) {
 					return null;
+				}
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("GLPI existence check of " + doc.getCode() + ": checked as the ticket "
+							+ reference.ticketId + " (" + (doc instanceof GDocumentReference ? "document" : "folder")
+							+ ")");
 				}
 				gone = ticketGone(checkedTicket(reference.ticketId, environment), reference.entityId);
 				break;

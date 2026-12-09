@@ -29,11 +29,32 @@ package ai.gebo.redmine.handler.model;
  * id</li>
  * </ul>
  * Values are only added: the names are stored in the data sources paths.
+ * <p>
+ * An issue and a wiki page are folders in the navigation (a node to open, to
+ * select its attachments one by one), but they are ingested as documents with
+ * childs: the document is their content, its childs are their attachments,
+ * private notes and sub-issues or child pages, in the same virtual folder.
  */
 public enum RedminePathNodeType {
 	PROJECT, SECTION, ISSUE, ISSUE_CONTENT, WIKI_PAGE, WIKI_CONTENT, ATTACHMENT, FILE, PRIVATE_NOTE;
 
 	public boolean isFolder() {
 		return this == PROJECT || this == SECTION || this == ISSUE || this == WIKI_PAGE;
+	}
+
+	/**
+	 * Whether the node is ingested as a document with childs: an issue, a wiki
+	 * page.
+	 */
+	public boolean isDocumentWithChilds() {
+		return this == ISSUE || this == WIKI_PAGE;
+	}
+
+	/**
+	 * The content node of a document with childs (the issue content of an issue,
+	 * the wiki content of a wiki page), null for any other node.
+	 */
+	public RedminePathNodeType contentType() {
+		return this == ISSUE ? ISSUE_CONTENT : this == WIKI_PAGE ? WIKI_CONTENT : null;
 	}
 }

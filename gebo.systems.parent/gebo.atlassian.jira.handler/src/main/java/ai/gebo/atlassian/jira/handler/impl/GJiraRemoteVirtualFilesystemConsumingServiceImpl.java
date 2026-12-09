@@ -12,6 +12,9 @@
  * Implementation of a Jira remote virtual filesystem service that integrates with Jira Cloud API.
  * This service allows for browsing and accessing Jira projects, issues, comments, and attachments
  * in a filesystem-like structure.
+ * A project is a virtual folder; each issue is ingested in it as a document (its body) with childs: its
+ * comments, attachments and sub-issues, ingested in the same virtual folder with the issue as their parent
+ * document. The navigation still shows the issues as nodes to open.
  */
 package ai.gebo.atlassian.jira.handler.impl;
 
@@ -218,14 +221,27 @@ public class GJiraRemoteVirtualFilesystemConsumingServiceImpl extends
 				if (reference.commentContent != null) {
 					return new ByteArrayInputStream(reference.commentContent.getBytes());
 				}
+				// a comment inherits the meta infos of its issue document: falling to the
+				// TICKET case would stream the issue body as the comment
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Jira comment " + reference.commentId + " has no content: streamed empty");
+				}
+				return new ByteArrayInputStream(new byte[0]);
 			}
 
 			case TICKET: {
 				IssuesApi issueApi = new IssuesApi(apiClient);
 				IssueBean issue = issueApi.getIssue(reference.issueContentId, JiraNavigationUtil.ISSUES_FIELDS, null,
 						"names,schema,transitions", null, null, null);
-				if (issue != null && issue.getFields().containsKey("description")) {
+				if (issue != null && issue.getFields() != null && issue.getFields().get("description") != null) {
 					return new ByteArrayInputStream(issue.getFields().get("description").toString().getBytes());
+				}
+				if (issue != null) {
+					// an issue with no description is still the document holding its childs
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("Jira issue " + reference.issueContentId + " has no description: streamed empty");
+					}
+					return new ByteArrayInputStream(new byte[0]);
 				}
 			}
 				break;
@@ -266,8 +282,11 @@ public class GJiraRemoteVirtualFilesystemConsumingServiceImpl extends
 	}
 
 	/**
-	 * Retrieves child elements from a Jira location
-	 * 
+	 * Retrieves child elements from a Jira location: the childs of a project are
+	 * its top level issues, each one a document with childs (its comments,
+	 * attachments and sub-issues are listed by
+	 * {@link #retrieveDocumentChilds(List, GJiraSystem, GJiraProjectEndpoint, IGUserMessagesConsumer, Map)}).
+	 *
 	 * @param nativeCoordinates List of native position objects
 	 * @param position          Navigation coordinates
 	 * @param system            The Jira system
@@ -293,30 +312,59 @@ public class GJiraRemoteVirtualFilesystemConsumingServiceImpl extends
 				// query for root tickets
 				jql = "project=" + projectCode + " AND parent is EMPTY";
 				childs.addAll(getIssuesNodesByJQL(jql, nativeCoordinates, searchApi));
-			} else if (lastChild.isIssueFolder()) {
-				IssueCommentsApi commentApi = new IssueCommentsApi(apiClient);
-				JiraNativePositionObject nativeProject = (JiraNativePositionObject) nativeCoordinates.get(0);
-				NativeCoordinatePointer pageContentPointer = new NativeCoordinatePointer();
-				pageContentPointer.parentCoordinates = new ArrayList<>(nativeCoordinates);
-				pageContentPointer.child = new JiraNativePositionObject();
-				// appending the issue content body as child
-				pageContentPointer.child.setIssueAsResource(lastChild.getIssueAsFolder());
-				childs.add(pageContentPointer);
-				// Add comments
-				childs.addAll(getCommentsNodes(lastChild.getCode(), nativeCoordinates, commentApi));
-				// Add attachments
-				List<NativeCoordinatePointer> attachmentPointers = readAttachmentsMetaInfos(
-						lastChild.getIssueAsFolder(), nativeCoordinates);
-				childs.addAll(attachmentPointers);
-				String projectCode = nativeProject.getCode();
-				String jql = null;
-				// query for child tickets
-				jql = "project=" + projectCode + " AND parent=" + lastChild.getCode();
-
-				childs.addAll(getIssuesNodesByJQL(jql, nativeCoordinates, searchApi));
-
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Jira project " + projectCode + " has " + childs.size()
+							+ " top level issues, each one a document with childs");
+				}
+			} else if (lastChild.isIssueDocument()) {
+				// an issue is a document: its childs are listed by retrieveDocumentChilds
+				LOGGER.warn("Jira issue " + lastChild.getCode()
+						+ " listed as a folder: it is a document, its childs are its document childs");
 			}
 
+		}
+		return childs;
+	}
+
+	/**
+	 * The childs of an issue document: its comments, its attachments and its
+	 * sub-issues (documents with childs themselves), not its body, which is the
+	 * document itself.
+	 *
+	 * @param documentCoordinates the native coordinates of the issue, the project
+	 *                            first, the issue last
+	 */
+	@Override
+	protected List<NativeCoordinatePointer> retrieveDocumentChilds(List<JiraNativePositionObject> documentCoordinates,
+			GJiraSystem system, GJiraProjectEndpoint endpoint, IGUserMessagesConsumer messagesConsumer,
+			Map<String, Object> environment) throws GeboContentHandlerSystemException {
+		List<NativeCoordinatePointer> childs = new ArrayList<>();
+		JiraNativePositionObject document = documentCoordinates.get(documentCoordinates.size() - 1);
+		if (!document.isIssueDocument()) {
+			LOGGER.warn("Jira node " + document.getCode() + " is not an issue document: no childs listed");
+			return childs;
+		}
+		ApiClient apiClient = (ApiClient) environment.get(JIRA_CLIENT);
+		IssueSearchApi searchApi = new IssueSearchApi(apiClient);
+		IssueCommentsApi commentApi = new IssueCommentsApi(apiClient);
+		JiraNativePositionObject nativeProject = documentCoordinates.get(0);
+		IssueBean issue = document.getIssueAsResource();
+		// Add comments
+		List<NativeCoordinatePointer> comments = getCommentsNodes(document.getCode(), documentCoordinates,
+				commentApi);
+		childs.addAll(comments);
+		// Add attachments
+		List<NativeCoordinatePointer> attachmentPointers = readAttachmentsMetaInfos(issue, documentCoordinates);
+		childs.addAll(attachmentPointers);
+		String projectCode = nativeProject.getCode();
+		String jql = null;
+		// query for child tickets
+		jql = "project=" + projectCode + " AND parent=" + document.getCode();
+		List<NativeCoordinatePointer> subIssues = getIssuesNodesByJQL(jql, documentCoordinates, searchApi);
+		childs.addAll(subIssues);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Jira issue " + document.getCode() + " has " + comments.size() + " comments, "
+					+ attachmentPointers.size() + " attachments, " + subIssues.size() + " sub-issues as child documents");
 		}
 		return childs;
 	}
@@ -359,7 +407,7 @@ public class GJiraRemoteVirtualFilesystemConsumingServiceImpl extends
 	 * @param jql               JQL query string
 	 * @param nativeCoordinates Parent coordinates
 	 * @param searchApi         Jira search API client
-	 * @return List of issue coordinate pointers
+	 * @return List of issue coordinate pointers, each issue a document with childs
 	 */
 	private List<NativeCoordinatePointer> getIssuesNodesByJQL(String jql,
 			List<JiraNativePositionObject> nativeCoordinates, IssueSearchApi searchApi) {
@@ -385,7 +433,7 @@ public class GJiraRemoteVirtualFilesystemConsumingServiceImpl extends
 					NativeCoordinatePointer nativePointer = new NativeCoordinatePointer();
 					nativePointer.parentCoordinates = new ArrayList<>(nativeCoordinates);
 					nativePointer.child = new JiraNativePositionObject();
-					nativePointer.child.setIssueAsFolder(issue);
+					nativePointer.child.setIssueAsDocument(issue);
 					childs.add(nativePointer);
 				}
 			}
@@ -397,14 +445,14 @@ public class GJiraRemoteVirtualFilesystemConsumingServiceImpl extends
 	/**
 	 * Retrieves attachment metadata from an issue
 	 * 
-	 * @param issueAsFolder     Issue bean
+	 * @param issue             Issue bean
 	 * @param nativeCoordinates Parent coordinates
 	 * @return List of attachment coordinate pointers
 	 */
-	private List<NativeCoordinatePointer> readAttachmentsMetaInfos(IssueBean issueAsFolder,
+	private List<NativeCoordinatePointer> readAttachmentsMetaInfos(IssueBean issue,
 			List<JiraNativePositionObject> nativeCoordinates) {
 		List<NativeCoordinatePointer> childs = new ArrayList<>();
-		Object attachment = issueAsFolder.getFields() != null ? issueAsFolder.getFields().get("attachment") : null;
+		Object attachment = issue.getFields() != null ? issue.getFields().get("attachment") : null;
 		if (attachment != null && attachment instanceof Collection) {
 			Collection collection = (Collection) attachment;
 			for (Object entry : collection) {
@@ -534,7 +582,7 @@ public class GJiraRemoteVirtualFilesystemConsumingServiceImpl extends
 			GJiraProjectEndpoint endpoint, Map<String, Object> environment) {
 		if (!references.isEmpty()) {
 			JiraNativePositionObject ref = references.get(references.size() - 1);
-			if (ref.isIssueFolder()) {
+			if (ref.isIssueFolder() || ref.isIssueDocument()) {
 				return "Issue " + ref.getName();
 			}
 			if (ref.isProject()) {
@@ -618,19 +666,24 @@ public class GJiraRemoteVirtualFilesystemConsumingServiceImpl extends
 
 	}
 
+	/**
+	 * Resolves a path step: an issue step (ISSUE-KEY, a TICKET or a
+	 * CONTAINER_TICKET) is the issue document with childs, so that a data source
+	 * path ending at an issue ingests it with its comments, attachments and
+	 * sub-issues, and an issue before an attachment is the parent document of the
+	 * attachment.
+	 */
 	private boolean handlePosition(JiraNativePositionObject nativePosition, JiraPathComponent pos, IssuesApi issueApi,
 			IssueAttachmentsApi attachmentApi) {
-		if (pos.type == JiraPathNodeType.CONTAINER_TICKET) {
+		if (pos.type == JiraPathNodeType.CONTAINER_TICKET || pos.type == JiraPathNodeType.TICKET) {
 			IssueBean issue = issueApi.getIssue(pos.id, JiraNavigationUtil.ISSUES_FIELDS, null, null, null, null, null);
-			if (issue == null)
+			if (issue == null) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Jira issue " + pos.id + " of the path not found");
+				}
 				return false;
-			nativePosition.setIssueAsFolder(issue);
-		}
-		if (pos.type == JiraPathNodeType.TICKET) {
-			IssueBean issue = issueApi.getIssue(pos.id, JiraNavigationUtil.ISSUES_FIELDS, null, null, null, null, null);
-			if (issue == null)
-				return false;
-			nativePosition.setIssueAsResource(issue);
+			}
+			nativePosition.setIssueAsDocument(issue);
 		}
 		if (pos.type == JiraPathNodeType.ATTACHMENT) {
 			AttachmentMetadata attach = attachmentApi.getAttachment(pos.id);

@@ -12,6 +12,14 @@
  * This class represents a native position object in Confluence, extending AbstractNativePositionObject.
  * It encapsulates various Confluence objects such as spaces, pages, and attachments for both Cloud
  * and On-Premise Confluence installations.
+ * <p>
+ * A space is a folder. A page selected with its subpages (a "super page",
+ * CONFLUENCE-SUBPAGES: in the navigation) is a node to open in the navigation
+ * but it is ingested as ONE document with childs: the document is the page body
+ * (text/html, named "&lt;title&gt;.html"), its childs are its attachments and
+ * its child pages, documents with childs themselves, consumed in the same
+ * virtual folder. A page selected alone (CONFLUENCE-PAGE:) is the same document
+ * without childs. An attachment is a plain document.
  */
 package ai.gebo.atlassian.confluence.handler.impl.model;
 
@@ -34,6 +42,8 @@ import ai.gebo.systems.abstraction.layer.model.AbstractNativePositionObject;
 public class ConfluenceNativePositionObject extends AbstractNativePositionObject {
 
 	private static final String DEFAULT_CONFLUENCE_CONTENT_TYPE = "text/html";
+	/** The extension of a page document name: it tells the reader of its body */
+	public static final String PAGE_DOCUMENT_EXTENSION = ".html";
 	// Basic object properties
 	private String code = null;
 	private String name = null;
@@ -44,6 +54,15 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 	private Date resourceModificationTime;
 	private boolean resource;
 	private Long resourceFileSize = null;
+	/** A page with its subpages: a document with childs (attachments, child pages) */
+	private boolean resourceWithChilds = false;
+	/**
+	 * A page with its subpages whose childs are not ingested: the page was
+	 * selected alone
+	 */
+	private boolean childsExcluded = false;
+	/** The name of the document a page is ingested as ("&lt;title&gt;.html") */
+	private String documentName = null;
 
 	// Cloud Confluence object references
 	private CloudConfluenceListItem cloudConfluenceItemChildrens = null;
@@ -116,8 +135,9 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 	}
 
 	/**
-	 * Determines if this object is a resource (file, page) rather than a container
-	 * 
+	 * Determines if this object is a resource (page, page with its subpages,
+	 * attachment) rather than a container
+	 *
 	 * @return true if this is a resource, false otherwise
 	 */
 	@Override
@@ -127,13 +147,94 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 
 	/**
 	 * Determines if this object is a folder/container that can contain other
-	 * resources
-	 * 
+	 * resources: a space. A page with its subpages is a document with childs, not
+	 * a folder (see {@link #isResourceWithChilds()}).
+	 *
 	 * @return true if this is a folder, false otherwise
 	 */
 	@Override
 	public boolean isFolder() {
 		return this.folder;
+	}
+
+	/**
+	 * A page with its subpages: ingested as the page body document, whose childs
+	 * (its attachments and child pages) are listed by the consuming service's
+	 * retrieveDocumentChilds. False when the page was selected alone (see
+	 * {@link #setChildsExcluded(boolean)}).
+	 */
+	@Override
+	public boolean isResourceWithChilds() {
+		return this.resourceWithChilds && !this.childsExcluded;
+	}
+
+	/**
+	 * The name of the document: "&lt;title&gt;.html" for a page, whose extension
+	 * tells the reader of its body; the object name otherwise. The navigation name
+	 * stays the title.
+	 */
+	@Override
+	public String getDocumentName() {
+		return this.documentName != null ? this.documentName : this.name;
+	}
+
+	/**
+	 * Whether the childs of a page with its subpages are excluded from the
+	 * ingestion (the page was selected alone)
+	 */
+	public boolean isChildsExcluded() {
+		return childsExcluded;
+	}
+
+	/**
+	 * Excludes the childs of a page with its subpages: the page is ingested as a
+	 * document without childs
+	 */
+	public void setChildsExcluded(boolean childsExcluded) {
+		this.childsExcluded = childsExcluded;
+	}
+
+	/**
+	 * Sets this object as the document of a page: code the page id, document name
+	 * "&lt;title&gt;.html", content type text/html, the body meta infos (streamed
+	 * as a PAGE by its content id), the version time as modification time
+	 *
+	 * @param id                The page id
+	 * @param title             The page title
+	 * @param versionWhen       The page version time, may be null
+	 * @param selfLink          The page self link, may be null
+	 * @param confluenceVersion The Confluence installation version
+	 */
+	private void pageDocument(String id, String title, String versionWhen, String selfLink,
+			ConfluenceVersion confluenceVersion) {
+		this.folder = false;
+		this.resource = true;
+		this.code = id;
+		this.name = title;
+		this.documentName = (title != null ? title : id) + PAGE_DOCUMENT_EXTENSION;
+		this.resourceContentType = DEFAULT_CONFLUENCE_CONTENT_TYPE;
+		this.resourceReferenceMetaInfos.put(CONFLUENCE_RESOURCE_METAINFO, CONFLUENCE_RESOURCE_METAINFO_PAGE);
+		this.resourceReferenceMetaInfos.put(CONFLUENCE_VERSION_METAINFO, confluenceVersion.name());
+		this.resourceReferenceMetaInfos.put(CONFLUENCE_CONTENT_ID_METAINFO, id);
+		if (versionWhen != null) {
+			this.resourceModificationTime = toDate(versionWhen);
+		}
+		if (selfLink != null) {
+			this.url = selfLink;
+		}
+	}
+
+	/**
+	 * Sets this object as the document of a page with its subpages: the page
+	 * document, with childs, and the page id as the parent meta info its
+	 * attachments inherit (an attachment is streamed by its parent page id and
+	 * title when it has no download url)
+	 */
+	private void pageDocumentWithChilds(String id, String title, String versionWhen, String selfLink,
+			ConfluenceVersion confluenceVersion) {
+		pageDocument(id, title, versionWhen, selfLink, confluenceVersion);
+		this.resourceWithChilds = true;
+		this.resourceReferenceMetaInfos.put(CONFLUENCE_CONTENT_PARENT_METAINFO, id);
 	}
 
 	/**
@@ -176,19 +277,19 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 	}
 
 	/**
-	 * Sets this object as a Cloud Confluence container with children
-	 * 
-	 * @param cloudConfluenceItemChildrens The Cloud Confluence children
+	 * Sets this object as a Cloud Confluence page with its subpages: the page
+	 * document with childs (attachments, child pages)
+	 *
+	 * @param cloudConfluenceItemChildrens The Cloud Confluence page
 	 */
 	public void setCloudConfluenceItemChildrens(CloudConfluenceListItem cloudConfluenceItemChildrens) {
 		this.cloudConfluenceItemChildrens = cloudConfluenceItemChildrens;
-		this.folder = true;
-		this.resource = false;
-		this.code = this.cloudConfluenceItemChildrens.getId();
-		this.name = this.cloudConfluenceItemChildrens.getTitle();
-		this.resourceContentType = DEFAULT_CONFLUENCE_CONTENT_TYPE;
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_VERSION_METAINFO, ConfluenceVersion.CLOUD.name());
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_CONTENT_PARENT_METAINFO, cloudConfluenceItemChildrens.getId());
+		pageDocumentWithChilds(cloudConfluenceItemChildrens.getId(), cloudConfluenceItemChildrens.getTitle(),
+				cloudConfluenceItemChildrens.getVersion() != null ? cloudConfluenceItemChildrens.getVersion().getWhen()
+						: null,
+				cloudConfluenceItemChildrens.get_links() != null ? cloudConfluenceItemChildrens.get_links().getSelf()
+						: null,
+				ConfluenceVersion.CLOUD);
 	}
 
 	/**
@@ -201,22 +302,23 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 	}
 
 	/**
-	 * Sets this object as an On-Premise Confluence container with children
-	 * 
-	 * @param onPremiseConfluenceListItemChildrens The On-Premise Confluence
-	 *                                             children
+	 * Sets this object as an On-Premise Confluence page with its subpages: the
+	 * page document with childs (attachments, child pages)
+	 *
+	 * @param onPremiseConfluenceListItemChildrens The On-Premise Confluence page
 	 */
 	public void setOnPremiseConfluenceListItemChildrens(
 			OnPremiseConfluenceListItem onPremiseConfluenceListItemChildrens) {
 		this.onPremiseConfluenceListItemChildrens = onPremiseConfluenceListItemChildrens;
-		this.folder = true;
-		this.resource = false;
-		this.code = this.onPremiseConfluenceListItemChildrens.getId();
-		this.name = this.onPremiseConfluenceListItemChildrens.getTitle();
-		this.resourceContentType = null;
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_VERSION_METAINFO, ConfluenceVersion.ONPREMISE7X.name());
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_CONTENT_PARENT_METAINFO,
-				onPremiseConfluenceListItemChildrens.getId());
+		pageDocumentWithChilds(onPremiseConfluenceListItemChildrens.getId(),
+				onPremiseConfluenceListItemChildrens.getTitle(),
+				onPremiseConfluenceListItemChildrens.getVersion() != null
+						? onPremiseConfluenceListItemChildrens.getVersion().getWhen()
+						: null,
+				onPremiseConfluenceListItemChildrens.get_links() != null
+						? onPremiseConfluenceListItemChildrens.get_links().getSelf()
+						: null,
+				ConfluenceVersion.ONPREMISE7X);
 	}
 
 	/**
@@ -229,27 +331,17 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 	}
 
 	/**
-	 * Sets this object as a Cloud Confluence page
-	 * 
+	 * Sets this object as a Cloud Confluence page selected alone: the page
+	 * document, without childs
+	 *
 	 * @param cloudConfluencePage The Cloud Confluence page
 	 */
 	public void setCloudConfluencePage(CloudConfluenceListItem cloudConfluencePage) {
 		this.cloudConfluencePage = cloudConfluencePage;
-		this.folder = false;
-		this.resource = true;
-		this.code = this.cloudConfluencePage.getId();
-		this.name = this.cloudConfluencePage.getTitle();
-		
-		this.resourceContentType = DEFAULT_CONFLUENCE_CONTENT_TYPE;
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_RESOURCE_METAINFO, CONFLUENCE_RESOURCE_METAINFO_PAGE);
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_VERSION_METAINFO, ConfluenceVersion.CLOUD.name());
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_CONTENT_ID_METAINFO, cloudConfluencePage.getId());
-		if (cloudConfluencePage.getVersion() != null) {
-			this.resourceModificationTime = toDate(cloudConfluencePage.getVersion().getWhen());
-		}
-		if (cloudConfluencePage.get_links() != null) {
-			this.url = cloudConfluencePage.get_links().getSelf();
-		}
+		pageDocument(cloudConfluencePage.getId(), cloudConfluencePage.getTitle(),
+				cloudConfluencePage.getVersion() != null ? cloudConfluencePage.getVersion().getWhen() : null,
+				cloudConfluencePage.get_links() != null ? cloudConfluencePage.get_links().getSelf() : null,
+				ConfluenceVersion.CLOUD);
 	}
 
 	/**
@@ -262,26 +354,18 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 	}
 
 	/**
-	 * Sets this object as an On-Premise Confluence page
-	 * 
+	 * Sets this object as an On-Premise Confluence page selected alone: the page
+	 * document, without childs. Its content id is the page id (it read the id of
+	 * a cloud attachment, always null here, before).
+	 *
 	 * @param onPremiseConfluencePage The On-Premise Confluence page
 	 */
 	public void setOnPremiseConfluencePage(OnPremiseConfluenceListItem onPremiseConfluencePage) {
 		this.onPremiseConfluencePage = onPremiseConfluencePage;
-		this.folder = false;
-		this.resource = true;
-		this.code = this.onPremiseConfluencePage.getId();
-		this.name = this.onPremiseConfluencePage.getTitle();
-		this.resourceContentType = DEFAULT_CONFLUENCE_CONTENT_TYPE;
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_RESOURCE_METAINFO, CONFLUENCE_RESOURCE_METAINFO_PAGE);
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_VERSION_METAINFO, ConfluenceVersion.ONPREMISE7X.name());
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_CONTENT_ID_METAINFO, cloudConfluenceAttachment.getId());
-		if (this.onPremiseConfluencePage.getVersion() != null) {
-			this.resourceModificationTime = toDate(this.onPremiseConfluencePage.getVersion().getWhen());
-		}
-		if (onPremiseConfluencePage.get_links() != null) {
-			this.url = onPremiseConfluencePage.get_links().getSelf();
-		}
+		pageDocument(onPremiseConfluencePage.getId(), onPremiseConfluencePage.getTitle(),
+				onPremiseConfluencePage.getVersion() != null ? onPremiseConfluencePage.getVersion().getWhen() : null,
+				onPremiseConfluencePage.get_links() != null ? onPremiseConfluencePage.get_links().getSelf() : null,
+				ConfluenceVersion.ONPREMISE7X);
 	}
 
 	/**
@@ -487,9 +571,10 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 	}
 
 	/**
-	 * Determines if this object is a Confluence super page (container for other
-	 * pages)
-	 * 
+	 * Determines if this object is a Confluence super page: a page with its
+	 * subpages, ingested as a document with childs (CONFLUENCE-SUBPAGES: in the
+	 * navigation)
+	 *
 	 * @return true if this is a Confluence super page, false otherwise
 	 */
 	public boolean isConfluenceSuperPage() {
@@ -534,8 +619,9 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 	}
 
 	/**
-	 * Sets this object from a Cloud Confluence content page
-	 * 
+	 * Sets this object from a Cloud Confluence content page selected alone: the
+	 * page document, without childs
+	 *
 	 * @param page The Cloud Confluence content page
 	 */
 	public void setCloudConfluenceContent(CloudConfluenceContent page) {
@@ -544,100 +630,60 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 		this.cloudConfluencePage.setTitle(page.getTitle());
 		this.cloudConfluencePage.setType(page.getType());
 		this.cloudConfluencePage.setStatus(page.getStatus());
-		this.code = page.getId();
-		this.name = page.getTitle();
-		this.resource = true;
-		this.folder = false;
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_RESOURCE_METAINFO, CONFLUENCE_RESOURCE_METAINFO_PAGE);
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_VERSION_METAINFO, ConfluenceVersion.CLOUD.name());
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_CONTENT_ID_METAINFO, cloudConfluencePage.getId());
-		this.resourceContentType = DEFAULT_CONFLUENCE_CONTENT_TYPE;
+		this.cloudConfluencePage.setVersion(page.getVersion());
+		this.cloudConfluencePage.set_links(page.get_links());
 		this.setCloudConfluencePage(this.cloudConfluencePage);
-		if (page.getVersion() != null && page.getVersion().getWhen() != null) {
-			this.resourceModificationTime = toDate(page.getVersion().getWhen());
-		}
-		if (page.get_links() != null) {
-			this.url = page.get_links().getSelf();
-		}
 	}
 
 	/**
-	 * Sets this object from an On-Premise Confluence content page
-	 * 
+	 * Sets this object from an On-Premise Confluence content page selected alone:
+	 * the page document, without childs
+	 *
 	 * @param page The On-Premise Confluence content page
 	 */
 	public void setOnPremiseConfluenceContent(OnPremiseConfluenceContent page) {
-		this.code = page.getId();
-		this.name = page.getTitle();
-		this.resource = true;
-		this.folder = false;
-		this.resourceContentType = DEFAULT_CONFLUENCE_CONTENT_TYPE;
 		this.onPremiseConfluencePage = new OnPremiseConfluenceListItem();
 		this.onPremiseConfluencePage.setId(page.getId());
 		this.onPremiseConfluencePage.setTitle(page.getTitle());
 		this.onPremiseConfluencePage.setType(page.getType());
 		this.onPremiseConfluencePage.setStatus(page.getStatus());
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_RESOURCE_METAINFO, CONFLUENCE_RESOURCE_METAINFO_PAGE);
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_VERSION_METAINFO, ConfluenceVersion.ONPREMISE7X.name());
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_CONTENT_ID_METAINFO, onPremiseConfluencePage.getId());
+		this.onPremiseConfluencePage.setVersion(page.getVersion());
+		this.onPremiseConfluencePage.set_links(page.get_links());
 		this.setOnPremiseConfluencePage(this.onPremiseConfluencePage);
-		if (page.getVersion() != null && page.getVersion().getWhen() != null) {
-			this.resourceModificationTime = toDate(page.getVersion().getWhen());
-		}
-		if (page.get_links() != null) {
-			this.url = page.get_links().getSelf();
-		}
 	}
 
 	/**
-	 * Sets this object as a container from a Cloud Confluence content page
-	 * 
+	 * Sets this object as a page with its subpages from a Cloud Confluence content
+	 * page: the page document with childs (attachments, child pages)
+	 *
 	 * @param page The Cloud Confluence content page
 	 */
 	public void setCloudConfluenceContentAsContainer(CloudConfluenceContent page) {
-		this.code = page.getId();
-		this.name = page.getTitle();
-		this.resource = false;
-		this.folder = true;
-		this.cloudConfluenceItemChildrens = new CloudConfluenceListItem();
-		this.cloudConfluenceItemChildrens.setId(page.getId());
-		this.cloudConfluenceItemChildrens.setTitle(page.getTitle());
-		this.cloudConfluenceItemChildrens.setType(page.getType());
-		this.cloudConfluenceItemChildrens.setStatus(page.getStatus());
-		if (page.getVersion() != null && page.getVersion().getWhen() != null) {
-			this.resourceModificationTime = toDate(page.getVersion().getWhen());
-		}
-		if (page.get_links() != null) {
-			this.url = page.get_links().getSelf();
-		}
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_RESOURCE_METAINFO, CONFLUENCE_RESOURCE_METAINFO_PAGE);
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_VERSION_METAINFO, ConfluenceVersion.CLOUD.name());
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_CONTENT_PARENT_METAINFO, cloudConfluenceItemChildrens.getId());
+		CloudConfluenceListItem item = new CloudConfluenceListItem();
+		item.setId(page.getId());
+		item.setTitle(page.getTitle());
+		item.setType(page.getType());
+		item.setStatus(page.getStatus());
+		item.setVersion(page.getVersion());
+		item.set_links(page.get_links());
+		this.setCloudConfluenceItemChildrens(item);
 	}
 
 	/**
-	 * Sets this object as a container from an On-Premise Confluence content page
-	 * 
+	 * Sets this object as a page with its subpages from an On-Premise Confluence
+	 * content page: the page document with childs (attachments, child pages)
+	 *
 	 * @param page The On-Premise Confluence content page
 	 */
 	public void setOnPremiseConfluenceContentAsContainer(OnPremiseConfluenceContent page) {
-		this.code = page.getId();
-		this.name = page.getTitle();
-		this.resource = false;
-		this.folder = true;
-		this.onPremiseConfluenceListItemChildrens = new OnPremiseConfluenceListItem();
-		this.onPremiseConfluenceListItemChildrens.setId(page.getId());
-		this.onPremiseConfluenceListItemChildrens.setTitle(page.getTitle());
-		this.onPremiseConfluenceListItemChildrens.setType(page.getType());
-		this.onPremiseConfluenceListItemChildrens.setStatus(page.getStatus());
-
-		if (page.getVersion() != null && page.getVersion().getWhen() != null) {
-			this.resourceModificationTime = toDate(page.getVersion().getWhen());
-		}
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_RESOURCE_METAINFO, CONFLUENCE_RESOURCE_METAINFO_PAGE);
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_VERSION_METAINFO, ConfluenceVersion.ONPREMISE7X.name());
-		this.resourceReferenceMetaInfos.put(CONFLUENCE_CONTENT_PARENT_METAINFO,
-				onPremiseConfluenceListItemChildrens.getId());
+		OnPremiseConfluenceListItem item = new OnPremiseConfluenceListItem();
+		item.setId(page.getId());
+		item.setTitle(page.getTitle());
+		item.setType(page.getType());
+		item.setStatus(page.getStatus());
+		item.setVersion(page.getVersion());
+		item.set_links(page.get_links());
+		this.setOnPremiseConfluenceListItemChildrens(item);
 	}
 
 	/**

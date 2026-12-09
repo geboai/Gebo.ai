@@ -380,7 +380,8 @@ public class ZammadRemoteTree {
 			Long answerId = id(step.id);
 			ZammadKnowledgeBaseIndex index = knowledgeBases();
 			return step.type == ZammadPathNodeType.ANSWER
-					? ZammadNodes.answer(base, rootCode, kbId, localeCode(kbId), answerId, index.answerTitle(answerId))
+					? ZammadNodes.answer(base, rootCode, kbId, localeCode(kbId), answerId, index.answerTitle(answerId),
+							ZammadNodes.date(index.answerUpdatedAt(answerId)))
 					: ZammadNodes.answerContent(base, rootCode, kbId, localeCode(kbId), answerId,
 							index.answerTitle(answerId), ZammadNodes.date(index.answerUpdatedAt(answerId)));
 		}
@@ -478,7 +479,7 @@ public class ZammadRemoteTree {
 			if (categoryId != null) {
 				for (KnowledgeBaseAnswer answer : index.answersOf(categoryId)) {
 					children.add(ZammadNodes.answer(base, rootCode, kbId, locale, answer.getId(),
-							index.answerTitle(answer.getId())));
+							index.answerTitle(answer.getId()), ZammadNodes.date(index.answerUpdatedAt(answer.getId()))));
 				}
 			}
 		}

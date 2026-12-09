@@ -50,6 +50,14 @@ public class OpenProjectNativePositionObject extends AbstractNativePositionObjec
 	private Date resourceModificationTime = null;
 	private Long resourceFileSize = null;
 	private HashMap<String, Object> resourceReferenceMetaInfos = new HashMap<String, Object>();
+	/** The code and name of the document a work package, document or meeting is ingested as. */
+	private String documentCode = null;
+	private String documentName = null;
+	/**
+	 * A work package, document or meeting whose content alone was selected:
+	 * ingested as a document without its childs.
+	 */
+	private boolean childsExcluded = false;
 
 	public OpenProjectNativePositionObject() {
 	}
@@ -98,14 +106,50 @@ public class OpenProjectNativePositionObject extends AbstractNativePositionObjec
 		this.url = url;
 	}
 
+	/**
+	 * A resource: contents, news, attachments, internal comments, and the work
+	 * packages, documents and meetings, documents with childs.
+	 */
 	@Override
 	public boolean isResource() {
-		return type != null && !type.isFolder();
+		return type != null && (!type.isFolder() || type.isDocumentWithChilds());
+	}
+
+	/** A folder: projects and sections. */
+	@Override
+	public boolean isFolder() {
+		return type != null && type.isFolder() && !type.isDocumentWithChilds();
 	}
 
 	@Override
-	public boolean isFolder() {
-		return type != null && type.isFolder();
+	public boolean isResourceWithChilds() {
+		return type != null && type.isDocumentWithChilds() && !childsExcluded;
+	}
+
+	@Override
+	public String getDocumentCode() {
+		return documentCode != null ? documentCode : code;
+	}
+
+	public void setDocumentCode(String documentCode) {
+		this.documentCode = documentCode;
+	}
+
+	@Override
+	public String getDocumentName() {
+		return documentName != null ? documentName : name;
+	}
+
+	public void setDocumentName(String documentName) {
+		this.documentName = documentName;
+	}
+
+	public boolean isChildsExcluded() {
+		return childsExcluded;
+	}
+
+	public void setChildsExcluded(boolean childsExcluded) {
+		this.childsExcluded = childsExcluded;
 	}
 
 	@Override

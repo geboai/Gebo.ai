@@ -137,7 +137,8 @@ public final class RedmineNavigationUtil {
 		PathInfo info = new PathInfo();
 		info.absolutePath = childPath(parentAbsolutePath, node.getType(), node.getId());
 		info.name = node.getName();
-		info.folder = node.isFolder();
+		// issues and wiki pages are documents with childs, still nodes to open here
+		info.folder = node.getType() != null && node.getType().isFolder();
 		info.metaType = metaTypeOf(node.getType());
 		return info;
 	}

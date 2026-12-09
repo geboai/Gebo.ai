@@ -33,7 +33,8 @@ import ai.gebo.model.virtualfs.VFilesystemReference;
  * DOCUMENT), {@code KB}, {@code KB|KBARTICLE:<id>}</li>
  * </ul>
  * Only GLPI numeric ids are encoded, never names, so decoding needs no API
- * call.
+ * call. A ticket stays a folder segment here, though it is ingested as a
+ * document (its body) with childs.
  */
 public final class GlpiNavigationUtil {
 	public static final String ENTITY_PREFIX = "ENTITY:";
@@ -157,6 +158,8 @@ public final class GlpiNavigationUtil {
 				? parent.absolutePath + PATH_SEPARATOR + own
 				: own;
 		pathInfo.name = name;
+		// the node type's folder flag: a ticket, ingested as a document with childs, is
+		// still a node to open here
 		pathInfo.folder = component.type.isFolder();
 		pathInfo.metaType = metaTypeOf(component.type);
 		return pathInfo;

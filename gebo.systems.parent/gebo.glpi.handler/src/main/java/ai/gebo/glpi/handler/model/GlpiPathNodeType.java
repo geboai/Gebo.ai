@@ -12,6 +12,11 @@ package ai.gebo.glpi.handler.model;
  * The kinds of node of the GLPI tree: the folders (an entity, its tickets and
  * knowledge base sections, a ticket) and the resources (the ticket body, its
  * timeline items, its documents and the knowledge base articles).
+ * <p>
+ * A ticket is a folder in the navigation (a node to open, to select its
+ * follow-ups, tasks, solutions and documents one by one), but it is ingested
+ * as a document with childs: the document is its body, its childs are its
+ * follow-ups, tasks, solutions and documents, in the same virtual folder.
  */
 public enum GlpiPathNodeType {
 	ENTITY(true), TICKETS_SECTION(true), KB_SECTION(true), TICKET(true), TICKET_BODY(false), FOLLOWUP(false),
@@ -23,7 +28,21 @@ public enum GlpiPathNodeType {
 		this.folder = folder;
 	}
 
+	/** Whether the node is a folder in the navigation (a node to open) */
 	public boolean isFolder() {
 		return folder;
+	}
+
+	/** Whether the node is ingested as a document with childs: a ticket. */
+	public boolean isDocumentWithChilds() {
+		return this == TICKET;
+	}
+
+	/**
+	 * The content node of a document with childs (the ticket body of a ticket),
+	 * null for any other node.
+	 */
+	public GlpiPathNodeType contentType() {
+		return this == TICKET ? TICKET_BODY : null;
 	}
 }

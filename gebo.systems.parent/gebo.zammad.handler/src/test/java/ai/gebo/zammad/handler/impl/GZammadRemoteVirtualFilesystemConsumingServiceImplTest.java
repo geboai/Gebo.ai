@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.Test;
 
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
+import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.model.virtualfs.PathInfo;
 import ai.gebo.model.virtualfs.PathInfoMetaType;
 import ai.gebo.zammad.client.model.Ticket;
@@ -238,6 +240,105 @@ class GZammadRemoteVirtualFilesystemConsumingServiceImplTest {
 				new OneTicketTree(ZammadTestData.customerMessage(), ZammadTestData.agentReply()));
 		assertSame(doc, service.verifyRemoteObjectExistence(null, null, doc, note, environment));
 		assertTrue(doc.getDeleted());
+	}
+
+	@Test
+	void aTicketIsADocumentWithChildsStillOpenedInTheNavigation() {
+		String root = ZammadNodes.rootCode(ZammadPathNodeType.GROUP, 2);
+		ZammadNativePositionObject ticket = ZammadNodes.ticket(BASE, root, ZammadTestData.ticket());
+		assertTrue(ticket.isResource());
+		assertTrue(ticket.isResourceWithChilds());
+		assertFalse(ticket.isFolder());
+		assertEquals("ticket-2", ticket.getCode());
+		assertEquals("#97002 SMTP relay rejects large mails", ticket.getName());
+		assertEquals("ticket-2.html", ticket.getDocumentCode());
+		assertEquals("#97002 SMTP relay rejects large mails.html", ticket.getDocumentName());
+		assertEquals("text/html", ticket.getResourceContentType());
+		assertEquals(Date.from(java.time.Instant.parse("2026-11-27T11:00:00Z")), ticket.getResourceModificationTime());
+		PathInfo path = ZammadNavigationUtil.toPathInfo("", ticket);
+		assertTrue(path.folder, "the navigation still opens a ticket");
+
+		String kbRoot = ZammadNodes.rootCode(ZammadPathNodeType.KNOWLEDGE_BASE, 1);
+		Date modified = new Date();
+		ZammadNativePositionObject answer = ZammadNodes.answer(BASE, kbRoot, 1L, "en-us", 3L, "Install guide",
+				modified);
+		assertTrue(answer.isResourceWithChilds());
+		assertEquals("answer-3.html", answer.getDocumentCode());
+		assertEquals("Install guide.html", answer.getDocumentName());
+		assertEquals(modified, answer.getResourceModificationTime());
+		assertTrue(ZammadNavigationUtil.toPathInfo("CATEGORY:4", answer).folder);
+
+		ZammadNativePositionObject category = ZammadNodes.category(BASE, kbRoot, 1L, "en-us", 4L, "Install");
+		assertTrue(category.isFolder());
+		assertFalse(category.isResource());
+		assertFalse(category.isResourceWithChilds());
+	}
+
+	@Test
+	void aSelectedTicketContentIsItsTicketWithoutChilds() {
+		String root = ZammadNodes.rootCode(ZammadPathNodeType.GROUP, 2);
+		Ticket data = ZammadTestData.ticket();
+		ZammadNativePositionObject group = ZammadNodes.group(BASE,
+				ZammadTestData.read("{'id':2,'name':'Gebo Support','active':true}", ai.gebo.zammad.client.model.Group.class));
+		ZammadNativePositionObject ticket = ZammadNodes.ticket(BASE, root, data);
+		ZammadNativePositionObject content = ZammadNodes.ticketContent(BASE, root, data);
+
+		List<ZammadNativePositionObject> collapsed = GZammadRemoteVirtualFilesystemConsumingServiceImpl
+				.contentAsDocument(new ArrayList<ZammadNativePositionObject>(List.of(group, ticket, content)));
+
+		assertEquals(List.of(group, ticket), collapsed);
+		assertTrue(ticket.isResource());
+		assertFalse(ticket.isResourceWithChilds(), "only the content was selected");
+		assertEquals(content.getCode(), ticket.getDocumentCode());
+		assertEquals(content.getName(), ticket.getDocumentName());
+
+		// a ticket selected as a whole keeps its childs, an internal note is left as it is
+		ZammadNativePositionObject whole = ZammadNodes.ticket(BASE, root, data);
+		assertEquals(List.of(group, whole),
+				GZammadRemoteVirtualFilesystemConsumingServiceImpl.contentAsDocument(List.of(group, whole)));
+		ZammadNativePositionObject note = ZammadNodes.internalNote(BASE, root, data, ZammadTestData.internalNote());
+		assertEquals(3, GZammadRemoteVirtualFilesystemConsumingServiceImpl
+				.contentAsDocument(List.of(group, whole, note)).size());
+		assertTrue(whole.isResourceWithChilds());
+	}
+
+	@Test
+	void theChildDocumentsOfATicketSkipItsContent() {
+		OneTicketTree tree = fullTicket();
+		ZammadNativePositionObject ticket = ZammadNodes.ticket(BASE, ZammadNodes.rootCode(ZammadPathNodeType.GROUP, 2),
+				tree.ticket(2L));
+		List<ZammadNativePositionObject> childs = GZammadRemoteVirtualFilesystemConsumingServiceImpl
+				.documentChilds(tree, SUPPORT, ticket);
+		assertEquals(List.of("attachment-5-9", "internal-note-6", "attachment-6-10", "attachment-7-11"),
+				childs.stream().map(ZammadNativePositionObject::getCode).toList());
+		assertTrue(childs.stream().allMatch(c -> c.isResource() && !c.isResourceWithChilds()));
+	}
+
+	@Test
+	void aTicketDocumentIsStreamedAndCheckedLikeItsContent() throws Exception {
+		OneTicketTree tree = fullTicket();
+		String root = ZammadNodes.rootCode(ZammadPathNodeType.GROUP, 2);
+		ZammadResourceReference ticket = GZammadRemoteVirtualFilesystemConsumingServiceImpl
+				.toReference(ZammadNodes.ticket(BASE, root, tree.ticket(2L)).getResourceReferenceMetaInfos());
+		assertEquals(ZammadPathNodeType.TICKET, ticket.type);
+		String html = read(GZammadRemoteVirtualFilesystemConsumingServiceImpl.open(ticket, tree));
+		assertTrue(html.contains("The relay rejects my mails"), html);
+		assertFalse(html.contains("Confirmed on production too"), html);
+
+		GZammadRemoteVirtualFilesystemConsumingServiceImpl service = new GZammadRemoteVirtualFilesystemConsumingServiceImpl(
+				null, null);
+		Map<String, Object> environment = new HashMap<String, Object>();
+		environment.put(GZammadRemoteVirtualFilesystemConsumingServiceImpl.ZAMMAD_TREE, tree);
+		GDocumentReference doc = new GDocumentReference();
+		assertNull(service.verifyRemoteObjectExistence(null, null, doc, ticket, environment), "still there");
+		// a ticket moved to another group is no longer part of the data source
+		ticket.rootCode = ZammadNodes.rootCode(ZammadPathNodeType.GROUP, 5);
+		assertSame(doc, service.verifyRemoteObjectExistence(null, null, doc, ticket, environment));
+		assertTrue(doc.getDeleted());
+		// a ticket folder recorded before it was a document gives no information
+		GVirtualFolder folder = new GVirtualFolder();
+		assertNull(service.verifyRemoteObjectExistence(null, null, folder, ticket, environment));
+		assertFalse(Boolean.TRUE.equals(folder.getDeleted()));
 	}
 
 	@Test

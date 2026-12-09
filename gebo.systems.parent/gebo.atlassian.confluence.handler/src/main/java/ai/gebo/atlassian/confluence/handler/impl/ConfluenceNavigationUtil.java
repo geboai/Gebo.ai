@@ -350,7 +350,9 @@ public class ConfluenceNavigationUtil {
 						: nativeValue.isConfluenceSuperPage() ? SUBPAGES_PREFIX : null;
 		path.absolutePath = prefix + nativeValue.getCode();
 		path.name = nativeValue.getName();
-		path.folder = nativeValue.isFolder();
+		// a page with its subpages is a document with childs, still a node to open in
+		// the navigation
+		path.folder = nativeValue.isFolder() || nativeValue.isConfluenceSuperPage();
 		return path;
 	}
 

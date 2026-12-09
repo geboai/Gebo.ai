@@ -19,11 +19,14 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import org.slf4j.Logger;
 
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
@@ -36,10 +39,10 @@ import ai.gebo.atlassian.confluence.cloud.client.CloudConfluenceConnection;
 import ai.gebo.atlassian.confluence.cloud.client.CloudConfluenceContentApi;
 import ai.gebo.atlassian.confluence.cloud.client.CloudConfluenceSpaceApi;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceAttachmentItem;
+import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceAttachmentsList;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContent;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContentItem;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContentsList;
-import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceFullContent;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceListItem;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSpacesList;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSpacesListItem;
@@ -56,12 +59,13 @@ import ai.gebo.atlassian.confluence.onpremise.client.OnPremiseConfluenceConnecti
 import ai.gebo.atlassian.confluence.onpremise.client.OnPremiseConfluenceContentApi;
 import ai.gebo.atlassian.confluence.onpremise.client.OnPremiseConfluenceSpaceApi;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceAttachmentItem;
+import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceAttachmentsList;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceContent;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceContentItem;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceContentsList;
+import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceListItem;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceSpacesList;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceSpacesListItem;
-import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseFullContent;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.model.virtualfs.GVirtualFilesystemRoot;
@@ -77,6 +81,11 @@ import ai.gebo.systems.abstraction.layer.model.ContentsAccessError.ContentsAcces
  * Implementation of the Confluence virtual filesystem service. Provides access
  * to Confluence content through a virtual filesystem interface, supporting both
  * cloud and on-premise Confluence instances.
+ * <p>
+ * A space is a virtual folder holding its root pages. A page is ingested as one
+ * document (its body, "&lt;title&gt;.html") with childs: its attachments and its
+ * child pages, documents with childs themselves, all in the space virtual
+ * folder and pointing to their parent page with their parentDocumentCode.
  */
 public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 		GAbstractRemoteVirtualFilesystemConsumingService<GConfluenceSystem, GConfluenceProjectEndpoint, ConfluenceNativePositionObject, ConfluenceNavigationCoordinates, ConfluenceResourceReference>
@@ -274,8 +283,14 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 	}
 
 	/********************************************************************************************************************
-	 * Retrieve childs of the actual reference, basically childs are
-	 * 
+	 * Retrieves the childs of a folder: the childs of a space are its root pages,
+	 * each a page with its subpages (a document with childs, see
+	 * {@link #retrieveDocumentChilds}). The pages of the space are listed flat, the
+	 * parent of each one is known from the child pages of every page: a root page
+	 * is a page that no listed page has among its child pages, so that every page
+	 * is ingested once, under its parent. The tree is kept in the environment, for
+	 * retrieveDocumentChilds to give the child pages with their version.
+	 *
 	 * @param nativeCoordinates The native coordinates
 	 * @param position          The navigation position
 	 * @param system            The Confluence system
@@ -293,53 +308,37 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 		List<NativeCoordinatePointer> childs = new ArrayList<NativeCoordinatePointer>();
 		ConfluenceNativePositionObject last = nativeCoordinates.get(nativeCoordinates.size() - 1);
 		try {
+			if (!last.isConfluenceSpace()) {
+				// pages are documents with childs (retrieveDocumentChilds), attachments have
+				// no childs
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Confluence " + last.getName() + " (" + last.getCode()
+							+ ") is not a space: no folder childs");
+				}
+				return childs;
+			}
 			switch (system.getConfluenceVersion()) {
 			case CLOUD: {
 				CloudConfluenceConnection connection = getCloudConnection(environment);
 				CloudConfluenceContentApi contentApi = new CloudConfluenceContentApi(connection);
-				if (last.isConfluenceSpace()) {
-					int startIndex = 0;
-					int limit = 400;
-					List<CloudConfluenceListItem> items = new ArrayList<CloudConfluenceListItem>();
-					CloudConfluenceContentsList contents = null;
-					do {
-						contents = contentApi.getContents(last.getCode(), startIndex, limit);
-						startIndex += limit;
-						if ((contents != null && !contents.getResults().isEmpty())) {
-							items.addAll(contents.getResults());
-						}
-					} while (contents != null && !contents.getResults().isEmpty());
-					childs.addAll(toPointersWithChildFolders(items, nativeCoordinates, contentApi));
-				} else if (last.isConfluenceSuperPage()) {
-					CloudConfluenceFullContent fullContent = contentApi.getFullContent(last.getCode());
-					childs.addAll(childTree(fullContent, nativeCoordinates, contentApi));
-
-				} else if (last.isConfluencePage()) {
-				} else if (last.isConfluenceAttachment()) {
+				SpacePagesTree<CloudConfluenceListItem> tree = cloudSpacePagesTree(contentApi, last.getCode());
+				environment.put(pagesTreeKey(last.getCode()), tree);
+				for (CloudConfluenceListItem item : tree.rootPages()) {
+					ConfluenceNativePositionObject page = new ConfluenceNativePositionObject();
+					page.setCloudConfluenceItemChildrens(item);
+					childs.add(pointer(nativeCoordinates, page));
 				}
 			}
 				break;
 			case ONPREMISE7X: {
 				OnPremiseConfluenceConnection connection = getOnPremiseConnection(environment);
 				OnPremiseConfluenceContentApi browser = new OnPremiseConfluenceContentApi(connection);
-				if (last.isConfluenceSpace()) {
-					int startIndex = 0;
-					int limit = 400;
-					List<OnPremiseConfluenceContentItem> items = new ArrayList<OnPremiseConfluenceContentItem>();
-					OnPremiseConfluenceContentsList contents = null;
-					do {
-						contents = browser.getContents(last.getCode(), startIndex, limit);
-						startIndex += limit;
-						if ((contents != null && !contents.getResults().isEmpty())) {
-							items.addAll(contents.getResults());
-						}
-					} while (contents != null && !contents.getResults().isEmpty());
-					childs.addAll(toPointersWithChildFolders(items, nativeCoordinates, browser));
-				} else if (last.isConfluenceSuperPage()) {
-					OnPremiseFullContent fullContent = browser.getFullContent(last.getCode());
-					childs.addAll(childTree(fullContent, nativeCoordinates, browser));
-				} else if (last.isConfluencePage()) {
-				} else if (last.isConfluenceAttachment()) {
+				SpacePagesTree<OnPremiseConfluenceListItem> tree = onPremiseSpacePagesTree(browser, last.getCode());
+				environment.put(pagesTreeKey(last.getCode()), tree);
+				for (OnPremiseConfluenceListItem item : tree.rootPages()) {
+					ConfluenceNativePositionObject page = new ConfluenceNativePositionObject();
+					page.setOnPremiseConfluenceListItemChildrens(item);
+					childs.add(pointer(nativeCoordinates, page));
 				}
 			}
 				break;
@@ -351,216 +350,370 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 		} catch (GeboRestIntegrationException exc) {
 			throw new GeboContentHandlerSystemException("Exception accessing confluence system", exc);
 		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Confluence space " + last.getCode() + " has " + childs.size() + " root pages");
+		}
 		return childs;
 	}
 
 	/**
-	 * Creates a list of coordinate pointers from an on-premise full content.
-	 * 
-	 * @param fullContent       The full content
-	 * @param nativeCoordinates The native coordinates
-	 * @param browser           The content API
-	 * @return A collection of native coordinate pointers
+	 * The childs of a page with its subpages: its attachments and its child pages
+	 * (pages with their subpages themselves), but its body, which is the document
+	 * itself. The child pages come from the space pages tree when the space was
+	 * listed in this environment, else they are listed and read one by one (for
+	 * their version time).
 	 */
-	private Collection<NativeCoordinatePointer> childTree(OnPremiseFullContent fullContent,
-			List<ConfluenceNativePositionObject> nativeCoordinates, OnPremiseConfluenceContentApi browser) {
-		List<NativeCoordinatePointer> pointers = new ArrayList<NativeCoordinatePointer>();
-		if (fullContent.getRootContent() != null) {
-			NativeCoordinatePointer pointer = new NativeCoordinatePointer();
-			pointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(nativeCoordinates);
-			pointer.child = new ConfluenceNativePositionObject();
-			pointer.child.setOnPremiseConfluenceContent(fullContent.getRootContent());
-			pointers.add(pointer);
-			if (fullContent.getAttachmentsList() != null && fullContent.getAttachmentsList().getResults() != null) {
-				for (OnPremiseConfluenceAttachmentItem attach : fullContent.getAttachmentsList().getResults()) {
-					pointer = new NativeCoordinatePointer();
-					pointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(nativeCoordinates);
-					pointer.child = new ConfluenceNativePositionObject();
-					pointer.child.setOnPremiseConfluenceAttachment(attach);
-					pointers.add(pointer);
+	@Override
+	protected List<NativeCoordinatePointer> retrieveDocumentChilds(
+			List<ConfluenceNativePositionObject> documentCoordinates, GConfluenceSystem system,
+			GConfluenceProjectEndpoint endpoint, IGUserMessagesConsumer messagesConsumer,
+			Map<String, Object> environment) throws GeboContentHandlerSystemException {
+		List<NativeCoordinatePointer> childs = new ArrayList<NativeCoordinatePointer>();
+		ConfluenceNativePositionObject document = documentCoordinates.get(documentCoordinates.size() - 1);
+		if (!document.isConfluenceSuperPage()) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Confluence " + document.getName() + " (" + document.getCode()
+						+ ") is not a page with subpages: no child documents");
+			}
+			return childs;
+		}
+		final String pageId = document.getCode();
+		final ConfluenceNativePositionObject space = documentCoordinates.get(0);
+		final SpacePagesTree<?> tree = space.isConfluenceSpace()
+				? (SpacePagesTree<?>) environment.get(pagesTreeKey(space.getCode()))
+				: null;
+		final boolean fromTree = tree != null && tree.childIdsByParentId.containsKey(pageId);
+		int attachments = 0;
+		try {
+			switch (system.getConfluenceVersion()) {
+			case CLOUD: {
+				CloudConfluenceConnection connection = getCloudConnection(environment);
+				CloudConfluenceContentApi contentApi = new CloudConfluenceContentApi(connection);
+				for (CloudConfluenceAttachmentItem attach : fetchAll(
+						(start, limit) -> cloudAttachments(contentApi, pageId, start, limit), CHILDS_LIMIT)) {
+					ConfluenceNativePositionObject child = new ConfluenceNativePositionObject();
+					child.setCloudConfluenceAttachment(attach);
+					childs.add(pointer(documentCoordinates, child));
+					attachments++;
+				}
+				List<String> childPageIds = fromTree ? tree.childIdsByParentId.get(pageId)
+						: cloudChildPageIds(contentApi, pageId);
+				for (String childPageId : childPageIds) {
+					Object known = fromTree ? tree.pagesById.get(childPageId) : null;
+					CloudConfluenceListItem item = known instanceof CloudConfluenceListItem
+							? (CloudConfluenceListItem) known
+							: readCloudPage(contentApi, childPageId);
+					if (item != null) {
+						ConfluenceNativePositionObject child = new ConfluenceNativePositionObject();
+						child.setCloudConfluenceItemChildrens(item);
+						childs.add(pointer(documentCoordinates, child));
+					}
 				}
 			}
-			if (fullContent.getChildPagesList() != null && fullContent.getChildPagesList().getResults() != null) {
-				for (OnPremiseConfluenceContentItem page : fullContent.getChildPagesList().getResults()) {
-					pointer = new NativeCoordinatePointer();
-					pointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(nativeCoordinates);
-					pointer.child = new ConfluenceNativePositionObject();
-					pointer.child.setOnPremiseConfluenceListItemChildrens(page);
-					pointers.add(pointer);
+				break;
+			case ONPREMISE7X: {
+				OnPremiseConfluenceConnection connection = getOnPremiseConnection(environment);
+				OnPremiseConfluenceContentApi browser = new OnPremiseConfluenceContentApi(connection);
+				for (OnPremiseConfluenceAttachmentItem attach : fetchAll(
+						(start, limit) -> onPremiseAttachments(browser, pageId, start, limit), CHILDS_LIMIT)) {
+					ConfluenceNativePositionObject child = new ConfluenceNativePositionObject();
+					child.setOnPremiseConfluenceAttachment(attach);
+					childs.add(pointer(documentCoordinates, child));
+					attachments++;
+				}
+				List<String> childPageIds = fromTree ? tree.childIdsByParentId.get(pageId)
+						: onPremiseChildPageIds(browser, pageId);
+				for (String childPageId : childPageIds) {
+					Object known = fromTree ? tree.pagesById.get(childPageId) : null;
+					OnPremiseConfluenceListItem item = known instanceof OnPremiseConfluenceListItem
+							? (OnPremiseConfluenceListItem) known
+							: readOnPremisePage(browser, childPageId);
+					if (item != null) {
+						ConfluenceNativePositionObject child = new ConfluenceNativePositionObject();
+						child.setOnPremiseConfluenceListItemChildrens(item);
+						childs.add(pointer(documentCoordinates, child));
+					}
 				}
 			}
+				break;
+			}
+		} catch (GeboNotFoundException exc) {
+			LOGGER.warn("Listing the childs of the Confluence page " + document.getName() + " with code: " + pageId
+					+ " returns 404");
+			return childs;
+		} catch (GeboRestIntegrationException exc) {
+			throw new GeboContentHandlerSystemException(
+					"Exception listing the childs of the Confluence page " + pageId, exc);
 		}
-		return pointers;
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Confluence page " + pageId + " has " + attachments + " attachments and "
+					+ (childs.size() - attachments) + " child pages as child documents (child pages "
+					+ (fromTree ? "from the space pages tree" : "listed") + ")");
+		}
+		return childs;
 	}
 
 	/**
-	 * Creates a list of coordinate pointers from a cloud full content.
-	 * 
-	 * @param fullContent       The full content
-	 * @param nativeCoordinates The native coordinates
-	 * @param browser           The content API
-	 * @return A collection of native coordinate pointers
+	 * A pointer to a child, under a copy of the given coordinates
 	 */
-	private Collection<NativeCoordinatePointer> childTree(CloudConfluenceFullContent fullContent,
-			List<ConfluenceNativePositionObject> nativeCoordinates, CloudConfluenceContentApi browser) {
-		List<NativeCoordinatePointer> pointers = new ArrayList<NativeCoordinatePointer>();
-		if (fullContent.getRootContent() != null) {
-			NativeCoordinatePointer pointer = new NativeCoordinatePointer();
-			pointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(nativeCoordinates);
-			pointer.child = new ConfluenceNativePositionObject();
-			pointer.child.setCloudConfluenceContent(fullContent.getRootContent());
-			pointers.add(pointer);
-			if (fullContent.getAttachmentsList() != null && fullContent.getAttachmentsList().getResults() != null) {
-				for (CloudConfluenceAttachmentItem attach : fullContent.getAttachmentsList().getResults()) {
-					pointer = new NativeCoordinatePointer();
-					pointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(nativeCoordinates);
-					pointer.child = new ConfluenceNativePositionObject();
-					pointer.child.setCloudConfluenceAttachment(attach);
-					pointers.add(pointer);
+	private NativeCoordinatePointer pointer(List<ConfluenceNativePositionObject> parentCoordinates,
+			ConfluenceNativePositionObject child) {
+		NativeCoordinatePointer pointer = new NativeCoordinatePointer();
+		pointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(parentCoordinates);
+		pointer.child = child;
+		return pointer;
+	}
+
+	/** Page size of the listings of a space pages, of child pages, of attachments */
+	private static final int SPACE_PAGES_LIMIT = 400;
+	private static final int CHILDS_LIMIT = 100;
+	/** Prefix of the environment key of a space pages tree */
+	private static final String PAGES_TREE_PREFIX = "CONFLUENCE_PAGES_TREE:";
+
+	private static String pagesTreeKey(String spaceKey) {
+		return PAGES_TREE_PREFIX + spaceKey;
+	}
+
+	/**
+	 * The pages of a space and the child pages of each one, by id
+	 *
+	 * @param <T> the listed page type
+	 */
+	static final class SpacePagesTree<T> {
+		/** The listed pages, by id, in the listing order */
+		final Map<String, T> pagesById = new LinkedHashMap<String, T>();
+		/** The ids of the child pages of each listed page */
+		final Map<String, List<String>> childIdsByParentId = new HashMap<String, List<String>>();
+
+		/**
+		 * The root pages: the listed pages that no listed page has among its child
+		 * pages, in the listing order
+		 */
+		List<T> rootPages() {
+			Set<String> childIds = new HashSet<String>();
+			for (List<String> ids : childIdsByParentId.values()) {
+				childIds.addAll(ids);
+			}
+			List<T> roots = new ArrayList<T>();
+			for (Map.Entry<String, T> entry : pagesById.entrySet()) {
+				if (!childIds.contains(entry.getKey())) {
+					roots.add(entry.getValue());
 				}
 			}
-			if (fullContent.getChildPagesList() != null && fullContent.getChildPagesList().getResults() != null) {
-				for (CloudConfluenceContentItem page : fullContent.getChildPagesList().getResults()) {
-					pointer = new NativeCoordinatePointer();
-					pointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(nativeCoordinates);
-					pointer.child = new ConfluenceNativePositionObject();
-					pointer.child.setCloudConfluenceItemChildrens(page);
-					pointers.add(pointer);
-				}
+			return roots;
+		}
+	}
+
+	/**
+	 * One page of a listing: its results and the limit the server applied, when it
+	 * tells it
+	 */
+	static final class ListingBatch<T> {
+		final List<T> results;
+		final Integer appliedLimit;
+
+		ListingBatch(List<T> results, Integer appliedLimit) {
+			this.results = results != null ? results : new ArrayList<T>();
+			this.appliedLimit = appliedLimit;
+		}
+	}
+
+	@FunctionalInterface
+	interface ListingFetcher<T> {
+		ListingBatch<T> fetch(int start, int limit) throws GeboRestIntegrationException;
+	}
+
+	/**
+	 * Reads a whole listing, from index 0 (the Confluence listings start from 0):
+	 * the next start is after the results received, it ends on an empty page or
+	 * on a page shorter than the limit the server applied (which can be lower than
+	 * the requested one)
+	 */
+	static <T> List<T> fetchAll(ListingFetcher<T> fetcher, int limit) throws GeboRestIntegrationException {
+		List<T> all = new ArrayList<T>();
+		int start = 0;
+		while (true) {
+			ListingBatch<T> batch = fetcher.fetch(start, limit);
+			if (batch == null || batch.results.isEmpty()) {
+				break;
+			}
+			all.addAll(batch.results);
+			start += batch.results.size();
+			if (batch.appliedLimit != null && batch.results.size() < batch.appliedLimit) {
+				break;
 			}
 		}
-		return pointers;
+		return all;
 	}
 
-	/**
-	 * Converts a list of on-premise content items to native coordinate pointers.
-	 * 
-	 * @param items             The content items
-	 * @param nativeCoordinates The native coordinates
-	 * @param browser           The content API
-	 * @return A collection of native coordinate pointers
-	 */
-	private Collection<NativeCoordinatePointer> toPointersWithChildFolders(List<OnPremiseConfluenceContentItem> items,
-			List<ConfluenceNativePositionObject> nativeCoordinates, OnPremiseConfluenceContentApi browser) {
-		List<NativeCoordinatePointer> childs = new ArrayList<NativeCoordinatePointer>();
-		for (OnPremiseConfluenceContentItem item : items) {
-			/*
-			 * NativeCoordinatePointer pointer = new NativeCoordinatePointer();
-			 * pointer.parentCoordinates = new
-			 * ArrayList<ConfluenceNativePositionObject>(nativeCoordinates); pointer.child =
-			 * new ConfluenceNativePositionObject();
-			 * pointer.child.setOnPremiseConfluencePage(item); childs.add(pointer);
-			 */
-			ConfluenceNativePositionObject parent = new ConfluenceNativePositionObject();
-			parent.setOnPremiseConfluenceListItemChildrens(item);
-			NativeCoordinatePointer parentPointer = new NativeCoordinatePointer();
-			parentPointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(nativeCoordinates);
-			parentPointer.child = parent;
-			childs.add(parentPointer);
-
+	private SpacePagesTree<CloudConfluenceListItem> cloudSpacePagesTree(CloudConfluenceContentApi contentApi,
+			String spaceKey) throws GeboRestIntegrationException {
+		SpacePagesTree<CloudConfluenceListItem> tree = new SpacePagesTree<CloudConfluenceListItem>();
+		for (CloudConfluenceListItem item : fetchAll((start, limit) -> {
+			CloudConfluenceContentsList contents = contentApi.getContents(spaceKey, start, limit);
+			return contents != null
+					? new ListingBatch<CloudConfluenceListItem>(
+							new ArrayList<CloudConfluenceListItem>(contents.getResults()), contents.getLimit())
+					: null;
+		}, SPACE_PAGES_LIMIT)) {
+			tree.pagesById.put(item.getId(), item);
 		}
-		return childs;
-
-	}
-
-	/**
-	 * Converts a list of cloud content items to native coordinate pointers.
-	 * 
-	 * @param items             The content items
-	 * @param nativeCoordinates The native coordinates
-	 * @param browser           The content API
-	 * @return A collection of native coordinate pointers
-	 */
-	private Collection<NativeCoordinatePointer> toPointersWithChildFolders(List<CloudConfluenceListItem> items,
-			List<ConfluenceNativePositionObject> nativeCoordinates, CloudConfluenceContentApi browser) {
-		List<NativeCoordinatePointer> childs = new ArrayList<NativeCoordinatePointer>();
-		for (CloudConfluenceListItem item : items) {
-			/*
-			 * NativeCoordinatePointer pointer = new NativeCoordinatePointer();
-			 * pointer.parentCoordinates = new
-			 * ArrayList<ConfluenceNativePositionObject>(nativeCoordinates); pointer.child =
-			 * new ConfluenceNativePositionObject();
-			 * pointer.child.setCloudConfluencePage(item); childs.add(pointer);
-			 */
-			ConfluenceNativePositionObject parent = new ConfluenceNativePositionObject();
-			parent.setCloudConfluenceItemChildrens(item);
-			NativeCoordinatePointer parentPointer = new NativeCoordinatePointer();
-			parentPointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(nativeCoordinates);
-			parentPointer.child = parent;
-			childs.add(parentPointer);
+		for (String pageId : tree.pagesById.keySet()) {
+			tree.childIdsByParentId.put(pageId, cloudChildPageIds(contentApi, pageId));
 		}
-		return childs;
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Confluence space " + spaceKey + " lists " + tree.pagesById.size() + " pages");
+		}
+		return tree;
+	}
+
+	private SpacePagesTree<OnPremiseConfluenceListItem> onPremiseSpacePagesTree(OnPremiseConfluenceContentApi browser,
+			String spaceKey) throws GeboRestIntegrationException {
+		SpacePagesTree<OnPremiseConfluenceListItem> tree = new SpacePagesTree<OnPremiseConfluenceListItem>();
+		for (OnPremiseConfluenceListItem item : fetchAll((start, limit) -> {
+			OnPremiseConfluenceContentsList contents = browser.getContents(spaceKey, start, limit);
+			return contents != null
+					? new ListingBatch<OnPremiseConfluenceListItem>(
+							new ArrayList<OnPremiseConfluenceListItem>(contents.getResults()), contents.getLimit())
+					: null;
+		}, SPACE_PAGES_LIMIT)) {
+			tree.pagesById.put(item.getId(), item);
+		}
+		for (String pageId : tree.pagesById.keySet()) {
+			tree.childIdsByParentId.put(pageId, onPremiseChildPageIds(browser, pageId));
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Confluence space " + spaceKey + " lists " + tree.pagesById.size() + " pages");
+		}
+		return tree;
+	}
+
+	private List<String> cloudChildPageIds(CloudConfluenceContentApi contentApi, String pageId)
+			throws GeboRestIntegrationException {
+		List<String> ids = new ArrayList<String>();
+		for (CloudConfluenceContentItem child : fetchAll((start, limit) -> {
+			CloudConfluenceContentsList contents = contentApi.getChildContents(pageId, start, limit);
+			return contents != null ? new ListingBatch<CloudConfluenceContentItem>(contents.getResults(),
+					contents.getLimit()) : null;
+		}, CHILDS_LIMIT)) {
+			ids.add(child.getId());
+		}
+		return ids;
+	}
+
+	private List<String> onPremiseChildPageIds(OnPremiseConfluenceContentApi browser, String pageId)
+			throws GeboRestIntegrationException {
+		List<String> ids = new ArrayList<String>();
+		for (OnPremiseConfluenceContentItem child : fetchAll((start, limit) -> {
+			OnPremiseConfluenceContentsList contents = browser.getChildContents(pageId, start, limit);
+			return contents != null ? new ListingBatch<OnPremiseConfluenceContentItem>(contents.getResults(),
+					contents.getLimit()) : null;
+		}, CHILDS_LIMIT)) {
+			ids.add(child.getId());
+		}
+		return ids;
+	}
+
+	private static ListingBatch<CloudConfluenceAttachmentItem> cloudAttachments(CloudConfluenceContentApi contentApi,
+			String pageId, int start, int limit) throws GeboRestIntegrationException {
+		CloudConfluenceAttachmentsList list = contentApi.getContentAttachments(pageId, start, limit);
+		// the attachments listing does not tell the limit applied: it ends on an empty
+		// page
+		return list != null ? new ListingBatch<CloudConfluenceAttachmentItem>(list.getResults(), null) : null;
+	}
+
+	private static ListingBatch<OnPremiseConfluenceAttachmentItem> onPremiseAttachments(
+			OnPremiseConfluenceContentApi browser, String pageId, int start, int limit)
+			throws GeboRestIntegrationException {
+		OnPremiseConfluenceAttachmentsList list = browser.getContentAttachments(pageId, start, limit);
+		return list != null ? new ListingBatch<OnPremiseConfluenceAttachmentItem>(list.getResults(), null) : null;
 	}
 
 	/**
-	 * Creates a list of coordinate pointers from on-premise content items and
-	 * attachments.
-	 * 
-	 * @param items             The content items
-	 * @param attachments       The attachment items
-	 * @param nativeCoordinates The native coordinates
-	 * @param browser           The content API
-	 * @return A collection of native coordinate pointers
+	 * Reads a child page (the child pages listing gives no version): null when it
+	 * no longer exists
 	 */
-	private Collection<NativeCoordinatePointer> toPointersWithAttachments(List<OnPremiseConfluenceContentItem> items,
-			List<OnPremiseConfluenceAttachmentItem> attachments, List<ConfluenceNativePositionObject> nativeCoordinates,
-			OnPremiseConfluenceContentApi browser) {
-		List<NativeCoordinatePointer> childs = new ArrayList<NativeCoordinatePointer>();
-		for (OnPremiseConfluenceContentItem item : items) {
-			NativeCoordinatePointer pointer = new NativeCoordinatePointer();
-			pointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(nativeCoordinates);
-			pointer.child = new ConfluenceNativePositionObject();
-			pointer.child.setOnPremiseConfluencePage(item);
-			childs.add(pointer);
-
-			for (OnPremiseConfluenceAttachmentItem attachItem : attachments) {
-				NativeCoordinatePointer attachPointer = new NativeCoordinatePointer();
-				attachPointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(nativeCoordinates);
-				attachPointer.child = new ConfluenceNativePositionObject();
-				attachPointer.child.setOnPremiseConfluenceAttachment(attachItem);
-				childs.add(attachPointer);
+	private CloudConfluenceListItem readCloudPage(CloudConfluenceContentApi contentApi, String pageId)
+			throws GeboRestIntegrationException {
+		try {
+			CloudConfluenceContent content = contentApi.getContent(pageId);
+			if (content == null) {
+				return null;
 			}
-
+			// the body is not kept: it is streamed when the document is read
+			CloudConfluenceListItem item = new CloudConfluenceListItem();
+			item.setId(content.getId());
+			item.setTitle(content.getTitle());
+			item.setType(content.getType());
+			item.setStatus(content.getStatus());
+			item.setVersion(content.getVersion());
+			item.set_links(content.get_links());
+			return item;
+		} catch (GeboNotFoundException exc) {
+			LOGGER.warn("Confluence child page " + pageId + " returns 404: skipped");
+			return null;
 		}
-		return childs;
-
 	}
 
 	/**
-	 * Creates a list of coordinate pointers from cloud content items and
-	 * attachments.
-	 * 
-	 * @param items             The content items
-	 * @param attachments       The attachment items
-	 * @param nativeCoordinates The native coordinates
-	 * @param browser           The content API
-	 * @return A collection of native coordinate pointers
+	 * Reads a child page (the child pages listing gives no version): null when it
+	 * no longer exists
 	 */
-	private Collection<NativeCoordinatePointer> toPointersWithAttachments(List<CloudConfluenceListItem> items,
-			List<CloudConfluenceAttachmentItem> attachments, List<ConfluenceNativePositionObject> nativeCoordinates,
-			CloudConfluenceContentApi browser) {
-		List<NativeCoordinatePointer> childs = new ArrayList<NativeCoordinatePointer>();
-		for (CloudConfluenceListItem item : items) {
-			NativeCoordinatePointer pointer = new NativeCoordinatePointer();
-			pointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(nativeCoordinates);
-			pointer.child = new ConfluenceNativePositionObject();
-			pointer.child.setCloudConfluencePage(item);
-			childs.add(pointer);
-			for (CloudConfluenceAttachmentItem attachItem : attachments) {
-				NativeCoordinatePointer attachPointer = new NativeCoordinatePointer();
-				attachPointer.parentCoordinates = new ArrayList<ConfluenceNativePositionObject>(nativeCoordinates);
-				attachPointer.child = new ConfluenceNativePositionObject();
-				attachPointer.child.setCloudConfluenceAttachment(attachItem);
-				childs.add(attachPointer);
+	private OnPremiseConfluenceListItem readOnPremisePage(OnPremiseConfluenceContentApi browser, String pageId)
+			throws GeboRestIntegrationException {
+		try {
+			OnPremiseConfluenceContent content = browser.getContent(pageId);
+			if (content == null) {
+				return null;
 			}
-
+			// the body is not kept: it is streamed when the document is read
+			OnPremiseConfluenceListItem item = new OnPremiseConfluenceListItem();
+			item.setId(content.getId());
+			item.setTitle(content.getTitle());
+			item.setType(content.getType());
+			item.setStatus(content.getStatus());
+			item.setVersion(content.getVersion());
+			item.set_links(content.get_links());
+			return item;
+		} catch (GeboNotFoundException exc) {
+			LOGGER.warn("Confluence child page " + pageId + " returns 404: skipped");
+			return null;
 		}
-		return childs;
 	}
 
 	/**
-	 * Converts navigation coordinates to native coordinates.
-	 * 
+	 * A page selected alone right under its own page with subpages (CONFLUENCE-
+	 * SUBPAGES:x|CONFLUENCE-PAGE:x) is that page document without its childs: the
+	 * page with subpages ends the coordinates, its childs excluded. Any other
+	 * coordinates are left as they are.
+	 */
+	static List<ConfluenceNativePositionObject> pageAloneAsDocument(List<ConfluenceNativePositionObject> natives,
+			Logger logger) {
+		if (natives == null || natives.size() < 2) {
+			return natives;
+		}
+		ConfluenceNativePositionObject last = natives.get(natives.size() - 1);
+		ConfluenceNativePositionObject parent = natives.get(natives.size() - 2);
+		if (last == null || parent == null || !last.isConfluencePage() || !parent.isConfluenceSuperPage()
+				|| last.getCode() == null || !last.getCode().equals(parent.getCode())) {
+			return natives;
+		}
+		List<ConfluenceNativePositionObject> collapsed = new ArrayList<ConfluenceNativePositionObject>(
+				natives.subList(0, natives.size() - 1));
+		parent.setChildsExcluded(true);
+		if (logger != null && logger.isDebugEnabled()) {
+			logger.debug("Confluence page " + last.getCode()
+					+ " selected alone under its subpages: ingested as the page document without its childs");
+		}
+		return collapsed;
+	}
+
+	/**
+	 * Converts navigation coordinates to native coordinates. A path ending with
+	 * CONFLUENCE-SUBPAGES:id ends with the page document with its childs, a path
+	 * ending with CONFLUENCE-PAGE:id with the page document alone, an attachment
+	 * path with the attachment.
+	 *
 	 * @param position         The navigation position
 	 * @param system           The Confluence system
 	 * @param endpoint         The project endpoint
@@ -604,7 +757,14 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 			errorConsumer.accept(ContentsAccessError.of(e, ContentsAccessedObjectType.FOLDER, position.toString()));
 			throw new GeboContentHandlerSystemException("Cannot load this item", e);
 		}
-		return natives;
+		if (LOGGER.isDebugEnabled() && natives.size() > 1 && natives.get(natives.size() - 1) != null) {
+			ConfluenceNativePositionObject last = natives.get(natives.size() - 1);
+			LOGGER.debug("Confluence path " + position + " ends with " + last.getCode() + ": "
+					+ (last.isResourceWithChilds() ? "a page document with its childs"
+							: last.isConfluencePage() ? "a page document without childs"
+									: last.isConfluenceAttachment() ? "an attachment" : "a folder"));
+		}
+		return pageAloneAsDocument(natives, LOGGER);
 	}
 
 	/**
@@ -782,7 +942,7 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 		ConfluenceNativePositionObject last = references.get(references.size() - 1);
 		String objectType = last.isConfluenceAttachment() ? "Page attachment"
 				: last.isConfluencePage() ? "Page"
-						: last.isConfluenceSuperPage() ? "Page hierarchy" : last.isConfluenceSpace() ? "Space" : "";
+						: last.isConfluenceSuperPage() ? (last.isResourceWithChilds() ? "Page with subpages" : "Page") : last.isConfluenceSpace() ? "Space" : "";
 		return objectType + " " + last.getName() + " (" + last.getCode() + ")";
 	}
 
@@ -867,6 +1027,11 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 		return natives;
 	}
 
+	/**
+	 * Loads one step of a path: PAGE is the page document alone (without childs),
+	 * PAGE_CONTAINER the page document with its childs (attachments, child pages),
+	 * ATTACHMENT an attachment, SPACE a space folder
+	 */
 	private ConfluenceNativePositionObject loadPathComponent(ConfluencePathComponent customitem,
 			List<ConfluenceNativePositionObject> natives, GConfluenceSystem system, Map<String, Object> environment)
 			throws GeboRestIntegrationException {
@@ -1030,6 +1195,8 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 		try {
 			switch (type) {
 			case PAGE_CONTAINER: {
+				// no document carries this resource type: a page with its subpages is
+				// streamed as a PAGE (its body). Kept harmless: an empty stream
 			}
 				break;
 			case PAGE: {

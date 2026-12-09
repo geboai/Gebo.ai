@@ -30,6 +30,7 @@ import ai.gebo.architecture.contenthandling.interfaces.IGUserMessagesConsumer;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
+import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.openproject.handler.GOpenProjectProjectEndpoint;
@@ -50,7 +51,10 @@ import ai.gebo.systems.abstraction.layer.model.ContentsAccessError.ContentsAcces
  * meetings and news into a knowledge base. Each item becomes a markdown document,
  * attachments are streamed as they are, and every internal comment of a work
  * package is a markdown document of its own, flagged internal in its meta infos
- * ({@link OpenProjectNativePositionObject#OPENPROJECT_INTERNAL_COMMENT}).
+ * ({@link OpenProjectNativePositionObject#OPENPROJECT_INTERNAL_COMMENT}). A work
+ * package, a document or a meeting is a document with childs: its attachments,
+ * internal comments and child work packages are child documents in the same
+ * virtual folder.
  */
 public class GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl extends
 		GAbstractRemoteVirtualFilesystemConsumingService<GOpenProjectSystem, GOpenProjectProjectEndpoint, OpenProjectNativePositionObject, OpenProjectNavigationCoordinates, OpenProjectResourceReference>
@@ -147,7 +151,7 @@ public class GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl extends
 			IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer,
 			Map<String, Object> environment) throws GeboContentHandlerSystemException {
 		try {
-			return resolve(position, environment);
+			return contentAsDocument(resolve(position, environment));
 		} catch (RestClientException | IllegalArgumentException e) {
 			LOGGER.error("Cannot read the OpenProject item " + position, e);
 			// recorded once, as the administrator reads it in the job messages
@@ -157,6 +161,31 @@ public class GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl extends
 			errorConsumer.accept(error);
 			throw new GeboContentHandlerSystemException("Cannot read the OpenProject item " + position, e);
 		}
+	}
+
+	/**
+	 * A selected work package, document or meeting content is its work package,
+	 * document or meeting: the item is the document holding the content, ingested
+	 * without its childs, as only the content was selected. A path ending elsewhere
+	 * is left as it is.
+	 */
+	static List<OpenProjectNativePositionObject> contentAsDocument(List<OpenProjectNativePositionObject> natives) {
+		if (natives == null || natives.size() < 2) {
+			return natives;
+		}
+		OpenProjectNativePositionObject last = natives.get(natives.size() - 1);
+		OpenProjectNativePositionObject parent = natives.get(natives.size() - 2);
+		if (parent.getType() == null || last.getType() == null || parent.getType().contentType() != last.getType()) {
+			return natives;
+		}
+		List<OpenProjectNativePositionObject> collapsed = new ArrayList<OpenProjectNativePositionObject>(
+				natives.subList(0, natives.size() - 1));
+		parent.setChildsExcluded(true);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("OpenProject {} {} selected: ingested as the document {} without its childs", last.getType(),
+					last.getId(), parent.getDocumentCode());
+		}
+		return collapsed;
 	}
 
 	@Override
@@ -187,6 +216,53 @@ public class GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl extends
 			}
 		} catch (RestClientException | IllegalArgumentException e) {
 			throw new GeboContentHandlerSystemException("Cannot list the contents of the OpenProject " + last, e);
+		}
+		return childs;
+	}
+
+	/**
+	 * The children of a work package, document or meeting but its content node:
+	 * the item is that content.
+	 */
+	static List<OpenProjectNativePositionObject> documentChilds(OpenProjectRemoteTree tree, String projectId,
+			OpenProjectNativePositionObject document) {
+		OpenProjectPathNodeType content = document.getType().contentType();
+		List<OpenProjectNativePositionObject> childs = new ArrayList<OpenProjectNativePositionObject>();
+		for (OpenProjectNativePositionObject child : tree.children(projectId, document.getType(), document.getId())) {
+			if (child.getType() == content) {
+				continue;
+			}
+			childs.add(child);
+		}
+		return childs;
+	}
+
+	/**
+	 * The childs of a work package (attachments, internal comments, child work
+	 * packages), of a document or of a meeting (attachments): the children of the
+	 * node but its content, which is the document itself.
+	 */
+	@Override
+	protected List<NativeCoordinatePointer> retrieveDocumentChilds(
+			List<OpenProjectNativePositionObject> documentCoordinates, GOpenProjectSystem system,
+			GOpenProjectProjectEndpoint endpoint, IGUserMessagesConsumer messagesConsumer,
+			Map<String, Object> environment) throws GeboContentHandlerSystemException {
+		List<NativeCoordinatePointer> childs = new ArrayList<NativeCoordinatePointer>();
+		OpenProjectNativePositionObject document = documentCoordinates.get(documentCoordinates.size() - 1);
+		String projectId = documentCoordinates.get(0).getId();
+		try {
+			for (OpenProjectNativePositionObject child : documentChilds(tree(environment), projectId, document)) {
+				NativeCoordinatePointer pointer = new NativeCoordinatePointer();
+				pointer.parentCoordinates = new ArrayList<OpenProjectNativePositionObject>(documentCoordinates);
+				pointer.child = child;
+				childs.add(pointer);
+			}
+		} catch (RestClientException | IllegalArgumentException e) {
+			throw new GeboContentHandlerSystemException("Cannot list the childs of the OpenProject " + document, e);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("OpenProject {} {} has {} child documents", document.getType(), document.getId(),
+					childs.size());
 		}
 		return childs;
 	}
@@ -378,24 +454,32 @@ public class GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl extends
 	 * OpenProject answers "not found" for is reported deleted, and so is an internal
 	 * comment that is no longer internal or has no text any more (the work package's
 	 * content carries it then); anything else (found, folders, other errors) gives
-	 * no information, so the item is left as it is.
+	 * no information, so the item is left as it is. A work package, document or
+	 * meeting stored as a document is checked like its content; stored as a folder
+	 * (the records of before they were documents) it gives no information.
 	 */
 	@Override
 	protected GAbstractVirtualFilesystemObject verifyRemoteObjectExistence(GOpenProjectSystem system,
 			GOpenProjectProjectEndpoint endpoint, GAbstractVirtualFilesystemObject doc, OpenProjectResourceReference reference,
 			Map<String, Object> environment) throws GeboContentHandlerSystemException {
-		if (reference == null || reference.type == null || reference.type.isFolder()) {
+		// a work package, a document or a meeting is checked as the document it is; as
+		// a folder (the records of before they were documents) it gives no information
+		if (reference == null || reference.type == null || (reference.type.isFolder()
+				&& !(reference.type.isDocumentWithChilds() && doc instanceof GDocumentReference))) {
 			return null;
 		}
 		OpenProjectRemoteTree tree = tree(environment);
 		try {
 			switch (reference.type) {
+			case WORK_PACKAGE:
 			case WORK_PACKAGE_CONTENT:
 				tree.workPackage(reference.itemId);
 				break;
+			case DOCUMENT:
 			case DOCUMENT_CONTENT:
 				tree.document(reference.itemId);
 				break;
+			case MEETING:
 			case MEETING_CONTENT:
 				tree.meeting(reference.itemId);
 				break;

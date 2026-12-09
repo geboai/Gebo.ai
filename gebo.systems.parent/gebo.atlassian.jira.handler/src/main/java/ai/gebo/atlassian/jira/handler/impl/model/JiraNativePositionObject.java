@@ -33,10 +33,25 @@ import ai.gebo.systems.abstraction.layer.model.AbstractNativePositionObject;
  * virtual filesystem. This class extends AbstractNativePositionObject to
  * provide Jira-specific implementation for navigating and accessing Jira
  * resources in a file system-like structure.
+ * <p>
+ * A project is a folder. An issue reached in the ingestion is a document with
+ * childs (see {@link #setIssueAsDocument(IssueBean)}): the document is its body
+ * (the description, html), its childs are its comments, its attachments and its
+ * sub-issues, ingested in the same virtual folder as the issue. In the
+ * navigation (browsing, search, data source paths) an issue is still a node to
+ * open. Comments and attachments are plain resources.
  */
 public class JiraNativePositionObject extends AbstractNativePositionObject {
 
 	private static final String ISSUE_CONTENT_TYPE = "text/html";
+	/** The extension of the document an issue is ingested as: its body is html. */
+	static final String ISSUE_DOCUMENT_EXTENSION = ".html";
+	/**
+	 * The prefix of a comment code: comment ids and attachment ids are different
+	 * numeric sequences, and the comments and attachments of every issue of a
+	 * project share the project virtual folder.
+	 */
+	public static final String COMMENT_CODE_PREFIX = "comment-";
 	private String code = null;
 	private String name = null;
 	private String url = null;
@@ -45,6 +60,11 @@ public class JiraNativePositionObject extends AbstractNativePositionObject {
 	private String resourceContentType = null;
 	private Date resourceModificationTime;
 	private boolean resource;
+	/** An issue ingested as a document with childs. */
+	private boolean resourceWithChilds = false;
+	/** The code and name of the document an issue is ingested as. */
+	private String documentCode = null;
+	private String documentName = null;
 	private Long resourceFileSize = null;
 	private Project project;
 
@@ -99,9 +119,9 @@ public class JiraNativePositionObject extends AbstractNativePositionObject {
 	}
 
 	/**
-	 * Checks if this object represents a resource. Resources are typically issues,
-	 * comments, or attachments.
-	 * 
+	 * Checks if this object represents a resource: an issue (a document with
+	 * childs), a comment or an attachment.
+	 *
 	 * @return true if this is a resource, false otherwise
 	 */
 	@Override
@@ -111,15 +131,40 @@ public class JiraNativePositionObject extends AbstractNativePositionObject {
 	}
 
 	/**
-	 * Checks if this object represents a folder. Folders are typically projects or
-	 * issues that contain other items.
-	 * 
+	 * Checks if this object represents a folder: a project (an issue only when
+	 * built by {@link #setIssueAsFolder(IssueBean)}, which the ingestion no longer
+	 * does).
+	 *
 	 * @return true if this is a folder, false otherwise
 	 */
 	@Override
 	public boolean isFolder() {
 
 		return this.folder;
+	}
+
+	/**
+	 * An issue ingested as a document whose childs are its comments, attachments
+	 * and sub-issues.
+	 */
+	@Override
+	public boolean isResourceWithChilds() {
+		return this.resourceWithChilds;
+	}
+
+	/** The issue document code is the issue key; any other object its code. */
+	@Override
+	public String getDocumentCode() {
+		return documentCode != null ? documentCode : code;
+	}
+
+	/**
+	 * The issue document name is its summary with the html extension (the
+	 * extension tells the reader); any other object its name.
+	 */
+	@Override
+	public String getDocumentName() {
+		return documentName != null ? documentName : name;
 	}
 
 	/**
@@ -243,8 +288,10 @@ public class JiraNativePositionObject extends AbstractNativePositionObject {
 	}
 
 	/**
-	 * Sets this object to represent a Jira issue as a folder.
-	 * 
+	 * Sets this object to represent a Jira issue as a folder. The ingestion no
+	 * longer builds issue folders: an issue is a document with childs, see
+	 * {@link #setIssueAsDocument(IssueBean)}.
+	 *
 	 * @param issue The Jira IssueBean to represent as a folder
 	 */
 	public void setIssueAsFolder(IssueBean issue) {
@@ -307,8 +354,44 @@ public class JiraNativePositionObject extends AbstractNativePositionObject {
 	}
 
 	/**
-	 * Sets this object to represent a Jira issue as a resource.
-	 * 
+	 * Sets this object to represent a Jira issue as a document with childs: the
+	 * document is the issue body (TICKET, streamed by re-reading the issue
+	 * description, html, modified when the issue was last updated), its childs
+	 * are the issue comments, attachments and sub-issues, listed by the consuming
+	 * service and ingested in the same virtual folder as the issue. The document
+	 * code is the issue key, its name the issue summary with the html extension;
+	 * the node keeps the summary as its name in the navigation. The issue is
+	 * returned by {@link #getIssueAsResource()}.
+	 *
+	 * @param issue The Jira IssueBean to represent as a document with childs
+	 */
+	public void setIssueAsDocument(IssueBean issue) {
+		setIssueAsResource(issue);
+		this.resourceWithChilds = true;
+		this.documentCode = issue.getKey();
+		this.documentName = this.name + ISSUE_DOCUMENT_EXTENSION;
+		// the childs (comments, attachments) inherit the issue they belong to
+		resourceReferenceMetaInfos.put(GJiraRemoteVirtualFilesystemConsumingServiceImpl.ISSUE_REFERENCE,
+				issue.getKey());
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Jira issue " + issue.getKey() + " is the document " + this.documentName
+					+ " with childs, modified " + this.resourceModificationTime);
+		}
+	}
+
+	/**
+	 * Checks if this object represents an issue ingested as a document with childs.
+	 *
+	 * @return true if this is an issue document with childs
+	 */
+	public boolean isIssueDocument() {
+		return issueAsResource != null && resourceWithChilds;
+	}
+
+	/**
+	 * Sets this object to represent a Jira issue as a resource: the issue body
+	 * alone, without its childs.
+	 *
 	 * @param issueAsResource The Jira IssueBean to represent as a resource
 	 */
 	public void setIssueAsResource(IssueBean issueAsResource) {
@@ -333,12 +416,13 @@ public class JiraNativePositionObject extends AbstractNativePositionObject {
 	}
 
 	/**
-	 * Checks if this object represents an issue as a resource.
-	 * 
+	 * Checks if this object represents an issue as a resource (its body, with or
+	 * without childs).
+	 *
 	 * @return true if this is an issue resource, false otherwise
 	 */
 	public boolean isIssueResource() {
-		return issueAsFolder != null;
+		return issueAsResource != null;
 	}
 
 	/**
@@ -351,14 +435,17 @@ public class JiraNativePositionObject extends AbstractNativePositionObject {
 	}
 
 	/**
-	 * Sets this object to represent a Jira comment.
-	 * 
+	 * Sets this object to represent a Jira comment. Its code is the comment id
+	 * prefixed by {@link #COMMENT_CODE_PREFIX}, not to collide with an attachment
+	 * id in the virtual folder the comments and attachments of a project's issues
+	 * share.
+	 *
 	 * @param comment The Jira Comment to represent
 	 */
 	public void setComment(Comment comment) {
 		this.comment = comment;
 		this.url = this.comment.getSelf();
-		this.code = this.comment.getId();
+		this.code = COMMENT_CODE_PREFIX + this.comment.getId();
 		this.resource = true;
 		this.folder = false;
 		this.name = "comment #" + this.comment.getId();

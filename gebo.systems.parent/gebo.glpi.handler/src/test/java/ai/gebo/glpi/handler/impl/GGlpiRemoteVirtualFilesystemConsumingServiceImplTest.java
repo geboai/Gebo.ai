@@ -15,7 +15,9 @@ import static org.mockito.Mockito.when;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,7 +38,9 @@ import ai.gebo.glpi.handler.GGlpiProjectEndpoint;
 import ai.gebo.glpi.handler.GGlpiSystem;
 import ai.gebo.glpi.handler.GlpiResourceReference;
 import ai.gebo.glpi.handler.model.GlpiNativePositionObject;
+import ai.gebo.glpi.handler.model.GlpiPathComponent;
 import ai.gebo.glpi.handler.model.GlpiPathNodeType;
+import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.model.GUserMessage;
@@ -146,18 +150,19 @@ class GGlpiRemoteVirtualFilesystemConsumingServiceImplTest {
 		return documents.stream().filter(d -> d.getCode().endsWith(codeEnd)).findFirst().orElseThrow();
 	}
 
+	private static final String TICKET_DOCUMENT = "glpi-source-root/entity-3/tickets/ticket-1042-body";
+
 	@Test
 	void anEntityIsReadWithItsTicketsAndArticles() throws Exception {
 		consume(entity(3));
 
+		// a ticket is no folder: it is a document (its body) with childs, in the
+		// tickets section
 		assertThat(folders).extracting(GVirtualFolder::getCode).containsExactly("glpi-source-root/entity-3",
-				"glpi-source-root/entity-3/tickets", "glpi-source-root/entity-3/tickets/ticket-1042",
-				"glpi-source-root/entity-3/knowledge-base");
-		assertThat(documents).extracting(GDocumentReference::getCode).containsExactly(
-				"glpi-source-root/entity-3/tickets/ticket-1042/ticket-1042-body",
-				"glpi-source-root/entity-3/tickets/ticket-1042/followup-881",
-				"glpi-source-root/entity-3/tickets/ticket-1042/solution-12",
-				"glpi-source-root/entity-3/tickets/ticket-1042/document-9",
+				"glpi-source-root/entity-3/tickets", "glpi-source-root/entity-3/knowledge-base");
+		assertThat(documents).extracting(GDocumentReference::getCode).containsExactly(TICKET_DOCUMENT,
+				"glpi-source-root/entity-3/tickets/followup-881", "glpi-source-root/entity-3/tickets/solution-12",
+				"glpi-source-root/entity-3/tickets/document-9",
 				"glpi-source-root/entity-3/knowledge-base/kbarticle-15");
 
 		GDocumentReference body = document("ticket-1042-body");
@@ -165,7 +170,19 @@ class GGlpiRemoteVirtualFilesystemConsumingServiceImplTest {
 		assertThat(body.getExtension()).isEqualTo(".html");
 		assertThat(body.getContentType()).isEqualTo("text/html");
 		assertThat(body.getUri()).isEqualTo("https://glpi.example.com/front/ticket.form.php?id=1042");
-		assertThat(body.getModificationDate()).isNotNull();
+		assertThat(body.getModificationDate())
+				.isEqualTo(Date.from(OffsetDateTime.parse("2026-05-05T10:00:00+02:00").toInstant()));
+		assertThat(body.getHasChilds()).isTrue();
+		assertThat(body.getParentDocumentCode()).isNull();
+		assertThat(body.getCustomMetaInfos()).containsEntry(GlpiNativePositionObject.GLPI_OBJECT_TYPE, "TICKET")
+				.containsEntry(GlpiNativePositionObject.GLPI_ITEM_ID, 1042L)
+				.containsEntry(GlpiNativePositionObject.GLPI_TICKET_ID, 1042L);
+		assertThat(documents).filteredOn(d -> !d.getCode().startsWith("glpi-source-root/entity-3/knowledge-base")
+				&& !d.getCode().equals(TICKET_DOCUMENT)).allSatisfy(child -> {
+					assertThat(child.getParentDocumentCode()).isEqualTo(TICKET_DOCUMENT);
+					assertThat(child.getHasChilds()).isFalse();
+				});
+		assertThat(document("kbarticle-15").getParentDocumentCode()).isNull();
 
 		GDocumentReference followup = document("followup-881");
 		assertThat(followup.getCustomMetaInfos()).containsEntry(GlpiNativePositionObject.GLPI_OBJECT_TYPE, "FOLLOWUP")
@@ -194,8 +211,106 @@ class GGlpiRemoteVirtualFilesystemConsumingServiceImplTest {
 		consume(reference);
 
 		assertThat(folders).extracting(GVirtualFolder::getCode).containsExactly("glpi-source-root/entity-3",
-				"glpi-source-root/entity-3/tickets", "glpi-source-root/entity-3/tickets/ticket-1042");
-		assertThat(documents).hasSize(4);
+				"glpi-source-root/entity-3/tickets");
+		assertThat(documents).extracting(GDocumentReference::getCode).containsExactly(TICKET_DOCUMENT,
+				"glpi-source-root/entity-3/tickets/followup-881", "glpi-source-root/entity-3/tickets/solution-12",
+				"glpi-source-root/entity-3/tickets/document-9");
+		assertThat(document("ticket-1042-body").getHasChilds()).isTrue();
+		// the body is the ticket document, not one of its childs
+		assertThat(documents).extracting(d -> d.getCustomMetaInfos().get(GlpiNativePositionObject.GLPI_OBJECT_TYPE))
+				.doesNotContain("TICKET_BODY");
+		assertThat(document("followup-881").getParentDocumentCode()).isEqualTo(TICKET_DOCUMENT);
+	}
+
+	@Test
+	void aSelectedTicketBodyIsTheTicketDocumentWithoutItsChilds() throws Exception {
+		VFilesystemReference reference = entity(3);
+		reference.path = new PathInfo();
+		reference.path.absolutePath = "TICKETS|TICKET:1042|TICKET-BODY:1042";
+		reference.path.folder = false;
+		consume(reference);
+
+		assertThat(folders).extracting(GVirtualFolder::getCode).containsExactly("glpi-source-root/entity-3",
+				"glpi-source-root/entity-3/tickets");
+		assertThat(documents).extracting(GDocumentReference::getCode).containsExactly(TICKET_DOCUMENT);
+		GDocumentReference ticket = document("ticket-1042-body");
+		assertThat(ticket.getName()).isEqualTo("Ticket #1042 Printer-offline.html");
+		assertThat(ticket.getHasChilds()).isFalse();
+		assertThat(ticket.getCustomMetaInfos()).containsEntry(GlpiNativePositionObject.GLPI_OBJECT_TYPE, "TICKET");
+	}
+
+	@Test
+	void aSelectedTicketItemPointsToItsTicketDocument() throws Exception {
+		VFilesystemReference reference = entity(3);
+		reference.path = new PathInfo();
+		reference.path.absolutePath = "TICKETS|TICKET:1042|FOLLOWUP:881";
+		reference.path.folder = false;
+		consume(reference);
+
+		assertThat(folders).extracting(GVirtualFolder::getCode).containsExactly("glpi-source-root/entity-3",
+				"glpi-source-root/entity-3/tickets");
+		assertThat(documents).extracting(GDocumentReference::getCode)
+				.containsExactly("glpi-source-root/entity-3/tickets/followup-881");
+		assertThat(document("followup-881").getParentDocumentCode()).isEqualTo(TICKET_DOCUMENT);
+	}
+
+	@Test
+	void onlyATrailingTicketBodyCollapsesIntoItsTicket() {
+		Ticket ticket = access.ticket(1042);
+		GlpiNativePositionObject entity = GlpiNativeObjects.entity(3, "Sales", null);
+		GlpiNativePositionObject section = GlpiNativeObjects.ticketsSection(3);
+		GlpiNativePositionObject ticketNode = GlpiNativeObjects.ticket(ticket, null);
+		GlpiNativePositionObject body = GlpiNativeObjects.ticketBody(ticket, null);
+		PathInfo bodyPath = GlpiNavigationUtil.toPathInfo(null,
+				new GlpiPathComponent(GlpiPathNodeType.TICKET_BODY, 1042L), body.getName());
+		body.setPath(bodyPath);
+
+		List<GlpiNativePositionObject> collapsed = service
+				.bodyAsTicketDocument(new ArrayList<GlpiNativePositionObject>(List.of(entity, section, ticketNode, body)));
+		assertThat(collapsed).containsExactly(entity, section, ticketNode);
+		assertThat(ticketNode.isResource()).isTrue();
+		assertThat(ticketNode.isFolder()).isFalse();
+		assertThat(ticketNode.isResourceWithChilds()).isFalse();
+		assertThat(ticketNode.getPath()).isSameAs(bodyPath);
+
+		GlpiNativePositionObject otherTicket = GlpiNativeObjects.ticket(ticket, null);
+		GlpiNativePositionObject followup = GlpiNativeObjects.followup(1042, access.followup(1042, 881), null);
+		List<GlpiNativePositionObject> untouched = List.of(entity, section, otherTicket, followup);
+		assertThat(service.bodyAsTicketDocument(untouched)).isSameAs(untouched);
+		assertThat(otherTicket.isResourceWithChilds()).isTrue();
+		List<GlpiNativePositionObject> ticketOnly = List.of(entity, section, otherTicket);
+		assertThat(service.bodyAsTicketDocument(ticketOnly)).isSameAs(ticketOnly);
+	}
+
+	@Test
+	void aTicketIsADocumentWithTheCodeAndNameOfItsBody() {
+		Ticket ticket = access.ticket(1042);
+		GlpiNativePositionObject node = GlpiNativeObjects.ticket(ticket, "https://glpi.example.com");
+		GlpiNativePositionObject body = GlpiNativeObjects.ticketBody(ticket, "https://glpi.example.com");
+		// navigation names and codes are unchanged
+		assertThat(node.getCode()).isEqualTo("ticket-1042");
+		assertThat(node.getName()).isEqualTo("#1042 Printer-offline");
+		assertThat(node.getDocumentCode()).isEqualTo(body.getCode()).isEqualTo("ticket-1042-body");
+		assertThat(node.getDocumentName()).isEqualTo(body.getName()).isEqualTo("Ticket #1042 Printer-offline.html");
+		assertThat(node.getResourceContentType()).isEqualTo("text/html");
+		assertThat(node.getResourceModificationTime()).isEqualTo(body.getResourceModificationTime())
+				.isEqualTo(Date.from(OffsetDateTime.parse("2026-05-05T10:00:00+02:00").toInstant()));
+		assertThat(node.isResource()).isTrue();
+		assertThat(node.isFolder()).isFalse();
+		assertThat(node.isResourceWithChilds()).isTrue();
+		assertThat(GlpiPathNodeType.TICKET.isFolder()).isTrue();
+		assertThat(body.getDocumentCode()).isEqualTo(body.getCode());
+		assertThat(body.isResourceWithChilds()).isFalse();
+		assertThat(GlpiNativeObjects.ticketsSection(3).isFolder()).isTrue();
+		assertThat(GlpiNativeObjects.ticketsSection(3).isResource()).isFalse();
+	}
+
+	@Test
+	void theTicketModificationTimeIsTheLatestOfUpdateAndCreation() {
+		Ticket created = read("{'id':7,'name':'New','date_creation':'2026-06-01T08:00:00+02:00',"
+				+ "'date_mod':'2026-05-01T08:00:00+02:00'}", Ticket.class);
+		assertThat(GlpiNativeObjects.ticket(created, null).getResourceModificationTime())
+				.isEqualTo(Date.from(OffsetDateTime.parse("2026-06-01T08:00:00+02:00").toInstant()));
 	}
 
 	@Test
@@ -240,7 +355,10 @@ class GGlpiRemoteVirtualFilesystemConsumingServiceImplTest {
 					.contains("<meta charset=\"utf-8\">");
 		}
 
+		// the ticket document streams its body
 		GlpiResourceReference body = service.getResourceHandle(system, endpoint, document("ticket-1042-body"), cache);
+		assertThat(body.objectType).isEqualTo(GlpiPathNodeType.TICKET);
+		assertThat(body.itemId).isEqualTo(1042L);
 		try (InputStream stream = service.streamResource(system, endpoint, body, cache)) {
 			String html = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
 			assertThat(html).contains("<p>The printer is offline</p>").contains("Root &gt; Sales")
@@ -261,7 +379,21 @@ class GGlpiRemoteVirtualFilesystemConsumingServiceImplTest {
 		return document;
 	}
 
-	private Boolean checkDeleted(GDocumentReference document) throws Exception {
+	/** A ticket folder, as stored before tickets were documents */
+	private GVirtualFolder storedTicketFolder() {
+		GVirtualFolder folder = new GVirtualFolder();
+		folder.setCode("stored-ticket-folder-1042");
+		folder.setDeleted(false);
+		HashMap<String, Object> meta = new HashMap<String, Object>();
+		meta.put(GlpiNativePositionObject.GLPI_OBJECT_TYPE, GlpiPathNodeType.TICKET.name());
+		meta.put(GlpiNativePositionObject.GLPI_ITEM_ID, 1042L);
+		meta.put(GlpiNativePositionObject.GLPI_TICKET_ID, 1042L);
+		meta.put(GlpiNativePositionObject.GLPI_ENTITY_ID, 3L);
+		folder.setCustomMetaInfos(meta);
+		return folder;
+	}
+
+	private Boolean checkDeleted(GAbstractVirtualFilesystemObject document) throws Exception {
 		Map<String, Object> environment = environment();
 		var checked = service.verifyRemoteObjectExistence(system, endpoint, document,
 				service.getResourceHandle(system, endpoint, document, environment), environment);
@@ -272,6 +404,15 @@ class GGlpiRemoteVirtualFilesystemConsumingServiceImplTest {
 	void anItemStillInGlpiIsKept() throws Exception {
 		assertThat(checkDeleted(stored(GlpiPathNodeType.FOLLOWUP, 881))).isFalse();
 		assertThat(checkDeleted(stored(GlpiPathNodeType.TICKET_BODY, 1042))).isFalse();
+		assertThat(checkDeleted(stored(GlpiPathNodeType.TICKET, 1042))).isFalse();
+		assertThat(checkDeleted(storedTicketFolder())).isFalse();
+	}
+
+	@Test
+	void aTicketDocumentOrFolderIsDeletedWithItsTicket() throws Exception {
+		when(access.ticket(1042)).thenReturn(read("{'id':1042,'is_deleted':true,'entity':{'id':3}}", Ticket.class));
+		assertThat(checkDeleted(stored(GlpiPathNodeType.TICKET, 1042))).isTrue();
+		assertThat(checkDeleted(storedTicketFolder())).isTrue();
 	}
 
 	@Test
