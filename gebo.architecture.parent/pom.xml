@@ -87,5 +87,8 @@
    	<module>gebo.architecture.fastsetup.system</module>
    	<module>gebo.architecture.topology-provider-controller</module>
    	<module>gebo.architecture.content-changes-notification</module>
+   	<module>
+   		gebo.architecture.datasource_to_component_resolver
+   	</module>
   </modules>
 </project>

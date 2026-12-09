@@ -22,4 +22,6 @@ public class GDataSourceChangesPollingRequestPayload extends GBaseMessagePayload
 	@NotNull @NotEmpty
 	private List<TriggeredEvent> triggeringEvents = new ArrayList<>();
 	private Date minimumModificationTimestamp=null;
+	@NotNull
+	private String correlationId=null;
 }

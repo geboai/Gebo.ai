@@ -36,7 +36,20 @@ public enum GStandardWorkflowStep {
 			new GMessagingComponentRef(GStandardModulesConstraints.FULLTEXT_MODULE,
 					GStandardModulesConstraints.FULLTEXT_INDEXING_COMPONENT, GStandardWorkflow.INGESTION.name(),
 					"fulltext_indexing"),
-			new VoidForwards(), false, false, "Full text indexing");
+			new VoidForwards(), false, false, "Full text indexing"),
+	DOCUMENTS_EXPLORATION_DISCOVERY(GStandardWorkflow.DOCUMENTS_EXPLORATION,
+			new GMessagingComponentRef("generical-endpoing-module", "generical-endpoint-component",
+					GStandardWorkflow.DOCUMENTS_EXPLORATION.name(), "document_exploration_discovery"),
+			new VoidForwards(), true, true, "Analyzing documents list"),
+	CHECK_DOCUMENTS_CHANGES_DISCOVERY(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES,
+			new GMessagingComponentRef("generical-endpoing-module", "generical-endpoint-component",
+					GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name(), "check_document_changes_discovery"),
+			new CheckDocumentChangesDiscoveryForwards(), true, true, "Analyzing documents list"),
+	CHECK_DOCUMENTS_CHANGES_TRIGGERING(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES,
+			new GMessagingComponentRef(GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_MODULE,
+					GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_COMPONENT,
+					GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name(), "check_document_changes_discovery"),
+			new VoidForwards(), true, true, "Checking document changes");
 
 	private final GStandardWorkflow workflow;
 	private final GMessagingComponentRef targetComponent;
@@ -87,6 +100,14 @@ public enum GStandardWorkflowStep {
 		@Override
 		public List<GMessagingComponentRef> apply(WorkflowMessageContext t, IGRuntimeBinder binder) {
 			return List.of(getTargetOf("tokenization"));
+		}
+	};
+
+	private static final class CheckDocumentChangesDiscoveryForwards
+			implements BiFunction<WorkflowMessageContext, IGRuntimeBinder, List<GMessagingComponentRef>> {
+		@Override
+		public List<GMessagingComponentRef> apply(WorkflowMessageContext t, IGRuntimeBinder binder) {
+			return List.of(getTargetOf("check_documents_changes_triggering"));
 		}
 	};
 

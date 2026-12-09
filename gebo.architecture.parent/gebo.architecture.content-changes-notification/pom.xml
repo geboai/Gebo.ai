@@ -24,6 +24,11 @@
 			<artifactId>gebo.architecture.patterns</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.datasource_to_component_resolver</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 	</dependencies>
 
 
