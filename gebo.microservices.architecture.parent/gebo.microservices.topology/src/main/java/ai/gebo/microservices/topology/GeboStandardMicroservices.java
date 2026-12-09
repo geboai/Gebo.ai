@@ -10,6 +10,9 @@
 package ai.gebo.microservices.topology;
 
 import java.util.List;
+import java.util.Map;
+
+import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 
 /**
  * The built-in Gebo.ai microservices topology (three levels:
@@ -295,6 +298,46 @@ public final class GeboStandardMicroservices {
 	 */
 	public static final List<String> DEFAULT_MODELS_REPLICATION_PARTICIPANTS = List.of("brain_gebo_ai",
 			"vectorizator_gebo_ai", "graphicator_gebo_ai");
+
+	/**
+	 * Built-in map from the class of a data source (the {@code GProjectEndpoint}
+	 * subclass named by a {@code GObjectRef}'s class name) to the messaging module of
+	 * the content handler that reads it. A microservice cannot read a data source
+	 * another one owns (each handler keeps its data sources in its own database), so
+	 * this is how any service finds where the jobs of a data source are started:
+	 * that module's {@code async-publishing-job-component}. Shipped as the shared
+	 * default; entries are added or overridden via
+	 * {@code gebo.microservices.topology.data-source-handler-modules} in
+	 * {@code application.yml} (keys are class names, written in brackets because
+	 * they contain dots: {@code "[com.example.MyEndpoint]": my-module}).
+	 */
+	public static final Map<String, String> DEFAULT_DATA_SOURCE_HANDLER_MODULES = Map.ofEntries(
+			Map.entry("ai.gebo.atlassian.confluence.handler.GConfluenceProjectEndpoint",
+					GStandardModulesConstraints.ATLASSIAN_CONFLUENCE_MODULE),
+			Map.entry("ai.gebo.atlassian.jira.handler.GJiraProjectEndpoint",
+					GStandardModulesConstraints.ATLASSIAN_JIRA_MODULE),
+			Map.entry("ai.gebo.awss3.content.handler.GAwsS3ProjectEndpoint", GStandardModulesConstraints.AWS_S3_MODULE),
+			Map.entry("ai.gebo.filesystem.content.handler.GFilesystemProjectEndpoint",
+					GStandardModulesConstraints.SHARED_FILESYSTEM_MODULE),
+			Map.entry("ai.gebo.git.content.handler.GGitProjectEndpoint", GStandardModulesConstraints.GIT_MODULE),
+			Map.entry("ai.gebo.glpi.handler.GGlpiProjectEndpoint", GStandardModulesConstraints.GLPI_MODULE),
+			Map.entry("ai.gebo.googledrive.handlers.GGoogleDriveProjectEndpoint",
+					GStandardModulesConstraints.GOOGLE_DRIVE_MODULE),
+			Map.entry("ai.gebo.integration.content.handler.GIntegrationProjectEndpoint",
+					GStandardModulesConstraints.INTEGRATION_MODULE),
+			Map.entry("ai.gebo.mcpclient.content.handler.MCPClientProjectEndpoint",
+					GStandardModulesConstraints.MCP_CLIENT_MODULE),
+			Map.entry("ai.gebo.openproject.handler.GOpenProjectProjectEndpoint",
+					GStandardModulesConstraints.OPENPROJECT_MODULE),
+			Map.entry("ai.gebo.redmine.handler.GRedmineProjectEndpoint", GStandardModulesConstraints.REDMINE_MODULE),
+			Map.entry("ai.gebo.sharepoint.handler.GSharepointProjectEndpoint",
+					GStandardModulesConstraints.SHAREPOINT_MODULE),
+			Map.entry("ai.gebo.uploads.content.handler.GUploadsProjectEndpoint",
+					GStandardModulesConstraints.UPLOADS_MODULE),
+			Map.entry("ai.gebo.userspace.handler.GUserspaceProjectEndpoint",
+					GStandardModulesConstraints.USERSPACE_MODULE),
+			Map.entry("ai.gebo.webdavcms.handler.GWebdavProjectEndpoint", GStandardModulesConstraints.WEBDAB_CMS_MODULE),
+			Map.entry("ai.gebo.zammad.handler.GZammadProjectEndpoint", GStandardModulesConstraints.ZAMMAD_MODULE));
 
 	private GeboStandardMicroservices() {
 		// constants holder

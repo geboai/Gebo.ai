@@ -114,6 +114,17 @@ public class GeboMicroservicesTopologyProperties {
 	private List<String> modelsReplicationParticipants = null;
 
 	/**
+	 * Data source class names (the {@code GProjectEndpoint} subclass named by a
+	 * {@code GObjectRef}) mapped to the messaging module of the content handler
+	 * that reads them. Merged over the built-in
+	 * {@link ai.gebo.microservices.topology.GeboStandardMicroservices#DEFAULT_DATA_SOURCE_HANDLER_MODULES}
+	 * when {@link #includeDefaults} is on: an entry here adds a data source class or
+	 * moves it to another module. Keys contain dots, so in yml they are written in
+	 * brackets: {@code "[com.example.MyEndpoint]": my-module}.
+	 */
+	private Map<String, String> dataSourceHandlerModules = new LinkedHashMap<>();
+
+	/**
 	 * How the {@link ai.gebo.microservices.topology.GeboMicroserviceUrlResolver}
 	 * builds the HTTP base url used to contact a microservice over
 	 * RestTemplate/WebClient/Feign. Bound from
@@ -160,6 +171,15 @@ public class GeboMicroservicesTopologyProperties {
 
 	public void setModelsReplicationParticipants(List<String> modelsReplicationParticipants) {
 		this.modelsReplicationParticipants = modelsReplicationParticipants;
+	}
+
+	public Map<String, String> getDataSourceHandlerModules() {
+		return dataSourceHandlerModules;
+	}
+
+	public void setDataSourceHandlerModules(Map<String, String> dataSourceHandlerModules) {
+		this.dataSourceHandlerModules = dataSourceHandlerModules != null ? dataSourceHandlerModules
+				: new LinkedHashMap<>();
 	}
 
 	public Url getUrl() {

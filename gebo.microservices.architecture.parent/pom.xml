@@ -41,5 +41,6 @@
 		<module>gebo.microservices.global-internal-topology.client</module>
 		<module>gebo.microservices.searchservices.clients</module>
 		<module>gebo.microservices.workflow.steps.topology</module>
+		<module>gebo.microservices.datasource_to_component_resolver</module>
 	</modules>
 </project>

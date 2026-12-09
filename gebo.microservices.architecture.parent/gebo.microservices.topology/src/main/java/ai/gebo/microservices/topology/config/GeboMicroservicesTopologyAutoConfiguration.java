@@ -23,6 +23,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 
 import ai.gebo.microservices.topology.GeboCurrentMicroservice;
+import ai.gebo.microservices.topology.GeboDataSourceHandlerModules;
 import ai.gebo.microservices.topology.GeboMicroservice;
 import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
 import ai.gebo.microservices.topology.GeboMicroservicesTopology;
@@ -132,6 +133,36 @@ public class GeboMicroservicesTopologyAutoConfiguration {
 		List<String> effective = configured != null ? configured
 				: GeboStandardMicroservices.DEFAULT_MODELS_REPLICATION_PARTICIPANTS;
 		return new GeboModelsReplicationParticipants(effective);
+	}
+
+	/**
+	 * The messaging module of the content handler that reads each class of data
+	 * source: the built-in
+	 * {@link GeboStandardMicroservices#DEFAULT_DATA_SOURCE_HANDLER_MODULES} (unless
+	 * {@code include-defaults=false}) with the
+	 * {@code gebo.microservices.topology.data-source-handler-modules} entries
+	 * applied over it.
+	 *
+	 * @param properties the bound topology configuration
+	 * @return the effective data source class to handler module map
+	 */
+	@Bean
+	@ConditionalOnMissingBean
+	public GeboDataSourceHandlerModules geboDataSourceHandlerModules(GeboMicroservicesTopologyProperties properties) {
+		Map<String, String> merged = new LinkedHashMap<>();
+		if (properties.isIncludeDefaults()) {
+			merged.putAll(GeboStandardMicroservices.DEFAULT_DATA_SOURCE_HANDLER_MODULES);
+		}
+		if (properties.getDataSourceHandlerModules() != null) {
+			merged.putAll(properties.getDataSourceHandlerModules());
+		}
+		GeboDataSourceHandlerModules modules = new GeboDataSourceHandlerModules(merged);
+		LOGGER.debug("Data source handler modules: {} data source class(es), defaults included: {}",
+				modules.asMap().size(), properties.isIncludeDefaults());
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("Data source handler modules: {}", modules.asMap());
+		}
+		return modules;
 	}
 
 	/**
