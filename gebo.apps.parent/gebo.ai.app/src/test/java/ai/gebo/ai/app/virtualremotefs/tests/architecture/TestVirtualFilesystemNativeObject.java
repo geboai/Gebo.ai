@@ -246,4 +246,10 @@ public class TestVirtualFilesystemNativeObject extends AbstractNativePositionObj
         this.folder = true;
         this.metainfos.put(FOLDER_NODE_ID, folderObject.getId());
     }
+
+	@Override
+	public boolean isResourceWithChilds() {
+		// TODO Auto-generated method stub
+		return false;
+	}
 }
