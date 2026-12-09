@@ -244,35 +244,48 @@ public class CloudConfluenceContentApi {
 	public CloudConfluenceFullContent getFullContent(String id) throws GeboRestIntegrationException {
 		CloudConfluenceFullContent full = new CloudConfluenceFullContent();
 		full.setRootContent(getContent(id));
-		int start = 1;
+		// Confluence listings start at 0: from 1 the first child, comment and
+		// attachment were skipped
+		int start = 0;
 		int limit = 500;
 		full.setChildPagesList(new CloudConfluenceContentsList());
 		CloudConfluenceContentsList items = null;
 		do {
 			items = getChildContents(id, start, limit);
 			full.getChildPagesList().getResults().addAll(items.getResults());
-			start += limit;
-		} while (items != null && items.getResults().size() == limit);
-		start = 1;
+			start += items.getResults().size();
+		} while (!items.getResults().isEmpty() && items.getResults().size() >= appliedLimit(items.getLimit(), limit));
+		start = 0;
 		full.setCommentsList(new CloudConfluenceCommentList());
 		CloudConfluenceCommentList commentlist = null;
 		do {
 			commentlist = getComments(id, start, limit);
 			full.getCommentsList().getResults().addAll(commentlist.getResults());
-			start += limit;
-		} while (commentlist != null && commentlist.getResults().size() == limit);
+			start += commentlist.getResults().size();
+		} while (!commentlist.getResults().isEmpty()
+				&& commentlist.getResults().size() >= appliedLimit(commentlist.getLimit(), limit));
 		for (CloudConfluenceContentItem c : full.getCommentsList().getResults()) {
 			full.getCommentContents().add(getContent(c.getId()));
 		}
 		full.setAttachmentsList(new CloudConfluenceAttachmentsList());
 		CloudConfluenceAttachmentsList attachlist = null;
-		start = 1;
+		start = 0;
 		do {
 			attachlist = getContentAttachments(id, start, limit);
 			full.getAttachmentsList().getResults().addAll(attachlist.getResults());
-			start += limit;
-		} while (attachlist != null && attachlist.getResults().size() == limit);
+			start += attachlist.getResults().size();
+			// the attachments listing does not tell the limit the server applied: it ends
+			// on an empty page
+		} while (!attachlist.getResults().isEmpty());
 		return full;
+	}
+
+	/**
+	 * The page size the server applied to a listing (it can cap the requested
+	 * one), or the requested one when the listing does not tell it.
+	 */
+	private static int appliedLimit(Integer applied, int requested) {
+		return applied != null && applied > 0 ? applied : requested;
 	}
 
 	/**
