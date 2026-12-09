@@ -18,7 +18,10 @@ import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.SystemComponentType;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
+import ai.gebo.application.messaging.workflow.GStandardWorkflow;
+import ai.gebo.application.messaging.workflow.GWorkflowType;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
+import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.core.messages.GRescheduleProjectEndpointMessagePayload;
 import ai.gebo.core.messages.PublishProjectEndpointAckMessagePayload;
@@ -157,7 +160,8 @@ public abstract class AbstractJobLaunchManager implements IGJobLaunchManager {
 	@Override
 	public List<String> getAcceptedPayloadTypes() {
 
-		return List.of(PublishProjectEndpointMessagePayload.class.getName());
+		return List.of(PublishProjectEndpointMessagePayload.class.getName(),
+				GDataSourceChangesPollingRequestPayload.class.getName());
 	}
 
 	/**
@@ -207,8 +211,80 @@ public abstract class AbstractJobLaunchManager implements IGJobLaunchManager {
 			} catch (GeboJobServiceException | GeboPersistenceException e) {
 				LOGGER.error("Error launching job", e);
 			}
+		} else if (envelope.getPayload() instanceof GDataSourceChangesPollingRequestPayload pollingRequest) {
+			launchChangesCheck(envelope, pollingRequest);
 		}
 
+	}
+
+	/**
+	 * Starts, for a poll of a changes subscription, a job of the
+	 * {@link GStandardWorkflow#CHECK_DOCUMENTS_CHANGES} workflow on the data source,
+	 * carrying the subscription's correlation id, and acknowledges it to the sender
+	 * with the job id. The workflow is the one of the payload, whatever the
+	 * envelope says. A data source already running a job (any workflow: one job
+	 * at a time per data source) skips this poll: the next one checks again.
+	 *
+	 * @param envelope       the envelope of the request, whose source gets the ack
+	 * @param pollingRequest the poll of the subscription
+	 */
+	protected void launchChangesCheck(GMessageEnvelope envelope, GDataSourceChangesPollingRequestPayload pollingRequest) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Begin launchChangesCheck(" + pollingRequest.getDataSource() + ", correlationId="
+					+ pollingRequest.getCorrelationId() + ") from " + envelope.getSourceModule() + "."
+					+ envelope.getSourceComponent());
+		}
+		if (pollingRequest.getDataSource() == null || pollingRequest.getCorrelationId() == null) {
+			LOGGER.error("Changes poll with no data source or no correlation id, not started: " + envelope);
+			return;
+		}
+		try {
+			GProjectEndpoint endpoint = persistentObjectManager.findByReference(pollingRequest.getDataSource(),
+					GProjectEndpoint.class);
+			if (endpoint == null) {
+				LOGGER.error("Changes poll on the data source " + pollingRequest.getDataSource()
+						+ " that is not found, not started (correlationId=" + pollingRequest.getCorrelationId() + ")");
+				return;
+			}
+			if (jobLauncherController.isRunningSyncJob(endpoint)) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("The data source " + endpoint.getCode()
+							+ " is running a job: changes poll skipped (correlationId="
+							+ pollingRequest.getCorrelationId() + ")");
+				}
+				return;
+			}
+			GJobStatus jobStatus = jobLauncherController.createNewAsyncJob(endpoint, null,
+					GWorkflowType.STANDARD.name(), GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name(),
+					pollingRequest.getCorrelationId());
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Changes check job " + jobStatus.getCode() + " started on the data source "
+						+ endpoint.getCode() + " (correlationId=" + pollingRequest.getCorrelationId() + ")");
+			}
+			PublishProjectEndpointAckMessagePayload ackPayload = new PublishProjectEndpointAckMessagePayload();
+			ackPayload.setJobId(jobStatus.getCode());
+			ackPayload.setCorrelationId(pollingRequest.getCorrelationId());
+			ackPayload.setProjectEndpoint(pollingRequest.getDataSource());
+			ackPayload.setStartTime(jobStatus.getStartDateTime());
+			GMessageEnvelope<PublishProjectEndpointAckMessagePayload> ackEnvelope = GMessageEnvelope
+					.newMessageFrom(this, ackPayload);
+			ackEnvelope.setTargetModule(envelope.getSourceModule());
+			ackEnvelope.setTargetComponent(envelope.getSourceComponent());
+			this.broker.accept(ackEnvelope);
+		} catch (GeboJobServiceException e) {
+			// a job started meanwhile on the data source, between the check and the start
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Changes poll on the data source " + pollingRequest.getDataSource() + " not started (correlationId="
+						+ pollingRequest.getCorrelationId() + "): " + e.getMessage());
+			}
+		} catch (GeboPersistenceException | RuntimeException e) {
+			LOGGER.error("Error launching the changes check of the data source " + pollingRequest.getDataSource()
+					+ " (correlationId=" + pollingRequest.getCorrelationId() + ")", e);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("End launchChangesCheck(" + pollingRequest.getDataSource() + ", correlationId="
+					+ pollingRequest.getCorrelationId() + ")");
+		}
 	}
 
 }

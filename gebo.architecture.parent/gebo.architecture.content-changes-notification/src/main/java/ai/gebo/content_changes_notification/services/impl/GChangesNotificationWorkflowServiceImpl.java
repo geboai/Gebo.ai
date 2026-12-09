@@ -6,12 +6,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.SystemComponentType;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
+import ai.gebo.application.messaging.workflow.GStandardWorkflow;
+import ai.gebo.application.messaging.workflow.GWorkflowType;
 import ai.gebo.architecture.handler_resolver.service.IGDataSourceToMessagingComponentResolverService;
 import ai.gebo.architecture.handler_resolver.service.IGDataSourceToMessagingComponentResolverService.MessagingComponent;
 import ai.gebo.architecture.handler_resolver.service.UnknownHandlerComponentException;
@@ -20,6 +24,7 @@ import ai.gebo.content_changes_notification.services.IGChangesNotificationWorkfl
 import ai.gebo.core.messages.GChangedContentEventPayload;
 import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload;
+import ai.gebo.core.messages.PublishProjectEndpointAckMessagePayload;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.model.base.GObjectRef;
 import lombok.AllArgsConstructor;
@@ -27,6 +32,7 @@ import lombok.AllArgsConstructor;
 @Service
 @AllArgsConstructor
 public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotificationWorkflowService {
+	private static final Logger LOGGER = LoggerFactory.getLogger(GChangesNotificationWorkflowServiceImpl.class);
 	private static final Map<String, Consumer<GChangedContentElement>> consumers = new Hashtable<>();
 	private final IGRuntimeBinder runtimeBinder;
 	private final IGDataSourceToMessagingComponentResolverService resolver;
@@ -58,7 +64,8 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 	@Override
 	public List<String> getAcceptedPayloadTypes() {
 
-		return List.of(GChangedContentEventPayload.class.getName());
+		return List.of(GChangedContentEventPayload.class.getName(),
+				PublishProjectEndpointAckMessagePayload.class.getName());
 	}
 
 	@Override
@@ -71,6 +78,12 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 		if (t.getPayload() instanceof GChangedContentEventPayload contentEvent) {
 			if (contentEvent.getCorrelationId() != null && consumers.containsKey(contentEvent.getCorrelationId())) {
 				consumers.get(contentEvent.getCorrelationId()).accept(contentEvent.getEventData());
+			}
+		} else if (t.getPayload() instanceof PublishProjectEndpointAckMessagePayload ack) {
+			// the job launcher started the changes check of a poll
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Changes check job " + ack.getJobId() + " started on " + ack.getProjectEndpoint()
+						+ " for correlationId=" + ack.getCorrelationId());
 			}
 		}
 	}
@@ -90,6 +103,9 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 		GMessageEnvelope<GDataSourceChangesPollingRequestPayload> message = GMessageEnvelope.newMessageFrom(this,
 				payload);
 		message.setTargetType(SystemComponentType.APPLICATION_COMPONENT);
+		// the job launcher starts the job of the workflow named here
+		message.setWorkflowType(GWorkflowType.STANDARD);
+		message.setWorkflowId(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name());
 		message.setTargetModule(targetComponent.getMessagingModuleId());
 		message.setTargetComponent(targetComponent.getMessagingComponentId());
 		IGMessageBroker broker = runtimeBinder.getImplementationOf(IGMessageBroker.class);
