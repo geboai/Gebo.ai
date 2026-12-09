@@ -174,6 +174,10 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 								system, endpoint, parentNode, consumer, messagesConsumer, errorConsumer, environment,
 								messageModuleId, messageSystemId);
 						singleReference.setHasChilds(resource.isResourceWithChilds());
+						if (LOGGER.isDebugEnabled()) {
+							LOGGER.debug("Document reference generated=>" + singleReference.getCode() + " hasChilds="
+									+ singleReference.getHasChilds());
+						}
 						consumer.accept(singleReference);
 						if (resource.isResourceWithChilds()) {
 							consumeDocumentChilds(previusFolderCoordinates, resource, system, endpoint, singleReference,
@@ -324,18 +328,18 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 					GDocumentReference docreference = createDocumentReference(nativeCoordinatePointer.parentCoordinates,
 							nativeCoordinatePointer.child, system, endpoint, parentNode, consumer, messagesConsumer,
 							errorConsumer, environment, messageModuleId, messageSystemId);
+					// createDocumentReference never returns null (its contract)
 					docreference.setHasChilds(nativeCoordinatePointer.child.isResourceWithChilds());
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("Document reference generated=>" + docreference.getCode() + " hasChilds="
+								+ docreference.getHasChilds());
+					}
 					consumer.accept(docreference);
 					if (nativeCoordinatePointer.child.isResourceWithChilds()) {
 						consumeDocumentChilds(nativeCoordinatePointer.parentCoordinates, nativeCoordinatePointer.child,
 								system, endpoint, docreference, parentNode, consumer, messagesConsumer, errorConsumer,
 								environment, messageModuleId, messageSystemId);
 					}
-					if (LOGGER.isDebugEnabled() && docreference != null) {
-						final String msg = "Document reference generated=>" + docreference.getCode();
-						LOGGER.debug(msg);
-					}
-
 				} else if (nativeCoordinatePointer.child.isFolder()) {
 					GVirtualFolder childFolder = createVirtualFolder(nativeCoordinatePointer.child, parentNode, system,
 							endpoint);
@@ -359,22 +363,44 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 		}
 	}
 
+	/*****************************************************************************************************************************************************
+	 * Recursively lists and consumes the child documents of a document that has
+	 * childs (see {@link AbstractNativePositionObject#isResourceWithChilds()}). The
+	 * childs are consumed in the same virtual folder as their parent document, the
+	 * hierarchy is carried by {@link GDocumentReference#getParentDocumentCode()}.
+	 * A child that has childs itself is consumed by recursion.
+	 *
+	 * @param parentCoordinates the native coordinates of the parent document's
+	 *                          ancestors, the parent document excluded
+	 * @param document          the native object of the parent document
+	 * @param parentDocument    the parent document reference, already consumed
+	 * @param parentNode        the virtual folder holding the parent document and
+	 *                          its childs
+	 */
 	protected void consumeDocumentChilds(List<ImplementativePositionObjectType> parentCoordinates,
-			ImplementativePositionObjectType child, SystemType system, EndpointType endpoint,
+			ImplementativePositionObjectType document, SystemType system, EndpointType endpoint,
 			GDocumentReference parentDocument, GVirtualFolder parentNode, IGContentConsumer consumer,
 			IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer,
 			Map<String, Object> environment, String messageModuleId, String messageSystemId)
 			throws GeboContentHandlerSystemException {
+		// the handler lists the childs of the document that ends the coordinates
+		final List<ImplementativePositionObjectType> documentCoordinates = new ArrayList<ImplementativePositionObjectType>(
+				parentCoordinates);
+		documentCoordinates.add(document);
 		List<NativeCoordinatePointer> childs = null;
 		try {
-			childs = retrieveDocumentChilds(parentCoordinates, system, endpoint, messagesConsumer, environment);
+			childs = retrieveDocumentChilds(documentCoordinates, system, endpoint, messagesConsumer, environment);
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Retrieved => " + (childs != null ? childs.size() : 0) + " childs of document "
+						+ parentDocument.getCode());
+			}
 		} catch (Throwable th) {
-			String msg = "Problem accessing remote system for "
-					+ describeProjectEndpoint(system, endpoint, environment);
+			String msg = "Problem accessing remote system for the childs of document " + parentDocument.getCode()
+					+ " in " + describeProjectEndpoint(system, endpoint, environment);
 			LOGGER.error(msg, th);
 			// the error consumer tells it to whoever follows the job
-			errorConsumer
-					.accept(ContentsAccessError.of(th, ContentsAccessedObjectType.FOLDER, parentDocument.toString()));
+			errorConsumer.accept(
+					ContentsAccessError.of(th, ContentsAccessedObjectType.RESOURCE, parentDocument.getCode()));
 			return;
 		}
 		if (childs != null) {
@@ -387,22 +413,24 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 					GDocumentReference docreference = createDocumentReference(nativeCoordinatePointer.parentCoordinates,
 							nativeCoordinatePointer.child, system, endpoint, parentNode, consumer, messagesConsumer,
 							errorConsumer, environment, messageModuleId, messageSystemId);
+					// createDocumentReference never returns null (its contract)
 					docreference.setHasChilds(nativeCoordinatePointer.child.isResourceWithChilds());
-					if (nativeCoordinatePointer.child.isResourceWithChilds())
-						docreference.setParentDocumentCode(parentDocument.getCode());
+					// every child, with or without childs of its own, points to its parent
+					docreference.setParentDocumentCode(parentDocument.getCode());
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("Child document reference generated=>" + docreference.getCode() + " parent="
+								+ parentDocument.getCode() + " hasChilds=" + docreference.getHasChilds());
+					}
 					consumer.accept(docreference);
 					if (nativeCoordinatePointer.child.isResourceWithChilds()) {
 						consumeDocumentChilds(nativeCoordinatePointer.parentCoordinates, nativeCoordinatePointer.child,
 								system, endpoint, docreference, parentNode, consumer, messagesConsumer, errorConsumer,
 								environment, messageModuleId, messageSystemId);
 					}
-					if (LOGGER.isDebugEnabled() && docreference != null) {
-						final String msg = "Document reference generated=>" + docreference.getCode();
-						LOGGER.debug(msg);
-					}
-
 				} else if (nativeCoordinatePointer.child.isFolder()) {
-					LOGGER.warn("A virtual folder cannot be a child of a document");
+					LOGGER.warn("A virtual folder cannot be a child of a document: node=>"
+							+ nativeCoordinatePointer.child.toString() + " skipped, parent document="
+							+ parentDocument.getCode());
 				} else {
 					final String msg = "The node=>" + nativeCoordinatePointer.child.toString()
 							+ " is not a resource nor a folder";
@@ -416,18 +444,23 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 	}
 
 	/*****************************************************************************************************************************************************
-	 * Retrieves childs of a a parent document given the native coordinates
-	 * 
-	 * @param parentCoordinates
-	 * @param intermediatePosition
+	 * Retrieves the childs of a document that has childs, given its native
+	 * coordinates
+	 *
+	 * @param documentCoordinates the native coordinates of the document, its last
+	 *                            element is the document whose childs are listed;
+	 *                            each returned pointer's parentCoordinates should be
+	 *                            these coordinates, so that the document's meta
+	 *                            infos are inherited by its childs
 	 * @param system
 	 * @param endpoint
 	 * @param messagesConsumer
 	 * @param environment
-	 * @return
+	 * @return the childs, resources (with or without childs of their own); a folder
+	 *         is skipped
 	 */
 	protected abstract List<GAbstractRemoteVirtualFilesystemConsumingService<SystemType, EndpointType, ImplementativePositionObjectType, PositionsCoordinateType, ResourceReferenceType>.NativeCoordinatePointer> retrieveDocumentChilds(
-			List<ImplementativePositionObjectType> parentCoordinates, SystemType system, EndpointType endpoint,
+			List<ImplementativePositionObjectType> documentCoordinates, SystemType system, EndpointType endpoint,
 			IGUserMessagesConsumer messagesConsumer, Map<String, Object> environment);
 
 	/********************************************************************
