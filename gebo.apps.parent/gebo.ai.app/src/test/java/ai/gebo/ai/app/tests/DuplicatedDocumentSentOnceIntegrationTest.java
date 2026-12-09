@@ -9,6 +9,8 @@
 
 package ai.gebo.ai.app.tests;
 
+import ai.gebo.application.messaging.workflow.GStandardWorkflowStep;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -55,10 +57,17 @@ public class DuplicatedDocumentSentOnceIntegrationTest extends AbstractBaseTestL
 		try {
 			final ComputedWorkflowStatus discovery = ingest(endpoint).getWorkflowStatus().getRootStatus();
 			assertEquals(2, discovery.getBatchDocumentsInput(), "the document is met twice");
-			assertEquals(1, discovery.getBatchSentToNextStep(), "and sent to the ingestion once");
 			assertEquals(1, discovery.getBatchDiscardedInput(), "its second arrival is discarded");
-			assertFalse(discovery.getChilds().isEmpty(), "the ingestion has steps after the discovery");
-			for (ComputedWorkflowStatus step : discovery.getChilds()) {
+			// every arrival is registered (its record saved), the registration sends the
+			// document on to the ingestion once
+			final ComputedWorkflowStatus registration = stepOf(discovery, GStandardWorkflowStep.REGISTRATION);
+			assertNotNull(registration, "the discovery is followed by the registration");
+			assertEquals(discovery.getBatchSentToNextStep(),
+					registration.getBatchDocumentsProcessed() + registration.getBatchDocumentsProcessingErrors(),
+					"the registration handles everything the discovery found");
+			assertEquals(1, registration.getBatchSentToNextStep(), "and sent to the ingestion once");
+			assertFalse(registration.getChilds().isEmpty(), "the ingestion has steps after the registration");
+			for (ComputedWorkflowStatus step : registration.getChilds()) {
 				assertEquals(1,
 						step.getBatchDocumentsProcessed() + step.getBatchDiscardedInput()
 								+ step.getBatchDocumentsProcessingErrors(),

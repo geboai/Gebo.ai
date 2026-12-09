@@ -112,7 +112,7 @@ public class DeletedDocumentsStoresIntegrationTest extends AbstractBaseTestLLmsI
 		// 2. the deletions check ending an ingestion finds the deletion
 		Files.delete(published);
 		final ComputedWorkflowStatus publish = ingest(endpoint).getWorkflowStatus().getRootStatus();
-		assertEquals(1, publish.getBatchDeletedDocuments(), "the document found deleted counted");
+		assertEquals(1, deletedDocuments(publish), "the document found deleted counted");
 		assertEquals(1, publish.getBatchDocumentsInput(), "the document still there is the input");
 		assertTrue(awaitVectors(publishedCode, false).isEmpty(), "the vectors of the document found deleted erased");
 		final GDocumentReference publishedRecord = documentReferenceRepository.findById(publishedCode).orElse(null);
@@ -125,7 +125,7 @@ public class DeletedDocumentsStoresIntegrationTest extends AbstractBaseTestLLmsI
 		// 3. an ingestion that finds nothing but a deleted document: no input, and it ends
 		Files.delete(staying);
 		final ComputedWorkflowStatus onlyDeleted = ingest(endpoint).getWorkflowStatus().getRootStatus();
-		assertEquals(1, onlyDeleted.getBatchDeletedDocuments());
+		assertEquals(1, deletedDocuments(onlyDeleted));
 		assertEquals(0, onlyDeleted.getBatchDocumentsInput(), "a deleted document is not input");
 		assertTrue(awaitVectors(stayingCode, false).isEmpty());
 		final String onlyDeletedJob = lastJobOf(endpoint);
@@ -199,7 +199,7 @@ public class DeletedDocumentsStoresIntegrationTest extends AbstractBaseTestLLmsI
 				.orElseThrow(() -> new AssertionError("no job on the endpoint")).getCode();
 	}
 
-	/** Waits for the job's discovery step to count the deleted documents expected. */
+	/** Waits for the job to count the deleted documents expected (on its registration). */
 	private ComputedWorkflowStatus awaitDeletedCounted(String jobCode, long expected) throws Exception {
 		final long deadline = System.currentTimeMillis() + 60_000l;
 		ComputedWorkflowStatus root = null;
@@ -207,13 +207,13 @@ public class DeletedDocumentsStoresIntegrationTest extends AbstractBaseTestLLmsI
 			final JobSummary summary = workflowStatsService.getJobSummary(jobCode);
 			root = summary != null && summary.getWorkflowStatus() != null ? summary.getWorkflowStatus().getRootStatus()
 					: null;
-			if (root != null && root.getBatchDeletedDocuments() == expected) {
+			if (root != null && deletedDocuments(root) == expected) {
 				return root;
 			}
 			Thread.sleep(1000);
 		}
 		throw new AssertionError("the job " + jobCode + " counts "
-				+ (root != null ? root.getBatchDeletedDocuments() : "no") + " deleted document(s), expected " + expected);
+				+ (root != null ? deletedDocuments(root) : "no") + " deleted document(s), expected " + expected);
 	}
 
 	/** Runs an ingestion of the endpoint and waits for its end. */
