@@ -13,6 +13,7 @@ import ai.gebo.application.messaging.IGMessagePayloadType;
 import ai.gebo.application.messaging.IMessageEnvelopeFactory;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
 import ai.gebo.application.messaging.model.GMessagingComponentRef;
+import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 import ai.gebo.application.messaging.workflow.GWorkflowType;
 import ai.gebo.application.messaging.workflow.IWorkflowMessagesRouter;
 import ai.gebo.application.messaging.workflow.IWorkflowMessagesRouterRepositoryPattern;
@@ -45,13 +46,30 @@ public class WorkflowRouterImpl implements IWorkflowRouter {
 		}
 		for (GMessagingComponentRef target : destinations) {
 			try {
+				// a step played in the sender's module, or by the sender itself, is
+				// addressed to the sender's real module and component
+				final String targetModule = resolve(target.getModuleId(),
+						GStandardModulesConstraints.ROUTING_SENDER_MODULE,
+						emitter != null ? emitter.getMessagingModuleId() : null);
+				final String targetComponent = resolve(target.getComponentId(),
+						GStandardModulesConstraints.ROUTING_SENDER_COMPONENT,
+						emitter != null ? emitter.getMessagingSystemId() : null);
+				if (targetModule == null || targetComponent == null) {
+					LOGGER.error("No sender to address the step " + target.getWorkflowStepId() + " of "
+							+ target.getWorkflowId() + " to: not routed");
+					continue;
+				}
 				GMessageEnvelope<IGMessagePayloadType> envelope = envelopeFactory.newMessageFrom(emitter,
 						messageContext.getPayload());
 				envelope.setWorkflowType(workflowType);
 				envelope.setWorkflowId(target.getWorkflowId());
 				envelope.setWorkflowStepId(target.getWorkflowStepId());
-				envelope.setTargetModule(target.getModuleId());
-				envelope.setTargetComponent(target.getComponentId());
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Routing " + currentWorkflowId + "/" + currentWorkflowStepId + " => "
+							+ target.getWorkflowStepId() + " at " + targetModule + "/" + targetComponent);
+				}
+				envelope.setTargetModule(targetModule);
+				envelope.setTargetComponent(targetComponent);
 				broker.accept(envelope);
 			} catch (Throwable th) {
 				LOGGER.error("Error routing message", th);
@@ -60,6 +78,20 @@ public class WorkflowRouterImpl implements IWorkflowRouter {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("End workflowRoute(....)");
 		}
+	}
+
+	/**
+	 * The real address part of a target: the sender's when the target names the
+	 * sender marker, the target's own otherwise.
+	 *
+	 * @param targetPart the target's module or component
+	 * @param marker     the marker standing for the sender's
+	 * @param senderPart the sender's module or component, null when there is no
+	 *                   sender
+	 * @return the address part, null when the marker cannot be resolved
+	 */
+	private static String resolve(String targetPart, String marker, String senderPart) {
+		return marker.equals(targetPart) ? senderPart : targetPart;
 	}
 
 }

@@ -1070,7 +1070,7 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 	 *
 	 * <p>
 	 * The STANDARD/INGESTION workflow ({@code GStandardWorkflowStep}) routes
-	 * {@code DOCUMENT_DISCOVERY -> TOKENIZATION -> {EMBEDDING, GRAPHEXTRACTION,
+	 * {@code DOCUMENT_DISCOVERY -> REGISTRATION -> TOKENIZATION -> {EMBEDDING, GRAPHEXTRACTION,
 	 * FULLTEXT_INDEXING}}, and which of the optional steps are on is decided per
 	 * data source by {@code IWorkflowStepEnabledHandler}. {@code IWorkflowStatusHandler.getWorkflowStructure(...)}
 	 * returns exactly that resolved tree for this source's {@link WorkflowContext},

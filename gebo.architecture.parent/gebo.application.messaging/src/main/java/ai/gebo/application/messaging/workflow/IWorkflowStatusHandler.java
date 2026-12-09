@@ -38,6 +38,21 @@ public interface IWorkflowStatusHandler {
 		return data.stream().filter(x -> x.isEnabledStep()).toList();
 	}
 
+	/**
+	 * The documents a job deleted, in every step of its workflow: an ingestion
+	 * counts them on its REGISTRATION step, which deletes them.
+	 *
+	 * @param result the computed status of the job, may be null
+	 * @return the documents deleted
+	 */
+	public default long deletedDocuments(ComputedWorkflowResult result) {
+		if (result == null || result.getRootStatus() == null) {
+			return 0;
+		}
+		return items(result.getRootStatus()).stream().mapToLong(ComputedWorkflowStatus::getBatchDeletedDocuments)
+				.sum();
+	}
+
 	public default List<ComputedWorkflowStatus> items(ComputedWorkflowStatus rootStep) {
 		List<ComputedWorkflowStatus> data = new ArrayList<ComputedWorkflowStatus>();
 		if (rootStep != null) {

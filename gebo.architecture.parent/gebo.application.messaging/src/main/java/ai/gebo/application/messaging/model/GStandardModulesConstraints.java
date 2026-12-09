@@ -58,6 +58,25 @@ public class GStandardModulesConstraints {
 	public static final String CONTENT_CHANGES_NOTIFICATION_MODULE = "content-changes-notification-module";
 	public static final String CONTENT_CHANGES_NOTIFICATION_COMPONENT = "content-changes-notification-component";
 	/**
+	 * The receiver of the documents a CHECK_DOCUMENTS_CHANGES job discovers: it
+	 * compares each with its snapshot and tells the changes to
+	 * {@link #CONTENT_CHANGES_NOTIFICATION_COMPONENT}.
+	 */
+	public static final String CONTENT_CHANGES_CHECK_COMPONENT = "content-changes-check-component";
+	/**
+	 * A workflow step addressed in the module of the component that routes to it:
+	 * the workflow router puts the sender's module in its place. It is never a
+	 * module of the topology, no message is ever sent to it.
+	 */
+	public static final String ROUTING_SENDER_MODULE = "@routing-sender-module";
+	/**
+	 * A workflow step played by the component that routes to it: the workflow
+	 * router puts the sender's component in its place. With
+	 * {@link #ROUTING_SENDER_MODULE} the step is the sender itself, one component of
+	 * the topology for each module that runs the step before it.
+	 */
+	public static final String ROUTING_SENDER_COMPONENT = "@routing-sender-component";
+	/**
 	 * The job-status broadcast system-id hosted alongside
 	 * {@link #ASYNC_PUBLISHING_JOB_COMPONENT} under whichever module id a given
 	 * deployment assigns (the shared constant above on the monolith, each

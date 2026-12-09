@@ -79,7 +79,7 @@ public class GWorkflowStatusDeamonServiceImpl {
 						// a job that found only deleted documents has no input and did its work too
 						boolean batchFinished = (measures.isFinished()
 								&& (measures.getRootStatus().getBatchDocumentsInput() > 0
-										|| measures.getRootStatus().getBatchDeletedDocuments() > 0));
+										|| handlers.get(0).deletedDocuments(measures) > 0));
 						boolean timeoutPassed = (status.getStartDateTime().getTime() + EXECUTION_TIMEOUT) <= now;
 						if (batchFinished || timeoutPassed) {
 							jobCloser.closeAndBroadcastEnded(status.getCode());

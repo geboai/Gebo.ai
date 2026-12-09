@@ -32,12 +32,15 @@ import ai.gebo.application.messaging.workflow.GStandardWorkflow;
 import ai.gebo.application.messaging.workflow.GStandardWorkflowStep;
 import ai.gebo.application.messaging.workflow.GWorkflowType;
 import ai.gebo.application.messaging.workflow.IWorkflowRouter;
+import ai.gebo.application.messaging.workflow.model.WorkflowCoordinates;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumerFactory;
 import ai.gebo.architecture.contenthandling.interfaces.IGUserMessagesConsumer;
 import ai.gebo.core.messages.GAbstractContentMessageFragmentPayload.MessageFragmentType;
 import ai.gebo.core.messages.GContentEmbeddingHandshakePayload;
+import ai.gebo.core.messages.GContentRegistrationEndPayload;
+import ai.gebo.core.messages.GContentRegistrationPayload;
 import ai.gebo.core.messages.GContentsProcessingStatusUpdatePayload;
 import ai.gebo.core.messages.GDocumentMessageFragmentPayload;
 import ai.gebo.core.messages.GDocumentReferencePayload;
@@ -95,6 +98,11 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 		this.uniqueIds = uniqueIds;
 	}
 	protected final IWorkflowRouter workflowRouter;
+	/**
+	 * The REGISTRATION step of the ingestions of this handler's data sources: their
+	 * discovery routes what it finds to this dispatcher, the sender of its messages.
+	 */
+	private final GIOCContentRegistration registration;
 
 	/**
 	 * Builder for creating a singleton instance of the dispatcher with the
@@ -149,7 +157,8 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 		this.workflowRouter = workflowRouter;
 		this.documentReferenceRepository = documentReferenceRepository;
 		this.virtualFolderRepository = virtualFolderRepository;
-
+		this.registration = new GIOCContentRegistration(this, consumerFactory, broker, workflowRouter, evaluator,
+				documentReferenceRepository, virtualFolderRepository);
 	}
 
 	/**
@@ -160,7 +169,8 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 		return List.of(GDocumentMessageFragmentPayload.class.getName(),
 				GRawContentMessageFragmentPayload.class.getName(), GUserMessagePayload.class.getName(),
 				GContentsProcessingStatusUpdatePayload.class.getName(), GDocumentReferencePayload.class.getName(),
-				GInternalDeletionMessagePayload.class.getName());
+				GInternalDeletionMessagePayload.class.getName(), GContentRegistrationPayload.class.getName(),
+				GContentRegistrationEndPayload.class.getName());
 	}
 
 	/**
@@ -192,7 +202,8 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 	 */
 	@Override
 	public List<String> getAcceptedPayloadTypes() {
-		return List.of(GContentEmbeddingHandshakePayload.class.getName());
+		return List.of(GContentEmbeddingHandshakePayload.class.getName(), GContentRegistrationPayload.class.getName(),
+				GContentRegistrationEndPayload.class.getName());
 	}
 
 	/**
@@ -214,6 +225,10 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 	public void accept(GMessageEnvelope t) {
 		if (t.getPayload() instanceof GContentEmbeddingHandshakePayload) {
 			evaluator.evaluateContentHandshake((GContentEmbeddingHandshakePayload) t.getPayload());
+		} else if (t.getPayload() instanceof GContentRegistrationPayload) {
+			registration.register(t);
+		} else if (t.getPayload() instanceof GContentRegistrationEndPayload) {
+			registration.end(t);
 		}
 	}
 
@@ -309,11 +324,10 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 		};
 
 		final EnricherMappers enrichers = mapperFactory.mappers(endpoint);
-		final IGContentConsumer documentConsumer = consumerFactory.create(endpoint);
 
 		final IGContentConsumer documentSenderConsumerWrapper = new GIOCContentConsumer<SystemIntegrationType, ProjectEndpointType,ContentConsumingSessionParamType>(
 				enrichers, jobStatus, evaluator, handler, endpoint, workflowRouter, this, userMessagesConsumer,
-				errorConsumer, documentConsumer, broker, documentReferenceRepository, virtualFolderRepository, uniqueIds,
+				errorConsumer, broker, uniqueIds,
 				// only a reading of the whole data source tells deleted what it did not meet:
 				// not a session fed with what its caller found changed (it tells its own
 				// deletions), not one reading the items its operations add, not one of a
@@ -323,9 +337,59 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 						&& !(sessionParam instanceof ChangedContentsConsumingSessionParam)
 						&& !(sessionParam instanceof RemoteVirtualFileSystemContentConsumingSessionParam incremental
 								&& incremental.getOperations() != null && !incremental.getOperations().isEmpty())
-						&& !handler.isNothingSelected(endpoint));
+						&& !handler.isNothingSelected(endpoint),
+				discoveryOf(jobStatus), isRegistering(jobStatus));
 
 		return new Consumers(documentSenderConsumerWrapper, userMessagesConsumer, errorConsumer);
+	}
+
+	/**
+	 * The coordinates the documents of a job's session are routed from and
+	 * reported under: the start step of the job's workflow (an ingestion's
+	 * DOCUMENT_DISCOVERY, a changes check's CHECK_DOCUMENTS_CHANGES_DISCOVERY).
+	 *
+	 * @param jobStatus the job the session reads for
+	 * @return the discovery coordinates of the job's workflow
+	 * @throws GeboContentHandlerSystemException if the job names a standard
+	 *                                           workflow that does not exist
+	 */
+	protected WorkflowCoordinates discoveryOf(GJobStatus jobStatus) throws GeboContentHandlerSystemException {
+		try {
+			WorkflowCoordinates discovery = WorkflowCoordinates.discoveryOf(jobStatus.getWorkflowType(),
+					jobStatus.getWorkflowId());
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Job " + jobStatus.getCode() + " of workflow " + jobStatus.getWorkflowType() + "/"
+						+ jobStatus.getWorkflowId() + " => discovery " + discovery);
+			}
+			return discovery;
+		} catch (IllegalArgumentException | IllegalStateException e) {
+			throw new GeboContentHandlerSystemException("Job " + jobStatus.getCode() + " names an unknown workflow "
+					+ jobStatus.getWorkflowType() + "/" + jobStatus.getWorkflowId(), e);
+		}
+	}
+
+	/**
+	 * Whether the discovery of a job routes what it finds to the REGISTRATION
+	 * step, which saves the records and deletes what the reading tells deleted:
+	 * an ingestion does. Any other workflow (a changes check) reads without
+	 * changing the records.
+	 *
+	 * @param jobStatus the job the session reads for
+	 * @return true for a job of the workflow with the REGISTRATION step
+	 */
+	protected boolean isRegistering(GJobStatus jobStatus) {
+		final GStandardWorkflowStep step = GStandardWorkflowStep.REGISTRATION;
+		final String workflowType = jobStatus.getWorkflowType() != null ? jobStatus.getWorkflowType()
+				: GWorkflowType.STANDARD.name();
+		final String workflowId = jobStatus.getWorkflowId() != null ? jobStatus.getWorkflowId()
+				: GStandardWorkflow.INGESTION.name();
+		final boolean registering = GWorkflowType.STANDARD.name().equals(workflowType)
+				&& step.getWorkflow().name().equals(workflowId);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Job " + jobStatus.getCode() + " of workflow " + workflowType + "/" + workflowId
+					+ (registering ? " registers what it finds" : " reads without changing the records"));
+		}
+		return registering;
 	}
 
 	/**

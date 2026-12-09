@@ -19,6 +19,18 @@ public enum GStandardWorkflowStep {
 			new GMessagingComponentRef("generical-endpoing-module", "generical-endpoint-component",
 					GStandardWorkflow.INGESTION.name(), "document_discovery"),
 			new DocumentDiscoveryForwards(), true, true, "Analyzing documents list"),
+	/**
+	 * The records of what the discovery found are saved by the dispatcher of the
+	 * handler that found them, the sender of the discovery's messages: one
+	 * component for each handler module, in the module (and the database) of the
+	 * handler. It sends on to the tokenization what the discovery chose to ingest,
+	 * and when the discovery ends deletes what the reading did not meet.
+	 */
+	REGISTRATION(GStandardWorkflow.INGESTION,
+			new GMessagingComponentRef(GStandardModulesConstraints.ROUTING_SENDER_MODULE,
+					GStandardModulesConstraints.ROUTING_SENDER_COMPONENT, GStandardWorkflow.INGESTION.name(),
+					"registration"),
+			new RegistrationForwards(), false, true, "Registering documents"),
 	TOKENIZATION(GStandardWorkflow.INGESTION, new GMessagingComponentRef(GStandardModulesConstraints.TOKENIZER_MODULE,
 			GStandardModulesConstraints.TOKENIZER_COMPONENT, GStandardWorkflow.INGESTION.name(), "tokenization"),
 			new TokenizationForwards(), false, true, "Documents tokenization"),
@@ -39,17 +51,17 @@ public enum GStandardWorkflowStep {
 			new VoidForwards(), false, false, "Full text indexing"),
 	DOCUMENTS_EXPLORATION_DISCOVERY(GStandardWorkflow.DOCUMENTS_EXPLORATION,
 			new GMessagingComponentRef("generical-endpoing-module", "generical-endpoint-component",
-					GStandardWorkflow.DOCUMENTS_EXPLORATION.name(), "document_exploration_discovery"),
+					GStandardWorkflow.DOCUMENTS_EXPLORATION.name(), "documents_exploration_discovery"),
 			new VoidForwards(), true, true, "Analyzing documents list"),
 	CHECK_DOCUMENTS_CHANGES_DISCOVERY(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES,
 			new GMessagingComponentRef("generical-endpoing-module", "generical-endpoint-component",
-					GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name(), "check_document_changes_discovery"),
+					GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name(), "check_documents_changes_discovery"),
 			new CheckDocumentChangesDiscoveryForwards(), true, true, "Analyzing documents list"),
 	CHECK_DOCUMENTS_CHANGES_TRIGGERING(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES,
 			new GMessagingComponentRef(GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_MODULE,
-					GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_COMPONENT,
-					GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name(), "check_document_changes_discovery"),
-			new VoidForwards(), true, true, "Checking document changes");
+					GStandardModulesConstraints.CONTENT_CHANGES_CHECK_COMPONENT,
+					GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name(), "check_documents_changes_triggering"),
+			new VoidForwards(), false, true, "Checking document changes");
 
 	private final GStandardWorkflow workflow;
 	private final GMessagingComponentRef targetComponent;
@@ -99,6 +111,14 @@ public enum GStandardWorkflowStep {
 			implements BiFunction<WorkflowMessageContext, IGRuntimeBinder, List<GMessagingComponentRef>> {
 		@Override
 		public List<GMessagingComponentRef> apply(WorkflowMessageContext t, IGRuntimeBinder binder) {
+			return List.of(getTargetOf("registration"));
+		}
+	};
+
+	private static final class RegistrationForwards
+			implements BiFunction<WorkflowMessageContext, IGRuntimeBinder, List<GMessagingComponentRef>> {
+		@Override
+		public List<GMessagingComponentRef> apply(WorkflowMessageContext t, IGRuntimeBinder binder) {
 			return List.of(getTargetOf("tokenization"));
 		}
 	};
@@ -110,6 +130,23 @@ public enum GStandardWorkflowStep {
 			return List.of(getTargetOf("check_documents_changes_triggering"));
 		}
 	};
+
+	/**
+	 * The step a workflow starts with: the one its documents discovery reports
+	 * and routes from. Exactly one step of each workflow is its start step.
+	 *
+	 * @param workflow a standard workflow
+	 * @return its start step
+	 * @throws IllegalStateException if the workflow has none
+	 */
+	public static GStandardWorkflowStep startStepOf(GStandardWorkflow workflow) {
+		for (GStandardWorkflowStep step : values()) {
+			if (step.getWorkflow() == workflow && step.isWorkflowStartStep()) {
+				return step;
+			}
+		}
+		throw new IllegalStateException("The workflow " + workflow + " has no start step");
+	}
 
 	public static final GMessagingComponentRef getTargetOf(String id) {
 		GStandardWorkflowStep found = valueOf(id.toUpperCase());
