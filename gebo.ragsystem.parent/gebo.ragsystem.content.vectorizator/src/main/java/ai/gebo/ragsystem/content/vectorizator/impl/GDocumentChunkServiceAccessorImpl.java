@@ -28,7 +28,7 @@ import ai.gebo.architecture.documents.cache.service.IDocumentsChunkService;
 import ai.gebo.core.messages.GDocumentMessageFragmentPayload;
 import ai.gebo.core.messages.GDocumentReferencePayload;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
-import ai.gebo.knlowledgebase.model.contents.GDocumentReferenceSnapshot;
+import ai.gebo.knlowledgebase.model.contents.GDocumentWorkflowReferenceSnapshot;
 import ai.gebo.model.GUserMessage;
 import ai.gebo.ragsystem.content.vectorizator.DocumentAccessResult;
 import ai.gebo.ragsystem.content.vectorizator.IGDocumentChunkServiceAccessor;
@@ -102,11 +102,7 @@ public class GDocumentChunkServiceAccessorImpl implements IGDocumentChunkService
 			}
 
 			// Create a snapshot of the document reference for tracking
-			final GDocumentReferenceSnapshot snapshot = new GDocumentReferenceSnapshot();
-			snapshot.setCode(docref.getCode());
-			snapshot.setModifiedDate(docref.getModificationDate());
-			snapshot.setTokensCount(0);
-			snapshot.setFileSize(docref.getFileSize());
+			
 			final List<String> hashes = new ArrayList<String>();
 
 			GDocumentMessageFragmentPayload payload = new GDocumentMessageFragmentPayload();
@@ -131,8 +127,7 @@ public class GDocumentChunkServiceAccessorImpl implements IGDocumentChunkService
 			message.setWorkflowId(envelope.getWorkflowId());
 			message.setWorkflowStepId(envelope.getWorkflowStepId());
 			ingested.add(message);
-			// Update token count and hash information
-			snapshot.setTokensCount(snapshot.getTokensCount() + message.getPayload().getEstimatedTokens());
+			
 			if (message.getPayload().getHash() != null) {
 				hashes.add(message.getPayload().getHash());
 			}

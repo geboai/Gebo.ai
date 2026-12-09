@@ -46,7 +46,7 @@ import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
 import ai.gebo.knlowledgebase.model.projects.AbstractContentConsumingSessionParam;
 import ai.gebo.knlowledgebase.model.projects.GVirtualFilesystemProjectEndpoint;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceSnapshotRepository;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
 import ai.gebo.model.base.GBaseVersionableObject;
 import ai.gebo.model.virtualfs.VFilesystemReference;
@@ -166,7 +166,7 @@ class NotMetDeletedAfterCleanReadingTest {
 		final IGDocumentReferenceEnricherMapFactory mappers = mock(IGDocumentReferenceEnricherMapFactory.class);
 		when(mappers.mappers(any())).thenReturn(new EnricherMappers(Function.identity(), Function.identity()));
 		return new GIOCModuleContentsDispatcher(handler, broker, consumerFactory, evaluator, mappers,
-				mock(DocumentReferenceSnapshotRepository.class), documents, folders, mock(IWorkflowRouter.class));
+				mock(DocumentWorkflowReferenceSnapshotRepository.class), documents, folders, mock(IWorkflowRouter.class));
 	}
 
 	/** A session of the data source: the reading meets what is given, then the session ends. */

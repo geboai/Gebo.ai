@@ -304,7 +304,7 @@ public class MongoOnlyEmbeddedVectorStoreIntegrationTest extends AbstractMongoOn
 	private void runIngestionAndWait(TestProjectEndpoint endpoint)
 			throws GeboJobServiceException, GeboPersistenceException, JacksonException, InterruptedException {
 		GJobStatus jobStatus = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name());
+				GStandardWorkflow.INGESTION.name(), null);
 		JobSummary summary = workflowStatsService.getJobSummary(jobStatus.getCode());
 		int cycles = 0;
 		do {

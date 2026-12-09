@@ -119,7 +119,7 @@ public abstract class AbstractBaseTestLLmsIntegrationTests extends AbstractBaseI
 		persistentObjectManager.update(endpoint);
 		// Execute the ingestion synchronously and obtain job status
 		GJobStatus syncJobStatus = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name());
+				GStandardWorkflow.INGESTION.name(), null);
 		JobSummary summary = workflowStatsService.getJobSummary(syncJobStatus.getCode());
 
 		int NMAXCYCLES = 20;

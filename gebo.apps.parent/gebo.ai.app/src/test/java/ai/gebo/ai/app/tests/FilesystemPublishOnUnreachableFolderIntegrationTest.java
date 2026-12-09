@@ -47,7 +47,7 @@ public class FilesystemPublishOnUnreachableFolderIntegrationTest extends Abstrac
 		try {
 			try {
 				ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-						GStandardWorkflow.INGESTION.name());
+						GStandardWorkflow.INGESTION.name(), null);
 			} catch (Exception unreachable) {
 				LOGGER.info("The publication told it could not reach the folder: " + unreachable);
 			}

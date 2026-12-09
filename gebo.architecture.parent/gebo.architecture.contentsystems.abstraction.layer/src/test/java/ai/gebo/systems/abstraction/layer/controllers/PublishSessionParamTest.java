@@ -66,7 +66,7 @@ class PublishSessionParamTest {
 
 		assertFalse(status.isHasErrorMessages());
 		verify(jobs).createNewAsyncJob(eq(endpoint), isNull(), eq(GWorkflowType.STANDARD.name()),
-				eq(GStandardWorkflow.INGESTION.name()));
+				eq(GStandardWorkflow.INGESTION.name()), null);
 	}
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
@@ -82,6 +82,6 @@ class PublishSessionParamTest {
 
 		assertFalse(status.isHasErrorMessages());
 		verify(jobs).createNewAsyncJob(eq(endpoint), isNull(), eq(GWorkflowType.STANDARD.name()),
-				eq(GStandardWorkflow.INGESTION.name()));
+				eq(GStandardWorkflow.INGESTION.name()), null);
 	}
 }

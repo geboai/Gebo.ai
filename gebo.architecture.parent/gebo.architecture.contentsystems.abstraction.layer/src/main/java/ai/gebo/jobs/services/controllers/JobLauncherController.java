@@ -106,7 +106,7 @@ public class JobLauncherController {
 			return status;
 		} else
 			return OperationStatus.of(jobQueueService.createNewAsyncJob(endpointObject, null,
-					GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name()));
+					GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name(), null));
 	}
 
 	

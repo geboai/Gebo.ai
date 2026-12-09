@@ -49,6 +49,7 @@ public class GJobStatus extends GBaseObject {
 	private String workflowType = null;
 	@NotNull
 	private String workflowId = null;
+	private String correlationId = null;
 
 	// Indicates whether the job is currently in processing state
 	@Indexed

@@ -161,6 +161,18 @@ public interface DocumentReferenceRepository extends IGAbstractVirtualFilesystem
 	 */
 	public Stream<GDocumentReference> findByParentVirtualFolderCodeAndNameIn(String code, List<String> names);
 
+	/**
+	 * Finds a stream of GDocumentReference by matching a parent GDocumentReference
+	 * code and list of names.
+	 *
+	 * @param code  The code of the parent document
+	 * @param names A list of names to match against.
+	 * @return Stream of GDocumentReference that match the given criteria.
+	 */
+	public Stream<GDocumentReference> findByParentDocumentCode(String code);
+
+	public Stream<GDocumentReference> findByParentDocumentCodeAndAclAliasesIn(String code, List<Integer> aclList);
+
 	/***************************************************
 	 * Number of documents by endpoint
 	 * 
@@ -171,8 +183,6 @@ public interface DocumentReferenceRepository extends IGAbstractVirtualFilesystem
 		return this.countByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCode(
 				endpoint.getClass().getName(), endpoint.getCode());
 	}
-
-	
 
 	/**
 	 * As {@link #findDocumentReferenceViewByCodeIn(List)}, only the documents whose

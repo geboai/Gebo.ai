@@ -191,7 +191,7 @@ public abstract class AbstractJobLaunchManager implements IGJobLaunchManager {
 				// Create a new asynchronous job for the endpoint
 				GJobStatus jobStatus = jobLauncherController.createNewAsyncJob(endpoint, sessionParam,
 						envelope.getWorkflowType() != null ? envelope.getWorkflowType().name() : null,
-						envelope.getWorkflowId());
+						envelope.getWorkflowId(), null);
 				// Create an acknowledgment message
 				PublishProjectEndpointAckMessagePayload ackPayload = new PublishProjectEndpointAckMessagePayload();
 				ackPayload.setJobId(jobStatus.getCode());

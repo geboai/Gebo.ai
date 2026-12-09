@@ -45,14 +45,14 @@ import ai.gebo.core.messages.GRawContentMessageFragmentPayload;
 import ai.gebo.core.messages.GUserMessagePayload;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
-import ai.gebo.knlowledgebase.model.contents.GDocumentReferenceSnapshot;
+import ai.gebo.knlowledgebase.model.contents.GDocumentWorkflowReferenceSnapshot;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
 import ai.gebo.knlowledgebase.model.projects.AbstractContentConsumingSessionParam;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceSnapshotRepository;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
 import ai.gebo.knowledgebase.repositories.uniqueid.VirtualFilesystemUniqueIds;
 import ai.gebo.model.GUserMessage;
@@ -84,7 +84,7 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 	protected final IGContentDispatchingEvaluator evaluator;
 	protected SendEvaluationPolicy evaluationPolicy = SendEvaluationPolicy.TIMESTAMP_HASH_POLICY;
 	protected final IGDocumentReferenceEnricherMapFactory mapperFactory;
-	protected final DocumentReferenceSnapshotRepository documentsReferenceSnapshotRepository;
+	protected final DocumentWorkflowReferenceSnapshotRepository documentsReferenceSnapshotRepository;
 	protected final DocumentReferenceRepository documentReferenceRepository;
 	protected final VirtualFolderRepository virtualFolderRepository;
 	/** Gives the documents found their uniqueId before they are sent on, null when absent. */
@@ -112,7 +112,7 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 		public SingletonBuilder(IGContentManagementSystemHandler<SystemIntegrationType, ProjectEndpointType,ContentConsumingSessionParamType> handler,
 				IGMessageBroker broker, IGContentConsumerFactory consumerFactory,
 				IGContentDispatchingEvaluator evaluator, IGDocumentReferenceEnricherMapFactory mapperFactory,
-				DocumentReferenceSnapshotRepository documentsReferenceSnapshotRepository,
+				DocumentWorkflowReferenceSnapshotRepository documentsReferenceSnapshotRepository,
 				DocumentReferenceRepository documentReferenceRepository,
 				VirtualFolderRepository virtualFolderRepository, IWorkflowRouter workflowRouter) {
 			this.dispatcher = new GIOCModuleContentsDispatcher(handler, broker, consumerFactory, evaluator,
@@ -137,7 +137,7 @@ public class GIOCModuleContentsDispatcher<SystemIntegrationType extends GContent
 			IGContentManagementSystemHandler<SystemIntegrationType, ProjectEndpointType,ContentConsumingSessionParamType> handler,
 			IGMessageBroker broker, IGContentConsumerFactory consumerFactory, IGContentDispatchingEvaluator evaluator,
 			IGDocumentReferenceEnricherMapFactory mapperFactory,
-			DocumentReferenceSnapshotRepository documentsReferenceSnapshotRepository,
+			DocumentWorkflowReferenceSnapshotRepository documentsReferenceSnapshotRepository,
 			DocumentReferenceRepository documentReferenceRepository, VirtualFolderRepository virtualFolderRepository,
 			IWorkflowRouter workflowRouter) {
 		this.handler = handler;

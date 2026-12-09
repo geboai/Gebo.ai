@@ -112,6 +112,7 @@ public class GDocumentReference extends GAbstractVirtualFilesystemObject impleme
 	// filesystems, but in various CMS systems
 	// like in tickets systems a document item can have attachments or other childs
 	// documents
+	@HashIndexed
 	private Boolean hasChilds = null;
 	// reference of parent document
 	@HashIndexed

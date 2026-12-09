@@ -53,7 +53,7 @@ public class ArchitecturalTests extends AbstractBaseTestLLmsIntegrationTests {
 		endpoint = persistentObjectManager.update(endpoint);
 		LOGGER.info("Saved no contents endpoint, running syncronous job");
 		GJobStatus syncJobStatus = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name());
+				GStandardWorkflow.INGESTION.name(), null);
 		cleanPersistent(endpoint);
 	}
 

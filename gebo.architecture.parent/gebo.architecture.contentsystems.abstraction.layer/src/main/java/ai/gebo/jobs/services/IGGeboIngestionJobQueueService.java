@@ -30,11 +30,12 @@ public interface IGGeboIngestionJobQueueService {
 	 * @param item         The project endpoint to be processed
 	 * @param workflowType TODO
 	 * @param workflowId   TODO
+	 * @param correlationId TODO
 	 * @return The status of the newly created job
 	 * @throws GeboJobServiceException If job creation fails
 	 */
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus createNewAsyncJob(
-			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId)
+			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId, String correlationId)
 			throws GeboJobServiceException;
 
 	/**
@@ -52,11 +53,12 @@ public interface IGGeboIngestionJobQueueService {
 	 * @param item         The project endpoint to be processed
 	 * @param workflowType TODO
 	 * @param workflowId   TODO
+	 * @param correlationId TODO
 	 * @return The final status of the executed job
 	 * @throws GeboJobServiceException If job execution fails
 	 */
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus executeSyncJob(
-			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId)
+			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId, String correlationId)
 			throws GeboJobServiceException;
 
 	/**
@@ -83,6 +85,7 @@ public interface IGGeboIngestionJobQueueService {
 	 * @param endpoint     Reference to the project endpoint to be processed
 	 * @param workflowType TODO
 	 * @param workflowId   TODO
+	 * @param correlationId TODO
 	 * @return A runnable task that can be submitted to an executor
 	 * @throws GeboJobServiceException  If the runnable cannot be created
 	 * @throws GeboPersistenceException If there are persistence-related issues
@@ -90,5 +93,5 @@ public interface IGGeboIngestionJobQueueService {
 	 */
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> IGRunnable createPublicationRunnable(
 			GObjectRef<EndpointType> endpoint, SessionParameterType sessionParam, String workflowType,
-			String workflowId) throws GeboJobServiceException, GeboPersistenceException, ClassNotFoundException;
+			String workflowId, String correlationId) throws GeboJobServiceException, GeboPersistenceException, ClassNotFoundException;
 }

@@ -22,7 +22,7 @@ import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumerFactory;
 import ai.gebo.atlassian.confluence.handler.GConfluenceProjectEndpoint;
 import ai.gebo.atlassian.confluence.handler.GConfluenceSystem;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceSnapshotRepository;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
 import ai.gebo.systems.abstraction.layer.GIOCModuleContentsDispatcher.SingletonBuilder;
 import ai.gebo.systems.abstraction.layer.GIOCModuleContentsDispatcher;
@@ -68,7 +68,7 @@ public class TestVirtualFilesystemDispatcherConfig
 			IGTestVirtualFilesystemContentHandler handler,
 			IGMessageBroker broker, IGContentConsumerFactory consumerFactory, IGContentDispatchingEvaluator evaluator,
 			IGDocumentReferenceEnricherMapFactory mapperFactory,
-			DocumentReferenceSnapshotRepository documentsReferenceSnapshotRepository,
+			DocumentWorkflowReferenceSnapshotRepository documentsReferenceSnapshotRepository,
 			 DocumentReferenceRepository documentReferenceRepository,
 			VirtualFolderRepository virtualFolderRepository, IWorkflowRouter workflowRouter) {
 		super(handler, broker, consumerFactory, evaluator, mapperFactory, documentsReferenceSnapshotRepository,

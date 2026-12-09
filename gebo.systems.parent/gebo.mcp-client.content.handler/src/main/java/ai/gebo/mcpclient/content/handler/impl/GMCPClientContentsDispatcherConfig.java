@@ -18,7 +18,7 @@ import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.workflow.IWorkflowRouter;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumerFactory;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceSnapshotRepository;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
 import ai.gebo.mcpclient.content.handler.GMCPClientSystem;
 import ai.gebo.mcpclient.content.handler.IGMCPClientContentManagementHandler;
@@ -52,7 +52,7 @@ public class GMCPClientContentsDispatcherConfig extends
 	 */
 	public GMCPClientContentsDispatcherConfig(IGMCPClientContentManagementHandler handler, IGMessageBroker broker,
 			IGContentConsumerFactory consumerFactory, IGContentDispatchingEvaluator evaluator,
-			IGDocumentReferenceEnricherMapFactory mapperFactory, DocumentReferenceSnapshotRepository docSnapshotRepo,
+			IGDocumentReferenceEnricherMapFactory mapperFactory, DocumentWorkflowReferenceSnapshotRepository docSnapshotRepo,
 			DocumentReferenceRepository documentsRepo, VirtualFolderRepository virtualFolderRepo,
 			IWorkflowRouter workflowRouter) {
 		super(handler, broker, consumerFactory, evaluator, mapperFactory, docSnapshotRepo, documentsRepo,

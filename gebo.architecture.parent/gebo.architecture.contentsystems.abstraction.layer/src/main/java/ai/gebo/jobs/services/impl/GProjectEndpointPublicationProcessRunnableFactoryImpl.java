@@ -82,7 +82,7 @@ public class GProjectEndpointPublicationProcessRunnableFactoryImpl
 						.getImplementationOf(IGGeboIngestionJobQueueService.class);
 				try {
 					return service.createPublicationRunnable(ref, param, GWorkflowType.STANDARD.name(),
-							GStandardWorkflow.INGESTION.name());
+							GStandardWorkflow.INGESTION.name(), null);
 				} catch (GeboJobServiceException | GeboPersistenceException | ClassNotFoundException e) {
 					throw new RuntimeException("Exception creating publication runnable task", e);
 				}

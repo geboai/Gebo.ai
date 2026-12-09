@@ -122,7 +122,7 @@ public class NotMetDeletedRemoteIntegrationTest extends AbstractBaseTestLLmsInte
 	private JobSummary publish(TestVirtualRemoteProjectEndpoint endpoint, AbstractContentConsumingSessionParam param)
 			throws Exception {
 		final GJobStatus job = ingestionJobService.executeSyncJob(endpoint, param, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name());
+				GStandardWorkflow.INGESTION.name(), null);
 		JobSummary summary = null;
 		final long deadline = System.currentTimeMillis() + 120_000l;
 		do {
@@ -260,9 +260,9 @@ public class NotMetDeletedRemoteIntegrationTest extends AbstractBaseTestLLmsInte
 		try {
 			assertTrue(ingestionJobService.isRunningSyncJob(endpoint), "the hand-over runs on the data source");
 			assertThrows(GeboJobServiceException.class, () -> ingestionJobService.executeSyncJob(dataSource, null,
-					GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name()));
+					GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name(), null));
 			assertThrows(GeboJobServiceException.class, () -> ingestionJobService.createNewAsyncJob(dataSource, null,
-					GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name()));
+					GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name(), null));
 		} finally {
 			handOver.getContentConsumer().endConsuming();
 			handOver.getMessagesConsumer().endConsuming();

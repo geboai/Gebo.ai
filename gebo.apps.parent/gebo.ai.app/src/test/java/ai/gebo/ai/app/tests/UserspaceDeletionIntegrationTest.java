@@ -106,7 +106,7 @@ public class UserspaceDeletionIntegrationTest extends AbstractBaseTestLLmsIntegr
 		enableWorkflowSteps(persistentObjectManager.findById(GKnowledgeBase.class, knowledgeBase.code),
 				persistentObjectManager.findById(GProject.class, folder.code), uploads);
 		awaitFinished(ingestionJobService.executeSyncJob(uploads, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name()));
+				GStandardWorkflow.INGESTION.name(), null));
 		final GDocumentReference deleted = documentNamed(uploads, deletedName);
 		final GDocumentReference kept = documentNamed(uploads, keptName);
 		assertNotNull(deleted, "the first file is ingested");
@@ -135,7 +135,7 @@ public class UserspaceDeletionIntegrationTest extends AbstractBaseTestLLmsIntegr
 
 		impersonateAdminUser();
 		awaitFinished(ingestionJobService.executeSyncJob(uploads, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name()));
+				GStandardWorkflow.INGESTION.name(), null));
 		assertNull(documentNamed(uploads, deletedName), "the next publish deletes its document");
 		assertTrue(awaitVectors(deleted.getCode(), false), "and erases its vectors");
 		assertNotNull(documentNamed(uploads, keptName), "the other document stays");
@@ -148,7 +148,7 @@ public class UserspaceDeletionIntegrationTest extends AbstractBaseTestLLmsIntegr
 		assertTrue(again != null && !Boolean.TRUE.equals(again.getDeleted()), "its record is live again");
 		impersonateAdminUser();
 		awaitFinished(ingestionJobService.executeSyncJob(uploads, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name()));
+				GStandardWorkflow.INGESTION.name(), null));
 		final GDocumentReference reingested = documentNamed(uploads, deletedName);
 		assertNotNull(reingested, "the next publish ingests it again");
 		assertTrue(awaitVectors(reingested.getCode(), true), "with its vectors");
@@ -205,7 +205,7 @@ public class UserspaceDeletionIntegrationTest extends AbstractBaseTestLLmsIntegr
 		enableWorkflowSteps(persistentObjectManager.findById(GKnowledgeBase.class, knowledgeBase.code),
 				persistentObjectManager.findById(GProject.class, folder.code), uploads);
 		awaitFinished(ingestionJobService.executeSyncJob(uploads, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name()));
+				GStandardWorkflow.INGESTION.name(), null));
 		final GDocumentReference document = documentsOf(uploads).get(0);
 		assertTrue(awaitVectors(document.getCode(), true), "the uploaded file is indexed");
 
@@ -346,7 +346,7 @@ public class UserspaceDeletionIntegrationTest extends AbstractBaseTestLLmsIntegr
 		enableWorkflowSteps(persistentObjectManager.findById(GKnowledgeBase.class, knowledgeBase.code),
 				persistentObjectManager.findById(GProject.class, folder.code), uploads);
 		awaitFinished(ingestionJobService.executeSyncJob(uploads, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name()));
+				GStandardWorkflow.INGESTION.name(), null));
 		final GDocumentReference document = documentNamed(uploads,
 				Path.of(TEST_001_DOCX_FILE).getFileName().toString());
 		assertNotNull(document, "the file is ingested");

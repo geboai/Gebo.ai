@@ -137,7 +137,7 @@ public class DeletedDataSourceRecreatedIntegrationTest extends AbstractBaseTestL
 	/** Runs an ingestion of the endpoint and waits for its end. */
 	private JobSummary ingest(GFilesystemProjectEndpoint endpoint) throws Exception {
 		final GJobStatus job = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name());
+				GStandardWorkflow.INGESTION.name(), null);
 		JobSummary summary = null;
 		int cycles = 0;
 		Thread.sleep(5000);

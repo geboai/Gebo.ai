@@ -41,7 +41,7 @@ import ai.gebo.architecture.rag.support.layer.services.IGSemanticSearchDocuments
 import ai.gebo.config.service.IGGeboConfigService;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceSnapshotRepository;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableEmbeddingModel;
 import ai.gebo.llms.abstraction.layer.services.IGVectorSearchRestrictingFilterExpressionFactory;
 
@@ -78,7 +78,7 @@ public class GSemanticSearchDocumentsCachedDaoImpl implements IGSemanticSearchDo
 	IGDocumentReferenceIngestionHandler ingestionHandler;
 
 	@Autowired
-	DocumentReferenceSnapshotRepository documentSnapshotRepository;
+	DocumentWorkflowReferenceSnapshotRepository documentSnapshotRepository;
 
 	@Autowired
 	AIDocumentsCacheService cacheService;

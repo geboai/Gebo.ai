@@ -30,7 +30,7 @@ import ai.gebo.core.messages.GDocumentReferencePayload;
 import ai.gebo.core.messages.GAbstractContentMessageFragmentPayload.MessageFragmentType;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
-import ai.gebo.knlowledgebase.model.contents.GDocumentReferenceSnapshot;
+import ai.gebo.knlowledgebase.model.contents.GDocumentWorkflowReferenceSnapshot;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
 import ai.gebo.knlowledgebase.model.projects.AbstractContentConsumingSessionParam;
@@ -184,11 +184,7 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 							handlerCache);
 					if (forwardIngestionHandling) {
 						batchDocumentsProcessed++;
-						final GDocumentReferenceSnapshot snapshot = new GDocumentReferenceSnapshot();
-						snapshot.setCode(docref.getCode());
-						snapshot.setModifiedDate(docref.getModificationDate());
-						snapshot.setTokensCount(0);
-						snapshot.setFileSize(docref.getFileSize());
+						
 						GDocumentReferencePayload payload = new GDocumentReferencePayload();
 						payload.setDocumentReference(docref);
 						payload.setEndPoint(GCentralizedProjectEndpoint.of(endpoint));

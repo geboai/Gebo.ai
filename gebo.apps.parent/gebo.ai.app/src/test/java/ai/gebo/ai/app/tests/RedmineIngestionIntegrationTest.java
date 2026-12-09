@@ -230,7 +230,7 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 		endpoint = persistentObjectManager.update(endpoint);
 
 		GJobStatus job = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name());
+				GStandardWorkflow.INGESTION.name(), null);
 		List<GUserMessage> errors = awaitErrorMessages(job.getCode());
 
 		assertEquals(1, errors.size(), "one failure, one error message: " + errors.stream()
