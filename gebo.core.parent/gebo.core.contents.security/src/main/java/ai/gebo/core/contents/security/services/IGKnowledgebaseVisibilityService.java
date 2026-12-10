@@ -80,7 +80,18 @@ public interface IGKnowledgebaseVisibilityService {
 	
 	public List<GVirtualFolder> getVisibleChildVirtualFolders(String parentVirtualFolderCode);
 
+	/**
+	 * The documents the current user can see in a folder, as a hierarchy: the childs
+	 * of a document listed here are not, {@link #getVisibleChildDocumentsOfDocument}
+	 * gives them (see {@link ai.gebo.knlowledgebase.model.contents.DocumentsHierarchy}).
+	 */
 	public List<GDocumentReference> getVisibleChildDocuments(String parentVirtualFolderCode);
+
+	/**
+	 * The documents the current user can see among the childs of a document: the
+	 * attachments, notes, comments of a ticket, a page, an e-mail.
+	 */
+	public List<GDocumentReference> getVisibleChildDocumentsOfDocument(String parentDocumentCode);
 
 	/** A page of the folders the user can see matching the query, by name. */
 	public Page<GVirtualFolder> browseVisibleVirtualFolders(VirtualFilesystemQuery query, Pageable pageable);

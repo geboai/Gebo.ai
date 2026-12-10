@@ -38,6 +38,10 @@ public class PathInfo {
     
     public String iconKey=null;
 
+    // A document with child documents (a ticket, a page, an e-mail with its
+    // attachments): not a folder, yet browsing it lists its childs. Null when unknown
+    public Boolean hasChilds = null;
+
     /**
      * Factory method to create a PathInfo instance from a Path object.
      *

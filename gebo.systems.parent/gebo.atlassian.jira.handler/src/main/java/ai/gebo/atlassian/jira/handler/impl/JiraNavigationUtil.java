@@ -110,6 +110,8 @@ public class JiraNavigationUtil {
 		PathInfo pathinfo = new PathInfo();
 		pathinfo.name = getName(x);
 		pathinfo.folder = asFolder;
+		// an issue is a document with childs, opened here as a node
+		pathinfo.hasChilds = asFolder;
 		pathinfo.metaType = PathInfoMetaType.FOLDER;
 		pathinfo.absolutePath = ISSUE_PREFIX + x.getKey();
 		return pathinfo;
@@ -145,6 +147,7 @@ public class JiraNavigationUtil {
 		PathInfo pathinfo = new PathInfo();
 		pathinfo.name = getName(x);
 		pathinfo.folder = true;
+		pathinfo.hasChilds = true;
 		pathinfo.metaType = PathInfoMetaType.FOLDER;
 		pathinfo.absolutePath = param.path.absolutePath + PATH_SEPARATOR + ISSUE_PREFIX + x.getKey();
 		return pathinfo;

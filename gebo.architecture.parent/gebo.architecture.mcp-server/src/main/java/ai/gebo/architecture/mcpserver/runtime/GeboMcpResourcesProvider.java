@@ -14,7 +14,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
@@ -879,23 +881,36 @@ public class GeboMcpResourcesProvider {
 			appendFolderTree(folders, sb, 1, "");
 		}
 		sb.append(NEWLINE).append("Documents:");
-		boolean anyDoc = false;
 		List<GDocumentReference> documents = visibilityService.getVisibleChildDocuments(code);
-		if (documents != null) {
-			for (GDocumentReference document : documents) {
-				if (isDeleted(document)) {
-					continue;
-				}
-				anyDoc = true;
-				sb.append(NEWLINE).append("- ").append(displayName(document)).append("  ")
-						.append(documentUri(document.getCode())).append("  (text: ")
-						.append(documentTextUri(document.getCode())).append(')');
-			}
-		}
-		if (!anyDoc) {
+		if (!appendDocuments(documents, sb, "", new HashSet<String>())) {
 			sb.append(" (none)");
 		}
 		return sb.toString();
+	}
+
+	/**
+	 * Appends the documents, each followed by its childs (the attachments of a ticket,
+	 * of an e-mail) one level deeper; whether any was appended.
+	 */
+	private boolean appendDocuments(List<GDocumentReference> documents, StringBuilder sb, String indent,
+			Set<String> listed) {
+		boolean anyDoc = false;
+		if (documents != null) {
+			for (GDocumentReference document : documents) {
+				if (isDeleted(document) || !listed.add(document.getCode())) {
+					continue;
+				}
+				anyDoc = true;
+				sb.append(NEWLINE).append(indent).append("- ").append(displayName(document)).append("  ")
+						.append(documentUri(document.getCode())).append("  (text: ")
+						.append(documentTextUri(document.getCode())).append(')');
+				if (Boolean.TRUE.equals(document.getHasChilds())) {
+					appendDocuments(visibilityService.getVisibleChildDocumentsOfDocument(document.getCode()), sb,
+							indent + "    ", listed);
+				}
+			}
+		}
+		return anyDoc;
 	}
 
 	/**

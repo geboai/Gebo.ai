@@ -50,15 +50,17 @@ class VisibleVirtualFilesystemBrowsingTest {
 
 	private IGSecurityService security;
 	private MongoOperations mongo;
+	private DocumentReferenceRepository documents;
 	private GKnowledgebaseVisibilityServiceImpl service;
 
 	@BeforeEach
 	void setUp() {
 		security = mock(IGSecurityService.class);
 		mongo = mock(MongoOperations.class);
+		documents = mock(DocumentReferenceRepository.class);
 		service = new GKnowledgebaseVisibilityServiceImpl(mock(KnowledgeBaseRepository.class), security,
 				mock(ProjectRepository.class), mock(IGPersistentObjectManager.class), mock(VirtualFolderRepository.class),
-				mock(DocumentReferenceRepository.class), mongo);
+				documents, mongo);
 	}
 
 	private void aclBasedUser(List<Integer> aliases) {
@@ -99,6 +101,41 @@ class VisibleVirtualFilesystemBrowsingTest {
 
 		assertFalse(json.contains("aclAliases"), json);
 		assertTrue(json.contains("\"parentVirtualFolderCode\": null"), json);
+	}
+
+	@Test
+	void aFolderListsAChildOnlyWhenItsParentCannotBeOpened() {
+		GDocumentReference ticket = new GDocumentReference();
+		ticket.setCode("ticket");
+		ticket.setHasChilds(true);
+		GDocumentReference attachment = new GDocumentReference();
+		attachment.setCode("attachment");
+		attachment.setParentDocumentCode("ticket");
+		when(documents.findByParentVirtualFolderCode("folder"))
+				.thenAnswer(call -> java.util.stream.Stream.of(attachment, ticket));
+		assertEquals(List.of(ticket), service.getVisibleChildDocuments("folder"));
+		ticket.setDeleted(true);
+		assertEquals(List.of(attachment, ticket), service.getVisibleChildDocuments("folder"));
+		// the user may read the attachment and not its ticket
+		aclBasedUser(List.of(3));
+		when(documents.findByParentVirtualFolderCodeAndAclAliasesIn("folder", List.of(3)))
+				.thenReturn(java.util.stream.Stream.of(attachment));
+		assertEquals(List.of(attachment), service.getVisibleChildDocuments("folder"));
+	}
+
+	@Test
+	void theChildsOfADocumentAreReadWithTheAclOfTheUser() {
+		GDocumentReference child = new GDocumentReference();
+		when(documents.findByParentDocumentCode("ticket")).thenReturn(java.util.stream.Stream.of(child, child));
+		when(documents.findByParentDocumentCodeAndAclAliasesIn("ticket", List.of(3)))
+				.thenReturn(java.util.stream.Stream.of(child));
+		assertEquals(2, service.getVisibleChildDocumentsOfDocument("ticket").size());
+		aclBasedUser(List.of(3));
+		assertEquals(1, service.getVisibleChildDocumentsOfDocument("ticket").size());
+
+		String json = new Query(service.visibleCriteria(VirtualFilesystemQuery.builder().knowledgeBaseCodes(List.of("kb1"))
+				.parentDocumentCode("ticket").build())).getQueryObject().toJson();
+		assertTrue(json.contains("\"parentDocumentCode\": \"ticket\""), json);
 	}
 
 	@Test

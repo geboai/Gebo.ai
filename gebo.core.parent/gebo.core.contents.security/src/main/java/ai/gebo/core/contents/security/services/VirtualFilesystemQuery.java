@@ -34,6 +34,8 @@ public class VirtualFilesystemQuery {
 	private String projectEndpointCode;
 	/** The folder the objects are directly in. */
 	private String parentVirtualFolderCode;
+	/** The document the documents are childs of (a ticket's attachments): folders have none. */
+	private String parentDocumentCode;
 	/** Only the objects at the root of their endpoint (in no folder). */
 	private boolean rootsOnly;
 	/** A part of the object's name, ignoring case. */

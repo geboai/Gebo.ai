@@ -161,6 +161,7 @@ public final class GlpiNavigationUtil {
 		// the node type's folder flag: a ticket, ingested as a document with childs, is
 		// still a node to open here
 		pathInfo.folder = component.type.isFolder();
+		pathInfo.hasChilds = component.type.isDocumentWithChilds();
 		pathInfo.metaType = metaTypeOf(component.type);
 		return pathInfo;
 	}

@@ -229,6 +229,23 @@ export class GeboAiKnowledgeBaseTreeComponent implements OnInit, OnChanges {
         }
       });
 
+    } else if (node.data.isVirtualFile === true && node.data.isLeaf !== true) {
+      // a document with childs: a ticket, a page, an e-mail with its attachments
+      this.startLoading(node);
+      this.childsSearchService.loadDocumentChilds(node.data).subscribe({
+        next: (childs) => {
+          if (childs) {
+            node.children = childs.map((entry, index) => this.toVFSChildNode(node, entry, index));
+          }
+        },
+        error: () => {
+          this.endLoading(node);
+        },
+        complete: () => {
+          this.endLoading(node);
+        }
+      });
+
     }
   }
 

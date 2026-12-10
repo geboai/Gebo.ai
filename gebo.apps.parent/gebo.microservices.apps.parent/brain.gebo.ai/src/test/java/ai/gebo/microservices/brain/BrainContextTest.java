@@ -217,6 +217,7 @@ class BrainContextTest {
 		GDocumentReference document = new GDocumentReference();
 		document.setCode("doc");
 		document.setFileSize(10l);
+		document.setParentDocumentCode("ticket");
 		GMessageEnvelope<GChangedContentEventPayload> sent = new GMessageEnvelope<>();
 		sent.setPayload(new GChangedContentEventPayload(null, "sub",
 				GChangedContentElement.of(document, ChangedEventType.MODIFIED, new Date(1000l))));
@@ -229,6 +230,7 @@ class BrainContextTest {
 		assertThat(received.getEventData().getChangeDate()).isEqualTo(new Date(1000l));
 		assertThat(received.getEventData().getContent()).isInstanceOf(GDocumentReference.class);
 		assertThat(((GDocumentReference) received.getEventData().getContent()).getFileSize()).isEqualTo(10l);
+		assertThat(received.getEventData().getParentDocumentCode()).isEqualTo("ticket");
 	}
 
 	/** The search-service clients brain's agents reach out to. */

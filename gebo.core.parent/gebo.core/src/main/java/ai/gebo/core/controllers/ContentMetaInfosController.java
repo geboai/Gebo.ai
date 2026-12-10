@@ -91,6 +91,10 @@ public class ContentMetaInfosController {
 		// URL to access the document
 		public String url = null;
 		public ReferenceType referenceType;
+		// Whether the document has child documents
+		public Boolean hasChilds = null;
+		// Code of the document this one is a child of, null when of none
+		public String parentDocumentCode = null;
 
 	}
 
@@ -123,6 +127,8 @@ public class ContentMetaInfosController {
 			meta.url = document.getUri();
 			meta.moduleId = document.getMessagingModuleId();
 			meta.referenceType = document.getReferenceType();
+			meta.hasChilds = document.getHasChilds();
+			meta.parentDocumentCode = document.getParentDocumentCode();
 		}
 		return meta;
 	}

@@ -19,5 +19,7 @@ export interface VDocumentInfo {
     creationDate?: Date;
     modificationDate?: Date;
     extension?: string;
+    hasChilds?: boolean;
+    parentDocumentCode?: string;
     contentType?: string;
 }

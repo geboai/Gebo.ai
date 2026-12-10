@@ -69,6 +69,8 @@ class DocumentsChangesCheckTest {
 	private IDocumentsCacheService cache;
 	private DocumentWorkflowReferenceSnapshotRepository snapshots;
 	private DocumentsChangesCheckBatchReceiver checker;
+	/** The document the checked one is a child of. */
+	private String parentDocumentCode;
 
 	@BeforeEach
 	void aChecker() throws Exception {
@@ -113,6 +115,7 @@ class DocumentsChangesCheckTest {
 		document.setCode("doc");
 		document.setModificationDate(modified != null ? new Date(modified) : null);
 		document.setFileSize(size);
+		document.setParentDocumentCode(parentDocumentCode);
 		GDocumentReferencePayload payload = new GDocumentReferencePayload();
 		payload.setDocumentReference(document);
 		payload.setJobId("job");
@@ -173,6 +176,16 @@ class DocumentsChangesCheckTest {
 		assertEquals("HASH-1", snapshot().getHash());
 		check("sub", GUARD, 10l);
 		assertSilent();
+	}
+
+	@Test
+	void aChangeTellsTheDocumentTheChangedOneIsAChildOf() throws Exception {
+		check("sub", GUARD, 10l);
+		assertNull(events.get(0).getEventData().getParentDocumentCode());
+		parentDocumentCode = "ticket-1";
+		when(cache.cacheDocument(any(), any())).thenReturn("HASH-2");
+		check("sub", GUARD + 1, 20l);
+		assertEquals("ticket-1", events.get(0).getEventData().getParentDocumentCode());
 	}
 
 	@Test

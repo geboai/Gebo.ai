@@ -40,6 +40,7 @@ import ai.gebo.core.contents.security.services.VirtualFilesystemQuery;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.llms.agent.standardtools.KnowledgeBaseBrowsingToolSource.BrowseProjectEndpointsParam;
+import ai.gebo.llms.agent.standardtools.KnowledgeBaseBrowsingToolSource.BrowseDocumentsParam;
 import ai.gebo.llms.agent.standardtools.KnowledgeBaseBrowsingToolSource.BrowseVirtualFilesystemParam;
 import ai.gebo.llms.agent.standardtools.KnowledgeBaseBrowsingToolSource.CountDocumentsParam;
 import ai.gebo.llms.agent.standardtools.KnowledgeBaseBrowsingToolSource.DocumentContent;
@@ -205,6 +206,23 @@ class KnowledgeBaseBrowsingToolSourceTest {
 		assertEquals(null, page.items().get(2).title(), "no title known");
 		// one lookup for the page
 		verify(reader).identities(List.of("doc-4", "doc-12", "doc-13"));
+	}
+
+	@Test
+	void theDocumentsAttachedToOneAreListedAndTellIt() {
+		GDocumentReference attachment = document(5L, "ticket/attachment-1", "q3.pdf");
+		attachment.setParentDocumentCode("ticket");
+		when(visibility.browseVisibleDocuments(any(VirtualFilesystemQuery.class), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of(attachment), PageRequest.of(0, 50), 1));
+		BrowseDocumentsParam param = new BrowseDocumentsParam();
+		param.setParentDocumentCode("ticket");
+
+		ListPage<VirtualFilesystemItem> page = tools().browseDocuments(param, chat("kb1"), null);
+
+		assertEquals("ticket", page.items().get(0).parentDocumentCode());
+		ArgumentCaptor<VirtualFilesystemQuery> query = ArgumentCaptor.forClass(VirtualFilesystemQuery.class);
+		verify(visibility).browseVisibleDocuments(query.capture(), any(Pageable.class));
+		assertEquals("ticket", query.getValue().getParentDocumentCode());
 	}
 
 	@Test

@@ -41,6 +41,12 @@ public class GChangedContentEventPayload extends GBaseMessagePayload {
 		private T content;
 		private List<GChangedContentElement> childs;
 		private Date changeDate;
+		/**
+		 * The code of the document the content is a child of (the ticket, the page, the
+		 * e-mail an attachment belongs to), null when it is a child of none. A document
+		 * with childs is notified for its own changes, each child for its own.
+		 */
+		private String parentDocumentCode;
 
 		@JsonIgnore
 		public boolean isDocumentReference() {
@@ -54,14 +60,15 @@ public class GChangedContentEventPayload extends GBaseMessagePayload {
 
 		public final static GChangedContentElement<GDocumentReference> of(GDocumentReference document,
 				ChangedEventType eventType, Date changeDate) {
-			return new GChangedContentElement<GDocumentReference>(eventType, document, List.of(), changeDate);
+			return new GChangedContentElement<GDocumentReference>(eventType, document, List.of(), changeDate,
+					document.getParentDocumentCode());
 		}
 
 		public final static GChangedContentElement<GVirtualFolder> ofHierarchyRoot(GVirtualFolder folder,
 				GDocumentReference rootDocument, ChangedEventType eventType, Date changeDate) {
 
 			GChangedContentElement<GVirtualFolder> virtualFolderEvent = new GChangedContentElement<GVirtualFolder>(
-					eventType, folder, new ArrayList<>(), changeDate);
+					eventType, folder, new ArrayList<>(), changeDate, null);
 			virtualFolderEvent.getChilds().add(of(rootDocument, eventType, changeDate));
 			return virtualFolderEvent;
 		}

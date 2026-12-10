@@ -110,7 +110,8 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 			+ "parentCode, customMetaData), filtered by knowledge base, project, project endpoint, parent folder, "
 			+ "roots only or a part of the name, a page at a time.";
 	static final String BROWSE_DOCUMENTS_DESCRIPTION = "Lists the documents of the knowledge bases of this chat (uniqueId, name, title, description, code, "
-			+ "parentCode, customMetaData), filtered by knowledge base, project, project endpoint, parent folder, "
+			+ "parentCode the folder, parentDocumentCode the ticket, page or e-mail they are attached to, customMetaData), "
+			+ "filtered by knowledge base, project, project endpoint, parent folder, parent document, "
 			+ "roots only or a part of the name, a page at a time. Use their uniqueId to read them whole.";
 	static final String DOCUMENT_CONTENTS_DESCRIPTION = "Returns the whole text of documents of the knowledge bases of this chat by their uniqueId "
 			+ "(from the document lists, or the documentUniqueId of the fragments a search returned), "
@@ -210,6 +211,15 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 	}
 
 	@Data
+	@lombok.EqualsAndHashCode(callSuper = true)
+	@lombok.ToString(callSuper = true)
+	@JsonClassDescription("Which documents to list")
+	public static class BrowseDocumentsParam extends BrowseVirtualFilesystemParam {
+		@JsonPropertyDescription("Optional code of the document they are childs of: the attachments, notes and comments of a ticket, a page or an e-mail")
+		private String parentDocumentCode;
+	}
+
+	@Data
 	@JsonClassDescription("Which documents to find")
 	public static class FindDocumentsParam {
 		@JsonPropertyDescription("The text to compare the titles, file names or authors with: the title, the file name, the author's name, or words meaning them")
@@ -244,7 +254,7 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 	}
 
 	public record VirtualFilesystemItem(Long uniqueId, String name, String title, String description, String code,
-			String parentCode, Map<String, Object> customMetaData) {
+			String parentCode, String parentDocumentCode, Map<String, Object> customMetaData) {
 	}
 
 	public record DocumentsCount(long total, Map<String, Long> byKnowledgeBase, String message) {
@@ -370,10 +380,10 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 						ToolCallbackDeclarationUtil.chatKnowledgeBases(context), ToolsTokenBudget.from(context)),
 				BROWSE_FOLDERS_TOOL, BROWSE_FOLDERS_DESCRIPTION, BrowseVirtualFilesystemParam.class, ListPage.class));
 		callbacks.add(ToolCallbackDeclarationUtil.declare(
-				(BiFunction<BrowseVirtualFilesystemParam, ToolContext, ListPage>) (param, context) -> browseDocuments(param,
+				(BiFunction<BrowseDocumentsParam, ToolContext, ListPage>) (param, context) -> browseDocuments(param,
 						ToolCallbackDeclarationUtil.chatKnowledgeBases(context), ToolsTokenBudget.from(context),
 						ToolsFoundDocuments.from(context)),
-				BROWSE_DOCUMENTS_TOOL, BROWSE_DOCUMENTS_DESCRIPTION, BrowseVirtualFilesystemParam.class, ListPage.class));
+				BROWSE_DOCUMENTS_TOOL, BROWSE_DOCUMENTS_DESCRIPTION, BrowseDocumentsParam.class, ListPage.class));
 		callbacks.add(ToolCallbackDeclarationUtil.declare(
 				(BiFunction<DocumentContentsParam, ToolContext, List>) (param, context) -> documentContents(param,
 						ToolCallbackDeclarationUtil.chatKnowledgeBases(context), ToolsTokenBudget.from(context),
@@ -610,6 +620,8 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 					.projectCode(param != null ? param.getProjectCode() : null)
 					.projectEndpointCode(param != null ? param.getProjectEndpointCode() : null)
 					.parentVirtualFolderCode(param != null ? param.getParentFolderCode() : null)
+					.parentDocumentCode(
+							param instanceof BrowseDocumentsParam documents ? documents.getParentDocumentCode() : null)
 					.rootsOnly(param != null && Boolean.TRUE.equals(param.getRootsOnly()))
 					.nameContains(param != null ? param.getNameContains() : null).build();
 			final int page = pageOf(param);
@@ -872,7 +884,8 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 		final String title = sourceTitle != null && !sourceTitle.toString().isBlank() ? sourceTitle.toString()
 				: (identity != null ? identity.title() : null);
 		return new VirtualFilesystemItem(object.getUniqueId(), object.getName(), title, object.getDescription(),
-				object.getCode(), object.getParentVirtualFolderCode(), meta);
+				object.getCode(), object.getParentVirtualFolderCode(),
+				object instanceof GDocumentReference document ? document.getParentDocumentCode() : null, meta);
 	}
 
 	/**

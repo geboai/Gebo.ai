@@ -140,6 +140,7 @@ public final class OpenProjectNavigationUtil {
 		// work packages, documents and meetings are documents with childs, still nodes
 		// to open here
 		info.folder = node.getType() != null && node.getType().isFolder();
+		info.hasChilds = node.isResourceWithChilds();
 		info.metaType = metaTypeOf(node.getType());
 		return info;
 	}

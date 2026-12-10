@@ -139,6 +139,7 @@ public final class RedmineNavigationUtil {
 		info.name = node.getName();
 		// issues and wiki pages are documents with childs, still nodes to open here
 		info.folder = node.getType() != null && node.getType().isFolder();
+		info.hasChilds = node.isResourceWithChilds();
 		info.metaType = metaTypeOf(node.getType());
 		return info;
 	}

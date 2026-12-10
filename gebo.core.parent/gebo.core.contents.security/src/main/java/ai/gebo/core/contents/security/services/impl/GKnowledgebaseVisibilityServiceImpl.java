@@ -31,6 +31,7 @@ import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.core.contents.security.services.IGKnowledgebaseVisibilityService;
 import ai.gebo.core.contents.security.services.VirtualFilesystemQuery;
+import ai.gebo.knlowledgebase.model.contents.DocumentsHierarchy;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
@@ -212,16 +213,32 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 			IAclGrantedAccessor aclInfos = securityService.getCurrentAclGrantedAccessor(AclGrantType.READ);
 			try (Stream<GDocumentReference> documents = documentsRepository
 					.findByParentVirtualFolderCodeAndAclAliasesIn(parentVirtualFolderCode, aclInfos.getAllOwnedAclAliases())) {
-				return documents.toList();
+				return DocumentsHierarchy.topLevel(documents.toList());
 			}
 		} else {
 			try (Stream<GDocumentReference> documents = documentsRepository
 					.findByParentVirtualFolderCode(parentVirtualFolderCode)) {
-				return documents.toList();
+				return DocumentsHierarchy.topLevel(documents.toList());
 			}
 		}
 	}
 
+	@Override
+	public List<GDocumentReference> getVisibleChildDocumentsOfDocument(String parentDocumentCode) {
+		final boolean useAcl = securityService.isContentAclEnforced();
+		final List<GDocumentReference> childs;
+		try (Stream<GDocumentReference> documents = useAcl
+				? documentsRepository.findByParentDocumentCodeAndAclAliasesIn(parentDocumentCode,
+						securityService.getCurrentAclGrantedAccessor(AclGrantType.READ).getAllOwnedAclAliases())
+				: documentsRepository.findByParentDocumentCode(parentDocumentCode)) {
+			childs = documents.toList();
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("getVisibleChildDocumentsOfDocument(" + parentDocumentCode + ") ACL enforced:" + useAcl + " -> "
+					+ childs.size());
+		}
+		return childs;
+	}
 
 	@Override
 	public Page<GVirtualFolder> browseVisibleVirtualFolders(VirtualFilesystemQuery query, Pageable pageable) {
@@ -280,6 +297,9 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 			criteria.and("parentVirtualFolderCode").is(query.getParentVirtualFolderCode());
 		} else if (query.isRootsOnly()) {
 			criteria.and("parentVirtualFolderCode").is(null);
+		}
+		if (notBlank(query.getParentDocumentCode())) {
+			criteria.and("parentDocumentCode").is(query.getParentDocumentCode());
 		}
 		if (notBlank(query.getNameContains())) {
 			criteria.and("name").regex(Pattern.quote(query.getNameContains().trim()), "i");

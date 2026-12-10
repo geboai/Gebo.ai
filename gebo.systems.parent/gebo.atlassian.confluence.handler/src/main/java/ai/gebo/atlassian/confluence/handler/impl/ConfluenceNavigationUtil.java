@@ -137,6 +137,7 @@ public class ConfluenceNavigationUtil {
 		info.absolutePath = SUBPAGES_PREFIX + p.getId();
 		info.name = p.getTitle() + " (subpages)";
 		info.folder = true;
+		info.hasChilds = true;
 		return info;
 	}
 
@@ -151,6 +152,7 @@ public class ConfluenceNavigationUtil {
 		info.absolutePath = SUBPAGES_PREFIX + p.getId();
 		info.name = p.getTitle() + " (subpages)";
 		info.folder = true;
+		info.hasChilds = true;
 		return info;
 	}
 
@@ -353,6 +355,7 @@ public class ConfluenceNavigationUtil {
 		// a page with its subpages is a document with childs, still a node to open in
 		// the navigation
 		path.folder = nativeValue.isFolder() || nativeValue.isConfluenceSuperPage();
+		path.hasChilds = nativeValue.isResourceWithChilds();
 		return path;
 	}
 
