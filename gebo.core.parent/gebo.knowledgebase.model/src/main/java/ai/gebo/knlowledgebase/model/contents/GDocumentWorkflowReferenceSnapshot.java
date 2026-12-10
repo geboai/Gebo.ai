@@ -14,7 +14,9 @@ import java.util.Date;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.base.GObjectRef;
 import lombok.Data;
 
 /**
@@ -43,6 +45,11 @@ public class GDocumentWorkflowReferenceSnapshot {
 	private Long fileSize = null;
 	// The date the document was last modified
 	private Date modifiedDate = null;
+	// The data source, project and knowledge base of the document: the snapshot is
+	// deleted with them
+	private GObjectRef<GProjectEndpoint> projectEndpointReference = null;
+	private String parentProjectCode = null;
+	private String rootKnowledgebaseCode = null;
 	// Flag indicating whether the document is deleted
 	private Boolean deleted = null;
 

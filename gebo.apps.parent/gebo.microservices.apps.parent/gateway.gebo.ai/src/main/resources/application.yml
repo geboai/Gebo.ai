@@ -207,6 +207,8 @@ gebo:
             - session-shrinker
             - sessionLifeCycleService
           brain-module: []
+          content-changes-notification-module:
+            - content-changes-notification-component
         # heimdall_gebo_ai is a microservice (AuthN/AuthZ + secrets) but hosts NO
         # messaging module, so it has no entry in this messaging topology map - and
         # therefore gets no route from the topology locator. It is routed by hand,
@@ -221,6 +223,7 @@ gebo:
           tokenizer-module:
             - tokenizer-component
             - dispose-chunking-session-for-jobs
+            - documents-changes-check-component
         # rag-threashold-autotune-module.rag-threashold-autotune-component is not
         # implemented by vectorizator - see GeboStandardMicroservices for why it must
         # stay out of this map (only brain has that local component, and it's a

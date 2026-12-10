@@ -10,6 +10,7 @@
 package ai.gebo.knowledgebase.repositories;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 
 import ai.gebo.architecture.persistence.IGBaseMongoDBRepository;
 import ai.gebo.knlowledgebase.model.contents.GDocumentWorkflowReferenceSnapshot;
@@ -23,5 +24,17 @@ import ai.gebo.knlowledgebase.model.contents.GDocumentWorkflowReferenceSnapshot.
  */
 public interface DocumentWorkflowReferenceSnapshotRepository
 		extends MongoRepository<GDocumentWorkflowReferenceSnapshot, DocumentWorkflowStepReference> {
+	/** Deletes the snapshots a workflow left for a correlation id. */
+	public long deleteByIdWorkflowTypeAndIdWorkflowIdAndIdCorrelationId(String workflowType, String workflowId,
+			String correlationId);
 
+	/** Deletes the snapshots of the documents of a data source. */
+	@Query(value = "{ 'projectEndpointReference.className' : ?0, 'projectEndpointReference.code' : ?1 }", delete = true)
+	public long deleteByDataSource(String className, String code);
+
+	/** Deletes the snapshots of the documents of a project. */
+	public long deleteByParentProjectCode(String code);
+
+	/** Deletes the snapshots of the documents of a knowledge base. */
+	public long deleteByRootKnowledgebaseCode(String code);
 }

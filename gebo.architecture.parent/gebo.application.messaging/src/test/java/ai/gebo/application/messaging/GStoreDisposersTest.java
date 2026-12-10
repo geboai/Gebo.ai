@@ -29,7 +29,7 @@ import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 /**
  * Pins how a deletion reaches the stores: one envelope addressed to each store
  * eraser this node can reach (the vectorizator's, the knowledge graph's, the
- * full-text index's), none to an eraser that is not deployed.
+ * full-text index's, the documents snapshots'), none to an eraser that is not deployed.
  */
 class GStoreDisposersTest {
 
@@ -41,14 +41,16 @@ class GStoreDisposersTest {
 
 		int sent = GStoreDisposers.send(broker, () -> new GMessageEnvelope());
 
-		assertEquals(3, sent);
+		assertEquals(4, sent);
 		ArgumentCaptor<GMessageEnvelope> sentEnvelopes = ArgumentCaptor.forClass(GMessageEnvelope.class);
-		verify(broker, times(3)).accept(sentEnvelopes.capture());
+		verify(broker, times(4)).accept(sentEnvelopes.capture());
 		assertEquals(List.of(
 				GStandardModulesConstraints.VECTORIZATOR_MODULE + "." + GStandardModulesConstraints.VECTORIZATION_DISPOSE_COMPONENT,
 				GStandardModulesConstraints.KNOWLEDGE_GRAPH_MODULE + "."
 						+ GStandardModulesConstraints.KNOWLEDGE_GRAPH_DISPOSE_COMPONENT,
-				GStandardModulesConstraints.FULLTEXT_MODULE + "." + GStandardModulesConstraints.FULLTEXT_DISPOSE_COMPONENT),
+				GStandardModulesConstraints.FULLTEXT_MODULE + "." + GStandardModulesConstraints.FULLTEXT_DISPOSE_COMPONENT,
+				GStandardModulesConstraints.TOKENIZER_MODULE + "."
+						+ GStandardModulesConstraints.DOCUMENTS_CHANGES_CHECK_COMPONENT),
 				sentEnvelopes.getAllValues().stream().map(x -> x.getTargetModule() + "." + x.getTargetComponent())
 						.toList());
 	}

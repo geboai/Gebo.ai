@@ -4,6 +4,10 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+
 import ai.gebo.application.messaging.model.GBaseMessagePayload;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
@@ -30,14 +34,20 @@ public class GChangedContentEventPayload extends GBaseMessagePayload {
 	@NoArgsConstructor
 	public static class GChangedContentElement<T extends GAbstractVirtualFilesystemObject> {
 		private ChangedEventType eventType;
+		/** Written with its kind: the receiver may be in another process. */
+		@JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "contentKind")
+		@JsonSubTypes({ @JsonSubTypes.Type(value = GDocumentReference.class, name = "document"),
+				@JsonSubTypes.Type(value = GVirtualFolder.class, name = "folder") })
 		private T content;
 		private List<GChangedContentElement> childs;
 		private Date changeDate;
 
+		@JsonIgnore
 		public boolean isDocumentReference() {
 			return content instanceof GDocumentReference;
 		}
 
+		@JsonIgnore
 		public boolean isVirtualFolder() {
 			return content instanceof GVirtualFolder;
 		}

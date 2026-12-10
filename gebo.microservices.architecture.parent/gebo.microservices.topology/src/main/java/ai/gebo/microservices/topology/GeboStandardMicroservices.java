@@ -76,6 +76,10 @@ public final class GeboStandardMicroservices {
 					// to avoid colliding with the RabbitMQ bridge's remote proxy for it.
 					.module("brain-module", "async-publishing-job-component", "job-status-notifier",
 							"USAGE-CONCENTRATOR")
+					// the subscriptions to the changes of a data source: target of the job
+					// launchers' acknowledgements and of the events of chunker's
+					// documents-changes-check-component
+					.module("content-changes-notification-module", "content-changes-notification-component")
 					.build(),
 
 			// AuthN/AuthZ, OAuth2 integration. Owns no messaging module (REST-only edge).

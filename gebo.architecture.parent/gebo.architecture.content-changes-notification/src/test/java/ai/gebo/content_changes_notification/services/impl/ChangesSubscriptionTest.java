@@ -31,14 +31,18 @@ import org.mockito.ArgumentCaptor;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
+import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 import ai.gebo.architecture.handler_resolver.service.IGDataSourceToMessagingComponentResolverService;
 import ai.gebo.architecture.handler_resolver.service.IGDataSourceToMessagingComponentResolverService.MessagingComponent;
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
 import ai.gebo.core.messages.GChangedContentEventPayload;
 import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
 import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
+import ai.gebo.core.messages.GChangesSubscriptionRemovedPayload;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload.TriggeredEvent;
+import ai.gebo.core.messages.GDataSourceToPollNotFoundPayload;
+import ai.gebo.core.messages.PublishProjectEndpointAckMessagePayload;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.model.base.GObjectRef;
@@ -134,5 +138,42 @@ class ChangesSubscriptionTest {
 		assertThatThrownBy(() -> service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub",
 				received::add, 0l)).isInstanceOf(RuntimeException.class).hasMessageContaining("Already registered");
 		verify(broker, times(2)).accept(any());
+	}
+
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private GChangesSubscriptionRemovedPayload removalSent() {
+		ArgumentCaptor<GMessageEnvelope> sent = ArgumentCaptor.forClass(GMessageEnvelope.class);
+		verify(broker).accept(sent.capture());
+		assertThat(sent.getValue().getTargetModule()).isEqualTo(GStandardModulesConstraints.TOKENIZER_MODULE);
+		assertThat(sent.getValue().getTargetComponent())
+				.isEqualTo(GStandardModulesConstraints.DOCUMENTS_CHANGES_CHECK_COMPONENT);
+		return (GChangesSubscriptionRemovedPayload) sent.getValue().getPayload();
+	}
+
+	@Test
+	void aRemovedSubscriptionHasItsSnapshotsDeleted() throws Exception {
+		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub", received::add, 0l);
+		PublishProjectEndpointAckMessagePayload ack = new PublishProjectEndpointAckMessagePayload();
+		ack.setCorrelationId("sub");
+		ack.setJobId("job-7");
+		GMessageEnvelope<PublishProjectEndpointAckMessagePayload> envelope = new GMessageEnvelope<>();
+		envelope.setPayload(ack);
+		service.accept(envelope);
+		clearInvocations(broker);
+
+		service.unsunscribeDataSourceDocumentsModificationsPolling("sub");
+		assertThat(removalSent()).isEqualTo(new GChangesSubscriptionRemovedPayload("sub", "job-7"));
+	}
+
+	@Test
+	void aDataSourceThatDoesNotExistEndsItsSubscription() throws Exception {
+		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub", received::add, 0l);
+		clearInvocations(broker);
+		GMessageEnvelope<GDataSourceToPollNotFoundPayload> envelope = new GMessageEnvelope<>();
+		envelope.setPayload(new GDataSourceToPollNotFoundPayload(dataSource, "sub"));
+		service.accept(envelope);
+		assertThat(removalSent().getCorrelationId()).isEqualTo("sub");
+		// the id is free again
+		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub", received::add, 0l);
 	}
 }

@@ -22,6 +22,7 @@ import ai.gebo.application.messaging.workflow.GStandardWorkflow;
 import ai.gebo.application.messaging.workflow.GWorkflowType;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload;
+import ai.gebo.core.messages.GDataSourceToPollNotFoundPayload;
 import ai.gebo.core.messages.PublishProjectEndpointAckMessagePayload;
 import ai.gebo.jobs.services.GeboJobServiceException;
 import ai.gebo.jobs.services.IGGeboIngestionJobQueueService;
@@ -56,7 +57,7 @@ class ChangesPollJobLaunchTest {
 		launcher = new MonolithicJobLaunchManager(jobs, persistence, broker, mock(JobStatusRepository.class));
 		endpoint = new GProjectEndpoint();
 		endpoint.setCode("ds1");
-		when(persistence.findByReference(any(GObjectRef.class), eq(GProjectEndpoint.class))).thenReturn(endpoint);
+		when(persistence.findById(GProjectEndpoint.class, "ds1")).thenReturn(endpoint);
 	}
 
 	private GMessageEnvelope<GDataSourceChangesPollingRequestPayload> poll(String correlationId) {
@@ -106,6 +107,21 @@ class ChangesPollJobLaunchTest {
 
 		verify(jobs, never()).createNewAsyncJob(any(), any(), any(), any(), any(), any());
 		verify(broker, never()).accept(any());
+	}
+
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	@Test
+	void aDataSourceNotFoundIsToldToTheSender() throws Exception {
+		when(persistence.findById(GProjectEndpoint.class, "ds1")).thenReturn(null);
+
+		launcher.accept(poll("sub-1"));
+
+		ArgumentCaptor<GMessageEnvelope> sent = ArgumentCaptor.forClass(GMessageEnvelope.class);
+		verify(broker).accept(sent.capture());
+		assertThat(sent.getValue().getTargetModule()).isEqualTo(SENDER_MODULE);
+		GDataSourceToPollNotFoundPayload notFound = (GDataSourceToPollNotFoundPayload) sent.getValue().getPayload();
+		assertThat(notFound.getCorrelationId()).isEqualTo("sub-1");
+		assertThat(launcher.getEmittedPayloadTypes()).contains(GDataSourceToPollNotFoundPayload.class.getName());
 	}
 
 	@Test

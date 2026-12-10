@@ -20,12 +20,15 @@ import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.util.AopTestUtils;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import ai.gebo.content_changes_notification.services.IGChangesNotificationWorkflowService;
 import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
@@ -33,6 +36,7 @@ import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
 import ai.gebo.filesystem.content.handler.GFilesystemContentManagementSystem;
 import ai.gebo.filesystem.content.handler.GFilesystemProjectEndpoint;
 import ai.gebo.filesystem.content.handler.IGFilesystemContentManagementSystemHandler;
+import ai.gebo.filesystem.content.handler.controllers.FileSystemsController;
 import ai.gebo.knlowledgebase.model.contents.GDocumentWorkflowReferenceSnapshot;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
@@ -47,6 +51,8 @@ import ai.gebo.model.virtualfs.VFilesystemReference;
 public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTestLLmsIntegrationTests {
 	@Autowired
 	IGFilesystemContentManagementSystemHandler filesystemHandler;
+	@Autowired
+	FileSystemsController fileSystemsController;
 	@Autowired
 	IGChangesNotificationWorkflowService changes;
 	@Autowired
@@ -111,7 +117,39 @@ public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTes
 		for (GJobStatus job : jobsOf(subscription)) {
 			assertFalse(workflowStatsService.getJobSummary(job.getCode()).getWorkflowStatus().isHasErrors());
 		}
+		await("its snapshots are deleted", () -> snapshotOf(subscription, "old.txt") == null
+				&& snapshotOf(subscription, "recent.txt") == null);
 		cleanPersistent(endpoint);
+	}
+
+	@Test
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	public void theSnapshotsGoWithTheirDataSource() throws Exception {
+		GFilesystemProjectEndpoint endpoint = createAndPersist("polled then deleted", GFilesystemProjectEndpoint.class);
+		final GFilesystemContentManagementSystem system = filesystemHandler.getSystem(endpoint);
+		final Path folder = Files
+				.createDirectories(Path.of(localFolderDiscoveryService.getLocalPersistentFolder(system, endpoint)));
+		write(folder.resolve("polled.txt"), "a file", System.currentTimeMillis());
+		endpoint.setPath(List.of(VFilesystemReference.from(folder)));
+		endpoint = persistentObjectManager.update(endpoint);
+		final GObjectRef<GProjectEndpoint> dataSource = (GObjectRef) GObjectRef.of(endpoint);
+		// one polled once, as left by a subscription of a previous run, one still polling
+		final String once = "once-" + UUID.randomUUID();
+		final String polling = "polling-" + UUID.randomUUID();
+		changes.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, once, received::add, 0l);
+		await("a snapshot of the first", () -> snapshotOf(once, "polled.txt") != null);
+		changes.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, polling, received::add, 3000l);
+		await("a snapshot of the second", () -> snapshotOf(polling, "polled.txt") != null);
+
+		fileSystemsController.deleteFilesystemEndpoint(endpoint);
+
+		await("the snapshots of the data source are deleted", () -> snapshotOf(once, "polled.txt") == null
+				&& snapshotOf(polling, "polled.txt") == null);
+		final Object service = AopTestUtils.getUltimateTargetObject(changes);
+		final Map<String, ?> subscriptions = (Map<String, ?>) ReflectionTestUtils.getField(service, "subscriptions");
+		await("the subscription polling a data source deleted ends", () -> !subscriptions.containsKey(polling));
+		assertNull(snapshotOf(polling, "polled.txt"));
+		changes.unsunscribeDataSourceDocumentsModificationsPolling(once);
 	}
 
 	private void assertChange(int index, ChangedEventType type, String name) {

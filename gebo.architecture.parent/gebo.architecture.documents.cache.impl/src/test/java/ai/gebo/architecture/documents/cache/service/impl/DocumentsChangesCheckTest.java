@@ -39,12 +39,21 @@ import ai.gebo.architecture.documents.cache.service.IDocumentsCacheService;
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
 import ai.gebo.core.messages.GChangedContentEventPayload;
 import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
+import ai.gebo.core.messages.GChangesSubscriptionRemovedPayload;
 import ai.gebo.core.messages.GContentsProcessingStatusUpdatePayload;
+import ai.gebo.core.messages.GDeletedKnowledgeBasePayload;
+import ai.gebo.core.messages.GDeletedProjectEndpointPayload;
+import ai.gebo.core.messages.GDeletedProjectPayload;
 import ai.gebo.core.messages.GDocumentReferencePayload;
+import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GDocumentWorkflowReferenceSnapshot;
 import ai.gebo.knlowledgebase.model.contents.GDocumentWorkflowReferenceSnapshot.DocumentWorkflowStepReference;
+import ai.gebo.knlowledgebase.model.projects.GCentralizedProjectEndpoint;
+import ai.gebo.knlowledgebase.model.projects.GProject;
+import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
+import ai.gebo.model.base.GObjectRef;
 
 /**
  * Pins what a changes check notifies of a document, and what it keeps in the
@@ -58,13 +67,14 @@ class DocumentsChangesCheckTest {
 	private final List<GChangedContentEventPayload> events = new ArrayList<>();
 	private final List<GContentsProcessingStatusUpdatePayload> statuses = new ArrayList<>();
 	private IDocumentsCacheService cache;
+	private DocumentWorkflowReferenceSnapshotRepository snapshots;
 	private DocumentsChangesCheckBatchReceiver checker;
 
 	@BeforeEach
 	void aChecker() throws Exception {
 		cache = mock(IDocumentsCacheService.class);
 		when(cache.cacheDocument(any(), any())).thenReturn("HASH-1");
-		DocumentWorkflowReferenceSnapshotRepository snapshots = mock(DocumentWorkflowReferenceSnapshotRepository.class);
+		snapshots = mock(DocumentWorkflowReferenceSnapshotRepository.class);
 		when(snapshots.findById(any())).thenAnswer(call -> Optional.ofNullable(stored.get(call.getArgument(0))));
 		when(snapshots.save(any())).thenAnswer(call -> {
 			GDocumentWorkflowReferenceSnapshot snapshot = call.getArgument(0);
@@ -218,5 +228,48 @@ class DocumentsChangesCheckTest {
 		check("sub", GUARD, 10l);
 		assertNotified(ChangedEventType.NEW_ELEMENT);
 		assertEquals(2, stored.size());
+	}
+
+	private void tell(ai.gebo.application.messaging.model.GBaseMessagePayload payload) {
+		GMessageEnvelope<ai.gebo.application.messaging.model.GBaseMessagePayload> envelope = new GMessageEnvelope<>();
+		envelope.setPayload(payload);
+		checker.acceptSingleMessage(envelope);
+	}
+
+	@Test
+	void aRemovedSubscriptionLosesItsSnapshotsAndItsRunningJobLeavesNone() {
+		tell(new GChangesSubscriptionRemovedPayload("sub", "job"));
+		verify(snapshots).deleteByIdWorkflowTypeAndIdWorkflowIdAndIdCorrelationId(GWorkflowType.STANDARD.name(),
+				GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name(), "sub");
+		// still discovered by its last job: counted, so the job ends, and not kept
+		check("sub", GUARD, 10l);
+		assertSilent();
+		assertTrue(stored.isEmpty());
+	}
+
+	@Test
+	void theSnapshotsGoWithTheirDataSourceProjectOrKnowledgeBase() {
+		GObjectRef<GProjectEndpoint> reference = new GObjectRef<>();
+		reference.setClassName("DataSource");
+		reference.setCode("ds");
+		GCentralizedProjectEndpoint dataSource = new GCentralizedProjectEndpoint();
+		dataSource.setRemoteProjectReference(reference);
+		tell(new GDeletedProjectEndpointPayload(dataSource));
+		verify(snapshots).deleteByDataSource("DataSource", "ds");
+
+		GProject project = new GProject();
+		project.setCode("project");
+		GDeletedProjectPayload deletedProject = new GDeletedProjectPayload();
+		deletedProject.setProject(project);
+		tell(deletedProject);
+		verify(snapshots).deleteByParentProjectCode("project");
+
+		GKnowledgeBase knowledgeBase = new GKnowledgeBase();
+		knowledgeBase.setCode("kb");
+		GDeletedKnowledgeBasePayload deletedKnowledgeBase = new GDeletedKnowledgeBasePayload();
+		deletedKnowledgeBase.setKnowledgeBase(knowledgeBase);
+		tell(deletedKnowledgeBase);
+		verify(snapshots).deleteByRootKnowledgebaseCode("kb");
+		assertTrue(statuses.isEmpty(), "a deletion is no document of a job");
 	}
 }

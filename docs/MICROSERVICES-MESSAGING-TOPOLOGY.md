@@ -39,7 +39,7 @@ unrelated to the RabbitMQ message broker these tables document.
 
 | Microservice | messagingModuleId(s) | Notes |
 |---|---|---|
-| `brain_gebo_ai` | `core-module`, `brain-module` | Also an undeclared `async-publishing-job-module` emitter registration (§ Discrepancies #5) |
+| `brain_gebo_ai` | `core-module`, `brain-module`, `content-changes-notification-module` | Also an undeclared `async-publishing-job-module` emitter registration (§ Discrepancies #5) |
 | `heimdall_gebo_ai` | _none_ | AuthN/AuthZ edge, REST-only |
 | `chunker_gebo_ai` | `tokenizer-module` | |
 | `vectorizator_gebo_ai` | `vectorizator-module` | |
@@ -107,6 +107,7 @@ configured endpoint, not as a static default — see `GeboStandardMicroservices`
 | `core-module` | `mongo-dispose-documents-component` | `GDisposeMongoContentsMessageReceiverFactoryImpl` (`gebo.core`) | unconditional |
 | `core-module` | `session-shrinker` | `SessionShrinkMessagesReceiver` (`gebo.architecture.chat.abstraction.layer`) | unconditional |
 | `core-module` | `sessionLifeCycleService` | `GChatSessionLifeCycleServiceImpl` (`gebo.architecture.chat.abstraction.layer`) | unconditional |
+| `content-changes-notification-module` | `content-changes-notification-component` | `GChangesNotificationWorkflowServiceImpl` (`gebo.architecture.content-changes-notification`) — the subscriptions to the changes of a data source, held in memory: a single brain instance | unconditional |
 | `core-module` | `user-messages-concentrator-component` | **declared in `DEFAULTS`, no implementing class on brain** — Discrepancies #4 | — |
 | `brain-module` | `async-publishing-job-component` | `BrainJobLaunchManager` (`brain.gebo.ai`) — brain gets `AbstractJobLaunchManager` transitively via `gebo.core` → `gebo.architecture.contentsystems.abstraction.layer`, despite not being a content handler | `@ConditionalOnMicroservices` |
 | `brain-module` | `job-status-notifier` | `BrainJobStatusEmitter` (`brain.gebo.ai`) | `@ConditionalOnMicroservices` |
@@ -153,6 +154,7 @@ configured endpoint, not as a static default — see `GeboStandardMicroservices`
 |---|---|---|
 | `tokenizer-module` | `tokenizer-component` | `DocumentChunkingMessagesReceiverFactoryComponent` |
 | `tokenizer-module` | `dispose-chunking-session-for-jobs` | `ChunkingSessionDisposerReceiverFactory` |
+| `tokenizer-module` | `documents-changes-check-component` | `DocumentsChangesCheckReceiverFactoryComponent` — checks the documents of the `CHECK_DOCUMENTS_CHANGES` jobs, owns their snapshots and deletes them (a `GStoreDisposers` target) |
 
 ## `heimdall_gebo_ai`
 

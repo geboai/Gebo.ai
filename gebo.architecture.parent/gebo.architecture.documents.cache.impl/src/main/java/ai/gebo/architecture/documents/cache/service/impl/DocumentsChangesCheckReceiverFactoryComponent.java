@@ -18,18 +18,25 @@ import ai.gebo.application.messaging.IGBatchMessagesReceiver;
 import ai.gebo.application.messaging.IGMessageEmitter;
 import ai.gebo.application.messaging.IGTimedOutMessageReceiver;
 import ai.gebo.application.messaging.SystemComponentType;
+import ai.gebo.application.messaging.model.GInternalDeletionMessagePayload;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 import ai.gebo.architecture.documents.cache.config.GeboDocumentsCacheConfig;
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
 import ai.gebo.core.messages.GChangedContentEventPayload;
+import ai.gebo.core.messages.GChangesSubscriptionRemovedPayload;
 import ai.gebo.core.messages.GContentsProcessingStatusUpdatePayload;
+import ai.gebo.core.messages.GDeletedKnowledgeBasePayload;
+import ai.gebo.core.messages.GDeletedProjectEndpointPayload;
+import ai.gebo.core.messages.GDeletedProjectPayload;
 import ai.gebo.core.messages.GDocumentReferencePayload;
 
 /**
  * Receives the documents a CHECK_DOCUMENTS_CHANGES job discovers and hands them, in
  * batches, to the {@link DocumentsChangesCheckBatchReceiver}. It is a component of
  * the tokenizer module, where the documents cache is: a changed document read here
- * is in the cache for who handles its change.
+ * is in the cache for who handles its change. The snapshots are its own, so it is
+ * also told, in the same queue, what they are to be deleted for: a subscription
+ * removed, a data source, a project or a knowledge base deleted.
  */
 @Component
 public class DocumentsChangesCheckReceiverFactoryComponent extends GAbstractTimedOutMessageReceiverFactory
@@ -71,7 +78,9 @@ public class DocumentsChangesCheckReceiverFactoryComponent extends GAbstractTime
 
 	@Override
 	public List<String> getAcceptedPayloadTypes() {
-		return List.of(GDocumentReferencePayload.class.getName());
+		return List.of(GDocumentReferencePayload.class.getName(), GChangesSubscriptionRemovedPayload.class.getName(),
+				GDeletedProjectEndpointPayload.class.getName(), GInternalDeletionMessagePayload.class.getName(),
+				GDeletedProjectPayload.class.getName(), GDeletedKnowledgeBasePayload.class.getName());
 	}
 
 	@Override

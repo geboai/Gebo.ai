@@ -13,6 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Date;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -30,26 +31,38 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.MongoDBContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import tools.jackson.databind.ObjectMapper;
 
+import ai.gebo.acl.IAclAliasesDao;
+import ai.gebo.application.messaging.model.GMessageEnvelope;
+import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 import ai.gebo.architecture.a2aclients.service.impl.A2ARemoteAgentOauth2ConfigurationUsage;
 import ai.gebo.architecture.environment.EnvironmentHolder;
-import ai.gebo.architecture.mcpclients.service.impl.McpClientOauth2ConfigurationUsage;
 import ai.gebo.architecture.fulltext.service.IGFullTextSearchService;
 import ai.gebo.architecture.graphrag.services.IKnowledgeGraphSearchService;
+import ai.gebo.architecture.handler_resolver.service.IGDataSourceToMessagingComponentResolverService;
+import ai.gebo.architecture.hazelcast.IGModelsReplicationClusterTopologyProvider;
+import ai.gebo.architecture.mcpclients.service.impl.McpClientOauth2ConfigurationUsage;
+import ai.gebo.architecture.messages.rabbitmq.codec.GMessageEnvelopeCodec;
 import ai.gebo.architecture.rag.support.layer.services.IGFullTextSearchDocumentsCachedDao;
+import ai.gebo.content_changes_notification.services.IGChangesNotificationWorkflowService;
+import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
+import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
+import ai.gebo.core.messages.GChangedContentEventPayload;
+import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.microservices.acl.client.RestAclAliasesDao;
 import ai.gebo.microservices.brain.cluster.Oauth2ConfigurationUsesClusterController;
-import ai.gebo.microservices.security.client.RestSecurityDirectory;
-import ai.gebo.microservices.secrets.client.GeboSecretsAccessServiceRestClient;
-import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
+import ai.gebo.microservices.handler_resolver.TopologyDataSourceToMessagingComponentResolverService;
 import ai.gebo.microservices.models.replication.DiscoveryClientClusterTopologyProvider;
-import ai.gebo.architecture.hazelcast.IGModelsReplicationClusterTopologyProvider;
 import ai.gebo.microservices.searchservices.client.JiraSearchServiceRestClient;
+import ai.gebo.microservices.secrets.client.GeboSecretsAccessServiceRestClient;
+import ai.gebo.microservices.security.client.RestSecurityDirectory;
+import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
+import ai.gebo.microservices.topology.GeboMicroservicesTopology;
 import ai.gebo.ragsystem.vectorstores.config.GeboAIVectorStoreConfig;
-import ai.gebo.acl.IAclAliasesDao;
+import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import ai.gebo.security.services.IGOauth2ConfigurationUsage;
 import ai.gebo.security.services.IGSecurityDirectory;
-import ai.gebo.secrets.services.IGeboSecretsAccessService;
 
 /**
  * brain in the LEAN deployment topology: Mongo + Qdrant only, GraphRAG off.
@@ -186,6 +199,36 @@ class BrainContextTest {
 	void seedsModelsReplicationFromLiveDiscovery() {
 		assertThat(context.getBean(IGModelsReplicationClusterTopologyProvider.class))
 				.isInstanceOf(DiscoveryClientClusterTopologyProvider.class);
+	}
+
+	/**
+	 * brain holds the subscriptions to the changes of the data sources: the topology
+	 * routes there, it knows the handlers to poll, and the changes the chunker finds
+	 * keep the kind of their content through the broker.
+	 */
+	@Test
+	void holdsTheSubscriptionsToTheDocumentsChanges() {
+		assertThat(context.getBean(IGChangesNotificationWorkflowService.class)).isNotNull();
+		assertThat(context.getBean(IGDataSourceToMessagingComponentResolverService.class))
+				.isInstanceOf(TopologyDataSourceToMessagingComponentResolverService.class);
+		assertThat(context.getBean(GeboMicroservicesTopology.class).messagingModuleToMicroservice())
+				.containsEntry(GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_MODULE, "brain_gebo_ai");
+
+		GDocumentReference document = new GDocumentReference();
+		document.setCode("doc");
+		document.setFileSize(10l);
+		GMessageEnvelope<GChangedContentEventPayload> sent = new GMessageEnvelope<>();
+		sent.setPayload(new GChangedContentEventPayload(null, "sub",
+				GChangedContentElement.of(document, ChangedEventType.MODIFIED, new Date(1000l))));
+		sent.setPayloadType(GChangedContentEventPayload.class.getName());
+		GMessageEnvelopeCodec codec = new GMessageEnvelopeCodec(context.getBean(ObjectMapper.class));
+		GChangedContentEventPayload received = (GChangedContentEventPayload) codec.deserialize(codec.serialize(sent))
+				.getPayload();
+		assertThat(received.getCorrelationId()).isEqualTo("sub");
+		assertThat(received.getEventData().getEventType()).isEqualTo(ChangedEventType.MODIFIED);
+		assertThat(received.getEventData().getChangeDate()).isEqualTo(new Date(1000l));
+		assertThat(received.getEventData().getContent()).isInstanceOf(GDocumentReference.class);
+		assertThat(((GDocumentReference) received.getEventData().getContent()).getFileSize()).isEqualTo(10l);
 	}
 
 	/** The search-service clients brain's agents reach out to. */

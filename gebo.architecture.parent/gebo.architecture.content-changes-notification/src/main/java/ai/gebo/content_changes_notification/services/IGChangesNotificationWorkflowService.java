@@ -41,6 +41,11 @@ public interface IGChangesNotificationWorkflowService extends IGMessageEmitter, 
 			Date minumalDate, String subscriptionId, List<TriggeredEvent> triggeringEvents,
 			Consumer<GChangedContentElement> consumer, long pollingPeriod) throws UnknownHandlerComponentException;
 
-	/** Stops the polls of a subscription: its consumer is not called any more. */
+	/**
+	 * Removes a subscription: its polls stop, its consumer is not called any more, and
+	 * what it had met is deleted, so subscribing again with the same id starts from
+	 * nothing. A subscription whose data source is found deleted is removed by its next
+	 * poll.
+	 */
 	public void unsunscribeDataSourceDocumentsModificationsPolling(String subscriptionId);
 }

@@ -13,6 +13,8 @@ import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,19 +27,27 @@ import ai.gebo.application.messaging.model.GBaseMessagePayload;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
 import ai.gebo.application.messaging.model.GMessagesBatchPayload;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
+import ai.gebo.application.messaging.workflow.GStandardWorkflow;
+import ai.gebo.application.messaging.workflow.GWorkflowType;
 import ai.gebo.architecture.documents.access.StreamingPurpose;
 import ai.gebo.architecture.documents.cache.service.DocumentCacheAccessException;
 import ai.gebo.architecture.documents.cache.service.IDocumentsCacheService;
 import ai.gebo.core.messages.GChangedContentEventPayload;
 import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
 import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
+import ai.gebo.core.messages.GChangesSubscriptionRemovedPayload;
 import ai.gebo.core.messages.GContentsProcessingStatusUpdatePayload;
+import ai.gebo.core.messages.GDeletedKnowledgeBasePayload;
+import ai.gebo.core.messages.GDeletedProjectEndpointPayload;
+import ai.gebo.core.messages.GDeletedProjectPayload;
 import ai.gebo.core.messages.GDocumentReferencePayload;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GDocumentWorkflowReferenceSnapshot;
 import ai.gebo.knlowledgebase.model.contents.GDocumentWorkflowReferenceSnapshot.DocumentWorkflowStepReference;
+import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
-import lombok.AllArgsConstructor;
+import ai.gebo.model.base.GObjectRef;
+import lombok.RequiredArgsConstructor;
 
 /**
  * Compares each document a changes check discovers with the snapshot its
@@ -48,13 +58,15 @@ import lombok.AllArgsConstructor;
  * hash of its content and who handles the change finds an up to date copy.
  */
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class DocumentsChangesCheckBatchReceiver implements IGBatchMessagesReceiver {
 	private static final Logger LOGGER = LoggerFactory.getLogger(DocumentsChangesCheckBatchReceiver.class);
 	private final IDocumentsCacheService documentsCache;
 	private final DocumentWorkflowReferenceSnapshotRepository snapshots;
 	private final DocumentsChangesCheckReceiverFactoryComponent emitter;
 	private final IGMessageBroker broker;
+	/** The check jobs of subscriptions removed: what they still discover is discarded. */
+	private final Set<String> jobsOfRemovedSubscriptions = ConcurrentHashMap.newKeySet();
 
 	/** What the date and the size of a document tell, compared with its snapshot. */
 	enum Comparison {
@@ -102,6 +114,11 @@ public class DocumentsChangesCheckBatchReceiver implements IGBatchMessagesReceiv
 
 	void acceptSingleMessage(GMessageEnvelope envelope) {
 		if (!(envelope.getPayload() instanceof GDocumentReferencePayload payload)) {
+			try {
+				deleteSnapshots(envelope);
+			} catch (RuntimeException e) {
+				LOGGER.error("Error deleting the documents snapshots for " + envelope, e);
+			}
 			return;
 		}
 		final GContentsProcessingStatusUpdatePayload status = new GContentsProcessingStatusUpdatePayload();
@@ -129,10 +146,55 @@ public class DocumentsChangesCheckBatchReceiver implements IGBatchMessagesReceiv
 		}
 	}
 
+	/** Deletes the snapshots of what is removed or deleted. */
+	private void deleteSnapshots(GMessageEnvelope envelope) {
+		final long deleted;
+		final String of;
+		if (envelope.getPayload() instanceof GChangesSubscriptionRemovedPayload removed) {
+			if (removed.getCorrelationId() == null) {
+				LOGGER.warn("Subscription removed with no correlation id, no snapshot deleted: " + envelope);
+				return;
+			}
+			of = "subscription " + removed.getCorrelationId();
+			if (removed.getLastJobId() != null) {
+				jobsOfRemovedSubscriptions.add(removed.getLastJobId());
+			}
+			deleted = snapshots.deleteByIdWorkflowTypeAndIdWorkflowIdAndIdCorrelationId(GWorkflowType.STANDARD.name(),
+					GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name(), removed.getCorrelationId());
+		} else if (envelope.getPayload() instanceof GDeletedProjectEndpointPayload dataSource) {
+			final GObjectRef<GProjectEndpoint> reference = dataSource.getEndpoint().getRemoteProjectReference();
+			of = "data source " + reference;
+			deleted = snapshots.deleteByDataSource(reference.getClassName(), reference.getCode());
+		} else if (envelope.getPayload() instanceof GDeletedProjectPayload project) {
+			of = "project " + project.getProject().getCode();
+			deleted = snapshots.deleteByParentProjectCode(project.getProject().getCode());
+		} else if (envelope.getPayload() instanceof GDeletedKnowledgeBasePayload knowledgeBase) {
+			of = "knowledge base " + knowledgeBase.getKnowledgeBase().getCode();
+			deleted = snapshots.deleteByRootKnowledgebaseCode(knowledgeBase.getKnowledgeBase().getCode());
+		} else {
+			// documents deleted by an ingestion: their snapshots tell what the
+			// subscriptions met, not what is ingested
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("No snapshot to delete for " + envelope.getPayloadType());
+			}
+			return;
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug(deleted + " documents snapshot(s) deleted of the " + of);
+		}
+	}
+
 	/** Checks a document; true when its change was notified. */
 	private boolean check(GMessageEnvelope envelope, GDocumentReferencePayload payload)
 			throws DocumentCacheAccessException, IOException {
 		final GDocumentReference document = payload.getDocumentReference();
+		if (payload.getJobId() != null && jobsOfRemovedSubscriptions.contains(payload.getJobId())) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Document " + document.getCode() + " not checked: the subscription "
+						+ payload.getCorrelationId() + " is removed");
+			}
+			return false;
+		}
 		final DocumentWorkflowStepReference id = new DocumentWorkflowStepReference();
 		id.setDocumentCode(document.getCode());
 		id.setWorkflowType(envelope.getWorkflowType() != null ? envelope.getWorkflowType().name() : null);
@@ -179,6 +241,12 @@ public class DocumentsChangesCheckBatchReceiver implements IGBatchMessagesReceiv
 		current.setModifiedDate(document.getModificationDate());
 		current.setFileSize(document.getFileSize());
 		current.setHash(hash);
+		// the data source as its deletion will name it
+		current.setProjectEndpointReference(payload.getEndPoint() != null
+				? payload.getEndPoint().getRemoteProjectReference()
+				: document.getProjectEndpointReference());
+		current.setParentProjectCode(document.getParentProjectCode());
+		current.setRootKnowledgebaseCode(document.getRootKnowledgebaseCode());
 		snapshots.save(current);
 		return notified;
 	}

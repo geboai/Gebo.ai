@@ -28,8 +28,10 @@ import ai.gebo.content_changes_notification.services.IGChangesNotificationWorkfl
 import ai.gebo.core.messages.GChangedContentEventPayload;
 import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
 import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
+import ai.gebo.core.messages.GChangesSubscriptionRemovedPayload;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload.TriggeredEvent;
+import ai.gebo.core.messages.GDataSourceToPollNotFoundPayload;
 import ai.gebo.core.messages.PublishProjectEndpointAckMessagePayload;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.model.base.GObjectRef;
@@ -56,6 +58,8 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 		final List<TriggeredEvent> triggeringEvents;
 		/** The polls following the first, null when there is none. */
 		volatile ScheduledFuture<?> polling = null;
+		/** The last check job started for it, null when none was acknowledged. */
+		volatile String lastJobId = null;
 
 		Subscription(Consumer<GChangedContentElement> consumer, List<TriggeredEvent> triggeringEvents) {
 			this.consumer = consumer;
@@ -79,7 +83,8 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 	@Override
 	public List<String> getEmittedPayloadTypes() {
 
-		return List.of(GDataSourceChangesPollingRequestPayload.class.getName());
+		return List.of(GDataSourceChangesPollingRequestPayload.class.getName(),
+				GChangesSubscriptionRemovedPayload.class.getName());
 	}
 
 	@Override
@@ -104,7 +109,7 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 	public List<String> getAcceptedPayloadTypes() {
 
 		return List.of(GChangedContentEventPayload.class.getName(),
-				PublishProjectEndpointAckMessagePayload.class.getName());
+				PublishProjectEndpointAckMessagePayload.class.getName(), GDataSourceToPollNotFoundPayload.class.getName());
 	}
 
 	@Override
@@ -121,6 +126,18 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("Changes check job " + ack.getJobId() + " started on " + ack.getProjectEndpoint()
 						+ " for correlationId=" + ack.getCorrelationId());
+			}
+			final Subscription subscription = ack.getCorrelationId() != null
+					? subscriptions.get(ack.getCorrelationId())
+					: null;
+			if (subscription != null) {
+				subscription.lastJobId = ack.getJobId();
+			}
+		} else if (t.getPayload() instanceof GDataSourceToPollNotFoundPayload notFound) {
+			LOGGER.warn("The data source " + notFound.getDataSource() + " does not exist: its subscription correlationId="
+					+ notFound.getCorrelationId() + " is removed");
+			if (notFound.getCorrelationId() != null) {
+				unsunscribeDataSourceDocumentsModificationsPolling(notFound.getCorrelationId());
 			}
 		}
 	}
@@ -225,6 +242,14 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 			LOGGER.debug("Unsubscribed correlationId=" + subscriptionId + ": "
 					+ (subscription != null ? "polls stopped" : "no such subscription"));
 		}
+		// also with no subscription here: one of a previous run left its snapshots
+		final GMessageEnvelope<GChangesSubscriptionRemovedPayload> message = GMessageEnvelope.newMessageFrom(this,
+				new GChangesSubscriptionRemovedPayload(subscriptionId,
+						subscription != null ? subscription.lastJobId : null));
+		message.setTargetType(SystemComponentType.APPLICATION_COMPONENT);
+		message.setTargetModule(GStandardModulesConstraints.TOKENIZER_MODULE);
+		message.setTargetComponent(GStandardModulesConstraints.DOCUMENTS_CHANGES_CHECK_COMPONENT);
+		runtimeBinder.getImplementationOf(IGMessageBroker.class).accept(message);
 	}
 
 }

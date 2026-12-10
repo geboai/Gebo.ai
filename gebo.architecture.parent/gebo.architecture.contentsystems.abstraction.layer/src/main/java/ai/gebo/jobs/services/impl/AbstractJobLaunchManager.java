@@ -22,6 +22,7 @@ import ai.gebo.application.messaging.workflow.GStandardWorkflow;
 import ai.gebo.application.messaging.workflow.GWorkflowType;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload;
+import ai.gebo.core.messages.GDataSourceToPollNotFoundPayload;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.core.messages.GRescheduleProjectEndpointMessagePayload;
 import ai.gebo.core.messages.PublishProjectEndpointAckMessagePayload;
@@ -116,7 +117,8 @@ public abstract class AbstractJobLaunchManager implements IGJobLaunchManager {
 	public List<String> getEmittedPayloadTypes() {
 
 		return List.of(PublishProjectEndpointAckMessagePayload.class.getName(),
-				GRescheduleProjectEndpointMessagePayload.class.getName());
+				GRescheduleProjectEndpointMessagePayload.class.getName(),
+				GDataSourceToPollNotFoundPayload.class.getName());
 	}
 
 	/**
@@ -239,11 +241,21 @@ public abstract class AbstractJobLaunchManager implements IGJobLaunchManager {
 			return;
 		}
 		try {
-			GProjectEndpoint endpoint = persistentObjectManager.findByReference(pollingRequest.getDataSource(),
-					GProjectEndpoint.class);
+			// by its id, not by reference: that one does not tell a data source deleted
+			// (an exception as any other) from one that cannot be read
+			GProjectEndpoint endpoint = persistentObjectManager.findById(
+					Class.forName(pollingRequest.getDataSource().getClassName()).asSubclass(GProjectEndpoint.class),
+					pollingRequest.getDataSource().getCode());
 			if (endpoint == null) {
-				LOGGER.error("Changes poll on the data source " + pollingRequest.getDataSource()
+				LOGGER.warn("Changes poll on the data source " + pollingRequest.getDataSource()
 						+ " that is not found, not started (correlationId=" + pollingRequest.getCorrelationId() + ")");
+				// the sender stops polling it
+				GMessageEnvelope<GDataSourceToPollNotFoundPayload> notFound = GMessageEnvelope.newMessageFrom(this,
+						new GDataSourceToPollNotFoundPayload(pollingRequest.getDataSource(),
+								pollingRequest.getCorrelationId()));
+				notFound.setTargetModule(envelope.getSourceModule());
+				notFound.setTargetComponent(envelope.getSourceComponent());
+				this.broker.accept(notFound);
 				return;
 			}
 			if (jobLauncherController.isRunningSyncJob(endpoint)) {
@@ -277,7 +289,7 @@ public abstract class AbstractJobLaunchManager implements IGJobLaunchManager {
 				LOGGER.debug("Changes poll on the data source " + pollingRequest.getDataSource() + " not started (correlationId="
 						+ pollingRequest.getCorrelationId() + "): " + e.getMessage());
 			}
-		} catch (GeboPersistenceException | RuntimeException e) {
+		} catch (GeboPersistenceException | ClassNotFoundException | RuntimeException e) {
 			LOGGER.error("Error launching the changes check of the data source " + pollingRequest.getDataSource()
 					+ " (correlationId=" + pollingRequest.getCorrelationId() + ")", e);
 		}
