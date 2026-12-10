@@ -24,7 +24,7 @@ import java.util.List;
  * MCPResource
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
 
 public class MCPResource {
   @JsonProperty("accessibleGroups")
@@ -38,6 +38,9 @@ public class MCPResource {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("name")
   private String name = null;
@@ -147,6 +150,24 @@ public class MCPResource {
     this.aclAliases = aclAliases;
   }
 
+  public MCPResource aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public MCPResource name(String name) {
     this.name = name;
     return this;
@@ -233,6 +254,7 @@ public class MCPResource {
         Objects.equals(this.accessibleUsers, mcPResource.accessibleUsers) &&
         Objects.equals(this.accessibleToAll, mcPResource.accessibleToAll) &&
         Objects.equals(this.aclAliases, mcPResource.aclAliases) &&
+        Objects.equals(this.aclInherited, mcPResource.aclInherited) &&
         Objects.equals(this.name, mcPResource.name) &&
         Objects.equals(this.deletedOnMCPServer, mcPResource.deletedOnMCPServer) &&
         Objects.equals(this.addedOnMCPServer, mcPResource.addedOnMCPServer) &&
@@ -241,7 +263,7 @@ public class MCPResource {
 
   @Override
   public int hashCode() {
-    return Objects.hash(accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, name, deletedOnMCPServer, addedOnMCPServer, uri);
+    return Objects.hash(accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited, name, deletedOnMCPServer, addedOnMCPServer, uri);
   }
 
 
@@ -254,6 +276,7 @@ public class MCPResource {
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    deletedOnMCPServer: ").append(toIndentedString(deletedOnMCPServer)).append("\n");
     sb.append("    addedOnMCPServer: ").append(toIndentedString(addedOnMCPServer)).append("\n");

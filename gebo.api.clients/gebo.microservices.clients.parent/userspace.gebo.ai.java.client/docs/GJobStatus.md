@@ -12,6 +12,8 @@ Name | Type | Description | Notes
 **jobType** | [**JobTypeEnum**](#JobTypeEnum) |  | 
 **workflowType** | **String** |  | 
 **workflowId** | **String** |  | 
+**correlationId** | **String** |  |  [optional]
+**minimumModificationTimestamp** | [**Date**](Date.md) |  |  [optional]
 **processing** | **Boolean** |  |  [optional]
 **finished** | **Boolean** |  |  [optional]
 **error** | **Boolean** |  |  [optional]

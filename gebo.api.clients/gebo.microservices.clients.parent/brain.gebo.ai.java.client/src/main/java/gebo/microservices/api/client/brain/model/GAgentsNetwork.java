@@ -26,7 +26,7 @@ import java.util.List;
  * GAgentsNetwork
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
 
 public class GAgentsNetwork {
   @JsonProperty("code")
@@ -61,6 +61,9 @@ public class GAgentsNetwork {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("agentsNetworkServiceFactoryId")
   private String agentsNetworkServiceFactoryId = null;
@@ -336,6 +339,24 @@ public class GAgentsNetwork {
     this.aclAliases = aclAliases;
   }
 
+  public GAgentsNetwork aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GAgentsNetwork agentsNetworkServiceFactoryId(String agentsNetworkServiceFactoryId) {
     this.agentsNetworkServiceFactoryId = agentsNetworkServiceFactoryId;
     return this;
@@ -496,6 +517,7 @@ public class GAgentsNetwork {
         Objects.equals(this.accessibleUsers, gagentsNetwork.accessibleUsers) &&
         Objects.equals(this.accessibleGroups, gagentsNetwork.accessibleGroups) &&
         Objects.equals(this.aclAliases, gagentsNetwork.aclAliases) &&
+        Objects.equals(this.aclInherited, gagentsNetwork.aclInherited) &&
         Objects.equals(this.agentsNetworkServiceFactoryId, gagentsNetwork.agentsNetworkServiceFactoryId) &&
         Objects.equals(this.scenarioDescription, gagentsNetwork.scenarioDescription) &&
         Objects.equals(this.agents, gagentsNetwork.agents) &&
@@ -507,7 +529,7 @@ public class GAgentsNetwork {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, maxLoopIteration, accessibleToAll, accessibleUsers, accessibleGroups, aclAliases, agentsNetworkServiceFactoryId, scenarioDescription, agents, readOnly, suggestedPurpose, choosableForPipelineTypes, rememberAcrossTurns);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, maxLoopIteration, accessibleToAll, accessibleUsers, accessibleGroups, aclAliases, aclInherited, agentsNetworkServiceFactoryId, scenarioDescription, agents, readOnly, suggestedPurpose, choosableForPipelineTypes, rememberAcrossTurns);
   }
 
 
@@ -527,6 +549,7 @@ public class GAgentsNetwork {
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleGroups: ").append(toIndentedString(accessibleGroups)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    agentsNetworkServiceFactoryId: ").append(toIndentedString(agentsNetworkServiceFactoryId)).append("\n");
     sb.append("    scenarioDescription: ").append(toIndentedString(scenarioDescription)).append("\n");
     sb.append("    agents: ").append(toIndentedString(agents)).append("\n");

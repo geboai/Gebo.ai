@@ -24,6 +24,7 @@ export interface GChatProfileConfiguration {
     accessibleGroups?: Array<string>;
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
+    aclAliases?: Array<number>;
     userChoosesKnowledgeBases?: boolean;
     topK?: number;
     similaritySearchThreshold?: number;

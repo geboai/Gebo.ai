@@ -71,6 +71,13 @@ import { GoogleVertexEmbeddingModelsConfigurationControllerService } from './api
 import { ImageModelsControllerService } from './api/imageModelsController.service';
 import { IngestionFileTypesLibraryControllerService } from './api/ingestionFileTypesLibraryController.service';
 import { InternalMessagingTopologyControllerService } from './api/internalMessagingTopologyController.service';
+import { JinferChatModelsConfigurationControllerService } from './api/jinferChatModelsConfigurationController.service';
+import { JinferDecisionModelsConfigurationControllerService } from './api/jinferDecisionModelsConfigurationController.service';
+import { JinferEmbeddingModelsConfigurationControllerService } from './api/jinferEmbeddingModelsConfigurationController.service';
+import { JinferModelsHubControllerService } from './api/jinferModelsHubController.service';
+import { JinferRankerModelsConfigurationControllerService } from './api/jinferRankerModelsConfigurationController.service';
+import { JinferTextToSpeechModelsConfigurationControllerService } from './api/jinferTextToSpeechModelsConfigurationController.service';
+import { JinferTranscriptModelsConfigurationControllerService } from './api/jinferTranscriptModelsConfigurationController.service';
 import { JobLauncherControllerService } from './api/jobLauncherController.service';
 import { KnowledgeBaseControllerService } from './api/knowledgeBaseController.service';
 import { LanguageResourcesControllerService } from './api/languageResourcesController.service';
@@ -176,6 +183,13 @@ import { WaitingConditionsControllerService } from './api/waitingConditionsContr
     ImageModelsControllerService,
     IngestionFileTypesLibraryControllerService,
     InternalMessagingTopologyControllerService,
+    JinferChatModelsConfigurationControllerService,
+    JinferDecisionModelsConfigurationControllerService,
+    JinferEmbeddingModelsConfigurationControllerService,
+    JinferModelsHubControllerService,
+    JinferRankerModelsConfigurationControllerService,
+    JinferTextToSpeechModelsConfigurationControllerService,
+    JinferTranscriptModelsConfigurationControllerService,
     JobLauncherControllerService,
     KnowledgeBaseControllerService,
     LanguageResourcesControllerService,

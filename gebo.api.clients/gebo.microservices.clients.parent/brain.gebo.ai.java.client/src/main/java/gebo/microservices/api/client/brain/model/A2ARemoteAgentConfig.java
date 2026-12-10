@@ -26,7 +26,7 @@ import java.util.List;
  * A2ARemoteAgentConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
 
 public class A2ARemoteAgentConfig {
   @JsonProperty("code")
@@ -153,6 +153,9 @@ public class A2ARemoteAgentConfig {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   public A2ARemoteAgentConfig code(String code) {
     this.code = code;
@@ -528,6 +531,24 @@ public class A2ARemoteAgentConfig {
     this.aclAliases = aclAliases;
   }
 
+  public A2ARemoteAgentConfig aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -556,12 +577,13 @@ public class A2ARemoteAgentConfig {
         Objects.equals(this.accessibleGroups, a2ARemoteAgentConfig.accessibleGroups) &&
         Objects.equals(this.accessibleUsers, a2ARemoteAgentConfig.accessibleUsers) &&
         Objects.equals(this.accessibleToAll, a2ARemoteAgentConfig.accessibleToAll) &&
-        Objects.equals(this.aclAliases, a2ARemoteAgentConfig.aclAliases);
+        Objects.equals(this.aclAliases, a2ARemoteAgentConfig.aclAliases) &&
+        Objects.equals(this.aclInherited, a2ARemoteAgentConfig.aclInherited);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, agentCardUrl, rpcEndpoint, transportType, authMode, secretCode, oauth2AuthenticatorCode, exportingPrefix, enabled, skills, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, agentCardUrl, rpcEndpoint, transportType, authMode, secretCode, oauth2AuthenticatorCode, exportingPrefix, enabled, skills, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited);
   }
 
 
@@ -589,6 +611,7 @@ public class A2ARemoteAgentConfig {
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("}");
     return sb.toString();
   }

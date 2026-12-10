@@ -22,6 +22,8 @@ export interface GJobStatus {
     jobType: GJobStatus.JobTypeEnum;
     workflowType: string;
     workflowId: string;
+    correlationId?: string;
+    minimumModificationTimestamp?: Date;
     processing?: boolean;
     finished?: boolean;
     error?: boolean;

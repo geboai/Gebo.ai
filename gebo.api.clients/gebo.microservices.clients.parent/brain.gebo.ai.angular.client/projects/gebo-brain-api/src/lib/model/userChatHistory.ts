@@ -19,4 +19,5 @@ export interface UserChatHistory {
     dateModified?: Date;
     dateCreated?: Date;
     interactions?: Array<ChatInteractions>;
+    closed?: boolean;
 }

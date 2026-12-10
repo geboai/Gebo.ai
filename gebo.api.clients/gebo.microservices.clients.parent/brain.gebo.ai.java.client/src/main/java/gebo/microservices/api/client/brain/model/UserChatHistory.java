@@ -26,7 +26,7 @@ import java.util.List;
  * UserChatHistory
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
 
 public class UserChatHistory {
   @JsonProperty("code")
@@ -49,6 +49,9 @@ public class UserChatHistory {
 
   @JsonProperty("interactions")
   private List<ChatInteractions> interactions = null;
+
+  @JsonProperty("closed")
+  private Boolean closed = null;
 
   public UserChatHistory code(String code) {
     this.code = code;
@@ -184,6 +187,24 @@ public class UserChatHistory {
     this.interactions = interactions;
   }
 
+  public UserChatHistory closed(Boolean closed) {
+    this.closed = closed;
+    return this;
+  }
+
+   /**
+   * Get closed
+   * @return closed
+  **/
+  @Schema(description = "")
+  public Boolean isClosed() {
+    return closed;
+  }
+
+  public void setClosed(Boolean closed) {
+    this.closed = closed;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -200,12 +221,13 @@ public class UserChatHistory {
         Objects.equals(this.userCreated, userChatHistory.userCreated) &&
         Objects.equals(this.dateModified, userChatHistory.dateModified) &&
         Objects.equals(this.dateCreated, userChatHistory.dateCreated) &&
-        Objects.equals(this.interactions, userChatHistory.interactions);
+        Objects.equals(this.interactions, userChatHistory.interactions) &&
+        Objects.equals(this.closed, userChatHistory.closed);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, interactions);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, interactions, closed);
   }
 
 
@@ -221,6 +243,7 @@ public class UserChatHistory {
     sb.append("    dateModified: ").append(toIndentedString(dateModified)).append("\n");
     sb.append("    dateCreated: ").append(toIndentedString(dateCreated)).append("\n");
     sb.append("    interactions: ").append(toIndentedString(interactions)).append("\n");
+    sb.append("    closed: ").append(toIndentedString(closed)).append("\n");
     sb.append("}");
     return sb.toString();
   }

@@ -28,6 +28,7 @@ export interface GDeepseekChatModelConfig {
     accessibleGroups?: Array<string>;
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
+    aclAliases?: Array<number>;
     temperature?: number;
     forUses?: Array<GDeepseekChatModelConfig.ForUsesEnum>;
     features?: Array<GDeepseekChatModelConfig.FeaturesEnum>;

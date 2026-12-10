@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **accessibleUsers** | **List&lt;String&gt;** |  |  [optional]
 **accessibleToAll** | **Boolean** |  |  [optional]
 **aclAliases** | **List&lt;Integer&gt;** |  |  [optional]
+**aclInherited** | **Boolean** |  |  [optional]
 **shareAllPersonallyVisible** | **Boolean** |  |  [optional]
 **enabledTools** | **List&lt;String&gt;** |  |  [optional]
 **exportedKnowledgeBasesAsResources** | **List&lt;String&gt;** |  |  [optional]

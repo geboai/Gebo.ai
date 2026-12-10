@@ -25,6 +25,7 @@ export interface GUserChatSession {
     accessibleGroups?: Array<string>;
     accessibleToAll?: boolean;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     contextCode?: string;
     transientRun?: boolean;
     runOrigin?: string;
@@ -40,4 +41,5 @@ export interface GUserChatSession {
     choosedKnowledgeBases?: Array<string>;
     userRequiredLanguage?: string;
     chatLanguage?: string;
+    closed?: boolean;
 }

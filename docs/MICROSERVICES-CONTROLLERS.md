@@ -132,10 +132,10 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | Service | Port | Context-path | Controllers | Endpoints |
 |---|---|---|---|---|
 | gateway.gebo.ai | 13000 | `—` | 1 | 1 |
-| brain.gebo.ai | 13001 | `/brain` | 99 | 500 |
+| brain.gebo.ai | 13001 | `/brain` | 106 | 543 |
 | vectorizator.gebo.ai | 13002 | `/vectorizator` | 3 | 6 |
 | graphicator.gebo.ai | 13003 | `/graphicator` | 3 | 13 |
-| chunker.gebo.ai | 13004 | `/chunker` | 5 | 17 |
+| chunker.gebo.ai | 13004 | `/chunker` | 5 | 18 |
 | git.gebo.ai | 13005 | `/git` | 7 | 23 |
 | filesystem.gebo.ai | 13006 | `/filesystem` | 9 | 31 |
 | uploads.gebo.ai | 13007 | `/uploads` | 9 | 31 |
@@ -149,7 +149,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | integration.gebo.ai | 13015 | `/integration` | 8 | 20 |
 | fulltextor.gebo.ai | 13016 | `/fulltextor` | 2 | 4 |
 | eureka.gebo.ai | 13017 | `—` | 0 | 0 |
-| heimdall.gebo.ai | 13018 | `/heimdall` | 21 | 69 |
+| heimdall.gebo.ai | 13018 | `/heimdall` | 22 | 71 |
 | tyr.gebo.ai | 13019 | `/tyr` | 10 | 20 |
 | webdav.gebo.ai | 13020 | `/webdav` | 8 | 29 |
 | redmine.gebo.ai | 13021 | `/redmine` | 9 | 46 |
@@ -170,7 +170,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 
 ## brain.gebo.ai — port 13001 (`brain-gebo-ai`) — context-path `/brain`
 
-99 controller(s), 500 endpoint(s):
+106 controller(s), 543 endpoint(s):
 
 
 ### `a-2-a-client-config-controller`
@@ -180,6 +180,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | GET | `/brain/api/admin/A2AClientConfigController/findByCode` | findByCodeA2AClientConfig |
 | POST | `/brain/api/admin/A2AClientConfigController/insertA2AAgent` | insertA2AClientConfig |
 | GET | `/brain/api/admin/A2AClientConfigController/list` | listA2AClientConfig |
+| POST | `/brain/api/admin/A2AClientConfigController/refreshAgentCard` | refreshAgentCardA2AClientConfig |
 | POST | `/brain/api/admin/A2AClientConfigController/testAndDiscovery` | testAndDiscoveryA2AClientConfig |
 | POST | `/brain/api/admin/A2AClientConfigController/updateA2AAgent` | updateA2AClientConfig |
 
@@ -780,6 +781,75 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 |---|---|---|
 | GET | `/brain/api/admin/InternalMessagingTopologyController/getLocalTopology` | getLocalTopology |
 
+### `jinfer-chat-models-configuration-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/brain/api/admin/JinferChatModelsConfigurationController/deleteJinferChatModelConfig` | deleteJinferChatModelConfig |
+| GET | `/brain/api/admin/JinferChatModelsConfigurationController/findJinferChatModelConfigByCode` | findJinferChatModelConfigByCode |
+| POST | `/brain/api/admin/JinferChatModelsConfigurationController/getJinferChatModels` | getJinferChatModels |
+| POST | `/brain/api/admin/JinferChatModelsConfigurationController/insertJinferChatModelConfig` | insertJinferChatModelConfig |
+| POST | `/brain/api/admin/JinferChatModelsConfigurationController/updateJinferChatModelConfig` | updateJinferChatModelConfig |
+
+### `jinfer-decision-models-configuration-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/brain/api/admin/JinferDecisionModelsConfigurationController/deleteJinferDecisionModelConfig` | deleteJinferDecisionModelConfig |
+| GET | `/brain/api/admin/JinferDecisionModelsConfigurationController/findJinferDecisionModelConfigByCode` | findJinferDecisionModelConfigByCode |
+| POST | `/brain/api/admin/JinferDecisionModelsConfigurationController/getJinferDecisionModels` | getJinferDecisionModels |
+| POST | `/brain/api/admin/JinferDecisionModelsConfigurationController/insertJinferDecisionModelConfig` | insertJinferDecisionModelConfig |
+| POST | `/brain/api/admin/JinferDecisionModelsConfigurationController/updateJinferDecisionModelConfig` | updateJinferDecisionModelConfig |
+
+### `jinfer-embedding-models-configuration-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/brain/api/admin/JinferEmbeddingModelsConfigurationController/deleteJinferEmbeddingModelConfig` | deleteJinferEmbeddingModelConfig |
+| GET | `/brain/api/admin/JinferEmbeddingModelsConfigurationController/findJinferEmbeddingModelConfigByCode` | findJinferEmbeddingModelConfigByCode |
+| POST | `/brain/api/admin/JinferEmbeddingModelsConfigurationController/getJinferEmbeddingModels` | getJinferEmbeddingModels |
+| POST | `/brain/api/admin/JinferEmbeddingModelsConfigurationController/insertJinferEmbeddingModelConfig` | insertJinferEmbeddingModelConfig |
+| POST | `/brain/api/admin/JinferEmbeddingModelsConfigurationController/updateJinferEmbeddingModelConfig` | updateJinferEmbeddingModelConfig |
+
+### `jinfer-models-hub-controller`
+| Method | Path | Operation |
+|---|---|---|
+| GET | `/brain/api/admin/JinferModelsHubController/describeJinferModel` | describeJinferModel |
+| POST | `/brain/api/admin/JinferModelsHubController/describeJinferModelCompanions` | describeJinferModelCompanions |
+| GET | `/brain/api/admin/JinferModelsHubController/getJinferCachedModels` | getJinferCachedModels |
+| GET | `/brain/api/admin/JinferModelsHubController/getJinferCatalogModels` | getJinferCatalogModels |
+| GET | `/brain/api/admin/JinferModelsHubController/getJinferDownloadStatus` | getJinferDownloadStatus |
+| GET | `/brain/api/admin/JinferModelsHubController/getJinferDownloads` | getJinferDownloads |
+| GET | `/brain/api/admin/JinferModelsHubController/getJinferRepositoryFiles` | getJinferRepositoryFiles |
+| GET | `/brain/api/admin/JinferModelsHubController/getJinferRuntimeInfo` | getJinferRuntimeInfo |
+| POST | `/brain/api/admin/JinferModelsHubController/removeJinferCachedModel` | removeJinferCachedModel |
+| GET | `/brain/api/admin/JinferModelsHubController/searchJinferHubModels` | searchJinferHubModels |
+| POST | `/brain/api/admin/JinferModelsHubController/startJinferDownload` | startJinferDownload |
+
+### `jinfer-ranker-models-configuration-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/brain/api/admin/JinferRankerModelsConfigurationController/deleteJinferRankerModelConfig` | deleteJinferRankerModelConfig |
+| GET | `/brain/api/admin/JinferRankerModelsConfigurationController/findJinferRankerModelConfigByCode` | findJinferRankerModelConfigByCode |
+| POST | `/brain/api/admin/JinferRankerModelsConfigurationController/getJinferRankerModels` | getJinferRankerModels |
+| POST | `/brain/api/admin/JinferRankerModelsConfigurationController/insertJinferRankerModelConfig` | insertJinferRankerModelConfig |
+| POST | `/brain/api/admin/JinferRankerModelsConfigurationController/updateJinferRankerModelConfig` | updateJinferRankerModelConfig |
+
+### `jinfer-text-to-speech-models-configuration-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/brain/api/admin/JinferTextToSpeechModelsConfigurationController/deleteJinferTextToSpeechModelConfig` | deleteJinferTextToSpeechModelConfig |
+| GET | `/brain/api/admin/JinferTextToSpeechModelsConfigurationController/findJinferTextToSpeechModelConfigByCode` | findJinferTextToSpeechModelConfigByCode |
+| POST | `/brain/api/admin/JinferTextToSpeechModelsConfigurationController/getJinferTextToSpeechModels` | getJinferTextToSpeechModels |
+| POST | `/brain/api/admin/JinferTextToSpeechModelsConfigurationController/insertJinferTextToSpeechModelConfig` | insertJinferTextToSpeechModelConfig |
+| POST | `/brain/api/admin/JinferTextToSpeechModelsConfigurationController/updateJinferTextToSpeechModelConfig` | updateJinferTextToSpeechModelConfig |
+
+### `jinfer-transcript-models-configuration-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/brain/api/admin/JinferTranscriptModelsConfigurationController/deleteJinferTranscriptModelConfig` | deleteJinferTranscriptModelConfig |
+| GET | `/brain/api/admin/JinferTranscriptModelsConfigurationController/findJinferTranscriptModelConfigByCode` | findJinferTranscriptModelConfigByCode |
+| POST | `/brain/api/admin/JinferTranscriptModelsConfigurationController/getJinferTranscriptModels` | getJinferTranscriptModels |
+| POST | `/brain/api/admin/JinferTranscriptModelsConfigurationController/insertJinferTranscriptModelConfig` | insertJinferTranscriptModelConfig |
+| POST | `/brain/api/admin/JinferTranscriptModelsConfigurationController/updateJinferTranscriptModelConfig` | updateJinferTranscriptModelConfig |
+
 ### `job-launcher-controller`
 | Method | Path | Operation |
 |---|---|---|
@@ -950,6 +1020,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | GET | `/brain/api/admin/ProjectsController/findProjectByCode` | findProjectByCode |
 | GET | `/brain/api/admin/ProjectsController/findRootProjects` | findRootProjects |
 | POST | `/brain/api/admin/ProjectsController/getChildDocuments` | getChildDocuments |
+| GET | `/brain/api/admin/ProjectsController/getChildDocumentsOfDocument` | getChildDocumentsOfDocument |
 | POST | `/brain/api/admin/ProjectsController/getChildFolders` | getChildFolders |
 | GET | `/brain/api/admin/ProjectsController/getProjects` | getProjects |
 | POST | `/brain/api/admin/ProjectsController/getRootDocuments` | getRootDocuments |
@@ -1124,7 +1195,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 
 ## chunker.gebo.ai — port 13004 (`chunker-gebo-ai`) — context-path `/chunker`
 
-5 controller(s), 17 endpoint(s):
+5 controller(s), 18 endpoint(s):
 
 
 ### `document-content-streamer-with-cache-controller`
@@ -1136,6 +1207,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 ### `documents-cache-service-controller`
 | Method | Path | Operation |
 |---|---|---|
+| POST | `/chunker/api/DocumentsCacheServiceController/cacheDocument` | cacheDocument |
 | POST | `/chunker/api/DocumentsCacheServiceController/streamDocument` | streamDocument |
 
 ### `documents-chunk-service-controller`
@@ -1985,8 +2057,14 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 
 ## heimdall.gebo.ai — port 13018 (`heimdall-gebo-ai`) — context-path `/heimdall`
 
-21 controller(s), 69 endpoint(s):
+22 controller(s), 71 endpoint(s):
 
+
+### `acl-entries-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/heimdall/api/users/AclEntriesController/decodeAclAliases` | decodeAclAliases |
+| POST | `/heimdall/api/users/AclEntriesController/encodeAclEntries` | encodeAclEntries |
 
 ### `auth-controller`
 | Method | Path | Operation |

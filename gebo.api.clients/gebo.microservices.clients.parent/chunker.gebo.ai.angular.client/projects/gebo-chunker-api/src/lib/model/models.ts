@@ -1,5 +1,6 @@
 export * from './abstractChunkingSpecs';
 export * from './aclEntry';
+export * from './cachedDocumentResponse';
 export * from './chunkingParams';
 export * from './componentMetaInfo';
 export * from './dataEndpoint';

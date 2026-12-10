@@ -26,7 +26,7 @@ import java.util.List;
  * GenericOpenAIAPIChatModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
 
 public class GenericOpenAIAPIChatModelConfig {
   @JsonProperty("code")
@@ -76,6 +76,9 @@ public class GenericOpenAIAPIChatModelConfig {
 
   @JsonProperty("accessibleToAll")
   private Boolean accessibleToAll = null;
+
+  @JsonProperty("aclAliases")
+  private List<Integer> aclAliases = null;
 
   @JsonProperty("temperature")
   private Double temperature = null;
@@ -532,6 +535,32 @@ public class GenericOpenAIAPIChatModelConfig {
     this.accessibleToAll = accessibleToAll;
   }
 
+  public GenericOpenAIAPIChatModelConfig aclAliases(List<Integer> aclAliases) {
+    this.aclAliases = aclAliases;
+    return this;
+  }
+
+  public GenericOpenAIAPIChatModelConfig addAclAliasesItem(Integer aclAliasesItem) {
+    if (this.aclAliases == null) {
+      this.aclAliases = new ArrayList<>();
+    }
+    this.aclAliases.add(aclAliasesItem);
+    return this;
+  }
+
+   /**
+   * Get aclAliases
+   * @return aclAliases
+  **/
+  @Schema(description = "")
+  public List<Integer> getAclAliases() {
+    return aclAliases;
+  }
+
+  public void setAclAliases(List<Integer> aclAliases) {
+    this.aclAliases = aclAliases;
+  }
+
   public GenericOpenAIAPIChatModelConfig temperature(Double temperature) {
     this.temperature = temperature;
     return this;
@@ -690,6 +719,7 @@ public class GenericOpenAIAPIChatModelConfig {
         Objects.equals(this.accessibleGroups, genericOpenAIAPIChatModelConfig.accessibleGroups) &&
         Objects.equals(this.accessibleUsers, genericOpenAIAPIChatModelConfig.accessibleUsers) &&
         Objects.equals(this.accessibleToAll, genericOpenAIAPIChatModelConfig.accessibleToAll) &&
+        Objects.equals(this.aclAliases, genericOpenAIAPIChatModelConfig.aclAliases) &&
         Objects.equals(this.temperature, genericOpenAIAPIChatModelConfig.temperature) &&
         Objects.equals(this.forUses, genericOpenAIAPIChatModelConfig.forUses) &&
         Objects.equals(this.features, genericOpenAIAPIChatModelConfig.features) &&
@@ -700,7 +730,7 @@ public class GenericOpenAIAPIChatModelConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, accessibleGroups, accessibleUsers, accessibleToAll, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities);
   }
 
 
@@ -725,6 +755,7 @@ public class GenericOpenAIAPIChatModelConfig {
     sb.append("    accessibleGroups: ").append(toIndentedString(accessibleGroups)).append("\n");
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
+    sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
     sb.append("    temperature: ").append(toIndentedString(temperature)).append("\n");
     sb.append("    forUses: ").append(toIndentedString(forUses)).append("\n");
     sb.append("    features: ").append(toIndentedString(features)).append("\n");

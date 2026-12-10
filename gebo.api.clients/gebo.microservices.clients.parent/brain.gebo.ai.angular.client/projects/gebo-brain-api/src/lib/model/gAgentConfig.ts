@@ -32,6 +32,7 @@ export interface GAgentConfig {
     useChatModelWithUse?: GAgentConfig.UseChatModelWithUseEnum;
     chatModelReference?: GObjectRefGBaseChatModelConfig;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     defaultConfiguration?: boolean;
     topP?: number;
     temperature?: number;

@@ -17,7 +17,6 @@ import java.util.Arrays;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import gebo.microservices.api.client.brain.model.GAclEntry;
 import gebo.microservices.api.client.brain.model.GObjectRef;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.ArrayList;
@@ -27,7 +26,7 @@ import java.util.List;
  * GKnowledgeBase
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
 
 public class GKnowledgeBase {
   @JsonProperty("code")
@@ -106,11 +105,11 @@ public class GKnowledgeBase {
   }  @JsonProperty("objectSpaceType")
   private ObjectSpaceTypeEnum objectSpaceType = null;
 
-  @JsonProperty("acl")
-  private List<GAclEntry> acl = null;
-
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("readonly")
   private Boolean readonly = null;
@@ -425,32 +424,6 @@ public class GKnowledgeBase {
     this.objectSpaceType = objectSpaceType;
   }
 
-  public GKnowledgeBase acl(List<GAclEntry> acl) {
-    this.acl = acl;
-    return this;
-  }
-
-  public GKnowledgeBase addAclItem(GAclEntry aclItem) {
-    if (this.acl == null) {
-      this.acl = new ArrayList<>();
-    }
-    this.acl.add(aclItem);
-    return this;
-  }
-
-   /**
-   * Get acl
-   * @return acl
-  **/
-  @Schema(description = "")
-  public List<GAclEntry> getAcl() {
-    return acl;
-  }
-
-  public void setAcl(List<GAclEntry> acl) {
-    this.acl = acl;
-  }
-
   public GKnowledgeBase aclAliases(List<Integer> aclAliases) {
     this.aclAliases = aclAliases;
     return this;
@@ -475,6 +448,24 @@ public class GKnowledgeBase {
 
   public void setAclAliases(List<Integer> aclAliases) {
     this.aclAliases = aclAliases;
+  }
+
+  public GKnowledgeBase aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
   }
 
   public GKnowledgeBase readonly(Boolean readonly) {
@@ -520,14 +511,14 @@ public class GKnowledgeBase {
         Objects.equals(this.username, gknowledgeBase.username) &&
         Objects.equals(this.parentKnowledgebaseCode, gknowledgeBase.parentKnowledgebaseCode) &&
         Objects.equals(this.objectSpaceType, gknowledgeBase.objectSpaceType) &&
-        Objects.equals(this.acl, gknowledgeBase.acl) &&
         Objects.equals(this.aclAliases, gknowledgeBase.aclAliases) &&
+        Objects.equals(this.aclInherited, gknowledgeBase.aclInherited) &&
         Objects.equals(this.readonly, gknowledgeBase.readonly);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, accessibleGroups, accessibleUsers, accessibleToAll, knowledgeBaseReferences, projectsReferences, embeddingModelReferences, username, parentKnowledgebaseCode, objectSpaceType, acl, aclAliases, readonly);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, accessibleGroups, accessibleUsers, accessibleToAll, knowledgeBaseReferences, projectsReferences, embeddingModelReferences, username, parentKnowledgebaseCode, objectSpaceType, aclAliases, aclInherited, readonly);
   }
 
 
@@ -551,8 +542,8 @@ public class GKnowledgeBase {
     sb.append("    username: ").append(toIndentedString(username)).append("\n");
     sb.append("    parentKnowledgebaseCode: ").append(toIndentedString(parentKnowledgebaseCode)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
-    sb.append("    acl: ").append(toIndentedString(acl)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    readonly: ").append(toIndentedString(readonly)).append("\n");
     sb.append("}");
     return sb.toString();

@@ -33,6 +33,7 @@ export interface DeepSearchConfig {
     dataSourcesAccesses?: Array<DeepSearchDataSourceAccess>;
     perDataSourceConfigured?: boolean;
     externalSourceSearchEnabledByDefault?: boolean;
+    aclAliases?: Array<number>;
 }
 export namespace DeepSearchConfig {
     export type SearchTypeEnum = 'SINGLE_HOP' | 'MULTI_HOP';

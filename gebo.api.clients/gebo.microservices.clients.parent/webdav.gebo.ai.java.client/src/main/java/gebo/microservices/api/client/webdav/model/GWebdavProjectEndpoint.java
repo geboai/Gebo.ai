@@ -28,7 +28,7 @@ import java.util.List;
  * GWebdavProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:19:44.453280813+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:05:21.945830600+01:00[Europe/Rome]")
 
 public class GWebdavProjectEndpoint {
   @JsonProperty("code")
@@ -146,6 +146,9 @@ public class GWebdavProjectEndpoint {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("personalData")
   private Boolean personalData = null;
@@ -512,6 +515,24 @@ public class GWebdavProjectEndpoint {
     this.aclAliases = aclAliases;
   }
 
+  public GWebdavProjectEndpoint aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GWebdavProjectEndpoint personalData(Boolean personalData) {
     this.personalData = personalData;
     return this;
@@ -602,6 +623,7 @@ public class GWebdavProjectEndpoint {
         Objects.equals(this.synchroStrategy, gwebdavProjectEndpoint.synchroStrategy) &&
         Objects.equals(this.objectSpaceType, gwebdavProjectEndpoint.objectSpaceType) &&
         Objects.equals(this.aclAliases, gwebdavProjectEndpoint.aclAliases) &&
+        Objects.equals(this.aclInherited, gwebdavProjectEndpoint.aclInherited) &&
         Objects.equals(this.personalData, gwebdavProjectEndpoint.personalData) &&
         Objects.equals(this.paths, gwebdavProjectEndpoint.paths) &&
         Objects.equals(this.webdavSystemCode, gwebdavProjectEndpoint.webdavSystemCode);
@@ -609,7 +631,7 @@ public class GWebdavProjectEndpoint {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, personalData, paths, webdavSystemCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, paths, webdavSystemCode);
   }
 
 
@@ -636,6 +658,7 @@ public class GWebdavProjectEndpoint {
     sb.append("    synchroStrategy: ").append(toIndentedString(synchroStrategy)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    personalData: ").append(toIndentedString(personalData)).append("\n");
     sb.append("    paths: ").append(toIndentedString(paths)).append("\n");
     sb.append("    webdavSystemCode: ").append(toIndentedString(webdavSystemCode)).append("\n");

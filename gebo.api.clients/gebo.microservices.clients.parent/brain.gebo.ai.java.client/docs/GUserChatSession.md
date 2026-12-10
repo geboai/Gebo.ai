@@ -15,6 +15,7 @@ Name | Type | Description | Notes
 **accessibleGroups** | **List&lt;String&gt;** |  |  [optional]
 **accessibleToAll** | **Boolean** |  |  [optional]
 **aclAliases** | **List&lt;Integer&gt;** |  |  [optional]
+**aclInherited** | **Boolean** |  |  [optional]
 **contextCode** | **String** |  |  [optional]
 **transientRun** | **Boolean** |  |  [optional]
 **runOrigin** | **String** |  |  [optional]
@@ -30,3 +31,4 @@ Name | Type | Description | Notes
 **choosedKnowledgeBases** | **List&lt;String&gt;** |  |  [optional]
 **userRequiredLanguage** | **String** |  |  [optional]
 **chatLanguage** | **String** |  |  [optional]
+**closed** | **Boolean** |  |  [optional]

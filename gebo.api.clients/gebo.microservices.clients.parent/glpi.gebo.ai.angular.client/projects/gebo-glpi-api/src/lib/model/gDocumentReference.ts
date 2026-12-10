@@ -57,6 +57,8 @@ export interface GDocumentReference {
     categoryCodes?: Array<string>;
     publishedDate?: Date;
     author?: string;
+    hasChilds?: boolean;
+    parentDocumentCode?: string;
 }
 export namespace GDocumentReference {
     export type ReferenceTypeEnum = 'FILE' | 'WEB';

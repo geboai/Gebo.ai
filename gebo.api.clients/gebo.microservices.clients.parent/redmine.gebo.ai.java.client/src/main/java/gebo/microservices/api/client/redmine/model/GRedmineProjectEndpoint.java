@@ -28,7 +28,7 @@ import java.util.List;
  * GRedmineProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T07:05:54.288542252+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:04:28.861476500+01:00[Europe/Rome]")
 
 public class GRedmineProjectEndpoint {
   @JsonProperty("code")
@@ -146,6 +146,9 @@ public class GRedmineProjectEndpoint {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("personalData")
   private Boolean personalData = null;
@@ -512,6 +515,24 @@ public class GRedmineProjectEndpoint {
     this.aclAliases = aclAliases;
   }
 
+  public GRedmineProjectEndpoint aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GRedmineProjectEndpoint personalData(Boolean personalData) {
     this.personalData = personalData;
     return this;
@@ -602,6 +623,7 @@ public class GRedmineProjectEndpoint {
         Objects.equals(this.synchroStrategy, gredmineProjectEndpoint.synchroStrategy) &&
         Objects.equals(this.objectSpaceType, gredmineProjectEndpoint.objectSpaceType) &&
         Objects.equals(this.aclAliases, gredmineProjectEndpoint.aclAliases) &&
+        Objects.equals(this.aclInherited, gredmineProjectEndpoint.aclInherited) &&
         Objects.equals(this.personalData, gredmineProjectEndpoint.personalData) &&
         Objects.equals(this.paths, gredmineProjectEndpoint.paths) &&
         Objects.equals(this.redmineSystemCode, gredmineProjectEndpoint.redmineSystemCode);
@@ -609,7 +631,7 @@ public class GRedmineProjectEndpoint {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, personalData, paths, redmineSystemCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, paths, redmineSystemCode);
   }
 
 
@@ -636,6 +658,7 @@ public class GRedmineProjectEndpoint {
     sb.append("    synchroStrategy: ").append(toIndentedString(synchroStrategy)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    personalData: ").append(toIndentedString(personalData)).append("\n");
     sb.append("    paths: ").append(toIndentedString(paths)).append("\n");
     sb.append("    redmineSystemCode: ").append(toIndentedString(redmineSystemCode)).append("\n");
