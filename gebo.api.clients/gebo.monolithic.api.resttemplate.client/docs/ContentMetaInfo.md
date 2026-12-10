@@ -13,6 +13,8 @@ Name | Type | Description | Notes
 **moduleId** | **String** |  |  [optional]
 **url** | **String** |  |  [optional]
 **referenceType** | [**ReferenceTypeEnum**](#ReferenceTypeEnum) |  |  [optional]
+**hasChilds** | **Boolean** |  |  [optional]
+**parentDocumentCode** | **String** |  |  [optional]
 
 <a name="ReferenceTypeEnum"></a>
 ## Enum: ReferenceTypeEnum

@@ -26,7 +26,7 @@ import java.util.List;
  * GChatRule
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GChatRule {
   @JsonProperty("id")
@@ -84,6 +84,9 @@ public class GChatRule {
 
   @JsonProperty("accessibleGroups")
   private List<String> accessibleGroups = null;
+
+  @JsonProperty("aclAliases")
+  private List<Integer> aclAliases = null;
 
   @JsonProperty("chatProfileCode")
   private String chatProfileCode = null;
@@ -270,6 +273,32 @@ public class GChatRule {
 
   public void setAccessibleGroups(List<String> accessibleGroups) {
     this.accessibleGroups = accessibleGroups;
+  }
+
+  public GChatRule aclAliases(List<Integer> aclAliases) {
+    this.aclAliases = aclAliases;
+    return this;
+  }
+
+  public GChatRule addAclAliasesItem(Integer aclAliasesItem) {
+    if (this.aclAliases == null) {
+      this.aclAliases = new ArrayList<>();
+    }
+    this.aclAliases.add(aclAliasesItem);
+    return this;
+  }
+
+   /**
+   * Get aclAliases
+   * @return aclAliases
+  **/
+  @Schema(description = "")
+  public List<Integer> getAclAliases() {
+    return aclAliases;
+  }
+
+  public void setAclAliases(List<Integer> aclAliases) {
+    this.aclAliases = aclAliases;
   }
 
   public GChatRule chatProfileCode(String chatProfileCode) {
@@ -460,6 +489,7 @@ public class GChatRule {
         Objects.equals(this.accessibleToAll, gchatRule.accessibleToAll) &&
         Objects.equals(this.accessibleUsers, gchatRule.accessibleUsers) &&
         Objects.equals(this.accessibleGroups, gchatRule.accessibleGroups) &&
+        Objects.equals(this.aclAliases, gchatRule.aclAliases) &&
         Objects.equals(this.chatProfileCode, gchatRule.chatProfileCode) &&
         Objects.equals(this.pipelineCode, gchatRule.pipelineCode) &&
         Objects.equals(this.enabled, gchatRule.enabled) &&
@@ -473,7 +503,7 @@ public class GChatRule {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, text, scope, userChatContextCode, ownerUsername, accessibleToAll, accessibleUsers, accessibleGroups, chatProfileCode, pipelineCode, enabled, sourceUserChatContextCode, sourceRequestId, createdAt, modifiedAt, modifiedBy, changes);
+    return Objects.hash(id, text, scope, userChatContextCode, ownerUsername, accessibleToAll, accessibleUsers, accessibleGroups, aclAliases, chatProfileCode, pipelineCode, enabled, sourceUserChatContextCode, sourceRequestId, createdAt, modifiedAt, modifiedBy, changes);
   }
 
 
@@ -490,6 +520,7 @@ public class GChatRule {
     sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleGroups: ").append(toIndentedString(accessibleGroups)).append("\n");
+    sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
     sb.append("    chatProfileCode: ").append(toIndentedString(chatProfileCode)).append("\n");
     sb.append("    pipelineCode: ").append(toIndentedString(pipelineCode)).append("\n");
     sb.append("    enabled: ").append(toIndentedString(enabled)).append("\n");

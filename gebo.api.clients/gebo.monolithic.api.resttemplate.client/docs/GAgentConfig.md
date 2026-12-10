@@ -21,6 +21,7 @@ Name | Type | Description | Notes
 **useChatModelWithUse** | [**UseChatModelWithUseEnum**](#UseChatModelWithUseEnum) |  |  [optional]
 **chatModelReference** | [**GObjectRefGBaseChatModelConfig**](GObjectRefGBaseChatModelConfig.md) |  |  [optional]
 **aclAliases** | **List&lt;Integer&gt;** |  |  [optional]
+**aclInherited** | **Boolean** |  |  [optional]
 **defaultConfiguration** | **Boolean** |  |  [optional]
 **topP** | **Double** |  |  [optional]
 **temperature** | **Double** |  |  [optional]

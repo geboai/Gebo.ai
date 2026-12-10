@@ -30,7 +30,7 @@ import java.util.Map;
  * MCPClientConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-01T12:42:40.789993242+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class MCPClientConfig {
   @JsonProperty("code")
@@ -169,6 +169,9 @@ public class MCPClientConfig {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("tools")
   private List<MCPTool> tools = null;
@@ -634,6 +637,24 @@ public class MCPClientConfig {
     this.aclAliases = aclAliases;
   }
 
+  public MCPClientConfig aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public MCPClientConfig tools(List<MCPTool> tools) {
     this.tools = tools;
     return this;
@@ -745,6 +766,7 @@ public class MCPClientConfig {
         Objects.equals(this.accessibleUsers, mcPClientConfig.accessibleUsers) &&
         Objects.equals(this.accessibleToAll, mcPClientConfig.accessibleToAll) &&
         Objects.equals(this.aclAliases, mcPClientConfig.aclAliases) &&
+        Objects.equals(this.aclInherited, mcPClientConfig.aclInherited) &&
         Objects.equals(this.tools, mcPClientConfig.tools) &&
         Objects.equals(this.resources, mcPClientConfig.resources) &&
         Objects.equals(this.prompts, mcPClientConfig.prompts);
@@ -752,7 +774,7 @@ public class MCPClientConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, baseUrl, mcpEndpoint, sseEndpoint, secretCode, apiKeyHeaderName, oauth2AuthenticatorCode, stdioCommand, stdioArgs, stdioEnvironment, requestTimeoutSeconds, transportType, authMode, exportingPrefix, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, tools, resources, prompts);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, baseUrl, mcpEndpoint, sseEndpoint, secretCode, apiKeyHeaderName, oauth2AuthenticatorCode, stdioCommand, stdioArgs, stdioEnvironment, requestTimeoutSeconds, transportType, authMode, exportingPrefix, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited, tools, resources, prompts);
   }
 
 
@@ -784,6 +806,7 @@ public class MCPClientConfig {
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    tools: ").append(toIndentedString(tools)).append("\n");
     sb.append("    resources: ").append(toIndentedString(resources)).append("\n");
     sb.append("    prompts: ").append(toIndentedString(prompts)).append("\n");

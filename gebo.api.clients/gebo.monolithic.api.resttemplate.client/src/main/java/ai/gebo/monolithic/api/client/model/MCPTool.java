@@ -24,7 +24,7 @@ import java.util.List;
  * MCPTool
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class MCPTool {
   @JsonProperty("accessibleGroups")
@@ -38,6 +38,9 @@ public class MCPTool {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("name")
   private String name = null;
@@ -150,6 +153,24 @@ public class MCPTool {
     this.aclAliases = aclAliases;
   }
 
+  public MCPTool aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public MCPTool name(String name) {
     this.name = name;
     return this;
@@ -254,6 +275,7 @@ public class MCPTool {
         Objects.equals(this.accessibleUsers, mcPTool.accessibleUsers) &&
         Objects.equals(this.accessibleToAll, mcPTool.accessibleToAll) &&
         Objects.equals(this.aclAliases, mcPTool.aclAliases) &&
+        Objects.equals(this.aclInherited, mcPTool.aclInherited) &&
         Objects.equals(this.name, mcPTool.name) &&
         Objects.equals(this.deletedOnMCPServer, mcPTool.deletedOnMCPServer) &&
         Objects.equals(this.addedOnMCPServer, mcPTool.addedOnMCPServer) &&
@@ -263,7 +285,7 @@ public class MCPTool {
 
   @Override
   public int hashCode() {
-    return Objects.hash(accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, name, deletedOnMCPServer, addedOnMCPServer, description, inputSchema);
+    return Objects.hash(accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited, name, deletedOnMCPServer, addedOnMCPServer, description, inputSchema);
   }
 
 
@@ -276,6 +298,7 @@ public class MCPTool {
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    deletedOnMCPServer: ").append(toIndentedString(deletedOnMCPServer)).append("\n");
     sb.append("    addedOnMCPServer: ").append(toIndentedString(addedOnMCPServer)).append("\n");

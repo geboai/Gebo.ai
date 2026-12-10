@@ -28,7 +28,7 @@ import java.util.List;
  * GJiraProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GJiraProjectEndpoint {
   @JsonProperty("code")
@@ -146,6 +146,9 @@ public class GJiraProjectEndpoint {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("personalData")
   private Boolean personalData = null;
@@ -512,6 +515,24 @@ public class GJiraProjectEndpoint {
     this.aclAliases = aclAliases;
   }
 
+  public GJiraProjectEndpoint aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GJiraProjectEndpoint personalData(Boolean personalData) {
     this.personalData = personalData;
     return this;
@@ -602,6 +623,7 @@ public class GJiraProjectEndpoint {
         Objects.equals(this.synchroStrategy, gjiraProjectEndpoint.synchroStrategy) &&
         Objects.equals(this.objectSpaceType, gjiraProjectEndpoint.objectSpaceType) &&
         Objects.equals(this.aclAliases, gjiraProjectEndpoint.aclAliases) &&
+        Objects.equals(this.aclInherited, gjiraProjectEndpoint.aclInherited) &&
         Objects.equals(this.personalData, gjiraProjectEndpoint.personalData) &&
         Objects.equals(this.paths, gjiraProjectEndpoint.paths) &&
         Objects.equals(this.jiraSystemCode, gjiraProjectEndpoint.jiraSystemCode);
@@ -609,7 +631,7 @@ public class GJiraProjectEndpoint {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, personalData, paths, jiraSystemCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, paths, jiraSystemCode);
   }
 
 
@@ -636,6 +658,7 @@ public class GJiraProjectEndpoint {
     sb.append("    synchroStrategy: ").append(toIndentedString(synchroStrategy)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    personalData: ").append(toIndentedString(personalData)).append("\n");
     sb.append("    paths: ").append(toIndentedString(paths)).append("\n");
     sb.append("    jiraSystemCode: ").append(toIndentedString(jiraSystemCode)).append("\n");

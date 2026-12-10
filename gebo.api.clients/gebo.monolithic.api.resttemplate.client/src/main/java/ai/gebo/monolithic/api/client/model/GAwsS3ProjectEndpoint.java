@@ -28,7 +28,7 @@ import java.util.List;
  * GAwsS3ProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GAwsS3ProjectEndpoint {
   @JsonProperty("code")
@@ -146,6 +146,9 @@ public class GAwsS3ProjectEndpoint {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("personalData")
   private Boolean personalData = null;
@@ -512,6 +515,24 @@ public class GAwsS3ProjectEndpoint {
     this.aclAliases = aclAliases;
   }
 
+  public GAwsS3ProjectEndpoint aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GAwsS3ProjectEndpoint personalData(Boolean personalData) {
     this.personalData = personalData;
     return this;
@@ -602,6 +623,7 @@ public class GAwsS3ProjectEndpoint {
         Objects.equals(this.synchroStrategy, gawsS3ProjectEndpoint.synchroStrategy) &&
         Objects.equals(this.objectSpaceType, gawsS3ProjectEndpoint.objectSpaceType) &&
         Objects.equals(this.aclAliases, gawsS3ProjectEndpoint.aclAliases) &&
+        Objects.equals(this.aclInherited, gawsS3ProjectEndpoint.aclInherited) &&
         Objects.equals(this.personalData, gawsS3ProjectEndpoint.personalData) &&
         Objects.equals(this.paths, gawsS3ProjectEndpoint.paths) &&
         Objects.equals(this.s3SystemCode, gawsS3ProjectEndpoint.s3SystemCode);
@@ -609,7 +631,7 @@ public class GAwsS3ProjectEndpoint {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, personalData, paths, s3SystemCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, paths, s3SystemCode);
   }
 
 
@@ -636,6 +658,7 @@ public class GAwsS3ProjectEndpoint {
     sb.append("    synchroStrategy: ").append(toIndentedString(synchroStrategy)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    personalData: ").append(toIndentedString(personalData)).append("\n");
     sb.append("    paths: ").append(toIndentedString(paths)).append("\n");
     sb.append("    s3SystemCode: ").append(toIndentedString(s3SystemCode)).append("\n");

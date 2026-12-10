@@ -25,7 +25,7 @@ import java.util.List;
  * GProject
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GProject {
   @JsonProperty("code")
@@ -103,6 +103,9 @@ public class GProject {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("parentProjectCode")
   private String parentProjectCode = null;
@@ -404,6 +407,24 @@ public class GProject {
     this.aclAliases = aclAliases;
   }
 
+  public GProject aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GProject parentProjectCode(String parentProjectCode) {
     this.parentProjectCode = parentProjectCode;
     return this;
@@ -465,13 +486,14 @@ public class GProject {
         Objects.equals(this.rootKnowledgeBaseCode, gproject.rootKnowledgeBaseCode) &&
         Objects.equals(this.objectSpaceType, gproject.objectSpaceType) &&
         Objects.equals(this.aclAliases, gproject.aclAliases) &&
+        Objects.equals(this.aclInherited, gproject.aclInherited) &&
         Objects.equals(this.parentProjectCode, gproject.parentProjectCode) &&
         Objects.equals(this.readonly, gproject.readonly);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, creationDate, modificationDate, version, accessibleGroups, accessibleUsers, accessibleToAll, rootKnowledgeBaseCode, objectSpaceType, aclAliases, parentProjectCode, readonly);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, creationDate, modificationDate, version, accessibleGroups, accessibleUsers, accessibleToAll, rootKnowledgeBaseCode, objectSpaceType, aclAliases, aclInherited, parentProjectCode, readonly);
   }
 
 
@@ -495,6 +517,7 @@ public class GProject {
     sb.append("    rootKnowledgeBaseCode: ").append(toIndentedString(rootKnowledgeBaseCode)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    parentProjectCode: ").append(toIndentedString(parentProjectCode)).append("\n");
     sb.append("    readonly: ").append(toIndentedString(readonly)).append("\n");
     sb.append("}");

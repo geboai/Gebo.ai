@@ -27,7 +27,7 @@ import java.util.List;
  * GIntegrationProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GIntegrationProjectEndpoint {
   @JsonProperty("code")
@@ -145,6 +145,9 @@ public class GIntegrationProjectEndpoint {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("personalData")
   private Boolean personalData = null;
@@ -508,6 +511,24 @@ public class GIntegrationProjectEndpoint {
     this.aclAliases = aclAliases;
   }
 
+  public GIntegrationProjectEndpoint aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GIntegrationProjectEndpoint personalData(Boolean personalData) {
     this.personalData = personalData;
     return this;
@@ -580,13 +601,14 @@ public class GIntegrationProjectEndpoint {
         Objects.equals(this.synchroStrategy, gintegrationProjectEndpoint.synchroStrategy) &&
         Objects.equals(this.objectSpaceType, gintegrationProjectEndpoint.objectSpaceType) &&
         Objects.equals(this.aclAliases, gintegrationProjectEndpoint.aclAliases) &&
+        Objects.equals(this.aclInherited, gintegrationProjectEndpoint.aclInherited) &&
         Objects.equals(this.personalData, gintegrationProjectEndpoint.personalData) &&
         Objects.equals(this.allowedApplicationUsers, gintegrationProjectEndpoint.allowedApplicationUsers);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, personalData, allowedApplicationUsers);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, allowedApplicationUsers);
   }
 
 
@@ -613,6 +635,7 @@ public class GIntegrationProjectEndpoint {
     sb.append("    synchroStrategy: ").append(toIndentedString(synchroStrategy)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    personalData: ").append(toIndentedString(personalData)).append("\n");
     sb.append("    allowedApplicationUsers: ").append(toIndentedString(allowedApplicationUsers)).append("\n");
     sb.append("}");

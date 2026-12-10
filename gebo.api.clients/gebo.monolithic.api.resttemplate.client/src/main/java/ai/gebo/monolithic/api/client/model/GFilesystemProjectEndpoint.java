@@ -28,7 +28,7 @@ import java.util.List;
  * GFilesystemProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GFilesystemProjectEndpoint {
   @JsonProperty("code")
@@ -146,6 +146,9 @@ public class GFilesystemProjectEndpoint {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("personalData")
   private Boolean personalData = null;
@@ -512,6 +515,24 @@ public class GFilesystemProjectEndpoint {
     this.aclAliases = aclAliases;
   }
 
+  public GFilesystemProjectEndpoint aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GFilesystemProjectEndpoint personalData(Boolean personalData) {
     this.personalData = personalData;
     return this;
@@ -602,6 +623,7 @@ public class GFilesystemProjectEndpoint {
         Objects.equals(this.synchroStrategy, gfilesystemProjectEndpoint.synchroStrategy) &&
         Objects.equals(this.objectSpaceType, gfilesystemProjectEndpoint.objectSpaceType) &&
         Objects.equals(this.aclAliases, gfilesystemProjectEndpoint.aclAliases) &&
+        Objects.equals(this.aclInherited, gfilesystemProjectEndpoint.aclInherited) &&
         Objects.equals(this.personalData, gfilesystemProjectEndpoint.personalData) &&
         Objects.equals(this.path, gfilesystemProjectEndpoint.path) &&
         Objects.equals(this.syncOnFilesModifications, gfilesystemProjectEndpoint.syncOnFilesModifications);
@@ -609,7 +631,7 @@ public class GFilesystemProjectEndpoint {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, personalData, path, syncOnFilesModifications);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, path, syncOnFilesModifications);
   }
 
 
@@ -636,6 +658,7 @@ public class GFilesystemProjectEndpoint {
     sb.append("    synchroStrategy: ").append(toIndentedString(synchroStrategy)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    personalData: ").append(toIndentedString(personalData)).append("\n");
     sb.append("    path: ").append(toIndentedString(path)).append("\n");
     sb.append("    syncOnFilesModifications: ").append(toIndentedString(syncOnFilesModifications)).append("\n");

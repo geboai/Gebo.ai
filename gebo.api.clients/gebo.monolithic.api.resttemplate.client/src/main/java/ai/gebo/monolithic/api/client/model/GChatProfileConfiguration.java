@@ -27,7 +27,7 @@ import java.util.List;
  * GChatProfileConfiguration
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GChatProfileConfiguration {
   @JsonProperty("code")
@@ -62,6 +62,9 @@ public class GChatProfileConfiguration {
 
   @JsonProperty("accessibleToAll")
   private Boolean accessibleToAll = null;
+
+  @JsonProperty("aclAliases")
+  private List<Integer> aclAliases = null;
 
   @JsonProperty("userChoosesKnowledgeBases")
   private Boolean userChoosesKnowledgeBases = null;
@@ -310,6 +313,32 @@ public class GChatProfileConfiguration {
     this.accessibleToAll = accessibleToAll;
   }
 
+  public GChatProfileConfiguration aclAliases(List<Integer> aclAliases) {
+    this.aclAliases = aclAliases;
+    return this;
+  }
+
+  public GChatProfileConfiguration addAclAliasesItem(Integer aclAliasesItem) {
+    if (this.aclAliases == null) {
+      this.aclAliases = new ArrayList<>();
+    }
+    this.aclAliases.add(aclAliasesItem);
+    return this;
+  }
+
+   /**
+   * Get aclAliases
+   * @return aclAliases
+  **/
+  @Schema(description = "")
+  public List<Integer> getAclAliases() {
+    return aclAliases;
+  }
+
+  public void setAclAliases(List<Integer> aclAliases) {
+    this.aclAliases = aclAliases;
+  }
+
   public GChatProfileConfiguration userChoosesKnowledgeBases(Boolean userChoosesKnowledgeBases) {
     this.userChoosesKnowledgeBases = userChoosesKnowledgeBases;
     return this;
@@ -545,6 +574,7 @@ public class GChatProfileConfiguration {
         Objects.equals(this.accessibleGroups, gchatProfileConfiguration.accessibleGroups) &&
         Objects.equals(this.accessibleUsers, gchatProfileConfiguration.accessibleUsers) &&
         Objects.equals(this.accessibleToAll, gchatProfileConfiguration.accessibleToAll) &&
+        Objects.equals(this.aclAliases, gchatProfileConfiguration.aclAliases) &&
         Objects.equals(this.userChoosesKnowledgeBases, gchatProfileConfiguration.userChoosesKnowledgeBases) &&
         Objects.equals(this.topK, gchatProfileConfiguration.topK) &&
         Objects.equals(this.similaritySearchThreshold, gchatProfileConfiguration.similaritySearchThreshold) &&
@@ -560,7 +590,7 @@ public class GChatProfileConfiguration {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, embeddingModelReference, chatModelReference, accessibleGroups, accessibleUsers, accessibleToAll, userChoosesKnowledgeBases, topK, similaritySearchThreshold, knowledgeBaseCodes, forcedRequestDocuments, forcedRequestDocumentsReadonly, disableMultiHopRag, otherSearchSimilarityThreshold, manualThreasholdsConfiguration, useAlsoKeywordSearch, defaultChatNetworkOfAgents);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, embeddingModelReference, chatModelReference, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, userChoosesKnowledgeBases, topK, similaritySearchThreshold, knowledgeBaseCodes, forcedRequestDocuments, forcedRequestDocumentsReadonly, disableMultiHopRag, otherSearchSimilarityThreshold, manualThreasholdsConfiguration, useAlsoKeywordSearch, defaultChatNetworkOfAgents);
   }
 
 
@@ -580,6 +610,7 @@ public class GChatProfileConfiguration {
     sb.append("    accessibleGroups: ").append(toIndentedString(accessibleGroups)).append("\n");
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
+    sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
     sb.append("    userChoosesKnowledgeBases: ").append(toIndentedString(userChoosesKnowledgeBases)).append("\n");
     sb.append("    topK: ").append(toIndentedString(topK)).append("\n");
     sb.append("    similaritySearchThreshold: ").append(toIndentedString(similaritySearchThreshold)).append("\n");

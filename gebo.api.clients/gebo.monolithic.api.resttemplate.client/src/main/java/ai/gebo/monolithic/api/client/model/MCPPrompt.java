@@ -24,7 +24,7 @@ import java.util.List;
  * MCPPrompt
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class MCPPrompt {
   @JsonProperty("accessibleGroups")
@@ -38,6 +38,9 @@ public class MCPPrompt {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("name")
   private String name = null;
@@ -144,6 +147,24 @@ public class MCPPrompt {
     this.aclAliases = aclAliases;
   }
 
+  public MCPPrompt aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public MCPPrompt name(String name) {
     this.name = name;
     return this;
@@ -212,6 +233,7 @@ public class MCPPrompt {
         Objects.equals(this.accessibleUsers, mcPPrompt.accessibleUsers) &&
         Objects.equals(this.accessibleToAll, mcPPrompt.accessibleToAll) &&
         Objects.equals(this.aclAliases, mcPPrompt.aclAliases) &&
+        Objects.equals(this.aclInherited, mcPPrompt.aclInherited) &&
         Objects.equals(this.name, mcPPrompt.name) &&
         Objects.equals(this.deletedOnMCPServer, mcPPrompt.deletedOnMCPServer) &&
         Objects.equals(this.addedOnMCPServer, mcPPrompt.addedOnMCPServer);
@@ -219,7 +241,7 @@ public class MCPPrompt {
 
   @Override
   public int hashCode() {
-    return Objects.hash(accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, name, deletedOnMCPServer, addedOnMCPServer);
+    return Objects.hash(accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited, name, deletedOnMCPServer, addedOnMCPServer);
   }
 
 
@@ -232,6 +254,7 @@ public class MCPPrompt {
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    deletedOnMCPServer: ").append(toIndentedString(deletedOnMCPServer)).append("\n");
     sb.append("    addedOnMCPServer: ").append(toIndentedString(addedOnMCPServer)).append("\n");

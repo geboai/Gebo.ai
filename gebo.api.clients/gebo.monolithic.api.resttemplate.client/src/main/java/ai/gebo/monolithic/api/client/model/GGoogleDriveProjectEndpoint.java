@@ -28,7 +28,7 @@ import java.util.List;
  * GGoogleDriveProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GGoogleDriveProjectEndpoint {
   @JsonProperty("code")
@@ -146,6 +146,9 @@ public class GGoogleDriveProjectEndpoint {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("personalData")
   private Boolean personalData = null;
@@ -512,6 +515,24 @@ public class GGoogleDriveProjectEndpoint {
     this.aclAliases = aclAliases;
   }
 
+  public GGoogleDriveProjectEndpoint aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GGoogleDriveProjectEndpoint personalData(Boolean personalData) {
     this.personalData = personalData;
     return this;
@@ -602,6 +623,7 @@ public class GGoogleDriveProjectEndpoint {
         Objects.equals(this.synchroStrategy, ggoogleDriveProjectEndpoint.synchroStrategy) &&
         Objects.equals(this.objectSpaceType, ggoogleDriveProjectEndpoint.objectSpaceType) &&
         Objects.equals(this.aclAliases, ggoogleDriveProjectEndpoint.aclAliases) &&
+        Objects.equals(this.aclInherited, ggoogleDriveProjectEndpoint.aclInherited) &&
         Objects.equals(this.personalData, ggoogleDriveProjectEndpoint.personalData) &&
         Objects.equals(this.paths, ggoogleDriveProjectEndpoint.paths) &&
         Objects.equals(this.driveSystemCode, ggoogleDriveProjectEndpoint.driveSystemCode);
@@ -609,7 +631,7 @@ public class GGoogleDriveProjectEndpoint {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, personalData, paths, driveSystemCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, paths, driveSystemCode);
   }
 
 
@@ -636,6 +658,7 @@ public class GGoogleDriveProjectEndpoint {
     sb.append("    synchroStrategy: ").append(toIndentedString(synchroStrategy)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    personalData: ").append(toIndentedString(personalData)).append("\n");
     sb.append("    paths: ").append(toIndentedString(paths)).append("\n");
     sb.append("    driveSystemCode: ").append(toIndentedString(driveSystemCode)).append("\n");

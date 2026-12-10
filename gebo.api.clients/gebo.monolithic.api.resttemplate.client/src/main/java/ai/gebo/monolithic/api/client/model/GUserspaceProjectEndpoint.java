@@ -27,7 +27,7 @@ import java.util.List;
  * GUserspaceProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GUserspaceProjectEndpoint {
   @JsonProperty("code")
@@ -145,6 +145,9 @@ public class GUserspaceProjectEndpoint {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("personalData")
   private Boolean personalData = null;
@@ -508,6 +511,24 @@ public class GUserspaceProjectEndpoint {
     this.aclAliases = aclAliases;
   }
 
+  public GUserspaceProjectEndpoint aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GUserspaceProjectEndpoint personalData(Boolean personalData) {
     this.personalData = personalData;
     return this;
@@ -572,13 +593,14 @@ public class GUserspaceProjectEndpoint {
         Objects.equals(this.synchroStrategy, guserspaceProjectEndpoint.synchroStrategy) &&
         Objects.equals(this.objectSpaceType, guserspaceProjectEndpoint.objectSpaceType) &&
         Objects.equals(this.aclAliases, guserspaceProjectEndpoint.aclAliases) &&
+        Objects.equals(this.aclInherited, guserspaceProjectEndpoint.aclInherited) &&
         Objects.equals(this.personalData, guserspaceProjectEndpoint.personalData) &&
         Objects.equals(this.username, guserspaceProjectEndpoint.username);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, personalData, username);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, username);
   }
 
 
@@ -605,6 +627,7 @@ public class GUserspaceProjectEndpoint {
     sb.append("    synchroStrategy: ").append(toIndentedString(synchroStrategy)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    personalData: ").append(toIndentedString(personalData)).append("\n");
     sb.append("    username: ").append(toIndentedString(username)).append("\n");
     sb.append("}");
