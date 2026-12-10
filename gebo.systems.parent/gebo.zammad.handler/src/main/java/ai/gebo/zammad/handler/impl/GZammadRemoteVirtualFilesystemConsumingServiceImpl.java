@@ -30,6 +30,7 @@ import ai.gebo.architecture.contenthandling.interfaces.IGUserMessagesConsumer;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
+import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.zammad.handler.GZammadProjectEndpoint;
@@ -51,7 +52,9 @@ import ai.gebo.systems.abstraction.layer.model.ContentsAccessError.ContentsAcces
  * Reads the selected Zammad groups (their tickets) and knowledge bases (their
  * categories and answers) into a knowledge base. Each ticket (its public
  * articles), each internal note of a ticket and each answer becomes an html
- * document, attachments are streamed as they are.
+ * document, attachments are streamed as they are. A ticket or an answer is a
+ * document with childs: its internal notes and attachments are child documents
+ * in the same virtual folder.
  */
 public class GZammadRemoteVirtualFilesystemConsumingServiceImpl extends
 		GAbstractRemoteVirtualFilesystemConsumingService<GZammadSystem, GZammadProjectEndpoint, ZammadNativePositionObject, ZammadNavigationCoordinates, ZammadResourceReference>
@@ -149,7 +152,7 @@ public class GZammadRemoteVirtualFilesystemConsumingServiceImpl extends
 			IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer,
 			Map<String, Object> environment) throws GeboContentHandlerSystemException {
 		try {
-			return resolve(position, environment);
+			return contentAsDocument(resolve(position, environment));
 		} catch (RestClientException | IllegalArgumentException e) {
 			LOGGER.error("Cannot read the Zammad item " + position, e);
 			// recorded once, as the administrator reads it in the job messages
@@ -159,6 +162,30 @@ public class GZammadRemoteVirtualFilesystemConsumingServiceImpl extends
 			errorConsumer.accept(error);
 			throw new GeboContentHandlerSystemException("Cannot read the Zammad item " + position, e);
 		}
+	}
+
+	/**
+	 * A selected ticket content (or answer content) is its ticket (or answer): the
+	 * ticket is the document holding the content, ingested without its childs, as
+	 * only the content was selected. A path ending elsewhere is left as it is.
+	 */
+	static List<ZammadNativePositionObject> contentAsDocument(List<ZammadNativePositionObject> natives) {
+		if (natives == null || natives.size() < 2) {
+			return natives;
+		}
+		ZammadNativePositionObject last = natives.get(natives.size() - 1);
+		ZammadNativePositionObject parent = natives.get(natives.size() - 2);
+		if (parent.getType() == null || last.getType() == null || parent.getType().contentType() != last.getType()) {
+			return natives;
+		}
+		List<ZammadNativePositionObject> collapsed = new ArrayList<ZammadNativePositionObject>(
+				natives.subList(0, natives.size() - 1));
+		parent.setChildsExcluded(true);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Zammad {} {} selected: ingested as the document {} without its childs", last.getType(),
+					last.getId(), parent.getDocumentCode());
+		}
+		return collapsed;
 	}
 
 	@Override
@@ -189,6 +216,52 @@ public class GZammadRemoteVirtualFilesystemConsumingServiceImpl extends
 			}
 		} catch (RestClientException | IllegalArgumentException e) {
 			throw new GeboContentHandlerSystemException("Cannot list the contents of the Zammad " + last, e);
+		}
+		return childs;
+	}
+
+	/**
+	 * The children of a ticket or an answer but its content node: the item is
+	 * that content.
+	 */
+	static List<ZammadNativePositionObject> documentChilds(ZammadRemoteTree tree, ZammadPathComponent root,
+			ZammadNativePositionObject document) {
+		ZammadPathNodeType content = document.getType().contentType();
+		List<ZammadNativePositionObject> childs = new ArrayList<ZammadNativePositionObject>();
+		for (ZammadNativePositionObject child : tree.children(root, document.getType(), document.getId())) {
+			if (child.getType() == content) {
+				continue;
+			}
+			childs.add(child);
+		}
+		return childs;
+	}
+
+	/**
+	 * The childs of a ticket (internal notes, attachments) or of an answer
+	 * (attachments): the children of the node but its content, which is the
+	 * document itself.
+	 */
+	@Override
+	protected List<NativeCoordinatePointer> retrieveDocumentChilds(List<ZammadNativePositionObject> documentCoordinates,
+			GZammadSystem system, GZammadProjectEndpoint endpoint, IGUserMessagesConsumer messagesConsumer,
+			Map<String, Object> environment) throws GeboContentHandlerSystemException {
+		List<NativeCoordinatePointer> childs = new ArrayList<NativeCoordinatePointer>();
+		ZammadNativePositionObject document = documentCoordinates.get(documentCoordinates.size() - 1);
+		ZammadNativePositionObject first = documentCoordinates.get(0);
+		ZammadPathComponent root = new ZammadPathComponent(first.getType(), first.getId());
+		try {
+			for (ZammadNativePositionObject child : documentChilds(tree(environment), root, document)) {
+				NativeCoordinatePointer pointer = new NativeCoordinatePointer();
+				pointer.parentCoordinates = new ArrayList<ZammadNativePositionObject>(documentCoordinates);
+				pointer.child = child;
+				childs.add(pointer);
+			}
+		} catch (RestClientException | IllegalArgumentException e) {
+			throw new GeboContentHandlerSystemException("Cannot list the childs of the Zammad " + document, e);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Zammad {} {} has {} child documents", document.getType(), document.getId(), childs.size());
 		}
 		return childs;
 	}
@@ -380,13 +453,18 @@ public class GZammadRemoteVirtualFilesystemConsumingServiceImpl extends
 	 * (deleted, or no longer internal), an answer that is gone, archived or back
 	 * to draft, an attachment its ticket or answer no longer has. Anything else
 	 * (found, folders, other errors) gives no information, so the item is left
-	 * as it is.
+	 * as it is. A ticket or an answer stored as a document is checked like its
+	 * content; stored as a folder (the records of before they were documents) it
+	 * gives no information.
 	 */
 	@Override
 	protected GAbstractVirtualFilesystemObject verifyRemoteObjectExistence(GZammadSystem system,
 			GZammadProjectEndpoint endpoint, GAbstractVirtualFilesystemObject doc, ZammadResourceReference reference,
 			Map<String, Object> environment) throws GeboContentHandlerSystemException {
-		if (reference == null || reference.type == null || reference.type.isFolder()) {
+		// a ticket or an answer is checked as the document it is; as a folder (the
+		// records of before they were documents) it gives no information
+		if (reference == null || reference.type == null || (reference.type.isFolder()
+				&& !(reference.type.isDocumentWithChilds() && doc instanceof GDocumentReference))) {
 			return null;
 		}
 		ZammadRemoteTree tree = tree(environment);

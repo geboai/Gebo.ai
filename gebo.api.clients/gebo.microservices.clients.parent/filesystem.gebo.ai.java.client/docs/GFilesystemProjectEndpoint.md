@@ -21,6 +21,7 @@ Name | Type | Description | Notes
 **synchroStrategy** | [**SynchroStrategyEnum**](#SynchroStrategyEnum) |  |  [optional]
 **objectSpaceType** | [**ObjectSpaceTypeEnum**](#ObjectSpaceTypeEnum) |  |  [optional]
 **aclAliases** | **List&lt;Integer&gt;** |  |  [optional]
+**aclInherited** | **Boolean** |  |  [optional]
 **personalData** | **Boolean** |  |  [optional]
 **path** | [**List&lt;VFilesystemReference&gt;**](VFilesystemReference.md) |  |  [optional]
 **syncOnFilesModifications** | **Boolean** |  |  [optional]

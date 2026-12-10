@@ -37,6 +37,8 @@ public class GeboDocumentsCacheConfig {
 	 * capabilities
 	 */
 	TimedOutMessageReceiverFactoryConfig documentChunkerReceiverConfig = new TimedOutMessageReceiverFactoryConfig();
+	/** The receiver of the documents whose changes are checked, as the chunker's. */
+	TimedOutMessageReceiverFactoryConfig documentsChangesCheckReceiverConfig = new TimedOutMessageReceiverFactoryConfig();
 
 	/**
 	 * Default constructor that initializes the configuration objects with default
@@ -49,6 +51,10 @@ public class GeboDocumentsCacheConfig {
 		documentChunkerReceiverConfig.setUseSenderThread(true);
 		documentChunkerReceiverConfig.setTimeout(5000l);
 		documentChunkerReceiverConfig.setFlushThreshold(10);
+		documentsChangesCheckReceiverConfig.setPoolCardinality(1);
+		documentsChangesCheckReceiverConfig.setUseSenderThread(true);
+		documentsChangesCheckReceiverConfig.setTimeout(5000l);
+		documentsChangesCheckReceiverConfig.setFlushThreshold(10);
 	}
 
 }

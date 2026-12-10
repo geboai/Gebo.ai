@@ -28,6 +28,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.client.HttpClientErrorException;
 
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
+import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.openproject.handler.OpenProjectResourceReference;
 import ai.gebo.openproject.handler.model.OpenProjectNativePositionObject;
 import ai.gebo.openproject.handler.model.OpenProjectPathNodeType;
@@ -186,6 +187,123 @@ class GOpenProjectRemoteVirtualFilesystemConsumingServiceImplTest {
 				assertTrue(doc.getDeleted(), "activity " + id);
 			}
 		}
+	}
+
+	@Test
+	void aWorkPackageIsADocumentWithChildsStillOpenedInTheNavigation() {
+		OpenProjectNativePositionObject wp = OpenProjectNodes.workPackage(BASE, "gebo-core",
+				Map.of("id", 12, "subject", "Crash", "updatedAt", "2026-11-27T19:08:00Z"));
+		assertTrue(wp.isResource());
+		assertTrue(wp.isResourceWithChilds());
+		assertFalse(wp.isFolder());
+		assertEquals("work-package-12", wp.getCode());
+		assertEquals("#12 Crash", wp.getName());
+		assertEquals("work-package-12.md", wp.getDocumentCode());
+		assertEquals("#12 Crash.md", wp.getDocumentName());
+		assertEquals(OpenProjectNodes.MARKDOWN, wp.getResourceContentType());
+		assertEquals(OpenProjectHal.date(Map.of("updatedAt", "2026-11-27T19:08:00Z"), "updatedAt"),
+				wp.getResourceModificationTime());
+		assertTrue(OpenProjectNavigationUtil.toPathInfo("SECTION:WORK_PACKAGES", wp).folder,
+				"the navigation still opens a work package");
+
+		OpenProjectNativePositionObject document = OpenProjectNodes.document(BASE, "gebo-core",
+				Map.of("id", 3, "title", "Runbook", "createdAt", "2026-11-20T10:00:00Z"));
+		assertTrue(document.isResourceWithChilds());
+		assertEquals("document-3.md", document.getDocumentCode());
+		assertEquals("Runbook.md", document.getDocumentName());
+		assertNotNull(document.getResourceModificationTime(), "a document without updatedAt takes its createdAt");
+		OpenProjectNativePositionObject meeting = OpenProjectNodes.meeting(BASE, "gebo-core",
+				Map.of("id", 7, "title", "Weekly", "startTime", "2026-11-24T09:00:00Z", "updatedAt",
+						"2026-11-24T12:00:00Z"));
+		assertTrue(meeting.isResourceWithChilds());
+		assertEquals("meeting-7.md", meeting.getDocumentCode());
+		assertEquals("Weekly 2026-11-24.md", meeting.getDocumentName());
+
+		OpenProjectNativePositionObject project = OpenProjectNodes.project(BASE, "gebo-core", "Gebo core");
+		assertTrue(project.isFolder());
+		assertFalse(project.isResource());
+		assertFalse(project.isResourceWithChilds());
+		assertEquals("project-gebo-core", project.getDocumentCode());
+	}
+
+	@Test
+	void aSelectedContentIsItsWorkPackageWithoutChilds() {
+		OpenProjectNativePositionObject project = OpenProjectNodes.project(BASE, "gebo-core", "Gebo core");
+		OpenProjectNativePositionObject section = OpenProjectNodes.section(BASE, "gebo-core",
+				ai.gebo.openproject.handler.model.OpenProjectSection.WORK_PACKAGES);
+		Map<String, Object> resource = Map.of("id", 12, "subject", "Crash");
+		OpenProjectNativePositionObject wp = OpenProjectNodes.workPackage(BASE, "gebo-core", resource);
+		OpenProjectNativePositionObject content = OpenProjectNodes.workPackageContent(BASE, "gebo-core", resource);
+
+		List<OpenProjectNativePositionObject> collapsed = GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl
+				.contentAsDocument(new ArrayList<OpenProjectNativePositionObject>(List.of(project, section, wp, content)));
+
+		assertEquals(List.of(project, section, wp), collapsed);
+		assertTrue(wp.isResource());
+		assertFalse(wp.isResourceWithChilds(), "only the content was selected");
+		assertEquals(content.getCode(), wp.getDocumentCode());
+		assertEquals(content.getName(), wp.getDocumentName());
+
+		// a work package selected as a whole keeps its childs, an attachment is left
+		// as it is
+		OpenProjectNativePositionObject whole = OpenProjectNodes.workPackage(BASE, "gebo-core", resource);
+		assertEquals(List.of(project, section, whole), GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl
+				.contentAsDocument(List.of(project, section, whole)));
+		assertTrue(whole.isResourceWithChilds());
+		OpenProjectNativePositionObject attachment = OpenProjectNodes.attachment(BASE, "gebo-core",
+				Map.of("id", 34, "fileName", "relay.log"));
+		assertEquals(4, GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl
+				.contentAsDocument(List.of(project, section, whole, attachment)).size());
+		assertTrue(whole.isResourceWithChilds());
+	}
+
+	@Test
+	void theChildDocumentsOfAWorkPackageSkipItsContent() {
+		AnsweringConnection connection = new AnsweringConnection();
+		connection.answers.put("/work_packages/12", Map.of("id", 12, "subject", "Crash"));
+		connection.answers.put("/work_packages/12/attachments",
+				collection(List.of(Map.of("id", 34, "fileName", "relay.log", "contentType", "text/plain"))));
+		connection.answers.put("/work_packages/12/activities",
+				collection(List.of(activity(56, "Public note", false), activity(57, "Internal note", true))));
+		OpenProjectNativePositionObject wp = OpenProjectNodes.workPackage(BASE, "gebo-core",
+				Map.of("id", 12, "subject", "Crash"));
+
+		List<OpenProjectNativePositionObject> childs = GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl
+				.documentChilds(new OpenProjectRemoteTree(connection), "gebo-core", wp);
+
+		assertEquals(List.of(OpenProjectPathNodeType.ATTACHMENT, OpenProjectPathNodeType.INTERNAL_COMMENT),
+				childs.stream().map(c -> c.getType()).toList());
+		assertTrue(childs.stream().noneMatch(c -> c.isResourceWithChilds()));
+	}
+
+	@Test
+	void aWorkPackageDocumentIsCheckedLikeItsContent() throws Exception {
+		GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl service = new GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl(
+				null, null);
+		AnsweringConnection connection = new AnsweringConnection();
+		connection.answers.put("/work_packages/12", Map.of("id", 12, "subject", "Crash"));
+		Map<String, Object> environment = new HashMap<String, Object>();
+		environment.put(GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl.OPENPROJECT_TREE,
+				new OpenProjectRemoteTree(connection));
+
+		GDocumentReference present = new GDocumentReference();
+		present.setCode("work-package-12.md");
+		assertNull(service.verifyRemoteObjectExistence(null, null, present, workPackageReference("12"), environment));
+		GDocumentReference gone = new GDocumentReference();
+		gone.setCode("work-package-13.md");
+		assertSame(gone, service.verifyRemoteObjectExistence(null, null, gone, workPackageReference("13"), environment));
+		assertTrue(gone.getDeleted());
+		// a work package folder recorded before it was a document gives no information
+		GVirtualFolder folder = new GVirtualFolder();
+		folder.setCode("work-package-13");
+		assertNull(service.verifyRemoteObjectExistence(null, null, folder, workPackageReference("13"), environment));
+	}
+
+	private static OpenProjectResourceReference workPackageReference(String id) {
+		return GOpenProjectRemoteVirtualFilesystemConsumingServiceImpl
+				.toReference(Map.of(OpenProjectNativePositionObject.OPENPROJECT_OBJECT_TYPE, "WORK_PACKAGE",
+						OpenProjectNativePositionObject.OPENPROJECT_WORK_PACKAGE_ID, id,
+						OpenProjectNativePositionObject.OPENPROJECT_PROJECT_ID, "gebo-core"));
 	}
 
 	static Map<String, Object> collection(List<Map<String, Object>> elements) {

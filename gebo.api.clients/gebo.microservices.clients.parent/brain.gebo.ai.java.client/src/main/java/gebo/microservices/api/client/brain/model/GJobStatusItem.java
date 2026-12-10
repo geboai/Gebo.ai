@@ -24,12 +24,9 @@ import java.util.Date;
  * GJobStatusItem
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-30T07:20:42.273970+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
 
 public class GJobStatusItem {
-  @JsonProperty("description")
-  private String description = null;
-
   /**
    * Gets or Sets jobType
    */
@@ -65,20 +62,14 @@ public class GJobStatusItem {
   }  @JsonProperty("jobType")
   private JobTypeEnum jobType = null;
 
-  @JsonProperty("workflowType")
-  private String workflowType = null;
+  @JsonProperty("processing")
+  private Boolean processing = null;
 
-  @JsonProperty("workflowId")
-  private String workflowId = null;
+  @JsonProperty("finished")
+  private Boolean finished = null;
 
-  @JsonProperty("projectEndpointReference")
-  private GObjectRefGProjectEndpoint projectEndpointReference = null;
-
-  @JsonProperty("code")
-  private String code = null;
-
-  @JsonProperty("startDateTime")
-  private Date startDateTime = null;
+  @JsonProperty("description")
+  private String description = null;
 
   @JsonProperty("endDateTime")
   private Date endDateTime = null;
@@ -86,29 +77,20 @@ public class GJobStatusItem {
   @JsonProperty("error")
   private Boolean error = null;
 
-  @JsonProperty("processing")
-  private Boolean processing = null;
+  @JsonProperty("projectEndpointReference")
+  private GObjectRefGProjectEndpoint projectEndpointReference = null;
 
-  @JsonProperty("finished")
-  private Boolean finished = null;
+  @JsonProperty("startDateTime")
+  private Date startDateTime = null;
 
-  public GJobStatusItem description(String description) {
-    this.description = description;
-    return this;
-  }
+  @JsonProperty("workflowType")
+  private String workflowType = null;
 
-   /**
-   * Get description
-   * @return description
-  **/
-  @Schema(description = "")
-  public String getDescription() {
-    return description;
-  }
+  @JsonProperty("workflowId")
+  private String workflowId = null;
 
-  public void setDescription(String description) {
-    this.description = description;
-  }
+  @JsonProperty("code")
+  private String code = null;
 
   public GJobStatusItem jobType(JobTypeEnum jobType) {
     this.jobType = jobType;
@@ -126,132 +108,6 @@ public class GJobStatusItem {
 
   public void setJobType(JobTypeEnum jobType) {
     this.jobType = jobType;
-  }
-
-  public GJobStatusItem workflowType(String workflowType) {
-    this.workflowType = workflowType;
-    return this;
-  }
-
-   /**
-   * Get workflowType
-   * @return workflowType
-  **/
-  @Schema(description = "")
-  public String getWorkflowType() {
-    return workflowType;
-  }
-
-  public void setWorkflowType(String workflowType) {
-    this.workflowType = workflowType;
-  }
-
-  public GJobStatusItem workflowId(String workflowId) {
-    this.workflowId = workflowId;
-    return this;
-  }
-
-   /**
-   * Get workflowId
-   * @return workflowId
-  **/
-  @Schema(description = "")
-  public String getWorkflowId() {
-    return workflowId;
-  }
-
-  public void setWorkflowId(String workflowId) {
-    this.workflowId = workflowId;
-  }
-
-  public GJobStatusItem projectEndpointReference(GObjectRefGProjectEndpoint projectEndpointReference) {
-    this.projectEndpointReference = projectEndpointReference;
-    return this;
-  }
-
-   /**
-   * Get projectEndpointReference
-   * @return projectEndpointReference
-  **/
-  @Schema(description = "")
-  public GObjectRefGProjectEndpoint getProjectEndpointReference() {
-    return projectEndpointReference;
-  }
-
-  public void setProjectEndpointReference(GObjectRefGProjectEndpoint projectEndpointReference) {
-    this.projectEndpointReference = projectEndpointReference;
-  }
-
-  public GJobStatusItem code(String code) {
-    this.code = code;
-    return this;
-  }
-
-   /**
-   * Get code
-   * @return code
-  **/
-  @Schema(description = "")
-  public String getCode() {
-    return code;
-  }
-
-  public void setCode(String code) {
-    this.code = code;
-  }
-
-  public GJobStatusItem startDateTime(Date startDateTime) {
-    this.startDateTime = startDateTime;
-    return this;
-  }
-
-   /**
-   * Get startDateTime
-   * @return startDateTime
-  **/
-  @Schema(description = "")
-  public Date getStartDateTime() {
-    return startDateTime;
-  }
-
-  public void setStartDateTime(Date startDateTime) {
-    this.startDateTime = startDateTime;
-  }
-
-  public GJobStatusItem endDateTime(Date endDateTime) {
-    this.endDateTime = endDateTime;
-    return this;
-  }
-
-   /**
-   * Get endDateTime
-   * @return endDateTime
-  **/
-  @Schema(description = "")
-  public Date getEndDateTime() {
-    return endDateTime;
-  }
-
-  public void setEndDateTime(Date endDateTime) {
-    this.endDateTime = endDateTime;
-  }
-
-  public GJobStatusItem error(Boolean error) {
-    this.error = error;
-    return this;
-  }
-
-   /**
-   * Get error
-   * @return error
-  **/
-  @Schema(description = "")
-  public Boolean isError() {
-    return error;
-  }
-
-  public void setError(Boolean error) {
-    this.error = error;
   }
 
   public GJobStatusItem processing(Boolean processing) {
@@ -290,6 +146,150 @@ public class GJobStatusItem {
     this.finished = finished;
   }
 
+  public GJobStatusItem description(String description) {
+    this.description = description;
+    return this;
+  }
+
+   /**
+   * Get description
+   * @return description
+  **/
+  @Schema(description = "")
+  public String getDescription() {
+    return description;
+  }
+
+  public void setDescription(String description) {
+    this.description = description;
+  }
+
+  public GJobStatusItem endDateTime(Date endDateTime) {
+    this.endDateTime = endDateTime;
+    return this;
+  }
+
+   /**
+   * Get endDateTime
+   * @return endDateTime
+  **/
+  @Schema(description = "")
+  public Date getEndDateTime() {
+    return endDateTime;
+  }
+
+  public void setEndDateTime(Date endDateTime) {
+    this.endDateTime = endDateTime;
+  }
+
+  public GJobStatusItem error(Boolean error) {
+    this.error = error;
+    return this;
+  }
+
+   /**
+   * Get error
+   * @return error
+  **/
+  @Schema(description = "")
+  public Boolean isError() {
+    return error;
+  }
+
+  public void setError(Boolean error) {
+    this.error = error;
+  }
+
+  public GJobStatusItem projectEndpointReference(GObjectRefGProjectEndpoint projectEndpointReference) {
+    this.projectEndpointReference = projectEndpointReference;
+    return this;
+  }
+
+   /**
+   * Get projectEndpointReference
+   * @return projectEndpointReference
+  **/
+  @Schema(description = "")
+  public GObjectRefGProjectEndpoint getProjectEndpointReference() {
+    return projectEndpointReference;
+  }
+
+  public void setProjectEndpointReference(GObjectRefGProjectEndpoint projectEndpointReference) {
+    this.projectEndpointReference = projectEndpointReference;
+  }
+
+  public GJobStatusItem startDateTime(Date startDateTime) {
+    this.startDateTime = startDateTime;
+    return this;
+  }
+
+   /**
+   * Get startDateTime
+   * @return startDateTime
+  **/
+  @Schema(description = "")
+  public Date getStartDateTime() {
+    return startDateTime;
+  }
+
+  public void setStartDateTime(Date startDateTime) {
+    this.startDateTime = startDateTime;
+  }
+
+  public GJobStatusItem workflowType(String workflowType) {
+    this.workflowType = workflowType;
+    return this;
+  }
+
+   /**
+   * Get workflowType
+   * @return workflowType
+  **/
+  @Schema(description = "")
+  public String getWorkflowType() {
+    return workflowType;
+  }
+
+  public void setWorkflowType(String workflowType) {
+    this.workflowType = workflowType;
+  }
+
+  public GJobStatusItem workflowId(String workflowId) {
+    this.workflowId = workflowId;
+    return this;
+  }
+
+   /**
+   * Get workflowId
+   * @return workflowId
+  **/
+  @Schema(description = "")
+  public String getWorkflowId() {
+    return workflowId;
+  }
+
+  public void setWorkflowId(String workflowId) {
+    this.workflowId = workflowId;
+  }
+
+  public GJobStatusItem code(String code) {
+    this.code = code;
+    return this;
+  }
+
+   /**
+   * Get code
+   * @return code
+  **/
+  @Schema(description = "")
+  public String getCode() {
+    return code;
+  }
+
+  public void setCode(String code) {
+    this.code = code;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -300,22 +300,22 @@ public class GJobStatusItem {
       return false;
     }
     GJobStatusItem gjobStatusItem = (GJobStatusItem) o;
-    return Objects.equals(this.description, gjobStatusItem.description) &&
-        Objects.equals(this.jobType, gjobStatusItem.jobType) &&
-        Objects.equals(this.workflowType, gjobStatusItem.workflowType) &&
-        Objects.equals(this.workflowId, gjobStatusItem.workflowId) &&
-        Objects.equals(this.projectEndpointReference, gjobStatusItem.projectEndpointReference) &&
-        Objects.equals(this.code, gjobStatusItem.code) &&
-        Objects.equals(this.startDateTime, gjobStatusItem.startDateTime) &&
+    return Objects.equals(this.jobType, gjobStatusItem.jobType) &&
+        Objects.equals(this.processing, gjobStatusItem.processing) &&
+        Objects.equals(this.finished, gjobStatusItem.finished) &&
+        Objects.equals(this.description, gjobStatusItem.description) &&
         Objects.equals(this.endDateTime, gjobStatusItem.endDateTime) &&
         Objects.equals(this.error, gjobStatusItem.error) &&
-        Objects.equals(this.processing, gjobStatusItem.processing) &&
-        Objects.equals(this.finished, gjobStatusItem.finished);
+        Objects.equals(this.projectEndpointReference, gjobStatusItem.projectEndpointReference) &&
+        Objects.equals(this.startDateTime, gjobStatusItem.startDateTime) &&
+        Objects.equals(this.workflowType, gjobStatusItem.workflowType) &&
+        Objects.equals(this.workflowId, gjobStatusItem.workflowId) &&
+        Objects.equals(this.code, gjobStatusItem.code);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(description, jobType, workflowType, workflowId, projectEndpointReference, code, startDateTime, endDateTime, error, processing, finished);
+    return Objects.hash(jobType, processing, finished, description, endDateTime, error, projectEndpointReference, startDateTime, workflowType, workflowId, code);
   }
 
 
@@ -324,17 +324,17 @@ public class GJobStatusItem {
     StringBuilder sb = new StringBuilder();
     sb.append("class GJobStatusItem {\n");
     
-    sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    jobType: ").append(toIndentedString(jobType)).append("\n");
-    sb.append("    workflowType: ").append(toIndentedString(workflowType)).append("\n");
-    sb.append("    workflowId: ").append(toIndentedString(workflowId)).append("\n");
-    sb.append("    projectEndpointReference: ").append(toIndentedString(projectEndpointReference)).append("\n");
-    sb.append("    code: ").append(toIndentedString(code)).append("\n");
-    sb.append("    startDateTime: ").append(toIndentedString(startDateTime)).append("\n");
-    sb.append("    endDateTime: ").append(toIndentedString(endDateTime)).append("\n");
-    sb.append("    error: ").append(toIndentedString(error)).append("\n");
     sb.append("    processing: ").append(toIndentedString(processing)).append("\n");
     sb.append("    finished: ").append(toIndentedString(finished)).append("\n");
+    sb.append("    description: ").append(toIndentedString(description)).append("\n");
+    sb.append("    endDateTime: ").append(toIndentedString(endDateTime)).append("\n");
+    sb.append("    error: ").append(toIndentedString(error)).append("\n");
+    sb.append("    projectEndpointReference: ").append(toIndentedString(projectEndpointReference)).append("\n");
+    sb.append("    startDateTime: ").append(toIndentedString(startDateTime)).append("\n");
+    sb.append("    workflowType: ").append(toIndentedString(workflowType)).append("\n");
+    sb.append("    workflowId: ").append(toIndentedString(workflowId)).append("\n");
+    sb.append("    code: ").append(toIndentedString(code)).append("\n");
     sb.append("}");
     return sb.toString();
   }

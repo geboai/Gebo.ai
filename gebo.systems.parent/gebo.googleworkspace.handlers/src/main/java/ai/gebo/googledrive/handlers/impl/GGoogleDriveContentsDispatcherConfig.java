@@ -21,7 +21,7 @@ import ai.gebo.googledrive.handlers.GGoogleDriveProjectEndpoint;
 import ai.gebo.googledrive.handlers.GGoogleDriveSystem;
 import ai.gebo.googledrive.handlers.IGGoogleDriveSystemContentHandler;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceSnapshotRepository;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
 import ai.gebo.systems.abstraction.layer.GIOCModuleContentsDispatcher;
 import ai.gebo.systems.abstraction.layer.GIOCModuleContentsDispatcher.SingletonBuilder;
@@ -57,7 +57,7 @@ public class GGoogleDriveContentsDispatcherConfig
 	 */
 	public GGoogleDriveContentsDispatcherConfig(IGGoogleDriveSystemContentHandler handler, IGMessageBroker broker,
 			IGContentConsumerFactory consumerFactory, IGContentDispatchingEvaluator evaluator,
-			IGDocumentReferenceEnricherMapFactory mapperFactory, DocumentReferenceSnapshotRepository docSnapshotRepo,
+			IGDocumentReferenceEnricherMapFactory mapperFactory, DocumentWorkflowReferenceSnapshotRepository docSnapshotRepo,
 			DocumentReferenceRepository documentsRepo, VirtualFolderRepository virtualFolderRepo,
 			IWorkflowRouter workflowRouter) {
 		super(handler, broker, consumerFactory, evaluator, mapperFactory, docSnapshotRepo, documentsRepo,

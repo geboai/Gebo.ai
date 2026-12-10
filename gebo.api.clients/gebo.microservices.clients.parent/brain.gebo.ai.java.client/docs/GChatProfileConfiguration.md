@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **accessibleGroups** | **List&lt;String&gt;** |  |  [optional]
 **accessibleUsers** | **List&lt;String&gt;** |  |  [optional]
 **accessibleToAll** | **Boolean** |  |  [optional]
+**aclAliases** | **List&lt;Integer&gt;** |  |  [optional]
 **userChoosesKnowledgeBases** | **Boolean** |  |  [optional]
 **topK** | **Integer** |  |  [optional]
 **similaritySearchThreshold** | **Double** |  |  [optional]

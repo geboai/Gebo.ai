@@ -136,14 +136,7 @@ export class GeboAIPluggableKnowledgeAdminBaseTreeSearchService {
                         });
                     }
                     if (vect[1]) {
-                        vect[1].forEach(e => {
-                            outData.push({
-                                info: e,
-                                isVirtualFolder: false,
-                                isVirtualFile: true,
-                                isLeaf: true
-                            });
-                        });
+                        vect[1].forEach(e => outData.push(this.toVirtualFile(e)));
                     }
                 }
                 return outData;
@@ -178,19 +171,37 @@ export class GeboAIPluggableKnowledgeAdminBaseTreeSearchService {
                         });
                     }
                     if (vect[1]) {
-                        vect[1].forEach(e => {
-                            outData.push({
-                                info: e,
-                                isVirtualFolder: false,
-                                isVirtualFile: true,
-                                isLeaf: true
-                            });
-                        });
+                        vect[1].forEach(e => outData.push(this.toVirtualFile(e)));
                     }
                 }
                 return outData;
             }));
         } else return of([]);
+    }
+
+    /**
+     * Loads the child documents of a document: the attachments, notes and comments of
+     * a ticket, a page or an e-mail, which its folder does not list.
+     * 
+     * @param item The document to retrieve the childs of
+     * @returns Observable of enriched virtual documents
+     */
+    loadDocumentChilds(item: EnrichedVFilesystemItem<VDocumentInfo>): Observable<EnrichedVFilesystemItem<VDocumentInfo>[]> {
+        if (item.info?.code) {
+            return this.projectService.getChildDocumentsOfDocument(item.info.code).pipe(map(childs => (childs || []).map(x => this.toVirtualFile(x))));
+        } else return of([]);
+    }
+
+    /**
+     * The tree entry of a document: it can be opened when it has child documents.
+     */
+    private toVirtualFile(info: VDocumentInfo): EnrichedVFilesystemItem<VDocumentInfo> {
+        return {
+            info: info,
+            isVirtualFolder: false,
+            isVirtualFile: true,
+            isLeaf: info.hasChilds !== true
+        };
     }
 
     /**

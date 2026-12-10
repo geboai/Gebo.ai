@@ -9,6 +9,8 @@
 
 package ai.gebo.ai.app.tests;
 
+import ai.gebo.application.messaging.workflow.model.ComputedWorkflowStatus;
+import ai.gebo.application.messaging.workflow.GStandardWorkflowStep;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -119,7 +121,7 @@ public abstract class AbstractBaseTestLLmsIntegrationTests extends AbstractBaseI
 		persistentObjectManager.update(endpoint);
 		// Execute the ingestion synchronously and obtain job status
 		GJobStatus syncJobStatus = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name());
+				GStandardWorkflow.INGESTION.name(), null);
 		JobSummary summary = workflowStatsService.getJobSummary(syncJobStatus.getCode());
 
 		int NMAXCYCLES = 20;
@@ -218,5 +220,37 @@ public abstract class AbstractBaseTestLLmsIntegrationTests extends AbstractBaseI
 		LOGGER.info("Exiting=>" + description);
 		LOGGER.info(
 				"*******************************************************************************************************");
+	}
+
+	/**
+	 * The documents a job deleted, in every step of its workflow: an ingestion
+	 * counts them on its REGISTRATION step, which deletes them.
+	 */
+	protected static long deletedDocuments(ComputedWorkflowStatus step) {
+		if (step == null) {
+			return 0;
+		}
+		long deleted = step.getBatchDeletedDocuments();
+		for (ComputedWorkflowStatus child : step.getChilds()) {
+			deleted += deletedDocuments(child);
+		}
+		return deleted;
+	}
+
+	/** The status of a workflow step of a job, found among the steps after the given one. */
+	protected static ComputedWorkflowStatus stepOf(ComputedWorkflowStatus step, GStandardWorkflowStep wanted) {
+		if (step == null) {
+			return null;
+		}
+		if (wanted.name().equalsIgnoreCase(step.getWorkflowStepId())) {
+			return step;
+		}
+		for (ComputedWorkflowStatus child : step.getChilds()) {
+			ComputedWorkflowStatus found = stepOf(child, wanted);
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
 	}
 }

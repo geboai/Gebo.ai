@@ -37,7 +37,7 @@ import ai.gebo.architecture.rag.support.layer.repository.RagDocumentCacheItemRep
 import ai.gebo.architecture.rag.support.layer.services.IGAIDocumentsCacheService;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceSnapshotRepository;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.model.DocumentMetaInfos;
 import ai.gebo.model.ExtractedDocumentMetaData;
 import ai.gebo.model.base.GObjectRef;
@@ -67,7 +67,7 @@ public class AIDocumentsCacheService implements IGAIDocumentsCacheService {
 
 	final IGDocumentReferenceIngestionHandler ingestionHandler;
 
-	final DocumentReferenceSnapshotRepository documentSnapshotRepository;
+	final DocumentWorkflowReferenceSnapshotRepository documentSnapshotRepository;
 
 	/**
 	 * Factory used to build the transient {@link GDocumentReference} that adapts an

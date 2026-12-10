@@ -29,8 +29,7 @@ import lombok.Data;
  * size, etc. The document is stored and indexed in a MongoDB database.
  */
 // the browse of a folder by name, and the roots of an endpoint
-@CompoundIndexes({
-		@CompoundIndex(name = "parent_name", def = "{'parentVirtualFolderCode': 1, 'name': 1}"),
+@CompoundIndexes({ @CompoundIndex(name = "parent_name", def = "{'parentVirtualFolderCode': 1, 'name': 1}"),
 		@CompoundIndex(name = "endpoint_parent_name", def = "{'projectEndpointReference.code': 1, 'projectEndpointReference.className': 1, 'parentVirtualFolderCode': 1, 'name': 1}") })
 @Document
 @Data
@@ -92,7 +91,8 @@ public class GDocumentReference extends GAbstractVirtualFilesystemObject impleme
 	private String artificiallyGeneratedContent = null;
 	@NotNull
 	private GeboComponentInfo originComponent = null;
-	// no query reads by it (a multikey index of whole subdocuments would serve none): not indexed
+	// no query reads by it (a multikey index of whole subdocuments would serve
+	// none): not indexed
 	private List<GDocumentAttributeValue> attributesValues = null;
 	// no query reads by it: not indexed
 	private String langCode = null;
@@ -104,5 +104,17 @@ public class GDocumentReference extends GAbstractVirtualFilesystemObject impleme
 	private Date publishedDate = null;
 	// no query reads by it: not indexed
 	private String author = null;
-
+	/****************************
+	 * Breaking change 09/12/2026, from now documents are part of a hierarchy and
+	 * can have child documents too
+	 */
+	// set to true when this document has child documents, not comparable to
+	// filesystems, but in various CMS systems
+	// like in tickets systems a document item can have attachments or other childs
+	// documents
+	@HashIndexed
+	private Boolean hasChilds = null;
+	// reference of parent document
+	@HashIndexed
+	private String parentDocumentCode = null;
 }

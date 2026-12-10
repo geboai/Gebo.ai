@@ -28,7 +28,7 @@ import java.util.List;
  * GAgentConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GAgentConfig {
   @JsonProperty("code")
@@ -146,6 +146,9 @@ public class GAgentConfig {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("defaultConfiguration")
   private Boolean defaultConfiguration = null;
@@ -561,6 +564,24 @@ public class GAgentConfig {
     this.aclAliases = aclAliases;
   }
 
+  public GAgentConfig aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GAgentConfig defaultConfiguration(Boolean defaultConfiguration) {
     this.defaultConfiguration = defaultConfiguration;
     return this;
@@ -941,6 +962,7 @@ public class GAgentConfig {
         Objects.equals(this.useChatModelWithUse, gagentConfig.useChatModelWithUse) &&
         Objects.equals(this.chatModelReference, gagentConfig.chatModelReference) &&
         Objects.equals(this.aclAliases, gagentConfig.aclAliases) &&
+        Objects.equals(this.aclInherited, gagentConfig.aclInherited) &&
         Objects.equals(this.defaultConfiguration, gagentConfig.defaultConfiguration) &&
         Objects.equals(this.topP, gagentConfig.topP) &&
         Objects.equals(this.temperature, gagentConfig.temperature) &&
@@ -961,7 +983,7 @@ public class GAgentConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, agentType, adaptedAgentNetworkCode, agentNetworkServiceCode, agentServiceId, mainLoopPromptUseCode, customLoopPrompt, subscribeAllTools, agentRoleCode, useDefaultChatModel, useChatModelWithUse, chatModelReference, aclAliases, defaultConfiguration, topP, temperature, thinking, readOnly, conditionsExpiry, accessibleGroups, accessibleUsers, accessibleToAll, enabledFunctions, excludedToolSources, additionalToolSources, libraryTypeIds, subscribeAllLibraries, excludedLibraryTypeIds, toolsNeedingConfirmation);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, agentType, adaptedAgentNetworkCode, agentNetworkServiceCode, agentServiceId, mainLoopPromptUseCode, customLoopPrompt, subscribeAllTools, agentRoleCode, useDefaultChatModel, useChatModelWithUse, chatModelReference, aclAliases, aclInherited, defaultConfiguration, topP, temperature, thinking, readOnly, conditionsExpiry, accessibleGroups, accessibleUsers, accessibleToAll, enabledFunctions, excludedToolSources, additionalToolSources, libraryTypeIds, subscribeAllLibraries, excludedLibraryTypeIds, toolsNeedingConfirmation);
   }
 
 
@@ -988,6 +1010,7 @@ public class GAgentConfig {
     sb.append("    useChatModelWithUse: ").append(toIndentedString(useChatModelWithUse)).append("\n");
     sb.append("    chatModelReference: ").append(toIndentedString(chatModelReference)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    defaultConfiguration: ").append(toIndentedString(defaultConfiguration)).append("\n");
     sb.append("    topP: ").append(toIndentedString(topP)).append("\n");
     sb.append("    temperature: ").append(toIndentedString(temperature)).append("\n");

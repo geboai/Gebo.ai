@@ -46,6 +46,8 @@ Name | Type | Description | Notes
 **categoryCodes** | **List&lt;String&gt;** |  |  [optional]
 **publishedDate** | [**Date**](Date.md) |  |  [optional]
 **author** | **String** |  |  [optional]
+**hasChilds** | **Boolean** |  |  [optional]
+**parentDocumentCode** | **String** |  |  [optional]
 
 <a name="ReferenceTypeEnum"></a>
 ## Enum: ReferenceTypeEnum

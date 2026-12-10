@@ -27,7 +27,7 @@ import java.util.List;
  * GUserChatSession
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GUserChatSession {
   @JsonProperty("code")
@@ -65,6 +65,9 @@ public class GUserChatSession {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("contextCode")
   private String contextCode = null;
@@ -110,6 +113,9 @@ public class GUserChatSession {
 
   @JsonProperty("chatLanguage")
   private String chatLanguage = null;
+
+  @JsonProperty("closed")
+  private Boolean closed = null;
 
   public GUserChatSession code(String code) {
     this.code = code;
@@ -349,6 +355,24 @@ public class GUserChatSession {
 
   public void setAclAliases(List<Integer> aclAliases) {
     this.aclAliases = aclAliases;
+  }
+
+  public GUserChatSession aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
   }
 
   public GUserChatSession contextCode(String contextCode) {
@@ -637,6 +661,24 @@ public class GUserChatSession {
     this.chatLanguage = chatLanguage;
   }
 
+  public GUserChatSession closed(Boolean closed) {
+    this.closed = closed;
+    return this;
+  }
+
+   /**
+   * Get closed
+   * @return closed
+  **/
+  @Schema(description = "")
+  public Boolean isClosed() {
+    return closed;
+  }
+
+  public void setClosed(Boolean closed) {
+    this.closed = closed;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -659,6 +701,7 @@ public class GUserChatSession {
         Objects.equals(this.accessibleGroups, guserChatSession.accessibleGroups) &&
         Objects.equals(this.accessibleToAll, guserChatSession.accessibleToAll) &&
         Objects.equals(this.aclAliases, guserChatSession.aclAliases) &&
+        Objects.equals(this.aclInherited, guserChatSession.aclInherited) &&
         Objects.equals(this.contextCode, guserChatSession.contextCode) &&
         Objects.equals(this.transientRun, guserChatSession.transientRun) &&
         Objects.equals(this.runOrigin, guserChatSession.runOrigin) &&
@@ -673,12 +716,13 @@ public class GUserChatSession {
         Objects.equals(this.chatModelCode, guserChatSession.chatModelCode) &&
         Objects.equals(this.choosedKnowledgeBases, guserChatSession.choosedKnowledgeBases) &&
         Objects.equals(this.userRequiredLanguage, guserChatSession.userRequiredLanguage) &&
-        Objects.equals(this.chatLanguage, guserChatSession.chatLanguage);
+        Objects.equals(this.chatLanguage, guserChatSession.chatLanguage) &&
+        Objects.equals(this.closed, guserChatSession.closed);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, chatCreationDateTime, username, accessibleUsers, accessibleGroups, accessibleToAll, aclAliases, contextCode, transientRun, runOrigin, externalSystem, externalSessionKey, chatProfileCode, modelReference, ragChat, pipelineCode, chatMemoryId, interactions, chatModelCode, choosedKnowledgeBases, userRequiredLanguage, chatLanguage);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, chatCreationDateTime, username, accessibleUsers, accessibleGroups, accessibleToAll, aclAliases, aclInherited, contextCode, transientRun, runOrigin, externalSystem, externalSessionKey, chatProfileCode, modelReference, ragChat, pipelineCode, chatMemoryId, interactions, chatModelCode, choosedKnowledgeBases, userRequiredLanguage, chatLanguage, closed);
   }
 
 
@@ -699,6 +743,7 @@ public class GUserChatSession {
     sb.append("    accessibleGroups: ").append(toIndentedString(accessibleGroups)).append("\n");
     sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    contextCode: ").append(toIndentedString(contextCode)).append("\n");
     sb.append("    transientRun: ").append(toIndentedString(transientRun)).append("\n");
     sb.append("    runOrigin: ").append(toIndentedString(runOrigin)).append("\n");
@@ -714,6 +759,7 @@ public class GUserChatSession {
     sb.append("    choosedKnowledgeBases: ").append(toIndentedString(choosedKnowledgeBases)).append("\n");
     sb.append("    userRequiredLanguage: ").append(toIndentedString(userRequiredLanguage)).append("\n");
     sb.append("    chatLanguage: ").append(toIndentedString(chatLanguage)).append("\n");
+    sb.append("    closed: ").append(toIndentedString(closed)).append("\n");
     sb.append("}");
     return sb.toString();
   }

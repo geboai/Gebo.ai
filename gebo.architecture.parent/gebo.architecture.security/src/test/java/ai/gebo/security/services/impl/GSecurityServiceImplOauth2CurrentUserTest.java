@@ -71,7 +71,8 @@ class GSecurityServiceImplOauth2CurrentUserTest {
 		ObjectProvider<IGOauth2RuntimeConfigurationDao> configurationsProvider = mock(ObjectProvider.class);
 		when(configurationsProvider.getIfAvailable()).thenReturn(configurations);
 		service = new GSecurityServiceImpl(directory, null, null, null, null, null, null, null,
-				mock(IGeboSystemUserService.class), null, usersProvider, configurationsProvider);
+				mock(IGeboSystemUserService.class), null, usersProvider, configurationsProvider,
+				null);
 
 		UserInfosImpl stored = new UserInfosImpl();
 		stored.setUsername(USERNAME);

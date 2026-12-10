@@ -28,7 +28,7 @@ import java.util.List;
  * GeboMCPServerConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GeboMCPServerConfig {
   @JsonProperty("code")
@@ -66,6 +66,9 @@ public class GeboMCPServerConfig {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("shareAllPersonallyVisible")
   private Boolean shareAllPersonallyVisible = null;
@@ -331,6 +334,24 @@ public class GeboMCPServerConfig {
     this.aclAliases = aclAliases;
   }
 
+  public GeboMCPServerConfig aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GeboMCPServerConfig shareAllPersonallyVisible(Boolean shareAllPersonallyVisible) {
     this.shareAllPersonallyVisible = shareAllPersonallyVisible;
     return this;
@@ -553,6 +574,7 @@ public class GeboMCPServerConfig {
         Objects.equals(this.accessibleUsers, geboMCPServerConfig.accessibleUsers) &&
         Objects.equals(this.accessibleToAll, geboMCPServerConfig.accessibleToAll) &&
         Objects.equals(this.aclAliases, geboMCPServerConfig.aclAliases) &&
+        Objects.equals(this.aclInherited, geboMCPServerConfig.aclInherited) &&
         Objects.equals(this.shareAllPersonallyVisible, geboMCPServerConfig.shareAllPersonallyVisible) &&
         Objects.equals(this.enabledTools, geboMCPServerConfig.enabledTools) &&
         Objects.equals(this.exportedKnowledgeBasesAsResources, geboMCPServerConfig.exportedKnowledgeBasesAsResources) &&
@@ -565,7 +587,7 @@ public class GeboMCPServerConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, exportedUniqueRelativeUrl, enabled, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, shareAllPersonallyVisible, enabledTools, exportedKnowledgeBasesAsResources, exportedProjectsAsResources, exportedProjectEndpoints, exportedPrompts, agentAsTools, agentNetworkAsTools);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, exportedUniqueRelativeUrl, enabled, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited, shareAllPersonallyVisible, enabledTools, exportedKnowledgeBasesAsResources, exportedProjectsAsResources, exportedProjectEndpoints, exportedPrompts, agentAsTools, agentNetworkAsTools);
   }
 
 
@@ -586,6 +608,7 @@ public class GeboMCPServerConfig {
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    shareAllPersonallyVisible: ").append(toIndentedString(shareAllPersonallyVisible)).append("\n");
     sb.append("    enabledTools: ").append(toIndentedString(enabledTools)).append("\n");
     sb.append("    exportedKnowledgeBasesAsResources: ").append(toIndentedString(exportedKnowledgeBasesAsResources)).append("\n");

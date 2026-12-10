@@ -33,6 +33,7 @@ import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.core.impl.GCoreMessagesEmitterImpl;
 import ai.gebo.core.messages.GDeletedProjectPayload;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
+import ai.gebo.knlowledgebase.model.contents.DocumentsHierarchy;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.contents.ObjectSpaceType;
@@ -361,6 +362,10 @@ public class ProjectsController {
 		public Date creationDate;
 		public Date modificationDate;
 		public String extension;
+		/** Whether the document has child documents (an e-mail with attachments). */
+		public Boolean hasChilds;
+		/** The code of the document this one is a child of, null when of none. */
+		public String parentDocumentCode;
 
 		/**
 		 * Default constructor.
@@ -379,6 +384,8 @@ public class ProjectsController {
 			this.creationDate = r.getCreationDate();
 			this.modificationDate = r.getModificationDate();
 			this.extension = r.getExtension();
+			this.hasChilds = r.getHasChilds();
+			this.parentDocumentCode = r.getParentDocumentCode();
 		}
 
 		public String contentType = null;
@@ -408,6 +415,15 @@ public class ProjectsController {
 	}
 
 	/**
+	 * The documents of a folder, not deleted, with no child of another of them: those
+	 * are under it.
+	 */
+	private static List<VDocumentInfo> documentInfos(Stream<GDocumentReference> documents) {
+		return DocumentsHierarchy.topLevel(documents.filter(x -> !Boolean.TRUE.equals(x.getDeleted())).toList())
+				.stream().map(VDocumentInfo::new).toList();
+	}
+
+	/**
 	 * Retrieves root documents for the project endpoint.
 	 * 
 	 * @param endpointRef a reference to the project endpoint
@@ -418,9 +434,7 @@ public class ProjectsController {
 		try (Stream<GDocumentReference> documents = this.docRepository
 				.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCodeAndParentVirtualFolderCodeIsNull(
 						endpointRef.getClassName(), endpointRef.getCode())) {
-			return documents.map(x -> {
-				return new VDocumentInfo(x);
-			}).toList();
+			return documentInfos(documents);
 		}
 	}
 
@@ -469,9 +483,22 @@ public class ProjectsController {
 		try (Stream<GDocumentReference> documents = this.docRepository
 				.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCodeAndParentVirtualFolderCode(
 						dir.endpointRef.getClassName(), dir.endpointRef.getCode(), dir.folder.code)) {
-			return documents.map(x -> {
-				return new VDocumentInfo(x);
-			}).toList();
+			return documentInfos(documents);
+		}
+	}
+
+	/**
+	 * Retrieves the child documents of a document: the attachments, notes, comments
+	 * of a ticket, a page, an e-mail.
+	 * 
+	 * @param documentCode the code of the parent document
+	 * @return a list of child document information
+	 */
+	@GetMapping(value = "getChildDocumentsOfDocument", produces = MediaType.APPLICATION_JSON_VALUE)
+	public List<VDocumentInfo> getChildDocumentsOfDocument(
+			@NotNull @RequestParam("documentCode") String documentCode) {
+		try (Stream<GDocumentReference> documents = this.docRepository.findByParentDocumentCode(documentCode)) {
+			return documents.filter(x -> !Boolean.TRUE.equals(x.getDeleted())).map(x -> new VDocumentInfo(x)).toList();
 		}
 	}
 

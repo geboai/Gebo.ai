@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ContentMetaInfo
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class ContentMetaInfo {
   @JsonProperty("exists")
@@ -85,6 +85,12 @@ public class ContentMetaInfo {
 
   }  @JsonProperty("referenceType")
   private ReferenceTypeEnum referenceType = null;
+
+  @JsonProperty("hasChilds")
+  private Boolean hasChilds = null;
+
+  @JsonProperty("parentDocumentCode")
+  private String parentDocumentCode = null;
 
   public ContentMetaInfo exists(Boolean exists) {
     this.exists = exists;
@@ -266,6 +272,42 @@ public class ContentMetaInfo {
     this.referenceType = referenceType;
   }
 
+  public ContentMetaInfo hasChilds(Boolean hasChilds) {
+    this.hasChilds = hasChilds;
+    return this;
+  }
+
+   /**
+   * Get hasChilds
+   * @return hasChilds
+  **/
+  @Schema(description = "")
+  public Boolean isHasChilds() {
+    return hasChilds;
+  }
+
+  public void setHasChilds(Boolean hasChilds) {
+    this.hasChilds = hasChilds;
+  }
+
+  public ContentMetaInfo parentDocumentCode(String parentDocumentCode) {
+    this.parentDocumentCode = parentDocumentCode;
+    return this;
+  }
+
+   /**
+   * Get parentDocumentCode
+   * @return parentDocumentCode
+  **/
+  @Schema(description = "")
+  public String getParentDocumentCode() {
+    return parentDocumentCode;
+  }
+
+  public void setParentDocumentCode(String parentDocumentCode) {
+    this.parentDocumentCode = parentDocumentCode;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -285,12 +327,14 @@ public class ContentMetaInfo {
         Objects.equals(this.rootKnowledgeBase, contentMetaInfo.rootKnowledgeBase) &&
         Objects.equals(this.moduleId, contentMetaInfo.moduleId) &&
         Objects.equals(this.url, contentMetaInfo.url) &&
-        Objects.equals(this.referenceType, contentMetaInfo.referenceType);
+        Objects.equals(this.referenceType, contentMetaInfo.referenceType) &&
+        Objects.equals(this.hasChilds, contentMetaInfo.hasChilds) &&
+        Objects.equals(this.parentDocumentCode, contentMetaInfo.parentDocumentCode);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(exists, code, extension, contentType, fileName, parentProjectCode, rootKnowledgeBase, moduleId, url, referenceType);
+    return Objects.hash(exists, code, extension, contentType, fileName, parentProjectCode, rootKnowledgeBase, moduleId, url, referenceType, hasChilds, parentDocumentCode);
   }
 
 
@@ -309,6 +353,8 @@ public class ContentMetaInfo {
     sb.append("    moduleId: ").append(toIndentedString(moduleId)).append("\n");
     sb.append("    url: ").append(toIndentedString(url)).append("\n");
     sb.append("    referenceType: ").append(toIndentedString(referenceType)).append("\n");
+    sb.append("    hasChilds: ").append(toIndentedString(hasChilds)).append("\n");
+    sb.append("    parentDocumentCode: ").append(toIndentedString(parentDocumentCode)).append("\n");
     sb.append("}");
     return sb.toString();
   }

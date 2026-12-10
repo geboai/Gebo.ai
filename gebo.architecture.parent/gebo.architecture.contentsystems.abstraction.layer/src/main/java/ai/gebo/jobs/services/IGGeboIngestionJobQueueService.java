@@ -9,6 +9,8 @@
 
 package ai.gebo.jobs.services;
 
+import java.util.Date;
+
 import ai.gebo.architecture.multithreading.IGRunnable;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
@@ -30,12 +32,24 @@ public interface IGGeboIngestionJobQueueService {
 	 * @param item         The project endpoint to be processed
 	 * @param workflowType TODO
 	 * @param workflowId   TODO
+	 * @param correlationId TODO
 	 * @return The status of the newly created job
 	 * @throws GeboJobServiceException If job creation fails
 	 */
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus createNewAsyncJob(
-			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId)
+			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId, String correlationId)
 			throws GeboJobServiceException;
+
+	/**
+	 * Creates a new asynchronous job as
+	 * {@link #createNewAsyncJob(GProjectEndpoint, AbstractContentConsumingSessionParam, String, String, String)},
+	 * carrying the date from which its workflow notifies the changes it finds.
+	 *
+	 * @param minimumModificationTimestamp the date, null when every change is notified
+	 */
+	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus createNewAsyncJob(
+			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId,
+			String correlationId, Date minimumModificationTimestamp) throws GeboJobServiceException;
 
 	/**
 	 * Aborts an asynchronous job that is currently running.
@@ -52,11 +66,12 @@ public interface IGGeboIngestionJobQueueService {
 	 * @param item         The project endpoint to be processed
 	 * @param workflowType TODO
 	 * @param workflowId   TODO
+	 * @param correlationId TODO
 	 * @return The final status of the executed job
 	 * @throws GeboJobServiceException If job execution fails
 	 */
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus executeSyncJob(
-			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId)
+			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId, String correlationId)
 			throws GeboJobServiceException;
 
 	/**
@@ -83,6 +98,7 @@ public interface IGGeboIngestionJobQueueService {
 	 * @param endpoint     Reference to the project endpoint to be processed
 	 * @param workflowType TODO
 	 * @param workflowId   TODO
+	 * @param correlationId TODO
 	 * @return A runnable task that can be submitted to an executor
 	 * @throws GeboJobServiceException  If the runnable cannot be created
 	 * @throws GeboPersistenceException If there are persistence-related issues
@@ -90,5 +106,5 @@ public interface IGGeboIngestionJobQueueService {
 	 */
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> IGRunnable createPublicationRunnable(
 			GObjectRef<EndpointType> endpoint, SessionParameterType sessionParam, String workflowType,
-			String workflowId) throws GeboJobServiceException, GeboPersistenceException, ClassNotFoundException;
+			String workflowId, String correlationId) throws GeboJobServiceException, GeboPersistenceException, ClassNotFoundException;
 }

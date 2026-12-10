@@ -293,9 +293,11 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 		assertEquals("true", meta(note, internal), "the note is flagged internal");
 		assertNotNull(meta(note, "ZAMMAD-NOTE-AUTHOR-ID"), "the note names its author");
 		GDocumentReference conversation = single(documents, "the open ticket's conversation",
-				d -> ZammadPathNodeType.TICKET_CONTENT.name().equals(meta(d, objectType))
+				d -> ZammadPathNodeType.TICKET.name().equals(meta(d, objectType))
 						&& d.getName().contains("SMTP relay rejects large mails"));
 		assertNull(meta(conversation, internal), "the conversation is not internal");
+		assertEquals(Boolean.TRUE, conversation.getHasChilds(), "the ticket is a document with child documents");
+		assertEquals(conversation.getCode(), note.getParentDocumentCode(), "the note is a child of its ticket");
 		assertEquals("true", meta(single(documents, "relay-config.txt", d -> "relay-config.txt".equals(d.getName())),
 				internal), "the attachment of the internal note is flagged internal");
 		assertNull(meta(single(documents, "relay.log", d -> "relay.log".equals(d.getName())), internal),

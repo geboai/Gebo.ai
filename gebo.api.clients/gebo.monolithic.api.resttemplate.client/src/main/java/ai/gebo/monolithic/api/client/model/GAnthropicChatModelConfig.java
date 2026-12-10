@@ -26,7 +26,7 @@ import java.util.List;
  * GAnthropicChatModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class GAnthropicChatModelConfig {
   @JsonProperty("code")
@@ -76,6 +76,9 @@ public class GAnthropicChatModelConfig {
 
   @JsonProperty("accessibleToAll")
   private Boolean accessibleToAll = null;
+
+  @JsonProperty("aclAliases")
+  private List<Integer> aclAliases = null;
 
   @JsonProperty("temperature")
   private Double temperature = null;
@@ -532,6 +535,32 @@ public class GAnthropicChatModelConfig {
     this.accessibleToAll = accessibleToAll;
   }
 
+  public GAnthropicChatModelConfig aclAliases(List<Integer> aclAliases) {
+    this.aclAliases = aclAliases;
+    return this;
+  }
+
+  public GAnthropicChatModelConfig addAclAliasesItem(Integer aclAliasesItem) {
+    if (this.aclAliases == null) {
+      this.aclAliases = new ArrayList<>();
+    }
+    this.aclAliases.add(aclAliasesItem);
+    return this;
+  }
+
+   /**
+   * Get aclAliases
+   * @return aclAliases
+  **/
+  @Schema(description = "")
+  public List<Integer> getAclAliases() {
+    return aclAliases;
+  }
+
+  public void setAclAliases(List<Integer> aclAliases) {
+    this.aclAliases = aclAliases;
+  }
+
   public GAnthropicChatModelConfig temperature(Double temperature) {
     this.temperature = temperature;
     return this;
@@ -690,6 +719,7 @@ public class GAnthropicChatModelConfig {
         Objects.equals(this.accessibleGroups, ganthropicChatModelConfig.accessibleGroups) &&
         Objects.equals(this.accessibleUsers, ganthropicChatModelConfig.accessibleUsers) &&
         Objects.equals(this.accessibleToAll, ganthropicChatModelConfig.accessibleToAll) &&
+        Objects.equals(this.aclAliases, ganthropicChatModelConfig.aclAliases) &&
         Objects.equals(this.temperature, ganthropicChatModelConfig.temperature) &&
         Objects.equals(this.forUses, ganthropicChatModelConfig.forUses) &&
         Objects.equals(this.features, ganthropicChatModelConfig.features) &&
@@ -700,7 +730,7 @@ public class GAnthropicChatModelConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, accessibleGroups, accessibleUsers, accessibleToAll, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities);
   }
 
 
@@ -725,6 +755,7 @@ public class GAnthropicChatModelConfig {
     sb.append("    accessibleGroups: ").append(toIndentedString(accessibleGroups)).append("\n");
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
+    sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
     sb.append("    temperature: ").append(toIndentedString(temperature)).append("\n");
     sb.append("    forUses: ").append(toIndentedString(forUses)).append("\n");
     sb.append("    features: ").append(toIndentedString(features)).append("\n");

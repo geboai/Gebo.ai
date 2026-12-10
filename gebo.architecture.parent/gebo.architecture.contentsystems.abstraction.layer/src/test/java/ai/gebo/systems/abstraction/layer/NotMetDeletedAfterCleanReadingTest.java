@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -35,10 +36,20 @@ import org.mockito.ArgumentCaptor;
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GInternalDeletionMessagePayload;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
+import ai.gebo.application.messaging.impl.DefaultMessageEnvelopeFactory;
+import ai.gebo.application.messaging.model.GStandardModulesConstraints;
+import ai.gebo.application.messaging.workflow.GStandardWorkflow;
+import ai.gebo.application.messaging.workflow.GStandardWorkflowStep;
+import ai.gebo.application.messaging.workflow.GWorkflowType;
 import ai.gebo.application.messaging.workflow.IWorkflowRouter;
+import ai.gebo.application.messaging.workflow.impl.StandardWorkflowMessagesRouterImpl;
+import ai.gebo.application.messaging.workflow.impl.WorkflowMessagesRouterRepositoryPattern;
+import ai.gebo.application.messaging.workflow.impl.WorkflowRouterImpl;
+import ai.gebo.architecture.patterns.IGRuntimeBinder;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumerFactory;
 import ai.gebo.core.messages.GContentsProcessingStatusUpdatePayload;
+import ai.gebo.core.messages.GDocumentReferencePayload;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
@@ -46,7 +57,7 @@ import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
 import ai.gebo.knlowledgebase.model.projects.AbstractContentConsumingSessionParam;
 import ai.gebo.knlowledgebase.model.projects.GVirtualFilesystemProjectEndpoint;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceSnapshotRepository;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
 import ai.gebo.model.base.GBaseVersionableObject;
 import ai.gebo.model.virtualfs.VFilesystemReference;
@@ -64,6 +75,11 @@ import ai.gebo.systems.abstraction.layer.model.ContentsAccessError.ContentsAcces
  * reading only what its operations add, one of a data source selecting nothing and
  * one of a handler whose data sources keep what their source no longer has delete
  * nothing. What a reading meets is not deleted however it is then handled.
+ * <p>
+ * The discovery routes what it finds to the REGISTRATION step, its own
+ * dispatcher, through the real workflow router: the broker here delivers to the
+ * dispatcher what is addressed to it, as the in-process broker does. A changes
+ * check has no registration: it saves and deletes nothing.
  */
 @SuppressWarnings({ "rawtypes", "unchecked" })
 class NotMetDeletedAfterCleanReadingTest {
@@ -79,15 +95,37 @@ class NotMetDeletedAfterCleanReadingTest {
 	private VirtualFolderRepository folders;
 	private GVirtualFilesystemProjectEndpoint endpoint;
 	private GJobStatus job;
+	/** The dispatcher of the session running, the one the broker delivers to. */
+	private GIOCModuleContentsDispatcher current;
+	/** The codes of the documents sent to the tokenization, and whether they were saved then. */
+	private final Map<String, Boolean> tokenized = new LinkedHashMap<>();
+	private static final String MODULE = "test-handler-module";
 
 	@BeforeEach
 	void setUp() {
 		stored.clear();
+		tokenized.clear();
 		handler = mock(IGContentManagementSystemHandler.class);
+		when(handler.getMessagingModuleId()).thenReturn(MODULE);
 		when(handler.isNothingSelected(any())).thenCallRealMethod();
 		when(handler.isDeletingNotMetContents()).thenCallRealMethod();
 		broker = mock(IGMessageBroker.class);
 		when(broker.checkReceivingComponentPresent(anyString(), anyString())).thenReturn(true);
+		// the in-process broker: what is addressed to the dispatcher is delivered to it on
+		// the sender's thread; what goes to the tokenizer is noted
+		doAnswer(call -> {
+			GMessageEnvelope envelope = call.getArgument(0);
+			if (MODULE.equals(envelope.getTargetModule())
+					&& GStandardModulesConstraints.MODULE_IOC_DISPATCHER_COMPONENT.equals(envelope.getTargetComponent())) {
+				current.accept(envelope);
+			} else if (GStandardModulesConstraints.TOKENIZER_MODULE.equals(envelope.getTargetModule())
+					&& envelope.getPayload() instanceof GDocumentReferencePayload ingested) {
+				String code = ingested.getDocumentReference().getCode();
+				tokenized.put(code, stored.containsKey(code)
+						&& JOB.equals(stored.get(code).getLastesJobId()));
+			}
+			return null;
+		}).when(broker).accept(any());
 		evaluator = mock(IGContentDispatchingEvaluator.class);
 		documents = mock(DocumentReferenceRepository.class);
 		folders = mock(VirtualFolderRepository.class);
@@ -165,8 +203,13 @@ class NotMetDeletedAfterCleanReadingTest {
 		});
 		final IGDocumentReferenceEnricherMapFactory mappers = mock(IGDocumentReferenceEnricherMapFactory.class);
 		when(mappers.mappers(any())).thenReturn(new EnricherMappers(Function.identity(), Function.identity()));
-		return new GIOCModuleContentsDispatcher(handler, broker, consumerFactory, evaluator, mappers,
-				mock(DocumentReferenceSnapshotRepository.class), documents, folders, mock(IWorkflowRouter.class));
+		final IWorkflowRouter router = new WorkflowRouterImpl(broker,
+				new WorkflowMessagesRouterRepositoryPattern(
+						List.of(new StandardWorkflowMessagesRouterImpl(mock(IGRuntimeBinder.class)))),
+				new DefaultMessageEnvelopeFactory());
+		current = new GIOCModuleContentsDispatcher(handler, broker, consumerFactory, evaluator, mappers,
+				mock(DocumentWorkflowReferenceSnapshotRepository.class), documents, folders, router);
+		return current;
 	}
 
 	/** A session of the data source: the reading meets what is given, then the session ends. */
@@ -198,17 +241,36 @@ class NotMetDeletedAfterCleanReadingTest {
 		return codes;
 	}
 
-	/** The deleted documents the session's last stats message counts. */
+	/** The stats messages of a step of the session. */
+	private List<GContentsProcessingStatusUpdatePayload> stats(String step) {
+		final ArgumentCaptor<GMessageEnvelope> sent = ArgumentCaptor.forClass(GMessageEnvelope.class);
+		verify(broker, org.mockito.Mockito.atLeast(0)).accept(sent.capture());
+		final List<GContentsProcessingStatusUpdatePayload> found = new ArrayList<>();
+		for (GMessageEnvelope message : sent.getAllValues()) {
+			if (message.getPayload() instanceof GContentsProcessingStatusUpdatePayload stats
+					&& step.equalsIgnoreCase(stats.getWorkflowStepId())) {
+				found.add(stats);
+			}
+		}
+		return found;
+	}
+
+	/** The deleted documents the session's stats messages count, in every step. */
 	private long countedDeleted() {
 		final ArgumentCaptor<GMessageEnvelope> sent = ArgumentCaptor.forClass(GMessageEnvelope.class);
 		verify(broker, org.mockito.Mockito.atLeast(0)).accept(sent.capture());
+		long deleted = 0;
+		boolean last = false;
 		for (GMessageEnvelope message : sent.getAllValues()) {
-			if (message.getPayload() instanceof GContentsProcessingStatusUpdatePayload stats
-					&& Boolean.TRUE.equals(stats.getLastMessage())) {
-				return stats.getBatchDeletedDocuments();
+			if (message.getPayload() instanceof GContentsProcessingStatusUpdatePayload stats) {
+				deleted += stats.getBatchDeletedDocuments();
+				last = last || Boolean.TRUE.equals(stats.getLastMessage());
 			}
 		}
-		throw new AssertionError("no last stats message");
+		if (!last) {
+			throw new AssertionError("no last stats message");
+		}
+		return deleted;
 	}
 
 	@Test
@@ -345,5 +407,44 @@ class NotMetDeletedAfterCleanReadingTest {
 		endpoint.setPaths(null);
 		session(null, folder(ROOT));
 		assertFalse(deleted(ROOT + "/archive/a.txt"), "no paths at all, the same");
+	}
+
+	@Test
+	void aChangesCheckSavesNothingAndDeletesNothing() throws Exception {
+		earlier(folder(ROOT), document(ROOT + "/a.txt"), document(ROOT + "/gone.txt"));
+		job.setWorkflowType(GWorkflowType.STANDARD.name());
+		job.setWorkflowId(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name());
+		final GDocumentReference reported = document(ROOT + "/reported.txt");
+		reported.setDeleted(true);
+
+		session(null, folder(ROOT), document(ROOT + "/a.txt"), document(ROOT + "/new.txt"), reported);
+
+		assertEquals("an-earlier-job", stored.get(ROOT + "/a.txt").getLastesJobId(), "its record is not saved again");
+		assertFalse(stored.containsKey(ROOT + "/new.txt"), "a new document is not saved");
+		assertFalse(deleted(ROOT + "/gone.txt"), "what was not met is not deleted");
+		assertTrue(erased().isEmpty());
+		verify(evaluator, never()).forgetIngested(any());
+		assertTrue(stats(GStandardWorkflowStep.REGISTRATION.name()).isEmpty(), "no registration");
+	}
+
+	@Test
+	void anIngestedDocumentIsSavedBeforeItIsTokenized() throws Exception {
+		when(evaluator.isProcessable(any(), any(), any(), any())).thenReturn(true);
+
+		session(null, folder(ROOT), document(ROOT + "/a.txt"), document(ROOT + "/a.txt"));
+
+		assertEquals(Map.of(ROOT + "/a.txt", true), tokenized, "sent once, after its record was saved");
+		assertFalse(deleted(ROOT), "the folder is registered");
+		// the registration handled everything the discovery sent it, so the job can end
+		final long sentByDiscovery = stats(GStandardWorkflowStep.DOCUMENT_DISCOVERY.name()).stream()
+				.mapToLong(GContentsProcessingStatusUpdatePayload::getBatchSentToNextStep).sum();
+		final List<GContentsProcessingStatusUpdatePayload> registration = stats(
+				GStandardWorkflowStep.REGISTRATION.name());
+		assertEquals(3, sentByDiscovery, "the folder and both arrivals of the document are registered");
+		assertEquals(sentByDiscovery,
+				registration.stream().mapToLong(x -> x.getBatchDocumentsProcessed() + x.getBatchDiscardedInput()
+						+ x.getBatchDocumentsProcessingErrors()).sum());
+		assertEquals(1, registration.stream().mapToLong(GContentsProcessingStatusUpdatePayload::getBatchSentToNextStep)
+				.sum(), "one sent on to the tokenization");
 	}
 }

@@ -27,7 +27,7 @@ import java.util.List;
  * GProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
 
 public class GProjectEndpoint {
   @JsonProperty("code")
@@ -145,6 +145,9 @@ public class GProjectEndpoint {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("personalData")
   private Boolean personalData = null;
@@ -505,6 +508,24 @@ public class GProjectEndpoint {
     this.aclAliases = aclAliases;
   }
 
+  public GProjectEndpoint aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GProjectEndpoint personalData(Boolean personalData) {
     this.personalData = personalData;
     return this;
@@ -551,12 +572,13 @@ public class GProjectEndpoint {
         Objects.equals(this.synchroStrategy, gprojectEndpoint.synchroStrategy) &&
         Objects.equals(this.objectSpaceType, gprojectEndpoint.objectSpaceType) &&
         Objects.equals(this.aclAliases, gprojectEndpoint.aclAliases) &&
+        Objects.equals(this.aclInherited, gprojectEndpoint.aclInherited) &&
         Objects.equals(this.personalData, gprojectEndpoint.personalData);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, personalData);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData);
   }
 
 
@@ -583,6 +605,7 @@ public class GProjectEndpoint {
     sb.append("    synchroStrategy: ").append(toIndentedString(synchroStrategy)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    personalData: ").append(toIndentedString(personalData)).append("\n");
     sb.append("}");
     return sb.toString();

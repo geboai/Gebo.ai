@@ -49,6 +49,14 @@ public class GlpiNativePositionObject extends AbstractNativePositionObject {
 	private Date modificationTime = null;
 	private Long fileSize = null;
 	private final HashMap<String, Object> metaInfos = new HashMap<String, Object>();
+	/** The code and name of the document a ticket is ingested as (its body's). */
+	private String documentCode = null;
+	private String documentName = null;
+	/**
+	 * A ticket whose body alone was selected: ingested as a document without its
+	 * childs.
+	 */
+	private boolean childsExcluded = false;
 
 	public GlpiNativePositionObject() {
 	}
@@ -88,14 +96,50 @@ public class GlpiNativePositionObject extends AbstractNativePositionObject {
 		return url;
 	}
 
+	/**
+	 * A resource: the ticket bodies, follow-ups, tasks, solutions, documents,
+	 * knowledge base articles, and the tickets, documents with childs.
+	 */
 	@Override
 	public boolean isResource() {
-		return type != null && !type.isFolder();
+		return type != null && (!type.isFolder() || type.isDocumentWithChilds());
+	}
+
+	/** A folder: entities and their tickets and knowledge base sections. */
+	@Override
+	public boolean isFolder() {
+		return type != null && type.isFolder() && !type.isDocumentWithChilds();
 	}
 
 	@Override
-	public boolean isFolder() {
-		return type != null && type.isFolder();
+	public boolean isResourceWithChilds() {
+		return type != null && type.isDocumentWithChilds() && !childsExcluded;
+	}
+
+	@Override
+	public String getDocumentCode() {
+		return documentCode != null ? documentCode : code;
+	}
+
+	public void setDocumentCode(String documentCode) {
+		this.documentCode = documentCode;
+	}
+
+	@Override
+	public String getDocumentName() {
+		return documentName != null ? documentName : name;
+	}
+
+	public void setDocumentName(String documentName) {
+		this.documentName = documentName;
+	}
+
+	public boolean isChildsExcluded() {
+		return childsExcluded;
+	}
+
+	public void setChildsExcluded(boolean childsExcluded) {
+		this.childsExcluded = childsExcluded;
 	}
 
 	@Override

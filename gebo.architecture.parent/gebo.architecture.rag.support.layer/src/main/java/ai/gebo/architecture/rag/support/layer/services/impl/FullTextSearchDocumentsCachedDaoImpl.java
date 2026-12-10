@@ -25,6 +25,7 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class FullTextSearchDocumentsCachedDaoImpl implements IGFullTextSearchDocumentsCachedDao {
 	private final IGFullTextSearchService searchService;
+	private final ReadableParentsFilter readableParents;
 
 	@Override
 	public AIDocumentsSet search(List<String> q, int topK, FullTextSearchMetaDataFilter filter)
@@ -33,7 +34,7 @@ public class FullTextSearchDocumentsCachedDaoImpl implements IGFullTextSearchDoc
 			return new AIDocumentsSet();
 		}
 		List<FullTextChunkSearchHit> data = this.searchService.search(q, topK, filter);
-		return toRagDocumentCachedDaoResult(data);
+		return readableParents.filter(toRagDocumentCachedDaoResult(data), filter.getAclAliases());
 	}
 
 	@Override
@@ -42,7 +43,7 @@ public class FullTextSearchDocumentsCachedDaoImpl implements IGFullTextSearchDoc
 			return new AIDocumentsSet();
 		}
 		List<FullTextChunkSearchHit> data = this.searchService.search(q, topK, filter);
-		return toRagDocumentCachedDaoResult(data);
+		return readableParents.filter(toRagDocumentCachedDaoResult(data), filter.getAclAliases());
 	}
 
 	/**

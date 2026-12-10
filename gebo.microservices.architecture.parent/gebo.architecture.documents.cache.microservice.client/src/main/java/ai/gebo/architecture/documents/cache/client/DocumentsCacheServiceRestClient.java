@@ -86,6 +86,29 @@ public class DocumentsCacheServiceRestClient implements IDocumentsCacheService {
 	}
 
 	/** Adds the caller's (or, off a request thread, a system-identity) bearer token. */
+	@Override
+	public String cacheDocument(StreamingPurpose streamingPurpose, IGComponentOriginatedDocument reference)
+			throws DocumentCacheAccessException, IOException {
+		StreamDocumentRequest request = new StreamDocumentRequest();
+		request.streamingPurpose = streamingPurpose;
+		request.reference = reference;
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("REST cacheDocument(" + (reference != null ? reference.getCode() : null) + ")");
+		}
+		try {
+			CachedDocumentResponse response = webClient.post().uri(BASE_PATH + "cacheDocument")
+					.contentType(MediaType.APPLICATION_JSON).headers(this::applyCallerToken)
+					.accept(MediaType.APPLICATION_JSON).bodyValue(request).retrieve()
+					.bodyToMono(CachedDocumentResponse.class).block();
+			return response != null ? response.contentHash : null;
+		} catch (WebClientResponseException ex) {
+			throw new DocumentCacheAccessException(
+					"Remote cacheDocument failed: " + ex.getStatusCode() + " " + ex.getResponseBodyAsString(), ex);
+		} catch (RuntimeException ex) {
+			throw new DocumentCacheAccessException("Remote cacheDocument failed", ex);
+		}
+	}
+
 	private void applyCallerToken(HttpHeaders headers) {
 		String token = tokenPropagator.currentToken();
 		if (StringUtils.hasText(token)) {
@@ -106,5 +129,10 @@ public class DocumentsCacheServiceRestClient implements IDocumentsCacheService {
 		@JsonTypeInfo(use = JsonTypeInfo.Id.DEDUCTION)
 		@JsonSubTypes({ @JsonSubTypes.Type(GDocumentReference.class), @JsonSubTypes.Type(SearchResult.class) })
 		public IGComponentOriginatedDocument reference;
+	}
+
+	/** Response body of {@code cacheDocument}. */
+	public static class CachedDocumentResponse {
+		public String contentHash;
 	}
 }

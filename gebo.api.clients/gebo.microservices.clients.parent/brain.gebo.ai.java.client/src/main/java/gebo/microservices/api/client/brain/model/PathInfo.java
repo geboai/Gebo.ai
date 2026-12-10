@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * PathInfo
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
 
 public class PathInfo {
   @JsonProperty("absolutePath")
@@ -73,6 +73,9 @@ public class PathInfo {
 
   @JsonProperty("iconKey")
   private String iconKey = null;
+
+  @JsonProperty("hasChilds")
+  private Boolean hasChilds = null;
 
   public PathInfo absolutePath(String absolutePath) {
     this.absolutePath = absolutePath;
@@ -164,6 +167,24 @@ public class PathInfo {
     this.iconKey = iconKey;
   }
 
+  public PathInfo hasChilds(Boolean hasChilds) {
+    this.hasChilds = hasChilds;
+    return this;
+  }
+
+   /**
+   * Get hasChilds
+   * @return hasChilds
+  **/
+  @Schema(description = "")
+  public Boolean isHasChilds() {
+    return hasChilds;
+  }
+
+  public void setHasChilds(Boolean hasChilds) {
+    this.hasChilds = hasChilds;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -178,12 +199,13 @@ public class PathInfo {
         Objects.equals(this.name, pathInfo.name) &&
         Objects.equals(this.folder, pathInfo.folder) &&
         Objects.equals(this.metaType, pathInfo.metaType) &&
-        Objects.equals(this.iconKey, pathInfo.iconKey);
+        Objects.equals(this.iconKey, pathInfo.iconKey) &&
+        Objects.equals(this.hasChilds, pathInfo.hasChilds);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(absolutePath, name, folder, metaType, iconKey);
+    return Objects.hash(absolutePath, name, folder, metaType, iconKey, hasChilds);
   }
 
 
@@ -197,6 +219,7 @@ public class PathInfo {
     sb.append("    folder: ").append(toIndentedString(folder)).append("\n");
     sb.append("    metaType: ").append(toIndentedString(metaType)).append("\n");
     sb.append("    iconKey: ").append(toIndentedString(iconKey)).append("\n");
+    sb.append("    hasChilds: ").append(toIndentedString(hasChilds)).append("\n");
     sb.append("}");
     return sb.toString();
   }

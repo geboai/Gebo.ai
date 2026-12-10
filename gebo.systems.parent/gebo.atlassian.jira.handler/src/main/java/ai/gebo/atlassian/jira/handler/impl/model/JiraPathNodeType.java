@@ -22,8 +22,11 @@ public enum JiraPathNodeType {
     /** Represents a Jira project node */
     PROJECT, 
     
-    /** Represents a standard Jira ticket/issue node */
-    TICKET, 
+    /**
+     * Represents a standard Jira ticket/issue node: the issue document (its body),
+     * ingested with its comments, attachments and sub-issues as child documents
+     */
+    TICKET,
     
     /** Represents an attachment within a Jira ticket */
     ATTACHMENT, 
@@ -31,6 +34,10 @@ public enum JiraPathNodeType {
     /** Represents a comment within a Jira ticket */
     COMMENT, 
     
-    /** Represents a container ticket that may hold other tickets */
+    /**
+     * Represents a container ticket that may hold other tickets: the ingestion no
+     * longer builds issue folders, a path step of this type is resolved as the
+     * issue document with childs (kept, the names are stored in meta infos)
+     */
     CONTAINER_TICKET
 }

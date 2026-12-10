@@ -21,6 +21,8 @@ export interface ContentMetaInfo {
     moduleId?: string;
     url?: string;
     referenceType?: ContentMetaInfo.ReferenceTypeEnum;
+    hasChilds?: boolean;
+    parentDocumentCode?: string;
 }
 export namespace ContentMetaInfo {
     export type ReferenceTypeEnum = 'FILE' | 'WEB';

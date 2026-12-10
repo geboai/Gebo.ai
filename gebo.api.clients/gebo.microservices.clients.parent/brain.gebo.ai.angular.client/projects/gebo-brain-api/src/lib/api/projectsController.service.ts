@@ -362,6 +362,53 @@ export class ProjectsControllerService {
     /**
      * 
      * 
+     * @param documentCode 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public getChildDocumentsOfDocument(documentCode: string, observe?: 'body', reportProgress?: boolean): Observable<Array<VDocumentInfo>>;
+    public getChildDocumentsOfDocument(documentCode: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<VDocumentInfo>>>;
+    public getChildDocumentsOfDocument(documentCode: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<VDocumentInfo>>>;
+    public getChildDocumentsOfDocument(documentCode: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+        if (documentCode === null || documentCode === undefined) {
+            throw new Error('Required parameter documentCode was null or undefined when calling getChildDocumentsOfDocument.');
+        }
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (documentCode !== undefined && documentCode !== null) {
+            queryParameters = queryParameters.set('documentCode', <any>documentCode);
+        }
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+        ];
+
+        return this.httpClient.request<Array<VDocumentInfo>>('get',`${this.basePath}/api/admin/ProjectsController/getChildDocumentsOfDocument`,
+            {
+                params: queryParameters,
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * 
+     * 
      * @param body 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.

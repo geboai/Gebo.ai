@@ -16,6 +16,7 @@ export interface PathInfo {
     folder?: boolean;
     metaType?: PathInfo.MetaTypeEnum;
     iconKey?: string;
+    hasChilds?: boolean;
 }
 export namespace PathInfo {
     export type MetaTypeEnum = 'WEB_PAGE' | 'FILE' | 'FOLDER' | 'DEVICE' | 'UNKNOWN';

@@ -27,7 +27,7 @@ import java.util.List;
  * DeepSearchConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
 
 public class DeepSearchConfig {
   @JsonProperty("code")
@@ -120,6 +120,9 @@ public class DeepSearchConfig {
 
   @JsonProperty("externalSourceSearchEnabledByDefault")
   private Boolean externalSourceSearchEnabledByDefault = null;
+
+  @JsonProperty("aclAliases")
+  private List<Integer> aclAliases = null;
 
   public DeepSearchConfig code(String code) {
     this.code = code;
@@ -505,6 +508,32 @@ public class DeepSearchConfig {
     this.externalSourceSearchEnabledByDefault = externalSourceSearchEnabledByDefault;
   }
 
+  public DeepSearchConfig aclAliases(List<Integer> aclAliases) {
+    this.aclAliases = aclAliases;
+    return this;
+  }
+
+  public DeepSearchConfig addAclAliasesItem(Integer aclAliasesItem) {
+    if (this.aclAliases == null) {
+      this.aclAliases = new ArrayList<>();
+    }
+    this.aclAliases.add(aclAliasesItem);
+    return this;
+  }
+
+   /**
+   * Get aclAliases
+   * @return aclAliases
+  **/
+  @Schema(description = "")
+  public List<Integer> getAclAliases() {
+    return aclAliases;
+  }
+
+  public void setAclAliases(List<Integer> aclAliases) {
+    this.aclAliases = aclAliases;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -534,12 +563,13 @@ public class DeepSearchConfig {
         Objects.equals(this.accessibleToAll, deepSearchConfig.accessibleToAll) &&
         Objects.equals(this.dataSourcesAccesses, deepSearchConfig.dataSourcesAccesses) &&
         Objects.equals(this.perDataSourceConfigured, deepSearchConfig.perDataSourceConfigured) &&
-        Objects.equals(this.externalSourceSearchEnabledByDefault, deepSearchConfig.externalSourceSearchEnabledByDefault);
+        Objects.equals(this.externalSourceSearchEnabledByDefault, deepSearchConfig.externalSourceSearchEnabledByDefault) &&
+        Objects.equals(this.aclAliases, deepSearchConfig.aclAliases);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, searchType, ragQueryOptions, firstHopSimilarityThreashold, secondHopSimilarityThreashold, graphRagTopN, tokensLimit, manualThreasholdsConfiguration, defaultConfig, accessibleGroups, accessibleUsers, accessibleToAll, dataSourcesAccesses, perDataSourceConfigured, externalSourceSearchEnabledByDefault);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, searchType, ragQueryOptions, firstHopSimilarityThreashold, secondHopSimilarityThreashold, graphRagTopN, tokensLimit, manualThreasholdsConfiguration, defaultConfig, accessibleGroups, accessibleUsers, accessibleToAll, dataSourcesAccesses, perDataSourceConfigured, externalSourceSearchEnabledByDefault, aclAliases);
   }
 
 
@@ -568,6 +598,7 @@ public class DeepSearchConfig {
     sb.append("    dataSourcesAccesses: ").append(toIndentedString(dataSourcesAccesses)).append("\n");
     sb.append("    perDataSourceConfigured: ").append(toIndentedString(perDataSourceConfigured)).append("\n");
     sb.append("    externalSourceSearchEnabledByDefault: ").append(toIndentedString(externalSourceSearchEnabledByDefault)).append("\n");
+    sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
     sb.append("}");
     return sb.toString();
   }

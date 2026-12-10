@@ -48,7 +48,7 @@ public class GenericalPublisherController {
 				LOGGER.debug("Publishing data source " + original.getCode() + " with no session parameter");
 			}
 			GJobStatus job = jobQueueService.createNewAsyncJob(original, null, GWorkflowType.STANDARD.name(),
-					GStandardWorkflow.INGESTION.name());
+					GStandardWorkflow.INGESTION.name(), null);
 			return OperationStatus.of(job);
 		} catch (Throwable exc) {
 			LOGGER.error("Error publishing", exc);

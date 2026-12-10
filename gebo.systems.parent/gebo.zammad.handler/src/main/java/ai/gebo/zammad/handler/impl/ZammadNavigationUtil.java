@@ -142,7 +142,9 @@ public final class ZammadNavigationUtil {
 		PathInfo info = new PathInfo();
 		info.absolutePath = childPath(parentAbsolutePath, node.getType(), node.getId());
 		info.name = node.getName();
-		info.folder = node.isFolder();
+		// tickets and answers are documents with childs, still nodes to open here
+		info.folder = node.getType() != null && node.getType().isFolder();
+		info.hasChilds = node.isResourceWithChilds();
 		info.metaType = metaTypeOf(node.getType());
 		return info;
 	}

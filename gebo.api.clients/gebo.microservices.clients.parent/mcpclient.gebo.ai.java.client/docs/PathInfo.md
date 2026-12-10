@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **folder** | **Boolean** |  |  [optional]
 **metaType** | [**MetaTypeEnum**](#MetaTypeEnum) |  |  [optional]
 **iconKey** | **String** |  |  [optional]
+**hasChilds** | **Boolean** |  |  [optional]
 
 <a name="MetaTypeEnum"></a>
 ## Enum: MetaTypeEnum

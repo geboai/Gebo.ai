@@ -2,6 +2,7 @@ package gebo.microservices.api.client.chunker.api;
 
 import gebo.microservices.api.client.chunker.invoker.ApiClient;
 
+import gebo.microservices.api.client.chunker.model.CachedDocumentResponse;
 import java.io.File;
 import gebo.microservices.api.client.chunker.model.StreamDocumentRequest;
 
@@ -23,7 +24,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:18:10.884793465+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:32.673123+01:00[Europe/Rome]")
 
 public class DocumentsCacheServiceControllerApi {
     private ApiClient apiClient;
@@ -43,6 +44,52 @@ public class DocumentsCacheServiceControllerApi {
         this.apiClient = apiClient;
     }
 
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param body  (required)
+     * @return CachedDocumentResponse
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public CachedDocumentResponse cacheDocument(StreamDocumentRequest body) throws RestClientException {
+        return cacheDocumentWithHttpInfo(body).getBody();
+    }
+
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param body  (required)
+     * @return ResponseEntity&lt;CachedDocumentResponse&gt;
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ResponseEntity<CachedDocumentResponse> cacheDocumentWithHttpInfo(StreamDocumentRequest body) throws RestClientException {
+        Object postBody = body;
+        // verify the required parameter 'body' is set
+        if (body == null) {
+            throw new HttpClientErrorException(HttpStatus.BAD_REQUEST, "Missing the required parameter 'body' when calling cacheDocument");
+        }
+        String localVarPath = UriComponentsBuilder.fromPath("/api/DocumentsCacheServiceController/cacheDocument").build().toUriString();
+        
+        final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+        final HttpHeaders headerParams = new HttpHeaders();
+        final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+
+        final String[] accepts = { 
+            "application/json"
+         };
+        final List<MediaType> accept = apiClient.selectHeaderAccept(accepts);
+        final String[] contentTypes = { 
+            "application/json"
+         };
+        final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
+
+        String[] authNames = new String[] {  };
+
+        ParameterizedTypeReference<CachedDocumentResponse> returnType = new ParameterizedTypeReference<CachedDocumentResponse>() {};
+        return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
+    }
     /**
      * 
      * 

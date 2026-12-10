@@ -48,7 +48,7 @@ public class GComputeEndOfWorkflowReceiverFactory extends GAbstractMessageReceiv
 					// no status: the job was deleted while its contents were in flight; a job
 					// that found only deleted documents did its work too
 					if (status != null && status.isFinished() && (status.getRootStatus().getBatchDocumentsInput() > 0
-							|| status.getRootStatus().getBatchDeletedDocuments() > 0)) {
+							|| handlers.get(0).deletedDocuments(status) > 0)) {
 						// the job is closed here, as soon as it is done: the status daemon finds it
 						// closed and does not broadcast its end a second time
 						if (runtimeBinder.getImplementationOf(GWorkflowJobCloser.class)

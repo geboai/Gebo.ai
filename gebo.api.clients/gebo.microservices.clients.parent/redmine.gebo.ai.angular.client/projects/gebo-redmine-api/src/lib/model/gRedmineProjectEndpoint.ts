@@ -32,6 +32,7 @@ export interface GRedmineProjectEndpoint {
     synchroStrategy?: GRedmineProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: GRedmineProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
     paths?: Array<VFilesystemReference>;
     redmineSystemCode?: string;

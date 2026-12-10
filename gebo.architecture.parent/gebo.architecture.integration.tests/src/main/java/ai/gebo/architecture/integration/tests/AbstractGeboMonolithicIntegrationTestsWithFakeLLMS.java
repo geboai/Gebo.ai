@@ -371,7 +371,7 @@ public abstract class AbstractGeboMonolithicIntegrationTestsWithFakeLLMS
 			boolean checkVectorDeletionNotOccurred, int NMAXCYCLES)
 			throws GeboJobServiceException, GeboPersistenceException, JacksonException, InterruptedException {
 		GJobStatus syncJobStatus = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name());
+				GStandardWorkflow.INGESTION.name(), null);
 		JobSummary summary = workflowStatsService.getJobSummary(syncJobStatus.getCode());
 		// Maximum number of cycles to wait for job completion
 		int nCycles = 0;
@@ -558,7 +558,7 @@ public abstract class AbstractGeboMonolithicIntegrationTestsWithFakeLLMS
 			boolean checkVectorDeletionNotOccurred, int NMAXCYCLES)
 			throws GeboJobServiceException, GeboPersistenceException, JacksonException, InterruptedException {
 		GJobStatus syncJobStatus = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name());
+				GStandardWorkflow.INGESTION.name(), null);
 		JobSummary summary = workflowStatsService.getJobSummary(syncJobStatus.getCode());
 
 		int nCycles = 0;

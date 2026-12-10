@@ -2,11 +2,15 @@ package ai.gebo.architecture.documents.cache.service.impl;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.nio.file.attribute.FileTime;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.Date;
+import java.util.HexFormat;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -24,6 +28,7 @@ import ai.gebo.architecture.documents.cache.service.DocumentCacheAccessException
 import ai.gebo.architecture.documents.cache.service.IDocumentsCacheService;
 import ai.gebo.architecture.documents.cache.service.impl.model.DocumentCacheEntry;
 import ai.gebo.config.service.IGGeboConfigService;
+import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.model.base.IGComponentOriginatedDocument;
 import ai.gebo.model.base.TypedInputStream;
 
@@ -69,71 +74,127 @@ public class DocumentsCacheServiceImpl
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Begin streamDocument(" + reference.getCode() + ");");
 		}
-		SupplierWithException isSupplier = () -> {
-			return documentContentStreamer.streamContent(streamingPurpose, reference);
-		};
-		return streamDocumentWithLocalCache(isSupplier, reference);
-
+		final DocumentCacheEntry copy = upToDateCopy(streamingPurpose, reference);
+		if (copy == null) {
+			return null;
+		}
+		return TypedInputStream.of(Files.newInputStream(fileOf(copy), StandardOpenOption.READ), copy.getContentType(),
+				copy.getExtension());
 	}
 
-	private TypedInputStream streamDocumentWithLocalCache(SupplierWithException typedInputStreamSupplier,
-			IGComponentOriginatedDocument reference) throws IOException, DocumentCacheAccessException {
+	@Override
+	public String cacheDocument(StreamingPurpose streamingPurpose, IGComponentOriginatedDocument reference)
+			throws DocumentCacheAccessException, IOException {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Begin cacheDocument(" + reference.getCode() + ")");
+		}
+		final DocumentCacheEntry copy = upToDateCopy(streamingPurpose, reference);
+		if (copy != null && copy.getContentHash() == null) {
+			// a copy taken before the hashes were kept
+			final MessageDigest digest = newDigest();
+			try (InputStream is = new DigestInputStream(Files.newInputStream(fileOf(copy), StandardOpenOption.READ),
+					digest)) {
+				is.transferTo(OutputStream.nullOutputStream());
+			}
+			copy.setContentHash(HexFormat.of().formatHex(digest.digest()));
+			repository.save(copy);
+		}
+		final String hash = copy != null ? copy.getContentHash() : null;
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("End cacheDocument(" + reference.getCode() + ") => " + hash);
+		}
+		return hash;
+	}
+
+	private Path fileOf(DocumentCacheEntry entry) {
+		return Path.of(configService.getGeboWorkDirectory(), FILESCACHEFOLDER, entry.getBinaryDocumentName());
+	}
+
+	/** The size the source tells for the document, null when it tells none. */
+	private static Long sizeOf(IGComponentOriginatedDocument reference) {
+		return reference instanceof GDocumentReference document ? document.getFileSize() : null;
+	}
+
+	/**
+	 * Whether a copy is of an older version of the document: the document modified
+	 * after the copy was taken, or told of another size than then. A date or a size
+	 * not known tells nothing.
+	 */
+	private static boolean isStale(DocumentCacheEntry copy, Path file, IGComponentOriginatedDocument reference)
+			throws IOException {
+		final Date modificationDate = reference.getModificationDate();
+		final Long size = sizeOf(reference);
+		final boolean modifiedSince = modificationDate != null
+				&& modificationDate.getTime() > Files.getLastModifiedTime(file).toMillis();
+		final boolean otherSize = size != null && copy.getFileSize() != null && !size.equals(copy.getFileSize());
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Copy of " + reference.getCode() + " modified since:" + modifiedSince + " size now:" + size
+					+ " when copied:" + copy.getFileSize() + " => "
+					+ (modifiedSince || otherSize ? "read again" : "served"));
+		}
+		return modifiedSince || otherSize;
+	}
+
+	/**
+	 * The copy of the document as it is now: the one in cache when it is up to date,
+	 * otherwise one just read from the source. Null when the source gives no content.
+	 */
+	private DocumentCacheEntry upToDateCopy(StreamingPurpose streamingPurpose, IGComponentOriginatedDocument reference)
+			throws IOException, DocumentCacheAccessException {
 		Optional<DocumentCacheEntry> inCacheCopy = repository.findById(reference.getCode());
-		boolean loadAndCache = true;
 		if (inCacheCopy.isPresent() && inCacheCopy.get().getBinaryDocumentName() != null) {
-			loadAndCache = false;
-			Path filePath = Path.of(configService.getGeboWorkDirectory(), FILESCACHEFOLDER,
-					inCacheCopy.get().getBinaryDocumentName());
+			final DocumentCacheEntry cacheEntry = inCacheCopy.get();
+			Path filePath = fileOf(cacheEntry);
 			if (Files.exists(filePath)) {
-				Date lastModifiedActual = reference.getModificationDate();
-				FileTime localCopyTime = Files.getLastModifiedTime(filePath);
-				if (lastModifiedActual != null && localCopyTime != null) {
-					loadAndCache = lastModifiedActual.getTime() > localCopyTime.toMillis();
-				}
-				if (!loadAndCache) {
-					// Serve from local filesystem
-					DocumentCacheEntry cacheEntry = inCacheCopy.get();
+				if (!isStale(cacheEntry, filePath, reference)) {
 					cacheEntry.setLastAccessed(new Date());
 					repository.save(cacheEntry);
-					InputStream is = Files.newInputStream(filePath, StandardOpenOption.READ);
-					return TypedInputStream.of(is, cacheEntry.getContentType(), cacheEntry.getExtension());
+					return cacheEntry;
 				}
+				// a stale copy: its file too goes
+				cleanupResources(cacheEntry);
 			}
-			// a stale copy, or a record whose file is gone: its file too goes
-			if (Files.exists(filePath)) {
-				cleanupResources(inCacheCopy.get());
-			}
-			repository.delete(inCacheCopy.get());
+			repository.delete(cacheEntry);
 		}
 		String newFileName = UUID.randomUUID().toString() + "-" + System.currentTimeMillis();
 		DocumentCacheEntry cacheEntry = new DocumentCacheEntry();
 		cacheEntry.setBinaryDocumentName(newFileName);
 		cacheEntry.setId(reference.getCode());
 		cacheEntry.setLastAccessed(new Date());
+		cacheEntry.setFileSize(sizeOf(reference));
 		Path cacheFolder = Path.of(configService.getGeboWorkDirectory(), FILESCACHEFOLDER);
 		Files.createDirectories(cacheFolder);
-		Path filePath = Path.of(configService.getGeboWorkDirectory(), FILESCACHEFOLDER,
-				cacheEntry.getBinaryDocumentName());
-		TypedInputStream tis;
+		Path filePath = fileOf(cacheEntry);
 		try {
-			tis = typedInputStreamSupplier.get();
+			TypedInputStream tis = documentContentStreamer.streamContent(streamingPurpose, reference);
 			if (tis != null && tis.getInputStream() != null) {
-				Files.copy(tis.getInputStream(), filePath);
+				final MessageDigest digest = newDigest();
+				Files.copy(new DigestInputStream(tis.getInputStream(), digest), filePath);
 				try {
 					tis.getInputStream().close();
 				} catch (Throwable t) {
 				}
+				cacheEntry.setContentHash(HexFormat.of().formatHex(digest.digest()));
 				cacheEntry.setContentType(tis.getContentType());
+				// served with the copy too: the readers choose how to read by it
+				cacheEntry.setExtension(tis.getExtension());
 				repository.save(cacheEntry);
-				return TypedInputStream.of(Files.newInputStream(filePath, StandardOpenOption.READ),
-						tis.getContentType(), tis.getExtension());
+				return cacheEntry;
 			}
 			return null;
-		} catch (DocumentCacheAccessException | DocumentContentStreamerException | IOException e) {
+		} catch (DocumentContentStreamerException | IOException e) {
 			LOGGER.error(ERROR_ACCESSING_DOCUMENT, e);
 			throw new DocumentCacheAccessException(ERROR_ACCESSING_DOCUMENT, e);
 		}
 
+	}
+
+	private static MessageDigest newDigest() {
+		try {
+			return MessageDigest.getInstance("SHA-256");
+		} catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException("SHA-256 not available", e);
+		}
 	}
 
 	@Override

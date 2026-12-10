@@ -41,7 +41,7 @@ import ai.gebo.architecture.rag.support.layer.services.IGSemanticSearchDocuments
 import ai.gebo.config.service.IGGeboConfigService;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceSnapshotRepository;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableEmbeddingModel;
 import ai.gebo.llms.abstraction.layer.services.IGVectorSearchRestrictingFilterExpressionFactory;
 
@@ -78,7 +78,7 @@ public class GSemanticSearchDocumentsCachedDaoImpl implements IGSemanticSearchDo
 	IGDocumentReferenceIngestionHandler ingestionHandler;
 
 	@Autowired
-	DocumentReferenceSnapshotRepository documentSnapshotRepository;
+	DocumentWorkflowReferenceSnapshotRepository documentSnapshotRepository;
 
 	@Autowired
 	AIDocumentsCacheService cacheService;
@@ -92,6 +92,8 @@ public class GSemanticSearchDocumentsCachedDaoImpl implements IGSemanticSearchDo
 	IAclGrantedAccessorService accessorService;
 	@Autowired
 	IGSecurityService securityService;
+	@Autowired
+	ReadableParentsFilter readableParents;
 
 	public GSemanticSearchDocumentsCachedDaoImpl() {
 
@@ -150,6 +152,19 @@ public class GSemanticSearchDocumentsCachedDaoImpl implements IGSemanticSearchDo
 		return builder.build();
 	}
 
+	/** What the vector store finds, without the childs of the documents the user may not read. */
+	private AIDocumentsSet executeSearch(SearchRequest searchRequest, IGConfigurableEmbeddingModel<?> embeddingModel,
+			SemanticSearchMetaDataFilter semanticSearchMetaDataFilter) {
+		return readableParents.filter(searchService.executeSearch(searchRequest, embeddingModel),
+				semanticSearchMetaDataFilter.getAclAliases());
+	}
+
+	/** Whether the ACL of a document read by its code gives a read to the filter's aliases; all do without them. */
+	private static boolean isReadable(GDocumentReference document, List<Integer> aclAliases) {
+		return aclAliases == null || (document.getAclAliases() != null
+				&& document.getAclAliases().stream().anyMatch(aclAliases::contains));
+	}
+
 	@Override
 	public AIDocumentsSet chatWithDocumentsSearch(String query,
 			SemanticSearchMetaDataFilter semanticSearchMetaDataFilter, RagQueryOptions ragQueryOptions,
@@ -188,7 +203,8 @@ public class GSemanticSearchDocumentsCachedDaoImpl implements IGSemanticSearchDo
 							&& semanticSearchMetaDataFilter.getKnowledgeBasesCodes() != null
 							&& semanticSearchMetaDataFilter.getKnowledgeBasesCodes()
 									.contains(x.getRootKnowledgebaseCode())
-							&& x.getProjectEndpointReference() != null)
+							&& x.getProjectEndpointReference() != null
+							&& isReadable(x, semanticSearchMetaDataFilter.getAclAliases()))
 					.forEach(x -> {
 						String className = x.getProjectEndpointReference().getClassName();
 						String endPointCode = x.getProjectEndpointReference().getCode();
@@ -212,7 +228,7 @@ public class GSemanticSearchDocumentsCachedDaoImpl implements IGSemanticSearchDo
 				}
 			}
 			result.recalculateSize();
-			return result;
+			return readableParents.filter(result, semanticSearchMetaDataFilter.getAclAliases());
 		} catch (GeboPersistenceException e) {
 			throw new RuntimeException("Exception accessing persistence", e);
 		} finally {
@@ -240,7 +256,7 @@ public class GSemanticSearchDocumentsCachedDaoImpl implements IGSemanticSearchDo
 			searchRequest = createSimilarityQuery(options, query, semanticSearchMetaDataFilter);
 		}
 		}
-		AIDocumentsSet result = searchService.executeSearch(searchRequest, embeddingModel);
+		AIDocumentsSet result = executeSearch(searchRequest, embeddingModel, semanticSearchMetaDataFilter);
 		if (options.getMaxTokens() > 0) {
 			if (result.getTokensSize() > options.getMaxTokens()) {
 				return decreaseSemanticSearchResultWithBudget(query, result, options, knowledgeBases, embeddingModel);
@@ -265,7 +281,7 @@ public class GSemanticSearchDocumentsCachedDaoImpl implements IGSemanticSearchDo
 		if (completeness == null) {
 			completeness = CompletenessLevel.STRICT_QUERY_RELATED;
 		}
-		AIDocumentsSet result = searchService.executeSearch(searchRequest, embeddingModel);
+		AIDocumentsSet result = executeSearch(searchRequest, embeddingModel, semanticSearchMetaDataFilter);
 		switch (completeness) {
 		case STRICT_QUERY_RELATED: {
 
@@ -361,7 +377,7 @@ public class GSemanticSearchDocumentsCachedDaoImpl implements IGSemanticSearchDo
 			List<Integer> aclAliases = accessorService.fromUser(user).getAllOwnedAclAliases();
 			// Running a search on the documents base
 			searchRequest = createSimilarityQuery(restrictOptions, query, semanticSearchMetaDataFilter);
-			final AIDocumentsSet partializedResults = searchService.executeSearch(searchRequest, embeddingModel);
+			final AIDocumentsSet partializedResults = executeSearch(searchRequest, embeddingModel, semanticSearchMetaDataFilter);
 			// Ordering by token weight in results which is the most significant document
 			// if this ordering fails at least document fragments will be organized with
 			// most relevant document's fragment on top so it is pretty coherent

@@ -24,7 +24,7 @@ import ai.gebo.atlassian.jira.handler.GJiraProjectEndpoint;
 import ai.gebo.atlassian.jira.handler.GJiraSystem;
 import ai.gebo.atlassian.jira.handler.IGJiraContentManagementHandler;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceSnapshotRepository;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
 import ai.gebo.systems.abstraction.layer.GIOCModuleContentsDispatcher;
 import ai.gebo.systems.abstraction.layer.GIOCModuleContentsDispatcher.SingletonBuilder;
@@ -58,7 +58,7 @@ public class GJiraContentsDispatcherConfig extends SingletonBuilder<GJiraSystem,
 	 */
 	public GJiraContentsDispatcherConfig(IGJiraContentManagementHandler handler, IGMessageBroker broker,
 			IGContentConsumerFactory consumerFactory, IGContentDispatchingEvaluator evaluator,
-			IGDocumentReferenceEnricherMapFactory mapperFactory, DocumentReferenceSnapshotRepository docSnapshotRepo,
+			IGDocumentReferenceEnricherMapFactory mapperFactory, DocumentWorkflowReferenceSnapshotRepository docSnapshotRepo,
 			DocumentReferenceRepository documentsRepo,
 			VirtualFolderRepository virtualFolderRepo, IWorkflowRouter workflowRouter) {
 		super(handler, broker, consumerFactory, evaluator, mapperFactory, docSnapshotRepo,  documentsRepo,

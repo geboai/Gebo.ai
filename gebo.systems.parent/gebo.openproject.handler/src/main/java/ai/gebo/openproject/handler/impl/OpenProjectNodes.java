@@ -20,8 +20,9 @@ import ai.gebo.openproject.handler.model.OpenProjectSection;
 /**
  * Factories of the OpenProject virtual filesystem nodes from the HAL resources.
  * Codes are stable and unique among siblings, names carry the extension of the
- * content, URLs point at the OpenProject web pages, and every node carries its
- * project in its meta infos.
+ * content (for a work package, document or meeting, the name of the document it
+ * is ingested as does), URLs point at the OpenProject web pages, and every node
+ * carries its project in its meta infos.
  */
 final class OpenProjectNodes {
 	static final String MARKDOWN = "text/markdown";
@@ -73,11 +74,21 @@ final class OpenProjectNodes {
 		return OpenProjectNavigationUtil.sanitizeName("#" + id + (subject != null ? " " + subject : ""));
 	}
 
+	/**
+	 * A work package: a node to open in the navigation, ingested as a markdown
+	 * document (its rendered content) with childs (attachments, internal comments,
+	 * child work packages). The document has the code and name of the work package
+	 * content, and its last update as modification time.
+	 */
 	static OpenProjectNativePositionObject workPackage(String baseUri, String projectId, Map<String, Object> wp) {
 		String id = OpenProjectHal.string(wp, "id");
-		return node(OpenProjectPathNodeType.WORK_PACKAGE, id, "work-package-" + id,
-				workPackageLabel(id, OpenProjectHal.text(wp, "subject")), workPackageUrl(baseUri, id), projectId)
+		String label = workPackageLabel(id, OpenProjectHal.text(wp, "subject"));
+		OpenProjectNativePositionObject node = node(OpenProjectPathNodeType.WORK_PACKAGE, id, "work-package-" + id,
+				label, workPackageUrl(baseUri, id), projectId)
 				.meta(OpenProjectNativePositionObject.OPENPROJECT_WORK_PACKAGE_ID, id);
+		node.setDocumentCode("work-package-" + id + ".md");
+		node.setDocumentName(label + ".md");
+		return markdown(node, wp);
 	}
 
 	static OpenProjectNativePositionObject workPackageContent(String baseUri, String projectId, Map<String, Object> wp) {
@@ -92,10 +103,19 @@ final class OpenProjectNodes {
 		return OpenProjectNavigationUtil.sanitizeName(title != null ? title : fallback);
 	}
 
+	/**
+	 * A document: a node to open in the navigation, ingested as a markdown document
+	 * (its rendered content) with its attachments as childs, with the code and name
+	 * of the document content.
+	 */
 	static OpenProjectNativePositionObject document(String baseUri, String projectId, Map<String, Object> document) {
 		String id = OpenProjectHal.string(document, "id");
-		return node(OpenProjectPathNodeType.DOCUMENT, id, "document-" + id, titled(document, "Document " + id),
-				baseUri + "/documents/" + id, projectId).meta(OpenProjectNativePositionObject.OPENPROJECT_DOCUMENT_ID, id);
+		OpenProjectNativePositionObject node = node(OpenProjectPathNodeType.DOCUMENT, id, "document-" + id,
+				titled(document, "Document " + id), baseUri + "/documents/" + id, projectId)
+				.meta(OpenProjectNativePositionObject.OPENPROJECT_DOCUMENT_ID, id);
+		node.setDocumentCode("document-" + id + ".md");
+		node.setDocumentName(titled(document, "Document " + id) + ".md");
+		return markdown(node, document);
 	}
 
 	static OpenProjectNativePositionObject documentContent(String baseUri, String projectId,
@@ -106,10 +126,19 @@ final class OpenProjectNodes {
 				.meta(OpenProjectNativePositionObject.OPENPROJECT_DOCUMENT_ID, id), document);
 	}
 
+	/**
+	 * A meeting: a node to open in the navigation, ingested as a markdown document
+	 * (its rendered content) with its attachments as childs, with the code and name
+	 * of the meeting content.
+	 */
 	static OpenProjectNativePositionObject meeting(String baseUri, String projectId, Map<String, Object> meeting) {
 		String id = OpenProjectHal.string(meeting, "id");
-		return node(OpenProjectPathNodeType.MEETING, id, "meeting-" + id, meetingLabel(meeting, id),
-				baseUri + "/meetings/" + id, projectId).meta(OpenProjectNativePositionObject.OPENPROJECT_MEETING_ID, id);
+		OpenProjectNativePositionObject node = node(OpenProjectPathNodeType.MEETING, id, "meeting-" + id,
+				meetingLabel(meeting, id), baseUri + "/meetings/" + id, projectId)
+				.meta(OpenProjectNativePositionObject.OPENPROJECT_MEETING_ID, id);
+		node.setDocumentCode("meeting-" + id + ".md");
+		node.setDocumentName(meetingLabel(meeting, id) + ".md");
+		return markdown(node, meeting);
 	}
 
 	static OpenProjectNativePositionObject meetingContent(String baseUri, String projectId, Map<String, Object> meeting) {

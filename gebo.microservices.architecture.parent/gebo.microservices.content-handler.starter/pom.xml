@@ -49,5 +49,13 @@
 			<artifactId>gebo.architecture.contentsystems.abstraction.layer</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- Where the jobs of a data source are started, from the topology (the data
+		     source itself is in its handler microservice's database). Not in
+		     gebo.microservices.starter: it brings the knowledge base model (Mongo) in. -->
+		<dependency>
+			<groupId>ai.gebo.microservices.architecture</groupId>
+			<artifactId>gebo.microservices.datasource_to_component_resolver</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 	</dependencies>
 </project>

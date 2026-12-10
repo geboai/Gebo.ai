@@ -526,7 +526,7 @@ public GAbstractSystemsArchitectureController(IGPersistentObjectManager persiste
 				LOGGER.debug("Publishing data source " + outdata.getCode() + " with no session parameter");
 			}
 			GJobStatus job = jobQueueService.createNewAsyncJob(outdata, null, GWorkflowType.STANDARD.name(),
-					GStandardWorkflow.INGESTION.name());
+					GStandardWorkflow.INGESTION.name(), null);
 			return OperationStatus.of(job);
 		} catch (Throwable exc) {
 			LOGGER.error("Error publishing", exc);

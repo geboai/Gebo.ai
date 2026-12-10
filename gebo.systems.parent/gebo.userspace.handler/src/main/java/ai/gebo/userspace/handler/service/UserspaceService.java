@@ -634,7 +634,7 @@ public class UserspaceService {
 		} else {
 			try {
 				GJobStatus job = this.jobQueueService.createNewAsyncJob(endpoint, new NoContentConsumingSessionParam(),
-						GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name());
+						GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name(), null);
 				status.jobId = job.getCode();
 				status.underPubishingAlgorithm = true;
 				status.hasBeenPublished = true;

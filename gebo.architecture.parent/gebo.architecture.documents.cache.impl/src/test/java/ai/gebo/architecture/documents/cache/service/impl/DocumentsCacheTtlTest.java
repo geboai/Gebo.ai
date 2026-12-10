@@ -115,4 +115,40 @@ class DocumentsCacheTtlTest {
 		assertFalse(Files.exists(staleFile), "the stale copy's file is deleted with its record");
 		assertTrue(Files.exists(fileOf(saved.get(saved.size() - 1))));
 	}
+
+	@Test
+	void aDocumentOfAnotherSizeIsReadAgain() throws Exception {
+		document.setFileSize(6l);
+		cache.streamDocument(StreamingPurpose.INGESTING, document).getInputStream().close();
+		final DocumentCacheEntry copy = saved.get(0);
+		when(entries.findById("web/page")).thenReturn(Optional.of(copy));
+
+		cache.streamDocument(StreamingPurpose.SERVING, document).getInputStream().close();
+		assertTrue(Files.exists(fileOf(copy)), "the same size: the copy is served");
+
+		document.setFileSize(7l);
+		cache.streamDocument(StreamingPurpose.SERVING, document).getInputStream().close();
+		assertFalse(Files.exists(fileOf(copy)), "another size: the copy is stale");
+		assertEquals(7l, saved.get(saved.size() - 1).getFileSize());
+	}
+
+	@Test
+	void cachingADocumentTellsTheHashOfItsContentAndItsCopyIsServed() throws Exception {
+		// sha-256 of "a page"
+		final String expected = java.util.HexFormat.of()
+				.formatHex(java.security.MessageDigest.getInstance("SHA-256").digest("a page".getBytes()));
+		assertEquals(expected, cache.cacheDocument(StreamingPurpose.INGESTING, document));
+		final DocumentCacheEntry copy = saved.get(0);
+		when(entries.findById("web/page")).thenReturn(Optional.of(copy));
+
+		final TypedInputStream served = cache.streamDocument(StreamingPurpose.SERVING, document);
+		assertEquals("a page", new String(served.getInputStream().readAllBytes()));
+		served.getInputStream().close();
+		assertEquals("html", served.getExtension());
+		assertTrue(Files.exists(fileOf(copy)));
+
+		// a copy taken before the hashes were kept
+		copy.setContentHash(null);
+		assertEquals(expected, cache.cacheDocument(StreamingPurpose.INGESTING, document));
+	}
 }

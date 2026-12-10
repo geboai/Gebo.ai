@@ -18,6 +18,7 @@ Name | Type | Description | Notes
 **rootKnowledgeBaseCode** | **String** |  |  [optional]
 **objectSpaceType** | [**ObjectSpaceTypeEnum**](#ObjectSpaceTypeEnum) |  |  [optional]
 **aclAliases** | **List&lt;Integer&gt;** |  |  [optional]
+**aclInherited** | **Boolean** |  |  [optional]
 **parentProjectCode** | **String** |  |  [optional]
 **readonly** | **Boolean** |  |  [optional]
 

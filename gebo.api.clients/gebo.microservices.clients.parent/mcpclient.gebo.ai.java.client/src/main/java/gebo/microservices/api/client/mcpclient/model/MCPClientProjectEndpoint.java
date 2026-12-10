@@ -28,7 +28,7 @@ import java.util.List;
  * MCPClientProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:19:13.160653+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:04:12.672242300+01:00[Europe/Rome]")
 
 public class MCPClientProjectEndpoint {
   @JsonProperty("code")
@@ -146,6 +146,9 @@ public class MCPClientProjectEndpoint {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("personalData")
   private Boolean personalData = null;
@@ -512,6 +515,24 @@ public class MCPClientProjectEndpoint {
     this.aclAliases = aclAliases;
   }
 
+  public MCPClientProjectEndpoint aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public MCPClientProjectEndpoint personalData(Boolean personalData) {
     this.personalData = personalData;
     return this;
@@ -602,6 +623,7 @@ public class MCPClientProjectEndpoint {
         Objects.equals(this.synchroStrategy, mcPClientProjectEndpoint.synchroStrategy) &&
         Objects.equals(this.objectSpaceType, mcPClientProjectEndpoint.objectSpaceType) &&
         Objects.equals(this.aclAliases, mcPClientProjectEndpoint.aclAliases) &&
+        Objects.equals(this.aclInherited, mcPClientProjectEndpoint.aclInherited) &&
         Objects.equals(this.personalData, mcPClientProjectEndpoint.personalData) &&
         Objects.equals(this.paths, mcPClientProjectEndpoint.paths) &&
         Objects.equals(this.mcpClientConfigCode, mcPClientProjectEndpoint.mcpClientConfigCode);
@@ -609,7 +631,7 @@ public class MCPClientProjectEndpoint {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, personalData, paths, mcpClientConfigCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, paths, mcpClientConfigCode);
   }
 
 
@@ -636,6 +658,7 @@ public class MCPClientProjectEndpoint {
     sb.append("    synchroStrategy: ").append(toIndentedString(synchroStrategy)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    personalData: ").append(toIndentedString(personalData)).append("\n");
     sb.append("    paths: ").append(toIndentedString(paths)).append("\n");
     sb.append("    mcpClientConfigCode: ").append(toIndentedString(mcpClientConfigCode)).append("\n");

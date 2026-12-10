@@ -21,7 +21,7 @@ import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.workflow.IWorkflowRouter;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumerFactory;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceSnapshotRepository;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
 import ai.gebo.sharepoint.handler.GSharepointContentManagementSystem;
 import ai.gebo.sharepoint.handler.GSharepointProjectEndpoint;
@@ -58,7 +58,7 @@ public class GSharepointModuleContentsDispatcherConfig
 	 */
 	public GSharepointModuleContentsDispatcherConfig(IGSharepointContentManagementSystemHandler handler,
 			IGMessageBroker broker, IGContentConsumerFactory consumerFactory, IGContentDispatchingEvaluator evaluator,
-			IGDocumentReferenceEnricherMapFactory mapperFactory, DocumentReferenceSnapshotRepository docSnapshotRepo,  DocumentReferenceRepository documentsRepo, VirtualFolderRepository virtualFolderRepo, IWorkflowRouter workflowRouter) {
+			IGDocumentReferenceEnricherMapFactory mapperFactory, DocumentWorkflowReferenceSnapshotRepository docSnapshotRepo,  DocumentReferenceRepository documentsRepo, VirtualFolderRepository virtualFolderRepo, IWorkflowRouter workflowRouter) {
 		super(handler, broker, consumerFactory, evaluator, mapperFactory,docSnapshotRepo,  documentsRepo, virtualFolderRepo,workflowRouter);
 	}
 

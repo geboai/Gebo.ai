@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **accessibleToAll** | **Boolean** |  |  [optional]
 **accessibleUsers** | **List&lt;String&gt;** |  |  [optional]
 **accessibleGroups** | **List&lt;String&gt;** |  |  [optional]
+**aclAliases** | **List&lt;Integer&gt;** |  |  [optional]
 **chatProfileCode** | **String** |  |  [optional]
 **pipelineCode** | **String** |  |  [optional]
 **enabled** | **Boolean** |  |  [optional]

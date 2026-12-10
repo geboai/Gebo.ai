@@ -26,8 +26,8 @@ import org.springframework.stereotype.Service;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentFragment;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentReferenceItem;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentsSet;
-import ai.gebo.knlowledgebase.model.contents.GDocumentReferenceSnapshot;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceSnapshotRepository;
+import ai.gebo.knlowledgebase.model.contents.GDocumentWorkflowReferenceSnapshot;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableEmbeddingModel;
 import ai.gebo.model.ExtractedDocumentMetaData;
 
@@ -40,7 +40,7 @@ class SimilaritySearchService {
 	private final static Logger LOGGER = LoggerFactory.getLogger(SimilaritySearchService.class);
 	// Repository for accessing document reference snapshot data
 	@Autowired
-	DocumentReferenceSnapshotRepository documentSnapshotRepository;
+	DocumentWorkflowReferenceSnapshotRepository documentSnapshotRepository;
 
 	/**
 	 * A helper class to store results of similarity search.
@@ -82,21 +82,7 @@ class SimilaritySearchService {
 			index++;
 
 		}
-		List<String> docCodes = result.docinfos.stream().map(x -> x.getCode()).toList();
-		List<GDocumentReferenceSnapshot> shares = documentSnapshotRepository.findAllById(docCodes);
-		shares.forEach(x -> {
-			Optional<AIDocumentReferenceItem> optionalItem = result.docinfos.stream()
-					.filter(y -> y.getCode().equals(x.getCode())).findFirst();
-			if (optionalItem.isPresent()) {
-				optionalItem.get()
-						.setTotalFileNTokens(x.getTokensCount() != null ? x.getTokensCount().longValue() : 0l); // Set
-																												// token
-																												// count
-																												// for
-																												// the
-																												// document
-			}
-		});
+		
 		return result;
 	}
 

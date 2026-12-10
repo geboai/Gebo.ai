@@ -181,7 +181,8 @@ public class ConfluenceBrowsingService implements IGVirtualFilesystemBrowsingSer
 				OnPremiseConfluenceSpaceApi spaceApi = new OnPremiseConfluenceSpaceApi(connection);
 				OnPremiseConfluenceContentApi browser = new OnPremiseConfluenceContentApi(connection);
 
-				int init = 1;
+				// Confluence listings start at 0
+				int init = 0;
 				int limit = 500;
 
 				String parentContentId = null;
@@ -210,8 +211,10 @@ public class ConfluenceBrowsingService implements IGVirtualFilesystemBrowsingSer
 							}
 							paths.add(info);
 						}
-						init += limit;
-					} while (pages != null && pages.getResults().size() == limit);
+						init += pages.getResults().size();
+						// the server can cap the page size: a full page is one of the applied size
+					} while (!pages.getResults().isEmpty() && pages.getResults().size() >= (pages.getLimit() != null
+							&& pages.getLimit() > 0 ? pages.getLimit() : limit));
 				} else {
 					parentContentId = path.absolutePath.substring(ConfluenceNavigationUtil.SUBPAGES_PREFIX.length());
 					OnPremiseFullContent fullContents = browser.getFullContent(parentContentId);
@@ -241,7 +244,8 @@ public class ConfluenceBrowsingService implements IGVirtualFilesystemBrowsingSer
 				CloudConfluenceConnection connection = connectionFactory.getCloudConnection(system);
 				CloudConfluenceSpaceApi spaceApi = new CloudConfluenceSpaceApi(connection);
 				CloudConfluenceContentApi contentApi = new CloudConfluenceContentApi(connection);
-				int init = 1;
+				// Confluence listings start at 0
+				int init = 0;
 				int limit = 500;
 
 				PathInfo path = param.path;
@@ -268,8 +272,10 @@ public class ConfluenceBrowsingService implements IGVirtualFilesystemBrowsingSer
 							}
 							paths.add(info);
 						}
-						init += limit;
-					} while (pages != null && pages.getResults().size() == limit);
+						init += pages.getResults().size();
+						// the server can cap the page size: a full page is one of the applied size
+					} while (!pages.getResults().isEmpty() && pages.getResults().size() >= (pages.getLimit() != null
+							&& pages.getLimit() > 0 ? pages.getLimit() : limit));
 				} else {
 					String parentContentId = path.absolutePath
 							.substring(ConfluenceNavigationUtil.SUBPAGES_PREFIX.length());

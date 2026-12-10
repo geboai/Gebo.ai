@@ -10,6 +10,7 @@ Method | HTTP request | Description
 [**findProjectByCode**](ProjectsControllerApi.md#findProjectByCode) | **GET** /api/admin/ProjectsController/findProjectByCode | 
 [**findRootProjects**](ProjectsControllerApi.md#findRootProjects) | **GET** /api/admin/ProjectsController/findRootProjects | 
 [**getChildDocuments**](ProjectsControllerApi.md#getChildDocuments) | **POST** /api/admin/ProjectsController/getChildDocuments | 
+[**getChildDocumentsOfDocument**](ProjectsControllerApi.md#getChildDocumentsOfDocument) | **GET** /api/admin/ProjectsController/getChildDocumentsOfDocument | 
 [**getChildFolders**](ProjectsControllerApi.md#getChildFolders) | **POST** /api/admin/ProjectsController/getChildFolders | 
 [**getProjects**](ProjectsControllerApi.md#getProjects) | **GET** /api/admin/ProjectsController/getProjects | 
 [**getRootDocuments**](ProjectsControllerApi.md#getRootDocuments) | **POST** /api/admin/ProjectsController/getRootDocuments | 
@@ -278,6 +279,49 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+<a name="getChildDocumentsOfDocument"></a>
+# **getChildDocumentsOfDocument**
+> List&lt;VDocumentInfo&gt; getChildDocumentsOfDocument(documentCode)
+
+
+
+### Example
+```java
+// Import classes:
+//import gebo.microservices.api.client.brain.invoker.ApiException;
+//import gebo.microservices.api.client.brain.api.ProjectsControllerApi;
+
+
+ProjectsControllerApi apiInstance = new ProjectsControllerApi();
+String documentCode = "documentCode_example"; // String | 
+try {
+    List<VDocumentInfo> result = apiInstance.getChildDocumentsOfDocument(documentCode);
+    System.out.println(result);
+} catch (ApiException e) {
+    System.err.println("Exception when calling ProjectsControllerApi#getChildDocumentsOfDocument");
+    e.printStackTrace();
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **documentCode** | **String**|  |
+
+### Return type
+
+[**List&lt;VDocumentInfo&gt;**](VDocumentInfo.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 <a name="getChildFolders"></a>

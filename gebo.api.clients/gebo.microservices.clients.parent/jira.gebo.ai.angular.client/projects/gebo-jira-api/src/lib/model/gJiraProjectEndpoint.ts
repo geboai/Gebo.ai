@@ -32,6 +32,7 @@ export interface GJiraProjectEndpoint {
     synchroStrategy?: GJiraProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: GJiraProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
     paths?: Array<VFilesystemReference>;
     jiraSystemCode?: string;

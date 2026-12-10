@@ -52,6 +52,18 @@ public interface DocumentReferenceView {
     public String getParentVirtualFolderCode();
 
     /**
+     * Whether the document has child documents (a ticket, an e-mail with attachments).
+     * @return true if it has, null when unknown.
+     */
+    public Boolean getHasChilds();
+
+    /**
+     * Gets the code of the document this one is a child of.
+     * @return the parent document code, null when it is a child of none.
+     */
+    public String getParentDocumentCode();
+
+    /**
      * Gets the name of the document.
      * @return the name of the document as a String.
      */

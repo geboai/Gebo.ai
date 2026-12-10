@@ -418,7 +418,7 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 							ingested, index);
 				} else if (ref.getDocumentCode() != null) {
 					GDocumentReference doc = documentsRepository.findById(ref.getDocumentCode()).orElse(null);
-					if (doc == null) {
+					if (doc == null || !isReadable(doc)) {
 						continue;
 					}
 					AIDocumentReferenceItem ingested;
@@ -437,6 +437,9 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 			// Back-compat path for older clients that populate only the flat code list.
 			List<GDocumentReference> docs = documentsRepository.findAllById(documentsList);
 			for (GDocumentReference doc : docs) {
+				if (!isReadable(doc)) {
+					continue;
+				}
 				AIDocumentReferenceItem ingested = null;
 				try {
 					ingested = this.documentsCacheService.retrieve(doc);
@@ -477,6 +480,16 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 				System.currentTimeMillis(), 0);
 		this.cache.put(request.getId(), cacheEntry);
 		return budgetedResources(request, context, state, shrinked, budget, policy);
+	}
+
+	/** Whether the current user may read a document chosen for the chat: the client sends its code only. */
+	private boolean isReadable(GDocumentReference document) {
+		final boolean readable = securityService.isCanReadContent(document);
+		if (!readable) {
+			LOGGER.warn("The document {} chosen for the chat is not readable by the current user: left out",
+					document.getCode());
+		}
+		return readable;
 	}
 
 	@Override

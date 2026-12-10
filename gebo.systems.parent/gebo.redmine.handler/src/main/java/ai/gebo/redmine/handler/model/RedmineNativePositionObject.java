@@ -45,6 +45,14 @@ public class RedmineNativePositionObject extends AbstractNativePositionObject {
 	private Date resourceModificationTime = null;
 	private Long resourceFileSize = null;
 	private HashMap<String, Object> resourceReferenceMetaInfos = new HashMap<String, Object>();
+	/** The code and name of the document an issue or a wiki page is ingested as. */
+	private String documentCode = null;
+	private String documentName = null;
+	/**
+	 * An issue or a wiki page whose content alone was selected: ingested as a
+	 * document without its childs.
+	 */
+	private boolean childsExcluded = false;
 
 	public RedmineNativePositionObject() {
 	}
@@ -93,14 +101,50 @@ public class RedmineNativePositionObject extends AbstractNativePositionObject {
 		this.url = url;
 	}
 
+	/**
+	 * A resource: contents, attachments, files, private notes, and the issues and
+	 * wiki pages, documents with childs.
+	 */
 	@Override
 	public boolean isResource() {
-		return type != null && !type.isFolder();
+		return type != null && (!type.isFolder() || type.isDocumentWithChilds());
+	}
+
+	/** A folder: projects and sections. */
+	@Override
+	public boolean isFolder() {
+		return type != null && type.isFolder() && !type.isDocumentWithChilds();
 	}
 
 	@Override
-	public boolean isFolder() {
-		return type != null && type.isFolder();
+	public boolean isResourceWithChilds() {
+		return type != null && type.isDocumentWithChilds() && !childsExcluded;
+	}
+
+	@Override
+	public String getDocumentCode() {
+		return documentCode != null ? documentCode : code;
+	}
+
+	public void setDocumentCode(String documentCode) {
+		this.documentCode = documentCode;
+	}
+
+	@Override
+	public String getDocumentName() {
+		return documentName != null ? documentName : name;
+	}
+
+	public void setDocumentName(String documentName) {
+		this.documentName = documentName;
+	}
+
+	public boolean isChildsExcluded() {
+		return childsExcluded;
+	}
+
+	public void setChildsExcluded(boolean childsExcluded) {
+		this.childsExcluded = childsExcluded;
 	}
 
 	@Override

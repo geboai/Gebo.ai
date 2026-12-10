@@ -182,6 +182,10 @@ public class GeboUserKnowledgeBaseSemanticSearchController {
 					out.add(x);
 			});
 		}
+		if (filter.getAclAliases() != null) {
+			// the store knows the ACL of each document only, not its parents'
+			out.retainAll(visibilityService.readableDocumentCodes(out));
+		}
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("End semanticSearch(...) found " + out.size() + " documents");
 		}

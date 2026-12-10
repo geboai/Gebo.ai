@@ -78,7 +78,7 @@ public class ReadFailureAndJobEndIntegrationTest extends AbstractBaseTestLLmsInt
 		try {
 			// the selected folder that is gone does not stop the reading: it is told and counted
 			final String jobCode = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-					GStandardWorkflow.INGESTION.name()).getCode();
+					GStandardWorkflow.INGESTION.name(), null).getCode();
 
 			JobSummary summary = awaitFinished(jobCode);
 			final ComputedWorkflowStatus discovery = summary.getWorkflowStatus().getRootStatus();
@@ -115,7 +115,7 @@ public class ReadFailureAndJobEndIntegrationTest extends AbstractBaseTestLLmsInt
 		endpoint = persistentObjectManager.update(endpoint);
 		try {
 			JobSummary first = awaitFinished(ingestionJobService.executeSyncJob(endpoint, null,
-					GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name()).getCode());
+					GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name(), null).getCode());
 			assertFalse(first.getWorkflowStatus().isHasErrors(), "the first reading has no errors");
 			assertEquals(3, first.getWorkflowStatus().getRootStatus().getBatchDocumentsInput(), "three files");
 			final String lockedCode = documentNamed(endpoint, "behind-the-lock.docx").getCode();
@@ -124,7 +124,7 @@ public class ReadFailureAndJobEndIntegrationTest extends AbstractBaseTestLLmsInt
 			Files.setPosixFilePermissions(locked, Set.of());
 			assumeFalse(Files.isReadable(locked), "the folder can be made unreadable (not running as root)");
 			JobSummary second = awaitFinished(ingestionJobService.executeSyncJob(endpoint, null,
-					GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name()).getCode());
+					GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name(), null).getCode());
 			final ComputedWorkflowStatus discovery = second.getWorkflowStatus().getRootStatus();
 			assertEquals(2, discovery.getBatchDocumentsInput(), "the files out of the unreadable folder are read");
 			assertEquals(1, discovery.getBatchDocumentsProcessingErrors(), "the unreadable folder is an error");
@@ -154,7 +154,7 @@ public class ReadFailureAndJobEndIntegrationTest extends AbstractBaseTestLLmsInt
 		endpoint = persistentObjectManager.update(endpoint);
 		try {
 			GJobStatus job = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-					GStandardWorkflow.INGESTION.name());
+					GStandardWorkflow.INGESTION.name(), null);
 			JobSummary summary = awaitFinished(job.getCode());
 			assertFalse(summary.getWorkflowStatus().isHasErrors(), "the ingestion has no errors");
 

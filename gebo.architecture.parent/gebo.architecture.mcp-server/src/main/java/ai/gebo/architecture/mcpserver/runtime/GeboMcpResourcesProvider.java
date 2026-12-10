@@ -14,7 +14,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
@@ -879,23 +881,36 @@ public class GeboMcpResourcesProvider {
 			appendFolderTree(folders, sb, 1, "");
 		}
 		sb.append(NEWLINE).append("Documents:");
-		boolean anyDoc = false;
 		List<GDocumentReference> documents = visibilityService.getVisibleChildDocuments(code);
-		if (documents != null) {
-			for (GDocumentReference document : documents) {
-				if (isDeleted(document)) {
-					continue;
-				}
-				anyDoc = true;
-				sb.append(NEWLINE).append("- ").append(displayName(document)).append("  ")
-						.append(documentUri(document.getCode())).append("  (text: ")
-						.append(documentTextUri(document.getCode())).append(')');
-			}
-		}
-		if (!anyDoc) {
+		if (!appendDocuments(documents, sb, "", new HashSet<String>())) {
 			sb.append(" (none)");
 		}
 		return sb.toString();
+	}
+
+	/**
+	 * Appends the documents, each followed by its childs (the attachments of a ticket,
+	 * of an e-mail) one level deeper; whether any was appended.
+	 */
+	private boolean appendDocuments(List<GDocumentReference> documents, StringBuilder sb, String indent,
+			Set<String> listed) {
+		boolean anyDoc = false;
+		if (documents != null) {
+			for (GDocumentReference document : documents) {
+				if (isDeleted(document) || !listed.add(document.getCode())) {
+					continue;
+				}
+				anyDoc = true;
+				sb.append(NEWLINE).append(indent).append("- ").append(displayName(document)).append("  ")
+						.append(documentUri(document.getCode())).append("  (text: ")
+						.append(documentTextUri(document.getCode())).append(')');
+				if (Boolean.TRUE.equals(document.getHasChilds())) {
+					appendDocuments(visibilityService.getVisibleChildDocumentsOfDocument(document.getCode()), sb,
+							indent + "    ", listed);
+				}
+			}
+		}
+		return anyDoc;
 	}
 
 	/**
@@ -904,7 +919,8 @@ public class GeboMcpResourcesProvider {
 	 * ({@link ai.gebo.acl.IAclGrantedResource}, not
 	 * {@link ai.gebo.model.IGObjectWithSecurity}), so access is checked with
 	 * {@link IGSecurityService#isCanDoAction} for {@code READ} — the applicable
-	 * platform-standard check for this type. Under the {@code ACL_BASED} policy this
+	 * platform-standard check for this type, extended to its parent documents by
+	 * {@link IGSecurityService#isCanReadContent}. Under the {@code ACL_BASED} policy this
 	 * enforces the caller's grants; under {@code GROUP_BASED} it is intentionally
 	 * permissive, per platform convention (per-user containment is then applied by
 	 * {@link IGKnowledgebaseVisibilityService} during the folder navigation through
@@ -918,7 +934,7 @@ public class GeboMcpResourcesProvider {
 		if (document == null || isDeleted(document)) {
 			return null;
 		}
-		if (!securityService.isCanDoAction(document, true, AclGrantType.READ))
+		if (!securityService.isCanReadContent(document))
 			return null;
 
 		return document;
@@ -935,7 +951,7 @@ public class GeboMcpResourcesProvider {
 	private ReadResourceResult readDocumentContent(String uri, GDocumentReference document) {
 		InputStream input = null;
 		try {
-			if (!securityService.isCanDoAction(document, true, AclGrantType.READ))
+			if (!securityService.isCanReadContent(document))
 				throw new SecurityException("Trying to read an unaccessible document");
 			TypedInputStream typed = documentsCacheService.streamDocument(StreamingPurpose.SERVING, document);
 			if (typed == null || typed.getInputStream() == null) {
@@ -980,7 +996,7 @@ public class GeboMcpResourcesProvider {
 	private ReadResourceResult readDocumentText(String uri, GDocumentReference document) {
 		InputStream input = null;
 		try {
-			if (!securityService.isCanDoAction(document, true, AclGrantType.READ))
+			if (!securityService.isCanReadContent(document))
 				throw new SecurityException("Trying to read an unaccessible document");
 			TypedInputStream typed = documentsCacheService.streamDocument(StreamingPurpose.INGESTING, document);
 			if (typed == null || typed.getInputStream() == null) {

@@ -30,6 +30,7 @@ import ai.gebo.architecture.contenthandling.interfaces.IGUserMessagesConsumer;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
+import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.redmine.client.model.Issue;
@@ -168,7 +169,7 @@ public class GRedmineRemoteVirtualFilesystemConsumingServiceImpl extends
 			IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer,
 			Map<String, Object> environment) throws GeboContentHandlerSystemException {
 		try {
-			return resolve(position, environment);
+			return contentAsDocument(resolve(position, environment));
 		} catch (RestClientException | IllegalArgumentException e) {
 			LOGGER.error("Cannot read the Redmine item " + position, e);
 			// recorded once, as the administrator reads it in the job messages
@@ -178,6 +179,30 @@ public class GRedmineRemoteVirtualFilesystemConsumingServiceImpl extends
 			errorConsumer.accept(error);
 			throw new GeboContentHandlerSystemException("Cannot read the Redmine item " + position, e);
 		}
+	}
+
+	/**
+	 * A selected issue content (or wiki content) is its issue (or wiki page): the
+	 * issue is the document holding the content, ingested without its childs, as
+	 * only the content was selected. A path ending elsewhere is left as it is.
+	 */
+	static List<RedmineNativePositionObject> contentAsDocument(List<RedmineNativePositionObject> natives) {
+		if (natives == null || natives.size() < 2) {
+			return natives;
+		}
+		RedmineNativePositionObject last = natives.get(natives.size() - 1);
+		RedmineNativePositionObject parent = natives.get(natives.size() - 2);
+		if (parent.getType() == null || last.getType() == null || parent.getType().contentType() != last.getType()) {
+			return natives;
+		}
+		List<RedmineNativePositionObject> collapsed = new ArrayList<RedmineNativePositionObject>(
+				natives.subList(0, natives.size() - 1));
+		parent.setChildsExcluded(true);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Redmine {} {} selected: ingested as the document {} without its childs", last.getType(),
+					last.getId(), parent.getDocumentCode());
+		}
+		return collapsed;
 	}
 
 	@Override
@@ -208,6 +233,39 @@ public class GRedmineRemoteVirtualFilesystemConsumingServiceImpl extends
 			}
 		} catch (RestClientException | IllegalArgumentException e) {
 			throw new GeboContentHandlerSystemException("Cannot list the contents of the Redmine " + last, e);
+		}
+		return childs;
+	}
+
+	/**
+	 * The childs of an issue (attachments, private notes, sub-issues) or of a wiki
+	 * page (attachments, child pages): the children of the node but its content,
+	 * which is the document itself.
+	 */
+	@Override
+	protected List<NativeCoordinatePointer> retrieveDocumentChilds(List<RedmineNativePositionObject> documentCoordinates,
+			GRedmineSystem system, GRedmineProjectEndpoint endpoint, IGUserMessagesConsumer messagesConsumer,
+			Map<String, Object> environment) throws GeboContentHandlerSystemException {
+		List<NativeCoordinatePointer> childs = new ArrayList<NativeCoordinatePointer>();
+		RedmineNativePositionObject document = documentCoordinates.get(documentCoordinates.size() - 1);
+		String projectId = documentCoordinates.get(0).getId();
+		RedminePathNodeType content = document.getType().contentType();
+		try {
+			for (RedmineNativePositionObject child : tree(environment).children(projectId, document.getType(),
+					document.getId())) {
+				if (child.getType() == content) {
+					continue;
+				}
+				NativeCoordinatePointer pointer = new NativeCoordinatePointer();
+				pointer.parentCoordinates = new ArrayList<RedmineNativePositionObject>(documentCoordinates);
+				pointer.child = child;
+				childs.add(pointer);
+			}
+		} catch (RestClientException | IllegalArgumentException e) {
+			throw new GeboContentHandlerSystemException("Cannot list the childs of the Redmine " + document, e);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Redmine {} {} has {} child documents", document.getType(), document.getId(), childs.size());
 		}
 		return childs;
 	}
@@ -382,15 +440,20 @@ public class GRedmineRemoteVirtualFilesystemConsumingServiceImpl extends
 	protected GAbstractVirtualFilesystemObject verifyRemoteObjectExistence(GRedmineSystem system,
 			GRedmineProjectEndpoint endpoint, GAbstractVirtualFilesystemObject doc, RedmineResourceReference reference,
 			Map<String, Object> environment) throws GeboContentHandlerSystemException {
-		if (reference == null || reference.type == null || reference.type.isFolder()) {
+		// an issue or a wiki page is checked as the document it is; as a folder (the
+		// records of before they were documents) it gives no information
+		if (reference == null || reference.type == null
+				|| (reference.type.isFolder() && !(reference.type.isDocumentWithChilds() && doc instanceof GDocumentReference))) {
 			return null;
 		}
 		RedmineRemoteTree tree = tree(environment);
 		try {
 			switch (reference.type) {
+			case ISSUE:
 			case ISSUE_CONTENT:
 				tree.issue(reference.issueId, null);
 				break;
+			case WIKI_PAGE:
 			case WIKI_CONTENT:
 				tree.wikiPage(reference.projectId, reference.wikiTitle, null);
 				break;

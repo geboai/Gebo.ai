@@ -71,15 +71,23 @@ final class RedmineNodes {
 	}
 
 	/**
-	 * An issue folder; it names its project identifier too, so that what is under
-	 * a sub-issue of another project's issue does not inherit the listing
-	 * project's.
+	 * An issue: a node to open in the navigation, ingested as a markdown document
+	 * (its content) with childs (attachments, private notes, sub-issues). It names
+	 * its project identifier too, so that what is under a sub-issue of another
+	 * project's issue does not inherit the listing project's. The document has the
+	 * code and name of the issue content, and its last update as modification time.
 	 */
-	static RedmineNativePositionObject issue(String baseUri, String projectId, Integer issueId, String subject) {
-		return node(RedminePathNodeType.ISSUE, String.valueOf(issueId), "issue-" + issueId,
-				issueLabel(issueId, subject), baseUri + "/issues/" + issueId, projectId)
+	static RedmineNativePositionObject issue(String baseUri, String projectId, Integer issueId, String subject,
+			OffsetDateTime updatedOn) {
+		RedmineNativePositionObject node = node(RedminePathNodeType.ISSUE, String.valueOf(issueId),
+				"issue-" + issueId, issueLabel(issueId, subject), baseUri + "/issues/" + issueId, projectId)
 				.meta(RedmineNativePositionObject.REDMINE_PROJECT_IDENTIFIER, projectId)
 				.meta(RedmineNativePositionObject.REDMINE_ISSUE_ID, issueId);
+		node.setDocumentCode("issue-" + issueId + ".md");
+		node.setDocumentName(issueLabel(issueId, subject) + ".md");
+		node.setResourceContentType(MARKDOWN);
+		node.setResourceModificationTime(toDate(updatedOn));
+		return node;
 	}
 
 	static RedmineNativePositionObject issueContent(String baseUri, String projectId, Integer issueId, String subject,
@@ -142,10 +150,22 @@ final class RedmineNodes {
 		return node;
 	}
 
-	static RedmineNativePositionObject wikiPage(String baseUri, String projectId, String title) {
-		return node(RedminePathNodeType.WIKI_PAGE, title, "wiki-" + title, RedmineNavigationUtil.sanitizeName(title),
+	/**
+	 * A wiki page: a node to open in the navigation, ingested as a markdown
+	 * document (its text) with childs (attachments, child pages), with the code
+	 * and name of the wiki content.
+	 */
+	static RedmineNativePositionObject wikiPage(String baseUri, String projectId, String title,
+			OffsetDateTime updatedOn) {
+		RedmineNativePositionObject node = node(RedminePathNodeType.WIKI_PAGE, title, "wiki-" + title,
+				RedmineNavigationUtil.sanitizeName(title),
 				baseUri + "/projects/" + encode(projectId) + "/wiki/" + encode(title), projectId)
 				.meta(RedmineNativePositionObject.REDMINE_WIKI_TITLE, title);
+		node.setDocumentCode("wiki-" + title + ".md");
+		node.setDocumentName(RedmineNavigationUtil.sanitizeName(title) + ".md");
+		node.setResourceContentType(MARKDOWN);
+		node.setResourceModificationTime(toDate(updatedOn));
+		return node;
 	}
 
 	static RedmineNativePositionObject wikiContent(String baseUri, String projectId, String title,

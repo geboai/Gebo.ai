@@ -25,7 +25,7 @@ import java.util.Date;
  * GJobStatus
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:18:24.772329981+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:50.953088900+01:00[Europe/Rome]")
 
 public class GJobStatus {
   @JsonProperty("code")
@@ -86,6 +86,12 @@ public class GJobStatus {
 
   @JsonProperty("workflowId")
   private String workflowId = null;
+
+  @JsonProperty("correlationId")
+  private String correlationId = null;
+
+  @JsonProperty("minimumModificationTimestamp")
+  private Date minimumModificationTimestamp = null;
 
   @JsonProperty("processing")
   private Boolean processing = null;
@@ -277,6 +283,42 @@ public class GJobStatus {
 
   public void setWorkflowId(String workflowId) {
     this.workflowId = workflowId;
+  }
+
+  public GJobStatus correlationId(String correlationId) {
+    this.correlationId = correlationId;
+    return this;
+  }
+
+   /**
+   * Get correlationId
+   * @return correlationId
+  **/
+  @Schema(description = "")
+  public String getCorrelationId() {
+    return correlationId;
+  }
+
+  public void setCorrelationId(String correlationId) {
+    this.correlationId = correlationId;
+  }
+
+  public GJobStatus minimumModificationTimestamp(Date minimumModificationTimestamp) {
+    this.minimumModificationTimestamp = minimumModificationTimestamp;
+    return this;
+  }
+
+   /**
+   * Get minimumModificationTimestamp
+   * @return minimumModificationTimestamp
+  **/
+  @Schema(description = "")
+  public Date getMinimumModificationTimestamp() {
+    return minimumModificationTimestamp;
+  }
+
+  public void setMinimumModificationTimestamp(Date minimumModificationTimestamp) {
+    this.minimumModificationTimestamp = minimumModificationTimestamp;
   }
 
   public GJobStatus processing(Boolean processing) {
@@ -478,6 +520,8 @@ public class GJobStatus {
         Objects.equals(this.jobType, gjobStatus.jobType) &&
         Objects.equals(this.workflowType, gjobStatus.workflowType) &&
         Objects.equals(this.workflowId, gjobStatus.workflowId) &&
+        Objects.equals(this.correlationId, gjobStatus.correlationId) &&
+        Objects.equals(this.minimumModificationTimestamp, gjobStatus.minimumModificationTimestamp) &&
         Objects.equals(this.processing, gjobStatus.processing) &&
         Objects.equals(this.finished, gjobStatus.finished) &&
         Objects.equals(this.error, gjobStatus.error) &&
@@ -492,7 +536,7 @@ public class GJobStatus {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, jobType, workflowType, workflowId, processing, finished, error, startDateTime, endDateTime, projectEndpointReference, knowledgeBaseCode, projectCode, parentJobCode, workflowStatus);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, jobType, workflowType, workflowId, correlationId, minimumModificationTimestamp, processing, finished, error, startDateTime, endDateTime, projectEndpointReference, knowledgeBaseCode, projectCode, parentJobCode, workflowStatus);
   }
 
 
@@ -510,6 +554,8 @@ public class GJobStatus {
     sb.append("    jobType: ").append(toIndentedString(jobType)).append("\n");
     sb.append("    workflowType: ").append(toIndentedString(workflowType)).append("\n");
     sb.append("    workflowId: ").append(toIndentedString(workflowId)).append("\n");
+    sb.append("    correlationId: ").append(toIndentedString(correlationId)).append("\n");
+    sb.append("    minimumModificationTimestamp: ").append(toIndentedString(minimumModificationTimestamp)).append("\n");
     sb.append("    processing: ").append(toIndentedString(processing)).append("\n");
     sb.append("    finished: ").append(toIndentedString(finished)).append("\n");
     sb.append("    error: ").append(toIndentedString(error)).append("\n");

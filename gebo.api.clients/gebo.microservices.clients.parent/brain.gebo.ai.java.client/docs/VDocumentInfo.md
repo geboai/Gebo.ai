@@ -10,4 +10,6 @@ Name | Type | Description | Notes
 **creationDate** | [**Date**](Date.md) |  |  [optional]
 **modificationDate** | [**Date**](Date.md) |  |  [optional]
 **extension** | **String** |  |  [optional]
+**hasChilds** | **Boolean** |  |  [optional]
+**parentDocumentCode** | **String** |  |  [optional]
 **contentType** | **String** |  |  [optional]

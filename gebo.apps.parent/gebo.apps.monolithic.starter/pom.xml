@@ -155,6 +155,12 @@
 			<artifactId>gebo.architecture.documents.cache.impl</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- The subscriptions to the changes of the documents of a data source. -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.content-changes-notification</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.security</artifactId>

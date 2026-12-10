@@ -3,6 +3,7 @@ import { Configuration } from './configuration';
 import { HttpClient } from '@angular/common/http';
 
 
+import { AclEntriesControllerService } from './api/aclEntriesController.service';
 import { AuthControllerService } from './api/authController.service';
 import { AuthProvidersControllerService } from './api/authProvidersController.service';
 import { GeboAngularFormGroupMetaInfoControllerService } from './api/geboAngularFormGroupMetaInfoController.service';
@@ -30,6 +31,7 @@ import { UsersAdminControllerService } from './api/usersAdminController.service'
   declarations: [],
   exports:      [],
   providers: [
+    AclEntriesControllerService,
     AuthControllerService,
     AuthProvidersControllerService,
     GeboAngularFormGroupMetaInfoControllerService,

@@ -31,6 +31,7 @@ export interface GIntegrationProjectEndpoint {
     synchroStrategy?: GIntegrationProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: GIntegrationProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
     allowedApplicationUsers?: Array<string>;
 }

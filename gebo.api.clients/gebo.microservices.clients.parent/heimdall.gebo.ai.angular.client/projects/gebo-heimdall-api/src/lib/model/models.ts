@@ -1,4 +1,6 @@
+export * from './aclEntriesView';
 export * from './aclEntry';
+export * from './aclEntryView';
 export * from './authProviderDto';
 export * from './authResponse';
 export * from './changePasswordParam';

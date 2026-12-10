@@ -28,6 +28,7 @@ export interface GOllamaChatModelConfig {
     accessibleGroups?: Array<string>;
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
+    aclAliases?: Array<number>;
     temperature?: number;
     forUses?: Array<GOllamaChatModelConfig.ForUsesEnum>;
     features?: Array<GOllamaChatModelConfig.FeaturesEnum>;

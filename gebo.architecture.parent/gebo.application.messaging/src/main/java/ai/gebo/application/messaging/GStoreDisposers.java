@@ -22,7 +22,8 @@ import ai.gebo.model.base.GeboComponentInfo;
 /**
  * The components erasing what the ingestion stores when a document, a data source,
  * a project or a knowledge base is deleted: the vectorizator's, the knowledge
- * graph's and the full-text index's. Each one accepts the same deletion payloads
+ * graph's and the full-text index's, and the one of the snapshots the changes checks
+ * leave of the documents. Each one accepts the same deletion payloads
  * ({@code GDeletedProjectEndpointPayload}, {@code GInternalDeletionMessagePayload},
  * {@code GDeletedProjectPayload}, {@code GDeletedKnowledgeBasePayload}).
  *
@@ -44,7 +45,9 @@ public final class GStoreDisposers {
 			new GeboComponentInfo(GStandardModulesConstraints.KNOWLEDGE_GRAPH_MODULE,
 					GStandardModulesConstraints.KNOWLEDGE_GRAPH_DISPOSE_COMPONENT),
 			new GeboComponentInfo(GStandardModulesConstraints.FULLTEXT_MODULE,
-					GStandardModulesConstraints.FULLTEXT_DISPOSE_COMPONENT));
+					GStandardModulesConstraints.FULLTEXT_DISPOSE_COMPONENT),
+			new GeboComponentInfo(GStandardModulesConstraints.TOKENIZER_MODULE,
+					GStandardModulesConstraints.DOCUMENTS_CHANGES_CHECK_COMPONENT));
 
 	private GStoreDisposers() {
 	}

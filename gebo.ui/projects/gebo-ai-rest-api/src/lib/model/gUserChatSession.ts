@@ -41,4 +41,5 @@ export interface GUserChatSession {
     choosedKnowledgeBases?: Array<string>;
     userRequiredLanguage?: string;
     chatLanguage?: string;
+    closed?: boolean;
 }

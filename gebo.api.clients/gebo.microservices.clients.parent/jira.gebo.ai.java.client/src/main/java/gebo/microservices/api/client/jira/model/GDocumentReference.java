@@ -30,7 +30,7 @@ import java.util.Map;
  * GDocumentReference
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:19:06.700146892+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:04:04.378143500+01:00[Europe/Rome]")
 
 public class GDocumentReference {
   @JsonProperty("code")
@@ -192,6 +192,12 @@ public class GDocumentReference {
 
   @JsonProperty("author")
   private String author = null;
+
+  @JsonProperty("hasChilds")
+  private Boolean hasChilds = null;
+
+  @JsonProperty("parentDocumentCode")
+  private String parentDocumentCode = null;
 
   public GDocumentReference code(String code) {
     this.code = code;
@@ -999,6 +1005,42 @@ public class GDocumentReference {
     this.author = author;
   }
 
+  public GDocumentReference hasChilds(Boolean hasChilds) {
+    this.hasChilds = hasChilds;
+    return this;
+  }
+
+   /**
+   * Get hasChilds
+   * @return hasChilds
+  **/
+  @Schema(description = "")
+  public Boolean isHasChilds() {
+    return hasChilds;
+  }
+
+  public void setHasChilds(Boolean hasChilds) {
+    this.hasChilds = hasChilds;
+  }
+
+  public GDocumentReference parentDocumentCode(String parentDocumentCode) {
+    this.parentDocumentCode = parentDocumentCode;
+    return this;
+  }
+
+   /**
+   * Get parentDocumentCode
+   * @return parentDocumentCode
+  **/
+  @Schema(description = "")
+  public String getParentDocumentCode() {
+    return parentDocumentCode;
+  }
+
+  public void setParentDocumentCode(String parentDocumentCode) {
+    this.parentDocumentCode = parentDocumentCode;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -1051,12 +1093,14 @@ public class GDocumentReference {
         Objects.equals(this.translationOfDocumentCode, gdocumentReference.translationOfDocumentCode) &&
         Objects.equals(this.categoryCodes, gdocumentReference.categoryCodes) &&
         Objects.equals(this.publishedDate, gdocumentReference.publishedDate) &&
-        Objects.equals(this.author, gdocumentReference.author);
+        Objects.equals(this.author, gdocumentReference.author) &&
+        Objects.equals(this.hasChilds, gdocumentReference.hasChilds) &&
+        Objects.equals(this.parentDocumentCode, gdocumentReference.parentDocumentCode);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, creationDate, modificationDate, version, parentVirtualFolderCode, uniqueId, absolutePath, parentProjectCode, rootKnowledgebaseCode, uri, relativePath, name, deleted, messagingModuleId, projectEndpointReference, nestedInArchive, absoluteArchivePath, archiveInternalPath, customMetaInfos, lastesJobId, aclAliases, extIntegrationCode, synchronizationUUID, extension, contentType, geboFileArchetypeId, fileSize, unmanagedContentType, referenceType, skippedVectorizationContent, artificiallyGeneratedContent, originComponent, attributesValues, langCode, translationOfDocumentCode, categoryCodes, publishedDate, author);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, creationDate, modificationDate, version, parentVirtualFolderCode, uniqueId, absolutePath, parentProjectCode, rootKnowledgebaseCode, uri, relativePath, name, deleted, messagingModuleId, projectEndpointReference, nestedInArchive, absoluteArchivePath, archiveInternalPath, customMetaInfos, lastesJobId, aclAliases, extIntegrationCode, synchronizationUUID, extension, contentType, geboFileArchetypeId, fileSize, unmanagedContentType, referenceType, skippedVectorizationContent, artificiallyGeneratedContent, originComponent, attributesValues, langCode, translationOfDocumentCode, categoryCodes, publishedDate, author, hasChilds, parentDocumentCode);
   }
 
 
@@ -1108,6 +1152,8 @@ public class GDocumentReference {
     sb.append("    categoryCodes: ").append(toIndentedString(categoryCodes)).append("\n");
     sb.append("    publishedDate: ").append(toIndentedString(publishedDate)).append("\n");
     sb.append("    author: ").append(toIndentedString(author)).append("\n");
+    sb.append("    hasChilds: ").append(toIndentedString(hasChilds)).append("\n");
+    sb.append("    parentDocumentCode: ").append(toIndentedString(parentDocumentCode)).append("\n");
     sb.append("}");
     return sb.toString();
   }

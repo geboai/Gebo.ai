@@ -27,7 +27,7 @@ import java.util.List;
  * GUploadsProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:19:29.686242990+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:04:57.546532100+01:00[Europe/Rome]")
 
 public class GUploadsProjectEndpoint {
   @JsonProperty("code")
@@ -145,6 +145,9 @@ public class GUploadsProjectEndpoint {
 
   @JsonProperty("aclAliases")
   private List<Integer> aclAliases = null;
+
+  @JsonProperty("aclInherited")
+  private Boolean aclInherited = null;
 
   @JsonProperty("personalData")
   private Boolean personalData = null;
@@ -508,6 +511,24 @@ public class GUploadsProjectEndpoint {
     this.aclAliases = aclAliases;
   }
 
+  public GUploadsProjectEndpoint aclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+    return this;
+  }
+
+   /**
+   * Get aclInherited
+   * @return aclInherited
+  **/
+  @Schema(description = "")
+  public Boolean isAclInherited() {
+    return aclInherited;
+  }
+
+  public void setAclInherited(Boolean aclInherited) {
+    this.aclInherited = aclInherited;
+  }
+
   public GUploadsProjectEndpoint personalData(Boolean personalData) {
     this.personalData = personalData;
     return this;
@@ -572,13 +593,14 @@ public class GUploadsProjectEndpoint {
         Objects.equals(this.synchroStrategy, guploadsProjectEndpoint.synchroStrategy) &&
         Objects.equals(this.objectSpaceType, guploadsProjectEndpoint.objectSpaceType) &&
         Objects.equals(this.aclAliases, guploadsProjectEndpoint.aclAliases) &&
+        Objects.equals(this.aclInherited, guploadsProjectEndpoint.aclInherited) &&
         Objects.equals(this.personalData, guploadsProjectEndpoint.personalData) &&
         Objects.equals(this.uploadHandshakeCode, guploadsProjectEndpoint.uploadHandshakeCode);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, personalData, uploadHandshakeCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, uploadHandshakeCode);
   }
 
 
@@ -605,6 +627,7 @@ public class GUploadsProjectEndpoint {
     sb.append("    synchroStrategy: ").append(toIndentedString(synchroStrategy)).append("\n");
     sb.append("    objectSpaceType: ").append(toIndentedString(objectSpaceType)).append("\n");
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
+    sb.append("    aclInherited: ").append(toIndentedString(aclInherited)).append("\n");
     sb.append("    personalData: ").append(toIndentedString(personalData)).append("\n");
     sb.append("    uploadHandshakeCode: ").append(toIndentedString(uploadHandshakeCode)).append("\n");
     sb.append("}");

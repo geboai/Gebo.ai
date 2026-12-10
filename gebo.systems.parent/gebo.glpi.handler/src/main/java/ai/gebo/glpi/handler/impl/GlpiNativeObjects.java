@@ -120,16 +120,34 @@ public final class GlpiNativeObjects {
 		return node;
 	}
 
-	public static GlpiNativePositionObject ticketFolder(Ticket ticket, String rootUrl) {
+	static String ticketBodyCode(Ticket ticket) {
+		return "ticket-" + ticket.getId() + "-body";
+	}
+
+	static String ticketBodyName(Ticket ticket) {
+		return "Ticket " + ticketTitle(ticket) + HTML_EXTENSION;
+	}
+
+	/**
+	 * A ticket: a node to open in the navigation (named and coded as such), ingested
+	 * as an html document (its body) with childs (follow-ups, tasks, solutions,
+	 * documents). The document has the code and name of the ticket body, and the
+	 * latest of its last update and creation as modification time (it drives the
+	 * change detection).
+	 */
+	public static GlpiNativePositionObject ticket(Ticket ticket, String rootUrl) {
 		GlpiNativePositionObject node = new GlpiNativePositionObject(GlpiPathNodeType.TICKET, ticket.getId(),
 				"ticket-" + ticket.getId(), ticketTitle(ticket), GlpiWebLinks.ticket(rootUrl, ticket.getId()));
+		node.setDocumentCode(ticketBodyCode(ticket));
+		node.setDocumentName(ticketBodyName(ticket));
+		node.setResourceContentType(HTML_CONTENT_TYPE);
+		node.setResourceModificationTime(latest(ticket.getDateMod(), ticket.getDateCreation()));
 		return withTicketInfos(node, ticket);
 	}
 
 	public static GlpiNativePositionObject ticketBody(Ticket ticket, String rootUrl) {
 		GlpiNativePositionObject node = new GlpiNativePositionObject(GlpiPathNodeType.TICKET_BODY, ticket.getId(),
-				"ticket-" + ticket.getId() + "-body", "Ticket " + ticketTitle(ticket) + HTML_EXTENSION,
-				GlpiWebLinks.ticket(rootUrl, ticket.getId()));
+				ticketBodyCode(ticket), ticketBodyName(ticket), GlpiWebLinks.ticket(rootUrl, ticket.getId()));
 		node.setResourceContentType(HTML_CONTENT_TYPE);
 		node.setResourceModificationTime(latest(ticket.getDateMod(), ticket.getDateCreation()));
 		return withTicketInfos(node, ticket);

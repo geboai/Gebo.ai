@@ -80,7 +80,7 @@ public class NotMetDeletedFilesystemIntegrationTest extends AbstractBaseTestLLms
 		endpoint = persistentObjectManager.update(endpoint);
 		final ComputedWorkflowStatus publication = ingest(endpoint).getWorkflowStatus().getRootStatus();
 
-		assertEquals(2, publication.getBatchDeletedDocuments(), "the two files of the folder deselected");
+		assertEquals(2, deletedDocuments(publication), "the two files of the folder deselected");
 		assertEquals(Boolean.TRUE, documentReferenceRepository.findById(leaving).get().getDeleted());
 		assertEquals(Boolean.TRUE, documentReferenceRepository.findById(leavingToo).get().getDeleted());
 		assertTrue(awaitVectors(leaving, false).isEmpty(), "their vectors erased");
@@ -113,7 +113,7 @@ public class NotMetDeletedFilesystemIntegrationTest extends AbstractBaseTestLLms
 
 		final ComputedWorkflowStatus again = ingest(endpoint).getWorkflowStatus().getRootStatus();
 
-		assertEquals(0, again.getBatchDeletedDocuments());
+		assertEquals(0, deletedDocuments(again));
 		final GDocumentReference record = documentReferenceRepository.findById(skipped).get();
 		assertFalse(Boolean.TRUE.equals(record.getDeleted()), "met, so not deleted");
 		assertEquals(Boolean.TRUE, record.getSkippedVectorizationContent());
@@ -137,7 +137,7 @@ public class NotMetDeletedFilesystemIntegrationTest extends AbstractBaseTestLLms
 		endpoint = persistentObjectManager.update(endpoint);
 		final ComputedWorkflowStatus nothingSelected = ingest(endpoint).getWorkflowStatus().getRootStatus();
 
-		assertEquals(0, nothingSelected.getBatchDeletedDocuments());
+		assertEquals(0, deletedDocuments(nothingSelected));
 		assertFalse(Boolean.TRUE.equals(documentReferenceRepository.findById(left).get().getDeleted()));
 		cleanPersistent(endpoint);
 	}
@@ -150,7 +150,7 @@ public class NotMetDeletedFilesystemIntegrationTest extends AbstractBaseTestLLms
 	/** Runs an ingestion of the endpoint and waits for its end. */
 	private JobSummary ingest(GFilesystemProjectEndpoint endpoint) throws Exception {
 		GJobStatus job = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name());
+				GStandardWorkflow.INGESTION.name(), null);
 		JobSummary summary = null;
 		int cycles = 0;
 		Thread.sleep(5000);

@@ -32,6 +32,7 @@ export interface GGoogleDriveProjectEndpoint {
     synchroStrategy?: GGoogleDriveProjectEndpoint.SynchroStrategyEnum;
     objectSpaceType?: GGoogleDriveProjectEndpoint.ObjectSpaceTypeEnum;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
     personalData?: boolean;
     paths?: Array<VFilesystemReference>;
     driveSystemCode: string;

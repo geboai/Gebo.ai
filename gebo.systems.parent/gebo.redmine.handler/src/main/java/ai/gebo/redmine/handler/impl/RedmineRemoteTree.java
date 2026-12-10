@@ -11,6 +11,7 @@ package ai.gebo.redmine.handler.impl;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -265,7 +266,7 @@ public class RedmineRemoteTree {
 		case ISSUE: {
 			Issue issue = issue(Integer.valueOf(step.id), null);
 			return RedmineNodes.issue(base, projectIdentifier(issue.getProject(), projectId), issue.getId(),
-					issue.getSubject());
+					issue.getSubject(), issue.getUpdatedOn());
 		}
 		case ISSUE_CONTENT: {
 			Issue issue = issue(Integer.valueOf(step.id), null);
@@ -273,7 +274,7 @@ public class RedmineRemoteTree {
 		}
 		case WIKI_PAGE: {
 			WikiPage page = wikiPage(projectId, step.id, null);
-			return RedmineNodes.wikiPage(base, projectId, page.getTitle());
+			return RedmineNodes.wikiPage(base, projectId, page.getTitle(), page.getUpdatedOn());
 		}
 		case WIKI_CONTENT: {
 			WikiPage page = wikiPage(projectId, step.id, null);
@@ -331,17 +332,19 @@ public class RedmineRemoteTree {
 			case ISSUES: {
 				List<IssueSummary> topLevel = topLevelIssues(projectId);
 				for (IssueSummary issue : topLevel) {
-					children.add(RedmineNodes.issue(base, projectId, issue.getId(), issue.getSubject()));
+					children.add(RedmineNodes.issue(base, projectId, issue.getId(), issue.getSubject(),
+							issue.getUpdatedOn()));
 				}
 				for (IssueSummary issue : crossProjectSubIssues(projectId, topLevel)) {
-					children.add(RedmineNodes.issue(base, projectId, issue.getId(), issue.getSubject()));
+					children.add(RedmineNodes.issue(base, projectId, issue.getId(), issue.getSubject(),
+							issue.getUpdatedOn()));
 				}
 			}
 				break;
 			case WIKI:
 				for (WikiPageSummary page : wikiPages(projectId)) {
 					if (page.getParent() == null || page.getParent().getTitle() == null) {
-						children.add(RedmineNodes.wikiPage(base, projectId, page.getTitle()));
+						children.add(RedmineNodes.wikiPage(base, projectId, page.getTitle(), page.getUpdatedOn()));
 					}
 				}
 				break;
@@ -376,21 +379,26 @@ public class RedmineRemoteTree {
 				}
 			}
 			if (issue.getChildren() != null && !issue.getChildren().isEmpty()) {
-				// the children include tells no project: the sub-issues query does
-				Map<Integer, IdName> childProjects = new HashMap<Integer, IdName>();
+				// the children include tells no project nor last update: the sub-issues query
+				// does
+				Map<Integer, IssueSummary> childSummaries = new HashMap<Integer, IssueSummary>();
 				for (IssueSummary child : subIssues(issue.getId())) {
-					childProjects.put(child.getId(), child.getProject());
+					childSummaries.put(child.getId(), child);
 				}
 				for (IssueChild child : issue.getChildren()) {
-					IdName childProject = childProjects.get(child.getId());
+					IssueSummary childSummary = childSummaries.get(child.getId());
+					IdName childProject = childSummary != null ? childSummary.getProject() : null;
+					OffsetDateTime childUpdatedOn = childSummary != null ? childSummary.getUpdatedOn() : null;
 					if (childProject == null || childProject.getId() == null || issue.getProject() == null
 							|| childProject.getId().equals(issue.getProject().getId())) {
-						children.add(RedmineNodes.issue(base, issueProjectId, child.getId(), child.getSubject()));
+						children.add(RedmineNodes.issue(base, issueProjectId, child.getId(), child.getSubject(),
+								childUpdatedOn));
 						continue;
 					}
 					String childProjectId = projectIdentifier(childProject, issueProjectId);
 					if (inDataSource(childProject, childProjectId)) {
-						children.add(RedmineNodes.issue(base, childProjectId, child.getId(), child.getSubject()));
+						children.add(RedmineNodes.issue(base, childProjectId, child.getId(), child.getSubject(),
+								childUpdatedOn));
 					} else if (LOGGER.isDebugEnabled()) {
 						LOGGER.debug("Redmine sub-issue #{} of project {} is not under #{}: its project is not in the"
 								+ " data source", child.getId(), childProjectId, issue.getId());
@@ -409,7 +417,7 @@ public class RedmineRemoteTree {
 			}
 			for (WikiPageSummary child : wikiPages(projectId)) {
 				if (child.getParent() != null && page.getTitle().equals(child.getParent().getTitle())) {
-					children.add(RedmineNodes.wikiPage(base, projectId, child.getTitle()));
+					children.add(RedmineNodes.wikiPage(base, projectId, child.getTitle(), child.getUpdatedOn()));
 				}
 			}
 		}

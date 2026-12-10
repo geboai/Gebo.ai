@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **accessibleUsers** | **List&lt;String&gt;** |  |  [optional]
 **accessibleGroups** | **List&lt;String&gt;** |  |  [optional]
 **aclAliases** | **List&lt;Integer&gt;** |  |  [optional]
+**aclInherited** | **Boolean** |  |  [optional]
 **agentsNetworkServiceFactoryId** | **String** |  | 
 **scenarioDescription** | **String** |  | 
 **agents** | [**List&lt;AgentNetworkParticipant&gt;**](AgentNetworkParticipant.md) |  | 

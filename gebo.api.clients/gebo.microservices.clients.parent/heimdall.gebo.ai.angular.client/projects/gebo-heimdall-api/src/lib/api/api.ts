@@ -1,3 +1,5 @@
+export * from './aclEntriesController.service';
+import { AclEntriesControllerService } from './aclEntriesController.service';
 export * from './authController.service';
 import { AuthControllerService } from './authController.service';
 export * from './authProvidersController.service';
@@ -40,4 +42,4 @@ export * from './userWorkflowsController.service';
 import { UserWorkflowsControllerService } from './userWorkflowsController.service';
 export * from './usersAdminController.service';
 import { UsersAdminControllerService } from './usersAdminController.service';
-export const APIS = [AuthControllerService, AuthProvidersControllerService, GeboAngularFormGroupMetaInfoControllerService, GeboFastInstallationSetupControllerService, GeboFastWorkFolderSetupControllerService, GeneratedAdminApiKeyControllerService, GeneratedUserApiKeyControllerService, InstallationClusterControllerService, InternalMessagingTopologyControllerService, OAuth2AdminControllerService, Oauth2ModuleStatusControllerService, SecretsControllerService, SecurityHeaderDataCompletionControllerService, SessionControllerService, SessionsAdminControllerService, SystemMessagesAdminControllerService, SystemMessagesControllerService, TokenRenewControllerService, UserControllerService, UserWorkflowsControllerService, UsersAdminControllerService];
+export const APIS = [AclEntriesControllerService, AuthControllerService, AuthProvidersControllerService, GeboAngularFormGroupMetaInfoControllerService, GeboFastInstallationSetupControllerService, GeboFastWorkFolderSetupControllerService, GeneratedAdminApiKeyControllerService, GeneratedUserApiKeyControllerService, InstallationClusterControllerService, InternalMessagingTopologyControllerService, OAuth2AdminControllerService, Oauth2ModuleStatusControllerService, SecretsControllerService, SecurityHeaderDataCompletionControllerService, SessionControllerService, SessionsAdminControllerService, SystemMessagesAdminControllerService, SystemMessagesControllerService, TokenRenewControllerService, UserControllerService, UserWorkflowsControllerService, UsersAdminControllerService];

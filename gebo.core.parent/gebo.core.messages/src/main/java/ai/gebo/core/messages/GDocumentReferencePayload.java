@@ -57,6 +57,13 @@ public class GDocumentReferencePayload extends GAbstractContentMessageFragmentPa
      * ACL counts as changed.
      */
     private boolean aclChangeReingests = false;
+    /** The correlation id of the job the document was discovered by, when it has one. */
+    private String correlationId = null;
+    /**
+     * In a changes check, the date from which a change is notified; null when every
+     * change is.
+     */
+    private Date minimumModificationTimestamp = null;
 
     /**
      * Default constructor for creating an instance of GDocumentReferencePayload.

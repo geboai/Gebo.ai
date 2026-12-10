@@ -9,6 +9,7 @@
 
 package ai.gebo.jobs.services.impl;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -50,7 +51,9 @@ public class GGeboIngestionJobQueueServiceImpl implements IGGeboIngestionJobQueu
 	private final JobStatusRepository statusRepository;
 	private final IWorkflowStatusHandlerRepositoryPattern workflowHandlersRepositoryPattern;
 	private final AbstractJobStatusEmitter statusEmitter;
-	/** Replicates the freshly-created GJobStatus to tyr; a no-op in the monolith. */
+	/**
+	 * Replicates the freshly-created GJobStatus to tyr; a no-op in the monolith.
+	 */
 	private final IEntityReplicationService entityReplicationService;
 
 	private final static Logger LOGGER = LoggerFactory.getLogger(GGeboIngestionJobQueueServiceImpl.class);
@@ -64,12 +67,20 @@ public class GGeboIngestionJobQueueServiceImpl implements IGGeboIngestionJobQueu
 	 */
 	@Override
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus createNewAsyncJob(
-			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId)
-			throws GeboJobServiceException {
+			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId,
+			String correlationId) throws GeboJobServiceException {
+		return createNewAsyncJob(item, sessionParam, workflowType, workflowId, correlationId, null);
+	}
+
+	@Override
+	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus createNewAsyncJob(
+			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId,
+			String correlationId, Date minimumModificationTimestamp) throws GeboJobServiceException {
 		GJobStatus status;
 		try {
 			// refused while a session runs on the data source, registered at once
-			status = ingestionManager.internalStartSession(item, workflowType, workflowId);
+			status = ingestionManager.internalStartSession(item, workflowType, workflowId, correlationId,
+					minimumModificationTimestamp);
 		} catch (GeboPersistenceException e) {
 			throw new GeboJobServiceException("Exception on persistence access", e);
 		}
@@ -109,12 +120,12 @@ public class GGeboIngestionJobQueueServiceImpl implements IGGeboIngestionJobQueu
 	 */
 	@Override
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus executeSyncJob(
-			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId)
-			throws GeboJobServiceException {
+			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId,
+			String correlationId) throws GeboJobServiceException {
 		final GJobStatus status;
 		try {
 			// refused while a session runs on the data source, registered at once
-			status = ingestionManager.internalStartSession(item, workflowType, workflowId);
+			status = ingestionManager.internalStartSession(item, workflowType, workflowId, correlationId, null);
 		} catch (GeboPersistenceException e) {
 			throw new GeboJobServiceException("Exception on persistence access", e);
 		}
@@ -166,11 +177,12 @@ public class GGeboIngestionJobQueueServiceImpl implements IGGeboIngestionJobQueu
 	@Override
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> IGRunnable createPublicationRunnable(
 			GObjectRef<EndpointType> endpoint, SessionParameterType sessionParam, String workflowType,
-			String workflowId) throws GeboJobServiceException, GeboPersistenceException, ClassNotFoundException {
+			String workflowId, String correlationId)
+			throws GeboJobServiceException, GeboPersistenceException, ClassNotFoundException {
 		if (readingService.isJobRunning(endpoint))
 			throw new GeboJobServiceException("Already running sync on " + endpoint.getCode());
 		GJobStatus status = ingestionManager.internalCreateContentsExtractionAndVectorizationStatus(endpoint,
-				workflowType, workflowId);
+				workflowType, workflowId, correlationId);
 		entityReplicationService.replicate(status);
 		statusEmitter.broadcastStarted(status);
 		synchronized (statusMap) {

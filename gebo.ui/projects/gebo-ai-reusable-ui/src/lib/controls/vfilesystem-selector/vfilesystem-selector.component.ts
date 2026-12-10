@@ -172,6 +172,17 @@ function isFolderReference(entry?: VFilesystemReference): boolean {
     if (!entry) return false;
     return (!entry.path) || entry.path.folder === true;
 }
+
+/**
+ * Tells whether a reference is a document with child documents: a ticket, a page, an
+ * e-mail with its attachments. A remote system lists it as a folder to select it with
+ * its childs, a knowledge base as a document; both open on its childs.
+ * @param entry - The reference to check
+ * @returns true when the entry is a document holding others
+ */
+function isDocumentWithChilds(entry?: VFilesystemReference): boolean {
+    return entry?.path?.hasChilds === true;
+}
 function icon_folder_opened(node?:VFilesystemReference):string {
     let out:string|undefined=undefined;
     let iconKey:string|undefined=node?.path?node.path.iconKey:node?.root?.iconKey;
@@ -231,15 +242,17 @@ function toEnrichedNode(entry: VFilesystemReference, parent?: TreeNode<EnrichedF
         ...entry
     };
     const folder: boolean = isFolderReference(entry);
+    const withChilds: boolean = isDocumentWithChilds(entry);
     const t: TreeNode<EnrichedFilesystemReference> = {
 
         label: entry.path ? entry.path.name : entry.root.description,
-        leaf: folder ? false : true,
+        leaf: !folder && !withChilds,
         data: data,
         // A folder gets no `icon`: Optimus UI uses `icon` whenever it is set and only
         // falls back on the expanded/collapsed pair when it is not, so filling both
         // meant the open folder icon was shown even on a closed folder.
-        icon: folder ? undefined : icon_file(entry),
+        // A document with childs is shown as the document it is, though it opens.
+        icon: folder && !withChilds ? undefined : icon_file(entry),
         expandedIcon: folder ? icon_folder_opened(entry) : undefined,
         collapsedIcon: folder ? icon_folder_closed(entry) : undefined,
         parent: parent,
@@ -837,7 +850,9 @@ export class VFilesystemSelectorComponent implements OnInit, OnChanges, ControlV
         } else {
             if (root.data?.selected === true) {
                 root.data.parentSelected = false;
-                childsSelectionHierarchy = true;
+                // choosing a document is choosing it alone: its childs are chosen on
+                // their own, while a folder is chosen with what it holds
+                childsSelectionHierarchy = isFolderReference(root.data);
             }
         }
         if (root.data) {
@@ -1120,7 +1135,7 @@ export class VFilesystemSelectorComponent implements OnInit, OnChanges, ControlV
             return;
         }
         const rootNode = this.findRoot(event.node);
-        const hierarchySelected: boolean = event.node.data?.selected === true || event.node.data.parentSelected === true;
+        const hierarchySelected: boolean = (event.node.data?.selected === true && isFolderReference(event.node.data)) || event.node.data.parentSelected === true;
         const browseParam: BrowseParam = {
             root: event.node.data.root,
             path: event.node.data.path

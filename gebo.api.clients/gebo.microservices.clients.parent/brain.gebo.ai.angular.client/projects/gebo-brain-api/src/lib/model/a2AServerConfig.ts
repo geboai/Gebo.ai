@@ -26,4 +26,5 @@ export interface A2AServerConfig {
     accessibleUsers?: Array<string>;
     accessibleToAll?: boolean;
     aclAliases?: Array<number>;
+    aclInherited?: boolean;
 }

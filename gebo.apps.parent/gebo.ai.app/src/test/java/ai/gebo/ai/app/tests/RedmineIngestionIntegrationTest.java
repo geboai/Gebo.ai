@@ -12,6 +12,7 @@ package ai.gebo.ai.app.tests;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URI;
@@ -177,8 +178,8 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 		assertContains(stored, "How do we share the wiki", "the issue of the subproject");
 		assertNotNull(redmineSystemsRepository.findById(system.getCode()).orElse(null),
 				"The Redmine system must still be resolvable after ingestion");
-		// both projects selected: under its parent of the other project
-		assertCrossProjectSubIssueReadOnce(endpoint, "/issue-" + crashIssue + "/issue-" + crossProjectSubIssue + "/");
+		// both projects selected: a child document of its parent of the other project
+		assertCrossProjectSubIssueReadOnce(endpoint, "/issue-" + crashIssue + ".md");
 
 		// the subproject alone: at its top level, its parent's project not being selected
 		GRedmineProjectEndpoint subprojectOnly = createAndPersist(
@@ -191,7 +192,7 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 		subprojectOnly = persistentObjectManager.update(subprojectOnly);
 		// issues #4 and #5, besides the documents of the first data source
 		runAndWaitDoneCheckingResults(subprojectOnly, EXPECTED_DOCUMENTS + 2, true);
-		assertCrossProjectSubIssueReadOnce(subprojectOnly, "/issues/issue-" + crossProjectSubIssue + "/");
+		assertCrossProjectSubIssueReadOnce(subprojectOnly, null);
 
 		cleanPersistent(subprojectOnly);
 		cleanPersistent(endpoint);
@@ -230,7 +231,7 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 		endpoint = persistentObjectManager.update(endpoint);
 
 		GJobStatus job = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
-				GStandardWorkflow.INGESTION.name());
+				GStandardWorkflow.INGESTION.name(), null);
 		List<GUserMessage> errors = awaitErrorMessages(job.getCode());
 
 		assertEquals(1, errors.size(), "one failure, one error message: " + errors.stream()
@@ -297,10 +298,11 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 	}
 
 	/**
-	 * The content of the subproject's sub-issue is one document of the data
-	 * source, where it is expected, scoped to its own project.
+	 * The subproject's sub-issue is one document of the data source, in the
+	 * issues folder, child of the expected parent document (none at the top
+	 * level), scoped to its own project.
 	 */
-	private void assertCrossProjectSubIssueReadOnce(GRedmineProjectEndpoint endpoint, String folder) {
+	private void assertCrossProjectSubIssueReadOnce(GRedmineProjectEndpoint endpoint, String parentDocumentSuffix) {
 		List<GDocumentReference> contents;
 		try (Stream<GDocumentReference> all = documentReferenceRepository
 				.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCode(endpoint.getClass().getName(),
@@ -310,8 +312,15 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 		}
 		assertEquals(1, contents.size(), "The sub-issue #" + crossProjectSubIssue + " must be read once: "
 				+ contents.stream().map(GDocumentReference::getCode).toList());
-		assertTrue(contents.get(0).getCode().contains(folder),
-				"The sub-issue #" + crossProjectSubIssue + " must be in " + folder + ": " + contents.get(0).getCode());
+		assertTrue(contents.get(0).getCode().endsWith("/issues/issue-" + crossProjectSubIssue + ".md"),
+				"The sub-issue #" + crossProjectSubIssue + " must be in the issues folder: " + contents.get(0).getCode());
+		String parent = contents.get(0).getParentDocumentCode();
+		if (parentDocumentSuffix == null) {
+			assertNull(parent, "The sub-issue #" + crossProjectSubIssue + " must have no parent document: " + parent);
+		} else {
+			assertTrue(parent != null && parent.endsWith(parentDocumentSuffix), "The sub-issue #"
+					+ crossProjectSubIssue + " must be a child of " + parentDocumentSuffix + ": " + parent);
+		}
 		assertEquals("gebo-demo-sub",
 				contents.get(0).getCustomMetaInfos().get(RedmineNativePositionObject.REDMINE_PROJECT_ID),
 				"The sub-issue #" + crossProjectSubIssue + " carries its own project");

@@ -28,6 +28,7 @@ import ai.gebo.acl.IAclInheritingResource;
 import ai.gebo.acl.IGAclCodec;
 import ai.gebo.acl.GAclEntry;
 import ai.gebo.acl.IContentAclResource;
+import ai.gebo.acl.IGContentParentsAccess;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.crypting.services.GeboCryptSecretException;
@@ -88,6 +89,26 @@ public class GSecurityServiceImpl implements IGSecurityService {
 	// directory this service is built on too.
 	final ObjectProvider<IGUsersAdminService> usersAdminService;
 	final ObjectProvider<IGOauth2RuntimeConfigurationDao> oauth2RuntimeConfigurationDao;
+	/** Asks the parents of a content; none where the contents are not stored. */
+	final ObjectProvider<IGContentParentsAccess> contentParentsAccess;
+
+	@Override
+	public boolean isCanReadContent(IContentAclResource content) {
+		if (!IGSecurityService.super.isCanReadContent(content)) {
+			return false;
+		}
+		final IGContentParentsAccess parents = contentParentsAccess != null ? contentParentsAccess.getIfAvailable()
+				: null;
+		if (parents == null || !isContentAclEnforced()) {
+			return true;
+		}
+		final boolean readable = parents.areParentsReadable(content,
+				getCurrentAclGrantedAccessor(AclGrantType.READ).getAllOwnedAclAliases());
+		if (!readable) {
+			LOGGER.debug("Content not readable: the current user may not read one of its parents");
+		}
+		return readable;
+	}
 
 	@Override
 	public boolean isContentAclBypassed() {

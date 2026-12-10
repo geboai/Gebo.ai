@@ -141,13 +141,16 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 						String msg = "Node=>" + resource.toString() + " does not have an associated path";
 						LOGGER.warn(msg);
 					} else {
-						if (resource.getPath().folder != resource.isFolder()) {
+						// a document with childs (a ticket, a page) is still a node to open in the
+						// navigation: a folder there, a resource with childs here
+						final boolean expandable = resource.isFolder() || resource.isResourceWithChilds();
+						if (resource.getPath().folder != expandable) {
 							String msg = "Node=>" + resource.toString()
 									+ " folder attributes differs from navigation to native implementation ";
 							LOGGER.error(msg);
 							throw new GeboContentHandlerSystemException(msg);
 						}
-						if (resource.getPath().folder && resource.isResource()) {
+						if (resource.getPath().folder && resource.isResource() && !resource.isResourceWithChilds()) {
 							String msg = "Node=>" + resource.toString()
 									+ " reported to be a folder in navigation but is a resource in implementative object ";
 							LOGGER.error(msg);
@@ -167,13 +170,42 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 						logInfoStep(
 								"Listing resource  " + describeObject(nativeCoordinates, system, endpoint, environment),
 								"Listing resource", messagesConsumer);
-						GVirtualFolder parentNode = createAndConsumeVirtualFolderNodes(previusFolderCoordinates,
-								position, system, endpoint, root, consumer, messagesConsumer, errorConsumer,
-								environment);
+						// the ancestors after the last folder are documents with childs (the ticket
+						// holding a selected attachment): they are not folders, the resource lives in
+						// the same folder as they do
+						int firstDocumentAncestor = 0;
+						while (firstDocumentAncestor < previusFolderCoordinates.size()
+								&& !previusFolderCoordinates.get(firstDocumentAncestor).isResource()) {
+							firstDocumentAncestor++;
+						}
+						GVirtualFolder parentNode = createAndConsumeVirtualFolderNodes(
+								previusFolderCoordinates.subList(0, firstDocumentAncestor), position, system, endpoint,
+								root, consumer, messagesConsumer, errorConsumer, environment);
 						GDocumentReference singleReference = createDocumentReference(previusFolderCoordinates, resource,
 								system, endpoint, parentNode, consumer, messagesConsumer, errorConsumer, environment,
 								messageModuleId, messageSystemId);
+						singleReference.setHasChilds(resource.isResourceWithChilds());
+						if (firstDocumentAncestor < previusFolderCoordinates.size()) {
+							// the parent document is built only to know its code and ACL: it is not
+							// consumed, the selection holds the child only
+							final int parentIndex = previusFolderCoordinates.size() - 1;
+							GDocumentReference parentDocument = createDocumentReference(
+									previusFolderCoordinates.subList(0, parentIndex),
+									previusFolderCoordinates.get(parentIndex), system, endpoint, parentNode, consumer,
+									messagesConsumer, errorConsumer, environment, messageModuleId, messageSystemId);
+							singleReference.setParentDocumentCode(parentDocument.getCode());
+							inheritParentDocumentAcl(singleReference, resource, parentDocument, parentNode);
+						}
+						if (LOGGER.isDebugEnabled()) {
+							LOGGER.debug("Document reference generated=>" + singleReference.getCode() + " hasChilds="
+									+ singleReference.getHasChilds());
+						}
 						consumer.accept(singleReference);
+						if (resource.isResourceWithChilds()) {
+							consumeDocumentChilds(previusFolderCoordinates, resource, system, endpoint, singleReference,
+									parentNode, consumer, messagesConsumer, errorConsumer, environment, messageModuleId,
+									messageSystemId);
+						}
 					} else
 						throw new GeboContentHandlerSystemException(
 								"The node=>" + resource.toString() + " is not a resource nor a folder");
@@ -216,13 +248,15 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 	 * @param environment              The operating environment
 	 * @param messageModuleId          TODO
 	 * @param messageSystemId          TODO
-	 * @return A GDocumentReference representing the built document reference, not yet
-	 *         consumed
+	 * @return A GDocumentReference representing the built document reference, not
+	 *         yet consumed
 	 */
-	// Builds the document reference and returns it WITHOUT consuming it - the caller
+	// Builds the document reference and returns it WITHOUT consuming it - the
+	// caller
 	// now does consumer.accept(). Split out of the former
 	// createAndConsumeDocumentReference so a subclass can override this, enrich the
-	// returned reference (e.g. set ACL aliases transcoded from the remote object) and
+	// returned reference (e.g. set ACL aliases transcoded from the remote object)
+	// and
 	// return it, before the parent hands it to the consumer. Folders already worked
 	// this way (createVirtualFolder returns, the caller accepts); this makes
 	// documents symmetric. Contract: must return a non-null reference (as it always
@@ -235,8 +269,8 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 			throws GeboContentHandlerSystemException {
 		GVirtualFolder spaceFolder = root;
 		GProjectEndpoint projectEndpoint = endpoint;
-		String code = resource.getCode();
-		String name = resource.getName();
+		String code = resource.getDocumentCode();
+		String name = resource.getDocumentName();
 		String contentType = resource.getResourceContentType();
 		String url = resource.getUrl();
 		Date modificationTimestamp = resource.getResourceModificationTime();
@@ -313,14 +347,20 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 				completeCoordinates.add(nativeCoordinatePointer.child);
 				childrenMapsEnrich(completeCoordinates);
 				if (nativeCoordinatePointer.child.isResource()) {
-					GDocumentReference docreference = createDocumentReference(
-							nativeCoordinatePointer.parentCoordinates, nativeCoordinatePointer.child, system, endpoint,
-							parentNode, consumer, messagesConsumer, errorConsumer, environment, messageModuleId,
-							messageSystemId);
+					GDocumentReference docreference = createDocumentReference(nativeCoordinatePointer.parentCoordinates,
+							nativeCoordinatePointer.child, system, endpoint, parentNode, consumer, messagesConsumer,
+							errorConsumer, environment, messageModuleId, messageSystemId);
+					// createDocumentReference never returns null (its contract)
+					docreference.setHasChilds(nativeCoordinatePointer.child.isResourceWithChilds());
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("Document reference generated=>" + docreference.getCode() + " hasChilds="
+								+ docreference.getHasChilds());
+					}
 					consumer.accept(docreference);
-					if (LOGGER.isDebugEnabled() && docreference != null) {
-						final String msg = "Document reference generated=>" + docreference.getCode();
-						LOGGER.debug(msg);
+					if (nativeCoordinatePointer.child.isResourceWithChilds()) {
+						consumeDocumentChilds(nativeCoordinatePointer.parentCoordinates, nativeCoordinatePointer.child,
+								system, endpoint, docreference, parentNode, consumer, messagesConsumer, errorConsumer,
+								environment, messageModuleId, messageSystemId);
 					}
 				} else if (nativeCoordinatePointer.child.isFolder()) {
 					GVirtualFolder childFolder = createVirtualFolder(nativeCoordinatePointer.child, parentNode, system,
@@ -342,6 +382,136 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 					throw new GeboContentHandlerSystemException(msg);
 				}
 			}
+		}
+	}
+
+	/*****************************************************************************************************************************************************
+	 * Recursively lists and consumes the child documents of a document that has
+	 * childs (see {@link AbstractNativePositionObject#isResourceWithChilds()}). The
+	 * childs are consumed in the same virtual folder as their parent document, the
+	 * hierarchy is carried by {@link GDocumentReference#getParentDocumentCode()}.
+	 * A child that has childs itself is consumed by recursion.
+	 *
+	 * @param parentCoordinates the native coordinates of the parent document's
+	 *                          ancestors, the parent document excluded
+	 * @param document          the native object of the parent document
+	 * @param parentDocument    the parent document reference, already consumed
+	 * @param parentNode        the virtual folder holding the parent document and
+	 *                          its childs
+	 */
+	protected void consumeDocumentChilds(List<ImplementativePositionObjectType> parentCoordinates,
+			ImplementativePositionObjectType document, SystemType system, EndpointType endpoint,
+			GDocumentReference parentDocument, GVirtualFolder parentNode, IGContentConsumer consumer,
+			IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer,
+			Map<String, Object> environment, String messageModuleId, String messageSystemId)
+			throws GeboContentHandlerSystemException {
+		// the handler lists the childs of the document that ends the coordinates
+		final List<ImplementativePositionObjectType> documentCoordinates = new ArrayList<ImplementativePositionObjectType>(
+				parentCoordinates);
+		documentCoordinates.add(document);
+		List<NativeCoordinatePointer> childs = null;
+		try {
+			childs = retrieveDocumentChilds(documentCoordinates, system, endpoint, messagesConsumer, environment);
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Retrieved => " + (childs != null ? childs.size() : 0) + " childs of document "
+						+ parentDocument.getCode());
+			}
+		} catch (Throwable th) {
+			String msg = "Problem accessing remote system for the childs of document " + parentDocument.getCode()
+					+ " in " + describeProjectEndpoint(system, endpoint, environment);
+			LOGGER.error(msg, th);
+			// the error consumer tells it to whoever follows the job
+			errorConsumer.accept(
+					ContentsAccessError.of(th, ContentsAccessedObjectType.RESOURCE, parentDocument.getCode()));
+			return;
+		}
+		if (childs != null) {
+			for (NativeCoordinatePointer nativeCoordinatePointer : childs) {
+				List<ImplementativePositionObjectType> completeCoordinates = new ArrayList<ImplementativePositionObjectType>(
+						nativeCoordinatePointer.parentCoordinates);
+				completeCoordinates.add(nativeCoordinatePointer.child);
+				childrenMapsEnrich(completeCoordinates);
+				if (nativeCoordinatePointer.child.isResource()) {
+					GDocumentReference docreference = createDocumentReference(nativeCoordinatePointer.parentCoordinates,
+							nativeCoordinatePointer.child, system, endpoint, parentNode, consumer, messagesConsumer,
+							errorConsumer, environment, messageModuleId, messageSystemId);
+					// createDocumentReference never returns null (its contract)
+					docreference.setHasChilds(nativeCoordinatePointer.child.isResourceWithChilds());
+					// every child, with or without childs of its own, points to its parent
+					docreference.setParentDocumentCode(parentDocument.getCode());
+					inheritParentDocumentAcl(docreference, nativeCoordinatePointer.child, parentDocument, parentNode);
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("Child document reference generated=>" + docreference.getCode() + " parent="
+								+ parentDocument.getCode() + " hasChilds=" + docreference.getHasChilds());
+					}
+					consumer.accept(docreference);
+					if (nativeCoordinatePointer.child.isResourceWithChilds()) {
+						consumeDocumentChilds(nativeCoordinatePointer.parentCoordinates, nativeCoordinatePointer.child,
+								system, endpoint, docreference, parentNode, consumer, messagesConsumer, errorConsumer,
+								environment, messageModuleId, messageSystemId);
+					}
+				} else if (nativeCoordinatePointer.child.isFolder()) {
+					LOGGER.warn("A virtual folder cannot be a child of a document: node=>"
+							+ nativeCoordinatePointer.child.toString() + " skipped, parent document="
+							+ parentDocument.getCode());
+				} else {
+					final String msg = "The node=>" + nativeCoordinatePointer.child.toString()
+							+ " is not a resource nor a folder";
+					ContentsAccessError error = new ContentsAccessError();
+					error.setMsg(msg);
+					errorConsumer.accept(error);
+					throw new GeboContentHandlerSystemException(msg);
+				}
+			}
+		}
+	}
+
+	/*****************************************************************************************************************************************************
+	 * Retrieves the childs of a document that has childs, given its native
+	 * coordinates
+	 *
+	 * @param documentCoordinates the native coordinates of the document, its last
+	 *                            element is the document whose childs are listed;
+	 *                            each returned pointer's parentCoordinates should be
+	 *                            these coordinates, so that the document's meta
+	 *                            infos are inherited by its childs
+	 * @param system
+	 * @param endpoint
+	 * @param messagesConsumer
+	 * @param environment
+	 * @return the childs, resources (with or without childs of their own); a folder
+	 *         is skipped. By default none: a handler whose native objects answer
+	 *         true to {@link AbstractNativePositionObject#isResourceWithChilds()}
+	 *         overrides it.
+	 */
+	protected List<GAbstractRemoteVirtualFilesystemConsumingService<SystemType, EndpointType, ImplementativePositionObjectType, PositionsCoordinateType, ResourceReferenceType>.NativeCoordinatePointer> retrieveDocumentChilds(
+			List<ImplementativePositionObjectType> documentCoordinates, SystemType system, EndpointType endpoint,
+			IGUserMessagesConsumer messagesConsumer, Map<String, Object> environment)
+			throws GeboContentHandlerSystemException {
+		LOGGER.warn("The document " + lastNode(documentCoordinates)
+				+ " has childs but this handler does not list the childs of a document");
+		return new ArrayList<NativeCoordinatePointer>();
+	}
+
+	/**
+	 * A child document with no ACL read by the connector takes its parent
+	 * document's, not the folder's: the factory gave it the folder's, and a
+	 * ticket's attachments and notes share the ticket's ACL. An ACL the connector
+	 * set on the child (on its native object, or in an override of
+	 * createDocumentReference) is kept.
+	 */
+	protected void inheritParentDocumentAcl(GDocumentReference child, ImplementativePositionObjectType childNode,
+			GDocumentReference parentDocument, GVirtualFolder folder) {
+		final boolean own = childNode.getAclAliases() != null && !childNode.getAclAliases().isEmpty();
+		final boolean fromFolder = IGAclLifecycle.sameAcl(child.getAclAliases(),
+				folder != null ? folder.getAclAliases() : null);
+		if (!own && fromFolder && parentDocument.getAclAliases() != null
+				&& !parentDocument.getAclAliases().isEmpty()) {
+			child.setAclAliases(new ArrayList<Integer>(parentDocument.getAclAliases()));
+		}
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("Document " + child.getCode() + " ACL "
+					+ (own ? "set by the connector" : "taken from its parent") + ": " + child.getAclAliases());
 		}
 	}
 
@@ -430,8 +600,8 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 			child.setAclAliases(node.getAclAliases());
 		}
 		if (LOGGER.isTraceEnabled()) {
-			LOGGER.trace("Folder " + child.getCode() + " ACL " + (own ? "set by the connector" : "taken from its parent")
-					+ ": " + child.getAclAliases());
+			LOGGER.trace("Folder " + child.getCode() + " ACL "
+					+ (own ? "set by the connector" : "taken from its parent") + ": " + child.getAclAliases());
 		}
 		return child;
 	}

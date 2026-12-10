@@ -25,7 +25,8 @@ import ai.gebo.model.virtualfs.PathInfo;
 public abstract class AbstractNativePositionObject implements Serializable {
 	// Path information associated with the position object
 	protected PathInfo path = null;
-	protected List<Integer> aclAliases=null;
+	protected List<Integer> aclAliases = null;
+
 	/**
 	 * Gets the PathInfo object associated with this position object.
 	 *
@@ -71,6 +72,42 @@ public abstract class AbstractNativePositionObject implements Serializable {
 	 * @return true if it is a resource, false otherwise.
 	 */
 	public abstract boolean isResource();
+	
+	/**
+	 * Determines if the position object is a resource that has child documents: a
+	 * ticket with its attachments and notes, a page with its attachments and
+	 * child pages. It is ingested as a document, its childs are listed by the
+	 * consuming service's retrieveDocumentChilds and ingested in the same virtual
+	 * folder, pointing to it with their parentDocumentCode. In the navigation it is
+	 * still a node to open (a folder). By default false.
+	 *
+	 * @return true when the resource has child documents
+	 */
+	public boolean isResourceWithChilds() {
+		return false;
+	}
+
+	/**
+	 * The code of the document this object is ingested as. By default its code; a
+	 * resource with childs, named as a node in the navigation, can give its
+	 * document a code of its own (e.g. with the extension of its content).
+	 *
+	 * @return the document code part, unique in the virtual folder
+	 */
+	public String getDocumentCode() {
+		return getCode();
+	}
+
+	/**
+	 * The name of the document this object is ingested as, whose extension tells
+	 * its content. By default its name; a resource with childs, named as a node in
+	 * the navigation, gives here the name with the extension of its content.
+	 *
+	 * @return the document name
+	 */
+	public String getDocumentName() {
+		return getName();
+	}
 
 	/**
 	 * Determines if the position object is a folder.

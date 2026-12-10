@@ -753,6 +753,10 @@ large-scale ingestion tuning.
 | `ai.gebo.vectorizator.config.documentChunkerReceiverConfig.useSenderThread` | boolean | `true` | If `true`, messages are processed inline on the sending thread instead of the pool. |
 | `ai.gebo.vectorizator.config.documentChunkerReceiverConfig.flushThreshold` | int | `10` | Message count that triggers a batch flush. |
 | `ai.gebo.vectorizator.config.documentChunkerReceiverConfig.timeout` | long (ms) | `5000` | Max wait before a forced flush regardless of threshold. |
+| `ai.gebo.vectorizator.config.documentsChangesCheckReceiverConfig.*` | object | as `documentChunkerReceiverConfig` | The receiver checking the documents of a data source for changes: same four keys (`poolCardinality`, `useSenderThread`, `flushThreshold`, `timeout`) and defaults. |
+| `ai.gebo.content-changes-check.minPollingPeriod` | long (minutes) | `10` | The shortest period a subscription to the documents changes of a data source can ask for: a lower one is refused. |
+| `ai.gebo.content-changes-check.sweepPeriodMillis` | long | `5000` | How often the subscriptions to the documents changes are looked at for a poll that is due: a poll leaves at most this much after its period. |
+| `ai.gebo.content-changes-check.sweepInitialDelayMillis` | long | `30000` | The wait from the start of the application to the first look. |
 | `ai.gebo.graphrag.processor.discardedExtensions` | List\<String> | `[.xls, .xlsx, .ods]` | File extensions skipped by GraphRAG extraction. |
 | `ai.gebo.graphrag.processor.maximumMessagesCumulatedBytesThreshold` | long (bytes) | `2097152` | Same semantics as the vectorizator equivalent, for graph extraction. |
 | `ai.gebo.graphrag.processor.graphRagProcessorReceiverConfig.poolCardinality` | int | `2` | Worker pool size for graph extraction. |

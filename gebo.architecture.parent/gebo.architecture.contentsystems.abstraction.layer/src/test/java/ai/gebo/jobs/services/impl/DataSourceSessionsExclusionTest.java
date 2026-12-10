@@ -101,25 +101,25 @@ class DataSourceSessionsExclusionTest {
 		final GConsumers handOver = handOvers.getConsumer(endpoint, new ChangedContentsConsumingSessionParam());
 		assertTrue(running(), "the hand-over is a session of the data source");
 
-		assertThrows(GeboJobServiceException.class, () -> jobs.createNewAsyncJob(endpoint, null, "STANDARD", "INGESTION"));
-		assertThrows(GeboJobServiceException.class, () -> jobs.executeSyncJob(endpoint, null, "STANDARD", "INGESTION"));
+		assertThrows(GeboJobServiceException.class, () -> jobs.createNewAsyncJob(endpoint, null, "STANDARD", "INGESTION", null));
+		assertThrows(GeboJobServiceException.class, () -> jobs.executeSyncJob(endpoint, null, "STANDARD", "INGESTION", null));
 
 		handOver.end();
 		assertFalse(running(), "ended with its consumers");
-		assertNotNull(jobs.createNewAsyncJob(endpoint, null, "STANDARD", "INGESTION"),
+		assertNotNull(jobs.createNewAsyncJob(endpoint, null, "STANDARD", "INGESTION", null),
 				"a publication starts once the hand-over ended");
 	}
 
 	@Test
 	void aHandOverIsRefusedWhileAPublicationRuns() throws Exception {
 		// the reading is not run here: the publication stays registered as running
-		final GJobStatus publication = jobs.createNewAsyncJob(endpoint, null, "STANDARD", "INGESTION");
+		final GJobStatus publication = jobs.createNewAsyncJob(endpoint, null, "STANDARD", "INGESTION", null);
 		assertNotNull(publication);
 		assertTrue(running(), "registered as it is created, before its reading starts");
 
 		assertThrows(GeboJobServiceException.class,
 				() -> handOvers.getConsumer(endpoint, new ChangedContentsConsumingSessionParam()));
-		assertThrows(GeboJobServiceException.class, () -> jobs.createNewAsyncJob(endpoint, null, "STANDARD", "INGESTION"),
+		assertThrows(GeboJobServiceException.class, () -> jobs.createNewAsyncJob(endpoint, null, "STANDARD", "INGESTION", null),
 				"nor does a second publication start");
 
 		manager.internalEndSession(GObjectRef.of(endpoint));
@@ -133,7 +133,7 @@ class DataSourceSessionsExclusionTest {
 	void aPublicationThatCouldNotStartLetsTheNextOneStart() throws Exception {
 		doThrow(new GeboJobServiceException("no thread")).when(reading).completeAsyncJob(any(), any());
 
-		assertThrows(GeboJobServiceException.class, () -> jobs.createNewAsyncJob(endpoint, null, "STANDARD", "INGESTION"));
+		assertThrows(GeboJobServiceException.class, () -> jobs.createNewAsyncJob(endpoint, null, "STANDARD", "INGESTION", null));
 
 		assertFalse(running(), "its session ended");
 	}
@@ -151,7 +151,7 @@ class DataSourceSessionsExclusionTest {
 					start.await();
 					try {
 						if (publication) {
-							jobs.createNewAsyncJob(endpoint, null, "STANDARD", "INGESTION");
+							jobs.createNewAsyncJob(endpoint, null, "STANDARD", "INGESTION", null);
 						} else {
 							handOvers.getConsumer(endpoint, new ChangedContentsConsumingSessionParam());
 						}

@@ -80,8 +80,10 @@ public interface IGSecurityService {
 	/**
 	 * Whether the current user may read a content of the knowledge bases (a
 	 * document, a folder...): an administrator and a user a product lets bypass the
-	 * ACL read every content, anyone else needs a READ entry in its ACL. The
-	 * question of the readers that open one content by its code.
+	 * ACL read every content, anyone else needs a READ entry in its ACL and in the
+	 * one of each of its parent documents: a child of a document the user may not
+	 * read is not readable. The question of the readers that open one content by its
+	 * code.
 	 */
 	public default boolean isCanReadContent(IContentAclResource content) {
 		if (content == null) {

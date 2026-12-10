@@ -24,7 +24,7 @@ import java.util.Date;
  * VDocumentInfo
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
 
 public class VDocumentInfo {
   @JsonProperty("code")
@@ -47,6 +47,12 @@ public class VDocumentInfo {
 
   @JsonProperty("extension")
   private String extension = null;
+
+  @JsonProperty("hasChilds")
+  private Boolean hasChilds = null;
+
+  @JsonProperty("parentDocumentCode")
+  private String parentDocumentCode = null;
 
   @JsonProperty("contentType")
   private String contentType = null;
@@ -177,6 +183,42 @@ public class VDocumentInfo {
     this.extension = extension;
   }
 
+  public VDocumentInfo hasChilds(Boolean hasChilds) {
+    this.hasChilds = hasChilds;
+    return this;
+  }
+
+   /**
+   * Get hasChilds
+   * @return hasChilds
+  **/
+  @Schema(description = "")
+  public Boolean isHasChilds() {
+    return hasChilds;
+  }
+
+  public void setHasChilds(Boolean hasChilds) {
+    this.hasChilds = hasChilds;
+  }
+
+  public VDocumentInfo parentDocumentCode(String parentDocumentCode) {
+    this.parentDocumentCode = parentDocumentCode;
+    return this;
+  }
+
+   /**
+   * Get parentDocumentCode
+   * @return parentDocumentCode
+  **/
+  @Schema(description = "")
+  public String getParentDocumentCode() {
+    return parentDocumentCode;
+  }
+
+  public void setParentDocumentCode(String parentDocumentCode) {
+    this.parentDocumentCode = parentDocumentCode;
+  }
+
   public VDocumentInfo contentType(String contentType) {
     this.contentType = contentType;
     return this;
@@ -212,12 +254,14 @@ public class VDocumentInfo {
         Objects.equals(this.creationDate, vdocumentInfo.creationDate) &&
         Objects.equals(this.modificationDate, vdocumentInfo.modificationDate) &&
         Objects.equals(this.extension, vdocumentInfo.extension) &&
+        Objects.equals(this.hasChilds, vdocumentInfo.hasChilds) &&
+        Objects.equals(this.parentDocumentCode, vdocumentInfo.parentDocumentCode) &&
         Objects.equals(this.contentType, vdocumentInfo.contentType);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, name, parentFolderCode, endpointRef, creationDate, modificationDate, extension, contentType);
+    return Objects.hash(code, name, parentFolderCode, endpointRef, creationDate, modificationDate, extension, hasChilds, parentDocumentCode, contentType);
   }
 
 
@@ -233,6 +277,8 @@ public class VDocumentInfo {
     sb.append("    creationDate: ").append(toIndentedString(creationDate)).append("\n");
     sb.append("    modificationDate: ").append(toIndentedString(modificationDate)).append("\n");
     sb.append("    extension: ").append(toIndentedString(extension)).append("\n");
+    sb.append("    hasChilds: ").append(toIndentedString(hasChilds)).append("\n");
+    sb.append("    parentDocumentCode: ").append(toIndentedString(parentDocumentCode)).append("\n");
     sb.append("    contentType: ").append(toIndentedString(contentType)).append("\n");
     sb.append("}");
     return sb.toString();

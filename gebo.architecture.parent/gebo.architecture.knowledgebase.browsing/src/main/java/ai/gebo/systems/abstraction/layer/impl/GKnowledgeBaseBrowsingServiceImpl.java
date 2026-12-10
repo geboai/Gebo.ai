@@ -132,6 +132,12 @@ public class GKnowledgeBaseBrowsingServiceImpl implements IGKnowledgeBaseBrowsin
 							return OperationStatus.of(new ArrayList<PathInfo>());
 						}
 						return browseVFolder(vfolderCode);
+					} else if (param.path.absolutePath.startsWith(DOCUMENT_PREFIX)) {
+						String documentCode = param.path.absolutePath.substring(DOCUMENT_PREFIX.length());
+						if (!mayBrowse(GDocumentReference.class, documentCode)) {
+							return OperationStatus.of(new ArrayList<PathInfo>());
+						}
+						return browseDocument(documentCode);
 					} else {
 						throw new RuntimeException("Browsing node:" + param.path.absolutePath + " of unknown type");
 					}
@@ -263,6 +269,9 @@ public class GKnowledgeBaseBrowsingServiceImpl implements IGKnowledgeBaseBrowsin
 		pinfo.folder = x instanceof GVirtualFolder;
 		pinfo.absolutePath = (pinfo.folder ? VIRTUAL_FOLDER_PREFIX : DOCUMENT_PREFIX) + x.getCode();
 		pinfo.name = x.getName();
+		if (x instanceof GDocumentReference document) {
+			pinfo.hasChilds = document.getHasChilds();
+		}
 		return pinfo;
 	};
 
@@ -280,6 +289,12 @@ public class GKnowledgeBaseBrowsingServiceImpl implements IGKnowledgeBaseBrowsin
 		Stream<PathInfo> catenation = Stream.concat(folders.stream(), documents.stream())
 				.filter(x -> x.getDeleted() == null || !x.getDeleted()).map(virtualFilesystemObject2path);
 		return OperationStatus.of(catenation.toList());
+	}
+
+	/** The child documents of a document, those the user can see and not deleted. */
+	private OperationStatus<List<PathInfo>> browseDocument(String documentCode) {
+		return OperationStatus.of(visibilityService.getVisibleChildDocumentsOfDocument(documentCode).stream()
+				.filter(x -> !Boolean.TRUE.equals(x.getDeleted())).map(virtualFilesystemObject2path).toList());
 	}
 
 	/**
@@ -374,6 +389,12 @@ public class GKnowledgeBaseBrowsingServiceImpl implements IGKnowledgeBaseBrowsin
 										vfolderCode);
 								if (virtualFolder != null)
 									virtualFolders.add(virtualFolder);
+							} else if (reference.path.absolutePath.startsWith(DOCUMENT_PREFIX)) {
+								String documentCode = reference.path.absolutePath.substring(DOCUMENT_PREFIX.length());
+								GDocumentReference document = persistenceManager.findById(GDocumentReference.class,
+										documentCode);
+								if (document != null)
+									documents.add(document);
 							}
 						} else {
 							throw new VirtualFilesystemBrowsingException(
