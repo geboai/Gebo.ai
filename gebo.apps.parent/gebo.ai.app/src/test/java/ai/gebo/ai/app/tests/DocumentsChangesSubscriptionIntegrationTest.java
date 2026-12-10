@@ -20,17 +20,25 @@ import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BooleanSupplier;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.test.util.AopTestUtils;
-import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 
+import ai.gebo.application.messaging.IGMessageBroker;
+import ai.gebo.application.messaging.IGMessageReceiver;
+import ai.gebo.application.messaging.SystemComponentType;
+import ai.gebo.application.messaging.model.GMessageEnvelope;
+import ai.gebo.content_changes_notification.model.GDocumentsChangesSubscription;
 import ai.gebo.content_changes_notification.services.IGChangesNotificationWorkflowService;
+import ai.gebo.core.messages.GChangedContentEventPayload;
 import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
 import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
 import ai.gebo.filesystem.content.handler.GFilesystemContentManagementSystem;
@@ -45,8 +53,8 @@ import ai.gebo.model.base.GObjectRef;
 import ai.gebo.model.virtualfs.VFilesystemReference;
 
 /**
- * Certifies a subscription to the changes of a data source from its polls to its
- * consumer: the jobs they start, the snapshots they leave, the events they notify.
+ * Certifies a subscription to the changes of a data source from its polls to the
+ * component it names: the jobs they start, the snapshots they leave, the events they notify.
  */
 public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTestLLmsIntegrationTests {
 	@Autowired
@@ -58,7 +66,69 @@ public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTes
 	@Autowired
 	DocumentWorkflowReferenceSnapshotRepository snapshots;
 
+	@Autowired
+	IGMessageBroker broker;
+	@Autowired
+	MongoTemplate mongo;
+
 	private final List<GChangedContentElement> received = new CopyOnWriteArrayList<>();
+	private final Subscriber subscriber = new Subscriber();
+
+	/** The messaging component the changes are sent to, one per test. */
+	private class Subscriber implements IGMessageReceiver {
+		private final String component = "changes-subscriber-" + UUID.randomUUID();
+
+		@Override
+		public String getMessagingModuleId() {
+			return "changes-subscribers-test-module";
+		}
+
+		@Override
+		public String getMessagingSystemId() {
+			return component;
+		}
+
+		@Override
+		public SystemComponentType getComponentType() {
+			return SystemComponentType.APPLICATION_COMPONENT;
+		}
+
+		@Override
+		public List<String> getAcceptedPayloadTypes() {
+			return List.of(GChangedContentEventPayload.class.getName());
+		}
+
+		@Override
+		public boolean isAcceptEveryPayloadType() {
+			return false;
+		}
+
+		@Override
+		@SuppressWarnings("rawtypes")
+		public void accept(GMessageEnvelope message) {
+			received.add(((GChangedContentEventPayload) message.getPayload()).getEventData());
+		}
+	}
+
+	@BeforeEach
+	public void registerTheSubscriber() {
+		broker.addSystemComponent(subscriber);
+	}
+
+	private void subscribe(GObjectRef<GProjectEndpoint> dataSource, Date from, String subscription) throws Exception {
+		changes.subscribeDataSourceDocumentsModificationsPolling(dataSource, from, subscription,
+				subscriber.getMessagingModuleId(), subscriber.getMessagingSystemId(), 10l);
+	}
+
+	/** Its period is elapsed: the next look finds its poll due. */
+	private void periodElapses(String subscription) {
+		mongo.updateFirst(Query.query(Criteria.where("_id").is(subscription)), Update.update("nextPollAt", new Date(0l)),
+				GDocumentsChangesSubscription.class);
+	}
+
+	private GDocumentsChangesSubscription stored(String subscription) {
+		return mongo.findById(subscription, GDocumentsChangesSubscription.class);
+	}
 
 	@Test
 	@SuppressWarnings({ "unchecked", "rawtypes" })
@@ -75,8 +145,7 @@ public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTes
 		final GObjectRef<GProjectEndpoint> dataSource = (GObjectRef) GObjectRef.of(endpoint);
 		final String subscription = "changes-" + UUID.randomUUID();
 
-		changes.subscribeDataSourceDocumentsModificationsPolling(dataSource, new Date(from), subscription,
-				received::add, 3000l);
+		subscribe(dataSource, new Date(from), subscription);
 		try {
 			await("the recent file is new", () -> received.size() == 1);
 			assertChange(0, ChangedEventType.NEW_ELEMENT, "recent.txt");
@@ -86,21 +155,26 @@ public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTes
 			assertNotNull(snapshotOf(subscription, "recent.txt").getHash());
 
 			write(old, "an old file, changed", from + 20_000l);
+			periodElapses(subscription);
 			await("the old file is modified", () -> received.size() == 2);
 			assertChange(1, ChangedEventType.MODIFIED, "old.txt");
 
 			// touched, the same content: its snapshot moves on, nothing is notified
 			final long touched = from + 30_000l;
 			Files.setLastModifiedTime(recent, FileTime.fromMillis(touched));
+			periodElapses(subscription);
 			await("the snapshot of the file touched is updated",
 					() -> snapshotOf(subscription, "recent.txt").getModifiedDate().getTime() == touched);
 
 			write(recent, "a recent file with another text", from + 40_000l);
+			periodElapses(subscription);
 			await("the recent file is modified", () -> received.size() == 3);
 			assertChange(2, ChangedEventType.MODIFIED, "recent.txt");
+			assertNotNull(stored(subscription).getLastJobId());
 		} finally {
 			changes.unsunscribeDataSourceDocumentsModificationsPolling(subscription);
 		}
+		assertNull(stored(subscription));
 		assertTrue(documentReferenceRepository.findAll().stream()
 				.noneMatch(x -> "old.txt".equals(x.getName()) || "recent.txt".equals(x.getName())),
 				"a check saves no document");
@@ -133,21 +207,21 @@ public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTes
 		endpoint.setPath(List.of(VFilesystemReference.from(folder)));
 		endpoint = persistentObjectManager.update(endpoint);
 		final GObjectRef<GProjectEndpoint> dataSource = (GObjectRef) GObjectRef.of(endpoint);
-		// one polled once, as left by a subscription of a previous run, one still polling
 		final String once = "once-" + UUID.randomUUID();
 		final String polling = "polling-" + UUID.randomUUID();
-		changes.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, once, received::add, 0l);
+		subscribe(dataSource, null, once);
 		await("a snapshot of the first", () -> snapshotOf(once, "polled.txt") != null);
-		changes.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, polling, received::add, 3000l);
+		subscribe(dataSource, null, polling);
 		await("a snapshot of the second", () -> snapshotOf(polling, "polled.txt") != null);
 
 		fileSystemsController.deleteFilesystemEndpoint(endpoint);
 
 		await("the snapshots of the data source are deleted", () -> snapshotOf(once, "polled.txt") == null
 				&& snapshotOf(polling, "polled.txt") == null);
-		final Object service = AopTestUtils.getUltimateTargetObject(changes);
-		final Map<String, ?> subscriptions = (Map<String, ?>) ReflectionTestUtils.getField(service, "subscriptions");
-		await("the subscription polling a data source deleted ends", () -> !subscriptions.containsKey(polling));
+		// the poll of a data source deleted ends its subscription
+		periodElapses(polling);
+		await("the subscription polling a data source deleted ends", () -> stored(polling) == null);
+		assertNotNull(stored(once), "its poll is not due yet");
 		assertNull(snapshotOf(polling, "polled.txt"));
 		changes.unsunscribeDataSourceDocumentsModificationsPolling(once);
 	}

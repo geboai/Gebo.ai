@@ -12,29 +12,31 @@ package ai.gebo.content_changes_notification.services.impl;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.after;
+import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.timeout;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.ArrayList;
 import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
 import ai.gebo.application.messaging.IGMessageBroker;
+import ai.gebo.application.messaging.model.GBaseMessagePayload;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 import ai.gebo.architecture.handler_resolver.service.IGDataSourceToMessagingComponentResolverService;
 import ai.gebo.architecture.handler_resolver.service.IGDataSourceToMessagingComponentResolverService.MessagingComponent;
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
+import ai.gebo.content_changes_notification.config.ContentChangesCheckConfig;
+import ai.gebo.content_changes_notification.model.GDocumentsChangesSubscription;
 import ai.gebo.core.messages.GChangedContentEventPayload;
 import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
 import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
@@ -47,133 +49,300 @@ import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.model.base.GObjectRef;
 
-/** Pins the life of a subscription: its polls, the events it is called for, its end. */
+/**
+ * Pins the life of a subscription: its polls, the component its changes are sent to,
+ * its end, and that nothing of it is only in the service.
+ */
+@SuppressWarnings("rawtypes")
 class ChangesSubscriptionTest {
+	/** The stored subscriptions, as the store's atomic operations leave them. */
+	private static class StoreInMemory extends DocumentsChangesSubscriptionsStore {
+		final Map<String, GDocumentsChangesSubscription> stored = new LinkedHashMap<>();
+
+		StoreInMemory() {
+			super(null);
+		}
+
+		@Override
+		boolean add(GDocumentsChangesSubscription subscription) {
+			return stored.putIfAbsent(subscription.getCorrelationId(), subscription) == null;
+		}
+
+		@Override
+		GDocumentsChangesSubscription find(String correlationId) {
+			return stored.get(correlationId);
+		}
+
+		@Override
+		GDocumentsChangesSubscription remove(String correlationId) {
+			return stored.remove(correlationId);
+		}
+
+		@Override
+		void polled(String correlationId, String jobId, Date next) {
+			stored.get(correlationId).setLastJobId(jobId);
+			stored.get(correlationId).setNextPollAt(next);
+		}
+
+		@Override
+		List<GDocumentsChangesSubscription> due(Date now) {
+			return stored.values().stream().filter(x -> x.getNextPollAt() != null && !x.getNextPollAt().after(now))
+					.toList();
+		}
+
+		@Override
+		boolean claimPoll(GDocumentsChangesSubscription due, Date next) {
+			if (stored.get(due.getCorrelationId()) == null) {
+				return false;
+			}
+			stored.get(due.getCorrelationId()).setNextPollAt(next);
+			return true;
+		}
+	}
+
+	private static final long PERIOD = 10l;
 	private final GObjectRef<GProjectEndpoint> dataSource = new GObjectRef<>();
-	private final List<GChangedContentElement> received = new ArrayList<>();
+	private final ContentChangesCheckConfig config = new ContentChangesCheckConfig();
+	private final StoreInMemory store = new StoreInMemory();
 	private IGMessageBroker broker;
+	private IGDataSourceToMessagingComponentResolverService resolver;
 	private GChangesNotificationWorkflowServiceImpl service;
 
 	@BeforeEach
 	void aService() throws Exception {
 		broker = mock(IGMessageBroker.class);
-		IGRuntimeBinder binder = mock(IGRuntimeBinder.class);
-		when(binder.getImplementationOf(IGMessageBroker.class)).thenReturn(broker);
-		IGDataSourceToMessagingComponentResolverService resolver = mock(
-				IGDataSourceToMessagingComponentResolverService.class);
+		resolver = mock(IGDataSourceToMessagingComponentResolverService.class);
 		MessagingComponent owner = mock(MessagingComponent.class);
 		when(owner.getMessagingModuleId()).thenReturn("handler-module");
 		when(owner.getMessagingComponentId()).thenReturn("launcher");
 		when(resolver.retrieveOwnerComponent(any())).thenReturn(owner);
-		service = new GChangesNotificationWorkflowServiceImpl(binder, resolver);
+		service = start();
 		dataSource.setClassName(GProjectEndpoint.class.getName());
 		dataSource.setCode("ds1");
 	}
 
-	@AfterEach
-	void stop() {
-		service.stopPolls();
+	/** The service as an application starting finds it: with what is stored only. */
+	private GChangesNotificationWorkflowServiceImpl start() {
+		IGRuntimeBinder binder = mock(IGRuntimeBinder.class);
+		when(binder.getImplementationOf(IGMessageBroker.class)).thenReturn(broker);
+		return new GChangesNotificationWorkflowServiceImpl(binder, resolver, store, config);
 	}
 
-	private void change(String subscription, ChangedEventType type) {
-		GMessageEnvelope<GChangedContentEventPayload> envelope = new GMessageEnvelope<>();
-		envelope.setPayload(new GChangedContentEventPayload(dataSource, subscription,
-				GChangedContentElement.of(new GDocumentReference(), type, new Date())));
+	private void subscribe(Date from, long period) throws Exception {
+		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, from, "sub", "my-module", "my-component",
+				period);
+	}
+
+	private void periodElapses() {
+		store.stored.get("sub").setNextPollAt(new Date(0l));
+	}
+
+	private void tell(GBaseMessagePayload payload) {
+		GMessageEnvelope<GBaseMessagePayload> envelope = new GMessageEnvelope<>();
+		envelope.setPayload(payload);
 		service.accept(envelope);
 	}
 
-	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private void jobStarted(String jobId) {
+		PublishProjectEndpointAckMessagePayload ack = new PublishProjectEndpointAckMessagePayload();
+		ack.setCorrelationId("sub");
+		ack.setJobId(jobId);
+		tell(ack);
+	}
+
+	private void assertNextPollInMinutes(long minutes) {
+		assertThat(store.stored.get("sub").getNextPollAt()).isCloseTo(
+				new Date(System.currentTimeMillis() + minutes * 60_000l), 10_000l);
+	}
+
+	private void change(String subscription, ChangedEventType type) {
+		tell(new GChangedContentEventPayload(dataSource, subscription,
+				GChangedContentElement.of(new GDocumentReference(), type, new Date())));
+	}
+
+	/** What was sent since the last call. */
+	private List<GMessageEnvelope> sent() {
+		ArgumentCaptor<GMessageEnvelope> sent = ArgumentCaptor.forClass(GMessageEnvelope.class);
+		verify(broker, atLeast(0)).accept(sent.capture());
+		clearInvocations(broker);
+		return sent.getAllValues();
+	}
+
+	private static void assertTarget(GMessageEnvelope<?> message, String module, String component) {
+		assertThat(message.getTargetModule()).isEqualTo(module);
+		assertThat(message.getTargetComponent()).isEqualTo(component);
+	}
+
 	@Test
 	void aSubscriptionPollsAtOnceThenAtEveryPeriodUntilItsEnd() throws Exception {
 		Date from = new Date(1000l);
-		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, from, "sub", received::add, 50l);
-		ArgumentCaptor<GMessageEnvelope> sent = ArgumentCaptor.forClass(GMessageEnvelope.class);
-		verify(broker, timeout(5000).atLeast(3)).accept(sent.capture());
-		GDataSourceChangesPollingRequestPayload poll = (GDataSourceChangesPollingRequestPayload) sent.getValue()
+		subscribe(from, PERIOD);
+		List<GMessageEnvelope> polls = sent();
+		assertThat(polls).hasSize(1);
+		assertTarget(polls.get(0), "handler-module", "launcher");
+		GDataSourceChangesPollingRequestPayload poll = (GDataSourceChangesPollingRequestPayload) polls.get(0)
 				.getPayload();
 		assertThat(poll.getMinimumModificationTimestamp()).isEqualTo(from);
 		assertThat(poll.getCorrelationId()).isEqualTo("sub");
 		assertThat(poll.getTriggeringEvents()).containsExactlyInAnyOrder(TriggeredEvent.values());
-		assertThat(sent.getValue().getTargetModule()).isEqualTo("handler-module");
+
+		service.pollDue();
+		assertThat(sent()).as("not due yet").isEmpty();
+		periodElapses();
+		service.pollDue();
+		service.pollDue();
+		assertThat(sent()).hasSize(1);
 
 		service.unsunscribeDataSourceDocumentsModificationsPolling("sub");
-		Thread.sleep(200);
-		clearInvocations(broker);
-		verify(broker, after(300).never()).accept(any());
+		sent();
+		service.pollDue();
 		change("sub", ChangedEventType.MODIFIED);
-		assertThat(received).isEmpty();
+		assertThat(sent()).isEmpty();
+	}
+
+	@Test
+	void aSubscriptionGoesOnWhenTheApplicationRestarts() throws Exception {
+		subscribe(new Date(1000l), PERIOD);
+		Object before = sent().get(0).getPayload();
+
+		service = start();
+		periodElapses();
+		service.pollDue();
+		List<GMessageEnvelope> polls = sent();
+		assertThat(polls).hasSize(1);
+		assertTarget(polls.get(0), "handler-module", "launcher");
+		assertThat(polls.get(0).getPayload()).isEqualTo(before);
+		change("sub", ChangedEventType.MODIFIED);
+		assertThat(sent()).hasSize(1);
+		assertThatThrownBy(() -> subscribe(null, PERIOD)).hasMessageContaining("Already registered");
+	}
+
+	@Test
+	void aPollTakenByAnotherInstanceIsNotSent() throws Exception {
+		subscribe(null, PERIOD);
+		sent();
+		GDocumentsChangesSubscription read = store.stored.remove("sub");
+		read.setNextPollAt(new Date(0l));
+		DocumentsChangesSubscriptionsStore raced = mock(DocumentsChangesSubscriptionsStore.class);
+		when(raced.due(any())).thenReturn(List.of(read));
+		when(raced.claimPoll(any(), any())).thenReturn(false);
+		new GChangesNotificationWorkflowServiceImpl(mock(IGRuntimeBinder.class), resolver, raced, config).pollDue();
+		assertThat(sent()).isEmpty();
 	}
 
 	@Test
 	void aPollThatFailsDoesNotStopTheFollowing() throws Exception {
-		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub", received::add, 50l);
-		org.mockito.Mockito.doThrow(new IllegalStateException("broker down")).when(broker).accept(any());
-		clearInvocations(broker);
-		verify(broker, timeout(5000).atLeast(2)).accept(any());
+		subscribe(null, PERIOD);
+		sent();
+		doThrow(new IllegalStateException("broker down")).doNothing().when(broker).accept(any());
+		periodElapses();
+		service.pollDue();
+		periodElapses();
+		service.pollDue();
+		assertThat(sent()).hasSize(2);
 	}
 
 	@Test
-	void noPeriodPollsOnce() throws Exception {
-		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub", received::add, 0l);
-		verify(broker, after(200).times(1)).accept(any());
+	void thePeriodIsInMinutesAndNotLowerThanTheMinimum() throws Exception {
+		for (long tooShort : new long[] { 9l, 0l, -1l }) {
+			assertThatThrownBy(() -> subscribe(null, tooShort)).isInstanceOf(IllegalArgumentException.class)
+					.hasMessageContaining("minPollingPeriod");
+		}
+		assertThat(store.stored).isEmpty();
+		assertThat(sent()).isEmpty();
+
+		subscribe(null, 10l);
+		jobStarted("job-1");
+		assertNextPollInMinutes(10);
+
+		service.unsunscribeDataSourceDocumentsModificationsPolling("sub");
+		config.setMinPollingPeriod(30l);
+		assertThatThrownBy(() -> subscribe(null, 29l)).isInstanceOf(IllegalArgumentException.class);
+		config.setMinPollingPeriod(0l);
+		assertThatThrownBy(() -> subscribe(null, 0l)).isInstanceOf(IllegalArgumentException.class);
 	}
 
 	@Test
-	void onlyTheChangesSubscribedToAreNotified() throws Exception {
+	void aPollWithNoJobStartedIsTriedAgainBeforeItsPeriod() throws Exception {
+		// its data source is busy: the launcher skips it and answers nothing
+		subscribe(null, 30l);
+		assertNextPollInMinutes(1);
+		periodElapses();
+		service.pollDue();
+		assertThat(sent()).hasSize(2);
+		assertNextPollInMinutes(1);
+		jobStarted("job-1");
+		assertNextPollInMinutes(30);
+		assertThat(store.stored.get("sub").getLastJobId()).isEqualTo("job-1");
+	}
+
+	@Test
+	void theJobOfASubscriptionRemovedMeanwhileIsIgnored() {
+		jobStarted("job-1");
+		assertThat(store.stored).isEmpty();
+	}
+
+	@Test
+	void theChangesSubscribedToAreSentToTheirComponent() throws Exception {
 		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub",
-				List.of(TriggeredEvent.NEW_CONTENT), received::add, 0l);
+				List.of(TriggeredEvent.NEW_CONTENT), "my-module", "my-component", PERIOD);
+		sent();
 		change("sub", ChangedEventType.MODIFIED);
 		change("other", ChangedEventType.NEW_ELEMENT);
-		assertThat(received).isEmpty();
+		assertThat(sent()).isEmpty();
+
 		change("sub", ChangedEventType.NEW_ELEMENT);
-		assertThat(received).hasSize(1);
+		List<GMessageEnvelope> events = sent();
+		assertThat(events).hasSize(1);
+		assertTarget(events.get(0), "my-module", "my-component");
+		// the broker refuses a type its emitter does not declare
+		assertThat(service.getEmittedPayloadTypes()).contains(events.get(0).getPayloadType());
+		GChangedContentEventPayload event = (GChangedContentEventPayload) events.get(0).getPayload();
+		assertThat(event.getCorrelationId()).isEqualTo("sub");
+		assertThat(event.getDataSource()).isEqualTo(dataSource);
+		assertThat(event.getEventData().getEventType()).isEqualTo(ChangedEventType.NEW_ELEMENT);
+	}
+
+	@Test
+	void aSubscriptionWithNoComponentIsRefused() {
+		assertThatThrownBy(() -> service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub",
+				"my-module", " ", PERIOD)).isInstanceOf(IllegalArgumentException.class);
+		assertThat(store.stored).isEmpty();
 	}
 
 	@Test
 	void aFirstPollThatFailsLeavesNoSubscription() throws Exception {
-		org.mockito.Mockito.doThrow(new IllegalStateException("broker down")).doNothing().when(broker).accept(any());
-		assertThatThrownBy(() -> service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub",
-				received::add, 0l)).isInstanceOf(IllegalStateException.class);
-		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub", received::add, 0l);
-		assertThatThrownBy(() -> service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub",
-				received::add, 0l)).isInstanceOf(RuntimeException.class).hasMessageContaining("Already registered");
-		verify(broker, times(2)).accept(any());
+		doThrow(new IllegalStateException("broker down")).doNothing().when(broker).accept(any());
+		assertThatThrownBy(() -> subscribe(null, PERIOD)).isInstanceOf(IllegalStateException.class)
+				.hasMessageContaining("broker down");
+		subscribe(null, PERIOD);
+		assertThatThrownBy(() -> subscribe(null, PERIOD)).hasMessageContaining("Already registered");
+		assertThat(sent()).hasSize(2);
 	}
 
-	@SuppressWarnings({ "rawtypes", "unchecked" })
-	private GChangesSubscriptionRemovedPayload removalSent() {
-		ArgumentCaptor<GMessageEnvelope> sent = ArgumentCaptor.forClass(GMessageEnvelope.class);
-		verify(broker).accept(sent.capture());
-		assertThat(sent.getValue().getTargetModule()).isEqualTo(GStandardModulesConstraints.TOKENIZER_MODULE);
-		assertThat(sent.getValue().getTargetComponent())
-				.isEqualTo(GStandardModulesConstraints.DOCUMENTS_CHANGES_CHECK_COMPONENT);
-		return (GChangesSubscriptionRemovedPayload) sent.getValue().getPayload();
+	private void assertRemovalSent(String lastJobId) {
+		List<GMessageEnvelope> removals = sent();
+		assertThat(removals).hasSize(1);
+		assertTarget(removals.get(0), GStandardModulesConstraints.TOKENIZER_MODULE,
+				GStandardModulesConstraints.DOCUMENTS_CHANGES_CHECK_COMPONENT);
+		assertThat(removals.get(0).getPayload()).isEqualTo(new GChangesSubscriptionRemovedPayload("sub", lastJobId));
 	}
 
 	@Test
 	void aRemovedSubscriptionHasItsSnapshotsDeleted() throws Exception {
-		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub", received::add, 0l);
-		PublishProjectEndpointAckMessagePayload ack = new PublishProjectEndpointAckMessagePayload();
-		ack.setCorrelationId("sub");
-		ack.setJobId("job-7");
-		GMessageEnvelope<PublishProjectEndpointAckMessagePayload> envelope = new GMessageEnvelope<>();
-		envelope.setPayload(ack);
-		service.accept(envelope);
-		clearInvocations(broker);
-
+		subscribe(null, PERIOD);
+		jobStarted("job-7");
+		sent();
 		service.unsunscribeDataSourceDocumentsModificationsPolling("sub");
-		assertThat(removalSent()).isEqualTo(new GChangesSubscriptionRemovedPayload("sub", "job-7"));
+		assertRemovalSent("job-7");
 	}
 
 	@Test
 	void aDataSourceThatDoesNotExistEndsItsSubscription() throws Exception {
-		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub", received::add, 0l);
-		clearInvocations(broker);
-		GMessageEnvelope<GDataSourceToPollNotFoundPayload> envelope = new GMessageEnvelope<>();
-		envelope.setPayload(new GDataSourceToPollNotFoundPayload(dataSource, "sub"));
-		service.accept(envelope);
-		assertThat(removalSent().getCorrelationId()).isEqualTo("sub");
-		// the id is free again
-		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub", received::add, 0l);
+		subscribe(null, PERIOD);
+		sent();
+		tell(new GDataSourceToPollNotFoundPayload(dataSource, "sub"));
+		assertRemovalSent(null);
+		assertThat(store.stored).isEmpty();
 	}
 }

@@ -1,21 +1,26 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+
 package ai.gebo.content_changes_notification.services.impl;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.SystemComponentType;
+import ai.gebo.application.messaging.model.GBaseMessagePayload;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 import ai.gebo.application.messaging.workflow.GStandardWorkflow;
@@ -24,9 +29,10 @@ import ai.gebo.architecture.handler_resolver.service.IGDataSourceToMessagingComp
 import ai.gebo.architecture.handler_resolver.service.IGDataSourceToMessagingComponentResolverService.MessagingComponent;
 import ai.gebo.architecture.handler_resolver.service.UnknownHandlerComponentException;
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
+import ai.gebo.content_changes_notification.config.ContentChangesCheckConfig;
+import ai.gebo.content_changes_notification.model.GDocumentsChangesSubscription;
 import ai.gebo.content_changes_notification.services.IGChangesNotificationWorkflowService;
 import ai.gebo.core.messages.GChangedContentEventPayload;
-import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
 import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
 import ai.gebo.core.messages.GChangesSubscriptionRemovedPayload;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload;
@@ -35,56 +41,31 @@ import ai.gebo.core.messages.GDataSourceToPollNotFoundPayload;
 import ai.gebo.core.messages.PublishProjectEndpointAckMessagePayload;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.model.base.GObjectRef;
-import jakarta.annotation.PreDestroy;
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Keeps nothing of the subscriptions but what is stored: each instance polls the
+ * ones it finds due and sends on the changes of any.
+ */
 @Service
 @RequiredArgsConstructor
 public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotificationWorkflowService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GChangesNotificationWorkflowServiceImpl.class);
-	/** The subscriptions by id. */
-	private final Map<String, Subscription> subscriptions = new ConcurrentHashMap<>();
-	/** Sends the polls: it only starts the jobs, which run on their own threads. */
-	private final ScheduledExecutorService polls = Executors.newSingleThreadScheduledExecutor(task -> {
-		final Thread thread = new Thread(task, "content-changes-polls");
-		thread.setDaemon(true);
-		return thread;
-	});
+	/**
+	 * When a poll is due again if no job is acknowledged for it: its data source was
+	 * running another one, as the check of another subscription, or the poll failed.
+	 */
+	private static final long RETRY_MINUTES = 1l;
 	private final IGRuntimeBinder runtimeBinder;
 	private final IGDataSourceToMessagingComponentResolverService resolver;
-
-	private static final class Subscription {
-		final Consumer<GChangedContentElement> consumer;
-		final List<TriggeredEvent> triggeringEvents;
-		/** The polls following the first, null when there is none. */
-		volatile ScheduledFuture<?> polling = null;
-		/** The last check job started for it, null when none was acknowledged. */
-		volatile String lastJobId = null;
-
-		Subscription(Consumer<GChangedContentElement> consumer, List<TriggeredEvent> triggeringEvents) {
-			this.consumer = consumer;
-			this.triggeringEvents = triggeringEvents;
-		}
-
-		boolean isTriggeredBy(ChangedEventType type) {
-			return switch (type) {
-			case NEW_ELEMENT -> triggeringEvents.contains(TriggeredEvent.NEW_CONTENT);
-			case MODIFIED -> triggeringEvents.contains(TriggeredEvent.MODIFIED_CONTENT);
-			case DELETED -> false;
-			};
-		}
-	}
-
-	@PreDestroy
-	void stopPolls() {
-		polls.shutdownNow();
-	}
+	private final DocumentsChangesSubscriptionsStore subscriptions;
+	private final ContentChangesCheckConfig config;
 
 	@Override
 	public List<String> getEmittedPayloadTypes() {
 
 		return List.of(GDataSourceChangesPollingRequestPayload.class.getName(),
-				GChangesSubscriptionRemovedPayload.class.getName());
+				GChangesSubscriptionRemovedPayload.class.getName(), GChangedContentEventPayload.class.getName());
 	}
 
 	@Override
@@ -127,11 +108,12 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 				LOGGER.debug("Changes check job " + ack.getJobId() + " started on " + ack.getProjectEndpoint()
 						+ " for correlationId=" + ack.getCorrelationId());
 			}
-			final Subscription subscription = ack.getCorrelationId() != null
-					? subscriptions.get(ack.getCorrelationId())
-					: null;
-			if (subscription != null) {
-				subscription.lastJobId = ack.getJobId();
+			if (ack.getCorrelationId() != null) {
+				final GDocumentsChangesSubscription subscription = subscriptions.find(ack.getCorrelationId());
+				if (subscription != null) {
+					subscriptions.polled(ack.getCorrelationId(), ack.getJobId(),
+							inMinutes(subscription.getPollingPeriod()));
+				}
 			}
 		} else if (t.getPayload() instanceof GDataSourceToPollNotFoundPayload notFound) {
 			LOGGER.warn("The data source " + notFound.getDataSource() + " does not exist: its subscription correlationId="
@@ -142,114 +124,141 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 		}
 	}
 
+	/** Sends a change on to the component its subscription names. */
 	private void notifyChange(GChangedContentEventPayload event) {
 		final GChangedContentElement change = event.getEventData();
-		final Subscription subscription = event.getCorrelationId() != null
-				? subscriptions.get(event.getCorrelationId())
+		final GDocumentsChangesSubscription subscription = event.getCorrelationId() != null
+				? subscriptions.find(event.getCorrelationId())
 				: null;
 		final boolean notified = subscription != null && change != null && change.getEventType() != null
 				&& subscription.isTriggeredBy(change.getEventType());
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Change " + (change != null ? change.getEventType() : null) + " on " + event.getDataSource()
 					+ " for correlationId=" + event.getCorrelationId() + " => "
-					+ (subscription == null ? "no subscription" : (notified ? "notified" : "not subscribed")));
+					+ (subscription == null ? "no subscription"
+							: (notified ? "sent to " + subscription.getTargetModuleId() + "."
+									+ subscription.getTargetComponentId() : "not subscribed")));
 		}
 		if (LOGGER.isTraceEnabled()) {
 			LOGGER.trace("Change for correlationId=" + event.getCorrelationId() + ": " + change);
 		}
-		if (!notified) {
-			return;
-		}
-		try {
-			subscription.consumer.accept(change);
-		} catch (RuntimeException e) {
-			LOGGER.error("The consumer of the subscription " + event.getCorrelationId() + " failed on a change of "
-					+ event.getDataSource(), e);
+		if (notified) {
+			send(event, subscription.getTargetModuleId(), subscription.getTargetComponentId());
 		}
 	}
 
 	@Override
 	public void subscribeDataSourceDocumentsModificationsPolling(GObjectRef<GProjectEndpoint> dataSource,
-			Date minumalDate, String correlationId, Consumer<GChangedContentElement> consumer, long pollingPeriod)
-			throws UnknownHandlerComponentException {
-		subscribeDataSourceDocumentsModificationsPolling(dataSource, minumalDate, correlationId,
-				List.of(TriggeredEvent.values()), consumer, pollingPeriod);
+			Date minumalDate, String subscriptionId, String messagingModuleId, String messagingComponentId,
+			long pollingPeriod) throws UnknownHandlerComponentException {
+		subscribeDataSourceDocumentsModificationsPolling(dataSource, minumalDate, subscriptionId,
+				List.of(TriggeredEvent.values()), messagingModuleId, messagingComponentId, pollingPeriod);
 	}
 
 	@Override
 	public void subscribeDataSourceDocumentsModificationsPolling(GObjectRef<GProjectEndpoint> dataSource,
-			Date minumalDate, String correlationId, List<TriggeredEvent> triggeringEvents,
-			Consumer<GChangedContentElement> consumer, long pollingPeriod) throws UnknownHandlerComponentException {
+			Date minumalDate, String subscriptionId, List<TriggeredEvent> triggeringEvents, String messagingModuleId,
+			String messagingComponentId, long pollingPeriod) throws UnknownHandlerComponentException {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Begin subscribe(" + dataSource + ", from=" + minumalDate + ", correlationId=" + correlationId
-					+ ", triggeringEvents=" + triggeringEvents + ", pollingPeriod=" + pollingPeriod + ")");
+			LOGGER.debug("Begin subscribe(" + dataSource + ", from=" + minumalDate + ", correlationId="
+					+ subscriptionId + ", triggeringEvents=" + triggeringEvents + ", to=" + messagingModuleId + "."
+					+ messagingComponentId + ", pollingPeriod=" + pollingPeriod + ")");
 		}
-		final MessagingComponent targetComponent = resolver.retrieveOwnerComponent(dataSource);
-		final Subscription subscription = new Subscription(consumer, List.copyOf(triggeringEvents));
-		if (subscriptions.putIfAbsent(correlationId, subscription) != null)
-			throw new RuntimeException("Already registered events for: " + correlationId);
+		if (isBlank(subscriptionId) || isBlank(messagingModuleId) || isBlank(messagingComponentId))
+			throw new IllegalArgumentException("A subscription needs its id and the component its changes are sent to");
+		if (pollingPeriod <= 0 || pollingPeriod < config.getMinPollingPeriod())
+			throw new IllegalArgumentException("The polling period of the subscription " + subscriptionId + " is "
+					+ pollingPeriod + " minutes, lower than the minimum of " + config.getMinPollingPeriod()
+					+ " (ai.gebo.content-changes-check.minPollingPeriod)");
+		final MessagingComponent handler = resolver.retrieveOwnerComponent(dataSource);
+		final GDocumentsChangesSubscription subscription = new GDocumentsChangesSubscription();
+		subscription.setCorrelationId(subscriptionId);
+		subscription.setDataSource(dataSource);
+		subscription.setMinimumModificationTimestamp(minumalDate);
+		subscription.setTriggeringEvents(List.copyOf(triggeringEvents));
+		subscription.setTargetModuleId(messagingModuleId);
+		subscription.setTargetComponentId(messagingComponentId);
+		subscription.setHandlerModuleId(handler.getMessagingModuleId());
+		subscription.setHandlerComponentId(handler.getMessagingComponentId());
+		subscription.setPollingPeriod(pollingPeriod);
+		// the job acknowledged sets the one at the period
+		subscription.setNextPollAt(inMinutes(RETRY_MINUTES));
+		// stored before its first poll, whose job may notify at once
+		if (!subscriptions.add(subscription))
+			throw new IllegalStateException("Already registered events for: " + subscriptionId);
 		try {
-			poll(dataSource, minumalDate, correlationId, subscription, targetComponent);
+			poll(subscription);
 		} catch (RuntimeException notPolled) {
-			subscriptions.remove(correlationId, subscription);
+			subscriptions.remove(subscriptionId);
 			throw notPolled;
 		}
-		if (pollingPeriod > 0) {
-			subscription.polling = polls.scheduleWithFixedDelay(() -> {
-				try {
-					poll(dataSource, minumalDate, correlationId, subscription, targetComponent);
-				} catch (RuntimeException e) {
-					// an exception leaving this task would end the following polls
-					LOGGER.error("Error polling " + dataSource + " (correlationId=" + correlationId + ")", e);
+	}
+
+	/** Sends the polls that are due, those of before a restart too. */
+	@Scheduled(fixedDelayString = "${ai.gebo.content-changes-check.sweepPeriodMillis:5000}", initialDelayString = "${ai.gebo.content-changes-check.sweepInitialDelayMillis:30000}")
+	public void pollDue() {
+		for (GDocumentsChangesSubscription due : subscriptions.due(new Date())) {
+			try {
+				if (subscriptions.claimPoll(due, inMinutes(RETRY_MINUTES))) {
+					poll(due);
+				} else if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Poll of correlationId=" + due.getCorrelationId()
+							+ " not sent: taken by another instance, or unsubscribed");
 				}
-			}, pollingPeriod, pollingPeriod, TimeUnit.MILLISECONDS);
-			if (subscriptions.get(correlationId) != subscription) {
-				// unsubscribed meanwhile
-				subscription.polling.cancel(false);
+			} catch (RuntimeException e) {
+				LOGGER.error("Error polling " + due.getDataSource() + " (correlationId=" + due.getCorrelationId() + ")",
+						e);
 			}
 		}
 	}
 
-	private void poll(GObjectRef<GProjectEndpoint> dataSource, Date minumalDate, String correlationId,
-			Subscription subscription, MessagingComponent targetComponent) {
+	private static Date inMinutes(long minutes) {
+		return new Date(System.currentTimeMillis() + TimeUnit.MINUTES.toMillis(minutes));
+	}
+
+	private void poll(GDocumentsChangesSubscription subscription) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Polling the changes of " + dataSource + " (correlationId=" + correlationId + ")");
+			LOGGER.debug("Polling the changes of " + subscription.getDataSource() + " (correlationId="
+					+ subscription.getCorrelationId() + ")");
 		}
 		GDataSourceChangesPollingRequestPayload payload = new GDataSourceChangesPollingRequestPayload();
-		payload.setDataSource(dataSource);
-		payload.setCorrelationId(correlationId);
-		payload.setMinimumModificationTimestamp(minumalDate);
-		payload.setTriggeringEvents(subscription.triggeringEvents);
+		payload.setDataSource(subscription.getDataSource());
+		payload.setCorrelationId(subscription.getCorrelationId());
+		payload.setMinimumModificationTimestamp(subscription.getMinimumModificationTimestamp());
+		payload.setTriggeringEvents(subscription.getTriggeringEvents());
 		GMessageEnvelope<GDataSourceChangesPollingRequestPayload> message = GMessageEnvelope.newMessageFrom(this,
 				payload);
-		message.setTargetType(SystemComponentType.APPLICATION_COMPONENT);
 		// the job launcher starts the job of the workflow named here
 		message.setWorkflowType(GWorkflowType.STANDARD);
 		message.setWorkflowId(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name());
-		message.setTargetModule(targetComponent.getMessagingModuleId());
-		message.setTargetComponent(targetComponent.getMessagingComponentId());
-		IGMessageBroker broker = runtimeBinder.getImplementationOf(IGMessageBroker.class);
-		broker.accept(message);
+		send(message, subscription.getHandlerModuleId(), subscription.getHandlerComponentId());
 	}
 
 	@Override
 	public void unsunscribeDataSourceDocumentsModificationsPolling(String subscriptionId) {
-		final Subscription subscription = subscriptions.remove(subscriptionId);
-		if (subscription != null && subscription.polling != null) {
-			subscription.polling.cancel(false);
-		}
+		final GDocumentsChangesSubscription subscription = subscriptions.remove(subscriptionId);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Unsubscribed correlationId=" + subscriptionId + ": "
 					+ (subscription != null ? "polls stopped" : "no such subscription"));
 		}
-		// also with no subscription here: one of a previous run left its snapshots
-		final GMessageEnvelope<GChangesSubscriptionRemovedPayload> message = GMessageEnvelope.newMessageFrom(this,
-				new GChangesSubscriptionRemovedPayload(subscriptionId,
-						subscription != null ? subscription.lastJobId : null));
+		send(new GChangesSubscriptionRemovedPayload(subscriptionId,
+				subscription != null ? subscription.getLastJobId() : null),
+				GStandardModulesConstraints.TOKENIZER_MODULE,
+				GStandardModulesConstraints.DOCUMENTS_CHANGES_CHECK_COMPONENT);
+	}
+
+	private void send(GBaseMessagePayload payload, String module, String component) {
+		send(GMessageEnvelope.newMessageFrom(this, payload), module, component);
+	}
+
+	private void send(GMessageEnvelope<?> message, String module, String component) {
 		message.setTargetType(SystemComponentType.APPLICATION_COMPONENT);
-		message.setTargetModule(GStandardModulesConstraints.TOKENIZER_MODULE);
-		message.setTargetComponent(GStandardModulesConstraints.DOCUMENTS_CHANGES_CHECK_COMPONENT);
+		message.setTargetModule(module);
+		message.setTargetComponent(component);
 		runtimeBinder.getImplementationOf(IGMessageBroker.class).accept(message);
 	}
 
+	private static boolean isBlank(String value) {
+		return value == null || value.isBlank();
+	}
 }
