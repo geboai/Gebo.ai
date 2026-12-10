@@ -753,6 +753,7 @@ large-scale ingestion tuning.
 | `ai.gebo.vectorizator.config.documentChunkerReceiverConfig.useSenderThread` | boolean | `true` | If `true`, messages are processed inline on the sending thread instead of the pool. |
 | `ai.gebo.vectorizator.config.documentChunkerReceiverConfig.flushThreshold` | int | `10` | Message count that triggers a batch flush. |
 | `ai.gebo.vectorizator.config.documentChunkerReceiverConfig.timeout` | long (ms) | `5000` | Max wait before a forced flush regardless of threshold. |
+| `ai.gebo.vectorizator.config.documentsChangesCheckReceiverConfig.*` | object | as `documentChunkerReceiverConfig` | The receiver checking the documents of a data source for changes: same four keys (`poolCardinality`, `useSenderThread`, `flushThreshold`, `timeout`) and defaults. |
 | `ai.gebo.graphrag.processor.discardedExtensions` | List\<String> | `[.xls, .xlsx, .ods]` | File extensions skipped by GraphRAG extraction. |
 | `ai.gebo.graphrag.processor.maximumMessagesCumulatedBytesThreshold` | long (bytes) | `2097152` | Same semantics as the vectorizator equivalent, for graph extraction. |
 | `ai.gebo.graphrag.processor.graphRagProcessorReceiverConfig.poolCardinality` | int | `2` | Worker pool size for graph extraction. |

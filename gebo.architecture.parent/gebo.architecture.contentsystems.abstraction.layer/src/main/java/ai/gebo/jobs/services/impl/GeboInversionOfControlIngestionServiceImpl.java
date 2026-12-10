@@ -114,7 +114,7 @@ public class GeboInversionOfControlIngestionServiceImpl implements IGeboInversio
 			// data source as a publication is: refused while one runs on it, registered
 			// until its consumers end
 			jobStatus = ingestionManager.internalStartSession(endpoint, GWorkflowType.STANDARD.name(),
-					GStandardWorkflow.INGESTION.name(), null);
+					GStandardWorkflow.INGESTION.name(), null, null);
 		} catch (GeboPersistenceException e) {
 			throw new GeboJobServiceException("Exception in  handler.dispatchContentsConsumers(...)", e);
 		}

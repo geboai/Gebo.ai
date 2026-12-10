@@ -52,8 +52,9 @@ class StandardWorkflowStepsTest {
 				new WorkflowMessageContext(new WorkflowContext("kb", "project", null), null));
 
 		assertThat(next).hasSize(1);
-		assertThat(next.get(0).getModuleId()).isEqualTo(GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_MODULE);
-		assertThat(next.get(0).getComponentId()).isEqualTo(GStandardModulesConstraints.CONTENT_CHANGES_CHECK_COMPONENT);
+		assertThat(next.get(0).getModuleId()).isEqualTo(GStandardModulesConstraints.TOKENIZER_MODULE);
+		assertThat(next.get(0).getComponentId())
+				.isEqualTo(GStandardModulesConstraints.DOCUMENTS_CHANGES_CHECK_COMPONENT);
 		assertThat(next.get(0).getWorkflowId()).isEqualTo(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name());
 		// the step the routed message carries is a step of the workflow
 		assertThat(GStandardWorkflowStep.valueOf(next.get(0).getWorkflowStepId().toUpperCase(Locale.ROOT)))

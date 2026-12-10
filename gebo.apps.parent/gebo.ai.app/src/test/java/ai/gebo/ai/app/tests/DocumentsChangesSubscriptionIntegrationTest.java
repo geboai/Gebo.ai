@@ -1,0 +1,148 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+
+package ai.gebo.ai.app.tests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.util.Date;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BooleanSupplier;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import ai.gebo.content_changes_notification.services.IGChangesNotificationWorkflowService;
+import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
+import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
+import ai.gebo.filesystem.content.handler.GFilesystemContentManagementSystem;
+import ai.gebo.filesystem.content.handler.GFilesystemProjectEndpoint;
+import ai.gebo.filesystem.content.handler.IGFilesystemContentManagementSystemHandler;
+import ai.gebo.knlowledgebase.model.contents.GDocumentWorkflowReferenceSnapshot;
+import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
+import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
+import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
+import ai.gebo.model.base.GObjectRef;
+import ai.gebo.model.virtualfs.VFilesystemReference;
+
+/**
+ * Certifies a subscription to the changes of a data source from its polls to its
+ * consumer: the jobs they start, the snapshots they leave, the events they notify.
+ */
+public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTestLLmsIntegrationTests {
+	@Autowired
+	IGFilesystemContentManagementSystemHandler filesystemHandler;
+	@Autowired
+	IGChangesNotificationWorkflowService changes;
+	@Autowired
+	DocumentWorkflowReferenceSnapshotRepository snapshots;
+
+	private final List<GChangedContentElement> received = new CopyOnWriteArrayList<>();
+
+	@Test
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	public void theChangesOfAFolderReachTheirSubscription() throws Exception {
+		GFilesystemProjectEndpoint endpoint = createAndPersist("changes of a folder", GFilesystemProjectEndpoint.class);
+		final GFilesystemContentManagementSystem system = filesystemHandler.getSystem(endpoint);
+		final Path folder = Files
+				.createDirectories(Path.of(localFolderDiscoveryService.getLocalPersistentFolder(system, endpoint)));
+		final long from = System.currentTimeMillis() - 60_000l;
+		final Path old = write(folder.resolve("old.txt"), "an old file", from - 3_600_000l);
+		final Path recent = write(folder.resolve("recent.txt"), "a recent file", from + 10_000l);
+		endpoint.setPath(List.of(VFilesystemReference.from(folder)));
+		endpoint = persistentObjectManager.update(endpoint);
+		final GObjectRef<GProjectEndpoint> dataSource = (GObjectRef) GObjectRef.of(endpoint);
+		final String subscription = "changes-" + UUID.randomUUID();
+
+		changes.subscribeDataSourceDocumentsModificationsPolling(dataSource, new Date(from), subscription,
+				received::add, 3000l);
+		try {
+			await("the recent file is new", () -> received.size() == 1);
+			assertChange(0, ChangedEventType.NEW_ELEMENT, "recent.txt");
+			await("both have a snapshot", () -> snapshotOf(subscription, "old.txt") != null
+					&& snapshotOf(subscription, "recent.txt") != null);
+			assertNull(snapshotOf(subscription, "old.txt").getHash(), "an old file is not read");
+			assertNotNull(snapshotOf(subscription, "recent.txt").getHash());
+
+			write(old, "an old file, changed", from + 20_000l);
+			await("the old file is modified", () -> received.size() == 2);
+			assertChange(1, ChangedEventType.MODIFIED, "old.txt");
+
+			// touched, the same content: its snapshot moves on, nothing is notified
+			final long touched = from + 30_000l;
+			Files.setLastModifiedTime(recent, FileTime.fromMillis(touched));
+			await("the snapshot of the file touched is updated",
+					() -> snapshotOf(subscription, "recent.txt").getModifiedDate().getTime() == touched);
+
+			write(recent, "a recent file with another text", from + 40_000l);
+			await("the recent file is modified", () -> received.size() == 3);
+			assertChange(2, ChangedEventType.MODIFIED, "recent.txt");
+		} finally {
+			changes.unsunscribeDataSourceDocumentsModificationsPolling(subscription);
+		}
+		assertTrue(documentReferenceRepository.findAll().stream()
+				.noneMatch(x -> "old.txt".equals(x.getName()) || "recent.txt".equals(x.getName())),
+				"a check saves no document");
+		await("the check jobs end", () -> {
+			final List<GJobStatus> jobs = jobsOf(subscription);
+			return !jobs.isEmpty() && jobs.stream().allMatch(x -> {
+				try {
+					return workflowStatsService.getJobSummary(x.getCode()).getWorkflowStatus().isFinished();
+				} catch (Exception e) {
+					return false;
+				}
+			});
+		});
+		for (GJobStatus job : jobsOf(subscription)) {
+			assertFalse(workflowStatsService.getJobSummary(job.getCode()).getWorkflowStatus().isHasErrors());
+		}
+		cleanPersistent(endpoint);
+	}
+
+	private void assertChange(int index, ChangedEventType type, String name) {
+		assertEquals(type, received.get(index).getEventType());
+		assertEquals(name, received.get(index).getContent().getName());
+	}
+
+	private List<GJobStatus> jobsOf(String subscription) {
+		try {
+			return persistentObjectManager.findAll(GJobStatus.class).stream()
+					.filter(x -> subscription.equals(x.getCorrelationId())).toList();
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private GDocumentWorkflowReferenceSnapshot snapshotOf(String subscription, String name) {
+		return snapshots.findAll().stream().filter(x -> subscription.equals(x.getId().getCorrelationId())
+				&& x.getId().getDocumentCode().endsWith(name)).findFirst().orElse(null);
+	}
+
+	private static Path write(Path file, String text, long modified) throws Exception {
+		Files.writeString(file, text);
+		return Files.setLastModifiedTime(file, FileTime.fromMillis(modified));
+	}
+
+	private static void await(String what, BooleanSupplier condition) throws InterruptedException {
+		final long deadline = System.currentTimeMillis() + 120_000l;
+		while (!condition.getAsBoolean()) {
+			assertTrue(System.currentTimeMillis() < deadline, "timed out waiting: " + what);
+			Thread.sleep(500);
+		}
+	}
+}

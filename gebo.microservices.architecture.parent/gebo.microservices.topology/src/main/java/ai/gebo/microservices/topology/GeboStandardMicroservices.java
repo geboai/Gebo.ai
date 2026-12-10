@@ -82,7 +82,8 @@ public final class GeboStandardMicroservices {
 			GeboMicroservice.named("heimdall_gebo_ai").build(),
 
 			GeboMicroservice.named("chunker_gebo_ai")
-					.module("tokenizer-module", "tokenizer-component", "dispose-chunking-session-for-jobs")
+					.module("tokenizer-module", "tokenizer-component", "dispose-chunking-session-for-jobs",
+							"documents-changes-check-component")
 					.build(),
 
 			// rag-threashold-autotune-module.rag-threashold-autotune-component is NOT

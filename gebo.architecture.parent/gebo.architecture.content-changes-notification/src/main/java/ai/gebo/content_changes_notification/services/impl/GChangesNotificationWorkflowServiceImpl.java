@@ -1,9 +1,13 @@
 package ai.gebo.content_changes_notification.services.impl;
 
 import java.util.Date;
-import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 import org.slf4j.Logger;
@@ -22,20 +26,55 @@ import ai.gebo.architecture.handler_resolver.service.UnknownHandlerComponentExce
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
 import ai.gebo.content_changes_notification.services.IGChangesNotificationWorkflowService;
 import ai.gebo.core.messages.GChangedContentEventPayload;
+import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
 import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload;
+import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload.TriggeredEvent;
 import ai.gebo.core.messages.PublishProjectEndpointAckMessagePayload;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.model.base.GObjectRef;
-import lombok.AllArgsConstructor;
+import jakarta.annotation.PreDestroy;
+import lombok.RequiredArgsConstructor;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotificationWorkflowService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GChangesNotificationWorkflowServiceImpl.class);
-	private static final Map<String, Consumer<GChangedContentElement>> consumers = new Hashtable<>();
+	/** The subscriptions by id. */
+	private final Map<String, Subscription> subscriptions = new ConcurrentHashMap<>();
+	/** Sends the polls: it only starts the jobs, which run on their own threads. */
+	private final ScheduledExecutorService polls = Executors.newSingleThreadScheduledExecutor(task -> {
+		final Thread thread = new Thread(task, "content-changes-polls");
+		thread.setDaemon(true);
+		return thread;
+	});
 	private final IGRuntimeBinder runtimeBinder;
 	private final IGDataSourceToMessagingComponentResolverService resolver;
+
+	private static final class Subscription {
+		final Consumer<GChangedContentElement> consumer;
+		final List<TriggeredEvent> triggeringEvents;
+		/** The polls following the first, null when there is none. */
+		volatile ScheduledFuture<?> polling = null;
+
+		Subscription(Consumer<GChangedContentElement> consumer, List<TriggeredEvent> triggeringEvents) {
+			this.consumer = consumer;
+			this.triggeringEvents = triggeringEvents;
+		}
+
+		boolean isTriggeredBy(ChangedEventType type) {
+			return switch (type) {
+			case NEW_ELEMENT -> triggeringEvents.contains(TriggeredEvent.NEW_CONTENT);
+			case MODIFIED -> triggeringEvents.contains(TriggeredEvent.MODIFIED_CONTENT);
+			case DELETED -> false;
+			};
+		}
+	}
+
+	@PreDestroy
+	void stopPolls() {
+		polls.shutdownNow();
+	}
 
 	@Override
 	public List<String> getEmittedPayloadTypes() {
@@ -76,9 +115,7 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 	@Override
 	public void accept(GMessageEnvelope t) {
 		if (t.getPayload() instanceof GChangedContentEventPayload contentEvent) {
-			if (contentEvent.getCorrelationId() != null && consumers.containsKey(contentEvent.getCorrelationId())) {
-				consumers.get(contentEvent.getCorrelationId()).accept(contentEvent.getEventData());
-			}
+			notifyChange(contentEvent);
 		} else if (t.getPayload() instanceof PublishProjectEndpointAckMessagePayload ack) {
 			// the job launcher started the changes check of a poll
 			if (LOGGER.isDebugEnabled()) {
@@ -88,18 +125,84 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 		}
 	}
 
+	private void notifyChange(GChangedContentEventPayload event) {
+		final GChangedContentElement change = event.getEventData();
+		final Subscription subscription = event.getCorrelationId() != null
+				? subscriptions.get(event.getCorrelationId())
+				: null;
+		final boolean notified = subscription != null && change != null && change.getEventType() != null
+				&& subscription.isTriggeredBy(change.getEventType());
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Change " + (change != null ? change.getEventType() : null) + " on " + event.getDataSource()
+					+ " for correlationId=" + event.getCorrelationId() + " => "
+					+ (subscription == null ? "no subscription" : (notified ? "notified" : "not subscribed")));
+		}
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("Change for correlationId=" + event.getCorrelationId() + ": " + change);
+		}
+		if (!notified) {
+			return;
+		}
+		try {
+			subscription.consumer.accept(change);
+		} catch (RuntimeException e) {
+			LOGGER.error("The consumer of the subscription " + event.getCorrelationId() + " failed on a change of "
+					+ event.getDataSource(), e);
+		}
+	}
+
 	@Override
 	public void subscribeDataSourceDocumentsModificationsPolling(GObjectRef<GProjectEndpoint> dataSource,
 			Date minumalDate, String correlationId, Consumer<GChangedContentElement> consumer, long pollingPeriod)
 			throws UnknownHandlerComponentException {
-		if (consumers.containsKey(correlationId))
+		subscribeDataSourceDocumentsModificationsPolling(dataSource, minumalDate, correlationId,
+				List.of(TriggeredEvent.values()), consumer, pollingPeriod);
+	}
+
+	@Override
+	public void subscribeDataSourceDocumentsModificationsPolling(GObjectRef<GProjectEndpoint> dataSource,
+			Date minumalDate, String correlationId, List<TriggeredEvent> triggeringEvents,
+			Consumer<GChangedContentElement> consumer, long pollingPeriod) throws UnknownHandlerComponentException {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Begin subscribe(" + dataSource + ", from=" + minumalDate + ", correlationId=" + correlationId
+					+ ", triggeringEvents=" + triggeringEvents + ", pollingPeriod=" + pollingPeriod + ")");
+		}
+		final MessagingComponent targetComponent = resolver.retrieveOwnerComponent(dataSource);
+		final Subscription subscription = new Subscription(consumer, List.copyOf(triggeringEvents));
+		if (subscriptions.putIfAbsent(correlationId, subscription) != null)
 			throw new RuntimeException("Already registered events for: " + correlationId);
-		MessagingComponent targetComponent = resolver.retrieveOwnerComponent(dataSource);
-		consumers.put(correlationId, consumer);
+		try {
+			poll(dataSource, minumalDate, correlationId, subscription, targetComponent);
+		} catch (RuntimeException notPolled) {
+			subscriptions.remove(correlationId, subscription);
+			throw notPolled;
+		}
+		if (pollingPeriod > 0) {
+			subscription.polling = polls.scheduleWithFixedDelay(() -> {
+				try {
+					poll(dataSource, minumalDate, correlationId, subscription, targetComponent);
+				} catch (RuntimeException e) {
+					// an exception leaving this task would end the following polls
+					LOGGER.error("Error polling " + dataSource + " (correlationId=" + correlationId + ")", e);
+				}
+			}, pollingPeriod, pollingPeriod, TimeUnit.MILLISECONDS);
+			if (subscriptions.get(correlationId) != subscription) {
+				// unsubscribed meanwhile
+				subscription.polling.cancel(false);
+			}
+		}
+	}
+
+	private void poll(GObjectRef<GProjectEndpoint> dataSource, Date minumalDate, String correlationId,
+			Subscription subscription, MessagingComponent targetComponent) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Polling the changes of " + dataSource + " (correlationId=" + correlationId + ")");
+		}
 		GDataSourceChangesPollingRequestPayload payload = new GDataSourceChangesPollingRequestPayload();
 		payload.setDataSource(dataSource);
 		payload.setCorrelationId(correlationId);
 		payload.setMinimumModificationTimestamp(minumalDate);
+		payload.setTriggeringEvents(subscription.triggeringEvents);
 		GMessageEnvelope<GDataSourceChangesPollingRequestPayload> message = GMessageEnvelope.newMessageFrom(this,
 				payload);
 		message.setTargetType(SystemComponentType.APPLICATION_COMPONENT);
@@ -110,12 +213,18 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 		message.setTargetComponent(targetComponent.getMessagingComponentId());
 		IGMessageBroker broker = runtimeBinder.getImplementationOf(IGMessageBroker.class);
 		broker.accept(message);
-
 	}
 
 	@Override
 	public void unsunscribeDataSourceDocumentsModificationsPolling(String subscriptionId) {
-		consumers.remove(subscriptionId);
+		final Subscription subscription = subscriptions.remove(subscriptionId);
+		if (subscription != null && subscription.polling != null) {
+			subscription.polling.cancel(false);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Unsubscribed correlationId=" + subscriptionId + ": "
+					+ (subscription != null ? "polls stopped" : "no such subscription"));
+		}
 	}
 
 }

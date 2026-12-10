@@ -58,12 +58,6 @@ public class GStandardModulesConstraints {
 	public static final String CONTENT_CHANGES_NOTIFICATION_MODULE = "content-changes-notification-module";
 	public static final String CONTENT_CHANGES_NOTIFICATION_COMPONENT = "content-changes-notification-component";
 	/**
-	 * The receiver of the documents a CHECK_DOCUMENTS_CHANGES job discovers: it
-	 * compares each with its snapshot and tells the changes to
-	 * {@link #CONTENT_CHANGES_NOTIFICATION_COMPONENT}.
-	 */
-	public static final String CONTENT_CHANGES_CHECK_COMPONENT = "content-changes-check-component";
-	/**
 	 * A workflow step addressed in the module of the component that routes to it:
 	 * the workflow router puts the sender's module in its place. It is never a
 	 * module of the topology, no message is ever sent to it.
@@ -88,6 +82,12 @@ public class GStandardModulesConstraints {
 	public static final String SCHEDULER_COMPONENT = "scheduler-component";
 	public static final String TOKENIZER_MODULE = "tokenizer-module";
 	public static final String TOKENIZER_COMPONENT = "tokenizer-component";
+	/**
+	 * The receiver, in {@link #TOKENIZER_MODULE} where the documents cache is, of the
+	 * documents a CHECK_DOCUMENTS_CHANGES job discovers: it compares each with its
+	 * snapshot and tells the changes to {@link #CONTENT_CHANGES_NOTIFICATION_COMPONENT}.
+	 */
+	public static final String DOCUMENTS_CHANGES_CHECK_COMPONENT = "documents-changes-check-component";
 
 	public static final String WORKFLOW_STATUS_MODULE = "workflow-status-module";
 

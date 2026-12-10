@@ -94,7 +94,8 @@ class GeboIngestionManager {
 	 * @throws GeboPersistenceException
 	 */
 	<EndpointType extends GProjectEndpoint> GJobStatus internalCreateContentsExtractionAndVectorizationStatus(
-			EndpointType item, String workflowType, String workflowId, String correlationId) throws GeboPersistenceException {
+			EndpointType item, String workflowType, String workflowId, String correlationId,
+			Date minimumModificationTimestamp) throws GeboPersistenceException {
 		GJobStatus status = new GJobStatus();
 		status.setCode(UUID.randomUUID().toString());
 		status.setDescription("Job to complete reading and LLM embedding contents of " + item.getDescription() + " ["
@@ -111,6 +112,7 @@ class GeboIngestionManager {
 		status.setProcessing(true);
 		status.setJobType(JobType.CONTENTS_READING_VECTORIZING);
 		status.setCorrelationId(correlationId);
+		status.setMinimumModificationTimestamp(minimumModificationTimestamp);
 		jobStatusRepository.save(status);
 		GUserMessage message = GUserMessage.infoMessage("Start processing data source:" + item.getDescription(),
 				"Contained new or updated documents will be inserted in the vector store to be used in retrieve augmented generation functionalities of Gebo.ai");
@@ -131,13 +133,14 @@ class GeboIngestionManager {
 	 * @throws GeboJobServiceException when a session runs on the data source
 	 */
 	<EndpointType extends GProjectEndpoint> GJobStatus internalStartSession(EndpointType item, String workflowType,
-			String workflowId, String correlationId) throws GeboJobServiceException, GeboPersistenceException {
+			String workflowId, String correlationId, Date minimumModificationTimestamp)
+			throws GeboJobServiceException, GeboPersistenceException {
 		final GObjectRef<EndpointType> endpoint = GObjectRef.of(item);
 		synchronized (statusMap) {
 			if (isJobRunning(endpoint))
 				throw new GeboJobServiceException("Already running sync on " + item.getCode());
 			final GJobStatus status = internalCreateContentsExtractionAndVectorizationStatus(item, workflowType,
-					workflowId, correlationId);
+					workflowId, correlationId, minimumModificationTimestamp);
 			statusMap.put(key(endpoint), status);
 			return status;
 		}
@@ -239,7 +242,7 @@ class GeboIngestionManager {
 			throws GeboPersistenceException, ClassNotFoundException {
 		Class<EndpointType> type = (Class<EndpointType>) Class.forName(endpoint.getClassName());
 		EndpointType ep = persistentObjectManager.findByReference(endpoint, type);
-		return internalCreateContentsExtractionAndVectorizationStatus(ep, workflowType, workflowId, correlationId);
+		return internalCreateContentsExtractionAndVectorizationStatus(ep, workflowType, workflowId, correlationId, null);
 	}
 
 }

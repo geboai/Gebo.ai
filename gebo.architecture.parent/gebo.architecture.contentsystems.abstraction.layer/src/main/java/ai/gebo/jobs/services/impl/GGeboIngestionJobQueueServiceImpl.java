@@ -9,6 +9,7 @@
 
 package ai.gebo.jobs.services.impl;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -68,10 +69,18 @@ public class GGeboIngestionJobQueueServiceImpl implements IGGeboIngestionJobQueu
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus createNewAsyncJob(
 			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId,
 			String correlationId) throws GeboJobServiceException {
+		return createNewAsyncJob(item, sessionParam, workflowType, workflowId, correlationId, null);
+	}
+
+	@Override
+	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus createNewAsyncJob(
+			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId,
+			String correlationId, Date minimumModificationTimestamp) throws GeboJobServiceException {
 		GJobStatus status;
 		try {
 			// refused while a session runs on the data source, registered at once
-			status = ingestionManager.internalStartSession(item, workflowType, workflowId, correlationId);
+			status = ingestionManager.internalStartSession(item, workflowType, workflowId, correlationId,
+					minimumModificationTimestamp);
 		} catch (GeboPersistenceException e) {
 			throw new GeboJobServiceException("Exception on persistence access", e);
 		}
@@ -116,7 +125,7 @@ public class GGeboIngestionJobQueueServiceImpl implements IGGeboIngestionJobQueu
 		final GJobStatus status;
 		try {
 			// refused while a session runs on the data source, registered at once
-			status = ingestionManager.internalStartSession(item, workflowType, workflowId, correlationId);
+			status = ingestionManager.internalStartSession(item, workflowType, workflowId, correlationId, null);
 		} catch (GeboPersistenceException e) {
 			throw new GeboJobServiceException("Exception on persistence access", e);
 		}

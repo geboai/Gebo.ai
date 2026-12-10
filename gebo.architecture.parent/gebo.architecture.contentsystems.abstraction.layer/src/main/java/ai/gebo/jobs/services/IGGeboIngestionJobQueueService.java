@@ -9,6 +9,8 @@
 
 package ai.gebo.jobs.services;
 
+import java.util.Date;
+
 import ai.gebo.architecture.multithreading.IGRunnable;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
@@ -37,6 +39,17 @@ public interface IGGeboIngestionJobQueueService {
 	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus createNewAsyncJob(
 			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId, String correlationId)
 			throws GeboJobServiceException;
+
+	/**
+	 * Creates a new asynchronous job as
+	 * {@link #createNewAsyncJob(GProjectEndpoint, AbstractContentConsumingSessionParam, String, String, String)},
+	 * carrying the date from which its workflow notifies the changes it finds.
+	 *
+	 * @param minimumModificationTimestamp the date, null when every change is notified
+	 */
+	public <EndpointType extends GProjectEndpoint, SessionParameterType extends AbstractContentConsumingSessionParam> GJobStatus createNewAsyncJob(
+			EndpointType item, SessionParameterType sessionParam, String workflowType, String workflowId,
+			String correlationId, Date minimumModificationTimestamp) throws GeboJobServiceException;
 
 	/**
 	 * Aborts an asynchronous job that is currently running.

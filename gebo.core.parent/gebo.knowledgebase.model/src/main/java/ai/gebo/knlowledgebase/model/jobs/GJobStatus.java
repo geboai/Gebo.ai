@@ -50,6 +50,11 @@ public class GJobStatus extends GBaseObject {
 	@NotNull
 	private String workflowId = null;
 	private String correlationId = null;
+	/**
+	 * In a changes check, the date from which a change is notified: what is older
+	 * only updates the snapshots. Null when every change is.
+	 */
+	private Date minimumModificationTimestamp = null;
 
 	// Indicates whether the job is currently in processing state
 	@Indexed

@@ -58,8 +58,8 @@ public enum GStandardWorkflowStep {
 					GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name(), "check_documents_changes_discovery"),
 			new CheckDocumentChangesDiscoveryForwards(), true, true, "Analyzing documents list"),
 	CHECK_DOCUMENTS_CHANGES_TRIGGERING(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES,
-			new GMessagingComponentRef(GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_MODULE,
-					GStandardModulesConstraints.CONTENT_CHANGES_CHECK_COMPONENT,
+			new GMessagingComponentRef(GStandardModulesConstraints.TOKENIZER_MODULE,
+					GStandardModulesConstraints.DOCUMENTS_CHANGES_CHECK_COMPONENT,
 					GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name(), "check_documents_changes_triggering"),
 			new VoidForwards(), false, true, "Checking document changes");
 

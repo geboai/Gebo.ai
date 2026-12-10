@@ -207,6 +207,8 @@ class GIOCContentConsumer<SystemIntegrationType extends GContentManagementSystem
 						// alone makes the chunker ingest the document again
 						payload.setAclChangeReingests(aclChangeReingests);
 						payload.setJobId(jobStatus.getCode());
+						payload.setCorrelationId(jobStatus.getCorrelationId());
+						payload.setMinimumModificationTimestamp(jobStatus.getMinimumModificationTimestamp());
 						enrichers.getContentPayloadMapper().apply(payload);
 						if (registering) {
 							// sent on by the registration, once the record is saved

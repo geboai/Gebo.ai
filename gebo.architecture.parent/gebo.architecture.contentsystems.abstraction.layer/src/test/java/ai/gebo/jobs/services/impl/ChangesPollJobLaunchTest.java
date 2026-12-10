@@ -37,6 +37,8 @@ import ai.gebo.model.base.GObjectRef;
  * poll.
  */
 class ChangesPollJobLaunchTest {
+	/** The date from which the subscription notifies the changes. */
+	private static final Date GUARD = new Date(1_000_000l);
 	private static final String SENDER_MODULE = GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_MODULE;
 	private static final String SENDER_COMPONENT = GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_COMPONENT;
 
@@ -64,6 +66,7 @@ class ChangesPollJobLaunchTest {
 		dataSource.setCode("ds1");
 		payload.setDataSource(dataSource);
 		payload.setCorrelationId(correlationId);
+		payload.setMinimumModificationTimestamp(GUARD);
 		GMessageEnvelope<GDataSourceChangesPollingRequestPayload> envelope = new GMessageEnvelope<>();
 		envelope.setPayload(payload);
 		envelope.setSourceModule(SENDER_MODULE);
@@ -81,7 +84,7 @@ class ChangesPollJobLaunchTest {
 		job.setCode("job-1");
 		job.setStartDateTime(new Date());
 		when(jobs.createNewAsyncJob(eq(endpoint), isNull(), eq(GWorkflowType.STANDARD.name()),
-				eq(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name()), eq("sub-1"))).thenReturn(job);
+				eq(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name()), eq("sub-1"), eq(GUARD))).thenReturn(job);
 
 		launcher.accept(poll("sub-1"));
 
@@ -101,13 +104,13 @@ class ChangesPollJobLaunchTest {
 
 		launcher.accept(poll("sub-1"));
 
-		verify(jobs, never()).createNewAsyncJob(any(), any(), any(), any(), any());
+		verify(jobs, never()).createNewAsyncJob(any(), any(), any(), any(), any(), any());
 		verify(broker, never()).accept(any());
 	}
 
 	@Test
 	void aJobStartedMeanwhileSkipsThePollWithNoAck() throws Exception {
-		when(jobs.createNewAsyncJob(any(), any(), any(), any(), any()))
+		when(jobs.createNewAsyncJob(any(), any(), any(), any(), any(), any()))
 				.thenThrow(new GeboJobServiceException("Already running sync on ds1"));
 
 		launcher.accept(poll("sub-1"));
@@ -119,7 +122,7 @@ class ChangesPollJobLaunchTest {
 	void aPollWithNoCorrelationIdStartsNothing() throws Exception {
 		launcher.accept(poll(null));
 
-		verify(jobs, never()).createNewAsyncJob(any(), any(), any(), any(), any());
+		verify(jobs, never()).createNewAsyncJob(any(), any(), any(), any(), any(), any());
 		verify(broker, never()).accept(any());
 	}
 

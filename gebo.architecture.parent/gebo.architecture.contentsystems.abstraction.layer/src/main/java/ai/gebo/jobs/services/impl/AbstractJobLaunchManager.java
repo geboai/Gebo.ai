@@ -256,7 +256,7 @@ public abstract class AbstractJobLaunchManager implements IGJobLaunchManager {
 			}
 			GJobStatus jobStatus = jobLauncherController.createNewAsyncJob(endpoint, null,
 					GWorkflowType.STANDARD.name(), GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name(),
-					pollingRequest.getCorrelationId());
+					pollingRequest.getCorrelationId(), pollingRequest.getMinimumModificationTimestamp());
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("Changes check job " + jobStatus.getCode() + " started on the data source "
 						+ endpoint.getCode() + " (correlationId=" + pollingRequest.getCorrelationId() + ")");
