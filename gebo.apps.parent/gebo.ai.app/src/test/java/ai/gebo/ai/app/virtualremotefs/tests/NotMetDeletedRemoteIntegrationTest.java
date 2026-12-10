@@ -171,7 +171,7 @@ public class NotMetDeletedRemoteIntegrationTest extends AbstractBaseTestLLmsInte
 		assertFalse(deleted(endpoint, "folder-a/a1"));
 		assertFalse(deleted(endpoint, "folder-a/a2"));
 		assertFalse(deletedFolder(endpoint, "folder-a"));
-		assertEquals(2, deselection.getWorkflowStatus().getRootStatus().getBatchDeletedDocuments());
+		assertEquals(2, deletedDocuments(deselection.getWorkflowStatus().getRootStatus()));
 		cleanPersistent(endpoint);
 	}
 

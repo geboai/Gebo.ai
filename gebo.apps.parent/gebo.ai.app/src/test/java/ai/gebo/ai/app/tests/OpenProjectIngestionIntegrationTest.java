@@ -212,12 +212,13 @@ public class OpenProjectIngestionIntegrationTest extends AbstractBaseTestLLmsInt
 		assertEquals("gebo-demo", comment.getCustomMetaInfos().get(OpenProjectNativePositionObject.OPENPROJECT_PROJECT_ID));
 		GDocumentReference smtp = documents.stream()
 				.filter(d -> d.getCustomMetaInfos() != null
-						&& OpenProjectPathNodeType.WORK_PACKAGE_CONTENT.name()
+						&& OpenProjectPathNodeType.WORK_PACKAGE.name()
 								.equals(d.getCustomMetaInfos().get(OpenProjectNativePositionObject.OPENPROJECT_OBJECT_TYPE))
 						&& seeded.smtpWorkPackage().equals(
 								d.getCustomMetaInfos().get(OpenProjectNativePositionObject.OPENPROJECT_WORK_PACKAGE_ID)))
 				.findFirst().orElse(null);
 		assertNotNull(smtp, "The SMTP work package must be ingested: " + documents);
+		assertEquals(Boolean.TRUE, smtp.getHasChilds(), "the work package is a document with child documents");
 
 		List<Document> commentVectors = stored.stream().filter(d -> comment.getCode().equals(codeOf(d))).toList();
 		List<Document> smtpVectors = stored.stream().filter(d -> smtp.getCode().equals(codeOf(d))).toList();
