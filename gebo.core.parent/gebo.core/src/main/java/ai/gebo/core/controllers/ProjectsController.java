@@ -414,9 +414,13 @@ public class ProjectsController {
 		return sorted;
 	}
 
-	/** The documents of a folder with no child of another of them: those are under it. */
+	/**
+	 * The documents of a folder, not deleted, with no child of another of them: those
+	 * are under it.
+	 */
 	private static List<VDocumentInfo> documentInfos(Stream<GDocumentReference> documents) {
-		return DocumentsHierarchy.topLevel(documents.toList()).stream().map(VDocumentInfo::new).toList();
+		return DocumentsHierarchy.topLevel(documents.filter(x -> !Boolean.TRUE.equals(x.getDeleted())).toList())
+				.stream().map(VDocumentInfo::new).toList();
 	}
 
 	/**
@@ -494,7 +498,7 @@ public class ProjectsController {
 	public List<VDocumentInfo> getChildDocumentsOfDocument(
 			@NotNull @RequestParam("documentCode") String documentCode) {
 		try (Stream<GDocumentReference> documents = this.docRepository.findByParentDocumentCode(documentCode)) {
-			return documents.map(x -> new VDocumentInfo(x)).toList();
+			return documents.filter(x -> !Boolean.TRUE.equals(x.getDeleted())).map(x -> new VDocumentInfo(x)).toList();
 		}
 	}
 

@@ -21,6 +21,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +40,7 @@ import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
 import ai.gebo.knowledgebase.repositories.KnowledgeBaseRepository;
 import ai.gebo.knowledgebase.repositories.ProjectRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
+import ai.gebo.knowledgebase.repositories.access.DocumentParentsAccess;
 import ai.gebo.security.services.IGSecurityService;
 
 /**
@@ -51,6 +53,7 @@ class VisibleVirtualFilesystemBrowsingTest {
 	private IGSecurityService security;
 	private MongoOperations mongo;
 	private DocumentReferenceRepository documents;
+	private DocumentParentsAccess parents;
 	private GKnowledgebaseVisibilityServiceImpl service;
 
 	@BeforeEach
@@ -58,9 +61,12 @@ class VisibleVirtualFilesystemBrowsingTest {
 		security = mock(IGSecurityService.class);
 		mongo = mock(MongoOperations.class);
 		documents = mock(DocumentReferenceRepository.class);
+		parents = mock(DocumentParentsAccess.class);
+		// no parent hides anything unless a test says so
+		when(parents.withReadableParents(any(), any())).thenAnswer(call -> call.getArgument(0));
 		service = new GKnowledgebaseVisibilityServiceImpl(mock(KnowledgeBaseRepository.class), security,
 				mock(ProjectRepository.class), mock(IGPersistentObjectManager.class), mock(VirtualFolderRepository.class),
-				documents, mongo);
+				documents, mongo, parents);
 	}
 
 	private void aclBasedUser(List<Integer> aliases) {
@@ -104,7 +110,7 @@ class VisibleVirtualFilesystemBrowsingTest {
 	}
 
 	@Test
-	void aFolderListsAChildOnlyWhenItsParentCannotBeOpened() {
+	void aFolderListsAChildOnlyWhenItsParentIsNotThere() {
 		GDocumentReference ticket = new GDocumentReference();
 		ticket.setCode("ticket");
 		ticket.setHasChilds(true);
@@ -116,11 +122,35 @@ class VisibleVirtualFilesystemBrowsingTest {
 		assertEquals(List.of(ticket), service.getVisibleChildDocuments("folder"));
 		ticket.setDeleted(true);
 		assertEquals(List.of(attachment, ticket), service.getVisibleChildDocuments("folder"));
-		// the user may read the attachment and not its ticket
+		// the user may not read the ticket: its attachment is not readable either
 		aclBasedUser(List.of(3));
 		when(documents.findByParentVirtualFolderCodeAndAclAliasesIn("folder", List.of(3)))
 				.thenReturn(java.util.stream.Stream.of(attachment));
-		assertEquals(List.of(attachment), service.getVisibleChildDocuments("folder"));
+		when(parents.withReadableParents(List.of(attachment), List.of(3))).thenReturn(List.of());
+		assertEquals(List.of(), service.getVisibleChildDocuments("folder"));
+	}
+
+	@Test
+	void thePagesLeaveOutTheChildsOfTheParentsTheUserCannotRead() {
+		aclBasedUser(List.of(3));
+		when(parents.unreadableParents(any(), eq(List.of(3)))).thenReturn(Set.of("ticket"));
+		VirtualFilesystemQuery query = VirtualFilesystemQuery.builder().knowledgeBaseCodes(List.of("kb1")).build();
+
+		String json = new Query(service.visibleDocumentsCriteria(query)).getQueryObject().toJson();
+
+		assertTrue(json.contains("\"parentDocumentCode\": {\"$nin\": [\"ticket\"]}"), json);
+		assertTrue(json.contains("\"aclAliases\": {\"$in\": [3]}"), json);
+	}
+
+	@Test
+	void onlyWhatAFolderListsIsAHierarchyASearchInItIsNot() {
+		assertTrue(VirtualFilesystemQuery.builder().parentVirtualFolderCode("folder").build().isFolderListing());
+		assertTrue(VirtualFilesystemQuery.builder().rootsOnly(true).build().isFolderListing());
+		assertFalse(VirtualFilesystemQuery.builder().build().isFolderListing());
+		assertFalse(VirtualFilesystemQuery.builder().parentVirtualFolderCode("folder").nameContains("a").build()
+				.isFolderListing());
+		assertFalse(VirtualFilesystemQuery.builder().parentVirtualFolderCode("folder").parentDocumentCode("ticket")
+				.build().isFolderListing());
 	}
 
 	@Test

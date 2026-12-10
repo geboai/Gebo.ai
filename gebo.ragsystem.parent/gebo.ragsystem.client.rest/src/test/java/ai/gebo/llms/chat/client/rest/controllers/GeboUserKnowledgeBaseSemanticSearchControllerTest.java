@@ -115,7 +115,9 @@ class GeboUserKnowledgeBaseSemanticSearchControllerTest {
 		when(accessor.getAllOwnedAclAliases()).thenReturn(List.of(4242, 4343));
 		when(security.getCurrentAclGrantedAccessor(AclGrantType.READ)).thenReturn(accessor);
 
-		controller.semanticSearch(query("visible-kb"));
+		// found by the store, and of a parent the user may not read: not given
+		when(visibility.readableDocumentCodes(any())).thenReturn(java.util.Set.of());
+		assertTrue(controller.semanticSearch(query("visible-kb")).isEmpty());
 		final String filter = searchedFilter();
 		assertTrue(filter.contains(DocumentMetaInfos.GEBO_ACL_ALIASES), filter);
 		assertTrue(filter.contains("4242") && filter.contains("4343"), filter);

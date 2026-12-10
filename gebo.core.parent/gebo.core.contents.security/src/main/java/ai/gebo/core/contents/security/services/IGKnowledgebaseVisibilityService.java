@@ -96,7 +96,11 @@ public interface IGKnowledgebaseVisibilityService {
 	/** A page of the folders the user can see matching the query, by name. */
 	public Page<GVirtualFolder> browseVisibleVirtualFolders(VirtualFilesystemQuery query, Pageable pageable);
 
-	/** A page of the documents the user can see matching the query, by name. */
+	/**
+	 * A page of the documents the user can see matching the query, by name. What a
+	 * folder lists ({@link VirtualFilesystemQuery#isFolderListing()}) is a hierarchy as
+	 * {@link #getVisibleChildDocuments} gives it.
+	 */
 	public Page<GDocumentReference> browseVisibleDocuments(VirtualFilesystemQuery query, Pageable pageable);
 
 	/** How many documents the user can see match the query. */
@@ -105,7 +109,8 @@ public interface IGKnowledgebaseVisibilityService {
 	/**
 	 * Which of the given documents the current user may read: every one of them
 	 * for who reads every content (an administrator, a user a product lets bypass
-	 * the ACL), else those whose ACL gives them a READ. For the readers that
+	 * the ACL), else those whose ACL gives them a READ, when the ACL of each of
+	 * their parent documents does too. For the readers that
 	 * reach documents by their code, outside the filtered searches.
 	 *
 	 * @param documentCodes codes of document references; null counts as none

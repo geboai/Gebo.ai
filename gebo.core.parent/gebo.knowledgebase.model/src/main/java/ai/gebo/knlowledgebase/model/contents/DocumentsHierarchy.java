@@ -25,8 +25,9 @@ public final class DocumentsHierarchy {
 
 	/**
 	 * The documents of a listing with no child of another of them. A child stays when
-	 * its parent is not there to be opened: not visible to the user, deleted, never
-	 * ingested (only the child was chosen), or not telling it has childs.
+	 * its parent is not there to be opened: deleted, never ingested (only the child was
+	 * chosen), or not telling it has childs. The childs of a parent the user may not
+	 * read are not readable either: they are out of the listing given here.
 	 */
 	public static List<GDocumentReference> topLevel(List<GDocumentReference> listed) {
 		final Set<String> parents = listed.stream()

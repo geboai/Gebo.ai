@@ -100,7 +100,12 @@ public class ContentController {
 																								// reference by content
 																								// code
 			long sentBytes = 0l;
-			if (documentR.isEmpty()) {
+			if (documentR.isEmpty() || !securityService.isCanReadContent(documentR.get())) {
+				// a document that is not the user's to read answers as one that does not exist
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("User:" + userid + " content:" + contentCode + " stored:" + documentR.isPresent()
+							+ ", not served");
+				}
 				response.setStatus(404); // Set response status to 404 if document not found
 			} else {
 				GDocumentReference document = documentR.get();

@@ -9,6 +9,7 @@
 
 package ai.gebo.knowledgebase.repositories;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -198,6 +199,14 @@ public interface DocumentReferenceRepository extends IGAbstractVirtualFilesystem
 	 */
 	public Page<DocumentReferenceView> findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesIn(
 			List<String> rootKnowledgeBaseCodes, String name, List<Integer> aclAliases, Pageable pageable);
+
+	/**
+	 * As the one above, without the childs of the given documents: those whose parent
+	 * the user may not read.
+	 */
+	public Page<DocumentReferenceView> findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesInAndParentDocumentCodeNotIn(
+			List<String> rootKnowledgeBaseCodes, String name, List<Integer> aclAliases,
+			Collection<String> parentDocumentCodes, Pageable pageable);
 
 	/**
 	 * As

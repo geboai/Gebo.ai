@@ -21,12 +21,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.TextCriteria;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,6 +46,7 @@ import ai.gebo.core.contents.security.services.IGKnowledgebaseVisibilityService;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceView;
+import ai.gebo.knowledgebase.repositories.access.DocumentParentsAccess;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
@@ -67,6 +71,10 @@ public class ContentMetaInfosController {
 	// Says whether the current user may read a document, and with which ACL aliases
 	@Autowired
 	IGSecurityService securityService;
+
+	// Hides the childs of the documents the current user may not read
+	@Autowired
+	DocumentParentsAccess parentsAccess;
 
 	/**
 	 * Class to hold metadata information about content.
@@ -228,7 +236,8 @@ public class ContentMetaInfosController {
 	public List<DocumentReferenceView> findDocumentReferenceViewByCode(@RequestBody List<String> codes) {
 		final List<Integer> aliases = readerAliases();
 		List<DocumentReferenceView> view = aliases == null ? this.repository.findDocumentReferenceViewByCodeIn(codes)
-				: this.repository.findDocumentReferenceViewByCodeInAndAclAliasesIn(codes, aliases);
+				: withReadableParents(
+						this.repository.findDocumentReferenceViewByCodeInAndAclAliasesIn(codes, aliases), aliases);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("findDocumentReferenceViewByCode: " + (codes != null ? codes.size() : 0) + " asked, "
 					+ view.size() + " readable, ACL enforced: " + (aliases != null));
@@ -271,8 +280,18 @@ public class ContentMetaInfosController {
 		final List<Integer> aliases = readerAliases();
 		final List<String> knowledgeBases = resolveKnowledgeBaseCodes(param.knowledgeBaseCodes);
 		if (aliases != null) {
-			return repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesIn(
-					knowledgeBases, param.name, aliases, pageable);
+			// left out by the query, for the pages and their total to be right
+			final Set<String> unreadableParents = parentsAccess
+					.unreadableParents(
+							Criteria.where("rootKnowledgebaseCode").in(knowledgeBases).and("name")
+									.regex(Pattern.quote(param.name)).and("aclAliases").in(aliases),
+							aliases);
+			return unreadableParents.isEmpty()
+					? repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesIn(
+							knowledgeBases, param.name, aliases, pageable)
+					: repository
+							.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesInAndParentDocumentCodeNotIn(
+									knowledgeBases, param.name, aliases, unreadableParents, pageable);
 		}
 		return repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContains(knowledgeBases,
 				param.name, pageable);
@@ -291,11 +310,20 @@ public class ContentMetaInfosController {
 		final List<Integer> aliases = readerAliases();
 		final List<String> knowledgeBases = resolveKnowledgeBaseCodes(param.knowledgeBaseCodes);
 		if (aliases != null) {
-			return repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesIn(
-					knowledgeBases, param.name, aliases);
+			return withReadableParents(
+					repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesIn(
+							knowledgeBases, param.name, aliases),
+					aliases);
 		}
 		return repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContains(knowledgeBases,
 				param.name);
+	}
+
+	/** The documents without the childs of those the user may not read. */
+	private List<DocumentReferenceView> withReadableParents(List<DocumentReferenceView> documents,
+			List<Integer> aliases) {
+		return parentsAccess.withReadableParents(documents, DocumentReferenceView::getCode,
+				DocumentReferenceView::getParentDocumentCode, aliases);
 	}
 
 	/**

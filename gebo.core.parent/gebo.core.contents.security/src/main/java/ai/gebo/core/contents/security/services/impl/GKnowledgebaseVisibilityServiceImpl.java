@@ -10,9 +10,11 @@
 package ai.gebo.core.contents.security.services.impl;
 
 import java.util.List;
+import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+import org.bson.Document;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -20,6 +22,9 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoOperations;
+import org.springframework.data.mongodb.core.aggregation.Aggregation;
+import org.springframework.data.mongodb.core.aggregation.AggregationOperation;
+import org.springframework.data.mongodb.core.aggregation.AggregationOptions;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 
@@ -41,6 +46,7 @@ import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
 import ai.gebo.knowledgebase.repositories.KnowledgeBaseRepository;
 import ai.gebo.knowledgebase.repositories.ProjectRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
+import ai.gebo.knowledgebase.repositories.access.DocumentParentsAccess;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.services.IGSecurityService;
 import jakarta.validation.constraints.NotEmpty;
@@ -56,6 +62,9 @@ import lombok.AllArgsConstructor;
 public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisibilityService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GKnowledgebaseVisibilityServiceImpl.class);
 
+	/** Where a page of a folder keeps, while it is read, the parent of each document. */
+	private static final String LISTED_PARENT = "listedParent";
+
 	// Repository for accessing knowledge base data
 	final KnowledgeBaseRepository kbRepository;
 	// Security service for managing access control
@@ -67,6 +76,8 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 	final VirtualFolderRepository virtualFoldersRepository;
 	final DocumentReferenceRepository documentsRepository;
 	final MongoOperations mongoOperations;
+	/** Hides the childs of the documents the user may not read. */
+	final DocumentParentsAccess parentsAccess;
 
 	/**
 	 * Retrieves all knowledge bases that are visible to the current user.
@@ -213,7 +224,8 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 			IAclGrantedAccessor aclInfos = securityService.getCurrentAclGrantedAccessor(AclGrantType.READ);
 			try (Stream<GDocumentReference> documents = documentsRepository
 					.findByParentVirtualFolderCodeAndAclAliasesIn(parentVirtualFolderCode, aclInfos.getAllOwnedAclAliases())) {
-				return DocumentsHierarchy.topLevel(documents.toList());
+				return DocumentsHierarchy.topLevel(
+						parentsAccess.withReadableParents(documents.toList(), aclInfos.getAllOwnedAclAliases()));
 			}
 		} else {
 			try (Stream<GDocumentReference> documents = documentsRepository
@@ -226,12 +238,14 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 	@Override
 	public List<GDocumentReference> getVisibleChildDocumentsOfDocument(String parentDocumentCode) {
 		final boolean useAcl = securityService.isContentAclEnforced();
+		final List<Integer> aliases = useAcl
+				? securityService.getCurrentAclGrantedAccessor(AclGrantType.READ).getAllOwnedAclAliases()
+				: null;
 		final List<GDocumentReference> childs;
 		try (Stream<GDocumentReference> documents = useAcl
-				? documentsRepository.findByParentDocumentCodeAndAclAliasesIn(parentDocumentCode,
-						securityService.getCurrentAclGrantedAccessor(AclGrantType.READ).getAllOwnedAclAliases())
+				? documentsRepository.findByParentDocumentCodeAndAclAliasesIn(parentDocumentCode, aliases)
 				: documentsRepository.findByParentDocumentCode(parentDocumentCode)) {
-			childs = documents.toList();
+			childs = useAcl ? parentsAccess.withReadableParents(documents.toList(), aliases) : documents.toList();
 		}
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("getVisibleChildDocumentsOfDocument(" + parentDocumentCode + ") ACL enforced:" + useAcl + " -> "
@@ -242,17 +256,19 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 
 	@Override
 	public Page<GVirtualFolder> browseVisibleVirtualFolders(VirtualFilesystemQuery query, Pageable pageable) {
-		return browse(query, pageable, GVirtualFolder.class);
+		return browse(query, visibleCriteria(query), pageable, GVirtualFolder.class);
 	}
 
 	@Override
 	public Page<GDocumentReference> browseVisibleDocuments(VirtualFilesystemQuery query, Pageable pageable) {
-		return browse(query, pageable, GDocumentReference.class);
+		final Criteria criteria = visibleDocumentsCriteria(query);
+		return criteria != null && query.isFolderListing() ? browseFolderDocuments(query, criteria, pageable)
+				: browse(query, criteria, pageable, GDocumentReference.class);
 	}
 
 	@Override
 	public long countVisibleDocuments(VirtualFilesystemQuery query) {
-		final Criteria criteria = visibleCriteria(query);
+		final Criteria criteria = visibleDocumentsCriteria(query);
 		final long count = criteria != null ? mongoOperations.count(new Query(criteria), GDocumentReference.class) : 0;
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("countVisibleDocuments(" + query + ") -> " + count);
@@ -261,8 +277,7 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 	}
 
 	/** A page of the objects of a type the user can see matching the query, by name. */
-	<T> Page<T> browse(VirtualFilesystemQuery query, Pageable pageable, Class<T> type) {
-		final Criteria criteria = visibleCriteria(query);
+	private <T> Page<T> browse(VirtualFilesystemQuery query, Criteria criteria, Pageable pageable, Class<T> type) {
 		if (criteria == null) {
 			return new PageImpl<>(List.of(), pageable, 0);
 		}
@@ -274,6 +289,57 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 					+ pageable.getPageSize() + ") -> " + items.size() + " of " + total);
 		}
 		return new PageImpl<>(items, pageable, total);
+	}
+
+	/**
+	 * A page of the documents a folder lists: without the childs of another of its
+	 * documents, as {@link DocumentsHierarchy#topLevel} leaves them out of a whole
+	 * listing. They are left out by the query, for the pages and the total to be right.
+	 */
+	private Page<GDocumentReference> browseFolderDocuments(VirtualFilesystemQuery query, Criteria criteria,
+			Pageable pageable) {
+		final String folder = notBlank(query.getParentVirtualFolderCode()) ? query.getParentVirtualFolderCode() : null;
+		final AggregationOperation parent = context -> new Document("$lookup",
+				new Document("from", mongoOperations.getCollectionName(GDocumentReference.class))
+						.append("localField", "parentDocumentCode").append("foreignField", "_id")
+						.append("as", LISTED_PARENT));
+		final AggregationOperation topLevel = context -> new Document("$match",
+				new Document(LISTED_PARENT,
+						new Document("$not", new Document("$elemMatch", new Document("hasChilds", true)
+								.append("deleted", new Document("$ne", true)).append("parentVirtualFolderCode", folder)))));
+		final List<Document> counted = mongoOperations.aggregate(
+				Aggregation.newAggregation(Aggregation.match(criteria), parent, topLevel,
+						context -> new Document("$count", "total")),
+				GDocumentReference.class, Document.class).getMappedResults();
+		final long total = counted.isEmpty() ? 0 : ((Number) counted.get(0).get("total")).longValue();
+		final List<GDocumentReference> items = total == 0 ? List.of()
+				: mongoOperations.aggregate(
+						Aggregation.newAggregation(Aggregation.match(criteria),
+								Aggregation.sort(pageable.getSort().and(Sort.by(Sort.Order.asc("name")))), parent,
+								topLevel, Aggregation.skip(pageable.getOffset()), Aggregation.limit(pageable.getPageSize()),
+								context -> new Document("$project", new Document(LISTED_PARENT, 0)))
+								.withOptions(AggregationOptions.builder().allowDiskUse(true).build()),
+						GDocumentReference.class, GDocumentReference.class).getMappedResults();
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("browseFolderDocuments(" + query + ", page:" + pageable.getPageNumber() + " size:"
+					+ pageable.getPageSize() + ") -> " + items.size() + " of " + total);
+		}
+		return new PageImpl<>(items, pageable, total);
+	}
+
+	/**
+	 * As {@link #visibleCriteria}, for the documents: without the childs of those the
+	 * user may not read.
+	 */
+	Criteria visibleDocumentsCriteria(VirtualFilesystemQuery query) {
+		final Criteria criteria = visibleCriteria(query);
+		if (criteria == null || !securityService.isContentAclEnforced()) {
+			return criteria;
+		}
+		final Set<String> unreadable = parentsAccess.unreadableParents(criteria,
+				securityService.getCurrentAclGrantedAccessor(AclGrantType.READ).getAllOwnedAclAliases());
+		return unreadable.isEmpty() ? criteria
+				: new Criteria().andOperator(criteria, Criteria.where("parentDocumentCode").nin(unreadable));
 	}
 
 	/**
@@ -333,6 +399,7 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 		final java.util.Set<String> readable = new java.util.LinkedHashSet<>();
 		documentsRepository.findDocumentReferenceViewByCodeInAndAclAliasesIn(new java.util.ArrayList<>(asked), aliases)
 				.forEach(view -> readable.add(view.getCode()));
+		readable.removeAll(parentsAccess.hiddenByParents(readable, aliases));
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("readableDocumentCodes: " + readable.size() + " of " + asked.size()
 					+ " documents are readable by the current user");

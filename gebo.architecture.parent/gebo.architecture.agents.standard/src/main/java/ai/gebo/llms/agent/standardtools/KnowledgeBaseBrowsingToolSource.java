@@ -110,9 +110,11 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 			+ "parentCode, customMetaData), filtered by knowledge base, project, project endpoint, parent folder, "
 			+ "roots only or a part of the name, a page at a time.";
 	static final String BROWSE_DOCUMENTS_DESCRIPTION = "Lists the documents of the knowledge bases of this chat (uniqueId, name, title, description, code, "
-			+ "parentCode the folder, parentDocumentCode the ticket, page or e-mail they are attached to, customMetaData), "
+			+ "parentCode the folder, hasChilds when it has child documents, parentDocumentCode the ticket, page or e-mail "
+			+ "they are attached to, customMetaData), "
 			+ "filtered by knowledge base, project, project endpoint, parent folder, parent document, "
-			+ "roots only or a part of the name, a page at a time. Use their uniqueId to read them whole.";
+			+ "roots only or a part of the name, a page at a time. A folder lists a ticket, a page or an e-mail without "
+			+ "what is attached to it: list that with its code as parent document. Use their uniqueId to read them whole.";
 	static final String DOCUMENT_CONTENTS_DESCRIPTION = "Returns the whole text of documents of the knowledge bases of this chat by their uniqueId "
 			+ "(from the document lists, or the documentUniqueId of the fragments a search returned), "
 			+ "as far as the room left in the context allows.";
@@ -254,7 +256,7 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 	}
 
 	public record VirtualFilesystemItem(Long uniqueId, String name, String title, String description, String code,
-			String parentCode, String parentDocumentCode, Map<String, Object> customMetaData) {
+			String parentCode, String parentDocumentCode, Boolean hasChilds, Map<String, Object> customMetaData) {
 	}
 
 	public record DocumentsCount(long total, Map<String, Long> byKnowledgeBase, String message) {
@@ -885,7 +887,8 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 				: (identity != null ? identity.title() : null);
 		return new VirtualFilesystemItem(object.getUniqueId(), object.getName(), title, object.getDescription(),
 				object.getCode(), object.getParentVirtualFolderCode(),
-				object instanceof GDocumentReference document ? document.getParentDocumentCode() : null, meta);
+				object instanceof GDocumentReference document ? document.getParentDocumentCode() : null,
+				object instanceof GDocumentReference document ? document.getHasChilds() : null, meta);
 	}
 
 	/**

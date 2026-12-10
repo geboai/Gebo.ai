@@ -919,7 +919,8 @@ public class GeboMcpResourcesProvider {
 	 * ({@link ai.gebo.acl.IAclGrantedResource}, not
 	 * {@link ai.gebo.model.IGObjectWithSecurity}), so access is checked with
 	 * {@link IGSecurityService#isCanDoAction} for {@code READ} — the applicable
-	 * platform-standard check for this type. Under the {@code ACL_BASED} policy this
+	 * platform-standard check for this type, extended to its parent documents by
+	 * {@link IGSecurityService#isCanReadContent}. Under the {@code ACL_BASED} policy this
 	 * enforces the caller's grants; under {@code GROUP_BASED} it is intentionally
 	 * permissive, per platform convention (per-user containment is then applied by
 	 * {@link IGKnowledgebaseVisibilityService} during the folder navigation through
@@ -933,7 +934,7 @@ public class GeboMcpResourcesProvider {
 		if (document == null || isDeleted(document)) {
 			return null;
 		}
-		if (!securityService.isCanDoAction(document, true, AclGrantType.READ))
+		if (!securityService.isCanReadContent(document))
 			return null;
 
 		return document;
@@ -950,7 +951,7 @@ public class GeboMcpResourcesProvider {
 	private ReadResourceResult readDocumentContent(String uri, GDocumentReference document) {
 		InputStream input = null;
 		try {
-			if (!securityService.isCanDoAction(document, true, AclGrantType.READ))
+			if (!securityService.isCanReadContent(document))
 				throw new SecurityException("Trying to read an unaccessible document");
 			TypedInputStream typed = documentsCacheService.streamDocument(StreamingPurpose.SERVING, document);
 			if (typed == null || typed.getInputStream() == null) {
@@ -995,7 +996,7 @@ public class GeboMcpResourcesProvider {
 	private ReadResourceResult readDocumentText(String uri, GDocumentReference document) {
 		InputStream input = null;
 		try {
-			if (!securityService.isCanDoAction(document, true, AclGrantType.READ))
+			if (!securityService.isCanReadContent(document))
 				throw new SecurityException("Trying to read an unaccessible document");
 			TypedInputStream typed = documentsCacheService.streamDocument(StreamingPurpose.INGESTING, document);
 			if (typed == null || typed.getInputStream() == null) {
