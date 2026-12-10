@@ -87,6 +87,26 @@ public class DocumentsCacheServiceController {
 	}
 
 	/**
+	 * Makes the cache hold the document as it is now and returns the hash of its
+	 * content, null when its source gives none.
+	 */
+	@PostMapping(value = "cacheDocument", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public CachedDocumentResponse cacheDocument(@RequestBody StreamDocumentRequest request)
+			throws DocumentCacheAccessException, IOException {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("REST cacheDocument(" + (request.reference != null ? request.reference.getCode() : null) + ")");
+		}
+		CachedDocumentResponse response = new CachedDocumentResponse();
+		response.contentHash = documentsCacheService.cacheDocument(request.streamingPurpose, request.reference);
+		return response;
+	}
+
+	/** Response body of {@code cacheDocument}. */
+	public static class CachedDocumentResponse {
+		public String contentHash;
+	}
+
+	/**
 	 * Request body for
 	 * {@link #streamDocument(DocumentsCacheServiceController.StreamDocumentRequest)}.
 	 */
