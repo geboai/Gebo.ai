@@ -60,6 +60,15 @@ class DocumentsChangesSubscriptionsStore {
 				GDocumentsChangesSubscription.class);
 	}
 
+	/**
+	 * Sets the period of a subscription, and its next poll when it is later than the
+	 * one given; false when there is none with its id.
+	 */
+	boolean changePeriod(String correlationId, long period, Date latestNext) {
+		return mongo.updateFirst(byId(correlationId), Update.update("pollingPeriod", period).min(NEXT_POLL, latestNext),
+				GDocumentsChangesSubscription.class).getMatchedCount() > 0;
+	}
+
 	/** The subscriptions whose poll is due. */
 	List<GDocumentsChangesSubscription> due(Date now) {
 		return mongo.find(Query.query(Criteria.where(NEXT_POLL).lte(now)), GDocumentsChangesSubscription.class);

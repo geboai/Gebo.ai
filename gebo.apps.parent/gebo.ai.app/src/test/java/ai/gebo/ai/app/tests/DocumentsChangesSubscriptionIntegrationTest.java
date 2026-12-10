@@ -39,6 +39,7 @@ import ai.gebo.application.messaging.model.GMessageEnvelope;
 import ai.gebo.content_changes_notification.model.GDocumentsChangesSubscription;
 import ai.gebo.content_changes_notification.services.IGChangesNotificationWorkflowService;
 import ai.gebo.core.messages.GChangedContentEventPayload;
+import ai.gebo.core.messages.GChangesCheckEndedPayload;
 import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
 import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
 import ai.gebo.filesystem.content.handler.GFilesystemContentManagementSystem;
@@ -51,6 +52,7 @@ import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.knowledgebase.repositories.DocumentWorkflowReferenceSnapshotRepository;
 import ai.gebo.model.base.GObjectRef;
 import ai.gebo.model.virtualfs.VFilesystemReference;
+import ai.gebo.workflows.compute.service.impl.GWorkflowStatusDeamonServiceImpl;
 
 /**
  * Certifies a subscription to the changes of a data source from its polls to the
@@ -70,8 +72,13 @@ public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTes
 	IGMessageBroker broker;
 	@Autowired
 	MongoTemplate mongo;
+	@Autowired
+	GWorkflowStatusDeamonServiceImpl daemon;
 
 	private final List<GChangedContentElement> received = new CopyOnWriteArrayList<>();
+	private final List<GChangesCheckEndedPayload> ends = new CopyOnWriteArrayList<>();
+	/** The changes and the ends in the order they arrived, each with its job. */
+	private final List<String> told = new CopyOnWriteArrayList<>();
 	private final Subscriber subscriber = new Subscriber();
 
 	/** The messaging component the changes are sent to, one per test. */
@@ -95,7 +102,7 @@ public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTes
 
 		@Override
 		public List<String> getAcceptedPayloadTypes() {
-			return List.of(GChangedContentEventPayload.class.getName());
+			return List.of(GChangedContentEventPayload.class.getName(), GChangesCheckEndedPayload.class.getName());
 		}
 
 		@Override
@@ -106,7 +113,14 @@ public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTes
 		@Override
 		@SuppressWarnings("rawtypes")
 		public void accept(GMessageEnvelope message) {
-			received.add(((GChangedContentEventPayload) message.getPayload()).getEventData());
+			if (message.getPayload() instanceof GChangesCheckEndedPayload end) {
+				told.add("end of " + end.getJobId());
+				ends.add(end);
+				return;
+			}
+			final GChangedContentEventPayload change = (GChangedContentEventPayload) message.getPayload();
+			told.add("change of " + change.getJobId());
+			received.add(change.getEventData());
 		}
 	}
 
@@ -153,11 +167,21 @@ public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTes
 					&& snapshotOf(subscription, "recent.txt") != null);
 			assertNull(snapshotOf(subscription, "old.txt").getHash(), "an old file is not read");
 			assertNotNull(snapshotOf(subscription, "recent.txt").getHash());
+			// the end comes after the change, with its job
+			awaitEnd(1);
+			final String firstJob = stored(subscription).getLastJobId();
+			assertEquals(List.of("change of " + firstJob, "end of " + firstJob), told);
+			assertEquals(dataSource.getCode(), ends.get(0).getDataSource().getCode());
+			assertEquals(subscription, ends.get(0).getCorrelationId());
+			assertNotNull(ends.get(0).getJobStartDateTime());
 
 			write(old, "an old file, changed", from + 20_000l);
 			periodElapses(subscription);
 			await("the old file is modified", () -> received.size() == 2);
 			assertChange(1, ChangedEventType.MODIFIED, "old.txt");
+			awaitEnd(2);
+			final String secondJob = stored(subscription).getLastJobId();
+			assertEquals(List.of("change of " + secondJob, "end of " + secondJob), told.subList(2, 4));
 
 			// touched, the same content: its snapshot moves on, nothing is notified
 			final long touched = from + 30_000l;
@@ -171,6 +195,23 @@ public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTes
 			await("the recent file is modified", () -> received.size() == 3);
 			assertChange(2, ChangedEventType.MODIFIED, "recent.txt");
 			assertNotNull(stored(subscription).getLastJobId());
+
+			// polled at another period: what it met is not told again
+			final String jobBefore = stored(subscription).getLastJobId();
+			assertTrue(changes.changePollingPeriod(subscription, 30l));
+			assertEquals(30l, stored(subscription).getPollingPeriod());
+			assertFalse(changes.changePollingPeriod("changes-" + UUID.randomUUID(), 30l), "no such subscription");
+			periodElapses(subscription);
+			await("another check started", () -> !jobBefore.equals(stored(subscription).getLastJobId()));
+			assertTrue(stored(subscription).getNextPollAt().getTime() > System.currentTimeMillis() + 25 * 60_000l);
+			// its end is told also when nothing changed
+			final String quietJob = stored(subscription).getLastJobId();
+			await("the end of a check with no change", () -> {
+				daemon.checkJobsStatus();
+				return told.contains("end of " + quietJob);
+			});
+			assertEquals(3, received.size(), "nothing changed");
+			assertFalse(told.contains("change of " + quietJob));
 		} finally {
 			changes.unsunscribeDataSourceDocumentsModificationsPolling(subscription);
 		}
@@ -224,6 +265,18 @@ public class DocumentsChangesSubscriptionIntegrationTest extends AbstractBaseTes
 		assertNotNull(stored(once), "its poll is not due yet");
 		assertNull(snapshotOf(polling, "polled.txt"));
 		changes.unsunscribeDataSourceDocumentsModificationsPolling(once);
+	}
+
+	/**
+	 * Awaits the end of a check; the jobs are looked at now, not at their period, as a
+	 * check whose last documents are unchanged is found ended then.
+	 */
+	private void awaitEnd(int count) throws InterruptedException {
+		await("the end of the check " + count, () -> {
+			daemon.checkJobsStatus();
+			return ends.size() >= count;
+		});
+		assertEquals(count, ends.size());
 	}
 
 	private void assertChange(int index, ChangedEventType type, String name) {

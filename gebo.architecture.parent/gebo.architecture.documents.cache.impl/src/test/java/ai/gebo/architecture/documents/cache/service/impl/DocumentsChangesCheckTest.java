@@ -142,6 +142,7 @@ class DocumentsChangesCheckTest {
 		assertEquals(1, events.size());
 		assertEquals(type, events.get(0).getEventData().getEventType());
 		assertEquals("sub", events.get(0).getCorrelationId());
+		assertEquals("job", events.get(0).getJobId());
 		assertEquals(1, statuses.get(0).getBatchDocumentsProcessed());
 	}
 

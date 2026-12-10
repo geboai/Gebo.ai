@@ -29,6 +29,8 @@ import ai.gebo.atlassian.confluence.handler.ConfluenceVersion;
 import ai.gebo.atlassian.confluence.handler.impl.GConfluenceRemoteVirtualFilesystemConsumingServiceImpl.ListingBatch;
 import ai.gebo.atlassian.confluence.handler.impl.GConfluenceRemoteVirtualFilesystemConsumingServiceImpl.SpacePagesTree;
 import ai.gebo.atlassian.confluence.handler.impl.model.ConfluenceNativePositionObject;
+import ai.gebo.atlassian.confluence.handler.impl.model.ConfluenceNavigationCoordinates;
+import ai.gebo.atlassian.confluence.handler.impl.model.ConfluencePathNodeType;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceContent;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceListItem;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceVersion;
@@ -190,6 +192,37 @@ class ConfluencePageDocumentsTest {
 
 		assertEquals(ConfluenceNavigationUtil.SUBPAGES_PREFIX + "42", path.absolutePath);
 		assertTrue(path.folder);
+	}
+
+	/**
+	 * Where a page is, kept with its documents to read them again, is the whole path
+	 * from the space: it leads back to the page and to the pages it is under.
+	 */
+	@Test
+	void thePositionOfAPageUnderAPageLeadsBackToBoth() {
+		ConfluenceNativePositionObject space = new ConfluenceNativePositionObject();
+		CloudConfluenceSpacesListItem spaceItem = new CloudConfluenceSpacesListItem();
+		spaceItem.setKey("DOC");
+		spaceItem.setName("Docs");
+		space.setCloudConfluenceSpace(spaceItem);
+		List<ConfluenceNativePositionObject> natives = new ArrayList<ConfluenceNativePositionObject>(List.of(space));
+		for (String id : List.of("42", "43", "44")) {
+			ConfluenceNativePositionObject page = new ConfluenceNativePositionObject();
+			page.setCloudConfluenceItemChildrens(cloudItem(id, "Page " + id));
+			natives.add(page);
+		}
+
+		ConfluenceNavigationCoordinates position = ConfluenceNavigationUtil.toNavigationCoordinates(natives);
+		PathInfo path = position.getBrowsingSteps().get(2);
+		List<PathInfo> steps = ConfluenceNavigationUtil.splitPath(path);
+
+		assertEquals("DOC", ConfluenceNavigationUtil.decodeRoot(position.getRoot()));
+		assertEquals("Page 44", path.name);
+		assertTrue(path.folder);
+		assertEquals(List.of("42", "43", "44"),
+				ConfluenceNavigationUtil.toCustomSteps(steps).stream().map(x -> x.id).toList());
+		assertTrue(ConfluenceNavigationUtil.toCustomSteps(steps).stream()
+				.allMatch(x -> x.type == ConfluencePathNodeType.PAGE_CONTAINER));
 	}
 
 	@Test

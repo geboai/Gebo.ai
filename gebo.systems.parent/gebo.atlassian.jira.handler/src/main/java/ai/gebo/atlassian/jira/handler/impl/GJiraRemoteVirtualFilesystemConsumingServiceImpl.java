@@ -358,9 +358,10 @@ public class GJiraRemoteVirtualFilesystemConsumingServiceImpl extends
 		childs.addAll(attachmentPointers);
 		String projectCode = nativeProject.getCode();
 		String jql = null;
-		// query for child tickets
+		// query for child tickets: each opens a tree of its own
 		jql = "project=" + projectCode + " AND parent=" + document.getCode();
-		List<NativeCoordinatePointer> subIssues = getIssuesNodesByJQL(jql, documentCoordinates, searchApi);
+		List<NativeCoordinatePointer> subIssues = isReadingOneTree(environment) ? List.of()
+				: getIssuesNodesByJQL(jql, documentCoordinates, searchApi);
 		childs.addAll(subIssues);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Jira issue " + document.getCode() + " has " + comments.size() + " comments, "

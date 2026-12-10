@@ -219,13 +219,14 @@ class BrainContextTest {
 		document.setFileSize(10l);
 		document.setParentDocumentCode("ticket");
 		GMessageEnvelope<GChangedContentEventPayload> sent = new GMessageEnvelope<>();
-		sent.setPayload(new GChangedContentEventPayload(null, "sub",
+		sent.setPayload(new GChangedContentEventPayload(null, "sub", "job",
 				GChangedContentElement.of(document, ChangedEventType.MODIFIED, new Date(1000l))));
 		sent.setPayloadType(GChangedContentEventPayload.class.getName());
 		GMessageEnvelopeCodec codec = new GMessageEnvelopeCodec(context.getBean(ObjectMapper.class));
 		GChangedContentEventPayload received = (GChangedContentEventPayload) codec.deserialize(codec.serialize(sent))
 				.getPayload();
 		assertThat(received.getCorrelationId()).isEqualTo("sub");
+		assertThat(received.getJobId()).isEqualTo("job");
 		assertThat(received.getEventData().getEventType()).isEqualTo(ChangedEventType.MODIFIED);
 		assertThat(received.getEventData().getChangeDate()).isEqualTo(new Date(1000l));
 		assertThat(received.getEventData().getContent()).isInstanceOf(GDocumentReference.class);

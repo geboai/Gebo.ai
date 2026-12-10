@@ -311,7 +311,14 @@ public class ConfluenceNavigationUtil {
 			coordinates.setRoot(toRoot(root));
 			for (int i = 1; i < nativeCoordinates.size(); i++) {
 				ConfluenceNativePositionObject nativeValue = nativeCoordinates.get(i);
-				coordinates.getBrowsingSteps().add(toPathInfo(nativeValue));
+				final PathInfo path = toPathInfo(nativeValue);
+				if (i > 1) {
+					// the whole path from the space, as the navigation encodes it: the last step
+					// leads back to these objects, the page a page is under included
+					path.absolutePath = coordinates.getBrowsingSteps().get(i - 2).absolutePath + HIERARCHY_SPLITTER
+							+ path.absolutePath;
+				}
+				coordinates.getBrowsingSteps().add(path);
 				coordinates.getBrowsingStepsCustom().add(toCustomPathInfo(nativeValue));
 			}
 		}
@@ -369,6 +376,8 @@ public class ConfluenceNavigationUtil {
 	private static GVirtualFilesystemRoot toRoot(ConfluenceNativePositionObject root) {
 		GVirtualFilesystemRoot vfsroot = new GVirtualFilesystemRoot();
 		if (root.isConfluenceSpace()) {
+			// its key, which the space is loaded with (see decodeRoot)
+			vfsroot.setCode(root.getCode());
 			vfsroot.setAbsolutePath(root.getCode());
 			vfsroot.setDescription(root.getName());
 			vfsroot.setUri(root.getUrl());

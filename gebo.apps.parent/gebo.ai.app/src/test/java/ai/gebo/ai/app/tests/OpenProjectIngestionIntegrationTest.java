@@ -163,6 +163,10 @@ public class OpenProjectIngestionIntegrationTest extends AbstractBaseTestLLmsInt
 		assertInternalCommentApart(endpoint, seeded, stored);
 		assertNotNull(openProjectSystemsRepository.findById(system.getCode()).orElse(null),
 				"The OpenProject system must still be resolvable after ingestion");
+		// the work package, the document and the meeting, each with its attachment; the
+		// internal comment is selected alone, this OpenProject does not list it under its
+		// work package
+		assertEveryTreeIsReadAgain(endpoint, List.of(2, 2, 2));
 
 		cleanPersistent(endpoint);
 		persistentObjectManager.delete(system);

@@ -117,4 +117,11 @@ public class GDocumentReference extends GAbstractVirtualFilesystemObject impleme
 	// reference of parent document
 	@HashIndexed
 	private String parentDocumentCode = null;
+	/**
+	 * The root of the tree this document is part of, this document itself when it is
+	 * a root: set on a document with childs and on its childs, null on a document
+	 * that is alone. The whole tree is read again from it.
+	 */
+	// no query reads by it: not indexed
+	private GDocumentTreeRoot treeRoot = null;
 }

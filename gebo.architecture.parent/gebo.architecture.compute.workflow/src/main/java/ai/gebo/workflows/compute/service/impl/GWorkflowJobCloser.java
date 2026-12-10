@@ -24,7 +24,8 @@ import lombok.AllArgsConstructor;
  * only matches it while it is still processing, so whichever comes first closes
  * it and is the only one to broadcast that it ended; the other one finds it
  * closed and does nothing. This holds with several instances of the service
- * too.
+ * too. The end of a changes check is also told to the subscriptions, which may be in
+ * another service, where the broadcast does not arrive.
  */
 @Component
 @Scope("singleton")
@@ -33,6 +34,7 @@ public class GWorkflowJobCloser {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GWorkflowJobCloser.class);
 	private final MongoTemplate mongoTemplate;
 	private final WorkflowStatusEmitter statusEmitter;
+	private final GWorkflowsConcentratorMessagesEmitterImpl endOfWorkflowEmitter;
 
 	/**
 	 * Closes the job if it is still processing, and then broadcasts that it ended.
@@ -55,6 +57,7 @@ public class GWorkflowJobCloser {
 			return false;
 		}
 		statusEmitter.broadcastEnded(closed);
+		endOfWorkflowEmitter.tellChangesCheckEnded(closed);
 		return true;
 	}
 }

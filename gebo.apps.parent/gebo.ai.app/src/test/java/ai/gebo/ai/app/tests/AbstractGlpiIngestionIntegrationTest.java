@@ -169,6 +169,9 @@ public abstract class AbstractGlpiIngestionIntegrationTest extends AbstractBaseT
 		assertContains(stored, "Hold the reset button for ten seconds", "a knowledge base article");
 		assertNotNull(glpiSystemsRepository.findById(system.getCode()).orElse(null),
 				"The GLPI system must still be resolvable after ingestion");
+		// the laptop ticket with its follow-up and its file; the VPN ticket with its
+		// solution, its task, two follow-ups and its file
+		assertEveryTreeIsReadAgain(endpoint, List.of(3, 6));
 
 		// the live search the chat agents use, on the same GLPI: a text search, a
 		// native one, and the results streamed back as the ingestion reads them

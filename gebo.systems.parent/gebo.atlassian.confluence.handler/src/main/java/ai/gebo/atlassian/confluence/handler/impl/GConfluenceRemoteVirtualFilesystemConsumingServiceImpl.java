@@ -361,7 +361,8 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 	 * (pages with their subpages themselves), but its body, which is the document
 	 * itself. The child pages come from the space pages tree when the space was
 	 * listed in this environment, else they are listed and read one by one (for
-	 * their version time).
+	 * their version time). They are not when the page alone is read with what is its
+	 * own: each child page opens a tree of its own.
 	 */
 	@Override
 	protected List<NativeCoordinatePointer> retrieveDocumentChilds(
@@ -397,7 +398,7 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 					attachments++;
 				}
 				List<String> childPageIds = fromTree ? tree.childIdsByParentId.get(pageId)
-						: cloudChildPageIds(contentApi, pageId);
+						: isReadingOneTree(environment) ? List.of() : cloudChildPageIds(contentApi, pageId);
 				for (String childPageId : childPageIds) {
 					Object known = fromTree ? tree.pagesById.get(childPageId) : null;
 					CloudConfluenceListItem item = known instanceof CloudConfluenceListItem
@@ -422,7 +423,7 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 					attachments++;
 				}
 				List<String> childPageIds = fromTree ? tree.childIdsByParentId.get(pageId)
-						: onPremiseChildPageIds(browser, pageId);
+						: isReadingOneTree(environment) ? List.of() : onPremiseChildPageIds(browser, pageId);
 				for (String childPageId : childPageIds) {
 					Object known = fromTree ? tree.pagesById.get(childPageId) : null;
 					OnPremiseConfluenceListItem item = known instanceof OnPremiseConfluenceListItem
