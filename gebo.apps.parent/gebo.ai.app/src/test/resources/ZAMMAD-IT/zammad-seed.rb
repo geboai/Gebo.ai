@@ -45,6 +45,8 @@ first = Ticket::Article.create!(ticket: smtp, type: web, sender: by_customer,
 Store.create!(object: 'Ticket::Article', o_id: first.id, filename: 'relay.log',
               data: "2026-11-02 09:14:03 relay[2231]: 552 5.3.4 message too large (12MB)\n",
               preferences: { 'Content-Type' => 'text/plain' })
+Store.create!(object: 'Ticket::Article', o_id: first.id, filename: 'evidence.zip',
+              data: File.binread('/tmp/evidence.zip'), preferences: { 'Content-Type' => 'application/zip' })
 internal_note = Ticket::Article.create!(ticket: smtp, type: note, sender: by_agent, internal: true,
                                         content_type: 'text/html', subject: 'internal',
                                         body: '<p>Confirmed on production too, the relay limit is <b>10MB</b>.</p>')

@@ -30,6 +30,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
+import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.utility.MountableFile;
 
 import ai.gebo.architecture.search.model.SearchQuery;
@@ -102,9 +103,9 @@ public abstract class AbstractGlpiIngestionIntegrationTest extends AbstractBaseT
 	/**
 	 * Ticket "VPN drops every evening": body, 2 follow-ups, a task, a solution
 	 * and the firewall log file. Ticket "New laptop for the warehouse manager":
-	 * body, a follow-up and the PDF. The 2 knowledge base articles.
+	 * body, a follow-up, the PDF, the two files of the zip. The 2 knowledge base articles.
 	 */
-	static final int EXPECTED_DOCUMENTS = 11;
+	static final int EXPECTED_DOCUMENTS = 11 + EVIDENCE_FILES;
 
 	@Autowired
 	GlpiSystemRepository glpiSystemsRepository;
@@ -155,6 +156,7 @@ public abstract class AbstractGlpiIngestionIntegrationTest extends AbstractBaseT
 		VFilesystemReference entity = new VFilesystemReference();
 		entity.root = GlpiNavigationUtil.toRoot(seeded.entityId, "Gebo IT test entity");
 		endpoint.setPaths(List.of(entity));
+		endpoint.setOpenZips(true);
 		endpoint = persistentObjectManager.update(endpoint);
 
 		runAndWaitDoneCheckingResults(endpoint, EXPECTED_DOCUMENTS, true);
@@ -169,9 +171,10 @@ public abstract class AbstractGlpiIngestionIntegrationTest extends AbstractBaseT
 		assertContains(stored, "Hold the reset button for ten seconds", "a knowledge base article");
 		assertNotNull(glpiSystemsRepository.findById(system.getCode()).orElse(null),
 				"The GLPI system must still be resolvable after ingestion");
-		// the laptop ticket with its follow-up and its file; the VPN ticket with its
+		assertTheEvidenceIsOpened(endpoint, stored);
+		// the laptop ticket with its follow-up and its files; the VPN ticket with its
 		// solution, its task, two follow-ups and its file
-		assertEveryTreeIsReadAgain(endpoint, List.of(3, 6));
+		assertEveryTreeIsReadAgain(endpoint, List.of(3 + EVIDENCE_DOCUMENTS, 6));
 
 		// the live search the chat agents use, on the same GLPI: a text search, a
 		// native one, and the results streamed back as the ingestion reads them
@@ -240,6 +243,7 @@ public abstract class AbstractGlpiIngestionIntegrationTest extends AbstractBaseT
 		glpi.copyFileToContainer(MountableFile.forClasspathResource("GLPI-IT/vpn-firewall-log.txt"),
 				SEED_DIR + "vpn-firewall-log.txt");
 		glpi.copyFileToContainer(MountableFile.forClasspathResource(TEST_001_PDF_FILE), SEED_DIR + "v4man.pdf");
+		glpi.copyFileToContainer(Transferable.of(evidenceZip(), 0644), SEED_DIR + EVIDENCE_ZIP);
 		ExecResult result = glpi.execInContainer("bash", SEED_DIR + "seed-glpi.sh", GLPI_USER, GLPI_PASSWORD,
 				OAUTH_CLIENT_SECRET, SEED_DIR);
 		assertEquals(0, result.getExitCode(), "The GLPI seed must succeed, stderr: " + result.getStderr());

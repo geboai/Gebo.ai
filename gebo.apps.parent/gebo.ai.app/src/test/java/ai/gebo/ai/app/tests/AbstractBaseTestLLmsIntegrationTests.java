@@ -15,12 +15,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -303,6 +307,55 @@ public abstract class AbstractBaseTestLLmsIntegrationTests extends AbstractBaseI
 		}
 		assertEquals(expectedSizes, found.values().stream().sorted().toList(),
 				"the trees of more than one document: " + found);
+	}
+
+	/** The zip the tests of the ticket systems attach to a ticket: two files with the same name, in two folders. */
+	protected static final String EVIDENCE_ZIP = "evidence.zip";
+	private static final Map<String, String> EVIDENCE = Map.of("before/steps.txt",
+			"The steps taken before the failure: the large mail was composed.", "after/steps.txt",
+			"The steps taken after the failure: the queue was emptied by hand.");
+	/** The files of that zip: what of it is read into the vectors. */
+	protected static final int EVIDENCE_FILES = EVIDENCE.size();
+	/** The documents that zip is when it is opened: itself and its files. */
+	protected static final int EVIDENCE_DOCUMENTS = 1 + EVIDENCE_FILES;
+
+	/** The content of {@link #EVIDENCE_ZIP}. */
+	protected static byte[] evidenceZip() throws IOException {
+		final ByteArrayOutputStream content = new ByteArrayOutputStream();
+		try (ZipOutputStream zip = new ZipOutputStream(content)) {
+			for (Map.Entry<String, String> file : EVIDENCE.entrySet()) {
+				zip.putNextEntry(new ZipEntry(file.getKey()));
+				zip.write(file.getValue().getBytes(StandardCharsets.UTF_8));
+				zip.closeEntry();
+			}
+		}
+		return content.toByteArray();
+	}
+
+	/**
+	 * Checks that the zip attached to a ticket was opened: each of its files is a
+	 * document under it, of the tree of the ticket, with its words in the vectors.
+	 */
+	protected void assertTheEvidenceIsOpened(GProjectEndpoint endpoint, List<Document> stored) {
+		final List<GDocumentReference> registered;
+		try (Stream<GDocumentReference> all = documentReferenceRepository
+				.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCode(endpoint.getClass().getName(),
+						endpoint.getCode())) {
+			registered = all.toList();
+		}
+		final GDocumentReference zip = registered.stream().filter(d -> EVIDENCE_ZIP.equals(d.getName())).findFirst()
+				.orElseThrow(() -> new AssertionError("No " + EVIDENCE_ZIP + " among "
+						+ registered.stream().map(GDocumentReference::getCode).toList()));
+		assertEquals(Boolean.TRUE, zip.getHasChilds(), "the zip is a document with child documents");
+		EVIDENCE.forEach((path, words) -> {
+			final GDocumentReference file = registered.stream().filter(d -> path.equals(d.getName())).findFirst()
+					.orElseThrow(() -> new AssertionError("No " + path + " of the zip was registered"));
+			assertEquals(zip.getCode() + "#" + path, file.getCode());
+			assertEquals(zip.getCode(), file.getParentDocumentCode());
+			assertEquals(zip.getTreeRoot().getDocumentCode(), file.getTreeRoot().getDocumentCode());
+			assertTrue(stored.stream().anyMatch(d -> d.getText() != null && d.getText().contains(words)),
+					"The words of " + path + " of the zip must be in the vectors");
+		});
 	}
 
 	private static List<String> describedByCode(List<GDocumentReference> documents) {

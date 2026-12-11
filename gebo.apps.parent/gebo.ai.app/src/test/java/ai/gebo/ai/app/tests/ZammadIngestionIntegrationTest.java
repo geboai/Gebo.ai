@@ -33,6 +33,7 @@ import org.testcontainers.containers.Network;
 import org.testcontainers.containers.startupcheck.OneShotStartupCheckStrategy;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
+import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.utility.MountableFile;
 
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
@@ -124,9 +125,10 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 	 * The documents of the seeded data: in the support group the open ticket's
 	 * conversation, relay.log, its internal note and relay-config.txt, the closed
 	 * ticket's conversation; in the knowledge base the install guide and its
-	 * checklist, the proxy settings and the internal answer.
+	 * checklist, the proxy settings and the internal answer; besides them the files of
+	 * the zip of the open ticket.
 	 */
-	static final int EXPECTED_DOCUMENTS = 9;
+	static final int EXPECTED_DOCUMENTS = 9 + EVIDENCE_FILES;
 
 	@Test
 	public void testZammadIngestion() throws Exception {
@@ -163,6 +165,7 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 			knowledgeBase.root = ZammadNavigationUtil.toRoot(ZammadPathNodeType.KNOWLEDGE_BASE, seeded.knowledgeBase,
 					"Gebo help center", null);
 			endpoint.setPaths(List.of(group, knowledgeBase));
+			endpoint.setOpenZips(true);
 			endpoint = persistentObjectManager.update(endpoint);
 
 			runAndWaitDoneCheckingResults(endpoint, EXPECTED_DOCUMENTS, true);
@@ -185,9 +188,10 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 					"The Zammad system must still be resolvable after ingestion");
 			assertInternalNoteApart(endpoint);
 
-			// the install guide with its checklist; the open ticket with its attachment, its
+			assertTheEvidenceIsOpened(endpoint, stored);
+			// the install guide with its checklist; the open ticket with its attachments, its
 			// internal note and the attachment of the note
-			assertEveryTreeIsReadAgain(endpoint, List.of(2, 4));
+			assertEveryTreeIsReadAgain(endpoint, List.of(2, 4 + EVIDENCE_DOCUMENTS));
 
 			// deleted through its controller, as the admin UI does: the data source, its
 			// documents, their vectors and the acknowledgements of their ingestion all go
@@ -213,6 +217,7 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 			again.setParentProjectCode(endpoint.getParentProjectCode());
 			again.setZammadSystemCode(system.getCode());
 			again.setPaths(endpoint.getPaths());
+			again.setOpenZips(true);
 			again = persistentObjectManager.insert(again);
 			final GProject project = getProject(again);
 			enableWorkflowSteps(persistentObjectManager.findById(GKnowledgeBase.class,
@@ -336,6 +341,7 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 	private Seeded seed() throws Exception {
 		ZAMMAD.copyFileToContainer(MountableFile.forClasspathResource("ZAMMAD-IT/zammad-seed.rb"),
 				"/tmp/zammad-seed.rb");
+		ZAMMAD.copyFileToContainer(Transferable.of(evidenceZip(), 0644), "/tmp/" + EVIDENCE_ZIP);
 		ExecResult result = ZAMMAD.execInContainer("bash", "-lc",
 				"cd /opt/zammad && bundle exec rails runner /tmp/zammad-seed.rb");
 		Matcher token = Pattern.compile("ADMIN_KEY=(\\S+)").matcher(result.getStdout());

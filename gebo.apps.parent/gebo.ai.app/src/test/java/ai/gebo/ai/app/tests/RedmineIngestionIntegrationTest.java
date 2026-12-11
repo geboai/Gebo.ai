@@ -111,9 +111,10 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 	 * The documents of the seeded data: issues #1 (with its attachment and its
 	 * private note), #2 (sub-issue of #1) and #3 (closed) of gebo-demo, #4 and #5
 	 * (sub-issue of #1) of gebo-demo-sub, the wiki pages Wiki, Install_guide (with
-	 * its attachment) and Linux_setup, and the project file.
+	 * its attachment) and Linux_setup, and the project file; besides them the files of
+	 * the zip of issue #1.
 	 */
-	static final int EXPECTED_DOCUMENTS = 12;
+	static final int EXPECTED_DOCUMENTS = 12 + EVIDENCE_FILES;
 	static final String PUBLIC_NOTE = "Reproduced on version 6.0";
 	static final String PRIVATE_NOTE = "Internal only: Contoso Pharma reported this crash under its support contract.";
 	/** The issue the notes are on and the journal of its private note, as seeded. */
@@ -165,6 +166,7 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 			paths.add(reference);
 		}
 		endpoint.setPaths(paths);
+		endpoint.setOpenZips(true);
 		endpoint = persistentObjectManager.update(endpoint);
 
 		runAndWaitDoneCheckingResults(endpoint, EXPECTED_DOCUMENTS, true);
@@ -180,9 +182,10 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 				"The Redmine system must still be resolvable after ingestion");
 		// both projects selected: a child document of its parent of the other project
 		assertCrossProjectSubIssueReadOnce(endpoint, "/issue-" + crashIssue + ".md");
-		// the crash issue with its attachment and its private note, and not its sub-issues;
+		assertTheEvidenceIsOpened(endpoint, stored);
+		// the crash issue with its attachments and its private note, and not its sub-issues;
 		// the guide with its attachment, and not the page under it
-		assertEveryTreeIsReadAgain(endpoint, List.of(2, 3));
+		assertEveryTreeIsReadAgain(endpoint, List.of(2, 3 + EVIDENCE_DOCUMENTS));
 
 		// the subproject alone: at its top level, its parent's project not being selected
 		GRedmineProjectEndpoint subprojectOnly = createAndPersist(
@@ -361,15 +364,19 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 	}
 
 	private Map<String, Object> upload(String name, String text) throws Exception {
+		return upload(name, text.getBytes(StandardCharsets.UTF_8), "text/plain");
+	}
+
+	private Map<String, Object> upload(String name, byte[] content, String contentType) throws Exception {
 		HttpRequest request = HttpRequest
 				.newBuilder(URI.create(
 						baseUri + "/uploads.json?filename=" + URLEncoder.encode(name, StandardCharsets.UTF_8)))
 				.header("X-Redmine-API-Key", apiKey).header("Content-Type", "application/octet-stream")
-				.POST(HttpRequest.BodyPublishers.ofString(text)).build();
+				.POST(HttpRequest.BodyPublishers.ofByteArray(content)).build();
 		HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
 		assertEquals(201, response.statusCode(), "upload of " + name + ": " + response.body());
 		return Map.of("token", JSON.readTree(response.body()).path("upload").path("token").asString(), "filename",
-				name, "content_type", "text/plain");
+				name, "content_type", contentType);
 	}
 
 	private int project(String identifier, String name, Integer parent) throws Exception {
@@ -428,7 +435,8 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 		project("gebo-secret", "Gebo secret", null);
 		int crash = issue(demo, 1, "Crash on save when the title contains a slash",
 				"Saving a document whose title contains '/' throws a NullPointerException in the exporter.", null,
-				List.of(upload("crash-log.txt", "java.lang.NullPointerException at Exporter.save(Exporter.java:42)\n")),
+				List.of(upload("crash-log.txt", "java.lang.NullPointerException at Exporter.save(Exporter.java:42)\n"),
+						upload(EVIDENCE_ZIP, evidenceZip(), "application/zip")),
 				null);
 		call("PUT", "/issues/" + crash + ".json",
 				Map.of("issue", Map.of("notes", PUBLIC_NOTE + " with the title 'Q1/Q2 report'.")));

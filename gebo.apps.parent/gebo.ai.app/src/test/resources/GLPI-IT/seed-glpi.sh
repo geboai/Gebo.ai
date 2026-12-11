@@ -87,6 +87,7 @@ upload() {
 }
 DOC_LOG=$(upload vpn-firewall-log.txt "$TICKET_VPN")
 DOC_PDF=$(upload v4man.pdf "$TICKET_LAPTOP")
+DOC_ZIP=$(upload evidence.zip "$TICKET_LAPTOP")
 
 curl -s "$LEGACY/killSession" -H "Session-Token: $SESSION" >/dev/null || true
 
@@ -94,4 +95,4 @@ echo "ENTITY_ID=$ENTITY_ID"
 echo "CLIENT_ID=$CLIENT_ID"
 echo "TICKET_IDS=$TICKET_VPN,$TICKET_LAPTOP"
 echo "KB_ARTICLE_IDS=$KB_PRINTER,$KB_WIFI"
-echo "DOCUMENT_IDS=$DOC_LOG,$DOC_PDF"
+echo "DOCUMENT_IDS=$DOC_LOG,$DOC_PDF,$DOC_ZIP"
