@@ -9,6 +9,8 @@
 
 package ai.gebo.llms.abstraction.layer.services;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,6 +19,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -26,6 +29,9 @@ import org.springframework.ai.tool.execution.DefaultToolExecutionExceptionProces
 import org.springframework.ai.tool.execution.ToolExecutionException;
 import org.springframework.ai.tool.function.FunctionToolCallback;
 
+import ai.gebo.architecture.ai.model.ToolCallConfirmation;
+import ai.gebo.architecture.ai.service.IGConfirmableToolCallback;
+import ai.gebo.architecture.ai.model.ToolCallAttribute;
 import ai.gebo.security.services.ReactiveIdentityUtil;
 import ai.gebo.security.services.RunAsWithReturn;
 
@@ -139,5 +145,48 @@ class ToolArgumentsErrorsTest {
 		when(tool.call(any(), any(ToolContext.class))).thenThrow(own);
 		RunAsToolCallback wrapped = new RunAsToolCallback(tool, runningInPlace(), new ToolCallsListener());
 		assertSame(own, assertThrows(ToolExecutionException.class, () -> wrapped.call("{}", CONTEXT)));
+	}
+
+	@Test
+	void whatTheToolSaysOfItsConfirmationIsKept() {
+		final IGConfirmableToolCallback confirmed = new IGConfirmableToolCallback() {
+			@Override
+			public org.springframework.ai.tool.definition.ToolDefinition getToolDefinition() {
+				return paint().getToolDefinition();
+			}
+
+			@Override
+			public String call(String toolInput) {
+				return NOT_CONFIRMED;
+			}
+
+			@Override
+			public ToolCallConfirmation getConfirmation() {
+				return ToolCallConfirmation.AGENTS_WAIT;
+			}
+
+			@Override
+			public List<ToolCallAttribute> attributesOf(String toolInput) {
+				return List.of(ToolCallAttribute.of(ToolCallAttribute.Kind.PARAMETER, "text", toolInput));
+			}
+
+			@Override
+			public String callConfirmed(String toolInput, ToolContext toolContext) {
+				return "painted";
+			}
+		};
+		final ToolCallsListener listener = new ToolCallsListener();
+		final RunAsToolCallback wrapped = new RunAsToolCallback(confirmed, runningInPlace(), listener);
+
+		assertTrue(wrapped.isConfirmationNeeded());
+		assertEquals(IGConfirmableToolCallback.NOT_CONFIRMED, wrapped.call("{}", CONTEXT), "nobody was asked");
+		assertEquals("painted", wrapped.callConfirmed("{}", CONTEXT));
+		assertEquals(2, listener.getCalls().size(), "a confirmed call is recorded as any other");
+		assertEquals("{}", wrapped.attributesOf("{}").get(0).getValue());
+
+		final RunAsToolCallback plain = new RunAsToolCallback(paint(), runningInPlace(), null);
+		assertFalse(plain.isConfirmationNeeded());
+		assertNull(plain.attributesOf("{}"));
+		assertEquals("\"painted hello\"", plain.callConfirmed("{\"text\":\"hello\",\"font\":\"Calibri\"}", CONTEXT));
 	}
 }
