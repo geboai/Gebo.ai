@@ -33,7 +33,7 @@ public class WaitingBlockView {
 	 * {@code IHumanInTheLoopRequestsSource}); null for a run of agents.
 	 */
 	private String source = null;
-	/** What asks, in words, when it is not a network of agents. */
+	/** What asks, in words: what a network of agents is called, when it is known. */
 	private String title = null;
 	/** Whether it can be answered and nothing else: neither gone on without nor abandoned. */
 	private boolean onlyAnswered = false;

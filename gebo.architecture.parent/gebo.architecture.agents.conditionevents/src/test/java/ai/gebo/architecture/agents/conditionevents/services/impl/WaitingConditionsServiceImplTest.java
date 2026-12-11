@@ -189,6 +189,47 @@ class WaitingConditionsServiceImplTest {
 		assertEquals(List.of(kept), waiting.allWaiting());
 	}
 
+	/** Names one group, as the directory of the users does. */
+	private static ai.gebo.architecture.agents.services.ConditionTargetNames names(String code, String name) {
+		final ai.gebo.security.model.UsersGroup group = new ai.gebo.security.model.UsersGroup();
+		group.setCode(code);
+		group.setDescription(name);
+		final ai.gebo.security.services.IGSecurityDirectory directory = mock(
+				ai.gebo.security.services.IGSecurityDirectory.class);
+		when(directory.findAllGroups()).thenReturn(List.of(group));
+		final ObjectProvider<ai.gebo.security.services.IGSecurityDirectory> provider = mock(ObjectProvider.class);
+		when(provider.getIfAvailable()).thenReturn(directory);
+		return new ai.gebo.architecture.agents.services.ConditionTargetNames(provider);
+	}
+
+	@Test
+	void aRunAndWhoItIsWaitedFromAreSaidByNameAndByCodeWhenNobodyKnowsIt() {
+		final GNetworkOfAgentsSuspension block = block(question("h1", true));
+		block.setNetworkCode("refunds-desk");
+		block.conditions().get(0).setTarget(
+				ai.gebo.architecture.agents.model.ConditionTarget.of(null, List.of("6b16", "gone"), null));
+		assertNull(waiting.waitingFor(OWNER).get(0).getTitle(), "nobody says what the network is called");
+
+		final ai.gebo.architecture.agents.model.GAgentsNetwork network = new ai.gebo.architecture.agents.model.GAgentsNetwork();
+		network.setDescription("The refunds desk");
+		final ai.gebo.architecture.agents.repository.AgentsNetworkRepository known = mock(
+				ai.gebo.architecture.agents.repository.AgentsNetworkRepository.class);
+		when(known.findById("refunds-desk")).thenReturn(Optional.of(network));
+		final ObjectProvider<ai.gebo.architecture.agents.repository.AgentsNetworkRepository> networks = mock(
+				ObjectProvider.class);
+		when(networks.getIfAvailable()).thenReturn(known);
+		waiting.setNetworks(networks);
+		waiting.setTargetNames(names("6b16", "Managers"));
+
+		for (WaitingBlockView view : List.of(waiting.waitingFor(OWNER).get(0), waiting.allWaiting().get(0))) {
+			assertEquals("The refunds desk", view.getTitle());
+			assertEquals("refunds-desk", view.getNetworkCode());
+			assertEquals(List.of("Managers", "gone"), view.getConditions().get(0).getTarget().getGroupNames());
+			assertEquals(List.of("6b16", "gone"), view.getConditions().get(0).getTarget().getGroups());
+		}
+		assertNull(block.conditions().get(0).getTarget().getGroupNames(), "what is kept is left as it was");
+	}
+
 	// ---- going on without -------------------------------------------------------
 
 	@Test

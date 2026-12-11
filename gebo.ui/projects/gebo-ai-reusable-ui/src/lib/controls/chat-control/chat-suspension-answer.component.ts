@@ -170,7 +170,7 @@ export class GeboAIChatSuspensionAnswerComponent {
         if (!target) {
             return undefined;
         }
-        const named: string[] = [...(target.users ?? []), ...(target.groups ?? []).map(g => "group " + g),
+        const named: string[] = [...(target.users ?? []), ...(target.groups ?? []).map((g, i) => "group " + (target.groupNames?.[i] || g)),
             ...(target.systems ?? []).map(s => "system " + s)];
         return named.length > 0 ? named.join(", ") : undefined;
     }
