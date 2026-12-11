@@ -38,6 +38,7 @@ import ai.gebo.architecture.agents.model.ConditionTarget;
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension;
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension.WaitingCondition;
 import ai.gebo.architecture.agents.repository.GNetworkOfAgentsSuspensionRepository;
+import ai.gebo.architecture.agents.services.ConditionTargetNames;
 import ai.gebo.architecture.humanintheloop.requests.HumanInTheLoopAnswerAck.Outcome;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.AgentSuspendedWaitingConditionDto;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.AgentSuspendedWaitingConditionReactionDto;
@@ -91,6 +92,7 @@ public class HumanInTheLoopRequestsServiceImpl implements IHumanInTheLoopRequest
 	private final IConditionRespondersAuthorization responders;
 	/** Asked each time: a source may need this service in its turn. */
 	private volatile ObjectProvider<IHumanInTheLoopRequestsSource> sources = null;
+	private volatile ConditionTargetNames targetNames = null;
 
 	public HumanInTheLoopRequestsServiceImpl(GNetworkOfAgentsSuspensionRepository blocks,
 			GUserChatSessionRepository sessions, NetworkOfAgentsSuspensionTransport transport,
@@ -108,6 +110,16 @@ public class HumanInTheLoopRequestsServiceImpl implements IHumanInTheLoopRequest
 		this.sources = sources;
 	}
 
+	/** Optional: without it a group a request is waited from is said by its code. */
+	@Autowired(required = false)
+	public void setTargetNames(ConditionTargetNames targetNames) {
+		this.targetNames = targetNames;
+	}
+
+	private ConditionTarget named(ConditionTarget target) {
+		return targetNames != null ? targetNames.naming().apply(target) : target;
+	}
+
 	private List<IHumanInTheLoopRequestsSource> sources() {
 		return sources != null ? sources.orderedStream().toList() : List.of();
 	}
@@ -117,7 +129,7 @@ public class HumanInTheLoopRequestsServiceImpl implements IHumanInTheLoopRequest
 		final GNetworkOfAgentsSuspension block = openBlock(blockCode);
 		if (block == null) {
 			return sources().stream().map(source -> source.requestOf(blockCode, username, administrator))
-					.filter(Optional::isPresent).map(Optional::get).findFirst();
+					.filter(Optional::isPresent).map(Optional::get).findFirst().map(this::sayingWhoIsAsked);
 		}
 		if (!waitsForProcessRequests(block)) {
 			return Optional.empty();
@@ -171,6 +183,14 @@ public class HumanInTheLoopRequestsServiceImpl implements IHumanInTheLoopRequest
 		view.setEarliestExpiryAt(earliestOfRequests);
 		view.setState(state);
 		return Optional.of(view);
+	}
+
+	/** The request of a source, with what the groups it is waited from are called. */
+	private HumanInTheLoopRequestView sayingWhoIsAsked(HumanInTheLoopRequestView view) {
+		if (view.getState() != null && view.getState().getConditions() != null) {
+			view.getState().getConditions().forEach(dto -> dto.setTarget(named(dto.getTarget())));
+		}
+		return view;
 	}
 
 	@Override
@@ -335,8 +355,8 @@ public class HumanInTheLoopRequestsServiceImpl implements IHumanInTheLoopRequest
 	}
 
 	/** What the run waits for, saying whom when it is waited from someone in particular. */
-	private static String waitedFor(WaitingCondition condition) {
-		final ConditionTarget target = condition.getTarget();
+	private String waitedFor(WaitingCondition condition) {
+		final ConditionTarget target = named(condition.getTarget());
 		return target != null && target.isSet()
 				? condition.getWaitingConditionStatement() + " (waited from " + target.label() + ")"
 				: condition.getWaitingConditionStatement();

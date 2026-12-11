@@ -99,6 +99,10 @@ available.
 are the same component, `<gebo-ai-human-in-the-loop-monitoring-panel>`
 (`GeboAIHumanInTheLoopMonitoringPanelModule` of `@Gebo.ai/reusable-ui`).
 
+A network of agents and a group a request is waited from are said by name. Who may answer is
+told by the codes: `ConditionTarget.groupNames` is there to be read only, and is never kept
+(`ConditionTargetNames`).
+
 ### More requests: a source
 
 A module that asks people something of its own implements `IHumanInTheLoopRequestsSource` as a

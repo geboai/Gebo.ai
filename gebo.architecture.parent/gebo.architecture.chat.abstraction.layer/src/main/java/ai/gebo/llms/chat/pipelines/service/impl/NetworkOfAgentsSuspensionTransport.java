@@ -12,6 +12,7 @@ package ai.gebo.llms.chat.pipelines.service.impl;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.function.UnaryOperator;
 import java.util.Map;
 
 import org.slf4j.Logger;
@@ -20,6 +21,8 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.architecture.agents.services.ConditionTargetNames;
+import ai.gebo.architecture.agents.model.ConditionTarget;
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension;
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension.WaitingCondition;
@@ -56,6 +59,7 @@ public class NetworkOfAgentsSuspensionTransport {
 	private final IAgentSuspendedWaitingConditionTransportTranslator fallback = new DefaultConditionTransportTranslator();
 	/** Looked up on use: the recorder reaches this transport through the dispatcher. */
 	private final ObjectProvider<IConditionReactionRecorder> recorders;
+	private volatile ConditionTargetNames targetNames = null;
 
 	public NetworkOfAgentsSuspensionTransport(
 			IAgentSuspendedWaitingConditionTransportTranslatorRepositoryPattern translators) {
@@ -68,6 +72,12 @@ public class NetworkOfAgentsSuspensionTransport {
 			ObjectProvider<IConditionReactionRecorder> recorders) {
 		this.translators = translators;
 		this.recorders = recorders;
+	}
+
+	/** Optional: without it a group a condition is waited from is shown by its code. */
+	@Autowired(required = false)
+	public void setTargetNames(ConditionTargetNames targetNames) {
+		this.targetNames = targetNames;
 	}
 
 	private IConditionReactionRecorder recorder() {
@@ -137,9 +147,13 @@ public class NetworkOfAgentsSuspensionTransport {
 		state.setNetworkOfAgentsBlockId(suspensionId);
 		final List<AgentSuspendedWaitingConditionDto> dtos = new ArrayList<AgentSuspendedWaitingConditionDto>();
 		if (conditions != null) {
+			final UnaryOperator<ConditionTarget> naming = targetNames != null ? targetNames.naming()
+					: UnaryOperator.identity();
 			for (AgentSuspendedWaitingCondition<?, ?> condition : conditions) {
 				if (condition != null) {
-					dtos.add(translatorOf(condition).translate(condition));
+					final AgentSuspendedWaitingConditionDto dto = translatorOf(condition).translate(condition);
+					dto.setTarget(naming.apply(dto.getTarget()));
+					dtos.add(dto);
 				}
 			}
 		}

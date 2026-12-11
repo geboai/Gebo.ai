@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -22,6 +23,7 @@ import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,11 +50,15 @@ import ai.gebo.architecture.agents.conditionevents.services.IConditionResponders
 import ai.gebo.architecture.agents.conditionevents.services.IWaitingConditionsService;
 import ai.gebo.architecture.agents.model.ConditionSource;
 import ai.gebo.architecture.agents.model.ConditionSource.Kind;
+import ai.gebo.architecture.agents.model.ConditionTarget;
+import ai.gebo.architecture.agents.model.GAgentsNetwork;
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension;
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension.WaitingCondition;
 import ai.gebo.architecture.agents.model.UnansweredBecause;
 import ai.gebo.architecture.agents.model.WaitingConditionDropReason;
+import ai.gebo.architecture.agents.repository.AgentsNetworkRepository;
 import ai.gebo.architecture.agents.repository.GNetworkOfAgentsSuspensionRepository;
+import ai.gebo.architecture.agents.services.ConditionTargetNames;
 import ai.gebo.architecture.multithreading.IGeboThreadManager;
 import ai.gebo.architecture.humanintheloop.requests.IHumanInTheLoopRequestsSource;
 import ai.gebo.llms.chat.abstraction.layer.repository.GUserChatSessionRepository;
@@ -106,6 +112,8 @@ public class WaitingConditionsServiceImpl implements IWaitingConditionsService {
 	private final IConditionRespondersAuthorization responders;
 	/** Asked each time: a source may need this service in its turn. */
 	private volatile ObjectProvider<IHumanInTheLoopRequestsSource> sources = null;
+	private volatile ConditionTargetNames targetNames = null;
+	private volatile ObjectProvider<AgentsNetworkRepository> networks = null;
 
 	@Autowired
 	public WaitingConditionsServiceImpl(GNetworkOfAgentsSuspensionRepository blocks, GUserChatSessionRepository sessions,
@@ -150,6 +158,18 @@ public class WaitingConditionsServiceImpl implements IWaitingConditionsService {
 		this.sources = sources;
 	}
 
+	/** Optional: without it a group a request is waited from is shown by its code. */
+	@Autowired(required = false)
+	public void setTargetNames(ConditionTargetNames targetNames) {
+		this.targetNames = targetNames;
+	}
+
+	/** Optional: without it a run is shown by the code of its network. */
+	@Autowired
+	public void setNetworks(ObjectProvider<AgentsNetworkRepository> networks) {
+		this.networks = networks;
+	}
+
 	private List<IHumanInTheLoopRequestsSource> sources() {
 		return sources != null ? sources.orderedStream().toList() : List.of();
 	}
@@ -179,6 +199,7 @@ public class WaitingConditionsServiceImpl implements IWaitingConditionsService {
 			waiting.add(view);
 		}
 		addFromSources(waiting, source -> source.waitingFor(username.strip()));
+		sayInWords(waiting);
 		waiting.sort(Comparator.comparing(WaitingBlockView::getSuspendedAt,
 				Comparator.nullsLast(Comparator.<Date>naturalOrder())).reversed());
 		return waiting;
@@ -196,6 +217,35 @@ public class WaitingConditionsServiceImpl implements IWaitingConditionsService {
 			} catch (RuntimeException failed) {
 				LOGGER.error("The requests to a person of " + source.getSourceCode() + " cannot be read", failed);
 			}
+		}
+	}
+
+	/** What people read in place of codes: what the groups and the networks are called. */
+	private void sayInWords(List<WaitingBlockView> waiting) {
+		final UnaryOperator<ConditionTarget> naming = targetNames != null ? targetNames.naming()
+				: UnaryOperator.identity();
+		final Map<String, String> called = new HashMap<String, String>();
+		for (WaitingBlockView view : waiting) {
+			for (WaitingConditionView condition : view.getConditions()) {
+				condition.setTarget(naming.apply(condition.getTarget()));
+			}
+			if (view.getTitle() == null && view.getNetworkCode() != null) {
+				view.setTitle(called.computeIfAbsent(view.getNetworkCode(), this::nameOfNetwork));
+			}
+		}
+	}
+
+	/** What the network is called; null when it cannot be told: its code is shown. */
+	private String nameOfNetwork(String code) {
+		final AgentsNetworkRepository known = networks != null ? networks.getIfAvailable() : null;
+		if (known == null) {
+			return null;
+		}
+		try {
+			return known.findById(code).map(GAgentsNetwork::getDescription).filter(x -> !x.isBlank()).orElse(null);
+		} catch (RuntimeException failed) {
+			LOGGER.warn("What the network of agents " + code + " is called cannot be read", failed);
+			return null;
 		}
 	}
 
@@ -225,6 +275,7 @@ public class WaitingConditionsServiceImpl implements IWaitingConditionsService {
 			}
 		}
 		addFromSources(waiting, IHumanInTheLoopRequestsSource::allWaiting);
+		sayInWords(waiting);
 		waiting.sort(Comparator.comparing(WaitingBlockView::getSuspendedAt,
 				Comparator.nullsLast(Comparator.<Date>naturalOrder())).reversed());
 		return waiting;

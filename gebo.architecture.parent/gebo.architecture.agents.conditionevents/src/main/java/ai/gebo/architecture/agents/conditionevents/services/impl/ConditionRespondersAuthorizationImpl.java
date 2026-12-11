@@ -24,6 +24,7 @@ import ai.gebo.architecture.agents.conditionevents.services.IConditionResponders
 import ai.gebo.architecture.agents.model.ConditionSource;
 import ai.gebo.architecture.agents.model.ConditionSource.Kind;
 import ai.gebo.architecture.agents.model.ConditionTarget;
+import ai.gebo.architecture.agents.services.ConditionTargetNames;
 import ai.gebo.llms.chat.abstraction.layer.session.model.GUserChatSession;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.model.UsersGroup;
@@ -83,7 +84,7 @@ public class ConditionRespondersAuthorizationImpl implements IConditionResponder
 				&& target.listsSystem(source.getSystem())) {
 			return null;
 		}
-		return String.format(NOT_TARGETED, target.label());
+		return String.format(NOT_TARGETED, new ConditionTargetNames(directory).naming().apply(target).label());
 	}
 
 	/** The owner, anyone with access to the conversation, an account delivering for others. */

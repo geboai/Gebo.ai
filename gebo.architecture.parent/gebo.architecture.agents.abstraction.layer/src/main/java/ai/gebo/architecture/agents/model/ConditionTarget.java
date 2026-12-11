@@ -13,10 +13,14 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.function.UnaryOperator;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import org.springframework.data.annotation.Transient;
+
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 /**
@@ -39,6 +43,14 @@ public class ConditionTarget implements Serializable {
 	private List<String> groups = new ArrayList<String>();
 	/** The ids of the systems that may answer, as a source names its system. */
 	private List<String> systems = new ArrayList<String>();
+	/**
+	 * What the groups are called, in the order of their codes: there only on a target
+	 * looked up to be shown (see {@link #named(UnaryOperator)}), never kept and never
+	 * part of who may answer.
+	 */
+	@Transient
+	@EqualsAndHashCode.Exclude
+	private List<String> groupNames = null;
 
 	/**
 	 * A target of the ids given, each stripped and kept once, the blank ones
@@ -87,6 +99,23 @@ public class ConditionTarget implements Serializable {
 		return of(users, groups, systems);
 	}
 
+	/**
+	 * A copy that also says what its groups are called, to show it to people.
+	 *
+	 * @param nameOfGroup the name of a group by its code; null when nobody knows it:
+	 *                    the code stands for it
+	 */
+	public ConditionTarget named(UnaryOperator<String> nameOfGroup) {
+		final ConditionTarget target = copy();
+		final List<String> names = new ArrayList<String>();
+		for (String code : target.getGroups()) {
+			final String name = nameOfGroup != null ? nameOfGroup.apply(code) : null;
+			names.add(name != null && !name.isBlank() ? name.strip() : code);
+		}
+		target.setGroupNames(names);
+		return target;
+	}
+
 	/** How it is named to people: the users, groups and systems it lists. */
 	public String label() {
 		final List<String> parts = new ArrayList<String>();
@@ -94,7 +123,9 @@ public class ConditionTarget implements Serializable {
 			parts.add("users " + String.join(", ", idsOf(users)));
 		}
 		if (!idsOf(groups).isEmpty()) {
-			parts.add("groups " + String.join(", ", idsOf(groups)));
+			final List<String> codes = idsOf(groups);
+			parts.add("groups " + String.join(", ",
+					groupNames != null && groupNames.size() == codes.size() ? groupNames : codes));
 		}
 		if (!idsOf(systems).isEmpty()) {
 			parts.add("systems " + String.join(", ", idsOf(systems)));

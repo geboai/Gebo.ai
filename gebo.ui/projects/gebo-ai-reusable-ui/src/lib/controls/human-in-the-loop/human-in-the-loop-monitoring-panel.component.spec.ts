@@ -116,6 +116,18 @@ describe("the human in the loop panel", () => {
         expect(buttonsOf(ofTheAction)).toEqual(["Answer"]);
     });
 
+    it("says by name what asks and the group a request is waited from, by code when nobody knows it", async () => {
+        const condition = run.conditions![0];
+        expect(textOf((await shown())[0])).toContain("refunds");
+        run.title = "The refunds desk";
+        condition.target = { users: ["arossi"], groups: ["6b16", "gone"], systems: [], groupNames: ["Managers", "gone"] };
+        fixture = TestBed.createComponent(PageComponent);
+        const [ofTheRun] = await shown();
+        run.title = undefined; condition.target = undefined;
+        expect(textOf(ofTheRun)).toContain("The refunds desk");
+        expect(textOf(ofTheRun)).toContain("waited from arossi, group Managers, group gone");
+    });
+
     it("shows the call as a table and sends the decision", async () => {
         const [, ofTheAction] = await shown();
         ofTheAction.querySelector("p-button button")!.dispatchEvent(new Event("click"));

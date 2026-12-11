@@ -291,6 +291,28 @@ class HumanInTheLoopRequestsServiceImplTest {
 		assertEquals(HumanInTheLoopRequestsServiceImpl.AGENTS_PROCESSES_AREA, by.getValue().getChannel());
 	}
 
+	/** Names one group, as the directory of the users does. */
+	private static ai.gebo.architecture.agents.services.ConditionTargetNames names(String code, String name) {
+		final ai.gebo.security.model.UsersGroup group = new ai.gebo.security.model.UsersGroup();
+		group.setCode(code);
+		group.setDescription(name);
+		final ai.gebo.security.services.IGSecurityDirectory directory = mock(
+				ai.gebo.security.services.IGSecurityDirectory.class);
+		when(directory.findAllGroups()).thenReturn(List.of(group));
+		final ObjectProvider<ai.gebo.security.services.IGSecurityDirectory> provider = mock(ObjectProvider.class);
+		when(provider.getIfAvailable()).thenReturn(directory);
+		return new ai.gebo.architecture.agents.services.ConditionTargetNames(provider);
+	}
+
+	@Test
+	void theGroupARequestIsWaitedFromIsSaidByName() {
+		block.conditions().get(0).setTarget(ConditionTarget.of(null, List.of("6b16"), null));
+		service.setTargetNames(names("6b16", "Managers"));
+
+		assertEquals(List.of("Approve the refund? (waited from groups Managers)"),
+				service.requestOf(block.getCode(), OWNER, false).orElseThrow().getAlsoWaitingFor());
+	}
+
 	@Test
 	void theOwnerFollowsARunWhoseRequestsAreAllWaitedFromOthers() {
 		block = blockOf(waitedFrom(condition(APPROVAL, "Approve the refund?", true, true), MANAGER),
