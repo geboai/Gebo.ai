@@ -125,6 +125,8 @@ class OpenApiToolsSourceTest {
 		read.setConfirmation(ToolCallConfirmation.AGENTS_WAIT);
 		tool = (IGConfirmableToolCallback) source.getToolCallbacks().get(0);
 		assertTrue(tool.isConfirmationNeeded());
+		assertEquals(ToolCallConfirmation.AGENTS_WAIT, source.getFullToolReferences().get(0).getConfirmation(),
+				"who chooses the tool is told");
 		// the caller of this source is null: a call that is made fails the test
 		assertEquals(IGConfirmableToolCallback.NOT_CONFIRMED, tool.call("{\"orderId\":\"O-1\"}"));
 		assertEquals(IGConfirmableToolCallback.NOT_CONFIRMED, tool.call("{\"orderId\":\"O-1\"}", null));

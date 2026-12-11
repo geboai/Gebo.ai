@@ -8372,6 +8372,8 @@
       "LoadingHint": { "label": "Loading the tools…" },
       "NoneOfTheseBtn": { "label": "none of these" },
       "AllOfTheseBtn": { "label": "all of these" },
+      "ToolConfirmedHint": { "label": "a person allows each call, and who calls it waits" },
+      "ToolRequestedHint": { "label": "each call is requested, and a person decides on it later" },
       "NoMatchHint": { "label": "No tool matches." },
       "SearchToolInput": {
         "placeholder": "Find a tool by name or by what it does"
