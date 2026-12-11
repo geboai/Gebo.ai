@@ -28,6 +28,15 @@ public class WaitingBlockView {
 	/** The owner of the conversation, who may answer, go on without or abandon it. */
 	private String owner = null;
 	private String networkCode = null;
+	/**
+	 * What keeps the request, when it is not a suspended run of agents (see
+	 * {@code IHumanInTheLoopRequestsSource}); null for a run of agents.
+	 */
+	private String source = null;
+	/** What asks, in words, when it is not a network of agents. */
+	private String title = null;
+	/** Whether it can be answered and nothing else: neither gone on without nor abandoned. */
+	private boolean onlyAnswered = false;
 	private Date suspendedAt = null;
 	/** Whether a mandatory condition holds the conversation. */
 	private boolean mandatory = true;

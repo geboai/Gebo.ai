@@ -24,6 +24,7 @@ import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension;
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension.WaitingCondition;
 import ai.gebo.architecture.agents.model.NetworkOfAgentsExecutionResult;
+import ai.gebo.architecture.ai.model.ToolCallAttribute;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.AgentSuspendedWaitingConditionDto;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.NetworkOfAgentsSuspendedState;
 import ai.gebo.llms.chat.pipelines.service.IAgentSuspendedWaitingConditionTransportTranslator;
@@ -196,6 +197,53 @@ public class NetworkOfAgentsSuspensionTransport {
 	/** Under a tool call put to a person: their message goes with the option chosen. */
 	static final String TOOL_CALL_MESSAGE_NOTE = "(You may add a message for the agent to either choice.)";
 
+	/** The head of the table of a tool call put to a person. */
+	static final String TOOL_CALL_TABLE_HEAD = "\n\n| Attribute | Value |\n| --- | --- |";
+
+	/**
+	 * What is called and with what, as a table, for a tool call put to a person; nothing
+	 * for any other condition. The answer is drawn as Markdown: the values the model gave
+	 * are written as code, so that they are read as they are.
+	 */
+	private static String tableOf(AgentSuspendedWaitingConditionDto dto) {
+		final Map<String, Object> attributes = dto.getAttributes();
+		if (attributes == null
+				|| !Boolean.TRUE.equals(attributes.get(ClarificationConditionTransportTranslator.TOOL_CALL_CONFIRMATION))
+				|| !(attributes.get(ClarificationConditionTransportTranslator.TOOL_CALL_ATTRIBUTES) instanceof List<?> rows)
+				|| rows.isEmpty()) {
+			return "";
+		}
+		final StringBuilder table = new StringBuilder(TOOL_CALL_TABLE_HEAD);
+		for (Object item : rows) {
+			if (item instanceof Map<?, ?> row) {
+				final String name = cell(row.get(ClarificationConditionTransportTranslator.ATTRIBUTE_NAME));
+				final String value = cell(row.get(ClarificationConditionTransportTranslator.ATTRIBUTE_VALUE));
+				final boolean given = ToolCallAttribute.Kind.PARAMETER.name()
+						.equals(row.get(ClarificationConditionTransportTranslator.ATTRIBUTE_KIND));
+				table.append("\n| ").append(given ? code(name) : name).append(" | ").append(given ? code(value) : value)
+						.append(" |");
+			}
+		}
+		return table.append('\n').toString();
+	}
+
+	private static String cell(Object value) {
+		return value == null ? "" : String.valueOf(value).replaceAll("\\s+", " ").strip().replace("|", "\\|");
+	}
+
+	/** The text as code, fenced by more backticks than it has in a row. */
+	private static String code(String text) {
+		if (text.isEmpty()) {
+			return text;
+		}
+		String fence = "`";
+		while (text.contains(fence)) {
+			fence += "`";
+		}
+		final String room = fence.length() > 1 ? " " : "";
+		return fence + room + text + room + fence;
+	}
+
 	/**
 	 * The state as text, for a client that only shows the answer: each condition's
 	 * statement, the options when it has them, and whether it may be left
@@ -215,6 +263,7 @@ public class NetworkOfAgentsSuspensionTransport {
 					? dto.getAttributes().get(GAbstractConditionTransportTranslator.STATEMENT)
 					: null;
 			text.append(statement != null ? String.valueOf(statement) : "The work waits for something from you.");
+			text.append(tableOf(dto));
 			final Object options = dto.getAttributes() != null
 					? dto.getAttributes().get(ClarificationConditionTransportTranslator.OPTIONS)
 					: null;

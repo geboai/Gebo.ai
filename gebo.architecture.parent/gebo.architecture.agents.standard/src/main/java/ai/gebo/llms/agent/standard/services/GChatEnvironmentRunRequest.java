@@ -17,6 +17,7 @@ import ai.gebo.llms.agent.standard.services.GChatEnvironmentNetworkRunner.ChatRu
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import lombok.Builder;
 import lombok.Getter;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 import ai.gebo.llms.abstraction.layer.services.toolcalling.GeboToolCalling;
 
 /**
@@ -72,6 +73,12 @@ public class GChatEnvironmentRunRequest {
 	/** Whether a person is waiting for the answer; a tool call or a wake-up by a person is, a timer's is not. */
 	@Builder.Default
 	private final boolean attended = true;
+	/**
+	 * Whether the agents can ask in the conversation what they need a person for; not
+	 * said, they can when the run is attended, and a human in the loop is asked when
+	 * it is not.
+	 */
+	private final RequestContextType requestContextType;
 	/** The people who work in the conversation beside its owner, each when its turn comes. */
 	@Builder.Default
 	private final List<String> sharedWithUsers = List.of();
@@ -80,4 +87,10 @@ public class GChatEnvironmentRunRequest {
 	private final List<String> sharedWithGroups = List.of();
 	/** Where the run tells what it is doing, null for nowhere. */
 	private final INotificationSink sink;
+
+	/** The context the request is answered in, said or told from who waits for the answer. */
+	public RequestContextType contextTypeOfTheRun() {
+		return requestContextType != null ? requestContextType
+				: attended ? RequestContextType.CHAT : RequestContextType.NON_INTERACTIVE_SERVICE;
+	}
 }

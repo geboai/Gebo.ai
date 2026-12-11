@@ -48,6 +48,8 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
         excludedToolSources: new FormControl(),
         // the tools this agent runs only once a person allows each call
         toolsNeedingConfirmation: new FormControl(),
+        // the ones of them whose calls are action requests: decided later, the agent going on
+        toolsRequestedAsActions: new FormControl(),
         libraryTypeIds: new FormControl(),
         // every library the installation has, but the ones left out
         subscribeAllLibraries: new FormControl(),
@@ -76,6 +78,10 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
     protected toolSources: ToolSourceInfo[] = [];
     // every registered tool, to pick the ones a person confirms each call of
     protected toolChoices: GLookupEntry[] = [];
+    /** The names of the tools that call outside the platform: the ones an action request can perform later. */
+    private externalTools: Set<string> = new Set<string>();
+    /** The confirmed tools that can be action requests, as the form stands. */
+    protected actionRequestChoices: GLookupEntry[] = [];
     /** The library types of tools and resources this installation manages: the ones an agent works with, whole. */
     protected libraryTypes: AIToolsAndResourcesLibraryType[] = [];
     /** The tools of the libraries having the name of another tool this agent mounts, as the form stands. */
@@ -107,6 +113,7 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
             () => this.agentChatModel()?.configuration?.thinking);
         merge(this.formGroup.controls["chatModelReference"].valueChanges, this.formGroup.controls["useDefaultChatModel"].valueChanges)
             .subscribe(() => this.agentChatModelChanged());
+        this.formGroup.controls["toolsNeedingConfirmation"].valueChanges.subscribe(() => this.offerActionRequests());
         // every tool, or the tools chosen: the picker carries the switch and disables
         // the choice while every tool is mounted
         this.formGroup.controls["agentServiceId"].valueChanges.subscribe(agentServiceId => {
@@ -236,11 +243,27 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
         }
         this.formGroup.updateValueAndValidity();
     }
+    /**
+     * Offers as action requests the confirmed tools that call outside the platform; one
+     * already chosen stays listed while it is confirmed, whatever is registered now.
+     */
+    private offerActionRequests(): void {
+        const confirmed: string[] = this.formGroup.controls["toolsNeedingConfirmation"].value ?? [];
+        const control = this.formGroup.controls["toolsRequestedAsActions"];
+        const chosen: string[] = control.value ?? [];
+        this.actionRequestChoices = confirmed.filter(x => this.externalTools.has(x) || chosen.includes(x))
+            .map(x => this.toolChoices.find(y => y.code === x) ?? { code: x });
+        const kept = chosen.filter(x => confirmed.includes(x));
+        if (kept.length !== chosen.length) {
+            control.setValue(kept);
+        }
+    }
+
     override ngOnInit(): void {
         super.ngOnInit();
         this.loadingRelatedBackend = true;
-        const observables: [Observable<ConfigurationEntryGBaseChatModelConfig[]>, Observable<GBaseObject[]>, Observable<GAgentRole[]>, Observable<AgentServiceDescriptor[]>, Observable<GBaseObject[]>, Observable<ToolSourceInfo[]>, Observable<AIToolsAndResourcesLibraryType[]>, Observable<GLookupEntry[]>] =
-            [this.geboChatModelsService.getRuntimeConfiguredChatModels(), this.agentsAdminService.getAgentsChoices(), this.agentsAdminService.getAgentRoles(), this.networksService.getAgentServices(), this.networksService.getAgentsNetwork(), this.functionsLookupService.getToolSourceInfos(), this.functionsLookupService.getAIToolsAndResourcesLibraryType(), this.functionsLookupService.getAllFunctions()];
+        const observables: [Observable<ConfigurationEntryGBaseChatModelConfig[]>, Observable<GBaseObject[]>, Observable<GAgentRole[]>, Observable<AgentServiceDescriptor[]>, Observable<GBaseObject[]>, Observable<ToolSourceInfo[]>, Observable<AIToolsAndResourcesLibraryType[]>, Observable<GLookupEntry[]>, Observable<GLookupEntry[]>] =
+            [this.geboChatModelsService.getRuntimeConfiguredChatModels(), this.agentsAdminService.getAgentsChoices(), this.agentsAdminService.getAgentRoles(), this.networksService.getAgentServices(), this.networksService.getAgentsNetwork(), this.functionsLookupService.getToolSourceInfos(), this.functionsLookupService.getAIToolsAndResourcesLibraryType(), this.functionsLookupService.getAllFunctions(), this.functionsLookupService.getAllLocalFunctions()];
         forkJoin(observables).subscribe({
             next: (values) => {
                 this.chatModelsData = values[0];
@@ -255,6 +278,9 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
                 this.toolSources = [...(values[5] || [])].sort((a, b) => (a.description || a.id || "").localeCompare(b.description || b.id || ""));
                 this.libraryTypes = [...(values[6] || [])].sort((a, b) => (a.description || a.id || "").localeCompare(b.description || b.id || ""));
                 this.toolChoices = [...(values[7] || [])].sort((a, b) => (a.code || "").localeCompare(b.code || ""));
+                const local = new Set((values[8] || []).map(x => x.code || ""));
+                this.externalTools = new Set(this.toolChoices.map(x => x.code || "").filter(x => !local.has(x)));
+                this.offerActionRequests();
                 console.debug("[agents-admin] " + this.agentTypes.length + " service(s), " + this.roles.length + " role(s), "
                     + this.serviceDescriptors.length + " descriptor(s), " + this.networks.length + " network(s), "
                     + this.toolSources.length + " tool source(s), " + this.libraryTypes.length + " library type(s)");

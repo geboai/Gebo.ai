@@ -9,10 +9,7 @@
 
 package ai.gebo.architecture.mcpclients.service.impl;
 
-import ai.gebo.architecture.ai.service.ToolCallbackDeclarationUtil;
-import ai.gebo.architecture.ai.files.GLibraryFile;
-import ai.gebo.architecture.ai.files.IGConversationFilesKeeper;
-import ai.gebo.architecture.ai.files.IGToolShownFiles;
+import ai.gebo.architecture.ai.files.GToolReturnedFiles;
 import ai.gebo.architecture.ai.files.IGConversationGeneratedFilesStore;
 import org.springframework.beans.factory.ObjectProvider;
 import org.slf4j.Logger;
@@ -93,7 +90,7 @@ class McpRemoteToolCallback implements IGExternalToolCallback {
 			});
 		} catch (Throwable t) {
 			LOGGER.error("Error calling MCP tool '" + remoteToolName + "' on client '" + config.getCode() + "'", t);
-			return "Error calling tool '" + remoteToolName + "': " + t.getMessage();
+			return FAILURE + "the call of the tool '" + remoteToolName + "' failed: " + t.getMessage();
 		}
 	}
 
@@ -152,7 +149,7 @@ class McpRemoteToolCallback implements IGExternalToolCallback {
 		}
 		String rendered = sb.length() > 0 ? sb.toString() : "(no content)";
 		if (Boolean.TRUE.equals(result.isError())) {
-			return "ERROR: " + rendered;
+			return FAILURE + rendered;
 		}
 		return rendered;
 	}
@@ -164,7 +161,7 @@ class McpRemoteToolCallback implements IGExternalToolCallback {
 	 */
 	private String keep(String kind, String uri, String mimeType, String base64, int position,
 			ToolContext toolContext) {
-		final String described = "[" + kind + (mimeType != null ? " " + mimeType : "") + " content]";
+		final String described = GToolReturnedFiles.describe(kind, mimeType);
 		if (isBlank(base64)) {
 			return described;
 		}
@@ -183,24 +180,7 @@ class McpRemoteToolCallback implements IGExternalToolCallback {
 		if (isBlank(name)) {
 			name = toolDefinition.name() + "-" + kind + "-" + position;
 		}
-		// the model looks at it right after this round of tool calls, when it takes such files
-		final boolean shown = Boolean.TRUE.equals(IGToolShownFiles.show(toolContext, name, mimeType, data));
-		final String seen = shown ? "; it is shown to you in the next message" : "";
-		final String session = ToolCallbackDeclarationUtil.chatSessionCode(toolContext);
-		final IGConversationGeneratedFilesStore store = generatedFiles != null ? generatedFiles.getIfAvailable() : null;
-		if (session == null || store == null) {
-			return shown ? "[" + kind + (mimeType != null ? " " + mimeType : "") + " content" + seen + "]" : described;
-		}
-		try {
-			final GLibraryFile file = store.store(session, name, mimeType, data);
-			IGConversationFilesKeeper.report(toolContext, file);
-			return "[" + kind + " kept in this conversation as " + file.location() + ":" + file.path() + " ("
-					+ file.contentType() + ", " + file.size() + " bytes)" + seen + "]";
-		} catch (Exception e) {
-			LOGGER.error("The " + kind + " returned by MCP tool '" + remoteToolName + "' cannot be kept in session "
-					+ session, e);
-			return shown ? "[" + kind + (mimeType != null ? " " + mimeType : "") + " content" + seen + "]" : described;
-		}
+		return GToolReturnedFiles.keep(kind, name, mimeType, data, remoteToolName, toolContext, generatedFiles);
 	}
 
 	private static boolean isBlank(String value) {

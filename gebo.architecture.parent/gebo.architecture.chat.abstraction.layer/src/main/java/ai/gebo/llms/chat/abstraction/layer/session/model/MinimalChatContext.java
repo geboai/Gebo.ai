@@ -65,8 +65,10 @@ public class MinimalChatContext implements ITokensCountable {
 				builder = builder.userLanguage(currentRequest.getUserLanguage());
 				toolsContext.put(ToolCallbackDeclarationUtil.USER_LANGUAGE_CONTEXT_KEY, currentRequest.getUserLanguage());
 			}
-			if (currentRequest.getRunOrigin() != null || currentRequest.getAttended() != null) {
-				builder = builder.runInfo(GChatRunInfo.of(currentRequest.getRunOrigin(), currentRequest.getAttended()));
+			if (currentRequest.getRunOrigin() != null || currentRequest.getAttended() != null
+					|| currentRequest.getRequestContextType() != null) {
+				builder = builder.runInfo(GChatRunInfo.of(currentRequest.getRunOrigin(), currentRequest.getAttended(),
+						currentRequest.getRequestContextType()));
 			}
 		}
 		// the knowledge bases the tools may search, browse and read: the chat's

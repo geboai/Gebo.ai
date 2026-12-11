@@ -380,6 +380,22 @@ class GAgentsNetworkDataFlowComponentTest {
 	}
 
 	@Test
+	void aWebServiceIsAnEndpointOfItsOwnLocalWhenItsAddressSaysSo() {
+		final DataEndpoint outside = GAgentsNetworkDataFlowComponent.webServiceEndpoint(new ToolDataFlowTarget(
+				Kind.WEB_SERVICE, "erp-1", "Web service ERP", "https://erp.example.com/api", "erp-secret", "called"));
+		assertEquals("web-service-erp-1", outside.getId());
+		assertEquals("Web service ERP", outside.getProduct());
+		assertEquals("https://erp.example.com/api", outside.getEndpoint());
+		assertEquals("erp-secret", outside.getSecretReference());
+		assertEquals(DataEndpointLocality.EXTERNAL_PROVIDER, outside.getLocality());
+		assertTrue(outside.isInput() && outside.isOutput(), "the arguments are sent, the results read");
+		assertEquals(DataEndpointLocality.LOCAL_DEPLOYMENT, GAgentsNetworkDataFlowComponent
+				.webServiceEndpoint(
+						new ToolDataFlowTarget(Kind.WEB_SERVICE, "stock", null, "http://127.0.0.1:8080/api", null, "called"))
+				.getLocality());
+	}
+
+	@Test
 	void anAgentWhoseModelTakesFilesIsReportedSendingThemAsTheyAre() {
 		// a model that gets text only: no step about files
 		assertTrue(flowOf(network(FREE_CHAT, "adapter-config", "free-config")).getTransformations().stream()

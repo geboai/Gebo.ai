@@ -54,6 +54,8 @@ public record ToolDataFlowTarget(Kind kind, String reference, String product, St
 		INTERNET,
 		/** An external MCP server: {@code reference} is its client configuration code. */
 		MCP_SERVER,
+		/** A registered web service (OpenAPI): {@code reference} is its configuration code. */
+		WEB_SERVICE,
 		/** Data of the platform itself (users, catalogues): {@code reference} names it. */
 		PLATFORM_DATA,
 		/**

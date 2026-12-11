@@ -9,6 +9,10 @@
 
 package ai.gebo.architecture.agents.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import ai.gebo.architecture.ai.model.ToolCallAttribute;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -33,4 +37,9 @@ public class ToolCallConfirmationOptions extends ClarificationOptions {
 	private String toolName = null;
 	/** The arguments of the call, the JSON the model wrote. */
 	private String arguments = null;
+	/**
+	 * What is called and with what, as the person reads it: an attribute and its value
+	 * for each row. Empty for a question kept before it was there.
+	 */
+	private List<ToolCallAttribute> attributes = new ArrayList<ToolCallAttribute>();
 }

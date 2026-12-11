@@ -15,4 +15,13 @@ export interface ToolReference {
     description?: string;
     userUIfunctionDescription?: string;
     inputSchema?: string;
+    confirmation?: ToolReference.ConfirmationEnum;
+}
+export namespace ToolReference {
+    export type ConfirmationEnum = 'NOT_NEEDED' | 'AGENTS_WAIT' | 'ACTION_REQUEST';
+    export const ConfirmationEnum = {
+        NOTNEEDED: 'NOT_NEEDED' as ConfirmationEnum,
+        AGENTSWAIT: 'AGENTS_WAIT' as ConfirmationEnum,
+        ACTIONREQUEST: 'ACTION_REQUEST' as ConfirmationEnum
+    };
 }

@@ -86,7 +86,7 @@ public class McpClientTimeoutsIntegrationTest extends AbstractBaseTestLLmsIntegr
 			final String late = installationTime.call("{}");
 			assertFalse(late.contains(ANSWER),
 					"an answer coming after the time of the installation is not waited for: " + late);
-			assertTrue(late.startsWith("Error calling tool"), "the agent is told the call failed: " + late);
+			assertTrue(late.startsWith("ERROR: "), "the agent is told the call failed: " + late);
 
 			// a server that sets its own time: its requests are given that time
 			final ToolCallback ownTime = toolOf(registered(testServer.baseUrl, "patient-", 30));

@@ -1,0 +1,314 @@
+<p-blockUI id="BlockUI" [target]="openApiServiceCtrl" [blocked]="loading">
+    <i class="pi pi-lock" style="font-size: 3rem"></i>
+</p-blockUI>
+
+<p-panel id="MainPanel" gebo-ai-label #openApiServiceCtrl header="Web service with an OpenAPI description" [formGroup]="formGroup">
+    <div class="geboButtonsBar" style="vertical-align: baseline;" *ngIf="!isWizardMode">
+        <div class="grid">
+            <div class="col-4">
+                <p-button id="SaveBtn" gebo-ai-label [outlined]="true" label="Save" (onClick)="doSave()" icon="pi pi-save"
+                    severity="success" [disabled]="formGroup.invalid || canSave===false" styleClass="w-full"></p-button>
+            </div>
+            <div class="col-4">
+                <p-button id="CancelBtn" gebo-ai-label [outlined]="true" label="Cancel" severity="contrast"
+                    (onClick)="cancelAction.emit(true)" styleClass="w-full"></p-button>
+            </div>
+            <div class="col-4">
+                <p-button id="DeleteBtn" gebo-ai-label [outlined]="true" label="Delete" severity="danger" icon="pi pi-trash"
+                    (onClick)="doDelete()" styleClass="w-full" [disabled]="canDelete===false"></p-button>
+            </div>
+        </div>
+    </div>
+
+    <div class="geboDialogContent">
+        <gebo-ai-notifications [messages]="userMessages"></gebo-ai-notifications>
+
+        <p-tabs [(value)]="tab" id="TabView">
+            <p-tablist>
+                <p-tab id="ServiceTab" value="service" gebo-ai-text>Web service</p-tab>
+                <p-tab id="OperationsTab" value="operations" gebo-ai-text [disabled]="!operations.length">Operations</p-tab>
+                <p-tab id="AccessTab" value="access" gebo-ai-text>Access</p-tab>
+            </p-tablist>
+            <p-tabpanels>
+                <p-tabpanel value="service">
+                    <div class="grid">
+                        <div class="col-4">
+                            <gebo-ai-field id="descriptionSource" label="OpenAPI description"
+                                help="Where the OpenAPI (or Swagger 2.0) description of the web service is: at an address this installation can reach, or in a document, JSON or YAML, you give here." [required]="true">
+                                <p-select id="descriptionSource" formControlName="descriptionSource" [options]="descriptionSources"
+                                    optionLabel="label" optionValue="value" gebo-ai-field-element></p-select>
+                            </gebo-ai-field>
+                        </div>
+                        @if (!isDocument) {
+                            <div class="col-8">
+                                <gebo-ai-field id="descriptionUrl" label="Address of the description"
+                                    help="The address that answers with the OpenAPI document itself, not with the page that shows it. The credentials of the web service are sent there only when it is on the same host as the service."
+                                    placeholder="https://erp.example.com/openapi.json" [required]="true">
+                                    <input pInputText id="descriptionUrl" formControlName="descriptionUrl" class="w-full"
+                                        gebo-ai-field-element />
+                                </gebo-ai-field>
+                            </div>
+                        } @else {
+                            <div class="col-8">
+                                <gebo-ai-field id="descriptionContent" label="OpenAPI document"
+                                    help="The text of the document: choose its file, or paste it here. It is kept with the registration." [required]="true">
+                                    <textarea pTextarea id="descriptionContent" formControlName="descriptionContent" rows="8"
+                                        class="w-full font-mono text-sm" spellcheck="false" gebo-ai-field-element></textarea>
+                                </gebo-ai-field>
+                            </div>
+                        }
+                        <div class="col-12 flex justify-content-end gap-2">
+                            @if (isDocument) {
+                                <input #documentInput id="documentInput" type="file" hidden accept=".json,.yaml,.yml" (change)="onDocumentChosen($event)" />
+                                <p-button id="ChooseDocumentBtn" gebo-ai-label label="Choose a file" icon="pi pi-upload"
+                                    [outlined]="true" [disabled]="loading" (onClick)="documentInput.click()"></p-button>
+                            }
+                            <p-button id="ReadDescriptionBtn" gebo-ai-label label="Read the description" icon="pi pi-refresh"
+                                [outlined]="true" [disabled]="!canRead" (onClick)="readDescription()"></p-button>
+                        </div>
+
+                        <div class="col-6">
+                            <gebo-ai-field id="description" label="Name"
+                                help="How the web service is called here, also in the choice of the tools." [required]="true">
+                                <input pInputText id="description" formControlName="description" maxlength="120" [required]="true"
+                                    class="w-full" gebo-ai-field-element />
+                            </gebo-ai-field>
+                        </div>
+                        <div class="col-3">
+                            <gebo-ai-field id="exportingPrefix" label="Prefix of the tools"
+                                help="It begins the name of each tool of this web service, and tells it apart from the ones of the others: from 1 to 16 letters, digits, _ or -. Agents that use the tools know them by this name." [required]="true">
+                                <input pInputText id="exportingPrefix" formControlName="exportingPrefix" [required]="true"
+                                    class="w-full" gebo-ai-field-element />
+                            </gebo-ai-field>
+                            @if (formGroup.controls['exportingPrefix'].hasError('pattern')) {
+                                <small class="text-xs text-red-600"><span id="PrefixInvalid" gebo-ai-text>From 1 to 16 letters, digits, _ or -</span></small>
+                            }
+                        </div>
+                        <div class="col-3">
+                            <gebo-ai-field id="requestTimeoutSeconds" label="Longest wait (seconds)"
+                                help="How long a call waits for its answer. Left empty, the time of the installation applies: the field shows it.">
+                                <p-inputNumber id="requestTimeoutSeconds" formControlName="requestTimeoutSeconds" [min]="1"
+                                    [maxFractionDigits]="0" [useGrouping]="false" [placeholder]="defaultRequestTimeoutSeconds"
+                                    gebo-ai-field-element></p-inputNumber>
+                            </gebo-ai-field>
+                        </div>
+                        <div class="col-12">
+                            <gebo-ai-field id="baseUrl" label="Address of the web service"
+                                help="The address its operations are called at: no agent can call another. The description proposes it; change it to call, for example, a test installation." [required]="true">
+                                <input pInputText id="baseUrl" formControlName="baseUrl" [required]="true" class="w-full"
+                                    gebo-ai-field-element />
+                            </gebo-ai-field>
+                            @if (otherAddresses.length) {
+                                <div class="flex flex-wrap align-items-center gap-2 mt-1">
+                                    <small><span id="OtherAddressesText" gebo-ai-text>Other addresses in the description:</span></small>
+                                    @for (address of otherAddresses; track address) {
+                                        <p-button [label]="address" size="small" [text]="true" (onClick)="useAddress(address)"></p-button>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-6">
+                            <gebo-ai-field id="authenticationType" label="Authentication"
+                                help="How this installation makes itself known to the web service. The agents never see the credentials." [required]="true">
+                                <p-select id="authenticationType" formControlName="authenticationType" [options]="authenticationTypes"
+                                    optionLabel="label" optionValue="value" (onChange)="onAuthenticationChosen()"
+                                    gebo-ai-field-element></p-select>
+                            </gebo-ai-field>
+                            @if (describedAuthentications.length) {
+                                <div class="flex flex-wrap align-items-center gap-2 mt-1">
+                                    <small><span id="DescribedAuthenticationsText" gebo-ai-text>The description declares:</span></small>
+                                    @for (way of describedAuthentications; track way.name) {
+                                        <p-button [label]="way.name" [title]="way.description || ''" size="small" [text]="true"
+                                            (onClick)="useAuthentication(way)"></p-button>
+                                    }
+                                </div>
+                            }
+                            @if (otherAuthentications) {
+                                <small class="text-xs text-red-600"><span id="OtherAuthenticationsText" gebo-ai-text>The description asks for a way to authenticate that is not among these:</span> {{ otherAuthentications }}</small>
+                            }
+                        </div>
+                        @if (takesSecret) {
+                            <div class="col-6">
+                                <gebo-ai-field id="secretCode" label="Credentials (secret)"
+                                    help="The secret sent with each call. The secrets kept for the web services are offered, of the kinds this authentication takes: choose one, or create a new one." [required]="true">
+                                    <geboai-editable-listbox-component id="secretCode" formControlName="secretCode"
+                                        [optionsObservable]="secretsObservable" [createNewRecordRequest]="newSecretAction"
+                                        gebo-ai-field-element></geboai-editable-listbox-component>
+                                </gebo-ai-field>
+                                @if (goneSecretCode && formGroup.controls['secretCode'].value === goneSecretCode) {
+                                    <small class="text-xs text-red-600"><span id="GoneSecretText" gebo-ai-text>The chosen secret is not among the ones offered here: it is kept elsewhere, it is of another kind, or it no longer exists.</span></small>
+                                }
+                            </div>
+                        }
+                        @if (authenticationType === 'API_KEY') {
+                            <div class="col-6">
+                                <gebo-ai-field id="apiKeyLocation" label="Where the key goes"
+                                    help="Where the web service reads its key from." [required]="true">
+                                    <p-select id="apiKeyLocation" formControlName="apiKeyLocation" [options]="apiKeyLocations"
+                                        optionLabel="label" optionValue="value" gebo-ai-field-element></p-select>
+                                </gebo-ai-field>
+                            </div>
+                            <div class="col-6">
+                                <gebo-ai-field id="apiKeyName" label="Name of the key"
+                                    help="The name of the header, of the query parameter or of the cookie the key is sent in."
+                                    placeholder="X-API-Key" [required]="true">
+                                    <input pInputText id="apiKeyName" formControlName="apiKeyName" class="w-full" gebo-ai-field-element />
+                                </gebo-ai-field>
+                            </div>
+                        }
+                        @if (authenticationType === 'OAUTH2_CLIENT_CREDENTIALS') {
+                            <div class="col-6">
+                                <gebo-ai-field id="oauth2TokenUrl" label="Address of the access tokens"
+                                    help="The token endpoint: an access token is asked for there with the client id and the client secret of the credentials."
+                                    placeholder="https://login.example.com/oauth2/token" [required]="true">
+                                    <input pInputText id="oauth2TokenUrl" formControlName="oauth2TokenUrl" class="w-full" gebo-ai-field-element />
+                                </gebo-ai-field>
+                            </div>
+                        }
+                        @if (authenticationType === 'OAUTH2_CLIENT_CREDENTIALS' || authenticationType === 'GOOGLE_SERVICE_ACCOUNT') {
+                            <div class="col-6">
+                                <gebo-ai-field id="oauth2Scopes" label="Scopes"
+                                    help="The scopes asked for, separated by spaces. Left empty, none is asked for.">
+                                    <input pInputText id="oauth2Scopes" formControlName="oauth2Scopes" class="w-full" gebo-ai-field-element />
+                                </gebo-ai-field>
+                            </div>
+                        }
+                        @if (authenticationType === 'AWS_SIGNATURE') {
+                            <div class="col-6">
+                                <gebo-ai-field id="awsServiceName" label="AWS service"
+                                    help="The name the calls are signed for. Left empty, it is the one of API Gateway."
+                                    placeholder="execute-api">
+                                    <input pInputText id="awsServiceName" formControlName="awsServiceName" class="w-full" gebo-ai-field-element />
+                                </gebo-ai-field>
+                            </div>
+                        }
+                        <div class="col-12">
+                            <gebo-ai-field id="code" label="Unique code" help="Generated when the web service is registered.">
+                                <input pInputText id="code" formControlName="code" readonly="true" class="w-full" gebo-ai-field-element />
+                            </gebo-ai-field>
+                        </div>
+                    </div>
+                </p-tabpanel>
+
+                <p-tabpanel value="operations">
+                    <div class="flex flex-wrap align-items-center gap-2 mb-2">
+                        <input pInputText id="operationsFilter" gebo-ai-label placeholder="Search in the operations" [ngModelOptions]="{standalone: true}"
+                            [(ngModel)]="filter" (ngModelChange)="showOperations()" class="flex-grow-1" />
+                        <p-select id="operationsShown" [options]="shownChoices" optionLabel="label" optionValue="value"
+                            [ngModelOptions]="{standalone: true}" [(ngModel)]="shown" (ngModelChange)="showOperations()"></p-select>
+                        <p-button id="ChooseAllBtn" gebo-ai-label label="Select all" title="Select all the operations shown"
+                            icon="pi pi-check-square" [outlined]="true" [disabled]="!shownOperations.length" (onClick)="chooseShown(true)"></p-button>
+                        <p-button id="LeaveAllBtn" gebo-ai-label label="Deselect all" title="Deselect all the operations shown"
+                            icon="pi pi-stop" [outlined]="true" [disabled]="!shownOperations.length" (onClick)="chooseShown(false)"></p-button>
+                    </div>
+                    <p class="mt-0"><b id="chosenCount">{{ chosenCount }} / {{ operations.length }}</b>&ngsp;<span id="ChosenText" gebo-ai-text>operations selected: each is a tool, offered where the tools of an agent are chosen.</span></p>
+                    <div class="flex flex-wrap align-items-center gap-2 mb-2">
+                        <p-select id="confirmationOfShown" gebo-ai-label placeholder="Before each call, for all the selected ones shown" [options]="confirmations"
+                            optionLabel="label" optionValue="value" [ngModelOptions]="{standalone: true}" [(ngModel)]="confirmationOfShown"
+                            (onChange)="confirmShown($event.value)" [disabled]="!chosenCount" [style]="{ 'min-width': '24rem' }"></p-select>
+                        <small class="flex-grow-1"><span id="ConfirmationHelpText" gebo-ai-text>A call to confirm is shown to a person with the operation, its address and its values: in the conversation when somebody is in it, in the human in the loop requests otherwise. An action request does not stop the agents: they get its operation identifier and go on, the decision is taken in the human in the loop requests, the platform makes the call once it is allowed, and the agents read what came of it later.</span></small>
+                    </div>
+                    <p-table id="operationsTable" [value]="shownOperations" [paginator]="shownOperations.length > 25" [rows]="25" [tableStyle]="{ 'min-width': '50rem' }">
+                        <ng-template #header pTemplate="header">
+                            <tr>
+                                <th style="width: 3rem"></th>
+                                <th id="OperationHeader" gebo-ai-text>Operation</th>
+                                <th id="WhatItDoesHeader" gebo-ai-text>What it does</th>
+                                <th id="OperationConfirmationHeader" gebo-ai-text>Before each call</th>
+                                <th id="OperationAccessHeader" gebo-ai-text>Access</th>
+                                <th id="OperationStateHeader" gebo-ai-text>State</th>
+                                <th></th>
+                            </tr>
+                        </ng-template>
+                        <ng-template #body let-item pTemplate="body">
+                            <tr [attr.data-operation]="item.method + ' ' + item.path">
+                                <td>
+                                    <p-checkbox [binary]="true" [ngModelOptions]="{standalone: true}" [ngModel]="item.exported === true"
+                                        [ariaLabel]="toolName(item)" [disabled]="!canBeTicked(item)" (onChange)="choose(item, $event.checked === true)"></p-checkbox>
+                                </td>
+                                <td>
+                                    <div class="font-semibold" style="overflow-wrap: anywhere">{{ toolName(item) }}</div>
+                                    <small class="font-mono" style="overflow-wrap: anywhere">{{ item.method }} {{ item.path }}</small>
+                                </td>
+                                <td>
+                                    <div style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden" [title]="item.ownDescription || item.description || ''">{{ item.ownDescription || item.description }}</div>
+                                    @if (item.group) {
+                                        <small>{{ item.group }}</small>
+                                    }
+                                </td>
+                                <td>
+                                    <p-select [options]="confirmations" optionLabel="label" optionValue="value" [ngModelOptions]="{standalone: true}"
+                                        [ngModel]="item.confirmation" (ngModelChange)="confirm(item, $event)" [disabled]="item.exported !== true"
+                                        [ariaLabel]="toolName(item)" appendTo="body" [style]="{ width: '13rem' }">
+                                        <ng-template #selectedItem let-chosen>{{ shortOf(chosen) }}</ng-template>
+                                    </p-select>
+                                </td>
+                                <td>
+                                    @if (item.aclInherited === false) {
+                                        <span id="OwnAccessText" gebo-ai-text>Own list</span>
+                                    } @else {
+                                        <span id="ServiceAccessText" gebo-ai-text>As the web service</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.removed) {
+                                        <span id="GoneText" gebo-ai-text class="text-red-500 font-semibold">Gone from the description</span>
+                                    } @else if (item.notUsableWhy) {
+                                        <span id="NotUsableText" gebo-ai-text class="text-red-500 font-semibold">It cannot be a tool:</span> {{ item.notUsableWhy }}
+                                    } @else if (item.added) {
+                                        <span id="NewText" gebo-ai-text class="text-green-500 font-semibold">New</span>
+                                    }
+                                    @if (item.deprecated) {
+                                        <span id="DeprecatedText" gebo-ai-text class="text-orange-500">Deprecated</span>
+                                    }
+                                </td>
+                                <td>
+                                    <p-button id="EditOperationBtn" gebo-ai-label label="Words and access" icon="pi pi-pencil" [outlined]="true"
+                                        [disabled]="item.exported !== true" (onClick)="editOperation(item)"></p-button>
+                                </td>
+                            </tr>
+                        </ng-template>
+                        <ng-template #emptymessage pTemplate="emptymessage">
+                            <tr><td colspan="7"><span id="NoOperationsText" gebo-ai-text>No operation is found</span></td></tr>
+                        </ng-template>
+                    </p-table>
+                </p-tabpanel>
+
+                <p-tabpanel value="access">
+                    <div class="standardTabDialogueHeight">
+                        <gebo-ai-acl-settings-component [formGroup]="formGroup" [defaultGrants]="['READ','EXECUTE']" [isNew]="mode==='NEW'"></gebo-ai-acl-settings-component>
+                    </div>
+                </p-tabpanel>
+            </p-tabpanels>
+        </p-tabs>
+    </div>
+</p-panel>
+
+<p-dialog [visible]="!!editedOperation" (visibleChange)="closeOperation()" [modal]="true" [style]="{width: '760px'}" [dismissableMask]="true">
+    <ng-template #header pTemplate="header">
+        <span class="p-dialog-title" style="overflow-wrap: anywhere">{{ editedOperation ? toolName(editedOperation) : '' }}</span>
+    </ng-template>
+    @if (editedOperation) {
+        <div class="grid" [formGroup]="operationFormGroup">
+            <div class="col-12">
+                <small class="font-mono">{{ editedOperation.method }} {{ editedOperation.path }}</small>
+                <p style="white-space: pre-wrap">{{ editedOperation.description }}</p>
+            </div>
+            <div class="col-12">
+                <gebo-ai-field id="ownDescription" label="What it does, in your words"
+                    help="The agents read it to choose when to use the tool, in place of the words of the description. Left empty, they read those.">
+                    <textarea pTextarea id="ownDescription" formControlName="ownDescription" rows="3" class="w-full" gebo-ai-field-element></textarea>
+                </gebo-ai-field>
+            </div>
+            <div class="col-12">
+                <gebo-ai-acl-settings-component [formGroup]="operationFormGroup" [parentAclAliases]="serviceAclAliases"
+                    [parentDescription]="formGroup.controls['description'].value" [defaultGrants]="['READ','EXECUTE']"></gebo-ai-acl-settings-component>
+            </div>
+        </div>
+    }
+    <ng-template #footer pTemplate="footer">
+        <p-button id="OperationCancelBtn" gebo-ai-label label="Cancel" icon="pi pi-times" [text]="true" severity="secondary" (onClick)="closeOperation()"></p-button>
+        <p-button id="OperationApplyBtn" gebo-ai-label label="Apply" icon="pi pi-check" (onClick)="applyOperation()"></p-button>
+    </ng-template>
+</p-dialog>

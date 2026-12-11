@@ -18,6 +18,7 @@ import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ai.gebo.architecture.agents.actions.IActionRequestsRegistry;
 import ai.gebo.architecture.agents.model.AgentPrivateSessionContext;
 import ai.gebo.architecture.agents.model.AgentProducedSessionContribution;
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
@@ -91,6 +92,10 @@ public abstract class GAbstractAgentsNetworkService<InputType, OutputType>
 	private volatile IWaitingConditionTypeResolver conditionTypeResolver;
 	/** Tells when the conditions of a suspended run stop waiting; null gives them no expiry. */
 	private volatile IWaitingConditionExpiryPolicy conditionExpiryPolicy;
+	/** Says who the human in the loop requests of a suspended run are waited from; null leaves them to the usual answerers. */
+	private volatile IWaitingConditionTargetPolicy conditionTargetPolicy;
+	/** Where the agents file the actions decided and performed later; null where there are none. */
+	private volatile IActionRequestsRegistry actionRequestsRegistry;
 
 	/**
 	 * A network service that owns the sessions of its runs: every run collaborates
@@ -141,7 +146,8 @@ public abstract class GAbstractAgentsNetworkService<InputType, OutputType>
 	 */
 	protected IGNetworkOfAgentsSuspensionHandler createSuspensionHandler() {
 		return suspensions != null
-				? new GMongoNetworkOfAgentsSuspensionHandler(suspensions, conditionTypeResolver, conditionExpiryPolicy)
+				? new GMongoNetworkOfAgentsSuspensionHandler(suspensions, conditionTypeResolver, conditionExpiryPolicy,
+						conditionTargetPolicy, actionRequestsRegistry)
 				: new NeverSuspendingHandler();
 	}
 
@@ -152,6 +158,12 @@ public abstract class GAbstractAgentsNetworkService<InputType, OutputType>
 	 */
 	static final class NeverSuspendingHandler implements IGNetworkOfAgentsSuspensionHandler {
 		private static final String CANNOT_BE_SUSPENDED = "The run of this network cannot be suspended";
+
+		@Override
+		public boolean canAskAPerson() {
+			return false;
+		}
+
 		private volatile GAgentsNetwork network;
 
 		@Override
@@ -240,6 +252,19 @@ public abstract class GAbstractAgentsNetworkService<InputType, OutputType>
 	 */
 	public void setConditionExpiryPolicy(IWaitingConditionExpiryPolicy conditionExpiryPolicy) {
 		this.conditionExpiryPolicy = conditionExpiryPolicy;
+	}
+
+	/**
+	 * Who says who a human in the loop request of a run is waited from, when the
+	 * tool that asked did not; null leaves it to the usual answerers.
+	 */
+	public void setConditionTargetPolicy(IWaitingConditionTargetPolicy conditionTargetPolicy) {
+		this.conditionTargetPolicy = conditionTargetPolicy;
+	}
+
+	/** Where the agents file the actions decided and performed later; null where there are none. */
+	public void setActionRequestsRegistry(IActionRequestsRegistry actionRequestsRegistry) {
+		this.actionRequestsRegistry = actionRequestsRegistry;
 	}
 
 	@Override

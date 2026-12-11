@@ -1,0 +1,74 @@
+<!--
+/**
+* This Source Code is subject to the terms of the
+* Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+* If a copy of the LICENCE was not distributed with this file, You can obtain one at
+* https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+* and https://mozilla.org/MPL/2.0/.
+* Copyright (c) 2025+ Gebo.ai
+*/
+-->
+@if (requests.length > 0) {
+  @if (conversationCode) {
+    <button type="button" class="gebo-ai-action-requests__head" [attr.aria-expanded]="!folded" (click)="folded = !folded">
+      <i class="pi" [class.pi-chevron-right]="folded" [class.pi-chevron-down]="!folded" aria-hidden="true"></i>
+      <span><span id="ConversationActionRequests" gebo-ai-text>Actions requested in this conversation:</span> {{requests.length}}</span>
+      @if (waitingCount > 0) {
+        <span class="gebo-ai-action-requests__waiting"><span id="ActionRequestsWaiting" gebo-ai-text>waiting for a decision:</span> {{waitingCount}}</span>
+      }
+    </button>
+  }
+  @if (!folded || !conversationCode) {
+    <ul class="gebo-ai-action-requests">
+      @for (request of requests; track request.operationId) {
+        <li class="gebo-ai-action-requests__request" [attr.data-operation]="request.operationId">
+          <button type="button" class="gebo-ai-action-requests__line" [attr.aria-expanded]="isOpened(request)" (click)="toggle(request)">
+            <i class="pi" [class.pi-chevron-right]="!isOpened(request)" [class.pi-chevron-down]="isOpened(request)" aria-hidden="true"></i>
+            @switch (request.status) {
+              @case ("WAITING") { <p-tag id="ActionWaitingTag" gebo-ai-label value="waiting for a decision" [severity]="severityOf(request.status)"></p-tag> }
+              @case ("PERFORMING") { <p-tag id="ActionPerformingTag" gebo-ai-label value="being performed" [severity]="severityOf(request.status)"></p-tag> }
+              @case ("PERFORMED") { <p-tag id="ActionPerformedTag" gebo-ai-label value="performed" [severity]="severityOf(request.status)"></p-tag> }
+              @case ("FAILED") { <p-tag id="ActionFailedTag" gebo-ai-label value="not succeeded" [severity]="severityOf(request.status)"></p-tag> }
+              @case ("REFUSED") { <p-tag id="ActionRefusedTag" gebo-ai-label value="refused" [severity]="severityOf(request.status)"></p-tag> }
+            }
+            <span class="gebo-ai-action-requests__action">{{request.action}}</span>
+            <code class="gebo-ai-action-requests__operation">{{request.operationId}}</code>
+            <span class="gebo-ai-action-requests__when">{{(request.decidedAt ?? request.requestedAt) | date:'medium'}}</span>
+          </button>
+          @if (isOpened(request)) {
+            <div class="gebo-ai-action-requests__details">
+              <gebo-ai-tool-call-attributes [rows]="rowsOf(request)"></gebo-ai-tool-call-attributes>
+              <dl>
+                <dt id="ActionRequestedLabel" gebo-ai-text>Requested</dt>
+                <dd>{{request.requestedAt | date:'medium'}}
+                  @if (request.askedBy) { <span>· {{request.askedBy}}</span> }
+                  @if (administrator && request.owner) { <span>· {{request.owner}}</span> }
+                </dd>
+                @if (request.decidedBy) {
+                  <dt id="ActionDecidedByLabel" gebo-ai-text>Decided by</dt>
+                  <dd>{{request.decidedBy}} · {{request.decidedAt | date:'medium'}}</dd>
+                }
+                @if (request.message) {
+                  <dt id="ActionMessageLabel" gebo-ai-text>Message</dt>
+                  <dd class="gebo-ai-action-requests__text">{{request.message}}</dd>
+                }
+                @if (request.result) {
+                  <dt id="ActionResultLabel" gebo-ai-text>Result</dt>
+                  <dd><pre class="gebo-ai-action-requests__result">{{request.result}}</pre></dd>
+                }
+              </dl>
+              @if (request.decidable) {
+                <a [routerLink]="[panelRoute]" class="p-button p-button-outlined gebo-ai-action-requests__link">
+                  <i class="pi pi-user-edit" aria-hidden="true"></i>
+                  <span id="DecideActionLink" gebo-ai-text>Decide in the human in the loop requests</span>
+                </a>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+} @else if (!conversationCode) {
+  <p class="gebo-ai-action-requests__none"><span id="NoDecidedActions" gebo-ai-text>No action was decided on yet.</span></p>
+}

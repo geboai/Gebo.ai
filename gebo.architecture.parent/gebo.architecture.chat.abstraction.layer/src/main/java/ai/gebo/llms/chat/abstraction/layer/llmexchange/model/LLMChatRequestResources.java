@@ -353,8 +353,10 @@ public class LLMChatRequestResources implements ITokensCountable {
 
 		@Override
 		public GChatRunInfo getRunInfo() {
-			return currentRequest != null && (currentRequest.getRunOrigin() != null || currentRequest.getAttended() != null)
-					? GChatRunInfo.of(currentRequest.getRunOrigin(), currentRequest.getAttended())
+			return currentRequest != null && (currentRequest.getRunOrigin() != null || currentRequest.getAttended() != null
+					|| currentRequest.getRequestContextType() != null)
+							? GChatRunInfo.of(currentRequest.getRunOrigin(), currentRequest.getAttended(),
+									currentRequest.getRequestContextType())
 					: null;
 		}
 

@@ -1,0 +1,24 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>ai.gebo.architecture</groupId>
+		<artifactId>gebo.architecture.parent</artifactId>
+		<version>1.0.8.0-SNAPSHOT</version>
+	</parent>
+	<!--
+	  The REST controller of the registered web services, apart from
+	  gebo.architecture.openapi-clients as the one of the MCP clients is from its
+	  own: the registrations are administered by the monolith and by brain.gebo.ai
+	  only, whatever else comes to read them.
+	-->
+	<artifactId>gebo.architecture.openapi-clients.controllers</artifactId>
+	<dependencies>
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.openapi-clients</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+	</dependencies>
+</project>

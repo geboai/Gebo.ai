@@ -102,7 +102,10 @@ public class GOauth2AccessTokenServiceImpl implements IGOauth2AccessTokenService
 		formData.add("grant_type", "client_credentials");
 		formData.add("client_id", oauth2coords.getClientId());
 		formData.add("client_secret", oauth2coords.getSecret());
-		formData.add("scope", scope);
+		// a client without scopes of its own gets the ones the server gives it
+		if (scope != null && !scope.isBlank()) {
+			formData.add("scope", scope);
+		}
 
 		// 4) Set headers for x-www-form-urlencoded
 		HttpHeaders headers = new HttpHeaders();

@@ -1,0 +1,83 @@
+.gebo-ai-action-requests {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-height: 60vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+
+  &__head,
+  &__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.4rem 0.25rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  &__waiting {
+    font-weight: 600;
+  }
+
+  &__request {
+    border-bottom: 1px solid var(--p-content-border-color, rgba(0, 0, 0, 0.12));
+  }
+
+  &__action {
+    flex: 1 1 14rem;
+    overflow-wrap: anywhere;
+  }
+
+  &__when,
+  &__none {
+    opacity: 0.75;
+  }
+
+  &__details {
+    padding: 0 0.25rem 0.75rem 1.5rem;
+
+    dl {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: 0.25rem 1rem;
+      margin: 0.75rem 0;
+    }
+
+    dt {
+      font-weight: 600;
+    }
+
+    dd {
+      min-width: 0;
+      margin: 0;
+    }
+  }
+
+  &__text,
+  &__result {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &__result {
+    max-height: 18rem;
+    overflow: auto;
+  }
+
+  &__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+  }
+}

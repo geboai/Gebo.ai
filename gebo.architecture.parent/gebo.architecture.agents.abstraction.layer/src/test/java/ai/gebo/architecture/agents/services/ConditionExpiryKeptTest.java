@@ -24,6 +24,8 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import ai.gebo.architecture.agents.model.ConditionTarget;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 import ai.gebo.architecture.agents.config.ConditionsExpiryConfig;
 import ai.gebo.architecture.agents.model.AgentConditionsExpiry;
 import ai.gebo.architecture.agents.model.AgentPrivateSessionContext;
@@ -179,5 +181,47 @@ class ConditionExpiryKeptTest {
 		assertEquals("You were waiting for: the colour\nThe user chose not to answer: " + UnansweredConditionText.GO_ON,
 				ResolvedConditionText.render(declined), "as before for a condition declined");
 		assertTrue(ResolvedConditionText.renderForPeers("the-searcher", expired).contains("No answer came before"));
+	}
+
+	private GMongoNetworkOfAgentsSuspensionHandler handlerOf(RequestContextType contextType) throws Exception {
+		handler(null, false);
+		final GMongoNetworkOfAgentsSuspensionHandler handler = new GMongoNetworkOfAgentsSuspensionHandler(repository,
+				null, null, conversation -> ConditionTarget.of(List.of("who-answers-for-" + conversation), null, null));
+		handler.initialize(network, "What is new?", IChatRequestContext.builder().actualUserRequest("What is new?")
+				.sessionID("conv-1").requestID("req-1").build().withRunInfo(GChatRunInfo.of("A2A", false, contextType)));
+		return handler;
+	}
+
+	@Test
+	void aRunIsTheOneOfAChatOrOfAServiceThroughItsRespawns() throws Exception {
+		assertEquals(RequestContextType.CHAT, handler(null, null).getRequestContextType(), "not said: a chat");
+		assertEquals(RequestContextType.CHAT, handlerOf(null).getRequestContextType(), "nobody waits, and still a chat");
+		final GMongoNetworkOfAgentsSuspensionHandler ofAService = handlerOf(RequestContextType.NON_INTERACTIVE_SERVICE);
+		assertEquals(RequestContextType.NON_INTERACTIVE_SERVICE, ofAService.getRequestContextType());
+		ofAService.enterSuspensionState(network, config, participant, privateContext, condition("the order"));
+		final GNetworkOfAgentsSuspension block = saved(ofAService);
+		assertEquals(RequestContextType.NON_INTERACTIVE_SERVICE, block.getRequestContextType());
+
+		final GMongoNetworkOfAgentsSuspensionHandler answered = handler(null, true);
+		answered.respawnFrom(block, java.util.Map.of());
+		assertEquals(RequestContextType.NON_INTERACTIVE_SERVICE, answered.getRequestContextType(),
+				"a person answered, the run stays the one of a service");
+	}
+
+	@Test
+	void aHumanInTheLoopRequestIsWaitedFromWhoAnswersForTheConversation() throws Exception {
+		final GMongoNetworkOfAgentsSuspensionHandler handler = handlerOf(RequestContextType.NON_INTERACTIVE_SERVICE);
+		final AgentSuspendedWaitingCondition<String, Object> request = condition("the order");
+		request.setHumanInTheLoopProcessTreatment(true);
+		final AgentSuspendedWaitingCondition<String, Object> ofTheTool = condition("the invoice");
+		ofTheTool.setHumanInTheLoopProcessTreatment(true);
+		ofTheTool.setTarget(ConditionTarget.of(List.of("the-accountant"), null, null));
+		final AgentSuspendedWaitingCondition<String, Object> inTheChat = condition("the year");
+		for (AgentSuspendedWaitingCondition<String, Object> each : List.of(request, ofTheTool, inTheChat)) {
+			handler.enterSuspensionState(network, config, participant, privateContext, each);
+		}
+		assertEquals(List.of("who-answers-for-conv-1"), request.getTarget().getUsers());
+		assertEquals(List.of("the-accountant"), ofTheTool.getTarget().getUsers(), "the tool named somebody");
+		org.junit.jupiter.api.Assertions.assertNull(inTheChat.getTarget(), "a question of the conversation");
 	}
 }

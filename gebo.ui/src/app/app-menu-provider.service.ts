@@ -10,7 +10,7 @@
 import { Injectable } from '@angular/core';
 import { ApplicationMenuProviderService, SetupStatus } from '@Gebo.ai/reusable-ui';
 import { UserInfo, GeboMcpServerUserControllerService, GeneratedUserApiKeyControllerService } from '@Gebo.ai/gebo-ai-rest-api';
-import { MegaMenuItem } from '@openng/optimus-ui/api';
+import { MegaMenuItem, MenuItem } from '@openng/optimus-ui/api';
 import { Observable, BehaviorSubject, forkJoin, of } from 'rxjs';
 import { catchError, map, shareReplay } from 'rxjs/operators';
 import { GeboSetupWizardService } from '@Gebo.ai/gebo-ai-admin-ui';
@@ -18,9 +18,21 @@ import { GeboSetupWizardService } from '@Gebo.ai/gebo-ai-admin-ui';
 const editMyProfileMenuItemId: string = "editMyProfileMenuItem";
 const setupItemId: string = "setupMenuItem";
 const adminItemId: string = "adminMenuItem";
+const humanInTheLoopItemId: string = "humanInTheLoopMenuItem";
 const privilegedMenuIds: string[] = [setupItemId, adminItemId];
+/**
+ * What an administrator finds under the "Human in the loop" entry: their own requests
+ * and every user's. A user has their own ones only, opened by the entry itself.
+ */
+const administratorsHumanInTheLoopItems = (): MenuItem[][] => [[{
+  id: "humanInTheLoopGroup", label: "Requests", items: [
+    { icon: "pi pi-user", label: "Mine", routerLink: "ui/human-in-the-loop", id: "humanInTheLoopMineMenuItem" },
+    { icon: "pi pi-users", label: "Of every user", routerLink: "ui/human-in-the-loop-admin", id: "humanInTheLoopAllMenuItem" }
+  ]
+}]];
 const menuItemsProtos: MegaMenuItem[] = [
   { icon: "pi pi-comments", label: "Chat", routerLink: 'ui/chat', id: "chatMenuItem" },
+  { icon: "pi pi-user-edit", label: "Human in the loop", routerLink: "ui/human-in-the-loop", id: humanInTheLoopItemId },
   { icon: "pi pi-wrench", label: "Setup", routerLink: "ui/admin-setup", id: setupItemId },
   { icon: "pi pi-cog", label: "Admin", routerLink: 'ui/admin', id: adminItemId },
   { icon: "pi pi-user", label: "edit profile", routerLink: "ui/currentProfile", id: editMyProfileMenuItemId },
@@ -92,7 +104,8 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
 
       if (isAdmin === true) {
         protos.forEach(entry => {
-          items.push({ ...entry });
+          items.push(entry.id === humanInTheLoopItemId
+            ? { ...entry, routerLink: undefined, items: administratorsHumanInTheLoopItems() } : { ...entry });
         });
       } else {
         protos.forEach(entry => {

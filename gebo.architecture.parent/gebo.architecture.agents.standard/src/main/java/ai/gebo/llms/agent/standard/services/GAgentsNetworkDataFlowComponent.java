@@ -533,6 +533,7 @@ public class GAgentsNetworkDataFlowComponent implements IGMessageEmitter {
 		case INTERNET:
 			return "Pages read from their URL";
 		case MCP_SERVER:
+		case WEB_SERVICE:
 			return "Tool arguments sent, results read";
 		case PLATFORM_DATA:
 			return "Platform data read";
@@ -604,6 +605,8 @@ public class GAgentsNetworkDataFlowComponent implements IGMessageEmitter {
 			return written(flow, internetEndpoint(), MetaEndpointType.WEB_SEARCH);
 		case MCP_SERVER:
 			return written(flow, mcpServerEndpoint(target), MetaEndpointType.WEB_SEARCH);
+		case WEB_SERVICE:
+			return written(flow, webServiceEndpoint(target), MetaEndpointType.WEB_SEARCH);
 		case PLATFORM_DATA: {
 			// the platform's own data are read, nothing is written there
 			final DataEndpoint platform = platformDataEndpoint(target);
@@ -678,12 +681,22 @@ public class GAgentsNetworkDataFlowComponent implements IGMessageEmitter {
 	 * process here (stdio), else as its URL says.
 	 */
 	static DataEndpoint mcpServerEndpoint(ToolDataFlowTarget target) {
+		return toolServerEndpoint(target, "mcp-server-", "MCP server", "mcp");
+	}
+
+	/** A registered web service the tools' arguments are sent to: local when its address says so. */
+	static DataEndpoint webServiceEndpoint(ToolDataFlowTarget target) {
+		return toolServerEndpoint(target, "web-service-", "Web service", "http");
+	}
+
+	private static DataEndpoint toolServerEndpoint(ToolDataFlowTarget target, String idPrefix, String product,
+			String protocol) {
 		final String locator = target.locator();
 		DataEndpoint endpoint = new DataEndpoint();
-		endpoint.setId("mcp-server-" + safe(target.reference(), "unknown"));
-		endpoint.setDescription(safe(target.product(), "MCP server"));
-		endpoint.setProduct(safe(target.product(), "MCP server"));
-		endpoint.setEndpoint(safe(locator, "mcp"));
+		endpoint.setId(idPrefix + safe(target.reference(), "unknown"));
+		endpoint.setDescription(safe(target.product(), product));
+		endpoint.setProduct(safe(target.product(), product));
+		endpoint.setEndpoint(safe(locator, protocol));
 		endpoint.setInput(true);
 		endpoint.setOutput(true);
 		endpoint.setTypes(list(MetaEndpointType.WEB_SEARCH));

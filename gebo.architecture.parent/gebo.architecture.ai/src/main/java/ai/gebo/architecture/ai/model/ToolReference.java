@@ -17,6 +17,8 @@ import org.springframework.ai.tool.ToolCallback;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import ai.gebo.architecture.ai.service.IGConfirmableToolCallback;
+
 /**
  * Represents a reference to a tool, including its name, description, and a user UI function description.
  * 
@@ -38,6 +40,9 @@ public class ToolReference {
     @JsonIgnore
     private boolean returnDirect = false;
 
+    // Whether a person allows each call, as who registered the tool said
+    private ToolCallConfirmation confirmation = ToolCallConfirmation.NOT_NEEDED;
+
     /**
      * Default constructor for ToolReference.
      */
@@ -57,6 +62,26 @@ public class ToolReference {
         this.description = wraps.getToolDefinition().description();
         this.inputSchema = wraps.getToolDefinition().inputSchema();
         this.returnDirect = wraps.getToolMetadata() != null && wraps.getToolMetadata().returnDirect();
+        this.confirmation = IGConfirmableToolCallback.confirmationOf(wraps);
+    }
+
+    /**
+     * Returns whether a person allows each call of the tool, as who registered it
+     * said, and what happens meanwhile: who chooses the tool is told.
+     * 
+     * @return the confirmation, never null.
+     */
+    public ToolCallConfirmation getConfirmation() {
+        return confirmation;
+    }
+
+    /**
+     * Sets whether a person allows each call of the tool.
+     * 
+     * @param confirmation The confirmation to set; null for none needed.
+     */
+    public void setConfirmation(ToolCallConfirmation confirmation) {
+        this.confirmation = confirmation != null ? confirmation : ToolCallConfirmation.NOT_NEEDED;
     }
 
     /**

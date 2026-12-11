@@ -21,6 +21,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import ai.gebo.architecture.agents.actions.ActionRequestFiling;
+import ai.gebo.architecture.agents.actions.IActionRequestsRegistry;
 import ai.gebo.architecture.agents.model.AgentPrivateSessionContext;
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
 import ai.gebo.architecture.agents.model.AgentsCollaborationSessionContext;
@@ -76,6 +78,49 @@ class GMongoNetworkOfAgentsSuspensionHandlerTest {
 	void aHandlerMustBeInitializedForANetwork() {
 		assertThrows(AgentException.class, () -> new GMongoNetworkOfAgentsSuspensionHandler(repository)
 				.initialize(null, null, null));
+	}
+
+	@Test
+	void theRunIsTheSameThroughItsSuspensionsForTheActionsItRequests() throws AgentException {
+		final List<ActionRequestFiling> filed = new java.util.ArrayList<ActionRequestFiling>();
+		final IActionRequestsRegistry registry = org.mockito.Mockito.mock(IActionRequestsRegistry.class);
+		org.mockito.Mockito.when(registry.file(any())).thenAnswer(invocation -> {
+			filed.add(invocation.getArgument(0));
+			return null;
+		});
+		final GNetworkOfAgentsSuspension second = suspendedAgain(registry, null, "req-1");
+		assertEquals("req-1", second.getStartedByRequestId());
+		final GNetworkOfAgentsSuspension third = suspendedAgain(registry, second, "req-2");
+		assertEquals("req-2", third.getRequestId());
+		assertEquals("req-1", third.getStartedByRequestId(), "kept, whatever request answered");
+		suspendedAgain(registry, third, "req-3");
+
+		assertEquals(List.of("req-1", "req-1", "req-1"), filed.stream().map(ActionRequestFiling::runCode).toList());
+		assertEquals("conv-1", filed.get(0).conversationCode());
+		assertEquals("the-network", filed.get(0).networkCode());
+		assertEquals(participant.getNetworkAgentName(), filed.get(0).agentName());
+		assertNull(handler.getActionRequestsOf(participant), "no registry: none can be filed");
+	}
+
+	private GNetworkOfAgentsSuspension suspendedAgain(IActionRequestsRegistry registry,
+			GNetworkOfAgentsSuspension from, String requestId) throws AgentException {
+		final GNetworkOfAgentsSuspensionRepository kept = org.mockito.Mockito
+				.mock(GNetworkOfAgentsSuspensionRepository.class);
+		final GMongoNetworkOfAgentsSuspensionHandler run = new GMongoNetworkOfAgentsSuspensionHandler(kept, null, null,
+				null, registry);
+		run.initialize(network, "What is new?", IChatRequestContext.builder().actualUserRequest("What is new?")
+				.sessionID("conv-1").requestID(requestId).build());
+		if (from != null) {
+			run.respawnFrom(from, java.util.Map.of());
+		}
+		run.getActionRequestsOf(participant).file("createOrder", "{}", List.of());
+		run.enterSuspensionState(network, config, participant, privateContext, condition("which year?"));
+		run.setSuspendingNetworkOfAgentsSharedState(session);
+		run.networkExecutionFinished();
+		final ArgumentCaptor<GNetworkOfAgentsSuspension> written = ArgumentCaptor
+				.forClass(GNetworkOfAgentsSuspension.class);
+		verify(kept, times(1)).save(written.capture());
+		return written.getValue();
 	}
 
 	@Test

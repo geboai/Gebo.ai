@@ -259,6 +259,12 @@
 			<artifactId>gebo.architecture.mcp-clients.controllers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- the web services registered from their OpenAPI description, and their administration -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.openapi-clients.controllers</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<dependency>
 			<groupId>ai.gebo</groupId>
 			<artifactId>gebo.system.ingestion.controllers</artifactId>

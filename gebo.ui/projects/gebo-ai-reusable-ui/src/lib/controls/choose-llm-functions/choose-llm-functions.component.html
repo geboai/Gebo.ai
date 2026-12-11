@@ -108,6 +108,11 @@
                 <span class="flex flex-column" style="min-width: 0;">
                   <span class="font-monospace text-sm font-medium">{{tool.name}}</span>
                   <span class="text-xs text-muted-color" style="overflow-wrap: anywhere;">{{tool.description}}</span>
+                  @if (tool.reference.confirmation === 'AGENTS_WAIT') {
+                    <span class="text-xs text-orange-700"><i class="pi pi-user-edit mr-1" aria-hidden="true"></i><span id="ToolConfirmedHint" gebo-ai-text>a person allows each call, and who calls it waits</span></span>
+                  } @else if (tool.reference.confirmation === 'ACTION_REQUEST') {
+                    <span class="text-xs text-orange-700"><i class="pi pi-bolt mr-1" aria-hidden="true"></i><span id="ToolRequestedHint" gebo-ai-text>each call is requested, and a person decides on it later</span></span>
+                  }
                 </span>
               </label>
             }

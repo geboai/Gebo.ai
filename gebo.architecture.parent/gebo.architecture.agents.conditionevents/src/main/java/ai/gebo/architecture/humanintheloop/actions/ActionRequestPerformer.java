@@ -1,0 +1,146 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+package ai.gebo.architecture.humanintheloop.actions;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.stereotype.Component;
+
+import ai.gebo.architecture.ai.files.GConversationFile;
+import ai.gebo.architecture.ai.files.GConversationFilesKeeper;
+import ai.gebo.architecture.ai.files.IGConversationFilesKeeper;
+import ai.gebo.architecture.ai.model.ToolCallAttribute;
+import ai.gebo.architecture.ai.service.IGConfirmableToolCallback;
+import ai.gebo.architecture.ai.service.IGExternalToolCallback;
+import ai.gebo.architecture.ai.service.IGToolCallbackSourceRepositoryPattern;
+import ai.gebo.architecture.ai.service.ToolCallbackDeclarationUtil;
+import ai.gebo.llms.chat.abstraction.layer.repository.GUserChatSessionRepository;
+import ai.gebo.security.services.IdentityUtil;
+
+/**
+ * Performs an action request a person allowed: the tool is called as the owner of the
+ * conversation it was asked in, with the rights they have now, and with the arguments
+ * that were shown. Nothing is called when the tool is gone, when it is no longer theirs,
+ * or when what it calls is not what was shown any more.
+ */
+@Component
+public class ActionRequestPerformer {
+	private static final Logger LOGGER = LoggerFactory.getLogger(ActionRequestPerformer.class);
+	static final String NO_ACCOUNT = "It was not performed: the account of %s cannot be used";
+	static final String NO_TOOL = "It was not performed: the tool %s is not there any more, or %s may not use it";
+	static final String NOT_LATER = "It was not performed: the tool %s cannot be called outside its run";
+	static final String CHANGED = "It was not performed: what the tool %s calls has changed since it was asked for."
+			+ " Ask for it again";
+
+	/** What performing a request gave: what the called system answered, or why it did not succeed. */
+	record Outcome(boolean performed, String result, List<GConversationFile> files) {
+		Outcome(boolean performed, String result) {
+			this(performed, result, List.of());
+		}
+	}
+
+	private final ObjectProvider<IGToolCallbackSourceRepositoryPattern> tools;
+	private final ObjectProvider<UserDetailsService> accounts;
+	private final GUserChatSessionRepository sessions;
+
+	public ActionRequestPerformer(ObjectProvider<IGToolCallbackSourceRepositoryPattern> tools,
+			ObjectProvider<UserDetailsService> accounts, GUserChatSessionRepository sessions) {
+		this.tools = tools;
+		this.accounts = accounts;
+		this.sessions = sessions;
+	}
+
+	Outcome perform(GActionRequest request) {
+		final UserDetails owner = accountOf(request.getOwner());
+		if (owner == null || !owner.isEnabled()) {
+			return new Outcome(false, NO_ACCOUNT.formatted(request.getOwner()));
+		}
+		try {
+			return IdentityUtil.create(owner).<Outcome, Exception>doRunAsWithReturnAndException(() -> call(request));
+		} catch (Exception | LinkageError failed) {
+			LOGGER.warn("The action request " + request.getCode() + " could not be performed", failed);
+			return new Outcome(false, "It did not succeed: "
+					+ (failed.getMessage() != null ? failed.getMessage() : failed.getClass().getSimpleName()));
+		}
+	}
+
+	private Outcome call(GActionRequest request) {
+		final IGToolCallbackSourceRepositoryPattern repository = tools.getIfAvailable();
+		final ToolCallback tool = repository == null ? null
+				: repository.getTools().stream()
+						.filter(x -> request.getToolName().equals(x.getToolDefinition().name())).findFirst().orElse(null);
+		if (tool == null) {
+			return new Outcome(false, NO_TOOL.formatted(request.getToolName(), request.getOwner()));
+		}
+		if (!IGExternalToolCallback.isExternalTool(tool)) {
+			return new Outcome(false, NOT_LATER.formatted(request.getToolName()));
+		}
+		final GConversationFilesKeeper files = new GConversationFilesKeeper();
+		final ToolContext context = contextOf(request, files);
+		final String result;
+		if (tool instanceof IGConfirmableToolCallback confirmable) {
+			if (!isWhatWasShown(request, confirmable.attributesOf(request.getToolInput()))) {
+				return new Outcome(false, CHANGED.formatted(request.getToolName()));
+			}
+			result = confirmable.callConfirmed(request.getToolInput(), context);
+		} else {
+			result = tool.call(request.getToolInput(), context);
+		}
+		return new Outcome(!IGExternalToolCallback.isFailure(result), result, files.getWritten());
+	}
+
+	/** Whether the address and the operation that would be called are the ones the person read. */
+	private static boolean isWhatWasShown(GActionRequest request, List<ToolCallAttribute> now) {
+		return calledBy(request.getAttributes()).equals(calledBy(now));
+	}
+
+	private static Map<ToolCallAttribute.Kind, String> calledBy(List<ToolCallAttribute> attributes) {
+		final Map<ToolCallAttribute.Kind, String> called = new HashMap<ToolCallAttribute.Kind, String>();
+		for (ToolCallAttribute attribute : Objects.requireNonNullElse(attributes, List.<ToolCallAttribute>of())) {
+			if (attribute.getKind() == ToolCallAttribute.Kind.ENDPOINT
+					|| attribute.getKind() == ToolCallAttribute.Kind.OPERATION) {
+				called.put(attribute.getKind(), attribute.getValue());
+			}
+		}
+		return called;
+	}
+
+	/** The conversation, where the files the tool returns are kept, as long as it is there. */
+	private ToolContext contextOf(GActionRequest request, GConversationFilesKeeper files) {
+		final Map<String, Object> context = new HashMap<String, Object>();
+		context.put(IGConversationFilesKeeper.TOOLS_CONTEXT_KEY, files);
+		if (request.getConversationCode() != null && sessions.existsById(request.getConversationCode())) {
+			context.put(ToolCallbackDeclarationUtil.CHAT_SESSION_CONTEXT_KEY, request.getConversationCode());
+		}
+		return new ToolContext(context);
+	}
+
+	private UserDetails accountOf(String username) {
+		final UserDetailsService resolver = accounts.getIfAvailable();
+		if (resolver == null || username == null) {
+			return null;
+		}
+		try {
+			return resolver.loadUserByUsername(username);
+		} catch (RuntimeException notResolved) {
+			LOGGER.warn("The account of " + username + " cannot be read: " + notResolved.getMessage());
+			return null;
+		}
+	}
+}

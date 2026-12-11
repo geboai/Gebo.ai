@@ -21,6 +21,8 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ai.gebo.architecture.agents.actions.ActionRequestsOfTheRun;
+import ai.gebo.architecture.agents.actions.IActionRequestsRegistry;
 import ai.gebo.architecture.agents.model.AgentPrivateSessionContext;
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
 import ai.gebo.architecture.agents.model.AgentsCollaborationSessionContext;
@@ -40,6 +42,7 @@ import ai.gebo.architecture.agents.model.WaitingConditionDropReason;
 import ai.gebo.architecture.agents.repository.GNetworkOfAgentsSuspensionRepository;
 import ai.gebo.llms.abstraction.layer.model.GChatRunInfo;
 import ai.gebo.llms.abstraction.layer.model.IChatRequestContext;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 
 /**
  * The suspension handler of one run that keeps the cut in Mongo (see
@@ -72,14 +75,22 @@ public class GMongoNetworkOfAgentsSuspensionHandler implements IGNetworkOfAgents
 	private final IWaitingConditionTypeResolver conditionTypeResolver;
 	/** Tells when a condition stops waiting, kept with it; null gives it no expiry. */
 	private final IWaitingConditionExpiryPolicy expiryPolicy;
+	/** Who a human in the loop request is waited from; null leaves it to the usual answerers. */
+	private final IWaitingConditionTargetPolicy targetPolicy;
+	/** Where the action requests are filed; null where there are none. */
+	private final IActionRequestsRegistry actionRequests;
 	private volatile GAgentsNetwork network = null;
 	/** Whether the run is watched by nobody, from its request; a watched run otherwise. */
 	private volatile boolean unwatched = false;
+	/** What the request of the run says of who can be asked; a respawn keeps it non interactive. */
+	private volatile RequestContextType requestContextType = RequestContextType.CHAT;
 	/** The input the network was given, part of the cut. */
 	private volatile Object networkInput = null;
 	/** The conversation and the request of the run, from its request context; null outside a chat. */
 	private volatile String conversationCode = null;
 	private volatile String requestId = null;
+	/** The request the run began with, which a respawn keeps: it tells the run apart. */
+	private volatile String startedByRequestId = null;
 	/** The rules the run was started with, from its request context: kept with the cut. */
 	private volatile List<String> rulesOfTheRun = List.of();
 	private volatile boolean suspensionState = false;
@@ -107,9 +118,60 @@ public class GMongoNetworkOfAgentsSuspensionHandler implements IGNetworkOfAgents
 
 	public GMongoNetworkOfAgentsSuspensionHandler(GNetworkOfAgentsSuspensionRepository repository,
 			IWaitingConditionTypeResolver conditionTypeResolver, IWaitingConditionExpiryPolicy expiryPolicy) {
+		this(repository, conditionTypeResolver, expiryPolicy, null);
+	}
+
+	public GMongoNetworkOfAgentsSuspensionHandler(GNetworkOfAgentsSuspensionRepository repository,
+			IWaitingConditionTypeResolver conditionTypeResolver, IWaitingConditionExpiryPolicy expiryPolicy,
+			IWaitingConditionTargetPolicy targetPolicy) {
+		this(repository, conditionTypeResolver, expiryPolicy, targetPolicy, null);
+	}
+
+	public GMongoNetworkOfAgentsSuspensionHandler(GNetworkOfAgentsSuspensionRepository repository,
+			IWaitingConditionTypeResolver conditionTypeResolver, IWaitingConditionExpiryPolicy expiryPolicy,
+			IWaitingConditionTargetPolicy targetPolicy, IActionRequestsRegistry actionRequests) {
+		this.actionRequests = actionRequests;
 		this.repository = repository;
 		this.conditionTypeResolver = conditionTypeResolver;
 		this.expiryPolicy = expiryPolicy;
+		this.targetPolicy = targetPolicy;
+	}
+
+	/**
+	 * Gives a human in the loop request who it is waited from, when the policy names
+	 * somebody and the tool that asked did not. One that cannot be told is left to the
+	 * usual answerers.
+	 */
+	private void targetOf(AgentSuspendedWaitingCondition condition) {
+		if (condition == null || targetPolicy == null || !condition.isHumanInTheLoopProcessTreatment()
+				|| condition.getTarget() != null && condition.getTarget().isSet()) {
+			return;
+		}
+		try {
+			condition.setTarget(targetPolicy.targetOf(conversationCode));
+		} catch (RuntimeException notTold) {
+			LOGGER.warn("Who condition:" + condition.getSuspendedConditionId()
+					+ " is waited from could not be told: it is left to the usual answerers", notTold);
+		}
+	}
+
+	@Override
+	public RequestContextType getRequestContextType() {
+		return requestContextType;
+	}
+
+	@Override
+	public boolean canAskAPerson() {
+		return conversationCode != null;
+	}
+
+	@Override
+	public ActionRequestsOfTheRun getActionRequestsOf(AgentNetworkParticipant participant) {
+		return actionRequests != null && conversationCode != null
+				? new ActionRequestsOfTheRun(actionRequests, conversationCode, startedByRequestId,
+						network != null ? network.getCode() : null,
+						participant != null ? participant.getNetworkAgentName() : null)
+				: null;
 	}
 
 	/**
@@ -157,8 +219,10 @@ public class GMongoNetworkOfAgentsSuspensionHandler implements IGNetworkOfAgents
 		this.networkInput = networkInput;
 		this.conversationCode = chatRequestContext != null ? chatRequestContext.getSessionID() : null;
 		this.requestId = chatRequestContext != null ? chatRequestContext.getRequestID() : null;
+		this.startedByRequestId = this.requestId;
 		final GChatRunInfo run = chatRequestContext != null ? chatRequestContext.getRunInfo() : null;
 		this.unwatched = run != null && !run.isAttended();
+		this.requestContextType = RequestContextType.orChat(run != null ? run.contextType() : null);
 		final List<String> ofTheRun = chatRequestContext != null ? chatRequestContext.getRulesOfThisRun() : null;
 		this.rulesOfTheRun = ofTheRun != null ? List.copyOf(ofTheRun) : List.of();
 		this.suspensionState = false;
@@ -177,6 +241,14 @@ public class GMongoNetworkOfAgentsSuspensionHandler implements IGNetworkOfAgents
 	public synchronized void respawnFrom(GNetworkOfAgentsSuspension suspension,
 			Map<String, List<AgentSuspendedWaitingCondition>> resolvedConditionsByAgent) throws AgentException {
 		this.respawnedFromSuspensionCode = suspension != null ? suspension.getCode() : null;
+		if (suspension != null) {
+			this.startedByRequestId = suspension.getStartedByRequestId() != null ? suspension.getStartedByRequestId()
+					: suspension.getRequestId();
+		}
+		if (suspension != null && suspension.getRequestContextType() == RequestContextType.NON_INTERACTIVE_SERVICE) {
+			// answered by a person, and still the run of a service that nobody follows
+			this.requestContextType = RequestContextType.NON_INTERACTIVE_SERVICE;
+		}
 		this.resolvedConditionsByAgent.clear();
 		if (resolvedConditionsByAgent != null) {
 			this.resolvedConditionsByAgent.putAll(resolvedConditionsByAgent);
@@ -207,6 +279,7 @@ public class GMongoNetworkOfAgentsSuspensionHandler implements IGNetworkOfAgents
 			AgentSuspendedWaitingCondition waitForCondition) throws AgentException {
 		typeOf(waitForCondition);
 		expiryOf(agentConfig, waitForCondition);
+		targetOf(waitForCondition);
 		final GNetworkOfAgentsSuspension cut = cutOf(agentsNetwork, privateContext);
 		if (!suspensionState) {
 			cut.setSuspendedAt(new Date());
@@ -385,6 +458,7 @@ public class GMongoNetworkOfAgentsSuspensionHandler implements IGNetworkOfAgents
 		suspension.setFinishedAt(new Date());
 		suspension.setDateModified(suspension.getFinishedAt());
 		suspension.setUnwatched(unwatched);
+		suspension.setRequestContextType(requestContextType);
 		suspension.setEarliestExpiryAt(suspension.earliestExpiryOfConditions());
 		try {
 			dropOpenBlocksOf(suspension.getConversationCode(), suspension.getCode());
@@ -458,6 +532,7 @@ public class GMongoNetworkOfAgentsSuspensionHandler implements IGNetworkOfAgents
 			suspension.setNetworkInputClass(networkInput != null ? networkInput.getClass().getName() : null);
 			suspension.setConversationCode(conversationCode);
 			suspension.setRequestId(requestId);
+			suspension.setStartedByRequestId(startedByRequestId);
 			suspension.setRulesOfTheRun(rulesOfTheRun.isEmpty() ? null : new ArrayList<String>(rulesOfTheRun));
 			suspension.setRespawnedFromSuspensionCode(respawnedFromSuspensionCode);
 			suspension.setDescription("Suspension of the run of network: " + of.getCode());

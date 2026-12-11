@@ -63,6 +63,7 @@ import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension.WaitingCondi
 import ai.gebo.architecture.agents.model.UnansweredBecause;
 import ai.gebo.architecture.agents.model.WaitingConditionDropReason;
 import ai.gebo.architecture.agents.repository.GNetworkOfAgentsSuspensionRepository;
+import ai.gebo.architecture.humanintheloop.requests.IHumanInTheLoopRequestsSource;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.AgentSuspendedWaitingConditionReactionDto;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.NetworkOfAgentsSuspendedStateReaction;
@@ -163,6 +164,29 @@ class WaitingConditionsServiceImplTest {
 				new ConditionEventsAuthorizationImpl(config, shared.responders(null)), config, Runnable::run, clock,
 				waitingProvider);
 		recorder = new ConditionEventsReactionRecorder(events, store, dispatcher, transport, Runnable::run);
+	}
+
+	// ---- requests that are not of a run -----------------------------------------
+
+	@Test
+	void theRequestsOfTheOtherSourcesAreListedBesideTheRunsOnes() {
+		final WaitingBlockView kept = new WaitingBlockView();
+		kept.setBlockCode("kept-1");
+		kept.setSource("a-source");
+		kept.setSuspendedAt(new Date(clock.millis()));
+		final IHumanInTheLoopRequestsSource source = mock(IHumanInTheLoopRequestsSource.class);
+		when(source.waitingFor("somebody")).thenReturn(List.of(kept));
+		when(source.allWaiting()).thenReturn(List.of(kept));
+		final IHumanInTheLoopRequestsSource failing = mock(IHumanInTheLoopRequestsSource.class);
+		when(failing.waitingFor(anyString())).thenThrow(new IllegalStateException("The store is not there"));
+		when(failing.allWaiting()).thenThrow(new IllegalStateException("The store is not there"));
+		final ObjectProvider<IHumanInTheLoopRequestsSource> sources = mock(ObjectProvider.class);
+		when(sources.orderedStream()).thenAnswer(call -> java.util.stream.Stream.of(failing, source));
+		waiting.setSources(sources);
+
+		assertEquals(List.of(kept), waiting.waitingFor("somebody"), "one that fails leaves the others shown");
+		assertEquals(List.of(), waiting.waitingFor("somebody-else"));
+		assertEquals(List.of(kept), waiting.allWaiting());
 	}
 
 	// ---- going on without -------------------------------------------------------

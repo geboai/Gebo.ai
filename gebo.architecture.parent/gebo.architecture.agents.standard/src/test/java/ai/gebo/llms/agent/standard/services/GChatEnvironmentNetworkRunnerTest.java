@@ -42,6 +42,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import ai.gebo.architecture.agents.model.GAgentsNetwork;
 import ai.gebo.architecture.agents.model.NetworkOfAgentsExecutionResult;
 import ai.gebo.architecture.agents.services.IAgentsNetworkDao;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 import ai.gebo.llms.abstraction.layer.services.toolcalling.GeboToolCalling;
 import ai.gebo.architecture.agents.services.AgentException;
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
@@ -157,6 +158,20 @@ class GChatEnvironmentNetworkRunnerTest {
 	}
 
 	@Test
+	void theRequestSaysWhetherAPersonCanBeAskedInTheConversation() throws Exception {
+		when(service.executeNetwork(any(), any(), any(), any())).thenReturn(NetworkOfAgentsExecutionResult.of(null));
+		final GChatEnvironmentRunRequest run = GChatEnvironmentRunRequest.builder().network(network).request(request)
+				.toolCallingOfThisRun(TOOL_CALLING).origin("HARNESS").build();
+
+		runner.run(run);
+		assertEquals(RequestContextType.CHAT, request.getRequestContextType(), "somebody waits for the answer");
+		runner.run(run.toBuilder().attended(false).build());
+		assertEquals(RequestContextType.NON_INTERACTIVE_SERVICE, request.getRequestContextType());
+		runner.run(run.toBuilder().requestContextType(RequestContextType.NON_INTERACTIVE_SERVICE).build());
+		assertEquals(RequestContextType.NON_INTERACTIVE_SERVICE, request.getRequestContextType(), "the caller said it");
+	}
+
+	@Test
 	void theFilesTheCallerSentAreCarriedByTheRequestWhoseStartTakesThemIn() throws Exception {
 		UserUploadedContent stored = new UserUploadedContent();
 		stored.setFileName("notes.txt");
@@ -219,6 +234,8 @@ class GChatEnvironmentNetworkRunnerTest {
 		verify(service).executeNetwork(any(), eq("What is new?"), isNull(), any());
 		assertNull(request.getRunOrigin(), "an exported network's request does not say where it comes from");
 		assertNull(request.getUserLanguage(), "nor is its language detected");
+		assertEquals(RequestContextType.NON_INTERACTIVE_SERVICE, request.getRequestContextType(),
+				"another system asked: nobody is in the conversation");
 	}
 
 	@Test

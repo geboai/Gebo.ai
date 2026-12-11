@@ -46,6 +46,8 @@
   	<module>gebo.architecture.swagger</module>
   	<module>gebo.architecture.mcp-clients</module>
   	<module>gebo.architecture.mcp-clients.controllers</module>
+  	<module>gebo.architecture.openapi-clients</module>
+  	<module>gebo.architecture.openapi-clients.controllers</module>
   	<module>gebo.system.ingestion</module>
   	<module>gebo.system.ingestion.controllers</module>
   	<module>gebo.architecture.mcp-server</module>

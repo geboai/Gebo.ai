@@ -43,6 +43,10 @@ export class GeboAILabelDirective implements AfterContentInit, OnInit {
         this.checkLabelAttribute("header", "label");
         this.checkLabelAttribute("title", "help");
         this.checkLabelAttribute("placeholder", "placeholder");
+        if (this.el.nativeElement.tagName === "P-TAG") {
+            // the text of a tag is its value
+            this.checkLabelAttribute("value", "label");
+        }
         const substitutions = this.translationService.translateOnActualLanguage(this.existingTexts);
         if (substitutions) {
             substitutions.subscribe({

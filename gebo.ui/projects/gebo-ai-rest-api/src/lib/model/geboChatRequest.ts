@@ -36,6 +36,7 @@ export interface GeboChatRequest {
     userLanguage?: string;
     runOrigin?: string;
     attended?: boolean;
+    requestContextType?: GeboChatRequest.RequestContextTypeEnum;
     externalSystem?: string;
     externalSessionKey?: string;
     networkOfAgentsSuspendedStateReaction?: NetworkOfAgentsSuspendedStateReaction;
@@ -52,5 +53,10 @@ export namespace GeboChatRequest {
         ANALISYS: 'ANALISYS' as UserIntentEnum,
         IMAGEGENERATION: 'IMAGE_GENERATION' as UserIntentEnum,
         UNKNOWN: 'UNKNOWN' as UserIntentEnum
+    };
+    export type RequestContextTypeEnum = 'CHAT' | 'NON_INTERACTIVE_SERVICE';
+    export const RequestContextTypeEnum = {
+        CHAT: 'CHAT' as RequestContextTypeEnum,
+        NONINTERACTIVESERVICE: 'NON_INTERACTIVE_SERVICE' as RequestContextTypeEnum
     };
 }

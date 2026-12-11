@@ -24,6 +24,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.architecture.agents.model.AgentsExchangeMessage.MessageSemantic;
 import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -74,6 +75,11 @@ public class GNetworkOfAgentsSuspension extends GBaseObject {
 	@HashIndexed
 	private String conversationCode = null;
 	private String requestId = null;
+	/**
+	 * The request the run began with: {@link #requestId} for a run suspended the first
+	 * time, kept when it is respawned and suspends again.
+	 */
+	private String startedByRequestId = null;
 	/** When the suspension began: the first agent asked for it. */
 	private Date suspendedAt = null;
 	/** When the network declared the run finished, the cut complete and written. */
@@ -110,6 +116,12 @@ public class GNetworkOfAgentsSuspension extends GBaseObject {
 	 * A2A or MCP call, any run its request says is not attended. Its owner is told.
 	 */
 	private boolean unwatched = false;
+	/**
+	 * Whether the run could ask in its conversation, or a human in the loop answers
+	 * in place of the person who is not there: a respawn goes on as the run was.
+	 * Null in a block kept before it was there, which is a chat.
+	 */
+	private RequestContextType requestContextType = null;
 	/**
 	 * The rules the run was started with by who started it, beside the ones of its
 	 * conversation (see IChatRequestContext.getRulesOfThisRun): a respawn whose

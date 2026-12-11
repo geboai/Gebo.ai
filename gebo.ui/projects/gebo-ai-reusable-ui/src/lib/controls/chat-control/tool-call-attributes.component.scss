@@ -1,0 +1,46 @@
+.gebo-ai-tool-call-attributes {
+  display: block;
+  max-height: max(24rem, 70vh);
+  margin: 0.5rem 0 0;
+  overflow: auto;
+  border-collapse: collapse;
+  font-weight: 400;
+  font-size: 0.95em;
+
+  th,
+  td {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--p-content-border-color, rgba(0, 0, 0, 0.12));
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    background: var(--p-content-hover-background, rgba(0, 0, 0, 0.04));
+  }
+
+  tbody th {
+    min-width: 10rem;
+    font-weight: 500;
+  }
+
+  tbody th .gebo-ai-tool-call-attributes__description {
+    display: block;
+    font-weight: 400;
+  }
+
+  td {
+    width: 100%;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.gebo-ai-tool-call-attributes__parameter .gebo-ai-tool-call-attributes__name {
+  font-family: var(--p-font-family-monospace, monospace);
+}
+
+.gebo-ai-tool-call-attributes__description {
+  font-size: 0.9em;
+  opacity: 0.75;
+}

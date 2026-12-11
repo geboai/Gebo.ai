@@ -16,15 +16,26 @@ package ai.gebo.llms.abstraction.layer.model;
  *                 {@code ROBOT}...; null when unknown
  * @param attended whether a person is waiting for the answer; null when
  *                 unknown
+ * @param contextType whether the agents can ask in the conversation; null when
+ *                 not said, which is a chat
  */
-public record GChatRunInfo(String origin, Boolean attended) {
+public record GChatRunInfo(String origin, Boolean attended, RequestContextType contextType) {
 	public static final String CHAT = "CHAT";
 
 	public static GChatRunInfo of(String origin, Boolean attended) {
-		return new GChatRunInfo(origin, attended);
+		return of(origin, attended, null);
+	}
+
+	public static GChatRunInfo of(String origin, Boolean attended, RequestContextType contextType) {
+		return new GChatRunInfo(origin, attended, contextType);
 	}
 
 	public boolean isAttended() {
 		return attended == null || attended.booleanValue();
+	}
+
+	/** Whether what needs a person is asked in the conversation, rather than of a human in the loop. */
+	public boolean isInteractive() {
+		return RequestContextType.orChat(contextType) == RequestContextType.CHAT;
 	}
 }

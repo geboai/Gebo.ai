@@ -32,6 +32,17 @@ export const TOOL_CALL_DENY = "Deny";
 export const DEFAULT_SUSPENSION_TEXTS = {
     ToolConfirmQuestion: "Allow the agent to run the tool",
     ToolConfirmWithArguments: "with these arguments?",
+    ToolConfirmCallQuestion: "Allow the agent to make this call?",
+    ToolCallAttributeColumn: "Attribute",
+    ToolCallValueColumn: "Value",
+    ToolCallKindTool: "Tool",
+    ToolCallKindService: "Web service",
+    ToolCallKindEndpoint: "Address",
+    ToolCallKindOperation: "Operation",
+    ToolCallKindDescription: "What it does",
+    ActionRequestQuestion: "Allow this action?",
+    ActionRequestAllowDescription: "The platform performs it now, with these values",
+    ActionRequestDenyDescription: "Nothing is called; you may say why, for who asked",
     ToolConfirmAllow: "Allow",
     ToolConfirmAllowDescription: "The tool runs with these arguments",
     ToolConfirmDeny: "Deny",
@@ -48,6 +59,70 @@ export type SuspensionTexts = typeof DEFAULT_SUSPENSION_TEXTS;
 /** Whether a condition is a tool call put to a person, rather than a question of the agents. */
 export function isToolCallConfirmation(condition: AgentSuspendedWaitingConditionDto | undefined): boolean {
     return condition?.attributes?.["toolCallConfirmation"] === true;
+}
+
+/**
+ * A row of what is read of a tool call before allowing it, as the backend lists them
+ * (ToolCallAttribute): what is called first, then each parameter the model gave.
+ */
+export interface ToolCallAttributeRow {
+    kind?: "TOOL" | "SERVICE" | "ENDPOINT" | "OPERATION" | "DESCRIPTION" | "PARAMETER";
+    attribute?: string;
+    description?: string;
+    value?: string;
+}
+
+/** The rows of a tool call put to a person, empty for a request kept before they existed. */
+export function toolCallAttributesOf(condition: AgentSuspendedWaitingConditionDto | undefined): ToolCallAttributeRow[] {
+    const rows = condition?.attributes?.["toolCallAttributes"];
+    return Array.isArray(rows) ? rows : [];
+}
+
+/** The name of a row: in the user's language for what is called, as the tool names it for a parameter. */
+export function toolCallAttributeLabel(row: ToolCallAttributeRow, texts: SuspensionTexts): string {
+    switch (row.kind) {
+        case "TOOL": return texts.ToolCallKindTool;
+        case "SERVICE": return texts.ToolCallKindService;
+        case "ENDPOINT": return texts.ToolCallKindEndpoint;
+        case "OPERATION": return texts.ToolCallKindOperation;
+        case "DESCRIPTION": return texts.ToolCallKindDescription;
+        default: return row.attribute ?? "";
+    }
+}
+
+function cell(value: unknown): string {
+    return value === undefined || value === null ? "" : String(value).replace(/\s+/g, " ").trim().replace(/\|/g, "\\|");
+}
+
+/** The text as code, fenced by more backticks than it has in a row. */
+function code(text: string): string {
+    if (!text) {
+        return text;
+    }
+    let fence = "`";
+    while (text.includes(fence)) {
+        fence += "`";
+    }
+    const room = fence.length > 1 ? " " : "";
+    return fence + room + text + room + fence;
+}
+
+/**
+ * The table of a tool call put to a person in the text of an answer, as the backend
+ * writes it (NetworkOfAgentsSuspensionTransport.tableOf): Markdown, the values the model
+ * gave as code. Nothing for any other condition.
+ */
+function toolCallTableOf(condition: AgentSuspendedWaitingConditionDto, texts: SuspensionTexts): string {
+    const rows = isToolCallConfirmation(condition) ? toolCallAttributesOf(condition) : [];
+    if (rows.length === 0) {
+        return "";
+    }
+    const lines = rows.map(row => {
+        const name = cell(toolCallAttributeLabel(row, texts));
+        const value = cell(row.value);
+        return row.kind === "PARAMETER" ? `| ${code(name)} | ${code(value)} |` : `| ${name} | ${value} |`;
+    });
+    return ["\n", `| ${cell(texts.ToolCallAttributeColumn)} | ${cell(texts.ToolCallValueColumn)} |`, "| --- | --- |", ...lines, ""].join("\n");
 }
 
 /** The label of an option of a tool call put to a person, in the user's language. */
@@ -88,11 +163,13 @@ export function renderSuspendedState(state: NetworkOfAgentsSuspendedState | unde
         const attributes: { [key: string]: any } = condition.attributes ?? {};
         const statement = attributes["statement"];
         if (texts && isToolCallConfirmation(condition)) {
-            text += texts.ToolConfirmQuestion + " \"" + attributes["toolName"] + "\" " + texts.ToolConfirmWithArguments
-                + "\n" + (attributes["toolArguments"] ?? "{}");
+            text += toolCallAttributesOf(condition).length > 0 ? texts.ToolConfirmCallQuestion
+                : texts.ToolConfirmQuestion + " \"" + attributes["toolName"] + "\" " + texts.ToolConfirmWithArguments
+                    + "\n" + (attributes["toolArguments"] ?? "{}");
         } else {
             text += statement !== undefined && statement !== null ? String(statement) : fixed.WaitsForSomething;
         }
+        text += toolCallTableOf(condition, fixed);
         const options = attributes["options"];
         if (Array.isArray(options) && options.length > 0) {
             for (const option of options) {

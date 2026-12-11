@@ -1,5 +1,6 @@
 package ai.gebo.llms.abstraction.layer.services;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -11,10 +12,18 @@ import org.springframework.ai.tool.execution.ToolExecutionException;
 import org.springframework.ai.tool.metadata.ToolMetadata;
 
 import ai.gebo.architecture.ai.model.ITokensCountable;
+import ai.gebo.architecture.ai.model.ToolCallAttribute;
+import ai.gebo.architecture.ai.model.ToolCallConfirmation;
+import ai.gebo.architecture.ai.service.IGConfirmableToolCallback;
+import ai.gebo.architecture.ai.service.IGExternalToolCallback;
 import ai.gebo.architecture.ai.service.ToolsTokenBudget;
 import ai.gebo.security.services.ReactiveIdentityUtil;
 
-public class RunAsToolCallback implements ToolCallback {
+/**
+ * A tool run as the identity of the model call. What it says of the confirmation of its
+ * calls is what the tool it runs says.
+ */
+public class RunAsToolCallback implements IGConfirmableToolCallback {
 	private static final Logger LOGGER = LoggerFactory.getLogger(RunAsToolCallback.class);
 	/** Between a tool's result and the text closing it. */
 	static final String TOOLS_RESULTS_CLOSING_SEPARATOR = "\n\n---\n";
@@ -67,9 +76,35 @@ public class RunAsToolCallback implements ToolCallback {
 	}
 
 	@Override
+	public ToolCallConfirmation getConfirmation() {
+		return IGConfirmableToolCallback.confirmationOf(delegate);
+	}
+
+	/** Whether the tool calls an outside system and needs nothing of the run (see {@link IGExternalToolCallback}). */
+	public boolean isExternalTool() {
+		return IGExternalToolCallback.isExternalTool(delegate);
+	}
+
+	@Override
+	public List<ToolCallAttribute> attributesOf(String toolInput) {
+		return delegate instanceof IGConfirmableToolCallback confirmable ? confirmable.attributesOf(toolInput) : null;
+	}
+
+	@Override
+	public String callConfirmed(String toolInput, ToolContext toolContext) {
+		return delegate instanceof IGConfirmableToolCallback confirmable
+				? call(toolInput, toolContext, () -> confirmable.callConfirmed(toolInput, toolContext))
+				: call(toolInput, toolContext);
+	}
+
+	@Override
 	public String call(String toolInput, ToolContext toolContext) {
+		return call(toolInput, toolContext, () -> delegate.call(toolInput, toolContext));
+	}
+
+	private String call(String toolInput, ToolContext toolContext, Supplier<String> call) {
 		return runAs.doRunAsWithReturn(() -> {
-			String result = called(() -> delegate.call(toolInput, toolContext));
+			String result = called(call);
 			// the result piles up in the model call: it takes the room left to the tools,
 			// cut to it when larger (see ToolsTokenBudget)
 			final ToolsTokenBudget budget = ToolsTokenBudget.from(toolContext);

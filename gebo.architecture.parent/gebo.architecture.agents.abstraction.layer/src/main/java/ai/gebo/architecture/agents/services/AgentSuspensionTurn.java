@@ -20,7 +20,9 @@ import ai.gebo.architecture.agents.model.GAgentConfig;
 import ai.gebo.architecture.agents.model.GAgentsNetwork;
 import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
 import ai.gebo.llms.abstraction.layer.model.IChatRequestContext;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 import ai.gebo.architecture.agents.tools.ConfirmingToolCallback;
+import ai.gebo.architecture.agents.tools.ConfirmingToolCallback.Asking;
 import ai.gebo.architecture.agents.tools.ToolCallConfirmations;
 import ai.gebo.llms.abstraction.layer.services.toolcalling.GeboToolCalling;
 import ai.gebo.llms.abstraction.layer.services.toolcalling.IToolCallbacksDecorator;
@@ -56,22 +58,27 @@ public final class AgentSuspensionTurn {
 
 	private AgentSuspensionTurn(String agent, GeboToolCalling runToolCalling,
 			IGNetworkOfAgentsSuspensionHandler suspensionHandler, AgentNetworkParticipant participant,
-			Collection<String> toolsNeedingConfirmation) {
+			Collection<String> toolsNeedingConfirmation, Collection<String> toolsRequestedAsActions) {
 		this.agent = agent;
 		this.suspensionHandler = suspensionHandler;
 		this.participant = participant;
 		this.resolved = suspensionHandler != null ? suspensionHandler.takeResolvedConditionsOf(participant) : List.of();
 		final GeboToolCalling.Builder own = GeboToolCalling.builder().provide(IGWaitExternalCondition.class, wait);
-		if (toolsNeedingConfirmation != null && !toolsNeedingConfirmation.isEmpty()) {
-			// the tools a person confirms each call of, given the answers of this respawn
-			own.provide(IToolCallbacksDecorator.class,
-					ConfirmingToolCallback.decorator(toolsNeedingConfirmation, ToolCallConfirmations.of(resolved)));
-		}
+		// the tools a person confirms each call of, the agent's and the ones that say so by
+		// themselves, given the answers of this respawn
+		own.provide(IToolCallbacksDecorator.class,
+				ConfirmingToolCallback.decorator(toolsNeedingConfirmation, toolsRequestedAsActions,
+						ToolCallConfirmations.of(resolved),
+						suspensionHandler != null
+								? new Asking(suspensionHandler.getRequestContextType(), suspensionHandler.canAskAPerson())
+								: new Asking(RequestContextType.CHAT, false),
+						suspensionHandler != null ? suspensionHandler.getActionRequestsOf(participant) : null));
 		this.toolCalling = GeboToolCalling.merged(own.build(), runToolCalling);
 	}
 
 	/**
-	 * The turn of an agent.
+	 * The turn of an agent without tools of its own to confirm: the ones that need it by
+	 * themselves are put to a person all the same.
 	 *
 	 * @param agent             how the agent is named in logs and failures
 	 * @param runToolCalling    what the run adds to the model calls of the agent
@@ -80,7 +87,7 @@ public final class AgentSuspensionTurn {
 	 */
 	public static AgentSuspensionTurn of(String agent, GeboToolCalling runToolCalling,
 			IGNetworkOfAgentsSuspensionHandler suspensionHandler, AgentNetworkParticipant participant) {
-		return new AgentSuspensionTurn(agent, runToolCalling, suspensionHandler, participant, List.of());
+		return new AgentSuspensionTurn(agent, runToolCalling, suspensionHandler, participant, List.of(), List.of());
 	}
 
 	/**
@@ -94,7 +101,8 @@ public final class AgentSuspensionTurn {
 			IGNetworkOfAgentsSuspensionHandler suspensionHandler, AgentNetworkParticipant participant,
 			GAgentConfig config) {
 		return new AgentSuspensionTurn(agent, runToolCalling, suspensionHandler, participant,
-				config != null ? config.getToolsNeedingConfirmation() : null);
+				config != null ? config.getToolsNeedingConfirmation() : null,
+				config != null ? config.getToolsRequestedAsActions() : null);
 	}
 
 	/** What the model calls of the turn run with. */

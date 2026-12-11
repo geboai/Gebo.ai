@@ -161,6 +161,8 @@ class ConditionEventsServiceImplTest {
 		assertEquals("profile-1", request.getChatProfileCode());
 		assertEquals(ConditionEventDispatcher.RUN_ORIGIN, request.getRunOrigin());
 		assertFalse(request.getAttended());
+		assertEquals(ai.gebo.llms.abstraction.layer.model.RequestContextType.CHAT, request.getRequestContextType(),
+				"nobody is there, and the run is still the one of a chat");
 		assertEquals(block.getCode(), request.getNetworkOfAgentsSuspendedStateReaction().getNetworkOfAgentsBlockId());
 		final AgentSuspendedWaitingConditionReactionDto reaction = request.getNetworkOfAgentsSuspendedStateReaction()
 				.getReactions().get(0);

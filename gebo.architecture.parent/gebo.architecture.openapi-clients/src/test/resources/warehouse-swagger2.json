@@ -1,0 +1,31 @@
+{
+  "swagger": "2.0",
+  "info": { "title": "Warehouse", "version": "7" },
+  "host": "warehouse.example.com", "basePath": "/api", "schemes": ["http", "https"],
+  "consumes": ["application/json"], "produces": ["application/json"],
+  "securityDefinitions": {
+    "users": { "type": "basic" },
+    "machine": { "type": "oauth2", "flow": "application", "tokenUrl": "https://sso.example.com/token", "scopes": { "stock": "the stock" } }
+  },
+  "parameters": { "page": { "name": "page", "in": "query", "type": "integer", "exclusiveMinimum": true, "minimum": 0 } },
+  "paths": {
+    "/stock": {
+      "get": { "operationId": "stock", "parameters": [
+        { "$ref": "#/parameters/page" },
+        { "name": "sites", "in": "query", "type": "array", "items": { "type": "string" } },
+        { "name": "kinds", "in": "query", "type": "array", "items": { "type": "string" }, "collectionFormat": "multi" } ],
+        "responses": { "200": { "description": "ok" } } },
+      "post": { "operationId": "move", "parameters": [
+        { "name": "movement", "in": "body", "required": true, "schema": { "$ref": "#/definitions/Movement" } } ],
+        "responses": { "200": { "description": "ok" } } }
+    },
+    "/photos": {
+      "post": { "operationId": "photo", "consumes": ["multipart/form-data"], "parameters": [
+        { "name": "photo", "in": "formData", "type": "file", "required": true },
+        { "name": "title", "in": "formData", "type": "string" } ],
+        "responses": { "200": { "description": "ok" } } }
+    }
+  },
+  "definitions": { "Movement": { "type": "object", "required": ["product"],
+    "properties": { "product": { "type": "string" }, "quantity": { "type": "number" } } } }
+}

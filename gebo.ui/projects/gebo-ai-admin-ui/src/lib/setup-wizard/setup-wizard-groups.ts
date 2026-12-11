@@ -30,7 +30,7 @@ export const aiModelsAgentsSetupGroup: SetupWizardsSectionGroup = {
     groupId: AI_MODELS_AGENTS_SETUP_GROUP_ID,
     orderEntry: 2,
     label: "AI Models, agents & interoperability",
-    description: "Large language models, provider deals, agents, MCP servers and A2A interoperability"
+    description: "Large language models, provider deals, agents, MCP servers, web services and A2A interoperability"
 };
 export const securitySetupGroup: SetupWizardsSectionGroup = {
     groupId: SECURITY_SETUP_GROUP_ID,
