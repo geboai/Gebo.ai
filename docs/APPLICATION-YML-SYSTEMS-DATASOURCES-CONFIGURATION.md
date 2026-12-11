@@ -505,7 +505,7 @@ therefore have a list of paths for a declaration to fill.
 | `published` | boolean | default `true` |
 | `synchPeriodically` | boolean | a marker only; what schedules a source is `programmedTables` |
 | `programmedTables` | List | when the source is re-ingested — see below |
-| `openZips` | boolean | walk into archives found in the source |
+| `openZips` | boolean | walk into the zips found in the source, one level deep: each file in one is a document under it |
 | `personalData` | boolean | marks the source as carrying personal data, for the GDPR data-flow register |
 | `vectorizeOnlyExtensions` | List | restrict vectorization to these extensions |
 

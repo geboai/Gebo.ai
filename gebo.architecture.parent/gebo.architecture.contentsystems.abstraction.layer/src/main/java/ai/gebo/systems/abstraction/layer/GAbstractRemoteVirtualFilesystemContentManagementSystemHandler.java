@@ -231,6 +231,16 @@ public abstract class GAbstractRemoteVirtualFilesystemContentManagementSystemHan
 			LOGGER.debug("Getting stream for [" + reference.getUri() + "] native remote reference=> " + remoteReference
 					+ " document code:" + reference.getCode() + reference.getCustomMetaInfos());
 		}
+		if (reference.getArchiveInternalPath() != null) {
+			// a file of a zip: what finds it in the source finds the zip
+			final SystemIntegrationType zipSystem = system;
+			final ProjectEndpointType zipEndpoint = endpoint;
+			final InputStream zipped = RemoteZipFiles.contentOf(
+					RemoteZipFiles.versionOf(reference.getParentDocumentCode(), reference.getModificationDate()),
+					reference.getArchiveInternalPath(),
+					() -> consumingService.streamResource(zipSystem, zipEndpoint, remoteReference, cache));
+			return TypedInputStream.of(zipped, reference.getContentType(), reference.getExtension());
+		}
 		InputStream is = consumingService.streamResource(system, endpoint, remoteReference, cache);
 
 		if (is == null)

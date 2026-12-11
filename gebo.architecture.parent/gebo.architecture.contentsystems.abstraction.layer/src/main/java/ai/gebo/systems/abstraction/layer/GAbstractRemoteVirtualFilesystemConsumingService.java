@@ -12,9 +12,13 @@ package ai.gebo.systems.abstraction.layer;
 import ai.gebo.acl.IGAclLifecycle;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -30,6 +34,7 @@ import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.contenthandling.interfaces.IGUserMessagesConsumer;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
+import ai.gebo.architecture.utils.MimeTypes;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GDocumentTreeRoot;
@@ -250,11 +255,18 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 			singleReference.setParentDocumentCode(parentDocument.getCode());
 			inheritParentDocumentAcl(singleReference, resource, parentDocument, parentNode);
 		}
+		final List<RemoteZipFiles.Entry> zipped = zippedIn(singleReference, system, endpoint, messagesConsumer,
+				errorConsumer, environment);
+		if (!zipped.isEmpty()) {
+			singleReference.setHasChilds(true);
+			singleReference.setTreeRoot(new GDocumentTreeRoot(singleReference.getCode(), path));
+		}
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Document reference generated=>" + singleReference.getCode() + " hasChilds="
 					+ singleReference.getHasChilds());
 		}
 		consumer.accept(singleReference);
+		consumeZipped(singleReference, zipped, endpoint, parentNode, consumer, messageModuleId, messageSystemId);
 		if (resource.isResourceWithChilds()) {
 			consumeDocumentChilds(previusFolderCoordinates, resource, system, endpoint, singleReference, parentNode,
 					consumer, messagesConsumer, errorConsumer, environment, messageModuleId, messageSystemId);
@@ -447,7 +459,12 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 							errorConsumer, environment, messageModuleId, messageSystemId);
 					// createDocumentReference never returns null (its contract)
 					docreference.setHasChilds(nativeCoordinatePointer.child.isResourceWithChilds());
-					if (nativeCoordinatePointer.child.isResourceWithChilds()) {
+					final List<RemoteZipFiles.Entry> zipped = zippedIn(docreference, system, endpoint, messagesConsumer,
+							errorConsumer, environment);
+					if (!zipped.isEmpty()) {
+						docreference.setHasChilds(true);
+					}
+					if (docreference.getHasChilds()) {
 						docreference.setTreeRoot(treeRootAt(docreference, completeCoordinates, environment));
 					}
 					if (LOGGER.isDebugEnabled()) {
@@ -455,6 +472,8 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 								+ docreference.getHasChilds());
 					}
 					consumer.accept(docreference);
+					consumeZipped(docreference, zipped, endpoint, parentNode, consumer, messageModuleId,
+							messageSystemId);
 					if (nativeCoordinatePointer.child.isResourceWithChilds()) {
 						consumeDocumentChilds(nativeCoordinatePointer.parentCoordinates, nativeCoordinatePointer.child,
 								system, endpoint, docreference, parentNode, consumer, messagesConsumer, errorConsumer,
@@ -545,11 +564,18 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 					// every child, with or without childs of its own, points to its parent
 					docreference.setParentDocumentCode(parentDocument.getCode());
 					inheritParentDocumentAcl(docreference, nativeCoordinatePointer.child, parentDocument, parentNode);
+					final List<RemoteZipFiles.Entry> zipped = zippedIn(docreference, system, endpoint, messagesConsumer,
+							errorConsumer, environment);
+					if (!zipped.isEmpty()) {
+						docreference.setHasChilds(true);
+					}
 					if (LOGGER.isDebugEnabled()) {
 						LOGGER.debug("Child document reference generated=>" + docreference.getCode() + " parent="
 								+ parentDocument.getCode() + " hasChilds=" + docreference.getHasChilds());
 					}
 					consumer.accept(docreference);
+					consumeZipped(docreference, zipped, endpoint, parentNode, consumer, messageModuleId,
+							messageSystemId);
 					if (nativeCoordinatePointer.child.isResourceWithChilds()) {
 						consumeDocumentChilds(nativeCoordinatePointer.parentCoordinates, nativeCoordinatePointer.child,
 								system, endpoint, docreference, parentNode, consumer, messagesConsumer, errorConsumer,
@@ -569,6 +595,134 @@ public abstract class GAbstractRemoteVirtualFilesystemConsumingService<SystemTyp
 				}
 			}
 		}
+	}
+
+	/** The files of the zips met lately, by the zip as it was: an unchanged one is not taken again at each reading. */
+	private final ZipListings zipListings = new ZipListings();
+
+	private static final class ZipListings extends LinkedHashMap<String, List<RemoteZipFiles.Entry>> {
+		private static final long serialVersionUID = 1L;
+		private static final int MAX_FILES = 200_000;
+		private int files = 0;
+
+		ZipListings() {
+			super(16, 0.75f, true);
+		}
+
+		synchronized List<RemoteZipFiles.Entry> of(String version) {
+			return version != null ? get(version) : null;
+		}
+
+		synchronized void keep(String version, List<RemoteZipFiles.Entry> entries) {
+			if (version == null || put(version, entries) != null) {
+				return;
+			}
+			// a zip with nothing to read takes its place as well
+			files += entries.size() + 1;
+			final Iterator<List<RemoteZipFiles.Entry>> eldest = values().iterator();
+			while (files > MAX_FILES && eldest.hasNext()) {
+				files -= eldest.next().size() + 1;
+				eldest.remove();
+			}
+		}
+	}
+
+	/**
+	 * The files of a document that is a zip, when the data source opens them
+	 * ({@link GProjectEndpoint#getOpenZips()}); empty for any other document, and for
+	 * a zip that cannot be opened, which is read as the one file it is. A zip the
+	 * source does not give is an error of the reading: what was in it is not gone.
+	 */
+	private List<RemoteZipFiles.Entry> zippedIn(GDocumentReference document, SystemType system, EndpointType endpoint,
+			IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer,
+			Map<String, Object> environment) {
+		if (!Boolean.TRUE.equals(endpoint.getOpenZips()) || !RemoteZipFiles.isZip(document)) {
+			return List.of();
+		}
+		final String version = RemoteZipFiles.versionOf(document.getCode(), document.getModificationDate());
+		final List<RemoteZipFiles.Entry> known = zipListings.of(version);
+		if (known != null) {
+			return known;
+		}
+		try {
+			if (document.getFileSize() != null && document.getFileSize() > RemoteZipFiles.LARGEST_BYTES) {
+				throw RemoteZipFiles.tooLarge();
+			}
+			final List<RemoteZipFiles.Entry> entries = RemoteZipFiles.entriesOf(version, () -> {
+				final ResourceReferenceType handle = getResourceHandle(system, endpoint, document, environment);
+				return handle != null ? streamResource(system, endpoint, handle, environment) : null;
+			});
+			zipListings.keep(version, entries);
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("The zip " + document.getCode() + " holds " + entries.size() + " files");
+			}
+			return entries;
+		} catch (RemoteZipFiles.NotOpenedException notAZip) {
+			LOGGER.warn("The zip " + document.getCode() + " is kept as one document. " + notAZip.getMessage());
+			messagesConsumer.accept(GUserMessage.warnMessage("Zip file not opened: " + document.getName(),
+					"It is kept as one document. " + notAZip.getMessage()));
+			zipListings.keep(version, List.of());
+			return List.of();
+		} catch (IOException | GeboContentHandlerSystemException | RuntimeException notRead) {
+			LOGGER.error("The zip " + document.getCode() + " could not be read from its source", notRead);
+			errorConsumer.accept(
+					ContentsAccessError.of(notRead, ContentsAccessedObjectType.RESOURCE, document.getCode()));
+			return List.of();
+		}
+	}
+
+	/**
+	 * Consumes the files of a zip, childs of it: each keeps what finds the zip in the
+	 * source, and its own path in the zip
+	 * ({@link GDocumentReference#getArchiveInternalPath()}), which is how its content
+	 * is streamed. They change when the zip does, and who may read the zip reads them.
+	 */
+	private void consumeZipped(GDocumentReference zip, List<RemoteZipFiles.Entry> entries, EndpointType endpoint,
+			GVirtualFolder folder, IGContentConsumer consumer, String messageModuleId, String messageSystemId)
+			throws GeboContentHandlerSystemException {
+		for (RemoteZipFiles.Entry entry : entries) {
+			final String name = zippedName(entry.path());
+			final GDocumentReference file = documentFactory.createWebDocumentReference(folder, endpoint, name, name,
+					zippedContentType(name), zip.getUri(), zip.getModificationDate(),
+					new HashMap<String, Object>(zip.getCustomMetaInfos() != null ? zip.getCustomMetaInfos() : Map.of()),
+					messageModuleId, messageSystemId);
+			file.setCode(zip.getCode() + "#" + entry.path());
+			file.setRelativePath(zip.getRelativePath() + "/" + name);
+			file.setFileSize(entry.size() >= 0 ? Long.valueOf(entry.size()) : null);
+			file.setAuthor(zip.getAuthor());
+			file.setArchiveInternalPath(entry.path());
+			file.setParentDocumentCode(zip.getCode());
+			file.setHasChilds(false);
+			file.setTreeRoot(zip.getTreeRoot());
+			if (zip.getAclAliases() != null) {
+				file.setAclAliases(new ArrayList<Integer>(zip.getAclAliases()));
+			}
+			consumer.accept(file);
+		}
+	}
+
+	/** The name of a file of a zip: its path in it, as the files of two of its folders may be named the same. */
+	static String zippedName(String path) {
+		final List<String> steps = new ArrayList<String>();
+		for (String step : path.split("[/\\\\]+")) {
+			final String clean = step.replaceAll("\\p{Cntrl}", "").strip();
+			if (!clean.isEmpty() && !clean.equals(".") && !clean.equals("..")) {
+				steps.add(clean);
+			}
+		}
+		return steps.isEmpty() ? "file" : String.join("/", steps);
+	}
+
+	/** The content type the name of a file tells; null when it tells none. */
+	private static String zippedContentType(String name) {
+		String type = null;
+		try {
+			type = Files.probeContentType(Path.of(name));
+		} catch (IOException | RuntimeException unknown) {
+			// told by the extension, when it is
+		}
+		final int dot = name.lastIndexOf('.');
+		return type != null || dot < 0 ? type : MimeTypes.lookupMimeType(name.substring(dot + 1));
 	}
 
 	/*****************************************************************************************************************************************************

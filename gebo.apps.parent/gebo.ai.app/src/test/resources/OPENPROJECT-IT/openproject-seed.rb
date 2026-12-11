@@ -8,8 +8,9 @@ admin = User.find_by!(login: "admin")
 admin.update_columns(force_password_change: false)
 User.current = admin
 
-def attach(container, author, name, content)
-  file = OpenProject::Files.create_uploaded_file(name: name, content: content, content_type: "text/plain")
+def attach(container, author, name, content, content_type = "text/plain")
+  file = OpenProject::Files.create_uploaded_file(name: name, content: content, content_type: content_type,
+    binary: content_type != "text/plain")
   Attachment.new(container: container, author: author, file: file, description: "").save!
 end
 
@@ -40,6 +41,7 @@ end
 smtp = wp(demo, bug, st_prog, prio, admin, "SMTP relay drops attachments over 10 MB",
   "Mails with **large attachments** are silently dropped by the relay.")
 attach(smtp, admin, "relay.log", "2026-11-20 10:00 relay: message too large (12MB), dropped\n")
+attach(smtp, admin, "evidence.zip", File.binread("/tmp/evidence.zip"), "application/zip")
 child = wp(demo, task, st_new, prio, admin, "Raise the relay size limit", "Set `message_size_limit` to 25 MB.", smtp)
 wp(demo, task, st_closed, prio, admin, "Document the mail limits", "Closed: written in the admin guide.", child)
 pdf = wp(demo, feature, st_new, prio, admin, "PDF export of the meeting minutes", "Users want the minutes as PDF.")

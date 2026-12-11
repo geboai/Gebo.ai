@@ -9,6 +9,7 @@
 package ai.gebo.systems.abstraction.layer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,7 +21,12 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.withSettings;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
@@ -29,6 +35,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,6 +47,7 @@ import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemE
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.contenthandling.interfaces.IGUserMessagesConsumer;
+import ai.gebo.architecture.documents.access.StreamingPurpose;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
@@ -48,6 +57,7 @@ import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.knlowledgebase.model.projects.GVirtualFilesystemProjectEndpoint;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 import ai.gebo.model.base.GBaseVersionableObject;
+import ai.gebo.model.base.GObjectRef;
 import ai.gebo.model.virtualfs.GVirtualFilesystemRoot;
 import ai.gebo.model.virtualfs.PathInfo;
 import ai.gebo.model.virtualfs.VFilesystemReference;
@@ -155,6 +165,11 @@ class DocumentTreesOfARemoteSourceTest {
 	}
 
 	private static class Handle implements IGRemoteVirtualFilesystemResourceReference {
+		final String id;
+
+		Handle(String id) {
+			this.id = id;
+		}
 	}
 
 	/** The source: it counts what is asked of it and refuses what it is told to. */
@@ -162,6 +177,9 @@ class DocumentTreesOfARemoteSourceTest {
 			GAbstractRemoteVirtualFilesystemConsumingService<GContentManagementSystem, GVirtualFilesystemProjectEndpoint, NativeNode, Coordinates, Handle> {
 		final List<String> listed = new ArrayList<>();
 		final Set<String> refused = new HashSet<>();
+		/** The content of the files that are streamed, and which ones were, in order. */
+		final Map<String, byte[]> contents = new HashMap<>();
+		final List<String> streamed = new ArrayList<>();
 
 		Tracker(IGDocumentReferenceFactory documentFactory) {
 			super(documentFactory);
@@ -289,7 +307,7 @@ class DocumentTreesOfARemoteSourceTest {
 		@Override
 		public Handle getResourceHandle(GContentManagementSystem system, GVirtualFilesystemProjectEndpoint endpoint,
 				GAbstractVirtualFilesystemObject reference, Map<String, Object> cache) {
-			throw new UnsupportedOperationException();
+			return new Handle((String) reference.getCustomMetaInfos().get("id"));
 		}
 
 		@Override
@@ -300,8 +318,12 @@ class DocumentTreesOfARemoteSourceTest {
 
 		@Override
 		public InputStream streamResource(GContentManagementSystem system, GVirtualFilesystemProjectEndpoint endpoint,
-				Handle reference, Map<String, Object> cache) {
-			throw new UnsupportedOperationException();
+				Handle reference, Map<String, Object> cache) throws IOException {
+			streamed.add(reference.id);
+			if (refused.contains(reference.id)) {
+				throw new IOException("Content of " + reference.id + " refused");
+			}
+			return new ByteArrayInputStream(contents.get(reference.id));
 		}
 
 		@Override
@@ -397,7 +419,11 @@ class DocumentTreesOfARemoteSourceTest {
 					final GDocumentReference document = new GDocumentReference();
 					document.setCode(folder.getCode() + "/" + call.getArgument(2));
 					document.setName(call.getArgument(3));
+					document.setContentType(call.getArgument(4));
+					document.setUri(call.getArgument(5));
 					document.setModificationDate(call.getArgument(6));
+					document.setCustomMetaInfos(call.getArgument(7));
+					document.setRelativePath(folder.getRelativePath() + "/" + call.getArgument(3));
 					document.setParentVirtualFolderCode(folder.getCode());
 					document.setAclAliases(folder.getAclAliases());
 					return document;
@@ -452,8 +478,11 @@ class DocumentTreesOfARemoteSourceTest {
 		return documents;
 	}
 
+	/** The id of the node of a document; of a file of a zip, the zip's and its path in it. */
 	private static String id(GDocumentReference document) {
-		return document.getCode().substring(document.getCode().lastIndexOf('/') + 1);
+		final String code = document.getCode();
+		final int inZip = code.indexOf('#');
+		return code.substring(code.lastIndexOf('/', inZip >= 0 ? inZip : code.length()) + 1);
 	}
 
 	private static String rootOf(GDocumentReference document) {
@@ -608,5 +637,193 @@ class DocumentTreesOfARemoteSourceTest {
 		assertEquals(Set.of("STORY-A-photo.jpg"), whole.keySet());
 		assertNull(whole.get("STORY-A-photo.jpg").getTreeRoot(), "its ticket is out of the data source");
 		assertEquals(List.of("STORY-A-photo.jpg"), treeOf(whole.get("STORY-A-photo.jpg")));
+	}
+
+	// ------------------------------------------------- the zips of the source
+
+	/** A zip with files of the given paths, each holding its own path. */
+	private static byte[] zip(String... paths) throws IOException {
+		return zip(StandardCharsets.UTF_8, paths);
+	}
+
+	private static byte[] zip(Charset names, String... paths) throws IOException {
+		final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		try (ZipOutputStream zip = new ZipOutputStream(bytes, names)) {
+			for (String path : paths) {
+				zip.putNextEntry(new ZipEntry(path));
+				if (!path.endsWith("/")) {
+					zip.write(("the words of " + path).getBytes(StandardCharsets.UTF_8));
+				}
+				zip.closeEntry();
+			}
+		}
+		return bytes.toByteArray();
+	}
+
+	/** A zip attached to the ticket of the third level, with files of two folders named the same. */
+	private Node zipOnTheTask(byte[] content) {
+		// each test has its own zip: what is kept of one is not given to another
+		final Node zip = new Node("TASK-A1-evidence-" + System.nanoTime() + ".zip", Kind.FILE, node("TASK-A1"));
+		tracker.contents.put(zip.id, content);
+		return zip;
+	}
+
+	private String contentOf(GDocumentReference document) throws Exception {
+		document.setProjectEndpointReference(GObjectRef.of(endpoint));
+		final Map<String, Object> cache = new HashMap<>();
+		cache.put("PROJECT_ENDPOINT_REFERENCE", endpoint);
+		cache.put("SYSTEM_REFERENCE", new GContentManagementSystem());
+		try (InputStream content = handler.streamContent(StreamingPurpose.INGESTING, document, cache)
+				.getInputStream()) {
+			return new String(content.readAllBytes(), StandardCharsets.UTF_8);
+		}
+	}
+
+	@Test
+	void aZipIsOneFileUnlessTheDataSourceOpensThem() throws Exception {
+		final Node zip = zipOnTheTask(zip("a.txt"));
+
+		for (Boolean setting : new Boolean[] { null, false }) {
+			endpoint.setOpenZips(setting);
+			final Map<String, GDocumentReference> whole = wholeReading();
+			assertEquals(26, whole.size());
+			assertFalse(Boolean.TRUE.equals(whole.get(zip.id).getHasChilds()));
+		}
+		assertEquals(List.of(), tracker.streamed, "it is not even taken from the source");
+	}
+
+	@Test
+	void theFilesOfAZipAreOfTheTreeOfItsTicket() throws Exception {
+		final Node zip = zipOnTheTask(zip("photos/", "photos/1.jpg", "logs/1.jpg", "read me.txt", "inner.zip"));
+		endpoint.setOpenZips(true);
+
+		final Map<String, GDocumentReference> whole = wholeReading();
+
+		final List<String> files = List.of(zip.id + "#photos/1.jpg", zip.id + "#logs/1.jpg", zip.id + "#read me.txt",
+				zip.id + "#inner.zip");
+		assertEquals(files, whole.keySet().stream().filter(id -> id.contains("#")).toList(),
+				"the folders are no document, and a zip in a zip stays a file");
+		final GDocumentReference opened = whole.get(zip.id);
+		assertTrue(opened.getHasChilds());
+		assertEquals("TASK-A1", rootOf(opened));
+		final GDocumentReference photo = whole.get(files.get(0));
+		assertEquals("photos/1.jpg", photo.getName());
+		assertEquals("image/jpeg", photo.getContentType());
+		assertEquals(opened.getCode(), photo.getParentDocumentCode());
+		assertEquals(opened.getUri(), photo.getUri());
+		assertEquals(opened.getModificationDate(), photo.getModificationDate());
+		assertEquals(opened.getAclAliases(), photo.getAclAliases());
+		assertEquals(opened.getRelativePath() + "/photos/1.jpg", photo.getRelativePath());
+		assertEquals("TASK-A1", rootOf(photo));
+		assertEquals(Long.valueOf("the words of photos/1.jpg".length()), photo.getFileSize());
+		// its tree, from any of its documents
+		final List<String> tree = new ArrayList<>(
+				List.of("TASK-A1", "TASK-A1-note-1", "TASK-A1-log.txt", "TASK-A1-trace.txt", zip.id));
+		tree.addAll(files);
+		assertEquals(tree, treeOf(photo));
+		assertEquals(tree, treeOf(whole.get("TASK-A1-note-1")));
+		assertEquals(List.of(zip.id), tracker.streamed, "an unchanged zip is taken once");
+	}
+
+	@Test
+	void theContentOfAFileOfAZipIsStreamed() throws Exception {
+		final Node zip = zipOnTheTask(zip("photos/1.jpg", "logs/1.jpg", "read me.txt"));
+		endpoint.setOpenZips(true);
+		final Map<String, GDocumentReference> whole = wholeReading();
+
+		for (String path : List.of("logs/1.jpg", "photos/1.jpg", "read me.txt")) {
+			assertEquals("the words of " + path, contentOf(whole.get(zip.id + "#" + path)));
+		}
+		assertEquals(List.of(zip.id), tracker.streamed, "its files are read from the same taking of it");
+
+		// the zip itself is streamed as it is
+		assertEquals(new String(tracker.contents.get(zip.id), StandardCharsets.UTF_8), contentOf(whole.get(zip.id)));
+		// a file of it that is no longer there
+		final GDocumentReference gone = whole.get(zip.id + "#read me.txt");
+		gone.setArchiveInternalPath("gone.txt");
+		assertTrue(assertThrows(IOException.class, () -> contentOf(gone)).getMessage().contains("gone.txt"));
+	}
+
+	@Test
+	void aChangedZipIsTakenAgain() throws Exception {
+		final Node zip = zipOnTheTask(zip("a.txt", "b.txt"));
+		endpoint.setOpenZips(true);
+		final Map<String, GDocumentReference> before = wholeReading();
+		assertEquals("the words of a.txt", contentOf(before.get(zip.id + "#a.txt")));
+
+		tracker.contents.put(zip.id, zip("a.txt", "c.txt"));
+		zip.modified = new Date(2_000_000L);
+		final Map<String, GDocumentReference> after = wholeReading();
+
+		assertEquals(List.of(zip.id + "#a.txt", zip.id + "#c.txt"),
+				after.keySet().stream().filter(id -> id.contains("#")).toList());
+		assertEquals(new Date(2_000_000L), after.get(zip.id + "#a.txt").getModificationDate());
+		assertEquals("the words of c.txt", contentOf(after.get(zip.id + "#c.txt")));
+		assertEquals(List.of(zip.id, zip.id), tracker.streamed);
+	}
+
+	@Test
+	void aZipInAFolderIsTheRootOfItsFiles() throws Exception {
+		final Node zip = new Node("archive-" + System.nanoTime() + ".zip", Kind.FILE, node("factory"));
+		tracker.contents.put(zip.id, zip("a.txt", "b.txt"));
+		endpoint.setOpenZips(true);
+		final Map<String, GDocumentReference> whole = wholeReading();
+
+		final List<String> tree = List.of(zip.id, zip.id + "#a.txt", zip.id + "#b.txt");
+		assertEquals(zip.id, rootOf(whole.get(zip.id + "#b.txt")));
+		assertEquals(tree, treeOf(whole.get(zip.id + "#b.txt")));
+		assertEquals(tree, treeOf(whole.get(zip.id)));
+
+		// and selected alone
+		select(zip.id);
+		final Map<String, GDocumentReference> alone = wholeReading();
+		assertEquals(tree, List.copyOf(alone.keySet()));
+		assertEquals(tree, treeOf(alone.get(zip.id + "#a.txt")));
+	}
+
+	@Test
+	void aZipWithNamesInTheOldEncodingIsOpened() throws Exception {
+		final Node zip = zipOnTheTask(zip(Charset.forName("IBM437"), "perché.txt"));
+		endpoint.setOpenZips(true);
+
+		final Map<String, GDocumentReference> whole = wholeReading();
+
+		assertEquals("the words of perché.txt", contentOf(whole.get(zip.id + "#perché.txt")));
+	}
+
+	@Test
+	void aZipThatCannotBeOpenedStaysOneFile() throws Exception {
+		final Node zip = zipOnTheTask("not a zip".getBytes(StandardCharsets.UTF_8));
+		endpoint.setOpenZips(true);
+
+		final Map<String, GDocumentReference> whole = wholeReading();
+
+		assertEquals(26, whole.size());
+		assertFalse(Boolean.TRUE.equals(whole.get(zip.id).getHasChilds()));
+		assertEquals("not a zip", contentOf(whole.get(zip.id)));
+	}
+
+	@Test
+	void aZipTheSourceDoesNotGiveIsAnErrorOfTheReading() throws Exception {
+		final Node zip = zipOnTheTask(zip("a.txt"));
+		endpoint.setOpenZips(true);
+		tracker.refused.add(zip.id);
+		final IGContentsAccessErrorConsumer errors = IGContentsAccessErrorConsumer.defaultImplementation();
+
+		handler.consume(endpoint, null, mock(IGContentConsumer.class), mock(IGUserMessagesConsumer.class), errors);
+
+		// what is not read whole deletes nothing of what was read before
+		assertTrue(errors.hasErrors());
+		assertEquals(1, errors.getErrors().size());
+		// and it is asked for again at the next reading
+		tracker.refused.clear();
+		assertTrue(wholeReading().containsKey(zip.id + "#a.txt"));
+	}
+
+	@Test
+	void theNameOfAFileOfAZipIsItsPathMadeSafe() {
+		assertEquals("a/b.txt", GAbstractRemoteVirtualFilesystemConsumingService.zippedName("a\\b.txt"));
+		assertEquals("etc/passwd", GAbstractRemoteVirtualFilesystemConsumingService.zippedName("../../etc/./passwd"));
+		assertEquals("file", GAbstractRemoteVirtualFilesystemConsumingService.zippedName("/../"));
 	}
 }

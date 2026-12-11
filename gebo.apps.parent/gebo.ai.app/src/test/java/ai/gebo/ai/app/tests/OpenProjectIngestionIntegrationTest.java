@@ -30,6 +30,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.utility.DockerImageName;
+import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.utility.MountableFile;
 
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
@@ -94,9 +95,10 @@ public class OpenProjectIngestionIntegrationTest extends AbstractBaseTestLLmsInt
 	 * The documents of the seeded data, in gebo-demo: the work packages SMTP relay
 	 * (with its attachment and its internal comment), its child and grandchild and
 	 * the PDF export, the document and its attachment, the meeting and its
-	 * attachment, the news; in gebo-demo-sub its work package.
+	 * attachment, the news; in gebo-demo-sub its work package; besides them the files of
+	 * the zip of the SMTP work package.
 	 */
-	static final int EXPECTED_DOCUMENTS = 12;
+	static final int EXPECTED_DOCUMENTS = 12 + EVIDENCE_FILES;
 	/** The text of the internal comment of the SMTP work package, in the seed. */
 	static final String INTERNAL_COMMENT_TEXT = "the customer is still on the old contract";
 
@@ -144,6 +146,7 @@ public class OpenProjectIngestionIntegrationTest extends AbstractBaseTestLLmsInt
 								seeded.internalComment())),
 				null));
 		endpoint.setPaths(paths);
+		endpoint.setOpenZips(true);
 		endpoint = persistentObjectManager.update(endpoint);
 
 		runAndWaitDoneCheckingResults(endpoint, EXPECTED_DOCUMENTS, true);
@@ -163,10 +166,11 @@ public class OpenProjectIngestionIntegrationTest extends AbstractBaseTestLLmsInt
 		assertInternalCommentApart(endpoint, seeded, stored);
 		assertNotNull(openProjectSystemsRepository.findById(system.getCode()).orElse(null),
 				"The OpenProject system must still be resolvable after ingestion");
-		// the work package, the document and the meeting, each with its attachment; the
+		assertTheEvidenceIsOpened(endpoint, stored);
+		// the work package, the document and the meeting, each with its attachments; the
 		// internal comment is selected alone, this OpenProject does not list it under its
 		// work package
-		assertEveryTreeIsReadAgain(endpoint, List.of(2, 2, 2));
+		assertEveryTreeIsReadAgain(endpoint, List.of(2, 2, 2 + EVIDENCE_DOCUMENTS));
 
 		cleanPersistent(endpoint);
 		persistentObjectManager.delete(system);
@@ -253,6 +257,7 @@ public class OpenProjectIngestionIntegrationTest extends AbstractBaseTestLLmsInt
 	private Seeded seed() throws Exception {
 		OPENPROJECT.copyFileToContainer(MountableFile.forClasspathResource("OPENPROJECT-IT/openproject-seed.rb"),
 				"/tmp/openproject-seed.rb");
+		OPENPROJECT.copyFileToContainer(Transferable.of(evidenceZip(), 0644), "/tmp/" + EVIDENCE_ZIP);
 		ExecResult result = OPENPROJECT.execInContainer("bash", "-lc",
 				"cd /app && bundle exec rails runner /tmp/openproject-seed.rb");
 		Seeded seeded = new Seeded(printed(result, "ADMIN_KEY"), printed(result, "ADMIN_ID"),

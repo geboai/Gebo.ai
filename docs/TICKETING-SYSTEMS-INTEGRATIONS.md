@@ -33,6 +33,14 @@ The address of a system must be the one **the Gebo.ai server** reaches: in a
 docker deployment, the name of the container on the shared network, not
 `localhost`.
 
+*Open zip attachments* is off at the beginning. When it is on, a zip attached to a
+ticket, a wiki page or an article stays a document, and each file in it is a
+document under it, named with its path in the zip; a zip inside a zip stays one
+file. The files of a zip are read again when the zip changes. A zip that is
+damaged or larger than 4 GB stays one document, and the messages of the reading
+say why. The other data sources read from a remote system (Jira, Confluence,
+Google Drive, SharePoint, S3) have the same setting and behave the same way.
+
 The four integrations are in *Setup > Enterprise integrations*, next to the
 other content systems:
 
