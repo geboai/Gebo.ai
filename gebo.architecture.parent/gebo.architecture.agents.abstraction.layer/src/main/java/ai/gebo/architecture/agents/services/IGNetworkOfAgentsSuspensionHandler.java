@@ -3,6 +3,7 @@ package ai.gebo.architecture.agents.services;
 import java.util.List;
 import java.util.Map;
 
+import ai.gebo.architecture.agents.actions.ActionRequestsOfTheRun;
 import ai.gebo.architecture.agents.model.AgentPrivateSessionContext;
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
 import ai.gebo.architecture.agents.model.AgentsCollaborationSessionContext;
@@ -13,6 +14,7 @@ import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension;
 import ai.gebo.architecture.agents.model.RuntimeAgentInfos;
 import ai.gebo.llms.abstraction.layer.model.IChatRequestContext;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 
 /****************************************************************************************************
  * This interface is used during the execution of a network of agents to permit
@@ -45,6 +47,32 @@ public interface IGNetworkOfAgentsSuspensionHandler {
 	 */
 	public void initialize(GAgentsNetwork agentsNetwork, Object networkInput, IChatRequestContext chatRequestContext)
 			throws AgentException;
+
+	/**
+	 * Whether the agents of the run can put a question to the person in the
+	 * conversation, or a human in the loop answers in their place (see
+	 * {@link RequestContextType}): what the request of the run says, kept through its
+	 * respawns.
+	 */
+	public default RequestContextType getRequestContextType() {
+		return RequestContextType.CHAT;
+	}
+
+	/**
+	 * Whether a question the run stops for can ever be answered: not when the run
+	 * cannot be suspended, nor when it is in no conversation to go on with.
+	 */
+	public default boolean canAskAPerson() {
+		return true;
+	}
+
+	/**
+	 * The action requests as the agent files and reads them: calls to a tool decided and
+	 * performed later, the run going on. Null where none can be filed.
+	 */
+	public default ActionRequestsOfTheRun getActionRequestsOf(AgentNetworkParticipant participant) {
+		return null;
+	}
 
 	/********************************************************************************************************************
 	 * Called by the agent asking for suspension, on the thread executing its turn

@@ -9,6 +9,7 @@
 
 package ai.gebo.architecture.agents.tools;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -24,6 +25,11 @@ import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 
+import ai.gebo.architecture.ai.model.ToolCallConfirmation;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
+import ai.gebo.architecture.ai.service.IGConfirmableToolCallback;
+import ai.gebo.architecture.ai.model.ToolCallAttribute;
+import ai.gebo.architecture.agents.tools.ConfirmingToolCallback.Asking;
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
 import ai.gebo.architecture.agents.model.ClarificationAnswer;
 import ai.gebo.architecture.agents.model.ClarificationOptions;
@@ -234,5 +240,99 @@ class ConfirmingToolCallbackTest {
 		assertTrue(messageOnly.contains("call the tool again: the person is asked to allow it"), messageOnly);
 
 		assertNull(ConfirmingToolCallback.answered(null));
+	}
+
+	/** A tool that says by itself that its calls are confirmed. */
+	final IGConfirmableToolCallback createOrder = new IGConfirmableToolCallback() {
+		@Override
+		public ToolDefinition getToolDefinition() {
+			return ToolDefinition.builder().name("createOrder").description("Creates an order.").inputSchema("{}")
+					.build();
+		}
+
+		@Override
+		public String call(String toolInput) {
+			return NOT_CONFIRMED;
+		}
+
+		@Override
+		public ToolCallConfirmation getConfirmation() {
+			return ToolCallConfirmation.AGENTS_WAIT;
+		}
+
+		@Override
+		public List<ToolCallAttribute> attributesOf(String toolInput) {
+			return List.of(ToolCallAttribute.of(ToolCallAttribute.Kind.OPERATION, "Operation", "POST /orders"),
+					ToolCallAttribute.of(ToolCallAttribute.Kind.PARAMETER, "customer", "C-1"));
+		}
+
+		@Override
+		public String callConfirmed(String toolInput, ToolContext toolContext) {
+			runs.incrementAndGet();
+			return "created";
+		}
+	};
+
+	private ToolCallback decorated(ToolCallConfirmations decided, Asking asking, String... listed) {
+		return ConfirmingToolCallback.decorator(List.of(listed), decided, asking).decorate(List.of(createOrder)).get(0);
+	}
+
+	private static AgentSuspendedWaitingCondition<?, ?> asked(ToolCallback gated) {
+		final GWaitExternalConditionSink wait = new GWaitExternalConditionSink();
+		assertEquals(ConfirmingToolCallback.WAITING, gated.call("{\"customer\":\"C-1\"}", contextWaitingIn(wait)));
+		return wait.waited().get(0);
+	}
+
+	@Test
+	void aToolThatSaysSoIsConfirmedForEveryAgentAndWhoAsksDecidesWhere() {
+		final AgentSuspendedWaitingCondition<?, ?> inTheChat = asked(
+				decorated(ToolCallConfirmations.NONE, Asking.IN_THE_CONVERSATION));
+		assertFalse(inTheChat.isHumanInTheLoopProcessTreatment(), "a person is there: asked in the conversation");
+
+		final AgentSuspendedWaitingCondition<?, ?> ofAService = asked(decorated(ToolCallConfirmations.NONE,
+				new Asking(RequestContextType.NON_INTERACTIVE_SERVICE, true)));
+		assertTrue(ofAService.isHumanInTheLoopProcessTreatment(), "nobody is there: a human in the loop");
+
+		assertTrue(asked(decorated(ToolCallConfirmations.NONE, Asking.IN_THE_CONVERSATION, "createOrder"))
+				.isHumanInTheLoopProcessTreatment(), "listed by the agent too: both, as the agent's tools are");
+		assertEquals(0, runs.get());
+	}
+
+	@Test
+	void thePersonReadsWhatTheToolSaysOfTheCall() {
+		final ToolCallConfirmationOptions options = assertInstanceOf(ToolCallConfirmationOptions.class,
+				asked(decorated(ToolCallConfirmations.NONE, Asking.IN_THE_CONVERSATION)).getLlmChosenOptions());
+		assertEquals(List.of("POST /orders", "C-1"),
+				options.getAttributes().stream().map(ToolCallAttribute::getValue).toList());
+		assertTrue(options.getQuestion().contains("Operation: POST /orders"), options.getQuestion());
+		assertTrue(options.getQuestion().contains("{\"customer\":\"C-1\"}"), options.getQuestion());
+
+		final ToolCallConfirmationOptions ofAnother = assertInstanceOf(ToolCallConfirmationOptions.class,
+				asked(new ConfirmingToolCallback(deleteDocument, ToolCallConfirmations.NONE)).getLlmChosenOptions());
+		assertEquals(List.of("deleteDocument", "Deletes a document.", "C-1"),
+				ofAnother.getAttributes().stream().map(ToolCallAttribute::getValue).toList());
+	}
+
+	@Test
+	void oneAnswerAllowsOneCall() {
+		final AgentSuspendedWaitingCondition<ClarificationAnswer, ClarificationOptions> allowed = answered(
+				"{\"customer\":\"C-1\"}", ClarificationAnswer.option(ToolCallConfirmationOptions.ALLOW));
+		((ToolCallConfirmationOptions) allowed.getLlmChosenOptions()).setToolName("createOrder");
+		final ToolCallback gated = decorated(ToolCallConfirmations.of(List.of(allowed)), Asking.IN_THE_CONVERSATION);
+
+		assertEquals("created", gated.call("{\"customer\":\"C-1\"}", contextWaitingIn(new GWaitExternalConditionSink())));
+		assertEquals(1, runs.get());
+		asked(gated);
+		assertEquals(1, runs.get(), "the same call made again is put to the person again");
+	}
+
+	@Test
+	void whereNoAnswerCanEverComeTheModelIsToldInsteadOfWaiting() {
+		final GWaitExternalConditionSink wait = new GWaitExternalConditionSink();
+		assertEquals(ConfirmingToolCallback.NOT_AVAILABLE,
+				decorated(ToolCallConfirmations.NONE, new Asking(RequestContextType.NON_INTERACTIVE_SERVICE, false))
+						.call("{}", contextWaitingIn(wait)));
+		assertTrue(wait.waited().isEmpty());
+		assertEquals(0, runs.get());
 	}
 }

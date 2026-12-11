@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.ai.util.JsonHelper;
 
@@ -32,7 +33,8 @@ public final class ToolCallConfirmations {
 	public record Decision(boolean allowed, String message) {
 	}
 
-	private record Decided(String toolName, Object arguments, String rawArguments, Decision decision) {
+	private record Decided(String toolName, Object arguments, String rawArguments, Decision decision,
+			AtomicBoolean used) {
 	}
 
 	/** No decision: every call is put to a person. */
@@ -60,7 +62,7 @@ public final class ToolCallConfirmations {
 					final Decision decision = decisionOf(condition);
 					if (decision != null) {
 						decided.add(new Decided(options.getToolName(), parsed(options.getArguments()),
-								options.getArguments(), decision));
+								options.getArguments(), decision, new AtomicBoolean()));
 					}
 				}
 			}
@@ -99,12 +101,29 @@ public final class ToolCallConfirmations {
 
 	/** The decision on a call to the tool with the arguments; null when nobody decided it. */
 	public Decision decisionFor(String toolName, String arguments) {
+		final Decided found = find(toolName, arguments);
+		return found != null ? found.decision() : null;
+	}
+
+	/**
+	 * The decision on one call to the tool with the arguments, for a tool each call of
+	 * which is allowed on its own: an allowed call is allowed once, and the same call
+	 * made again is put to a person again (null). A refusal stays.
+	 */
+	public Decision takeDecisionFor(String toolName, String arguments) {
+		final Decided found = find(toolName, arguments);
+		return found != null && (!found.decision().allowed() || found.used().compareAndSet(false, true))
+				? found.decision()
+				: null;
+	}
+
+	private Decided find(String toolName, String arguments) {
 		final Object parsed = parsed(arguments);
-		Decision found = null;
+		Decided found = null;
 		for (Decided call : decided) {
 			if (Objects.equals(call.toolName(), toolName) && sameArguments(call, parsed, arguments)) {
 				// the latest answer to the same call wins
-				found = call.decision();
+				found = call;
 			}
 		}
 		return found;

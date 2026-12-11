@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 import ai.gebo.knlowledgebase.model.contents.UserUploadedContent;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 import ai.gebo.llms.chat.abstraction.layer.model.GeboRagRequestCustomConfig;
 import lombok.Data;
 
@@ -109,6 +110,13 @@ public class GeboTemplatedChatRequest<RequestType> implements Serializable {
 	private String runOrigin = null;
 	/** Whether a person is waiting for the answer; null until the run says. */
 	private Boolean attended = null;
+	/**
+	 * Whether the agents can ask in the conversation what they need a person for, or
+	 * a human in the loop validates it because a service asked; null is
+	 * {@link RequestContextType#CHAT}. Not the same as {@link #attended}: a chat
+	 * that goes on while its user is away is still a chat.
+	 */
+	private RequestContextType requestContextType = null;
 	/**
 	 * The caller's own name of the conversation, when it has a dialogue of its own
 	 * (see {@code ExternalSessionRef}): the system as it names itself and its key.

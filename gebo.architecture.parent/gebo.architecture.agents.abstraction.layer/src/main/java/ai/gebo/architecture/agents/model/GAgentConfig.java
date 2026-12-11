@@ -153,6 +153,15 @@ public class GAgentConfig extends GBaseObject
 	protected List<String> toolsNeedingConfirmation = null;
 
 	/**
+	 * The ones of {@link #toolsNeedingConfirmation} whose calls are action requests: the
+	 * agent goes on, told the operation identifier of the request, a person decides on it
+	 * later and the platform performs it once it is allowed. Only a tool that calls an
+	 * outside system - an MCP server's, a web service's - can be performed when the run is
+	 * over: any other listed here keeps the agent waiting. Null or empty for none.
+	 */
+	protected List<String> toolsRequestedAsActions = null;
+
+	/**
 	 * The code of the agent configuration this one is a copy of, only while the copy
 	 * is being inserted: its code is made from it. Neither stored nor exchanged.
 	 */

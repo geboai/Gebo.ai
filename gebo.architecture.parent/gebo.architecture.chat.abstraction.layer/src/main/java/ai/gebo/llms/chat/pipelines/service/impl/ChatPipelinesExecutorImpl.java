@@ -43,6 +43,7 @@ import ai.gebo.llms.chat.pipelines.service.IChatPipelineStepService;
 import ai.gebo.llms.chat.pipelines.service.IChatPipelineStepServiceRepositoryPattern;
 import ai.gebo.llms.chat.pipelines.service.IChatPipelinesExecutor;
 import ai.gebo.llms.abstraction.layer.model.GChatRunInfo;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 import ai.gebo.llms.chat.pipelines.service.IGRequestUnderstandingService;
 import ai.gebo.llms.chat.pipelines.service.IInputChatPipelineStepService;
 import ai.gebo.llms.chat.pipelines.service.IIntermediateProcessingChatPipelineStepService;
@@ -152,6 +153,9 @@ public class ChatPipelinesExecutorImpl implements IChatPipelinesExecutor {
 		}
 		if (request.getAttended() == null) {
 			request.setAttended(Boolean.TRUE);
+		}
+		if (request.getRequestContextType() == null) {
+			request.setRequestContextType(RequestContextType.CHAT);
 		}
 		ChatPipelineConfiguration config = getCfgOrDefault(pipelineCode);
 		IChatPipelineStepService firstService = getStep(config.getStepInputId());
@@ -474,6 +478,9 @@ public class ChatPipelinesExecutorImpl implements IChatPipelinesExecutor {
 		}
 		if (request.getAttended() == null) {
 			request.setAttended(Boolean.TRUE);
+		}
+		if (request.getRequestContextType() == null) {
+			request.setRequestContextType(RequestContextType.CHAT);
 		}
 		LLMChatRequestResources resources = this.chatSessionLifecycleService.startRequest(request, chatModel,
 				LLMRequestGenerationPolicy.ADDING_RESOURCES_DO_NOT_FIT_TOKENS_BUDGET);

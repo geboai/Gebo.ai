@@ -23,6 +23,7 @@ import ai.gebo.architecture.agents.model.ClarificationAnswer;
 import ai.gebo.architecture.agents.model.ClarificationOption;
 import ai.gebo.architecture.agents.model.ClarificationOptions;
 import ai.gebo.architecture.agents.model.ToolCallConfirmationOptions;
+import ai.gebo.architecture.ai.model.ToolCallAttribute;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.AgentSuspendedWaitingConditionDto;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.AgentSuspendedWaitingConditionReactionDto;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.ClarificationConditionAttributes;
@@ -52,13 +53,20 @@ public class ClarificationConditionTransportTranslator extends GAbstractConditio
 	/**
 	 * True on a tool call put to a person ({@link ToolCallConfirmationOptions}): a client
 	 * shows it in its own words, from the tool ({@value #TOOL_NAME}) and the arguments
-	 * ({@value #TOOL_ARGUMENTS}), the options being {@value ToolCallConfirmationOptions#ALLOW}
+	 * ({@value #TOOL_ARGUMENTS}), or as the table of what is called and with what
+	 * ({@value #TOOL_CALL_ATTRIBUTES}, each row the fields of a
+	 * {@link ToolCallAttribute}), the options being {@value ToolCallConfirmationOptions#ALLOW}
 	 * and {@value ToolCallConfirmationOptions#DENY}, the explanation a message going with
 	 * either.
 	 */
 	public static final String TOOL_CALL_CONFIRMATION = "toolCallConfirmation";
 	public static final String TOOL_NAME = "toolName";
 	public static final String TOOL_ARGUMENTS = "toolArguments";
+	public static final String TOOL_CALL_ATTRIBUTES = "toolCallAttributes";
+	public static final String ATTRIBUTE_KIND = "kind";
+	public static final String ATTRIBUTE_NAME = "attribute";
+	public static final String ATTRIBUTE_DESCRIPTION = "description";
+	public static final String ATTRIBUTE_VALUE = "value";
 	/** The attributes of the reaction. */
 	public static final String CHOSEN_OPTION = "chosenOption";
 	public static final String CHOSEN_OPTIONS = "chosenOptions";
@@ -92,6 +100,7 @@ public class ClarificationConditionTransportTranslator extends GAbstractConditio
 			attributes.put(TOOL_CALL_CONFIRMATION, true);
 			attributes.put(TOOL_NAME, call.getToolName());
 			attributes.put(TOOL_ARGUMENTS, call.getArguments());
+			attributes.put(TOOL_CALL_ATTRIBUTES, tableOf(call));
 		}
 	}
 
@@ -140,6 +149,20 @@ public class ClarificationConditionTransportTranslator extends GAbstractConditio
 			described.add(entry);
 		}
 		return described;
+	}
+
+	private static List<Map<String, Object>> tableOf(ToolCallConfirmationOptions call) {
+		final List<Map<String, Object>> rows = new ArrayList<Map<String, Object>>();
+		for (ToolCallAttribute attribute : call.getAttributes() != null ? call.getAttributes()
+				: List.<ToolCallAttribute>of()) {
+			final LinkedHashMap<String, Object> row = new LinkedHashMap<String, Object>();
+			row.put(ATTRIBUTE_KIND, attribute.getKind() != null ? attribute.getKind().name() : null);
+			row.put(ATTRIBUTE_NAME, attribute.getAttribute());
+			row.put(ATTRIBUTE_DESCRIPTION, attribute.getDescription());
+			row.put(ATTRIBUTE_VALUE, attribute.getValue());
+			rows.add(row);
+		}
+		return rows;
 	}
 
 	/** The labels the reaction chooses, each once, from either attribute. */

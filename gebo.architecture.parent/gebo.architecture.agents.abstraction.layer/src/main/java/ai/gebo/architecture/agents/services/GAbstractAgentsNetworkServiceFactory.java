@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import ai.gebo.architecture.agents.actions.IActionRequestsRegistry;
 import ai.gebo.architecture.agents.model.GAgentConfig;
 import ai.gebo.architecture.agents.model.GAgentsNetwork;
 import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
@@ -55,10 +56,36 @@ public abstract class GAbstractAgentsNetworkServiceFactory<InputType, OutputType
 		return conditionExpiryPolicy;
 	}
 
+	/** Says who the human in the loop requests of a suspended run are waited from, for the services built. */
+	private volatile IWaitingConditionTargetPolicy conditionTargetPolicy;
+
+	@Autowired(required = false)
+	public void setConditionTargetPolicy(IWaitingConditionTargetPolicy conditionTargetPolicy) {
+		this.conditionTargetPolicy = conditionTargetPolicy;
+	}
+
+	public IWaitingConditionTargetPolicy getConditionTargetPolicy() {
+		return conditionTargetPolicy;
+	}
+
+	/** Where the agents of the services built file the actions decided and performed later. */
+	private volatile IActionRequestsRegistry actionRequestsRegistry;
+
+	@Autowired(required = false)
+	public void setActionRequestsRegistry(IActionRequestsRegistry actionRequestsRegistry) {
+		this.actionRequestsRegistry = actionRequestsRegistry;
+	}
+
+	public IActionRequestsRegistry getActionRequestsRegistry() {
+		return actionRequestsRegistry;
+	}
+
 	/** Gives a built service what this factory was given for its suspended runs. */
 	protected void equipForSuspensions(GAbstractAgentsNetworkService<?, ?> built) {
 		built.setConditionTypeResolver(getConditionTypeResolver());
 		built.setConditionExpiryPolicy(getConditionExpiryPolicy());
+		built.setConditionTargetPolicy(getConditionTargetPolicy());
+		built.setActionRequestsRegistry(getActionRequestsRegistry());
 	}
 
 	@Override

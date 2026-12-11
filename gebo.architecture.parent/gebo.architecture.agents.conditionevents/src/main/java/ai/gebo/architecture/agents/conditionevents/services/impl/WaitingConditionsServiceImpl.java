@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.function.Function;
 import java.util.function.Consumer;
 
 import org.slf4j.Logger;
@@ -53,6 +54,7 @@ import ai.gebo.architecture.agents.model.UnansweredBecause;
 import ai.gebo.architecture.agents.model.WaitingConditionDropReason;
 import ai.gebo.architecture.agents.repository.GNetworkOfAgentsSuspensionRepository;
 import ai.gebo.architecture.multithreading.IGeboThreadManager;
+import ai.gebo.architecture.humanintheloop.requests.IHumanInTheLoopRequestsSource;
 import ai.gebo.llms.chat.abstraction.layer.repository.GUserChatSessionRepository;
 import ai.gebo.llms.chat.abstraction.layer.session.model.GUserChatSession;
 import ai.gebo.llms.chat.pipelines.service.impl.NetworkOfAgentsSuspensionTransport;
@@ -102,6 +104,8 @@ public class WaitingConditionsServiceImpl implements IWaitingConditionsService {
 	private final Executor evaluations;
 	private final Clock clock;
 	private final IConditionRespondersAuthorization responders;
+	/** Asked each time: a source may need this service in its turn. */
+	private volatile ObjectProvider<IHumanInTheLoopRequestsSource> sources = null;
 
 	@Autowired
 	public WaitingConditionsServiceImpl(GNetworkOfAgentsSuspensionRepository blocks, GUserChatSessionRepository sessions,
@@ -140,6 +144,16 @@ public class WaitingConditionsServiceImpl implements IWaitingConditionsService {
 		this.clock = clock;
 	}
 
+	/** The requests to a person of the installation that are not the ones of suspended runs. */
+	@Autowired
+	public void setSources(ObjectProvider<IHumanInTheLoopRequestsSource> sources) {
+		this.sources = sources;
+	}
+
+	private List<IHumanInTheLoopRequestsSource> sources() {
+		return sources != null ? sources.orderedStream().toList() : List.of();
+	}
+
 	@Override
 	public List<WaitingBlockView> waitingFor(String username) {
 		final List<WaitingBlockView> waiting = new ArrayList<WaitingBlockView>();
@@ -164,9 +178,25 @@ public class WaitingConditionsServiceImpl implements IWaitingConditionsService {
 			view.setConversationAccessible(responders.mayAnswer(null, session, user));
 			waiting.add(view);
 		}
+		addFromSources(waiting, source -> source.waitingFor(username.strip()));
 		waiting.sort(Comparator.comparing(WaitingBlockView::getSuspendedAt,
 				Comparator.nullsLast(Comparator.<Date>naturalOrder())).reversed());
 		return waiting;
+	}
+
+	/** The requests that are not of a suspended run; a source that fails leaves the others shown. */
+	private void addFromSources(List<WaitingBlockView> waiting,
+			Function<IHumanInTheLoopRequestsSource, List<WaitingBlockView>> listing) {
+		for (IHumanInTheLoopRequestsSource source : sources()) {
+			try {
+				final List<WaitingBlockView> listed = listing.apply(source);
+				if (listed != null) {
+					waiting.addAll(listed);
+				}
+			} catch (RuntimeException failed) {
+				LOGGER.error("The requests to a person of " + source.getSourceCode() + " cannot be read", failed);
+			}
+		}
 	}
 
 	/**
@@ -194,6 +224,7 @@ public class WaitingConditionsServiceImpl implements IWaitingConditionsService {
 				waiting.add(viewOf(block, ownerOf(block), now, false));
 			}
 		}
+		addFromSources(waiting, IHumanInTheLoopRequestsSource::allWaiting);
 		waiting.sort(Comparator.comparing(WaitingBlockView::getSuspendedAt,
 				Comparator.nullsLast(Comparator.<Date>naturalOrder())).reversed());
 		return waiting;

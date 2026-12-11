@@ -33,6 +33,7 @@ import ai.gebo.architecture.agents.conditionevents.services.IConditionEventsStor
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension;
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension.WaitingCondition;
 import ai.gebo.architecture.agents.repository.GNetworkOfAgentsSuspensionRepository;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.AgentSuspendedWaitingConditionReactionDto;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatResponse;
@@ -336,6 +337,8 @@ public class ConditionEventDispatcher {
 		request.setChatModelCode(session.getChatModelCode());
 		request.setRunOrigin(RUN_ORIGIN);
 		request.setAttended(Boolean.FALSE);
+		// nobody is there now, but the run stays the one of a chat or of a service, as it was
+		request.setRequestContextType(RequestContextType.orChat(open.getRequestContextType()));
 		request.setQuery(texts.queryOf(transport.stateOf(open), used));
 		final NetworkOfAgentsSuspendedStateReaction reaction = new NetworkOfAgentsSuspendedStateReaction();
 		reaction.setNetworkOfAgentsBlockId(open.getCode());

@@ -34,6 +34,7 @@ import ai.gebo.architecture.agents.services.INotificationSink;
 import ai.gebo.architecture.agents.services.INotificationSink.NotificationObject.NotificationType;
 import ai.gebo.architecture.agents.services.NetworkOfAgentsException;
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 import ai.gebo.llms.abstraction.layer.model.IChatRequestContext;
 import ai.gebo.llms.agent.chat.service.IGReactiveChatAgentsNetworkService;
 import ai.gebo.llms.agent.chat.service.IGReactiveChatAgentsNetworkServiceFactory;
@@ -261,6 +262,8 @@ public class GTextAgentsNetworkRunner {
 		}
 		GeboChatRequest request = new GeboChatRequest();
 		request.setQuery(context.inputText());
+		// a service asked, and there is no conversation
+		request.setRequestContextType(RequestContextType.NON_INTERACTIVE_SERVICE);
 		MinimalChatContext minimalChatContext = new MinimalChatContext();
 		minimalChatContext.setCurrentRequest(request);
 		LLMChatRequestResources resources = new LLMChatRequestResources();

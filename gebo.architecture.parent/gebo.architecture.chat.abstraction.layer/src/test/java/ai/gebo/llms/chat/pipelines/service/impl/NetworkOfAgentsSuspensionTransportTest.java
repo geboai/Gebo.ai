@@ -19,6 +19,7 @@ import ai.gebo.architecture.agents.model.ClarificationAnswer;
 import ai.gebo.architecture.agents.model.ClarificationOption;
 import ai.gebo.architecture.agents.model.ClarificationOptions;
 import ai.gebo.architecture.agents.model.ToolCallConfirmationOptions;
+import ai.gebo.architecture.ai.model.ToolCallAttribute;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.NetworkOfAgentsSuspendedState;
 import ai.gebo.llms.chat.pipelines.service.defaultsteps.impl.AgentSuspendedWaitingConditionTransportTranslatorRepositoryPatternImpl;
 
@@ -126,6 +127,8 @@ class NetworkOfAgentsSuspensionTransportTest {
 		ToolCallConfirmationOptions options = new ToolCallConfirmationOptions();
 		options.setToolName("readUrl");
 		options.setArguments("{\"url\":\"https://example.com\"}");
+		options.setAttributes(List.of(new ToolCallAttribute(ToolCallAttribute.Kind.PARAMETER, "url", "The page",
+				"https://example.com")));
 		options.setQuestion("Allow the agent to run the tool \"readUrl\" with these arguments?\n"
 				+ "{\"url\":\"https://example.com\"}");
 		options.getOptions().addAll(List.of(ClarificationOption.of(ToolCallConfirmationOptions.ALLOW, "It runs"),
@@ -141,6 +144,10 @@ class NetworkOfAgentsSuspensionTransportTest {
 		assertEquals("readUrl", attributes.get(ClarificationConditionTransportTranslator.TOOL_NAME));
 		assertEquals("{\"url\":\"https://example.com\"}",
 				attributes.get(ClarificationConditionTransportTranslator.TOOL_ARGUMENTS));
+		assertEquals(
+				List.of(Map.of("kind", "PARAMETER", "attribute", "url", "description", "The page", "value",
+						"https://example.com")),
+				attributes.get(ClarificationConditionTransportTranslator.TOOL_CALL_ATTRIBUTES));
 		assertEquals(options.getQuestion() + "\n- Allow: It runs\n- Deny: It does not run\n"
 				+ NetworkOfAgentsSuspensionTransport.TOOL_CALL_MESSAGE_NOTE, NetworkOfAgentsSuspensionTransport.render(state));
 		assertNull(clarificationConditionAttributes(clarificationCondition(true)).get(

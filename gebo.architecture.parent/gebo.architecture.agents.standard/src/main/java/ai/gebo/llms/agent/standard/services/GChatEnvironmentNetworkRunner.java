@@ -32,6 +32,7 @@ import ai.gebo.architecture.agents.services.NetworkOfAgentsException;
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.knlowledgebase.model.contents.UserUploadedContent;
+import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.model.IChatRequestContext;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
@@ -268,6 +269,10 @@ public class GChatEnvironmentNetworkRunner implements IGChatEnvironment {
 		if (factory == null) {
 			throw new AgentException("The chat network of agents factory is not available");
 		}
+		if (request.getRequestContextType() == null) {
+			// another system asked: nobody is in the conversation to confirm anything
+			request.setRequestContextType(RequestContextType.NON_INTERACTIVE_SERVICE);
+		}
 		IGReactiveChatAgentsNetworkService service = null;
 		// Whether the request was started in the conversation and not ended yet: a run
 		// that fails after that releases it, or the conversation refuses the next one.
@@ -449,6 +454,7 @@ public class GChatEnvironmentNetworkRunner implements IGChatEnvironment {
 			// what the run is, for the prompts and the tools that ask
 			request.setRunOrigin(run.getOrigin() != null ? run.getOrigin() : "EXTERNAL");
 			request.setAttended(run.isAttended());
+			request.setRequestContextType(run.contextTypeOfTheRun());
 			// The conversation has to exist before its request can be started, and a caller
 			// naming one we have never seen is naming a new one. It is opened - or shared -
 			// before anything reads it, since whoever runs in it must be granted it first.
