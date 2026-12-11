@@ -52,6 +52,10 @@ import ai.gebo.architecture.mcpclients.model.MCPClientConfig;
 import ai.gebo.architecture.mcpclients.model.MCPTransportType;
 import ai.gebo.architecture.mcpclients.model.McpAuthMode;
 import ai.gebo.architecture.mcpserver.controllers.GeboMCPServerAdminController;
+import ai.gebo.architecture.openapiclients.controllers.OpenApiServiceConfigController;
+import ai.gebo.architecture.openapiclients.model.OpenApiAuthenticationType;
+import ai.gebo.architecture.openapiclients.model.OpenApiDescriptionSource;
+import ai.gebo.architecture.openapiclients.model.OpenApiServiceConfig;
 import ai.gebo.architecture.mcpserver.model.GeboMCPServerConfig;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.core.controllers.KnowledgeBaseController;
@@ -102,6 +106,8 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 	private AgenticChatDefaultNetworksAdminController defaultNetworksController;
 	@Autowired
 	private McpClientConfigController mcpClientController;
+	@Autowired
+	private OpenApiServiceConfigController openApiServiceController;
 	@Autowired
 	private GeboMCPServerAdminController mcpServerController;
 	@Autowired
@@ -366,6 +372,41 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 		singleConfigurationEvent(SecurityAuditTaxonomy.EventType.INTEROPERABILITY_CONFIGURATION,
 				SecurityAuditTaxonomy.Action.MCP_SERVER_DELETE, SecurityAuditTaxonomy.ResourceType.MCP_SERVER, code,
 				SecurityAuditTaxonomy.Outcome.FAILURE);
+	}
+
+	@Test
+	public void registeredWebServicesAreAuditedWithWhoMayUseThem() {
+		String code = unique("audit-openapi");
+		OpenApiServiceConfig config = new OpenApiServiceConfig();
+		config.setCode(code);
+		config.setDescription("Web service of the configuration audit test");
+		// never contacted: no operation is chosen, so nothing is read again
+		config.setDescriptionSource(OpenApiDescriptionSource.ADDRESS);
+		config.setDescriptionUrl("http://localhost:9/openapi.json");
+		config.setBaseUrl("http://localhost:9/api");
+		config.setAuthenticationType(OpenApiAuthenticationType.NONE);
+		config.setExportingPrefix("auditws_");
+		config.setAclAliases(aclOf(List.of("someone@gebo.ai"), List.of("HR"), AclGrantType.READ, AclGrantType.EXECUTE));
+
+		OperationStatus<OpenApiServiceConfig> inserted = openApiServiceController.insertOpenApiServiceConfig(config);
+		assertFalse(inserted.isHasErrorMessages(), "The web service must be inserted: " + inserted.getMessages());
+		JsonNode insertEvent = singleConfigurationEvent(SecurityAuditTaxonomy.EventType.INTEROPERABILITY_CONFIGURATION,
+				SecurityAuditTaxonomy.Action.OPENAPI_SERVICE_INSERT, SecurityAuditTaxonomy.ResourceType.OPENAPI_SERVICE,
+				code, SecurityAuditTaxonomy.Outcome.SUCCESS);
+		assertEquals(1, insertEvent.get("details").get(ConfigurationAuditSupport.DETAIL_ACCESSIBLE_GROUPS).size());
+		assertFalse(insertEvent.toString().contains("someone"), "A user id leaked into " + insertEvent);
+
+		OpenApiServiceConfig stored = inserted.getResult();
+		stored.setExportingPrefix("not a prefix");
+		openApiServiceController.updateOpenApiServiceConfig(stored);
+		singleConfigurationEvent(SecurityAuditTaxonomy.EventType.INTEROPERABILITY_CONFIGURATION,
+				SecurityAuditTaxonomy.Action.OPENAPI_SERVICE_UPDATE, SecurityAuditTaxonomy.ResourceType.OPENAPI_SERVICE,
+				code, SecurityAuditTaxonomy.Outcome.FAILURE);
+
+		openApiServiceController.deleteOpenApiServiceConfig(stored);
+		singleConfigurationEvent(SecurityAuditTaxonomy.EventType.INTEROPERABILITY_CONFIGURATION,
+				SecurityAuditTaxonomy.Action.OPENAPI_SERVICE_DELETE, SecurityAuditTaxonomy.ResourceType.OPENAPI_SERVICE,
+				code, SecurityAuditTaxonomy.Outcome.SUCCESS);
 	}
 
 	@Test

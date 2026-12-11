@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: Orders of the company
+  version: 1.0
+servers:
+  - url: https://{region}.orders.example.com/v1
+    variables:
+      region: { default: eu }
+  - url: /v1
+security:
+  - key: []
+tags: [{ name: orders }]
+paths:
+  /orders/{orderId}:
+    parameters:
+      - { name: orderId, in: path, required: true, schema: { type: string }, description: The number of the order }
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Reads an order.
+      description: Reads an order. It gives its lines too.
+      parameters:
+        - { name: fields, in: query, explode: false, schema: { type: array, items: { type: string } } }
+        - { name: X-Api-Key, in: header, schema: { type: string } }
+        - { name: Accept, in: header, schema: { type: string } }
+        - { name: X-Trace, in: header, schema: { type: string } }
+      responses:
+        200:
+          content:
+            application/json: { schema: { type: object } }
+    delete:
+      summary: Deletes an order
+      deprecated: true
+      responses: { 204: { description: done } }
+  /orders:
+    get:
+      operationId: list orders/all!
+      parameters:
+        - name: filter
+          in: query
+          style: deepObject
+          schema: { type: object, properties: { status: { type: string }, from: { type: string, format: date } } }
+        - { name: limit, in: query, schema: { type: [integer, 'null'], minimum: 1, maximum: 100, default: 20 } }
+        - name: where
+          in: query
+          content: { application/json: { schema: { type: object } } }
+      responses: { 200: { description: ok } }
+    post:
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/xml: { schema: { type: string } }
+          application/json:
+            schema: { $ref: '#/components/schemas/Order' }
+      responses: { 201: { description: created } }
+  /orders/{orderId}/letter:
+    post:
+      operationId: attachLetter
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [letter]
+              properties:
+                letter: { type: string, format: binary, description: The letter }
+                orderId: { type: string }
+                labels: { type: array, items: { type: string } }
+      responses: { 200: { description: ok } }
+  /orders/{orderId}/scan:
+    put:
+      operationId: putScan
+      parameters:
+        - { name: orderId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/pdf: {} }
+      responses: { 200: { description: ok } }
+  /categories:
+    put:
+      operationId: putCategories
+      requestBody:
+        content:
+          application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Category' } } }
+      responses: { 200: { description: ok } }
+  /broken/{id}:
+    get:
+      responses: { 200: { description: ok } }
+components:
+  securitySchemes:
+    key: { type: apiKey, in: header, name: X-Api-Key }
+    sso: { type: openIdConnect, openIdConnectUrl: https://sso.example.com }
+    machine:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://sso.example.com/token
+          scopes: { orders.read: read, orders.write: write }
+  schemas:
+    Base:
+      type: object
+      required: [id, customer]
+      properties:
+        id: { type: string, readOnly: true }
+        customer: { type: string, description: Who ordered, example: ACME }
+    Order:
+      allOf:
+        - $ref: '#/components/schemas/Base'
+        - type: object
+          required: [lines]
+          properties:
+            lines:
+              type: array
+              items: { $ref: '#/components/schemas/Line' }
+            note: { anyOf: [ { type: string }, { type: 'null' } ] }
+            priority: { type: string, enum: [low, high] }
+    Line:
+      type: object
+      properties:
+        product: { type: string }
+        quantity: { type: integer, exclusiveMinimum: 0 }
+    Category:
+      type: object
+      description: A group of products
+      properties:
+        name: { type: string }
+        children: { type: array, items: { $ref: '#/components/schemas/Category' } }
