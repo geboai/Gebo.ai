@@ -49,6 +49,7 @@ export interface GAgentConfig {
     subscribeAllLibraries?: boolean;
     excludedLibraryTypeIds?: Array<string>;
     toolsNeedingConfirmation?: Array<string>;
+    toolsRequestedAsActions?: Array<string>;
 }
 export namespace GAgentConfig {
     export type AgentTypeEnum = 'AGENT' | 'AGENTS_NETWORK';

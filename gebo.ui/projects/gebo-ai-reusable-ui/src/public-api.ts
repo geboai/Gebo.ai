@@ -44,6 +44,16 @@ export * from './lib/controls/chat-control/chat-library-download.service';
 export * from './lib/controls/chat-control/chat-suspension-answer.component';
 export * from './lib/controls/chat-control/chat-suspension-answer.module';
 export * from './lib/controls/chat-control/chat-condition-editor';
+// what waits for a person's answer: the panel, its page, and what else can be drawn in it
+export * from './lib/controls/chat-control/tool-call-attributes.component';
+export * from './lib/controls/human-in-the-loop/action-requests.component';
+export * from './lib/controls/human-in-the-loop/action-requests.module';
+export * from './lib/controls/human-in-the-loop/human-in-the-loop-extensions';
+export * from './lib/controls/human-in-the-loop/human-in-the-loop-slot.component';
+export * from './lib/controls/human-in-the-loop/human-in-the-loop-monitoring-panel.component';
+export * from './lib/controls/human-in-the-loop/human-in-the-loop-monitoring-panel.module';
+export * from './lib/controls/human-in-the-loop/human-in-the-loop-personal-page.component';
+export * from './lib/controls/human-in-the-loop/human-in-the-loop-personal-page.module';
 export * from './lib/controls/chat-control/company-files-selection.token';
 
 

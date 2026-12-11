@@ -169,7 +169,7 @@
       },
       "aiModelsAgentsSetupGroup": {
         "label": "AI Models, agents & interoperability",
-        "description": "Large language models, provider deals, agents, MCP servers and A2A interoperability"
+        "description": "Large language models, provider deals, agents, MCP servers, web services and A2A interoperability"
       },
       "securitySetupGroup": {
         "label": "Security",
@@ -296,6 +296,10 @@
       "webSearchApiSetupSection": {
         "label": "Configure web search",
         "description": "Choose and configure one web search provider (Google, Tavily, Brave or SearXNG) for AI web searches"
+      },
+      "openApiServicesSetupSection": {
+        "label": "Configure Web Services",
+        "description": "Register web services from their OpenAPI description and select which of their operations are tools of the agents."
       },
       "mcpServerSetupSection": {
         "label": "Configure MCP Servers",
@@ -603,6 +607,29 @@
       "DescriptionHeader": { "label": "Description" },
       "BaseUriHeader": { "label": "Server address" },
       "EditBtn": { "label": "Edit system" }
+    },
+    "OpenApiServicesWizardComponent": {
+      "MainPanel": {
+        "label": "Web services with an OpenAPI description"
+      },
+      "IntroText": {
+        "label": "Register a web service from its OpenAPI description and select which of its operations are tools. The tools are then offered where the tools of an agent are chosen, and reach only the agents they are chosen for."
+      },
+      "AddServiceBtn": {
+        "label": "Add web service"
+      },
+      "NameHeader": {
+        "label": "Name"
+      },
+      "AddressHeader": {
+        "label": "Address"
+      },
+      "ToolsHeader": {
+        "label": "Tools"
+      },
+      "EditServiceBtn": {
+        "label": "Edit web service"
+      }
     },
     "McpServerWizardComponent": {
       "McpAddBtn": { "label": "Add MCP Server" },
@@ -3401,6 +3428,180 @@
       }
     }
   },
+  "GeboAIHumanInTheLoopMonitoringPanelModule": {
+    "GeboAIHumanInTheLoopMonitoringPanelComponent": {
+      "NothingWaiting": {
+        "label": "Nothing waits for an answer."
+      },
+      "RunsWaitingAll": {
+        "label": "Waiting for an answer, every user's:"
+      },
+      "RunsWaitingMine": {
+        "label": "Waiting for an answer, yours or waited from you:"
+      },
+      "SinceLabel": {
+        "label": "since"
+      },
+      "OptionalCondition": {
+        "label": "(optional)"
+      },
+      "WaitedFromLabel": {
+        "label": "waited from"
+      },
+      "AnsweredBy": {
+        "label": "answered by"
+      },
+      "ConditionExpired": {
+        "label": "expired, still waiting"
+      },
+      "GoesOnAt": {
+        "label": "goes on without it at"
+      },
+      "ExpiresAt": {
+        "label": "expires at"
+      },
+      "OtherConditionsWaiting": {
+        "label": "Other answers the run waits for, outside this area:"
+      },
+      "NothingForYou": {
+        "label": "Nothing here waits for your answer."
+      },
+      "AlsoWaitingFor": {
+        "label": "Also waited for:"
+      },
+      "AnswerOtherConditionsWaiting": {
+        "label": "Other answers the run waits for, outside this area:"
+      },
+      "CloseAnswerBtn": {
+        "label": "Close the answer"
+      },
+      "AnswerBtn": {
+        "label": "Answer"
+      },
+      "OpenChatLink": {
+        "label": "Open the conversation"
+      },
+      "GoOnWithoutTickedBtn": {
+        "label": "Go on without the ticked answers"
+      },
+      "GoOnWithoutBtn": {
+        "label": "Go on without the answers"
+      },
+      "AbandonBtn": {
+        "label": "Abandon the run"
+      },
+      "DecidedActionsTitle": {
+        "label": "Decided actions"
+      },
+      "ActionWaitedForTag": {
+        "label": "action requested, waited for"
+      },
+      "ActionRequestTag": {
+        "label": "action requested, nothing waits for it"
+      },
+      "MandatoryTag": {
+        "label": "holds the conversation"
+      },
+      "OptionalTag": {
+        "label": "optional"
+      },
+      "UnwatchedTag": {
+        "label": "nobody was watching"
+      },
+      "ExpiredTag": {
+        "label": "expired"
+      },
+      "HumanInTheLoopTag": {
+        "label": "human in the loop"
+      },
+      "ClarificationTag": {
+        "label": "clarification, answered in the chat"
+      },
+      "GO_ON_WITHOUT_TICKED_ACTION": {
+        "header": "Go on without an answer",
+        "message": "The agents will go on without the answers you ticked, told that you chose so. Go on?"
+      },
+      "GO_ON_WITHOUT_ACTION": {
+        "header": "Go on without an answer",
+        "message": "The agents will go on without every answer still missing, told that you chose so. Go on?"
+      },
+      "GO_ON_WITHOUT_SHOWN_OTHERS_WAITING_ACTION": {
+        "header": "Go on without an answer",
+        "message": "The agents will go on without every answer still missing here, told that you chose so; the run still waits for the other answers, outside this area. Go on?"
+      },
+      "GO_ON_WITHOUT_SHOWN_ACTION": {
+        "header": "Go on without an answer",
+        "message": "The agents will go on without every answer still missing here, told that you chose so. Go on?"
+      },
+      "ABANDON_WAITING_RUN_ACTION": {
+        "header": "Abandon the waiting run",
+        "message": "The run will be abandoned, its questions never answered, and the conversation will be free. Abandon it?"
+      }
+    }
+  },
+  "GeboAIHumanInTheLoopPersonalPageModule": {
+    "GeboAIHumanInTheLoopPersonalPageComponent": {
+      "HumanInTheLoopPersonalPanel": {
+        "label": "My human in the loop requests"
+      },
+      "HumanInTheLoopPersonalIntro": {
+        "label": "What stopped to ask for a decision, an approval or a judgment, and the actions the agents asked to perform. Answer here, or open the conversation; a run of yours can also go on without the answer, or be abandoned."
+      }
+    }
+  },
+  "GeboAIHumanInTheLoopAdminPageModule": {
+    "GeboAIHumanInTheLoopAdminPageComponent": {
+      "HumanInTheLoopAdminPanel": {
+        "label": "Human in the loop console"
+      },
+      "HumanInTheLoopAdminIntro": {
+        "label": "The agents of every user that wait for an answer or for an external event, the actions they asked for, and what came of the ones already decided on."
+      }
+    }
+  },
+  "GeboAIActionRequestsModule": {
+    "GeboAIActionRequestsComponent": {
+      "ConversationActionRequests": {
+        "label": "Actions requested in this conversation:"
+      },
+      "ActionRequestsWaiting": {
+        "label": "waiting for a decision:"
+      },
+      "ActionRequestedLabel": {
+        "label": "Requested"
+      },
+      "ActionDecidedByLabel": {
+        "label": "Decided by"
+      },
+      "ActionMessageLabel": {
+        "label": "Message"
+      },
+      "ActionResultLabel": {
+        "label": "Result"
+      },
+      "DecideActionLink": {
+        "label": "Decide in the human in the loop requests"
+      },
+      "NoDecidedActions": {
+        "label": "No action was decided on yet."
+      },
+      "ActionWaitingTag": {
+        "label": "waiting for a decision"
+      },
+      "ActionPerformingTag": {
+        "label": "being performed"
+      },
+      "ActionPerformedTag": {
+        "label": "performed"
+      },
+      "ActionFailedTag": {
+        "label": "not succeeded"
+      },
+      "ActionRefusedTag": {
+        "label": "refused"
+      }
+    }
+  },
   "GeboAIChatControlModule": {
     "GeboAIReusableChatComponent": {
       "NoInteractionsYet": {
@@ -3727,6 +3928,12 @@
     },
     "GeboAIChatSuspensionAnswerComponent": {
       "SuspensionTitle": { "label": "The agents need your answer before going on" },
+      "ActionRequestTitle": {
+        "label": "Nothing waits for this action: it is performed only if you allow it"
+      },
+      "ActionWaitedForTitle": {
+        "label": "What asked for this action waits for it: it is performed only if you allow it"
+      },
       "OneByOneHint": { "label": "You can answer some now and the others later." },
       "OptionalCondition": { "label": "(optional)" },
       "WaitedFrom": { "label": "Waited from" },
@@ -4673,6 +4880,18 @@
       "MyProfile": { "label": "your profile" },
       "MyProfileItem": { "label": "your profile" },
       "chatMenuItem": { "label": "Chat" },
+      "humanInTheLoopMenuItem": {
+        "label": "Human in the loop"
+      },
+      "humanInTheLoopGroup": {
+        "label": "Requests"
+      },
+      "humanInTheLoopMineMenuItem": {
+        "label": "Mine"
+      },
+      "humanInTheLoopAllMenuItem": {
+        "label": "Of every user"
+      },
       "setupMenuItem": {
         "label": "Setup",
         "help": "Setup is incomplete, please consider press here and manage it"
@@ -5769,9 +5988,13 @@
         "label": "Tools of this agent",
         "help": "Mount every registered tool, or pick the ones this agent may call: by category, by name, or one by one."
       },
+      "toolsRequestedAsActions": {
+        "label": "Confirmed tools the agent does not wait for",
+        "help": "The calls of these tools are action requests: the agent gets an operation identifier and goes on, a person decides later in the human in the loop requests, the platform makes the call once it is allowed, and the agents read what came of it with the identifier. Only the tools of MCP servers and of web services can be; an operation of a web service set otherwise where it is registered keeps that setting."
+      },
       "toolsNeedingConfirmation": {
         "label": "Tools a person confirms",
-        "help": "The tools this agent runs only once a person allows each call: the call, with its arguments, is put to the user of the conversation (or answered in the processes area) and the work waits for the answer; a refused call does not run and the agent is given the person's message instead."
+        "help": "The tools this agent runs only once a person allows each call: the call, with its arguments, is put to the user of the conversation (or in the human in the loop requests) and the work waits for the answer; a refused call does not run and the agent is given the person's message instead."
       },
       "excludedToolSources": {
         "label": "Tool sources left out",
@@ -6703,6 +6926,242 @@
         "help": "Access token of the Zammad account Gebo.ai reads with (Profile, Token Access), with the ticket.agent and knowledge_base.reader permissions. Token access must be enabled in Settings, System, API."
       },
       "VisibilityNote": { "label": "Gebo.ai reads what this account can see in Zammad, internal notes and internal answers included: use an agent limited to the groups you want to share." }
+    }
+  },
+  "GeboAIOpenApiServiceAdminModule": {
+    "OpenApiServiceConfig": {
+      "MainPanel": {
+        "label": "Web service with an OpenAPI description"
+      },
+      "SaveBtn": {
+        "label": "Save"
+      },
+      "CancelBtn": {
+        "label": "Cancel"
+      },
+      "DeleteBtn": {
+        "label": "Delete"
+      },
+      "ServiceTab": {
+        "label": "Web service"
+      },
+      "OperationsTab": {
+        "label": "Operations"
+      },
+      "AccessTab": {
+        "label": "Access"
+      },
+      "descriptionSource": {
+        "label": "OpenAPI description",
+        "help": "Where the OpenAPI (or Swagger 2.0) description of the web service is: at an address this installation can reach, or in a document, JSON or YAML, you give here."
+      },
+      "descriptionUrl": {
+        "label": "Address of the description",
+        "help": "The address that answers with the OpenAPI document itself, not with the page that shows it. The credentials of the web service are sent there only when it is on the same host as the service.",
+        "placeholder": "https://erp.example.com/openapi.json"
+      },
+      "descriptionContent": {
+        "label": "OpenAPI document",
+        "help": "The text of the document: choose its file, or paste it here. It is kept with the registration."
+      },
+      "ChooseDocumentBtn": {
+        "label": "Choose a file"
+      },
+      "ReadDescriptionBtn": {
+        "label": "Read the description"
+      },
+      "description": {
+        "label": "Name",
+        "help": "How the web service is called here, also in the choice of the tools."
+      },
+      "exportingPrefix": {
+        "label": "Prefix of the tools",
+        "help": "It begins the name of each tool of this web service, and tells it apart from the ones of the others: from 1 to 16 letters, digits, _ or -. Agents that use the tools know them by this name."
+      },
+      "PrefixInvalid": {
+        "label": "From 1 to 16 letters, digits, _ or -"
+      },
+      "requestTimeoutSeconds": {
+        "label": "Longest wait (seconds)",
+        "help": "How long a call waits for its answer. Left empty, the time of the installation applies: the field shows it."
+      },
+      "baseUrl": {
+        "label": "Address of the web service",
+        "help": "The address its operations are called at: no agent can call another. The description proposes it; change it to call, for example, a test installation."
+      },
+      "OtherAddressesText": {
+        "label": "Other addresses in the description:"
+      },
+      "authenticationType": {
+        "label": "Authentication",
+        "help": "How this installation makes itself known to the web service. The agents never see the credentials."
+      },
+      "DescribedAuthenticationsText": {
+        "label": "The description declares:"
+      },
+      "OtherAuthenticationsText": {
+        "label": "The description asks for a way to authenticate that is not among these:"
+      },
+      "secretCode": {
+        "label": "Credentials (secret)",
+        "help": "The secret sent with each call. The secrets kept for the web services are offered, of the kinds this authentication takes: choose one, or create a new one."
+      },
+      "GoneSecretText": {
+        "label": "The chosen secret is not among the ones offered here: it is kept elsewhere, it is of another kind, or it no longer exists."
+      },
+      "apiKeyLocation": {
+        "label": "Where the key goes",
+        "help": "Where the web service reads its key from."
+      },
+      "apiKeyName": {
+        "label": "Name of the key",
+        "help": "The name of the header, of the query parameter or of the cookie the key is sent in.",
+        "placeholder": "X-API-Key"
+      },
+      "oauth2TokenUrl": {
+        "label": "Address of the access tokens",
+        "help": "The token endpoint: an access token is asked for there with the client id and the client secret of the credentials.",
+        "placeholder": "https://login.example.com/oauth2/token"
+      },
+      "oauth2Scopes": {
+        "label": "Scopes",
+        "help": "The scopes asked for, separated by spaces. Left empty, none is asked for."
+      },
+      "awsServiceName": {
+        "label": "AWS service",
+        "help": "The name the calls are signed for. Left empty, it is the one of API Gateway.",
+        "placeholder": "execute-api"
+      },
+      "code": {
+        "label": "Unique code",
+        "help": "Generated when the web service is registered."
+      },
+      "operationsFilter": {
+        "placeholder": "Search in the operations"
+      },
+      "ChooseAllBtn": {
+        "label": "Select all",
+        "help": "Select all the operations shown"
+      },
+      "LeaveAllBtn": {
+        "label": "Deselect all",
+        "help": "Deselect all the operations shown"
+      },
+      "ChosenText": {
+        "label": "operations selected: each is a tool, offered where the tools of an agent are chosen."
+      },
+      "confirmationOfShown": {
+        "placeholder": "Before each call, for all the selected ones shown"
+      },
+      "ConfirmationHelpText": {
+        "label": "A call to confirm is shown to a person with the operation, its address and its values: in the conversation when somebody is in it, in the human in the loop requests otherwise. An action request does not stop the agents: they get its operation identifier and go on, the decision is taken in the human in the loop requests, the platform makes the call once it is allowed, and the agents read what came of it later."
+      },
+      "OperationHeader": {
+        "label": "Operation"
+      },
+      "WhatItDoesHeader": {
+        "label": "What it does"
+      },
+      "OperationConfirmationHeader": {
+        "label": "Before each call"
+      },
+      "OperationAccessHeader": {
+        "label": "Access"
+      },
+      "OperationStateHeader": {
+        "label": "State"
+      },
+      "OwnAccessText": {
+        "label": "Own list"
+      },
+      "ServiceAccessText": {
+        "label": "As the web service"
+      },
+      "GoneText": {
+        "label": "Gone from the description"
+      },
+      "NotUsableText": {
+        "label": "It cannot be a tool:"
+      },
+      "NewText": {
+        "label": "New"
+      },
+      "DeprecatedText": {
+        "label": "Deprecated"
+      },
+      "EditOperationBtn": {
+        "label": "Words and access"
+      },
+      "NoOperationsText": {
+        "label": "No operation is found"
+      },
+      "ownDescription": {
+        "label": "What it does, in your words",
+        "help": "The agents read it to choose when to use the tool, in place of the words of the description. Left empty, they read those."
+      },
+      "OperationCancelBtn": {
+        "label": "Cancel"
+      },
+      "OperationApplyBtn": {
+        "label": "Apply"
+      },
+      "SourceAddressOption": {
+        "label": "At an address"
+      },
+      "SourceDocumentOption": {
+        "label": "In a document"
+      },
+      "AuthNoneOption": {
+        "label": "None, the web service is open"
+      },
+      "AuthBasicOption": {
+        "label": "User name and password (Basic)"
+      },
+      "AuthBearerOption": {
+        "label": "Token (Bearer)"
+      },
+      "AuthApiKeyOption": {
+        "label": "API key"
+      },
+      "AuthOauth2Option": {
+        "label": "OAuth2 client credentials"
+      },
+      "AuthGoogleOption": {
+        "label": "Google service account"
+      },
+      "AuthAwsOption": {
+        "label": "AWS signature (Signature Version 4)"
+      },
+      "KeyHeaderOption": {
+        "label": "Header"
+      },
+      "KeyQueryOption": {
+        "label": "Query parameter"
+      },
+      "KeyCookieOption": {
+        "label": "Cookie"
+      },
+      "ShownAllOption": {
+        "label": "All the operations"
+      },
+      "ShownChosenOption": {
+        "label": "Only the chosen ones"
+      },
+      "ShownNewOption": {
+        "label": "Only the new ones"
+      },
+      "ShownGoneOption": {
+        "label": "Only the ones that are gone"
+      },
+      "ConfirmationNotNeededOption": {
+        "label": "Called directly"
+      },
+      "ConfirmationAgentsWaitOption": {
+        "label": "Confirmed: the agents wait for a person"
+      },
+      "ConfirmationActionRequestOption": {
+        "label": "Action request: the agents go on, a person decides later"
+      }
     }
   },
   "GeboAIMcpClientAdminModule": {

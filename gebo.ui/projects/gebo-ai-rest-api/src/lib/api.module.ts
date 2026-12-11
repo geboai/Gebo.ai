@@ -5,6 +5,8 @@ import { HttpClient } from '@angular/common/http';
 
 import { A2AClientConfigControllerService } from './api/a2AClientConfigController.service';
 import { AclEntriesControllerService } from './api/aclEntriesController.service';
+import { ActionRequestsAdminControllerService } from './api/actionRequestsAdminController.service';
+import { ActionRequestsControllerService } from './api/actionRequestsController.service';
 import { AgenticChatDefaultNetworksAdminControllerService } from './api/agenticChatDefaultNetworksAdminController.service';
 import { AnthropicChatModelsConfigurationControllerService } from './api/anthropicChatModelsConfigurationController.service';
 import { AuthControllerService } from './api/authController.service';
@@ -97,6 +99,7 @@ import { GoogleVertexChatModelsConfigurationControllerService } from './api/goog
 import { GoogleVertexEmbeddingModelsConfigurationControllerService } from './api/googleVertexEmbeddingModelsConfigurationController.service';
 import { GoogleWorkspaceAccessHandshakeControllerService } from './api/googleWorkspaceAccessHandshakeController.service';
 import { GraphRagConfigurationControllerService } from './api/graphRagConfigurationController.service';
+import { HumanInTheLoopRequestsControllerService } from './api/humanInTheLoopRequestsController.service';
 import { ImageModelsControllerService } from './api/imageModelsController.service';
 import { IngestionFileTypesLibraryControllerService } from './api/ingestionFileTypesLibraryController.service';
 import { IntegrationInputControllerService } from './api/integrationInputController.service';
@@ -136,6 +139,7 @@ import { OpenAiEmbeddingModelsConfigurationControllerService } from './api/openA
 import { OpenAiImageModelsConfigurationControllerService } from './api/openAiImageModelsConfigurationController.service';
 import { OpenAiTextToSpeechModelsConfigurationControllerService } from './api/openAiTextToSpeechModelsConfigurationController.service';
 import { OpenAiTranscriptModelsConfigurationControllerService } from './api/openAiTranscriptModelsConfigurationController.service';
+import { OpenApiServiceConfigControllerService } from './api/openApiServiceConfigController.service';
 import { OpenProjectBrowsingControllerService } from './api/openProjectBrowsingController.service';
 import { OpenProjectSearchServiceControllerService } from './api/openProjectSearchServiceController.service';
 import { OpenProjectSystemsControllerService } from './api/openProjectSystemsController.service';
@@ -186,6 +190,8 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
   providers: [
     A2AClientConfigControllerService,
     AclEntriesControllerService,
+    ActionRequestsAdminControllerService,
+    ActionRequestsControllerService,
     AgenticChatDefaultNetworksAdminControllerService,
     AnthropicChatModelsConfigurationControllerService,
     AuthControllerService,
@@ -278,6 +284,7 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     GoogleVertexEmbeddingModelsConfigurationControllerService,
     GoogleWorkspaceAccessHandshakeControllerService,
     GraphRagConfigurationControllerService,
+    HumanInTheLoopRequestsControllerService,
     ImageModelsControllerService,
     IngestionFileTypesLibraryControllerService,
     IntegrationInputControllerService,
@@ -317,6 +324,7 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     OpenAiImageModelsConfigurationControllerService,
     OpenAiTextToSpeechModelsConfigurationControllerService,
     OpenAiTranscriptModelsConfigurationControllerService,
+    OpenApiServiceConfigControllerService,
     OpenProjectBrowsingControllerService,
     OpenProjectSearchServiceControllerService,
     OpenProjectSystemsControllerService,

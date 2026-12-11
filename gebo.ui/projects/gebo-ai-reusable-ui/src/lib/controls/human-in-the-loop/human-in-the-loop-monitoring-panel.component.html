@@ -1,0 +1,200 @@
+<!--
+/**
+* This Source Code is subject to the terms of the
+* Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+* If a copy of the LICENCE was not distributed with this file, You can obtain one at
+* https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+* and https://mozilla.org/MPL/2.0/.
+* Copyright (c) 2025+ Gebo.ai
+*/
+-->
+<div class="gebo-ai-human-in-the-loop-monitoring" #monitoringPanel>
+  <p-blockUI [target]="blockTarget" [blocked]="loading">
+    <i class="pi pi-spin pi-spinner" style="font-size: 3rem"></i>
+  </p-blockUI>
+  <div class="gebo-ai-human-in-the-loop-monitoring__toolbar">
+    <span class="gebo-ai-human-in-the-loop-monitoring__count">
+      @if (blocks.length === 0) {
+        <gebo-ai-human-in-the-loop-slot slot="empty" [panel]="this" [administrator]="administrator" [templates]="templates">
+          <span id="NothingWaiting" gebo-ai-text>Nothing waits for an answer.</span>
+        </gebo-ai-human-in-the-loop-slot>
+      } @else if (administrator) {
+        <span id="RunsWaitingAll" gebo-ai-text>Waiting for an answer, every user's:</span> {{blocks.length}}
+      } @else {
+        <span id="RunsWaitingMine" gebo-ai-text>Waiting for an answer, yours or waited from you:</span> {{blocks.length}}
+      }
+    </span>
+    <span class="gebo-ai-human-in-the-loop-monitoring__tools">
+      <gebo-ai-human-in-the-loop-slot slot="toolbar" [panel]="this" [administrator]="administrator" [templates]="templates"></gebo-ai-human-in-the-loop-slot>
+      <p-button id="ReloadWaitingBtn" gebo-ai-label icon="pi pi-refresh" [text]="true" [rounded]="true"
+        severity="secondary" ariaLabel="Reload" (onClick)="reload()"></p-button>
+    </span>
+  </div>
+  @for (message of lastMessages; track $index) {
+    <p-message [severity]="message.severity" styleClass="gebo-ai-human-in-the-loop-monitoring__message">
+      <strong>{{message.summary}}</strong>
+      @if (message.detail) {
+        <span class="gebo-ai-human-in-the-loop-monitoring__message-detail">{{message.detail}}</span>
+      }
+    </p-message>
+  }
+  @for (block of blocks; track trackByBlock($index, block)) {
+    <div class="gebo-ai-human-in-the-loop-monitoring__block" [class.gebo-ai-human-in-the-loop-monitoring__block--expired]="block.expired">
+      <div class="gebo-ai-human-in-the-loop-monitoring__block-header">
+        <div class="gebo-ai-human-in-the-loop-monitoring__block-title">
+          <i class="pi pi-hourglass" aria-hidden="true"></i>
+          <gebo-ai-human-in-the-loop-slot slot="title" [panel]="this" [administrator]="administrator" [templates]="templates" [block]="block">
+            <span class="gebo-ai-human-in-the-loop-monitoring__network">{{block.title || block.networkCode}}</span>
+          </gebo-ai-human-in-the-loop-slot>
+          @if (showsOwner(block)) {
+            <span class="gebo-ai-human-in-the-loop-monitoring__owner"><i class="pi pi-user" aria-hidden="true"></i> {{block.owner}}</span>
+          }
+          <span class="gebo-ai-human-in-the-loop-monitoring__since">
+            <span id="SinceLabel" gebo-ai-text>since</span> {{block.suspendedAt | date:'medium'}}
+          </span>
+        </div>
+        <div class="gebo-ai-human-in-the-loop-monitoring__flags">
+          @if (isActionRequest(block) && block.mandatory) {
+            <p-tag id="ActionWaitedForTag" gebo-ai-label value="action requested, waited for" severity="info" icon="pi pi-bolt"></p-tag>
+          } @else if (isActionRequest(block)) {
+            <p-tag id="ActionRequestTag" gebo-ai-label value="action requested, nothing waits for it" severity="info" icon="pi pi-bolt"></p-tag>
+          } @else if (block.mandatory) {
+            <p-tag id="MandatoryTag" gebo-ai-label value="holds the conversation" severity="info"></p-tag>
+          } @else {
+            <p-tag id="OptionalTag" gebo-ai-label value="optional" severity="secondary"></p-tag>
+          }
+          @if (block.unwatched && !isActionRequest(block)) {
+            <p-tag id="UnwatchedTag" gebo-ai-label value="nobody was watching" severity="warn"></p-tag>
+          }
+          @if (block.expired) {
+            <p-tag id="ExpiredTag" gebo-ai-label value="expired" severity="danger"></p-tag>
+          } @else if (block.earliestExpiryAt) {
+            <p-tag id="ExpiresTag" gebo-ai-label severity="secondary" [value]="(block.earliestExpiryAt | date:'medium') ?? ''" icon="pi pi-clock"></p-tag>
+          }
+        </div>
+      </div>
+      <ul class="gebo-ai-human-in-the-loop-monitoring__conditions">
+        @for (condition of block.conditions; track condition.conditionId) {
+          <li class="gebo-ai-human-in-the-loop-monitoring__condition" [class.gebo-ai-human-in-the-loop-monitoring__condition--solved]="condition.solved">
+            @if (condition.solved) {
+              <i class="pi pi-check-circle" aria-hidden="true"></i>
+            } @else if (goesOnWithoutAnswers(block)) {
+              <p-checkbox [binary]="true" [inputId]="block.blockCode + '-' + condition.conditionId"
+                [ngModel]="isTicked(block, condition)" (ngModelChange)="tick(block, condition, $event)"
+                [disabled]="loading"></p-checkbox>
+            } @else {
+              <i class="pi pi-circle" aria-hidden="true"></i>
+            }
+            <label [for]="block.blockCode + '-' + condition.conditionId" class="gebo-ai-human-in-the-loop-monitoring__statement">
+              <gebo-ai-human-in-the-loop-slot slot="statement" [panel]="this" [administrator]="administrator" [templates]="templates" [block]="block"
+                [condition]="condition">
+                <span class="gebo-ai-human-in-the-loop-monitoring__question">{{condition.statement}}</span>
+              </gebo-ai-human-in-the-loop-slot>
+              @if (condition.humanInTheLoopProcessTreatment) {
+                <span class="gebo-ai-human-in-the-loop-monitoring__kind">
+                  <p-tag id="HumanInTheLoopTag" gebo-ai-label value="human in the loop" severity="info" icon="pi pi-user-edit"></p-tag>
+                </span>
+              } @else if (administrator && condition.conditionType === "clarification") {
+                <span class="gebo-ai-human-in-the-loop-monitoring__kind">
+                  <p-tag id="ClarificationTag" gebo-ai-label value="clarification, answered in the chat" severity="secondary"></p-tag>
+                </span>
+              }
+              @if (condition.mandatory === false) {
+                <span id="OptionalCondition" class="gebo-ai-human-in-the-loop-monitoring__muted" gebo-ai-text>(optional)</span>
+              }
+              @if (waitedFromOf(condition); as waitedFrom) {
+                <span class="gebo-ai-human-in-the-loop-monitoring__waited-from">
+                  <i class="pi pi-users" aria-hidden="true"></i>
+                  <span id="WaitedFromLabel" gebo-ai-text>waited from</span> {{waitedFrom}}
+                </span>
+              }
+              @if (condition.solved) {
+                <span class="gebo-ai-human-in-the-loop-monitoring__muted">
+                  <span id="AnsweredBy" gebo-ai-text>answered by</span> {{condition.solvedBy}}
+                </span>
+              } @else if (condition.expired) {
+                <span id="ConditionExpired" class="gebo-ai-human-in-the-loop-monitoring__expired" gebo-ai-text>expired, still waiting</span>
+              } @else if (condition.expiresAt) {
+                <span class="gebo-ai-human-in-the-loop-monitoring__muted">
+                  @if (condition.expiryUnblocks) {
+                    <span id="GoesOnAt" gebo-ai-text>goes on without it at</span>
+                  } @else {
+                    <span id="ExpiresAt" gebo-ai-text>expires at</span>
+                  }
+                  {{condition.expiresAt | date:'medium'}}
+                </span>
+              }
+              <gebo-ai-human-in-the-loop-slot slot="conditionDetails" [panel]="this" [administrator]="administrator" [templates]="templates" [block]="block"
+                [condition]="condition"></gebo-ai-human-in-the-loop-slot>
+            </label>
+          </li>
+        }
+      </ul>
+      <gebo-ai-human-in-the-loop-slot slot="blockDetails" [panel]="this" [administrator]="administrator" [templates]="templates" [block]="block"></gebo-ai-human-in-the-loop-slot>
+      @if ((block.otherConditionsWaiting ?? 0) > 0) {
+        <p class="gebo-ai-human-in-the-loop-monitoring__others">
+          <i class="pi pi-info-circle" aria-hidden="true"></i>
+          <span><span id="OtherConditionsWaiting" gebo-ai-text>Other answers the run waits for, outside this area:</span> {{block.otherConditionsWaiting}}</span>
+        </p>
+      }
+      @if (isAnswering(block) && answering) {
+        <div class="gebo-ai-human-in-the-loop-monitoring__answer">
+          @if ((answering.request.state?.conditions?.length ?? 0) > 0) {
+            <gebo-ai-chat-suspension-answer [state]="answering.request.state" [conversationActions]="false"
+              [disabled]="loading" (answer)="sendAnswer($event)"></gebo-ai-chat-suspension-answer>
+          } @else {
+            <p id="NothingForYou" class="gebo-ai-human-in-the-loop-monitoring__muted" gebo-ai-text>Nothing here waits for your answer.</p>
+          }
+          @if ((answering.request.alsoWaitingFor?.length ?? 0) > 0) {
+            <div class="gebo-ai-human-in-the-loop-monitoring__also-waiting">
+              <span id="AlsoWaitingFor" gebo-ai-text>Also waited for:</span>
+              <ul>
+                @for (waited of answering.request.alsoWaitingFor; track $index) {
+                  <li>{{waited}}</li>
+                }
+              </ul>
+            </div>
+          }
+          @if ((answering.request.otherConditionsWaiting ?? 0) > 0) {
+            <p class="gebo-ai-human-in-the-loop-monitoring__others">
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              <span><span id="AnswerOtherConditionsWaiting" gebo-ai-text>Other answers the run waits for, outside this area:</span> {{answering.request.otherConditionsWaiting}}</span>
+            </p>
+          }
+          <p-button id="CloseAnswerBtn" gebo-ai-label label="Close the answer" icon="pi pi-times" [text]="true"
+            severity="secondary" [disabled]="loading" (onClick)="closeAnswer()"></p-button>
+        </div>
+      }
+      <div class="gebo-ai-human-in-the-loop-monitoring__actions">
+        <gebo-ai-human-in-the-loop-slot slot="blockActions" [panel]="this" [administrator]="administrator" [templates]="templates" [block]="block"></gebo-ai-human-in-the-loop-slot>
+        @if (hasOpenRequests(block) && !isAnswering(block)) {
+          <p-button id="AnswerBtn" gebo-ai-label label="Answer" icon="pi pi-reply" [disabled]="loading"
+            (onClick)="openAnswer(block)"></p-button>
+        }
+        @if (conversationAccessibleOf(block)) {
+          <a [routerLink]="chatLinkOf(block)" class="p-button p-button-text p-button-secondary gebo-ai-human-in-the-loop-monitoring__link">
+            <i class="pi pi-comments" aria-hidden="true"></i>
+            <span id="OpenChatLink" gebo-ai-text>Open the conversation</span>
+          </a>
+        }
+        @if (goesOnWithoutAnswers(block)) {
+          @if (hasPartialTicks(block)) {
+            <p-button id="GoOnWithoutTickedBtn" gebo-ai-label label="Go on without the ticked answers" icon="pi pi-forward"
+              [outlined]="true" [disabled]="loading" (onClick)="goOnWithout(block)"></p-button>
+          } @else {
+            <p-button id="GoOnWithoutBtn" gebo-ai-label label="Go on without the answers" icon="pi pi-forward"
+              [outlined]="true" [disabled]="loading || openConditionsOf(block).length === 0" (onClick)="goOnWithout(block)"></p-button>
+          }
+          <p-button id="AbandonBtn" gebo-ai-label label="Abandon the run" icon="pi pi-times" severity="danger"
+            [outlined]="true" [disabled]="loading" (onClick)="abandon(block)"></p-button>
+        }
+      </div>
+    </div>
+  }
+  @if (showDecidedActions) {
+    <section class="gebo-ai-human-in-the-loop-monitoring__decided">
+      <h3 id="DecidedActionsTitle" gebo-ai-text>Decided actions</h3>
+      <gebo-ai-action-requests [administrator]="administrator" [revision]="decisions"></gebo-ai-action-requests>
+    </section>
+  }
+</div>

@@ -159,6 +159,8 @@ export * from "./lib/admin-ui/main-panels/compliance/compliance-data-flow.model"
 export * from "./lib/admin-ui/main-panels/compliance/data-endpoint-node.component";
 export * from "./lib/admin-ui/main-panels/compliance/data-transformation-node.component";
 
+export * from "./lib/admin-ui/entity-editors/gebo-ai-openapi-service-admin/gebo-ai-openapi-service-admin.component";
+export * from "./lib/setup-wizard/openapi-services-wizard.component";
 export * from "./lib/setup-wizard/mcp-server-wizard.component";
 export * from "./lib/setup-wizard/gebo-ai-mcp-server-wizard.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-mcp-client-admin/gebo-ai-mcp-client-admin.component";
@@ -169,3 +171,5 @@ export * from "./lib/setup-wizard/a2a-export-wizard.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-users-admin/gebo-ai-change-user-password.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-mcp-server-admin/gebo-ai-mcp-server-admin.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-mcpclient-admin/gebo-ai-mcpclient-endpoint.component";
+export * from "./lib/admin-ui/main-panels/human-in-the-loop/human-in-the-loop-admin-page.component";
+export * from "./lib/admin-ui/main-panels/human-in-the-loop/human-in-the-loop-admin-page.module";

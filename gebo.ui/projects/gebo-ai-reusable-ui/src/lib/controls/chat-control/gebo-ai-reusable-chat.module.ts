@@ -64,6 +64,7 @@ import { ChipModule } from "@openng/optimus-ui/chip";
 import { RadioButtonModule } from "@openng/optimus-ui/radiobutton";
 import { CheckboxModule } from "@openng/optimus-ui/checkbox";
 import { GeboAIChatSuspensionAnswerModule } from "./chat-suspension-answer.module";
+import { GeboAIActionRequestsModule } from "../human-in-the-loop/action-requests.module";
 @NgModule({
   imports: [CommonModule,
     ReactiveFormsModule,
@@ -97,7 +98,7 @@ import { GeboAIChatSuspensionAnswerModule } from "./chat-suspension-answer.modul
     ChipModule,
     RadioButtonModule,
     CheckboxModule,
-    GeboAIChatSuspensionAnswerModule,
+    GeboAIActionRequestsModule, GeboAIChatSuspensionAnswerModule,
     GeboAINotificationsModule],
   providers: [{ provide: GEBO_AI_MODULE, useValue: "GeboAIReusableChatModel", multi: false },
 

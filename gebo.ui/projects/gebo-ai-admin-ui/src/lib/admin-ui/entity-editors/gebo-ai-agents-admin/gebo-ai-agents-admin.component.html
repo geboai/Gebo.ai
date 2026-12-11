@@ -156,12 +156,23 @@
 
                     <div class="col-12">
                       <gebo-ai-field id="toolsNeedingConfirmation" label="Tools a person confirms"
-                        help="The tools this agent runs only once a person allows each call: the call, with its arguments, is put to the user of the conversation (or answered in the processes area) and the work waits for the answer; a refused call does not run and the agent is given the person's message instead.">
+                        help="The tools this agent runs only once a person allows each call: the call, with its arguments, is put to the user of the conversation (or in the human in the loop requests) and the work waits for the answer; a refused call does not run and the agent is given the person's message instead.">
                         <p-multiSelect id="toolsNeedingConfirmation" formControlName="toolsNeedingConfirmation"
                           [options]="toolChoices" optionLabel="code" optionValue="code" display="chip" [filter]="true"
                           [maxSelectedLabels]="100" [showClear]="true" styleClass="w-full" appendTo="body" gebo-ai-field-element />
                       </gebo-ai-field>
                     </div>
+
+                    @if (actionRequestChoices.length) {
+                      <div class="col-12">
+                        <gebo-ai-field id="toolsRequestedAsActions" label="Confirmed tools the agent does not wait for"
+                          help="The calls of these tools are action requests: the agent gets an operation identifier and goes on, a person decides later in the human in the loop requests, the platform makes the call once it is allowed, and the agents read what came of it with the identifier. Only the tools of MCP servers and of web services can be; an operation of a web service set otherwise where it is registered keeps that setting.">
+                          <p-multiSelect id="toolsRequestedAsActions" formControlName="toolsRequestedAsActions"
+                            [options]="actionRequestChoices" optionLabel="code" optionValue="code" display="chip" [filter]="true"
+                            [maxSelectedLabels]="100" [showClear]="true" styleClass="w-full" appendTo="body" gebo-ai-field-element />
+                        </gebo-ai-field>
+                      </div>
+                    }
 
                     <div class="col-12">
                       <gebo-ai-field id="libraryTypeIds" label="Libraries of tools and resources"

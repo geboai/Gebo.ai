@@ -276,6 +276,10 @@
   </div>
   <div
     [className]="(interactions && interactions?.length)? 'gebo-ai-reusable-chat__footer':'gebo-ai-reusable-chat__clean_chat_middle'">
+    <!-- What the agents of the conversation asked for, decided on by a person later -->
+    @if (userChatContextCode) {
+      <gebo-ai-action-requests [conversationCode]="userChatContextCode" [revision]="loading || chatStreaming" [folded]="true"></gebo-ai-action-requests>
+    }
     <!-- A conversation that is only read has nothing to write with: no documents chosen, no answer to a suspension, no message box -->
     @if (!nothingToWrite) {
       <gebo-ai-selected-chat-documents [documents]="selectedChatDocuments" [maxDisplayedDocuments]="maxDisplayedDocs"

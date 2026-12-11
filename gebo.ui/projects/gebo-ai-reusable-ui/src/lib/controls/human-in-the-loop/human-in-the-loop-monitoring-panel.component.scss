@@ -1,0 +1,167 @@
+// What waits for a human in the loop request, a clarification or an external condition
+.gebo-ai-human-in-the-loop-monitoring {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__count {
+  font-weight: 600;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__message-detail {
+  margin-left: 0.5rem;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__block {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--p-content-border-color, #d0d5dd);
+  border-radius: 0.5rem;
+  background: var(--p-content-background, transparent);
+}
+
+.gebo-ai-human-in-the-loop-monitoring__block--expired {
+  border-color: var(--p-red-400, #f87171);
+}
+
+.gebo-ai-human-in-the-loop-monitoring__block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__block-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__owner,
+.gebo-ai-human-in-the-loop-monitoring__since {
+  font-weight: 400;
+  opacity: 0.8;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__flags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__conditions {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__condition {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__condition--solved {
+  opacity: 0.75;
+
+  .pi-check-circle {
+    color: var(--p-green-500, #22c55e);
+    margin-top: 0.15rem;
+  }
+}
+
+.gebo-ai-human-in-the-loop-monitoring__statement {
+  cursor: pointer;
+}
+
+// the questions of the agents, on the lines they were written on
+.gebo-ai-human-in-the-loop-monitoring__question {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+// whether the condition is a human in the loop request or the chat's alone
+.gebo-ai-human-in-the-loop-monitoring__kind {
+  margin-left: 0.5rem;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__muted {
+  margin-left: 0.5rem;
+  opacity: 0.7;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__expired {
+  margin-left: 0.5rem;
+  color: var(--p-red-500, #ef4444);
+}
+
+.gebo-ai-human-in-the-loop-monitoring__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__waited-from {
+  margin-left: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--p-primary-color, #3b82f6);
+}
+
+.gebo-ai-human-in-the-loop-monitoring__answer {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--p-content-border-color, #e2e8f0);
+  border-radius: 6px;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__also-waiting {
+  margin-top: 0.5rem;
+  opacity: 0.8;
+
+  ul {
+    margin: 0.25rem 0 0.5rem 1.25rem;
+    padding: 0;
+  }
+}
+
+.gebo-ai-human-in-the-loop-monitoring__others {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+  opacity: 0.8;
+}
+
+.gebo-ai-human-in-the-loop-monitoring__decided h3 {
+  margin: 0.5rem 0;
+  font-size: 1.05rem;
+}

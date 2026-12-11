@@ -32,6 +32,11 @@ const optimusTexts: UIExistingText[] = [
         ["accept", "Yes"], ["reject", "No"], ["choose", "Choose"], ["upload", "Upload"], ["cancel", "Cancel"], ["clear", "Clear"], ["apply", "Apply"]
     ].map(([componentId, text]) => ({ moduleId: "GeboAIMultilanguageModule", entityId: "PrimeNGTranslation", componentId, fieldId: "label", key: "label", text })))
 ];
+/** The items of a menu with the ones under them: the groups of a column, and their entries. */
+function withNestedMenuItems(items: readonly (MegaMenuItem | MenuItem)[] | undefined): (MegaMenuItem | MenuItem)[] {
+    return (items ?? []).flatMap(x => [x, ...withNestedMenuItems(((x.items ?? []) as any[]).flat())]);
+}
+
 /*******************************************************************************
  * The actual UI resources are all written in english, used as a default language
  * resources source, once the language is changed this service will publish all
@@ -358,8 +363,10 @@ export class GeboAITranslationService {
     }
     public translateMegaMenuItems(moduleId: string, entityId: string, menuItems: MegaMenuItem[]): Observable<MegaMenuItem[]> {
         const resources: UIExistingText[] = [];
+        // the entries of the groups too, at any depth
+        const entries: (MegaMenuItem | MenuItem)[] = withNestedMenuItems(menuItems);
         if (menuItems) {
-            menuItems.forEach(x => {
+            entries.forEach(x => {
                 if (x.label && x.id) {
                     resources.push({
                         moduleId: moduleId,
@@ -387,7 +394,7 @@ export class GeboAITranslationService {
             if (languageResource) {
                 const translations = findMatchingTranlations(resources, languageResource);
                 if (translations && translations.length) {
-                    menuItems.forEach(menuEntry => {
+                    entries.forEach(menuEntry => {
 
                         const found = translations.filter(translation => menuEntry.id === translation.componentId);
                         if (found) {

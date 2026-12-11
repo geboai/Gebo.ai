@@ -1,0 +1,38 @@
+<p-blockUI id="BlockUILock" [target]="openApiUI" [blocked]="loading">
+  <i class="pi pi-lock" style="font-size: 3rem"></i>
+</p-blockUI>
+<p-panel id="MainPanel" gebo-ai-label #openApiUI header="Web services with an OpenAPI description">
+  <p><span id="IntroText" gebo-ai-text>Register a web service from its OpenAPI description and select which of its operations are tools. The tools are then offered where the tools of an agent are chosen, and reach only the agents they are chosen for.</span></p>
+  <div class="grid geboLargeButtonsBar">
+    <div class="col-6">
+      <p-button id="AddServiceBtn" gebo-ai-label icon="pi pi-plus" label="Add web service" styleClass="w-full" [outlined]="true"
+        (onClick)="addService()"></p-button>
+    </div>
+  </div>
+  <gebo-ai-notifications [messages]="userMessages"></gebo-ai-notifications>
+  <div class="grid">
+    <div class="col-12">
+      <p-table id="Table" gebo-ai-label [value]="services" [tableStyle]="{ 'min-width': '50rem' }">
+        <ng-template #header pTemplate="header">
+          <tr>
+            <th id="NameHeader" gebo-ai-text>Name</th>
+            <th id="AddressHeader" gebo-ai-text>Address</th>
+            <th id="ToolsHeader" gebo-ai-text>Tools</th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template #body let-item pTemplate="body">
+          <tr>
+            <td>{{ item.description }}</td>
+            <td style="overflow-wrap: anywhere">{{ item.baseUrl }}</td>
+            <td>{{ toolsOf(item) }} / {{ item.operations?.length || 0 }}</td>
+            <td>
+              <p-button id="EditServiceBtn" gebo-ai-label label="Edit web service" icon="pi pi-pencil" [outlined]="true"
+                (onClick)="editService(item)"></p-button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</p-panel>

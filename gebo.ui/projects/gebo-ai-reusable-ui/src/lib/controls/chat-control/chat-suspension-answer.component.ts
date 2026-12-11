@@ -11,7 +11,7 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, Type, 
 import { AgentSuspendedWaitingConditionDto, AgentSuspendedWaitingConditionReactionDto, NetworkOfAgentsSuspendedState, NetworkOfAgentsSuspendedStateReaction } from "@Gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
 import { GeboAIChatConditionEditor, GeboAIChatConditionEditorAnswer, GeboAIChatConditionEditorsRegistry } from "./chat-condition-editor";
-import { GeboAISuspensionTextsService, isToolCallConfirmation, SuspensionTexts, TOOL_CALL_ALLOW, TOOL_CALL_DENY, toolCallOptionLabel } from "./chat-suspension-texts";
+import { GeboAISuspensionTextsService, isToolCallConfirmation, SuspensionTexts, TOOL_CALL_ALLOW, TOOL_CALL_DENY, ToolCallAttributeRow, toolCallAttributesOf, toolCallOptionLabel } from "./chat-suspension-texts";
 
 /** What the user answered, as the request that respawns the network carries it, and as the chat shows it. */
 export interface SuspensionAnswer {
@@ -210,6 +210,35 @@ export class GeboAIChatSuspensionAnswerComponent {
      */
     isToolConfirmation(condition: AgentSuspendedWaitingConditionDto): boolean {
         return isToolCallConfirmation(condition);
+    }
+
+    /** What is called and with what, a row each: empty for a request kept before the rows existed. */
+    toolCallRowsOf(condition: AgentSuspendedWaitingConditionDto): ToolCallAttributeRow[] {
+        return toolCallAttributesOf(condition);
+    }
+
+    /** An action performed once it is decided on, rather than a call the agents wait for. */
+    isActionRequest(condition: AgentSuspendedWaitingConditionDto): boolean {
+        return condition.attributes?.["actionRequest"] === true;
+    }
+
+    /** Whether no agents wait for the answers of this form: they decide on requested actions. */
+    get onlyActionRequests(): boolean {
+        return this.conditions.length > 0 && this.conditions.every(c => this.isActionRequest(c));
+    }
+
+    /** Whether what asked for one of these actions goes on only with its outcome. */
+    get awaited(): boolean {
+        return this.conditions.some(c => c.attributes?.["awaited"] === true);
+    }
+
+    /** What choosing an option of a tool call does. */
+    toolCallOptionDescription(condition: AgentSuspendedWaitingConditionDto, option: string): string {
+        const allows = option === TOOL_CALL_ALLOW;
+        if (this.isActionRequest(condition)) {
+            return allows ? this.texts.ActionRequestAllowDescription : this.texts.ActionRequestDenyDescription;
+        }
+        return allows ? this.texts.ToolConfirmAllowDescription : this.texts.ToolConfirmDenyDescription;
     }
 
     toolNameOf(condition: AgentSuspendedWaitingConditionDto): string {

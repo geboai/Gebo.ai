@@ -1,7 +1,13 @@
 <div class="gebo-ai-reusable-chat__suspension" role="form">
   <div class="gebo-ai-reusable-chat__suspension-title">
     <i class="pi pi-question-circle" aria-hidden="true"></i>
-    <span id="SuspensionTitle" gebo-ai-text>The agents need your answer before going on</span>
+    @if (onlyActionRequests && awaited) {
+      <span id="ActionWaitedForTitle" gebo-ai-text>What asked for this action waits for it: it is performed only if you allow it</span>
+    } @else if (onlyActionRequests) {
+      <span id="ActionRequestTitle" gebo-ai-text>Nothing waits for this action: it is performed only if you allow it</span>
+    } @else {
+      <span id="SuspensionTitle" gebo-ai-text>The agents need your answer before going on</span>
+    }
   </div>
   @if (oneByOne && openConditions.length > 1) {
     <div class="gebo-ai-reusable-chat__suspension-hint">
@@ -11,7 +17,10 @@
   @for (condition of conditions; track condition.conditionId) {
     <div class="gebo-ai-reusable-chat__suspension-condition">
       <div class="gebo-ai-reusable-chat__suspension-statement">
-        @if (isToolConfirmation(condition)) {
+        @if (isToolConfirmation(condition) && toolCallRowsOf(condition).length > 0) {
+          {{isActionRequest(condition) ? texts.ActionRequestQuestion : texts.ToolConfirmCallQuestion}}
+          <gebo-ai-tool-call-attributes [rows]="toolCallRowsOf(condition)"></gebo-ai-tool-call-attributes>
+        } @else if (isToolConfirmation(condition)) {
           {{texts.ToolConfirmQuestion}} <code class="gebo-ai-reusable-chat__suspension-tool-name">{{toolNameOf(condition)}}</code>
           {{texts.ToolConfirmWithArguments}}
           <pre class="gebo-ai-reusable-chat__suspension-tool-arguments">{{toolArgumentsOf(condition)}}</pre>
@@ -52,8 +61,7 @@
               (ngModelChange)="chooseToolCallOption(condition, option)"></p-radioButton>
             <label [for]="condition.conditionId + '-' + option" class="gebo-ai-reusable-chat__suspension-option-label">
               {{option === toolCallAllow ? texts.ToolConfirmAllow : texts.ToolConfirmDeny}}
-              <span class="gebo-ai-reusable-chat__suspension-option-description">{{option === toolCallAllow ?
-                texts.ToolConfirmAllowDescription : texts.ToolConfirmDenyDescription}}</span>
+              <span class="gebo-ai-reusable-chat__suspension-option-description">{{toolCallOptionDescription(condition, option)}}</span>
             </label>
           </div>
         }
