@@ -48,6 +48,11 @@ address, what it does, then each parameter with its description and the value th
 gave. The same table is shown in the conversation, in the panel, and beside what came of the
 action.
 
+Where the requests are listed, and in the messages about them, the call is a line: what it
+does, in the first words of its description, and the service or the tool that does it. In the
+conversation the question stays as a Markdown table, the values the model gave written as
+code, so that they are read as they are.
+
 ## An action request, from the call to its outcome
 
 1. The agent calls the tool. `ConfirmingToolCallback` does not call it: it files the request

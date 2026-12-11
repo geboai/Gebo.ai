@@ -85,7 +85,7 @@ export class GeboAIHumanInTheLoopMonitoringPanelComponent implements OnInit, Aft
     /** What the mask of a reading covers: the panel, given to the mask as the element it can cover. */
     public readonly blockTarget = { getBlockableElement: (): HTMLElement => this.panel!.nativeElement };
     public lastMessages: HumanInTheLoopMonitoringMessage[] = [];
-    /** Grows at each decision sent from here: the decided actions are read again. */
+    /** Grows at each reload asked for, and at each decision sent from here: the decided actions are read again. */
     public decisions: number = 0;
     /** The user, on their own page; undefined until known, or when it cannot be told. */
     public currentUser?: string;
@@ -139,6 +139,7 @@ export class GeboAIHumanInTheLoopMonitoringPanelComponent implements OnInit, Aft
     /** Reloads the list now. */
     reload(): void {
         this.loading = true;
+        this.decisions++;
         this.load().subscribe({
             next: blocks => {
                 this.show(blocks);
@@ -263,7 +264,6 @@ export class GeboAIHumanInTheLoopMonitoringPanelComponent implements OnInit, Aft
                     answering.requestId = uuidv4();
                 } else {
                     this.answering = undefined;
-                    this.decisions++;
                 }
                 this.reload();
             },

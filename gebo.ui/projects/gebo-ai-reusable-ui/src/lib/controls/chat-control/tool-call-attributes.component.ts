@@ -28,7 +28,7 @@ import { GeboAISuspensionTextsService, toolCallAttributeLabel, ToolCallAttribute
           @for (row of rows; track $index) {
             <tr [class.gebo-ai-tool-call-attributes__parameter]="row.kind === 'PARAMETER'">
               <th scope="row">
-                {{labelOf(row)}}
+                <span class="gebo-ai-tool-call-attributes__name">{{labelOf(row)}}</span>&ngsp;
                 @if (row.description) {
                   <span class="gebo-ai-tool-call-attributes__description">{{row.description}}</span>
                 }

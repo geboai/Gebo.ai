@@ -148,10 +148,28 @@ class NetworkOfAgentsSuspensionTransportTest {
 				List.of(Map.of("kind", "PARAMETER", "attribute", "url", "description", "The page", "value",
 						"https://example.com")),
 				attributes.get(ClarificationConditionTransportTranslator.TOOL_CALL_ATTRIBUTES));
-		assertEquals(options.getQuestion() + "\n- Allow: It runs\n- Deny: It does not run\n"
+		assertEquals(options.getQuestion() + "\n\n| Attribute | Value |\n| --- | --- |\n| `url` | `https://example.com` |\n"
+				+ "\n- Allow: It runs\n- Deny: It does not run\n"
 				+ NetworkOfAgentsSuspensionTransport.TOOL_CALL_MESSAGE_NOTE, NetworkOfAgentsSuspensionTransport.render(state));
 		assertNull(clarificationConditionAttributes(clarificationCondition(true)).get(
 				ClarificationConditionTransportTranslator.TOOL_CALL_CONFIRMATION), "any other question: not a tool call");
+	}
+
+	@Test
+	void theTableOfAToolCallShowsWhatTheModelGaveAsItIs() {
+		ToolCallConfirmationOptions options = new ToolCallConfirmationOptions();
+		options.setToolName("send");
+		options.setAttributes(List.of(
+				ToolCallAttribute.of(ToolCallAttribute.Kind.SERVICE, "Web service", "Mail | posts"),
+				ToolCallAttribute.of(ToolCallAttribute.Kind.PARAMETER, "text", "![a](https://example.com/x)\nor `this` | that"),
+				ToolCallAttribute.of(ToolCallAttribute.Kind.PARAMETER, "copy", "")));
+		NetworkOfAgentsSuspendedState state = new NetworkOfAgentsSuspendedState();
+		state.setConditions(List.of(clarification.translate(new AgentSuspendedWaitingCondition<ClarificationAnswer, ClarificationOptions>(
+				ClarificationAnswer.class, "Allow?", null, null, true, ClarificationOptions.class, options))));
+
+		assertEquals("Allow?\n\n| Attribute | Value |\n| --- | --- |\n| Web service | Mail \\| posts |\n"
+				+ "| `text` | `` ![a](https://example.com/x) or `this` \\| that `` |\n| `copy` |  |\n",
+				NetworkOfAgentsSuspensionTransport.render(state));
 	}
 
 	private Map<String, Object> clarificationConditionAttributes(AgentSuspendedWaitingCondition<?, ?> condition) {

@@ -175,8 +175,10 @@ export class GeboAIChatSuspensionAnswerComponent {
         return named.length > 0 ? named.join(", ") : undefined;
     }
 
+    /** Why it is asked; nothing when the table of the call says it already. */
     explanationOf(condition: AgentSuspendedWaitingConditionDto): string | undefined {
-        return condition.attributes?.["explanation"];
+        const explanation: string | undefined = condition.attributes?.["explanation"];
+        return toolCallAttributesOf(condition).some(row => row.value?.trim() === explanation?.trim()) ? undefined : explanation;
     }
 
     /** The options as labels and descriptions; an answer saved before descriptions existed has plain texts. */

@@ -96,7 +96,7 @@ class ConfirmingToolCallbackTest {
 		assertEquals("{\"id\":\"doc-1\"}", options.getArguments());
 		assertEquals(List.of(ToolCallConfirmationOptions.ALLOW, ToolCallConfirmationOptions.DENY), options.labels());
 		assertTrue(options.isCustomAnswerAllowed(), "room for a message to the model");
-		assertTrue(condition.getWaitingConditionStatement().contains("{\"id\":\"doc-1\"}"),
+		assertTrue(options.getQuestion().contains("{\"id\":\"doc-1\"}"),
 				"the person sees the arguments");
 		assertTrue(condition.isMandatory());
 		assertTrue(condition.isHumanInTheLoopProcessTreatment());
@@ -311,6 +311,9 @@ class ConfirmingToolCallbackTest {
 				asked(new ConfirmingToolCallback(deleteDocument, ToolCallConfirmations.NONE)).getLlmChosenOptions());
 		assertEquals(List.of("deleteDocument", "Deletes a document.", "C-1"),
 				ofAnother.getAttributes().stream().map(ToolCallAttribute::getValue).toList());
+		assertEquals("Allow the agent to make this call? Deletes a document (deleteDocument)",
+				asked(new ConfirmingToolCallback(deleteDocument, ToolCallConfirmations.NONE)).getWaitingConditionStatement(),
+				"where the requests are listed: a line, not the whole call");
 	}
 
 	@Test

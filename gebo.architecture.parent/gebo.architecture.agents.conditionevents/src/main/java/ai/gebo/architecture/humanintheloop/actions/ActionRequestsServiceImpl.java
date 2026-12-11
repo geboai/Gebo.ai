@@ -39,6 +39,7 @@ import ai.gebo.architecture.agents.model.ConditionTarget;
 import ai.gebo.architecture.agents.services.IWaitingConditionTargetPolicy;
 import ai.gebo.architecture.ai.files.GConversationFile;
 import ai.gebo.architecture.ai.model.ToolCallAttribute;
+import ai.gebo.architecture.ai.service.ToolCallAttributes;
 import ai.gebo.architecture.multithreading.IGeboThreadManager;
 import ai.gebo.llms.chat.abstraction.layer.repository.GUserChatSessionRepository;
 import ai.gebo.llms.chat.abstraction.layer.session.model.GUserChatSession;
@@ -224,18 +225,9 @@ public class ActionRequestsServiceImpl implements IActionRequestsRegistry, IActi
 				request.getResult(), request.getFiles() != null ? List.copyOf(request.getFiles()) : List.of());
 	}
 
-	/** What it does, in a line: the operation and the service, else the tool. */
+	/** What it does, in a line. */
 	static String actionOf(GActionRequest request) {
-		String operation = null;
-		String service = null;
-		for (ToolCallAttribute attribute : request.getAttributes()) {
-			if (attribute.getKind() == ToolCallAttribute.Kind.OPERATION) {
-				operation = attribute.getValue();
-			} else if (attribute.getKind() == ToolCallAttribute.Kind.SERVICE) {
-				service = attribute.getValue();
-			}
-		}
-		return operation == null ? request.getToolName() : service == null ? operation : operation + " of " + service;
+		return ToolCallAttributes.lineOf(request.getToolName(), request.getAttributes());
 	}
 
 	// ---- for the people ---------------------------------------------------------

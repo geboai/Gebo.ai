@@ -29,9 +29,43 @@ public final class ToolCallAttributes {
 	/** Beyond these, the values of one argument are shown together as JSON. */
 	static final int MAX_VALUES_OF_AN_ARGUMENT = 60;
 	private static final int MAX_DEPTH = 6;
+	/** How long what a call does is, in its line. */
+	static final int MAX_LINE = 140;
 	private static final JsonMapper JSON = JsonMapper.builder().build();
 
 	private ToolCallAttributes() {
+	}
+
+	/**
+	 * A call in a line, for who chooses which one to read: what it does, in the first
+	 * words of its description, and the service or the tool that does it. One that says
+	 * nothing of itself is its operation and service, else its tool.
+	 */
+	public static String lineOf(String toolName, List<ToolCallAttribute> attributes) {
+		final String service = valueOf(attributes, Kind.SERVICE);
+		final String operation = valueOf(attributes, Kind.OPERATION);
+		final String description = valueOf(attributes, Kind.DESCRIPTION);
+		if (description != null) {
+			return firstWordsOf(description) + " (" + (service != null ? service : toolName) + ")";
+		}
+		return operation == null ? toolName : service == null ? operation : operation + " of " + service;
+	}
+
+	private static String valueOf(List<ToolCallAttribute> attributes, Kind kind) {
+		return attributes == null ? null
+				: attributes.stream().filter(x -> x.getKind() == kind).map(ToolCallAttribute::getValue)
+						.filter(x -> x != null && !x.isBlank()).findFirst().orElse(null);
+	}
+
+	private static String firstWordsOf(String description) {
+		final String line = description.strip().lines().findFirst().orElse("").strip().replaceAll("\\s+", " ");
+		// a point before a capital letter ends a sentence, the ones of "e.g. an order" do not
+		final String words = line.split("\\.\\s+(?=\\p{Lu})", 2)[0];
+		if (words.length() <= MAX_LINE) {
+			return words.endsWith(".") ? words.substring(0, words.length() - 1) : words;
+		}
+		final int space = words.lastIndexOf(' ', MAX_LINE - 1);
+		return words.substring(0, space > 0 ? space : MAX_LINE - 1) + "…";
 	}
 
 	/** What is read of a call to a tool that says nothing more of it than its definition. */

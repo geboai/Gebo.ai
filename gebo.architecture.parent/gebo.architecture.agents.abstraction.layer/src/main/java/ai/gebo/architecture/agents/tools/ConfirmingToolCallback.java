@@ -77,6 +77,8 @@ import ai.gebo.llms.abstraction.layer.services.toolcalling.IToolCallbacksDecorat
  */
 public class ConfirmingToolCallback implements ToolCallback {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ConfirmingToolCallback.class);
+	/** What the person reads where the requests are listed; the table of the call goes with it. */
+	static final String CONFIRM = "Allow the agent to make this call? ";
 	/** What the model reads of the tool on top of its own description. */
 	static final String NEEDS_CONFIRMATION = " Each call of this tool is put to a person, who allows or refuses it"
 			+ " before it runs: the work stops until they answer.";
@@ -255,7 +257,8 @@ public class ConfirmingToolCallback implements ToolCallback {
 		options.setMultipleChoice(false);
 		options.setCustomAnswerAllowed(true);
 		final AgentSuspendedWaitingCondition<ClarificationAnswer, ClarificationOptions> condition = new AgentSuspendedWaitingCondition<ClarificationAnswer, ClarificationOptions>(
-				ClarificationAnswer.class, options.getQuestion(), delegate.getToolDefinition().description(), null, true,
+				ClarificationAnswer.class, CONFIRM + ToolCallAttributes.lineOf(name, options.getAttributes()),
+				delegate.getToolDefinition().description(), null, true,
 				ClarificationOptions.class, options);
 		condition.setHumanInTheLoopProcessTreatment(
 				listedByTheAgent || asking.context() == RequestContextType.NON_INTERACTIVE_SERVICE);

@@ -13,6 +13,7 @@ import { GeboAITranslationService } from "../field-translation-container/gebo-tr
 import { textOf, untranslated } from "../human-in-the-loop/human-in-the-loop-testing";
 import { GeboAIChatSuspensionAnswerComponent, SuspensionAnswer } from "./chat-suspension-answer.component";
 import { GeboAIChatSuspensionAnswerModule } from "./chat-suspension-answer.module";
+import { DEFAULT_SUSPENSION_TEXTS, localizedSuspendedAnswer, renderSuspendedState } from "./chat-suspension-texts";
 
 describe("the answer to a call of the agents put to a person", () => {
     const call = (attributes: { [name: string]: unknown } = {}): AgentSuspendedWaitingConditionDto => ({
@@ -49,6 +50,29 @@ describe("the answer to a call of the agents put to a person", () => {
         const form = ask(call({ toolCallAttributes: undefined }));
         expect(form.querySelector("tbody")).toBeNull();
         expect(textOf(form.querySelector("pre"))).toBe('{ "customer": "C-1" }');
+    });
+
+    it("does not say twice what the operation does", () => {
+        const rows = [{ kind: "DESCRIPTION", attribute: "What it does", value: "Creates an order" }];
+        expect(textOf(ask(call({ toolCallAttributes: rows, explanation: "Creates an order" }))).match(/Creates an order/g)!.length).toBe(1);
+        expect(textOf(ask(call({ toolCallAttributes: rows, explanation: "The stock is low" })))).toContain("The stock is low");
+    });
+
+    it("is a table in the conversation, written as the backend writes it, and in the user's language", () => {
+        // the text of NetworkOfAgentsSuspensionTransportTest.theTableOfAToolCallShowsWhatTheModelGaveAsItIs
+        const state = { networkOfAgentsBlockId: "block-1",
+            conditions: [call({
+                statement: "Allow?", toolCallAttributes: [{ kind: "SERVICE", attribute: "Web service", value: "Mail | posts" },
+                    { kind: "PARAMETER", attribute: "text", value: "![a](https://example.com/x)\nor `this` | that" },
+                    { kind: "PARAMETER", attribute: "copy", value: "" }]
+            })]
+        };
+        const english = "Allow?\n\n| Attribute | Value |\n| --- | --- |\n| Web service | Mail \\| posts |\n"
+            + "| `text` | `` ![a](https://example.com/x) or `this` \\| that `` |\n| `copy` |  |\n";
+        expect(renderSuspendedState(state)).toBe(english);
+        const texts = { ...DEFAULT_SUSPENSION_TEXTS, ToolConfirmCallQuestion: "Consentire?", ToolCallAttributeColumn: "Attributo", ToolCallKindService: "Servizio web" };
+        const italian = localizedSuspendedAnswer("I looked. " + english, state, texts)!;
+        expect(italian.startsWith("I looked. Consentire?\n\n| Attributo | Value |\n| --- | --- |\n| Servizio web | Mail")).toBeTrue();
     });
 
     it("says that nobody waits for an action request", () => {

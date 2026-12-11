@@ -19,6 +19,8 @@ type ActionRequestStatus = NonNullable<ActionRequestView["status"]>;
 
 /** How long after a reading the requests are read again, while one of them can still change. */
 const FOLLOW_PERIOD_MS = 20 * 1000;
+/** The same for one being performed, most often done in a moment: longer at each reading, up to the period above. */
+const PERFORMING_PERIOD_MS = 1000;
 
 /**
  * The action requests of the agents: the calls that were not made when an agent made
@@ -54,8 +56,10 @@ export class GeboAIActionRequestsComponent implements OnChanges, OnDestroy {
     public opened?: string;
     private reading?: Subscription;
     private following?: ReturnType<typeof setTimeout>;
+    private performingPeriod: number = PERFORMING_PERIOD_MS;
 
     ngOnChanges(): void {
+        this.performingPeriod = PERFORMING_PERIOD_MS;
         this.read();
     }
 
@@ -79,7 +83,11 @@ export class GeboAIActionRequestsComponent implements OnChanges, OnDestroy {
             next: requests => {
                 this.requests = requests ?? [];
                 // one that waits for a decision, or is being performed, is followed to its end
-                if (this.requests.some(x => x.status === "WAITING" || x.status === "PERFORMING")) {
+                if (this.requests.some(x => x.status === "PERFORMING")) {
+                    this.following = setTimeout(() => this.read(), this.performingPeriod);
+                    this.performingPeriod = Math.min(this.performingPeriod * 2, FOLLOW_PERIOD_MS);
+                } else if (this.requests.some(x => x.status === "WAITING")) {
+                    this.performingPeriod = PERFORMING_PERIOD_MS;
                     this.following = setTimeout(() => this.read(), FOLLOW_PERIOD_MS);
                 }
             },

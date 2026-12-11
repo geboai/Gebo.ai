@@ -46,7 +46,7 @@ public class ActionRequestsNotifier {
 				: List.of();
 		final List<String> people = named.isEmpty() ? List.of(request.getOwner()) : named;
 		publish(REQUESTED + request.getCode(), MsgServerity.info, "A requested action waits for your decision",
-				(request.getAskedBy() != null ? capitalized(request.getAskedBy()) : "The agents") + " asked for: " + action + ". It is performed only if you allow it, in the human in the loop"
+				(request.getAskedBy() != null ? capitalized(request.getAskedBy()) : "The agents") + " asked for an action: " + action + ". It is performed only if you allow it, in the human in the loop"
 						+ " requests. Operation " + request.getCode() + ".",
 				people);
 	}

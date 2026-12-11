@@ -88,6 +88,23 @@ describe("the action requests of the agents", () => {
         expect(textOf(element())).toBe("");
     });
 
+    it("are read again at once while one is being performed, then at a longer pace", fakeAsync(() => {
+        users.conversationActionRequests.and.returnValue(of([{ ...performed, status: "PERFORMING" }]) as any);
+        show({ conversationCode: "conversation-1" });
+        tick(1000);
+        expect(users.conversationActionRequests).toHaveBeenCalledTimes(2);
+        tick(1000);
+        expect(users.conversationActionRequests).withContext("two seconds the second time").toHaveBeenCalledTimes(2);
+        users.conversationActionRequests.and.returnValue(of([performed]) as any);
+        tick(1000);
+        expect(users.conversationActionRequests).toHaveBeenCalledTimes(3);
+        fixture.detectChanges();
+        expect(textOf(element())).toContain("performed");
+        tick(60000);
+        expect(users.conversationActionRequests).toHaveBeenCalledTimes(3);
+        fixture.destroy();
+    }));
+
     it("are read again while one can still change, and not when all ended", fakeAsync(() => {
         show({ conversationCode: "conversation-1" });
         expect(users.conversationActionRequests).toHaveBeenCalledTimes(1);

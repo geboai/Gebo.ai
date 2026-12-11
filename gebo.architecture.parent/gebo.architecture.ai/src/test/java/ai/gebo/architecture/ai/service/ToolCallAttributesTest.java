@@ -11,6 +11,7 @@ package ai.gebo.architecture.ai.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,27 @@ class ToolCallAttributesTest {
 						{"customer":{"name":"Bianchi","address":{"city":"Pavia"}},
 						 "lines":[{"product":"P-1","quantity":3},{"product":"P-2","quantity":1}],
 						 "urgent":true,"labels":["new","web"],"note":null}""")));
+	}
+
+	private static String line(String description, ToolCallAttribute... others) {
+		final List<ToolCallAttribute> attributes = new ArrayList<>(List.of(others));
+		if (description != null) {
+			attributes.add(ToolCallAttribute.of(ToolCallAttribute.Kind.DESCRIPTION, "What it does", description));
+		}
+		return ToolCallAttributes.lineOf("erp_createOrder", attributes);
+	}
+
+	@Test
+	void aLineSaysWhatTheCallDoesAndWhoDoesIt() {
+		final ToolCallAttribute erp = ToolCallAttribute.of(ToolCallAttribute.Kind.SERVICE, "Web service", "ERP");
+		final ToolCallAttribute operation = ToolCallAttribute.of(ToolCallAttribute.Kind.OPERATION, "Operation", "POST /orders");
+		assertEquals("Creates an order (ERP)", line("Creates an order.", erp, operation));
+		assertEquals("Creates e.g. an order (erp_createOrder)", line("Creates e.g. an order. It needs a customer.\nAnd more"));
+		assertEquals("POST /orders of ERP", line(null, erp, operation));
+		assertEquals("POST /orders", line(" ", operation));
+		assertEquals("erp_createOrder", line(null));
+		final String cut = line("word ".repeat(60), erp);
+		assertTrue(cut.endsWith("word… (ERP)") && cut.length() < 160, cut);
 	}
 
 	@Test

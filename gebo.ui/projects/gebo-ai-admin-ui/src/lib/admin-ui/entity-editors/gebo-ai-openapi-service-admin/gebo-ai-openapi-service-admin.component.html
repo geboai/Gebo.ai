@@ -202,7 +202,7 @@
                         <p-button id="LeaveAllBtn" gebo-ai-label label="Deselect all" title="Deselect all the operations shown"
                             icon="pi pi-stop" [outlined]="true" [disabled]="!shownOperations.length" (onClick)="chooseShown(false)"></p-button>
                     </div>
-                    <p class="mt-0"><b id="chosenCount">{{ chosenCount }} / {{ operations.length }}</b> <span id="ChosenText" gebo-ai-text>operations selected: each is a tool, offered where the tools of an agent are chosen.</span></p>
+                    <p class="mt-0"><b id="chosenCount">{{ chosenCount }} / {{ operations.length }}</b>&ngsp;<span id="ChosenText" gebo-ai-text>operations selected: each is a tool, offered where the tools of an agent are chosen.</span></p>
                     <div class="flex flex-wrap align-items-center gap-2 mb-2">
                         <p-select id="confirmationOfShown" gebo-ai-label placeholder="Before each call, for all the selected ones shown" [options]="confirmations"
                             optionLabel="label" optionValue="value" [ngModelOptions]="{standalone: true}" [(ngModel)]="confirmationOfShown"
@@ -240,7 +240,9 @@
                                 <td>
                                     <p-select [options]="confirmations" optionLabel="label" optionValue="value" [ngModelOptions]="{standalone: true}"
                                         [ngModel]="item.confirmation" (ngModelChange)="confirm(item, $event)" [disabled]="item.exported !== true"
-                                        [ariaLabel]="toolName(item)" appendTo="body" [style]="{ width: '17rem' }"></p-select>
+                                        [ariaLabel]="toolName(item)" appendTo="body" [style]="{ width: '13rem' }">
+                                        <ng-template #selectedItem let-chosen>{{ shortOf(chosen) }}</ng-template>
+                                    </p-select>
                                 </td>
                                 <td>
                                     @if (item.aclInherited === false) {

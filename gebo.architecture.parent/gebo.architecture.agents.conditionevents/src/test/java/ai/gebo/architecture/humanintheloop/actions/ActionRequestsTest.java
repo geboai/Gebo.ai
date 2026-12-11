@@ -545,7 +545,7 @@ class ActionRequestsTest {
 		final String id = filedByAJob(false);
 
 		assertEquals(List.of(MANAGER), told.get(0).recipients(), "who the filing names, before who the conversation does");
-		assertTrue(told.get(0).detail().startsWith("The job \"Nightly orders\" asked for: POST /orders of ERP"),
+		assertTrue(told.get(0).detail().startsWith("The job \"Nightly orders\" asked for an action: POST /orders of ERP"),
 				told.get(0).detail());
 		assertTrue(source.waitingFor(COLLEAGUE).isEmpty());
 		final WaitingBlockView block = source.waitingFor(MANAGER).get(0);

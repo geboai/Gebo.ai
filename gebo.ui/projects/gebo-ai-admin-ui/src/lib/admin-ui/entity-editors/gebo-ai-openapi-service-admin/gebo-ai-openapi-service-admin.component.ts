@@ -399,6 +399,11 @@ export class GeboAIOpenApiServiceAdminComponent extends BaseEntityEditingCompone
         this.formGroup.markAsDirty();
     }
 
+    /** A kind of confirmation in the closed list of a row: its name, without what follows of it. */
+    public shortOf(confirmation: Choice<OpenApiOperation.ConfirmationEnum> | undefined): string {
+        return (confirmation?.label ?? "").split(":")[0];
+    }
+
     /** The name the tool has for the agents. */
     public toolName(operation: OpenApiOperation): string {
         return (this.formGroup.controls["exportingPrefix"].value || "") + (operation.name || "");

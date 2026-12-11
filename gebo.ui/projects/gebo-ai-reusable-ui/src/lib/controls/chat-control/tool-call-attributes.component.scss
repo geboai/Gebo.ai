@@ -1,6 +1,6 @@
 .gebo-ai-tool-call-attributes {
   display: block;
-  max-height: 24rem;
+  max-height: max(24rem, 70vh);
   margin: 0.5rem 0 0;
   overflow: auto;
   border-collapse: collapse;
@@ -36,12 +36,8 @@
   }
 }
 
-.gebo-ai-tool-call-attributes__parameter th {
+.gebo-ai-tool-call-attributes__parameter .gebo-ai-tool-call-attributes__name {
   font-family: var(--p-font-family-monospace, monospace);
-
-  .gebo-ai-tool-call-attributes__description {
-    font-family: var(--p-font-family, inherit);
-  }
 }
 
 .gebo-ai-tool-call-attributes__description {
