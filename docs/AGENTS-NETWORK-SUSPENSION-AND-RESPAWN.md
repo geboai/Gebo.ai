@@ -216,9 +216,9 @@ every condition, `otherConditionsWaiting` being zero there. The two actions:
 - **abandon**: the block is dropped where it stands (`ABANDONED`, `droppedBy`), the
   conversation is free; refused while a respawn of the block is running.
 
-In the UI: the community edition has no panel, the conversation alone answers its
-clarifications; the panel is Pro's `GeboAIHumanInTheLoopMonitoringPanelModule`, with the
-administrators' and the personal pages of the "AI agents processes" section. The chat's suspension
+In the UI, the panel is `GeboAIHumanInTheLoopMonitoringPanelModule`, with a page for every
+user and one for the administrators: see [HUMAN-IN-THE-LOOP.md](HUMAN-IN-THE-LOOP.md), which
+also says how its requests and its looks are extended. The chat's suspension
 form (`gebo.ui`, reusable-ui) answers any condition carrying clarification attributes, a human in
 the loop request included, and offers, per condition, "No answer: let the agents go on without it",
 and for the block "Go on without the missing answers" and "Abandon the run". It says whom a
@@ -447,6 +447,14 @@ way, default `true`), `pendingTimeToLiveMillis` (24 h), `retryBackoffMillis` (30
 and `gebo.architecture.agents.conditionevents.controllers` are in the monolithic starter and
 in the brain. The expiry of the conditions: `ai.gebo.agents.conditions.defaultExpiryMinutes`
 (`0`, off) and `defaultExpiryUnblocks` (`false`).
+
+## Actions the agents do not wait for
+
+Not every call a person has to allow suspends the run: an **action request** is filed, the
+agent gets its operation identifier and goes on, and the platform performs it once somebody
+allows it. A run that is suspended for something else keeps its identity through its
+respawns (`GNetworkOfAgentsSuspension.startedByRequestId`), so that an agent executed again
+does not request the same action twice. See [HUMAN-IN-THE-LOOP.md](HUMAN-IN-THE-LOOP.md).
 
 ## Tests
 
