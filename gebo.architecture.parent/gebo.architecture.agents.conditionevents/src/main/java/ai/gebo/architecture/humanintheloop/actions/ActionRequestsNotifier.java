@@ -46,7 +46,7 @@ public class ActionRequestsNotifier {
 				: List.of();
 		final List<String> people = named.isEmpty() ? List.of(request.getOwner()) : named;
 		publish(REQUESTED + request.getCode(), MsgServerity.info, "A requested action waits for your decision",
-				(request.getAskedBy() != null ? request.getAskedBy() : "The agents") + " asked for: " + action + ". It is performed only if you allow it, in the human in the loop"
+				(request.getAskedBy() != null ? capitalized(request.getAskedBy()) : "The agents") + " asked for: " + action + ". It is performed only if you allow it, in the human in the loop"
 						+ " requests. Operation " + request.getCode() + ".",
 				people);
 	}
@@ -77,6 +77,10 @@ public class ActionRequestsNotifier {
 						+ (request.getMessage() != null ? ", who wrote: " + request.getMessage() : "") + "."
 						+ (result != null ? " Result: " + result : "") + " Operation " + request.getCode() + ".",
 				List.of(request.getOwner()));
+	}
+
+	private static String capitalized(String words) {
+		return words.isEmpty() ? words : Character.toUpperCase(words.charAt(0)) + words.substring(1);
 	}
 
 	private void retract(String key) {

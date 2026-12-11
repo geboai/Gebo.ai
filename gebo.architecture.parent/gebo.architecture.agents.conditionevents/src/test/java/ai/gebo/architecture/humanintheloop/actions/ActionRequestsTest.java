@@ -534,7 +534,7 @@ class ActionRequestsTest {
 	}
 
 	private String filedByAJob(boolean awaited) {
-		return service.file(ActionRequestFiling.askedBy("The job \"Nightly orders\"", awaited,
+		return service.file(ActionRequestFiling.askedBy("the job \"Nightly orders\"", awaited,
 				ConditionTarget.of(List.of(MANAGER), List.of(), List.of()), CONVERSATION, "job-1", "createOrder", INPUT,
 				operation.attributesOf(INPUT))).request().operationId();
 	}
@@ -550,13 +550,13 @@ class ActionRequestsTest {
 		assertTrue(source.waitingFor(COLLEAGUE).isEmpty());
 		final WaitingBlockView block = source.waitingFor(MANAGER).get(0);
 		assertFalse(block.isMandatory());
-		assertTrue(block.getConditions().get(0).getStatement().startsWith("Action requested by The job"),
+		assertTrue(block.getConditions().get(0).getStatement().startsWith("Action requested by the job"),
 				block.getConditions().get(0).getStatement());
 		answered(id, ToolCallConfirmationOptions.ALLOW, MANAGER);
 		thePlatformPerforms();
 		assertEquals(OWNER, operation.calledAs, "as the owner of the conversation, whoever asks");
 		assertEquals(List.of(OWNER), told.get(1).recipients());
-		assertEquals("The job \"Nightly orders\"", service.allDecided().get(0).getAskedBy());
+		assertEquals("the job \"Nightly orders\"", service.allDecided().get(0).getAskedBy());
 	}
 
 	@Test
