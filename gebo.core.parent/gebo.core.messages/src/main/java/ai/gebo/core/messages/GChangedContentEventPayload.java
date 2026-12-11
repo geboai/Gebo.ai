@@ -27,6 +27,11 @@ public class GChangedContentEventPayload extends GBaseMessagePayload {
 	}
 	private GObjectRef<GProjectEndpoint> dataSource;
 	private String correlationId;
+	/**
+	 * The check job that found the change: the changes of a poll all carry the same one,
+	 * and a {@link GChangesCheckEndedPayload} with it follows the last of them.
+	 */
+	private String jobId;
 	private GChangedContentElement eventData;	
 
 	@Data

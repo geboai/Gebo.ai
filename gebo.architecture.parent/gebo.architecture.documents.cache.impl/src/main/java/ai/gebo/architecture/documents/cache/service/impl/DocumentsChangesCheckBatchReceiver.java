@@ -260,6 +260,7 @@ public class DocumentsChangesCheckBatchReceiver implements IGBatchMessagesReceiv
 		event.setDataSource(
 				payload.getEndPoint() != null ? payload.getEndPoint().getRemoteProjectReference() : null);
 		event.setCorrelationId(payload.getCorrelationId());
+		event.setJobId(payload.getJobId());
 		event.setEventData(GChangedContentElement.of(document, type, document.getModificationDate()));
 		send(event, GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_MODULE,
 				GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_COMPONENT);

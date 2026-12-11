@@ -25,6 +25,7 @@ import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.projects.GVirtualFilesystemProjectEndpoint;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.virtualfs.VFilesystemReference;
 
 /**
  * An interface to consume resources from a remote virtual filesystem in a
@@ -72,6 +73,31 @@ public interface IGRemoteVirtualFilesystemConsumingService<SystemType extends GC
 	 */
 	public void consumeAll(SystemType system, EndpointType endpoint, RemoteVirtualFileSystemContentConsumingSessionParam sessionParam, GVirtualFolder root,
 			IGContentConsumer consumer, IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer, String messageModuleId, String messageSystemId) throws GeboContentHandlerSystemException;
+
+	/**
+	 * Consumes one document with its childs, read again from the source: the root of
+	 * a tree first, then each of its childs, with the codes a reading of the whole
+	 * data source gives them. A child that is the root of a tree of its own (a
+	 * ticket under this ticket, a page under this page) is not consumed. Nothing is
+	 * when the root is no more in the source.
+	 *
+	 * @param system           The content management system instance.
+	 * @param endpoint         The data source the tree is in.
+	 * @param position         Where the root is in the source.
+	 * @param root             The root folder of the data source.
+	 * @param consumer         The consumer of the folders above the root and of the
+	 *                         documents.
+	 * @param messagesConsumer The consumer of user-facing messages.
+	 * @param errorConsumer    The consumer of the access errors: with one, the tree
+	 *                         consumed is not complete.
+	 * @param messageModuleId  The messaging module of the handler.
+	 * @param messageSystemId  The messaging component of the handler.
+	 * @throws GeboContentHandlerSystemException if the root cannot be read.
+	 */
+	public void consumeDocumentTree(SystemType system, EndpointType endpoint, VFilesystemReference position,
+			GVirtualFolder root, IGContentConsumer consumer, IGUserMessagesConsumer messagesConsumer,
+			IGContentsAccessErrorConsumer errorConsumer, String messageModuleId, String messageSystemId)
+			throws GeboContentHandlerSystemException;
 
 	/**
 	 * Retrieves a reference (handle) to a particular resource in the remote virtual

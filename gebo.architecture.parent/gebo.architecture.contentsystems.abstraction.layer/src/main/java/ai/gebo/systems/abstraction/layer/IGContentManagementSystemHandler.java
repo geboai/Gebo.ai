@@ -177,6 +177,30 @@ public interface IGContentManagementSystemHandler<SystemIntegrationType extends 
 	public GeboDocument readDocument(GDocumentReference reference, Map<String, Object> cache)
 			throws GeboContentHandlerSystemException, IOException, GeboIngestionException;
 
+	/**
+	 * Reads again, from the source, the whole tree of documents one of them is part
+	 * of: a ticket with its notes and its attachments, a page with its attachments,
+	 * an e-mail with its attachments and what its archives hold. Any document of the
+	 * tree can be given; the tree is always read from its root
+	 * ({@link GDocumentReference#getTreeRoot()}). Nothing is registered nor ingested,
+	 * and the documents have the codes a reading of the data source gives them.
+	 * <p>
+	 * A ticket under another ticket, or a page under another page, is the root of its
+	 * own tree: it is not in the tree of its parent.
+	 *
+	 * @param endpoint The data source the document is in.
+	 * @param document A document of the tree.
+	 * @return The documents of the tree, the root first and every document before its
+	 *         childs; the given document alone when it is part of no tree; empty when
+	 *         the root is no more in the source.
+	 * @throws GeboContentHandlerSystemException If the tree cannot be read whole: a
+	 *                                           part of it is never returned.
+	 */
+	public default List<GDocumentReference> readDocumentTree(ProjectEndpointType endpoint, GDocumentReference document)
+			throws GeboContentHandlerSystemException {
+		return List.of(document);
+	}
+
 	public default boolean isIngestedAsGeboDocument() {
 		return false;
 	}

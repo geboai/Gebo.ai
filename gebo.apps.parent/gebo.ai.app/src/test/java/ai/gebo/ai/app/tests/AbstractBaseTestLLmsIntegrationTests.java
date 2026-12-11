@@ -17,8 +17,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
@@ -61,6 +63,8 @@ import ai.gebo.llms.abstraction.layer.vectorstores.GAccountingExtendedVectorStor
 import ai.gebo.model.DocumentMetaInfos;
 import ai.gebo.model.base.GObjectRef;
 import ai.gebo.ragsystem.vectorstores.test.services.TestVectorStore;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandlerRepositoryPattern;
 import ai.gebo.systems.abstraction.layer.IGLocalPersistentFolderDiscoveryService;
 import ai.gebo.workflows.compute.model.JobSummary;
 
@@ -252,5 +256,65 @@ public abstract class AbstractBaseTestLLmsIntegrationTests extends AbstractBaseI
 			}
 		}
 		return null;
+	}
+
+	@Autowired
+	IGContentManagementSystemHandlerRepositoryPattern contentHandlers;
+
+	/**
+	 * Checks, on every document an ingestion registered for a data source, that its
+	 * handler reads its tree again from the source as the whole reading gave it: the
+	 * root first, with the same codes, names, dates, parents, ACL and knowledge base,
+	 * and without the tickets or pages under it, which are trees of their own.
+	 *
+	 * @param endpoint      The data source ingested.
+	 * @param expectedSizes How many documents each tree of more than one document has,
+	 *                      in ascending order.
+	 */
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	protected void assertEveryTreeIsReadAgain(GProjectEndpoint endpoint, List<Integer> expectedSizes)
+			throws Exception {
+		final IGContentManagementSystemHandler handler = contentHandlers.findByHandledEndpoint(endpoint);
+		final List<GDocumentReference> registered;
+		try (Stream<GDocumentReference> all = documentReferenceRepository
+				.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCode(endpoint.getClass().getName(),
+						endpoint.getCode())) {
+			registered = all.toList();
+		}
+		final Map<String, Integer> found = new java.util.TreeMap<String, Integer>();
+		for (GDocumentReference document : registered) {
+			final String root = document.getTreeRoot() != null ? document.getTreeRoot().getDocumentCode()
+					: document.getCode();
+			final List<GDocumentReference> whole = registered.stream()
+					.filter(d -> root.equals(d.getTreeRoot() != null ? d.getTreeRoot().getDocumentCode() : d.getCode()))
+					.toList();
+			final List<GDocumentReference> read = handler.readDocumentTree(endpoint, document);
+			assertEquals(root, read.get(0).getCode(), "the root comes first in the tree of " + document.getCode());
+			assertEquals(describedByCode(whole), describedByCode(read), "the tree of " + document.getCode());
+			final List<String> before = new ArrayList<String>();
+			for (GDocumentReference part : read) {
+				assertTrue(part == read.get(0) || before.contains(part.getParentDocumentCode()),
+						part.getCode() + " comes after its parent " + part.getParentDocumentCode());
+				before.add(part.getCode());
+			}
+			if (read.size() > 1) {
+				found.put(root, read.size());
+			}
+		}
+		assertEquals(expectedSizes, found.values().stream().sorted().toList(),
+				"the trees of more than one document: " + found);
+	}
+
+	private static List<String> describedByCode(List<GDocumentReference> documents) {
+		return documents.stream()
+				.map(d -> d.getCode() + " | " + d.getName() + " | in " + d.getParentVirtualFolderCode() + " | under "
+						+ d.getParentDocumentCode() + " | " + d.getHasChilds() + " | "
+						+ (d.getModificationDate() != null ? d.getModificationDate().getTime() : null) + " | "
+						+ d.getFileSize() + " | " + d.getAclAliases() + " | " + d.getRootKnowledgebaseCode() + " | "
+						+ d.getParentProjectCode() + " | "
+						+ d.getProjectEndpointReference().getCode() + " | "
+						+ (d.getTreeRoot() != null ? d.getTreeRoot().getDocumentCode() + " at "
+								+ d.getTreeRoot().getPosition() : "alone"))
+				.sorted().toList();
 	}
 }

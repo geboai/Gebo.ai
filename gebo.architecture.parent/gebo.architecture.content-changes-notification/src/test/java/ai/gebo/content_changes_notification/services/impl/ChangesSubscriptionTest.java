@@ -40,6 +40,7 @@ import ai.gebo.content_changes_notification.model.GDocumentsChangesSubscription;
 import ai.gebo.core.messages.GChangedContentEventPayload;
 import ai.gebo.core.messages.GChangedContentEventPayload.ChangedEventType;
 import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
+import ai.gebo.core.messages.GChangesCheckEndedPayload;
 import ai.gebo.core.messages.GChangesSubscriptionRemovedPayload;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload.TriggeredEvent;
@@ -82,6 +83,19 @@ class ChangesSubscriptionTest {
 		void polled(String correlationId, String jobId, Date next) {
 			stored.get(correlationId).setLastJobId(jobId);
 			stored.get(correlationId).setNextPollAt(next);
+		}
+
+		@Override
+		boolean changePeriod(String correlationId, long period, Date latestNext) {
+			final GDocumentsChangesSubscription subscription = stored.get(correlationId);
+			if (subscription == null) {
+				return false;
+			}
+			subscription.setPollingPeriod(period);
+			if (subscription.getNextPollAt().after(latestNext)) {
+				subscription.setNextPollAt(latestNext);
+			}
+			return true;
 		}
 
 		@Override
@@ -156,7 +170,7 @@ class ChangesSubscriptionTest {
 	}
 
 	private void change(String subscription, ChangedEventType type) {
-		tell(new GChangedContentEventPayload(dataSource, subscription,
+		tell(new GChangedContentEventPayload(dataSource, subscription, "job-1",
 				GChangedContentElement.of(new GDocumentReference(), type, new Date())));
 	}
 
@@ -263,6 +277,33 @@ class ChangesSubscriptionTest {
 	}
 
 	@Test
+	void thePeriodOfASubscriptionChangesWithoutSubscribingAgain() throws Exception {
+		assertThat(service.changePollingPeriod("sub", 20l)).as("no subscription yet").isFalse();
+		assertThat(store.stored).isEmpty();
+		subscribe(null, 60l);
+		jobStarted("job-1");
+		assertNextPollInMinutes(60);
+		sent();
+
+		assertThat(service.changePollingPeriod("sub", 20l)).isTrue();
+
+		assertThat(sent()).as("nothing it met is forgotten, and it is not polled now").isEmpty();
+		assertNextPollInMinutes(20);
+		assertThat(store.stored.get("sub").getLastJobId()).isEqualTo("job-1");
+		jobStarted("job-2");
+		assertNextPollInMinutes(20);
+
+		// longer: the poll already set stays, the next ones follow the new period
+		assertThat(service.changePollingPeriod("sub", 120l)).isTrue();
+		assertNextPollInMinutes(20);
+		jobStarted("job-3");
+		assertNextPollInMinutes(120);
+		assertThatThrownBy(() -> service.changePollingPeriod("sub", 9l)).isInstanceOf(IllegalArgumentException.class)
+				.hasMessageContaining("minPollingPeriod");
+		assertThat(store.stored.get("sub").getPollingPeriod()).isEqualTo(120l);
+	}
+
+	@Test
 	void aPollWithNoJobStartedIsTriedAgainBeforeItsPeriod() throws Exception {
 		// its data source is busy: the launcher skips it and answers nothing
 		subscribe(null, 30l);
@@ -299,8 +340,36 @@ class ChangesSubscriptionTest {
 		assertThat(service.getEmittedPayloadTypes()).contains(events.get(0).getPayloadType());
 		GChangedContentEventPayload event = (GChangedContentEventPayload) events.get(0).getPayload();
 		assertThat(event.getCorrelationId()).isEqualTo("sub");
+		assertThat(event.getJobId()).isEqualTo("job-1");
 		assertThat(event.getDataSource()).isEqualTo(dataSource);
 		assertThat(event.getEventData().getEventType()).isEqualTo(ChangedEventType.NEW_ELEMENT);
+	}
+
+	@Test
+	void theEndOfACheckIsToldToTheComponentOfItsSubscription() throws Exception {
+		// whatever the changes subscribed to: what ends is the check
+		service.subscribeDataSourceDocumentsModificationsPolling(dataSource, null, "sub",
+				List.of(TriggeredEvent.NEW_CONTENT), "my-module", "my-component", PERIOD);
+		sent();
+		GChangesCheckEndedPayload end = new GChangesCheckEndedPayload(dataSource, "sub", "job-1", new Date(1000l));
+		tell(new GChangesCheckEndedPayload(dataSource, "other", "job-9", new Date()));
+		assertThat(sent()).isEmpty();
+
+		change("sub", ChangedEventType.NEW_ELEMENT);
+		tell(end);
+
+		List<GMessageEnvelope> messages = sent();
+		assertThat(messages).extracting(x -> x.getPayload().getClass().getSimpleName())
+				.containsExactly("GChangedContentEventPayload", "GChangesCheckEndedPayload");
+		assertTarget(messages.get(1), "my-module", "my-component");
+		assertThat(messages.get(1).getPayload()).isEqualTo(end);
+		assertThat(service.getEmittedPayloadTypes()).contains(messages.get(1).getPayloadType());
+		assertThat(service.getAcceptedPayloadTypes()).contains(messages.get(1).getPayloadType());
+
+		service.unsunscribeDataSourceDocumentsModificationsPolling("sub");
+		sent();
+		tell(end);
+		assertThat(sent()).as("unsubscribed meanwhile").isEmpty();
 	}
 
 	@Test

@@ -151,10 +151,11 @@ public final class GeboStandardMicroservices {
 			// a job is finished. Without this module declared, none of those senders could ever
 			// build a remote proxy for it, so tyr's own copy of ContentsBatchProcessedRepository
 			// stayed permanently empty and GWorkflowStatusDeamonServiceImpl could never observe a
-			// completed batch. end-of-workflow-compute-service is that same concentrator's own
-			// same-service loopback (GWorkflowsConcentratorMessagesEmitterImpl emits
-			// ComputeWorkflowEndPayload to it, entirely within tyr) - harmless to also expose,
-			// nothing elsewhere implements this identity.
+			// completed batch. end-of-workflow-compute-service receives within tyr only
+			// (ComputeWorkflowEndPayload, from that same concentrator), but it is also the
+			// emitter (GWorkflowsConcentratorMessagesEmitterImpl) of the end of a changes check,
+			// GChangesCheckEndedPayload, sent to brain's content-changes-notification-component:
+			// brain refuses it from a source that is not declared here.
 			// LLMS-USAGE-MONITOR.USAGE-CONCENTRATOR (LLMUsageConcentratorReceiverFactory) is
 			// tyr's LLM-usage-tracking aggregator by design: brain/vectorizator/graphicator's
 			// LLMSUsageCrudServiceImpl each send here via a TARGETED

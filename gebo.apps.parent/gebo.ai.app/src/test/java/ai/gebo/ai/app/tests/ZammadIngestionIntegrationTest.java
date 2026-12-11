@@ -185,6 +185,10 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 					"The Zammad system must still be resolvable after ingestion");
 			assertInternalNoteApart(endpoint);
 
+			// the install guide with its checklist; the open ticket with its attachment, its
+			// internal note and the attachment of the note
+			assertEveryTreeIsReadAgain(endpoint, List.of(2, 4));
+
 			// deleted through its controller, as the admin UI does: the data source, its
 			// documents, their vectors and the acknowledgements of their ingestion all go
 			final List<String> codes;

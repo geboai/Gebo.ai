@@ -180,6 +180,9 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 				"The Redmine system must still be resolvable after ingestion");
 		// both projects selected: a child document of its parent of the other project
 		assertCrossProjectSubIssueReadOnce(endpoint, "/issue-" + crashIssue + ".md");
+		// the crash issue with its attachment and its private note, and not its sub-issues;
+		// the guide with its attachment, and not the page under it
+		assertEveryTreeIsReadAgain(endpoint, List.of(2, 3));
 
 		// the subproject alone: at its top level, its parent's project not being selected
 		GRedmineProjectEndpoint subprojectOnly = createAndPersist(
@@ -193,6 +196,7 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 		// issues #4 and #5, besides the documents of the first data source
 		runAndWaitDoneCheckingResults(subprojectOnly, EXPECTED_DOCUMENTS + 2, true);
 		assertCrossProjectSubIssueReadOnce(subprojectOnly, null);
+		assertEveryTreeIsReadAgain(subprojectOnly, List.of());
 
 		cleanPersistent(subprojectOnly);
 		cleanPersistent(endpoint);

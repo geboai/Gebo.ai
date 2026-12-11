@@ -489,6 +489,55 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 		}
 	}
 
+	@Override
+	public List<GDocumentReference> readDocumentTree(ProjectEndpointType endpoint, GDocumentReference document)
+			throws GeboContentHandlerSystemException {
+		if (document.getTreeRoot() == null) {
+			return List.of(document);
+		}
+		final SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
+		try {
+			final List<GDocumentReference> tree = readDocumentTreeImplementation(getSystem(endpoint), endpoint, document);
+			final GProject project = knowledgeBaseHierarchyLookupService.findProjectByCode(endpoint.getParentProjectCode());
+			for (GDocumentReference part : tree) {
+				// as the reading of the whole data source leaves them
+				part.setProjectEndpointReference(GObjectRef.of(endpoint));
+				if (project != null) {
+					part.setParentProjectCode(project.getCode());
+					part.setRootKnowledgebaseCode(project.getRootKnowledgeBaseCode());
+				}
+			}
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Tree of the document " + document.getCode() + " read again from "
+						+ document.getTreeRoot().getDocumentCode() + ": " + tree.size() + " document(s)");
+			}
+			logDataAccessEvent(event, endpoint, SecurityAuditTaxonomy.Outcome.SUCCESS);
+			return tree;
+		} catch (GeboPersistenceException e) {
+			logDataAccessEvent(event, endpoint, SecurityAuditTaxonomy.Outcome.FAILURE);
+			throw new GeboContentHandlerSystemException(
+					"Cannot look up the project of the data source " + endpoint.getCode(), e);
+		} catch (RuntimeException | GeboContentHandlerSystemException e) {
+			logDataAccessEvent(event, endpoint, SecurityAuditTaxonomy.Outcome.FAILURE);
+			throw e;
+		}
+	}
+
+	/**
+	 * Reads the tree of a document that is part of one, see
+	 * {@link #readDocumentTree(GProjectEndpoint, GDocumentReference)}. A handler
+	 * whose documents have childs implements it.
+	 *
+	 * @param system   The system of the data source.
+	 * @param endpoint The data source.
+	 * @param document The document, its {@link GDocumentReference#getTreeRoot()} set.
+	 */
+	protected List<GDocumentReference> readDocumentTreeImplementation(SystemIntegrationType system,
+			ProjectEndpointType endpoint, GDocumentReference document) throws GeboContentHandlerSystemException {
+		throw new GeboContentHandlerSystemException("The handler " + getMessagingSystemId()
+				+ " does not read the tree of the document " + document.getCode());
+	}
+
 	// Takes an already-created SecurityEvent (never calls newSecurityEvent()
 	// itself) so newSecurityEvent()'s caller-stack capture points at consume()
 	// - the real API entry point - not at this shared helper.

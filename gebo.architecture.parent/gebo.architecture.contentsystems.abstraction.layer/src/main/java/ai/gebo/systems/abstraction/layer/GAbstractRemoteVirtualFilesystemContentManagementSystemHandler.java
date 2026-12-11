@@ -11,6 +11,7 @@ package ai.gebo.systems.abstraction.layer;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -26,11 +27,14 @@ import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
+import ai.gebo.knlowledgebase.model.contents.GDocumentTreeRoot;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.knlowledgebase.model.projects.GVirtualFilesystemProjectEndpoint;
 import ai.gebo.knlowledgebase.model.systems.GBuildSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.GUserMessage;
+import ai.gebo.model.base.GBaseVersionableObject;
 import ai.gebo.model.base.TypedInputStream;
 import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler;
 
@@ -117,6 +121,51 @@ public abstract class GAbstractRemoteVirtualFilesystemContentManagementSystemHan
 		// Delegate further consumption to the consuming service
 		consumingService.consumeAll(contentManagementConfig, endpoint, sessionParam, root, consumer, messagesConsumer,
 				errorConsumer, getMessagingModuleId(), getMessagingSystemId());
+	}
+
+	@Override
+	protected List<GDocumentReference> readDocumentTreeImplementation(SystemIntegrationType system,
+			ProjectEndpointType endpoint, GDocumentReference document) throws GeboContentHandlerSystemException {
+		final GDocumentTreeRoot treeRoot = document.getTreeRoot();
+		if (treeRoot.getPosition() == null) {
+			throw new GeboContentHandlerSystemException("The position in the source of the document "
+					+ treeRoot.getDocumentCode() + " is not known: its tree cannot be read");
+		}
+		final List<GDocumentReference> tree = new ArrayList<GDocumentReference>();
+		final IGContentConsumer collector = new IGContentConsumer() {
+			@Override
+			public void accept(GBaseVersionableObject content) {
+				if (content instanceof GDocumentReference read) {
+					tree.add(read);
+				}
+			}
+
+			@Override
+			public void endConsuming() {
+				// nothing is kept open
+			}
+		};
+		final IGUserMessagesConsumer messages = new IGUserMessagesConsumer() {
+			@Override
+			public void accept(GUserMessage message) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug(message.getSummary());
+				}
+			}
+
+			@Override
+			public void endConsuming() {
+				// nothing is kept open
+			}
+		};
+		final IGContentsAccessErrorConsumer errors = IGContentsAccessErrorConsumer.defaultImplementation();
+		consumingService.consumeDocumentTree(system, endpoint, treeRoot.getPosition(), createRootItem(system, endpoint),
+				collector, messages, errors, getMessagingModuleId(), getMessagingSystemId());
+		if (errors.hasErrors()) {
+			throw new GeboContentHandlerSystemException("The tree of the document " + treeRoot.getDocumentCode()
+					+ " cannot be read whole: " + errors.getErrors().get(0).getMsg());
+		}
+		return tree;
 	}
 
 	// Constant keys used for caching

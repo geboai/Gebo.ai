@@ -195,7 +195,9 @@ public class JiraNavigationUtil {
 	}
 
 	/**
-	 * Converts a list of Jira native position objects to navigation coordinates.
+	 * Converts a list of Jira native position objects to navigation coordinates. Each
+	 * browsing step is the whole path from the project, as the navigation encodes it:
+	 * the last one leads back to these objects, the issue an issue is under included.
 	 * 
 	 * @param childCoordinates The list of native position objects to convert
 	 * @return Jira navigation coordinates, or null if the input list is empty
@@ -209,22 +211,25 @@ public class JiraNavigationUtil {
 		GVirtualFilesystemRoot root = new GVirtualFilesystemRoot();
 		root.setCode(PROJECT_PREFIX + first.getCode());
 		coordinates.setRoot(root);
+		String above = "";
 		for (int i = 1; i < childCoordinates.size(); i++) {
 			JiraNativePositionObject step = childCoordinates.get(i);
 			JiraPathComponent customPath = new JiraPathComponent();
 			PathInfo path = new PathInfo();
 			if (step.isAttachment()) {
-				path.absolutePath = ATTACHMENT_PREFIX + step.getCode();
+				path.absolutePath = above + ATTACHMENT_PREFIX + step.getCode();
 				coordinates.getBrowsingSteps().add(path);
 				customPath.type = JiraPathNodeType.ATTACHMENT;
 				customPath.id = step.getCode();
 			} else {
-				path.absolutePath = ISSUE_PREFIX + step.getCode();
+				path.absolutePath = above + ISSUE_PREFIX + step.getCode();
+				path.folder = true;
 				coordinates.getBrowsingSteps().add(path);
 				customPath.type = JiraPathNodeType.TICKET;
 				customPath.id = step.getCode();
 			}
 			coordinates.getBrowsingStepsCustom().add(customPath);
+			above = path.absolutePath + PATH_SEPARATOR;
 		}
 		return coordinates;
 	}

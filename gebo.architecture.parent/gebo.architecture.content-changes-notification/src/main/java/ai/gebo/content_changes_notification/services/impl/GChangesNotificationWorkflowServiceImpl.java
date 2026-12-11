@@ -34,6 +34,7 @@ import ai.gebo.content_changes_notification.model.GDocumentsChangesSubscription;
 import ai.gebo.content_changes_notification.services.IGChangesNotificationWorkflowService;
 import ai.gebo.core.messages.GChangedContentEventPayload;
 import ai.gebo.core.messages.GChangedContentEventPayload.GChangedContentElement;
+import ai.gebo.core.messages.GChangesCheckEndedPayload;
 import ai.gebo.core.messages.GChangesSubscriptionRemovedPayload;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload;
 import ai.gebo.core.messages.GDataSourceChangesPollingRequestPayload.TriggeredEvent;
@@ -65,7 +66,8 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 	public List<String> getEmittedPayloadTypes() {
 
 		return List.of(GDataSourceChangesPollingRequestPayload.class.getName(),
-				GChangesSubscriptionRemovedPayload.class.getName(), GChangedContentEventPayload.class.getName());
+				GChangesSubscriptionRemovedPayload.class.getName(), GChangedContentEventPayload.class.getName(),
+				GChangesCheckEndedPayload.class.getName());
 	}
 
 	@Override
@@ -89,7 +91,7 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 	@Override
 	public List<String> getAcceptedPayloadTypes() {
 
-		return List.of(GChangedContentEventPayload.class.getName(),
+		return List.of(GChangedContentEventPayload.class.getName(), GChangesCheckEndedPayload.class.getName(),
 				PublishProjectEndpointAckMessagePayload.class.getName(), GDataSourceToPollNotFoundPayload.class.getName());
 	}
 
@@ -102,6 +104,8 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 	public void accept(GMessageEnvelope t) {
 		if (t.getPayload() instanceof GChangedContentEventPayload contentEvent) {
 			notifyChange(contentEvent);
+		} else if (t.getPayload() instanceof GChangesCheckEndedPayload ended) {
+			notifyEnd(ended);
 		} else if (t.getPayload() instanceof PublishProjectEndpointAckMessagePayload ack) {
 			// the job launcher started the changes check of a poll
 			if (LOGGER.isDebugEnabled()) {
@@ -121,6 +125,23 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 			if (notFound.getCorrelationId() != null) {
 				unsunscribeDataSourceDocumentsModificationsPolling(notFound.getCorrelationId());
 			}
+		}
+	}
+
+	/** Sends the end of a check on to the component its subscription names. */
+	private void notifyEnd(GChangesCheckEndedPayload ended) {
+		final GDocumentsChangesSubscription subscription = ended.getCorrelationId() != null
+				? subscriptions.find(ended.getCorrelationId())
+				: null;
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Changes check job " + ended.getJobId() + " on " + ended.getDataSource()
+					+ " ended for correlationId=" + ended.getCorrelationId() + " => "
+					+ (subscription == null ? "no subscription"
+							: "told to " + subscription.getTargetModuleId() + "."
+									+ subscription.getTargetComponentId()));
+		}
+		if (subscription != null) {
+			send(ended, subscription.getTargetModuleId(), subscription.getTargetComponentId());
 		}
 	}
 
@@ -166,10 +187,7 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 		}
 		if (isBlank(subscriptionId) || isBlank(messagingModuleId) || isBlank(messagingComponentId))
 			throw new IllegalArgumentException("A subscription needs its id and the component its changes are sent to");
-		if (pollingPeriod <= 0 || pollingPeriod < config.getMinPollingPeriod())
-			throw new IllegalArgumentException("The polling period of the subscription " + subscriptionId + " is "
-					+ pollingPeriod + " minutes, lower than the minimum of " + config.getMinPollingPeriod()
-					+ " (ai.gebo.content-changes-check.minPollingPeriod)");
+		checkPollingPeriod(subscriptionId, pollingPeriod);
 		final MessagingComponent handler = resolver.retrieveOwnerComponent(dataSource);
 		final GDocumentsChangesSubscription subscription = new GDocumentsChangesSubscription();
 		subscription.setCorrelationId(subscriptionId);
@@ -192,6 +210,24 @@ public class GChangesNotificationWorkflowServiceImpl implements IGChangesNotific
 			subscriptions.remove(subscriptionId);
 			throw notPolled;
 		}
+	}
+
+	private void checkPollingPeriod(String subscriptionId, long pollingPeriod) {
+		if (pollingPeriod <= 0 || pollingPeriod < config.getMinPollingPeriod())
+			throw new IllegalArgumentException("The polling period of the subscription " + subscriptionId + " is "
+					+ pollingPeriod + " minutes, lower than the minimum of " + config.getMinPollingPeriod()
+					+ " (ai.gebo.content-changes-check.minPollingPeriod)");
+	}
+
+	@Override
+	public boolean changePollingPeriod(String subscriptionId, long pollingPeriod) {
+		checkPollingPeriod(subscriptionId, pollingPeriod);
+		final boolean found = subscriptions.changePeriod(subscriptionId, pollingPeriod, inMinutes(pollingPeriod));
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Polling period of correlationId=" + subscriptionId + ": "
+					+ (found ? pollingPeriod + " minutes" : "no such subscription"));
+		}
+		return found;
 	}
 
 	/** Sends the polls that are due, those of before a restart too. */

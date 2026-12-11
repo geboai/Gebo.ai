@@ -24,8 +24,11 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
 
+import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.IMessageEnvelopeFactory;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
+import ai.gebo.application.messaging.model.GStandardModulesConstraints;
+import ai.gebo.application.messaging.workflow.GStandardWorkflow;
 import ai.gebo.application.messaging.workflow.GWorkflowType;
 import ai.gebo.application.messaging.workflow.IWorkflowStatusHandler;
 import ai.gebo.application.messaging.workflow.IWorkflowStatusHandlerRepositoryPattern;
@@ -33,9 +36,11 @@ import ai.gebo.application.messaging.workflow.model.ComputedWorkflowResult;
 import ai.gebo.application.messaging.workflow.model.ComputedWorkflowStatus;
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
 import ai.gebo.core.messages.ComputeWorkflowEndPayload;
+import ai.gebo.core.messages.GChangesCheckEndedPayload;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatusItem;
 import ai.gebo.knowledgebase.repositories.JobStatusRepository;
+import ai.gebo.model.base.GObjectRef;
 
 /**
  * A job is closed, and its end broadcast, once: by the end of workflow receiver
@@ -49,6 +54,9 @@ class JobEndBroadcastOnceTest {
 	private static final String WORKFLOW_ID = "INGESTION";
 	private static final String JOB = "a-job";
 
+	private final GWorkflowsConcentratorMessagesEmitterImpl endOfWorkflowEmitter = mock(
+			GWorkflowsConcentratorMessagesEmitterImpl.class);
+
 	@Test
 	void theCloserClosesOnlyAJobStillProcessing() {
 		MongoTemplate mongo = mock(MongoTemplate.class);
@@ -56,12 +64,13 @@ class JobEndBroadcastOnceTest {
 		GJobStatus closed = job();
 		when(mongo.findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class),
 				eq(GJobStatus.class))).thenReturn(closed, (GJobStatus) null);
-		GWorkflowJobCloser closer = new GWorkflowJobCloser(mongo, emitter);
+		GWorkflowJobCloser closer = new GWorkflowJobCloser(mongo, emitter, endOfWorkflowEmitter);
 
 		assertTrue(closer.closeAndBroadcastEnded(JOB), "the job still processing is closed");
 		assertFalse(closer.closeAndBroadcastEnded(JOB), "a job already closed is not closed again");
 
 		verify(emitter, times(1)).broadcastEnded(closed);
+		verify(endOfWorkflowEmitter, times(1)).tellChangesCheckEnded(closed);
 		ArgumentCaptor<Query> query = ArgumentCaptor.forClass(Query.class);
 		ArgumentCaptor<Update> update = ArgumentCaptor.forClass(Update.class);
 		verify(mongo, times(2)).findAndModify(query.capture(), update.capture(), any(FindAndModifyOptions.class),
@@ -79,7 +88,7 @@ class JobEndBroadcastOnceTest {
 	void aJobClosedAtTheEndOfItsWorkflowIsNotBroadcastAgainByTheDaemon() {
 		MongoTemplate mongo = mongoClosingOnce();
 		WorkflowStatusEmitter emitter = mock(WorkflowStatusEmitter.class);
-		GWorkflowJobCloser closer = new GWorkflowJobCloser(mongo, emitter);
+		GWorkflowJobCloser closer = new GWorkflowJobCloser(mongo, emitter, endOfWorkflowEmitter);
 		IWorkflowStatusHandlerRepositoryPattern handlers = mock(IWorkflowStatusHandlerRepositoryPattern.class);
 		IWorkflowStatusHandler handler = mock(IWorkflowStatusHandler.class);
 		when(handlers.findByWorkflowsTypeAndWorkflowId(WORKFLOW_TYPE, WORKFLOW_ID)).thenReturn(List.of(handler));
@@ -109,7 +118,7 @@ class JobEndBroadcastOnceTest {
 	void theDaemonClosesAJobPastItsTimeoutOnce() {
 		MongoTemplate mongo = mongoClosingOnce();
 		WorkflowStatusEmitter emitter = mock(WorkflowStatusEmitter.class);
-		GWorkflowJobCloser closer = new GWorkflowJobCloser(mongo, emitter);
+		GWorkflowJobCloser closer = new GWorkflowJobCloser(mongo, emitter, endOfWorkflowEmitter);
 		IWorkflowStatusHandlerRepositoryPattern handlers = mock(IWorkflowStatusHandlerRepositoryPattern.class);
 		IWorkflowStatusHandler handler = mock(IWorkflowStatusHandler.class);
 		when(handlers.findByWorkflowsTypeAndWorkflowId(GWorkflowType.STANDARD, WORKFLOW_ID))
@@ -140,10 +149,53 @@ class JobEndBroadcastOnceTest {
 		MongoTemplate mongo = mock(MongoTemplate.class);
 		WorkflowStatusEmitter emitter = mock(WorkflowStatusEmitter.class);
 		// no document matches: the job was deleted
-		GWorkflowJobCloser closer = new GWorkflowJobCloser(mongo, emitter);
+		GWorkflowJobCloser closer = new GWorkflowJobCloser(mongo, emitter, endOfWorkflowEmitter);
 
 		assertFalse(closer.closeAndBroadcastEnded("deleted-job"));
 		verify(emitter, never()).broadcastEnded(any(GJobStatus.class));
+		verify(endOfWorkflowEmitter, never()).tellChangesCheckEnded(any(GJobStatus.class));
+	}
+
+	@Test
+	void theEndOfAChangesCheckIsSentToTheSubscriptions() {
+		GWorkflowsConcentratorMessagesEmitterImpl sender = new GWorkflowsConcentratorMessagesEmitterImpl();
+		sender.broker = mock(IGMessageBroker.class);
+		GJobStatus check = job();
+		check.setWorkflowId(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name());
+		check.setCorrelationId("sub");
+		check.setStartDateTime(new Date(1000l));
+		check.setProjectEndpointReference(new GObjectRef<>());
+		check.getProjectEndpointReference().setClassName("a.data.Source");
+		check.getProjectEndpointReference().setCode("ds1");
+
+		sender.tellChangesCheckEnded(check);
+
+		ArgumentCaptor<GMessageEnvelope> sent = ArgumentCaptor.forClass(GMessageEnvelope.class);
+		verify(sender.broker, times(1)).accept(sent.capture());
+		GMessageEnvelope<?> message = sent.getValue();
+		assertEquals(GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_MODULE, message.getTargetModule());
+		assertEquals(GStandardModulesConstraints.CONTENT_CHANGES_NOTIFICATION_COMPONENT, message.getTargetComponent());
+		// an address the topology declares, of a type the broker lets it send
+		assertEquals(GStandardModulesConstraints.JOBS_MASTER, message.getSourceModule());
+		assertTrue(sender.getEmittedPayloadTypes().contains(message.getPayloadType()));
+		assertEquals(new GChangesCheckEndedPayload(check.getProjectEndpointReference(), "sub", JOB, new Date(1000l)),
+				message.getPayload());
+	}
+
+	@Test
+	void theEndOfAnyOtherJobIsNotSentToTheSubscriptions() {
+		GWorkflowsConcentratorMessagesEmitterImpl sender = new GWorkflowsConcentratorMessagesEmitterImpl();
+		sender.broker = mock(IGMessageBroker.class);
+		GJobStatus ingestion = job();
+		ingestion.setWorkflowId(GStandardWorkflow.INGESTION.name());
+		ingestion.setCorrelationId("of-who-asked-it");
+		GJobStatus checkOfNobody = job();
+		checkOfNobody.setWorkflowId(GStandardWorkflow.CHECK_DOCUMENTS_CHANGES.name());
+
+		sender.tellChangesCheckEnded(ingestion);
+		sender.tellChangesCheckEnded(checkOfNobody);
+
+		verify(sender.broker, never()).accept(any());
 	}
 
 	/**
