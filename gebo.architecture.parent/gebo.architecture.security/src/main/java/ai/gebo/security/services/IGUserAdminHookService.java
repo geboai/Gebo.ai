@@ -14,9 +14,8 @@ import ai.gebo.security.model.UsersGroup;
 
 /**
  * A subscriber to the changes {@link IGUsersAdminService} makes to the platform's
- * users and groups: another subsystem that keeps its own view of them (a process
- * engine's identities, an external directory) is told of each change once it is
- * stored.
+ * users and groups: another subsystem that keeps its own view of them (an
+ * external directory, for example) is told of each change once it is stored.
  *
  * Every implementation registered as a bean is found by
  * {@link IGUserAdminHookServiceRepositoryPattern}, which the users administration
