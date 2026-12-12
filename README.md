@@ -98,6 +98,7 @@ It's a "No AI vendor lock-in"  alternative to cloud vendors platform, it can wor
     - **NestDaddy** (its own independent web index); its key also adds a **news search** and the **world, financial and tech news feeds** as search sources of their own, each with its own tools and searcher agent
     - **SearXNG**, self-hosted, for companies that do not want their queries handled by a search vendor
  - Only one provider is active at a time: switching provider is just entering the new key, nothing else to reconfigure. Keys are stored as protected secrets and every change to them is traced in the security audit log.
+ - Settings are checked with one real search before they are saved: a refused key, a used up quota or an unreachable provider is shown in the form. When a provider fails later, while the platform searches it (a key revoked or expired, its quota used up, the provider or the network down), the administrators are told in the **system messages**, one message per provider, withdrawn as soon as the provider answers again.
  - The AI does not just send keywords: depending on the chosen provider it also decides **how** to search — how recent the results must be (last day/week/month/year), whether to look at news or general content, which country or language to favour, the safe-search level, or which underlying search engine to use.
  - The configured provider is available in three different ways:
     - as a **tool the chatbot can call** during a normal conversation, to check something on the internet;

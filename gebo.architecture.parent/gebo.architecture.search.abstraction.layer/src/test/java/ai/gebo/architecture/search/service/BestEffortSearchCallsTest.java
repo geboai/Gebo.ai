@@ -222,6 +222,20 @@ class BestEffortSearchCallsTest {
 	}
 
 	@Test
+	void theDetailOfAFailureSaysWhatIsAtItsRootWithTheKeysMasked() {
+		SystemSearchOutcome refused = calls(0, 60).search(system("google", "Google"), "searchWeb", false,
+				parameters -> {
+					throw new SearchServiceException("Error accessing google searches", new GeboRestIntegrationException(
+							"400 Bad Request on https://www.googleapis.com/customsearch/v1?key=SECRET1&q=x"));
+				});
+
+		assertTrue(refused.detail().contains("Error accessing google searches"), refused.detail());
+		assertTrue(refused.detail().contains("400 Bad Request"), refused.detail());
+		assertTrue(refused.detail().contains("key=***"), refused.detail());
+		assertFalse(refused.detail().contains("SECRET1"), refused.detail());
+	}
+
+	@Test
 	void aRemoteCallerParametersOverrideTheNodeOnes() {
 		SearchCallParameters node = new SearchCallParameters(Duration.ofSeconds(15), Duration.ofSeconds(60), 0);
 

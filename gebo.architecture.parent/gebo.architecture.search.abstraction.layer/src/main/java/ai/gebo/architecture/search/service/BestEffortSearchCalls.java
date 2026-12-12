@@ -26,11 +26,13 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientResponseException;
@@ -73,6 +75,13 @@ public class BestEffortSearchCalls {
 
 	private final SearchCallsConfig config;
 	private final ExecutorService executor;
+	/** Tells the administrators of the searchers of the open network that cannot be searched. */
+	private OpenNetworkSearchFailuresNotifier failuresNotifier = null;
+
+	@Autowired(required = false)
+	public void setFailuresNotifier(OpenNetworkSearchFailuresNotifier failuresNotifier) {
+		this.failuresNotifier = failuresNotifier;
+	}
 
 	public BestEffortSearchCalls(SearchCallsConfig config) {
 		this.config = config;
@@ -159,8 +168,11 @@ public class BestEffortSearchCalls {
 					+ timeout.toSeconds() + " s attempts:" + attempts);
 		}
 		SystemSearchOutcome outcome = null;
+		// the error the search failed with, as thrown by the client of the system
+		final AtomicReference<Throwable> failure = new AtomicReference<>();
 		for (int attempt = 1; attempt <= attempts; attempt++) {
-			outcome = attempt(systemCode, systemName, callerId, asTheUser.wrap(search), timeout);
+			failure.set(null);
+			outcome = attempt(systemCode, systemName, callerId, asTheUser.wrap(search), timeout, failure);
 			if (outcome.available() || !canPass(outcome.unavailability()) || attempt == attempts) {
 				break;
 			}
@@ -179,11 +191,15 @@ public class BestEffortSearchCalls {
 			LOGGER.warn("Caller:" + callerId + " could not search system:" + systemCode + ": "
 					+ outcome.unavailability().said() + " - " + outcome.detail());
 		}
+		if (failuresNotifier != null) {
+			// never throws: a failing notice does not change the search
+			failuresNotifier.searched(outcome, failure.get(), callerId);
+		}
 		return outcome;
 	}
 
 	private SystemSearchOutcome attempt(String systemCode, String systemName, String callerId,
-			Callable<List<SearchResult>> search, Duration timeout) {
+			Callable<List<SearchResult>> search, Duration timeout, AtomicReference<Throwable> failed) {
 		final Future<List<SearchResult>> running;
 		try {
 			running = executor.submit(search);
@@ -203,13 +219,28 @@ public class BestEffortSearchCalls {
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("Caller:" + callerId + " search on system:" + systemCode + " failed", failure);
 			}
+			failed.set(failure);
 			return SystemSearchOutcome.unavailable(systemCode, systemName, unavailabilityOf(failure),
-					String.valueOf(failure));
+					detailOf(failure));
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 			running.cancel(true);
 			return SystemSearchOutcome.unavailable(systemCode, systemName, Unavailability.FAILED, "interrupted");
 		}
+	}
+
+	/**
+	 * The failure, and what is at its root when it wraps another error (the provider's
+	 * own answer, under the search service's "Error accessing..."), with the value of
+	 * every key-carrying url parameter masked: the detail goes to the logs and to the
+	 * administrators.
+	 */
+	static String detailOf(Throwable failure) {
+		Throwable root = failure;
+		for (int depth = 0; root.getCause() != null && root.getCause() != root && depth < MAX_CAUSES; depth++) {
+			root = root.getCause();
+		}
+		return WebSearchConnectionCheck.masked(String.valueOf(failure) + (root != failure ? " <- " + root : ""));
 	}
 
 	private boolean pause() {

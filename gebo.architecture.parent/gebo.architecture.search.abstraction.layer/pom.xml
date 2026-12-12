@@ -41,6 +41,12 @@
 			<artifactId>gebo.architecture.patterns</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- the searchers of the open network that cannot be searched, told to the administrators -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.system.messages</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-annotations</artifactId>
