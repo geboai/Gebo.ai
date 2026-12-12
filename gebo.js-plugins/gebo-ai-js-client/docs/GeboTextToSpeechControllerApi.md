@@ -4,12 +4,12 @@ All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**isEnabled1**](GeboTextToSpeechControllerApi.md#isEnabled1) | **GET** /api/users/GeboTextToSpeechController/isEnabled | 
+[**isEnabledTextToSpeech**](GeboTextToSpeechControllerApi.md#isEnabledTextToSpeech) | **GET** /api/users/GeboTextToSpeechController/isEnabled | 
 [**speechText**](GeboTextToSpeechControllerApi.md#speechText) | **POST** /api/users/GeboTextToSpeechController/speechText | 
 
-<a name="isEnabled1"></a>
-# **isEnabled1**
-> &#x27;Boolean&#x27; isEnabled1()
+<a name="isEnabledTextToSpeech"></a>
+# **isEnabledTextToSpeech**
+> &#x27;Boolean&#x27; isEnabledTextToSpeech()
 
 
 
@@ -18,7 +18,7 @@ Method | HTTP request | Description
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.GeboTextToSpeechControllerApi();
-apiInstance.isEnabled1().then((data) => {
+apiInstance.isEnabledTextToSpeech().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);

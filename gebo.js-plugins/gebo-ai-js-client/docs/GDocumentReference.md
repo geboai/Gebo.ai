@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **modificationDate** | **Date** |  | [optional] 
 **version** | **String** |  | [optional] 
 **parentVirtualFolderCode** | **String** |  | [optional] 
+**uniqueId** | **Number** |  | [optional] 
 **absolutePath** | **String** |  | [optional] 
 **parentProjectCode** | **String** |  | [optional] 
 **rootKnowledgebaseCode** | **String** |  | [optional] 
@@ -45,6 +46,9 @@ Name | Type | Description | Notes
 **categoryCodes** | **[String]** |  | [optional] 
 **publishedDate** | **Date** |  | [optional] 
 **author** | **String** |  | [optional] 
+**hasChilds** | **Boolean** |  | [optional] 
+**parentDocumentCode** | **String** |  | [optional] 
+**treeRoot** | [**GDocumentTreeRoot**](GDocumentTreeRoot.md) |  | [optional] 
 
 <a name="ReferenceTypeEnum"></a>
 ## Enum: ReferenceTypeEnum

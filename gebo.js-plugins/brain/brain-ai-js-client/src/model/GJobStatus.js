@@ -70,6 +70,10 @@ export default class GJobStatus {
         obj.workflowType = ApiClient.convertToType(data['workflowType'], 'String');
       if (data.hasOwnProperty('workflowId'))
         obj.workflowId = ApiClient.convertToType(data['workflowId'], 'String');
+      if (data.hasOwnProperty('correlationId'))
+        obj.correlationId = ApiClient.convertToType(data['correlationId'], 'String');
+      if (data.hasOwnProperty('minimumModificationTimestamp'))
+        obj.minimumModificationTimestamp = ApiClient.convertToType(data['minimumModificationTimestamp'], 'Date');
       if (data.hasOwnProperty('processing'))
         obj.processing = ApiClient.convertToType(data['processing'], 'Boolean');
       if (data.hasOwnProperty('finished'))
@@ -163,6 +167,16 @@ GJobStatus.prototype.workflowType = undefined;
  * @member {String} workflowId
  */
 GJobStatus.prototype.workflowId = undefined;
+
+/**
+ * @member {String} correlationId
+ */
+GJobStatus.prototype.correlationId = undefined;
+
+/**
+ * @member {Date} minimumModificationTimestamp
+ */
+GJobStatus.prototype.minimumModificationTimestamp = undefined;
 
 /**
  * @member {Boolean} processing

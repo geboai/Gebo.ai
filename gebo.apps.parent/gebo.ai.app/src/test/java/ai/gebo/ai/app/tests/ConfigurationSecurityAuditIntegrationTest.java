@@ -618,8 +618,8 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 	}
 
 	/**
-	 * One web search provider stands for the five (Google, Tavily, Brave, SearXNG,
-	 * SerpApi): their configuration controllers are instrumented the same way. The
+	 * One web search provider stands for the six (Google, Tavily, Brave, SearXNG,
+	 * SerpApi, NestDaddy): their configuration controllers are instrumented the same way. The
 	 * fast setup, which also writes a secret, is not exercised here.
 	 */
 	@Test

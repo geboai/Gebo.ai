@@ -39,7 +39,7 @@ export default class GeboTextToSpeechControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'Boolean'} and HTTP response
      */
-    isEnabled1WithHttpInfo() {
+    isEnabledTextToSpeechWithHttpInfo() {
       
       let postBody = null;
 
@@ -71,8 +71,8 @@ export default class GeboTextToSpeechControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'Boolean'}
      */
-    isEnabled1() {
-      return this.isEnabled1WithHttpInfo()
+    isEnabledTextToSpeech() {
+      return this.isEnabledTextToSpeechWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });

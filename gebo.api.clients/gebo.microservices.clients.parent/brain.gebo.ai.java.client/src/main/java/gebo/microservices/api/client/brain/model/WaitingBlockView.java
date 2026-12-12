@@ -26,7 +26,7 @@ import java.util.List;
  * WaitingBlockView
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-12T14:23:01.991482600+01:00[Europe/Rome]")
 
 public class WaitingBlockView {
   @JsonProperty("blockCode")
@@ -40,6 +40,15 @@ public class WaitingBlockView {
 
   @JsonProperty("networkCode")
   private String networkCode = null;
+
+  @JsonProperty("source")
+  private String source = null;
+
+  @JsonProperty("title")
+  private String title = null;
+
+  @JsonProperty("onlyAnswered")
+  private Boolean onlyAnswered = null;
 
   @JsonProperty("suspendedAt")
   private Date suspendedAt = null;
@@ -138,6 +147,60 @@ public class WaitingBlockView {
 
   public void setNetworkCode(String networkCode) {
     this.networkCode = networkCode;
+  }
+
+  public WaitingBlockView source(String source) {
+    this.source = source;
+    return this;
+  }
+
+   /**
+   * Get source
+   * @return source
+  **/
+  @Schema(description = "")
+  public String getSource() {
+    return source;
+  }
+
+  public void setSource(String source) {
+    this.source = source;
+  }
+
+  public WaitingBlockView title(String title) {
+    this.title = title;
+    return this;
+  }
+
+   /**
+   * Get title
+   * @return title
+  **/
+  @Schema(description = "")
+  public String getTitle() {
+    return title;
+  }
+
+  public void setTitle(String title) {
+    this.title = title;
+  }
+
+  public WaitingBlockView onlyAnswered(Boolean onlyAnswered) {
+    this.onlyAnswered = onlyAnswered;
+    return this;
+  }
+
+   /**
+   * Get onlyAnswered
+   * @return onlyAnswered
+  **/
+  @Schema(description = "")
+  public Boolean isOnlyAnswered() {
+    return onlyAnswered;
+  }
+
+  public void setOnlyAnswered(Boolean onlyAnswered) {
+    this.onlyAnswered = onlyAnswered;
   }
 
   public WaitingBlockView suspendedAt(Date suspendedAt) {
@@ -324,6 +387,9 @@ public class WaitingBlockView {
         Objects.equals(this.conversationCode, waitingBlockView.conversationCode) &&
         Objects.equals(this.owner, waitingBlockView.owner) &&
         Objects.equals(this.networkCode, waitingBlockView.networkCode) &&
+        Objects.equals(this.source, waitingBlockView.source) &&
+        Objects.equals(this.title, waitingBlockView.title) &&
+        Objects.equals(this.onlyAnswered, waitingBlockView.onlyAnswered) &&
         Objects.equals(this.suspendedAt, waitingBlockView.suspendedAt) &&
         Objects.equals(this.mandatory, waitingBlockView.mandatory) &&
         Objects.equals(this.unwatched, waitingBlockView.unwatched) &&
@@ -337,7 +403,7 @@ public class WaitingBlockView {
 
   @Override
   public int hashCode() {
-    return Objects.hash(blockCode, conversationCode, owner, networkCode, suspendedAt, mandatory, unwatched, earliestExpiryAt, expired, humanInTheLoopProcessTreatment, conversationAccessible, otherConditionsWaiting, conditions);
+    return Objects.hash(blockCode, conversationCode, owner, networkCode, source, title, onlyAnswered, suspendedAt, mandatory, unwatched, earliestExpiryAt, expired, humanInTheLoopProcessTreatment, conversationAccessible, otherConditionsWaiting, conditions);
   }
 
 
@@ -350,6 +416,9 @@ public class WaitingBlockView {
     sb.append("    conversationCode: ").append(toIndentedString(conversationCode)).append("\n");
     sb.append("    owner: ").append(toIndentedString(owner)).append("\n");
     sb.append("    networkCode: ").append(toIndentedString(networkCode)).append("\n");
+    sb.append("    source: ").append(toIndentedString(source)).append("\n");
+    sb.append("    title: ").append(toIndentedString(title)).append("\n");
+    sb.append("    onlyAnswered: ").append(toIndentedString(onlyAnswered)).append("\n");
     sb.append("    suspendedAt: ").append(toIndentedString(suspendedAt)).append("\n");
     sb.append("    mandatory: ").append(toIndentedString(mandatory)).append("\n");
     sb.append("    unwatched: ").append(toIndentedString(unwatched)).append("\n");

@@ -3,8 +3,11 @@
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**username** | **String** |  | [optional] 
 **name** | **String** |  | [optional] 
-**roles** | **[String]** |  | [optional] 
+**email** | **String** |  | [optional] 
 **disabled** | **Boolean** |  | [optional] 
+**roles** | **[String]** |  | [optional] 
 **sourname** | **String** |  | [optional] 
+**username** | **String** |  | [optional] 
+**oauth2Subject** | **String** |  | [optional] 
+**oauth2RegistrationId** | **String** |  | [optional] 

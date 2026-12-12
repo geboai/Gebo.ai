@@ -13,18 +13,42 @@
  *
  */
 import ApiClient from './ApiClient';
+import A2AExportKinds from './model/A2AExportKinds';
 import A2AExportedAgent from './model/A2AExportedAgent';
 import A2ARemoteAgentConfig from './model/A2ARemoteAgentConfig';
 import A2ARemoteSkill from './model/A2ARemoteSkill';
 import A2AServerConfig from './model/A2AServerConfig';
+import AIResource from './model/AIResource';
+import AIResourceCategory from './model/AIResourceCategory';
+import AIResourceType from './model/AIResourceType';
+import AIToolsAndResourcesLibraryInstance from './model/AIToolsAndResourcesLibraryInstance';
+import AIToolsAndResourcesLibraryType from './model/AIToolsAndResourcesLibraryType';
+import AclEntriesView from './model/AclEntriesView';
+import AclEntry from './model/AclEntry';
+import AclEntryView from './model/AclEntryView';
 import AclOwnerParam from './model/AclOwnerParam';
+import ActionRequestView from './model/ActionRequestView';
 import AdditionalContent from './model/AdditionalContent';
+import AgentConditionsExpiry from './model/AgentConditionsExpiry';
+import AgentMountedTools from './model/AgentMountedTools';
 import AgentNetworkParticipant from './model/AgentNetworkParticipant';
 import AgentServiceDescriptor from './model/AgentServiceDescriptor';
+import AgentSuspendedWaitingConditionDto from './model/AgentSuspendedWaitingConditionDto';
+import AgentSuspendedWaitingConditionReactionDto from './model/AgentSuspendedWaitingConditionReactionDto';
+import AgentToolsInfo from './model/AgentToolsInfo';
+import AgentTypeCompatibility from './model/AgentTypeCompatibility';
+import AgenticChatDefaultNetworkInfo from './model/AgenticChatDefaultNetworkInfo';
+import AgenticChatDefaultNetworkRequest from './model/AgenticChatDefaultNetworkRequest';
 import AggregateRequestBodyConfluenceResultsExtractionData from './model/AggregateRequestBodyConfluenceResultsExtractionData';
+import AggregateRequestBodyGlpiResultsExtractionData from './model/AggregateRequestBodyGlpiResultsExtractionData';
 import AggregateRequestBodyGoogleDriveResultsExtractionData from './model/AggregateRequestBodyGoogleDriveResultsExtractionData';
 import AggregateRequestBodyJiraResultsExtractionData from './model/AggregateRequestBodyJiraResultsExtractionData';
 import AggregateRequestBodyMicrosoftResultsExtractionData from './model/AggregateRequestBodyMicrosoftResultsExtractionData';
+import AggregateRequestBodyOpenProjectResultsExtractionData from './model/AggregateRequestBodyOpenProjectResultsExtractionData';
+import AggregateRequestBodyRedmineResultsExtractionData from './model/AggregateRequestBodyRedmineResultsExtractionData';
+import AggregateRequestBodyZammadResultsExtractionData from './model/AggregateRequestBodyZammadResultsExtractionData';
+import AllowedPromptPlaceholders from './model/AllowedPromptPlaceholders';
+import AnswerFeedbackRequest from './model/AnswerFeedbackRequest';
 import AuthProviderDto from './model/AuthProviderDto';
 import AuthResponse from './model/AuthResponse';
 import AutotuneVectorStoreInfo from './model/AutotuneVectorStoreInfo';
@@ -39,12 +63,19 @@ import ChangePasswordResponse from './model/ChangePasswordResponse';
 import ChangeUsernamePasswordData from './model/ChangeUsernamePasswordData';
 import ChatInfosByQbeParam from './model/ChatInfosByQbeParam';
 import ChatInteractions from './model/ChatInteractions';
+import ChatModelInputs from './model/ChatModelInputs';
 import ChatModelRequestContextWindowStats from './model/ChatModelRequestContextWindowStats';
 import ChatProfileConfigurationByQbeParam from './model/ChatProfileConfigurationByQbeParam';
 import ChatProfileConfigurationLookupByQbeParam from './model/ChatProfileConfigurationLookupByQbeParam';
+import ChatRuleConflict from './model/ChatRuleConflict';
+import ChatSessionCreateWithUploadChatModelCodeBody from './model/ChatSessionCreateWithUploadChatModelCodeBody';
 import ChatSessionUploadUserSessionCodeBody from './model/ChatSessionUploadUserSessionCodeBody';
 import ChatUIOptions from './model/ChatUIOptions';
+import ChatWrittenFile from './model/ChatWrittenFile';
 import ChildVirtualFSParam from './model/ChildVirtualFSParam';
+import ClarificationConditionAttributes from './model/ClarificationConditionAttributes';
+import ClarificationOption from './model/ClarificationOption';
+import ClarificationReactionAttributes from './model/ClarificationReactionAttributes';
 import ComponentEnabledStatus from './model/ComponentEnabledStatus';
 import ComponentLLMSStatus from './model/ComponentLLMSStatus';
 import ComponentMetaInfo from './model/ComponentMetaInfo';
@@ -52,7 +83,13 @@ import ComponentSetupStatus from './model/ComponentSetupStatus';
 import ComponentVectorStoreStatus from './model/ComponentVectorStoreStatus';
 import ComputedWorkflowResult from './model/ComputedWorkflowResult';
 import ComputedWorkflowStatus from './model/ComputedWorkflowStatus';
+import ConditionEvent from './model/ConditionEvent';
+import ConditionEventAck from './model/ConditionEventAck';
+import ConditionEventView from './model/ConditionEventView';
+import ConditionSource from './model/ConditionSource';
+import ConditionTarget from './model/ConditionTarget';
 import ConfigurationEntryGBaseChatModelConfig from './model/ConfigurationEntryGBaseChatModelConfig';
+import ConfigurationEntryGBaseDecisionModelConfig from './model/ConfigurationEntryGBaseDecisionModelConfig';
 import ConfigurationEntryGBaseEmbeddingModelConfig from './model/ConfigurationEntryGBaseEmbeddingModelConfig';
 import ConfigurationEntryGBaseImageModelConfig from './model/ConfigurationEntryGBaseImageModelConfig';
 import ConfigurationEntryGBaseRankerModelConfig from './model/ConfigurationEntryGBaseRankerModelConfig';
@@ -65,37 +102,47 @@ import ConfluencePeopleFilter from './model/ConfluencePeopleFilter';
 import ConfluenceResultsExtractionData from './model/ConfluenceResultsExtractionData';
 import ContentMetaInfo from './model/ContentMetaInfo';
 import ContentObject from './model/ContentObject';
+import CreateProviderDealRequest from './model/CreateProviderDealRequest';
 import CustomTemplateParamsRequestBody from './model/CustomTemplateParamsRequestBody';
 import DataEndpoint from './model/DataEndpoint';
+import DataEndpointAccess from './model/DataEndpointAccess';
+import DataFlowSection from './model/DataFlowSection';
 import DataPage from './model/DataPage';
 import DataTransformationInfo from './model/DataTransformationInfo';
 import DataTransformationMetaInfo from './model/DataTransformationMetaInfo';
 import DeepSearchConfig from './model/DeepSearchConfig';
 import DeepSearchDataSourceAccess from './model/DeepSearchDataSourceAccess';
+import DefaultConditionAttributes from './model/DefaultConditionAttributes';
 import DefaultPromptForChatModelParam from './model/DefaultPromptForChatModelParam';
 import DefaultPromptForChatModelReferenceParam from './model/DefaultPromptForChatModelReferenceParam';
+import DefaultReactionAttributes from './model/DefaultReactionAttributes';
 import DeletableStatus from './model/DeletableStatus';
+import DismissSystemMessageRequest from './model/DismissSystemMessageRequest';
 import DocInternalRef from './model/DocInternalRef';
 import DocumentReferenceView from './model/DocumentReferenceView';
 import EditableUser from './model/EditableUser';
 import FSReference from './model/FSReference';
 import FastAwsS3SystemInsertRequest from './model/FastAwsS3SystemInsertRequest';
 import FastConfluenceSystemInsertRequest from './model/FastConfluenceSystemInsertRequest';
+import FastGlpiSystemInsertRequest from './model/FastGlpiSystemInsertRequest';
 import FastGoogleDriveSystemInsert from './model/FastGoogleDriveSystemInsert';
 import FastInstallationSetupData from './model/FastInstallationSetupData';
 import FastJiraSystemInsertRequest from './model/FastJiraSystemInsertRequest';
+import FastOpenProjectSystemInsertRequest from './model/FastOpenProjectSystemInsertRequest';
+import FastRedmineSystemInsertRequest from './model/FastRedmineSystemInsertRequest';
 import FastSharepointSystemInsertRequest from './model/FastSharepointSystemInsertRequest';
 import FastVectorStoreSetupData from './model/FastVectorStoreSetupData';
 import FastWebdavSystemInsertRequest from './model/FastWebdavSystemInsertRequest';
 import FastWorkDirectorySetupData from './model/FastWorkDirectorySetupData';
+import FastZammadSystemInsertRequest from './model/FastZammadSystemInsertRequest';
 import FindByMCPClientConfigQbeParam from './model/FindByMCPClientConfigQbeParam';
 import FindUserByQbeParam from './model/FindUserByQbeParam';
 import FindUsersGroupParam from './model/FindUsersGroupParam';
 import FormControl from './model/FormControl';
 import FormGroupMetaInfo from './model/FormGroupMetaInfo';
 import GAbstractBuildSystemConfig from './model/GAbstractBuildSystemConfig';
-import GAclEntry from './model/GAclEntry';
 import GAgentConfig from './model/GAgentConfig';
+import GAgentRole from './model/GAgentRole';
 import GAgentsNetwork from './model/GAgentsNetwork';
 import GAnthropicChatModelChoice from './model/GAnthropicChatModelChoice';
 import GAnthropicChatModelConfig from './model/GAnthropicChatModelConfig';
@@ -103,6 +150,8 @@ import GAwsS3ProjectEndpoint from './model/GAwsS3ProjectEndpoint';
 import GAwsS3System from './model/GAwsS3System';
 import GBaseChatModelChoice from './model/GBaseChatModelChoice';
 import GBaseChatModelConfig from './model/GBaseChatModelConfig';
+import GBaseDecisionModelChoice from './model/GBaseDecisionModelChoice';
+import GBaseDecisionModelConfig from './model/GBaseDecisionModelConfig';
 import GBaseEmbeddingModelChoice from './model/GBaseEmbeddingModelChoice';
 import GBaseEmbeddingModelConfig from './model/GBaseEmbeddingModelConfig';
 import GBaseImageModelChoice from './model/GBaseImageModelChoice';
@@ -132,27 +181,39 @@ import GBraveSearchApiCredentials from './model/GBraveSearchApiCredentials';
 import GBuildSystem from './model/GBuildSystem';
 import GBuildSystemType from './model/GBuildSystemType';
 import GCentralizedProjectEndpoint from './model/GCentralizedProjectEndpoint';
+import GChatAnswerFeedback from './model/GChatAnswerFeedback';
+import GChatModelParametersSupport from './model/GChatModelParametersSupport';
+import GChatModelParametersSupportRequest from './model/GChatModelParametersSupportRequest';
 import GChatModelType from './model/GChatModelType';
 import GChatProfileConfiguration from './model/GChatProfileConfiguration';
+import GChatRule from './model/GChatRule';
+import GChatRuleChange from './model/GChatRuleChange';
+import GChatUploadFileTypes from './model/GChatUploadFileTypes';
 import GConfluenceProjectEndpoint from './model/GConfluenceProjectEndpoint';
 import GConfluenceSystem from './model/GConfluenceSystem';
 import GContentManagementSystem from './model/GContentManagementSystem';
 import GContentManagementSystemType from './model/GContentManagementSystemType';
 import GContentSelectionFilter from './model/GContentSelectionFilter';
 import GContentSelectionFilterCriteria from './model/GContentSelectionFilterCriteria';
+import GConversationFile from './model/GConversationFile';
+import GCurrency from './model/GCurrency';
 import GDataFlowMetaInfos from './model/GDataFlowMetaInfos';
 import GDataFlowReport from './model/GDataFlowReport';
+import GDecisionModelType from './model/GDecisionModelType';
 import GDeepseekChatModelChoice from './model/GDeepseekChatModelChoice';
 import GDeepseekChatModelConfig from './model/GDeepseekChatModelConfig';
 import GDocumentAttributeValue from './model/GDocumentAttributeValue';
 import GDocumentReference from './model/GDocumentReference';
 import GDocumentReferenceStreamRequest from './model/GDocumentReferenceStreamRequest';
+import GDocumentTreeRoot from './model/GDocumentTreeRoot';
 import GEmbeddingModelType from './model/GEmbeddingModelType';
 import GFileSystemShareReference from './model/GFileSystemShareReference';
 import GFilesystemContentManagementSystem from './model/GFilesystemContentManagementSystem';
 import GFilesystemProjectEndpoint from './model/GFilesystemProjectEndpoint';
 import GGitContentManagementSystem from './model/GGitContentManagementSystem';
 import GGitProjectEndpoint from './model/GGitProjectEndpoint';
+import GGlpiProjectEndpoint from './model/GGlpiProjectEndpoint';
+import GGlpiSystem from './model/GGlpiSystem';
 import GGoogleDriveProjectEndpoint from './model/GGoogleDriveProjectEndpoint';
 import GGoogleDriveSystem from './model/GGoogleDriveSystem';
 import GGoogleSearchApiCredentials from './model/GGoogleSearchApiCredentials';
@@ -162,6 +223,18 @@ import GGoogleVertexEmbeddingModelChoice from './model/GGoogleVertexEmbeddingMod
 import GGoogleVertexEmbeddingModelConfig from './model/GGoogleVertexEmbeddingModelConfig';
 import GImageModelType from './model/GImageModelType';
 import GIntegrationProjectEndpoint from './model/GIntegrationProjectEndpoint';
+import GJinferChatModelChoice from './model/GJinferChatModelChoice';
+import GJinferChatModelConfig from './model/GJinferChatModelConfig';
+import GJinferDecisionModelChoice from './model/GJinferDecisionModelChoice';
+import GJinferDecisionModelConfig from './model/GJinferDecisionModelConfig';
+import GJinferEmbeddingModelChoice from './model/GJinferEmbeddingModelChoice';
+import GJinferEmbeddingModelConfig from './model/GJinferEmbeddingModelConfig';
+import GJinferRankerModelChoice from './model/GJinferRankerModelChoice';
+import GJinferRankerModelConfig from './model/GJinferRankerModelConfig';
+import GJinferTextToSpeechModelChoice from './model/GJinferTextToSpeechModelChoice';
+import GJinferTextToSpeechModelConfig from './model/GJinferTextToSpeechModelConfig';
+import GJinferTranscriptModelChoice from './model/GJinferTranscriptModelChoice';
+import GJinferTranscriptModelConfig from './model/GJinferTranscriptModelConfig';
 import GJiraProjectEndpoint from './model/GJiraProjectEndpoint';
 import GJiraSystem from './model/GJiraSystem';
 import GJobStatus from './model/GJobStatus';
@@ -173,11 +246,16 @@ import GMistralChatModelChoice from './model/GMistralChatModelChoice';
 import GMistralChatModelConfig from './model/GMistralChatModelConfig';
 import GMistralEmbeddingModelChoice from './model/GMistralEmbeddingModelChoice';
 import GMistralEmbeddingModelConfig from './model/GMistralEmbeddingModelConfig';
+import GModelCarriedMediaTypes from './model/GModelCarriedMediaTypes';
+import GModelConfigRef from './model/GModelConfigRef';
+import GModelPricingConditions from './model/GModelPricingConditions';
 import GModuleMetaInfo from './model/GModuleMetaInfo';
+import GNestdaddySearchApiCredentials from './model/GNestdaddySearchApiCredentials';
 import GONNXTransformersEmbeddingModelChoice from './model/GONNXTransformersEmbeddingModelChoice';
 import GONNXTransformersEmbeddingModelConfig from './model/GONNXTransformersEmbeddingModelConfig';
 import GObjectRef from './model/GObjectRef';
 import GObjectRefGBaseChatModelConfig from './model/GObjectRefGBaseChatModelConfig';
+import GObjectRefGBaseDecisionModelConfig from './model/GObjectRefGBaseDecisionModelConfig';
 import GObjectRefGBaseEmbeddingModelConfig from './model/GObjectRefGBaseEmbeddingModelConfig';
 import GObjectRefGBaseImageModelConfig from './model/GObjectRefGBaseImageModelConfig';
 import GObjectRefGBaseModelConfig from './model/GObjectRefGBaseModelConfig';
@@ -190,10 +268,14 @@ import GObjectRefGProjectEndpoint from './model/GObjectRefGProjectEndpoint';
 import GObjectRefGUserspaceProjectEndpoint from './model/GObjectRefGUserspaceProjectEndpoint';
 import GOllamaChatModelChoice from './model/GOllamaChatModelChoice';
 import GOllamaChatModelConfig from './model/GOllamaChatModelConfig';
+import GOllamaDecisionModelChoice from './model/GOllamaDecisionModelChoice';
+import GOllamaDecisionModelConfig from './model/GOllamaDecisionModelConfig';
 import GOllamaEmbeddingModelChoice from './model/GOllamaEmbeddingModelChoice';
 import GOllamaEmbeddingModelConfig from './model/GOllamaEmbeddingModelConfig';
 import GOpenAIChatModelChoice from './model/GOpenAIChatModelChoice';
 import GOpenAIChatModelConfig from './model/GOpenAIChatModelConfig';
+import GOpenAIDecisionModelChoice from './model/GOpenAIDecisionModelChoice';
+import GOpenAIDecisionModelConfig from './model/GOpenAIDecisionModelConfig';
 import GOpenAIEmbeddingModelChoice from './model/GOpenAIEmbeddingModelChoice';
 import GOpenAIEmbeddingModelConfig from './model/GOpenAIEmbeddingModelConfig';
 import GOpenAIImageModelChoice from './model/GOpenAIImageModelChoice';
@@ -202,14 +284,26 @@ import GOpenAITextToSpeechModelChoice from './model/GOpenAITextToSpeechModelChoi
 import GOpenAITextToSpeechModelConfig from './model/GOpenAITextToSpeechModelConfig';
 import GOpenAITranscriptModelChoice from './model/GOpenAITranscriptModelChoice';
 import GOpenAITranscriptModelConfig from './model/GOpenAITranscriptModelConfig';
+import GOpenProjectProjectEndpoint from './model/GOpenProjectProjectEndpoint';
+import GOpenProjectSystem from './model/GOpenProjectSystem';
 import GProject from './model/GProject';
 import GProjectEndpoint from './model/GProjectEndpoint';
 import GPromptPlaceholderInfo from './model/GPromptPlaceholderInfo';
 import GPromptTemplateConfig from './model/GPromptTemplateConfig';
 import GPromptTemplateLightView from './model/GPromptTemplateLightView';
 import GPromptUseInfo from './model/GPromptUseInfo';
+import GProviderApiKey from './model/GProviderApiKey';
+import GProviderCurrency from './model/GProviderCurrency';
+import GProviderDeal from './model/GProviderDeal';
+import GProviderFlatConditions from './model/GProviderFlatConditions';
+import GProviderModelPrice from './model/GProviderModelPrice';
+import GProviderModelPriceInfo from './model/GProviderModelPriceInfo';
+import GProviderSpendingLimits from './model/GProviderSpendingLimits';
 import GRankerModelType from './model/GRankerModelType';
+import GRedmineProjectEndpoint from './model/GRedmineProjectEndpoint';
+import GRedmineSystem from './model/GRedmineSystem';
 import GResponseDocumentRef from './model/GResponseDocumentRef';
+import GSamplingParameterSupport from './model/GSamplingParameterSupport';
 import GSearxngSearchApiCredentials from './model/GSearxngSearchApiCredentials';
 import GSerpapiSearchApiCredentials from './model/GSerpapiSearchApiCredentials';
 import GSharepointContentManagementSystem from './model/GSharepointContentManagementSystem';
@@ -217,18 +311,23 @@ import GSharepointProjectEndpoint from './model/GSharepointProjectEndpoint';
 import GStatsHolder from './model/GStatsHolder';
 import GStatsLabelValue from './model/GStatsLabelValue';
 import GStatsLine from './model/GStatsLine';
+import GSystemMessage from './model/GSystemMessage';
 import GTavilySearchApiCredentials from './model/GTavilySearchApiCredentials';
 import GTextToSpeechModelType from './model/GTextToSpeechModelType';
+import GThinkingOptionSupport from './model/GThinkingOptionSupport';
 import GTranscriptModelType from './model/GTranscriptModelType';
 import GUploadsContentManagementSystem from './model/GUploadsContentManagementSystem';
 import GUploadsProjectEndpoint from './model/GUploadsProjectEndpoint';
 import GUserChatInfo from './model/GUserChatInfo';
 import GUserChatSession from './model/GUserChatSession';
 import GUserMessage from './model/GUserMessage';
+import GUserSession from './model/GUserSession';
 import GUserspaceProjectEndpoint from './model/GUserspaceProjectEndpoint';
 import GVirtualFilesystemRoot from './model/GVirtualFilesystemRoot';
 import GWebdavContentManagementSystem from './model/GWebdavContentManagementSystem';
 import GWebdavProjectEndpoint from './model/GWebdavProjectEndpoint';
+import GZammadProjectEndpoint from './model/GZammadProjectEndpoint';
+import GZammadSystem from './model/GZammadSystem';
 import GeboAudioDocumentFragment from './model/GeboAudioDocumentFragment';
 import GeboAwsConnectionCredentials from './model/GeboAwsConnectionCredentials';
 import GeboChatMessageEnvelope from './model/GeboChatMessageEnvelope';
@@ -266,6 +365,8 @@ import GeneratedApiKey from './model/GeneratedApiKey';
 import GeneratedApiKeyInfo from './model/GeneratedApiKeyInfo';
 import GenericOpenAIAPIChatModelChoice from './model/GenericOpenAIAPIChatModelChoice';
 import GenericOpenAIAPIChatModelConfig from './model/GenericOpenAIAPIChatModelConfig';
+import GenericOpenAIAPIDecisionModelChoice from './model/GenericOpenAIAPIDecisionModelChoice';
+import GenericOpenAIAPIDecisionModelConfig from './model/GenericOpenAIAPIDecisionModelConfig';
 import GenericOpenAIAPIEmbeddingModelChoice from './model/GenericOpenAIAPIEmbeddingModelChoice';
 import GenericOpenAIAPIEmbeddingModelConfig from './model/GenericOpenAIAPIEmbeddingModelConfig';
 import GenericOpenAIAPIImageModelChoice from './model/GenericOpenAIAPIImageModelChoice';
@@ -277,12 +378,16 @@ import GenericOpenAIAPITextToSpeechModelConfig from './model/GenericOpenAIAPITex
 import GenericOpenAIAPITranscriptModelChoice from './model/GenericOpenAIAPITranscriptModelChoice';
 import GenericOpenAIAPITranscriptModelConfig from './model/GenericOpenAIAPITranscriptModelConfig';
 import GenericOpenAIChatModelTypeConfig from './model/GenericOpenAIChatModelTypeConfig';
+import GenericOpenAIDecisionModelTypeConfig from './model/GenericOpenAIDecisionModelTypeConfig';
 import GenericOpenAIEmbeddingModelTypeConfig from './model/GenericOpenAIEmbeddingModelTypeConfig';
 import GenericOpenAIImageModelTypeConfig from './model/GenericOpenAIImageModelTypeConfig';
 import GenericOpenAIRankerModelTypeConfig from './model/GenericOpenAIRankerModelTypeConfig';
 import GenericOpenAITextToSpeechModelType from './model/GenericOpenAITextToSpeechModelType';
 import GenericOpenAITranscriptModelType from './model/GenericOpenAITranscriptModelType';
 import GetJobMessagesParam from './model/GetJobMessagesParam';
+import GlpiAdditionalSearchFilter from './model/GlpiAdditionalSearchFilter';
+import GlpiResultsExtractionData from './model/GlpiResultsExtractionData';
+import GlpiSearchFilter from './model/GlpiSearchFilter';
 import GoogleDriveResultsExtractionData from './model/GoogleDriveResultsExtractionData';
 import GoogleSearchConfig from './model/GoogleSearchConfig';
 import GoogleSearchRequest from './model/GoogleSearchRequest';
@@ -293,11 +398,23 @@ import GraphRagExtractionConfig from './model/GraphRagExtractionConfig';
 import GroupInfo from './model/GroupInfo';
 import HandShakeToken from './model/HandShakeToken';
 import HasRunningJobs from './model/HasRunningJobs';
+import HumanInTheLoopAnswerAck from './model/HumanInTheLoopAnswerAck';
+import HumanInTheLoopRequestView from './model/HumanInTheLoopRequestView';
 import IngestionFileType from './model/IngestionFileType';
 import IngestionHandlerConfig from './model/IngestionHandlerConfig';
 import InsertUserParam from './model/InsertUserParam';
 import IntegrationDocumentEnvelop from './model/IntegrationDocumentEnvelop';
 import IntegrationInputControllerSpoolDocumentBody from './model/IntegrationInputControllerSpoolDocumentBody';
+import JinferCachedModel from './model/JinferCachedModel';
+import JinferCatalogModel from './model/JinferCatalogModel';
+import JinferDownloadRequest from './model/JinferDownloadRequest';
+import JinferDownloadStatus from './model/JinferDownloadStatus';
+import JinferHubModel from './model/JinferHubModel';
+import JinferHubSearchPage from './model/JinferHubSearchPage';
+import JinferModelCompanion from './model/JinferModelCompanion';
+import JinferRemoteFile from './model/JinferRemoteFile';
+import JinferRemoteModelInfo from './model/JinferRemoteModelInfo';
+import JinferRuntimeInfo from './model/JinferRuntimeInfo';
 import JiraAdditionalSearchFilter from './model/JiraAdditionalSearchFilter';
 import JiraIssueAttributeFilter from './model/JiraIssueAttributeFilter';
 import JiraIssuesSearchFilter from './model/JiraIssuesSearchFilter';
@@ -311,6 +428,7 @@ import JobsEntriesFilter from './model/JobsEntriesFilter';
 import JobsEntriesForClassNameFilter from './model/JobsEntriesForClassNameFilter';
 import JobsEntriesForJobType from './model/JobsEntriesForJobType';
 import JobsEntriesForProjectEndpointFilter from './model/JobsEntriesForProjectEndpointFilter';
+import KnownPromptPlaceholders from './model/KnownPromptPlaceholders';
 import LLMAutoconfigureCreationData from './model/LLMAutoconfigureCreationData';
 import LLMCreateModelData from './model/LLMCreateModelData';
 import LLMCredentialsCreationData from './model/LLMCredentialsCreationData';
@@ -329,6 +447,7 @@ import LLMUsageAggregationBucket from './model/LLMUsageAggregationBucket';
 import LLMUsageDrillDownLevel from './model/LLMUsageDrillDownLevel';
 import LLMUsageDrillDownLevelSubdimensions from './model/LLMUsageDrillDownLevelSubdimensions';
 import LLMUsageDrillDownResult from './model/LLMUsageDrillDownResult';
+import LibraryToolCollision from './model/LibraryToolCollision';
 import LoginRequest from './model/LoginRequest';
 import MCPClientConfig from './model/MCPClientConfig';
 import MCPClientProjectEndpoint from './model/MCPClientProjectEndpoint';
@@ -340,18 +459,35 @@ import MistralBaseModelCard from './model/MistralBaseModelCard';
 import MistralModelCapabilities from './model/MistralModelCapabilities';
 import ModelMetaInfo from './model/ModelMetaInfo';
 import ModelProviderCapabilities from './model/ModelProviderCapabilities';
+import ModelUseInfos from './model/ModelUseInfos';
 import ModuleIntegrationAddress from './model/ModuleIntegrationAddress';
+import MountedTool from './model/MountedTool';
+import NestdaddySearchConfig from './model/NestdaddySearchConfig';
+import NetworkOfAgentsSuspendedState from './model/NetworkOfAgentsSuspendedState';
+import NetworkOfAgentsSuspendedStateReaction from './model/NetworkOfAgentsSuspendedStateReaction';
+import NetworkServiceFactoryDescriptor from './model/NetworkServiceFactoryDescriptor';
 import Oauth2ClientAuthorizativeInfo from './model/Oauth2ClientAuthorizativeInfo';
 import Oauth2ClientConfig from './model/Oauth2ClientConfig';
+import Oauth2ConfigurationInfo from './model/Oauth2ConfigurationInfo';
 import Oauth2CustomAttribute from './model/Oauth2CustomAttribute';
+import Oauth2LoginConfigurationInfo from './model/Oauth2LoginConfigurationInfo';
 import Oauth2ModuleStatus from './model/Oauth2ModuleStatus';
 import Oauth2ProviderConfig from './model/Oauth2ProviderConfig';
 import Oauth2ProviderModifiableData from './model/Oauth2ProviderModifiableData';
+import OpenApiArgument from './model/OpenApiArgument';
+import OpenApiDescribedAuthentication from './model/OpenApiDescribedAuthentication';
+import OpenApiOperation from './model/OpenApiOperation';
+import OpenApiServiceConfig from './model/OpenApiServiceConfig';
+import OpenProjectAdditionalSearchFilter from './model/OpenProjectAdditionalSearchFilter';
+import OpenProjectResultsExtractionData from './model/OpenProjectResultsExtractionData';
+import OpenProjectWorkPackagesSearchFilter from './model/OpenProjectWorkPackagesSearchFilter';
 import OperationStatusA2ARemoteAgentConfig from './model/OperationStatusA2ARemoteAgentConfig';
 import OperationStatusA2AServerConfig from './model/OperationStatusA2AServerConfig';
+import OperationStatusAgenticChatDefaultNetworkInfo from './model/OperationStatusAgenticChatDefaultNetworkInfo';
 import OperationStatusAuthResponse from './model/OperationStatusAuthResponse';
 import OperationStatusBoolean from './model/OperationStatusBoolean';
 import OperationStatusComponentVectorStoreStatus from './model/OperationStatusComponentVectorStoreStatus';
+import OperationStatusGAgentConfig from './model/OperationStatusGAgentConfig';
 import OperationStatusGAgentsNetwork from './model/OperationStatusGAgentsNetwork';
 import OperationStatusGAnthropicChatModelConfig from './model/OperationStatusGAnthropicChatModelConfig';
 import OperationStatusGAwsS3System from './model/OperationStatusGAwsS3System';
@@ -361,35 +497,60 @@ import OperationStatusGBedrockImageModelConfig from './model/OperationStatusGBed
 import OperationStatusGBedrockRankerModelConfig from './model/OperationStatusGBedrockRankerModelConfig';
 import OperationStatusGBedrockTextToSpeechModelConfig from './model/OperationStatusGBedrockTextToSpeechModelConfig';
 import OperationStatusGBedrockTranscriptModelConfig from './model/OperationStatusGBedrockTranscriptModelConfig';
+import OperationStatusGBraveSearchApiCredentials from './model/OperationStatusGBraveSearchApiCredentials';
 import OperationStatusGConfluenceSystem from './model/OperationStatusGConfluenceSystem';
 import OperationStatusGDeepseekChatModelConfig from './model/OperationStatusGDeepseekChatModelConfig';
 import OperationStatusGFileSystemShareReference from './model/OperationStatusGFileSystemShareReference';
 import OperationStatusGGitProjectEndpoint from './model/OperationStatusGGitProjectEndpoint';
+import OperationStatusGGlpiSystem from './model/OperationStatusGGlpiSystem';
 import OperationStatusGGoogleDriveSystem from './model/OperationStatusGGoogleDriveSystem';
+import OperationStatusGGoogleSearchApiCredentials from './model/OperationStatusGGoogleSearchApiCredentials';
 import OperationStatusGGoogleVertexChatModelConfig from './model/OperationStatusGGoogleVertexChatModelConfig';
 import OperationStatusGGoogleVertexEmbeddingModelConfig from './model/OperationStatusGGoogleVertexEmbeddingModelConfig';
+import OperationStatusGJinferChatModelConfig from './model/OperationStatusGJinferChatModelConfig';
+import OperationStatusGJinferDecisionModelConfig from './model/OperationStatusGJinferDecisionModelConfig';
+import OperationStatusGJinferEmbeddingModelConfig from './model/OperationStatusGJinferEmbeddingModelConfig';
+import OperationStatusGJinferRankerModelConfig from './model/OperationStatusGJinferRankerModelConfig';
+import OperationStatusGJinferTextToSpeechModelConfig from './model/OperationStatusGJinferTextToSpeechModelConfig';
+import OperationStatusGJinferTranscriptModelConfig from './model/OperationStatusGJinferTranscriptModelConfig';
 import OperationStatusGJiraSystem from './model/OperationStatusGJiraSystem';
 import OperationStatusGJobStatus from './model/OperationStatusGJobStatus';
 import OperationStatusGMistralChatModelConfig from './model/OperationStatusGMistralChatModelConfig';
 import OperationStatusGMistralEmbeddingModelConfig from './model/OperationStatusGMistralEmbeddingModelConfig';
+import OperationStatusGNestdaddySearchApiCredentials from './model/OperationStatusGNestdaddySearchApiCredentials';
 import OperationStatusGONNXTransformersEmbeddingModelConfig from './model/OperationStatusGONNXTransformersEmbeddingModelConfig';
 import OperationStatusGOllamaChatModelConfig from './model/OperationStatusGOllamaChatModelConfig';
+import OperationStatusGOllamaDecisionModelConfig from './model/OperationStatusGOllamaDecisionModelConfig';
 import OperationStatusGOllamaEmbeddingModelConfig from './model/OperationStatusGOllamaEmbeddingModelConfig';
 import OperationStatusGOpenAIChatModelConfig from './model/OperationStatusGOpenAIChatModelConfig';
+import OperationStatusGOpenAIDecisionModelConfig from './model/OperationStatusGOpenAIDecisionModelConfig';
 import OperationStatusGOpenAIEmbeddingModelConfig from './model/OperationStatusGOpenAIEmbeddingModelConfig';
 import OperationStatusGOpenAIImageModelConfig from './model/OperationStatusGOpenAIImageModelConfig';
 import OperationStatusGOpenAITextToSpeechModelConfig from './model/OperationStatusGOpenAITextToSpeechModelConfig';
 import OperationStatusGOpenAITranscriptModelConfig from './model/OperationStatusGOpenAITranscriptModelConfig';
+import OperationStatusGOpenProjectSystem from './model/OperationStatusGOpenProjectSystem';
+import OperationStatusGProviderCurrency from './model/OperationStatusGProviderCurrency';
+import OperationStatusGProviderDeal from './model/OperationStatusGProviderDeal';
+import OperationStatusGRedmineSystem from './model/OperationStatusGRedmineSystem';
+import OperationStatusGSearxngSearchApiCredentials from './model/OperationStatusGSearxngSearchApiCredentials';
+import OperationStatusGSerpapiSearchApiCredentials from './model/OperationStatusGSerpapiSearchApiCredentials';
 import OperationStatusGSharepointContentManagementSystem from './model/OperationStatusGSharepointContentManagementSystem';
+import OperationStatusGTavilySearchApiCredentials from './model/OperationStatusGTavilySearchApiCredentials';
 import OperationStatusGUploadsProjectEndpoint from './model/OperationStatusGUploadsProjectEndpoint';
 import OperationStatusGWebdavContentManagementSystem from './model/OperationStatusGWebdavContentManagementSystem';
+import OperationStatusGZammadSystem from './model/OperationStatusGZammadSystem';
 import OperationStatusGenericOpenAIAPIChatModelConfig from './model/OperationStatusGenericOpenAIAPIChatModelConfig';
+import OperationStatusGenericOpenAIAPIDecisionModelConfig from './model/OperationStatusGenericOpenAIAPIDecisionModelConfig';
 import OperationStatusGenericOpenAIAPIEmbeddingModelConfig from './model/OperationStatusGenericOpenAIAPIEmbeddingModelConfig';
 import OperationStatusGenericOpenAIAPIImageModelConfig from './model/OperationStatusGenericOpenAIAPIImageModelConfig';
 import OperationStatusGenericOpenAIAPIRankerModelConfig from './model/OperationStatusGenericOpenAIAPIRankerModelConfig';
 import OperationStatusGenericOpenAIAPITextToSpeechModelConfig from './model/OperationStatusGenericOpenAIAPITextToSpeechModelConfig';
 import OperationStatusGenericOpenAIAPITranscriptModelConfig from './model/OperationStatusGenericOpenAIAPITranscriptModelConfig';
+import OperationStatusJinferDownloadStatus from './model/OperationStatusJinferDownloadStatus';
+import OperationStatusJinferHubSearchPage from './model/OperationStatusJinferHubSearchPage';
+import OperationStatusJinferRemoteModelInfo from './model/OperationStatusJinferRemoteModelInfo';
 import OperationStatusLLMSModelsCreationResult from './model/OperationStatusLLMSModelsCreationResult';
+import OperationStatusListChatModelInputs from './model/OperationStatusListChatModelInputs';
 import OperationStatusListGAnthropicChatModelChoice from './model/OperationStatusListGAnthropicChatModelChoice';
 import OperationStatusListGBaseModelChoice from './model/OperationStatusListGBaseModelChoice';
 import OperationStatusListGBaseModelConfig from './model/OperationStatusListGBaseModelConfig';
@@ -402,30 +563,46 @@ import OperationStatusListGBedrockTranscriptModelChoice from './model/OperationS
 import OperationStatusListGDeepseekChatModelChoice from './model/OperationStatusListGDeepseekChatModelChoice';
 import OperationStatusListGGoogleVertexChatModelChoice from './model/OperationStatusListGGoogleVertexChatModelChoice';
 import OperationStatusListGGoogleVertexEmbeddingModelChoice from './model/OperationStatusListGGoogleVertexEmbeddingModelChoice';
+import OperationStatusListGJinferChatModelChoice from './model/OperationStatusListGJinferChatModelChoice';
+import OperationStatusListGJinferDecisionModelChoice from './model/OperationStatusListGJinferDecisionModelChoice';
+import OperationStatusListGJinferEmbeddingModelChoice from './model/OperationStatusListGJinferEmbeddingModelChoice';
+import OperationStatusListGJinferRankerModelChoice from './model/OperationStatusListGJinferRankerModelChoice';
+import OperationStatusListGJinferTextToSpeechModelChoice from './model/OperationStatusListGJinferTextToSpeechModelChoice';
+import OperationStatusListGJinferTranscriptModelChoice from './model/OperationStatusListGJinferTranscriptModelChoice';
 import OperationStatusListGMistralChatModelChoice from './model/OperationStatusListGMistralChatModelChoice';
 import OperationStatusListGMistralEmbeddingModelChoice from './model/OperationStatusListGMistralEmbeddingModelChoice';
 import OperationStatusListGONNXTransformersEmbeddingModelChoice from './model/OperationStatusListGONNXTransformersEmbeddingModelChoice';
 import OperationStatusListGOllamaChatModelChoice from './model/OperationStatusListGOllamaChatModelChoice';
+import OperationStatusListGOllamaDecisionModelChoice from './model/OperationStatusListGOllamaDecisionModelChoice';
 import OperationStatusListGOllamaEmbeddingModelChoice from './model/OperationStatusListGOllamaEmbeddingModelChoice';
 import OperationStatusListGOpenAIChatModelChoice from './model/OperationStatusListGOpenAIChatModelChoice';
+import OperationStatusListGOpenAIDecisionModelChoice from './model/OperationStatusListGOpenAIDecisionModelChoice';
 import OperationStatusListGOpenAIEmbeddingModelChoice from './model/OperationStatusListGOpenAIEmbeddingModelChoice';
 import OperationStatusListGOpenAIImageModelChoice from './model/OperationStatusListGOpenAIImageModelChoice';
 import OperationStatusListGOpenAITextToSpeechModelChoice from './model/OperationStatusListGOpenAITextToSpeechModelChoice';
 import OperationStatusListGOpenAITranscriptModelChoice from './model/OperationStatusListGOpenAITranscriptModelChoice';
+import OperationStatusListGProviderApiKey from './model/OperationStatusListGProviderApiKey';
+import OperationStatusListGProviderModelPriceInfo from './model/OperationStatusListGProviderModelPriceInfo';
 import OperationStatusListGVirtualFilesystemRoot from './model/OperationStatusListGVirtualFilesystemRoot';
 import OperationStatusListGenericOpenAIAPIChatModelChoice from './model/OperationStatusListGenericOpenAIAPIChatModelChoice';
+import OperationStatusListGenericOpenAIAPIDecisionModelChoice from './model/OperationStatusListGenericOpenAIAPIDecisionModelChoice';
 import OperationStatusListGenericOpenAIAPIEmbeddingModelChoice from './model/OperationStatusListGenericOpenAIAPIEmbeddingModelChoice';
 import OperationStatusListGenericOpenAIAPIImageModelChoice from './model/OperationStatusListGenericOpenAIAPIImageModelChoice';
 import OperationStatusListGenericOpenAIAPIRankerModelChoice from './model/OperationStatusListGenericOpenAIAPIRankerModelChoice';
 import OperationStatusListGenericOpenAIAPITextToSpeechModelChoice from './model/OperationStatusListGenericOpenAIAPITextToSpeechModelChoice';
 import OperationStatusListGenericOpenAIAPITranscriptModelChoice from './model/OperationStatusListGenericOpenAIAPITranscriptModelChoice';
+import OperationStatusListJinferModelCompanion from './model/OperationStatusListJinferModelCompanion';
+import OperationStatusListJinferRemoteFile from './model/OperationStatusListJinferRemoteFile';
 import OperationStatusListPathInfo from './model/OperationStatusListPathInfo';
 import OperationStatusListString from './model/OperationStatusListString';
 import OperationStatusListUserUploadedContent from './model/OperationStatusListUserUploadedContent';
 import OperationStatusListVirtualFilesystemNavigationTreeStatus from './model/OperationStatusListVirtualFilesystemNavigationTreeStatus';
 import OperationStatusMCPClientConfig from './model/OperationStatusMCPClientConfig';
+import OperationStatusOpenApiServiceConfig from './model/OperationStatusOpenApiServiceConfig';
 import OperationStatusPublishingStatus from './model/OperationStatusPublishingStatus';
 import OperationStatusSecretInfo from './model/OperationStatusSecretInfo';
+import OperationStatusUploadedFileNode from './model/OperationStatusUploadedFileNode';
+import OperationStatusUploadsWithNewChat from './model/OperationStatusUploadsWithNewChat';
 import OperationStatusWorkFolderSetupStatus from './model/OperationStatusWorkFolderSetupStatus';
 import OptimizedThreashold from './model/OptimizedThreashold';
 import Order from './model/Order';
@@ -437,9 +614,11 @@ import PagedModelGJobStatusItem from './model/PagedModelGJobStatusItem';
 import PagedModelGLookupEntry from './model/PagedModelGLookupEntry';
 import PagedModelGUserChatInfo from './model/PagedModelGUserChatInfo';
 import PagedModelGUserMessage from './model/PagedModelGUserMessage';
+import PagedModelGUserSession from './model/PagedModelGUserSession';
 import PagedModelGeboMCPServerConfig from './model/PagedModelGeboMCPServerConfig';
 import PagedModelGeneratedApiKeyInfo from './model/PagedModelGeneratedApiKeyInfo';
 import PagedModelMCPClientConfig from './model/PagedModelMCPClientConfig';
+import PagedModelOpenApiServiceConfig from './model/PagedModelOpenApiServiceConfig';
 import PagedModelUserInfos from './model/PagedModelUserInfos';
 import PagedModelUsersGroup from './model/PagedModelUsersGroup';
 import PathInfo from './model/PathInfo';
@@ -448,12 +627,25 @@ import PipelineChatMenuItem from './model/PipelineChatMenuItem';
 import PipelineChatMenuItemParameter from './model/PipelineChatMenuItemParameter';
 import PipelineEnvironment from './model/PipelineEnvironment';
 import PipelineRequestBody from './model/PipelineRequestBody';
+import PipelineStepToolingInfo from './model/PipelineStepToolingInfo';
+import PipelineStepToolingUpdate from './model/PipelineStepToolingUpdate';
+import PipelineToolingInfo from './model/PipelineToolingInfo';
 import ProjectsResearchFilter from './model/ProjectsResearchFilter';
 import PromptFilter from './model/PromptFilter';
+import ProviderCurrencyRequest from './model/ProviderCurrencyRequest';
+import ProviderDealDescriptionRequest from './model/ProviderDealDescriptionRequest';
+import ProviderDealFlatConditionsRequest from './model/ProviderDealFlatConditionsRequest';
+import ProviderDealKeyRequest from './model/ProviderDealKeyRequest';
+import ProviderDealModelPricingRequest from './model/ProviderDealModelPricingRequest';
+import ProviderDealSpendingLimitsRequest from './model/ProviderDealSpendingLimitsRequest';
 import PublishingStatus from './model/PublishingStatus';
 import QdrantConfig from './model/QdrantConfig';
+import RagChatSessionCreateWithUploadChatProfileCodeBody from './model/RagChatSessionCreateWithUploadChatProfileCodeBody';
 import RagQueryOptions from './model/RagQueryOptions';
 import RedisConfig from './model/RedisConfig';
+import RedmineAdditionalSearchFilter from './model/RedmineAdditionalSearchFilter';
+import RedmineIssuesSearchFilter from './model/RedmineIssuesSearchFilter';
+import RedmineResultsExtractionData from './model/RedmineResultsExtractionData';
 import ReindexTimeComponentMetaInfo from './model/ReindexTimeComponentMetaInfo';
 import ReindexTimeStructureMetaInfo from './model/ReindexTimeStructureMetaInfo';
 import ReindexingProgrammedTable from './model/ReindexingProgrammedTable';
@@ -482,6 +674,8 @@ import SecurityHeaderData from './model/SecurityHeaderData';
 import SemanticQueryParam from './model/SemanticQueryParam';
 import SerpapiSearchConfig from './model/SerpapiSearchConfig';
 import ServerSentEventString from './model/ServerSentEventString';
+import SessionsPageRequest from './model/SessionsPageRequest';
+import SessionsQuery from './model/SessionsQuery';
 import SetMcpServerAclsParam from './model/SetMcpServerAclsParam';
 import SharePointContentAttributeFilter from './model/SharePointContentAttributeFilter';
 import SharePointPeopleFilter from './model/SharePointPeopleFilter';
@@ -497,8 +691,10 @@ import StartWorkflowData from './model/StartWorkflowData';
 import SystemInfos from './model/SystemInfos';
 import TavilySearchConfig from './model/TavilySearchConfig';
 import ThreasholdAutotuneProcessResult from './model/ThreasholdAutotuneProcessResult';
+import ToolCallAttribute from './model/ToolCallAttribute';
 import ToolCategoriesTree from './model/ToolCategoriesTree';
 import ToolReference from './model/ToolReference';
+import ToolSourceInfo from './model/ToolSourceInfo';
 import ToolsCategory from './model/ToolsCategory';
 import TranscriptResponse from './model/TranscriptResponse';
 import UIComponent from './model/UIComponent';
@@ -508,6 +704,8 @@ import UploadHandShakeCodeBody from './model/UploadHandShakeCodeBody';
 import UploadToEndpointEndpointCodeBody from './model/UploadToEndpointEndpointCodeBody';
 import UploadUserspaceFolderCodeBody from './model/UploadUserspaceFolderCodeBody';
 import UploadedFileInfo from './model/UploadedFileInfo';
+import UploadedFileNode from './model/UploadedFileNode';
+import UploadsWithNewChat from './model/UploadsWithNewChat';
 import UserAccessibleMcpServerView from './model/UserAccessibleMcpServerView';
 import UserChangePasswordWithTicket from './model/UserChangePasswordWithTicket';
 import UserChatHistory from './model/UserChatHistory';
@@ -527,13 +725,23 @@ import VFilesystemReference from './model/VFilesystemReference';
 import VFolderInfo from './model/VFolderInfo';
 import VirtualFilesystemNavigationNode from './model/VirtualFilesystemNavigationNode';
 import VirtualFilesystemNavigationTreeStatus from './model/VirtualFilesystemNavigationTreeStatus';
+import WaitingBlockView from './model/WaitingBlockView';
+import WaitingConditionView from './model/WaitingConditionView';
+import WaitingConditionsActionAck from './model/WaitingConditionsActionAck';
 import WorkFolderSetupStatus from './model/WorkFolderSetupStatus';
 import WorkflowStatsAggregationBucket from './model/WorkflowStatsAggregationBucket';
 import WorkflowStatsDrillDownLevel from './model/WorkflowStatsDrillDownLevel';
 import WorkflowStatsDrillDownLevelSubdimensions from './model/WorkflowStatsDrillDownLevelSubdimensions';
 import WorkflowStatsDrillDownResult from './model/WorkflowStatsDrillDownResult';
 import WorkflowStatus from './model/WorkflowStatus';
+import ZammadAdditionalSearchFilter from './model/ZammadAdditionalSearchFilter';
+import ZammadResultsExtractionData from './model/ZammadResultsExtractionData';
+import ZammadTicketsSearchFilter from './model/ZammadTicketsSearchFilter';
 import A2AClientConfigControllerApi from './api/A2AClientConfigControllerApi';
+import AclEntriesControllerApi from './api/AclEntriesControllerApi';
+import ActionRequestsAdminControllerApi from './api/ActionRequestsAdminControllerApi';
+import ActionRequestsControllerApi from './api/ActionRequestsControllerApi';
+import AgenticChatDefaultNetworksAdminControllerApi from './api/AgenticChatDefaultNetworksAdminControllerApi';
 import AnthropicChatModelsConfigurationControllerApi from './api/AnthropicChatModelsConfigurationControllerApi';
 import AuthControllerApi from './api/AuthControllerApi';
 import AuthProvidersControllerApi from './api/AuthProvidersControllerApi';
@@ -557,6 +765,7 @@ import ConfluenceSystemsControllerApi from './api/ConfluenceSystemsControllerApi
 import ContentMetaInfosControllerApi from './api/ContentMetaInfosControllerApi';
 import ContentsResetControllerApi from './api/ContentsResetControllerApi';
 import DataFlowMetaInfoControllerApi from './api/DataFlowMetaInfoControllerApi';
+import DecisionModelsControllerApi from './api/DecisionModelsControllerApi';
 import DeepseekChatModelsConfigurationControllerApi from './api/DeepseekChatModelsConfigurationControllerApi';
 import DocumentContentStreamerControllerApi from './api/DocumentContentStreamerControllerApi';
 import EmbeddingModelsControllersApi from './api/EmbeddingModelsControllersApi';
@@ -567,7 +776,9 @@ import FileUploadControllerApi from './api/FileUploadControllerApi';
 import FileUploadsControllerApi from './api/FileUploadsControllerApi';
 import FunctionsLookupControllerApi from './api/FunctionsLookupControllerApi';
 import GeboA2AServerAdminControllerApi from './api/GeboA2AServerAdminControllerApi';
+import GeboAdminChatPipelinesToolingControllerApi from './api/GeboAdminChatPipelinesToolingControllerApi';
 import GeboAdminChatProfilesConfigurationControllerApi from './api/GeboAdminChatProfilesConfigurationControllerApi';
+import GeboAdminChatRulesControllerApi from './api/GeboAdminChatRulesControllerApi';
 import GeboAdminPromptUseInfoControllerApi from './api/GeboAdminPromptUseInfoControllerApi';
 import GeboAdminPromptsControllerApi from './api/GeboAdminPromptsControllerApi';
 import GeboAdminRagAutotuneControllerApi from './api/GeboAdminRagAutotuneControllerApi';
@@ -575,8 +786,10 @@ import GeboAgentAdminControllerApi from './api/GeboAgentAdminControllerApi';
 import GeboAgentsNetworkAdminControllerApi from './api/GeboAgentsNetworkAdminControllerApi';
 import GeboAngularFormGroupMetaInfoControllerApi from './api/GeboAngularFormGroupMetaInfoControllerApi';
 import GeboChatControllerApi from './api/GeboChatControllerApi';
+import GeboChatLibrariesControllerApi from './api/GeboChatLibrariesControllerApi';
 import GeboChatPipelinesControllerApi from './api/GeboChatPipelinesControllerApi';
 import GeboChatProfileLookupControllerApi from './api/GeboChatProfileLookupControllerApi';
+import GeboChatRulesControllerApi from './api/GeboChatRulesControllerApi';
 import GeboCoreAnalisysControllerApi from './api/GeboCoreAnalisysControllerApi';
 import GeboDeepSearchAdminControllerApi from './api/GeboDeepSearchAdminControllerApi';
 import GeboDeepSearchControllerApi from './api/GeboDeepSearchControllerApi';
@@ -599,6 +812,7 @@ import GeboUserChatsControllerApi from './api/GeboUserChatsControllerApi';
 import GeboUserKnowledgeBaseSemanticSearchControllerApi from './api/GeboUserKnowledgeBaseSemanticSearchControllerApi';
 import GeneratedAdminApiKeyControllerApi from './api/GeneratedAdminApiKeyControllerApi';
 import GeneratedUserApiKeyControllerApi from './api/GeneratedUserApiKeyControllerApi';
+import GenericOpenAiDecisionModelsConfigurationControllerApi from './api/GenericOpenAiDecisionModelsConfigurationControllerApi';
 import GenericOpenAiRankerModelsConfigurationControllerApi from './api/GenericOpenAiRankerModelsConfigurationControllerApi';
 import GenericOpenAiapiChatModelsConfigurationControllerApi from './api/GenericOpenAiapiChatModelsConfigurationControllerApi';
 import GenericOpenAiapiEmbeddingModelsConfigurationControllerApi from './api/GenericOpenAiapiEmbeddingModelsConfigurationControllerApi';
@@ -607,6 +821,9 @@ import GenericOpenAiapiTextToSpeechModelsConfigurationControllerApi from './api/
 import GenericOpenAiapiTranscriptModelsConfigurationControllerApi from './api/GenericOpenAiapiTranscriptModelsConfigurationControllerApi';
 import GenericalPublisherControllerApi from './api/GenericalPublisherControllerApi';
 import GitSystemsControllerApi from './api/GitSystemsControllerApi';
+import GlpiBrowsingControllerApi from './api/GlpiBrowsingControllerApi';
+import GlpiSearchServiceControllerApi from './api/GlpiSearchServiceControllerApi';
+import GlpiSystemsControllerApi from './api/GlpiSystemsControllerApi';
 import GoogleDriveBrowsingControllerApi from './api/GoogleDriveBrowsingControllerApi';
 import GoogleDriveSearchServiceControllerApi from './api/GoogleDriveSearchServiceControllerApi';
 import GoogleDriveSystemsControllerApi from './api/GoogleDriveSystemsControllerApi';
@@ -616,10 +833,18 @@ import GoogleVertexChatModelsConfigurationControllerApi from './api/GoogleVertex
 import GoogleVertexEmbeddingModelsConfigurationControllerApi from './api/GoogleVertexEmbeddingModelsConfigurationControllerApi';
 import GoogleWorkspaceAccessHandshakeControllerApi from './api/GoogleWorkspaceAccessHandshakeControllerApi';
 import GraphRagConfigurationControllerApi from './api/GraphRagConfigurationControllerApi';
+import HumanInTheLoopRequestsControllerApi from './api/HumanInTheLoopRequestsControllerApi';
 import ImageModelsControllerApi from './api/ImageModelsControllerApi';
 import IngestionFileTypesLibraryControllerApi from './api/IngestionFileTypesLibraryControllerApi';
 import IntegrationInputControllerApi from './api/IntegrationInputControllerApi';
 import IntegrationSystemsControllerApi from './api/IntegrationSystemsControllerApi';
+import JinferChatModelsConfigurationControllerApi from './api/JinferChatModelsConfigurationControllerApi';
+import JinferDecisionModelsConfigurationControllerApi from './api/JinferDecisionModelsConfigurationControllerApi';
+import JinferEmbeddingModelsConfigurationControllerApi from './api/JinferEmbeddingModelsConfigurationControllerApi';
+import JinferModelsHubControllerApi from './api/JinferModelsHubControllerApi';
+import JinferRankerModelsConfigurationControllerApi from './api/JinferRankerModelsConfigurationControllerApi';
+import JinferTextToSpeechModelsConfigurationControllerApi from './api/JinferTextToSpeechModelsConfigurationControllerApi';
+import JinferTranscriptModelsConfigurationControllerApi from './api/JinferTranscriptModelsConfigurationControllerApi';
 import JiraBrowsingControllerApi from './api/JiraBrowsingControllerApi';
 import JiraSearchServiceControllerApi from './api/JiraSearchServiceControllerApi';
 import JiraSystemsControllerApi from './api/JiraSystemsControllerApi';
@@ -635,27 +860,43 @@ import McpClientConfigControllerApi from './api/McpClientConfigControllerApi';
 import McpClientSystemsControllerApi from './api/McpClientSystemsControllerApi';
 import MistralAiChatModelsConfigurationControllerApi from './api/MistralAiChatModelsConfigurationControllerApi';
 import MistralAiEmbeddingModelsConfigurationControllerApi from './api/MistralAiEmbeddingModelsConfigurationControllerApi';
+import NestdaddySearchConfigurationControllerApi from './api/NestdaddySearchConfigurationControllerApi';
+import NetworkOfAgentsConditionEventsControllerApi from './api/NetworkOfAgentsConditionEventsControllerApi';
 import OAuth2AdminControllerApi from './api/OAuth2AdminControllerApi';
 import Oauth2ModuleStatusControllerApi from './api/Oauth2ModuleStatusControllerApi';
 import OllamaChatModelsConfigurationControllerApi from './api/OllamaChatModelsConfigurationControllerApi';
+import OllamaDecisionModelsConfigurationControllerApi from './api/OllamaDecisionModelsConfigurationControllerApi';
 import OllamaEmbeddingModelsConfigurationControllerApi from './api/OllamaEmbeddingModelsConfigurationControllerApi';
 import OnnxTransformersEmbeddingModelsConfigurationControllerApi from './api/OnnxTransformersEmbeddingModelsConfigurationControllerApi';
 import OpenAiChatModelsConfigurationControllerApi from './api/OpenAiChatModelsConfigurationControllerApi';
+import OpenAiDecisionModelsConfigurationControllerApi from './api/OpenAiDecisionModelsConfigurationControllerApi';
 import OpenAiEmbeddingModelsConfigurationControllerApi from './api/OpenAiEmbeddingModelsConfigurationControllerApi';
 import OpenAiImageModelsConfigurationControllerApi from './api/OpenAiImageModelsConfigurationControllerApi';
 import OpenAiTextToSpeechModelsConfigurationControllerApi from './api/OpenAiTextToSpeechModelsConfigurationControllerApi';
 import OpenAiTranscriptModelsConfigurationControllerApi from './api/OpenAiTranscriptModelsConfigurationControllerApi';
+import OpenApiServiceConfigControllerApi from './api/OpenApiServiceConfigControllerApi';
+import OpenProjectBrowsingControllerApi from './api/OpenProjectBrowsingControllerApi';
+import OpenProjectSearchServiceControllerApi from './api/OpenProjectSearchServiceControllerApi';
+import OpenProjectSystemsControllerApi from './api/OpenProjectSystemsControllerApi';
 import ProjectsControllerApi from './api/ProjectsControllerApi';
 import PromptTemplatesControllerApi from './api/PromptTemplatesControllerApi';
+import ProviderDealsControllerApi from './api/ProviderDealsControllerApi';
 import RankerModelsControllerApi from './api/RankerModelsControllerApi';
+import RedmineBrowsingControllerApi from './api/RedmineBrowsingControllerApi';
+import RedmineSearchServiceControllerApi from './api/RedmineSearchServiceControllerApi';
+import RedmineSystemsControllerApi from './api/RedmineSystemsControllerApi';
 import ReindexingFrequencyOptionsControllerApi from './api/ReindexingFrequencyOptionsControllerApi';
 import SearxngSearchConfigurationControllerApi from './api/SearxngSearchConfigurationControllerApi';
 import SecretsControllerApi from './api/SecretsControllerApi';
 import SecurityHeaderDataCompletionControllerApi from './api/SecurityHeaderDataCompletionControllerApi';
 import SerpapiSearchConfigurationControllerApi from './api/SerpapiSearchConfigurationControllerApi';
+import SessionControllerApi from './api/SessionControllerApi';
+import SessionsAdminControllerApi from './api/SessionsAdminControllerApi';
 import SharePointSearchServiceControllerApi from './api/SharePointSearchServiceControllerApi';
 import SharepointBrowsingControllerApi from './api/SharepointBrowsingControllerApi';
 import SharepointSystemsControllerApi from './api/SharepointSystemsControllerApi';
+import SystemMessagesAdminControllerApi from './api/SystemMessagesAdminControllerApi';
+import SystemMessagesControllerApi from './api/SystemMessagesControllerApi';
 import TavilySearchConfigurationControllerApi from './api/TavilySearchConfigurationControllerApi';
 import TextToSpeechModelsControllerApi from './api/TextToSpeechModelsControllerApi';
 import TokenRenewControllerApi from './api/TokenRenewControllerApi';
@@ -668,9 +909,14 @@ import UserWorkflowsControllerApi from './api/UserWorkflowsControllerApi';
 import UsersAdminControllerApi from './api/UsersAdminControllerApi';
 import UserspaceControllerApi from './api/UserspaceControllerApi';
 import UserspaceUploadControllerApi from './api/UserspaceUploadControllerApi';
+import WaitingConditionsAdminControllerApi from './api/WaitingConditionsAdminControllerApi';
+import WaitingConditionsControllerApi from './api/WaitingConditionsControllerApi';
 import WebdavBrowsingControllerApi from './api/WebdavBrowsingControllerApi';
 import WebdavSystemsControllerApi from './api/WebdavSystemsControllerApi';
 import WorkflowStatsAdminLevelControllerApi from './api/WorkflowStatsAdminLevelControllerApi';
+import ZammadBrowsingControllerApi from './api/ZammadBrowsingControllerApi';
+import ZammadSearchServiceControllerApi from './api/ZammadSearchServiceControllerApi';
+import ZammadSystemsControllerApi from './api/ZammadSystemsControllerApi';
 
 /**
 * Object.<br>
@@ -711,6 +957,12 @@ export {
     ApiClient,
 
     /**
+     * The A2AExportKinds model constructor.
+     * @property {module:model/A2AExportKinds}
+     */
+    A2AExportKinds,
+
+    /**
      * The A2AExportedAgent model constructor.
      * @property {module:model/A2AExportedAgent}
      */
@@ -735,16 +987,82 @@ export {
     A2AServerConfig,
 
     /**
+     * The AIResource model constructor.
+     * @property {module:model/AIResource}
+     */
+    AIResource,
+
+    /**
+     * The AIResourceCategory model constructor.
+     * @property {module:model/AIResourceCategory}
+     */
+    AIResourceCategory,
+
+    /**
+     * The AIResourceType model constructor.
+     * @property {module:model/AIResourceType}
+     */
+    AIResourceType,
+
+    /**
+     * The AIToolsAndResourcesLibraryInstance model constructor.
+     * @property {module:model/AIToolsAndResourcesLibraryInstance}
+     */
+    AIToolsAndResourcesLibraryInstance,
+
+    /**
+     * The AIToolsAndResourcesLibraryType model constructor.
+     * @property {module:model/AIToolsAndResourcesLibraryType}
+     */
+    AIToolsAndResourcesLibraryType,
+
+    /**
+     * The AclEntriesView model constructor.
+     * @property {module:model/AclEntriesView}
+     */
+    AclEntriesView,
+
+    /**
+     * The AclEntry model constructor.
+     * @property {module:model/AclEntry}
+     */
+    AclEntry,
+
+    /**
+     * The AclEntryView model constructor.
+     * @property {module:model/AclEntryView}
+     */
+    AclEntryView,
+
+    /**
      * The AclOwnerParam model constructor.
      * @property {module:model/AclOwnerParam}
      */
     AclOwnerParam,
 
     /**
+     * The ActionRequestView model constructor.
+     * @property {module:model/ActionRequestView}
+     */
+    ActionRequestView,
+
+    /**
      * The AdditionalContent model constructor.
      * @property {module:model/AdditionalContent}
      */
     AdditionalContent,
+
+    /**
+     * The AgentConditionsExpiry model constructor.
+     * @property {module:model/AgentConditionsExpiry}
+     */
+    AgentConditionsExpiry,
+
+    /**
+     * The AgentMountedTools model constructor.
+     * @property {module:model/AgentMountedTools}
+     */
+    AgentMountedTools,
 
     /**
      * The AgentNetworkParticipant model constructor.
@@ -759,10 +1077,52 @@ export {
     AgentServiceDescriptor,
 
     /**
+     * The AgentSuspendedWaitingConditionDto model constructor.
+     * @property {module:model/AgentSuspendedWaitingConditionDto}
+     */
+    AgentSuspendedWaitingConditionDto,
+
+    /**
+     * The AgentSuspendedWaitingConditionReactionDto model constructor.
+     * @property {module:model/AgentSuspendedWaitingConditionReactionDto}
+     */
+    AgentSuspendedWaitingConditionReactionDto,
+
+    /**
+     * The AgentToolsInfo model constructor.
+     * @property {module:model/AgentToolsInfo}
+     */
+    AgentToolsInfo,
+
+    /**
+     * The AgentTypeCompatibility model constructor.
+     * @property {module:model/AgentTypeCompatibility}
+     */
+    AgentTypeCompatibility,
+
+    /**
+     * The AgenticChatDefaultNetworkInfo model constructor.
+     * @property {module:model/AgenticChatDefaultNetworkInfo}
+     */
+    AgenticChatDefaultNetworkInfo,
+
+    /**
+     * The AgenticChatDefaultNetworkRequest model constructor.
+     * @property {module:model/AgenticChatDefaultNetworkRequest}
+     */
+    AgenticChatDefaultNetworkRequest,
+
+    /**
      * The AggregateRequestBodyConfluenceResultsExtractionData model constructor.
      * @property {module:model/AggregateRequestBodyConfluenceResultsExtractionData}
      */
     AggregateRequestBodyConfluenceResultsExtractionData,
+
+    /**
+     * The AggregateRequestBodyGlpiResultsExtractionData model constructor.
+     * @property {module:model/AggregateRequestBodyGlpiResultsExtractionData}
+     */
+    AggregateRequestBodyGlpiResultsExtractionData,
 
     /**
      * The AggregateRequestBodyGoogleDriveResultsExtractionData model constructor.
@@ -781,6 +1141,36 @@ export {
      * @property {module:model/AggregateRequestBodyMicrosoftResultsExtractionData}
      */
     AggregateRequestBodyMicrosoftResultsExtractionData,
+
+    /**
+     * The AggregateRequestBodyOpenProjectResultsExtractionData model constructor.
+     * @property {module:model/AggregateRequestBodyOpenProjectResultsExtractionData}
+     */
+    AggregateRequestBodyOpenProjectResultsExtractionData,
+
+    /**
+     * The AggregateRequestBodyRedmineResultsExtractionData model constructor.
+     * @property {module:model/AggregateRequestBodyRedmineResultsExtractionData}
+     */
+    AggregateRequestBodyRedmineResultsExtractionData,
+
+    /**
+     * The AggregateRequestBodyZammadResultsExtractionData model constructor.
+     * @property {module:model/AggregateRequestBodyZammadResultsExtractionData}
+     */
+    AggregateRequestBodyZammadResultsExtractionData,
+
+    /**
+     * The AllowedPromptPlaceholders model constructor.
+     * @property {module:model/AllowedPromptPlaceholders}
+     */
+    AllowedPromptPlaceholders,
+
+    /**
+     * The AnswerFeedbackRequest model constructor.
+     * @property {module:model/AnswerFeedbackRequest}
+     */
+    AnswerFeedbackRequest,
 
     /**
      * The AuthProviderDto model constructor.
@@ -867,6 +1257,12 @@ export {
     ChatInteractions,
 
     /**
+     * The ChatModelInputs model constructor.
+     * @property {module:model/ChatModelInputs}
+     */
+    ChatModelInputs,
+
+    /**
      * The ChatModelRequestContextWindowStats model constructor.
      * @property {module:model/ChatModelRequestContextWindowStats}
      */
@@ -885,6 +1281,18 @@ export {
     ChatProfileConfigurationLookupByQbeParam,
 
     /**
+     * The ChatRuleConflict model constructor.
+     * @property {module:model/ChatRuleConflict}
+     */
+    ChatRuleConflict,
+
+    /**
+     * The ChatSessionCreateWithUploadChatModelCodeBody model constructor.
+     * @property {module:model/ChatSessionCreateWithUploadChatModelCodeBody}
+     */
+    ChatSessionCreateWithUploadChatModelCodeBody,
+
+    /**
      * The ChatSessionUploadUserSessionCodeBody model constructor.
      * @property {module:model/ChatSessionUploadUserSessionCodeBody}
      */
@@ -897,10 +1305,34 @@ export {
     ChatUIOptions,
 
     /**
+     * The ChatWrittenFile model constructor.
+     * @property {module:model/ChatWrittenFile}
+     */
+    ChatWrittenFile,
+
+    /**
      * The ChildVirtualFSParam model constructor.
      * @property {module:model/ChildVirtualFSParam}
      */
     ChildVirtualFSParam,
+
+    /**
+     * The ClarificationConditionAttributes model constructor.
+     * @property {module:model/ClarificationConditionAttributes}
+     */
+    ClarificationConditionAttributes,
+
+    /**
+     * The ClarificationOption model constructor.
+     * @property {module:model/ClarificationOption}
+     */
+    ClarificationOption,
+
+    /**
+     * The ClarificationReactionAttributes model constructor.
+     * @property {module:model/ClarificationReactionAttributes}
+     */
+    ClarificationReactionAttributes,
 
     /**
      * The ComponentEnabledStatus model constructor.
@@ -945,10 +1377,46 @@ export {
     ComputedWorkflowStatus,
 
     /**
+     * The ConditionEvent model constructor.
+     * @property {module:model/ConditionEvent}
+     */
+    ConditionEvent,
+
+    /**
+     * The ConditionEventAck model constructor.
+     * @property {module:model/ConditionEventAck}
+     */
+    ConditionEventAck,
+
+    /**
+     * The ConditionEventView model constructor.
+     * @property {module:model/ConditionEventView}
+     */
+    ConditionEventView,
+
+    /**
+     * The ConditionSource model constructor.
+     * @property {module:model/ConditionSource}
+     */
+    ConditionSource,
+
+    /**
+     * The ConditionTarget model constructor.
+     * @property {module:model/ConditionTarget}
+     */
+    ConditionTarget,
+
+    /**
      * The ConfigurationEntryGBaseChatModelConfig model constructor.
      * @property {module:model/ConfigurationEntryGBaseChatModelConfig}
      */
     ConfigurationEntryGBaseChatModelConfig,
+
+    /**
+     * The ConfigurationEntryGBaseDecisionModelConfig model constructor.
+     * @property {module:model/ConfigurationEntryGBaseDecisionModelConfig}
+     */
+    ConfigurationEntryGBaseDecisionModelConfig,
 
     /**
      * The ConfigurationEntryGBaseEmbeddingModelConfig model constructor.
@@ -1023,6 +1491,12 @@ export {
     ContentObject,
 
     /**
+     * The CreateProviderDealRequest model constructor.
+     * @property {module:model/CreateProviderDealRequest}
+     */
+    CreateProviderDealRequest,
+
+    /**
      * The CustomTemplateParamsRequestBody model constructor.
      * @property {module:model/CustomTemplateParamsRequestBody}
      */
@@ -1033,6 +1507,18 @@ export {
      * @property {module:model/DataEndpoint}
      */
     DataEndpoint,
+
+    /**
+     * The DataEndpointAccess model constructor.
+     * @property {module:model/DataEndpointAccess}
+     */
+    DataEndpointAccess,
+
+    /**
+     * The DataFlowSection model constructor.
+     * @property {module:model/DataFlowSection}
+     */
+    DataFlowSection,
 
     /**
      * The DataPage model constructor.
@@ -1065,6 +1551,12 @@ export {
     DeepSearchDataSourceAccess,
 
     /**
+     * The DefaultConditionAttributes model constructor.
+     * @property {module:model/DefaultConditionAttributes}
+     */
+    DefaultConditionAttributes,
+
+    /**
      * The DefaultPromptForChatModelParam model constructor.
      * @property {module:model/DefaultPromptForChatModelParam}
      */
@@ -1077,10 +1569,22 @@ export {
     DefaultPromptForChatModelReferenceParam,
 
     /**
+     * The DefaultReactionAttributes model constructor.
+     * @property {module:model/DefaultReactionAttributes}
+     */
+    DefaultReactionAttributes,
+
+    /**
      * The DeletableStatus model constructor.
      * @property {module:model/DeletableStatus}
      */
     DeletableStatus,
+
+    /**
+     * The DismissSystemMessageRequest model constructor.
+     * @property {module:model/DismissSystemMessageRequest}
+     */
+    DismissSystemMessageRequest,
 
     /**
      * The DocInternalRef model constructor.
@@ -1119,6 +1623,12 @@ export {
     FastConfluenceSystemInsertRequest,
 
     /**
+     * The FastGlpiSystemInsertRequest model constructor.
+     * @property {module:model/FastGlpiSystemInsertRequest}
+     */
+    FastGlpiSystemInsertRequest,
+
+    /**
      * The FastGoogleDriveSystemInsert model constructor.
      * @property {module:model/FastGoogleDriveSystemInsert}
      */
@@ -1135,6 +1645,18 @@ export {
      * @property {module:model/FastJiraSystemInsertRequest}
      */
     FastJiraSystemInsertRequest,
+
+    /**
+     * The FastOpenProjectSystemInsertRequest model constructor.
+     * @property {module:model/FastOpenProjectSystemInsertRequest}
+     */
+    FastOpenProjectSystemInsertRequest,
+
+    /**
+     * The FastRedmineSystemInsertRequest model constructor.
+     * @property {module:model/FastRedmineSystemInsertRequest}
+     */
+    FastRedmineSystemInsertRequest,
 
     /**
      * The FastSharepointSystemInsertRequest model constructor.
@@ -1159,6 +1681,12 @@ export {
      * @property {module:model/FastWorkDirectorySetupData}
      */
     FastWorkDirectorySetupData,
+
+    /**
+     * The FastZammadSystemInsertRequest model constructor.
+     * @property {module:model/FastZammadSystemInsertRequest}
+     */
+    FastZammadSystemInsertRequest,
 
     /**
      * The FindByMCPClientConfigQbeParam model constructor.
@@ -1197,16 +1725,16 @@ export {
     GAbstractBuildSystemConfig,
 
     /**
-     * The GAclEntry model constructor.
-     * @property {module:model/GAclEntry}
-     */
-    GAclEntry,
-
-    /**
      * The GAgentConfig model constructor.
      * @property {module:model/GAgentConfig}
      */
     GAgentConfig,
+
+    /**
+     * The GAgentRole model constructor.
+     * @property {module:model/GAgentRole}
+     */
+    GAgentRole,
 
     /**
      * The GAgentsNetwork model constructor.
@@ -1249,6 +1777,18 @@ export {
      * @property {module:model/GBaseChatModelConfig}
      */
     GBaseChatModelConfig,
+
+    /**
+     * The GBaseDecisionModelChoice model constructor.
+     * @property {module:model/GBaseDecisionModelChoice}
+     */
+    GBaseDecisionModelChoice,
+
+    /**
+     * The GBaseDecisionModelConfig model constructor.
+     * @property {module:model/GBaseDecisionModelConfig}
+     */
+    GBaseDecisionModelConfig,
 
     /**
      * The GBaseEmbeddingModelChoice model constructor.
@@ -1425,6 +1965,24 @@ export {
     GCentralizedProjectEndpoint,
 
     /**
+     * The GChatAnswerFeedback model constructor.
+     * @property {module:model/GChatAnswerFeedback}
+     */
+    GChatAnswerFeedback,
+
+    /**
+     * The GChatModelParametersSupport model constructor.
+     * @property {module:model/GChatModelParametersSupport}
+     */
+    GChatModelParametersSupport,
+
+    /**
+     * The GChatModelParametersSupportRequest model constructor.
+     * @property {module:model/GChatModelParametersSupportRequest}
+     */
+    GChatModelParametersSupportRequest,
+
+    /**
      * The GChatModelType model constructor.
      * @property {module:model/GChatModelType}
      */
@@ -1435,6 +1993,24 @@ export {
      * @property {module:model/GChatProfileConfiguration}
      */
     GChatProfileConfiguration,
+
+    /**
+     * The GChatRule model constructor.
+     * @property {module:model/GChatRule}
+     */
+    GChatRule,
+
+    /**
+     * The GChatRuleChange model constructor.
+     * @property {module:model/GChatRuleChange}
+     */
+    GChatRuleChange,
+
+    /**
+     * The GChatUploadFileTypes model constructor.
+     * @property {module:model/GChatUploadFileTypes}
+     */
+    GChatUploadFileTypes,
 
     /**
      * The GConfluenceProjectEndpoint model constructor.
@@ -1473,6 +2049,18 @@ export {
     GContentSelectionFilterCriteria,
 
     /**
+     * The GConversationFile model constructor.
+     * @property {module:model/GConversationFile}
+     */
+    GConversationFile,
+
+    /**
+     * The GCurrency model constructor.
+     * @property {module:model/GCurrency}
+     */
+    GCurrency,
+
+    /**
      * The GDataFlowMetaInfos model constructor.
      * @property {module:model/GDataFlowMetaInfos}
      */
@@ -1483,6 +2071,12 @@ export {
      * @property {module:model/GDataFlowReport}
      */
     GDataFlowReport,
+
+    /**
+     * The GDecisionModelType model constructor.
+     * @property {module:model/GDecisionModelType}
+     */
+    GDecisionModelType,
 
     /**
      * The GDeepseekChatModelChoice model constructor.
@@ -1513,6 +2107,12 @@ export {
      * @property {module:model/GDocumentReferenceStreamRequest}
      */
     GDocumentReferenceStreamRequest,
+
+    /**
+     * The GDocumentTreeRoot model constructor.
+     * @property {module:model/GDocumentTreeRoot}
+     */
+    GDocumentTreeRoot,
 
     /**
      * The GEmbeddingModelType model constructor.
@@ -1549,6 +2149,18 @@ export {
      * @property {module:model/GGitProjectEndpoint}
      */
     GGitProjectEndpoint,
+
+    /**
+     * The GGlpiProjectEndpoint model constructor.
+     * @property {module:model/GGlpiProjectEndpoint}
+     */
+    GGlpiProjectEndpoint,
+
+    /**
+     * The GGlpiSystem model constructor.
+     * @property {module:model/GGlpiSystem}
+     */
+    GGlpiSystem,
 
     /**
      * The GGoogleDriveProjectEndpoint model constructor.
@@ -1603,6 +2215,78 @@ export {
      * @property {module:model/GIntegrationProjectEndpoint}
      */
     GIntegrationProjectEndpoint,
+
+    /**
+     * The GJinferChatModelChoice model constructor.
+     * @property {module:model/GJinferChatModelChoice}
+     */
+    GJinferChatModelChoice,
+
+    /**
+     * The GJinferChatModelConfig model constructor.
+     * @property {module:model/GJinferChatModelConfig}
+     */
+    GJinferChatModelConfig,
+
+    /**
+     * The GJinferDecisionModelChoice model constructor.
+     * @property {module:model/GJinferDecisionModelChoice}
+     */
+    GJinferDecisionModelChoice,
+
+    /**
+     * The GJinferDecisionModelConfig model constructor.
+     * @property {module:model/GJinferDecisionModelConfig}
+     */
+    GJinferDecisionModelConfig,
+
+    /**
+     * The GJinferEmbeddingModelChoice model constructor.
+     * @property {module:model/GJinferEmbeddingModelChoice}
+     */
+    GJinferEmbeddingModelChoice,
+
+    /**
+     * The GJinferEmbeddingModelConfig model constructor.
+     * @property {module:model/GJinferEmbeddingModelConfig}
+     */
+    GJinferEmbeddingModelConfig,
+
+    /**
+     * The GJinferRankerModelChoice model constructor.
+     * @property {module:model/GJinferRankerModelChoice}
+     */
+    GJinferRankerModelChoice,
+
+    /**
+     * The GJinferRankerModelConfig model constructor.
+     * @property {module:model/GJinferRankerModelConfig}
+     */
+    GJinferRankerModelConfig,
+
+    /**
+     * The GJinferTextToSpeechModelChoice model constructor.
+     * @property {module:model/GJinferTextToSpeechModelChoice}
+     */
+    GJinferTextToSpeechModelChoice,
+
+    /**
+     * The GJinferTextToSpeechModelConfig model constructor.
+     * @property {module:model/GJinferTextToSpeechModelConfig}
+     */
+    GJinferTextToSpeechModelConfig,
+
+    /**
+     * The GJinferTranscriptModelChoice model constructor.
+     * @property {module:model/GJinferTranscriptModelChoice}
+     */
+    GJinferTranscriptModelChoice,
+
+    /**
+     * The GJinferTranscriptModelConfig model constructor.
+     * @property {module:model/GJinferTranscriptModelConfig}
+     */
+    GJinferTranscriptModelConfig,
 
     /**
      * The GJiraProjectEndpoint model constructor.
@@ -1671,10 +2355,34 @@ export {
     GMistralEmbeddingModelConfig,
 
     /**
+     * The GModelCarriedMediaTypes model constructor.
+     * @property {module:model/GModelCarriedMediaTypes}
+     */
+    GModelCarriedMediaTypes,
+
+    /**
+     * The GModelConfigRef model constructor.
+     * @property {module:model/GModelConfigRef}
+     */
+    GModelConfigRef,
+
+    /**
+     * The GModelPricingConditions model constructor.
+     * @property {module:model/GModelPricingConditions}
+     */
+    GModelPricingConditions,
+
+    /**
      * The GModuleMetaInfo model constructor.
      * @property {module:model/GModuleMetaInfo}
      */
     GModuleMetaInfo,
+
+    /**
+     * The GNestdaddySearchApiCredentials model constructor.
+     * @property {module:model/GNestdaddySearchApiCredentials}
+     */
+    GNestdaddySearchApiCredentials,
 
     /**
      * The GONNXTransformersEmbeddingModelChoice model constructor.
@@ -1699,6 +2407,12 @@ export {
      * @property {module:model/GObjectRefGBaseChatModelConfig}
      */
     GObjectRefGBaseChatModelConfig,
+
+    /**
+     * The GObjectRefGBaseDecisionModelConfig model constructor.
+     * @property {module:model/GObjectRefGBaseDecisionModelConfig}
+     */
+    GObjectRefGBaseDecisionModelConfig,
 
     /**
      * The GObjectRefGBaseEmbeddingModelConfig model constructor.
@@ -1773,6 +2487,18 @@ export {
     GOllamaChatModelConfig,
 
     /**
+     * The GOllamaDecisionModelChoice model constructor.
+     * @property {module:model/GOllamaDecisionModelChoice}
+     */
+    GOllamaDecisionModelChoice,
+
+    /**
+     * The GOllamaDecisionModelConfig model constructor.
+     * @property {module:model/GOllamaDecisionModelConfig}
+     */
+    GOllamaDecisionModelConfig,
+
+    /**
      * The GOllamaEmbeddingModelChoice model constructor.
      * @property {module:model/GOllamaEmbeddingModelChoice}
      */
@@ -1795,6 +2521,18 @@ export {
      * @property {module:model/GOpenAIChatModelConfig}
      */
     GOpenAIChatModelConfig,
+
+    /**
+     * The GOpenAIDecisionModelChoice model constructor.
+     * @property {module:model/GOpenAIDecisionModelChoice}
+     */
+    GOpenAIDecisionModelChoice,
+
+    /**
+     * The GOpenAIDecisionModelConfig model constructor.
+     * @property {module:model/GOpenAIDecisionModelConfig}
+     */
+    GOpenAIDecisionModelConfig,
 
     /**
      * The GOpenAIEmbeddingModelChoice model constructor.
@@ -1845,6 +2583,18 @@ export {
     GOpenAITranscriptModelConfig,
 
     /**
+     * The GOpenProjectProjectEndpoint model constructor.
+     * @property {module:model/GOpenProjectProjectEndpoint}
+     */
+    GOpenProjectProjectEndpoint,
+
+    /**
+     * The GOpenProjectSystem model constructor.
+     * @property {module:model/GOpenProjectSystem}
+     */
+    GOpenProjectSystem,
+
+    /**
      * The GProject model constructor.
      * @property {module:model/GProject}
      */
@@ -1881,16 +2631,76 @@ export {
     GPromptUseInfo,
 
     /**
+     * The GProviderApiKey model constructor.
+     * @property {module:model/GProviderApiKey}
+     */
+    GProviderApiKey,
+
+    /**
+     * The GProviderCurrency model constructor.
+     * @property {module:model/GProviderCurrency}
+     */
+    GProviderCurrency,
+
+    /**
+     * The GProviderDeal model constructor.
+     * @property {module:model/GProviderDeal}
+     */
+    GProviderDeal,
+
+    /**
+     * The GProviderFlatConditions model constructor.
+     * @property {module:model/GProviderFlatConditions}
+     */
+    GProviderFlatConditions,
+
+    /**
+     * The GProviderModelPrice model constructor.
+     * @property {module:model/GProviderModelPrice}
+     */
+    GProviderModelPrice,
+
+    /**
+     * The GProviderModelPriceInfo model constructor.
+     * @property {module:model/GProviderModelPriceInfo}
+     */
+    GProviderModelPriceInfo,
+
+    /**
+     * The GProviderSpendingLimits model constructor.
+     * @property {module:model/GProviderSpendingLimits}
+     */
+    GProviderSpendingLimits,
+
+    /**
      * The GRankerModelType model constructor.
      * @property {module:model/GRankerModelType}
      */
     GRankerModelType,
 
     /**
+     * The GRedmineProjectEndpoint model constructor.
+     * @property {module:model/GRedmineProjectEndpoint}
+     */
+    GRedmineProjectEndpoint,
+
+    /**
+     * The GRedmineSystem model constructor.
+     * @property {module:model/GRedmineSystem}
+     */
+    GRedmineSystem,
+
+    /**
      * The GResponseDocumentRef model constructor.
      * @property {module:model/GResponseDocumentRef}
      */
     GResponseDocumentRef,
+
+    /**
+     * The GSamplingParameterSupport model constructor.
+     * @property {module:model/GSamplingParameterSupport}
+     */
+    GSamplingParameterSupport,
 
     /**
      * The GSearxngSearchApiCredentials model constructor.
@@ -1935,6 +2745,12 @@ export {
     GStatsLine,
 
     /**
+     * The GSystemMessage model constructor.
+     * @property {module:model/GSystemMessage}
+     */
+    GSystemMessage,
+
+    /**
      * The GTavilySearchApiCredentials model constructor.
      * @property {module:model/GTavilySearchApiCredentials}
      */
@@ -1945,6 +2761,12 @@ export {
      * @property {module:model/GTextToSpeechModelType}
      */
     GTextToSpeechModelType,
+
+    /**
+     * The GThinkingOptionSupport model constructor.
+     * @property {module:model/GThinkingOptionSupport}
+     */
+    GThinkingOptionSupport,
 
     /**
      * The GTranscriptModelType model constructor.
@@ -1983,6 +2805,12 @@ export {
     GUserMessage,
 
     /**
+     * The GUserSession model constructor.
+     * @property {module:model/GUserSession}
+     */
+    GUserSession,
+
+    /**
      * The GUserspaceProjectEndpoint model constructor.
      * @property {module:model/GUserspaceProjectEndpoint}
      */
@@ -2005,6 +2833,18 @@ export {
      * @property {module:model/GWebdavProjectEndpoint}
      */
     GWebdavProjectEndpoint,
+
+    /**
+     * The GZammadProjectEndpoint model constructor.
+     * @property {module:model/GZammadProjectEndpoint}
+     */
+    GZammadProjectEndpoint,
+
+    /**
+     * The GZammadSystem model constructor.
+     * @property {module:model/GZammadSystem}
+     */
+    GZammadSystem,
 
     /**
      * The GeboAudioDocumentFragment model constructor.
@@ -2229,6 +3069,18 @@ export {
     GenericOpenAIAPIChatModelConfig,
 
     /**
+     * The GenericOpenAIAPIDecisionModelChoice model constructor.
+     * @property {module:model/GenericOpenAIAPIDecisionModelChoice}
+     */
+    GenericOpenAIAPIDecisionModelChoice,
+
+    /**
+     * The GenericOpenAIAPIDecisionModelConfig model constructor.
+     * @property {module:model/GenericOpenAIAPIDecisionModelConfig}
+     */
+    GenericOpenAIAPIDecisionModelConfig,
+
+    /**
      * The GenericOpenAIAPIEmbeddingModelChoice model constructor.
      * @property {module:model/GenericOpenAIAPIEmbeddingModelChoice}
      */
@@ -2295,6 +3147,12 @@ export {
     GenericOpenAIChatModelTypeConfig,
 
     /**
+     * The GenericOpenAIDecisionModelTypeConfig model constructor.
+     * @property {module:model/GenericOpenAIDecisionModelTypeConfig}
+     */
+    GenericOpenAIDecisionModelTypeConfig,
+
+    /**
      * The GenericOpenAIEmbeddingModelTypeConfig model constructor.
      * @property {module:model/GenericOpenAIEmbeddingModelTypeConfig}
      */
@@ -2329,6 +3187,24 @@ export {
      * @property {module:model/GetJobMessagesParam}
      */
     GetJobMessagesParam,
+
+    /**
+     * The GlpiAdditionalSearchFilter model constructor.
+     * @property {module:model/GlpiAdditionalSearchFilter}
+     */
+    GlpiAdditionalSearchFilter,
+
+    /**
+     * The GlpiResultsExtractionData model constructor.
+     * @property {module:model/GlpiResultsExtractionData}
+     */
+    GlpiResultsExtractionData,
+
+    /**
+     * The GlpiSearchFilter model constructor.
+     * @property {module:model/GlpiSearchFilter}
+     */
+    GlpiSearchFilter,
 
     /**
      * The GoogleDriveResultsExtractionData model constructor.
@@ -2391,6 +3267,18 @@ export {
     HasRunningJobs,
 
     /**
+     * The HumanInTheLoopAnswerAck model constructor.
+     * @property {module:model/HumanInTheLoopAnswerAck}
+     */
+    HumanInTheLoopAnswerAck,
+
+    /**
+     * The HumanInTheLoopRequestView model constructor.
+     * @property {module:model/HumanInTheLoopRequestView}
+     */
+    HumanInTheLoopRequestView,
+
+    /**
      * The IngestionFileType model constructor.
      * @property {module:model/IngestionFileType}
      */
@@ -2419,6 +3307,66 @@ export {
      * @property {module:model/IntegrationInputControllerSpoolDocumentBody}
      */
     IntegrationInputControllerSpoolDocumentBody,
+
+    /**
+     * The JinferCachedModel model constructor.
+     * @property {module:model/JinferCachedModel}
+     */
+    JinferCachedModel,
+
+    /**
+     * The JinferCatalogModel model constructor.
+     * @property {module:model/JinferCatalogModel}
+     */
+    JinferCatalogModel,
+
+    /**
+     * The JinferDownloadRequest model constructor.
+     * @property {module:model/JinferDownloadRequest}
+     */
+    JinferDownloadRequest,
+
+    /**
+     * The JinferDownloadStatus model constructor.
+     * @property {module:model/JinferDownloadStatus}
+     */
+    JinferDownloadStatus,
+
+    /**
+     * The JinferHubModel model constructor.
+     * @property {module:model/JinferHubModel}
+     */
+    JinferHubModel,
+
+    /**
+     * The JinferHubSearchPage model constructor.
+     * @property {module:model/JinferHubSearchPage}
+     */
+    JinferHubSearchPage,
+
+    /**
+     * The JinferModelCompanion model constructor.
+     * @property {module:model/JinferModelCompanion}
+     */
+    JinferModelCompanion,
+
+    /**
+     * The JinferRemoteFile model constructor.
+     * @property {module:model/JinferRemoteFile}
+     */
+    JinferRemoteFile,
+
+    /**
+     * The JinferRemoteModelInfo model constructor.
+     * @property {module:model/JinferRemoteModelInfo}
+     */
+    JinferRemoteModelInfo,
+
+    /**
+     * The JinferRuntimeInfo model constructor.
+     * @property {module:model/JinferRuntimeInfo}
+     */
+    JinferRuntimeInfo,
 
     /**
      * The JiraAdditionalSearchFilter model constructor.
@@ -2497,6 +3445,12 @@ export {
      * @property {module:model/JobsEntriesForProjectEndpointFilter}
      */
     JobsEntriesForProjectEndpointFilter,
+
+    /**
+     * The KnownPromptPlaceholders model constructor.
+     * @property {module:model/KnownPromptPlaceholders}
+     */
+    KnownPromptPlaceholders,
 
     /**
      * The LLMAutoconfigureCreationData model constructor.
@@ -2607,6 +3561,12 @@ export {
     LLMUsageDrillDownResult,
 
     /**
+     * The LibraryToolCollision model constructor.
+     * @property {module:model/LibraryToolCollision}
+     */
+    LibraryToolCollision,
+
+    /**
      * The LoginRequest model constructor.
      * @property {module:model/LoginRequest}
      */
@@ -2673,10 +3633,46 @@ export {
     ModelProviderCapabilities,
 
     /**
+     * The ModelUseInfos model constructor.
+     * @property {module:model/ModelUseInfos}
+     */
+    ModelUseInfos,
+
+    /**
      * The ModuleIntegrationAddress model constructor.
      * @property {module:model/ModuleIntegrationAddress}
      */
     ModuleIntegrationAddress,
+
+    /**
+     * The MountedTool model constructor.
+     * @property {module:model/MountedTool}
+     */
+    MountedTool,
+
+    /**
+     * The NestdaddySearchConfig model constructor.
+     * @property {module:model/NestdaddySearchConfig}
+     */
+    NestdaddySearchConfig,
+
+    /**
+     * The NetworkOfAgentsSuspendedState model constructor.
+     * @property {module:model/NetworkOfAgentsSuspendedState}
+     */
+    NetworkOfAgentsSuspendedState,
+
+    /**
+     * The NetworkOfAgentsSuspendedStateReaction model constructor.
+     * @property {module:model/NetworkOfAgentsSuspendedStateReaction}
+     */
+    NetworkOfAgentsSuspendedStateReaction,
+
+    /**
+     * The NetworkServiceFactoryDescriptor model constructor.
+     * @property {module:model/NetworkServiceFactoryDescriptor}
+     */
+    NetworkServiceFactoryDescriptor,
 
     /**
      * The Oauth2ClientAuthorizativeInfo model constructor.
@@ -2691,10 +3687,22 @@ export {
     Oauth2ClientConfig,
 
     /**
+     * The Oauth2ConfigurationInfo model constructor.
+     * @property {module:model/Oauth2ConfigurationInfo}
+     */
+    Oauth2ConfigurationInfo,
+
+    /**
      * The Oauth2CustomAttribute model constructor.
      * @property {module:model/Oauth2CustomAttribute}
      */
     Oauth2CustomAttribute,
+
+    /**
+     * The Oauth2LoginConfigurationInfo model constructor.
+     * @property {module:model/Oauth2LoginConfigurationInfo}
+     */
+    Oauth2LoginConfigurationInfo,
 
     /**
      * The Oauth2ModuleStatus model constructor.
@@ -2715,6 +3723,48 @@ export {
     Oauth2ProviderModifiableData,
 
     /**
+     * The OpenApiArgument model constructor.
+     * @property {module:model/OpenApiArgument}
+     */
+    OpenApiArgument,
+
+    /**
+     * The OpenApiDescribedAuthentication model constructor.
+     * @property {module:model/OpenApiDescribedAuthentication}
+     */
+    OpenApiDescribedAuthentication,
+
+    /**
+     * The OpenApiOperation model constructor.
+     * @property {module:model/OpenApiOperation}
+     */
+    OpenApiOperation,
+
+    /**
+     * The OpenApiServiceConfig model constructor.
+     * @property {module:model/OpenApiServiceConfig}
+     */
+    OpenApiServiceConfig,
+
+    /**
+     * The OpenProjectAdditionalSearchFilter model constructor.
+     * @property {module:model/OpenProjectAdditionalSearchFilter}
+     */
+    OpenProjectAdditionalSearchFilter,
+
+    /**
+     * The OpenProjectResultsExtractionData model constructor.
+     * @property {module:model/OpenProjectResultsExtractionData}
+     */
+    OpenProjectResultsExtractionData,
+
+    /**
+     * The OpenProjectWorkPackagesSearchFilter model constructor.
+     * @property {module:model/OpenProjectWorkPackagesSearchFilter}
+     */
+    OpenProjectWorkPackagesSearchFilter,
+
+    /**
      * The OperationStatusA2ARemoteAgentConfig model constructor.
      * @property {module:model/OperationStatusA2ARemoteAgentConfig}
      */
@@ -2725,6 +3775,12 @@ export {
      * @property {module:model/OperationStatusA2AServerConfig}
      */
     OperationStatusA2AServerConfig,
+
+    /**
+     * The OperationStatusAgenticChatDefaultNetworkInfo model constructor.
+     * @property {module:model/OperationStatusAgenticChatDefaultNetworkInfo}
+     */
+    OperationStatusAgenticChatDefaultNetworkInfo,
 
     /**
      * The OperationStatusAuthResponse model constructor.
@@ -2743,6 +3799,12 @@ export {
      * @property {module:model/OperationStatusComponentVectorStoreStatus}
      */
     OperationStatusComponentVectorStoreStatus,
+
+    /**
+     * The OperationStatusGAgentConfig model constructor.
+     * @property {module:model/OperationStatusGAgentConfig}
+     */
+    OperationStatusGAgentConfig,
 
     /**
      * The OperationStatusGAgentsNetwork model constructor.
@@ -2799,6 +3861,12 @@ export {
     OperationStatusGBedrockTranscriptModelConfig,
 
     /**
+     * The OperationStatusGBraveSearchApiCredentials model constructor.
+     * @property {module:model/OperationStatusGBraveSearchApiCredentials}
+     */
+    OperationStatusGBraveSearchApiCredentials,
+
+    /**
      * The OperationStatusGConfluenceSystem model constructor.
      * @property {module:model/OperationStatusGConfluenceSystem}
      */
@@ -2823,10 +3891,22 @@ export {
     OperationStatusGGitProjectEndpoint,
 
     /**
+     * The OperationStatusGGlpiSystem model constructor.
+     * @property {module:model/OperationStatusGGlpiSystem}
+     */
+    OperationStatusGGlpiSystem,
+
+    /**
      * The OperationStatusGGoogleDriveSystem model constructor.
      * @property {module:model/OperationStatusGGoogleDriveSystem}
      */
     OperationStatusGGoogleDriveSystem,
+
+    /**
+     * The OperationStatusGGoogleSearchApiCredentials model constructor.
+     * @property {module:model/OperationStatusGGoogleSearchApiCredentials}
+     */
+    OperationStatusGGoogleSearchApiCredentials,
 
     /**
      * The OperationStatusGGoogleVertexChatModelConfig model constructor.
@@ -2839,6 +3919,42 @@ export {
      * @property {module:model/OperationStatusGGoogleVertexEmbeddingModelConfig}
      */
     OperationStatusGGoogleVertexEmbeddingModelConfig,
+
+    /**
+     * The OperationStatusGJinferChatModelConfig model constructor.
+     * @property {module:model/OperationStatusGJinferChatModelConfig}
+     */
+    OperationStatusGJinferChatModelConfig,
+
+    /**
+     * The OperationStatusGJinferDecisionModelConfig model constructor.
+     * @property {module:model/OperationStatusGJinferDecisionModelConfig}
+     */
+    OperationStatusGJinferDecisionModelConfig,
+
+    /**
+     * The OperationStatusGJinferEmbeddingModelConfig model constructor.
+     * @property {module:model/OperationStatusGJinferEmbeddingModelConfig}
+     */
+    OperationStatusGJinferEmbeddingModelConfig,
+
+    /**
+     * The OperationStatusGJinferRankerModelConfig model constructor.
+     * @property {module:model/OperationStatusGJinferRankerModelConfig}
+     */
+    OperationStatusGJinferRankerModelConfig,
+
+    /**
+     * The OperationStatusGJinferTextToSpeechModelConfig model constructor.
+     * @property {module:model/OperationStatusGJinferTextToSpeechModelConfig}
+     */
+    OperationStatusGJinferTextToSpeechModelConfig,
+
+    /**
+     * The OperationStatusGJinferTranscriptModelConfig model constructor.
+     * @property {module:model/OperationStatusGJinferTranscriptModelConfig}
+     */
+    OperationStatusGJinferTranscriptModelConfig,
 
     /**
      * The OperationStatusGJiraSystem model constructor.
@@ -2865,6 +3981,12 @@ export {
     OperationStatusGMistralEmbeddingModelConfig,
 
     /**
+     * The OperationStatusGNestdaddySearchApiCredentials model constructor.
+     * @property {module:model/OperationStatusGNestdaddySearchApiCredentials}
+     */
+    OperationStatusGNestdaddySearchApiCredentials,
+
+    /**
      * The OperationStatusGONNXTransformersEmbeddingModelConfig model constructor.
      * @property {module:model/OperationStatusGONNXTransformersEmbeddingModelConfig}
      */
@@ -2877,6 +3999,12 @@ export {
     OperationStatusGOllamaChatModelConfig,
 
     /**
+     * The OperationStatusGOllamaDecisionModelConfig model constructor.
+     * @property {module:model/OperationStatusGOllamaDecisionModelConfig}
+     */
+    OperationStatusGOllamaDecisionModelConfig,
+
+    /**
      * The OperationStatusGOllamaEmbeddingModelConfig model constructor.
      * @property {module:model/OperationStatusGOllamaEmbeddingModelConfig}
      */
@@ -2887,6 +4015,12 @@ export {
      * @property {module:model/OperationStatusGOpenAIChatModelConfig}
      */
     OperationStatusGOpenAIChatModelConfig,
+
+    /**
+     * The OperationStatusGOpenAIDecisionModelConfig model constructor.
+     * @property {module:model/OperationStatusGOpenAIDecisionModelConfig}
+     */
+    OperationStatusGOpenAIDecisionModelConfig,
 
     /**
      * The OperationStatusGOpenAIEmbeddingModelConfig model constructor.
@@ -2913,10 +4047,52 @@ export {
     OperationStatusGOpenAITranscriptModelConfig,
 
     /**
+     * The OperationStatusGOpenProjectSystem model constructor.
+     * @property {module:model/OperationStatusGOpenProjectSystem}
+     */
+    OperationStatusGOpenProjectSystem,
+
+    /**
+     * The OperationStatusGProviderCurrency model constructor.
+     * @property {module:model/OperationStatusGProviderCurrency}
+     */
+    OperationStatusGProviderCurrency,
+
+    /**
+     * The OperationStatusGProviderDeal model constructor.
+     * @property {module:model/OperationStatusGProviderDeal}
+     */
+    OperationStatusGProviderDeal,
+
+    /**
+     * The OperationStatusGRedmineSystem model constructor.
+     * @property {module:model/OperationStatusGRedmineSystem}
+     */
+    OperationStatusGRedmineSystem,
+
+    /**
+     * The OperationStatusGSearxngSearchApiCredentials model constructor.
+     * @property {module:model/OperationStatusGSearxngSearchApiCredentials}
+     */
+    OperationStatusGSearxngSearchApiCredentials,
+
+    /**
+     * The OperationStatusGSerpapiSearchApiCredentials model constructor.
+     * @property {module:model/OperationStatusGSerpapiSearchApiCredentials}
+     */
+    OperationStatusGSerpapiSearchApiCredentials,
+
+    /**
      * The OperationStatusGSharepointContentManagementSystem model constructor.
      * @property {module:model/OperationStatusGSharepointContentManagementSystem}
      */
     OperationStatusGSharepointContentManagementSystem,
+
+    /**
+     * The OperationStatusGTavilySearchApiCredentials model constructor.
+     * @property {module:model/OperationStatusGTavilySearchApiCredentials}
+     */
+    OperationStatusGTavilySearchApiCredentials,
 
     /**
      * The OperationStatusGUploadsProjectEndpoint model constructor.
@@ -2931,10 +4107,22 @@ export {
     OperationStatusGWebdavContentManagementSystem,
 
     /**
+     * The OperationStatusGZammadSystem model constructor.
+     * @property {module:model/OperationStatusGZammadSystem}
+     */
+    OperationStatusGZammadSystem,
+
+    /**
      * The OperationStatusGenericOpenAIAPIChatModelConfig model constructor.
      * @property {module:model/OperationStatusGenericOpenAIAPIChatModelConfig}
      */
     OperationStatusGenericOpenAIAPIChatModelConfig,
+
+    /**
+     * The OperationStatusGenericOpenAIAPIDecisionModelConfig model constructor.
+     * @property {module:model/OperationStatusGenericOpenAIAPIDecisionModelConfig}
+     */
+    OperationStatusGenericOpenAIAPIDecisionModelConfig,
 
     /**
      * The OperationStatusGenericOpenAIAPIEmbeddingModelConfig model constructor.
@@ -2967,10 +4155,34 @@ export {
     OperationStatusGenericOpenAIAPITranscriptModelConfig,
 
     /**
+     * The OperationStatusJinferDownloadStatus model constructor.
+     * @property {module:model/OperationStatusJinferDownloadStatus}
+     */
+    OperationStatusJinferDownloadStatus,
+
+    /**
+     * The OperationStatusJinferHubSearchPage model constructor.
+     * @property {module:model/OperationStatusJinferHubSearchPage}
+     */
+    OperationStatusJinferHubSearchPage,
+
+    /**
+     * The OperationStatusJinferRemoteModelInfo model constructor.
+     * @property {module:model/OperationStatusJinferRemoteModelInfo}
+     */
+    OperationStatusJinferRemoteModelInfo,
+
+    /**
      * The OperationStatusLLMSModelsCreationResult model constructor.
      * @property {module:model/OperationStatusLLMSModelsCreationResult}
      */
     OperationStatusLLMSModelsCreationResult,
+
+    /**
+     * The OperationStatusListChatModelInputs model constructor.
+     * @property {module:model/OperationStatusListChatModelInputs}
+     */
+    OperationStatusListChatModelInputs,
 
     /**
      * The OperationStatusListGAnthropicChatModelChoice model constructor.
@@ -3045,6 +4257,42 @@ export {
     OperationStatusListGGoogleVertexEmbeddingModelChoice,
 
     /**
+     * The OperationStatusListGJinferChatModelChoice model constructor.
+     * @property {module:model/OperationStatusListGJinferChatModelChoice}
+     */
+    OperationStatusListGJinferChatModelChoice,
+
+    /**
+     * The OperationStatusListGJinferDecisionModelChoice model constructor.
+     * @property {module:model/OperationStatusListGJinferDecisionModelChoice}
+     */
+    OperationStatusListGJinferDecisionModelChoice,
+
+    /**
+     * The OperationStatusListGJinferEmbeddingModelChoice model constructor.
+     * @property {module:model/OperationStatusListGJinferEmbeddingModelChoice}
+     */
+    OperationStatusListGJinferEmbeddingModelChoice,
+
+    /**
+     * The OperationStatusListGJinferRankerModelChoice model constructor.
+     * @property {module:model/OperationStatusListGJinferRankerModelChoice}
+     */
+    OperationStatusListGJinferRankerModelChoice,
+
+    /**
+     * The OperationStatusListGJinferTextToSpeechModelChoice model constructor.
+     * @property {module:model/OperationStatusListGJinferTextToSpeechModelChoice}
+     */
+    OperationStatusListGJinferTextToSpeechModelChoice,
+
+    /**
+     * The OperationStatusListGJinferTranscriptModelChoice model constructor.
+     * @property {module:model/OperationStatusListGJinferTranscriptModelChoice}
+     */
+    OperationStatusListGJinferTranscriptModelChoice,
+
+    /**
      * The OperationStatusListGMistralChatModelChoice model constructor.
      * @property {module:model/OperationStatusListGMistralChatModelChoice}
      */
@@ -3069,6 +4317,12 @@ export {
     OperationStatusListGOllamaChatModelChoice,
 
     /**
+     * The OperationStatusListGOllamaDecisionModelChoice model constructor.
+     * @property {module:model/OperationStatusListGOllamaDecisionModelChoice}
+     */
+    OperationStatusListGOllamaDecisionModelChoice,
+
+    /**
      * The OperationStatusListGOllamaEmbeddingModelChoice model constructor.
      * @property {module:model/OperationStatusListGOllamaEmbeddingModelChoice}
      */
@@ -3079,6 +4333,12 @@ export {
      * @property {module:model/OperationStatusListGOpenAIChatModelChoice}
      */
     OperationStatusListGOpenAIChatModelChoice,
+
+    /**
+     * The OperationStatusListGOpenAIDecisionModelChoice model constructor.
+     * @property {module:model/OperationStatusListGOpenAIDecisionModelChoice}
+     */
+    OperationStatusListGOpenAIDecisionModelChoice,
 
     /**
      * The OperationStatusListGOpenAIEmbeddingModelChoice model constructor.
@@ -3105,6 +4365,18 @@ export {
     OperationStatusListGOpenAITranscriptModelChoice,
 
     /**
+     * The OperationStatusListGProviderApiKey model constructor.
+     * @property {module:model/OperationStatusListGProviderApiKey}
+     */
+    OperationStatusListGProviderApiKey,
+
+    /**
+     * The OperationStatusListGProviderModelPriceInfo model constructor.
+     * @property {module:model/OperationStatusListGProviderModelPriceInfo}
+     */
+    OperationStatusListGProviderModelPriceInfo,
+
+    /**
      * The OperationStatusListGVirtualFilesystemRoot model constructor.
      * @property {module:model/OperationStatusListGVirtualFilesystemRoot}
      */
@@ -3115,6 +4387,12 @@ export {
      * @property {module:model/OperationStatusListGenericOpenAIAPIChatModelChoice}
      */
     OperationStatusListGenericOpenAIAPIChatModelChoice,
+
+    /**
+     * The OperationStatusListGenericOpenAIAPIDecisionModelChoice model constructor.
+     * @property {module:model/OperationStatusListGenericOpenAIAPIDecisionModelChoice}
+     */
+    OperationStatusListGenericOpenAIAPIDecisionModelChoice,
 
     /**
      * The OperationStatusListGenericOpenAIAPIEmbeddingModelChoice model constructor.
@@ -3147,6 +4425,18 @@ export {
     OperationStatusListGenericOpenAIAPITranscriptModelChoice,
 
     /**
+     * The OperationStatusListJinferModelCompanion model constructor.
+     * @property {module:model/OperationStatusListJinferModelCompanion}
+     */
+    OperationStatusListJinferModelCompanion,
+
+    /**
+     * The OperationStatusListJinferRemoteFile model constructor.
+     * @property {module:model/OperationStatusListJinferRemoteFile}
+     */
+    OperationStatusListJinferRemoteFile,
+
+    /**
      * The OperationStatusListPathInfo model constructor.
      * @property {module:model/OperationStatusListPathInfo}
      */
@@ -3177,6 +4467,12 @@ export {
     OperationStatusMCPClientConfig,
 
     /**
+     * The OperationStatusOpenApiServiceConfig model constructor.
+     * @property {module:model/OperationStatusOpenApiServiceConfig}
+     */
+    OperationStatusOpenApiServiceConfig,
+
+    /**
      * The OperationStatusPublishingStatus model constructor.
      * @property {module:model/OperationStatusPublishingStatus}
      */
@@ -3187,6 +4483,18 @@ export {
      * @property {module:model/OperationStatusSecretInfo}
      */
     OperationStatusSecretInfo,
+
+    /**
+     * The OperationStatusUploadedFileNode model constructor.
+     * @property {module:model/OperationStatusUploadedFileNode}
+     */
+    OperationStatusUploadedFileNode,
+
+    /**
+     * The OperationStatusUploadsWithNewChat model constructor.
+     * @property {module:model/OperationStatusUploadsWithNewChat}
+     */
+    OperationStatusUploadsWithNewChat,
 
     /**
      * The OperationStatusWorkFolderSetupStatus model constructor.
@@ -3255,6 +4563,12 @@ export {
     PagedModelGUserMessage,
 
     /**
+     * The PagedModelGUserSession model constructor.
+     * @property {module:model/PagedModelGUserSession}
+     */
+    PagedModelGUserSession,
+
+    /**
      * The PagedModelGeboMCPServerConfig model constructor.
      * @property {module:model/PagedModelGeboMCPServerConfig}
      */
@@ -3271,6 +4585,12 @@ export {
      * @property {module:model/PagedModelMCPClientConfig}
      */
     PagedModelMCPClientConfig,
+
+    /**
+     * The PagedModelOpenApiServiceConfig model constructor.
+     * @property {module:model/PagedModelOpenApiServiceConfig}
+     */
+    PagedModelOpenApiServiceConfig,
 
     /**
      * The PagedModelUserInfos model constructor.
@@ -3321,6 +4641,24 @@ export {
     PipelineRequestBody,
 
     /**
+     * The PipelineStepToolingInfo model constructor.
+     * @property {module:model/PipelineStepToolingInfo}
+     */
+    PipelineStepToolingInfo,
+
+    /**
+     * The PipelineStepToolingUpdate model constructor.
+     * @property {module:model/PipelineStepToolingUpdate}
+     */
+    PipelineStepToolingUpdate,
+
+    /**
+     * The PipelineToolingInfo model constructor.
+     * @property {module:model/PipelineToolingInfo}
+     */
+    PipelineToolingInfo,
+
+    /**
      * The ProjectsResearchFilter model constructor.
      * @property {module:model/ProjectsResearchFilter}
      */
@@ -3331,6 +4669,42 @@ export {
      * @property {module:model/PromptFilter}
      */
     PromptFilter,
+
+    /**
+     * The ProviderCurrencyRequest model constructor.
+     * @property {module:model/ProviderCurrencyRequest}
+     */
+    ProviderCurrencyRequest,
+
+    /**
+     * The ProviderDealDescriptionRequest model constructor.
+     * @property {module:model/ProviderDealDescriptionRequest}
+     */
+    ProviderDealDescriptionRequest,
+
+    /**
+     * The ProviderDealFlatConditionsRequest model constructor.
+     * @property {module:model/ProviderDealFlatConditionsRequest}
+     */
+    ProviderDealFlatConditionsRequest,
+
+    /**
+     * The ProviderDealKeyRequest model constructor.
+     * @property {module:model/ProviderDealKeyRequest}
+     */
+    ProviderDealKeyRequest,
+
+    /**
+     * The ProviderDealModelPricingRequest model constructor.
+     * @property {module:model/ProviderDealModelPricingRequest}
+     */
+    ProviderDealModelPricingRequest,
+
+    /**
+     * The ProviderDealSpendingLimitsRequest model constructor.
+     * @property {module:model/ProviderDealSpendingLimitsRequest}
+     */
+    ProviderDealSpendingLimitsRequest,
 
     /**
      * The PublishingStatus model constructor.
@@ -3345,6 +4719,12 @@ export {
     QdrantConfig,
 
     /**
+     * The RagChatSessionCreateWithUploadChatProfileCodeBody model constructor.
+     * @property {module:model/RagChatSessionCreateWithUploadChatProfileCodeBody}
+     */
+    RagChatSessionCreateWithUploadChatProfileCodeBody,
+
+    /**
      * The RagQueryOptions model constructor.
      * @property {module:model/RagQueryOptions}
      */
@@ -3355,6 +4735,24 @@ export {
      * @property {module:model/RedisConfig}
      */
     RedisConfig,
+
+    /**
+     * The RedmineAdditionalSearchFilter model constructor.
+     * @property {module:model/RedmineAdditionalSearchFilter}
+     */
+    RedmineAdditionalSearchFilter,
+
+    /**
+     * The RedmineIssuesSearchFilter model constructor.
+     * @property {module:model/RedmineIssuesSearchFilter}
+     */
+    RedmineIssuesSearchFilter,
+
+    /**
+     * The RedmineResultsExtractionData model constructor.
+     * @property {module:model/RedmineResultsExtractionData}
+     */
+    RedmineResultsExtractionData,
 
     /**
      * The ReindexTimeComponentMetaInfo model constructor.
@@ -3525,6 +4923,18 @@ export {
     ServerSentEventString,
 
     /**
+     * The SessionsPageRequest model constructor.
+     * @property {module:model/SessionsPageRequest}
+     */
+    SessionsPageRequest,
+
+    /**
+     * The SessionsQuery model constructor.
+     * @property {module:model/SessionsQuery}
+     */
+    SessionsQuery,
+
+    /**
      * The SetMcpServerAclsParam model constructor.
      * @property {module:model/SetMcpServerAclsParam}
      */
@@ -3615,6 +5025,12 @@ export {
     ThreasholdAutotuneProcessResult,
 
     /**
+     * The ToolCallAttribute model constructor.
+     * @property {module:model/ToolCallAttribute}
+     */
+    ToolCallAttribute,
+
+    /**
      * The ToolCategoriesTree model constructor.
      * @property {module:model/ToolCategoriesTree}
      */
@@ -3625,6 +5041,12 @@ export {
      * @property {module:model/ToolReference}
      */
     ToolReference,
+
+    /**
+     * The ToolSourceInfo model constructor.
+     * @property {module:model/ToolSourceInfo}
+     */
+    ToolSourceInfo,
 
     /**
      * The ToolsCategory model constructor.
@@ -3679,6 +5101,18 @@ export {
      * @property {module:model/UploadedFileInfo}
      */
     UploadedFileInfo,
+
+    /**
+     * The UploadedFileNode model constructor.
+     * @property {module:model/UploadedFileNode}
+     */
+    UploadedFileNode,
+
+    /**
+     * The UploadsWithNewChat model constructor.
+     * @property {module:model/UploadsWithNewChat}
+     */
+    UploadsWithNewChat,
 
     /**
      * The UserAccessibleMcpServerView model constructor.
@@ -3795,6 +5229,24 @@ export {
     VirtualFilesystemNavigationTreeStatus,
 
     /**
+     * The WaitingBlockView model constructor.
+     * @property {module:model/WaitingBlockView}
+     */
+    WaitingBlockView,
+
+    /**
+     * The WaitingConditionView model constructor.
+     * @property {module:model/WaitingConditionView}
+     */
+    WaitingConditionView,
+
+    /**
+     * The WaitingConditionsActionAck model constructor.
+     * @property {module:model/WaitingConditionsActionAck}
+     */
+    WaitingConditionsActionAck,
+
+    /**
      * The WorkFolderSetupStatus model constructor.
      * @property {module:model/WorkFolderSetupStatus}
      */
@@ -3831,10 +5283,52 @@ export {
     WorkflowStatus,
 
     /**
+     * The ZammadAdditionalSearchFilter model constructor.
+     * @property {module:model/ZammadAdditionalSearchFilter}
+     */
+    ZammadAdditionalSearchFilter,
+
+    /**
+     * The ZammadResultsExtractionData model constructor.
+     * @property {module:model/ZammadResultsExtractionData}
+     */
+    ZammadResultsExtractionData,
+
+    /**
+     * The ZammadTicketsSearchFilter model constructor.
+     * @property {module:model/ZammadTicketsSearchFilter}
+     */
+    ZammadTicketsSearchFilter,
+
+    /**
     * The A2AClientConfigControllerApi service constructor.
     * @property {module:api/A2AClientConfigControllerApi}
     */
     A2AClientConfigControllerApi,
+
+    /**
+    * The AclEntriesControllerApi service constructor.
+    * @property {module:api/AclEntriesControllerApi}
+    */
+    AclEntriesControllerApi,
+
+    /**
+    * The ActionRequestsAdminControllerApi service constructor.
+    * @property {module:api/ActionRequestsAdminControllerApi}
+    */
+    ActionRequestsAdminControllerApi,
+
+    /**
+    * The ActionRequestsControllerApi service constructor.
+    * @property {module:api/ActionRequestsControllerApi}
+    */
+    ActionRequestsControllerApi,
+
+    /**
+    * The AgenticChatDefaultNetworksAdminControllerApi service constructor.
+    * @property {module:api/AgenticChatDefaultNetworksAdminControllerApi}
+    */
+    AgenticChatDefaultNetworksAdminControllerApi,
 
     /**
     * The AnthropicChatModelsConfigurationControllerApi service constructor.
@@ -3975,6 +5469,12 @@ export {
     DataFlowMetaInfoControllerApi,
 
     /**
+    * The DecisionModelsControllerApi service constructor.
+    * @property {module:api/DecisionModelsControllerApi}
+    */
+    DecisionModelsControllerApi,
+
+    /**
     * The DeepseekChatModelsConfigurationControllerApi service constructor.
     * @property {module:api/DeepseekChatModelsConfigurationControllerApi}
     */
@@ -4035,10 +5535,22 @@ export {
     GeboA2AServerAdminControllerApi,
 
     /**
+    * The GeboAdminChatPipelinesToolingControllerApi service constructor.
+    * @property {module:api/GeboAdminChatPipelinesToolingControllerApi}
+    */
+    GeboAdminChatPipelinesToolingControllerApi,
+
+    /**
     * The GeboAdminChatProfilesConfigurationControllerApi service constructor.
     * @property {module:api/GeboAdminChatProfilesConfigurationControllerApi}
     */
     GeboAdminChatProfilesConfigurationControllerApi,
+
+    /**
+    * The GeboAdminChatRulesControllerApi service constructor.
+    * @property {module:api/GeboAdminChatRulesControllerApi}
+    */
+    GeboAdminChatRulesControllerApi,
 
     /**
     * The GeboAdminPromptUseInfoControllerApi service constructor.
@@ -4083,6 +5595,12 @@ export {
     GeboChatControllerApi,
 
     /**
+    * The GeboChatLibrariesControllerApi service constructor.
+    * @property {module:api/GeboChatLibrariesControllerApi}
+    */
+    GeboChatLibrariesControllerApi,
+
+    /**
     * The GeboChatPipelinesControllerApi service constructor.
     * @property {module:api/GeboChatPipelinesControllerApi}
     */
@@ -4093,6 +5611,12 @@ export {
     * @property {module:api/GeboChatProfileLookupControllerApi}
     */
     GeboChatProfileLookupControllerApi,
+
+    /**
+    * The GeboChatRulesControllerApi service constructor.
+    * @property {module:api/GeboChatRulesControllerApi}
+    */
+    GeboChatRulesControllerApi,
 
     /**
     * The GeboCoreAnalisysControllerApi service constructor.
@@ -4227,6 +5751,12 @@ export {
     GeneratedUserApiKeyControllerApi,
 
     /**
+    * The GenericOpenAiDecisionModelsConfigurationControllerApi service constructor.
+    * @property {module:api/GenericOpenAiDecisionModelsConfigurationControllerApi}
+    */
+    GenericOpenAiDecisionModelsConfigurationControllerApi,
+
+    /**
     * The GenericOpenAiRankerModelsConfigurationControllerApi service constructor.
     * @property {module:api/GenericOpenAiRankerModelsConfigurationControllerApi}
     */
@@ -4273,6 +5803,24 @@ export {
     * @property {module:api/GitSystemsControllerApi}
     */
     GitSystemsControllerApi,
+
+    /**
+    * The GlpiBrowsingControllerApi service constructor.
+    * @property {module:api/GlpiBrowsingControllerApi}
+    */
+    GlpiBrowsingControllerApi,
+
+    /**
+    * The GlpiSearchServiceControllerApi service constructor.
+    * @property {module:api/GlpiSearchServiceControllerApi}
+    */
+    GlpiSearchServiceControllerApi,
+
+    /**
+    * The GlpiSystemsControllerApi service constructor.
+    * @property {module:api/GlpiSystemsControllerApi}
+    */
+    GlpiSystemsControllerApi,
 
     /**
     * The GoogleDriveBrowsingControllerApi service constructor.
@@ -4329,6 +5877,12 @@ export {
     GraphRagConfigurationControllerApi,
 
     /**
+    * The HumanInTheLoopRequestsControllerApi service constructor.
+    * @property {module:api/HumanInTheLoopRequestsControllerApi}
+    */
+    HumanInTheLoopRequestsControllerApi,
+
+    /**
     * The ImageModelsControllerApi service constructor.
     * @property {module:api/ImageModelsControllerApi}
     */
@@ -4351,6 +5905,48 @@ export {
     * @property {module:api/IntegrationSystemsControllerApi}
     */
     IntegrationSystemsControllerApi,
+
+    /**
+    * The JinferChatModelsConfigurationControllerApi service constructor.
+    * @property {module:api/JinferChatModelsConfigurationControllerApi}
+    */
+    JinferChatModelsConfigurationControllerApi,
+
+    /**
+    * The JinferDecisionModelsConfigurationControllerApi service constructor.
+    * @property {module:api/JinferDecisionModelsConfigurationControllerApi}
+    */
+    JinferDecisionModelsConfigurationControllerApi,
+
+    /**
+    * The JinferEmbeddingModelsConfigurationControllerApi service constructor.
+    * @property {module:api/JinferEmbeddingModelsConfigurationControllerApi}
+    */
+    JinferEmbeddingModelsConfigurationControllerApi,
+
+    /**
+    * The JinferModelsHubControllerApi service constructor.
+    * @property {module:api/JinferModelsHubControllerApi}
+    */
+    JinferModelsHubControllerApi,
+
+    /**
+    * The JinferRankerModelsConfigurationControllerApi service constructor.
+    * @property {module:api/JinferRankerModelsConfigurationControllerApi}
+    */
+    JinferRankerModelsConfigurationControllerApi,
+
+    /**
+    * The JinferTextToSpeechModelsConfigurationControllerApi service constructor.
+    * @property {module:api/JinferTextToSpeechModelsConfigurationControllerApi}
+    */
+    JinferTextToSpeechModelsConfigurationControllerApi,
+
+    /**
+    * The JinferTranscriptModelsConfigurationControllerApi service constructor.
+    * @property {module:api/JinferTranscriptModelsConfigurationControllerApi}
+    */
+    JinferTranscriptModelsConfigurationControllerApi,
 
     /**
     * The JiraBrowsingControllerApi service constructor.
@@ -4443,6 +6039,18 @@ export {
     MistralAiEmbeddingModelsConfigurationControllerApi,
 
     /**
+    * The NestdaddySearchConfigurationControllerApi service constructor.
+    * @property {module:api/NestdaddySearchConfigurationControllerApi}
+    */
+    NestdaddySearchConfigurationControllerApi,
+
+    /**
+    * The NetworkOfAgentsConditionEventsControllerApi service constructor.
+    * @property {module:api/NetworkOfAgentsConditionEventsControllerApi}
+    */
+    NetworkOfAgentsConditionEventsControllerApi,
+
+    /**
     * The OAuth2AdminControllerApi service constructor.
     * @property {module:api/OAuth2AdminControllerApi}
     */
@@ -4461,6 +6069,12 @@ export {
     OllamaChatModelsConfigurationControllerApi,
 
     /**
+    * The OllamaDecisionModelsConfigurationControllerApi service constructor.
+    * @property {module:api/OllamaDecisionModelsConfigurationControllerApi}
+    */
+    OllamaDecisionModelsConfigurationControllerApi,
+
+    /**
     * The OllamaEmbeddingModelsConfigurationControllerApi service constructor.
     * @property {module:api/OllamaEmbeddingModelsConfigurationControllerApi}
     */
@@ -4477,6 +6091,12 @@ export {
     * @property {module:api/OpenAiChatModelsConfigurationControllerApi}
     */
     OpenAiChatModelsConfigurationControllerApi,
+
+    /**
+    * The OpenAiDecisionModelsConfigurationControllerApi service constructor.
+    * @property {module:api/OpenAiDecisionModelsConfigurationControllerApi}
+    */
+    OpenAiDecisionModelsConfigurationControllerApi,
 
     /**
     * The OpenAiEmbeddingModelsConfigurationControllerApi service constructor.
@@ -4503,6 +6123,30 @@ export {
     OpenAiTranscriptModelsConfigurationControllerApi,
 
     /**
+    * The OpenApiServiceConfigControllerApi service constructor.
+    * @property {module:api/OpenApiServiceConfigControllerApi}
+    */
+    OpenApiServiceConfigControllerApi,
+
+    /**
+    * The OpenProjectBrowsingControllerApi service constructor.
+    * @property {module:api/OpenProjectBrowsingControllerApi}
+    */
+    OpenProjectBrowsingControllerApi,
+
+    /**
+    * The OpenProjectSearchServiceControllerApi service constructor.
+    * @property {module:api/OpenProjectSearchServiceControllerApi}
+    */
+    OpenProjectSearchServiceControllerApi,
+
+    /**
+    * The OpenProjectSystemsControllerApi service constructor.
+    * @property {module:api/OpenProjectSystemsControllerApi}
+    */
+    OpenProjectSystemsControllerApi,
+
+    /**
     * The ProjectsControllerApi service constructor.
     * @property {module:api/ProjectsControllerApi}
     */
@@ -4515,10 +6159,34 @@ export {
     PromptTemplatesControllerApi,
 
     /**
+    * The ProviderDealsControllerApi service constructor.
+    * @property {module:api/ProviderDealsControllerApi}
+    */
+    ProviderDealsControllerApi,
+
+    /**
     * The RankerModelsControllerApi service constructor.
     * @property {module:api/RankerModelsControllerApi}
     */
     RankerModelsControllerApi,
+
+    /**
+    * The RedmineBrowsingControllerApi service constructor.
+    * @property {module:api/RedmineBrowsingControllerApi}
+    */
+    RedmineBrowsingControllerApi,
+
+    /**
+    * The RedmineSearchServiceControllerApi service constructor.
+    * @property {module:api/RedmineSearchServiceControllerApi}
+    */
+    RedmineSearchServiceControllerApi,
+
+    /**
+    * The RedmineSystemsControllerApi service constructor.
+    * @property {module:api/RedmineSystemsControllerApi}
+    */
+    RedmineSystemsControllerApi,
 
     /**
     * The ReindexingFrequencyOptionsControllerApi service constructor.
@@ -4551,6 +6219,18 @@ export {
     SerpapiSearchConfigurationControllerApi,
 
     /**
+    * The SessionControllerApi service constructor.
+    * @property {module:api/SessionControllerApi}
+    */
+    SessionControllerApi,
+
+    /**
+    * The SessionsAdminControllerApi service constructor.
+    * @property {module:api/SessionsAdminControllerApi}
+    */
+    SessionsAdminControllerApi,
+
+    /**
     * The SharePointSearchServiceControllerApi service constructor.
     * @property {module:api/SharePointSearchServiceControllerApi}
     */
@@ -4567,6 +6247,18 @@ export {
     * @property {module:api/SharepointSystemsControllerApi}
     */
     SharepointSystemsControllerApi,
+
+    /**
+    * The SystemMessagesAdminControllerApi service constructor.
+    * @property {module:api/SystemMessagesAdminControllerApi}
+    */
+    SystemMessagesAdminControllerApi,
+
+    /**
+    * The SystemMessagesControllerApi service constructor.
+    * @property {module:api/SystemMessagesControllerApi}
+    */
+    SystemMessagesControllerApi,
 
     /**
     * The TavilySearchConfigurationControllerApi service constructor.
@@ -4641,6 +6333,18 @@ export {
     UserspaceUploadControllerApi,
 
     /**
+    * The WaitingConditionsAdminControllerApi service constructor.
+    * @property {module:api/WaitingConditionsAdminControllerApi}
+    */
+    WaitingConditionsAdminControllerApi,
+
+    /**
+    * The WaitingConditionsControllerApi service constructor.
+    * @property {module:api/WaitingConditionsControllerApi}
+    */
+    WaitingConditionsControllerApi,
+
+    /**
     * The WebdavBrowsingControllerApi service constructor.
     * @property {module:api/WebdavBrowsingControllerApi}
     */
@@ -4656,5 +6360,23 @@ export {
     * The WorkflowStatsAdminLevelControllerApi service constructor.
     * @property {module:api/WorkflowStatsAdminLevelControllerApi}
     */
-    WorkflowStatsAdminLevelControllerApi
+    WorkflowStatsAdminLevelControllerApi,
+
+    /**
+    * The ZammadBrowsingControllerApi service constructor.
+    * @property {module:api/ZammadBrowsingControllerApi}
+    */
+    ZammadBrowsingControllerApi,
+
+    /**
+    * The ZammadSearchServiceControllerApi service constructor.
+    * @property {module:api/ZammadSearchServiceControllerApi}
+    */
+    ZammadSearchServiceControllerApi,
+
+    /**
+    * The ZammadSystemsControllerApi service constructor.
+    * @property {module:api/ZammadSystemsControllerApi}
+    */
+    ZammadSystemsControllerApi
 };

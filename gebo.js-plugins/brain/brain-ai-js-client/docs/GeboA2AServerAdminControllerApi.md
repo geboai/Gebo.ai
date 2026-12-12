@@ -4,15 +4,16 @@ All URIs are relative to *http://localhost:13001/brain*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**callDelete**](GeboA2AServerAdminControllerApi.md#callDelete) | **DELETE** /api/admin/GeboA2AServerAdminController/deleteA2AServer | 
-[**findAll1**](GeboA2AServerAdminControllerApi.md#findAll1) | **GET** /api/admin/GeboA2AServerAdminController/findAll | 
-[**findByCode1**](GeboA2AServerAdminControllerApi.md#findByCode1) | **GET** /api/admin/GeboA2AServerAdminController/findByCode | 
-[**insert**](GeboA2AServerAdminControllerApi.md#insert) | **POST** /api/admin/GeboA2AServerAdminController/insertA2AServer | 
-[**update**](GeboA2AServerAdminControllerApi.md#update) | **POST** /api/admin/GeboA2AServerAdminController/updateA2AServer | 
+[**deleteA2AServer**](GeboA2AServerAdminControllerApi.md#deleteA2AServer) | **DELETE** /api/admin/GeboA2AServerAdminController/deleteA2AServer | 
+[**findAllA2AServer**](GeboA2AServerAdminControllerApi.md#findAllA2AServer) | **GET** /api/admin/GeboA2AServerAdminController/findAll | 
+[**findByCodeA2AServer**](GeboA2AServerAdminControllerApi.md#findByCodeA2AServer) | **GET** /api/admin/GeboA2AServerAdminController/findByCode | 
+[**getExportKindsA2AServer**](GeboA2AServerAdminControllerApi.md#getExportKindsA2AServer) | **GET** /api/admin/GeboA2AServerAdminController/getExportKinds | 
+[**insertA2AServer**](GeboA2AServerAdminControllerApi.md#insertA2AServer) | **POST** /api/admin/GeboA2AServerAdminController/insertA2AServer | 
+[**updateA2AServer**](GeboA2AServerAdminControllerApi.md#updateA2AServer) | **POST** /api/admin/GeboA2AServerAdminController/updateA2AServer | 
 
-<a name="callDelete"></a>
-# **callDelete**
-> OperationStatusBoolean callDelete(code)
+<a name="deleteA2AServer"></a>
+# **deleteA2AServer**
+> OperationStatusBoolean deleteA2AServer(code)
 
 
 
@@ -23,7 +24,7 @@ import {BrainClient} from 'gebo.brain.client.js';
 let apiInstance = new BrainClient.GeboA2AServerAdminControllerApi();
 let code = "code_example"; // String | 
 
-apiInstance.callDelete(code).then((data) => {
+apiInstance.deleteA2AServer(code).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -50,9 +51,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="findAll1"></a>
-# **findAll1**
-> [A2AServerConfig] findAll1()
+<a name="findAllA2AServer"></a>
+# **findAllA2AServer**
+> [A2AServerConfig] findAllA2AServer()
 
 
 
@@ -61,7 +62,7 @@ No authorization required
 import {BrainClient} from 'gebo.brain.client.js';
 
 let apiInstance = new BrainClient.GeboA2AServerAdminControllerApi();
-apiInstance.findAll1().then((data) => {
+apiInstance.findAllA2AServer().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -85,9 +86,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="findByCode1"></a>
-# **findByCode1**
-> OperationStatusA2AServerConfig findByCode1(code)
+<a name="findByCodeA2AServer"></a>
+# **findByCodeA2AServer**
+> OperationStatusA2AServerConfig findByCodeA2AServer(code)
 
 
 
@@ -98,7 +99,7 @@ import {BrainClient} from 'gebo.brain.client.js';
 let apiInstance = new BrainClient.GeboA2AServerAdminControllerApi();
 let code = "code_example"; // String | 
 
-apiInstance.findByCode1(code).then((data) => {
+apiInstance.findByCodeA2AServer(code).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -125,9 +126,44 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="insert"></a>
-# **insert**
-> OperationStatusA2AServerConfig insert(body)
+<a name="getExportKindsA2AServer"></a>
+# **getExportKindsA2AServer**
+> A2AExportKinds getExportKindsA2AServer()
+
+
+
+### Example
+```javascript
+import {BrainClient} from 'gebo.brain.client.js';
+
+let apiInstance = new BrainClient.GeboA2AServerAdminControllerApi();
+apiInstance.getExportKindsA2AServer().then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**A2AExportKinds**](A2AExportKinds.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="insertA2AServer"></a>
+# **insertA2AServer**
+> OperationStatusA2AServerConfig insertA2AServer(body)
 
 
 
@@ -138,7 +174,7 @@ import {BrainClient} from 'gebo.brain.client.js';
 let apiInstance = new BrainClient.GeboA2AServerAdminControllerApi();
 let body = new BrainClient.A2AServerConfig(); // A2AServerConfig | 
 
-apiInstance.insert(body).then((data) => {
+apiInstance.insertA2AServer(body).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -165,9 +201,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="update"></a>
-# **update**
-> OperationStatusA2AServerConfig update(body)
+<a name="updateA2AServer"></a>
+# **updateA2AServer**
+> OperationStatusA2AServerConfig updateA2AServer(body)
 
 
 
@@ -178,7 +214,7 @@ import {BrainClient} from 'gebo.brain.client.js';
 let apiInstance = new BrainClient.GeboA2AServerAdminControllerApi();
 let body = new BrainClient.A2AServerConfig(); // A2AServerConfig | 
 
-apiInstance.update(body).then((data) => {
+apiInstance.updateA2AServer(body).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);

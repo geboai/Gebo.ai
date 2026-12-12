@@ -147,20 +147,20 @@ export default class IntegrationInputControllerApi {
      * @param {String} relativePath 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/JobTicket} and HTTP response
      */
-    spoolDocumentWithHttpInfo(body, endpointCode, relativePath) {
+    spoolDocumentEnvelopeWithHttpInfo(body, endpointCode, relativePath) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling spoolDocument");
+        throw new Error("Missing the required parameter 'body' when calling spoolDocumentEnvelope");
       }
       // verify the required parameter 'endpointCode' is set
       if (endpointCode === undefined || endpointCode === null) {
-        throw new Error("Missing the required parameter 'endpointCode' when calling spoolDocument");
+        throw new Error("Missing the required parameter 'endpointCode' when calling spoolDocumentEnvelope");
       }
       // verify the required parameter 'relativePath' is set
       if (relativePath === undefined || relativePath === null) {
-        throw new Error("Missing the required parameter 'relativePath' when calling spoolDocument");
+        throw new Error("Missing the required parameter 'relativePath' when calling spoolDocumentEnvelope");
       }
 
       let pathParams = {
@@ -194,8 +194,8 @@ export default class IntegrationInputControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} relativePath 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/JobTicket}
      */
-    spoolDocument(body, endpointCode, relativePath) {
-      return this.spoolDocumentWithHttpInfo(body, endpointCode, relativePath)
+    spoolDocumentEnvelope(body, endpointCode, relativePath) {
+      return this.spoolDocumentEnvelopeWithHttpInfo(body, endpointCode, relativePath)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -208,20 +208,20 @@ export default class IntegrationInputControllerApi {
      * @param {String} relativePath 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/JobTicket} and HTTP response
      */
-    spoolDocument1WithHttpInfo(file, endpointCode, relativePath) {
+    spoolDocumentFileWithHttpInfo(file, endpointCode, relativePath) {
       
       let postBody = null;
       // verify the required parameter 'file' is set
       if (file === undefined || file === null) {
-        throw new Error("Missing the required parameter 'file' when calling spoolDocument1");
+        throw new Error("Missing the required parameter 'file' when calling spoolDocumentFile");
       }
       // verify the required parameter 'endpointCode' is set
       if (endpointCode === undefined || endpointCode === null) {
-        throw new Error("Missing the required parameter 'endpointCode' when calling spoolDocument1");
+        throw new Error("Missing the required parameter 'endpointCode' when calling spoolDocumentFile");
       }
       // verify the required parameter 'relativePath' is set
       if (relativePath === undefined || relativePath === null) {
-        throw new Error("Missing the required parameter 'relativePath' when calling spoolDocument1");
+        throw new Error("Missing the required parameter 'relativePath' when calling spoolDocumentFile");
       }
 
       let pathParams = {
@@ -255,8 +255,8 @@ export default class IntegrationInputControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} relativePath 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/JobTicket}
      */
-    spoolDocument1(file, endpointCode, relativePath) {
-      return this.spoolDocument1WithHttpInfo(file, endpointCode, relativePath)
+    spoolDocumentFile(file, endpointCode, relativePath) {
+      return this.spoolDocumentFileWithHttpInfo(file, endpointCode, relativePath)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

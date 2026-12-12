@@ -56,14 +56,14 @@ export default class GChatProfileConfiguration {
         obj.embeddingModelReference = GObjectRefGBaseEmbeddingModelConfig.constructFromObject(data['embeddingModelReference']);
       if (data.hasOwnProperty('chatModelReference'))
         obj.chatModelReference = GObjectRefGBaseChatModelConfig.constructFromObject(data['chatModelReference']);
-      if (data.hasOwnProperty('enabledFunctions'))
-        obj.enabledFunctions = ApiClient.convertToType(data['enabledFunctions'], ['String']);
       if (data.hasOwnProperty('accessibleGroups'))
         obj.accessibleGroups = ApiClient.convertToType(data['accessibleGroups'], ['String']);
       if (data.hasOwnProperty('accessibleUsers'))
         obj.accessibleUsers = ApiClient.convertToType(data['accessibleUsers'], ['String']);
       if (data.hasOwnProperty('accessibleToAll'))
         obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
+      if (data.hasOwnProperty('aclAliases'))
+        obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
       if (data.hasOwnProperty('userChoosesKnowledgeBases'))
         obj.userChoosesKnowledgeBases = ApiClient.convertToType(data['userChoosesKnowledgeBases'], 'Boolean');
       if (data.hasOwnProperty('topK'))
@@ -84,6 +84,8 @@ export default class GChatProfileConfiguration {
         obj.manualThreasholdsConfiguration = ApiClient.convertToType(data['manualThreasholdsConfiguration'], 'Boolean');
       if (data.hasOwnProperty('useAlsoKeywordSearch'))
         obj.useAlsoKeywordSearch = ApiClient.convertToType(data['useAlsoKeywordSearch'], 'Boolean');
+      if (data.hasOwnProperty('defaultChatNetworkOfAgents'))
+        obj.defaultChatNetworkOfAgents = ApiClient.convertToType(data['defaultChatNetworkOfAgents'], 'String');
     }
     return obj;
   }
@@ -130,11 +132,6 @@ GChatProfileConfiguration.prototype.embeddingModelReference = undefined;
 GChatProfileConfiguration.prototype.chatModelReference = undefined;
 
 /**
- * @member {Array.<String>} enabledFunctions
- */
-GChatProfileConfiguration.prototype.enabledFunctions = undefined;
-
-/**
  * @member {Array.<String>} accessibleGroups
  */
 GChatProfileConfiguration.prototype.accessibleGroups = undefined;
@@ -148,6 +145,11 @@ GChatProfileConfiguration.prototype.accessibleUsers = undefined;
  * @member {Boolean} accessibleToAll
  */
 GChatProfileConfiguration.prototype.accessibleToAll = undefined;
+
+/**
+ * @member {Array.<Number>} aclAliases
+ */
+GChatProfileConfiguration.prototype.aclAliases = undefined;
 
 /**
  * @member {Boolean} userChoosesKnowledgeBases
@@ -198,4 +200,9 @@ GChatProfileConfiguration.prototype.manualThreasholdsConfiguration = undefined;
  * @member {Boolean} useAlsoKeywordSearch
  */
 GChatProfileConfiguration.prototype.useAlsoKeywordSearch = undefined;
+
+/**
+ * @member {String} defaultChatNetworkOfAgents
+ */
+GChatProfileConfiguration.prototype.defaultChatNetworkOfAgents = undefined;
 

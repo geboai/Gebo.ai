@@ -4,27 +4,27 @@ All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**restAggregate3**](ConfluenceSearchServiceControllerApi.md#restAggregate3) | **POST** /api/users/ConfluenceSearchServiceController/aggregate | 
-[**restCreateCustomTemplateParamsMap2**](ConfluenceSearchServiceControllerApi.md#restCreateCustomTemplateParamsMap2) | **POST** /api/users/ConfluenceSearchServiceController/createCustomTemplateParamsMap | 
-[**restExtractRelatedAnalisysReferences3**](ConfluenceSearchServiceControllerApi.md#restExtractRelatedAnalisysReferences3) | **POST** /api/users/ConfluenceSearchServiceController/extractRelatedAnalisysReferences | 
-[**restFindSystemById3**](ConfluenceSearchServiceControllerApi.md#restFindSystemById3) | **GET** /api/users/ConfluenceSearchServiceController/findSystemById | 
-[**restFindSystemBySearchResult3**](ConfluenceSearchServiceControllerApi.md#restFindSystemBySearchResult3) | **POST** /api/users/ConfluenceSearchServiceController/findSystemBySearchResult | 
-[**restGetCachedCatalogues3**](ConfluenceSearchServiceControllerApi.md#restGetCachedCatalogues3) | **GET** /api/users/ConfluenceSearchServiceController/getCachedCatalogues | 
-[**restGetCataloguesListSample3**](ConfluenceSearchServiceControllerApi.md#restGetCataloguesListSample3) | **GET** /api/users/ConfluenceSearchServiceController/getCataloguesListSample | 
-[**restGetDescription3**](ConfluenceSearchServiceControllerApi.md#restGetDescription3) | **GET** /api/users/ConfluenceSearchServiceController/getDescription | 
-[**restGetId3**](ConfluenceSearchServiceControllerApi.md#restGetId3) | **GET** /api/users/ConfluenceSearchServiceController/getId | 
-[**restGetMessagingModuleId3**](ConfluenceSearchServiceControllerApi.md#restGetMessagingModuleId3) | **GET** /api/users/ConfluenceSearchServiceController/getMessagingModuleId | 
-[**restGetNativePromptTemplateUseCode2**](ConfluenceSearchServiceControllerApi.md#restGetNativePromptTemplateUseCode2) | **GET** /api/users/ConfluenceSearchServiceController/getNativePromptTemplateUseCode | 
-[**restGetProductId3**](ConfluenceSearchServiceControllerApi.md#restGetProductId3) | **GET** /api/users/ConfluenceSearchServiceController/getProductId | 
-[**restGetQueriesGenerationPromptUseCode3**](ConfluenceSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCode3) | **GET** /api/users/ConfluenceSearchServiceController/getQueriesGenerationPromptUseCode | 
-[**restGetSearchableSystems3**](ConfluenceSearchServiceControllerApi.md#restGetSearchableSystems3) | **GET** /api/users/ConfluenceSearchServiceController/getSearchableSystems | 
-[**restIsEnabled3**](ConfluenceSearchServiceControllerApi.md#restIsEnabled3) | **GET** /api/users/ConfluenceSearchServiceController/isEnabled | 
-[**restNativeSearch2**](ConfluenceSearchServiceControllerApi.md#restNativeSearch2) | **POST** /api/users/ConfluenceSearchServiceController/nativeSearch | 
-[**restSearch3**](ConfluenceSearchServiceControllerApi.md#restSearch3) | **POST** /api/users/ConfluenceSearchServiceController/search | 
+[**restAggregateConfluence**](ConfluenceSearchServiceControllerApi.md#restAggregateConfluence) | **POST** /api/users/ConfluenceSearchServiceController/aggregate | 
+[**restCreateCustomTemplateParamsMapConfluence**](ConfluenceSearchServiceControllerApi.md#restCreateCustomTemplateParamsMapConfluence) | **POST** /api/users/ConfluenceSearchServiceController/createCustomTemplateParamsMap | 
+[**restExtractRelatedAnalisysReferencesConfluence**](ConfluenceSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesConfluence) | **POST** /api/users/ConfluenceSearchServiceController/extractRelatedAnalisysReferences | 
+[**restFindSystemByIdConfluence**](ConfluenceSearchServiceControllerApi.md#restFindSystemByIdConfluence) | **GET** /api/users/ConfluenceSearchServiceController/findSystemById | 
+[**restFindSystemBySearchResultConfluence**](ConfluenceSearchServiceControllerApi.md#restFindSystemBySearchResultConfluence) | **POST** /api/users/ConfluenceSearchServiceController/findSystemBySearchResult | 
+[**restGetCachedCataloguesConfluence**](ConfluenceSearchServiceControllerApi.md#restGetCachedCataloguesConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getCachedCatalogues | 
+[**restGetCataloguesListSampleConfluence**](ConfluenceSearchServiceControllerApi.md#restGetCataloguesListSampleConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getCataloguesListSample | 
+[**restGetDescriptionConfluence**](ConfluenceSearchServiceControllerApi.md#restGetDescriptionConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getDescription | 
+[**restGetIdConfluence**](ConfluenceSearchServiceControllerApi.md#restGetIdConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getId | 
+[**restGetMessagingModuleIdConfluence**](ConfluenceSearchServiceControllerApi.md#restGetMessagingModuleIdConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getMessagingModuleId | 
+[**restGetNativePromptTemplateUseCodeConfluence**](ConfluenceSearchServiceControllerApi.md#restGetNativePromptTemplateUseCodeConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getNativePromptTemplateUseCode | 
+[**restGetProductIdConfluence**](ConfluenceSearchServiceControllerApi.md#restGetProductIdConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getProductId | 
+[**restGetQueriesGenerationPromptUseCodeConfluence**](ConfluenceSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getQueriesGenerationPromptUseCode | 
+[**restGetSearchableSystemsConfluence**](ConfluenceSearchServiceControllerApi.md#restGetSearchableSystemsConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getSearchableSystems | 
+[**restIsEnabledConfluence**](ConfluenceSearchServiceControllerApi.md#restIsEnabledConfluence) | **GET** /api/users/ConfluenceSearchServiceController/isEnabled | 
+[**restNativeSearchConfluence**](ConfluenceSearchServiceControllerApi.md#restNativeSearchConfluence) | **POST** /api/users/ConfluenceSearchServiceController/nativeSearch | 
+[**restSearchConfluence**](ConfluenceSearchServiceControllerApi.md#restSearchConfluence) | **POST** /api/users/ConfluenceSearchServiceController/search | 
 
-<a name="restAggregate3"></a>
-# **restAggregate3**
-> ConfluenceResultsExtractionData restAggregate3(body)
+<a name="restAggregateConfluence"></a>
+# **restAggregateConfluence**
+> ConfluenceResultsExtractionData restAggregateConfluence(body)
 
 
 
@@ -35,7 +35,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
 let body = new GeboAiClient.AggregateRequestBodyConfluenceResultsExtractionData(); // AggregateRequestBodyConfluenceResultsExtractionData | 
 
-apiInstance.restAggregate3(body).then((data) => {
+apiInstance.restAggregateConfluence(body).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -62,9 +62,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restCreateCustomTemplateParamsMap2"></a>
-# **restCreateCustomTemplateParamsMap2**
-> {&#x27;String&#x27;: Object} restCreateCustomTemplateParamsMap2(body)
+<a name="restCreateCustomTemplateParamsMapConfluence"></a>
+# **restCreateCustomTemplateParamsMapConfluence**
+> {&#x27;String&#x27;: Object} restCreateCustomTemplateParamsMapConfluence(body)
 
 
 
@@ -75,7 +75,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
 let body = new GeboAiClient.CustomTemplateParamsRequestBody(); // CustomTemplateParamsRequestBody | 
 
-apiInstance.restCreateCustomTemplateParamsMap2(body).then((data) => {
+apiInstance.restCreateCustomTemplateParamsMapConfluence(body).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -102,9 +102,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restExtractRelatedAnalisysReferences3"></a>
-# **restExtractRelatedAnalisysReferences3**
-> SearchResultAnalisysOutcome restExtractRelatedAnalisysReferences3(body, systemId)
+<a name="restExtractRelatedAnalisysReferencesConfluence"></a>
+# **restExtractRelatedAnalisysReferencesConfluence**
+> SearchResultAnalisysOutcome restExtractRelatedAnalisysReferencesConfluence(body, systemId)
 
 
 
@@ -116,7 +116,7 @@ let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
 let body = new GeboAiClient.ConfluenceResultsExtractionData(); // ConfluenceResultsExtractionData | 
 let systemId = "systemId_example"; // String | 
 
-apiInstance.restExtractRelatedAnalisysReferences3(body, systemId).then((data) => {
+apiInstance.restExtractRelatedAnalisysReferencesConfluence(body, systemId).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -144,9 +144,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restFindSystemById3"></a>
-# **restFindSystemById3**
-> SearchableSystemMetaData restFindSystemById3(systemId)
+<a name="restFindSystemByIdConfluence"></a>
+# **restFindSystemByIdConfluence**
+> SearchableSystemMetaData restFindSystemByIdConfluence(systemId)
 
 
 
@@ -157,7 +157,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
 let systemId = "systemId_example"; // String | 
 
-apiInstance.restFindSystemById3(systemId).then((data) => {
+apiInstance.restFindSystemByIdConfluence(systemId).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -184,9 +184,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="restFindSystemBySearchResult3"></a>
-# **restFindSystemBySearchResult3**
-> SearchableSystemMetaData restFindSystemBySearchResult3(body)
+<a name="restFindSystemBySearchResultConfluence"></a>
+# **restFindSystemBySearchResultConfluence**
+> SearchableSystemMetaData restFindSystemBySearchResultConfluence(body)
 
 
 
@@ -197,7 +197,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
 let body = new GeboAiClient.SearchResult(); // SearchResult | 
 
-apiInstance.restFindSystemBySearchResult3(body).then((data) => {
+apiInstance.restFindSystemBySearchResultConfluence(body).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -224,9 +224,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restGetCachedCatalogues3"></a>
-# **restGetCachedCatalogues3**
-> [CatalogueSample] restGetCachedCatalogues3(opts)
+<a name="restGetCachedCataloguesConfluence"></a>
+# **restGetCachedCataloguesConfluence**
+> [CatalogueSample] restGetCachedCataloguesConfluence(opts)
 
 
 
@@ -238,7 +238,7 @@ let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
 let opts = { 
   'systemConfigurationCode': "systemConfigurationCode_example" // String | 
 };
-apiInstance.restGetCachedCatalogues3(opts).then((data) => {
+apiInstance.restGetCachedCataloguesConfluence(opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -265,9 +265,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="restGetCataloguesListSample3"></a>
-# **restGetCataloguesListSample3**
-> [CatalogueSample] restGetCataloguesListSample3(configurationCode)
+<a name="restGetCataloguesListSampleConfluence"></a>
+# **restGetCataloguesListSampleConfluence**
+> [CatalogueSample] restGetCataloguesListSampleConfluence(configurationCode)
 
 
 
@@ -278,7 +278,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
 let configurationCode = "configurationCode_example"; // String | 
 
-apiInstance.restGetCataloguesListSample3(configurationCode).then((data) => {
+apiInstance.restGetCataloguesListSampleConfluence(configurationCode).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -305,9 +305,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="restGetDescription3"></a>
-# **restGetDescription3**
-> &#x27;String&#x27; restGetDescription3()
+<a name="restGetDescriptionConfluence"></a>
+# **restGetDescriptionConfluence**
+> &#x27;String&#x27; restGetDescriptionConfluence()
 
 
 
@@ -316,7 +316,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
-apiInstance.restGetDescription3().then((data) => {
+apiInstance.restGetDescriptionConfluence().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -340,9 +340,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetId3"></a>
-# **restGetId3**
-> &#x27;String&#x27; restGetId3()
+<a name="restGetIdConfluence"></a>
+# **restGetIdConfluence**
+> &#x27;String&#x27; restGetIdConfluence()
 
 
 
@@ -351,7 +351,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
-apiInstance.restGetId3().then((data) => {
+apiInstance.restGetIdConfluence().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -375,9 +375,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetMessagingModuleId3"></a>
-# **restGetMessagingModuleId3**
-> &#x27;String&#x27; restGetMessagingModuleId3()
+<a name="restGetMessagingModuleIdConfluence"></a>
+# **restGetMessagingModuleIdConfluence**
+> &#x27;String&#x27; restGetMessagingModuleIdConfluence()
 
 
 
@@ -386,7 +386,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
-apiInstance.restGetMessagingModuleId3().then((data) => {
+apiInstance.restGetMessagingModuleIdConfluence().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -410,9 +410,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetNativePromptTemplateUseCode2"></a>
-# **restGetNativePromptTemplateUseCode2**
-> &#x27;String&#x27; restGetNativePromptTemplateUseCode2()
+<a name="restGetNativePromptTemplateUseCodeConfluence"></a>
+# **restGetNativePromptTemplateUseCodeConfluence**
+> &#x27;String&#x27; restGetNativePromptTemplateUseCodeConfluence()
 
 
 
@@ -421,7 +421,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
-apiInstance.restGetNativePromptTemplateUseCode2().then((data) => {
+apiInstance.restGetNativePromptTemplateUseCodeConfluence().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -445,9 +445,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetProductId3"></a>
-# **restGetProductId3**
-> &#x27;String&#x27; restGetProductId3()
+<a name="restGetProductIdConfluence"></a>
+# **restGetProductIdConfluence**
+> &#x27;String&#x27; restGetProductIdConfluence()
 
 
 
@@ -456,7 +456,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
-apiInstance.restGetProductId3().then((data) => {
+apiInstance.restGetProductIdConfluence().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -480,9 +480,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetQueriesGenerationPromptUseCode3"></a>
-# **restGetQueriesGenerationPromptUseCode3**
-> &#x27;String&#x27; restGetQueriesGenerationPromptUseCode3()
+<a name="restGetQueriesGenerationPromptUseCodeConfluence"></a>
+# **restGetQueriesGenerationPromptUseCodeConfluence**
+> &#x27;String&#x27; restGetQueriesGenerationPromptUseCodeConfluence()
 
 
 
@@ -491,7 +491,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
-apiInstance.restGetQueriesGenerationPromptUseCode3().then((data) => {
+apiInstance.restGetQueriesGenerationPromptUseCodeConfluence().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -515,9 +515,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetSearchableSystems3"></a>
-# **restGetSearchableSystems3**
-> [SearchableSystemMetaData] restGetSearchableSystems3()
+<a name="restGetSearchableSystemsConfluence"></a>
+# **restGetSearchableSystemsConfluence**
+> [SearchableSystemMetaData] restGetSearchableSystemsConfluence()
 
 
 
@@ -526,7 +526,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
-apiInstance.restGetSearchableSystems3().then((data) => {
+apiInstance.restGetSearchableSystemsConfluence().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -550,9 +550,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="restIsEnabled3"></a>
-# **restIsEnabled3**
-> &#x27;Boolean&#x27; restIsEnabled3()
+<a name="restIsEnabledConfluence"></a>
+# **restIsEnabledConfluence**
+> &#x27;Boolean&#x27; restIsEnabledConfluence()
 
 
 
@@ -561,7 +561,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
-apiInstance.restIsEnabled3().then((data) => {
+apiInstance.restIsEnabledConfluence().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -585,9 +585,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restNativeSearch2"></a>
-# **restNativeSearch2**
-> [SearchResult] restNativeSearch2(body, systemId, nEntryLimit)
+<a name="restNativeSearchConfluence"></a>
+# **restNativeSearchConfluence**
+> [SearchResult] restNativeSearchConfluence(body, systemId, nEntryLimit, opts)
 
 
 
@@ -599,8 +599,12 @@ let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
 let body = new GeboAiClient.ConfluenceContentSearchFilter(); // ConfluenceContentSearchFilter | 
 let systemId = "systemId_example"; // String | 
 let nEntryLimit = 56; // Number | 
-
-apiInstance.restNativeSearch2(body, systemId, nEntryLimit).then((data) => {
+let opts = { 
+  'connectTimeoutMillis': 56, // Number | 
+  'readTimeoutMillis': 56, // Number | 
+  'retries': 56 // Number | 
+};
+apiInstance.restNativeSearchConfluence(body, systemId, nEntryLimit, opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -615,6 +619,9 @@ Name | Type | Description  | Notes
  **body** | [**ConfluenceContentSearchFilter**](ConfluenceContentSearchFilter.md)|  | 
  **systemId** | **String**|  | 
  **nEntryLimit** | **Number**|  | 
+ **connectTimeoutMillis** | **Number**|  | [optional] 
+ **readTimeoutMillis** | **Number**|  | [optional] 
+ **retries** | **Number**|  | [optional] 
 
 ### Return type
 
@@ -629,9 +636,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restSearch3"></a>
-# **restSearch3**
-> [SearchResult] restSearch3(body, systemId, nEntryLimit)
+<a name="restSearchConfluence"></a>
+# **restSearchConfluence**
+> [SearchResult] restSearchConfluence(body, systemId, nEntryLimit, opts)
 
 
 
@@ -643,8 +650,12 @@ let apiInstance = new GeboAiClient.ConfluenceSearchServiceControllerApi();
 let body = new GeboAiClient.SearchQuery(); // SearchQuery | 
 let systemId = "systemId_example"; // String | 
 let nEntryLimit = 56; // Number | 
-
-apiInstance.restSearch3(body, systemId, nEntryLimit).then((data) => {
+let opts = { 
+  'connectTimeoutMillis': 56, // Number | 
+  'readTimeoutMillis': 56, // Number | 
+  'retries': 56 // Number | 
+};
+apiInstance.restSearchConfluence(body, systemId, nEntryLimit, opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -659,6 +670,9 @@ Name | Type | Description  | Notes
  **body** | [**SearchQuery**](SearchQuery.md)|  | 
  **systemId** | **String**|  | 
  **nEntryLimit** | **Number**|  | 
+ **connectTimeoutMillis** | **Number**|  | [optional] 
+ **readTimeoutMillis** | **Number**|  | [optional] 
+ **retries** | **Number**|  | [optional] 
 
 ### Return type
 

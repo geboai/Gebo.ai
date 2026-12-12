@@ -4,11 +4,11 @@ All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**upload**](UserspaceUploadControllerApi.md#upload) | **POST** /api/user/UserspaceUploadController/upload/{userspaceFolderCode} | 
+[**uploadUserspace**](UserspaceUploadControllerApi.md#uploadUserspace) | **POST** /api/user/UserspaceUploadController/upload/{userspaceFolderCode} | 
 
-<a name="upload"></a>
-# **upload**
-> upload(userspaceFolderCode, opts)
+<a name="uploadUserspace"></a>
+# **uploadUserspace**
+> uploadUserspace(userspaceFolderCode, opts)
 
 
 
@@ -21,7 +21,7 @@ let userspaceFolderCode = "userspaceFolderCode_example"; // String |
 let opts = { 
   'files': ["QmFzZTY0IGV4YW1wbGU="] // [Blob] | 
 };
-apiInstance.upload(userspaceFolderCode, opts).then(() => {
+apiInstance.uploadUserspace(userspaceFolderCode, opts).then(() => {
   console.log('API called successfully.');
 }, (error) => {
   console.error(error);

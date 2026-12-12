@@ -13,8 +13,13 @@
  *
  */
 import ApiClient from "../ApiClient";
+import ChatModelInputs from '../model/ChatModelInputs';
 import ConfigurationEntryGBaseChatModelConfig from '../model/ConfigurationEntryGBaseChatModelConfig';
+import GChatModelParametersSupport from '../model/GChatModelParametersSupport';
+import GChatModelParametersSupportRequest from '../model/GChatModelParametersSupportRequest';
 import GChatModelType from '../model/GChatModelType';
+import GModelCarriedMediaTypes from '../model/GModelCarriedMediaTypes';
+import OperationStatusListChatModelInputs from '../model/OperationStatusListChatModelInputs';
 
 /**
 * ChatModelsController service.
@@ -35,6 +40,153 @@ export default class ChatModelsControllerApi {
         this.apiClient = apiClient || ApiClient.instance;
     }
 
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusListChatModelInputs} and HTTP response
+     */
+    applyModelsMetadataInputModalitiesWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = OperationStatusListChatModelInputs;
+
+      return this.apiClient.callApi(
+        '/api/admin/ChatModelsController/applyModelsMetadataInputModalities', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusListChatModelInputs}
+     */
+    applyModelsMetadataInputModalities() {
+      return this.applyModelsMetadataInputModalitiesWithHttpInfo()
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {String} modelTypeCode 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.modelCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GModelCarriedMediaTypes} and HTTP response
+     */
+    getCarriedMediaTypesWithHttpInfo(modelTypeCode, opts) {
+      opts = opts || {};
+      let postBody = null;
+      // verify the required parameter 'modelTypeCode' is set
+      if (modelTypeCode === undefined || modelTypeCode === null) {
+        throw new Error("Missing the required parameter 'modelTypeCode' when calling getCarriedMediaTypes");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'modelTypeCode': modelTypeCode,'modelCode': opts['modelCode']
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = GModelCarriedMediaTypes;
+
+      return this.apiClient.callApi(
+        '/api/admin/ChatModelsController/getCarriedMediaTypes', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} modelTypeCode 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.modelCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GModelCarriedMediaTypes}
+     */
+    getCarriedMediaTypes(modelTypeCode, opts) {
+      return this.getCarriedMediaTypesWithHttpInfo(modelTypeCode, opts)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * What a chat model takes of temperature, top_p and thinking, as its integration sends them
+     * @param {module:model/GChatModelParametersSupportRequest} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GChatModelParametersSupport} and HTTP response
+     */
+    getChatModelParametersSupportWithHttpInfo(body) {
+      
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling getChatModelParametersSupport");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['application/json'];
+      let returnType = GChatModelParametersSupport;
+
+      return this.apiClient.callApi(
+        '/api/admin/ChatModelsController/getChatModelParametersSupport', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * What a chat model takes of temperature, top_p and thinking, as its integration sends them
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GChatModelParametersSupport}
+     */
+    getChatModelParametersSupport(body) {
+      return this.getChatModelParametersSupportWithHttpInfo(body)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
 
 
     /**
@@ -74,6 +226,92 @@ export default class ChatModelsControllerApi {
      */
     getChatModelTypes() {
       return this.getChatModelTypesWithHttpInfo()
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/ChatModelInputs>} and HTTP response
+     */
+    getChatModelsInputsWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = [ChatModelInputs];
+
+      return this.apiClient.callApi(
+        '/api/admin/ChatModelsController/getChatModelsInputs', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/ChatModelInputs>}
+     */
+    getChatModelsInputs() {
+      return this.getChatModelsInputsWithHttpInfo()
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<'String'>} and HTTP response
+     */
+    getFileKindsSentToModelsWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = ['String'];
+
+      return this.apiClient.callApi(
+        '/api/admin/ChatModelsController/getFileKindsSentToModels', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<'String'>}
+     */
+    getFileKindsSentToModels() {
+      return this.getFileKindsSentToModelsWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });

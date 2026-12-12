@@ -15,10 +15,12 @@
 import ApiClient from '../ApiClient';
 import CalledFunction from './CalledFunction';
 import ChatModelRequestContextWindowStats from './ChatModelRequestContextWindowStats';
+import GConversationFile from './GConversationFile';
 import GResponseDocumentRef from './GResponseDocumentRef';
 import GUserMessage from './GUserMessage';
 import GeboWorkingMemoryWindowOccupation from './GeboWorkingMemoryWindowOccupation';
 import LLMGeneratedResource from './LLMGeneratedResource';
+import NetworkOfAgentsSuspendedState from './NetworkOfAgentsSuspendedState';
 
 /**
  * The GeboTemplatedChatResponse model module.
@@ -66,6 +68,10 @@ export default class GeboTemplatedChatResponse {
         obj.forcedDocumentsRef = ApiClient.convertToType(data['forcedDocumentsRef'], [GResponseDocumentRef]);
       if (data.hasOwnProperty('documentsRef'))
         obj.documentsRef = ApiClient.convertToType(data['documentsRef'], [GResponseDocumentRef]);
+      if (data.hasOwnProperty('listedDocumentNames'))
+        obj.listedDocumentNames = ApiClient.convertToType(data['listedDocumentNames'], ['String']);
+      if (data.hasOwnProperty('writtenFiles'))
+        obj.writtenFiles = ApiClient.convertToType(data['writtenFiles'], [GConversationFile]);
       if (data.hasOwnProperty('calledFunctions'))
         obj.calledFunctions = ApiClient.convertToType(data['calledFunctions'], [CalledFunction]);
       if (data.hasOwnProperty('contextWindowStats'))
@@ -78,6 +84,8 @@ export default class GeboTemplatedChatResponse {
         obj.pipelineParams = ApiClient.convertToType(data['pipelineParams'], {'String': Object});
       if (data.hasOwnProperty('deepSearchRequestId'))
         obj.deepSearchRequestId = ApiClient.convertToType(data['deepSearchRequestId'], 'String');
+      if (data.hasOwnProperty('networkOfAgentsSuspendedState'))
+        obj.networkOfAgentsSuspendedState = NetworkOfAgentsSuspendedState.constructFromObject(data['networkOfAgentsSuspendedState']);
     }
     return obj;
   }
@@ -139,6 +147,16 @@ GeboTemplatedChatResponse.prototype.forcedDocumentsRef = undefined;
 GeboTemplatedChatResponse.prototype.documentsRef = undefined;
 
 /**
+ * @member {Array.<String>} listedDocumentNames
+ */
+GeboTemplatedChatResponse.prototype.listedDocumentNames = undefined;
+
+/**
+ * @member {Array.<module:model/GConversationFile>} writtenFiles
+ */
+GeboTemplatedChatResponse.prototype.writtenFiles = undefined;
+
+/**
  * @member {Array.<module:model/CalledFunction>} calledFunctions
  */
 GeboTemplatedChatResponse.prototype.calledFunctions = undefined;
@@ -167,4 +185,9 @@ GeboTemplatedChatResponse.prototype.pipelineParams = undefined;
  * @member {String} deepSearchRequestId
  */
 GeboTemplatedChatResponse.prototype.deepSearchRequestId = undefined;
+
+/**
+ * @member {module:model/NetworkOfAgentsSuspendedState} networkOfAgentsSuspendedState
+ */
+GeboTemplatedChatResponse.prototype.networkOfAgentsSuspendedState = undefined;
 

@@ -14,5 +14,6 @@ Name | Type | Description | Notes
 * `MONGO` (value: `"MONGO"`)
 * `QDRANT` (value: `"QDRANT"`)
 * `REDIS` (value: `"REDIS"`)
+* `LOCAL` (value: `"LOCAL"`)
 * `TEST` (value: `"TEST"`)
 

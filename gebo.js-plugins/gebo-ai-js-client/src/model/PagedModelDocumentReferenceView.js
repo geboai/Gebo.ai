@@ -26,8 +26,12 @@ export default class PagedModelDocumentReferenceView {
    * Constructs a new <code>PagedModelDocumentReferenceView</code>.
    * @alias module:model/PagedModelDocumentReferenceView
    * @class
+   * @param content {Array.<module:model/DocumentReferenceView>} 
+   * @param page {module:model/PageMetadata} 
    */
-  constructor() {
+  constructor(content, page) {
+    this.content = content;
+    this.page = page;
   }
 
   /**

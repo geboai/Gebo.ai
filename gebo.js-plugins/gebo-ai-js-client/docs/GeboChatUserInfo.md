@@ -8,3 +8,4 @@ Name | Type | Description | Notes
 **providerId** | **String** |  | [optional] 
 **availableFunctions** | [**[ToolCategoriesTree]**](ToolCategoriesTree.md) |  | [optional] 
 **chatModelChoice** | [**GBaseChatModelChoice**](GBaseChatModelChoice.md) |  | [optional] 
+**agentsTools** | [**[AgentToolsInfo]**](AgentToolsInfo.md) |  | [optional] 

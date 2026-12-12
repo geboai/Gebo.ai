@@ -4,12 +4,12 @@ All URIs are relative to *http://localhost:13001/brain*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**isEnabled**](GeboTranscriptControllerApi.md#isEnabled) | **GET** /api/users/GeboTranscriptController/isEnabled | 
+[**isEnabledTranscript**](GeboTranscriptControllerApi.md#isEnabledTranscript) | **GET** /api/users/GeboTranscriptController/isEnabled | 
 [**transcriptText**](GeboTranscriptControllerApi.md#transcriptText) | **POST** /api/users/GeboTranscriptController/transcriptText | 
 
-<a name="isEnabled"></a>
-# **isEnabled**
-> &#x27;Boolean&#x27; isEnabled()
+<a name="isEnabledTranscript"></a>
+# **isEnabledTranscript**
+> &#x27;Boolean&#x27; isEnabledTranscript()
 
 
 
@@ -18,7 +18,7 @@ Method | HTTP request | Description
 import {BrainClient} from 'gebo.brain.client.js';
 
 let apiInstance = new BrainClient.GeboTranscriptControllerApi();
-apiInstance.isEnabled().then((data) => {
+apiInstance.isEnabledTranscript().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);

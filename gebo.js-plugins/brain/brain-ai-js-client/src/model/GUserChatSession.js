@@ -56,8 +56,26 @@ export default class GUserChatSession {
         obj.chatCreationDateTime = ApiClient.convertToType(data['chatCreationDateTime'], 'Date');
       if (data.hasOwnProperty('username'))
         obj.username = ApiClient.convertToType(data['username'], 'String');
+      if (data.hasOwnProperty('accessibleUsers'))
+        obj.accessibleUsers = ApiClient.convertToType(data['accessibleUsers'], ['String']);
+      if (data.hasOwnProperty('accessibleGroups'))
+        obj.accessibleGroups = ApiClient.convertToType(data['accessibleGroups'], ['String']);
+      if (data.hasOwnProperty('accessibleToAll'))
+        obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
+      if (data.hasOwnProperty('aclAliases'))
+        obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
+      if (data.hasOwnProperty('aclInherited'))
+        obj.aclInherited = ApiClient.convertToType(data['aclInherited'], 'Boolean');
       if (data.hasOwnProperty('contextCode'))
         obj.contextCode = ApiClient.convertToType(data['contextCode'], 'String');
+      if (data.hasOwnProperty('transientRun'))
+        obj.transientRun = ApiClient.convertToType(data['transientRun'], 'Boolean');
+      if (data.hasOwnProperty('runOrigin'))
+        obj.runOrigin = ApiClient.convertToType(data['runOrigin'], 'String');
+      if (data.hasOwnProperty('externalSystem'))
+        obj.externalSystem = ApiClient.convertToType(data['externalSystem'], 'String');
+      if (data.hasOwnProperty('externalSessionKey'))
+        obj.externalSessionKey = ApiClient.convertToType(data['externalSessionKey'], 'String');
       if (data.hasOwnProperty('chatProfileCode'))
         obj.chatProfileCode = ApiClient.convertToType(data['chatProfileCode'], 'String');
       if (data.hasOwnProperty('modelReference'))
@@ -74,6 +92,12 @@ export default class GUserChatSession {
         obj.chatModelCode = ApiClient.convertToType(data['chatModelCode'], 'String');
       if (data.hasOwnProperty('choosedKnowledgeBases'))
         obj.choosedKnowledgeBases = ApiClient.convertToType(data['choosedKnowledgeBases'], ['String']);
+      if (data.hasOwnProperty('userRequiredLanguage'))
+        obj.userRequiredLanguage = ApiClient.convertToType(data['userRequiredLanguage'], 'String');
+      if (data.hasOwnProperty('chatLanguage'))
+        obj.chatLanguage = ApiClient.convertToType(data['chatLanguage'], 'String');
+      if (data.hasOwnProperty('closed'))
+        obj.closed = ApiClient.convertToType(data['closed'], 'Boolean');
     }
     return obj;
   }
@@ -120,9 +144,54 @@ GUserChatSession.prototype.chatCreationDateTime = undefined;
 GUserChatSession.prototype.username = undefined;
 
 /**
+ * @member {Array.<String>} accessibleUsers
+ */
+GUserChatSession.prototype.accessibleUsers = undefined;
+
+/**
+ * @member {Array.<String>} accessibleGroups
+ */
+GUserChatSession.prototype.accessibleGroups = undefined;
+
+/**
+ * @member {Boolean} accessibleToAll
+ */
+GUserChatSession.prototype.accessibleToAll = undefined;
+
+/**
+ * @member {Array.<Number>} aclAliases
+ */
+GUserChatSession.prototype.aclAliases = undefined;
+
+/**
+ * @member {Boolean} aclInherited
+ */
+GUserChatSession.prototype.aclInherited = undefined;
+
+/**
  * @member {String} contextCode
  */
 GUserChatSession.prototype.contextCode = undefined;
+
+/**
+ * @member {Boolean} transientRun
+ */
+GUserChatSession.prototype.transientRun = undefined;
+
+/**
+ * @member {String} runOrigin
+ */
+GUserChatSession.prototype.runOrigin = undefined;
+
+/**
+ * @member {String} externalSystem
+ */
+GUserChatSession.prototype.externalSystem = undefined;
+
+/**
+ * @member {String} externalSessionKey
+ */
+GUserChatSession.prototype.externalSessionKey = undefined;
 
 /**
  * @member {String} chatProfileCode
@@ -163,4 +232,19 @@ GUserChatSession.prototype.chatModelCode = undefined;
  * @member {Array.<String>} choosedKnowledgeBases
  */
 GUserChatSession.prototype.choosedKnowledgeBases = undefined;
+
+/**
+ * @member {String} userRequiredLanguage
+ */
+GUserChatSession.prototype.userRequiredLanguage = undefined;
+
+/**
+ * @member {String} chatLanguage
+ */
+GUserChatSession.prototype.chatLanguage = undefined;
+
+/**
+ * @member {Boolean} closed
+ */
+GUserChatSession.prototype.closed = undefined;
 

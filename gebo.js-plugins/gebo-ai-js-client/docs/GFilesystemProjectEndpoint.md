@@ -21,8 +21,10 @@ Name | Type | Description | Notes
 **synchroStrategy** | **String** |  | [optional] 
 **objectSpaceType** | **String** |  | [optional] 
 **aclAliases** | **[Number]** |  | [optional] 
+**aclInherited** | **Boolean** |  | [optional] 
 **personalData** | **Boolean** |  | [optional] 
 **path** | [**[VFilesystemReference]**](VFilesystemReference.md) |  | [optional] 
+**syncOnFilesModifications** | **Boolean** |  | [optional] 
 
 <a name="SynchroStrategyEnum"></a>
 ## Enum: SynchroStrategyEnum

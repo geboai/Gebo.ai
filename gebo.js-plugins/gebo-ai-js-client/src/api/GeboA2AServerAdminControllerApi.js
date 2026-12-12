@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from "../ApiClient";
+import A2AExportKinds from '../model/A2AExportKinds';
 import A2AServerConfig from '../model/A2AServerConfig';
 import OperationStatusA2AServerConfig from '../model/OperationStatusA2AServerConfig';
 import OperationStatusBoolean from '../model/OperationStatusBoolean';
@@ -42,12 +43,12 @@ export default class GeboA2AServerAdminControllerApi {
      * @param {String} code 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusBoolean} and HTTP response
      */
-    callDeleteWithHttpInfo(code) {
+    deleteA2AServerWithHttpInfo(code) {
       
       let postBody = null;
       // verify the required parameter 'code' is set
       if (code === undefined || code === null) {
-        throw new Error("Missing the required parameter 'code' when calling callDelete");
+        throw new Error("Missing the required parameter 'code' when calling deleteA2AServer");
       }
 
       let pathParams = {
@@ -79,8 +80,8 @@ export default class GeboA2AServerAdminControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} code 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusBoolean}
      */
-    callDelete(code) {
-      return this.callDeleteWithHttpInfo(code)
+    deleteA2AServer(code) {
+      return this.deleteA2AServerWithHttpInfo(code)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -90,7 +91,7 @@ export default class GeboA2AServerAdminControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/A2AServerConfig>} and HTTP response
      */
-    findAll1WithHttpInfo() {
+    findAllA2AServerWithHttpInfo() {
       
       let postBody = null;
 
@@ -122,8 +123,8 @@ export default class GeboA2AServerAdminControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/A2AServerConfig>}
      */
-    findAll1() {
-      return this.findAll1WithHttpInfo()
+    findAllA2AServer() {
+      return this.findAllA2AServerWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -134,12 +135,12 @@ export default class GeboA2AServerAdminControllerApi {
      * @param {String} code 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusA2AServerConfig} and HTTP response
      */
-    findByCode1WithHttpInfo(code) {
+    findByCodeA2AServerWithHttpInfo(code) {
       
       let postBody = null;
       // verify the required parameter 'code' is set
       if (code === undefined || code === null) {
-        throw new Error("Missing the required parameter 'code' when calling findByCode1");
+        throw new Error("Missing the required parameter 'code' when calling findByCodeA2AServer");
       }
 
       let pathParams = {
@@ -171,8 +172,51 @@ export default class GeboA2AServerAdminControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} code 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusA2AServerConfig}
      */
-    findByCode1(code) {
-      return this.findByCode1WithHttpInfo(code)
+    findByCodeA2AServer(code) {
+      return this.findByCodeA2AServerWithHttpInfo(code)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/A2AExportKinds} and HTTP response
+     */
+    getExportKindsA2AServerWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = A2AExportKinds;
+
+      return this.apiClient.callApi(
+        '/api/admin/GeboA2AServerAdminController/getExportKinds', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/A2AExportKinds}
+     */
+    getExportKindsA2AServer() {
+      return this.getExportKindsA2AServerWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -183,12 +227,12 @@ export default class GeboA2AServerAdminControllerApi {
      * @param {module:model/A2AServerConfig} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusA2AServerConfig} and HTTP response
      */
-    insertWithHttpInfo(body) {
+    insertA2AServerWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling insert");
+        throw new Error("Missing the required parameter 'body' when calling insertA2AServer");
       }
 
       let pathParams = {
@@ -220,8 +264,8 @@ export default class GeboA2AServerAdminControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusA2AServerConfig}
      */
-    insert(body) {
-      return this.insertWithHttpInfo(body)
+    insertA2AServer(body) {
+      return this.insertA2AServerWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -232,12 +276,12 @@ export default class GeboA2AServerAdminControllerApi {
      * @param {module:model/A2AServerConfig} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusA2AServerConfig} and HTTP response
      */
-    update1WithHttpInfo(body) {
+    updateA2AServerWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling update1");
+        throw new Error("Missing the required parameter 'body' when calling updateA2AServer");
       }
 
       let pathParams = {
@@ -269,8 +313,8 @@ export default class GeboA2AServerAdminControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusA2AServerConfig}
      */
-    update1(body) {
-      return this.update1WithHttpInfo(body)
+    updateA2AServer(body) {
+      return this.updateA2AServerWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

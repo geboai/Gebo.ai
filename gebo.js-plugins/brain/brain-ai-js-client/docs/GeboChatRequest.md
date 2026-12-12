@@ -18,6 +18,15 @@ Name | Type | Description | Notes
 **userUploadedContents** | [**[UserUploadedContent]**](UserUploadedContent.md) |  | [optional] 
 **deepSearchDataSources** | **[String]** |  | [optional] 
 **userIntent** | **String** |  | [optional] 
+**searchRequested** | **Boolean** |  | [optional] 
+**searchForbidden** | **Boolean** |  | [optional] 
+**userLanguage** | **String** |  | [optional] 
+**runOrigin** | **String** |  | [optional] 
+**attended** | **Boolean** |  | [optional] 
+**requestContextType** | **String** |  | [optional] 
+**externalSystem** | **String** |  | [optional] 
+**externalSessionKey** | **String** |  | [optional] 
+**networkOfAgentsSuspendedStateReaction** | [**NetworkOfAgentsSuspendedStateReaction**](NetworkOfAgentsSuspendedStateReaction.md) |  | [optional] 
 **additionalContents** | [**[AdditionalContent]**](AdditionalContent.md) |  | [optional] 
 **tokensSize** | **Number** |  | [optional] 
 
@@ -28,8 +37,14 @@ Name | Type | Description | Notes
 * `HOWTO` (value: `"HOWTO"`)
 * `DECISION` (value: `"DECISION"`)
 * `SUMMARY` (value: `"SUMMARY"`)
-* `PURE_SEARCH` (value: `"PURE_SEARCH"`)
 * `ANALISYS` (value: `"ANALISYS"`)
 * `IMAGE_GENERATION` (value: `"IMAGE_GENERATION"`)
 * `UNKNOWN` (value: `"UNKNOWN"`)
+
+
+<a name="RequestContextTypeEnum"></a>
+## Enum: RequestContextTypeEnum
+
+* `CHAT` (value: `"CHAT"`)
+* `NON_INTERACTIVE_SERVICE` (value: `"NON_INTERACTIVE_SERVICE"`)
 

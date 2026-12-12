@@ -3,11 +3,11 @@
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**severity** | **String** |  | 
+**key** | **String** |  | [optional] 
 **summary** | **String** |  | 
 **detail** | **String** |  | 
+**severity** | **String** |  | 
 **id** | **String** |  | 
-**key** | **String** |  | [optional] 
 **jobId** | **String** |  | 
 **timestamp** | **Number** |  | 
 

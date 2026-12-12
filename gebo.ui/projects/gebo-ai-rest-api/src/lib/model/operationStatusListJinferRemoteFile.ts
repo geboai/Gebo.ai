@@ -15,6 +15,6 @@ import { JinferRemoteFile } from './jinferRemoteFile';
 export interface OperationStatusListJinferRemoteFile { 
     result?: Array<JinferRemoteFile>;
     messages?: Array<GUserMessage>;
-    hasErrorMessages?: boolean;
     hasWarnMessages?: boolean;
+    hasErrorMessages?: boolean;
 }

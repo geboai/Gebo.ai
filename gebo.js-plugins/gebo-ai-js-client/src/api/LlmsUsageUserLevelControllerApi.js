@@ -85,4 +85,53 @@ export default class LlmsUsageUserLevelControllerApi {
         });
     }
 
+
+    /**
+     * @param {module:model/LLMUsageDrillDownLevel} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'Blob'} and HTTP response
+     */
+    userExportExcelWithHttpInfo(body) {
+      
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling userExportExcel");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+      let returnType = 'Blob';
+
+      return this.apiClient.callApi(
+        '/api/users/LLMSUsageUserLevelController/exportExcel', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'Blob'}
+     */
+    userExportExcel(body) {
+      return this.userExportExcelWithHttpInfo(body)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
 }

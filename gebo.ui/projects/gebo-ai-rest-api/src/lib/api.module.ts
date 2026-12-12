@@ -126,6 +126,7 @@ import { McpClientConfigControllerService } from './api/mcpClientConfigControlle
 import { McpClientSystemsControllerService } from './api/mcpClientSystemsController.service';
 import { MistralAiChatModelsConfigurationControllerService } from './api/mistralAiChatModelsConfigurationController.service';
 import { MistralAiEmbeddingModelsConfigurationControllerService } from './api/mistralAiEmbeddingModelsConfigurationController.service';
+import { NestdaddySearchConfigurationControllerService } from './api/nestdaddySearchConfigurationController.service';
 import { NetworkOfAgentsConditionEventsControllerService } from './api/networkOfAgentsConditionEventsController.service';
 import { OAuth2AdminControllerService } from './api/oAuth2AdminController.service';
 import { Oauth2ModuleStatusControllerService } from './api/oauth2ModuleStatusController.service';
@@ -311,6 +312,7 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     McpClientSystemsControllerService,
     MistralAiChatModelsConfigurationControllerService,
     MistralAiEmbeddingModelsConfigurationControllerService,
+    NestdaddySearchConfigurationControllerService,
     NetworkOfAgentsConditionEventsControllerService,
     OAuth2AdminControllerService,
     Oauth2ModuleStatusControllerService,

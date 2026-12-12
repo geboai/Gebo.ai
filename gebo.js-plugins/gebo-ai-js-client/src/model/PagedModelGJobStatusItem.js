@@ -26,8 +26,12 @@ export default class PagedModelGJobStatusItem {
    * Constructs a new <code>PagedModelGJobStatusItem</code>.
    * @alias module:model/PagedModelGJobStatusItem
    * @class
+   * @param content {Array.<module:model/GJobStatusItem>} 
+   * @param page {module:model/PageMetadata} 
    */
-  constructor() {
+  constructor(content, page) {
+    this.content = content;
+    this.page = page;
   }
 
   /**

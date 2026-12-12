@@ -816,7 +816,7 @@ it has no effect either way.
 Once a search has given its pool of candidates, each search service says how its results are
 loaded. Systems sized to answer (Confluence, SharePoint, Jira, Google Drive, the connector
 microservices) load a few results at a time (`ai.gebo.agents.standard.search-documents-parallelism`),
-each within 60 s. The web search providers (Google, Brave, SerpApi, Tavily, SearXNG) load their
+each within 60 s. The web search providers (Google, Brave, SerpApi, NestDaddy, Tavily, SearXNG) load their
 pages as an open network: at once, grouped by host, each page and the whole loading within a
 deadline. The deep search tools, the search tools and the search agents all apply it.
 

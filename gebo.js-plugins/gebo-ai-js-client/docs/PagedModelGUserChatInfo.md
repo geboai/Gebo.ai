@@ -3,5 +3,5 @@
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**content** | [**[GUserChatInfo]**](GUserChatInfo.md) |  | [optional] 
-**page** | [**PageMetadata**](PageMetadata.md) |  | [optional] 
+**content** | [**[GUserChatInfo]**](GUserChatInfo.md) |  | 
+**page** | [**PageMetadata**](PageMetadata.md) |  | 

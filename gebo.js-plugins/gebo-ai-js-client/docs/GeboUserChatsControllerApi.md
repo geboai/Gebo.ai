@@ -4,12 +4,14 @@ All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**branchChat**](GeboUserChatsControllerApi.md#branchChat) | **POST** /api/users/GeboUserChatsController/branchChat | 
 [**changeChatDescription**](GeboUserChatsControllerApi.md#changeChatDescription) | **POST** /api/users/GeboUserChatsController/changeChatDescription | 
 [**createCleanChatByChatProfileCode**](GeboUserChatsControllerApi.md#createCleanChatByChatProfileCode) | **GET** /api/users/GeboUserChatsController/createCleanChatByChatProfileCode | 
 [**createCleanChatByDefaultModel**](GeboUserChatsControllerApi.md#createCleanChatByDefaultModel) | **GET** /api/users/GeboUserChatsController/createCleanChatByDefaultModel | 
 [**createCleanChatByModelCode**](GeboUserChatsControllerApi.md#createCleanChatByModelCode) | **GET** /api/users/GeboUserChatsController/createCleanChatByModelCode | 
 [**deleteChat**](GeboUserChatsControllerApi.md#deleteChat) | **DELETE** /api/users/GeboUserChatsController/deleteChat | 
 [**exportResponse2file**](GeboUserChatsControllerApi.md#exportResponse2file) | **GET** /api/users/GeboUserChatsController/exportResponse2file | 
+[**getAnswerFeedbacks**](GeboUserChatsControllerApi.md#getAnswerFeedbacks) | **GET** /api/users/GeboUserChatsController/getAnswerFeedbacks | 
 [**getChatHistory**](GeboUserChatsControllerApi.md#getChatHistory) | **GET** /api/users/GeboUserChatsController/getChatHistory | 
 [**getChatInfosByCode**](GeboUserChatsControllerApi.md#getChatInfosByCode) | **GET** /api/users/GeboUserChatsController/getChatInfosByCode | 
 [**getChatInfosByQbe**](GeboUserChatsControllerApi.md#getChatInfosByQbe) | **POST** /api/users/GeboUserChatsController/getChatInfosByQbe | 
@@ -18,7 +20,51 @@ Method | HTTP request | Description
 [**getMyChatsPaged**](GeboUserChatsControllerApi.md#getMyChatsPaged) | **GET** /api/users/GeboUserChatsController/getMyChatsPaged | 
 [**getUIConfig**](GeboUserChatsControllerApi.md#getUIConfig) | **GET** /api/users/GeboUserChatsController/getUIConfig | 
 [**isMinimalLLMSSetupDone**](GeboUserChatsControllerApi.md#isMinimalLLMSSetupDone) | **GET** /api/users/GeboUserChatsController/isMinimalLLMSSetupDone | 
+[**removeAnswerFeedback**](GeboUserChatsControllerApi.md#removeAnswerFeedback) | **DELETE** /api/users/GeboUserChatsController/removeAnswerFeedback | 
+[**setAnswerFeedback**](GeboUserChatsControllerApi.md#setAnswerFeedback) | **POST** /api/users/GeboUserChatsController/setAnswerFeedback | 
 [**suggestChatDescription**](GeboUserChatsControllerApi.md#suggestChatDescription) | **GET** /api/users/GeboUserChatsController/suggestChatDescription | 
+
+<a name="branchChat"></a>
+# **branchChat**
+> GUserChatInfo branchChat(userChatContextCode, requestId)
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.GeboUserChatsControllerApi();
+let userChatContextCode = "userChatContextCode_example"; // String | 
+let requestId = "requestId_example"; // String | 
+
+apiInstance.branchChat(userChatContextCode, requestId).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **userChatContextCode** | **String**|  | 
+ **requestId** | **String**|  | 
+
+### Return type
+
+[**GUserChatInfo**](GUserChatInfo.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
 
 <a name="changeChatDescription"></a>
 # **changeChatDescription**
@@ -272,6 +318,46 @@ No authorization required
 
  - **Content-Type**: Not defined
  - **Accept**: Not defined
+
+<a name="getAnswerFeedbacks"></a>
+# **getAnswerFeedbacks**
+> [GChatAnswerFeedback] getAnswerFeedbacks(userChatContextCode)
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.GeboUserChatsControllerApi();
+let userChatContextCode = "userChatContextCode_example"; // String | 
+
+apiInstance.getAnswerFeedbacks(userChatContextCode).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **userChatContextCode** | **String**|  | 
+
+### Return type
+
+[**[GChatAnswerFeedback]**](GChatAnswerFeedback.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
 
 <a name="getChatHistory"></a>
 # **getChatHistory**
@@ -578,6 +664,88 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="removeAnswerFeedback"></a>
+# **removeAnswerFeedback**
+> removeAnswerFeedback(userChatContextCode, requestId)
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.GeboUserChatsControllerApi();
+let userChatContextCode = "userChatContextCode_example"; // String | 
+let requestId = "requestId_example"; // String | 
+
+apiInstance.removeAnswerFeedback(userChatContextCode, requestId).then(() => {
+  console.log('API called successfully.');
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **userChatContextCode** | **String**|  | 
+ **requestId** | **String**|  | 
+
+### Return type
+
+null (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: Not defined
+
+<a name="setAnswerFeedback"></a>
+# **setAnswerFeedback**
+> GChatAnswerFeedback setAnswerFeedback(body)
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.GeboUserChatsControllerApi();
+let body = new GeboAiClient.AnswerFeedbackRequest(); // AnswerFeedbackRequest | 
+
+apiInstance.setAnswerFeedback(body).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**AnswerFeedbackRequest**](AnswerFeedbackRequest.md)|  | 
+
+### Return type
+
+[**GChatAnswerFeedback**](GChatAnswerFeedback.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 <a name="suggestChatDescription"></a>

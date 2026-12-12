@@ -3,5 +3,5 @@
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**content** | [**[UserInfos]**](UserInfos.md) |  | [optional] 
-**page** | [**PageMetadata**](PageMetadata.md) |  | [optional] 
+**content** | [**[UserInfos]**](UserInfos.md) |  | 
+**page** | [**PageMetadata**](PageMetadata.md) |  | 

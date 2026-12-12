@@ -38,10 +38,10 @@ export default class SortObject {
   static constructFromObject(data, obj) {
     if (data) {
       obj = obj || new SortObject();
-      if (data.hasOwnProperty('sorted'))
-        obj.sorted = ApiClient.convertToType(data['sorted'], 'Boolean');
       if (data.hasOwnProperty('empty'))
         obj.empty = ApiClient.convertToType(data['empty'], 'Boolean');
+      if (data.hasOwnProperty('sorted'))
+        obj.sorted = ApiClient.convertToType(data['sorted'], 'Boolean');
       if (data.hasOwnProperty('unsorted'))
         obj.unsorted = ApiClient.convertToType(data['unsorted'], 'Boolean');
     }
@@ -50,14 +50,14 @@ export default class SortObject {
 }
 
 /**
- * @member {Boolean} sorted
- */
-SortObject.prototype.sorted = undefined;
-
-/**
  * @member {Boolean} empty
  */
 SortObject.prototype.empty = undefined;
+
+/**
+ * @member {Boolean} sorted
+ */
+SortObject.prototype.sorted = undefined;
 
 /**
  * @member {Boolean} unsorted

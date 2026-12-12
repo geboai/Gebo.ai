@@ -4,6 +4,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **providerId** | **[String]** |  | [optional] 
+**modelTypeCode** | **[String]** |  | [optional] 
 **username** | **[String]** |  | [optional] 
 **model** | **[String]** |  | [optional] 
 **callerStack** | **[String]** |  | [optional] 
@@ -20,4 +21,5 @@ Name | Type | Description | Notes
 * `RANKER` (value: `"RANKER"`)
 * `TTS` (value: `"TTS"`)
 * `TRANSCRIPT` (value: `"TRANSCRIPT"`)
+* `DECISION` (value: `"DECISION"`)
 

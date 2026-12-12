@@ -13,10 +13,12 @@ Name | Type | Description | Notes
 **mcpEndpoint** | **String** |  | [optional] 
 **sseEndpoint** | **String** |  | [optional] 
 **secretCode** | **String** |  | [optional] 
+**apiKeyHeaderName** | **String** |  | [optional] 
 **oauth2AuthenticatorCode** | **String** |  | [optional] 
 **stdioCommand** | **String** |  | [optional] 
 **stdioArgs** | **[String]** |  | [optional] 
 **stdioEnvironment** | **{String: String}** |  | [optional] 
+**requestTimeoutSeconds** | **Number** |  | [optional] 
 **transportType** | **String** |  | 
 **authMode** | **String** |  | 
 **exportingPrefix** | **String** |  | 
@@ -24,6 +26,7 @@ Name | Type | Description | Notes
 **accessibleUsers** | **[String]** |  | [optional] 
 **accessibleToAll** | **Boolean** |  | [optional] 
 **aclAliases** | **[Number]** |  | [optional] 
+**aclInherited** | **Boolean** |  | [optional] 
 **tools** | [**[MCPTool]**](MCPTool.md) |  | [optional] 
 **resources** | [**[MCPResource]**](MCPResource.md) |  | [optional] 
 **prompts** | [**[MCPPrompt]**](MCPPrompt.md) |  | [optional] 

@@ -26,8 +26,12 @@ export default class PagedModelGUserMessage {
    * Constructs a new <code>PagedModelGUserMessage</code>.
    * @alias module:model/PagedModelGUserMessage
    * @class
+   * @param content {Array.<module:model/GUserMessage>} 
+   * @param page {module:model/PageMetadata} 
    */
-  constructor() {
+  constructor(content, page) {
+    this.content = content;
+    this.page = page;
   }
 
   /**

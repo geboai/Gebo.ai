@@ -16,6 +16,7 @@ import ApiClient from '../ApiClient';
 import AdditionalContent from './AdditionalContent';
 import GResponseDocumentRef from './GResponseDocumentRef';
 import GeboRagRequestCustomConfig from './GeboRagRequestCustomConfig';
+import NetworkOfAgentsSuspendedStateReaction from './NetworkOfAgentsSuspendedStateReaction';
 import UserUploadedContent from './UserUploadedContent';
 
 /**
@@ -72,6 +73,24 @@ export default class GeboChatRequest {
         obj.deepSearchDataSources = ApiClient.convertToType(data['deepSearchDataSources'], ['String']);
       if (data.hasOwnProperty('userIntent'))
         obj.userIntent = ApiClient.convertToType(data['userIntent'], 'String');
+      if (data.hasOwnProperty('searchRequested'))
+        obj.searchRequested = ApiClient.convertToType(data['searchRequested'], 'Boolean');
+      if (data.hasOwnProperty('searchForbidden'))
+        obj.searchForbidden = ApiClient.convertToType(data['searchForbidden'], 'Boolean');
+      if (data.hasOwnProperty('userLanguage'))
+        obj.userLanguage = ApiClient.convertToType(data['userLanguage'], 'String');
+      if (data.hasOwnProperty('runOrigin'))
+        obj.runOrigin = ApiClient.convertToType(data['runOrigin'], 'String');
+      if (data.hasOwnProperty('attended'))
+        obj.attended = ApiClient.convertToType(data['attended'], 'Boolean');
+      if (data.hasOwnProperty('requestContextType'))
+        obj.requestContextType = ApiClient.convertToType(data['requestContextType'], 'String');
+      if (data.hasOwnProperty('externalSystem'))
+        obj.externalSystem = ApiClient.convertToType(data['externalSystem'], 'String');
+      if (data.hasOwnProperty('externalSessionKey'))
+        obj.externalSessionKey = ApiClient.convertToType(data['externalSessionKey'], 'String');
+      if (data.hasOwnProperty('networkOfAgentsSuspendedStateReaction'))
+        obj.networkOfAgentsSuspendedStateReaction = NetworkOfAgentsSuspendedStateReaction.constructFromObject(data['networkOfAgentsSuspendedStateReaction']);
       if (data.hasOwnProperty('additionalContents'))
         obj.additionalContents = ApiClient.convertToType(data['additionalContents'], [AdditionalContent]);
       if (data.hasOwnProperty('tokensSize'))
@@ -182,12 +201,6 @@ GeboChatRequest.UserIntentEnum = {
   SUMMARY: "SUMMARY",
 
   /**
-   * value: "PURE_SEARCH"
-   * @const
-   */
-  PURE_SEARCH: "PURE_SEARCH",
-
-  /**
    * value: "ANALISYS"
    * @const
    */
@@ -209,6 +222,69 @@ GeboChatRequest.UserIntentEnum = {
  * @member {module:model/GeboChatRequest.UserIntentEnum} userIntent
  */
 GeboChatRequest.prototype.userIntent = undefined;
+
+/**
+ * @member {Boolean} searchRequested
+ */
+GeboChatRequest.prototype.searchRequested = undefined;
+
+/**
+ * @member {Boolean} searchForbidden
+ */
+GeboChatRequest.prototype.searchForbidden = undefined;
+
+/**
+ * @member {String} userLanguage
+ */
+GeboChatRequest.prototype.userLanguage = undefined;
+
+/**
+ * @member {String} runOrigin
+ */
+GeboChatRequest.prototype.runOrigin = undefined;
+
+/**
+ * @member {Boolean} attended
+ */
+GeboChatRequest.prototype.attended = undefined;
+
+/**
+ * Allowed values for the <code>requestContextType</code> property.
+ * @enum {String}
+ * @readonly
+ */
+GeboChatRequest.RequestContextTypeEnum = {
+  /**
+   * value: "CHAT"
+   * @const
+   */
+  CHAT: "CHAT",
+
+  /**
+   * value: "NON_INTERACTIVE_SERVICE"
+   * @const
+   */
+  NON_INTERACTIVE_SERVICE: "NON_INTERACTIVE_SERVICE"
+};
+/**
+ * @member {module:model/GeboChatRequest.RequestContextTypeEnum} requestContextType
+ */
+GeboChatRequest.prototype.requestContextType = undefined;
+
+/**
+ * @member {String} externalSystem
+ */
+GeboChatRequest.prototype.externalSystem = undefined;
+
+/**
+ * @member {String} externalSessionKey
+ */
+GeboChatRequest.prototype.externalSessionKey = undefined;
+
+/**
+ * @member {module:model/NetworkOfAgentsSuspendedStateReaction} networkOfAgentsSuspendedStateReaction
+ */
+GeboChatRequest.prototype.networkOfAgentsSuspendedStateReaction = undefined;
 
 /**
  * @member {Array.<module:model/AdditionalContent>} additionalContents

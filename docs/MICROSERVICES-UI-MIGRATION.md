@@ -417,7 +417,7 @@ file (a multi-microservice file). Paths are relative to each project’s
 | `setup-wizard/shared-filesystem-wizard.component.ts` | filesystem[FileSystemSharesSettingControllerService] |
 | `setup-wizard/sharepoint-wizard.component.ts` | ORPHAN[GeboModulesConfigControllerService]<br>sharepoint[SharepointSystemsControllerService] |
 | `setup-wizard/users-wizard.component.ts` | heimdall[UsersAdminControllerService] |
-| `setup-wizard/web-search-wizard.component.ts` | brain[BraveSearchConfigurationControllerService,GoogleSearchConfigurationControllerService,SearxngSearchConfigurationControllerService,SerpapiSearchConfigurationControllerService,TavilySearchConfigurationControllerService] |
+| `setup-wizard/web-search-wizard.component.ts` | brain[BraveSearchConfigurationControllerService,GoogleSearchConfigurationControllerService,NestdaddySearchConfigurationControllerService,SearxngSearchConfigurationControllerService,SerpapiSearchConfigurationControllerService,TavilySearchConfigurationControllerService] |
 | `setup-wizard/webdav-wizard.component.ts` | ORPHAN[GeboModulesConfigControllerService]<br>webdav[WebdavSystemsControllerService] |
 | `setup-wizard/wizards-navigation.ts` | brain[JobLauncherControllerService] |
 | `setup-wizard/work-folder-wizard.component.ts` | filesystem[FileSystemSharesSettingControllerService]<br>heimdall[GeboFastWorkFolderSetupControllerService] |

@@ -16,6 +16,7 @@ import ApiClient from "../ApiClient";
 import BraveSearchConfig from '../model/BraveSearchConfig';
 import ComponentSetupStatus from '../model/ComponentSetupStatus';
 import GBraveSearchApiCredentials from '../model/GBraveSearchApiCredentials';
+import OperationStatusGBraveSearchApiCredentials from '../model/OperationStatusGBraveSearchApiCredentials';
 
 /**
 * BraveSearchConfigurationController service.
@@ -89,7 +90,7 @@ export default class BraveSearchConfigurationControllerApi {
 
     /**
      * @param {module:model/BraveSearchConfig} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GBraveSearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGBraveSearchApiCredentials} and HTTP response
      */
     fastInsertBraveSearchApiCredentialsWithHttpInfo(body) {
       
@@ -115,7 +116,7 @@ export default class BraveSearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GBraveSearchApiCredentials;
+      let returnType = OperationStatusGBraveSearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/BraveSearchConfigurationController/fastInsertBraveSearchApiCredentials', 'POST',
@@ -126,7 +127,7 @@ export default class BraveSearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GBraveSearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGBraveSearchApiCredentials}
      */
     fastInsertBraveSearchApiCredentials(body) {
       return this.fastInsertBraveSearchApiCredentialsWithHttpInfo(body)
@@ -224,7 +225,7 @@ export default class BraveSearchConfigurationControllerApi {
 
     /**
      * @param {module:model/GBraveSearchApiCredentials} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GBraveSearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGBraveSearchApiCredentials} and HTTP response
      */
     insertGBraveSearchApiCredentialsWithHttpInfo(body) {
       
@@ -250,7 +251,7 @@ export default class BraveSearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GBraveSearchApiCredentials;
+      let returnType = OperationStatusGBraveSearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/BraveSearchConfigurationController/insertGBraveSearchApiCredentials', 'POST',
@@ -261,7 +262,7 @@ export default class BraveSearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GBraveSearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGBraveSearchApiCredentials}
      */
     insertGBraveSearchApiCredentials(body) {
       return this.insertGBraveSearchApiCredentialsWithHttpInfo(body)
@@ -322,7 +323,7 @@ export default class BraveSearchConfigurationControllerApi {
 
     /**
      * @param {module:model/GBraveSearchApiCredentials} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GBraveSearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGBraveSearchApiCredentials} and HTTP response
      */
     updateGBraveSearchApiCredentialsWithHttpInfo(body) {
       
@@ -348,7 +349,7 @@ export default class BraveSearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GBraveSearchApiCredentials;
+      let returnType = OperationStatusGBraveSearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/BraveSearchConfigurationController/updateGBraveSearchApiCredentials', 'POST',
@@ -359,7 +360,7 @@ export default class BraveSearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GBraveSearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGBraveSearchApiCredentials}
      */
     updateGBraveSearchApiCredentials(body) {
       return this.updateGBraveSearchApiCredentialsWithHttpInfo(body)

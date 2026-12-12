@@ -40,6 +40,8 @@ export default class LLMUsageDrillDownLevel {
       obj = obj || new LLMUsageDrillDownLevel();
       if (data.hasOwnProperty('providerId'))
         obj.providerId = ApiClient.convertToType(data['providerId'], 'String');
+      if (data.hasOwnProperty('modelTypeCode'))
+        obj.modelTypeCode = ApiClient.convertToType(data['modelTypeCode'], 'String');
       if (data.hasOwnProperty('username'))
         obj.username = ApiClient.convertToType(data['username'], 'String');
       if (data.hasOwnProperty('model'))
@@ -61,6 +63,11 @@ export default class LLMUsageDrillDownLevel {
  * @member {String} providerId
  */
 LLMUsageDrillDownLevel.prototype.providerId = undefined;
+
+/**
+ * @member {String} modelTypeCode
+ */
+LLMUsageDrillDownLevel.prototype.modelTypeCode = undefined;
 
 /**
  * @member {String} username
@@ -117,7 +124,13 @@ LLMUsageDrillDownLevel.ModelTypeEnum = {
    * value: "TRANSCRIPT"
    * @const
    */
-  TRANSCRIPT: "TRANSCRIPT"
+  TRANSCRIPT: "TRANSCRIPT",
+
+  /**
+   * value: "DECISION"
+   * @const
+   */
+  DECISION: "DECISION"
 };
 /**
  * @member {module:model/LLMUsageDrillDownLevel.ModelTypeEnum} modelType

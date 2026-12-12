@@ -9,7 +9,7 @@ Method | HTTP request | Description
 [**getJobsEntries**](LogViewControllerApi.md#getJobsEntries) | **POST** /api/admin/LogViewController/getJobsEntries | 
 [**getJobsEntriesForClassName**](LogViewControllerApi.md#getJobsEntriesForClassName) | **POST** /api/admin/LogViewController/getJobsEntriesForClassName | 
 [**getJobsEntriesForJobType**](LogViewControllerApi.md#getJobsEntriesForJobType) | **POST** /api/admin/LogViewController/getJobsEntriesForJobType | 
-[**getJobsEntriesForProjectEndpoint**](LogViewControllerApi.md#getJobsEntriesForProjectEndpoint) | **POST** /api/admin/LogViewController/getJobsEntriesForProjectEndpoint | 
+[**getJobsEntriesForProjectEndpointLogView**](LogViewControllerApi.md#getJobsEntriesForProjectEndpointLogView) | **POST** /api/admin/LogViewController/getJobsEntriesForProjectEndpoint | 
 
 <a name="deleteJobStatus"></a>
 # **deleteJobStatus**
@@ -211,9 +211,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="getJobsEntriesForProjectEndpoint"></a>
-# **getJobsEntriesForProjectEndpoint**
-> PageGJobStatusItem getJobsEntriesForProjectEndpoint(body)
+<a name="getJobsEntriesForProjectEndpointLogView"></a>
+# **getJobsEntriesForProjectEndpointLogView**
+> PageGJobStatusItem getJobsEntriesForProjectEndpointLogView(body)
 
 
 
@@ -224,7 +224,7 @@ import {BrainClient} from 'gebo.brain.client.js';
 let apiInstance = new BrainClient.LogViewControllerApi();
 let body = new BrainClient.JobsEntriesForProjectEndpointFilter(); // JobsEntriesForProjectEndpointFilter | 
 
-apiInstance.getJobsEntriesForProjectEndpoint(body).then((data) => {
+apiInstance.getJobsEntriesForProjectEndpointLogView(body).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);

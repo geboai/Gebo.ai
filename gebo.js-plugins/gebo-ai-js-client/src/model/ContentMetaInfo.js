@@ -58,6 +58,10 @@ export default class ContentMetaInfo {
         obj.url = ApiClient.convertToType(data['url'], 'String');
       if (data.hasOwnProperty('referenceType'))
         obj.referenceType = ApiClient.convertToType(data['referenceType'], 'String');
+      if (data.hasOwnProperty('hasChilds'))
+        obj.hasChilds = ApiClient.convertToType(data['hasChilds'], 'Boolean');
+      if (data.hasOwnProperty('parentDocumentCode'))
+        obj.parentDocumentCode = ApiClient.convertToType(data['parentDocumentCode'], 'String');
     }
     return obj;
   }
@@ -130,4 +134,14 @@ ContentMetaInfo.ReferenceTypeEnum = {
  * @member {module:model/ContentMetaInfo.ReferenceTypeEnum} referenceType
  */
 ContentMetaInfo.prototype.referenceType = undefined;
+
+/**
+ * @member {Boolean} hasChilds
+ */
+ContentMetaInfo.prototype.hasChilds = undefined;
+
+/**
+ * @member {String} parentDocumentCode
+ */
+ContentMetaInfo.prototype.parentDocumentCode = undefined;
 

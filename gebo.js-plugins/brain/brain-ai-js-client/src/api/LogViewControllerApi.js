@@ -291,12 +291,12 @@ export default class LogViewControllerApi {
      * @param {module:model/JobsEntriesForProjectEndpointFilter} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/PageGJobStatusItem} and HTTP response
      */
-    getJobsEntriesForProjectEndpointWithHttpInfo(body) {
+    getJobsEntriesForProjectEndpointLogViewWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling getJobsEntriesForProjectEndpoint");
+        throw new Error("Missing the required parameter 'body' when calling getJobsEntriesForProjectEndpointLogView");
       }
 
       let pathParams = {
@@ -328,8 +328,8 @@ export default class LogViewControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/PageGJobStatusItem}
      */
-    getJobsEntriesForProjectEndpoint(body) {
-      return this.getJobsEntriesForProjectEndpointWithHttpInfo(body)
+    getJobsEntriesForProjectEndpointLogView(body) {
+      return this.getJobsEntriesForProjectEndpointLogViewWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

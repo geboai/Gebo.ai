@@ -54,7 +54,7 @@ No authorization required
 
 <a name="fastInsertGoogleSearchApiCredentials"></a>
 # **fastInsertGoogleSearchApiCredentials**
-> GGoogleSearchApiCredentials fastInsertGoogleSearchApiCredentials(body)
+> OperationStatusGGoogleSearchApiCredentials fastInsertGoogleSearchApiCredentials(body)
 
 
 
@@ -81,7 +81,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GGoogleSearchApiCredentials**](GGoogleSearchApiCredentials.md)
+[**OperationStatusGGoogleSearchApiCredentials**](OperationStatusGGoogleSearchApiCredentials.md)
 
 ### Authorization
 
@@ -164,7 +164,7 @@ No authorization required
 
 <a name="insertGGoogleSearchApiCredentials"></a>
 # **insertGGoogleSearchApiCredentials**
-> GGoogleSearchApiCredentials insertGGoogleSearchApiCredentials(body)
+> OperationStatusGGoogleSearchApiCredentials insertGGoogleSearchApiCredentials(body)
 
 
 
@@ -191,7 +191,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GGoogleSearchApiCredentials**](GGoogleSearchApiCredentials.md)
+[**OperationStatusGGoogleSearchApiCredentials**](OperationStatusGGoogleSearchApiCredentials.md)
 
 ### Authorization
 
@@ -244,7 +244,7 @@ No authorization required
 
 <a name="updateGGoogleSearchApiCredentials"></a>
 # **updateGGoogleSearchApiCredentials**
-> GGoogleSearchApiCredentials updateGGoogleSearchApiCredentials(body)
+> OperationStatusGGoogleSearchApiCredentials updateGGoogleSearchApiCredentials(body)
 
 
 
@@ -271,7 +271,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GGoogleSearchApiCredentials**](GGoogleSearchApiCredentials.md)
+[**OperationStatusGGoogleSearchApiCredentials**](OperationStatusGGoogleSearchApiCredentials.md)
 
 ### Authorization
 

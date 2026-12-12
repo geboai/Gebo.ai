@@ -6,6 +6,21 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 12 December 2026, `brain` only, for the NestDaddy web search provider. The
+service was built with `swagger-on` and run alone as a Java process; its section and its row of
+the summary were written by the generator from its live spec, every other section is as it was.
+
+- **`brain`: 106 → 111 controllers, 543 → 562 endpoints.** New:
+  `NestdaddySearchConfigurationController`, the settings of the NestDaddy web search provider
+  (same operations as the other web search providers: list, search by code, insert, update,
+  delete, status and the fast setup, which tests the key with one search before storing it).
+  Its key also switches on the NestDaddy news search and news feeds, which have no endpoint of
+  their own. The rest is what develop added since the last brain pass and its clients lacked:
+  the human-in-the-loop and action requests controllers, the OpenAPI services configuration.
+
+The two brain clients (`brain.gebo.ai.java.client`, `brain.gebo.ai.angular.client`) and the
+brain JavaScript client were regenerated in the same pass.
+
 Regenerated on 1 December 2026, `heimdall` only, for the OAuth2 configuration dropdown of the
 MCP server and remote A2A agent forms. The service was built with `swagger-on` and run alone as
 a Java process; its section and its row of the summary were written by the generator from its
@@ -132,7 +147,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | Service | Port | Context-path | Controllers | Endpoints |
 |---|---|---|---|---|
 | gateway.gebo.ai | 13000 | `—` | 1 | 1 |
-| brain.gebo.ai | 13001 | `/brain` | 106 | 543 |
+| brain.gebo.ai | 13001 | `/brain` | 111 | 562 |
 | vectorizator.gebo.ai | 13002 | `/vectorizator` | 3 | 6 |
 | graphicator.gebo.ai | 13003 | `/graphicator` | 3 | 13 |
 | chunker.gebo.ai | 13004 | `/chunker` | 5 | 18 |
@@ -170,7 +185,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 
 ## brain.gebo.ai — port 13001 (`brain-gebo-ai`) — context-path `/brain`
 
-106 controller(s), 543 endpoint(s):
+111 controller(s), 562 endpoint(s):
 
 
 ### `a-2-a-client-config-controller`
@@ -183,6 +198,17 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | POST | `/brain/api/admin/A2AClientConfigController/refreshAgentCard` | refreshAgentCardA2AClientConfig |
 | POST | `/brain/api/admin/A2AClientConfigController/testAndDiscovery` | testAndDiscoveryA2AClientConfig |
 | POST | `/brain/api/admin/A2AClientConfigController/updateA2AAgent` | updateA2AClientConfig |
+
+### `action-requests-admin-controller`
+| Method | Path | Operation |
+|---|---|---|
+| GET | `/brain/api/admin/ActionRequestsAdminController/allDecidedActionRequests` | allDecidedActionRequests |
+
+### `action-requests-controller`
+| Method | Path | Operation |
+|---|---|---|
+| GET | `/brain/api/users/ActionRequestsController/conversationActionRequests` | conversationActionRequests |
+| GET | `/brain/api/users/ActionRequestsController/decidedActionRequests` | decidedActionRequests |
 
 ### `agentic-chat-default-networks-admin-controller`
 | Method | Path | Operation |
@@ -763,6 +789,12 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | POST | `/brain/api/admin/GoogleVertexEmbeddingModelsConfigurationController/insertGoogleVertexEmbeddingModelConfig` | insertGoogleVertexEmbeddingModelConfig |
 | POST | `/brain/api/admin/GoogleVertexEmbeddingModelsConfigurationController/updateGoogleVertexEmbeddingModelConfig` | updateGoogleVertexEmbeddingModelConfig |
 
+### `human-in-the-loop-requests-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/brain/api/users/HumanInTheLoopRequestsController/answer` | answer |
+| GET | `/brain/api/users/HumanInTheLoopRequestsController/humanInTheLoopRequest` | humanInTheLoopRequest |
+
 ### `image-models-controller`
 | Method | Path | Operation |
 |---|---|---|
@@ -915,6 +947,17 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | POST | `/brain/api/admin/MistralAIEmbeddingModelsConfigurationController/insertMistralAIEmbeddingModelConfig` | insertMistralAIEmbeddingModelConfig |
 | POST | `/brain/api/admin/MistralAIEmbeddingModelsConfigurationController/updateMistralAIEmbeddingModelConfig` | updateMistralAIEmbeddingModelConfig |
 
+### `nestdaddy-search-configuration-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/brain/api/admin/NestdaddySearchConfigurationController/deleteGNestdaddySearchApiCredentials` | deleteGNestdaddySearchApiCredentials |
+| POST | `/brain/api/admin/NestdaddySearchConfigurationController/fastInsertNestdaddySearchApiCredentials` | fastInsertNestdaddySearchApiCredentials |
+| GET | `/brain/api/admin/NestdaddySearchConfigurationController/getNestdaddySearchApiCredentials` | getNestdaddySearchApiCredentials |
+| GET | `/brain/api/admin/NestdaddySearchConfigurationController/getNestdaddySearchStatus` | getNestdaddySearchStatus |
+| POST | `/brain/api/admin/NestdaddySearchConfigurationController/insertGNestdaddySearchApiCredentials` | insertGNestdaddySearchApiCredentials |
+| GET | `/brain/api/admin/NestdaddySearchConfigurationController/searchGNestdaddySearchApiCredentialsByCode` | searchGNestdaddySearchApiCredentialsByCode |
+| POST | `/brain/api/admin/NestdaddySearchConfigurationController/updateGNestdaddySearchApiCredentials` | updateGNestdaddySearchApiCredentials |
+
 ### `network-of-agents-condition-events-controller`
 | Method | Path | Operation |
 |---|---|---|
@@ -1010,6 +1053,17 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | POST | `/brain/api/admin/OpenAITranscriptModelsConfigurationController/getOpenAITranscriptModels` | getOpenAITranscriptModels |
 | POST | `/brain/api/admin/OpenAITranscriptModelsConfigurationController/insertOpenAITranscriptModelConfig` | insertOpenAITranscriptModelConfig |
 | POST | `/brain/api/admin/OpenAITranscriptModelsConfigurationController/updateOpenAITranscriptModelConfig` | updateOpenAITranscriptModelConfig |
+
+### `open-api-service-config-controller`
+| Method | Path | Operation |
+|---|---|---|
+| DELETE | `/brain/api/admin/OpenApiServiceConfigController/deleteOpenApiServiceConfig` | deleteOpenApiServiceConfig |
+| GET | `/brain/api/admin/OpenApiServiceConfigController/findOpenApiServiceConfigByCode` | findOpenApiServiceConfigByCode |
+| GET | `/brain/api/admin/OpenApiServiceConfigController/getOpenApiDefaultRequestTimeoutSeconds` | getOpenApiDefaultRequestTimeoutSeconds |
+| POST | `/brain/api/admin/OpenApiServiceConfigController/insertOpenApiServiceConfig` | insertOpenApiServiceConfig |
+| POST | `/brain/api/admin/OpenApiServiceConfigController/listOpenApiServiceConfig` | listOpenApiServiceConfig |
+| POST | `/brain/api/admin/OpenApiServiceConfigController/readOpenApiDescription` | readOpenApiDescription |
+| POST | `/brain/api/admin/OpenApiServiceConfigController/updateOpenApiServiceConfig` | updateOpenApiServiceConfig |
 
 ### `projects-controller`
 | Method | Path | Operation |

@@ -44,7 +44,8 @@ evolves, and several existing handlers carry bugs you must not replicate (see §
 |---|---|---|---|
 | **Remote virtual filesystem** | `GAbstractRemoteVirtualFilesystemContentManagementSystemHandler` + `GAbstractRemoteVirtualFilesystemConsumingService` | Jira, Confluence, SharePoint, Google Drive, AWS S3, WebDAV, MCP | The remote system has a browsable hierarchy (projects → issues → attachments, sites → folders → files), reached through a REST/SDK client |
 | Local / push | `GAbstractContentManagementSystemHandler` directly | filesystem, uploads, userspace, git, integration | Contents are on a local or mounted filesystem, are cloned, or are pushed to Gebo |
-| Web search only | `AbstractWebSearchServiceImpl` | google, tavily, brave, searxng, serpapi | No ingestion, only a live search service (runs in brain in microservices) |
+| Web search only | `AbstractWebSearchServiceImpl` | google, tavily, brave, searxng, serpapi, nestdaddy | No ingestion, only a live search service (runs in brain in microservices) |
+| Open network source, not "the web" | `AbstractOpenNetworkSearchServiceImpl` | the NestDaddy news search and news feeds | A live search of the open network that is a search source of its own (own description, tools and searcher agent), next to the one web search provider |
 
 The rest of this skill is about the **remote virtual filesystem** shape, the one every new
 connector to an external application uses.

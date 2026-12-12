@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **batchDocumentsProcessingErrors** | **Number** |  | [optional] 
 **batchSentToNextStep** | **Number** |  | [optional] 
 **batchDiscardedInput** | **Number** |  | [optional] 
+**batchDeletedDocuments** | **Number** |  | [optional] 
 **chunksProcessed** | **Number** |  | [optional] 
 **tokensProcessed** | **Number** |  | [optional] 
 **nrSnapshots** | **Number** |  | [optional] 

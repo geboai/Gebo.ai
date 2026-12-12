@@ -26,8 +26,12 @@ export default class PagedModelGeneratedApiKeyInfo {
    * Constructs a new <code>PagedModelGeneratedApiKeyInfo</code>.
    * @alias module:model/PagedModelGeneratedApiKeyInfo
    * @class
+   * @param content {Array.<module:model/GeneratedApiKeyInfo>} 
+   * @param page {module:model/PageMetadata} 
    */
-  constructor() {
+  constructor(content, page) {
+    this.content = content;
+    this.page = page;
   }
 
   /**

@@ -15,6 +15,6 @@ import { JinferModelCompanion } from './jinferModelCompanion';
 export interface OperationStatusListJinferModelCompanion { 
     result?: Array<JinferModelCompanion>;
     messages?: Array<GUserMessage>;
-    hasWarnMessages?: boolean;
     hasErrorMessages?: boolean;
+    hasWarnMessages?: boolean;
 }

@@ -18,6 +18,7 @@ Name | Type | Description | Notes
 **rootKnowledgeBaseCode** | **String** |  | [optional] 
 **objectSpaceType** | **String** |  | [optional] 
 **aclAliases** | **[Number]** |  | [optional] 
+**aclInherited** | **Boolean** |  | [optional] 
 **parentProjectCode** | **String** |  | [optional] 
 **readonly** | **Boolean** |  | [optional] 
 

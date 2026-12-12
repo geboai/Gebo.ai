@@ -7,3 +7,12 @@ Name | Type | Description | Notes
 **description** | **String** |  | [optional] 
 **userUIfunctionDescription** | **String** |  | [optional] 
 **inputSchema** | **String** |  | [optional] 
+**confirmation** | **String** |  | [optional] 
+
+<a name="ConfirmationEnum"></a>
+## Enum: ConfirmationEnum
+
+* `NOT_NEEDED` (value: `"NOT_NEEDED"`)
+* `AGENTS_WAIT` (value: `"AGENTS_WAIT"`)
+* `ACTION_REQUEST` (value: `"ACTION_REQUEST"`)
+

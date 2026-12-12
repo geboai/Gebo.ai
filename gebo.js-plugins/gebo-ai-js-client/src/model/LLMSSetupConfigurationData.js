@@ -57,6 +57,8 @@ export default class LLMSSetupConfigurationData {
         obj.ttsModelExists = ApiClient.convertToType(data['ttsModelExists'], 'Boolean');
       if (data.hasOwnProperty('transcriptModelExists'))
         obj.transcriptModelExists = ApiClient.convertToType(data['transcriptModelExists'], 'Boolean');
+      if (data.hasOwnProperty('decisionModelExists'))
+        obj.decisionModelExists = ApiClient.convertToType(data['decisionModelExists'], 'Boolean');
     }
     return obj;
   }
@@ -106,4 +108,9 @@ LLMSSetupConfigurationData.prototype.ttsModelExists = undefined;
  * @member {Boolean} transcriptModelExists
  */
 LLMSSetupConfigurationData.prototype.transcriptModelExists = undefined;
+
+/**
+ * @member {Boolean} decisionModelExists
+ */
+LLMSSetupConfigurationData.prototype.decisionModelExists = undefined;
 

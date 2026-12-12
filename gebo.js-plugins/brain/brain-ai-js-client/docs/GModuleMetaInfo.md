@@ -3,5 +3,6 @@
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**messagingModuleId** | **String** |  | [optional] 
+**moduleId** | **String** |  | [optional] 
 **components** | [**[ComponentMetaInfo]**](ComponentMetaInfo.md) |  | [optional] 
+**messagingModuleId** | **String** |  | [optional] 

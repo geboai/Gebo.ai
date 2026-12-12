@@ -53,6 +53,10 @@ export default class VDocumentInfo {
         obj.modificationDate = ApiClient.convertToType(data['modificationDate'], 'Date');
       if (data.hasOwnProperty('extension'))
         obj.extension = ApiClient.convertToType(data['extension'], 'String');
+      if (data.hasOwnProperty('hasChilds'))
+        obj.hasChilds = ApiClient.convertToType(data['hasChilds'], 'Boolean');
+      if (data.hasOwnProperty('parentDocumentCode'))
+        obj.parentDocumentCode = ApiClient.convertToType(data['parentDocumentCode'], 'String');
       if (data.hasOwnProperty('contentType'))
         obj.contentType = ApiClient.convertToType(data['contentType'], 'String');
     }
@@ -94,6 +98,16 @@ VDocumentInfo.prototype.modificationDate = undefined;
  * @member {String} extension
  */
 VDocumentInfo.prototype.extension = undefined;
+
+/**
+ * @member {Boolean} hasChilds
+ */
+VDocumentInfo.prototype.hasChilds = undefined;
+
+/**
+ * @member {String} parentDocumentCode
+ */
+VDocumentInfo.prototype.parentDocumentCode = undefined;
 
 /**
  * @member {String} contentType

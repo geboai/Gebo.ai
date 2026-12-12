@@ -26,8 +26,12 @@ export default class PagedModelGChatProfileConfiguration {
    * Constructs a new <code>PagedModelGChatProfileConfiguration</code>.
    * @alias module:model/PagedModelGChatProfileConfiguration
    * @class
+   * @param content {Array.<module:model/GChatProfileConfiguration>} 
+   * @param page {module:model/PageMetadata} 
    */
-  constructor() {
+  constructor(content, page) {
+    this.content = content;
+    this.page = page;
   }
 
   /**

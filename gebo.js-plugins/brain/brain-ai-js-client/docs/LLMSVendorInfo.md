@@ -7,7 +7,7 @@ Name | Type | Description | Notes
 **requiresCustomUrl** | **Boolean** |  | [optional] 
 **defaultCustomUrl** | **String** |  | [optional] 
 **requiresApiKey** | **Boolean** |  | [optional] 
-**secretType** | **String** |  | [optional] 
+**secretTypes** | **[String]** |  | [optional] 
 **authProvider** | **String** |  | [optional] 
 **description** | **String** |  | 
 **name** | **String** |  | 
@@ -17,8 +17,8 @@ Name | Type | Description | Notes
 **minContextWindow** | **Number** |  | [optional] 
 **supportsAutoconfig** | **Boolean** |  | [optional] 
 
-<a name="SecretTypeEnum"></a>
-## Enum: SecretTypeEnum
+<a name="[SecretTypesEnum]"></a>
+## Enum: [SecretTypesEnum]
 
 * `USERNAME_PASSWORD` (value: `"USERNAME_PASSWORD"`)
 * `TOKEN` (value: `"TOKEN"`)

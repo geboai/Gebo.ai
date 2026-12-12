@@ -59,6 +59,11 @@
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.systems</groupId>
+			<artifactId>gebo.nestdaddysearch.handler</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>ai.gebo.systems</groupId>
 			<artifactId>gebo.atlassian.confluence.handler</artifactId>
 			<version>${project.version}</version>
 		</dependency>

@@ -73,7 +73,7 @@ var BrainClient = require('gebo.brain.client.js');
 var api = new BrainClient.A2AClientConfigControllerApi()
 var body = new BrainClient.A2ARemoteAgentConfig(); // {A2ARemoteAgentConfig} 
 
-api.delete1(body).then(function(data) {
+api.deleteA2AClientConfig(body).then(function(data) {
   console.log('API called successfully. Returned data: ' + data);
 }, function(error) {
   console.error(error);
@@ -87,12 +87,21 @@ All URIs are relative to *http://localhost:13001/brain*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
-*BrainClient.A2AClientConfigControllerApi* | [**delete1**](docs/A2AClientConfigControllerApi.md#delete1) | **DELETE** /api/admin/A2AClientConfigController/deleteA2AAgent | 
-*BrainClient.A2AClientConfigControllerApi* | [**findByCode2**](docs/A2AClientConfigControllerApi.md#findByCode2) | **GET** /api/admin/A2AClientConfigController/findByCode | 
-*BrainClient.A2AClientConfigControllerApi* | [**insert1**](docs/A2AClientConfigControllerApi.md#insert1) | **POST** /api/admin/A2AClientConfigController/insertA2AAgent | 
-*BrainClient.A2AClientConfigControllerApi* | [**list**](docs/A2AClientConfigControllerApi.md#list) | **GET** /api/admin/A2AClientConfigController/list | 
-*BrainClient.A2AClientConfigControllerApi* | [**testAndDiscovery1**](docs/A2AClientConfigControllerApi.md#testAndDiscovery1) | **POST** /api/admin/A2AClientConfigController/testAndDiscovery | 
-*BrainClient.A2AClientConfigControllerApi* | [**update1**](docs/A2AClientConfigControllerApi.md#update1) | **POST** /api/admin/A2AClientConfigController/updateA2AAgent | 
+*BrainClient.A2AClientConfigControllerApi* | [**deleteA2AClientConfig**](docs/A2AClientConfigControllerApi.md#deleteA2AClientConfig) | **DELETE** /api/admin/A2AClientConfigController/deleteA2AAgent | 
+*BrainClient.A2AClientConfigControllerApi* | [**findByCodeA2AClientConfig**](docs/A2AClientConfigControllerApi.md#findByCodeA2AClientConfig) | **GET** /api/admin/A2AClientConfigController/findByCode | 
+*BrainClient.A2AClientConfigControllerApi* | [**insertA2AClientConfig**](docs/A2AClientConfigControllerApi.md#insertA2AClientConfig) | **POST** /api/admin/A2AClientConfigController/insertA2AAgent | 
+*BrainClient.A2AClientConfigControllerApi* | [**listA2AClientConfig**](docs/A2AClientConfigControllerApi.md#listA2AClientConfig) | **GET** /api/admin/A2AClientConfigController/list | 
+*BrainClient.A2AClientConfigControllerApi* | [**refreshAgentCardA2AClientConfig**](docs/A2AClientConfigControllerApi.md#refreshAgentCardA2AClientConfig) | **POST** /api/admin/A2AClientConfigController/refreshAgentCard | 
+*BrainClient.A2AClientConfigControllerApi* | [**testAndDiscoveryA2AClientConfig**](docs/A2AClientConfigControllerApi.md#testAndDiscoveryA2AClientConfig) | **POST** /api/admin/A2AClientConfigController/testAndDiscovery | 
+*BrainClient.A2AClientConfigControllerApi* | [**updateA2AClientConfig**](docs/A2AClientConfigControllerApi.md#updateA2AClientConfig) | **POST** /api/admin/A2AClientConfigController/updateA2AAgent | 
+*BrainClient.ActionRequestsAdminControllerApi* | [**allDecidedActionRequests**](docs/ActionRequestsAdminControllerApi.md#allDecidedActionRequests) | **GET** /api/admin/ActionRequestsAdminController/allDecidedActionRequests | 
+*BrainClient.ActionRequestsControllerApi* | [**conversationActionRequests**](docs/ActionRequestsControllerApi.md#conversationActionRequests) | **GET** /api/users/ActionRequestsController/conversationActionRequests | 
+*BrainClient.ActionRequestsControllerApi* | [**decidedActionRequests**](docs/ActionRequestsControllerApi.md#decidedActionRequests) | **GET** /api/users/ActionRequestsController/decidedActionRequests | 
+*BrainClient.AgenticChatDefaultNetworksAdminControllerApi* | [**getAgenticChatDefaultNetworks**](docs/AgenticChatDefaultNetworksAdminControllerApi.md#getAgenticChatDefaultNetworks) | **GET** /api/admin/AgenticChatDefaultNetworksAdminController/getAgenticChatDefaultNetworks | 
+*BrainClient.AgenticChatDefaultNetworksAdminControllerApi* | [**getChoosableChatNetworksOfAgents**](docs/AgenticChatDefaultNetworksAdminControllerApi.md#getChoosableChatNetworksOfAgents) | **GET** /api/admin/AgenticChatDefaultNetworksAdminController/getChoosableChatNetworksOfAgents | 
+*BrainClient.AgenticChatDefaultNetworksAdminControllerApi* | [**isAgenticChatNetworksEnabled**](docs/AgenticChatDefaultNetworksAdminControllerApi.md#isAgenticChatNetworksEnabled) | **GET** /api/admin/AgenticChatDefaultNetworksAdminController/isAgenticChatNetworksEnabled | 
+*BrainClient.AgenticChatDefaultNetworksAdminControllerApi* | [**resetAgenticChatDefaultNetwork**](docs/AgenticChatDefaultNetworksAdminControllerApi.md#resetAgenticChatDefaultNetwork) | **POST** /api/admin/AgenticChatDefaultNetworksAdminController/resetAgenticChatDefaultNetwork | 
+*BrainClient.AgenticChatDefaultNetworksAdminControllerApi* | [**setAgenticChatDefaultNetwork**](docs/AgenticChatDefaultNetworksAdminControllerApi.md#setAgenticChatDefaultNetwork) | **POST** /api/admin/AgenticChatDefaultNetworksAdminController/setAgenticChatDefaultNetwork | 
 *BrainClient.AnthropicChatModelsConfigurationControllerApi* | [**deleteAnthropicChatModelConfig**](docs/AnthropicChatModelsConfigurationControllerApi.md#deleteAnthropicChatModelConfig) | **POST** /api/admin/AnthropicChatModelsConfigurationController/deleteAnthropicChatModelConfig | 
 *BrainClient.AnthropicChatModelsConfigurationControllerApi* | [**findAnthropicChatModelConfigByCode**](docs/AnthropicChatModelsConfigurationControllerApi.md#findAnthropicChatModelConfigByCode) | **GET** /api/admin/AnthropicChatModelsConfigurationController/findAnthropicChatModelConfigByCode | 
 *BrainClient.AnthropicChatModelsConfigurationControllerApi* | [**getAnthropicChatModels**](docs/AnthropicChatModelsConfigurationControllerApi.md#getAnthropicChatModels) | **POST** /api/admin/AnthropicChatModelsConfigurationController/getAnthropicModels | 
@@ -137,7 +146,12 @@ Class | Method | HTTP request | Description
 *BrainClient.BraveSearchConfigurationControllerApi* | [**updateGBraveSearchApiCredentials**](docs/BraveSearchConfigurationControllerApi.md#updateGBraveSearchApiCredentials) | **POST** /api/admin/BraveSearchConfigurationController/updateGBraveSearchApiCredentials | 
 *BrainClient.BuildSystemsControllerApi* | [**getBuildSystemConfigs**](docs/BuildSystemsControllerApi.md#getBuildSystemConfigs) | **GET** /api/admin/BuildSystemsController/getBuildSystemConfigs | 
 *BrainClient.BuildSystemsControllerApi* | [**getBuildSystemTypes**](docs/BuildSystemsControllerApi.md#getBuildSystemTypes) | **GET** /api/admin/BuildSystemsController/getBuildSystemTypes | 
+*BrainClient.ChatModelsControllerApi* | [**applyModelsMetadataInputModalities**](docs/ChatModelsControllerApi.md#applyModelsMetadataInputModalities) | **POST** /api/admin/ChatModelsController/applyModelsMetadataInputModalities | 
+*BrainClient.ChatModelsControllerApi* | [**getCarriedMediaTypes**](docs/ChatModelsControllerApi.md#getCarriedMediaTypes) | **GET** /api/admin/ChatModelsController/getCarriedMediaTypes | 
+*BrainClient.ChatModelsControllerApi* | [**getChatModelParametersSupport**](docs/ChatModelsControllerApi.md#getChatModelParametersSupport) | **POST** /api/admin/ChatModelsController/getChatModelParametersSupport | What a chat model takes of temperature, top_p and thinking, as its integration sends them
 *BrainClient.ChatModelsControllerApi* | [**getChatModelTypes**](docs/ChatModelsControllerApi.md#getChatModelTypes) | **GET** /api/admin/ChatModelsController/getChatModelTypes | 
+*BrainClient.ChatModelsControllerApi* | [**getChatModelsInputs**](docs/ChatModelsControllerApi.md#getChatModelsInputs) | **GET** /api/admin/ChatModelsController/getChatModelsInputs | 
+*BrainClient.ChatModelsControllerApi* | [**getFileKindsSentToModels**](docs/ChatModelsControllerApi.md#getFileKindsSentToModels) | **GET** /api/admin/ChatModelsController/getFileKindsSentToModels | 
 *BrainClient.ChatModelsControllerApi* | [**getRuntimeConfiguredChatModels**](docs/ChatModelsControllerApi.md#getRuntimeConfiguredChatModels) | **GET** /api/admin/ChatModelsController/getRuntimeConfiguredChatModels | 
 *BrainClient.ChatModelsLookupControllerApi* | [**getChatModelTypesLookup**](docs/ChatModelsLookupControllerApi.md#getChatModelTypesLookup) | **GET** /api/users/ChatModelsLookupController/getChatModelTypesLookup | 
 *BrainClient.ChatModelsLookupControllerApi* | [**getDefaultChatModel**](docs/ChatModelsLookupControllerApi.md#getDefaultChatModel) | **GET** /api/users/ChatModelsLookupController/getDefaultChatModel | 
@@ -156,6 +170,8 @@ Class | Method | HTTP request | Description
 *BrainClient.ContentMetaInfosControllerApi* | [**searchByDocumentNamePaged**](docs/ContentMetaInfosControllerApi.md#searchByDocumentNamePaged) | **POST** /api/users/ContentMetaInfosController/searchByDocumentNamePaged | 
 *BrainClient.ContentsResetControllerApi* | [**resetContentsIngestion**](docs/ContentsResetControllerApi.md#resetContentsIngestion) | **POST** /api/admin/ContentsResetController/resetContentsIngestion | 
 *BrainClient.DataFlowMetaInfoControllerApi* | [**getLocalDataFlow**](docs/DataFlowMetaInfoControllerApi.md#getLocalDataFlow) | **GET** /api/admin/DataFlowMetaInfoController/getLocalDataFlow | 
+*BrainClient.DecisionModelsControllerApi* | [**getDecisionModelTypes**](docs/DecisionModelsControllerApi.md#getDecisionModelTypes) | **GET** /api/admin/DecisionModelsController/getDecisionModelTypes | 
+*BrainClient.DecisionModelsControllerApi* | [**getRuntimeConfiguredDecisionModels**](docs/DecisionModelsControllerApi.md#getRuntimeConfiguredDecisionModels) | **GET** /api/admin/DecisionModelsController/getRuntimeConfiguredDecisionModels | 
 *BrainClient.DeepseekChatModelsConfigurationControllerApi* | [**deleteDeepseekChatModelConfig**](docs/DeepseekChatModelsConfigurationControllerApi.md#deleteDeepseekChatModelConfig) | **POST** /api/admin/DeepseekChatModelsConfigurationController/deleteDeepseekChatModelConfig | 
 *BrainClient.DeepseekChatModelsConfigurationControllerApi* | [**findDeepseekChatModelConfigByCode**](docs/DeepseekChatModelsConfigurationControllerApi.md#findDeepseekChatModelConfigByCode) | **GET** /api/admin/DeepseekChatModelsConfigurationController/findDeepseekChatModelConfigByCode | 
 *BrainClient.DeepseekChatModelsConfigurationControllerApi* | [**getDeepseekChatModels**](docs/DeepseekChatModelsConfigurationControllerApi.md#getDeepseekChatModels) | **POST** /api/admin/DeepseekChatModelsConfigurationController/getDeepseekModels | 
@@ -165,69 +181,108 @@ Class | Method | HTTP request | Description
 *BrainClient.DocumentContentStreamerControllerApi* | [**streamSearchResult**](docs/DocumentContentStreamerControllerApi.md#streamSearchResult) | **POST** /api/users/DocumentContentStreamerController/streamSearchResult | 
 *BrainClient.EmbeddingModelsControllersApi* | [**getEmbeddingModelTypes**](docs/EmbeddingModelsControllersApi.md#getEmbeddingModelTypes) | **GET** /api/admin/EmbeddingModelsControllers/getEmbeddingModelTypes | 
 *BrainClient.EmbeddingModelsControllersApi* | [**getRuntimeConfiguredEmbeddingModels**](docs/EmbeddingModelsControllersApi.md#getRuntimeConfiguredEmbeddingModels) | **GET** /api/admin/EmbeddingModelsControllers/getRuntimeConfiguredEmbeddingModels | 
+*BrainClient.FunctionsLookupControllerApi* | [**getAIToolsAndResourcesLibraryType**](docs/FunctionsLookupControllerApi.md#getAIToolsAndResourcesLibraryType) | **GET** /api/admin/FunctionsLookupController/getAIToolsAndResourcesLibraryType | 
 *BrainClient.FunctionsLookupControllerApi* | [**getAllFunctions**](docs/FunctionsLookupControllerApi.md#getAllFunctions) | **GET** /api/admin/FunctionsLookupController/getAllFunctions | 
 *BrainClient.FunctionsLookupControllerApi* | [**getAllFunctionsTree**](docs/FunctionsLookupControllerApi.md#getAllFunctionsTree) | **GET** /api/admin/FunctionsLookupController/getAllFunctionsTree | 
 *BrainClient.FunctionsLookupControllerApi* | [**getAllLocalFunctions**](docs/FunctionsLookupControllerApi.md#getAllLocalFunctions) | **GET** /api/admin/FunctionsLookupController/getAllLocalFunctions | 
 *BrainClient.FunctionsLookupControllerApi* | [**getAllLocalFunctionsTree**](docs/FunctionsLookupControllerApi.md#getAllLocalFunctionsTree) | **GET** /api/admin/FunctionsLookupController/getAllLocalFunctionsTree | 
-*BrainClient.GeboA2AServerAdminControllerApi* | [**callDelete**](docs/GeboA2AServerAdminControllerApi.md#callDelete) | **DELETE** /api/admin/GeboA2AServerAdminController/deleteA2AServer | 
-*BrainClient.GeboA2AServerAdminControllerApi* | [**findAll1**](docs/GeboA2AServerAdminControllerApi.md#findAll1) | **GET** /api/admin/GeboA2AServerAdminController/findAll | 
-*BrainClient.GeboA2AServerAdminControllerApi* | [**findByCode1**](docs/GeboA2AServerAdminControllerApi.md#findByCode1) | **GET** /api/admin/GeboA2AServerAdminController/findByCode | 
-*BrainClient.GeboA2AServerAdminControllerApi* | [**insert**](docs/GeboA2AServerAdminControllerApi.md#insert) | **POST** /api/admin/GeboA2AServerAdminController/insertA2AServer | 
-*BrainClient.GeboA2AServerAdminControllerApi* | [**update**](docs/GeboA2AServerAdminControllerApi.md#update) | **POST** /api/admin/GeboA2AServerAdminController/updateA2AServer | 
+*BrainClient.FunctionsLookupControllerApi* | [**getToolSourceInfos**](docs/FunctionsLookupControllerApi.md#getToolSourceInfos) | **GET** /api/admin/FunctionsLookupController/getToolSourceInfos | 
+*BrainClient.GeboA2AServerAdminControllerApi* | [**deleteA2AServer**](docs/GeboA2AServerAdminControllerApi.md#deleteA2AServer) | **DELETE** /api/admin/GeboA2AServerAdminController/deleteA2AServer | 
+*BrainClient.GeboA2AServerAdminControllerApi* | [**findAllA2AServer**](docs/GeboA2AServerAdminControllerApi.md#findAllA2AServer) | **GET** /api/admin/GeboA2AServerAdminController/findAll | 
+*BrainClient.GeboA2AServerAdminControllerApi* | [**findByCodeA2AServer**](docs/GeboA2AServerAdminControllerApi.md#findByCodeA2AServer) | **GET** /api/admin/GeboA2AServerAdminController/findByCode | 
+*BrainClient.GeboA2AServerAdminControllerApi* | [**getExportKindsA2AServer**](docs/GeboA2AServerAdminControllerApi.md#getExportKindsA2AServer) | **GET** /api/admin/GeboA2AServerAdminController/getExportKinds | 
+*BrainClient.GeboA2AServerAdminControllerApi* | [**insertA2AServer**](docs/GeboA2AServerAdminControllerApi.md#insertA2AServer) | **POST** /api/admin/GeboA2AServerAdminController/insertA2AServer | 
+*BrainClient.GeboA2AServerAdminControllerApi* | [**updateA2AServer**](docs/GeboA2AServerAdminControllerApi.md#updateA2AServer) | **POST** /api/admin/GeboA2AServerAdminController/updateA2AServer | 
+*BrainClient.GeboAdminChatPipelinesToolingControllerApi* | [**getPipelinesTooling**](docs/GeboAdminChatPipelinesToolingControllerApi.md#getPipelinesTooling) | **GET** /api/admin/GeboAdminChatPipelinesToolingController/getPipelinesTooling | 
+*BrainClient.GeboAdminChatPipelinesToolingControllerApi* | [**saveStepTooling**](docs/GeboAdminChatPipelinesToolingControllerApi.md#saveStepTooling) | **POST** /api/admin/GeboAdminChatPipelinesToolingController/saveStepTooling | 
 *BrainClient.GeboAdminChatProfilesConfigurationControllerApi* | [**deleteChatProfile**](docs/GeboAdminChatProfilesConfigurationControllerApi.md#deleteChatProfile) | **POST** /api/admin/GeboAdminChatProfilesConfigurationController/deleteChatProfile | 
 *BrainClient.GeboAdminChatProfilesConfigurationControllerApi* | [**findChatProfileConfigurationByCode**](docs/GeboAdminChatProfilesConfigurationControllerApi.md#findChatProfileConfigurationByCode) | **GET** /api/admin/GeboAdminChatProfilesConfigurationController/findChatProfileConfigurationByCode | 
 *BrainClient.GeboAdminChatProfilesConfigurationControllerApi* | [**getAllChatProfileConfiguration**](docs/GeboAdminChatProfilesConfigurationControllerApi.md#getAllChatProfileConfiguration) | **POST** /api/admin/GeboAdminChatProfilesConfigurationController/getAllChatProfileConfiguration | 
 *BrainClient.GeboAdminChatProfilesConfigurationControllerApi* | [**getChatProfileConfigurationByQbe**](docs/GeboAdminChatProfilesConfigurationControllerApi.md#getChatProfileConfigurationByQbe) | **POST** /api/admin/GeboAdminChatProfilesConfigurationController/getChatProfileConfigurationByQbe | 
 *BrainClient.GeboAdminChatProfilesConfigurationControllerApi* | [**insertChatProfile**](docs/GeboAdminChatProfilesConfigurationControllerApi.md#insertChatProfile) | **POST** /api/admin/GeboAdminChatProfilesConfigurationController/insertChatProfile | 
 *BrainClient.GeboAdminChatProfilesConfigurationControllerApi* | [**updateChatProfile**](docs/GeboAdminChatProfilesConfigurationControllerApi.md#updateChatProfile) | **POST** /api/admin/GeboAdminChatProfilesConfigurationController/updateChatProfile | 
-*BrainClient.GeboAdminPromptUseInfoControllerApi* | [**findAll**](docs/GeboAdminPromptUseInfoControllerApi.md#findAll) | **GET** /api/admin/GeboAdminPromptUseController/findAll | 
+*BrainClient.GeboAdminChatRulesControllerApi* | [**checkSharedRuleConflicts**](docs/GeboAdminChatRulesControllerApi.md#checkSharedRuleConflicts) | **POST** /api/admin/GeboAdminChatRulesController/checkSharedRuleConflicts | 
+*BrainClient.GeboAdminChatRulesControllerApi* | [**createSharedRule**](docs/GeboAdminChatRulesControllerApi.md#createSharedRule) | **POST** /api/admin/GeboAdminChatRulesController/createSharedRule | 
+*BrainClient.GeboAdminChatRulesControllerApi* | [**deleteSharedRule**](docs/GeboAdminChatRulesControllerApi.md#deleteSharedRule) | **DELETE** /api/admin/GeboAdminChatRulesController/deleteSharedRule | 
+*BrainClient.GeboAdminChatRulesControllerApi* | [**getSharedRules**](docs/GeboAdminChatRulesControllerApi.md#getSharedRules) | **GET** /api/admin/GeboAdminChatRulesController/getSharedRules | 
+*BrainClient.GeboAdminChatRulesControllerApi* | [**updateSharedRule**](docs/GeboAdminChatRulesControllerApi.md#updateSharedRule) | **POST** /api/admin/GeboAdminChatRulesController/updateSharedRule | 
+*BrainClient.GeboAdminPromptUseInfoControllerApi* | [**findAllPromptUseInfo**](docs/GeboAdminPromptUseInfoControllerApi.md#findAllPromptUseInfo) | **GET** /api/admin/GeboAdminPromptUseController/findAll | 
 *BrainClient.GeboAdminPromptUseInfoControllerApi* | [**findByCode**](docs/GeboAdminPromptUseInfoControllerApi.md#findByCode) | **GET** /api/admin/GeboAdminPromptUseController/findByCode | 
 *BrainClient.GeboAdminPromptUseInfoControllerApi* | [**findByModule**](docs/GeboAdminPromptUseInfoControllerApi.md#findByModule) | **GET** /api/admin/GeboAdminPromptUseController/findByModule | 
 *BrainClient.GeboAdminPromptsControllerApi* | [**deletePromptConfig**](docs/GeboAdminPromptsControllerApi.md#deletePromptConfig) | **POST** /api/admin/GeboAdminPromptsController/deletePromptConfig | 
 *BrainClient.GeboAdminPromptsControllerApi* | [**findGPromptUseInfoByUseCode**](docs/GeboAdminPromptsControllerApi.md#findGPromptUseInfoByUseCode) | **GET** /api/admin/GeboAdminPromptsController/findGPromptUseInfoByUseCode | 
+*BrainClient.GeboAdminPromptsControllerApi* | [**findPromptConfigByAgentId**](docs/GeboAdminPromptsControllerApi.md#findPromptConfigByAgentId) | **GET** /api/admin/GeboAdminPromptsController/findPromptConfigByAgentId | 
 *BrainClient.GeboAdminPromptsControllerApi* | [**findPromptConfigByCode**](docs/GeboAdminPromptsControllerApi.md#findPromptConfigByCode) | **GET** /api/admin/GeboAdminPromptsController/findPromptConfigByCode | 
 *BrainClient.GeboAdminPromptsControllerApi* | [**getAllPromptConfigsLightList**](docs/GeboAdminPromptsControllerApi.md#getAllPromptConfigsLightList) | **GET** /api/admin/GeboAdminPromptsController/getAllPromptConfigsLightList | 
+*BrainClient.GeboAdminPromptsControllerApi* | [**getAllowedPromptPlaceholders**](docs/GeboAdminPromptsControllerApi.md#getAllowedPromptPlaceholders) | **GET** /api/admin/GeboAdminPromptsController/getAllowedPromptPlaceholders | 
+*BrainClient.GeboAdminPromptsControllerApi* | [**getKnownPromptPlaceholders**](docs/GeboAdminPromptsControllerApi.md#getKnownPromptPlaceholders) | **GET** /api/admin/GeboAdminPromptsController/getKnownPromptPlaceholders | 
 *BrainClient.GeboAdminPromptsControllerApi* | [**getPromptCategories**](docs/GeboAdminPromptsControllerApi.md#getPromptCategories) | **GET** /api/admin/GeboAdminPromptsController/getPromptCategories | 
 *BrainClient.GeboAdminPromptsControllerApi* | [**getPromptConfigByFilter**](docs/GeboAdminPromptsControllerApi.md#getPromptConfigByFilter) | **POST** /api/admin/GeboAdminPromptsController/getPromptConfigByFilter | 
 *BrainClient.GeboAdminPromptsControllerApi* | [**insertPromptConfig**](docs/GeboAdminPromptsControllerApi.md#insertPromptConfig) | **POST** /api/admin/GeboAdminPromptsController/insertPromptConfig | 
 *BrainClient.GeboAdminPromptsControllerApi* | [**isPromptTemplateEditingEnabled**](docs/GeboAdminPromptsControllerApi.md#isPromptTemplateEditingEnabled) | **GET** /api/admin/GeboAdminPromptsController/isPromptTemplateEditingEnabled | 
 *BrainClient.GeboAdminPromptsControllerApi* | [**updatePromptConfig**](docs/GeboAdminPromptsControllerApi.md#updatePromptConfig) | **POST** /api/admin/GeboAdminPromptsController/updatePromptConfig | 
 *BrainClient.GeboAdminRagAutotuneControllerApi* | [**getLatestComputedVectorStores**](docs/GeboAdminRagAutotuneControllerApi.md#getLatestComputedVectorStores) | **GET** /api/admin/GeboAdminRagAutotuneController/getLatestComputedVectorStores | 
+*BrainClient.GeboAgentAdminControllerApi* | [**checkAgentToolCollisions**](docs/GeboAgentAdminControllerApi.md#checkAgentToolCollisions) | **POST** /api/admin/GeboAgentAdminController/checkAgentToolCollisions | 
+*BrainClient.GeboAgentAdminControllerApi* | [**copyAgent**](docs/GeboAgentAdminControllerApi.md#copyAgent) | **POST** /api/admin/GeboAgentAdminController/copyAgent | 
 *BrainClient.GeboAgentAdminControllerApi* | [**deleteAgent**](docs/GeboAgentAdminControllerApi.md#deleteAgent) | **DELETE** /api/admin/GeboAgentAdminController/deleteAgent | 
 *BrainClient.GeboAgentAdminControllerApi* | [**getAgentByCode**](docs/GeboAgentAdminControllerApi.md#getAgentByCode) | **GET** /api/admin/GeboAgentAdminController/getAgentByCode | 
+*BrainClient.GeboAgentAdminControllerApi* | [**getAgentRoles**](docs/GeboAgentAdminControllerApi.md#getAgentRoles) | **GET** /api/admin/GeboAgentAdminController/getAgentRoles | 
 *BrainClient.GeboAgentAdminControllerApi* | [**getAgents**](docs/GeboAgentAdminControllerApi.md#getAgents) | **GET** /api/admin/GeboAgentAdminController/getAgents | 
 *BrainClient.GeboAgentAdminControllerApi* | [**getAgentsChoices**](docs/GeboAgentAdminControllerApi.md#getAgentsChoices) | **GET** /api/admin/GeboAgentAdminController/getAgentsChoices | 
 *BrainClient.GeboAgentAdminControllerApi* | [**getPromptTemplatesByAgentId**](docs/GeboAgentAdminControllerApi.md#getPromptTemplatesByAgentId) | **GET** /api/admin/GeboAgentAdminController/getPromptTemplateByAgentId | 
 *BrainClient.GeboAgentAdminControllerApi* | [**insertAgent**](docs/GeboAgentAdminControllerApi.md#insertAgent) | **POST** /api/admin/GeboAgentAdminController/insertAgent | 
 *BrainClient.GeboAgentAdminControllerApi* | [**updateAgent**](docs/GeboAgentAdminControllerApi.md#updateAgent) | **POST** /api/admin/GeboAgentAdminController/updateAgent | 
+*BrainClient.GeboAgentsNetworkAdminControllerApi* | [**copyAgentsNetwork**](docs/GeboAgentsNetworkAdminControllerApi.md#copyAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/copyAgentsNetwork | 
 *BrainClient.GeboAgentsNetworkAdminControllerApi* | [**deleteAgentsNetwork**](docs/GeboAgentsNetworkAdminControllerApi.md#deleteAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/deleteAgentsNetwork | 
 *BrainClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentConfigs**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentConfigs) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentConfigs | 
 *BrainClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentConfigsByServiceId**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentConfigsByServiceId) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentConfigsByServiceId | 
 *BrainClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentServices**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentServices) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentServices | 
+*BrainClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentTypesCompatibility**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentTypesCompatibility) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentTypesCompatibility | 
+*BrainClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentsMountedTools**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentsMountedTools) | **POST** /api/admin/GeboAgentsNetworkAdminController/getAgentsMountedTools | 
 *BrainClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentsNetwork**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentsNetwork) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentsNetwork | 
 *BrainClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentsNetworkByCode**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentsNetworkByCode) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentsNetworkByCode | 
 *BrainClient.GeboAgentsNetworkAdminControllerApi* | [**getCompatibleNextServices**](docs/GeboAgentsNetworkAdminControllerApi.md#getCompatibleNextServices) | **GET** /api/admin/GeboAgentsNetworkAdminController/getCompatibleNextServices | 
 *BrainClient.GeboAgentsNetworkAdminControllerApi* | [**getCompatiblePreviousServices**](docs/GeboAgentsNetworkAdminControllerApi.md#getCompatiblePreviousServices) | **GET** /api/admin/GeboAgentsNetworkAdminController/getCompatiblePreviousServices | 
 *BrainClient.GeboAgentsNetworkAdminControllerApi* | [**getNetworkAdapterServices**](docs/GeboAgentsNetworkAdminControllerApi.md#getNetworkAdapterServices) | **GET** /api/admin/GeboAgentsNetworkAdminController/getNetworkAdapterServices | 
+*BrainClient.GeboAgentsNetworkAdminControllerApi* | [**getNetworkServiceFactories**](docs/GeboAgentsNetworkAdminControllerApi.md#getNetworkServiceFactories) | **GET** /api/admin/GeboAgentsNetworkAdminController/getNetworkServiceFactories | 
 *BrainClient.GeboAgentsNetworkAdminControllerApi* | [**insertAgentsNetwork**](docs/GeboAgentsNetworkAdminControllerApi.md#insertAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/insertAgentsNetwork | 
 *BrainClient.GeboAgentsNetworkAdminControllerApi* | [**updateAgentsNetwork**](docs/GeboAgentsNetworkAdminControllerApi.md#updateAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/updateAgentsNetwork | 
 *BrainClient.GeboAgentsNetworkAdminControllerApi* | [**validateAgentsNetwork**](docs/GeboAgentsNetworkAdminControllerApi.md#validateAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/validateAgentsNetwork | 
+*BrainClient.GeboAngularFormGroupMetaInfoControllerApi* | [**checkDeletableByGObjectRef**](docs/GeboAngularFormGroupMetaInfoControllerApi.md#checkDeletableByGObjectRef) | **POST** /api/admin/AngularFormGroupController/checkDeletableByGObjectRef | 
+*BrainClient.GeboAngularFormGroupMetaInfoControllerApi* | [**checkDeletableBySimpleObjectRef**](docs/GeboAngularFormGroupMetaInfoControllerApi.md#checkDeletableBySimpleObjectRef) | **POST** /api/admin/AngularFormGroupController/checkDeletableBySimpleGObjectRef | 
+*BrainClient.GeboAngularFormGroupMetaInfoControllerApi* | [**getFormGroupsMetaInfos**](docs/GeboAngularFormGroupMetaInfoControllerApi.md#getFormGroupsMetaInfos) | **GET** /api/admin/AngularFormGroupController/getFormGroupsMetaInfos | 
 *BrainClient.GeboChatControllerApi* | [**chat**](docs/GeboChatControllerApi.md#chat) | **POST** /api/users/GeboDirectModelChatController/chat | 
 *BrainClient.GeboChatControllerApi* | [**getChatModelMetaInfos**](docs/GeboChatControllerApi.md#getChatModelMetaInfos) | **GET** /api/users/GeboDirectModelChatController/getChatModelMetaInfos | 
 *BrainClient.GeboChatControllerApi* | [**getChatModelUserInfo**](docs/GeboChatControllerApi.md#getChatModelUserInfo) | **GET** /api/users/GeboDirectModelChatController/getChatModelUserInfo | 
 *BrainClient.GeboChatControllerApi* | [**getProviderCapabilities**](docs/GeboChatControllerApi.md#getProviderCapabilities) | **GET** /api/users/GeboDirectModelChatController/getProviderCapabilities | 
 *BrainClient.GeboChatControllerApi* | [**getVisibleKnowledgeBases**](docs/GeboChatControllerApi.md#getVisibleKnowledgeBases) | **GET** /api/users/GeboDirectModelChatController/getVisibleKnowledgeBases | 
 *BrainClient.GeboChatControllerApi* | [**streamResponse**](docs/GeboChatControllerApi.md#streamResponse) | **POST** /api/users/GeboDirectModelChatController/streamResponse | 
+*BrainClient.GeboChatLibrariesControllerApi* | [**downloadChatLibraryResource**](docs/GeboChatLibrariesControllerApi.md#downloadChatLibraryResource) | **GET** /api/users/GeboChatLibrariesController/downloadChatLibraryResource | 
+*BrainClient.GeboChatLibrariesControllerApi* | [**getChatLibraryInstance**](docs/GeboChatLibrariesControllerApi.md#getChatLibraryInstance) | **GET** /api/users/GeboChatLibrariesController/getChatLibraryInstance | 
+*BrainClient.GeboChatLibrariesControllerApi* | [**getChatWrittenFiles**](docs/GeboChatLibrariesControllerApi.md#getChatWrittenFiles) | **GET** /api/users/GeboChatLibrariesController/getChatWrittenFiles | 
 *BrainClient.GeboChatPipelinesControllerApi* | [**executeChatPipeline**](docs/GeboChatPipelinesControllerApi.md#executeChatPipeline) | **POST** /api/users/GeboChatPipelinesController/executeChatPipeline | 
 *BrainClient.GeboChatPipelinesControllerApi* | [**executeDefaultChatPipeline**](docs/GeboChatPipelinesControllerApi.md#executeDefaultChatPipeline) | **POST** /api/users/GeboChatPipelinesController/executeDefaultChatPipeline | 
+*BrainClient.GeboChatPipelinesControllerApi* | [**executeDefaultRespawnAgenticChat**](docs/GeboChatPipelinesControllerApi.md#executeDefaultRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeDefaultRespawnAgenticChat | 
+*BrainClient.GeboChatPipelinesControllerApi* | [**executeRespawnAgenticChat**](docs/GeboChatPipelinesControllerApi.md#executeRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeRespawnAgenticChat | 
 *BrainClient.GeboChatPipelinesControllerApi* | [**getDefaultPersonalPipelinesChatMenu**](docs/GeboChatPipelinesControllerApi.md#getDefaultPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/defaultPersonalPipelinesChatMenu | 
 *BrainClient.GeboChatPipelinesControllerApi* | [**getPersonalPipelinesChatMenu**](docs/GeboChatPipelinesControllerApi.md#getPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/personalPipelinesChatMenu | 
+*BrainClient.GeboChatPipelinesControllerApi* | [**pendingNetworkOfAgentsSuspension**](docs/GeboChatPipelinesControllerApi.md#pendingNetworkOfAgentsSuspension) | **GET** /api/users/GeboChatPipelinesController/pendingNetworkOfAgentsSuspension | 
 *BrainClient.GeboChatPipelinesControllerApi* | [**stopChatPipeline**](docs/GeboChatPipelinesControllerApi.md#stopChatPipeline) | **GET** /api/users/GeboChatPipelinesController/stopChatPipeline | 
 *BrainClient.GeboChatPipelinesControllerApi* | [**streamChatPipeline**](docs/GeboChatPipelinesControllerApi.md#streamChatPipeline) | **POST** /api/users/GeboChatPipelinesController/streamChatPipeline | 
 *BrainClient.GeboChatPipelinesControllerApi* | [**streamDefaultChatPipeline**](docs/GeboChatPipelinesControllerApi.md#streamDefaultChatPipeline) | **POST** /api/users/GeboChatPipelinesController/streamDefaultChatPipeline | 
+*BrainClient.GeboChatPipelinesControllerApi* | [**streamDefaultRespawnAgenticChat**](docs/GeboChatPipelinesControllerApi.md#streamDefaultRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/streamDefaultRespawnAgenticChat | 
+*BrainClient.GeboChatPipelinesControllerApi* | [**streamRespawnAgenticChat**](docs/GeboChatPipelinesControllerApi.md#streamRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/streamRespawnAgenticChat | 
 *BrainClient.GeboChatProfileLookupControllerApi* | [**findChatProfileConfigurationLookupByCode**](docs/GeboChatProfileLookupControllerApi.md#findChatProfileConfigurationLookupByCode) | **GET** /api/users/GeboChatProfileLookupController/findChatProfileConfigurationLookupByCode | 
 *BrainClient.GeboChatProfileLookupControllerApi* | [**getAllChatProfileConfigurationLoookup**](docs/GeboChatProfileLookupControllerApi.md#getAllChatProfileConfigurationLoookup) | **POST** /api/users/GeboChatProfileLookupController/getAllChatProfileConfigurationLoookup | 
 *BrainClient.GeboChatProfileLookupControllerApi* | [**getChatProfileConfigurationLookupByQbe**](docs/GeboChatProfileLookupControllerApi.md#getChatProfileConfigurationLookupByQbe) | **POST** /api/users/GeboChatProfileLookupController/getChatProfileConfigurationLookupByQbe | 
+*BrainClient.GeboChatRulesControllerApi* | [**checkRuleConflicts**](docs/GeboChatRulesControllerApi.md#checkRuleConflicts) | **POST** /api/users/GeboChatRulesController/checkRuleConflicts | 
+*BrainClient.GeboChatRulesControllerApi* | [**createRule**](docs/GeboChatRulesControllerApi.md#createRule) | **POST** /api/users/GeboChatRulesController/createRule | 
+*BrainClient.GeboChatRulesControllerApi* | [**deleteRule**](docs/GeboChatRulesControllerApi.md#deleteRule) | **DELETE** /api/users/GeboChatRulesController/deleteRule | 
+*BrainClient.GeboChatRulesControllerApi* | [**getChatRules**](docs/GeboChatRulesControllerApi.md#getChatRules) | **GET** /api/users/GeboChatRulesController/getChatRules | 
+*BrainClient.GeboChatRulesControllerApi* | [**getMyRules**](docs/GeboChatRulesControllerApi.md#getMyRules) | **GET** /api/users/GeboChatRulesController/getMyRules | 
+*BrainClient.GeboChatRulesControllerApi* | [**getSharedRulesAppliedToMe**](docs/GeboChatRulesControllerApi.md#getSharedRulesAppliedToMe) | **GET** /api/users/GeboChatRulesController/getSharedRulesAppliedToMe | 
+*BrainClient.GeboChatRulesControllerApi* | [**proposeRules**](docs/GeboChatRulesControllerApi.md#proposeRules) | **GET** /api/users/GeboChatRulesController/proposeRules | 
+*BrainClient.GeboChatRulesControllerApi* | [**updateRule**](docs/GeboChatRulesControllerApi.md#updateRule) | **POST** /api/users/GeboChatRulesController/updateRule | 
 *BrainClient.GeboDeepSearchAdminControllerApi* | [**deleteDeepSearchConfig**](docs/GeboDeepSearchAdminControllerApi.md#deleteDeepSearchConfig) | **DELETE** /api/admin/GeboDeepSearchAdminController/deleteDeepSearchConfig | 
 *BrainClient.GeboDeepSearchAdminControllerApi* | [**getConfigurableDataSources**](docs/GeboDeepSearchAdminControllerApi.md#getConfigurableDataSources) | **GET** /api/admin/GeboDeepSearchAdminController/getConfigurableDataSources | 
 *BrainClient.GeboDeepSearchAdminControllerApi* | [**getDeepSeachConfigs**](docs/GeboDeepSearchAdminControllerApi.md#getDeepSeachConfigs) | **GET** /api/admin/GeboDeepSearchAdminController/getDeepSeachConfigs | 
@@ -269,19 +324,24 @@ Class | Method | HTTP request | Description
 *BrainClient.GeboRagChatControllerApi* | [**ragChat**](docs/GeboRagChatControllerApi.md#ragChat) | **POST** /api/users/GeboChatController/ragChat | 
 *BrainClient.GeboRagChatControllerApi* | [**resolveForcedDocumentsRef**](docs/GeboRagChatControllerApi.md#resolveForcedDocumentsRef) | **POST** /api/users/GeboChatController/resolveForcedDocumentsRef | 
 *BrainClient.GeboRagChatControllerApi* | [**streamRagResponse**](docs/GeboRagChatControllerApi.md#streamRagResponse) | **POST** /api/users/GeboChatController/streamRagResponse | 
-*BrainClient.GeboTextToSpeechControllerApi* | [**isEnabled1**](docs/GeboTextToSpeechControllerApi.md#isEnabled1) | **GET** /api/users/GeboTextToSpeechController/isEnabled | 
+*BrainClient.GeboTextToSpeechControllerApi* | [**isEnabledTextToSpeech**](docs/GeboTextToSpeechControllerApi.md#isEnabledTextToSpeech) | **GET** /api/users/GeboTextToSpeechController/isEnabled | 
 *BrainClient.GeboTextToSpeechControllerApi* | [**speechText**](docs/GeboTextToSpeechControllerApi.md#speechText) | **POST** /api/users/GeboTextToSpeechController/speechText | 
-*BrainClient.GeboTranscriptControllerApi* | [**isEnabled**](docs/GeboTranscriptControllerApi.md#isEnabled) | **GET** /api/users/GeboTranscriptController/isEnabled | 
+*BrainClient.GeboTranscriptControllerApi* | [**isEnabledTranscript**](docs/GeboTranscriptControllerApi.md#isEnabledTranscript) | **GET** /api/users/GeboTranscriptController/isEnabled | 
 *BrainClient.GeboTranscriptControllerApi* | [**transcriptText**](docs/GeboTranscriptControllerApi.md#transcriptText) | **POST** /api/users/GeboTranscriptController/transcriptText | 
+*BrainClient.GeboUserChatUploadsControllerApi* | [**acceptedFileTypes**](docs/GeboUserChatUploadsControllerApi.md#acceptedFileTypes) | **GET** /api/users/GeboUserChatUploadsController/acceptedFileTypes | 
+*BrainClient.GeboUserChatUploadsControllerApi* | [**chatSessionCreateWithUpload**](docs/GeboUserChatUploadsControllerApi.md#chatSessionCreateWithUpload) | **POST** /api/users/GeboUserChatUploadsController/chatSessionCreateWithUpload/{chatModelCode} | 
 *BrainClient.GeboUserChatUploadsControllerApi* | [**chatSessionUpload**](docs/GeboUserChatUploadsControllerApi.md#chatSessionUpload) | **POST** /api/users/GeboUserChatUploadsController/chatSessionUpload/{userSessionCode} | 
-*BrainClient.GeboUserChatUploadsControllerApi* | [**deleteSessionUploads**](docs/GeboUserChatUploadsControllerApi.md#deleteSessionUploads) | **DELETE** /api/users/GeboUserChatUploadsController/deleteSessionUploads | 
+*BrainClient.GeboUserChatUploadsControllerApi* | [**deleteSessionUploads**](docs/GeboUserChatUploadsControllerApi.md#deleteSessionUploads) | **DELETE** /api/users/GeboUserChatUploadsController/deleteSessionUploads/{userSessionCode} | 
+*BrainClient.GeboUserChatUploadsControllerApi* | [**ragChatSessionCreateWithUpload**](docs/GeboUserChatUploadsControllerApi.md#ragChatSessionCreateWithUpload) | **POST** /api/users/GeboUserChatUploadsController/ragChatSessionCreateWithUpload/{chatProfileCode} | 
 *BrainClient.GeboUserChatUploadsControllerApi* | [**serveContent**](docs/GeboUserChatUploadsControllerApi.md#serveContent) | **GET** /api/users/GeboUserChatUploadsController/serveContent/{userSessionCode}/{uploadedContentId} | 
+*BrainClient.GeboUserChatsControllerApi* | [**branchChat**](docs/GeboUserChatsControllerApi.md#branchChat) | **POST** /api/users/GeboUserChatsController/branchChat | 
 *BrainClient.GeboUserChatsControllerApi* | [**changeChatDescription**](docs/GeboUserChatsControllerApi.md#changeChatDescription) | **POST** /api/users/GeboUserChatsController/changeChatDescription | 
 *BrainClient.GeboUserChatsControllerApi* | [**createCleanChatByChatProfileCode**](docs/GeboUserChatsControllerApi.md#createCleanChatByChatProfileCode) | **GET** /api/users/GeboUserChatsController/createCleanChatByChatProfileCode | 
 *BrainClient.GeboUserChatsControllerApi* | [**createCleanChatByDefaultModel**](docs/GeboUserChatsControllerApi.md#createCleanChatByDefaultModel) | **GET** /api/users/GeboUserChatsController/createCleanChatByDefaultModel | 
 *BrainClient.GeboUserChatsControllerApi* | [**createCleanChatByModelCode**](docs/GeboUserChatsControllerApi.md#createCleanChatByModelCode) | **GET** /api/users/GeboUserChatsController/createCleanChatByModelCode | 
 *BrainClient.GeboUserChatsControllerApi* | [**deleteChat**](docs/GeboUserChatsControllerApi.md#deleteChat) | **DELETE** /api/users/GeboUserChatsController/deleteChat | 
 *BrainClient.GeboUserChatsControllerApi* | [**exportResponse2file**](docs/GeboUserChatsControllerApi.md#exportResponse2file) | **GET** /api/users/GeboUserChatsController/exportResponse2file | 
+*BrainClient.GeboUserChatsControllerApi* | [**getAnswerFeedbacks**](docs/GeboUserChatsControllerApi.md#getAnswerFeedbacks) | **GET** /api/users/GeboUserChatsController/getAnswerFeedbacks | 
 *BrainClient.GeboUserChatsControllerApi* | [**getChatHistory**](docs/GeboUserChatsControllerApi.md#getChatHistory) | **GET** /api/users/GeboUserChatsController/getChatHistory | 
 *BrainClient.GeboUserChatsControllerApi* | [**getChatInfosByCode**](docs/GeboUserChatsControllerApi.md#getChatInfosByCode) | **GET** /api/users/GeboUserChatsController/getChatInfosByCode | 
 *BrainClient.GeboUserChatsControllerApi* | [**getChatInfosByQbe**](docs/GeboUserChatsControllerApi.md#getChatInfosByQbe) | **POST** /api/users/GeboUserChatsController/getChatInfosByQbe | 
@@ -290,8 +350,17 @@ Class | Method | HTTP request | Description
 *BrainClient.GeboUserChatsControllerApi* | [**getMyChatsPaged**](docs/GeboUserChatsControllerApi.md#getMyChatsPaged) | **GET** /api/users/GeboUserChatsController/getMyChatsPaged | 
 *BrainClient.GeboUserChatsControllerApi* | [**getUIConfig**](docs/GeboUserChatsControllerApi.md#getUIConfig) | **GET** /api/users/GeboUserChatsController/getUIConfig | 
 *BrainClient.GeboUserChatsControllerApi* | [**isMinimalLLMSSetupDone**](docs/GeboUserChatsControllerApi.md#isMinimalLLMSSetupDone) | **GET** /api/users/GeboUserChatsController/isMinimalLLMSSetupDone | 
+*BrainClient.GeboUserChatsControllerApi* | [**removeAnswerFeedback**](docs/GeboUserChatsControllerApi.md#removeAnswerFeedback) | **DELETE** /api/users/GeboUserChatsController/removeAnswerFeedback | 
+*BrainClient.GeboUserChatsControllerApi* | [**setAnswerFeedback**](docs/GeboUserChatsControllerApi.md#setAnswerFeedback) | **POST** /api/users/GeboUserChatsController/setAnswerFeedback | 
 *BrainClient.GeboUserChatsControllerApi* | [**suggestChatDescription**](docs/GeboUserChatsControllerApi.md#suggestChatDescription) | **GET** /api/users/GeboUserChatsController/suggestChatDescription | 
 *BrainClient.GeboUserKnowledgeBaseSemanticSearchControllerApi* | [**semanticSearch**](docs/GeboUserKnowledgeBaseSemanticSearchControllerApi.md#semanticSearch) | **POST** /api/users/GeboUserKnowledgeBaseSemanticSearchController/semanticSearch | 
+*BrainClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**deleteGenericOpenAIAPIDecisionModelConfig**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#deleteGenericOpenAIAPIDecisionModelConfig) | **POST** /api/admin/GenericOpenAIDecisionModelsConfigurationController/deleteGenericOpenAIAPIDecisionModelConfig | 
+*BrainClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**findGenericOpenAIAPIDecisionModelConfigByCode**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#findGenericOpenAIAPIDecisionModelConfigByCode) | **GET** /api/admin/GenericOpenAIDecisionModelsConfigurationController/findGenericOpenAIAPIDecisionModelConfigByCode | 
+*BrainClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**getGenericOpenAIAPIDecisionModels**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#getGenericOpenAIAPIDecisionModels) | **POST** /api/admin/GenericOpenAIDecisionModelsConfigurationController/getGenericOpenAIAPIDecisionModels | 
+*BrainClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**getGenericOpenAIDecisionModelConfigs**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#getGenericOpenAIDecisionModelConfigs) | **GET** /api/admin/GenericOpenAIDecisionModelsConfigurationController/getGenericOpenAIDecisionModelConfigs | 
+*BrainClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**getGenericOpenAIDecisionModelTypes**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#getGenericOpenAIDecisionModelTypes) | **GET** /api/admin/GenericOpenAIDecisionModelsConfigurationController/getGenericOpenAIDecisionModelTypes | 
+*BrainClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**insertGenericOpenAIAPIDecisionModelConfig**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#insertGenericOpenAIAPIDecisionModelConfig) | **POST** /api/admin/GenericOpenAIDecisionModelsConfigurationController/insertGenericOpenAIAPIDecisionModelConfig | 
+*BrainClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**updateGenericOpenAIAPIDecisionModelConfig**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#updateGenericOpenAIAPIDecisionModelConfig) | **POST** /api/admin/GenericOpenAIDecisionModelsConfigurationController/updateGenericOpenAIAPIDecisionModelConfig | 
 *BrainClient.GenericOpenAiRankerModelsConfigurationControllerApi* | [**deleteGenericOpenAIAPIRankerModelConfig**](docs/GenericOpenAiRankerModelsConfigurationControllerApi.md#deleteGenericOpenAIAPIRankerModelConfig) | **POST** /api/admin/GenerigOpenAIRankerModelsConfigurationController/deleteGenericOpenAIAPIRankerModelConfig | 
 *BrainClient.GenericOpenAiRankerModelsConfigurationControllerApi* | [**findGenericOpenAIAPIRankerModelConfigByCode**](docs/GenericOpenAiRankerModelsConfigurationControllerApi.md#findGenericOpenAIAPIRankerModelConfigByCode) | **GET** /api/admin/GenerigOpenAIRankerModelsConfigurationController/findGenericOpenAIAPIRankerModelConfigByCode | 
 *BrainClient.GenericOpenAiRankerModelsConfigurationControllerApi* | [**getGenericOpenAIAPIRankerModels**](docs/GenericOpenAiRankerModelsConfigurationControllerApi.md#getGenericOpenAIAPIRankerModels) | **POST** /api/admin/GenerigOpenAIRankerModelsConfigurationController/getGenericOpenAIAPIRankerModels | 
@@ -351,12 +420,55 @@ Class | Method | HTTP request | Description
 *BrainClient.GoogleVertexEmbeddingModelsConfigurationControllerApi* | [**getGoogleVertexEmbeddingModels**](docs/GoogleVertexEmbeddingModelsConfigurationControllerApi.md#getGoogleVertexEmbeddingModels) | **POST** /api/admin/GoogleVertexEmbeddingModelsConfigurationController/getGoogleVertexEmbeddingModels | 
 *BrainClient.GoogleVertexEmbeddingModelsConfigurationControllerApi* | [**insertGoogleVertexEmbeddingModelConfig**](docs/GoogleVertexEmbeddingModelsConfigurationControllerApi.md#insertGoogleVertexEmbeddingModelConfig) | **POST** /api/admin/GoogleVertexEmbeddingModelsConfigurationController/insertGoogleVertexEmbeddingModelConfig | 
 *BrainClient.GoogleVertexEmbeddingModelsConfigurationControllerApi* | [**updateGoogleVertexEmbeddingModelConfig**](docs/GoogleVertexEmbeddingModelsConfigurationControllerApi.md#updateGoogleVertexEmbeddingModelConfig) | **POST** /api/admin/GoogleVertexEmbeddingModelsConfigurationController/updateGoogleVertexEmbeddingModelConfig | 
+*BrainClient.HumanInTheLoopRequestsControllerApi* | [**answer**](docs/HumanInTheLoopRequestsControllerApi.md#answer) | **POST** /api/users/HumanInTheLoopRequestsController/answer | 
+*BrainClient.HumanInTheLoopRequestsControllerApi* | [**humanInTheLoopRequest**](docs/HumanInTheLoopRequestsControllerApi.md#humanInTheLoopRequest) | **GET** /api/users/HumanInTheLoopRequestsController/humanInTheLoopRequest | 
 *BrainClient.ImageModelsControllerApi* | [**getImageModelTypes**](docs/ImageModelsControllerApi.md#getImageModelTypes) | **GET** /api/admin/ImageModelsController/getImageModelTypes | 
 *BrainClient.ImageModelsControllerApi* | [**getRuntimeConfiguredImageModels**](docs/ImageModelsControllerApi.md#getRuntimeConfiguredImageModels) | **GET** /api/admin/ImageModelsController/getRuntimeConfiguredImageModels | 
 *BrainClient.IngestionFileTypesLibraryControllerApi* | [**getAllFileTypes**](docs/IngestionFileTypesLibraryControllerApi.md#getAllFileTypes) | **GET** /api/users/IngestionFileTypesLibraryController/getAllFileTypes | 
 *BrainClient.IngestionFileTypesLibraryControllerApi* | [**getIngestionFileTypeByExtension**](docs/IngestionFileTypesLibraryControllerApi.md#getIngestionFileTypeByExtension) | **GET** /api/users/IngestionFileTypesLibraryController/getIngestionFileTypeByExtension | 
 *BrainClient.IngestionFileTypesLibraryControllerApi* | [**getIngestionReadingModules**](docs/IngestionFileTypesLibraryControllerApi.md#getIngestionReadingModules) | **GET** /api/users/IngestionFileTypesLibraryController/getIngestionReadingModules | 
 *BrainClient.InternalMessagingTopologyControllerApi* | [**getLocalTopology**](docs/InternalMessagingTopologyControllerApi.md#getLocalTopology) | **GET** /api/admin/InternalMessagingTopologyController/getLocalTopology | 
+*BrainClient.JinferChatModelsConfigurationControllerApi* | [**deleteJinferChatModelConfig**](docs/JinferChatModelsConfigurationControllerApi.md#deleteJinferChatModelConfig) | **POST** /api/admin/JinferChatModelsConfigurationController/deleteJinferChatModelConfig | 
+*BrainClient.JinferChatModelsConfigurationControllerApi* | [**findJinferChatModelConfigByCode**](docs/JinferChatModelsConfigurationControllerApi.md#findJinferChatModelConfigByCode) | **GET** /api/admin/JinferChatModelsConfigurationController/findJinferChatModelConfigByCode | 
+*BrainClient.JinferChatModelsConfigurationControllerApi* | [**getJinferChatModels**](docs/JinferChatModelsConfigurationControllerApi.md#getJinferChatModels) | **POST** /api/admin/JinferChatModelsConfigurationController/getJinferChatModels | 
+*BrainClient.JinferChatModelsConfigurationControllerApi* | [**insertJinferChatModelConfig**](docs/JinferChatModelsConfigurationControllerApi.md#insertJinferChatModelConfig) | **POST** /api/admin/JinferChatModelsConfigurationController/insertJinferChatModelConfig | 
+*BrainClient.JinferChatModelsConfigurationControllerApi* | [**updateJinferChatModelConfig**](docs/JinferChatModelsConfigurationControllerApi.md#updateJinferChatModelConfig) | **POST** /api/admin/JinferChatModelsConfigurationController/updateJinferChatModelConfig | 
+*BrainClient.JinferDecisionModelsConfigurationControllerApi* | [**deleteJinferDecisionModelConfig**](docs/JinferDecisionModelsConfigurationControllerApi.md#deleteJinferDecisionModelConfig) | **POST** /api/admin/JinferDecisionModelsConfigurationController/deleteJinferDecisionModelConfig | 
+*BrainClient.JinferDecisionModelsConfigurationControllerApi* | [**findJinferDecisionModelConfigByCode**](docs/JinferDecisionModelsConfigurationControllerApi.md#findJinferDecisionModelConfigByCode) | **GET** /api/admin/JinferDecisionModelsConfigurationController/findJinferDecisionModelConfigByCode | 
+*BrainClient.JinferDecisionModelsConfigurationControllerApi* | [**getJinferDecisionModels**](docs/JinferDecisionModelsConfigurationControllerApi.md#getJinferDecisionModels) | **POST** /api/admin/JinferDecisionModelsConfigurationController/getJinferDecisionModels | 
+*BrainClient.JinferDecisionModelsConfigurationControllerApi* | [**insertJinferDecisionModelConfig**](docs/JinferDecisionModelsConfigurationControllerApi.md#insertJinferDecisionModelConfig) | **POST** /api/admin/JinferDecisionModelsConfigurationController/insertJinferDecisionModelConfig | 
+*BrainClient.JinferDecisionModelsConfigurationControllerApi* | [**updateJinferDecisionModelConfig**](docs/JinferDecisionModelsConfigurationControllerApi.md#updateJinferDecisionModelConfig) | **POST** /api/admin/JinferDecisionModelsConfigurationController/updateJinferDecisionModelConfig | 
+*BrainClient.JinferEmbeddingModelsConfigurationControllerApi* | [**deleteJinferEmbeddingModelConfig**](docs/JinferEmbeddingModelsConfigurationControllerApi.md#deleteJinferEmbeddingModelConfig) | **POST** /api/admin/JinferEmbeddingModelsConfigurationController/deleteJinferEmbeddingModelConfig | 
+*BrainClient.JinferEmbeddingModelsConfigurationControllerApi* | [**findJinferEmbeddingModelConfigByCode**](docs/JinferEmbeddingModelsConfigurationControllerApi.md#findJinferEmbeddingModelConfigByCode) | **GET** /api/admin/JinferEmbeddingModelsConfigurationController/findJinferEmbeddingModelConfigByCode | 
+*BrainClient.JinferEmbeddingModelsConfigurationControllerApi* | [**getJinferEmbeddingModels**](docs/JinferEmbeddingModelsConfigurationControllerApi.md#getJinferEmbeddingModels) | **POST** /api/admin/JinferEmbeddingModelsConfigurationController/getJinferEmbeddingModels | 
+*BrainClient.JinferEmbeddingModelsConfigurationControllerApi* | [**insertJinferEmbeddingModelConfig**](docs/JinferEmbeddingModelsConfigurationControllerApi.md#insertJinferEmbeddingModelConfig) | **POST** /api/admin/JinferEmbeddingModelsConfigurationController/insertJinferEmbeddingModelConfig | 
+*BrainClient.JinferEmbeddingModelsConfigurationControllerApi* | [**updateJinferEmbeddingModelConfig**](docs/JinferEmbeddingModelsConfigurationControllerApi.md#updateJinferEmbeddingModelConfig) | **POST** /api/admin/JinferEmbeddingModelsConfigurationController/updateJinferEmbeddingModelConfig | 
+*BrainClient.JinferModelsHubControllerApi* | [**describeJinferModel**](docs/JinferModelsHubControllerApi.md#describeJinferModel) | **GET** /api/admin/JinferModelsHubController/describeJinferModel | 
+*BrainClient.JinferModelsHubControllerApi* | [**describeJinferModelCompanions**](docs/JinferModelsHubControllerApi.md#describeJinferModelCompanions) | **POST** /api/admin/JinferModelsHubController/describeJinferModelCompanions | 
+*BrainClient.JinferModelsHubControllerApi* | [**getJinferCachedModels**](docs/JinferModelsHubControllerApi.md#getJinferCachedModels) | **GET** /api/admin/JinferModelsHubController/getJinferCachedModels | 
+*BrainClient.JinferModelsHubControllerApi* | [**getJinferCatalogModels**](docs/JinferModelsHubControllerApi.md#getJinferCatalogModels) | **GET** /api/admin/JinferModelsHubController/getJinferCatalogModels | 
+*BrainClient.JinferModelsHubControllerApi* | [**getJinferDownloadStatus**](docs/JinferModelsHubControllerApi.md#getJinferDownloadStatus) | **GET** /api/admin/JinferModelsHubController/getJinferDownloadStatus | 
+*BrainClient.JinferModelsHubControllerApi* | [**getJinferDownloads**](docs/JinferModelsHubControllerApi.md#getJinferDownloads) | **GET** /api/admin/JinferModelsHubController/getJinferDownloads | 
+*BrainClient.JinferModelsHubControllerApi* | [**getJinferRepositoryFiles**](docs/JinferModelsHubControllerApi.md#getJinferRepositoryFiles) | **GET** /api/admin/JinferModelsHubController/getJinferRepositoryFiles | 
+*BrainClient.JinferModelsHubControllerApi* | [**getJinferRuntimeInfo**](docs/JinferModelsHubControllerApi.md#getJinferRuntimeInfo) | **GET** /api/admin/JinferModelsHubController/getJinferRuntimeInfo | 
+*BrainClient.JinferModelsHubControllerApi* | [**removeJinferCachedModel**](docs/JinferModelsHubControllerApi.md#removeJinferCachedModel) | **POST** /api/admin/JinferModelsHubController/removeJinferCachedModel | 
+*BrainClient.JinferModelsHubControllerApi* | [**searchJinferHubModels**](docs/JinferModelsHubControllerApi.md#searchJinferHubModels) | **GET** /api/admin/JinferModelsHubController/searchJinferHubModels | 
+*BrainClient.JinferModelsHubControllerApi* | [**startJinferDownload**](docs/JinferModelsHubControllerApi.md#startJinferDownload) | **POST** /api/admin/JinferModelsHubController/startJinferDownload | 
+*BrainClient.JinferRankerModelsConfigurationControllerApi* | [**deleteJinferRankerModelConfig**](docs/JinferRankerModelsConfigurationControllerApi.md#deleteJinferRankerModelConfig) | **POST** /api/admin/JinferRankerModelsConfigurationController/deleteJinferRankerModelConfig | 
+*BrainClient.JinferRankerModelsConfigurationControllerApi* | [**findJinferRankerModelConfigByCode**](docs/JinferRankerModelsConfigurationControllerApi.md#findJinferRankerModelConfigByCode) | **GET** /api/admin/JinferRankerModelsConfigurationController/findJinferRankerModelConfigByCode | 
+*BrainClient.JinferRankerModelsConfigurationControllerApi* | [**getJinferRankerModels**](docs/JinferRankerModelsConfigurationControllerApi.md#getJinferRankerModels) | **POST** /api/admin/JinferRankerModelsConfigurationController/getJinferRankerModels | 
+*BrainClient.JinferRankerModelsConfigurationControllerApi* | [**insertJinferRankerModelConfig**](docs/JinferRankerModelsConfigurationControllerApi.md#insertJinferRankerModelConfig) | **POST** /api/admin/JinferRankerModelsConfigurationController/insertJinferRankerModelConfig | 
+*BrainClient.JinferRankerModelsConfigurationControllerApi* | [**updateJinferRankerModelConfig**](docs/JinferRankerModelsConfigurationControllerApi.md#updateJinferRankerModelConfig) | **POST** /api/admin/JinferRankerModelsConfigurationController/updateJinferRankerModelConfig | 
+*BrainClient.JinferTextToSpeechModelsConfigurationControllerApi* | [**deleteJinferTextToSpeechModelConfig**](docs/JinferTextToSpeechModelsConfigurationControllerApi.md#deleteJinferTextToSpeechModelConfig) | **POST** /api/admin/JinferTextToSpeechModelsConfigurationController/deleteJinferTextToSpeechModelConfig | 
+*BrainClient.JinferTextToSpeechModelsConfigurationControllerApi* | [**findJinferTextToSpeechModelConfigByCode**](docs/JinferTextToSpeechModelsConfigurationControllerApi.md#findJinferTextToSpeechModelConfigByCode) | **GET** /api/admin/JinferTextToSpeechModelsConfigurationController/findJinferTextToSpeechModelConfigByCode | 
+*BrainClient.JinferTextToSpeechModelsConfigurationControllerApi* | [**getJinferTextToSpeechModels**](docs/JinferTextToSpeechModelsConfigurationControllerApi.md#getJinferTextToSpeechModels) | **POST** /api/admin/JinferTextToSpeechModelsConfigurationController/getJinferTextToSpeechModels | 
+*BrainClient.JinferTextToSpeechModelsConfigurationControllerApi* | [**insertJinferTextToSpeechModelConfig**](docs/JinferTextToSpeechModelsConfigurationControllerApi.md#insertJinferTextToSpeechModelConfig) | **POST** /api/admin/JinferTextToSpeechModelsConfigurationController/insertJinferTextToSpeechModelConfig | 
+*BrainClient.JinferTextToSpeechModelsConfigurationControllerApi* | [**updateJinferTextToSpeechModelConfig**](docs/JinferTextToSpeechModelsConfigurationControllerApi.md#updateJinferTextToSpeechModelConfig) | **POST** /api/admin/JinferTextToSpeechModelsConfigurationController/updateJinferTextToSpeechModelConfig | 
+*BrainClient.JinferTranscriptModelsConfigurationControllerApi* | [**deleteJinferTranscriptModelConfig**](docs/JinferTranscriptModelsConfigurationControllerApi.md#deleteJinferTranscriptModelConfig) | **POST** /api/admin/JinferTranscriptModelsConfigurationController/deleteJinferTranscriptModelConfig | 
+*BrainClient.JinferTranscriptModelsConfigurationControllerApi* | [**findJinferTranscriptModelConfigByCode**](docs/JinferTranscriptModelsConfigurationControllerApi.md#findJinferTranscriptModelConfigByCode) | **GET** /api/admin/JinferTranscriptModelsConfigurationController/findJinferTranscriptModelConfigByCode | 
+*BrainClient.JinferTranscriptModelsConfigurationControllerApi* | [**getJinferTranscriptModels**](docs/JinferTranscriptModelsConfigurationControllerApi.md#getJinferTranscriptModels) | **POST** /api/admin/JinferTranscriptModelsConfigurationController/getJinferTranscriptModels | 
+*BrainClient.JinferTranscriptModelsConfigurationControllerApi* | [**insertJinferTranscriptModelConfig**](docs/JinferTranscriptModelsConfigurationControllerApi.md#insertJinferTranscriptModelConfig) | **POST** /api/admin/JinferTranscriptModelsConfigurationController/insertJinferTranscriptModelConfig | 
+*BrainClient.JinferTranscriptModelsConfigurationControllerApi* | [**updateJinferTranscriptModelConfig**](docs/JinferTranscriptModelsConfigurationControllerApi.md#updateJinferTranscriptModelConfig) | **POST** /api/admin/JinferTranscriptModelsConfigurationController/updateJinferTranscriptModelConfig | 
 *BrainClient.JobLauncherControllerApi* | [**abortJob**](docs/JobLauncherControllerApi.md#abortJob) | **GET** /api/admin/JobLauncherController/abortJob | 
 *BrainClient.JobLauncherControllerApi* | [**createJob**](docs/JobLauncherControllerApi.md#createJob) | **POST** /api/admin/JobLauncherController/createJob | 
 *BrainClient.JobLauncherControllerApi* | [**getHasRunningJobs**](docs/JobLauncherControllerApi.md#getHasRunningJobs) | **POST** /api/admin/JobLauncherController/getHasRunningJobs | 
@@ -367,15 +479,19 @@ Class | Method | HTTP request | Description
 *BrainClient.KnowledgeBaseControllerApi* | [**getKnowledgeBases**](docs/KnowledgeBaseControllerApi.md#getKnowledgeBases) | **GET** /api/admin/KnowledgeBaseController/getKnowledgeBases | 
 *BrainClient.KnowledgeBaseControllerApi* | [**insertKnowledgeBase**](docs/KnowledgeBaseControllerApi.md#insertKnowledgeBase) | **POST** /api/admin/KnowledgeBaseController/insertKnowledgeBase | 
 *BrainClient.KnowledgeBaseControllerApi* | [**updateKnowledgeBase**](docs/KnowledgeBaseControllerApi.md#updateKnowledgeBase) | **POST** /api/admin/KnowledgeBaseController/updateKnowledgeBase | 
+*BrainClient.LanguageResourcesControllerApi* | [**getAllResourcesByLanguage**](docs/LanguageResourcesControllerApi.md#getAllResourcesByLanguage) | **GET** /api/users/LanguageResourcesController | 
+*BrainClient.LanguageResourcesControllerApi* | [**getUIComponentLabels**](docs/LanguageResourcesControllerApi.md#getUIComponentLabels) | **GET** /api/users/LanguageResourcesController/getUIComponentLabels | 
+*BrainClient.LanguageResourcesControllerApi* | [**update**](docs/LanguageResourcesControllerApi.md#update) | **POST** /api/users/LanguageResourcesController/update | 
 *BrainClient.LogViewControllerApi* | [**deleteJobStatus**](docs/LogViewControllerApi.md#deleteJobStatus) | **POST** /api/admin/LogViewController/deleteJobStatus | 
 *BrainClient.LogViewControllerApi* | [**getJobMessagesPaged**](docs/LogViewControllerApi.md#getJobMessagesPaged) | **POST** /api/admin/LogViewController/getJobMessagesPaged | 
 *BrainClient.LogViewControllerApi* | [**getJobsEntries**](docs/LogViewControllerApi.md#getJobsEntries) | **POST** /api/admin/LogViewController/getJobsEntries | 
 *BrainClient.LogViewControllerApi* | [**getJobsEntriesForClassName**](docs/LogViewControllerApi.md#getJobsEntriesForClassName) | **POST** /api/admin/LogViewController/getJobsEntriesForClassName | 
 *BrainClient.LogViewControllerApi* | [**getJobsEntriesForJobType**](docs/LogViewControllerApi.md#getJobsEntriesForJobType) | **POST** /api/admin/LogViewController/getJobsEntriesForJobType | 
-*BrainClient.LogViewControllerApi* | [**getJobsEntriesForProjectEndpoint**](docs/LogViewControllerApi.md#getJobsEntriesForProjectEndpoint) | **POST** /api/admin/LogViewController/getJobsEntriesForProjectEndpoint | 
+*BrainClient.LogViewControllerApi* | [**getJobsEntriesForProjectEndpointLogView**](docs/LogViewControllerApi.md#getJobsEntriesForProjectEndpointLogView) | **POST** /api/admin/LogViewController/getJobsEntriesForProjectEndpoint | 
 *BrainClient.McpClientConfigControllerApi* | [**deleteMCPClientConfig**](docs/McpClientConfigControllerApi.md#deleteMCPClientConfig) | **DELETE** /api/admin/McpClientConfigController/deleteMCPClientConfig | 
 *BrainClient.McpClientConfigControllerApi* | [**findMCPClientConfigByCode**](docs/McpClientConfigControllerApi.md#findMCPClientConfigByCode) | **GET** /api/admin/McpClientConfigController/findMCPClientConfigByCode | 
 *BrainClient.McpClientConfigControllerApi* | [**findMCPClientConfigByQbe**](docs/McpClientConfigControllerApi.md#findMCPClientConfigByQbe) | **POST** /api/admin/McpClientConfigController/findMCPClientConfigByQbe | 
+*BrainClient.McpClientConfigControllerApi* | [**getDefaultRequestTimeoutSeconds**](docs/McpClientConfigControllerApi.md#getDefaultRequestTimeoutSeconds) | **GET** /api/admin/McpClientConfigController/getDefaultRequestTimeoutSeconds | 
 *BrainClient.McpClientConfigControllerApi* | [**insertMCPClientConfig**](docs/McpClientConfigControllerApi.md#insertMCPClientConfig) | **POST** /api/admin/McpClientConfigController/insertMCPClientConfig | 
 *BrainClient.McpClientConfigControllerApi* | [**listMCPClientConfig**](docs/McpClientConfigControllerApi.md#listMCPClientConfig) | **POST** /api/admin/McpClientConfigController/listMCPClientConfig | 
 *BrainClient.McpClientConfigControllerApi* | [**testAndDiscovery**](docs/McpClientConfigControllerApi.md#testAndDiscovery) | **POST** /api/admin/McpClientConfigController/testAndDiscovery | 
@@ -390,11 +506,25 @@ Class | Method | HTTP request | Description
 *BrainClient.MistralAiEmbeddingModelsConfigurationControllerApi* | [**getMistralAIEmbeddingModels**](docs/MistralAiEmbeddingModelsConfigurationControllerApi.md#getMistralAIEmbeddingModels) | **POST** /api/admin/MistralAIEmbeddingModelsConfigurationController/getMistralAIEmbeddingModels | 
 *BrainClient.MistralAiEmbeddingModelsConfigurationControllerApi* | [**insertMistralAIEmbeddingModelConfig**](docs/MistralAiEmbeddingModelsConfigurationControllerApi.md#insertMistralAIEmbeddingModelConfig) | **POST** /api/admin/MistralAIEmbeddingModelsConfigurationController/insertMistralAIEmbeddingModelConfig | 
 *BrainClient.MistralAiEmbeddingModelsConfigurationControllerApi* | [**updateMistralAIEmbeddingModelConfig**](docs/MistralAiEmbeddingModelsConfigurationControllerApi.md#updateMistralAIEmbeddingModelConfig) | **POST** /api/admin/MistralAIEmbeddingModelsConfigurationController/updateMistralAIEmbeddingModelConfig | 
+*BrainClient.NestdaddySearchConfigurationControllerApi* | [**deleteGNestdaddySearchApiCredentials**](docs/NestdaddySearchConfigurationControllerApi.md#deleteGNestdaddySearchApiCredentials) | **POST** /api/admin/NestdaddySearchConfigurationController/deleteGNestdaddySearchApiCredentials | 
+*BrainClient.NestdaddySearchConfigurationControllerApi* | [**fastInsertNestdaddySearchApiCredentials**](docs/NestdaddySearchConfigurationControllerApi.md#fastInsertNestdaddySearchApiCredentials) | **POST** /api/admin/NestdaddySearchConfigurationController/fastInsertNestdaddySearchApiCredentials | 
+*BrainClient.NestdaddySearchConfigurationControllerApi* | [**getNestdaddySearchApiCredentials**](docs/NestdaddySearchConfigurationControllerApi.md#getNestdaddySearchApiCredentials) | **GET** /api/admin/NestdaddySearchConfigurationController/getNestdaddySearchApiCredentials | 
+*BrainClient.NestdaddySearchConfigurationControllerApi* | [**getNestdaddySearchStatus**](docs/NestdaddySearchConfigurationControllerApi.md#getNestdaddySearchStatus) | **GET** /api/admin/NestdaddySearchConfigurationController/getNestdaddySearchStatus | 
+*BrainClient.NestdaddySearchConfigurationControllerApi* | [**insertGNestdaddySearchApiCredentials**](docs/NestdaddySearchConfigurationControllerApi.md#insertGNestdaddySearchApiCredentials) | **POST** /api/admin/NestdaddySearchConfigurationController/insertGNestdaddySearchApiCredentials | 
+*BrainClient.NestdaddySearchConfigurationControllerApi* | [**searchGNestdaddySearchApiCredentialsByCode**](docs/NestdaddySearchConfigurationControllerApi.md#searchGNestdaddySearchApiCredentialsByCode) | **GET** /api/admin/NestdaddySearchConfigurationController/searchGNestdaddySearchApiCredentialsByCode | 
+*BrainClient.NestdaddySearchConfigurationControllerApi* | [**updateGNestdaddySearchApiCredentials**](docs/NestdaddySearchConfigurationControllerApi.md#updateGNestdaddySearchApiCredentials) | **POST** /api/admin/NestdaddySearchConfigurationController/updateGNestdaddySearchApiCredentials | 
+*BrainClient.NetworkOfAgentsConditionEventsControllerApi* | [**conditionEventStatus**](docs/NetworkOfAgentsConditionEventsControllerApi.md#conditionEventStatus) | **GET** /api/users/NetworkOfAgentsConditionEventsController/conditionEventStatus | 
+*BrainClient.NetworkOfAgentsConditionEventsControllerApi* | [**deliverConditionEvent**](docs/NetworkOfAgentsConditionEventsControllerApi.md#deliverConditionEvent) | **POST** /api/users/NetworkOfAgentsConditionEventsController/deliverConditionEvent | 
 *BrainClient.OllamaChatModelsConfigurationControllerApi* | [**deleteOllamaChatModelConfig**](docs/OllamaChatModelsConfigurationControllerApi.md#deleteOllamaChatModelConfig) | **POST** /api/admin/OllamaChatModelsConfigurationController/deleteOllamaChatModelConfig | 
 *BrainClient.OllamaChatModelsConfigurationControllerApi* | [**findOllamaChatModelConfigByCode**](docs/OllamaChatModelsConfigurationControllerApi.md#findOllamaChatModelConfigByCode) | **GET** /api/admin/OllamaChatModelsConfigurationController/findOllamaChatModelConfigByCode | 
 *BrainClient.OllamaChatModelsConfigurationControllerApi* | [**getOllamaChatModels**](docs/OllamaChatModelsConfigurationControllerApi.md#getOllamaChatModels) | **POST** /api/admin/OllamaChatModelsConfigurationController/getOllamaModels | 
 *BrainClient.OllamaChatModelsConfigurationControllerApi* | [**insertOllamaChatModelConfig**](docs/OllamaChatModelsConfigurationControllerApi.md#insertOllamaChatModelConfig) | **POST** /api/admin/OllamaChatModelsConfigurationController/insertOllamaChatModelConfig | 
 *BrainClient.OllamaChatModelsConfigurationControllerApi* | [**updateOllamaChatModelConfig**](docs/OllamaChatModelsConfigurationControllerApi.md#updateOllamaChatModelConfig) | **POST** /api/admin/OllamaChatModelsConfigurationController/updateOllamaChatModelConfig | 
+*BrainClient.OllamaDecisionModelsConfigurationControllerApi* | [**deleteOllamaDecisionModelConfig**](docs/OllamaDecisionModelsConfigurationControllerApi.md#deleteOllamaDecisionModelConfig) | **POST** /api/admin/OllamaDecisionModelsConfigurationController/deleteOllamaDecisionModelConfig | 
+*BrainClient.OllamaDecisionModelsConfigurationControllerApi* | [**findOllamaDecisionModelConfigByCode**](docs/OllamaDecisionModelsConfigurationControllerApi.md#findOllamaDecisionModelConfigByCode) | **GET** /api/admin/OllamaDecisionModelsConfigurationController/findOllamaDecisionModelConfigByCode | 
+*BrainClient.OllamaDecisionModelsConfigurationControllerApi* | [**getOllamaDecisionModels**](docs/OllamaDecisionModelsConfigurationControllerApi.md#getOllamaDecisionModels) | **POST** /api/admin/OllamaDecisionModelsConfigurationController/getOllamaDecisionModels | 
+*BrainClient.OllamaDecisionModelsConfigurationControllerApi* | [**insertOllamaDecisionModelConfig**](docs/OllamaDecisionModelsConfigurationControllerApi.md#insertOllamaDecisionModelConfig) | **POST** /api/admin/OllamaDecisionModelsConfigurationController/insertOllamaDecisionModelConfig | 
+*BrainClient.OllamaDecisionModelsConfigurationControllerApi* | [**updateOllamaDecisionModelConfig**](docs/OllamaDecisionModelsConfigurationControllerApi.md#updateOllamaDecisionModelConfig) | **POST** /api/admin/OllamaDecisionModelsConfigurationController/updateOllamaDecisionModelConfig | 
 *BrainClient.OllamaEmbeddingModelsConfigurationControllerApi* | [**deleteOllamaEmbeddingModelConfig**](docs/OllamaEmbeddingModelsConfigurationControllerApi.md#deleteOllamaEmbeddingModelConfig) | **POST** /api/admin/OllamaEmbeddingModelsConfigurationController/deleteOllamaEmbeddingModelConfig | 
 *BrainClient.OllamaEmbeddingModelsConfigurationControllerApi* | [**findOllamaEmbeddingModelConfigByCode**](docs/OllamaEmbeddingModelsConfigurationControllerApi.md#findOllamaEmbeddingModelConfigByCode) | **GET** /api/admin/OllamaEmbeddingModelsConfigurationController/findOllamaEmbeddingModelConfigByCode | 
 *BrainClient.OllamaEmbeddingModelsConfigurationControllerApi* | [**getOllamaEmbeddingModels**](docs/OllamaEmbeddingModelsConfigurationControllerApi.md#getOllamaEmbeddingModels) | **POST** /api/admin/OllamaEmbeddingModelsConfigurationController/getOllamaEmbeddingModels | 
@@ -410,6 +540,11 @@ Class | Method | HTTP request | Description
 *BrainClient.OpenAiChatModelsConfigurationControllerApi* | [**getOpenAIChatModels**](docs/OpenAiChatModelsConfigurationControllerApi.md#getOpenAIChatModels) | **POST** /api/admin/OpenAIModelsConfigurationController/getOpenAIChatModels | 
 *BrainClient.OpenAiChatModelsConfigurationControllerApi* | [**insertOpenAIChatModelConfig**](docs/OpenAiChatModelsConfigurationControllerApi.md#insertOpenAIChatModelConfig) | **POST** /api/admin/OpenAIModelsConfigurationController/insertOpenAIChatModelConfig | 
 *BrainClient.OpenAiChatModelsConfigurationControllerApi* | [**updateOpenAIChatModelConfig**](docs/OpenAiChatModelsConfigurationControllerApi.md#updateOpenAIChatModelConfig) | **POST** /api/admin/OpenAIModelsConfigurationController/updateOpenAIChatModelConfig | 
+*BrainClient.OpenAiDecisionModelsConfigurationControllerApi* | [**deleteOpenAIDecisionModelConfig**](docs/OpenAiDecisionModelsConfigurationControllerApi.md#deleteOpenAIDecisionModelConfig) | **POST** /api/admin/OpenAIDecisionModelsConfigurationController/deleteOpenAIDecisionModelConfig | 
+*BrainClient.OpenAiDecisionModelsConfigurationControllerApi* | [**findOpenAIDecisionModelConfigByCode**](docs/OpenAiDecisionModelsConfigurationControllerApi.md#findOpenAIDecisionModelConfigByCode) | **GET** /api/admin/OpenAIDecisionModelsConfigurationController/findOpenAIDecisionModelConfigByCode | 
+*BrainClient.OpenAiDecisionModelsConfigurationControllerApi* | [**getOpenAIDecisionModels**](docs/OpenAiDecisionModelsConfigurationControllerApi.md#getOpenAIDecisionModels) | **POST** /api/admin/OpenAIDecisionModelsConfigurationController/getOpenAIDecisionModels | 
+*BrainClient.OpenAiDecisionModelsConfigurationControllerApi* | [**insertOpenAIDecisionModelConfig**](docs/OpenAiDecisionModelsConfigurationControllerApi.md#insertOpenAIDecisionModelConfig) | **POST** /api/admin/OpenAIDecisionModelsConfigurationController/insertOpenAIDecisionModelConfig | 
+*BrainClient.OpenAiDecisionModelsConfigurationControllerApi* | [**updateOpenAIDecisionModelConfig**](docs/OpenAiDecisionModelsConfigurationControllerApi.md#updateOpenAIDecisionModelConfig) | **POST** /api/admin/OpenAIDecisionModelsConfigurationController/updateOpenAIDecisionModelConfig | 
 *BrainClient.OpenAiEmbeddingModelsConfigurationControllerApi* | [**deleteOpenAIEmbeddingModelConfig**](docs/OpenAiEmbeddingModelsConfigurationControllerApi.md#deleteOpenAIEmbeddingModelConfig) | **POST** /api/admin/OpenAIEmbeddingModelsConfigurationController/deleteOpenAIEmbeddingModelConfig | 
 *BrainClient.OpenAiEmbeddingModelsConfigurationControllerApi* | [**findOpenAIEmbeddingModelConfigByCode**](docs/OpenAiEmbeddingModelsConfigurationControllerApi.md#findOpenAIEmbeddingModelConfigByCode) | **GET** /api/admin/OpenAIEmbeddingModelsConfigurationController/findOpenAIEmbeddingModelConfigByCode | 
 *BrainClient.OpenAiEmbeddingModelsConfigurationControllerApi* | [**getOpenAIEmbeddingModels**](docs/OpenAiEmbeddingModelsConfigurationControllerApi.md#getOpenAIEmbeddingModels) | **POST** /api/admin/OpenAIEmbeddingModelsConfigurationController/getOpenAIEmbeddingModels | 
@@ -430,12 +565,20 @@ Class | Method | HTTP request | Description
 *BrainClient.OpenAiTranscriptModelsConfigurationControllerApi* | [**getOpenAITranscriptModels**](docs/OpenAiTranscriptModelsConfigurationControllerApi.md#getOpenAITranscriptModels) | **POST** /api/admin/OpenAITranscriptModelsConfigurationController/getOpenAITranscriptModels | 
 *BrainClient.OpenAiTranscriptModelsConfigurationControllerApi* | [**insertOpenAITranscriptModelConfig**](docs/OpenAiTranscriptModelsConfigurationControllerApi.md#insertOpenAITranscriptModelConfig) | **POST** /api/admin/OpenAITranscriptModelsConfigurationController/insertOpenAITranscriptModelConfig | 
 *BrainClient.OpenAiTranscriptModelsConfigurationControllerApi* | [**updateOpenAITranscriptModelConfig**](docs/OpenAiTranscriptModelsConfigurationControllerApi.md#updateOpenAITranscriptModelConfig) | **POST** /api/admin/OpenAITranscriptModelsConfigurationController/updateOpenAITranscriptModelConfig | 
+*BrainClient.OpenApiServiceConfigControllerApi* | [**deleteOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#deleteOpenApiServiceConfig) | **DELETE** /api/admin/OpenApiServiceConfigController/deleteOpenApiServiceConfig | 
+*BrainClient.OpenApiServiceConfigControllerApi* | [**findOpenApiServiceConfigByCode**](docs/OpenApiServiceConfigControllerApi.md#findOpenApiServiceConfigByCode) | **GET** /api/admin/OpenApiServiceConfigController/findOpenApiServiceConfigByCode | 
+*BrainClient.OpenApiServiceConfigControllerApi* | [**getOpenApiDefaultRequestTimeoutSeconds**](docs/OpenApiServiceConfigControllerApi.md#getOpenApiDefaultRequestTimeoutSeconds) | **GET** /api/admin/OpenApiServiceConfigController/getOpenApiDefaultRequestTimeoutSeconds | 
+*BrainClient.OpenApiServiceConfigControllerApi* | [**insertOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#insertOpenApiServiceConfig) | **POST** /api/admin/OpenApiServiceConfigController/insertOpenApiServiceConfig | 
+*BrainClient.OpenApiServiceConfigControllerApi* | [**listOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#listOpenApiServiceConfig) | **POST** /api/admin/OpenApiServiceConfigController/listOpenApiServiceConfig | 
+*BrainClient.OpenApiServiceConfigControllerApi* | [**readOpenApiDescription**](docs/OpenApiServiceConfigControllerApi.md#readOpenApiDescription) | **POST** /api/admin/OpenApiServiceConfigController/readOpenApiDescription | 
+*BrainClient.OpenApiServiceConfigControllerApi* | [**updateOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#updateOpenApiServiceConfig) | **POST** /api/admin/OpenApiServiceConfigController/updateOpenApiServiceConfig | 
 *BrainClient.ProjectsControllerApi* | [**deleteProject**](docs/ProjectsControllerApi.md#deleteProject) | **POST** /api/admin/ProjectsController/deleteProject | 
 *BrainClient.ProjectsControllerApi* | [**findChildProjects**](docs/ProjectsControllerApi.md#findChildProjects) | **GET** /api/admin/ProjectsController/findChildProjects | 
 *BrainClient.ProjectsControllerApi* | [**findOtherKnowledgeBaseIncludableProjects**](docs/ProjectsControllerApi.md#findOtherKnowledgeBaseIncludableProjects) | **GET** /api/admin/ProjectsController/findOtherKnowledgeBaseIncludableProjects | 
 *BrainClient.ProjectsControllerApi* | [**findProjectByCode**](docs/ProjectsControllerApi.md#findProjectByCode) | **GET** /api/admin/ProjectsController/findProjectByCode | 
 *BrainClient.ProjectsControllerApi* | [**findRootProjects**](docs/ProjectsControllerApi.md#findRootProjects) | **GET** /api/admin/ProjectsController/findRootProjects | 
 *BrainClient.ProjectsControllerApi* | [**getChildDocuments**](docs/ProjectsControllerApi.md#getChildDocuments) | **POST** /api/admin/ProjectsController/getChildDocuments | 
+*BrainClient.ProjectsControllerApi* | [**getChildDocumentsOfDocument**](docs/ProjectsControllerApi.md#getChildDocumentsOfDocument) | **GET** /api/admin/ProjectsController/getChildDocumentsOfDocument | 
 *BrainClient.ProjectsControllerApi* | [**getChildFolders**](docs/ProjectsControllerApi.md#getChildFolders) | **POST** /api/admin/ProjectsController/getChildFolders | 
 *BrainClient.ProjectsControllerApi* | [**getProjects**](docs/ProjectsControllerApi.md#getProjects) | **GET** /api/admin/ProjectsController/getProjects | 
 *BrainClient.ProjectsControllerApi* | [**getRootDocuments**](docs/ProjectsControllerApi.md#getRootDocuments) | **POST** /api/admin/ProjectsController/getRootDocuments | 
@@ -447,6 +590,24 @@ Class | Method | HTTP request | Description
 *BrainClient.PromptTemplatesControllerApi* | [**getDefaultPrompt**](docs/PromptTemplatesControllerApi.md#getDefaultPrompt) | **GET** /api/admin/PromptTemplatesController/getDefaultPrompt | 
 *BrainClient.PromptTemplatesControllerApi* | [**getDefaultPromptForChatModel**](docs/PromptTemplatesControllerApi.md#getDefaultPromptForChatModel) | **POST** /api/admin/PromptTemplatesController/getDefaultPromptForChatModel | 
 *BrainClient.PromptTemplatesControllerApi* | [**getDefaultPromptForChatModelReference**](docs/PromptTemplatesControllerApi.md#getDefaultPromptForChatModelReference) | **POST** /api/admin/PromptTemplatesController/getDefaultPromptForChatModelReference | 
+*BrainClient.ProviderDealsControllerApi* | [**assignApiKey**](docs/ProviderDealsControllerApi.md#assignApiKey) | **POST** /api/admin/ProviderDealsController/assignApiKey | 
+*BrainClient.ProviderDealsControllerApi* | [**createProviderDeal**](docs/ProviderDealsControllerApi.md#createProviderDeal) | **POST** /api/admin/ProviderDealsController/createProviderDeal | 
+*BrainClient.ProviderDealsControllerApi* | [**deleteProviderDeal**](docs/ProviderDealsControllerApi.md#deleteProviderDeal) | **POST** /api/admin/ProviderDealsController/deleteProviderDeal | 
+*BrainClient.ProviderDealsControllerApi* | [**getConfiguredProviderIds**](docs/ProviderDealsControllerApi.md#getConfiguredProviderIds) | **GET** /api/admin/ProviderDealsController/getConfiguredProviderIds | 
+*BrainClient.ProviderDealsControllerApi* | [**getCurrencies**](docs/ProviderDealsControllerApi.md#getCurrencies) | **GET** /api/admin/ProviderDealsController/getCurrencies | 
+*BrainClient.ProviderDealsControllerApi* | [**getProviderApiKeys**](docs/ProviderDealsControllerApi.md#getProviderApiKeys) | **GET** /api/admin/ProviderDealsController/getProviderApiKeys | 
+*BrainClient.ProviderDealsControllerApi* | [**getProviderCurrency**](docs/ProviderDealsControllerApi.md#getProviderCurrency) | **GET** /api/admin/ProviderDealsController/getProviderCurrency | 
+*BrainClient.ProviderDealsControllerApi* | [**getProviderDeal**](docs/ProviderDealsControllerApi.md#getProviderDeal) | **GET** /api/admin/ProviderDealsController/getProviderDeal | 
+*BrainClient.ProviderDealsControllerApi* | [**getProviderDealProviderIds**](docs/ProviderDealsControllerApi.md#getProviderDealProviderIds) | **GET** /api/admin/ProviderDealsController/getProviderDealProviderIds | 
+*BrainClient.ProviderDealsControllerApi* | [**getProviderDeals**](docs/ProviderDealsControllerApi.md#getProviderDeals) | **GET** /api/admin/ProviderDealsController/getProviderDeals | 
+*BrainClient.ProviderDealsControllerApi* | [**getProviderModelPrices**](docs/ProviderDealsControllerApi.md#getProviderModelPrices) | **GET** /api/admin/ProviderDealsController/getProviderModelPrices | 
+*BrainClient.ProviderDealsControllerApi* | [**refreshImportedLimits**](docs/ProviderDealsControllerApi.md#refreshImportedLimits) | **POST** /api/admin/ProviderDealsController/refreshImportedLimits | 
+*BrainClient.ProviderDealsControllerApi* | [**removeApiKey**](docs/ProviderDealsControllerApi.md#removeApiKey) | **POST** /api/admin/ProviderDealsController/removeApiKey | 
+*BrainClient.ProviderDealsControllerApi* | [**updateDescription**](docs/ProviderDealsControllerApi.md#updateDescription) | **POST** /api/admin/ProviderDealsController/updateDescription | 
+*BrainClient.ProviderDealsControllerApi* | [**updateFlatConditions**](docs/ProviderDealsControllerApi.md#updateFlatConditions) | **POST** /api/admin/ProviderDealsController/updateFlatConditions | 
+*BrainClient.ProviderDealsControllerApi* | [**updateModelPricing**](docs/ProviderDealsControllerApi.md#updateModelPricing) | **POST** /api/admin/ProviderDealsController/updateModelPricing | 
+*BrainClient.ProviderDealsControllerApi* | [**updateProviderCurrency**](docs/ProviderDealsControllerApi.md#updateProviderCurrency) | **POST** /api/admin/ProviderDealsController/updateProviderCurrency | 
+*BrainClient.ProviderDealsControllerApi* | [**updateSpendingLimits**](docs/ProviderDealsControllerApi.md#updateSpendingLimits) | **POST** /api/admin/ProviderDealsController/updateSpendingLimits | 
 *BrainClient.RankerModelsControllerApi* | [**getRankerModelTypes**](docs/RankerModelsControllerApi.md#getRankerModelTypes) | **GET** /api/admin/RankerModelsController/getRankerModelTypes | 
 *BrainClient.RankerModelsControllerApi* | [**getRuntimeConfiguredRankerModels**](docs/RankerModelsControllerApi.md#getRuntimeConfiguredRankerModels) | **GET** /api/admin/RankerModelsController/getRuntimeConfiguredRankerModels | 
 *BrainClient.SearxngSearchConfigurationControllerApi* | [**deleteGSearxngSearchApiCredentials**](docs/SearxngSearchConfigurationControllerApi.md#deleteGSearxngSearchApiCredentials) | **POST** /api/admin/SearxngSearchConfigurationController/deleteGSearxngSearchApiCredentials | 
@@ -474,22 +635,49 @@ Class | Method | HTTP request | Description
 *BrainClient.TextToSpeechModelsControllerApi* | [**getTextToSpeechModelTypes**](docs/TextToSpeechModelsControllerApi.md#getTextToSpeechModelTypes) | **GET** /api/admin/TextToSpeechModelsController/getTextToSpeechModelTypes | 
 *BrainClient.TranscriptModelsControllerApi* | [**getRuntimeConfiguredTranscriptModels**](docs/TranscriptModelsControllerApi.md#getRuntimeConfiguredTranscriptModels) | **GET** /api/admin/TranscriptModelsController/getRuntimeConfiguredTranscriptModels | 
 *BrainClient.TranscriptModelsControllerApi* | [**getTranscriptModelTypes**](docs/TranscriptModelsControllerApi.md#getTranscriptModelTypes) | **GET** /api/admin/TranscriptModelsController/getTranscriptModelTypes | 
+*BrainClient.UiTextResourcesControllerApi* | [**getI18n**](docs/UiTextResourcesControllerApi.md#getI18n) | **GET** /public/UITextResourcesController | 
+*BrainClient.UiTextResourcesControllerApi* | [**getUiTextResourcesModule**](docs/UiTextResourcesControllerApi.md#getUiTextResourcesModule) | **GET** /public/UITextResourcesController/getUiTextResourcesModule | 
+*BrainClient.UiTextResourcesControllerApi* | [**updateUIExistingTexts**](docs/UiTextResourcesControllerApi.md#updateUIExistingTexts) | **POST** /public/UITextResourcesController/updateUIExistingTexts | 
 *BrainClient.UserKnowledgeBaseBrowsingControllerApi* | [**browseKnowledgeBasePath**](docs/UserKnowledgeBaseBrowsingControllerApi.md#browseKnowledgeBasePath) | **POST** /api/user/UserKnowledgeBaseBrowsingController/browseKnowledgeBasePath | 
 *BrainClient.UserKnowledgeBaseBrowsingControllerApi* | [**getAccessibleRootKnowledgeBases**](docs/UserKnowledgeBaseBrowsingControllerApi.md#getAccessibleRootKnowledgeBases) | **GET** /api/user/UserKnowledgeBaseBrowsingController/getAccessibleRootKnowledgeBases | 
 *BrainClient.UserKnowledgeBaseBrowsingControllerApi* | [**getKnowledgeBaseNavigationStatus**](docs/UserKnowledgeBaseBrowsingControllerApi.md#getKnowledgeBaseNavigationStatus) | **POST** /api/user/UserKnowledgeBaseBrowsingController/getKnowledgeBaseNavigationStatus | 
 *BrainClient.UserKnowledgeBaseBrowsingControllerApi* | [**getKnowledgeBaseRoots**](docs/UserKnowledgeBaseBrowsingControllerApi.md#getKnowledgeBaseRoots) | **GET** /api/user/UserKnowledgeBaseBrowsingController/getKnowledgeBaseRoots | 
 *BrainClient.UserKnowledgeBaseBrowsingControllerApi* | [**getVisibleKnowledgeBaseByCodes**](docs/UserKnowledgeBaseBrowsingControllerApi.md#getVisibleKnowledgeBaseByCodes) | **POST** /api/user/UserKnowledgeBaseBrowsingController/getVisibleKnowledgeBaseByCodes | 
+*BrainClient.WaitingConditionsAdminControllerApi* | [**adminAbandon**](docs/WaitingConditionsAdminControllerApi.md#adminAbandon) | **POST** /api/admin/WaitingConditionsAdminController/abandon | 
+*BrainClient.WaitingConditionsAdminControllerApi* | [**adminGoOnWithout**](docs/WaitingConditionsAdminControllerApi.md#adminGoOnWithout) | **POST** /api/admin/WaitingConditionsAdminController/goOnWithout | 
+*BrainClient.WaitingConditionsAdminControllerApi* | [**allWaitingConditions**](docs/WaitingConditionsAdminControllerApi.md#allWaitingConditions) | **GET** /api/admin/WaitingConditionsAdminController/allWaitingConditions | 
+*BrainClient.WaitingConditionsControllerApi* | [**abandon**](docs/WaitingConditionsControllerApi.md#abandon) | **POST** /api/users/WaitingConditionsController/abandon | 
+*BrainClient.WaitingConditionsControllerApi* | [**goOnWithout**](docs/WaitingConditionsControllerApi.md#goOnWithout) | **POST** /api/users/WaitingConditionsController/goOnWithout | 
+*BrainClient.WaitingConditionsControllerApi* | [**waitingConditions**](docs/WaitingConditionsControllerApi.md#waitingConditions) | **GET** /api/users/WaitingConditionsController/waitingConditions | 
 
 ## Documentation for Models
 
+ - [BrainClient.A2AExportKinds](docs/A2AExportKinds.md)
  - [BrainClient.A2AExportedAgent](docs/A2AExportedAgent.md)
  - [BrainClient.A2ARemoteAgentConfig](docs/A2ARemoteAgentConfig.md)
  - [BrainClient.A2ARemoteSkill](docs/A2ARemoteSkill.md)
  - [BrainClient.A2AServerConfig](docs/A2AServerConfig.md)
+ - [BrainClient.AIResource](docs/AIResource.md)
+ - [BrainClient.AIResourceCategory](docs/AIResourceCategory.md)
+ - [BrainClient.AIResourceType](docs/AIResourceType.md)
+ - [BrainClient.AIToolsAndResourcesLibraryInstance](docs/AIToolsAndResourcesLibraryInstance.md)
+ - [BrainClient.AIToolsAndResourcesLibraryType](docs/AIToolsAndResourcesLibraryType.md)
+ - [BrainClient.AclEntry](docs/AclEntry.md)
  - [BrainClient.AclOwnerParam](docs/AclOwnerParam.md)
+ - [BrainClient.ActionRequestView](docs/ActionRequestView.md)
  - [BrainClient.AdditionalContent](docs/AdditionalContent.md)
+ - [BrainClient.AgentConditionsExpiry](docs/AgentConditionsExpiry.md)
+ - [BrainClient.AgentMountedTools](docs/AgentMountedTools.md)
  - [BrainClient.AgentNetworkParticipant](docs/AgentNetworkParticipant.md)
  - [BrainClient.AgentServiceDescriptor](docs/AgentServiceDescriptor.md)
+ - [BrainClient.AgentSuspendedWaitingConditionDto](docs/AgentSuspendedWaitingConditionDto.md)
+ - [BrainClient.AgentSuspendedWaitingConditionReactionDto](docs/AgentSuspendedWaitingConditionReactionDto.md)
+ - [BrainClient.AgentToolsInfo](docs/AgentToolsInfo.md)
+ - [BrainClient.AgentTypeCompatibility](docs/AgentTypeCompatibility.md)
+ - [BrainClient.AgenticChatDefaultNetworkInfo](docs/AgenticChatDefaultNetworkInfo.md)
+ - [BrainClient.AgenticChatDefaultNetworkRequest](docs/AgenticChatDefaultNetworkRequest.md)
+ - [BrainClient.AllowedPromptPlaceholders](docs/AllowedPromptPlaceholders.md)
+ - [BrainClient.AnswerFeedbackRequest](docs/AnswerFeedbackRequest.md)
  - [BrainClient.AutotuneVectorStoreInfo](docs/AutotuneVectorStoreInfo.md)
  - [BrainClient.BraveSearchConfig](docs/BraveSearchConfig.md)
  - [BrainClient.BrowseParam](docs/BrowseParam.md)
@@ -497,17 +685,30 @@ Class | Method | HTTP request | Description
  - [BrainClient.CalledFunction](docs/CalledFunction.md)
  - [BrainClient.ChatInfosByQbeParam](docs/ChatInfosByQbeParam.md)
  - [BrainClient.ChatInteractions](docs/ChatInteractions.md)
+ - [BrainClient.ChatModelInputs](docs/ChatModelInputs.md)
  - [BrainClient.ChatModelRequestContextWindowStats](docs/ChatModelRequestContextWindowStats.md)
  - [BrainClient.ChatProfileConfigurationByQbeParam](docs/ChatProfileConfigurationByQbeParam.md)
  - [BrainClient.ChatProfileConfigurationLookupByQbeParam](docs/ChatProfileConfigurationLookupByQbeParam.md)
+ - [BrainClient.ChatRuleConflict](docs/ChatRuleConflict.md)
+ - [BrainClient.ChatSessionCreateWithUploadChatModelCodeBody](docs/ChatSessionCreateWithUploadChatModelCodeBody.md)
  - [BrainClient.ChatSessionUploadUserSessionCodeBody](docs/ChatSessionUploadUserSessionCodeBody.md)
  - [BrainClient.ChatUIOptions](docs/ChatUIOptions.md)
+ - [BrainClient.ChatWrittenFile](docs/ChatWrittenFile.md)
  - [BrainClient.ChildVirtualFSParam](docs/ChildVirtualFSParam.md)
+ - [BrainClient.ClarificationConditionAttributes](docs/ClarificationConditionAttributes.md)
+ - [BrainClient.ClarificationOption](docs/ClarificationOption.md)
+ - [BrainClient.ClarificationReactionAttributes](docs/ClarificationReactionAttributes.md)
  - [BrainClient.ComponentLLMSStatus](docs/ComponentLLMSStatus.md)
  - [BrainClient.ComponentMetaInfo](docs/ComponentMetaInfo.md)
  - [BrainClient.ComponentSetupStatus](docs/ComponentSetupStatus.md)
  - [BrainClient.ComponentVectorStoreStatus](docs/ComponentVectorStoreStatus.md)
+ - [BrainClient.ConditionEvent](docs/ConditionEvent.md)
+ - [BrainClient.ConditionEventAck](docs/ConditionEventAck.md)
+ - [BrainClient.ConditionEventView](docs/ConditionEventView.md)
+ - [BrainClient.ConditionSource](docs/ConditionSource.md)
+ - [BrainClient.ConditionTarget](docs/ConditionTarget.md)
  - [BrainClient.ConfigurationEntryGBaseChatModelConfig](docs/ConfigurationEntryGBaseChatModelConfig.md)
+ - [BrainClient.ConfigurationEntryGBaseDecisionModelConfig](docs/ConfigurationEntryGBaseDecisionModelConfig.md)
  - [BrainClient.ConfigurationEntryGBaseEmbeddingModelConfig](docs/ConfigurationEntryGBaseEmbeddingModelConfig.md)
  - [BrainClient.ConfigurationEntryGBaseImageModelConfig](docs/ConfigurationEntryGBaseImageModelConfig.md)
  - [BrainClient.ConfigurationEntryGBaseRankerModelConfig](docs/ConfigurationEntryGBaseRankerModelConfig.md)
@@ -515,26 +716,36 @@ Class | Method | HTTP request | Description
  - [BrainClient.ConfigurationEntryGBaseTranscriptModelConfig](docs/ConfigurationEntryGBaseTranscriptModelConfig.md)
  - [BrainClient.ContentMetaInfo](docs/ContentMetaInfo.md)
  - [BrainClient.ContentObject](docs/ContentObject.md)
+ - [BrainClient.CreateProviderDealRequest](docs/CreateProviderDealRequest.md)
  - [BrainClient.DataEndpoint](docs/DataEndpoint.md)
+ - [BrainClient.DataEndpointAccess](docs/DataEndpointAccess.md)
+ - [BrainClient.DataFlowSection](docs/DataFlowSection.md)
  - [BrainClient.DataPage](docs/DataPage.md)
  - [BrainClient.DataTransformationInfo](docs/DataTransformationInfo.md)
  - [BrainClient.DataTransformationMetaInfo](docs/DataTransformationMetaInfo.md)
  - [BrainClient.DeepSearchConfig](docs/DeepSearchConfig.md)
  - [BrainClient.DeepSearchDataSourceAccess](docs/DeepSearchDataSourceAccess.md)
+ - [BrainClient.DefaultConditionAttributes](docs/DefaultConditionAttributes.md)
  - [BrainClient.DefaultPromptForChatModelParam](docs/DefaultPromptForChatModelParam.md)
  - [BrainClient.DefaultPromptForChatModelReferenceParam](docs/DefaultPromptForChatModelReferenceParam.md)
+ - [BrainClient.DefaultReactionAttributes](docs/DefaultReactionAttributes.md)
+ - [BrainClient.DeletableStatus](docs/DeletableStatus.md)
  - [BrainClient.DocInternalRef](docs/DocInternalRef.md)
  - [BrainClient.DocumentReferenceView](docs/DocumentReferenceView.md)
  - [BrainClient.FastVectorStoreSetupData](docs/FastVectorStoreSetupData.md)
  - [BrainClient.FindByMCPClientConfigQbeParam](docs/FindByMCPClientConfigQbeParam.md)
+ - [BrainClient.FormControl](docs/FormControl.md)
+ - [BrainClient.FormGroupMetaInfo](docs/FormGroupMetaInfo.md)
  - [BrainClient.GAbstractBuildSystemConfig](docs/GAbstractBuildSystemConfig.md)
- - [BrainClient.GAclEntry](docs/GAclEntry.md)
  - [BrainClient.GAgentConfig](docs/GAgentConfig.md)
+ - [BrainClient.GAgentRole](docs/GAgentRole.md)
  - [BrainClient.GAgentsNetwork](docs/GAgentsNetwork.md)
  - [BrainClient.GAnthropicChatModelChoice](docs/GAnthropicChatModelChoice.md)
  - [BrainClient.GAnthropicChatModelConfig](docs/GAnthropicChatModelConfig.md)
  - [BrainClient.GBaseChatModelChoice](docs/GBaseChatModelChoice.md)
  - [BrainClient.GBaseChatModelConfig](docs/GBaseChatModelConfig.md)
+ - [BrainClient.GBaseDecisionModelChoice](docs/GBaseDecisionModelChoice.md)
+ - [BrainClient.GBaseDecisionModelConfig](docs/GBaseDecisionModelConfig.md)
  - [BrainClient.GBaseEmbeddingModelChoice](docs/GBaseEmbeddingModelChoice.md)
  - [BrainClient.GBaseEmbeddingModelConfig](docs/GBaseEmbeddingModelConfig.md)
  - [BrainClient.GBaseImageModelChoice](docs/GBaseImageModelChoice.md)
@@ -564,17 +775,27 @@ Class | Method | HTTP request | Description
  - [BrainClient.GBuildSystem](docs/GBuildSystem.md)
  - [BrainClient.GBuildSystemType](docs/GBuildSystemType.md)
  - [BrainClient.GCentralizedProjectEndpoint](docs/GCentralizedProjectEndpoint.md)
+ - [BrainClient.GChatAnswerFeedback](docs/GChatAnswerFeedback.md)
+ - [BrainClient.GChatModelParametersSupport](docs/GChatModelParametersSupport.md)
+ - [BrainClient.GChatModelParametersSupportRequest](docs/GChatModelParametersSupportRequest.md)
  - [BrainClient.GChatModelType](docs/GChatModelType.md)
  - [BrainClient.GChatProfileConfiguration](docs/GChatProfileConfiguration.md)
+ - [BrainClient.GChatRule](docs/GChatRule.md)
+ - [BrainClient.GChatRuleChange](docs/GChatRuleChange.md)
+ - [BrainClient.GChatUploadFileTypes](docs/GChatUploadFileTypes.md)
  - [BrainClient.GContentManagementSystem](docs/GContentManagementSystem.md)
  - [BrainClient.GContentManagementSystemType](docs/GContentManagementSystemType.md)
+ - [BrainClient.GConversationFile](docs/GConversationFile.md)
+ - [BrainClient.GCurrency](docs/GCurrency.md)
  - [BrainClient.GDataFlowMetaInfos](docs/GDataFlowMetaInfos.md)
  - [BrainClient.GDataFlowReport](docs/GDataFlowReport.md)
+ - [BrainClient.GDecisionModelType](docs/GDecisionModelType.md)
  - [BrainClient.GDeepseekChatModelChoice](docs/GDeepseekChatModelChoice.md)
  - [BrainClient.GDeepseekChatModelConfig](docs/GDeepseekChatModelConfig.md)
  - [BrainClient.GDocumentAttributeValue](docs/GDocumentAttributeValue.md)
  - [BrainClient.GDocumentReference](docs/GDocumentReference.md)
  - [BrainClient.GDocumentReferenceStreamRequest](docs/GDocumentReferenceStreamRequest.md)
+ - [BrainClient.GDocumentTreeRoot](docs/GDocumentTreeRoot.md)
  - [BrainClient.GEmbeddingModelType](docs/GEmbeddingModelType.md)
  - [BrainClient.GGoogleSearchApiCredentials](docs/GGoogleSearchApiCredentials.md)
  - [BrainClient.GGoogleVertexChatModelChoice](docs/GGoogleVertexChatModelChoice.md)
@@ -582,6 +803,18 @@ Class | Method | HTTP request | Description
  - [BrainClient.GGoogleVertexEmbeddingModelChoice](docs/GGoogleVertexEmbeddingModelChoice.md)
  - [BrainClient.GGoogleVertexEmbeddingModelConfig](docs/GGoogleVertexEmbeddingModelConfig.md)
  - [BrainClient.GImageModelType](docs/GImageModelType.md)
+ - [BrainClient.GJinferChatModelChoice](docs/GJinferChatModelChoice.md)
+ - [BrainClient.GJinferChatModelConfig](docs/GJinferChatModelConfig.md)
+ - [BrainClient.GJinferDecisionModelChoice](docs/GJinferDecisionModelChoice.md)
+ - [BrainClient.GJinferDecisionModelConfig](docs/GJinferDecisionModelConfig.md)
+ - [BrainClient.GJinferEmbeddingModelChoice](docs/GJinferEmbeddingModelChoice.md)
+ - [BrainClient.GJinferEmbeddingModelConfig](docs/GJinferEmbeddingModelConfig.md)
+ - [BrainClient.GJinferRankerModelChoice](docs/GJinferRankerModelChoice.md)
+ - [BrainClient.GJinferRankerModelConfig](docs/GJinferRankerModelConfig.md)
+ - [BrainClient.GJinferTextToSpeechModelChoice](docs/GJinferTextToSpeechModelChoice.md)
+ - [BrainClient.GJinferTextToSpeechModelConfig](docs/GJinferTextToSpeechModelConfig.md)
+ - [BrainClient.GJinferTranscriptModelChoice](docs/GJinferTranscriptModelChoice.md)
+ - [BrainClient.GJinferTranscriptModelConfig](docs/GJinferTranscriptModelConfig.md)
  - [BrainClient.GJobStatus](docs/GJobStatus.md)
  - [BrainClient.GJobStatusItem](docs/GJobStatusItem.md)
  - [BrainClient.GKnowledgeBase](docs/GKnowledgeBase.md)
@@ -591,11 +824,16 @@ Class | Method | HTTP request | Description
  - [BrainClient.GMistralChatModelConfig](docs/GMistralChatModelConfig.md)
  - [BrainClient.GMistralEmbeddingModelChoice](docs/GMistralEmbeddingModelChoice.md)
  - [BrainClient.GMistralEmbeddingModelConfig](docs/GMistralEmbeddingModelConfig.md)
+ - [BrainClient.GModelCarriedMediaTypes](docs/GModelCarriedMediaTypes.md)
+ - [BrainClient.GModelConfigRef](docs/GModelConfigRef.md)
+ - [BrainClient.GModelPricingConditions](docs/GModelPricingConditions.md)
  - [BrainClient.GModuleMetaInfo](docs/GModuleMetaInfo.md)
+ - [BrainClient.GNestdaddySearchApiCredentials](docs/GNestdaddySearchApiCredentials.md)
  - [BrainClient.GONNXTransformersEmbeddingModelChoice](docs/GONNXTransformersEmbeddingModelChoice.md)
  - [BrainClient.GONNXTransformersEmbeddingModelConfig](docs/GONNXTransformersEmbeddingModelConfig.md)
  - [BrainClient.GObjectRef](docs/GObjectRef.md)
  - [BrainClient.GObjectRefGBaseChatModelConfig](docs/GObjectRefGBaseChatModelConfig.md)
+ - [BrainClient.GObjectRefGBaseDecisionModelConfig](docs/GObjectRefGBaseDecisionModelConfig.md)
  - [BrainClient.GObjectRefGBaseEmbeddingModelConfig](docs/GObjectRefGBaseEmbeddingModelConfig.md)
  - [BrainClient.GObjectRefGBaseImageModelConfig](docs/GObjectRefGBaseImageModelConfig.md)
  - [BrainClient.GObjectRefGBaseModelConfig](docs/GObjectRefGBaseModelConfig.md)
@@ -605,10 +843,14 @@ Class | Method | HTTP request | Description
  - [BrainClient.GObjectRefGProjectEndpoint](docs/GObjectRefGProjectEndpoint.md)
  - [BrainClient.GOllamaChatModelChoice](docs/GOllamaChatModelChoice.md)
  - [BrainClient.GOllamaChatModelConfig](docs/GOllamaChatModelConfig.md)
+ - [BrainClient.GOllamaDecisionModelChoice](docs/GOllamaDecisionModelChoice.md)
+ - [BrainClient.GOllamaDecisionModelConfig](docs/GOllamaDecisionModelConfig.md)
  - [BrainClient.GOllamaEmbeddingModelChoice](docs/GOllamaEmbeddingModelChoice.md)
  - [BrainClient.GOllamaEmbeddingModelConfig](docs/GOllamaEmbeddingModelConfig.md)
  - [BrainClient.GOpenAIChatModelChoice](docs/GOpenAIChatModelChoice.md)
  - [BrainClient.GOpenAIChatModelConfig](docs/GOpenAIChatModelConfig.md)
+ - [BrainClient.GOpenAIDecisionModelChoice](docs/GOpenAIDecisionModelChoice.md)
+ - [BrainClient.GOpenAIDecisionModelConfig](docs/GOpenAIDecisionModelConfig.md)
  - [BrainClient.GOpenAIEmbeddingModelChoice](docs/GOpenAIEmbeddingModelChoice.md)
  - [BrainClient.GOpenAIEmbeddingModelConfig](docs/GOpenAIEmbeddingModelConfig.md)
  - [BrainClient.GOpenAIImageModelChoice](docs/GOpenAIImageModelChoice.md)
@@ -623,12 +865,21 @@ Class | Method | HTTP request | Description
  - [BrainClient.GPromptTemplateConfig](docs/GPromptTemplateConfig.md)
  - [BrainClient.GPromptTemplateLightView](docs/GPromptTemplateLightView.md)
  - [BrainClient.GPromptUseInfo](docs/GPromptUseInfo.md)
+ - [BrainClient.GProviderApiKey](docs/GProviderApiKey.md)
+ - [BrainClient.GProviderCurrency](docs/GProviderCurrency.md)
+ - [BrainClient.GProviderDeal](docs/GProviderDeal.md)
+ - [BrainClient.GProviderFlatConditions](docs/GProviderFlatConditions.md)
+ - [BrainClient.GProviderModelPrice](docs/GProviderModelPrice.md)
+ - [BrainClient.GProviderModelPriceInfo](docs/GProviderModelPriceInfo.md)
+ - [BrainClient.GProviderSpendingLimits](docs/GProviderSpendingLimits.md)
  - [BrainClient.GRankerModelType](docs/GRankerModelType.md)
  - [BrainClient.GResponseDocumentRef](docs/GResponseDocumentRef.md)
+ - [BrainClient.GSamplingParameterSupport](docs/GSamplingParameterSupport.md)
  - [BrainClient.GSearxngSearchApiCredentials](docs/GSearxngSearchApiCredentials.md)
  - [BrainClient.GSerpapiSearchApiCredentials](docs/GSerpapiSearchApiCredentials.md)
  - [BrainClient.GTavilySearchApiCredentials](docs/GTavilySearchApiCredentials.md)
  - [BrainClient.GTextToSpeechModelType](docs/GTextToSpeechModelType.md)
+ - [BrainClient.GThinkingOptionSupport](docs/GThinkingOptionSupport.md)
  - [BrainClient.GTranscriptModelType](docs/GTranscriptModelType.md)
  - [BrainClient.GUserChatInfo](docs/GUserChatInfo.md)
  - [BrainClient.GUserChatSession](docs/GUserChatSession.md)
@@ -650,6 +901,8 @@ Class | Method | HTTP request | Description
  - [BrainClient.GeboWorkingMemoryWindowOccupation](docs/GeboWorkingMemoryWindowOccupation.md)
  - [BrainClient.GenericOpenAIAPIChatModelChoice](docs/GenericOpenAIAPIChatModelChoice.md)
  - [BrainClient.GenericOpenAIAPIChatModelConfig](docs/GenericOpenAIAPIChatModelConfig.md)
+ - [BrainClient.GenericOpenAIAPIDecisionModelChoice](docs/GenericOpenAIAPIDecisionModelChoice.md)
+ - [BrainClient.GenericOpenAIAPIDecisionModelConfig](docs/GenericOpenAIAPIDecisionModelConfig.md)
  - [BrainClient.GenericOpenAIAPIEmbeddingModelChoice](docs/GenericOpenAIAPIEmbeddingModelChoice.md)
  - [BrainClient.GenericOpenAIAPIEmbeddingModelConfig](docs/GenericOpenAIAPIEmbeddingModelConfig.md)
  - [BrainClient.GenericOpenAIAPIImageModelChoice](docs/GenericOpenAIAPIImageModelChoice.md)
@@ -661,6 +914,7 @@ Class | Method | HTTP request | Description
  - [BrainClient.GenericOpenAIAPITranscriptModelChoice](docs/GenericOpenAIAPITranscriptModelChoice.md)
  - [BrainClient.GenericOpenAIAPITranscriptModelConfig](docs/GenericOpenAIAPITranscriptModelConfig.md)
  - [BrainClient.GenericOpenAIChatModelTypeConfig](docs/GenericOpenAIChatModelTypeConfig.md)
+ - [BrainClient.GenericOpenAIDecisionModelTypeConfig](docs/GenericOpenAIDecisionModelTypeConfig.md)
  - [BrainClient.GenericOpenAIEmbeddingModelTypeConfig](docs/GenericOpenAIEmbeddingModelTypeConfig.md)
  - [BrainClient.GenericOpenAIImageModelTypeConfig](docs/GenericOpenAIImageModelTypeConfig.md)
  - [BrainClient.GenericOpenAIRankerModelTypeConfig](docs/GenericOpenAIRankerModelTypeConfig.md)
@@ -672,12 +926,25 @@ Class | Method | HTTP request | Description
  - [BrainClient.GoogleSearchResultItem](docs/GoogleSearchResultItem.md)
  - [BrainClient.GoogleSearchResults](docs/GoogleSearchResults.md)
  - [BrainClient.HasRunningJobs](docs/HasRunningJobs.md)
+ - [BrainClient.HumanInTheLoopAnswerAck](docs/HumanInTheLoopAnswerAck.md)
+ - [BrainClient.HumanInTheLoopRequestView](docs/HumanInTheLoopRequestView.md)
  - [BrainClient.IngestionFileType](docs/IngestionFileType.md)
  - [BrainClient.IngestionHandlerConfig](docs/IngestionHandlerConfig.md)
+ - [BrainClient.JinferCachedModel](docs/JinferCachedModel.md)
+ - [BrainClient.JinferCatalogModel](docs/JinferCatalogModel.md)
+ - [BrainClient.JinferDownloadRequest](docs/JinferDownloadRequest.md)
+ - [BrainClient.JinferDownloadStatus](docs/JinferDownloadStatus.md)
+ - [BrainClient.JinferHubModel](docs/JinferHubModel.md)
+ - [BrainClient.JinferHubSearchPage](docs/JinferHubSearchPage.md)
+ - [BrainClient.JinferModelCompanion](docs/JinferModelCompanion.md)
+ - [BrainClient.JinferRemoteFile](docs/JinferRemoteFile.md)
+ - [BrainClient.JinferRemoteModelInfo](docs/JinferRemoteModelInfo.md)
+ - [BrainClient.JinferRuntimeInfo](docs/JinferRuntimeInfo.md)
  - [BrainClient.JobsEntriesFilter](docs/JobsEntriesFilter.md)
  - [BrainClient.JobsEntriesForClassNameFilter](docs/JobsEntriesForClassNameFilter.md)
  - [BrainClient.JobsEntriesForJobType](docs/JobsEntriesForJobType.md)
  - [BrainClient.JobsEntriesForProjectEndpointFilter](docs/JobsEntriesForProjectEndpointFilter.md)
+ - [BrainClient.KnownPromptPlaceholders](docs/KnownPromptPlaceholders.md)
  - [BrainClient.LLMAutoconfigureCreationData](docs/LLMAutoconfigureCreationData.md)
  - [BrainClient.LLMCreateModelData](docs/LLMCreateModelData.md)
  - [BrainClient.LLMCredentialsCreationData](docs/LLMCredentialsCreationData.md)
@@ -692,6 +959,7 @@ Class | Method | HTTP request | Description
  - [BrainClient.LLMSSetupConfigurationData](docs/LLMSSetupConfigurationData.md)
  - [BrainClient.LLMSVendorInfo](docs/LLMSVendorInfo.md)
  - [BrainClient.LLMUnresolvedModel](docs/LLMUnresolvedModel.md)
+ - [BrainClient.LibraryToolCollision](docs/LibraryToolCollision.md)
  - [BrainClient.MCPClientConfig](docs/MCPClientConfig.md)
  - [BrainClient.MCPPrompt](docs/MCPPrompt.md)
  - [BrainClient.MCPResource](docs/MCPResource.md)
@@ -700,10 +968,22 @@ Class | Method | HTTP request | Description
  - [BrainClient.MistralModelCapabilities](docs/MistralModelCapabilities.md)
  - [BrainClient.ModelMetaInfo](docs/ModelMetaInfo.md)
  - [BrainClient.ModelProviderCapabilities](docs/ModelProviderCapabilities.md)
+ - [BrainClient.ModelUseInfos](docs/ModelUseInfos.md)
+ - [BrainClient.MountedTool](docs/MountedTool.md)
+ - [BrainClient.NestdaddySearchConfig](docs/NestdaddySearchConfig.md)
+ - [BrainClient.NetworkOfAgentsSuspendedState](docs/NetworkOfAgentsSuspendedState.md)
+ - [BrainClient.NetworkOfAgentsSuspendedStateReaction](docs/NetworkOfAgentsSuspendedStateReaction.md)
+ - [BrainClient.NetworkServiceFactoryDescriptor](docs/NetworkServiceFactoryDescriptor.md)
+ - [BrainClient.OpenApiArgument](docs/OpenApiArgument.md)
+ - [BrainClient.OpenApiDescribedAuthentication](docs/OpenApiDescribedAuthentication.md)
+ - [BrainClient.OpenApiOperation](docs/OpenApiOperation.md)
+ - [BrainClient.OpenApiServiceConfig](docs/OpenApiServiceConfig.md)
  - [BrainClient.OperationStatusA2ARemoteAgentConfig](docs/OperationStatusA2ARemoteAgentConfig.md)
  - [BrainClient.OperationStatusA2AServerConfig](docs/OperationStatusA2AServerConfig.md)
+ - [BrainClient.OperationStatusAgenticChatDefaultNetworkInfo](docs/OperationStatusAgenticChatDefaultNetworkInfo.md)
  - [BrainClient.OperationStatusBoolean](docs/OperationStatusBoolean.md)
  - [BrainClient.OperationStatusComponentVectorStoreStatus](docs/OperationStatusComponentVectorStoreStatus.md)
+ - [BrainClient.OperationStatusGAgentConfig](docs/OperationStatusGAgentConfig.md)
  - [BrainClient.OperationStatusGAgentsNetwork](docs/OperationStatusGAgentsNetwork.md)
  - [BrainClient.OperationStatusGAnthropicChatModelConfig](docs/OperationStatusGAnthropicChatModelConfig.md)
  - [BrainClient.OperationStatusGBedrockChatModelConfig](docs/OperationStatusGBedrockChatModelConfig.md)
@@ -712,27 +992,48 @@ Class | Method | HTTP request | Description
  - [BrainClient.OperationStatusGBedrockRankerModelConfig](docs/OperationStatusGBedrockRankerModelConfig.md)
  - [BrainClient.OperationStatusGBedrockTextToSpeechModelConfig](docs/OperationStatusGBedrockTextToSpeechModelConfig.md)
  - [BrainClient.OperationStatusGBedrockTranscriptModelConfig](docs/OperationStatusGBedrockTranscriptModelConfig.md)
+ - [BrainClient.OperationStatusGBraveSearchApiCredentials](docs/OperationStatusGBraveSearchApiCredentials.md)
  - [BrainClient.OperationStatusGDeepseekChatModelConfig](docs/OperationStatusGDeepseekChatModelConfig.md)
+ - [BrainClient.OperationStatusGGoogleSearchApiCredentials](docs/OperationStatusGGoogleSearchApiCredentials.md)
  - [BrainClient.OperationStatusGGoogleVertexChatModelConfig](docs/OperationStatusGGoogleVertexChatModelConfig.md)
  - [BrainClient.OperationStatusGGoogleVertexEmbeddingModelConfig](docs/OperationStatusGGoogleVertexEmbeddingModelConfig.md)
+ - [BrainClient.OperationStatusGJinferChatModelConfig](docs/OperationStatusGJinferChatModelConfig.md)
+ - [BrainClient.OperationStatusGJinferDecisionModelConfig](docs/OperationStatusGJinferDecisionModelConfig.md)
+ - [BrainClient.OperationStatusGJinferEmbeddingModelConfig](docs/OperationStatusGJinferEmbeddingModelConfig.md)
+ - [BrainClient.OperationStatusGJinferRankerModelConfig](docs/OperationStatusGJinferRankerModelConfig.md)
+ - [BrainClient.OperationStatusGJinferTextToSpeechModelConfig](docs/OperationStatusGJinferTextToSpeechModelConfig.md)
+ - [BrainClient.OperationStatusGJinferTranscriptModelConfig](docs/OperationStatusGJinferTranscriptModelConfig.md)
  - [BrainClient.OperationStatusGJobStatus](docs/OperationStatusGJobStatus.md)
  - [BrainClient.OperationStatusGMistralChatModelConfig](docs/OperationStatusGMistralChatModelConfig.md)
  - [BrainClient.OperationStatusGMistralEmbeddingModelConfig](docs/OperationStatusGMistralEmbeddingModelConfig.md)
+ - [BrainClient.OperationStatusGNestdaddySearchApiCredentials](docs/OperationStatusGNestdaddySearchApiCredentials.md)
  - [BrainClient.OperationStatusGONNXTransformersEmbeddingModelConfig](docs/OperationStatusGONNXTransformersEmbeddingModelConfig.md)
  - [BrainClient.OperationStatusGOllamaChatModelConfig](docs/OperationStatusGOllamaChatModelConfig.md)
+ - [BrainClient.OperationStatusGOllamaDecisionModelConfig](docs/OperationStatusGOllamaDecisionModelConfig.md)
  - [BrainClient.OperationStatusGOllamaEmbeddingModelConfig](docs/OperationStatusGOllamaEmbeddingModelConfig.md)
  - [BrainClient.OperationStatusGOpenAIChatModelConfig](docs/OperationStatusGOpenAIChatModelConfig.md)
+ - [BrainClient.OperationStatusGOpenAIDecisionModelConfig](docs/OperationStatusGOpenAIDecisionModelConfig.md)
  - [BrainClient.OperationStatusGOpenAIEmbeddingModelConfig](docs/OperationStatusGOpenAIEmbeddingModelConfig.md)
  - [BrainClient.OperationStatusGOpenAIImageModelConfig](docs/OperationStatusGOpenAIImageModelConfig.md)
  - [BrainClient.OperationStatusGOpenAITextToSpeechModelConfig](docs/OperationStatusGOpenAITextToSpeechModelConfig.md)
  - [BrainClient.OperationStatusGOpenAITranscriptModelConfig](docs/OperationStatusGOpenAITranscriptModelConfig.md)
+ - [BrainClient.OperationStatusGProviderCurrency](docs/OperationStatusGProviderCurrency.md)
+ - [BrainClient.OperationStatusGProviderDeal](docs/OperationStatusGProviderDeal.md)
+ - [BrainClient.OperationStatusGSearxngSearchApiCredentials](docs/OperationStatusGSearxngSearchApiCredentials.md)
+ - [BrainClient.OperationStatusGSerpapiSearchApiCredentials](docs/OperationStatusGSerpapiSearchApiCredentials.md)
+ - [BrainClient.OperationStatusGTavilySearchApiCredentials](docs/OperationStatusGTavilySearchApiCredentials.md)
  - [BrainClient.OperationStatusGenericOpenAIAPIChatModelConfig](docs/OperationStatusGenericOpenAIAPIChatModelConfig.md)
+ - [BrainClient.OperationStatusGenericOpenAIAPIDecisionModelConfig](docs/OperationStatusGenericOpenAIAPIDecisionModelConfig.md)
  - [BrainClient.OperationStatusGenericOpenAIAPIEmbeddingModelConfig](docs/OperationStatusGenericOpenAIAPIEmbeddingModelConfig.md)
  - [BrainClient.OperationStatusGenericOpenAIAPIImageModelConfig](docs/OperationStatusGenericOpenAIAPIImageModelConfig.md)
  - [BrainClient.OperationStatusGenericOpenAIAPIRankerModelConfig](docs/OperationStatusGenericOpenAIAPIRankerModelConfig.md)
  - [BrainClient.OperationStatusGenericOpenAIAPITextToSpeechModelConfig](docs/OperationStatusGenericOpenAIAPITextToSpeechModelConfig.md)
  - [BrainClient.OperationStatusGenericOpenAIAPITranscriptModelConfig](docs/OperationStatusGenericOpenAIAPITranscriptModelConfig.md)
+ - [BrainClient.OperationStatusJinferDownloadStatus](docs/OperationStatusJinferDownloadStatus.md)
+ - [BrainClient.OperationStatusJinferHubSearchPage](docs/OperationStatusJinferHubSearchPage.md)
+ - [BrainClient.OperationStatusJinferRemoteModelInfo](docs/OperationStatusJinferRemoteModelInfo.md)
  - [BrainClient.OperationStatusLLMSModelsCreationResult](docs/OperationStatusLLMSModelsCreationResult.md)
+ - [BrainClient.OperationStatusListChatModelInputs](docs/OperationStatusListChatModelInputs.md)
  - [BrainClient.OperationStatusListGAnthropicChatModelChoice](docs/OperationStatusListGAnthropicChatModelChoice.md)
  - [BrainClient.OperationStatusListGBaseModelChoice](docs/OperationStatusListGBaseModelChoice.md)
  - [BrainClient.OperationStatusListGBaseModelConfig](docs/OperationStatusListGBaseModelConfig.md)
@@ -745,28 +1046,43 @@ Class | Method | HTTP request | Description
  - [BrainClient.OperationStatusListGDeepseekChatModelChoice](docs/OperationStatusListGDeepseekChatModelChoice.md)
  - [BrainClient.OperationStatusListGGoogleVertexChatModelChoice](docs/OperationStatusListGGoogleVertexChatModelChoice.md)
  - [BrainClient.OperationStatusListGGoogleVertexEmbeddingModelChoice](docs/OperationStatusListGGoogleVertexEmbeddingModelChoice.md)
+ - [BrainClient.OperationStatusListGJinferChatModelChoice](docs/OperationStatusListGJinferChatModelChoice.md)
+ - [BrainClient.OperationStatusListGJinferDecisionModelChoice](docs/OperationStatusListGJinferDecisionModelChoice.md)
+ - [BrainClient.OperationStatusListGJinferEmbeddingModelChoice](docs/OperationStatusListGJinferEmbeddingModelChoice.md)
+ - [BrainClient.OperationStatusListGJinferRankerModelChoice](docs/OperationStatusListGJinferRankerModelChoice.md)
+ - [BrainClient.OperationStatusListGJinferTextToSpeechModelChoice](docs/OperationStatusListGJinferTextToSpeechModelChoice.md)
+ - [BrainClient.OperationStatusListGJinferTranscriptModelChoice](docs/OperationStatusListGJinferTranscriptModelChoice.md)
  - [BrainClient.OperationStatusListGMistralChatModelChoice](docs/OperationStatusListGMistralChatModelChoice.md)
  - [BrainClient.OperationStatusListGMistralEmbeddingModelChoice](docs/OperationStatusListGMistralEmbeddingModelChoice.md)
  - [BrainClient.OperationStatusListGONNXTransformersEmbeddingModelChoice](docs/OperationStatusListGONNXTransformersEmbeddingModelChoice.md)
  - [BrainClient.OperationStatusListGOllamaChatModelChoice](docs/OperationStatusListGOllamaChatModelChoice.md)
+ - [BrainClient.OperationStatusListGOllamaDecisionModelChoice](docs/OperationStatusListGOllamaDecisionModelChoice.md)
  - [BrainClient.OperationStatusListGOllamaEmbeddingModelChoice](docs/OperationStatusListGOllamaEmbeddingModelChoice.md)
  - [BrainClient.OperationStatusListGOpenAIChatModelChoice](docs/OperationStatusListGOpenAIChatModelChoice.md)
+ - [BrainClient.OperationStatusListGOpenAIDecisionModelChoice](docs/OperationStatusListGOpenAIDecisionModelChoice.md)
  - [BrainClient.OperationStatusListGOpenAIEmbeddingModelChoice](docs/OperationStatusListGOpenAIEmbeddingModelChoice.md)
  - [BrainClient.OperationStatusListGOpenAIImageModelChoice](docs/OperationStatusListGOpenAIImageModelChoice.md)
  - [BrainClient.OperationStatusListGOpenAITextToSpeechModelChoice](docs/OperationStatusListGOpenAITextToSpeechModelChoice.md)
  - [BrainClient.OperationStatusListGOpenAITranscriptModelChoice](docs/OperationStatusListGOpenAITranscriptModelChoice.md)
+ - [BrainClient.OperationStatusListGProviderApiKey](docs/OperationStatusListGProviderApiKey.md)
+ - [BrainClient.OperationStatusListGProviderModelPriceInfo](docs/OperationStatusListGProviderModelPriceInfo.md)
  - [BrainClient.OperationStatusListGVirtualFilesystemRoot](docs/OperationStatusListGVirtualFilesystemRoot.md)
  - [BrainClient.OperationStatusListGenericOpenAIAPIChatModelChoice](docs/OperationStatusListGenericOpenAIAPIChatModelChoice.md)
+ - [BrainClient.OperationStatusListGenericOpenAIAPIDecisionModelChoice](docs/OperationStatusListGenericOpenAIAPIDecisionModelChoice.md)
  - [BrainClient.OperationStatusListGenericOpenAIAPIEmbeddingModelChoice](docs/OperationStatusListGenericOpenAIAPIEmbeddingModelChoice.md)
  - [BrainClient.OperationStatusListGenericOpenAIAPIImageModelChoice](docs/OperationStatusListGenericOpenAIAPIImageModelChoice.md)
  - [BrainClient.OperationStatusListGenericOpenAIAPIRankerModelChoice](docs/OperationStatusListGenericOpenAIAPIRankerModelChoice.md)
  - [BrainClient.OperationStatusListGenericOpenAIAPITextToSpeechModelChoice](docs/OperationStatusListGenericOpenAIAPITextToSpeechModelChoice.md)
  - [BrainClient.OperationStatusListGenericOpenAIAPITranscriptModelChoice](docs/OperationStatusListGenericOpenAIAPITranscriptModelChoice.md)
+ - [BrainClient.OperationStatusListJinferModelCompanion](docs/OperationStatusListJinferModelCompanion.md)
+ - [BrainClient.OperationStatusListJinferRemoteFile](docs/OperationStatusListJinferRemoteFile.md)
  - [BrainClient.OperationStatusListPathInfo](docs/OperationStatusListPathInfo.md)
  - [BrainClient.OperationStatusListUserUploadedContent](docs/OperationStatusListUserUploadedContent.md)
  - [BrainClient.OperationStatusListVirtualFilesystemNavigationTreeStatus](docs/OperationStatusListVirtualFilesystemNavigationTreeStatus.md)
  - [BrainClient.OperationStatusMCPClientConfig](docs/OperationStatusMCPClientConfig.md)
+ - [BrainClient.OperationStatusOpenApiServiceConfig](docs/OperationStatusOpenApiServiceConfig.md)
  - [BrainClient.OperationStatusSecretInfo](docs/OperationStatusSecretInfo.md)
+ - [BrainClient.OperationStatusUploadsWithNewChat](docs/OperationStatusUploadsWithNewChat.md)
  - [BrainClient.OptimizedThreashold](docs/OptimizedThreashold.md)
  - [BrainClient.Order](docs/Order.md)
  - [BrainClient.PageA2ARemoteAgentConfig](docs/PageA2ARemoteAgentConfig.md)
@@ -778,6 +1094,7 @@ Class | Method | HTTP request | Description
  - [BrainClient.PageGUserMessage](docs/PageGUserMessage.md)
  - [BrainClient.PageGeboMCPServerConfig](docs/PageGeboMCPServerConfig.md)
  - [BrainClient.PageMCPClientConfig](docs/PageMCPClientConfig.md)
+ - [BrainClient.PageOpenApiServiceConfig](docs/PageOpenApiServiceConfig.md)
  - [BrainClient.PageableObject](docs/PageableObject.md)
  - [BrainClient.PathInfo](docs/PathInfo.md)
  - [BrainClient.PipelineChatMenu](docs/PipelineChatMenu.md)
@@ -785,9 +1102,19 @@ Class | Method | HTTP request | Description
  - [BrainClient.PipelineChatMenuItemParameter](docs/PipelineChatMenuItemParameter.md)
  - [BrainClient.PipelineEnvironment](docs/PipelineEnvironment.md)
  - [BrainClient.PipelineRequestBody](docs/PipelineRequestBody.md)
+ - [BrainClient.PipelineStepToolingInfo](docs/PipelineStepToolingInfo.md)
+ - [BrainClient.PipelineStepToolingUpdate](docs/PipelineStepToolingUpdate.md)
+ - [BrainClient.PipelineToolingInfo](docs/PipelineToolingInfo.md)
  - [BrainClient.ProjectsResearchFilter](docs/ProjectsResearchFilter.md)
  - [BrainClient.PromptFilter](docs/PromptFilter.md)
+ - [BrainClient.ProviderCurrencyRequest](docs/ProviderCurrencyRequest.md)
+ - [BrainClient.ProviderDealDescriptionRequest](docs/ProviderDealDescriptionRequest.md)
+ - [BrainClient.ProviderDealFlatConditionsRequest](docs/ProviderDealFlatConditionsRequest.md)
+ - [BrainClient.ProviderDealKeyRequest](docs/ProviderDealKeyRequest.md)
+ - [BrainClient.ProviderDealModelPricingRequest](docs/ProviderDealModelPricingRequest.md)
+ - [BrainClient.ProviderDealSpendingLimitsRequest](docs/ProviderDealSpendingLimitsRequest.md)
  - [BrainClient.QdrantConfig](docs/QdrantConfig.md)
+ - [BrainClient.RagChatSessionCreateWithUploadChatProfileCodeBody](docs/RagChatSessionCreateWithUploadChatProfileCodeBody.md)
  - [BrainClient.RagQueryOptions](docs/RagQueryOptions.md)
  - [BrainClient.RedisConfig](docs/RedisConfig.md)
  - [BrainClient.ReindexingProgrammedTable](docs/ReindexingProgrammedTable.md)
@@ -805,16 +1132,23 @@ Class | Method | HTTP request | Description
  - [BrainClient.SerpapiSearchConfig](docs/SerpapiSearchConfig.md)
  - [BrainClient.ServerSentEventString](docs/ServerSentEventString.md)
  - [BrainClient.SetMcpServerAclsParam](docs/SetMcpServerAclsParam.md)
+ - [BrainClient.SimpleGObjectRef](docs/SimpleGObjectRef.md)
  - [BrainClient.SortObject](docs/SortObject.md)
  - [BrainClient.SpecialFile](docs/SpecialFile.md)
  - [BrainClient.SpeechRequest](docs/SpeechRequest.md)
  - [BrainClient.SystemInfos](docs/SystemInfos.md)
  - [BrainClient.TavilySearchConfig](docs/TavilySearchConfig.md)
  - [BrainClient.ThreasholdAutotuneProcessResult](docs/ThreasholdAutotuneProcessResult.md)
+ - [BrainClient.ToolCallAttribute](docs/ToolCallAttribute.md)
  - [BrainClient.ToolCategoriesTree](docs/ToolCategoriesTree.md)
  - [BrainClient.ToolReference](docs/ToolReference.md)
+ - [BrainClient.ToolSourceInfo](docs/ToolSourceInfo.md)
  - [BrainClient.ToolsCategory](docs/ToolsCategory.md)
  - [BrainClient.TranscriptResponse](docs/TranscriptResponse.md)
+ - [BrainClient.UIComponent](docs/UIComponent.md)
+ - [BrainClient.UIExistingText](docs/UIExistingText.md)
+ - [BrainClient.UiTextResourcesModule](docs/UiTextResourcesModule.md)
+ - [BrainClient.UploadsWithNewChat](docs/UploadsWithNewChat.md)
  - [BrainClient.UserAccessibleMcpServerView](docs/UserAccessibleMcpServerView.md)
  - [BrainClient.UserChatHistory](docs/UserChatHistory.md)
  - [BrainClient.UserUploadedContent](docs/UserUploadedContent.md)
@@ -823,6 +1157,9 @@ Class | Method | HTTP request | Description
  - [BrainClient.VFolderInfo](docs/VFolderInfo.md)
  - [BrainClient.VirtualFilesystemNavigationNode](docs/VirtualFilesystemNavigationNode.md)
  - [BrainClient.VirtualFilesystemNavigationTreeStatus](docs/VirtualFilesystemNavigationTreeStatus.md)
+ - [BrainClient.WaitingBlockView](docs/WaitingBlockView.md)
+ - [BrainClient.WaitingConditionView](docs/WaitingConditionView.md)
+ - [BrainClient.WaitingConditionsActionAck](docs/WaitingConditionsActionAck.md)
  - [BrainClient.WorkflowStatus](docs/WorkflowStatus.md)
 
 ## Documentation for Authorization

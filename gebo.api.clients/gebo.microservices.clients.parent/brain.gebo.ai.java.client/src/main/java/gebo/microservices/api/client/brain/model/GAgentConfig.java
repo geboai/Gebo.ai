@@ -28,7 +28,7 @@ import java.util.List;
  * GAgentConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-12T14:23:01.991482600+01:00[Europe/Rome]")
 
 public class GAgentConfig {
   @JsonProperty("code")
@@ -231,6 +231,9 @@ public class GAgentConfig {
 
   @JsonProperty("toolsNeedingConfirmation")
   private List<String> toolsNeedingConfirmation = null;
+
+  @JsonProperty("toolsRequestedAsActions")
+  private List<String> toolsRequestedAsActions = null;
 
   public GAgentConfig code(String code) {
     this.code = code;
@@ -934,6 +937,32 @@ public class GAgentConfig {
     this.toolsNeedingConfirmation = toolsNeedingConfirmation;
   }
 
+  public GAgentConfig toolsRequestedAsActions(List<String> toolsRequestedAsActions) {
+    this.toolsRequestedAsActions = toolsRequestedAsActions;
+    return this;
+  }
+
+  public GAgentConfig addToolsRequestedAsActionsItem(String toolsRequestedAsActionsItem) {
+    if (this.toolsRequestedAsActions == null) {
+      this.toolsRequestedAsActions = new ArrayList<>();
+    }
+    this.toolsRequestedAsActions.add(toolsRequestedAsActionsItem);
+    return this;
+  }
+
+   /**
+   * Get toolsRequestedAsActions
+   * @return toolsRequestedAsActions
+  **/
+  @Schema(description = "")
+  public List<String> getToolsRequestedAsActions() {
+    return toolsRequestedAsActions;
+  }
+
+  public void setToolsRequestedAsActions(List<String> toolsRequestedAsActions) {
+    this.toolsRequestedAsActions = toolsRequestedAsActions;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -978,12 +1007,13 @@ public class GAgentConfig {
         Objects.equals(this.libraryTypeIds, gagentConfig.libraryTypeIds) &&
         Objects.equals(this.subscribeAllLibraries, gagentConfig.subscribeAllLibraries) &&
         Objects.equals(this.excludedLibraryTypeIds, gagentConfig.excludedLibraryTypeIds) &&
-        Objects.equals(this.toolsNeedingConfirmation, gagentConfig.toolsNeedingConfirmation);
+        Objects.equals(this.toolsNeedingConfirmation, gagentConfig.toolsNeedingConfirmation) &&
+        Objects.equals(this.toolsRequestedAsActions, gagentConfig.toolsRequestedAsActions);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, agentType, adaptedAgentNetworkCode, agentNetworkServiceCode, agentServiceId, mainLoopPromptUseCode, customLoopPrompt, subscribeAllTools, agentRoleCode, useDefaultChatModel, useChatModelWithUse, chatModelReference, aclAliases, aclInherited, defaultConfiguration, topP, temperature, thinking, readOnly, conditionsExpiry, accessibleGroups, accessibleUsers, accessibleToAll, enabledFunctions, excludedToolSources, additionalToolSources, libraryTypeIds, subscribeAllLibraries, excludedLibraryTypeIds, toolsNeedingConfirmation);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, agentType, adaptedAgentNetworkCode, agentNetworkServiceCode, agentServiceId, mainLoopPromptUseCode, customLoopPrompt, subscribeAllTools, agentRoleCode, useDefaultChatModel, useChatModelWithUse, chatModelReference, aclAliases, aclInherited, defaultConfiguration, topP, temperature, thinking, readOnly, conditionsExpiry, accessibleGroups, accessibleUsers, accessibleToAll, enabledFunctions, excludedToolSources, additionalToolSources, libraryTypeIds, subscribeAllLibraries, excludedLibraryTypeIds, toolsNeedingConfirmation, toolsRequestedAsActions);
   }
 
 
@@ -1027,6 +1057,7 @@ public class GAgentConfig {
     sb.append("    subscribeAllLibraries: ").append(toIndentedString(subscribeAllLibraries)).append("\n");
     sb.append("    excludedLibraryTypeIds: ").append(toIndentedString(excludedLibraryTypeIds)).append("\n");
     sb.append("    toolsNeedingConfirmation: ").append(toIndentedString(toolsNeedingConfirmation)).append("\n");
+    sb.append("    toolsRequestedAsActions: ").append(toIndentedString(toolsRequestedAsActions)).append("\n");
     sb.append("}");
     return sb.toString();
   }

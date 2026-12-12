@@ -26,8 +26,12 @@ export default class PagedModelGeboMCPServerConfig {
    * Constructs a new <code>PagedModelGeboMCPServerConfig</code>.
    * @alias module:model/PagedModelGeboMCPServerConfig
    * @class
+   * @param content {Array.<module:model/GeboMCPServerConfig>} 
+   * @param page {module:model/PageMetadata} 
    */
-  constructor() {
+  constructor(content, page) {
+    this.content = content;
+    this.page = page;
   }
 
   /**

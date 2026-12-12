@@ -6,7 +6,7 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**getJobStatus**](JobStatusControllerApi.md#getJobStatus) | **GET** /api/admin/JobStatusController/getJobStatus | 
 [**getJobSummary**](JobStatusControllerApi.md#getJobSummary) | **GET** /api/admin/JobStatusController/getJobSummary | 
-[**getJobsEntriesForProjectEndpoint1**](JobStatusControllerApi.md#getJobsEntriesForProjectEndpoint1) | **POST** /api/admin/JobStatusController/getJobsEntriesForProjectEndpoint | 
+[**getJobsEntriesForProjectEndpointJobStatus**](JobStatusControllerApi.md#getJobsEntriesForProjectEndpointJobStatus) | **POST** /api/admin/JobStatusController/getJobsEntriesForProjectEndpoint | 
 
 <a name="getJobStatus"></a>
 # **getJobStatus**
@@ -88,9 +88,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="getJobsEntriesForProjectEndpoint1"></a>
-# **getJobsEntriesForProjectEndpoint1**
-> PagedModelGJobStatusItem getJobsEntriesForProjectEndpoint1(body)
+<a name="getJobsEntriesForProjectEndpointJobStatus"></a>
+# **getJobsEntriesForProjectEndpointJobStatus**
+> PagedModelGJobStatusItem getJobsEntriesForProjectEndpointJobStatus(body)
 
 
 
@@ -101,7 +101,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.JobStatusControllerApi();
 let body = new GeboAiClient.JobsEntriesForProjectEndpointFilter(); // JobsEntriesForProjectEndpointFilter | 
 
-apiInstance.getJobsEntriesForProjectEndpoint1(body).then((data) => {
+apiInstance.getJobsEntriesForProjectEndpointJobStatus(body).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);

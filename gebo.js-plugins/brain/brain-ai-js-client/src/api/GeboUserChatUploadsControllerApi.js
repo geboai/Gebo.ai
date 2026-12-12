@@ -13,7 +13,10 @@
  *
  */
 import ApiClient from "../ApiClient";
+import GChatUploadFileTypes from '../model/GChatUploadFileTypes';
 import OperationStatusListUserUploadedContent from '../model/OperationStatusListUserUploadedContent';
+import OperationStatusUploadsWithNewChat from '../model/OperationStatusUploadsWithNewChat';
+import UserUploadedContent from '../model/UserUploadedContent';
 
 /**
 * GeboUserChatUploadsController service.
@@ -34,6 +37,108 @@ export default class GeboUserChatUploadsControllerApi {
         this.apiClient = apiClient || ApiClient.instance;
     }
 
+
+
+    /**
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.userSessionCode 
+     * @param {String} opts.chatProfileCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GChatUploadFileTypes} and HTTP response
+     */
+    acceptedFileTypesWithHttpInfo(opts) {
+      opts = opts || {};
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'userSessionCode': opts['userSessionCode'],'chatProfileCode': opts['chatProfileCode']
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = GChatUploadFileTypes;
+
+      return this.apiClient.callApi(
+        '/api/users/GeboUserChatUploadsController/acceptedFileTypes', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.userSessionCode 
+     * @param {String} opts.chatProfileCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GChatUploadFileTypes}
+     */
+    acceptedFileTypes(opts) {
+      return this.acceptedFileTypesWithHttpInfo(opts)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {String} chatModelCode 
+     * @param {Object} opts Optional parameters
+     * @param {Array.<Blob>} opts.files 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusUploadsWithNewChat} and HTTP response
+     */
+    chatSessionCreateWithUploadWithHttpInfo(chatModelCode, opts) {
+      opts = opts || {};
+      let postBody = null;
+      // verify the required parameter 'chatModelCode' is set
+      if (chatModelCode === undefined || chatModelCode === null) {
+        throw new Error("Missing the required parameter 'chatModelCode' when calling chatSessionCreateWithUpload");
+      }
+
+      let pathParams = {
+        'chatModelCode': chatModelCode
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        'files[]': this.apiClient.buildCollectionParam(opts['files'], 'multi')
+      };
+
+      let authNames = [];
+      let contentTypes = ['multipart/form-data'];
+      let accepts = ['application/json'];
+      let returnType = OperationStatusUploadsWithNewChat;
+
+      return this.apiClient.callApi(
+        '/api/users/GeboUserChatUploadsController/chatSessionCreateWithUpload/{chatModelCode}', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} chatModelCode 
+     * @param {Object} opts Optional parameters
+     * @param {Array.<Blob>} opts.files 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusUploadsWithNewChat}
+     */
+    chatSessionCreateWithUpload(chatModelCode, opts) {
+      return this.chatSessionCreateWithUploadWithHttpInfo(chatModelCode, opts)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
 
 
     /**
@@ -90,14 +195,24 @@ export default class GeboUserChatUploadsControllerApi {
 
 
     /**
+     * @param {Array.<module:model/UserUploadedContent>} body 
+     * @param {String} userSessionCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusListUserUploadedContent} and HTTP response
      */
-    deleteSessionUploadsWithHttpInfo() {
+    deleteSessionUploadsWithHttpInfo(body, userSessionCode) {
       
-      let postBody = null;
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling deleteSessionUploads");
+      }
+      // verify the required parameter 'userSessionCode' is set
+      if (userSessionCode === undefined || userSessionCode === null) {
+        throw new Error("Missing the required parameter 'userSessionCode' when calling deleteSessionUploads");
+      }
 
       let pathParams = {
-        
+        'userSessionCode': userSessionCode
       };
       let queryParams = {
         
@@ -110,22 +225,77 @@ export default class GeboUserChatUploadsControllerApi {
       };
 
       let authNames = [];
-      let contentTypes = ['multipart/form-data'];
+      let contentTypes = ['application/json'];
       let accepts = ['application/json'];
       let returnType = OperationStatusListUserUploadedContent;
 
       return this.apiClient.callApi(
-        '/api/users/GeboUserChatUploadsController/deleteSessionUploads', 'DELETE',
+        '/api/users/GeboUserChatUploadsController/deleteSessionUploads/{userSessionCode}', 'DELETE',
         pathParams, queryParams, headerParams, formParams, postBody,
         authNames, contentTypes, accepts, returnType
       );
     }
 
     /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @param {<&vendorExtensions.x-jsdoc-type>} userSessionCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusListUserUploadedContent}
      */
-    deleteSessionUploads() {
-      return this.deleteSessionUploadsWithHttpInfo()
+    deleteSessionUploads(body, userSessionCode) {
+      return this.deleteSessionUploadsWithHttpInfo(body, userSessionCode)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {String} chatProfileCode 
+     * @param {Object} opts Optional parameters
+     * @param {Array.<Blob>} opts.files 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusUploadsWithNewChat} and HTTP response
+     */
+    ragChatSessionCreateWithUploadWithHttpInfo(chatProfileCode, opts) {
+      opts = opts || {};
+      let postBody = null;
+      // verify the required parameter 'chatProfileCode' is set
+      if (chatProfileCode === undefined || chatProfileCode === null) {
+        throw new Error("Missing the required parameter 'chatProfileCode' when calling ragChatSessionCreateWithUpload");
+      }
+
+      let pathParams = {
+        'chatProfileCode': chatProfileCode
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        'files[]': this.apiClient.buildCollectionParam(opts['files'], 'multi')
+      };
+
+      let authNames = [];
+      let contentTypes = ['multipart/form-data'];
+      let accepts = ['application/json'];
+      let returnType = OperationStatusUploadsWithNewChat;
+
+      return this.apiClient.callApi(
+        '/api/users/GeboUserChatUploadsController/ragChatSessionCreateWithUpload/{chatProfileCode}', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} chatProfileCode 
+     * @param {Object} opts Optional parameters
+     * @param {Array.<Blob>} opts.files 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusUploadsWithNewChat}
+     */
+    ragChatSessionCreateWithUpload(chatProfileCode, opts) {
+      return this.ragChatSessionCreateWithUploadWithHttpInfo(chatProfileCode, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

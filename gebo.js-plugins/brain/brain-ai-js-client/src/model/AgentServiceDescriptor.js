@@ -52,6 +52,16 @@ export default class AgentServiceDescriptor {
         obj.routingAgent = ApiClient.convertToType(data['routingAgent'], 'Boolean');
       if (data.hasOwnProperty('networkAdapter'))
         obj.networkAdapter = ApiClient.convertToType(data['networkAdapter'], 'Boolean');
+      if (data.hasOwnProperty('reactive'))
+        obj.reactive = ApiClient.convertToType(data['reactive'], 'Boolean');
+      if (data.hasOwnProperty('adaptable'))
+        obj.adaptable = ApiClient.convertToType(data['adaptable'], 'Boolean');
+      if (data.hasOwnProperty('messageSemantic'))
+        obj.messageSemantic = ApiClient.convertToType(data['messageSemantic'], 'String');
+      if (data.hasOwnProperty('kind'))
+        obj.kind = ApiClient.convertToType(data['kind'], 'String');
+      if (data.hasOwnProperty('buildingPrompts'))
+        obj.buildingPrompts = ApiClient.convertToType(data['buildingPrompts'], 'Boolean');
     }
     return obj;
   }
@@ -91,4 +101,83 @@ AgentServiceDescriptor.prototype.routingAgent = undefined;
  * @member {Boolean} networkAdapter
  */
 AgentServiceDescriptor.prototype.networkAdapter = undefined;
+
+/**
+ * @member {Boolean} reactive
+ */
+AgentServiceDescriptor.prototype.reactive = undefined;
+
+/**
+ * @member {Boolean} adaptable
+ */
+AgentServiceDescriptor.prototype.adaptable = undefined;
+
+/**
+ * Allowed values for the <code>messageSemantic</code> property.
+ * @enum {String}
+ * @readonly
+ */
+AgentServiceDescriptor.MessageSemanticEnum = {
+  /**
+   * value: "EXECUTE_AND_SHARE_RESULT"
+   * @const
+   */
+  EXECUTE_AND_SHARE_RESULT: "EXECUTE_AND_SHARE_RESULT",
+
+  /**
+   * value: "RESPONSE"
+   * @const
+   */
+  RESPONSE: "RESPONSE"
+};
+/**
+ * @member {module:model/AgentServiceDescriptor.MessageSemanticEnum} messageSemantic
+ */
+AgentServiceDescriptor.prototype.messageSemantic = undefined;
+
+/**
+ * Allowed values for the <code>kind</code> property.
+ * @enum {String}
+ * @readonly
+ */
+AgentServiceDescriptor.KindEnum = {
+  /**
+   * value: "ROUTER"
+   * @const
+   */
+  ROUTER: "ROUTER",
+
+  /**
+   * value: "FORWARDER"
+   * @const
+   */
+  FORWARDER: "FORWARDER",
+
+  /**
+   * value: "RESPONDER"
+   * @const
+   */
+  RESPONDER: "RESPONDER",
+
+  /**
+   * value: "NETWORK_ADAPTER"
+   * @const
+   */
+  NETWORK_ADAPTER: "NETWORK_ADAPTER",
+
+  /**
+   * value: "WRITER"
+   * @const
+   */
+  WRITER: "WRITER"
+};
+/**
+ * @member {module:model/AgentServiceDescriptor.KindEnum} kind
+ */
+AgentServiceDescriptor.prototype.kind = undefined;
+
+/**
+ * @member {Boolean} buildingPrompts
+ */
+AgentServiceDescriptor.prototype.buildingPrompts = undefined;
 

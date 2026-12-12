@@ -8,6 +8,9 @@ Name | Type | Description | Notes
 **description** | **String** |  | 
 **multitenant** | **Boolean** |  | 
 **customAttributes** | [**[Oauth2CustomAttribute]**](Oauth2CustomAttribute.md) |  | 
+**loginNameClaims** | **[String]** |  | 
+**permanentIdClaim** | **String** |  | [optional] 
+**loginNameMatchingAvailable** | **Boolean** |  | 
 
 <a name="ProviderEnum"></a>
 ## Enum: ProviderEnum

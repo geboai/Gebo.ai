@@ -46,10 +46,12 @@ export default class GeboRagChatControllerApi {
 
     /**
      * @param {String} chatProfileCode 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.pipelineCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GeboChatUserInfo} and HTTP response
      */
-    getChatModelUserInfoByChatProfileCodeWithHttpInfo(chatProfileCode) {
-      
+    getChatModelUserInfoByChatProfileCodeWithHttpInfo(chatProfileCode, opts) {
+      opts = opts || {};
       let postBody = null;
       // verify the required parameter 'chatProfileCode' is set
       if (chatProfileCode === undefined || chatProfileCode === null) {
@@ -60,7 +62,7 @@ export default class GeboRagChatControllerApi {
         
       };
       let queryParams = {
-        'chatProfileCode': chatProfileCode
+        'chatProfileCode': chatProfileCode,'pipelineCode': opts['pipelineCode']
       };
       let headerParams = {
         
@@ -83,10 +85,12 @@ export default class GeboRagChatControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} chatProfileCode 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.pipelineCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GeboChatUserInfo}
      */
-    getChatModelUserInfoByChatProfileCode(chatProfileCode) {
-      return this.getChatModelUserInfoByChatProfileCodeWithHttpInfo(chatProfileCode)
+    getChatModelUserInfoByChatProfileCode(chatProfileCode, opts) {
+      return this.getChatModelUserInfoByChatProfileCodeWithHttpInfo(chatProfileCode, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -187,10 +191,12 @@ export default class GeboRagChatControllerApi {
 
     /**
      * @param {String} chatProfileCode 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.pipelineCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/ModelProviderCapabilities} and HTTP response
      */
-    getProfileProviderModelCapabilitiesWithHttpInfo(chatProfileCode) {
-      
+    getProfileProviderModelCapabilitiesWithHttpInfo(chatProfileCode, opts) {
+      opts = opts || {};
       let postBody = null;
       // verify the required parameter 'chatProfileCode' is set
       if (chatProfileCode === undefined || chatProfileCode === null) {
@@ -201,7 +207,7 @@ export default class GeboRagChatControllerApi {
         
       };
       let queryParams = {
-        'chatProfileCode': chatProfileCode
+        'chatProfileCode': chatProfileCode,'pipelineCode': opts['pipelineCode']
       };
       let headerParams = {
         
@@ -224,10 +230,12 @@ export default class GeboRagChatControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} chatProfileCode 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.pipelineCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/ModelProviderCapabilities}
      */
-    getProfileProviderModelCapabilities(chatProfileCode) {
-      return this.getProfileProviderModelCapabilitiesWithHttpInfo(chatProfileCode)
+    getProfileProviderModelCapabilities(chatProfileCode, opts) {
+      return this.getProfileProviderModelCapabilitiesWithHttpInfo(chatProfileCode, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

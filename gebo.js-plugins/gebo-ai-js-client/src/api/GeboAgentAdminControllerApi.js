@@ -14,8 +14,11 @@
  */
 import ApiClient from "../ApiClient";
 import GAgentConfig from '../model/GAgentConfig';
+import GAgentRole from '../model/GAgentRole';
 import GBaseObject from '../model/GBaseObject';
 import GPromptTemplateConfig from '../model/GPromptTemplateConfig';
+import LibraryToolCollision from '../model/LibraryToolCollision';
+import OperationStatusGAgentConfig from '../model/OperationStatusGAgentConfig';
 
 /**
 * GeboAgentAdminController service.
@@ -36,6 +39,104 @@ export default class GeboAgentAdminControllerApi {
         this.apiClient = apiClient || ApiClient.instance;
     }
 
+
+
+    /**
+     * @param {module:model/GAgentConfig} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/LibraryToolCollision>} and HTTP response
+     */
+    checkAgentToolCollisionsWithHttpInfo(body) {
+      
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling checkAgentToolCollisions");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['application/json'];
+      let returnType = [LibraryToolCollision];
+
+      return this.apiClient.callApi(
+        '/api/admin/GeboAgentAdminController/checkAgentToolCollisions', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/LibraryToolCollision>}
+     */
+    checkAgentToolCollisions(body) {
+      return this.checkAgentToolCollisionsWithHttpInfo(body)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {String} code 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGAgentConfig} and HTTP response
+     */
+    copyAgentWithHttpInfo(code) {
+      
+      let postBody = null;
+      // verify the required parameter 'code' is set
+      if (code === undefined || code === null) {
+        throw new Error("Missing the required parameter 'code' when calling copyAgent");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'code': code
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = OperationStatusGAgentConfig;
+
+      return this.apiClient.callApi(
+        '/api/admin/GeboAgentAdminController/copyAgent', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} code 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGAgentConfig}
+     */
+    copyAgent(code) {
+      return this.copyAgentWithHttpInfo(code)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
 
 
     /**
@@ -130,6 +231,49 @@ export default class GeboAgentAdminControllerApi {
      */
     getAgentByCode(code) {
       return this.getAgentByCodeWithHttpInfo(code)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/GAgentRole>} and HTTP response
+     */
+    getAgentRolesWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = [GAgentRole];
+
+      return this.apiClient.callApi(
+        '/api/admin/GeboAgentAdminController/getAgentRoles', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/GAgentRole>}
+     */
+    getAgentRoles() {
+      return this.getAgentRolesWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });

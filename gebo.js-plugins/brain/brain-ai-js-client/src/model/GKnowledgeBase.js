@@ -13,7 +13,6 @@
  *
  */
 import ApiClient from '../ApiClient';
-import GAclEntry from './GAclEntry';
 import GObjectRef from './GObjectRef';
 
 /**
@@ -70,10 +69,10 @@ export default class GKnowledgeBase {
         obj.parentKnowledgebaseCode = ApiClient.convertToType(data['parentKnowledgebaseCode'], 'String');
       if (data.hasOwnProperty('objectSpaceType'))
         obj.objectSpaceType = ApiClient.convertToType(data['objectSpaceType'], 'String');
-      if (data.hasOwnProperty('acl'))
-        obj.acl = ApiClient.convertToType(data['acl'], [GAclEntry]);
       if (data.hasOwnProperty('aclAliases'))
         obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
+      if (data.hasOwnProperty('aclInherited'))
+        obj.aclInherited = ApiClient.convertToType(data['aclInherited'], 'Boolean');
       if (data.hasOwnProperty('readonly'))
         obj.readonly = ApiClient.convertToType(data['readonly'], 'Boolean');
     }
@@ -175,14 +174,14 @@ GKnowledgeBase.ObjectSpaceTypeEnum = {
 GKnowledgeBase.prototype.objectSpaceType = undefined;
 
 /**
- * @member {Array.<module:model/GAclEntry>} acl
- */
-GKnowledgeBase.prototype.acl = undefined;
-
-/**
  * @member {Array.<Number>} aclAliases
  */
 GKnowledgeBase.prototype.aclAliases = undefined;
+
+/**
+ * @member {Boolean} aclInherited
+ */
+GKnowledgeBase.prototype.aclInherited = undefined;
 
 /**
  * @member {Boolean} readonly

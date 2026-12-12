@@ -15,6 +15,6 @@ import { GZammadSystem } from './gZammadSystem';
 export interface OperationStatusGZammadSystem { 
     result?: GZammadSystem;
     messages?: Array<GUserMessage>;
-    hasErrorMessages?: boolean;
     hasWarnMessages?: boolean;
+    hasErrorMessages?: boolean;
 }

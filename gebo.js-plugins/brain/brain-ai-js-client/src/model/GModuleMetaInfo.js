@@ -39,22 +39,29 @@ export default class GModuleMetaInfo {
   static constructFromObject(data, obj) {
     if (data) {
       obj = obj || new GModuleMetaInfo();
-      if (data.hasOwnProperty('messagingModuleId'))
-        obj.messagingModuleId = ApiClient.convertToType(data['messagingModuleId'], 'String');
+      if (data.hasOwnProperty('moduleId'))
+        obj.moduleId = ApiClient.convertToType(data['moduleId'], 'String');
       if (data.hasOwnProperty('components'))
         obj.components = ApiClient.convertToType(data['components'], [ComponentMetaInfo]);
+      if (data.hasOwnProperty('messagingModuleId'))
+        obj.messagingModuleId = ApiClient.convertToType(data['messagingModuleId'], 'String');
     }
     return obj;
   }
 }
 
 /**
- * @member {String} messagingModuleId
+ * @member {String} moduleId
  */
-GModuleMetaInfo.prototype.messagingModuleId = undefined;
+GModuleMetaInfo.prototype.moduleId = undefined;
 
 /**
  * @member {Array.<module:model/ComponentMetaInfo>} components
  */
 GModuleMetaInfo.prototype.components = undefined;
+
+/**
+ * @member {String} messagingModuleId
+ */
+GModuleMetaInfo.prototype.messagingModuleId = undefined;
 

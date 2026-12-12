@@ -26,7 +26,7 @@ import java.util.List;
  * OperationStatusGGoogleSearchApiCredentials
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-30T07:20:42.273970+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-12T14:23:01.991482600+01:00[Europe/Rome]")
 
 public class OperationStatusGGoogleSearchApiCredentials {
   @JsonProperty("result")
@@ -35,11 +35,11 @@ public class OperationStatusGGoogleSearchApiCredentials {
   @JsonProperty("messages")
   private List<GUserMessage> messages = null;
 
-  @JsonProperty("hasWarnMessages")
-  private Boolean hasWarnMessages = null;
-
   @JsonProperty("hasErrorMessages")
   private Boolean hasErrorMessages = null;
+
+  @JsonProperty("hasWarnMessages")
+  private Boolean hasWarnMessages = null;
 
   public OperationStatusGGoogleSearchApiCredentials result(GGoogleSearchApiCredentials result) {
     this.result = result;
@@ -85,24 +85,6 @@ public class OperationStatusGGoogleSearchApiCredentials {
     this.messages = messages;
   }
 
-  public OperationStatusGGoogleSearchApiCredentials hasWarnMessages(Boolean hasWarnMessages) {
-    this.hasWarnMessages = hasWarnMessages;
-    return this;
-  }
-
-   /**
-   * Get hasWarnMessages
-   * @return hasWarnMessages
-  **/
-  @Schema(description = "")
-  public Boolean isHasWarnMessages() {
-    return hasWarnMessages;
-  }
-
-  public void setHasWarnMessages(Boolean hasWarnMessages) {
-    this.hasWarnMessages = hasWarnMessages;
-  }
-
   public OperationStatusGGoogleSearchApiCredentials hasErrorMessages(Boolean hasErrorMessages) {
     this.hasErrorMessages = hasErrorMessages;
     return this;
@@ -121,6 +103,24 @@ public class OperationStatusGGoogleSearchApiCredentials {
     this.hasErrorMessages = hasErrorMessages;
   }
 
+  public OperationStatusGGoogleSearchApiCredentials hasWarnMessages(Boolean hasWarnMessages) {
+    this.hasWarnMessages = hasWarnMessages;
+    return this;
+  }
+
+   /**
+   * Get hasWarnMessages
+   * @return hasWarnMessages
+  **/
+  @Schema(description = "")
+  public Boolean isHasWarnMessages() {
+    return hasWarnMessages;
+  }
+
+  public void setHasWarnMessages(Boolean hasWarnMessages) {
+    this.hasWarnMessages = hasWarnMessages;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -133,13 +133,13 @@ public class OperationStatusGGoogleSearchApiCredentials {
     OperationStatusGGoogleSearchApiCredentials operationStatusGGoogleSearchApiCredentials = (OperationStatusGGoogleSearchApiCredentials) o;
     return Objects.equals(this.result, operationStatusGGoogleSearchApiCredentials.result) &&
         Objects.equals(this.messages, operationStatusGGoogleSearchApiCredentials.messages) &&
-        Objects.equals(this.hasWarnMessages, operationStatusGGoogleSearchApiCredentials.hasWarnMessages) &&
-        Objects.equals(this.hasErrorMessages, operationStatusGGoogleSearchApiCredentials.hasErrorMessages);
+        Objects.equals(this.hasErrorMessages, operationStatusGGoogleSearchApiCredentials.hasErrorMessages) &&
+        Objects.equals(this.hasWarnMessages, operationStatusGGoogleSearchApiCredentials.hasWarnMessages);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(result, messages, hasWarnMessages, hasErrorMessages);
+    return Objects.hash(result, messages, hasErrorMessages, hasWarnMessages);
   }
 
 
@@ -150,8 +150,8 @@ public class OperationStatusGGoogleSearchApiCredentials {
     
     sb.append("    result: ").append(toIndentedString(result)).append("\n");
     sb.append("    messages: ").append(toIndentedString(messages)).append("\n");
-    sb.append("    hasWarnMessages: ").append(toIndentedString(hasWarnMessages)).append("\n");
     sb.append("    hasErrorMessages: ").append(toIndentedString(hasErrorMessages)).append("\n");
+    sb.append("    hasWarnMessages: ").append(toIndentedString(hasWarnMessages)).append("\n");
     sb.append("}");
     return sb.toString();
   }

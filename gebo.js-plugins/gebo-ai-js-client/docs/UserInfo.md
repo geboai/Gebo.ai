@@ -5,3 +5,4 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **username** | **String** |  | [optional] 
 **roles** | **[String]** |  | [optional] 
+**email** | **String** |  | [optional] 

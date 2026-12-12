@@ -38,6 +38,10 @@ export default class GStatsLabelValue {
   static constructFromObject(data, obj) {
     if (data) {
       obj = obj || new GStatsLabelValue();
+      if (data.hasOwnProperty('s'))
+        obj.s = ApiClient.convertToType(data['s'], 'String');
+      if (data.hasOwnProperty('n'))
+        obj.n = ApiClient.convertToType(data['n'], 'Number');
       if (data.hasOwnProperty('label'))
         obj.label = ApiClient.convertToType(data['label'], 'String');
       if (data.hasOwnProperty('value'))
@@ -46,6 +50,16 @@ export default class GStatsLabelValue {
     return obj;
   }
 }
+
+/**
+ * @member {String} s
+ */
+GStatsLabelValue.prototype.s = undefined;
+
+/**
+ * @member {Number} n
+ */
+GStatsLabelValue.prototype.n = undefined;
 
 /**
  * @member {String} label

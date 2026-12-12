@@ -13,9 +13,11 @@
  *
  */
 import ApiClient from "../ApiClient";
+import AllowedPromptPlaceholders from '../model/AllowedPromptPlaceholders';
 import GPromptTemplateConfig from '../model/GPromptTemplateConfig';
 import GPromptTemplateLightView from '../model/GPromptTemplateLightView';
 import GPromptUseInfo from '../model/GPromptUseInfo';
+import KnownPromptPlaceholders from '../model/KnownPromptPlaceholders';
 import PromptFilter from '../model/PromptFilter';
 
 /**
@@ -138,6 +140,55 @@ export default class GeboAdminPromptsControllerApi {
 
 
     /**
+     * @param {String} agentId 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/GPromptTemplateConfig>} and HTTP response
+     */
+    findPromptConfigByAgentIdWithHttpInfo(agentId) {
+      
+      let postBody = null;
+      // verify the required parameter 'agentId' is set
+      if (agentId === undefined || agentId === null) {
+        throw new Error("Missing the required parameter 'agentId' when calling findPromptConfigByAgentId");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'agentId': agentId
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = [GPromptTemplateConfig];
+
+      return this.apiClient.callApi(
+        '/api/admin/GeboAdminPromptsController/findPromptConfigByAgentId', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} agentId 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/GPromptTemplateConfig>}
+     */
+    findPromptConfigByAgentId(agentId) {
+      return this.findPromptConfigByAgentIdWithHttpInfo(agentId)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
      * @param {String} code 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GPromptTemplateConfig} and HTTP response
      */
@@ -223,6 +274,102 @@ export default class GeboAdminPromptsControllerApi {
      */
     getAllPromptConfigsLightList() {
       return this.getAllPromptConfigsLightListWithHttpInfo()
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {String} promptUse 
+     * @param {Object} opts Optional parameters
+     * @param {Boolean} opts.agentPrompt 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/AllowedPromptPlaceholders} and HTTP response
+     */
+    getAllowedPromptPlaceholdersWithHttpInfo(promptUse, opts) {
+      opts = opts || {};
+      let postBody = null;
+      // verify the required parameter 'promptUse' is set
+      if (promptUse === undefined || promptUse === null) {
+        throw new Error("Missing the required parameter 'promptUse' when calling getAllowedPromptPlaceholders");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'promptUse': promptUse,'agentPrompt': opts['agentPrompt']
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = AllowedPromptPlaceholders;
+
+      return this.apiClient.callApi(
+        '/api/admin/GeboAdminPromptsController/getAllowedPromptPlaceholders', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} promptUse 
+     * @param {Object} opts Optional parameters
+     * @param {Boolean} opts.agentPrompt 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/AllowedPromptPlaceholders}
+     */
+    getAllowedPromptPlaceholders(promptUse, opts) {
+      return this.getAllowedPromptPlaceholdersWithHttpInfo(promptUse, opts)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/KnownPromptPlaceholders} and HTTP response
+     */
+    getKnownPromptPlaceholdersWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = KnownPromptPlaceholders;
+
+      return this.apiClient.callApi(
+        '/api/admin/GeboAdminPromptsController/getKnownPromptPlaceholders', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/KnownPromptPlaceholders}
+     */
+    getKnownPromptPlaceholders() {
+      return this.getKnownPromptPlaceholdersWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });

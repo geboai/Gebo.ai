@@ -13,8 +13,10 @@
  *
  */
 import ApiClient from "../ApiClient";
+import AnswerFeedbackRequest from '../model/AnswerFeedbackRequest';
 import ChatInfosByQbeParam from '../model/ChatInfosByQbeParam';
 import ChatUIOptions from '../model/ChatUIOptions';
+import GChatAnswerFeedback from '../model/GChatAnswerFeedback';
 import GLookupEntry from '../model/GLookupEntry';
 import GUserChatInfo from '../model/GUserChatInfo';
 import PageGUserChatInfo from '../model/PageGUserChatInfo';
@@ -39,6 +41,61 @@ export default class GeboUserChatsControllerApi {
         this.apiClient = apiClient || ApiClient.instance;
     }
 
+
+
+    /**
+     * @param {String} userChatContextCode 
+     * @param {String} requestId 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GUserChatInfo} and HTTP response
+     */
+    branchChatWithHttpInfo(userChatContextCode, requestId) {
+      
+      let postBody = null;
+      // verify the required parameter 'userChatContextCode' is set
+      if (userChatContextCode === undefined || userChatContextCode === null) {
+        throw new Error("Missing the required parameter 'userChatContextCode' when calling branchChat");
+      }
+      // verify the required parameter 'requestId' is set
+      if (requestId === undefined || requestId === null) {
+        throw new Error("Missing the required parameter 'requestId' when calling branchChat");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'userChatContextCode': userChatContextCode,'requestId': requestId
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = GUserChatInfo;
+
+      return this.apiClient.callApi(
+        '/api/users/GeboUserChatsController/branchChat', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} userChatContextCode 
+     * @param {<&vendorExtensions.x-jsdoc-type>} requestId 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GUserChatInfo}
+     */
+    branchChat(userChatContextCode, requestId) {
+      return this.branchChatWithHttpInfo(userChatContextCode, requestId)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
 
 
     /**
@@ -349,6 +406,55 @@ export default class GeboUserChatsControllerApi {
      */
     exportResponse2file(userContextCode, responseId, format) {
       return this.exportResponse2fileWithHttpInfo(userContextCode, responseId, format)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {String} userChatContextCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/GChatAnswerFeedback>} and HTTP response
+     */
+    getAnswerFeedbacksWithHttpInfo(userChatContextCode) {
+      
+      let postBody = null;
+      // verify the required parameter 'userChatContextCode' is set
+      if (userChatContextCode === undefined || userChatContextCode === null) {
+        throw new Error("Missing the required parameter 'userChatContextCode' when calling getAnswerFeedbacks");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'userChatContextCode': userChatContextCode
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = [GChatAnswerFeedback];
+
+      return this.apiClient.callApi(
+        '/api/users/GeboUserChatsController/getAnswerFeedbacks', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} userChatContextCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/GChatAnswerFeedback>}
+     */
+    getAnswerFeedbacks(userChatContextCode) {
+      return this.getAnswerFeedbacksWithHttpInfo(userChatContextCode)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -729,6 +835,110 @@ export default class GeboUserChatsControllerApi {
      */
     isMinimalLLMSSetupDone() {
       return this.isMinimalLLMSSetupDoneWithHttpInfo()
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {String} userChatContextCode 
+     * @param {String} requestId 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing HTTP response
+     */
+    removeAnswerFeedbackWithHttpInfo(userChatContextCode, requestId) {
+      
+      let postBody = null;
+      // verify the required parameter 'userChatContextCode' is set
+      if (userChatContextCode === undefined || userChatContextCode === null) {
+        throw new Error("Missing the required parameter 'userChatContextCode' when calling removeAnswerFeedback");
+      }
+      // verify the required parameter 'requestId' is set
+      if (requestId === undefined || requestId === null) {
+        throw new Error("Missing the required parameter 'requestId' when calling removeAnswerFeedback");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'userChatContextCode': userChatContextCode,'requestId': requestId
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = [];
+      let returnType = null;
+
+      return this.apiClient.callApi(
+        '/api/users/GeboUserChatsController/removeAnswerFeedback', 'DELETE',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} userChatContextCode 
+     * @param {<&vendorExtensions.x-jsdoc-type>} requestId 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}
+     */
+    removeAnswerFeedback(userChatContextCode, requestId) {
+      return this.removeAnswerFeedbackWithHttpInfo(userChatContextCode, requestId)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {module:model/AnswerFeedbackRequest} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GChatAnswerFeedback} and HTTP response
+     */
+    setAnswerFeedbackWithHttpInfo(body) {
+      
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling setAnswerFeedback");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['application/json'];
+      let returnType = GChatAnswerFeedback;
+
+      return this.apiClient.callApi(
+        '/api/users/GeboUserChatsController/setAnswerFeedback', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GChatAnswerFeedback}
+     */
+    setAnswerFeedback(body) {
+      return this.setAnswerFeedbackWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

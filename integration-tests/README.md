@@ -126,6 +126,7 @@ then asserts that only that one reports itself set up. Declaring more than one
 | `BRAVE_SEARCH` | `apiKey` (the subscription token) |
 | `SEARXNG_SEARCH` | `basePath` (instance URL); `apiKey` optional |
 | `SERPAPI_SEARCH` | `apiKey` |
+| `NESTDADDY_SEARCH` | `apiKey` |
 
 The other subsystem products — `CONFLUENCE_CLOUD`, `CONFLUENCE_ONPREMISE`,
 `JIRA_CLOUD`, `SHAREPOINT`, `GOOGLE_WORKSPACE` — can be declared alongside a

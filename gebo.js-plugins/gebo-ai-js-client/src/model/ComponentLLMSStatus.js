@@ -54,6 +54,8 @@ export default class ComponentLLMSStatus {
         obj.ttsModelSetup = ApiClient.convertToType(data['ttsModelSetup'], 'Boolean');
       if (data.hasOwnProperty('transcriptModelSetup'))
         obj.transcriptModelSetup = ApiClient.convertToType(data['transcriptModelSetup'], 'Boolean');
+      if (data.hasOwnProperty('decisionModelSetup'))
+        obj.decisionModelSetup = ApiClient.convertToType(data['decisionModelSetup'], 'Boolean');
       if (data.hasOwnProperty('chatModelCode'))
         obj.chatModelCode = ApiClient.convertToType(data['chatModelCode'], 'String');
       if (data.hasOwnProperty('internalServicesChatModelCode'))
@@ -68,6 +70,8 @@ export default class ComponentLLMSStatus {
         obj.ttsModelCode = ApiClient.convertToType(data['ttsModelCode'], 'String');
       if (data.hasOwnProperty('transcriptModelCode'))
         obj.transcriptModelCode = ApiClient.convertToType(data['transcriptModelCode'], 'String');
+      if (data.hasOwnProperty('decisionModelCode'))
+        obj.decisionModelCode = ApiClient.convertToType(data['decisionModelCode'], 'String');
       if (data.hasOwnProperty('chatModelProviderId'))
         obj.chatModelProviderId = ApiClient.convertToType(data['chatModelProviderId'], 'String');
       if (data.hasOwnProperty('internalServicesChatModelProviderId'))
@@ -82,6 +86,8 @@ export default class ComponentLLMSStatus {
         obj.ttsModelProviderId = ApiClient.convertToType(data['ttsModelProviderId'], 'String');
       if (data.hasOwnProperty('transcriptModelProviderId'))
         obj.transcriptModelProviderId = ApiClient.convertToType(data['transcriptModelProviderId'], 'String');
+      if (data.hasOwnProperty('decisionModelProviderId'))
+        obj.decisionModelProviderId = ApiClient.convertToType(data['decisionModelProviderId'], 'String');
     }
     return obj;
   }
@@ -128,6 +134,11 @@ ComponentLLMSStatus.prototype.ttsModelSetup = undefined;
 ComponentLLMSStatus.prototype.transcriptModelSetup = undefined;
 
 /**
+ * @member {Boolean} decisionModelSetup
+ */
+ComponentLLMSStatus.prototype.decisionModelSetup = undefined;
+
+/**
  * @member {String} chatModelCode
  */
 ComponentLLMSStatus.prototype.chatModelCode = undefined;
@@ -163,6 +174,11 @@ ComponentLLMSStatus.prototype.ttsModelCode = undefined;
 ComponentLLMSStatus.prototype.transcriptModelCode = undefined;
 
 /**
+ * @member {String} decisionModelCode
+ */
+ComponentLLMSStatus.prototype.decisionModelCode = undefined;
+
+/**
  * @member {String} chatModelProviderId
  */
 ComponentLLMSStatus.prototype.chatModelProviderId = undefined;
@@ -196,4 +212,9 @@ ComponentLLMSStatus.prototype.ttsModelProviderId = undefined;
  * @member {String} transcriptModelProviderId
  */
 ComponentLLMSStatus.prototype.transcriptModelProviderId = undefined;
+
+/**
+ * @member {String} decisionModelProviderId
+ */
+ComponentLLMSStatus.prototype.decisionModelProviderId = undefined;
 

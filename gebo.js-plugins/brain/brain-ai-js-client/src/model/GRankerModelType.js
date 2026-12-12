@@ -52,6 +52,10 @@ export default class GRankerModelType {
         obj.dateCreated = ApiClient.convertToType(data['dateCreated'], 'Date');
       if (data.hasOwnProperty('modelConfigurationClass'))
         obj.modelConfigurationClass = ApiClient.convertToType(data['modelConfigurationClass'], 'String');
+      if (data.hasOwnProperty('providerId'))
+        obj.providerId = ApiClient.convertToType(data['providerId'], 'String');
+      if (data.hasOwnProperty('defaultCurrencyCode'))
+        obj.defaultCurrencyCode = ApiClient.convertToType(data['defaultCurrencyCode'], 'String');
     }
     return obj;
   }
@@ -91,4 +95,14 @@ GRankerModelType.prototype.dateCreated = undefined;
  * @member {String} modelConfigurationClass
  */
 GRankerModelType.prototype.modelConfigurationClass = undefined;
+
+/**
+ * @member {String} providerId
+ */
+GRankerModelType.prototype.providerId = undefined;
+
+/**
+ * @member {String} defaultCurrencyCode
+ */
+GRankerModelType.prototype.defaultCurrencyCode = undefined;
 

@@ -16,10 +16,12 @@ import ApiClient from '../ApiClient';
 import AdditionalContent from './AdditionalContent';
 import CalledFunction from './CalledFunction';
 import ChatModelRequestContextWindowStats from './ChatModelRequestContextWindowStats';
+import GConversationFile from './GConversationFile';
 import GResponseDocumentRef from './GResponseDocumentRef';
 import GUserMessage from './GUserMessage';
 import GeboWorkingMemoryWindowOccupation from './GeboWorkingMemoryWindowOccupation';
 import LLMGeneratedResource from './LLMGeneratedResource';
+import NetworkOfAgentsSuspendedState from './NetworkOfAgentsSuspendedState';
 
 /**
  * The GeboChatResponse model module.
@@ -67,6 +69,10 @@ export default class GeboChatResponse {
         obj.forcedDocumentsRef = ApiClient.convertToType(data['forcedDocumentsRef'], [GResponseDocumentRef]);
       if (data.hasOwnProperty('documentsRef'))
         obj.documentsRef = ApiClient.convertToType(data['documentsRef'], [GResponseDocumentRef]);
+      if (data.hasOwnProperty('listedDocumentNames'))
+        obj.listedDocumentNames = ApiClient.convertToType(data['listedDocumentNames'], ['String']);
+      if (data.hasOwnProperty('writtenFiles'))
+        obj.writtenFiles = ApiClient.convertToType(data['writtenFiles'], [GConversationFile]);
       if (data.hasOwnProperty('calledFunctions'))
         obj.calledFunctions = ApiClient.convertToType(data['calledFunctions'], [CalledFunction]);
       if (data.hasOwnProperty('contextWindowStats'))
@@ -79,6 +85,8 @@ export default class GeboChatResponse {
         obj.pipelineParams = ApiClient.convertToType(data['pipelineParams'], {'String': Object});
       if (data.hasOwnProperty('deepSearchRequestId'))
         obj.deepSearchRequestId = ApiClient.convertToType(data['deepSearchRequestId'], 'String');
+      if (data.hasOwnProperty('networkOfAgentsSuspendedState'))
+        obj.networkOfAgentsSuspendedState = NetworkOfAgentsSuspendedState.constructFromObject(data['networkOfAgentsSuspendedState']);
       if (data.hasOwnProperty('additionalContents'))
         obj.additionalContents = ApiClient.convertToType(data['additionalContents'], [AdditionalContent]);
     }
@@ -142,6 +150,16 @@ GeboChatResponse.prototype.forcedDocumentsRef = undefined;
 GeboChatResponse.prototype.documentsRef = undefined;
 
 /**
+ * @member {Array.<String>} listedDocumentNames
+ */
+GeboChatResponse.prototype.listedDocumentNames = undefined;
+
+/**
+ * @member {Array.<module:model/GConversationFile>} writtenFiles
+ */
+GeboChatResponse.prototype.writtenFiles = undefined;
+
+/**
  * @member {Array.<module:model/CalledFunction>} calledFunctions
  */
 GeboChatResponse.prototype.calledFunctions = undefined;
@@ -170,6 +188,11 @@ GeboChatResponse.prototype.pipelineParams = undefined;
  * @member {String} deepSearchRequestId
  */
 GeboChatResponse.prototype.deepSearchRequestId = undefined;
+
+/**
+ * @member {module:model/NetworkOfAgentsSuspendedState} networkOfAgentsSuspendedState
+ */
+GeboChatResponse.prototype.networkOfAgentsSuspendedState = undefined;
 
 /**
  * @member {Array.<module:model/AdditionalContent>} additionalContents

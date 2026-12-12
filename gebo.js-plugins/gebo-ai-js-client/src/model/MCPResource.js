@@ -46,6 +46,8 @@ export default class MCPResource {
         obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
       if (data.hasOwnProperty('aclAliases'))
         obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
+      if (data.hasOwnProperty('aclInherited'))
+        obj.aclInherited = ApiClient.convertToType(data['aclInherited'], 'Boolean');
       if (data.hasOwnProperty('name'))
         obj.name = ApiClient.convertToType(data['name'], 'String');
       if (data.hasOwnProperty('deletedOnMCPServer'))
@@ -78,6 +80,11 @@ MCPResource.prototype.accessibleToAll = undefined;
  * @member {Array.<Number>} aclAliases
  */
 MCPResource.prototype.aclAliases = undefined;
+
+/**
+ * @member {Boolean} aclInherited
+ */
+MCPResource.prototype.aclInherited = undefined;
 
 /**
  * @member {String} name

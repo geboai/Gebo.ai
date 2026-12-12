@@ -50,6 +50,18 @@ export default class MistralModelCapabilities {
         obj.vision = ApiClient.convertToType(data['vision'], 'Boolean');
       if (data.hasOwnProperty('classification'))
         obj.classification = ApiClient.convertToType(data['classification'], 'Boolean');
+      if (data.hasOwnProperty('reasoning'))
+        obj.reasoning = ApiClient.convertToType(data['reasoning'], 'Boolean');
+      if (data.hasOwnProperty('ocr'))
+        obj.ocr = ApiClient.convertToType(data['ocr'], 'Boolean');
+      if (data.hasOwnProperty('moderation'))
+        obj.moderation = ApiClient.convertToType(data['moderation'], 'Boolean');
+      if (data.hasOwnProperty('audio'))
+        obj.audio = ApiClient.convertToType(data['audio'], 'Boolean');
+      if (data.hasOwnProperty('audio_transcription'))
+        obj.audioTranscription = ApiClient.convertToType(data['audio_transcription'], 'Boolean');
+      if (data.hasOwnProperty('audio_speech'))
+        obj.audioSpeech = ApiClient.convertToType(data['audio_speech'], 'Boolean');
     }
     return obj;
   }
@@ -84,4 +96,34 @@ MistralModelCapabilities.prototype.vision = undefined;
  * @member {Boolean} classification
  */
 MistralModelCapabilities.prototype.classification = undefined;
+
+/**
+ * @member {Boolean} reasoning
+ */
+MistralModelCapabilities.prototype.reasoning = undefined;
+
+/**
+ * @member {Boolean} ocr
+ */
+MistralModelCapabilities.prototype.ocr = undefined;
+
+/**
+ * @member {Boolean} moderation
+ */
+MistralModelCapabilities.prototype.moderation = undefined;
+
+/**
+ * @member {Boolean} audio
+ */
+MistralModelCapabilities.prototype.audio = undefined;
+
+/**
+ * @member {Boolean} audioTranscription
+ */
+MistralModelCapabilities.prototype.audioTranscription = undefined;
+
+/**
+ * @member {Boolean} audioSpeech
+ */
+MistralModelCapabilities.prototype.audioSpeech = undefined;
 

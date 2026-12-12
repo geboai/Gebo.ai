@@ -38,25 +38,26 @@ export default class UserInfos {
   static constructFromObject(data, obj) {
     if (data) {
       obj = obj || new UserInfos();
-      if (data.hasOwnProperty('username'))
-        obj.username = ApiClient.convertToType(data['username'], 'String');
       if (data.hasOwnProperty('name'))
         obj.name = ApiClient.convertToType(data['name'], 'String');
-      if (data.hasOwnProperty('roles'))
-        obj.roles = ApiClient.convertToType(data['roles'], ['String']);
+      if (data.hasOwnProperty('email'))
+        obj.email = ApiClient.convertToType(data['email'], 'String');
       if (data.hasOwnProperty('disabled'))
         obj.disabled = ApiClient.convertToType(data['disabled'], 'Boolean');
+      if (data.hasOwnProperty('roles'))
+        obj.roles = ApiClient.convertToType(data['roles'], ['String']);
       if (data.hasOwnProperty('sourname'))
         obj.sourname = ApiClient.convertToType(data['sourname'], 'String');
+      if (data.hasOwnProperty('username'))
+        obj.username = ApiClient.convertToType(data['username'], 'String');
+      if (data.hasOwnProperty('oauth2Subject'))
+        obj.oauth2Subject = ApiClient.convertToType(data['oauth2Subject'], 'String');
+      if (data.hasOwnProperty('oauth2RegistrationId'))
+        obj.oauth2RegistrationId = ApiClient.convertToType(data['oauth2RegistrationId'], 'String');
     }
     return obj;
   }
 }
-
-/**
- * @member {String} username
- */
-UserInfos.prototype.username = undefined;
 
 /**
  * @member {String} name
@@ -64,9 +65,9 @@ UserInfos.prototype.username = undefined;
 UserInfos.prototype.name = undefined;
 
 /**
- * @member {Array.<String>} roles
+ * @member {String} email
  */
-UserInfos.prototype.roles = undefined;
+UserInfos.prototype.email = undefined;
 
 /**
  * @member {Boolean} disabled
@@ -74,7 +75,27 @@ UserInfos.prototype.roles = undefined;
 UserInfos.prototype.disabled = undefined;
 
 /**
+ * @member {Array.<String>} roles
+ */
+UserInfos.prototype.roles = undefined;
+
+/**
  * @member {String} sourname
  */
 UserInfos.prototype.sourname = undefined;
+
+/**
+ * @member {String} username
+ */
+UserInfos.prototype.username = undefined;
+
+/**
+ * @member {String} oauth2Subject
+ */
+UserInfos.prototype.oauth2Subject = undefined;
+
+/**
+ * @member {String} oauth2RegistrationId
+ */
+UserInfos.prototype.oauth2RegistrationId = undefined;
 

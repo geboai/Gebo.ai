@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from '../ApiClient';
+import AgentToolsInfo from './AgentToolsInfo';
 import GBaseChatModelChoice from './GBaseChatModelChoice';
 import GBaseObject from './GBaseObject';
 import ToolCategoriesTree from './ToolCategoriesTree';
@@ -51,6 +52,8 @@ export default class GeboChatUserInfo {
         obj.availableFunctions = ApiClient.convertToType(data['availableFunctions'], [ToolCategoriesTree]);
       if (data.hasOwnProperty('chatModelChoice'))
         obj.chatModelChoice = GBaseChatModelChoice.constructFromObject(data['chatModelChoice']);
+      if (data.hasOwnProperty('agentsTools'))
+        obj.agentsTools = ApiClient.convertToType(data['agentsTools'], [AgentToolsInfo]);
     }
     return obj;
   }
@@ -80,4 +83,9 @@ GeboChatUserInfo.prototype.availableFunctions = undefined;
  * @member {module:model/GBaseChatModelChoice} chatModelChoice
  */
 GeboChatUserInfo.prototype.chatModelChoice = undefined;
+
+/**
+ * @member {Array.<module:model/AgentToolsInfo>} agentsTools
+ */
+GeboChatUserInfo.prototype.agentsTools = undefined;
 

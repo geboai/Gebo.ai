@@ -18,7 +18,9 @@ import GUploadsContentManagementSystem from '../model/GUploadsContentManagementS
 import GUploadsProjectEndpoint from '../model/GUploadsProjectEndpoint';
 import OperationStatusGJobStatus from '../model/OperationStatusGJobStatus';
 import OperationStatusGUploadsProjectEndpoint from '../model/OperationStatusGUploadsProjectEndpoint';
+import OperationStatusUploadedFileNode from '../model/OperationStatusUploadedFileNode';
 import UploadedFileInfo from '../model/UploadedFileInfo';
+import UploadedFileNode from '../model/UploadedFileNode';
 
 /**
 * FileUploadsController service.
@@ -39,6 +41,61 @@ export default class FileUploadsControllerApi {
         this.apiClient = apiClient || ApiClient.instance;
     }
 
+
+
+    /**
+     * @param {String} endpointCode 
+     * @param {String} folderPath 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusUploadedFileNode} and HTTP response
+     */
+    createUploadsFolderWithHttpInfo(endpointCode, folderPath) {
+      
+      let postBody = null;
+      // verify the required parameter 'endpointCode' is set
+      if (endpointCode === undefined || endpointCode === null) {
+        throw new Error("Missing the required parameter 'endpointCode' when calling createUploadsFolder");
+      }
+      // verify the required parameter 'folderPath' is set
+      if (folderPath === undefined || folderPath === null) {
+        throw new Error("Missing the required parameter 'folderPath' when calling createUploadsFolder");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'endpointCode': endpointCode,'folderPath': folderPath
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = OperationStatusUploadedFileNode;
+
+      return this.apiClient.callApi(
+        '/api/admin/FileUploadsController/createUploadsFolder', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} endpointCode 
+     * @param {<&vendorExtensions.x-jsdoc-type>} folderPath 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusUploadedFileNode}
+     */
+    createUploadsFolder(endpointCode, folderPath) {
+      return this.createUploadsFolderWithHttpInfo(endpointCode, folderPath)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
 
 
     /**
@@ -244,49 +301,6 @@ export default class FileUploadsControllerApi {
 
 
     /**
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/GContentManagementSystemType>} and HTTP response
-     */
-    getFileSystemSystemTypesWithHttpInfo() {
-      
-      let postBody = null;
-
-      let pathParams = {
-        
-      };
-      let queryParams = {
-        
-      };
-      let headerParams = {
-        
-      };
-      let formParams = {
-        
-      };
-
-      let authNames = [];
-      let contentTypes = [];
-      let accepts = ['application/json'];
-      let returnType = [GContentManagementSystemType];
-
-      return this.apiClient.callApi(
-        '/api/admin/FileUploadsController/getFileSystemSystemTypes', 'GET',
-        pathParams, queryParams, headerParams, formParams, postBody,
-        authNames, contentTypes, accepts, returnType
-      );
-    }
-
-    /**
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/GContentManagementSystemType>}
-     */
-    getFileSystemSystemTypes() {
-      return this.getFileSystemSystemTypesWithHttpInfo()
-        .then(function(response_and_data) {
-          return response_and_data.data;
-        });
-    }
-
-
-    /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<'String'>} and HTTP response
      */
     getUploadableFilesExtensionsWithHttpInfo() {
@@ -323,6 +337,49 @@ export default class FileUploadsControllerApi {
      */
     getUploadableFilesExtensions() {
       return this.getUploadableFilesExtensionsWithHttpInfo()
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/GContentManagementSystemType>} and HTTP response
+     */
+    getUploadsSystemTypesWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = [GContentManagementSystemType];
+
+      return this.apiClient.callApi(
+        '/api/admin/FileUploadsController/getFileSystemSystemTypes', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/GContentManagementSystemType>}
+     */
+    getUploadsSystemTypes() {
+      return this.getUploadsSystemTypesWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -468,6 +525,55 @@ export default class FileUploadsControllerApi {
      */
     listUploadedFiles(endpointCode) {
       return this.listUploadedFilesWithHttpInfo(endpointCode)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {String} endpointCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/UploadedFileNode} and HTTP response
+     */
+    listUploadedFilesTreeWithHttpInfo(endpointCode) {
+      
+      let postBody = null;
+      // verify the required parameter 'endpointCode' is set
+      if (endpointCode === undefined || endpointCode === null) {
+        throw new Error("Missing the required parameter 'endpointCode' when calling listUploadedFilesTree");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'endpointCode': endpointCode
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = UploadedFileNode;
+
+      return this.apiClient.callApi(
+        '/api/admin/FileUploadsController/listUploadedFilesTree', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} endpointCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/UploadedFileNode}
+     */
+    listUploadedFilesTree(endpointCode) {
+      return this.listUploadedFilesTreeWithHttpInfo(endpointCode)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

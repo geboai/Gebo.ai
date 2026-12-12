@@ -15,6 +15,7 @@
 import ApiClient from "../ApiClient";
 import ComponentSetupStatus from '../model/ComponentSetupStatus';
 import GTavilySearchApiCredentials from '../model/GTavilySearchApiCredentials';
+import OperationStatusGTavilySearchApiCredentials from '../model/OperationStatusGTavilySearchApiCredentials';
 import TavilySearchConfig from '../model/TavilySearchConfig';
 
 /**
@@ -89,7 +90,7 @@ export default class TavilySearchConfigurationControllerApi {
 
     /**
      * @param {module:model/TavilySearchConfig} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GTavilySearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGTavilySearchApiCredentials} and HTTP response
      */
     fastInsertTavilySearchApiCredentialsWithHttpInfo(body) {
       
@@ -115,7 +116,7 @@ export default class TavilySearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GTavilySearchApiCredentials;
+      let returnType = OperationStatusGTavilySearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/TavilySearchConfigurationController/fastInsertTavilySearchApiCredentials', 'POST',
@@ -126,7 +127,7 @@ export default class TavilySearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GTavilySearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGTavilySearchApiCredentials}
      */
     fastInsertTavilySearchApiCredentials(body) {
       return this.fastInsertTavilySearchApiCredentialsWithHttpInfo(body)
@@ -224,7 +225,7 @@ export default class TavilySearchConfigurationControllerApi {
 
     /**
      * @param {module:model/GTavilySearchApiCredentials} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GTavilySearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGTavilySearchApiCredentials} and HTTP response
      */
     insertGTavilySearchApiCredentialsWithHttpInfo(body) {
       
@@ -250,7 +251,7 @@ export default class TavilySearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GTavilySearchApiCredentials;
+      let returnType = OperationStatusGTavilySearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/TavilySearchConfigurationController/insertGTavilySearchApiCredentials', 'POST',
@@ -261,7 +262,7 @@ export default class TavilySearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GTavilySearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGTavilySearchApiCredentials}
      */
     insertGTavilySearchApiCredentials(body) {
       return this.insertGTavilySearchApiCredentialsWithHttpInfo(body)
@@ -322,7 +323,7 @@ export default class TavilySearchConfigurationControllerApi {
 
     /**
      * @param {module:model/GTavilySearchApiCredentials} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GTavilySearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGTavilySearchApiCredentials} and HTTP response
      */
     updateGTavilySearchApiCredentialsWithHttpInfo(body) {
       
@@ -348,7 +349,7 @@ export default class TavilySearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GTavilySearchApiCredentials;
+      let returnType = OperationStatusGTavilySearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/TavilySearchConfigurationController/updateGTavilySearchApiCredentials', 'POST',
@@ -359,7 +360,7 @@ export default class TavilySearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GTavilySearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGTavilySearchApiCredentials}
      */
     updateGTavilySearchApiCredentials(body) {
       return this.updateGTavilySearchApiCredentialsWithHttpInfo(body)

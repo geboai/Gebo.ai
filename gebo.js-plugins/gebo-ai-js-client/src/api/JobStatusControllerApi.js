@@ -141,12 +141,12 @@ export default class JobStatusControllerApi {
      * @param {module:model/JobsEntriesForProjectEndpointFilter} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/PagedModelGJobStatusItem} and HTTP response
      */
-    getJobsEntriesForProjectEndpoint1WithHttpInfo(body) {
+    getJobsEntriesForProjectEndpointJobStatusWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling getJobsEntriesForProjectEndpoint1");
+        throw new Error("Missing the required parameter 'body' when calling getJobsEntriesForProjectEndpointJobStatus");
       }
 
       let pathParams = {
@@ -178,8 +178,8 @@ export default class JobStatusControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/PagedModelGJobStatusItem}
      */
-    getJobsEntriesForProjectEndpoint1(body) {
-      return this.getJobsEntriesForProjectEndpoint1WithHttpInfo(body)
+    getJobsEntriesForProjectEndpointJobStatus(body) {
+      return this.getJobsEntriesForProjectEndpointJobStatusWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

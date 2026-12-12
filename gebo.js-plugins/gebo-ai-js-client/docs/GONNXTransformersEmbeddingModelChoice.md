@@ -16,5 +16,6 @@ Name | Type | Description | Notes
 **informativeUrl** | **String** |  | [optional] 
 **contextLength** | **Number** |  | [optional] 
 **nativeModelMetaInfos** | **Object** |  | [optional] 
+**pricingConditions** | [**GModelPricingConditions**](GModelPricingConditions.md) |  | [optional] 
 **optimalTokenizationParam** | **Number** |  | [optional] 
 **modelDetails** | **{String: Object}** |  | [optional] 

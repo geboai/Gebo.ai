@@ -17,3 +17,4 @@ Name | Type | Description | Notes
 **accessibleUsers** | **[String]** |  | [optional] 
 **accessibleToAll** | **Boolean** |  | [optional] 
 **aclAliases** | **[Number]** |  | [optional] 
+**aclInherited** | **Boolean** |  | [optional] 

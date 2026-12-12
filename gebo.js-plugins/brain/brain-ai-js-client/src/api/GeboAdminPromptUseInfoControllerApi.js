@@ -39,7 +39,7 @@ export default class GeboAdminPromptUseInfoControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/GPromptUseInfo>} and HTTP response
      */
-    findAllWithHttpInfo() {
+    findAllPromptUseInfoWithHttpInfo() {
       
       let postBody = null;
 
@@ -71,8 +71,8 @@ export default class GeboAdminPromptUseInfoControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/GPromptUseInfo>}
      */
-    findAll() {
-      return this.findAllWithHttpInfo()
+    findAllPromptUseInfo() {
+      return this.findAllPromptUseInfoWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });

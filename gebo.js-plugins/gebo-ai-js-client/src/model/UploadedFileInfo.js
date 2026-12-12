@@ -54,8 +54,6 @@ export default class UploadedFileInfo {
         obj.ingested = ApiClient.convertToType(data['ingested'], 'Boolean');
       if (data.hasOwnProperty('documentCode'))
         obj.documentCode = ApiClient.convertToType(data['documentCode'], 'String');
-      if (data.hasOwnProperty('tracked'))
-        obj.tracked = ApiClient.convertToType(data['tracked'], 'Boolean');
     }
     return obj;
   }
@@ -100,9 +98,4 @@ UploadedFileInfo.prototype.ingested = undefined;
  * @member {String} documentCode
  */
 UploadedFileInfo.prototype.documentCode = undefined;
-
-/**
- * @member {Boolean} tracked
- */
-UploadedFileInfo.prototype.tracked = undefined;
 

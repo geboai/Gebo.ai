@@ -77,6 +77,8 @@ export default class MCPClientProjectEndpoint {
         obj.objectSpaceType = ApiClient.convertToType(data['objectSpaceType'], 'String');
       if (data.hasOwnProperty('aclAliases'))
         obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
+      if (data.hasOwnProperty('aclInherited'))
+        obj.aclInherited = ApiClient.convertToType(data['aclInherited'], 'Boolean');
       if (data.hasOwnProperty('personalData'))
         obj.personalData = ApiClient.convertToType(data['personalData'], 'Boolean');
       if (data.hasOwnProperty('paths'))
@@ -213,6 +215,11 @@ MCPClientProjectEndpoint.prototype.objectSpaceType = undefined;
  * @member {Array.<Number>} aclAliases
  */
 MCPClientProjectEndpoint.prototype.aclAliases = undefined;
+
+/**
+ * @member {Boolean} aclInherited
+ */
+MCPClientProjectEndpoint.prototype.aclInherited = undefined;
 
 /**
  * @member {Boolean} personalData

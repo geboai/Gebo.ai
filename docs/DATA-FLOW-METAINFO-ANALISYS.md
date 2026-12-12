@@ -105,7 +105,7 @@ These hold real data-flow configuration but are **not** messaging components:
 
 | Element | Where | Why it matters |
 |---|---|---|
-| Web-search providers | `ISearchService` impls: Bing, Brave, Google, SearXNG, SerpApi, Tavily (`gebo.systems.parent/gebo.*search.handler`) | User queries leave the installation to a third-party engine |
+| Web-search providers | `ISearchService` impls: Bing, Brave, Google, NestDaddy, SearXNG, SerpApi, Tavily (`gebo.systems.parent/gebo.*search.handler`) | User queries leave the installation to a third-party engine |
 | LLM runtime config DAOs | `IGChatModelRuntimeConfigurationDao`, `IGEmbeddingModelRuntimeConfigurationDao`, ranker / transcript / TTS / image | `GBaseModelConfig.baseUrl` (`GBaseModelConfig.java:50`) is *the* Art. 44 third-country transfer datum |
 | Vector store provider | `IGVectorStoreConfigurationProvider` / `GVectorStoreFactoryProviderImpl` | Where embeddings are retained |
 | Mongo | `MongoConfig` (`ai.gebo.mongodb`, `MongoConfig.java:30-33`) | Primary retention store |
@@ -479,9 +479,11 @@ into tyr's Mongo — a cross-service replication flow worth showing.
 
 ### 5.10 Web search — queries leaving the installation (needs §2's model move)
 
-Five `AbstractWebSearchServiceImpl` subclasses: `BraveSearchServiceImpl`,
-`GoogleSearchServiceImpl`, `SearxngSearchServiceImpl`, `SerpapiSearchServiceImpl`,
-`TavilySearchServiceImpl`. Each already exposes `getMessagingModuleId()`, `getId()`,
+Six `AbstractWebSearchServiceImpl` subclasses: `BraveSearchServiceImpl`,
+`GoogleSearchServiceImpl`, `NestdaddySearchServiceImpl`, `SearxngSearchServiceImpl`,
+`SerpapiSearchServiceImpl`, `TavilySearchServiceImpl`; the NestDaddy news search and news
+feeds extend their base, `AbstractOpenNetworkSearchServiceImpl`, and are registered as web
+search endpoints of a third party all the same. Each already exposes `getMessagingModuleId()`, `getId()`,
 `getDescription()`, `getProductId()`, `getSearchableSystems()`, and — decisively —
 `isEnabled()` (e.g. `TavilySearchServiceImpl.isEnabled()` returns `repository.count() > 0`,
 `lines 71-73`), i.e. *is this provider actually configured*. `output=true`, `input=true`

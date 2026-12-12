@@ -66,8 +66,16 @@ export default class Oauth2ProviderModifiableData {
         obj.configurationType = ApiClient.convertToType(data['configurationType'], 'String');
       if (data.hasOwnProperty('description'))
         obj.description = ApiClient.convertToType(data['description'], 'String');
+      if (data.hasOwnProperty('resourceServerAudiences'))
+        obj.resourceServerAudiences = ApiClient.convertToType(data['resourceServerAudiences'], ['String']);
       if (data.hasOwnProperty('readOnly'))
         obj.readOnly = ApiClient.convertToType(data['readOnly'], 'Boolean');
+      if (data.hasOwnProperty('userMatching'))
+        obj.userMatching = ApiClient.convertToType(data['userMatching'], 'String');
+      if (data.hasOwnProperty('userCount'))
+        obj.userCount = ApiClient.convertToType(data['userCount'], 'Number');
+      if (data.hasOwnProperty('usedBy'))
+        obj.usedBy = ApiClient.convertToType(data['usedBy'], ['String']);
     }
     return obj;
   }
@@ -288,7 +296,45 @@ Oauth2ProviderModifiableData.prototype.configurationType = undefined;
 Oauth2ProviderModifiableData.prototype.description = undefined;
 
 /**
+ * @member {Array.<String>} resourceServerAudiences
+ */
+Oauth2ProviderModifiableData.prototype.resourceServerAudiences = undefined;
+
+/**
  * @member {Boolean} readOnly
  */
 Oauth2ProviderModifiableData.prototype.readOnly = undefined;
+
+/**
+ * Allowed values for the <code>userMatching</code> property.
+ * @enum {String}
+ * @readonly
+ */
+Oauth2ProviderModifiableData.UserMatchingEnum = {
+  /**
+   * value: "EMAIL"
+   * @const
+   */
+  EMAIL: "EMAIL",
+
+  /**
+   * value: "LOGIN_NAME"
+   * @const
+   */
+  LOGIN_NAME: "LOGIN_NAME"
+};
+/**
+ * @member {module:model/Oauth2ProviderModifiableData.UserMatchingEnum} userMatching
+ */
+Oauth2ProviderModifiableData.prototype.userMatching = undefined;
+
+/**
+ * @member {Number} userCount
+ */
+Oauth2ProviderModifiableData.prototype.userCount = undefined;
+
+/**
+ * @member {Array.<String>} usedBy
+ */
+Oauth2ProviderModifiableData.prototype.usedBy = undefined;
 

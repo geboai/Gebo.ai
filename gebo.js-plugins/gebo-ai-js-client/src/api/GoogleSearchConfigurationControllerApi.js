@@ -16,6 +16,7 @@ import ApiClient from "../ApiClient";
 import ComponentSetupStatus from '../model/ComponentSetupStatus';
 import GGoogleSearchApiCredentials from '../model/GGoogleSearchApiCredentials';
 import GoogleSearchConfig from '../model/GoogleSearchConfig';
+import OperationStatusGGoogleSearchApiCredentials from '../model/OperationStatusGGoogleSearchApiCredentials';
 
 /**
 * GoogleSearchConfigurationController service.
@@ -89,7 +90,7 @@ export default class GoogleSearchConfigurationControllerApi {
 
     /**
      * @param {module:model/GoogleSearchConfig} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GGoogleSearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGGoogleSearchApiCredentials} and HTTP response
      */
     fastInsertGoogleSearchApiCredentialsWithHttpInfo(body) {
       
@@ -115,7 +116,7 @@ export default class GoogleSearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GGoogleSearchApiCredentials;
+      let returnType = OperationStatusGGoogleSearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/GoogleSearchConfigurationController/fastInsertGoogleSearchApiCredentials', 'POST',
@@ -126,7 +127,7 @@ export default class GoogleSearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GGoogleSearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGGoogleSearchApiCredentials}
      */
     fastInsertGoogleSearchApiCredentials(body) {
       return this.fastInsertGoogleSearchApiCredentialsWithHttpInfo(body)
@@ -224,7 +225,7 @@ export default class GoogleSearchConfigurationControllerApi {
 
     /**
      * @param {module:model/GGoogleSearchApiCredentials} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GGoogleSearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGGoogleSearchApiCredentials} and HTTP response
      */
     insertGGoogleSearchApiCredentialsWithHttpInfo(body) {
       
@@ -250,7 +251,7 @@ export default class GoogleSearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GGoogleSearchApiCredentials;
+      let returnType = OperationStatusGGoogleSearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/GoogleSearchConfigurationController/insertGGoogleSearchApiCredentials', 'POST',
@@ -261,7 +262,7 @@ export default class GoogleSearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GGoogleSearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGGoogleSearchApiCredentials}
      */
     insertGGoogleSearchApiCredentials(body) {
       return this.insertGGoogleSearchApiCredentialsWithHttpInfo(body)
@@ -322,7 +323,7 @@ export default class GoogleSearchConfigurationControllerApi {
 
     /**
      * @param {module:model/GGoogleSearchApiCredentials} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GGoogleSearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGGoogleSearchApiCredentials} and HTTP response
      */
     updateGGoogleSearchApiCredentialsWithHttpInfo(body) {
       
@@ -348,7 +349,7 @@ export default class GoogleSearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GGoogleSearchApiCredentials;
+      let returnType = OperationStatusGGoogleSearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/GoogleSearchConfigurationController/updateGGoogleSearchApiCredentials', 'POST',
@@ -359,7 +360,7 @@ export default class GoogleSearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GGoogleSearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGGoogleSearchApiCredentials}
      */
     updateGGoogleSearchApiCredentials(body) {
       return this.updateGGoogleSearchApiCredentialsWithHttpInfo(body)

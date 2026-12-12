@@ -46,6 +46,8 @@ export default class ToolReference {
         obj.userUIfunctionDescription = ApiClient.convertToType(data['userUIfunctionDescription'], 'String');
       if (data.hasOwnProperty('inputSchema'))
         obj.inputSchema = ApiClient.convertToType(data['inputSchema'], 'String');
+      if (data.hasOwnProperty('confirmation'))
+        obj.confirmation = ApiClient.convertToType(data['confirmation'], 'String');
     }
     return obj;
   }
@@ -70,4 +72,33 @@ ToolReference.prototype.userUIfunctionDescription = undefined;
  * @member {String} inputSchema
  */
 ToolReference.prototype.inputSchema = undefined;
+
+/**
+ * Allowed values for the <code>confirmation</code> property.
+ * @enum {String}
+ * @readonly
+ */
+ToolReference.ConfirmationEnum = {
+  /**
+   * value: "NOT_NEEDED"
+   * @const
+   */
+  NOT_NEEDED: "NOT_NEEDED",
+
+  /**
+   * value: "AGENTS_WAIT"
+   * @const
+   */
+  AGENTS_WAIT: "AGENTS_WAIT",
+
+  /**
+   * value: "ACTION_REQUEST"
+   * @const
+   */
+  ACTION_REQUEST: "ACTION_REQUEST"
+};
+/**
+ * @member {module:model/ToolReference.ConfirmationEnum} confirmation
+ */
+ToolReference.prototype.confirmation = undefined;
 

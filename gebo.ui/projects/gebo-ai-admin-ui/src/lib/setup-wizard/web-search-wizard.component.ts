@@ -12,6 +12,7 @@ import { FormControl, FormGroup, Validators } from "@angular/forms";
 import {
     BraveSearchConfigurationControllerService,
     GoogleSearchConfigurationControllerService,
+    NestdaddySearchConfigurationControllerService,
     SearxngSearchConfigurationControllerService,
     SerpapiSearchConfigurationControllerService,
     TavilySearchConfigurationControllerService
@@ -21,9 +22,9 @@ import { ToastMessageOptions } from "@openng/optimus-ui/api";
 import { forkJoin, map, Observable, of, switchMap } from "rxjs";
 
 /** Provider ids match each handler's getProductId() on the backend. */
-export type WebSearchProviderId = "google" | "tavily" | "brave" | "searxng" | "serpapi";
+export type WebSearchProviderId = "google" | "tavily" | "brave" | "searxng" | "serpapi" | "nestdaddy";
 
-const ALL_PROVIDERS: WebSearchProviderId[] = ["google", "tavily", "brave", "searxng", "serpapi"];
+const ALL_PROVIDERS: WebSearchProviderId[] = ["google", "tavily", "brave", "searxng", "serpapi", "nestdaddy"];
 
 /** What a provider's fast insert answers: the settings saved, or the connection test's errors */
 interface ProviderSaveStatus {
@@ -43,7 +44,8 @@ export class WebSearchStatusService extends AbstractStatusService {
         private tavily: TavilySearchConfigurationControllerService,
         private brave: BraveSearchConfigurationControllerService,
         private searxng: SearxngSearchConfigurationControllerService,
-        private serpapi: SerpapiSearchConfigurationControllerService) {
+        private serpapi: SerpapiSearchConfigurationControllerService,
+        private nestdaddy: NestdaddySearchConfigurationControllerService) {
         super();
     }
     public override getBooleanStatus(): Observable<boolean> {
@@ -52,7 +54,8 @@ export class WebSearchStatusService extends AbstractStatusService {
             this.tavily.getTavilySearchStatus(),
             this.brave.getBraveSearchStatus(),
             this.searxng.getSearxngSearchStatus(),
-            this.serpapi.getSerpapiSearchStatus()
+            this.serpapi.getSerpapiSearchStatus(),
+            this.nestdaddy.getNestdaddySearchStatus()
         ]).pipe(map(statuses => statuses.some(s => s?.isSetup === true)));
     }
 }
@@ -77,7 +80,8 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
         { id: "tavily", label: "Tavily", hint: "LLM-oriented search API returning extracted content. API key only." },
         { id: "brave", label: "Brave Search", hint: "Independent web index. Subscription token only." },
         { id: "searxng", label: "SearXNG (self-hosted)", needsBaseUrl: true, keyOptional: true, hint: "Self-hosted meta-search. Instance URL required; API key only if your instance is protected." },
-        { id: "serpapi", label: "SerpApi", hint: "Real Google/Bing/DuckDuckGo SERP via SerpApi. API key only (paid)." }
+        { id: "serpapi", label: "SerpApi", hint: "Real Google/Bing/DuckDuckGo SERP via SerpApi. API key only (paid)." },
+        { id: "nestdaddy", label: "NestDaddy", hint: "Independent web index (not Google results), plus its news search and world, financial and tech news feeds as search sources of their own. API key only (paid)." }
     ];
 
     protected formGroup: FormGroup = new FormGroup({
@@ -92,7 +96,8 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
         private tavily: TavilySearchConfigurationControllerService,
         private brave: BraveSearchConfigurationControllerService,
         private searxng: SearxngSearchConfigurationControllerService,
-        private serpapi: SerpapiSearchConfigurationControllerService) {
+        private serpapi: SerpapiSearchConfigurationControllerService,
+        private nestdaddy: NestdaddySearchConfigurationControllerService) {
         super(setupWizardComunicationService);
     }
 
@@ -111,10 +116,11 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
             this.tavily.getTavilySearchStatus(),
             this.brave.getBraveSearchStatus(),
             this.searxng.getSearxngSearchStatus(),
-            this.serpapi.getSerpapiSearchStatus()
+            this.serpapi.getSerpapiSearchStatus(),
+            this.nestdaddy.getNestdaddySearchStatus()
         ]).subscribe({
-            next: ([g, t, b, s, sp]) => {
-                this.activeProvider = g?.isSetup ? "google" : t?.isSetup ? "tavily" : b?.isSetup ? "brave" : s?.isSetup ? "searxng" : sp?.isSetup ? "serpapi" : undefined;
+            next: ([g, t, b, s, sp, nd]) => {
+                this.activeProvider = g?.isSetup ? "google" : t?.isSetup ? "tavily" : b?.isSetup ? "brave" : s?.isSetup ? "searxng" : sp?.isSetup ? "serpapi" : nd?.isSetup ? "nestdaddy" : undefined;
                 if (this.activeProvider) {
                     this.selectedProvider = this.activeProvider;
                 }
@@ -164,6 +170,9 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
             case "serpapi":
                 return this.serpapi.getSerpapiSearchApiCredentials().pipe(map(others), switchMap(list => list.length
                     ? forkJoin(list.map(c => this.serpapi.deleteGSerpapiSearchApiCredentials(c))) : of([])));
+            case "nestdaddy":
+                return this.nestdaddy.getNestdaddySearchApiCredentials().pipe(map(others), switchMap(list => list.length
+                    ? forkJoin(list.map(c => this.nestdaddy.deleteGNestdaddySearchApiCredentials(c))) : of([])));
         }
     }
 
@@ -180,6 +189,8 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
                 return this.searxng.fastInsertSearxngSearchApiCredentials({ baseUrl: v.baseUrl, apiKey: v.apiKey, enabled: true });
             case "serpapi":
                 return this.serpapi.fastInsertSerpapiSearchApiCredentials({ apiKey: v.apiKey, enabled: true });
+            case "nestdaddy":
+                return this.nestdaddy.fastInsertNestdaddySearchApiCredentials({ apiKey: v.apiKey, enabled: true });
         }
     }
 
@@ -218,13 +229,7 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
     /** Deactivate web search entirely (clears every provider). */
     protected clearAll(): void {
         this.loading = true;
-        forkJoin([
-            this.clearProvider("google"),
-            this.clearProvider("tavily"),
-            this.clearProvider("brave"),
-            this.clearProvider("searxng"),
-            this.clearProvider("serpapi")
-        ]).subscribe({
+        forkJoin(ALL_PROVIDERS.map(id => this.clearProvider(id))).subscribe({
             next: () => { this.activeProvider = undefined; this.reloadData(); },
             complete: () => { this.loading = false; }
         });

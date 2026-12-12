@@ -46,6 +46,8 @@ export default class DeepSearchDataSourceAccess {
         obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
       if (data.hasOwnProperty('dataSourceId'))
         obj.dataSourceId = ApiClient.convertToType(data['dataSourceId'], 'String');
+      if (data.hasOwnProperty('aclAliases'))
+        obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
     }
     return obj;
   }
@@ -70,4 +72,9 @@ DeepSearchDataSourceAccess.prototype.accessibleToAll = undefined;
  * @member {String} dataSourceId
  */
 DeepSearchDataSourceAccess.prototype.dataSourceId = undefined;
+
+/**
+ * @member {Array.<Number>} aclAliases
+ */
+DeepSearchDataSourceAccess.prototype.aclAliases = undefined;
 

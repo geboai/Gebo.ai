@@ -41,12 +41,12 @@ export default class UserspaceUploadControllerApi {
      * @param {Array.<Blob>} opts.files 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing HTTP response
      */
-    uploadWithHttpInfo(userspaceFolderCode, opts) {
+    uploadUserspaceWithHttpInfo(userspaceFolderCode, opts) {
       opts = opts || {};
       let postBody = null;
       // verify the required parameter 'userspaceFolderCode' is set
       if (userspaceFolderCode === undefined || userspaceFolderCode === null) {
-        throw new Error("Missing the required parameter 'userspaceFolderCode' when calling upload");
+        throw new Error("Missing the required parameter 'userspaceFolderCode' when calling uploadUserspace");
       }
 
       let pathParams = {
@@ -80,8 +80,8 @@ export default class UserspaceUploadControllerApi {
      * @param {Array.<Blob>} opts.files 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}
      */
-    upload(userspaceFolderCode, opts) {
-      return this.uploadWithHttpInfo(userspaceFolderCode, opts)
+    uploadUserspace(userspaceFolderCode, opts) {
+      return this.uploadUserspaceWithHttpInfo(userspaceFolderCode, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

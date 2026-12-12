@@ -26,8 +26,12 @@ export default class PagedModelGUserChatInfo {
    * Constructs a new <code>PagedModelGUserChatInfo</code>.
    * @alias module:model/PagedModelGUserChatInfo
    * @class
+   * @param content {Array.<module:model/GUserChatInfo>} 
+   * @param page {module:model/PageMetadata} 
    */
-  constructor() {
+  constructor(content, page) {
+    this.content = content;
+    this.page = page;
   }
 
   /**

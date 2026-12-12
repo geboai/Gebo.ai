@@ -15,6 +15,6 @@ import { JinferHubSearchPage } from './jinferHubSearchPage';
 export interface OperationStatusJinferHubSearchPage { 
     result?: JinferHubSearchPage;
     messages?: Array<GUserMessage>;
-    hasWarnMessages?: boolean;
     hasErrorMessages?: boolean;
+    hasWarnMessages?: boolean;
 }

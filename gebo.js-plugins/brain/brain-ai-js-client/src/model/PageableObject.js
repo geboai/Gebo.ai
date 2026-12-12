@@ -39,14 +39,14 @@ export default class PageableObject {
   static constructFromObject(data, obj) {
     if (data) {
       obj = obj || new PageableObject();
+      if (data.hasOwnProperty('offset'))
+        obj.offset = ApiClient.convertToType(data['offset'], 'Number');
       if (data.hasOwnProperty('paged'))
         obj.paged = ApiClient.convertToType(data['paged'], 'Boolean');
       if (data.hasOwnProperty('pageNumber'))
         obj.pageNumber = ApiClient.convertToType(data['pageNumber'], 'Number');
       if (data.hasOwnProperty('pageSize'))
         obj.pageSize = ApiClient.convertToType(data['pageSize'], 'Number');
-      if (data.hasOwnProperty('offset'))
-        obj.offset = ApiClient.convertToType(data['offset'], 'Number');
       if (data.hasOwnProperty('sort'))
         obj.sort = SortObject.constructFromObject(data['sort']);
       if (data.hasOwnProperty('unpaged'))
@@ -55,6 +55,11 @@ export default class PageableObject {
     return obj;
   }
 }
+
+/**
+ * @member {Number} offset
+ */
+PageableObject.prototype.offset = undefined;
 
 /**
  * @member {Boolean} paged
@@ -70,11 +75,6 @@ PageableObject.prototype.pageNumber = undefined;
  * @member {Number} pageSize
  */
 PageableObject.prototype.pageSize = undefined;
-
-/**
- * @member {Number} offset
- */
-PageableObject.prototype.offset = undefined;
 
 /**
  * @member {module:model/SortObject} sort

@@ -221,7 +221,7 @@ public class SecurityAuditTaxonomy {
 		public static final String PROJECT_DELETE = "projectDelete";
 
 		// Search configuration (EventType.SEARCH_CONFIGURATION): the web search
-		// providers (Google, Tavily, Brave, SearXNG, SerpApi) and the deep search
+		// providers (Google, Tavily, Brave, SearXNG, SerpApi, NestDaddy) and the deep search
 		// configuration, which also decides who may search the external sources.
 		public static final String WEB_SEARCH_CONFIG_INSERT = "webSearchConfigInsert";
 		public static final String WEB_SEARCH_CONFIG_UPDATE = "webSearchConfigUpdate";

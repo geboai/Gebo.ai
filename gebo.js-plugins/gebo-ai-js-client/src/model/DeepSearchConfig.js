@@ -80,6 +80,10 @@ export default class DeepSearchConfig {
         obj.dataSourcesAccesses = ApiClient.convertToType(data['dataSourcesAccesses'], [DeepSearchDataSourceAccess]);
       if (data.hasOwnProperty('perDataSourceConfigured'))
         obj.perDataSourceConfigured = ApiClient.convertToType(data['perDataSourceConfigured'], 'Boolean');
+      if (data.hasOwnProperty('externalSourceSearchEnabledByDefault'))
+        obj.externalSourceSearchEnabledByDefault = ApiClient.convertToType(data['externalSourceSearchEnabledByDefault'], 'Boolean');
+      if (data.hasOwnProperty('aclAliases'))
+        obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
     }
     return obj;
   }
@@ -197,4 +201,14 @@ DeepSearchConfig.prototype.dataSourcesAccesses = undefined;
  * @member {Boolean} perDataSourceConfigured
  */
 DeepSearchConfig.prototype.perDataSourceConfigured = undefined;
+
+/**
+ * @member {Boolean} externalSourceSearchEnabledByDefault
+ */
+DeepSearchConfig.prototype.externalSourceSearchEnabledByDefault = undefined;
+
+/**
+ * @member {Array.<Number>} aclAliases
+ */
+DeepSearchConfig.prototype.aclAliases = undefined;
 

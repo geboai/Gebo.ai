@@ -15,6 +15,6 @@ import { JinferDownloadStatus } from './jinferDownloadStatus';
 export interface OperationStatusJinferDownloadStatus { 
     result?: JinferDownloadStatus;
     messages?: Array<GUserMessage>;
-    hasErrorMessages?: boolean;
     hasWarnMessages?: boolean;
+    hasErrorMessages?: boolean;
 }

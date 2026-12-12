@@ -48,12 +48,12 @@ export default class SharePointSearchServiceControllerApi {
      * @param {module:model/AggregateRequestBodyMicrosoftResultsExtractionData} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/MicrosoftResultsExtractionData} and HTTP response
      */
-    restAggregateWithHttpInfo(body) {
+    restAggregateSharePointWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restAggregate");
+        throw new Error("Missing the required parameter 'body' when calling restAggregateSharePoint");
       }
 
       let pathParams = {
@@ -85,8 +85,8 @@ export default class SharePointSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/MicrosoftResultsExtractionData}
      */
-    restAggregate(body) {
-      return this.restAggregateWithHttpInfo(body)
+    restAggregateSharePoint(body) {
+      return this.restAggregateSharePointWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -97,12 +97,12 @@ export default class SharePointSearchServiceControllerApi {
      * @param {module:model/CustomTemplateParamsRequestBody} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Object.<String, {'String': Object}>} and HTTP response
      */
-    restCreateCustomTemplateParamsMapWithHttpInfo(body) {
+    restCreateCustomTemplateParamsMapSharePointWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restCreateCustomTemplateParamsMap");
+        throw new Error("Missing the required parameter 'body' when calling restCreateCustomTemplateParamsMapSharePoint");
       }
 
       let pathParams = {
@@ -134,8 +134,8 @@ export default class SharePointSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Object.<String, {'String': Object}>}
      */
-    restCreateCustomTemplateParamsMap(body) {
-      return this.restCreateCustomTemplateParamsMapWithHttpInfo(body)
+    restCreateCustomTemplateParamsMapSharePoint(body) {
+      return this.restCreateCustomTemplateParamsMapSharePointWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -147,16 +147,16 @@ export default class SharePointSearchServiceControllerApi {
      * @param {String} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SearchResultAnalisysOutcome} and HTTP response
      */
-    restExtractRelatedAnalisysReferencesWithHttpInfo(body, systemId) {
+    restExtractRelatedAnalisysReferencesSharePointWithHttpInfo(body, systemId) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restExtractRelatedAnalisysReferences");
+        throw new Error("Missing the required parameter 'body' when calling restExtractRelatedAnalisysReferencesSharePoint");
       }
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restExtractRelatedAnalisysReferences");
+        throw new Error("Missing the required parameter 'systemId' when calling restExtractRelatedAnalisysReferencesSharePoint");
       }
 
       let pathParams = {
@@ -189,8 +189,8 @@ export default class SharePointSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SearchResultAnalisysOutcome}
      */
-    restExtractRelatedAnalisysReferences(body, systemId) {
-      return this.restExtractRelatedAnalisysReferencesWithHttpInfo(body, systemId)
+    restExtractRelatedAnalisysReferencesSharePoint(body, systemId) {
+      return this.restExtractRelatedAnalisysReferencesSharePointWithHttpInfo(body, systemId)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -201,12 +201,12 @@ export default class SharePointSearchServiceControllerApi {
      * @param {String} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SearchableSystemMetaData} and HTTP response
      */
-    restFindSystemByIdWithHttpInfo(systemId) {
+    restFindSystemByIdSharePointWithHttpInfo(systemId) {
       
       let postBody = null;
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restFindSystemById");
+        throw new Error("Missing the required parameter 'systemId' when calling restFindSystemByIdSharePoint");
       }
 
       let pathParams = {
@@ -238,8 +238,8 @@ export default class SharePointSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SearchableSystemMetaData}
      */
-    restFindSystemById(systemId) {
-      return this.restFindSystemByIdWithHttpInfo(systemId)
+    restFindSystemByIdSharePoint(systemId) {
+      return this.restFindSystemByIdSharePointWithHttpInfo(systemId)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -250,12 +250,12 @@ export default class SharePointSearchServiceControllerApi {
      * @param {module:model/SearchResult} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SearchableSystemMetaData} and HTTP response
      */
-    restFindSystemBySearchResultWithHttpInfo(body) {
+    restFindSystemBySearchResultSharePointWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restFindSystemBySearchResult");
+        throw new Error("Missing the required parameter 'body' when calling restFindSystemBySearchResultSharePoint");
       }
 
       let pathParams = {
@@ -287,8 +287,8 @@ export default class SharePointSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SearchableSystemMetaData}
      */
-    restFindSystemBySearchResult(body) {
-      return this.restFindSystemBySearchResultWithHttpInfo(body)
+    restFindSystemBySearchResultSharePoint(body) {
+      return this.restFindSystemBySearchResultSharePointWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -300,7 +300,7 @@ export default class SharePointSearchServiceControllerApi {
      * @param {String} opts.systemConfigurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/CatalogueSample>} and HTTP response
      */
-    restGetCachedCataloguesWithHttpInfo(opts) {
+    restGetCachedCataloguesSharePointWithHttpInfo(opts) {
       opts = opts || {};
       let postBody = null;
 
@@ -334,8 +334,8 @@ export default class SharePointSearchServiceControllerApi {
      * @param {String} opts.systemConfigurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/CatalogueSample>}
      */
-    restGetCachedCatalogues(opts) {
-      return this.restGetCachedCataloguesWithHttpInfo(opts)
+    restGetCachedCataloguesSharePoint(opts) {
+      return this.restGetCachedCataloguesSharePointWithHttpInfo(opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -346,12 +346,12 @@ export default class SharePointSearchServiceControllerApi {
      * @param {String} configurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/CatalogueSample>} and HTTP response
      */
-    restGetCataloguesListSampleWithHttpInfo(configurationCode) {
+    restGetCataloguesListSampleSharePointWithHttpInfo(configurationCode) {
       
       let postBody = null;
       // verify the required parameter 'configurationCode' is set
       if (configurationCode === undefined || configurationCode === null) {
-        throw new Error("Missing the required parameter 'configurationCode' when calling restGetCataloguesListSample");
+        throw new Error("Missing the required parameter 'configurationCode' when calling restGetCataloguesListSampleSharePoint");
       }
 
       let pathParams = {
@@ -383,8 +383,8 @@ export default class SharePointSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} configurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/CatalogueSample>}
      */
-    restGetCataloguesListSample(configurationCode) {
-      return this.restGetCataloguesListSampleWithHttpInfo(configurationCode)
+    restGetCataloguesListSampleSharePoint(configurationCode) {
+      return this.restGetCataloguesListSampleSharePointWithHttpInfo(configurationCode)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -394,7 +394,7 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetDescriptionWithHttpInfo() {
+    restGetDescriptionSharePointWithHttpInfo() {
       
       let postBody = null;
 
@@ -426,8 +426,8 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetDescription() {
-      return this.restGetDescriptionWithHttpInfo()
+    restGetDescriptionSharePoint() {
+      return this.restGetDescriptionSharePointWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -437,7 +437,7 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetIdWithHttpInfo() {
+    restGetIdSharePointWithHttpInfo() {
       
       let postBody = null;
 
@@ -469,8 +469,8 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetId() {
-      return this.restGetIdWithHttpInfo()
+    restGetIdSharePoint() {
+      return this.restGetIdSharePointWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -480,7 +480,7 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetMessagingModuleIdWithHttpInfo() {
+    restGetMessagingModuleIdSharePointWithHttpInfo() {
       
       let postBody = null;
 
@@ -512,8 +512,8 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetMessagingModuleId() {
-      return this.restGetMessagingModuleIdWithHttpInfo()
+    restGetMessagingModuleIdSharePoint() {
+      return this.restGetMessagingModuleIdSharePointWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -523,7 +523,7 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetNativePromptTemplateUseCodeWithHttpInfo() {
+    restGetNativePromptTemplateUseCodeSharePointWithHttpInfo() {
       
       let postBody = null;
 
@@ -555,8 +555,8 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetNativePromptTemplateUseCode() {
-      return this.restGetNativePromptTemplateUseCodeWithHttpInfo()
+    restGetNativePromptTemplateUseCodeSharePoint() {
+      return this.restGetNativePromptTemplateUseCodeSharePointWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -566,7 +566,7 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetProductIdWithHttpInfo() {
+    restGetProductIdSharePointWithHttpInfo() {
       
       let postBody = null;
 
@@ -598,8 +598,8 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetProductId() {
-      return this.restGetProductIdWithHttpInfo()
+    restGetProductIdSharePoint() {
+      return this.restGetProductIdSharePointWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -609,7 +609,7 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetQueriesGenerationPromptUseCodeWithHttpInfo() {
+    restGetQueriesGenerationPromptUseCodeSharePointWithHttpInfo() {
       
       let postBody = null;
 
@@ -641,8 +641,8 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetQueriesGenerationPromptUseCode() {
-      return this.restGetQueriesGenerationPromptUseCodeWithHttpInfo()
+    restGetQueriesGenerationPromptUseCodeSharePoint() {
+      return this.restGetQueriesGenerationPromptUseCodeSharePointWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -652,7 +652,7 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/SearchableSystemMetaData>} and HTTP response
      */
-    restGetSearchableSystemsWithHttpInfo() {
+    restGetSearchableSystemsSharePointWithHttpInfo() {
       
       let postBody = null;
 
@@ -684,8 +684,8 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/SearchableSystemMetaData>}
      */
-    restGetSearchableSystems() {
-      return this.restGetSearchableSystemsWithHttpInfo()
+    restGetSearchableSystemsSharePoint() {
+      return this.restGetSearchableSystemsSharePointWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -695,7 +695,7 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'Boolean'} and HTTP response
      */
-    restIsEnabledWithHttpInfo() {
+    restIsEnabledSharePointWithHttpInfo() {
       
       let postBody = null;
 
@@ -727,8 +727,8 @@ export default class SharePointSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'Boolean'}
      */
-    restIsEnabled() {
-      return this.restIsEnabledWithHttpInfo()
+    restIsEnabledSharePoint() {
+      return this.restIsEnabledSharePointWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -739,29 +739,33 @@ export default class SharePointSearchServiceControllerApi {
      * @param {module:model/SharePointSearchFilter} body 
      * @param {String} systemId 
      * @param {Number} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/SearchResult>} and HTTP response
      */
-    restNativeSearchWithHttpInfo(body, systemId, nEntryLimit) {
-      
+    restNativeSearchSharePointWithHttpInfo(body, systemId, nEntryLimit, opts) {
+      opts = opts || {};
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restNativeSearch");
+        throw new Error("Missing the required parameter 'body' when calling restNativeSearchSharePoint");
       }
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restNativeSearch");
+        throw new Error("Missing the required parameter 'systemId' when calling restNativeSearchSharePoint");
       }
       // verify the required parameter 'nEntryLimit' is set
       if (nEntryLimit === undefined || nEntryLimit === null) {
-        throw new Error("Missing the required parameter 'nEntryLimit' when calling restNativeSearch");
+        throw new Error("Missing the required parameter 'nEntryLimit' when calling restNativeSearchSharePoint");
       }
 
       let pathParams = {
         
       };
       let queryParams = {
-        'systemId': systemId,'nEntryLimit': nEntryLimit
+        'systemId': systemId,'nEntryLimit': nEntryLimit,'connectTimeoutMillis': opts['connectTimeoutMillis'],'readTimeoutMillis': opts['readTimeoutMillis'],'retries': opts['retries']
       };
       let headerParams = {
         
@@ -786,10 +790,14 @@ export default class SharePointSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @param {<&vendorExtensions.x-jsdoc-type>} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/SearchResult>}
      */
-    restNativeSearch(body, systemId, nEntryLimit) {
-      return this.restNativeSearchWithHttpInfo(body, systemId, nEntryLimit)
+    restNativeSearchSharePoint(body, systemId, nEntryLimit, opts) {
+      return this.restNativeSearchSharePointWithHttpInfo(body, systemId, nEntryLimit, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -800,29 +808,33 @@ export default class SharePointSearchServiceControllerApi {
      * @param {module:model/SearchQuery} body 
      * @param {String} systemId 
      * @param {Number} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/SearchResult>} and HTTP response
      */
-    restSearchWithHttpInfo(body, systemId, nEntryLimit) {
-      
+    restSearchSharePointWithHttpInfo(body, systemId, nEntryLimit, opts) {
+      opts = opts || {};
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restSearch");
+        throw new Error("Missing the required parameter 'body' when calling restSearchSharePoint");
       }
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restSearch");
+        throw new Error("Missing the required parameter 'systemId' when calling restSearchSharePoint");
       }
       // verify the required parameter 'nEntryLimit' is set
       if (nEntryLimit === undefined || nEntryLimit === null) {
-        throw new Error("Missing the required parameter 'nEntryLimit' when calling restSearch");
+        throw new Error("Missing the required parameter 'nEntryLimit' when calling restSearchSharePoint");
       }
 
       let pathParams = {
         
       };
       let queryParams = {
-        'systemId': systemId,'nEntryLimit': nEntryLimit
+        'systemId': systemId,'nEntryLimit': nEntryLimit,'connectTimeoutMillis': opts['connectTimeoutMillis'],'readTimeoutMillis': opts['readTimeoutMillis'],'retries': opts['retries']
       };
       let headerParams = {
         
@@ -847,10 +859,14 @@ export default class SharePointSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @param {<&vendorExtensions.x-jsdoc-type>} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/SearchResult>}
      */
-    restSearch(body, systemId, nEntryLimit) {
-      return this.restSearchWithHttpInfo(body, systemId, nEntryLimit)
+    restSearchSharePoint(body, systemId, nEntryLimit, opts) {
+      return this.restSearchSharePointWithHttpInfo(body, systemId, nEntryLimit, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

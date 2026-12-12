@@ -18,8 +18,8 @@ Name | Type | Description | Notes
 **username** | **String** |  | [optional] 
 **parentKnowledgebaseCode** | **String** |  | [optional] 
 **objectSpaceType** | **String** |  | [optional] 
-**acl** | [**[GAclEntry]**](GAclEntry.md) |  | [optional] 
 **aclAliases** | **[Number]** |  | [optional] 
+**aclInherited** | **Boolean** |  | [optional] 
 **readonly** | **Boolean** |  | [optional] 
 
 <a name="ObjectSpaceTypeEnum"></a>

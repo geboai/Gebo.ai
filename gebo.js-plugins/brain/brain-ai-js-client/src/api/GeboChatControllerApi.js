@@ -142,10 +142,12 @@ export default class GeboChatControllerApi {
 
     /**
      * @param {String} modelCode 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.pipelineCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GeboChatUserInfo} and HTTP response
      */
-    getChatModelUserInfoWithHttpInfo(modelCode) {
-      
+    getChatModelUserInfoWithHttpInfo(modelCode, opts) {
+      opts = opts || {};
       let postBody = null;
       // verify the required parameter 'modelCode' is set
       if (modelCode === undefined || modelCode === null) {
@@ -156,7 +158,7 @@ export default class GeboChatControllerApi {
         
       };
       let queryParams = {
-        'modelCode': modelCode
+        'modelCode': modelCode,'pipelineCode': opts['pipelineCode']
       };
       let headerParams = {
         
@@ -179,10 +181,12 @@ export default class GeboChatControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} modelCode 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.pipelineCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GeboChatUserInfo}
      */
-    getChatModelUserInfo(modelCode) {
-      return this.getChatModelUserInfoWithHttpInfo(modelCode)
+    getChatModelUserInfo(modelCode, opts) {
+      return this.getChatModelUserInfoWithHttpInfo(modelCode, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -191,10 +195,12 @@ export default class GeboChatControllerApi {
 
     /**
      * @param {String} modelCode 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.pipelineCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/ModelProviderCapabilities} and HTTP response
      */
-    getProviderCapabilitiesWithHttpInfo(modelCode) {
-      
+    getProviderCapabilitiesWithHttpInfo(modelCode, opts) {
+      opts = opts || {};
       let postBody = null;
       // verify the required parameter 'modelCode' is set
       if (modelCode === undefined || modelCode === null) {
@@ -205,7 +211,7 @@ export default class GeboChatControllerApi {
         
       };
       let queryParams = {
-        'modelCode': modelCode
+        'modelCode': modelCode,'pipelineCode': opts['pipelineCode']
       };
       let headerParams = {
         
@@ -228,10 +234,12 @@ export default class GeboChatControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} modelCode 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.pipelineCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/ModelProviderCapabilities}
      */
-    getProviderCapabilities(modelCode) {
-      return this.getProviderCapabilitiesWithHttpInfo(modelCode)
+    getProviderCapabilities(modelCode, opts) {
+      return this.getProviderCapabilitiesWithHttpInfo(modelCode, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

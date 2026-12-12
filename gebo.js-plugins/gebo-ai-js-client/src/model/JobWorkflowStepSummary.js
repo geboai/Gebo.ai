@@ -53,6 +53,8 @@ export default class JobWorkflowStepSummary {
         obj.batchDocumentsInput = ApiClient.convertToType(data['batchDocumentsInput'], 'Number');
       if (data.hasOwnProperty('batchDiscardedInput'))
         obj.batchDiscardedInput = ApiClient.convertToType(data['batchDiscardedInput'], 'Number');
+      if (data.hasOwnProperty('batchDeletedDocuments'))
+        obj.batchDeletedDocuments = ApiClient.convertToType(data['batchDeletedDocuments'], 'Number');
       if (data.hasOwnProperty('batchSentToNextStep'))
         obj.batchSentToNextStep = ApiClient.convertToType(data['batchSentToNextStep'], 'Number');
       if (data.hasOwnProperty('chunksProcessed'))
@@ -108,6 +110,11 @@ JobWorkflowStepSummary.prototype.batchDocumentsInput = undefined;
  * @member {Number} batchDiscardedInput
  */
 JobWorkflowStepSummary.prototype.batchDiscardedInput = undefined;
+
+/**
+ * @member {Number} batchDeletedDocuments
+ */
+JobWorkflowStepSummary.prototype.batchDeletedDocuments = undefined;
 
 /**
  * @member {Number} batchSentToNextStep

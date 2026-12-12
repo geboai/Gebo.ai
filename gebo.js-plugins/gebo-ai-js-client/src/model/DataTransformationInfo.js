@@ -59,6 +59,10 @@ export default class DataTransformationInfo {
         obj.dataSourceId = ApiClient.convertToType(data['dataSourceId'], 'String');
       if (data.hasOwnProperty('dataDestinationId'))
         obj.dataDestinationId = ApiClient.convertToType(data['dataDestinationId'], 'String');
+      if (data.hasOwnProperty('carried'))
+        obj.carried = ApiClient.convertToType(data['carried'], 'String');
+      if (data.hasOwnProperty('section'))
+        obj.section = ApiClient.convertToType(data['section'], 'String');
     }
     return obj;
   }
@@ -88,4 +92,38 @@ DataTransformationInfo.prototype.dataSourceId = undefined;
  * @member {String} dataDestinationId
  */
 DataTransformationInfo.prototype.dataDestinationId = undefined;
+
+/**
+ * Allowed values for the <code>carried</code> property.
+ * @enum {String}
+ * @readonly
+ */
+DataTransformationInfo.CarriedEnum = {
+  /**
+   * value: "CONTENT"
+   * @const
+   */
+  CONTENT: "CONTENT",
+
+  /**
+   * value: "PROCESSED"
+   * @const
+   */
+  PROCESSED: "PROCESSED",
+
+  /**
+   * value: "REQUEST"
+   * @const
+   */
+  REQUEST: "REQUEST"
+};
+/**
+ * @member {module:model/DataTransformationInfo.CarriedEnum} carried
+ */
+DataTransformationInfo.prototype.carried = undefined;
+
+/**
+ * @member {String} section
+ */
+DataTransformationInfo.prototype.section = undefined;
 

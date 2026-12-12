@@ -19,12 +19,13 @@ Name | Type | Description | Notes
 **accessibleGroups** | **[String]** |  | [optional] 
 **accessibleUsers** | **[String]** |  | [optional] 
 **accessibleToAll** | **Boolean** |  | [optional] 
-**enabledFunctions** | **[String]** |  | [optional] 
+**aclAliases** | **[Number]** |  | [optional] 
 **temperature** | **Number** |  | [optional] 
 **forUses** | **[String]** |  | [optional] 
 **features** | **[String]** |  | [optional] 
 **thinking** | **String** |  | [optional] 
 **maxGeneratedTokens** | **Number** |  | [optional] 
+**inputModalities** | **[String]** |  | [optional] 
 
 <a name="[ForUsesEnum]"></a>
 ## Enum: [ForUsesEnum]
@@ -51,4 +52,14 @@ Name | Type | Description | Notes
 * `MEDIUM_THINKING` (value: `"MEDIUM_THINKING"`)
 * `HIGH_THINKING` (value: `"HIGH_THINKING"`)
 * `AUTO` (value: `"AUTO"`)
+
+
+<a name="[InputModalitiesEnum]"></a>
+## Enum: [InputModalitiesEnum]
+
+* `TEXT` (value: `"TEXT"`)
+* `IMAGE` (value: `"IMAGE"`)
+* `AUDIO` (value: `"AUDIO"`)
+* `VIDEO` (value: `"VIDEO"`)
+* `DOCUMENT` (value: `"DOCUMENT"`)
 

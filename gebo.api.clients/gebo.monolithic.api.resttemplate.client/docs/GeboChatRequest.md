@@ -23,6 +23,7 @@ Name | Type | Description | Notes
 **userLanguage** | **String** |  |  [optional]
 **runOrigin** | **String** |  |  [optional]
 **attended** | **Boolean** |  |  [optional]
+**requestContextType** | [**RequestContextTypeEnum**](#RequestContextTypeEnum) |  |  [optional]
 **externalSystem** | **String** |  |  [optional]
 **externalSessionKey** | **String** |  |  [optional]
 **networkOfAgentsSuspendedStateReaction** | [**NetworkOfAgentsSuspendedStateReaction**](NetworkOfAgentsSuspendedStateReaction.md) |  |  [optional]
@@ -40,3 +41,10 @@ SUMMARY | &quot;SUMMARY&quot;
 ANALISYS | &quot;ANALISYS&quot;
 IMAGE_GENERATION | &quot;IMAGE_GENERATION&quot;
 UNKNOWN | &quot;UNKNOWN&quot;
+
+<a name="RequestContextTypeEnum"></a>
+## Enum: RequestContextTypeEnum
+Name | Value
+---- | -----
+CHAT | &quot;CHAT&quot;
+NON_INTERACTIVE_SERVICE | &quot;NON_INTERACTIVE_SERVICE&quot;

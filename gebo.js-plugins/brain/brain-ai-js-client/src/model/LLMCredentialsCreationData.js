@@ -107,7 +107,13 @@ LLMCredentialsCreationData.TypeEnum = {
    * value: "TRANSCRIPT"
    * @const
    */
-  TRANSCRIPT: "TRANSCRIPT"
+  TRANSCRIPT: "TRANSCRIPT",
+
+  /**
+   * value: "DECISION"
+   * @const
+   */
+  DECISION: "DECISION"
 };
 /**
  * @member {module:model/LLMCredentialsCreationData.TypeEnum} type

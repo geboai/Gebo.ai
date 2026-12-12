@@ -71,8 +71,8 @@ export default class GOllamaChatModelConfig {
         obj.accessibleUsers = ApiClient.convertToType(data['accessibleUsers'], ['String']);
       if (data.hasOwnProperty('accessibleToAll'))
         obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
-      if (data.hasOwnProperty('enabledFunctions'))
-        obj.enabledFunctions = ApiClient.convertToType(data['enabledFunctions'], ['String']);
+      if (data.hasOwnProperty('aclAliases'))
+        obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
       if (data.hasOwnProperty('temperature'))
         obj.temperature = ApiClient.convertToType(data['temperature'], 'Number');
       if (data.hasOwnProperty('forUses'))
@@ -83,6 +83,8 @@ export default class GOllamaChatModelConfig {
         obj.thinking = ApiClient.convertToType(data['thinking'], 'String');
       if (data.hasOwnProperty('maxGeneratedTokens'))
         obj.maxGeneratedTokens = ApiClient.convertToType(data['maxGeneratedTokens'], 'Number');
+      if (data.hasOwnProperty('inputModalities'))
+        obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
     }
     return obj;
   }
@@ -169,9 +171,9 @@ GOllamaChatModelConfig.prototype.accessibleUsers = undefined;
 GOllamaChatModelConfig.prototype.accessibleToAll = undefined;
 
 /**
- * @member {Array.<String>} enabledFunctions
+ * @member {Array.<Number>} aclAliases
  */
-GOllamaChatModelConfig.prototype.enabledFunctions = undefined;
+GOllamaChatModelConfig.prototype.aclAliases = undefined;
 
 /**
  * @member {Number} temperature
@@ -287,4 +289,45 @@ GOllamaChatModelConfig.prototype.thinking = undefined;
  * @member {Number} maxGeneratedTokens
  */
 GOllamaChatModelConfig.prototype.maxGeneratedTokens = undefined;
+
+/**
+ * Allowed values for the <code>inputModalities</code> property.
+ * @enum {String}
+ * @readonly
+ */
+GOllamaChatModelConfig.InputModalitiesEnum = {
+  /**
+   * value: "TEXT"
+   * @const
+   */
+  TEXT: "TEXT",
+
+  /**
+   * value: "IMAGE"
+   * @const
+   */
+  IMAGE: "IMAGE",
+
+  /**
+   * value: "AUDIO"
+   * @const
+   */
+  AUDIO: "AUDIO",
+
+  /**
+   * value: "VIDEO"
+   * @const
+   */
+  VIDEO: "VIDEO",
+
+  /**
+   * value: "DOCUMENT"
+   * @const
+   */
+  DOCUMENT: "DOCUMENT"
+};
+/**
+ * @member {Array.<module:model/GOllamaChatModelConfig.InputModalitiesEnum>} inputModalities
+ */
+GOllamaChatModelConfig.prototype.inputModalities = undefined;
 

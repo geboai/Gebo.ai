@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import GDocumentAttributeValue from './GDocumentAttributeValue';
+import GDocumentTreeRoot from './GDocumentTreeRoot';
 import GObjectRefGProjectEndpoint from './GObjectRefGProjectEndpoint';
 import GeboComponentInfo from './GeboComponentInfo';
 
@@ -65,6 +66,8 @@ export default class GDocumentReference {
         obj.version = ApiClient.convertToType(data['version'], 'String');
       if (data.hasOwnProperty('parentVirtualFolderCode'))
         obj.parentVirtualFolderCode = ApiClient.convertToType(data['parentVirtualFolderCode'], 'String');
+      if (data.hasOwnProperty('uniqueId'))
+        obj.uniqueId = ApiClient.convertToType(data['uniqueId'], 'Number');
       if (data.hasOwnProperty('absolutePath'))
         obj.absolutePath = ApiClient.convertToType(data['absolutePath'], 'String');
       if (data.hasOwnProperty('parentProjectCode'))
@@ -129,6 +132,12 @@ export default class GDocumentReference {
         obj.publishedDate = ApiClient.convertToType(data['publishedDate'], 'Date');
       if (data.hasOwnProperty('author'))
         obj.author = ApiClient.convertToType(data['author'], 'String');
+      if (data.hasOwnProperty('hasChilds'))
+        obj.hasChilds = ApiClient.convertToType(data['hasChilds'], 'Boolean');
+      if (data.hasOwnProperty('parentDocumentCode'))
+        obj.parentDocumentCode = ApiClient.convertToType(data['parentDocumentCode'], 'String');
+      if (data.hasOwnProperty('treeRoot'))
+        obj.treeRoot = GDocumentTreeRoot.constructFromObject(data['treeRoot']);
     }
     return obj;
   }
@@ -183,6 +192,11 @@ GDocumentReference.prototype.version = undefined;
  * @member {String} parentVirtualFolderCode
  */
 GDocumentReference.prototype.parentVirtualFolderCode = undefined;
+
+/**
+ * @member {Number} uniqueId
+ */
+GDocumentReference.prototype.uniqueId = undefined;
 
 /**
  * @member {String} absolutePath
@@ -361,4 +375,19 @@ GDocumentReference.prototype.publishedDate = undefined;
  * @member {String} author
  */
 GDocumentReference.prototype.author = undefined;
+
+/**
+ * @member {Boolean} hasChilds
+ */
+GDocumentReference.prototype.hasChilds = undefined;
+
+/**
+ * @member {String} parentDocumentCode
+ */
+GDocumentReference.prototype.parentDocumentCode = undefined;
+
+/**
+ * @member {module:model/GDocumentTreeRoot} treeRoot
+ */
+GDocumentReference.prototype.treeRoot = undefined;
 

@@ -4,8 +4,131 @@ All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**applyModelsMetadataInputModalities**](ChatModelsControllerApi.md#applyModelsMetadataInputModalities) | **POST** /api/admin/ChatModelsController/applyModelsMetadataInputModalities | 
+[**getCarriedMediaTypes**](ChatModelsControllerApi.md#getCarriedMediaTypes) | **GET** /api/admin/ChatModelsController/getCarriedMediaTypes | 
+[**getChatModelParametersSupport**](ChatModelsControllerApi.md#getChatModelParametersSupport) | **POST** /api/admin/ChatModelsController/getChatModelParametersSupport | What a chat model takes of temperature, top_p and thinking, as its integration sends them
 [**getChatModelTypes**](ChatModelsControllerApi.md#getChatModelTypes) | **GET** /api/admin/ChatModelsController/getChatModelTypes | 
+[**getChatModelsInputs**](ChatModelsControllerApi.md#getChatModelsInputs) | **GET** /api/admin/ChatModelsController/getChatModelsInputs | 
+[**getFileKindsSentToModels**](ChatModelsControllerApi.md#getFileKindsSentToModels) | **GET** /api/admin/ChatModelsController/getFileKindsSentToModels | 
 [**getRuntimeConfiguredChatModels**](ChatModelsControllerApi.md#getRuntimeConfiguredChatModels) | **GET** /api/admin/ChatModelsController/getRuntimeConfiguredChatModels | 
+
+<a name="applyModelsMetadataInputModalities"></a>
+# **applyModelsMetadataInputModalities**
+> OperationStatusListChatModelInputs applyModelsMetadataInputModalities()
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.ChatModelsControllerApi();
+apiInstance.applyModelsMetadataInputModalities().then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**OperationStatusListChatModelInputs**](OperationStatusListChatModelInputs.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getCarriedMediaTypes"></a>
+# **getCarriedMediaTypes**
+> GModelCarriedMediaTypes getCarriedMediaTypes(modelTypeCode, opts)
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.ChatModelsControllerApi();
+let modelTypeCode = "modelTypeCode_example"; // String | 
+let opts = { 
+  'modelCode': "modelCode_example" // String | 
+};
+apiInstance.getCarriedMediaTypes(modelTypeCode, opts).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **modelTypeCode** | **String**|  | 
+ **modelCode** | **String**|  | [optional] 
+
+### Return type
+
+[**GModelCarriedMediaTypes**](GModelCarriedMediaTypes.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getChatModelParametersSupport"></a>
+# **getChatModelParametersSupport**
+> GChatModelParametersSupport getChatModelParametersSupport(body)
+
+What a chat model takes of temperature, top_p and thinking, as its integration sends them
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.ChatModelsControllerApi();
+let body = new GeboAiClient.GChatModelParametersSupportRequest(); // GChatModelParametersSupportRequest | 
+
+apiInstance.getChatModelParametersSupport(body).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**GChatModelParametersSupportRequest**](GChatModelParametersSupportRequest.md)|  | 
+
+### Return type
+
+[**GChatModelParametersSupport**](GChatModelParametersSupport.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
 
 <a name="getChatModelTypes"></a>
 # **getChatModelTypes**
@@ -32,6 +155,76 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**[GChatModelType]**](GChatModelType.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getChatModelsInputs"></a>
+# **getChatModelsInputs**
+> [ChatModelInputs] getChatModelsInputs()
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.ChatModelsControllerApi();
+apiInstance.getChatModelsInputs().then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**[ChatModelInputs]**](ChatModelInputs.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getFileKindsSentToModels"></a>
+# **getFileKindsSentToModels**
+> [&#x27;String&#x27;] getFileKindsSentToModels()
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.ChatModelsControllerApi();
+apiInstance.getFileKindsSentToModels().then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+**[&#x27;String&#x27;]**
 
 ### Authorization
 

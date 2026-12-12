@@ -15,6 +15,7 @@
 import ApiClient from "../ApiClient";
 import ComponentSetupStatus from '../model/ComponentSetupStatus';
 import GSerpapiSearchApiCredentials from '../model/GSerpapiSearchApiCredentials';
+import OperationStatusGSerpapiSearchApiCredentials from '../model/OperationStatusGSerpapiSearchApiCredentials';
 import SerpapiSearchConfig from '../model/SerpapiSearchConfig';
 
 /**
@@ -89,7 +90,7 @@ export default class SerpapiSearchConfigurationControllerApi {
 
     /**
      * @param {module:model/SerpapiSearchConfig} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GSerpapiSearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGSerpapiSearchApiCredentials} and HTTP response
      */
     fastInsertSerpapiSearchApiCredentialsWithHttpInfo(body) {
       
@@ -115,7 +116,7 @@ export default class SerpapiSearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GSerpapiSearchApiCredentials;
+      let returnType = OperationStatusGSerpapiSearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/SerpapiSearchConfigurationController/fastInsertSerpapiSearchApiCredentials', 'POST',
@@ -126,7 +127,7 @@ export default class SerpapiSearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GSerpapiSearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGSerpapiSearchApiCredentials}
      */
     fastInsertSerpapiSearchApiCredentials(body) {
       return this.fastInsertSerpapiSearchApiCredentialsWithHttpInfo(body)
@@ -224,7 +225,7 @@ export default class SerpapiSearchConfigurationControllerApi {
 
     /**
      * @param {module:model/GSerpapiSearchApiCredentials} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GSerpapiSearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGSerpapiSearchApiCredentials} and HTTP response
      */
     insertGSerpapiSearchApiCredentialsWithHttpInfo(body) {
       
@@ -250,7 +251,7 @@ export default class SerpapiSearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GSerpapiSearchApiCredentials;
+      let returnType = OperationStatusGSerpapiSearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/SerpapiSearchConfigurationController/insertGSerpapiSearchApiCredentials', 'POST',
@@ -261,7 +262,7 @@ export default class SerpapiSearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GSerpapiSearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGSerpapiSearchApiCredentials}
      */
     insertGSerpapiSearchApiCredentials(body) {
       return this.insertGSerpapiSearchApiCredentialsWithHttpInfo(body)
@@ -322,7 +323,7 @@ export default class SerpapiSearchConfigurationControllerApi {
 
     /**
      * @param {module:model/GSerpapiSearchApiCredentials} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GSerpapiSearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGSerpapiSearchApiCredentials} and HTTP response
      */
     updateGSerpapiSearchApiCredentialsWithHttpInfo(body) {
       
@@ -348,7 +349,7 @@ export default class SerpapiSearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GSerpapiSearchApiCredentials;
+      let returnType = OperationStatusGSerpapiSearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/SerpapiSearchConfigurationController/updateGSerpapiSearchApiCredentials', 'POST',
@@ -359,7 +360,7 @@ export default class SerpapiSearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GSerpapiSearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGSerpapiSearchApiCredentials}
      */
     updateGSerpapiSearchApiCredentials(body) {
       return this.updateGSerpapiSearchApiCredentialsWithHttpInfo(body)

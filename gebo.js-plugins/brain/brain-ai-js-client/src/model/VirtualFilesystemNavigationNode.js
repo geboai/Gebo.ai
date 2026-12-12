@@ -43,6 +43,8 @@ export default class VirtualFilesystemNavigationNode {
       obj = obj || new VirtualFilesystemNavigationNode();
       if (data.hasOwnProperty('value'))
         obj.value = VFilesystemReference.constructFromObject(data['value']);
+      if (data.hasOwnProperty('childs'))
+        obj.childs = ApiClient.convertToType(data['childs'], [VirtualFilesystemNavigationNode]);
       if (data.hasOwnProperty('selected'))
         obj.selected = ApiClient.convertToType(data['selected'], 'Boolean');
       if (data.hasOwnProperty('opened'))
@@ -56,6 +58,11 @@ export default class VirtualFilesystemNavigationNode {
  * @member {module:model/VFilesystemReference} value
  */
 VirtualFilesystemNavigationNode.prototype.value = undefined;
+
+/**
+ * @member {Array.<module:model/VirtualFilesystemNavigationNode>} childs
+ */
+VirtualFilesystemNavigationNode.prototype.childs = undefined;
 
 /**
  * @member {Boolean} selected

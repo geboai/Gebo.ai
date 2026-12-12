@@ -68,6 +68,8 @@ export default class GProject {
         obj.objectSpaceType = ApiClient.convertToType(data['objectSpaceType'], 'String');
       if (data.hasOwnProperty('aclAliases'))
         obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
+      if (data.hasOwnProperty('aclInherited'))
+        obj.aclInherited = ApiClient.convertToType(data['aclInherited'], 'Boolean');
       if (data.hasOwnProperty('parentProjectCode'))
         obj.parentProjectCode = ApiClient.convertToType(data['parentProjectCode'], 'String');
       if (data.hasOwnProperty('readonly'))
@@ -169,6 +171,11 @@ GProject.prototype.objectSpaceType = undefined;
  * @member {Array.<Number>} aclAliases
  */
 GProject.prototype.aclAliases = undefined;
+
+/**
+ * @member {Boolean} aclInherited
+ */
+GProject.prototype.aclInherited = undefined;
 
 /**
  * @member {String} parentProjectCode

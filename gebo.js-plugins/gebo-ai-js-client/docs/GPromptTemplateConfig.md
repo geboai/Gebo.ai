@@ -7,9 +7,9 @@ Name | Type | Description | Notes
 **description** | **String** |  | [optional] 
 **systemPromptTemplate** | **String** |  | [optional] 
 **userPromptTemplate** | **String** |  | 
+**toolsResultsPromptTemplate** | **String** |  | [optional] 
 **chatHistory** | **String** |  | 
 **contextDocuments** | **String** |  | 
-**toolsCalling** | **String** |  | 
 **langCode** | **String** |  | [optional] 
 **promptUse** | **String** |  | 
 **modelProvider** | **String** |  | [optional] 
@@ -30,13 +30,6 @@ Name | Type | Description | Notes
 
 <a name="ContextDocumentsEnum"></a>
 ## Enum: ContextDocumentsEnum
-
-* `REQUIRED` (value: `"REQUIRED"`)
-* `NOT_REQUIRED` (value: `"NOT_REQUIRED"`)
-
-
-<a name="ToolsCallingEnum"></a>
-## Enum: ToolsCallingEnum
 
 * `REQUIRED` (value: `"REQUIRED"`)
 * `NOT_REQUIRED` (value: `"NOT_REQUIRED"`)

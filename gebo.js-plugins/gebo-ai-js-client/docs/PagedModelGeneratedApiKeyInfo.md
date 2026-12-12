@@ -3,5 +3,5 @@
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**content** | [**[GeneratedApiKeyInfo]**](GeneratedApiKeyInfo.md) |  | [optional] 
-**page** | [**PageMetadata**](PageMetadata.md) |  | [optional] 
+**content** | [**[GeneratedApiKeyInfo]**](GeneratedApiKeyInfo.md) |  | 
+**page** | [**PageMetadata**](PageMetadata.md) |  | 

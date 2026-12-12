@@ -45,12 +45,6 @@ export default class PageA2ARemoteAgentConfig {
         obj.totalPages = ApiClient.convertToType(data['totalPages'], 'Number');
       if (data.hasOwnProperty('totalElements'))
         obj.totalElements = ApiClient.convertToType(data['totalElements'], 'Number');
-      if (data.hasOwnProperty('pageable'))
-        obj.pageable = PageableObject.constructFromObject(data['pageable']);
-      if (data.hasOwnProperty('first'))
-        obj.first = ApiClient.convertToType(data['first'], 'Boolean');
-      if (data.hasOwnProperty('last'))
-        obj.last = ApiClient.convertToType(data['last'], 'Boolean');
       if (data.hasOwnProperty('size'))
         obj.size = ApiClient.convertToType(data['size'], 'Number');
       if (data.hasOwnProperty('content'))
@@ -59,8 +53,14 @@ export default class PageA2ARemoteAgentConfig {
         obj._number = ApiClient.convertToType(data['number'], 'Number');
       if (data.hasOwnProperty('sort'))
         obj.sort = SortObject.constructFromObject(data['sort']);
+      if (data.hasOwnProperty('pageable'))
+        obj.pageable = PageableObject.constructFromObject(data['pageable']);
       if (data.hasOwnProperty('numberOfElements'))
         obj.numberOfElements = ApiClient.convertToType(data['numberOfElements'], 'Number');
+      if (data.hasOwnProperty('first'))
+        obj.first = ApiClient.convertToType(data['first'], 'Boolean');
+      if (data.hasOwnProperty('last'))
+        obj.last = ApiClient.convertToType(data['last'], 'Boolean');
       if (data.hasOwnProperty('empty'))
         obj.empty = ApiClient.convertToType(data['empty'], 'Boolean');
     }
@@ -77,21 +77,6 @@ PageA2ARemoteAgentConfig.prototype.totalPages = undefined;
  * @member {Number} totalElements
  */
 PageA2ARemoteAgentConfig.prototype.totalElements = undefined;
-
-/**
- * @member {module:model/PageableObject} pageable
- */
-PageA2ARemoteAgentConfig.prototype.pageable = undefined;
-
-/**
- * @member {Boolean} first
- */
-PageA2ARemoteAgentConfig.prototype.first = undefined;
-
-/**
- * @member {Boolean} last
- */
-PageA2ARemoteAgentConfig.prototype.last = undefined;
 
 /**
  * @member {Number} size
@@ -114,9 +99,24 @@ PageA2ARemoteAgentConfig.prototype._number = undefined;
 PageA2ARemoteAgentConfig.prototype.sort = undefined;
 
 /**
+ * @member {module:model/PageableObject} pageable
+ */
+PageA2ARemoteAgentConfig.prototype.pageable = undefined;
+
+/**
  * @member {Number} numberOfElements
  */
 PageA2ARemoteAgentConfig.prototype.numberOfElements = undefined;
+
+/**
+ * @member {Boolean} first
+ */
+PageA2ARemoteAgentConfig.prototype.first = undefined;
+
+/**
+ * @member {Boolean} last
+ */
+PageA2ARemoteAgentConfig.prototype.last = undefined;
 
 /**
  * @member {Boolean} empty

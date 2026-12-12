@@ -69,6 +69,8 @@ export default class WorkflowStatsAggregationBucket {
         obj.batchSentToNextStep = ApiClient.convertToType(data['batchSentToNextStep'], 'Number');
       if (data.hasOwnProperty('batchDiscardedInput'))
         obj.batchDiscardedInput = ApiClient.convertToType(data['batchDiscardedInput'], 'Number');
+      if (data.hasOwnProperty('batchDeletedDocuments'))
+        obj.batchDeletedDocuments = ApiClient.convertToType(data['batchDeletedDocuments'], 'Number');
       if (data.hasOwnProperty('chunksProcessed'))
         obj.chunksProcessed = ApiClient.convertToType(data['chunksProcessed'], 'Number');
       if (data.hasOwnProperty('tokensProcessed'))
@@ -149,6 +151,11 @@ WorkflowStatsAggregationBucket.prototype.batchSentToNextStep = undefined;
  * @member {Number} batchDiscardedInput
  */
 WorkflowStatsAggregationBucket.prototype.batchDiscardedInput = undefined;
+
+/**
+ * @member {Number} batchDeletedDocuments
+ */
+WorkflowStatsAggregationBucket.prototype.batchDeletedDocuments = undefined;
 
 /**
  * @member {Number} chunksProcessed

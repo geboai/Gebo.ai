@@ -73,7 +73,7 @@ var GeboAiClient = require('gebo.ai.client.js');
 var api = new GeboAiClient.A2AClientConfigControllerApi()
 var body = new GeboAiClient.A2ARemoteAgentConfig(); // {A2ARemoteAgentConfig} 
 
-api.delete1(body).then(function(data) {
+api.deleteA2AClientConfig(body).then(function(data) {
   console.log('API called successfully. Returned data: ' + data);
 }, function(error) {
   console.error(error);
@@ -87,12 +87,23 @@ All URIs are relative to *http://localhost:12999*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
-*GeboAiClient.A2AClientConfigControllerApi* | [**delete1**](docs/A2AClientConfigControllerApi.md#delete1) | **DELETE** /api/admin/A2AClientConfigController/deleteA2AAgent | 
-*GeboAiClient.A2AClientConfigControllerApi* | [**findByCode2**](docs/A2AClientConfigControllerApi.md#findByCode2) | **GET** /api/admin/A2AClientConfigController/findByCode | 
-*GeboAiClient.A2AClientConfigControllerApi* | [**insert1**](docs/A2AClientConfigControllerApi.md#insert1) | **POST** /api/admin/A2AClientConfigController/insertA2AAgent | 
-*GeboAiClient.A2AClientConfigControllerApi* | [**list**](docs/A2AClientConfigControllerApi.md#list) | **GET** /api/admin/A2AClientConfigController/list | 
-*GeboAiClient.A2AClientConfigControllerApi* | [**testAndDiscovery1**](docs/A2AClientConfigControllerApi.md#testAndDiscovery1) | **POST** /api/admin/A2AClientConfigController/testAndDiscovery | 
-*GeboAiClient.A2AClientConfigControllerApi* | [**update2**](docs/A2AClientConfigControllerApi.md#update2) | **POST** /api/admin/A2AClientConfigController/updateA2AAgent | 
+*GeboAiClient.A2AClientConfigControllerApi* | [**deleteA2AClientConfig**](docs/A2AClientConfigControllerApi.md#deleteA2AClientConfig) | **DELETE** /api/admin/A2AClientConfigController/deleteA2AAgent | 
+*GeboAiClient.A2AClientConfigControllerApi* | [**findByCodeA2AClientConfig**](docs/A2AClientConfigControllerApi.md#findByCodeA2AClientConfig) | **GET** /api/admin/A2AClientConfigController/findByCode | 
+*GeboAiClient.A2AClientConfigControllerApi* | [**insertA2AClientConfig**](docs/A2AClientConfigControllerApi.md#insertA2AClientConfig) | **POST** /api/admin/A2AClientConfigController/insertA2AAgent | 
+*GeboAiClient.A2AClientConfigControllerApi* | [**listA2AClientConfig**](docs/A2AClientConfigControllerApi.md#listA2AClientConfig) | **GET** /api/admin/A2AClientConfigController/list | 
+*GeboAiClient.A2AClientConfigControllerApi* | [**refreshAgentCardA2AClientConfig**](docs/A2AClientConfigControllerApi.md#refreshAgentCardA2AClientConfig) | **POST** /api/admin/A2AClientConfigController/refreshAgentCard | 
+*GeboAiClient.A2AClientConfigControllerApi* | [**testAndDiscoveryA2AClientConfig**](docs/A2AClientConfigControllerApi.md#testAndDiscoveryA2AClientConfig) | **POST** /api/admin/A2AClientConfigController/testAndDiscovery | 
+*GeboAiClient.A2AClientConfigControllerApi* | [**updateA2AClientConfig**](docs/A2AClientConfigControllerApi.md#updateA2AClientConfig) | **POST** /api/admin/A2AClientConfigController/updateA2AAgent | 
+*GeboAiClient.AclEntriesControllerApi* | [**decodeAclAliases**](docs/AclEntriesControllerApi.md#decodeAclAliases) | **POST** /api/users/AclEntriesController/decodeAclAliases | 
+*GeboAiClient.AclEntriesControllerApi* | [**encodeAclEntries**](docs/AclEntriesControllerApi.md#encodeAclEntries) | **POST** /api/users/AclEntriesController/encodeAclEntries | 
+*GeboAiClient.ActionRequestsAdminControllerApi* | [**allDecidedActionRequests**](docs/ActionRequestsAdminControllerApi.md#allDecidedActionRequests) | **GET** /api/admin/ActionRequestsAdminController/allDecidedActionRequests | 
+*GeboAiClient.ActionRequestsControllerApi* | [**conversationActionRequests**](docs/ActionRequestsControllerApi.md#conversationActionRequests) | **GET** /api/users/ActionRequestsController/conversationActionRequests | 
+*GeboAiClient.ActionRequestsControllerApi* | [**decidedActionRequests**](docs/ActionRequestsControllerApi.md#decidedActionRequests) | **GET** /api/users/ActionRequestsController/decidedActionRequests | 
+*GeboAiClient.AgenticChatDefaultNetworksAdminControllerApi* | [**getAgenticChatDefaultNetworks**](docs/AgenticChatDefaultNetworksAdminControllerApi.md#getAgenticChatDefaultNetworks) | **GET** /api/admin/AgenticChatDefaultNetworksAdminController/getAgenticChatDefaultNetworks | 
+*GeboAiClient.AgenticChatDefaultNetworksAdminControllerApi* | [**getChoosableChatNetworksOfAgents**](docs/AgenticChatDefaultNetworksAdminControllerApi.md#getChoosableChatNetworksOfAgents) | **GET** /api/admin/AgenticChatDefaultNetworksAdminController/getChoosableChatNetworksOfAgents | 
+*GeboAiClient.AgenticChatDefaultNetworksAdminControllerApi* | [**isAgenticChatNetworksEnabled**](docs/AgenticChatDefaultNetworksAdminControllerApi.md#isAgenticChatNetworksEnabled) | **GET** /api/admin/AgenticChatDefaultNetworksAdminController/isAgenticChatNetworksEnabled | 
+*GeboAiClient.AgenticChatDefaultNetworksAdminControllerApi* | [**resetAgenticChatDefaultNetwork**](docs/AgenticChatDefaultNetworksAdminControllerApi.md#resetAgenticChatDefaultNetwork) | **POST** /api/admin/AgenticChatDefaultNetworksAdminController/resetAgenticChatDefaultNetwork | 
+*GeboAiClient.AgenticChatDefaultNetworksAdminControllerApi* | [**setAgenticChatDefaultNetwork**](docs/AgenticChatDefaultNetworksAdminControllerApi.md#setAgenticChatDefaultNetwork) | **POST** /api/admin/AgenticChatDefaultNetworksAdminController/setAgenticChatDefaultNetwork | 
 *GeboAiClient.AnthropicChatModelsConfigurationControllerApi* | [**deleteAnthropicChatModelConfig**](docs/AnthropicChatModelsConfigurationControllerApi.md#deleteAnthropicChatModelConfig) | **POST** /api/admin/AnthropicChatModelsConfigurationController/deleteAnthropicChatModelConfig | 
 *GeboAiClient.AnthropicChatModelsConfigurationControllerApi* | [**findAnthropicChatModelConfigByCode**](docs/AnthropicChatModelsConfigurationControllerApi.md#findAnthropicChatModelConfigByCode) | **GET** /api/admin/AnthropicChatModelsConfigurationController/findAnthropicChatModelConfigByCode | 
 *GeboAiClient.AnthropicChatModelsConfigurationControllerApi* | [**getAnthropicChatModels**](docs/AnthropicChatModelsConfigurationControllerApi.md#getAnthropicChatModels) | **POST** /api/admin/AnthropicChatModelsConfigurationController/getAnthropicModels | 
@@ -157,7 +168,12 @@ Class | Method | HTTP request | Description
 *GeboAiClient.BraveSearchConfigurationControllerApi* | [**updateGBraveSearchApiCredentials**](docs/BraveSearchConfigurationControllerApi.md#updateGBraveSearchApiCredentials) | **POST** /api/admin/BraveSearchConfigurationController/updateGBraveSearchApiCredentials | 
 *GeboAiClient.BuildSystemsControllerApi* | [**getBuildSystemConfigs**](docs/BuildSystemsControllerApi.md#getBuildSystemConfigs) | **GET** /api/admin/BuildSystemsController/getBuildSystemConfigs | 
 *GeboAiClient.BuildSystemsControllerApi* | [**getBuildSystemTypes**](docs/BuildSystemsControllerApi.md#getBuildSystemTypes) | **GET** /api/admin/BuildSystemsController/getBuildSystemTypes | 
+*GeboAiClient.ChatModelsControllerApi* | [**applyModelsMetadataInputModalities**](docs/ChatModelsControllerApi.md#applyModelsMetadataInputModalities) | **POST** /api/admin/ChatModelsController/applyModelsMetadataInputModalities | 
+*GeboAiClient.ChatModelsControllerApi* | [**getCarriedMediaTypes**](docs/ChatModelsControllerApi.md#getCarriedMediaTypes) | **GET** /api/admin/ChatModelsController/getCarriedMediaTypes | 
+*GeboAiClient.ChatModelsControllerApi* | [**getChatModelParametersSupport**](docs/ChatModelsControllerApi.md#getChatModelParametersSupport) | **POST** /api/admin/ChatModelsController/getChatModelParametersSupport | What a chat model takes of temperature, top_p and thinking, as its integration sends them
 *GeboAiClient.ChatModelsControllerApi* | [**getChatModelTypes**](docs/ChatModelsControllerApi.md#getChatModelTypes) | **GET** /api/admin/ChatModelsController/getChatModelTypes | 
+*GeboAiClient.ChatModelsControllerApi* | [**getChatModelsInputs**](docs/ChatModelsControllerApi.md#getChatModelsInputs) | **GET** /api/admin/ChatModelsController/getChatModelsInputs | 
+*GeboAiClient.ChatModelsControllerApi* | [**getFileKindsSentToModels**](docs/ChatModelsControllerApi.md#getFileKindsSentToModels) | **GET** /api/admin/ChatModelsController/getFileKindsSentToModels | 
 *GeboAiClient.ChatModelsControllerApi* | [**getRuntimeConfiguredChatModels**](docs/ChatModelsControllerApi.md#getRuntimeConfiguredChatModels) | **GET** /api/admin/ChatModelsController/getRuntimeConfiguredChatModels | 
 *GeboAiClient.ChatModelsLookupControllerApi* | [**getChatModelTypesLookup**](docs/ChatModelsLookupControllerApi.md#getChatModelTypesLookup) | **GET** /api/users/ChatModelsLookupController/getChatModelTypesLookup | 
 *GeboAiClient.ChatModelsLookupControllerApi* | [**getDefaultChatModel**](docs/ChatModelsLookupControllerApi.md#getDefaultChatModel) | **GET** /api/users/ChatModelsLookupController/getDefaultChatModel | 
@@ -173,23 +189,23 @@ Class | Method | HTTP request | Description
 *GeboAiClient.ConfluenceBrowsingControllerApi* | [**browseConfluencePath**](docs/ConfluenceBrowsingControllerApi.md#browseConfluencePath) | **POST** /api/admin/ConfluenceBrowsingController/browseConfluencePath | 
 *GeboAiClient.ConfluenceBrowsingControllerApi* | [**getConfluenceNavigationStatus**](docs/ConfluenceBrowsingControllerApi.md#getConfluenceNavigationStatus) | **POST** /api/admin/ConfluenceBrowsingController/getConfluenceNavigationStatus | 
 *GeboAiClient.ConfluenceBrowsingControllerApi* | [**getConfluenceRoots**](docs/ConfluenceBrowsingControllerApi.md#getConfluenceRoots) | **GET** /api/admin/ConfluenceBrowsingController/getConfluenceRoots | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restAggregate3**](docs/ConfluenceSearchServiceControllerApi.md#restAggregate3) | **POST** /api/users/ConfluenceSearchServiceController/aggregate | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMap2**](docs/ConfluenceSearchServiceControllerApi.md#restCreateCustomTemplateParamsMap2) | **POST** /api/users/ConfluenceSearchServiceController/createCustomTemplateParamsMap | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferences3**](docs/ConfluenceSearchServiceControllerApi.md#restExtractRelatedAnalisysReferences3) | **POST** /api/users/ConfluenceSearchServiceController/extractRelatedAnalisysReferences | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restFindSystemById3**](docs/ConfluenceSearchServiceControllerApi.md#restFindSystemById3) | **GET** /api/users/ConfluenceSearchServiceController/findSystemById | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restFindSystemBySearchResult3**](docs/ConfluenceSearchServiceControllerApi.md#restFindSystemBySearchResult3) | **POST** /api/users/ConfluenceSearchServiceController/findSystemBySearchResult | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetCachedCatalogues3**](docs/ConfluenceSearchServiceControllerApi.md#restGetCachedCatalogues3) | **GET** /api/users/ConfluenceSearchServiceController/getCachedCatalogues | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetCataloguesListSample3**](docs/ConfluenceSearchServiceControllerApi.md#restGetCataloguesListSample3) | **GET** /api/users/ConfluenceSearchServiceController/getCataloguesListSample | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetDescription3**](docs/ConfluenceSearchServiceControllerApi.md#restGetDescription3) | **GET** /api/users/ConfluenceSearchServiceController/getDescription | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetId3**](docs/ConfluenceSearchServiceControllerApi.md#restGetId3) | **GET** /api/users/ConfluenceSearchServiceController/getId | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetMessagingModuleId3**](docs/ConfluenceSearchServiceControllerApi.md#restGetMessagingModuleId3) | **GET** /api/users/ConfluenceSearchServiceController/getMessagingModuleId | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCode2**](docs/ConfluenceSearchServiceControllerApi.md#restGetNativePromptTemplateUseCode2) | **GET** /api/users/ConfluenceSearchServiceController/getNativePromptTemplateUseCode | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetProductId3**](docs/ConfluenceSearchServiceControllerApi.md#restGetProductId3) | **GET** /api/users/ConfluenceSearchServiceController/getProductId | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCode3**](docs/ConfluenceSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCode3) | **GET** /api/users/ConfluenceSearchServiceController/getQueriesGenerationPromptUseCode | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetSearchableSystems3**](docs/ConfluenceSearchServiceControllerApi.md#restGetSearchableSystems3) | **GET** /api/users/ConfluenceSearchServiceController/getSearchableSystems | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restIsEnabled3**](docs/ConfluenceSearchServiceControllerApi.md#restIsEnabled3) | **GET** /api/users/ConfluenceSearchServiceController/isEnabled | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restNativeSearch2**](docs/ConfluenceSearchServiceControllerApi.md#restNativeSearch2) | **POST** /api/users/ConfluenceSearchServiceController/nativeSearch | 
-*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restSearch3**](docs/ConfluenceSearchServiceControllerApi.md#restSearch3) | **POST** /api/users/ConfluenceSearchServiceController/search | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restAggregateConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restAggregateConfluence) | **POST** /api/users/ConfluenceSearchServiceController/aggregate | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMapConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restCreateCustomTemplateParamsMapConfluence) | **POST** /api/users/ConfluenceSearchServiceController/createCustomTemplateParamsMap | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferencesConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesConfluence) | **POST** /api/users/ConfluenceSearchServiceController/extractRelatedAnalisysReferences | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restFindSystemByIdConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restFindSystemByIdConfluence) | **GET** /api/users/ConfluenceSearchServiceController/findSystemById | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restFindSystemBySearchResultConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restFindSystemBySearchResultConfluence) | **POST** /api/users/ConfluenceSearchServiceController/findSystemBySearchResult | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetCachedCataloguesConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restGetCachedCataloguesConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getCachedCatalogues | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetCataloguesListSampleConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restGetCataloguesListSampleConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getCataloguesListSample | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetDescriptionConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restGetDescriptionConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getDescription | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetIdConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restGetIdConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getId | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetMessagingModuleIdConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restGetMessagingModuleIdConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getMessagingModuleId | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCodeConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restGetNativePromptTemplateUseCodeConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getNativePromptTemplateUseCode | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetProductIdConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restGetProductIdConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getProductId | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCodeConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getQueriesGenerationPromptUseCode | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restGetSearchableSystemsConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restGetSearchableSystemsConfluence) | **GET** /api/users/ConfluenceSearchServiceController/getSearchableSystems | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restIsEnabledConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restIsEnabledConfluence) | **GET** /api/users/ConfluenceSearchServiceController/isEnabled | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restNativeSearchConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restNativeSearchConfluence) | **POST** /api/users/ConfluenceSearchServiceController/nativeSearch | 
+*GeboAiClient.ConfluenceSearchServiceControllerApi* | [**restSearchConfluence**](docs/ConfluenceSearchServiceControllerApi.md#restSearchConfluence) | **POST** /api/users/ConfluenceSearchServiceController/search | 
 *GeboAiClient.ConfluenceSystemsControllerApi* | [**deleteConfluenceEndpoint**](docs/ConfluenceSystemsControllerApi.md#deleteConfluenceEndpoint) | **POST** /api/admin/ConfluenceSystemsController/deleteConfluenceEndpoint | 
 *GeboAiClient.ConfluenceSystemsControllerApi* | [**deleteConfluenceSystem**](docs/ConfluenceSystemsControllerApi.md#deleteConfluenceSystem) | **POST** /api/admin/ConfluenceSystemsController/deleteConfluenceSystem | 
 *GeboAiClient.ConfluenceSystemsControllerApi* | [**fastConfluenceConfig**](docs/ConfluenceSystemsControllerApi.md#fastConfluenceConfig) | **POST** /api/admin/ConfluenceSystemsController/fastConfluenceConfig | 
@@ -212,6 +228,8 @@ Class | Method | HTTP request | Description
 *GeboAiClient.ContentMetaInfosControllerApi* | [**searchByDocumentNamePaged**](docs/ContentMetaInfosControllerApi.md#searchByDocumentNamePaged) | **POST** /api/users/ContentMetaInfosController/searchByDocumentNamePaged | 
 *GeboAiClient.ContentsResetControllerApi* | [**resetContentsIngestion**](docs/ContentsResetControllerApi.md#resetContentsIngestion) | **POST** /api/admin/ContentsResetController/resetContentsIngestion | 
 *GeboAiClient.DataFlowMetaInfoControllerApi* | [**getLocalDataFlow**](docs/DataFlowMetaInfoControllerApi.md#getLocalDataFlow) | **GET** /api/admin/DataFlowMetaInfoController/getLocalDataFlow | 
+*GeboAiClient.DecisionModelsControllerApi* | [**getDecisionModelTypes**](docs/DecisionModelsControllerApi.md#getDecisionModelTypes) | **GET** /api/admin/DecisionModelsController/getDecisionModelTypes | 
+*GeboAiClient.DecisionModelsControllerApi* | [**getRuntimeConfiguredDecisionModels**](docs/DecisionModelsControllerApi.md#getRuntimeConfiguredDecisionModels) | **GET** /api/admin/DecisionModelsController/getRuntimeConfiguredDecisionModels | 
 *GeboAiClient.DeepseekChatModelsConfigurationControllerApi* | [**deleteDeepseekChatModelConfig**](docs/DeepseekChatModelsConfigurationControllerApi.md#deleteDeepseekChatModelConfig) | **POST** /api/admin/DeepseekChatModelsConfigurationController/deleteDeepseekChatModelConfig | 
 *GeboAiClient.DeepseekChatModelsConfigurationControllerApi* | [**findDeepseekChatModelConfigByCode**](docs/DeepseekChatModelsConfigurationControllerApi.md#findDeepseekChatModelConfigByCode) | **GET** /api/admin/DeepseekChatModelsConfigurationController/findDeepseekChatModelConfigByCode | 
 *GeboAiClient.DeepseekChatModelsConfigurationControllerApi* | [**getDeepseekChatModels**](docs/DeepseekChatModelsConfigurationControllerApi.md#getDeepseekChatModels) | **POST** /api/admin/DeepseekChatModelsConfigurationController/getDeepseekModels | 
@@ -236,69 +254,91 @@ Class | Method | HTTP request | Description
 *GeboAiClient.FileSystemsControllerApi* | [**deleteFilesystemEndpoint**](docs/FileSystemsControllerApi.md#deleteFilesystemEndpoint) | **POST** /api/admin/FileSystemsController/deleteFilesystemEndpoint | 
 *GeboAiClient.FileSystemsControllerApi* | [**findFileSystemEndpointsByProject**](docs/FileSystemsControllerApi.md#findFileSystemEndpointsByProject) | **GET** /api/admin/FileSystemsController/findFileSystemEndpointsByProject | 
 *GeboAiClient.FileSystemsControllerApi* | [**findFileSystemEndpointsByQbe**](docs/FileSystemsControllerApi.md#findFileSystemEndpointsByQbe) | **POST** /api/admin/FileSystemsController/findFileSystemEndpointsByQbe | 
-*GeboAiClient.FileSystemsControllerApi* | [**getFileSystemSystemTypes1**](docs/FileSystemsControllerApi.md#getFileSystemSystemTypes1) | **GET** /api/admin/FileSystemsController/getFileSystemSystemTypes | 
+*GeboAiClient.FileSystemsControllerApi* | [**getFileSystemSystemTypes**](docs/FileSystemsControllerApi.md#getFileSystemSystemTypes) | **GET** /api/admin/FileSystemsController/getFileSystemSystemTypes | 
 *GeboAiClient.FileSystemsControllerApi* | [**getFileSystemSystems**](docs/FileSystemsControllerApi.md#getFileSystemSystems) | **GET** /api/admin/FileSystemsController/getFileSystemSystems | 
 *GeboAiClient.FileSystemsControllerApi* | [**insertFilesystemEndpoint**](docs/FileSystemsControllerApi.md#insertFilesystemEndpoint) | **POST** /api/admin/FileSystemsController/insertFilesystemEndpoint | 
 *GeboAiClient.FileSystemsControllerApi* | [**publishFilesystemEndpoint**](docs/FileSystemsControllerApi.md#publishFilesystemEndpoint) | **POST** /api/admin/FileSystemsController/publishFilesystemEndpoint | 
 *GeboAiClient.FileSystemsControllerApi* | [**updateFilesystemEndpoint**](docs/FileSystemsControllerApi.md#updateFilesystemEndpoint) | **POST** /api/admin/FileSystemsController/updateFilesystemEndpoint | 
 *GeboAiClient.FileUploadControllerApi* | [**getHandShakeCode**](docs/FileUploadControllerApi.md#getHandShakeCode) | **GET** /api/admin/FileUploadController/getHandShakeCode | 
-*GeboAiClient.FileUploadControllerApi* | [**upload1**](docs/FileUploadControllerApi.md#upload1) | **POST** /api/admin/FileUploadController/upload/{handShakeCode} | 
 *GeboAiClient.FileUploadControllerApi* | [**uploadToEndpoint**](docs/FileUploadControllerApi.md#uploadToEndpoint) | **POST** /api/admin/FileUploadController/uploadToEndpoint/{endpointCode} | 
+*GeboAiClient.FileUploadControllerApi* | [**uploadUploadsEndpoint**](docs/FileUploadControllerApi.md#uploadUploadsEndpoint) | **POST** /api/admin/FileUploadController/upload/{handShakeCode} | 
+*GeboAiClient.FileUploadsControllerApi* | [**createUploadsFolder**](docs/FileUploadsControllerApi.md#createUploadsFolder) | **POST** /api/admin/FileUploadsController/createUploadsFolder | 
 *GeboAiClient.FileUploadsControllerApi* | [**deleteUploadedFiles**](docs/FileUploadsControllerApi.md#deleteUploadedFiles) | **POST** /api/admin/FileUploadsController/deleteUploadedFiles | 
 *GeboAiClient.FileUploadsControllerApi* | [**deleteUploadsEndpoint**](docs/FileUploadsControllerApi.md#deleteUploadsEndpoint) | **POST** /api/admin/FileUploadsController/deleteUploadsEndpoint | 
 *GeboAiClient.FileUploadsControllerApi* | [**findUploadsEndpointsByProject**](docs/FileUploadsControllerApi.md#findUploadsEndpointsByProject) | **GET** /api/admin/FileUploadsController/findUploadsEndpointsByProject | 
 *GeboAiClient.FileUploadsControllerApi* | [**findUploadsEndpointsByQbe**](docs/FileUploadsControllerApi.md#findUploadsEndpointsByQbe) | **POST** /api/admin/FileUploadsController/findUploadsEndpointsByQbe | 
-*GeboAiClient.FileUploadsControllerApi* | [**getFileSystemSystemTypes**](docs/FileUploadsControllerApi.md#getFileSystemSystemTypes) | **GET** /api/admin/FileUploadsController/getFileSystemSystemTypes | 
 *GeboAiClient.FileUploadsControllerApi* | [**getUploadableFilesExtensions**](docs/FileUploadsControllerApi.md#getUploadableFilesExtensions) | **GET** /api/admin/FileUploadsController/getUploadableFilesExtensions | 
+*GeboAiClient.FileUploadsControllerApi* | [**getUploadsSystemTypes**](docs/FileUploadsControllerApi.md#getUploadsSystemTypes) | **GET** /api/admin/FileUploadsController/getFileSystemSystemTypes | 
 *GeboAiClient.FileUploadsControllerApi* | [**getUploadsSystems**](docs/FileUploadsControllerApi.md#getUploadsSystems) | **GET** /api/admin/FileUploadsController/getUploadsSystems | 
 *GeboAiClient.FileUploadsControllerApi* | [**insertUploadsEndpoint**](docs/FileUploadsControllerApi.md#insertUploadsEndpoint) | **POST** /api/admin/FileUploadsController/insertUploadsEndpoint | 
 *GeboAiClient.FileUploadsControllerApi* | [**listUploadedFiles**](docs/FileUploadsControllerApi.md#listUploadedFiles) | **GET** /api/admin/FileUploadsController/listUploadedFiles | 
+*GeboAiClient.FileUploadsControllerApi* | [**listUploadedFilesTree**](docs/FileUploadsControllerApi.md#listUploadedFilesTree) | **GET** /api/admin/FileUploadsController/listUploadedFilesTree | 
 *GeboAiClient.FileUploadsControllerApi* | [**publishUploadsEndpoint**](docs/FileUploadsControllerApi.md#publishUploadsEndpoint) | **POST** /api/admin/FileUploadsController/publishUploadsEndpoint | 
 *GeboAiClient.FileUploadsControllerApi* | [**updateUploadsEndpoint**](docs/FileUploadsControllerApi.md#updateUploadsEndpoint) | **POST** /api/admin/FileUploadsController/updateUploadsEndpoint | 
+*GeboAiClient.FunctionsLookupControllerApi* | [**getAIToolsAndResourcesLibraryType**](docs/FunctionsLookupControllerApi.md#getAIToolsAndResourcesLibraryType) | **GET** /api/admin/FunctionsLookupController/getAIToolsAndResourcesLibraryType | 
 *GeboAiClient.FunctionsLookupControllerApi* | [**getAllFunctions**](docs/FunctionsLookupControllerApi.md#getAllFunctions) | **GET** /api/admin/FunctionsLookupController/getAllFunctions | 
 *GeboAiClient.FunctionsLookupControllerApi* | [**getAllFunctionsTree**](docs/FunctionsLookupControllerApi.md#getAllFunctionsTree) | **GET** /api/admin/FunctionsLookupController/getAllFunctionsTree | 
 *GeboAiClient.FunctionsLookupControllerApi* | [**getAllLocalFunctions**](docs/FunctionsLookupControllerApi.md#getAllLocalFunctions) | **GET** /api/admin/FunctionsLookupController/getAllLocalFunctions | 
 *GeboAiClient.FunctionsLookupControllerApi* | [**getAllLocalFunctionsTree**](docs/FunctionsLookupControllerApi.md#getAllLocalFunctionsTree) | **GET** /api/admin/FunctionsLookupController/getAllLocalFunctionsTree | 
-*GeboAiClient.GeboA2AServerAdminControllerApi* | [**callDelete**](docs/GeboA2AServerAdminControllerApi.md#callDelete) | **DELETE** /api/admin/GeboA2AServerAdminController/deleteA2AServer | 
-*GeboAiClient.GeboA2AServerAdminControllerApi* | [**findAll1**](docs/GeboA2AServerAdminControllerApi.md#findAll1) | **GET** /api/admin/GeboA2AServerAdminController/findAll | 
-*GeboAiClient.GeboA2AServerAdminControllerApi* | [**findByCode1**](docs/GeboA2AServerAdminControllerApi.md#findByCode1) | **GET** /api/admin/GeboA2AServerAdminController/findByCode | 
-*GeboAiClient.GeboA2AServerAdminControllerApi* | [**insert**](docs/GeboA2AServerAdminControllerApi.md#insert) | **POST** /api/admin/GeboA2AServerAdminController/insertA2AServer | 
-*GeboAiClient.GeboA2AServerAdminControllerApi* | [**update1**](docs/GeboA2AServerAdminControllerApi.md#update1) | **POST** /api/admin/GeboA2AServerAdminController/updateA2AServer | 
+*GeboAiClient.FunctionsLookupControllerApi* | [**getToolSourceInfos**](docs/FunctionsLookupControllerApi.md#getToolSourceInfos) | **GET** /api/admin/FunctionsLookupController/getToolSourceInfos | 
+*GeboAiClient.GeboA2AServerAdminControllerApi* | [**deleteA2AServer**](docs/GeboA2AServerAdminControllerApi.md#deleteA2AServer) | **DELETE** /api/admin/GeboA2AServerAdminController/deleteA2AServer | 
+*GeboAiClient.GeboA2AServerAdminControllerApi* | [**findAllA2AServer**](docs/GeboA2AServerAdminControllerApi.md#findAllA2AServer) | **GET** /api/admin/GeboA2AServerAdminController/findAll | 
+*GeboAiClient.GeboA2AServerAdminControllerApi* | [**findByCodeA2AServer**](docs/GeboA2AServerAdminControllerApi.md#findByCodeA2AServer) | **GET** /api/admin/GeboA2AServerAdminController/findByCode | 
+*GeboAiClient.GeboA2AServerAdminControllerApi* | [**getExportKindsA2AServer**](docs/GeboA2AServerAdminControllerApi.md#getExportKindsA2AServer) | **GET** /api/admin/GeboA2AServerAdminController/getExportKinds | 
+*GeboAiClient.GeboA2AServerAdminControllerApi* | [**insertA2AServer**](docs/GeboA2AServerAdminControllerApi.md#insertA2AServer) | **POST** /api/admin/GeboA2AServerAdminController/insertA2AServer | 
+*GeboAiClient.GeboA2AServerAdminControllerApi* | [**updateA2AServer**](docs/GeboA2AServerAdminControllerApi.md#updateA2AServer) | **POST** /api/admin/GeboA2AServerAdminController/updateA2AServer | 
+*GeboAiClient.GeboAdminChatPipelinesToolingControllerApi* | [**getPipelinesTooling**](docs/GeboAdminChatPipelinesToolingControllerApi.md#getPipelinesTooling) | **GET** /api/admin/GeboAdminChatPipelinesToolingController/getPipelinesTooling | 
+*GeboAiClient.GeboAdminChatPipelinesToolingControllerApi* | [**saveStepTooling**](docs/GeboAdminChatPipelinesToolingControllerApi.md#saveStepTooling) | **POST** /api/admin/GeboAdminChatPipelinesToolingController/saveStepTooling | 
 *GeboAiClient.GeboAdminChatProfilesConfigurationControllerApi* | [**deleteChatProfile**](docs/GeboAdminChatProfilesConfigurationControllerApi.md#deleteChatProfile) | **POST** /api/admin/GeboAdminChatProfilesConfigurationController/deleteChatProfile | 
 *GeboAiClient.GeboAdminChatProfilesConfigurationControllerApi* | [**findChatProfileConfigurationByCode**](docs/GeboAdminChatProfilesConfigurationControllerApi.md#findChatProfileConfigurationByCode) | **GET** /api/admin/GeboAdminChatProfilesConfigurationController/findChatProfileConfigurationByCode | 
 *GeboAiClient.GeboAdminChatProfilesConfigurationControllerApi* | [**getAllChatProfileConfiguration**](docs/GeboAdminChatProfilesConfigurationControllerApi.md#getAllChatProfileConfiguration) | **POST** /api/admin/GeboAdminChatProfilesConfigurationController/getAllChatProfileConfiguration | 
 *GeboAiClient.GeboAdminChatProfilesConfigurationControllerApi* | [**getChatProfileConfigurationByQbe**](docs/GeboAdminChatProfilesConfigurationControllerApi.md#getChatProfileConfigurationByQbe) | **POST** /api/admin/GeboAdminChatProfilesConfigurationController/getChatProfileConfigurationByQbe | 
 *GeboAiClient.GeboAdminChatProfilesConfigurationControllerApi* | [**insertChatProfile**](docs/GeboAdminChatProfilesConfigurationControllerApi.md#insertChatProfile) | **POST** /api/admin/GeboAdminChatProfilesConfigurationController/insertChatProfile | 
 *GeboAiClient.GeboAdminChatProfilesConfigurationControllerApi* | [**updateChatProfile**](docs/GeboAdminChatProfilesConfigurationControllerApi.md#updateChatProfile) | **POST** /api/admin/GeboAdminChatProfilesConfigurationController/updateChatProfile | 
-*GeboAiClient.GeboAdminPromptUseInfoControllerApi* | [**findAll**](docs/GeboAdminPromptUseInfoControllerApi.md#findAll) | **GET** /api/admin/GeboAdminPromptUseController/findAll | 
+*GeboAiClient.GeboAdminChatRulesControllerApi* | [**checkSharedRuleConflicts**](docs/GeboAdminChatRulesControllerApi.md#checkSharedRuleConflicts) | **POST** /api/admin/GeboAdminChatRulesController/checkSharedRuleConflicts | 
+*GeboAiClient.GeboAdminChatRulesControllerApi* | [**createSharedRule**](docs/GeboAdminChatRulesControllerApi.md#createSharedRule) | **POST** /api/admin/GeboAdminChatRulesController/createSharedRule | 
+*GeboAiClient.GeboAdminChatRulesControllerApi* | [**deleteSharedRule**](docs/GeboAdminChatRulesControllerApi.md#deleteSharedRule) | **DELETE** /api/admin/GeboAdminChatRulesController/deleteSharedRule | 
+*GeboAiClient.GeboAdminChatRulesControllerApi* | [**getSharedRules**](docs/GeboAdminChatRulesControllerApi.md#getSharedRules) | **GET** /api/admin/GeboAdminChatRulesController/getSharedRules | 
+*GeboAiClient.GeboAdminChatRulesControllerApi* | [**updateSharedRule**](docs/GeboAdminChatRulesControllerApi.md#updateSharedRule) | **POST** /api/admin/GeboAdminChatRulesController/updateSharedRule | 
+*GeboAiClient.GeboAdminPromptUseInfoControllerApi* | [**findAllPromptUseInfo**](docs/GeboAdminPromptUseInfoControllerApi.md#findAllPromptUseInfo) | **GET** /api/admin/GeboAdminPromptUseController/findAll | 
 *GeboAiClient.GeboAdminPromptUseInfoControllerApi* | [**findByCode**](docs/GeboAdminPromptUseInfoControllerApi.md#findByCode) | **GET** /api/admin/GeboAdminPromptUseController/findByCode | 
 *GeboAiClient.GeboAdminPromptUseInfoControllerApi* | [**findByModule**](docs/GeboAdminPromptUseInfoControllerApi.md#findByModule) | **GET** /api/admin/GeboAdminPromptUseController/findByModule | 
 *GeboAiClient.GeboAdminPromptsControllerApi* | [**deletePromptConfig**](docs/GeboAdminPromptsControllerApi.md#deletePromptConfig) | **POST** /api/admin/GeboAdminPromptsController/deletePromptConfig | 
 *GeboAiClient.GeboAdminPromptsControllerApi* | [**findGPromptUseInfoByUseCode**](docs/GeboAdminPromptsControllerApi.md#findGPromptUseInfoByUseCode) | **GET** /api/admin/GeboAdminPromptsController/findGPromptUseInfoByUseCode | 
+*GeboAiClient.GeboAdminPromptsControllerApi* | [**findPromptConfigByAgentId**](docs/GeboAdminPromptsControllerApi.md#findPromptConfigByAgentId) | **GET** /api/admin/GeboAdminPromptsController/findPromptConfigByAgentId | 
 *GeboAiClient.GeboAdminPromptsControllerApi* | [**findPromptConfigByCode**](docs/GeboAdminPromptsControllerApi.md#findPromptConfigByCode) | **GET** /api/admin/GeboAdminPromptsController/findPromptConfigByCode | 
 *GeboAiClient.GeboAdminPromptsControllerApi* | [**getAllPromptConfigsLightList**](docs/GeboAdminPromptsControllerApi.md#getAllPromptConfigsLightList) | **GET** /api/admin/GeboAdminPromptsController/getAllPromptConfigsLightList | 
+*GeboAiClient.GeboAdminPromptsControllerApi* | [**getAllowedPromptPlaceholders**](docs/GeboAdminPromptsControllerApi.md#getAllowedPromptPlaceholders) | **GET** /api/admin/GeboAdminPromptsController/getAllowedPromptPlaceholders | 
+*GeboAiClient.GeboAdminPromptsControllerApi* | [**getKnownPromptPlaceholders**](docs/GeboAdminPromptsControllerApi.md#getKnownPromptPlaceholders) | **GET** /api/admin/GeboAdminPromptsController/getKnownPromptPlaceholders | 
 *GeboAiClient.GeboAdminPromptsControllerApi* | [**getPromptCategories**](docs/GeboAdminPromptsControllerApi.md#getPromptCategories) | **GET** /api/admin/GeboAdminPromptsController/getPromptCategories | 
 *GeboAiClient.GeboAdminPromptsControllerApi* | [**getPromptConfigByFilter**](docs/GeboAdminPromptsControllerApi.md#getPromptConfigByFilter) | **POST** /api/admin/GeboAdminPromptsController/getPromptConfigByFilter | 
 *GeboAiClient.GeboAdminPromptsControllerApi* | [**insertPromptConfig**](docs/GeboAdminPromptsControllerApi.md#insertPromptConfig) | **POST** /api/admin/GeboAdminPromptsController/insertPromptConfig | 
 *GeboAiClient.GeboAdminPromptsControllerApi* | [**isPromptTemplateEditingEnabled**](docs/GeboAdminPromptsControllerApi.md#isPromptTemplateEditingEnabled) | **GET** /api/admin/GeboAdminPromptsController/isPromptTemplateEditingEnabled | 
 *GeboAiClient.GeboAdminPromptsControllerApi* | [**updatePromptConfig**](docs/GeboAdminPromptsControllerApi.md#updatePromptConfig) | **POST** /api/admin/GeboAdminPromptsController/updatePromptConfig | 
 *GeboAiClient.GeboAdminRagAutotuneControllerApi* | [**getLatestComputedVectorStores**](docs/GeboAdminRagAutotuneControllerApi.md#getLatestComputedVectorStores) | **GET** /api/admin/GeboAdminRagAutotuneController/getLatestComputedVectorStores | 
+*GeboAiClient.GeboAgentAdminControllerApi* | [**checkAgentToolCollisions**](docs/GeboAgentAdminControllerApi.md#checkAgentToolCollisions) | **POST** /api/admin/GeboAgentAdminController/checkAgentToolCollisions | 
+*GeboAiClient.GeboAgentAdminControllerApi* | [**copyAgent**](docs/GeboAgentAdminControllerApi.md#copyAgent) | **POST** /api/admin/GeboAgentAdminController/copyAgent | 
 *GeboAiClient.GeboAgentAdminControllerApi* | [**deleteAgent**](docs/GeboAgentAdminControllerApi.md#deleteAgent) | **DELETE** /api/admin/GeboAgentAdminController/deleteAgent | 
 *GeboAiClient.GeboAgentAdminControllerApi* | [**getAgentByCode**](docs/GeboAgentAdminControllerApi.md#getAgentByCode) | **GET** /api/admin/GeboAgentAdminController/getAgentByCode | 
+*GeboAiClient.GeboAgentAdminControllerApi* | [**getAgentRoles**](docs/GeboAgentAdminControllerApi.md#getAgentRoles) | **GET** /api/admin/GeboAgentAdminController/getAgentRoles | 
 *GeboAiClient.GeboAgentAdminControllerApi* | [**getAgents**](docs/GeboAgentAdminControllerApi.md#getAgents) | **GET** /api/admin/GeboAgentAdminController/getAgents | 
 *GeboAiClient.GeboAgentAdminControllerApi* | [**getAgentsChoices**](docs/GeboAgentAdminControllerApi.md#getAgentsChoices) | **GET** /api/admin/GeboAgentAdminController/getAgentsChoices | 
 *GeboAiClient.GeboAgentAdminControllerApi* | [**getPromptTemplatesByAgentId**](docs/GeboAgentAdminControllerApi.md#getPromptTemplatesByAgentId) | **GET** /api/admin/GeboAgentAdminController/getPromptTemplateByAgentId | 
 *GeboAiClient.GeboAgentAdminControllerApi* | [**insertAgent**](docs/GeboAgentAdminControllerApi.md#insertAgent) | **POST** /api/admin/GeboAgentAdminController/insertAgent | 
 *GeboAiClient.GeboAgentAdminControllerApi* | [**updateAgent**](docs/GeboAgentAdminControllerApi.md#updateAgent) | **POST** /api/admin/GeboAgentAdminController/updateAgent | 
+*GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**copyAgentsNetwork**](docs/GeboAgentsNetworkAdminControllerApi.md#copyAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/copyAgentsNetwork | 
 *GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**deleteAgentsNetwork**](docs/GeboAgentsNetworkAdminControllerApi.md#deleteAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/deleteAgentsNetwork | 
 *GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentConfigs**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentConfigs) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentConfigs | 
 *GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentConfigsByServiceId**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentConfigsByServiceId) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentConfigsByServiceId | 
 *GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentServices**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentServices) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentServices | 
+*GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentTypesCompatibility**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentTypesCompatibility) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentTypesCompatibility | 
+*GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentsMountedTools**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentsMountedTools) | **POST** /api/admin/GeboAgentsNetworkAdminController/getAgentsMountedTools | 
 *GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentsNetwork**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentsNetwork) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentsNetwork | 
 *GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**getAgentsNetworkByCode**](docs/GeboAgentsNetworkAdminControllerApi.md#getAgentsNetworkByCode) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentsNetworkByCode | 
 *GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**getCompatibleNextServices**](docs/GeboAgentsNetworkAdminControllerApi.md#getCompatibleNextServices) | **GET** /api/admin/GeboAgentsNetworkAdminController/getCompatibleNextServices | 
 *GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**getCompatiblePreviousServices**](docs/GeboAgentsNetworkAdminControllerApi.md#getCompatiblePreviousServices) | **GET** /api/admin/GeboAgentsNetworkAdminController/getCompatiblePreviousServices | 
 *GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**getNetworkAdapterServices**](docs/GeboAgentsNetworkAdminControllerApi.md#getNetworkAdapterServices) | **GET** /api/admin/GeboAgentsNetworkAdminController/getNetworkAdapterServices | 
+*GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**getNetworkServiceFactories**](docs/GeboAgentsNetworkAdminControllerApi.md#getNetworkServiceFactories) | **GET** /api/admin/GeboAgentsNetworkAdminController/getNetworkServiceFactories | 
 *GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**insertAgentsNetwork**](docs/GeboAgentsNetworkAdminControllerApi.md#insertAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/insertAgentsNetwork | 
 *GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**updateAgentsNetwork**](docs/GeboAgentsNetworkAdminControllerApi.md#updateAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/updateAgentsNetwork | 
 *GeboAiClient.GeboAgentsNetworkAdminControllerApi* | [**validateAgentsNetwork**](docs/GeboAgentsNetworkAdminControllerApi.md#validateAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/validateAgentsNetwork | 
@@ -311,16 +351,32 @@ Class | Method | HTTP request | Description
 *GeboAiClient.GeboChatControllerApi* | [**getProviderCapabilities**](docs/GeboChatControllerApi.md#getProviderCapabilities) | **GET** /api/users/GeboDirectModelChatController/getProviderCapabilities | 
 *GeboAiClient.GeboChatControllerApi* | [**getVisibleKnowledgeBases**](docs/GeboChatControllerApi.md#getVisibleKnowledgeBases) | **GET** /api/users/GeboDirectModelChatController/getVisibleKnowledgeBases | 
 *GeboAiClient.GeboChatControllerApi* | [**streamResponse**](docs/GeboChatControllerApi.md#streamResponse) | **POST** /api/users/GeboDirectModelChatController/streamResponse | 
+*GeboAiClient.GeboChatLibrariesControllerApi* | [**downloadChatLibraryResource**](docs/GeboChatLibrariesControllerApi.md#downloadChatLibraryResource) | **GET** /api/users/GeboChatLibrariesController/downloadChatLibraryResource | 
+*GeboAiClient.GeboChatLibrariesControllerApi* | [**getChatLibraryInstance**](docs/GeboChatLibrariesControllerApi.md#getChatLibraryInstance) | **GET** /api/users/GeboChatLibrariesController/getChatLibraryInstance | 
+*GeboAiClient.GeboChatLibrariesControllerApi* | [**getChatWrittenFiles**](docs/GeboChatLibrariesControllerApi.md#getChatWrittenFiles) | **GET** /api/users/GeboChatLibrariesController/getChatWrittenFiles | 
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**executeChatPipeline**](docs/GeboChatPipelinesControllerApi.md#executeChatPipeline) | **POST** /api/users/GeboChatPipelinesController/executeChatPipeline | 
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**executeDefaultChatPipeline**](docs/GeboChatPipelinesControllerApi.md#executeDefaultChatPipeline) | **POST** /api/users/GeboChatPipelinesController/executeDefaultChatPipeline | 
+*GeboAiClient.GeboChatPipelinesControllerApi* | [**executeDefaultRespawnAgenticChat**](docs/GeboChatPipelinesControllerApi.md#executeDefaultRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeDefaultRespawnAgenticChat | 
+*GeboAiClient.GeboChatPipelinesControllerApi* | [**executeRespawnAgenticChat**](docs/GeboChatPipelinesControllerApi.md#executeRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeRespawnAgenticChat | 
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**getDefaultPersonalPipelinesChatMenu**](docs/GeboChatPipelinesControllerApi.md#getDefaultPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/defaultPersonalPipelinesChatMenu | 
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**getPersonalPipelinesChatMenu**](docs/GeboChatPipelinesControllerApi.md#getPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/personalPipelinesChatMenu | 
+*GeboAiClient.GeboChatPipelinesControllerApi* | [**pendingNetworkOfAgentsSuspension**](docs/GeboChatPipelinesControllerApi.md#pendingNetworkOfAgentsSuspension) | **GET** /api/users/GeboChatPipelinesController/pendingNetworkOfAgentsSuspension | 
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**stopChatPipeline**](docs/GeboChatPipelinesControllerApi.md#stopChatPipeline) | **GET** /api/users/GeboChatPipelinesController/stopChatPipeline | 
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**streamChatPipeline**](docs/GeboChatPipelinesControllerApi.md#streamChatPipeline) | **POST** /api/users/GeboChatPipelinesController/streamChatPipeline | 
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**streamDefaultChatPipeline**](docs/GeboChatPipelinesControllerApi.md#streamDefaultChatPipeline) | **POST** /api/users/GeboChatPipelinesController/streamDefaultChatPipeline | 
+*GeboAiClient.GeboChatPipelinesControllerApi* | [**streamDefaultRespawnAgenticChat**](docs/GeboChatPipelinesControllerApi.md#streamDefaultRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/streamDefaultRespawnAgenticChat | 
+*GeboAiClient.GeboChatPipelinesControllerApi* | [**streamRespawnAgenticChat**](docs/GeboChatPipelinesControllerApi.md#streamRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/streamRespawnAgenticChat | 
 *GeboAiClient.GeboChatProfileLookupControllerApi* | [**findChatProfileConfigurationLookupByCode**](docs/GeboChatProfileLookupControllerApi.md#findChatProfileConfigurationLookupByCode) | **GET** /api/users/GeboChatProfileLookupController/findChatProfileConfigurationLookupByCode | 
 *GeboAiClient.GeboChatProfileLookupControllerApi* | [**getAllChatProfileConfigurationLoookup**](docs/GeboChatProfileLookupControllerApi.md#getAllChatProfileConfigurationLoookup) | **POST** /api/users/GeboChatProfileLookupController/getAllChatProfileConfigurationLoookup | 
 *GeboAiClient.GeboChatProfileLookupControllerApi* | [**getChatProfileConfigurationLookupByQbe**](docs/GeboChatProfileLookupControllerApi.md#getChatProfileConfigurationLookupByQbe) | **POST** /api/users/GeboChatProfileLookupController/getChatProfileConfigurationLookupByQbe | 
+*GeboAiClient.GeboChatRulesControllerApi* | [**checkRuleConflicts**](docs/GeboChatRulesControllerApi.md#checkRuleConflicts) | **POST** /api/users/GeboChatRulesController/checkRuleConflicts | 
+*GeboAiClient.GeboChatRulesControllerApi* | [**createRule**](docs/GeboChatRulesControllerApi.md#createRule) | **POST** /api/users/GeboChatRulesController/createRule | 
+*GeboAiClient.GeboChatRulesControllerApi* | [**deleteRule**](docs/GeboChatRulesControllerApi.md#deleteRule) | **DELETE** /api/users/GeboChatRulesController/deleteRule | 
+*GeboAiClient.GeboChatRulesControllerApi* | [**getChatRules**](docs/GeboChatRulesControllerApi.md#getChatRules) | **GET** /api/users/GeboChatRulesController/getChatRules | 
+*GeboAiClient.GeboChatRulesControllerApi* | [**getMyRules**](docs/GeboChatRulesControllerApi.md#getMyRules) | **GET** /api/users/GeboChatRulesController/getMyRules | 
+*GeboAiClient.GeboChatRulesControllerApi* | [**getSharedRulesAppliedToMe**](docs/GeboChatRulesControllerApi.md#getSharedRulesAppliedToMe) | **GET** /api/users/GeboChatRulesController/getSharedRulesAppliedToMe | 
+*GeboAiClient.GeboChatRulesControllerApi* | [**proposeRules**](docs/GeboChatRulesControllerApi.md#proposeRules) | **GET** /api/users/GeboChatRulesController/proposeRules | 
+*GeboAiClient.GeboChatRulesControllerApi* | [**updateRule**](docs/GeboChatRulesControllerApi.md#updateRule) | **POST** /api/users/GeboChatRulesController/updateRule | 
 *GeboAiClient.GeboCoreAnalisysControllerApi* | [**coreDrillDown**](docs/GeboCoreAnalisysControllerApi.md#coreDrillDown) | **POST** /api/admin/GeboCoreAnalisysController/drillDown | 
 *GeboAiClient.GeboCoreAnalisysControllerApi* | [**getTopLevelKnowledgeBaseCategory**](docs/GeboCoreAnalisysControllerApi.md#getTopLevelKnowledgeBaseCategory) | **GET** /api/admin/GeboCoreAnalisysController/getTopLevelKnowledgeBaseCategory | 
 *GeboAiClient.GeboDeepSearchAdminControllerApi* | [**deleteDeepSearchConfig**](docs/GeboDeepSearchAdminControllerApi.md#deleteDeepSearchConfig) | **DELETE** /api/admin/GeboDeepSearchAdminController/deleteDeepSearchConfig | 
@@ -371,19 +427,24 @@ Class | Method | HTTP request | Description
 *GeboAiClient.GeboRagChatControllerApi* | [**ragChat**](docs/GeboRagChatControllerApi.md#ragChat) | **POST** /api/users/GeboChatController/ragChat | 
 *GeboAiClient.GeboRagChatControllerApi* | [**resolveForcedDocumentsRef**](docs/GeboRagChatControllerApi.md#resolveForcedDocumentsRef) | **POST** /api/users/GeboChatController/resolveForcedDocumentsRef | 
 *GeboAiClient.GeboRagChatControllerApi* | [**streamRagResponse**](docs/GeboRagChatControllerApi.md#streamRagResponse) | **POST** /api/users/GeboChatController/streamRagResponse | 
-*GeboAiClient.GeboTextToSpeechControllerApi* | [**isEnabled1**](docs/GeboTextToSpeechControllerApi.md#isEnabled1) | **GET** /api/users/GeboTextToSpeechController/isEnabled | 
+*GeboAiClient.GeboTextToSpeechControllerApi* | [**isEnabledTextToSpeech**](docs/GeboTextToSpeechControllerApi.md#isEnabledTextToSpeech) | **GET** /api/users/GeboTextToSpeechController/isEnabled | 
 *GeboAiClient.GeboTextToSpeechControllerApi* | [**speechText**](docs/GeboTextToSpeechControllerApi.md#speechText) | **POST** /api/users/GeboTextToSpeechController/speechText | 
-*GeboAiClient.GeboTranscriptControllerApi* | [**isEnabled**](docs/GeboTranscriptControllerApi.md#isEnabled) | **GET** /api/users/GeboTranscriptController/isEnabled | 
+*GeboAiClient.GeboTranscriptControllerApi* | [**isEnabledTranscript**](docs/GeboTranscriptControllerApi.md#isEnabledTranscript) | **GET** /api/users/GeboTranscriptController/isEnabled | 
 *GeboAiClient.GeboTranscriptControllerApi* | [**transcriptText**](docs/GeboTranscriptControllerApi.md#transcriptText) | **POST** /api/users/GeboTranscriptController/transcriptText | 
+*GeboAiClient.GeboUserChatUploadsControllerApi* | [**acceptedFileTypes**](docs/GeboUserChatUploadsControllerApi.md#acceptedFileTypes) | **GET** /api/users/GeboUserChatUploadsController/acceptedFileTypes | 
+*GeboAiClient.GeboUserChatUploadsControllerApi* | [**chatSessionCreateWithUpload**](docs/GeboUserChatUploadsControllerApi.md#chatSessionCreateWithUpload) | **POST** /api/users/GeboUserChatUploadsController/chatSessionCreateWithUpload/{chatModelCode} | 
 *GeboAiClient.GeboUserChatUploadsControllerApi* | [**chatSessionUpload**](docs/GeboUserChatUploadsControllerApi.md#chatSessionUpload) | **POST** /api/users/GeboUserChatUploadsController/chatSessionUpload/{userSessionCode} | 
-*GeboAiClient.GeboUserChatUploadsControllerApi* | [**deleteSessionUploads**](docs/GeboUserChatUploadsControllerApi.md#deleteSessionUploads) | **DELETE** /api/users/GeboUserChatUploadsController/deleteSessionUploads | 
+*GeboAiClient.GeboUserChatUploadsControllerApi* | [**deleteSessionUploads**](docs/GeboUserChatUploadsControllerApi.md#deleteSessionUploads) | **DELETE** /api/users/GeboUserChatUploadsController/deleteSessionUploads/{userSessionCode} | 
+*GeboAiClient.GeboUserChatUploadsControllerApi* | [**ragChatSessionCreateWithUpload**](docs/GeboUserChatUploadsControllerApi.md#ragChatSessionCreateWithUpload) | **POST** /api/users/GeboUserChatUploadsController/ragChatSessionCreateWithUpload/{chatProfileCode} | 
 *GeboAiClient.GeboUserChatUploadsControllerApi* | [**serveContent**](docs/GeboUserChatUploadsControllerApi.md#serveContent) | **GET** /api/users/GeboUserChatUploadsController/serveContent/{userSessionCode}/{uploadedContentId} | 
+*GeboAiClient.GeboUserChatsControllerApi* | [**branchChat**](docs/GeboUserChatsControllerApi.md#branchChat) | **POST** /api/users/GeboUserChatsController/branchChat | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**changeChatDescription**](docs/GeboUserChatsControllerApi.md#changeChatDescription) | **POST** /api/users/GeboUserChatsController/changeChatDescription | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**createCleanChatByChatProfileCode**](docs/GeboUserChatsControllerApi.md#createCleanChatByChatProfileCode) | **GET** /api/users/GeboUserChatsController/createCleanChatByChatProfileCode | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**createCleanChatByDefaultModel**](docs/GeboUserChatsControllerApi.md#createCleanChatByDefaultModel) | **GET** /api/users/GeboUserChatsController/createCleanChatByDefaultModel | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**createCleanChatByModelCode**](docs/GeboUserChatsControllerApi.md#createCleanChatByModelCode) | **GET** /api/users/GeboUserChatsController/createCleanChatByModelCode | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**deleteChat**](docs/GeboUserChatsControllerApi.md#deleteChat) | **DELETE** /api/users/GeboUserChatsController/deleteChat | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**exportResponse2file**](docs/GeboUserChatsControllerApi.md#exportResponse2file) | **GET** /api/users/GeboUserChatsController/exportResponse2file | 
+*GeboAiClient.GeboUserChatsControllerApi* | [**getAnswerFeedbacks**](docs/GeboUserChatsControllerApi.md#getAnswerFeedbacks) | **GET** /api/users/GeboUserChatsController/getAnswerFeedbacks | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**getChatHistory**](docs/GeboUserChatsControllerApi.md#getChatHistory) | **GET** /api/users/GeboUserChatsController/getChatHistory | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**getChatInfosByCode**](docs/GeboUserChatsControllerApi.md#getChatInfosByCode) | **GET** /api/users/GeboUserChatsController/getChatInfosByCode | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**getChatInfosByQbe**](docs/GeboUserChatsControllerApi.md#getChatInfosByQbe) | **POST** /api/users/GeboUserChatsController/getChatInfosByQbe | 
@@ -392,6 +453,8 @@ Class | Method | HTTP request | Description
 *GeboAiClient.GeboUserChatsControllerApi* | [**getMyChatsPaged**](docs/GeboUserChatsControllerApi.md#getMyChatsPaged) | **GET** /api/users/GeboUserChatsController/getMyChatsPaged | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**getUIConfig**](docs/GeboUserChatsControllerApi.md#getUIConfig) | **GET** /api/users/GeboUserChatsController/getUIConfig | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**isMinimalLLMSSetupDone**](docs/GeboUserChatsControllerApi.md#isMinimalLLMSSetupDone) | **GET** /api/users/GeboUserChatsController/isMinimalLLMSSetupDone | 
+*GeboAiClient.GeboUserChatsControllerApi* | [**removeAnswerFeedback**](docs/GeboUserChatsControllerApi.md#removeAnswerFeedback) | **DELETE** /api/users/GeboUserChatsController/removeAnswerFeedback | 
+*GeboAiClient.GeboUserChatsControllerApi* | [**setAnswerFeedback**](docs/GeboUserChatsControllerApi.md#setAnswerFeedback) | **POST** /api/users/GeboUserChatsController/setAnswerFeedback | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**suggestChatDescription**](docs/GeboUserChatsControllerApi.md#suggestChatDescription) | **GET** /api/users/GeboUserChatsController/suggestChatDescription | 
 *GeboAiClient.GeboUserKnowledgeBaseSemanticSearchControllerApi* | [**semanticSearch**](docs/GeboUserKnowledgeBaseSemanticSearchControllerApi.md#semanticSearch) | **POST** /api/users/GeboUserKnowledgeBaseSemanticSearchController/semanticSearch | 
 *GeboAiClient.GeneratedAdminApiKeyControllerApi* | [**deleteAdminGeneratedApiKey**](docs/GeneratedAdminApiKeyControllerApi.md#deleteAdminGeneratedApiKey) | **POST** /api/admin/GeneratedAdminApiKeyController/deleteAdminGeneratedApiKey | 
@@ -402,6 +465,13 @@ Class | Method | HTTP request | Description
 *GeboAiClient.GeneratedUserApiKeyControllerApi* | [**generateUserGeneratedApiKey**](docs/GeneratedUserApiKeyControllerApi.md#generateUserGeneratedApiKey) | **POST** /api/users/GeneratedUserApiKeyController/generateUserGeneratedApiKey | 
 *GeboAiClient.GeneratedUserApiKeyControllerApi* | [**getUserGeneratedApiKeyPagedList**](docs/GeneratedUserApiKeyControllerApi.md#getUserGeneratedApiKeyPagedList) | **POST** /api/users/GeneratedUserApiKeyController/getUserGeneratedApiKeyPagedList | 
 *GeboAiClient.GeneratedUserApiKeyControllerApi* | [**isUserGeneratedApiKeyGenerationAllowed**](docs/GeneratedUserApiKeyControllerApi.md#isUserGeneratedApiKeyGenerationAllowed) | **GET** /api/users/GeneratedUserApiKeyController/isUserGeneratedApiKeyGenerationAllowed | 
+*GeboAiClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**deleteGenericOpenAIAPIDecisionModelConfig**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#deleteGenericOpenAIAPIDecisionModelConfig) | **POST** /api/admin/GenericOpenAIDecisionModelsConfigurationController/deleteGenericOpenAIAPIDecisionModelConfig | 
+*GeboAiClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**findGenericOpenAIAPIDecisionModelConfigByCode**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#findGenericOpenAIAPIDecisionModelConfigByCode) | **GET** /api/admin/GenericOpenAIDecisionModelsConfigurationController/findGenericOpenAIAPIDecisionModelConfigByCode | 
+*GeboAiClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**getGenericOpenAIAPIDecisionModels**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#getGenericOpenAIAPIDecisionModels) | **POST** /api/admin/GenericOpenAIDecisionModelsConfigurationController/getGenericOpenAIAPIDecisionModels | 
+*GeboAiClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**getGenericOpenAIDecisionModelConfigs**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#getGenericOpenAIDecisionModelConfigs) | **GET** /api/admin/GenericOpenAIDecisionModelsConfigurationController/getGenericOpenAIDecisionModelConfigs | 
+*GeboAiClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**getGenericOpenAIDecisionModelTypes**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#getGenericOpenAIDecisionModelTypes) | **GET** /api/admin/GenericOpenAIDecisionModelsConfigurationController/getGenericOpenAIDecisionModelTypes | 
+*GeboAiClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**insertGenericOpenAIAPIDecisionModelConfig**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#insertGenericOpenAIAPIDecisionModelConfig) | **POST** /api/admin/GenericOpenAIDecisionModelsConfigurationController/insertGenericOpenAIAPIDecisionModelConfig | 
+*GeboAiClient.GenericOpenAiDecisionModelsConfigurationControllerApi* | [**updateGenericOpenAIAPIDecisionModelConfig**](docs/GenericOpenAiDecisionModelsConfigurationControllerApi.md#updateGenericOpenAIAPIDecisionModelConfig) | **POST** /api/admin/GenericOpenAIDecisionModelsConfigurationController/updateGenericOpenAIAPIDecisionModelConfig | 
 *GeboAiClient.GenericOpenAiRankerModelsConfigurationControllerApi* | [**deleteGenericOpenAIAPIRankerModelConfig**](docs/GenericOpenAiRankerModelsConfigurationControllerApi.md#deleteGenericOpenAIAPIRankerModelConfig) | **POST** /api/admin/GenerigOpenAIRankerModelsConfigurationController/deleteGenericOpenAIAPIRankerModelConfig | 
 *GeboAiClient.GenericOpenAiRankerModelsConfigurationControllerApi* | [**findGenericOpenAIAPIRankerModelConfigByCode**](docs/GenericOpenAiRankerModelsConfigurationControllerApi.md#findGenericOpenAIAPIRankerModelConfigByCode) | **GET** /api/admin/GenerigOpenAIRankerModelsConfigurationController/findGenericOpenAIAPIRankerModelConfigByCode | 
 *GeboAiClient.GenericOpenAiRankerModelsConfigurationControllerApi* | [**getGenericOpenAIAPIRankerModels**](docs/GenericOpenAiRankerModelsConfigurationControllerApi.md#getGenericOpenAIAPIRankerModels) | **POST** /api/admin/GenerigOpenAIRankerModelsConfigurationController/getGenericOpenAIAPIRankerModels | 
@@ -455,22 +525,57 @@ Class | Method | HTTP request | Description
 *GeboAiClient.GitSystemsControllerApi* | [**publishGitEndpoint**](docs/GitSystemsControllerApi.md#publishGitEndpoint) | **POST** /api/admin/GITSystemsController/publishGitEndpoint | 
 *GeboAiClient.GitSystemsControllerApi* | [**updateGitEndpoint**](docs/GitSystemsControllerApi.md#updateGitEndpoint) | **POST** /api/admin/GITSystemsController/updateGitEndpoint | 
 *GeboAiClient.GitSystemsControllerApi* | [**updateGitSystem**](docs/GitSystemsControllerApi.md#updateGitSystem) | **POST** /api/admin/GITSystemsController/updateGitSystem | 
+*GeboAiClient.GlpiBrowsingControllerApi* | [**browseGlpiPath**](docs/GlpiBrowsingControllerApi.md#browseGlpiPath) | **POST** /api/admin/GlpiBrowsingController/browseGlpiPath | 
+*GeboAiClient.GlpiBrowsingControllerApi* | [**getGlpiNavigationStatus**](docs/GlpiBrowsingControllerApi.md#getGlpiNavigationStatus) | **POST** /api/admin/GlpiBrowsingController/getGlpiNavigationStatus | 
+*GeboAiClient.GlpiBrowsingControllerApi* | [**getGlpiRoots**](docs/GlpiBrowsingControllerApi.md#getGlpiRoots) | **GET** /api/admin/GlpiBrowsingController/getGlpiRoots | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restAggregateGlpi**](docs/GlpiSearchServiceControllerApi.md#restAggregateGlpi) | **POST** /api/users/GlpiSearchServiceController/aggregate | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMapGlpi**](docs/GlpiSearchServiceControllerApi.md#restCreateCustomTemplateParamsMapGlpi) | **POST** /api/users/GlpiSearchServiceController/createCustomTemplateParamsMap | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferencesGlpi**](docs/GlpiSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesGlpi) | **POST** /api/users/GlpiSearchServiceController/extractRelatedAnalisysReferences | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restFindSystemByIdGlpi**](docs/GlpiSearchServiceControllerApi.md#restFindSystemByIdGlpi) | **GET** /api/users/GlpiSearchServiceController/findSystemById | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restFindSystemBySearchResultGlpi**](docs/GlpiSearchServiceControllerApi.md#restFindSystemBySearchResultGlpi) | **POST** /api/users/GlpiSearchServiceController/findSystemBySearchResult | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restGetCachedCataloguesGlpi**](docs/GlpiSearchServiceControllerApi.md#restGetCachedCataloguesGlpi) | **GET** /api/users/GlpiSearchServiceController/getCachedCatalogues | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restGetCataloguesListSampleGlpi**](docs/GlpiSearchServiceControllerApi.md#restGetCataloguesListSampleGlpi) | **GET** /api/users/GlpiSearchServiceController/getCataloguesListSample | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restGetDescriptionGlpi**](docs/GlpiSearchServiceControllerApi.md#restGetDescriptionGlpi) | **GET** /api/users/GlpiSearchServiceController/getDescription | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restGetIdGlpi**](docs/GlpiSearchServiceControllerApi.md#restGetIdGlpi) | **GET** /api/users/GlpiSearchServiceController/getId | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restGetMessagingModuleIdGlpi**](docs/GlpiSearchServiceControllerApi.md#restGetMessagingModuleIdGlpi) | **GET** /api/users/GlpiSearchServiceController/getMessagingModuleId | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCodeGlpi**](docs/GlpiSearchServiceControllerApi.md#restGetNativePromptTemplateUseCodeGlpi) | **GET** /api/users/GlpiSearchServiceController/getNativePromptTemplateUseCode | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restGetProductIdGlpi**](docs/GlpiSearchServiceControllerApi.md#restGetProductIdGlpi) | **GET** /api/users/GlpiSearchServiceController/getProductId | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCodeGlpi**](docs/GlpiSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeGlpi) | **GET** /api/users/GlpiSearchServiceController/getQueriesGenerationPromptUseCode | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restGetSearchableSystemsGlpi**](docs/GlpiSearchServiceControllerApi.md#restGetSearchableSystemsGlpi) | **GET** /api/users/GlpiSearchServiceController/getSearchableSystems | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restIsEnabledGlpi**](docs/GlpiSearchServiceControllerApi.md#restIsEnabledGlpi) | **GET** /api/users/GlpiSearchServiceController/isEnabled | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restNativeSearchGlpi**](docs/GlpiSearchServiceControllerApi.md#restNativeSearchGlpi) | **POST** /api/users/GlpiSearchServiceController/nativeSearch | 
+*GeboAiClient.GlpiSearchServiceControllerApi* | [**restSearchGlpi**](docs/GlpiSearchServiceControllerApi.md#restSearchGlpi) | **POST** /api/users/GlpiSearchServiceController/search | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**deleteGlpiEndpoint**](docs/GlpiSystemsControllerApi.md#deleteGlpiEndpoint) | **POST** /api/admin/GlpiSystemsController/deleteGlpiEndpoint | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**deleteGlpiSystem**](docs/GlpiSystemsControllerApi.md#deleteGlpiSystem) | **POST** /api/admin/GlpiSystemsController/deleteGlpiSystem | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**fastGlpiConfig**](docs/GlpiSystemsControllerApi.md#fastGlpiConfig) | **POST** /api/admin/GlpiSystemsController/fastGlpiConfig | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**findGlpiEndpointsByCode**](docs/GlpiSystemsControllerApi.md#findGlpiEndpointsByCode) | **GET** /api/admin/GlpiSystemsController/findGlpiEndpointsByCode | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**findGlpiEndpointsByProject**](docs/GlpiSystemsControllerApi.md#findGlpiEndpointsByProject) | **GET** /api/admin/GlpiSystemsController/findGlpiEndpointsByProject | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**findGlpiEndpointsByQbe**](docs/GlpiSystemsControllerApi.md#findGlpiEndpointsByQbe) | **POST** /api/admin/GlpiSystemsController/findGlpiEndpointsByQbe | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**findGlpiSystemByCode**](docs/GlpiSystemsControllerApi.md#findGlpiSystemByCode) | **GET** /api/admin/GlpiSystemsController/findGlpiSystemByCode | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**getGlpiSystemType**](docs/GlpiSystemsControllerApi.md#getGlpiSystemType) | **GET** /api/admin/GlpiSystemsController/getGlpiSystemType | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**getGlpiSystems**](docs/GlpiSystemsControllerApi.md#getGlpiSystems) | **GET** /api/admin/GlpiSystemsController/getGlpiSystems | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**insertGlpiEndpoint**](docs/GlpiSystemsControllerApi.md#insertGlpiEndpoint) | **POST** /api/admin/GlpiSystemsController/insertGlpiEndpoint | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**insertGlpiSystem**](docs/GlpiSystemsControllerApi.md#insertGlpiSystem) | **POST** /api/admin/GlpiSystemsController/insertGlpiSystem | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**publishGlpiEndpoint**](docs/GlpiSystemsControllerApi.md#publishGlpiEndpoint) | **POST** /api/admin/GlpiSystemsController/publishGlpiEndpoint | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**testGlpiSystem**](docs/GlpiSystemsControllerApi.md#testGlpiSystem) | **POST** /api/admin/GlpiSystemsController/testGlpiSystem | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**updateGlpiEndpoint**](docs/GlpiSystemsControllerApi.md#updateGlpiEndpoint) | **POST** /api/admin/GlpiSystemsController/updateGlpiEndpoint | 
+*GeboAiClient.GlpiSystemsControllerApi* | [**updateGlpiSystem**](docs/GlpiSystemsControllerApi.md#updateGlpiSystem) | **POST** /api/admin/GlpiSystemsController/updateGlpiSystem | 
 *GeboAiClient.GoogleDriveBrowsingControllerApi* | [**browseGoogleDrivePath**](docs/GoogleDriveBrowsingControllerApi.md#browseGoogleDrivePath) | **POST** /api/admin/GoogleDriveBrowsingController/browseGoogleDrivePath | 
 *GeboAiClient.GoogleDriveBrowsingControllerApi* | [**getGoogleDriveRoots**](docs/GoogleDriveBrowsingControllerApi.md#getGoogleDriveRoots) | **GET** /api/admin/GoogleDriveBrowsingController/getGoogleDriveRoots | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restAggregate2**](docs/GoogleDriveSearchServiceControllerApi.md#restAggregate2) | **POST** /api/users/GoogleDriveSearchServiceController/aggregate | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferences2**](docs/GoogleDriveSearchServiceControllerApi.md#restExtractRelatedAnalisysReferences2) | **POST** /api/users/GoogleDriveSearchServiceController/extractRelatedAnalisysReferences | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restFindSystemById2**](docs/GoogleDriveSearchServiceControllerApi.md#restFindSystemById2) | **GET** /api/users/GoogleDriveSearchServiceController/findSystemById | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restFindSystemBySearchResult2**](docs/GoogleDriveSearchServiceControllerApi.md#restFindSystemBySearchResult2) | **POST** /api/users/GoogleDriveSearchServiceController/findSystemBySearchResult | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetCachedCatalogues2**](docs/GoogleDriveSearchServiceControllerApi.md#restGetCachedCatalogues2) | **GET** /api/users/GoogleDriveSearchServiceController/getCachedCatalogues | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetCataloguesListSample2**](docs/GoogleDriveSearchServiceControllerApi.md#restGetCataloguesListSample2) | **GET** /api/users/GoogleDriveSearchServiceController/getCataloguesListSample | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetDescription2**](docs/GoogleDriveSearchServiceControllerApi.md#restGetDescription2) | **GET** /api/users/GoogleDriveSearchServiceController/getDescription | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetId2**](docs/GoogleDriveSearchServiceControllerApi.md#restGetId2) | **GET** /api/users/GoogleDriveSearchServiceController/getId | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetMessagingModuleId2**](docs/GoogleDriveSearchServiceControllerApi.md#restGetMessagingModuleId2) | **GET** /api/users/GoogleDriveSearchServiceController/getMessagingModuleId | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetProductId2**](docs/GoogleDriveSearchServiceControllerApi.md#restGetProductId2) | **GET** /api/users/GoogleDriveSearchServiceController/getProductId | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCode2**](docs/GoogleDriveSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCode2) | **GET** /api/users/GoogleDriveSearchServiceController/getQueriesGenerationPromptUseCode | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetSearchableSystems2**](docs/GoogleDriveSearchServiceControllerApi.md#restGetSearchableSystems2) | **GET** /api/users/GoogleDriveSearchServiceController/getSearchableSystems | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restIsEnabled2**](docs/GoogleDriveSearchServiceControllerApi.md#restIsEnabled2) | **GET** /api/users/GoogleDriveSearchServiceController/isEnabled | 
-*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restSearch2**](docs/GoogleDriveSearchServiceControllerApi.md#restSearch2) | **POST** /api/users/GoogleDriveSearchServiceController/search | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restAggregateGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restAggregateGoogleDrive) | **POST** /api/users/GoogleDriveSearchServiceController/aggregate | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferencesGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesGoogleDrive) | **POST** /api/users/GoogleDriveSearchServiceController/extractRelatedAnalisysReferences | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restFindSystemByIdGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restFindSystemByIdGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/findSystemById | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restFindSystemBySearchResultGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restFindSystemBySearchResultGoogleDrive) | **POST** /api/users/GoogleDriveSearchServiceController/findSystemBySearchResult | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetCachedCataloguesGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restGetCachedCataloguesGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getCachedCatalogues | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetCataloguesListSampleGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restGetCataloguesListSampleGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getCataloguesListSample | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetDescriptionGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restGetDescriptionGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getDescription | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetIdGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restGetIdGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getId | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetMessagingModuleIdGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restGetMessagingModuleIdGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getMessagingModuleId | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetProductIdGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restGetProductIdGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getProductId | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCodeGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getQueriesGenerationPromptUseCode | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restGetSearchableSystemsGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restGetSearchableSystemsGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getSearchableSystems | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restIsEnabledGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restIsEnabledGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/isEnabled | 
+*GeboAiClient.GoogleDriveSearchServiceControllerApi* | [**restSearchGoogleDrive**](docs/GoogleDriveSearchServiceControllerApi.md#restSearchGoogleDrive) | **POST** /api/users/GoogleDriveSearchServiceController/search | 
 *GeboAiClient.GoogleDriveSystemsControllerApi* | [**deleteGoogleDriveProjectEndpoint**](docs/GoogleDriveSystemsControllerApi.md#deleteGoogleDriveProjectEndpoint) | **POST** /api/admin/GoogleDriveSystemsController/deleteGoogleDriveProjectEndpoint | 
 *GeboAiClient.GoogleDriveSystemsControllerApi* | [**deleteGoogleDriveSystem**](docs/GoogleDriveSystemsControllerApi.md#deleteGoogleDriveSystem) | **POST** /api/admin/GoogleDriveSystemsController/deleteGoogleDriveSystem | 
 *GeboAiClient.GoogleDriveSystemsControllerApi* | [**fastGoogleDriveConfig**](docs/GoogleDriveSystemsControllerApi.md#fastGoogleDriveConfig) | **POST** /api/admin/GoogleDriveSystemsController/fastGoogleDriveConfig | 
@@ -515,6 +620,8 @@ Class | Method | HTTP request | Description
 *GeboAiClient.GraphRagConfigurationControllerApi* | [**getSystemGraphRagExtractionConfig**](docs/GraphRagConfigurationControllerApi.md#getSystemGraphRagExtractionConfig) | **GET** /api/admin/GraphRagConfigurationController/getSystemGraphRagExtractionConfig | 
 *GeboAiClient.GraphRagConfigurationControllerApi* | [**instertGraphRagExtractionConfig**](docs/GraphRagConfigurationControllerApi.md#instertGraphRagExtractionConfig) | **POST** /api/admin/GraphRagConfigurationController/instertGraphRagExtractionConfig | 
 *GeboAiClient.GraphRagConfigurationControllerApi* | [**saveGraphRagExtractionConfig**](docs/GraphRagConfigurationControllerApi.md#saveGraphRagExtractionConfig) | **POST** /api/admin/GraphRagConfigurationController/saveGraphRagExtractionConfig | 
+*GeboAiClient.HumanInTheLoopRequestsControllerApi* | [**answer**](docs/HumanInTheLoopRequestsControllerApi.md#answer) | **POST** /api/users/HumanInTheLoopRequestsController/answer | 
+*GeboAiClient.HumanInTheLoopRequestsControllerApi* | [**humanInTheLoopRequest**](docs/HumanInTheLoopRequestsControllerApi.md#humanInTheLoopRequest) | **GET** /api/users/HumanInTheLoopRequestsController/humanInTheLoopRequest | 
 *GeboAiClient.ImageModelsControllerApi* | [**getImageModelTypes**](docs/ImageModelsControllerApi.md#getImageModelTypes) | **GET** /api/admin/ImageModelsController/getImageModelTypes | 
 *GeboAiClient.ImageModelsControllerApi* | [**getRuntimeConfiguredImageModels**](docs/ImageModelsControllerApi.md#getRuntimeConfiguredImageModels) | **GET** /api/admin/ImageModelsController/getRuntimeConfiguredImageModels | 
 *GeboAiClient.IngestionFileTypesLibraryControllerApi* | [**getAllFileTypes**](docs/IngestionFileTypesLibraryControllerApi.md#getAllFileTypes) | **GET** /api/users/IngestionFileTypesLibraryController/getAllFileTypes | 
@@ -522,33 +629,74 @@ Class | Method | HTTP request | Description
 *GeboAiClient.IngestionFileTypesLibraryControllerApi* | [**getIngestionReadingModules**](docs/IngestionFileTypesLibraryControllerApi.md#getIngestionReadingModules) | **GET** /api/users/IngestionFileTypesLibraryController/getIngestionReadingModules | 
 *GeboAiClient.IntegrationInputControllerApi* | [**publishContents**](docs/IntegrationInputControllerApi.md#publishContents) | **PUT** /api/application/IntegrationInputController/publishContents | 
 *GeboAiClient.IntegrationInputControllerApi* | [**publishSync**](docs/IntegrationInputControllerApi.md#publishSync) | **GET** /api/application/IntegrationInputController/publishSync | 
-*GeboAiClient.IntegrationInputControllerApi* | [**spoolDocument**](docs/IntegrationInputControllerApi.md#spoolDocument) | **POST** /api/application/IntegrationInputController/spoolDocument | 
-*GeboAiClient.IntegrationInputControllerApi* | [**spoolDocument1**](docs/IntegrationInputControllerApi.md#spoolDocument1) | **PUT** /api/application/IntegrationInputController/spoolDocument | 
+*GeboAiClient.IntegrationInputControllerApi* | [**spoolDocumentEnvelope**](docs/IntegrationInputControllerApi.md#spoolDocumentEnvelope) | **POST** /api/application/IntegrationInputController/spoolDocument | 
+*GeboAiClient.IntegrationInputControllerApi* | [**spoolDocumentFile**](docs/IntegrationInputControllerApi.md#spoolDocumentFile) | **PUT** /api/application/IntegrationInputController/spoolDocument | 
 *GeboAiClient.IntegrationSystemsControllerApi* | [**deleteIntegrationProjectEndpoint**](docs/IntegrationSystemsControllerApi.md#deleteIntegrationProjectEndpoint) | **POST** /api/admin/IntegrationSystemsController/deleteIntegrationProjectEndpoint | 
 *GeboAiClient.IntegrationSystemsControllerApi* | [**findIntegrationEndpointsByProject**](docs/IntegrationSystemsControllerApi.md#findIntegrationEndpointsByProject) | **GET** /api/admin/IntegrationSystemsController/findIntegrationEndpointsByProject | 
 *GeboAiClient.IntegrationSystemsControllerApi* | [**insertIntegrationProjectEndpoint**](docs/IntegrationSystemsControllerApi.md#insertIntegrationProjectEndpoint) | **POST** /api/admin/IntegrationSystemsController/insertIntegrationProjectEndpoint | 
 *GeboAiClient.IntegrationSystemsControllerApi* | [**publishIntegrationProjectEndpoint**](docs/IntegrationSystemsControllerApi.md#publishIntegrationProjectEndpoint) | **POST** /api/admin/IntegrationSystemsController/publishIntegrationProjectEndpoint | 
 *GeboAiClient.IntegrationSystemsControllerApi* | [**updateIntegrationProjectEndpoint**](docs/IntegrationSystemsControllerApi.md#updateIntegrationProjectEndpoint) | **POST** /api/admin/IntegrationSystemsController/updateIntegrationProjectEndpoint | 
+*GeboAiClient.JinferChatModelsConfigurationControllerApi* | [**deleteJinferChatModelConfig**](docs/JinferChatModelsConfigurationControllerApi.md#deleteJinferChatModelConfig) | **POST** /api/admin/JinferChatModelsConfigurationController/deleteJinferChatModelConfig | 
+*GeboAiClient.JinferChatModelsConfigurationControllerApi* | [**findJinferChatModelConfigByCode**](docs/JinferChatModelsConfigurationControllerApi.md#findJinferChatModelConfigByCode) | **GET** /api/admin/JinferChatModelsConfigurationController/findJinferChatModelConfigByCode | 
+*GeboAiClient.JinferChatModelsConfigurationControllerApi* | [**getJinferChatModels**](docs/JinferChatModelsConfigurationControllerApi.md#getJinferChatModels) | **POST** /api/admin/JinferChatModelsConfigurationController/getJinferChatModels | 
+*GeboAiClient.JinferChatModelsConfigurationControllerApi* | [**insertJinferChatModelConfig**](docs/JinferChatModelsConfigurationControllerApi.md#insertJinferChatModelConfig) | **POST** /api/admin/JinferChatModelsConfigurationController/insertJinferChatModelConfig | 
+*GeboAiClient.JinferChatModelsConfigurationControllerApi* | [**updateJinferChatModelConfig**](docs/JinferChatModelsConfigurationControllerApi.md#updateJinferChatModelConfig) | **POST** /api/admin/JinferChatModelsConfigurationController/updateJinferChatModelConfig | 
+*GeboAiClient.JinferDecisionModelsConfigurationControllerApi* | [**deleteJinferDecisionModelConfig**](docs/JinferDecisionModelsConfigurationControllerApi.md#deleteJinferDecisionModelConfig) | **POST** /api/admin/JinferDecisionModelsConfigurationController/deleteJinferDecisionModelConfig | 
+*GeboAiClient.JinferDecisionModelsConfigurationControllerApi* | [**findJinferDecisionModelConfigByCode**](docs/JinferDecisionModelsConfigurationControllerApi.md#findJinferDecisionModelConfigByCode) | **GET** /api/admin/JinferDecisionModelsConfigurationController/findJinferDecisionModelConfigByCode | 
+*GeboAiClient.JinferDecisionModelsConfigurationControllerApi* | [**getJinferDecisionModels**](docs/JinferDecisionModelsConfigurationControllerApi.md#getJinferDecisionModels) | **POST** /api/admin/JinferDecisionModelsConfigurationController/getJinferDecisionModels | 
+*GeboAiClient.JinferDecisionModelsConfigurationControllerApi* | [**insertJinferDecisionModelConfig**](docs/JinferDecisionModelsConfigurationControllerApi.md#insertJinferDecisionModelConfig) | **POST** /api/admin/JinferDecisionModelsConfigurationController/insertJinferDecisionModelConfig | 
+*GeboAiClient.JinferDecisionModelsConfigurationControllerApi* | [**updateJinferDecisionModelConfig**](docs/JinferDecisionModelsConfigurationControllerApi.md#updateJinferDecisionModelConfig) | **POST** /api/admin/JinferDecisionModelsConfigurationController/updateJinferDecisionModelConfig | 
+*GeboAiClient.JinferEmbeddingModelsConfigurationControllerApi* | [**deleteJinferEmbeddingModelConfig**](docs/JinferEmbeddingModelsConfigurationControllerApi.md#deleteJinferEmbeddingModelConfig) | **POST** /api/admin/JinferEmbeddingModelsConfigurationController/deleteJinferEmbeddingModelConfig | 
+*GeboAiClient.JinferEmbeddingModelsConfigurationControllerApi* | [**findJinferEmbeddingModelConfigByCode**](docs/JinferEmbeddingModelsConfigurationControllerApi.md#findJinferEmbeddingModelConfigByCode) | **GET** /api/admin/JinferEmbeddingModelsConfigurationController/findJinferEmbeddingModelConfigByCode | 
+*GeboAiClient.JinferEmbeddingModelsConfigurationControllerApi* | [**getJinferEmbeddingModels**](docs/JinferEmbeddingModelsConfigurationControllerApi.md#getJinferEmbeddingModels) | **POST** /api/admin/JinferEmbeddingModelsConfigurationController/getJinferEmbeddingModels | 
+*GeboAiClient.JinferEmbeddingModelsConfigurationControllerApi* | [**insertJinferEmbeddingModelConfig**](docs/JinferEmbeddingModelsConfigurationControllerApi.md#insertJinferEmbeddingModelConfig) | **POST** /api/admin/JinferEmbeddingModelsConfigurationController/insertJinferEmbeddingModelConfig | 
+*GeboAiClient.JinferEmbeddingModelsConfigurationControllerApi* | [**updateJinferEmbeddingModelConfig**](docs/JinferEmbeddingModelsConfigurationControllerApi.md#updateJinferEmbeddingModelConfig) | **POST** /api/admin/JinferEmbeddingModelsConfigurationController/updateJinferEmbeddingModelConfig | 
+*GeboAiClient.JinferModelsHubControllerApi* | [**describeJinferModel**](docs/JinferModelsHubControllerApi.md#describeJinferModel) | **GET** /api/admin/JinferModelsHubController/describeJinferModel | 
+*GeboAiClient.JinferModelsHubControllerApi* | [**describeJinferModelCompanions**](docs/JinferModelsHubControllerApi.md#describeJinferModelCompanions) | **POST** /api/admin/JinferModelsHubController/describeJinferModelCompanions | 
+*GeboAiClient.JinferModelsHubControllerApi* | [**getJinferCachedModels**](docs/JinferModelsHubControllerApi.md#getJinferCachedModels) | **GET** /api/admin/JinferModelsHubController/getJinferCachedModels | 
+*GeboAiClient.JinferModelsHubControllerApi* | [**getJinferCatalogModels**](docs/JinferModelsHubControllerApi.md#getJinferCatalogModels) | **GET** /api/admin/JinferModelsHubController/getJinferCatalogModels | 
+*GeboAiClient.JinferModelsHubControllerApi* | [**getJinferDownloadStatus**](docs/JinferModelsHubControllerApi.md#getJinferDownloadStatus) | **GET** /api/admin/JinferModelsHubController/getJinferDownloadStatus | 
+*GeboAiClient.JinferModelsHubControllerApi* | [**getJinferDownloads**](docs/JinferModelsHubControllerApi.md#getJinferDownloads) | **GET** /api/admin/JinferModelsHubController/getJinferDownloads | 
+*GeboAiClient.JinferModelsHubControllerApi* | [**getJinferRepositoryFiles**](docs/JinferModelsHubControllerApi.md#getJinferRepositoryFiles) | **GET** /api/admin/JinferModelsHubController/getJinferRepositoryFiles | 
+*GeboAiClient.JinferModelsHubControllerApi* | [**getJinferRuntimeInfo**](docs/JinferModelsHubControllerApi.md#getJinferRuntimeInfo) | **GET** /api/admin/JinferModelsHubController/getJinferRuntimeInfo | 
+*GeboAiClient.JinferModelsHubControllerApi* | [**removeJinferCachedModel**](docs/JinferModelsHubControllerApi.md#removeJinferCachedModel) | **POST** /api/admin/JinferModelsHubController/removeJinferCachedModel | 
+*GeboAiClient.JinferModelsHubControllerApi* | [**searchJinferHubModels**](docs/JinferModelsHubControllerApi.md#searchJinferHubModels) | **GET** /api/admin/JinferModelsHubController/searchJinferHubModels | 
+*GeboAiClient.JinferModelsHubControllerApi* | [**startJinferDownload**](docs/JinferModelsHubControllerApi.md#startJinferDownload) | **POST** /api/admin/JinferModelsHubController/startJinferDownload | 
+*GeboAiClient.JinferRankerModelsConfigurationControllerApi* | [**deleteJinferRankerModelConfig**](docs/JinferRankerModelsConfigurationControllerApi.md#deleteJinferRankerModelConfig) | **POST** /api/admin/JinferRankerModelsConfigurationController/deleteJinferRankerModelConfig | 
+*GeboAiClient.JinferRankerModelsConfigurationControllerApi* | [**findJinferRankerModelConfigByCode**](docs/JinferRankerModelsConfigurationControllerApi.md#findJinferRankerModelConfigByCode) | **GET** /api/admin/JinferRankerModelsConfigurationController/findJinferRankerModelConfigByCode | 
+*GeboAiClient.JinferRankerModelsConfigurationControllerApi* | [**getJinferRankerModels**](docs/JinferRankerModelsConfigurationControllerApi.md#getJinferRankerModels) | **POST** /api/admin/JinferRankerModelsConfigurationController/getJinferRankerModels | 
+*GeboAiClient.JinferRankerModelsConfigurationControllerApi* | [**insertJinferRankerModelConfig**](docs/JinferRankerModelsConfigurationControllerApi.md#insertJinferRankerModelConfig) | **POST** /api/admin/JinferRankerModelsConfigurationController/insertJinferRankerModelConfig | 
+*GeboAiClient.JinferRankerModelsConfigurationControllerApi* | [**updateJinferRankerModelConfig**](docs/JinferRankerModelsConfigurationControllerApi.md#updateJinferRankerModelConfig) | **POST** /api/admin/JinferRankerModelsConfigurationController/updateJinferRankerModelConfig | 
+*GeboAiClient.JinferTextToSpeechModelsConfigurationControllerApi* | [**deleteJinferTextToSpeechModelConfig**](docs/JinferTextToSpeechModelsConfigurationControllerApi.md#deleteJinferTextToSpeechModelConfig) | **POST** /api/admin/JinferTextToSpeechModelsConfigurationController/deleteJinferTextToSpeechModelConfig | 
+*GeboAiClient.JinferTextToSpeechModelsConfigurationControllerApi* | [**findJinferTextToSpeechModelConfigByCode**](docs/JinferTextToSpeechModelsConfigurationControllerApi.md#findJinferTextToSpeechModelConfigByCode) | **GET** /api/admin/JinferTextToSpeechModelsConfigurationController/findJinferTextToSpeechModelConfigByCode | 
+*GeboAiClient.JinferTextToSpeechModelsConfigurationControllerApi* | [**getJinferTextToSpeechModels**](docs/JinferTextToSpeechModelsConfigurationControllerApi.md#getJinferTextToSpeechModels) | **POST** /api/admin/JinferTextToSpeechModelsConfigurationController/getJinferTextToSpeechModels | 
+*GeboAiClient.JinferTextToSpeechModelsConfigurationControllerApi* | [**insertJinferTextToSpeechModelConfig**](docs/JinferTextToSpeechModelsConfigurationControllerApi.md#insertJinferTextToSpeechModelConfig) | **POST** /api/admin/JinferTextToSpeechModelsConfigurationController/insertJinferTextToSpeechModelConfig | 
+*GeboAiClient.JinferTextToSpeechModelsConfigurationControllerApi* | [**updateJinferTextToSpeechModelConfig**](docs/JinferTextToSpeechModelsConfigurationControllerApi.md#updateJinferTextToSpeechModelConfig) | **POST** /api/admin/JinferTextToSpeechModelsConfigurationController/updateJinferTextToSpeechModelConfig | 
+*GeboAiClient.JinferTranscriptModelsConfigurationControllerApi* | [**deleteJinferTranscriptModelConfig**](docs/JinferTranscriptModelsConfigurationControllerApi.md#deleteJinferTranscriptModelConfig) | **POST** /api/admin/JinferTranscriptModelsConfigurationController/deleteJinferTranscriptModelConfig | 
+*GeboAiClient.JinferTranscriptModelsConfigurationControllerApi* | [**findJinferTranscriptModelConfigByCode**](docs/JinferTranscriptModelsConfigurationControllerApi.md#findJinferTranscriptModelConfigByCode) | **GET** /api/admin/JinferTranscriptModelsConfigurationController/findJinferTranscriptModelConfigByCode | 
+*GeboAiClient.JinferTranscriptModelsConfigurationControllerApi* | [**getJinferTranscriptModels**](docs/JinferTranscriptModelsConfigurationControllerApi.md#getJinferTranscriptModels) | **POST** /api/admin/JinferTranscriptModelsConfigurationController/getJinferTranscriptModels | 
+*GeboAiClient.JinferTranscriptModelsConfigurationControllerApi* | [**insertJinferTranscriptModelConfig**](docs/JinferTranscriptModelsConfigurationControllerApi.md#insertJinferTranscriptModelConfig) | **POST** /api/admin/JinferTranscriptModelsConfigurationController/insertJinferTranscriptModelConfig | 
+*GeboAiClient.JinferTranscriptModelsConfigurationControllerApi* | [**updateJinferTranscriptModelConfig**](docs/JinferTranscriptModelsConfigurationControllerApi.md#updateJinferTranscriptModelConfig) | **POST** /api/admin/JinferTranscriptModelsConfigurationController/updateJinferTranscriptModelConfig | 
 *GeboAiClient.JiraBrowsingControllerApi* | [**browseJiraPath**](docs/JiraBrowsingControllerApi.md#browseJiraPath) | **POST** /api/admin/JiraBrowsingController/browseJiraPath | 
 *GeboAiClient.JiraBrowsingControllerApi* | [**getJiraNavigationStatus**](docs/JiraBrowsingControllerApi.md#getJiraNavigationStatus) | **POST** /api/admin/JiraBrowsingController/getJiraNavigationStatus | 
 *GeboAiClient.JiraBrowsingControllerApi* | [**getJiraRoots**](docs/JiraBrowsingControllerApi.md#getJiraRoots) | **GET** /api/admin/JiraBrowsingController/getJiraRoots | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restAggregate1**](docs/JiraSearchServiceControllerApi.md#restAggregate1) | **POST** /api/users/JiraSearchServiceController/aggregate | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMap1**](docs/JiraSearchServiceControllerApi.md#restCreateCustomTemplateParamsMap1) | **POST** /api/users/JiraSearchServiceController/createCustomTemplateParamsMap | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferences1**](docs/JiraSearchServiceControllerApi.md#restExtractRelatedAnalisysReferences1) | **POST** /api/users/JiraSearchServiceController/extractRelatedAnalisysReferences | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restFindSystemById1**](docs/JiraSearchServiceControllerApi.md#restFindSystemById1) | **GET** /api/users/JiraSearchServiceController/findSystemById | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restFindSystemBySearchResult1**](docs/JiraSearchServiceControllerApi.md#restFindSystemBySearchResult1) | **POST** /api/users/JiraSearchServiceController/findSystemBySearchResult | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetCachedCatalogues1**](docs/JiraSearchServiceControllerApi.md#restGetCachedCatalogues1) | **GET** /api/users/JiraSearchServiceController/getCachedCatalogues | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetCataloguesListSample1**](docs/JiraSearchServiceControllerApi.md#restGetCataloguesListSample1) | **GET** /api/users/JiraSearchServiceController/getCataloguesListSample | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetDescription1**](docs/JiraSearchServiceControllerApi.md#restGetDescription1) | **GET** /api/users/JiraSearchServiceController/getDescription | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetId1**](docs/JiraSearchServiceControllerApi.md#restGetId1) | **GET** /api/users/JiraSearchServiceController/getId | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetMessagingModuleId1**](docs/JiraSearchServiceControllerApi.md#restGetMessagingModuleId1) | **GET** /api/users/JiraSearchServiceController/getMessagingModuleId | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCode1**](docs/JiraSearchServiceControllerApi.md#restGetNativePromptTemplateUseCode1) | **GET** /api/users/JiraSearchServiceController/getNativePromptTemplateUseCode | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetProductId1**](docs/JiraSearchServiceControllerApi.md#restGetProductId1) | **GET** /api/users/JiraSearchServiceController/getProductId | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCode1**](docs/JiraSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCode1) | **GET** /api/users/JiraSearchServiceController/getQueriesGenerationPromptUseCode | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetSearchableSystems1**](docs/JiraSearchServiceControllerApi.md#restGetSearchableSystems1) | **GET** /api/users/JiraSearchServiceController/getSearchableSystems | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restIsEnabled1**](docs/JiraSearchServiceControllerApi.md#restIsEnabled1) | **GET** /api/users/JiraSearchServiceController/isEnabled | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restNativeSearch1**](docs/JiraSearchServiceControllerApi.md#restNativeSearch1) | **POST** /api/users/JiraSearchServiceController/nativeSearch | 
-*GeboAiClient.JiraSearchServiceControllerApi* | [**restSearch1**](docs/JiraSearchServiceControllerApi.md#restSearch1) | **POST** /api/users/JiraSearchServiceController/search | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restAggregateJira**](docs/JiraSearchServiceControllerApi.md#restAggregateJira) | **POST** /api/users/JiraSearchServiceController/aggregate | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMapJira**](docs/JiraSearchServiceControllerApi.md#restCreateCustomTemplateParamsMapJira) | **POST** /api/users/JiraSearchServiceController/createCustomTemplateParamsMap | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferencesJira**](docs/JiraSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesJira) | **POST** /api/users/JiraSearchServiceController/extractRelatedAnalisysReferences | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restFindSystemByIdJira**](docs/JiraSearchServiceControllerApi.md#restFindSystemByIdJira) | **GET** /api/users/JiraSearchServiceController/findSystemById | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restFindSystemBySearchResultJira**](docs/JiraSearchServiceControllerApi.md#restFindSystemBySearchResultJira) | **POST** /api/users/JiraSearchServiceController/findSystemBySearchResult | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetCachedCataloguesJira**](docs/JiraSearchServiceControllerApi.md#restGetCachedCataloguesJira) | **GET** /api/users/JiraSearchServiceController/getCachedCatalogues | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetCataloguesListSampleJira**](docs/JiraSearchServiceControllerApi.md#restGetCataloguesListSampleJira) | **GET** /api/users/JiraSearchServiceController/getCataloguesListSample | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetDescriptionJira**](docs/JiraSearchServiceControllerApi.md#restGetDescriptionJira) | **GET** /api/users/JiraSearchServiceController/getDescription | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetIdJira**](docs/JiraSearchServiceControllerApi.md#restGetIdJira) | **GET** /api/users/JiraSearchServiceController/getId | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetMessagingModuleIdJira**](docs/JiraSearchServiceControllerApi.md#restGetMessagingModuleIdJira) | **GET** /api/users/JiraSearchServiceController/getMessagingModuleId | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCodeJira**](docs/JiraSearchServiceControllerApi.md#restGetNativePromptTemplateUseCodeJira) | **GET** /api/users/JiraSearchServiceController/getNativePromptTemplateUseCode | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetProductIdJira**](docs/JiraSearchServiceControllerApi.md#restGetProductIdJira) | **GET** /api/users/JiraSearchServiceController/getProductId | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCodeJira**](docs/JiraSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeJira) | **GET** /api/users/JiraSearchServiceController/getQueriesGenerationPromptUseCode | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restGetSearchableSystemsJira**](docs/JiraSearchServiceControllerApi.md#restGetSearchableSystemsJira) | **GET** /api/users/JiraSearchServiceController/getSearchableSystems | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restIsEnabledJira**](docs/JiraSearchServiceControllerApi.md#restIsEnabledJira) | **GET** /api/users/JiraSearchServiceController/isEnabled | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restNativeSearchJira**](docs/JiraSearchServiceControllerApi.md#restNativeSearchJira) | **POST** /api/users/JiraSearchServiceController/nativeSearch | 
+*GeboAiClient.JiraSearchServiceControllerApi* | [**restSearchJira**](docs/JiraSearchServiceControllerApi.md#restSearchJira) | **POST** /api/users/JiraSearchServiceController/search | 
 *GeboAiClient.JiraSystemsControllerApi* | [**deleteJiraEndpoint**](docs/JiraSystemsControllerApi.md#deleteJiraEndpoint) | **POST** /api/admin/JiraSystemsController/deleteJiraEndpoint | 
 *GeboAiClient.JiraSystemsControllerApi* | [**deleteJiraSystem**](docs/JiraSystemsControllerApi.md#deleteJiraSystem) | **POST** /api/admin/JiraSystemsController/deleteJiraSystem | 
 *GeboAiClient.JiraSystemsControllerApi* | [**fastJiraConfig**](docs/JiraSystemsControllerApi.md#fastJiraConfig) | **POST** /api/admin/JiraSystemsController/fastJiraConfig | 
@@ -569,7 +717,7 @@ Class | Method | HTTP request | Description
 *GeboAiClient.JobLauncherControllerApi* | [**getHasRunningJobs**](docs/JobLauncherControllerApi.md#getHasRunningJobs) | **POST** /api/admin/JobLauncherController/getHasRunningJobs | 
 *GeboAiClient.JobStatusControllerApi* | [**getJobStatus**](docs/JobStatusControllerApi.md#getJobStatus) | **GET** /api/admin/JobStatusController/getJobStatus | 
 *GeboAiClient.JobStatusControllerApi* | [**getJobSummary**](docs/JobStatusControllerApi.md#getJobSummary) | **GET** /api/admin/JobStatusController/getJobSummary | 
-*GeboAiClient.JobStatusControllerApi* | [**getJobsEntriesForProjectEndpoint1**](docs/JobStatusControllerApi.md#getJobsEntriesForProjectEndpoint1) | **POST** /api/admin/JobStatusController/getJobsEntriesForProjectEndpoint | 
+*GeboAiClient.JobStatusControllerApi* | [**getJobsEntriesForProjectEndpointJobStatus**](docs/JobStatusControllerApi.md#getJobsEntriesForProjectEndpointJobStatus) | **POST** /api/admin/JobStatusController/getJobsEntriesForProjectEndpoint | 
 *GeboAiClient.KnowledgeBaseControllerApi* | [**deleteKnowledgeBase**](docs/KnowledgeBaseControllerApi.md#deleteKnowledgeBase) | **POST** /api/admin/KnowledgeBaseController/deleteKnowledgeBase | 
 *GeboAiClient.KnowledgeBaseControllerApi* | [**findKnowledgeBaseByCode**](docs/KnowledgeBaseControllerApi.md#findKnowledgeBaseByCode) | **GET** /api/admin/KnowledgeBaseController/findKnowledgeBaseByCode | 
 *GeboAiClient.KnowledgeBaseControllerApi* | [**findKnowledgeBasesByQbe**](docs/KnowledgeBaseControllerApi.md#findKnowledgeBasesByQbe) | **POST** /api/admin/KnowledgeBaseController/findKnowledgeBasesByQbe | 
@@ -581,19 +729,22 @@ Class | Method | HTTP request | Description
 *GeboAiClient.LanguageResourcesControllerApi* | [**getUIComponentLabels**](docs/LanguageResourcesControllerApi.md#getUIComponentLabels) | **GET** /api/users/LanguageResourcesController/getUIComponentLabels | 
 *GeboAiClient.LanguageResourcesControllerApi* | [**update**](docs/LanguageResourcesControllerApi.md#update) | **POST** /api/users/LanguageResourcesController/update | 
 *GeboAiClient.LlmsUsageAdminLevelControllerApi* | [**adminDrillDown**](docs/LlmsUsageAdminLevelControllerApi.md#adminDrillDown) | **POST** /api/admin/LLMSUsageAdminLevelController/drillDown | 
+*GeboAiClient.LlmsUsageAdminLevelControllerApi* | [**adminExportExcel**](docs/LlmsUsageAdminLevelControllerApi.md#adminExportExcel) | **POST** /api/admin/LLMSUsageAdminLevelController/exportExcel | 
 *GeboAiClient.LlmsUsageUserLevelControllerApi* | [**userDrillDown**](docs/LlmsUsageUserLevelControllerApi.md#userDrillDown) | **POST** /api/users/LLMSUsageUserLevelController/drillDown | 
+*GeboAiClient.LlmsUsageUserLevelControllerApi* | [**userExportExcel**](docs/LlmsUsageUserLevelControllerApi.md#userExportExcel) | **POST** /api/users/LLMSUsageUserLevelController/exportExcel | 
 *GeboAiClient.LogViewControllerApi* | [**deleteJobStatus**](docs/LogViewControllerApi.md#deleteJobStatus) | **POST** /api/admin/LogViewController/deleteJobStatus | 
 *GeboAiClient.LogViewControllerApi* | [**getJobMessagesPaged**](docs/LogViewControllerApi.md#getJobMessagesPaged) | **POST** /api/admin/LogViewController/getJobMessagesPaged | 
 *GeboAiClient.LogViewControllerApi* | [**getJobsEntries**](docs/LogViewControllerApi.md#getJobsEntries) | **POST** /api/admin/LogViewController/getJobsEntries | 
 *GeboAiClient.LogViewControllerApi* | [**getJobsEntriesForClassName**](docs/LogViewControllerApi.md#getJobsEntriesForClassName) | **POST** /api/admin/LogViewController/getJobsEntriesForClassName | 
 *GeboAiClient.LogViewControllerApi* | [**getJobsEntriesForJobType**](docs/LogViewControllerApi.md#getJobsEntriesForJobType) | **POST** /api/admin/LogViewController/getJobsEntriesForJobType | 
-*GeboAiClient.LogViewControllerApi* | [**getJobsEntriesForProjectEndpoint**](docs/LogViewControllerApi.md#getJobsEntriesForProjectEndpoint) | **POST** /api/admin/LogViewController/getJobsEntriesForProjectEndpoint | 
+*GeboAiClient.LogViewControllerApi* | [**getJobsEntriesForProjectEndpointLogView**](docs/LogViewControllerApi.md#getJobsEntriesForProjectEndpointLogView) | **POST** /api/admin/LogViewController/getJobsEntriesForProjectEndpoint | 
 *GeboAiClient.McpClientBrowsingControllerApi* | [**browseMCPClientPath**](docs/McpClientBrowsingControllerApi.md#browseMCPClientPath) | **POST** /api/admin/MCPClientBrowsingController/browseMCPClientPath | 
 *GeboAiClient.McpClientBrowsingControllerApi* | [**getMCPClientNavigationStatus**](docs/McpClientBrowsingControllerApi.md#getMCPClientNavigationStatus) | **POST** /api/admin/MCPClientBrowsingController/getMCPClientNavigationStatus | 
 *GeboAiClient.McpClientBrowsingControllerApi* | [**getMCPClientRoots**](docs/McpClientBrowsingControllerApi.md#getMCPClientRoots) | **GET** /api/admin/MCPClientBrowsingController/getMCPClientRoots | 
 *GeboAiClient.McpClientConfigControllerApi* | [**deleteMCPClientConfig**](docs/McpClientConfigControllerApi.md#deleteMCPClientConfig) | **DELETE** /api/admin/McpClientConfigController/deleteMCPClientConfig | 
 *GeboAiClient.McpClientConfigControllerApi* | [**findMCPClientConfigByCode**](docs/McpClientConfigControllerApi.md#findMCPClientConfigByCode) | **GET** /api/admin/McpClientConfigController/findMCPClientConfigByCode | 
 *GeboAiClient.McpClientConfigControllerApi* | [**findMCPClientConfigByQbe**](docs/McpClientConfigControllerApi.md#findMCPClientConfigByQbe) | **POST** /api/admin/McpClientConfigController/findMCPClientConfigByQbe | 
+*GeboAiClient.McpClientConfigControllerApi* | [**getDefaultRequestTimeoutSeconds**](docs/McpClientConfigControllerApi.md#getDefaultRequestTimeoutSeconds) | **GET** /api/admin/McpClientConfigController/getDefaultRequestTimeoutSeconds | 
 *GeboAiClient.McpClientConfigControllerApi* | [**insertMCPClientConfig**](docs/McpClientConfigControllerApi.md#insertMCPClientConfig) | **POST** /api/admin/McpClientConfigController/insertMCPClientConfig | 
 *GeboAiClient.McpClientConfigControllerApi* | [**listMCPClientConfig**](docs/McpClientConfigControllerApi.md#listMCPClientConfig) | **POST** /api/admin/McpClientConfigController/listMCPClientConfig | 
 *GeboAiClient.McpClientConfigControllerApi* | [**testAndDiscovery**](docs/McpClientConfigControllerApi.md#testAndDiscovery) | **POST** /api/admin/McpClientConfigController/testAndDiscovery | 
@@ -616,8 +767,19 @@ Class | Method | HTTP request | Description
 *GeboAiClient.MistralAiEmbeddingModelsConfigurationControllerApi* | [**getMistralAIEmbeddingModels**](docs/MistralAiEmbeddingModelsConfigurationControllerApi.md#getMistralAIEmbeddingModels) | **POST** /api/admin/MistralAIEmbeddingModelsConfigurationController/getMistralAIEmbeddingModels | 
 *GeboAiClient.MistralAiEmbeddingModelsConfigurationControllerApi* | [**insertMistralAIEmbeddingModelConfig**](docs/MistralAiEmbeddingModelsConfigurationControllerApi.md#insertMistralAIEmbeddingModelConfig) | **POST** /api/admin/MistralAIEmbeddingModelsConfigurationController/insertMistralAIEmbeddingModelConfig | 
 *GeboAiClient.MistralAiEmbeddingModelsConfigurationControllerApi* | [**updateMistralAIEmbeddingModelConfig**](docs/MistralAiEmbeddingModelsConfigurationControllerApi.md#updateMistralAIEmbeddingModelConfig) | **POST** /api/admin/MistralAIEmbeddingModelsConfigurationController/updateMistralAIEmbeddingModelConfig | 
+*GeboAiClient.NestdaddySearchConfigurationControllerApi* | [**deleteGNestdaddySearchApiCredentials**](docs/NestdaddySearchConfigurationControllerApi.md#deleteGNestdaddySearchApiCredentials) | **POST** /api/admin/NestdaddySearchConfigurationController/deleteGNestdaddySearchApiCredentials | 
+*GeboAiClient.NestdaddySearchConfigurationControllerApi* | [**fastInsertNestdaddySearchApiCredentials**](docs/NestdaddySearchConfigurationControllerApi.md#fastInsertNestdaddySearchApiCredentials) | **POST** /api/admin/NestdaddySearchConfigurationController/fastInsertNestdaddySearchApiCredentials | 
+*GeboAiClient.NestdaddySearchConfigurationControllerApi* | [**getNestdaddySearchApiCredentials**](docs/NestdaddySearchConfigurationControllerApi.md#getNestdaddySearchApiCredentials) | **GET** /api/admin/NestdaddySearchConfigurationController/getNestdaddySearchApiCredentials | 
+*GeboAiClient.NestdaddySearchConfigurationControllerApi* | [**getNestdaddySearchStatus**](docs/NestdaddySearchConfigurationControllerApi.md#getNestdaddySearchStatus) | **GET** /api/admin/NestdaddySearchConfigurationController/getNestdaddySearchStatus | 
+*GeboAiClient.NestdaddySearchConfigurationControllerApi* | [**insertGNestdaddySearchApiCredentials**](docs/NestdaddySearchConfigurationControllerApi.md#insertGNestdaddySearchApiCredentials) | **POST** /api/admin/NestdaddySearchConfigurationController/insertGNestdaddySearchApiCredentials | 
+*GeboAiClient.NestdaddySearchConfigurationControllerApi* | [**searchGNestdaddySearchApiCredentialsByCode**](docs/NestdaddySearchConfigurationControllerApi.md#searchGNestdaddySearchApiCredentialsByCode) | **GET** /api/admin/NestdaddySearchConfigurationController/searchGNestdaddySearchApiCredentialsByCode | 
+*GeboAiClient.NestdaddySearchConfigurationControllerApi* | [**updateGNestdaddySearchApiCredentials**](docs/NestdaddySearchConfigurationControllerApi.md#updateGNestdaddySearchApiCredentials) | **POST** /api/admin/NestdaddySearchConfigurationController/updateGNestdaddySearchApiCredentials | 
+*GeboAiClient.NetworkOfAgentsConditionEventsControllerApi* | [**conditionEventStatus**](docs/NetworkOfAgentsConditionEventsControllerApi.md#conditionEventStatus) | **GET** /api/users/NetworkOfAgentsConditionEventsController/conditionEventStatus | 
+*GeboAiClient.NetworkOfAgentsConditionEventsControllerApi* | [**deliverConditionEvent**](docs/NetworkOfAgentsConditionEventsControllerApi.md#deliverConditionEvent) | **POST** /api/users/NetworkOfAgentsConditionEventsController/deliverConditionEvent | 
 *GeboAiClient.OAuth2AdminControllerApi* | [**deleteOauth2ProviderRegistration**](docs/OAuth2AdminControllerApi.md#deleteOauth2ProviderRegistration) | **DELETE** /api/admin/OAuth2AdminController/deleteOauth2ProviderRegistration | 
 *GeboAiClient.OAuth2AdminControllerApi* | [**findOauth2ProviderRegistrationByRegistrationId**](docs/OAuth2AdminControllerApi.md#findOauth2ProviderRegistrationByRegistrationId) | **GET** /api/admin/OAuth2AdminController/findOauth2ProviderRegistrationByRegistrationId | 
+*GeboAiClient.OAuth2AdminControllerApi* | [**getOauth2Configurations**](docs/OAuth2AdminControllerApi.md#getOauth2Configurations) | **GET** /api/admin/OAuth2AdminController/getOauth2Configurations | 
+*GeboAiClient.OAuth2AdminControllerApi* | [**getOauth2LoginConfigurations**](docs/OAuth2AdminControllerApi.md#getOauth2LoginConfigurations) | **GET** /api/admin/OAuth2AdminController/getOauth2LoginConfigurations | 
 *GeboAiClient.OAuth2AdminControllerApi* | [**getProviders**](docs/OAuth2AdminControllerApi.md#getProviders) | **GET** /api/admin/OAuth2AdminController/getProviders | 
 *GeboAiClient.OAuth2AdminControllerApi* | [**insertOauth2ProviderRegistration**](docs/OAuth2AdminControllerApi.md#insertOauth2ProviderRegistration) | **POST** /api/admin/OAuth2AdminController/insertOauth2ProviderRegistration | 
 *GeboAiClient.OAuth2AdminControllerApi* | [**updateOauth2ProviderRegistration**](docs/OAuth2AdminControllerApi.md#updateOauth2ProviderRegistration) | **POST** /api/admin/OAuth2AdminController/updateOauth2ProviderRegistration | 
@@ -627,6 +789,11 @@ Class | Method | HTTP request | Description
 *GeboAiClient.OllamaChatModelsConfigurationControllerApi* | [**getOllamaChatModels**](docs/OllamaChatModelsConfigurationControllerApi.md#getOllamaChatModels) | **POST** /api/admin/OllamaChatModelsConfigurationController/getOllamaModels | 
 *GeboAiClient.OllamaChatModelsConfigurationControllerApi* | [**insertOllamaChatModelConfig**](docs/OllamaChatModelsConfigurationControllerApi.md#insertOllamaChatModelConfig) | **POST** /api/admin/OllamaChatModelsConfigurationController/insertOllamaChatModelConfig | 
 *GeboAiClient.OllamaChatModelsConfigurationControllerApi* | [**updateOllamaChatModelConfig**](docs/OllamaChatModelsConfigurationControllerApi.md#updateOllamaChatModelConfig) | **POST** /api/admin/OllamaChatModelsConfigurationController/updateOllamaChatModelConfig | 
+*GeboAiClient.OllamaDecisionModelsConfigurationControllerApi* | [**deleteOllamaDecisionModelConfig**](docs/OllamaDecisionModelsConfigurationControllerApi.md#deleteOllamaDecisionModelConfig) | **POST** /api/admin/OllamaDecisionModelsConfigurationController/deleteOllamaDecisionModelConfig | 
+*GeboAiClient.OllamaDecisionModelsConfigurationControllerApi* | [**findOllamaDecisionModelConfigByCode**](docs/OllamaDecisionModelsConfigurationControllerApi.md#findOllamaDecisionModelConfigByCode) | **GET** /api/admin/OllamaDecisionModelsConfigurationController/findOllamaDecisionModelConfigByCode | 
+*GeboAiClient.OllamaDecisionModelsConfigurationControllerApi* | [**getOllamaDecisionModels**](docs/OllamaDecisionModelsConfigurationControllerApi.md#getOllamaDecisionModels) | **POST** /api/admin/OllamaDecisionModelsConfigurationController/getOllamaDecisionModels | 
+*GeboAiClient.OllamaDecisionModelsConfigurationControllerApi* | [**insertOllamaDecisionModelConfig**](docs/OllamaDecisionModelsConfigurationControllerApi.md#insertOllamaDecisionModelConfig) | **POST** /api/admin/OllamaDecisionModelsConfigurationController/insertOllamaDecisionModelConfig | 
+*GeboAiClient.OllamaDecisionModelsConfigurationControllerApi* | [**updateOllamaDecisionModelConfig**](docs/OllamaDecisionModelsConfigurationControllerApi.md#updateOllamaDecisionModelConfig) | **POST** /api/admin/OllamaDecisionModelsConfigurationController/updateOllamaDecisionModelConfig | 
 *GeboAiClient.OllamaEmbeddingModelsConfigurationControllerApi* | [**deleteOllamaEmbeddingModelConfig**](docs/OllamaEmbeddingModelsConfigurationControllerApi.md#deleteOllamaEmbeddingModelConfig) | **POST** /api/admin/OllamaEmbeddingModelsConfigurationController/deleteOllamaEmbeddingModelConfig | 
 *GeboAiClient.OllamaEmbeddingModelsConfigurationControllerApi* | [**findOllamaEmbeddingModelConfigByCode**](docs/OllamaEmbeddingModelsConfigurationControllerApi.md#findOllamaEmbeddingModelConfigByCode) | **GET** /api/admin/OllamaEmbeddingModelsConfigurationController/findOllamaEmbeddingModelConfigByCode | 
 *GeboAiClient.OllamaEmbeddingModelsConfigurationControllerApi* | [**getOllamaEmbeddingModels**](docs/OllamaEmbeddingModelsConfigurationControllerApi.md#getOllamaEmbeddingModels) | **POST** /api/admin/OllamaEmbeddingModelsConfigurationController/getOllamaEmbeddingModels | 
@@ -642,6 +809,11 @@ Class | Method | HTTP request | Description
 *GeboAiClient.OpenAiChatModelsConfigurationControllerApi* | [**getOpenAIChatModels**](docs/OpenAiChatModelsConfigurationControllerApi.md#getOpenAIChatModels) | **POST** /api/admin/OpenAIModelsConfigurationController/getOpenAIChatModels | 
 *GeboAiClient.OpenAiChatModelsConfigurationControllerApi* | [**insertOpenAIChatModelConfig**](docs/OpenAiChatModelsConfigurationControllerApi.md#insertOpenAIChatModelConfig) | **POST** /api/admin/OpenAIModelsConfigurationController/insertOpenAIChatModelConfig | 
 *GeboAiClient.OpenAiChatModelsConfigurationControllerApi* | [**updateOpenAIChatModelConfig**](docs/OpenAiChatModelsConfigurationControllerApi.md#updateOpenAIChatModelConfig) | **POST** /api/admin/OpenAIModelsConfigurationController/updateOpenAIChatModelConfig | 
+*GeboAiClient.OpenAiDecisionModelsConfigurationControllerApi* | [**deleteOpenAIDecisionModelConfig**](docs/OpenAiDecisionModelsConfigurationControllerApi.md#deleteOpenAIDecisionModelConfig) | **POST** /api/admin/OpenAIDecisionModelsConfigurationController/deleteOpenAIDecisionModelConfig | 
+*GeboAiClient.OpenAiDecisionModelsConfigurationControllerApi* | [**findOpenAIDecisionModelConfigByCode**](docs/OpenAiDecisionModelsConfigurationControllerApi.md#findOpenAIDecisionModelConfigByCode) | **GET** /api/admin/OpenAIDecisionModelsConfigurationController/findOpenAIDecisionModelConfigByCode | 
+*GeboAiClient.OpenAiDecisionModelsConfigurationControllerApi* | [**getOpenAIDecisionModels**](docs/OpenAiDecisionModelsConfigurationControllerApi.md#getOpenAIDecisionModels) | **POST** /api/admin/OpenAIDecisionModelsConfigurationController/getOpenAIDecisionModels | 
+*GeboAiClient.OpenAiDecisionModelsConfigurationControllerApi* | [**insertOpenAIDecisionModelConfig**](docs/OpenAiDecisionModelsConfigurationControllerApi.md#insertOpenAIDecisionModelConfig) | **POST** /api/admin/OpenAIDecisionModelsConfigurationController/insertOpenAIDecisionModelConfig | 
+*GeboAiClient.OpenAiDecisionModelsConfigurationControllerApi* | [**updateOpenAIDecisionModelConfig**](docs/OpenAiDecisionModelsConfigurationControllerApi.md#updateOpenAIDecisionModelConfig) | **POST** /api/admin/OpenAIDecisionModelsConfigurationController/updateOpenAIDecisionModelConfig | 
 *GeboAiClient.OpenAiEmbeddingModelsConfigurationControllerApi* | [**deleteOpenAIEmbeddingModelConfig**](docs/OpenAiEmbeddingModelsConfigurationControllerApi.md#deleteOpenAIEmbeddingModelConfig) | **POST** /api/admin/OpenAIEmbeddingModelsConfigurationController/deleteOpenAIEmbeddingModelConfig | 
 *GeboAiClient.OpenAiEmbeddingModelsConfigurationControllerApi* | [**findOpenAIEmbeddingModelConfigByCode**](docs/OpenAiEmbeddingModelsConfigurationControllerApi.md#findOpenAIEmbeddingModelConfigByCode) | **GET** /api/admin/OpenAIEmbeddingModelsConfigurationController/findOpenAIEmbeddingModelConfigByCode | 
 *GeboAiClient.OpenAiEmbeddingModelsConfigurationControllerApi* | [**getOpenAIEmbeddingModels**](docs/OpenAiEmbeddingModelsConfigurationControllerApi.md#getOpenAIEmbeddingModels) | **POST** /api/admin/OpenAIEmbeddingModelsConfigurationController/getOpenAIEmbeddingModels | 
@@ -662,12 +834,55 @@ Class | Method | HTTP request | Description
 *GeboAiClient.OpenAiTranscriptModelsConfigurationControllerApi* | [**getOpenAITranscriptModels**](docs/OpenAiTranscriptModelsConfigurationControllerApi.md#getOpenAITranscriptModels) | **POST** /api/admin/OpenAITranscriptModelsConfigurationController/getOpenAITranscriptModels | 
 *GeboAiClient.OpenAiTranscriptModelsConfigurationControllerApi* | [**insertOpenAITranscriptModelConfig**](docs/OpenAiTranscriptModelsConfigurationControllerApi.md#insertOpenAITranscriptModelConfig) | **POST** /api/admin/OpenAITranscriptModelsConfigurationController/insertOpenAITranscriptModelConfig | 
 *GeboAiClient.OpenAiTranscriptModelsConfigurationControllerApi* | [**updateOpenAITranscriptModelConfig**](docs/OpenAiTranscriptModelsConfigurationControllerApi.md#updateOpenAITranscriptModelConfig) | **POST** /api/admin/OpenAITranscriptModelsConfigurationController/updateOpenAITranscriptModelConfig | 
+*GeboAiClient.OpenApiServiceConfigControllerApi* | [**deleteOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#deleteOpenApiServiceConfig) | **DELETE** /api/admin/OpenApiServiceConfigController/deleteOpenApiServiceConfig | 
+*GeboAiClient.OpenApiServiceConfigControllerApi* | [**findOpenApiServiceConfigByCode**](docs/OpenApiServiceConfigControllerApi.md#findOpenApiServiceConfigByCode) | **GET** /api/admin/OpenApiServiceConfigController/findOpenApiServiceConfigByCode | 
+*GeboAiClient.OpenApiServiceConfigControllerApi* | [**getOpenApiDefaultRequestTimeoutSeconds**](docs/OpenApiServiceConfigControllerApi.md#getOpenApiDefaultRequestTimeoutSeconds) | **GET** /api/admin/OpenApiServiceConfigController/getOpenApiDefaultRequestTimeoutSeconds | 
+*GeboAiClient.OpenApiServiceConfigControllerApi* | [**insertOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#insertOpenApiServiceConfig) | **POST** /api/admin/OpenApiServiceConfigController/insertOpenApiServiceConfig | 
+*GeboAiClient.OpenApiServiceConfigControllerApi* | [**listOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#listOpenApiServiceConfig) | **POST** /api/admin/OpenApiServiceConfigController/listOpenApiServiceConfig | 
+*GeboAiClient.OpenApiServiceConfigControllerApi* | [**readOpenApiDescription**](docs/OpenApiServiceConfigControllerApi.md#readOpenApiDescription) | **POST** /api/admin/OpenApiServiceConfigController/readOpenApiDescription | 
+*GeboAiClient.OpenApiServiceConfigControllerApi* | [**updateOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#updateOpenApiServiceConfig) | **POST** /api/admin/OpenApiServiceConfigController/updateOpenApiServiceConfig | 
+*GeboAiClient.OpenProjectBrowsingControllerApi* | [**browseOpenProjectPath**](docs/OpenProjectBrowsingControllerApi.md#browseOpenProjectPath) | **POST** /api/admin/OpenProjectBrowsingController/browseOpenProjectPath | 
+*GeboAiClient.OpenProjectBrowsingControllerApi* | [**getOpenProjectNavigationStatus**](docs/OpenProjectBrowsingControllerApi.md#getOpenProjectNavigationStatus) | **POST** /api/admin/OpenProjectBrowsingController/getOpenProjectNavigationStatus | 
+*GeboAiClient.OpenProjectBrowsingControllerApi* | [**getOpenProjectRoots**](docs/OpenProjectBrowsingControllerApi.md#getOpenProjectRoots) | **GET** /api/admin/OpenProjectBrowsingController/getOpenProjectRoots | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restAggregateOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restAggregateOpenProject) | **POST** /api/users/OpenProjectSearchServiceController/aggregate | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMapOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restCreateCustomTemplateParamsMapOpenProject) | **POST** /api/users/OpenProjectSearchServiceController/createCustomTemplateParamsMap | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferencesOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesOpenProject) | **POST** /api/users/OpenProjectSearchServiceController/extractRelatedAnalisysReferences | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restFindSystemByIdOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restFindSystemByIdOpenProject) | **GET** /api/users/OpenProjectSearchServiceController/findSystemById | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restFindSystemBySearchResultOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restFindSystemBySearchResultOpenProject) | **POST** /api/users/OpenProjectSearchServiceController/findSystemBySearchResult | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restGetCachedCataloguesOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restGetCachedCataloguesOpenProject) | **GET** /api/users/OpenProjectSearchServiceController/getCachedCatalogues | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restGetCataloguesListSampleOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restGetCataloguesListSampleOpenProject) | **GET** /api/users/OpenProjectSearchServiceController/getCataloguesListSample | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restGetDescriptionOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restGetDescriptionOpenProject) | **GET** /api/users/OpenProjectSearchServiceController/getDescription | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restGetIdOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restGetIdOpenProject) | **GET** /api/users/OpenProjectSearchServiceController/getId | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restGetMessagingModuleIdOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restGetMessagingModuleIdOpenProject) | **GET** /api/users/OpenProjectSearchServiceController/getMessagingModuleId | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCodeOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restGetNativePromptTemplateUseCodeOpenProject) | **GET** /api/users/OpenProjectSearchServiceController/getNativePromptTemplateUseCode | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restGetProductIdOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restGetProductIdOpenProject) | **GET** /api/users/OpenProjectSearchServiceController/getProductId | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCodeOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeOpenProject) | **GET** /api/users/OpenProjectSearchServiceController/getQueriesGenerationPromptUseCode | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restGetSearchableSystemsOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restGetSearchableSystemsOpenProject) | **GET** /api/users/OpenProjectSearchServiceController/getSearchableSystems | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restIsEnabledOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restIsEnabledOpenProject) | **GET** /api/users/OpenProjectSearchServiceController/isEnabled | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restNativeSearchOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restNativeSearchOpenProject) | **POST** /api/users/OpenProjectSearchServiceController/nativeSearch | 
+*GeboAiClient.OpenProjectSearchServiceControllerApi* | [**restSearchOpenProject**](docs/OpenProjectSearchServiceControllerApi.md#restSearchOpenProject) | **POST** /api/users/OpenProjectSearchServiceController/search | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**deleteOpenProjectEndpoint**](docs/OpenProjectSystemsControllerApi.md#deleteOpenProjectEndpoint) | **POST** /api/admin/OpenProjectSystemsController/deleteOpenProjectEndpoint | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**deleteOpenProjectSystem**](docs/OpenProjectSystemsControllerApi.md#deleteOpenProjectSystem) | **POST** /api/admin/OpenProjectSystemsController/deleteOpenProjectSystem | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**fastOpenProjectConfig**](docs/OpenProjectSystemsControllerApi.md#fastOpenProjectConfig) | **POST** /api/admin/OpenProjectSystemsController/fastOpenProjectConfig | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**findOpenProjectEndpointByCode**](docs/OpenProjectSystemsControllerApi.md#findOpenProjectEndpointByCode) | **GET** /api/admin/OpenProjectSystemsController/findOpenProjectEndpointByCode | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**findOpenProjectEndpointsByProject**](docs/OpenProjectSystemsControllerApi.md#findOpenProjectEndpointsByProject) | **GET** /api/admin/OpenProjectSystemsController/findOpenProjectEndpointsByProject | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**findOpenProjectEndpointsByQbe**](docs/OpenProjectSystemsControllerApi.md#findOpenProjectEndpointsByQbe) | **POST** /api/admin/OpenProjectSystemsController/findOpenProjectEndpointsByQbe | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**findOpenProjectSystemByCode**](docs/OpenProjectSystemsControllerApi.md#findOpenProjectSystemByCode) | **GET** /api/admin/OpenProjectSystemsController/findOpenProjectSystemByCode | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**getOpenProjectSystemType**](docs/OpenProjectSystemsControllerApi.md#getOpenProjectSystemType) | **GET** /api/admin/OpenProjectSystemsController/getOpenProjectSystemType | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**getOpenProjectSystems**](docs/OpenProjectSystemsControllerApi.md#getOpenProjectSystems) | **GET** /api/admin/OpenProjectSystemsController/getOpenProjectSystems | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**insertOpenProjectEndpoint**](docs/OpenProjectSystemsControllerApi.md#insertOpenProjectEndpoint) | **POST** /api/admin/OpenProjectSystemsController/insertOpenProjectEndpoint | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**insertOpenProjectSystem**](docs/OpenProjectSystemsControllerApi.md#insertOpenProjectSystem) | **POST** /api/admin/OpenProjectSystemsController/insertOpenProjectSystem | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**publishOpenProjectEndpoint**](docs/OpenProjectSystemsControllerApi.md#publishOpenProjectEndpoint) | **POST** /api/admin/OpenProjectSystemsController/publishOpenProjectEndpoint | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**testOpenProjectSystem**](docs/OpenProjectSystemsControllerApi.md#testOpenProjectSystem) | **POST** /api/admin/OpenProjectSystemsController/testOpenProjectSystem | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**updateOpenProjectEndpoint**](docs/OpenProjectSystemsControllerApi.md#updateOpenProjectEndpoint) | **POST** /api/admin/OpenProjectSystemsController/updateOpenProjectEndpoint | 
+*GeboAiClient.OpenProjectSystemsControllerApi* | [**updateOpenProjectSystem**](docs/OpenProjectSystemsControllerApi.md#updateOpenProjectSystem) | **POST** /api/admin/OpenProjectSystemsController/updateOpenProjectSystem | 
 *GeboAiClient.ProjectsControllerApi* | [**deleteProject**](docs/ProjectsControllerApi.md#deleteProject) | **POST** /api/admin/ProjectsController/deleteProject | 
 *GeboAiClient.ProjectsControllerApi* | [**findChildProjects**](docs/ProjectsControllerApi.md#findChildProjects) | **GET** /api/admin/ProjectsController/findChildProjects | 
 *GeboAiClient.ProjectsControllerApi* | [**findOtherKnowledgeBaseIncludableProjects**](docs/ProjectsControllerApi.md#findOtherKnowledgeBaseIncludableProjects) | **GET** /api/admin/ProjectsController/findOtherKnowledgeBaseIncludableProjects | 
 *GeboAiClient.ProjectsControllerApi* | [**findProjectByCode**](docs/ProjectsControllerApi.md#findProjectByCode) | **GET** /api/admin/ProjectsController/findProjectByCode | 
 *GeboAiClient.ProjectsControllerApi* | [**findRootProjects**](docs/ProjectsControllerApi.md#findRootProjects) | **GET** /api/admin/ProjectsController/findRootProjects | 
 *GeboAiClient.ProjectsControllerApi* | [**getChildDocuments**](docs/ProjectsControllerApi.md#getChildDocuments) | **POST** /api/admin/ProjectsController/getChildDocuments | 
+*GeboAiClient.ProjectsControllerApi* | [**getChildDocumentsOfDocument**](docs/ProjectsControllerApi.md#getChildDocumentsOfDocument) | **GET** /api/admin/ProjectsController/getChildDocumentsOfDocument | 
 *GeboAiClient.ProjectsControllerApi* | [**getChildFolders**](docs/ProjectsControllerApi.md#getChildFolders) | **POST** /api/admin/ProjectsController/getChildFolders | 
 *GeboAiClient.ProjectsControllerApi* | [**getProjects**](docs/ProjectsControllerApi.md#getProjects) | **GET** /api/admin/ProjectsController/getProjects | 
 *GeboAiClient.ProjectsControllerApi* | [**getRootDocuments**](docs/ProjectsControllerApi.md#getRootDocuments) | **POST** /api/admin/ProjectsController/getRootDocuments | 
@@ -679,8 +894,61 @@ Class | Method | HTTP request | Description
 *GeboAiClient.PromptTemplatesControllerApi* | [**getDefaultPrompt**](docs/PromptTemplatesControllerApi.md#getDefaultPrompt) | **GET** /api/admin/PromptTemplatesController/getDefaultPrompt | 
 *GeboAiClient.PromptTemplatesControllerApi* | [**getDefaultPromptForChatModel**](docs/PromptTemplatesControllerApi.md#getDefaultPromptForChatModel) | **POST** /api/admin/PromptTemplatesController/getDefaultPromptForChatModel | 
 *GeboAiClient.PromptTemplatesControllerApi* | [**getDefaultPromptForChatModelReference**](docs/PromptTemplatesControllerApi.md#getDefaultPromptForChatModelReference) | **POST** /api/admin/PromptTemplatesController/getDefaultPromptForChatModelReference | 
+*GeboAiClient.ProviderDealsControllerApi* | [**assignApiKey**](docs/ProviderDealsControllerApi.md#assignApiKey) | **POST** /api/admin/ProviderDealsController/assignApiKey | 
+*GeboAiClient.ProviderDealsControllerApi* | [**createProviderDeal**](docs/ProviderDealsControllerApi.md#createProviderDeal) | **POST** /api/admin/ProviderDealsController/createProviderDeal | 
+*GeboAiClient.ProviderDealsControllerApi* | [**deleteProviderDeal**](docs/ProviderDealsControllerApi.md#deleteProviderDeal) | **POST** /api/admin/ProviderDealsController/deleteProviderDeal | 
+*GeboAiClient.ProviderDealsControllerApi* | [**getConfiguredProviderIds**](docs/ProviderDealsControllerApi.md#getConfiguredProviderIds) | **GET** /api/admin/ProviderDealsController/getConfiguredProviderIds | 
+*GeboAiClient.ProviderDealsControllerApi* | [**getCurrencies**](docs/ProviderDealsControllerApi.md#getCurrencies) | **GET** /api/admin/ProviderDealsController/getCurrencies | 
+*GeboAiClient.ProviderDealsControllerApi* | [**getProviderApiKeys**](docs/ProviderDealsControllerApi.md#getProviderApiKeys) | **GET** /api/admin/ProviderDealsController/getProviderApiKeys | 
+*GeboAiClient.ProviderDealsControllerApi* | [**getProviderCurrency**](docs/ProviderDealsControllerApi.md#getProviderCurrency) | **GET** /api/admin/ProviderDealsController/getProviderCurrency | 
+*GeboAiClient.ProviderDealsControllerApi* | [**getProviderDeal**](docs/ProviderDealsControllerApi.md#getProviderDeal) | **GET** /api/admin/ProviderDealsController/getProviderDeal | 
+*GeboAiClient.ProviderDealsControllerApi* | [**getProviderDealProviderIds**](docs/ProviderDealsControllerApi.md#getProviderDealProviderIds) | **GET** /api/admin/ProviderDealsController/getProviderDealProviderIds | 
+*GeboAiClient.ProviderDealsControllerApi* | [**getProviderDeals**](docs/ProviderDealsControllerApi.md#getProviderDeals) | **GET** /api/admin/ProviderDealsController/getProviderDeals | 
+*GeboAiClient.ProviderDealsControllerApi* | [**getProviderModelPrices**](docs/ProviderDealsControllerApi.md#getProviderModelPrices) | **GET** /api/admin/ProviderDealsController/getProviderModelPrices | 
+*GeboAiClient.ProviderDealsControllerApi* | [**refreshImportedLimits**](docs/ProviderDealsControllerApi.md#refreshImportedLimits) | **POST** /api/admin/ProviderDealsController/refreshImportedLimits | 
+*GeboAiClient.ProviderDealsControllerApi* | [**removeApiKey**](docs/ProviderDealsControllerApi.md#removeApiKey) | **POST** /api/admin/ProviderDealsController/removeApiKey | 
+*GeboAiClient.ProviderDealsControllerApi* | [**updateDescription**](docs/ProviderDealsControllerApi.md#updateDescription) | **POST** /api/admin/ProviderDealsController/updateDescription | 
+*GeboAiClient.ProviderDealsControllerApi* | [**updateFlatConditions**](docs/ProviderDealsControllerApi.md#updateFlatConditions) | **POST** /api/admin/ProviderDealsController/updateFlatConditions | 
+*GeboAiClient.ProviderDealsControllerApi* | [**updateModelPricing**](docs/ProviderDealsControllerApi.md#updateModelPricing) | **POST** /api/admin/ProviderDealsController/updateModelPricing | 
+*GeboAiClient.ProviderDealsControllerApi* | [**updateProviderCurrency**](docs/ProviderDealsControllerApi.md#updateProviderCurrency) | **POST** /api/admin/ProviderDealsController/updateProviderCurrency | 
+*GeboAiClient.ProviderDealsControllerApi* | [**updateSpendingLimits**](docs/ProviderDealsControllerApi.md#updateSpendingLimits) | **POST** /api/admin/ProviderDealsController/updateSpendingLimits | 
 *GeboAiClient.RankerModelsControllerApi* | [**getRankerModelTypes**](docs/RankerModelsControllerApi.md#getRankerModelTypes) | **GET** /api/admin/RankerModelsController/getRankerModelTypes | 
 *GeboAiClient.RankerModelsControllerApi* | [**getRuntimeConfiguredRankerModels**](docs/RankerModelsControllerApi.md#getRuntimeConfiguredRankerModels) | **GET** /api/admin/RankerModelsController/getRuntimeConfiguredRankerModels | 
+*GeboAiClient.RedmineBrowsingControllerApi* | [**browseRedminePath**](docs/RedmineBrowsingControllerApi.md#browseRedminePath) | **POST** /api/admin/RedmineBrowsingController/browseRedminePath | 
+*GeboAiClient.RedmineBrowsingControllerApi* | [**getRedmineNavigationStatus**](docs/RedmineBrowsingControllerApi.md#getRedmineNavigationStatus) | **POST** /api/admin/RedmineBrowsingController/getRedmineNavigationStatus | 
+*GeboAiClient.RedmineBrowsingControllerApi* | [**getRedmineRoots**](docs/RedmineBrowsingControllerApi.md#getRedmineRoots) | **GET** /api/admin/RedmineBrowsingController/getRedmineRoots | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restAggregateRedmine**](docs/RedmineSearchServiceControllerApi.md#restAggregateRedmine) | **POST** /api/users/RedmineSearchServiceController/aggregate | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMapRedmine**](docs/RedmineSearchServiceControllerApi.md#restCreateCustomTemplateParamsMapRedmine) | **POST** /api/users/RedmineSearchServiceController/createCustomTemplateParamsMap | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferencesRedmine**](docs/RedmineSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesRedmine) | **POST** /api/users/RedmineSearchServiceController/extractRelatedAnalisysReferences | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restFindSystemByIdRedmine**](docs/RedmineSearchServiceControllerApi.md#restFindSystemByIdRedmine) | **GET** /api/users/RedmineSearchServiceController/findSystemById | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restFindSystemBySearchResultRedmine**](docs/RedmineSearchServiceControllerApi.md#restFindSystemBySearchResultRedmine) | **POST** /api/users/RedmineSearchServiceController/findSystemBySearchResult | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restGetCachedCataloguesRedmine**](docs/RedmineSearchServiceControllerApi.md#restGetCachedCataloguesRedmine) | **GET** /api/users/RedmineSearchServiceController/getCachedCatalogues | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restGetCataloguesListSampleRedmine**](docs/RedmineSearchServiceControllerApi.md#restGetCataloguesListSampleRedmine) | **GET** /api/users/RedmineSearchServiceController/getCataloguesListSample | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restGetDescriptionRedmine**](docs/RedmineSearchServiceControllerApi.md#restGetDescriptionRedmine) | **GET** /api/users/RedmineSearchServiceController/getDescription | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restGetIdRedmine**](docs/RedmineSearchServiceControllerApi.md#restGetIdRedmine) | **GET** /api/users/RedmineSearchServiceController/getId | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restGetMessagingModuleIdRedmine**](docs/RedmineSearchServiceControllerApi.md#restGetMessagingModuleIdRedmine) | **GET** /api/users/RedmineSearchServiceController/getMessagingModuleId | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCodeRedmine**](docs/RedmineSearchServiceControllerApi.md#restGetNativePromptTemplateUseCodeRedmine) | **GET** /api/users/RedmineSearchServiceController/getNativePromptTemplateUseCode | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restGetProductIdRedmine**](docs/RedmineSearchServiceControllerApi.md#restGetProductIdRedmine) | **GET** /api/users/RedmineSearchServiceController/getProductId | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCodeRedmine**](docs/RedmineSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeRedmine) | **GET** /api/users/RedmineSearchServiceController/getQueriesGenerationPromptUseCode | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restGetSearchableSystemsRedmine**](docs/RedmineSearchServiceControllerApi.md#restGetSearchableSystemsRedmine) | **GET** /api/users/RedmineSearchServiceController/getSearchableSystems | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restIsEnabledRedmine**](docs/RedmineSearchServiceControllerApi.md#restIsEnabledRedmine) | **GET** /api/users/RedmineSearchServiceController/isEnabled | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restNativeSearchRedmine**](docs/RedmineSearchServiceControllerApi.md#restNativeSearchRedmine) | **POST** /api/users/RedmineSearchServiceController/nativeSearch | 
+*GeboAiClient.RedmineSearchServiceControllerApi* | [**restSearchRedmine**](docs/RedmineSearchServiceControllerApi.md#restSearchRedmine) | **POST** /api/users/RedmineSearchServiceController/search | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**deleteRedmineEndpoint**](docs/RedmineSystemsControllerApi.md#deleteRedmineEndpoint) | **POST** /api/admin/RedmineSystemsController/deleteRedmineEndpoint | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**deleteRedmineSystem**](docs/RedmineSystemsControllerApi.md#deleteRedmineSystem) | **POST** /api/admin/RedmineSystemsController/deleteRedmineSystem | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**fastRedmineConfig**](docs/RedmineSystemsControllerApi.md#fastRedmineConfig) | **POST** /api/admin/RedmineSystemsController/fastRedmineConfig | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**findRedmineEndpointByCode**](docs/RedmineSystemsControllerApi.md#findRedmineEndpointByCode) | **GET** /api/admin/RedmineSystemsController/findRedmineEndpointByCode | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**findRedmineEndpointsByProject**](docs/RedmineSystemsControllerApi.md#findRedmineEndpointsByProject) | **GET** /api/admin/RedmineSystemsController/findRedmineEndpointsByProject | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**findRedmineEndpointsByQbe**](docs/RedmineSystemsControllerApi.md#findRedmineEndpointsByQbe) | **POST** /api/admin/RedmineSystemsController/findRedmineEndpointsByQbe | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**findRedmineSystemByCode**](docs/RedmineSystemsControllerApi.md#findRedmineSystemByCode) | **GET** /api/admin/RedmineSystemsController/findRedmineSystemByCode | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**getRedmineSystemType**](docs/RedmineSystemsControllerApi.md#getRedmineSystemType) | **GET** /api/admin/RedmineSystemsController/getRedmineSystemType | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**getRedmineSystems**](docs/RedmineSystemsControllerApi.md#getRedmineSystems) | **GET** /api/admin/RedmineSystemsController/getRedmineSystems | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**insertRedmineEndpoint**](docs/RedmineSystemsControllerApi.md#insertRedmineEndpoint) | **POST** /api/admin/RedmineSystemsController/insertRedmineEndpoint | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**insertRedmineSystem**](docs/RedmineSystemsControllerApi.md#insertRedmineSystem) | **POST** /api/admin/RedmineSystemsController/insertRedmineSystem | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**publishRedmineEndpoint**](docs/RedmineSystemsControllerApi.md#publishRedmineEndpoint) | **POST** /api/admin/RedmineSystemsController/publishRedmineEndpoint | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**testRedmineSystem**](docs/RedmineSystemsControllerApi.md#testRedmineSystem) | **POST** /api/admin/RedmineSystemsController/testRedmineSystem | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**updateRedmineEndpoint**](docs/RedmineSystemsControllerApi.md#updateRedmineEndpoint) | **POST** /api/admin/RedmineSystemsController/updateRedmineEndpoint | 
+*GeboAiClient.RedmineSystemsControllerApi* | [**updateRedmineSystem**](docs/RedmineSystemsControllerApi.md#updateRedmineSystem) | **POST** /api/admin/RedmineSystemsController/updateRedmineSystem | 
 *GeboAiClient.ReindexingFrequencyOptionsControllerApi* | [**displayTimeValues**](docs/ReindexingFrequencyOptionsControllerApi.md#displayTimeValues) | **POST** /api/users/ReindexingFrequencyOptionsController/displayTimeValues | 
 *GeboAiClient.ReindexingFrequencyOptionsControllerApi* | [**getAllTimeStructureMetaInfos**](docs/ReindexingFrequencyOptionsControllerApi.md#getAllTimeStructureMetaInfos) | **GET** /api/users/ReindexingFrequencyOptionsController/getAllTimeStructureMetaInfos | 
 *GeboAiClient.ReindexingFrequencyOptionsControllerApi* | [**getTimeStructureMetaInfo**](docs/ReindexingFrequencyOptionsControllerApi.md#getTimeStructureMetaInfo) | **GET** /api/users/ReindexingFrequencyOptionsController/getTimeStructureMetaInfo | 
@@ -709,23 +977,28 @@ Class | Method | HTTP request | Description
 *GeboAiClient.SerpapiSearchConfigurationControllerApi* | [**insertGSerpapiSearchApiCredentials**](docs/SerpapiSearchConfigurationControllerApi.md#insertGSerpapiSearchApiCredentials) | **POST** /api/admin/SerpapiSearchConfigurationController/insertGSerpapiSearchApiCredentials | 
 *GeboAiClient.SerpapiSearchConfigurationControllerApi* | [**searchGSerpapiSearchApiCredentialsByCode**](docs/SerpapiSearchConfigurationControllerApi.md#searchGSerpapiSearchApiCredentialsByCode) | **GET** /api/admin/SerpapiSearchConfigurationController/searchGSerpapiSearchApiCredentialsByCode | 
 *GeboAiClient.SerpapiSearchConfigurationControllerApi* | [**updateGSerpapiSearchApiCredentials**](docs/SerpapiSearchConfigurationControllerApi.md#updateGSerpapiSearchApiCredentials) | **POST** /api/admin/SerpapiSearchConfigurationController/updateGSerpapiSearchApiCredentials | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restAggregate**](docs/SharePointSearchServiceControllerApi.md#restAggregate) | **POST** /api/users/SharePointSearchServiceController/aggregate | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMap**](docs/SharePointSearchServiceControllerApi.md#restCreateCustomTemplateParamsMap) | **POST** /api/users/SharePointSearchServiceController/createCustomTemplateParamsMap | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferences**](docs/SharePointSearchServiceControllerApi.md#restExtractRelatedAnalisysReferences) | **POST** /api/users/SharePointSearchServiceController/extractRelatedAnalisysReferences | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restFindSystemById**](docs/SharePointSearchServiceControllerApi.md#restFindSystemById) | **GET** /api/users/SharePointSearchServiceController/findSystemById | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restFindSystemBySearchResult**](docs/SharePointSearchServiceControllerApi.md#restFindSystemBySearchResult) | **POST** /api/users/SharePointSearchServiceController/findSystemBySearchResult | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetCachedCatalogues**](docs/SharePointSearchServiceControllerApi.md#restGetCachedCatalogues) | **GET** /api/users/SharePointSearchServiceController/getCachedCatalogues | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetCataloguesListSample**](docs/SharePointSearchServiceControllerApi.md#restGetCataloguesListSample) | **GET** /api/users/SharePointSearchServiceController/getCataloguesListSample | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetDescription**](docs/SharePointSearchServiceControllerApi.md#restGetDescription) | **GET** /api/users/SharePointSearchServiceController/getDescription | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetId**](docs/SharePointSearchServiceControllerApi.md#restGetId) | **GET** /api/users/SharePointSearchServiceController/getId | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetMessagingModuleId**](docs/SharePointSearchServiceControllerApi.md#restGetMessagingModuleId) | **GET** /api/users/SharePointSearchServiceController/getMessagingModuleId | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCode**](docs/SharePointSearchServiceControllerApi.md#restGetNativePromptTemplateUseCode) | **GET** /api/users/SharePointSearchServiceController/getNativePromptTemplateUseCode | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetProductId**](docs/SharePointSearchServiceControllerApi.md#restGetProductId) | **GET** /api/users/SharePointSearchServiceController/getProductId | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCode**](docs/SharePointSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCode) | **GET** /api/users/SharePointSearchServiceController/getQueriesGenerationPromptUseCode | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetSearchableSystems**](docs/SharePointSearchServiceControllerApi.md#restGetSearchableSystems) | **GET** /api/users/SharePointSearchServiceController/getSearchableSystems | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restIsEnabled**](docs/SharePointSearchServiceControllerApi.md#restIsEnabled) | **GET** /api/users/SharePointSearchServiceController/isEnabled | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restNativeSearch**](docs/SharePointSearchServiceControllerApi.md#restNativeSearch) | **POST** /api/users/SharePointSearchServiceController/nativeSearch | 
-*GeboAiClient.SharePointSearchServiceControllerApi* | [**restSearch**](docs/SharePointSearchServiceControllerApi.md#restSearch) | **POST** /api/users/SharePointSearchServiceController/search | 
+*GeboAiClient.SessionControllerApi* | [**logout**](docs/SessionControllerApi.md#logout) | **POST** /api/users/SessionController/logout | 
+*GeboAiClient.SessionsAdminControllerApi* | [**getActiveSessionsCount**](docs/SessionsAdminControllerApi.md#getActiveSessionsCount) | **GET** /api/admin/SessionsAdminController/getActiveSessionsCount | 
+*GeboAiClient.SessionsAdminControllerApi* | [**getSessionsPagedList**](docs/SessionsAdminControllerApi.md#getSessionsPagedList) | **POST** /api/admin/SessionsAdminController/getSessionsPagedList | 
+*GeboAiClient.SessionsAdminControllerApi* | [**revokeSession**](docs/SessionsAdminControllerApi.md#revokeSession) | **POST** /api/admin/SessionsAdminController/revokeSession | 
+*GeboAiClient.SessionsAdminControllerApi* | [**revokeUserSessions**](docs/SessionsAdminControllerApi.md#revokeUserSessions) | **POST** /api/admin/SessionsAdminController/revokeUserSessions | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restAggregateSharePoint**](docs/SharePointSearchServiceControllerApi.md#restAggregateSharePoint) | **POST** /api/users/SharePointSearchServiceController/aggregate | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMapSharePoint**](docs/SharePointSearchServiceControllerApi.md#restCreateCustomTemplateParamsMapSharePoint) | **POST** /api/users/SharePointSearchServiceController/createCustomTemplateParamsMap | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferencesSharePoint**](docs/SharePointSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesSharePoint) | **POST** /api/users/SharePointSearchServiceController/extractRelatedAnalisysReferences | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restFindSystemByIdSharePoint**](docs/SharePointSearchServiceControllerApi.md#restFindSystemByIdSharePoint) | **GET** /api/users/SharePointSearchServiceController/findSystemById | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restFindSystemBySearchResultSharePoint**](docs/SharePointSearchServiceControllerApi.md#restFindSystemBySearchResultSharePoint) | **POST** /api/users/SharePointSearchServiceController/findSystemBySearchResult | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetCachedCataloguesSharePoint**](docs/SharePointSearchServiceControllerApi.md#restGetCachedCataloguesSharePoint) | **GET** /api/users/SharePointSearchServiceController/getCachedCatalogues | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetCataloguesListSampleSharePoint**](docs/SharePointSearchServiceControllerApi.md#restGetCataloguesListSampleSharePoint) | **GET** /api/users/SharePointSearchServiceController/getCataloguesListSample | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetDescriptionSharePoint**](docs/SharePointSearchServiceControllerApi.md#restGetDescriptionSharePoint) | **GET** /api/users/SharePointSearchServiceController/getDescription | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetIdSharePoint**](docs/SharePointSearchServiceControllerApi.md#restGetIdSharePoint) | **GET** /api/users/SharePointSearchServiceController/getId | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetMessagingModuleIdSharePoint**](docs/SharePointSearchServiceControllerApi.md#restGetMessagingModuleIdSharePoint) | **GET** /api/users/SharePointSearchServiceController/getMessagingModuleId | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCodeSharePoint**](docs/SharePointSearchServiceControllerApi.md#restGetNativePromptTemplateUseCodeSharePoint) | **GET** /api/users/SharePointSearchServiceController/getNativePromptTemplateUseCode | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetProductIdSharePoint**](docs/SharePointSearchServiceControllerApi.md#restGetProductIdSharePoint) | **GET** /api/users/SharePointSearchServiceController/getProductId | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCodeSharePoint**](docs/SharePointSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeSharePoint) | **GET** /api/users/SharePointSearchServiceController/getQueriesGenerationPromptUseCode | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restGetSearchableSystemsSharePoint**](docs/SharePointSearchServiceControllerApi.md#restGetSearchableSystemsSharePoint) | **GET** /api/users/SharePointSearchServiceController/getSearchableSystems | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restIsEnabledSharePoint**](docs/SharePointSearchServiceControllerApi.md#restIsEnabledSharePoint) | **GET** /api/users/SharePointSearchServiceController/isEnabled | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restNativeSearchSharePoint**](docs/SharePointSearchServiceControllerApi.md#restNativeSearchSharePoint) | **POST** /api/users/SharePointSearchServiceController/nativeSearch | 
+*GeboAiClient.SharePointSearchServiceControllerApi* | [**restSearchSharePoint**](docs/SharePointSearchServiceControllerApi.md#restSearchSharePoint) | **POST** /api/users/SharePointSearchServiceController/search | 
 *GeboAiClient.SharepointBrowsingControllerApi* | [**browseSharepointPath**](docs/SharepointBrowsingControllerApi.md#browseSharepointPath) | **POST** /api/admin/SharepointBrowsingController/browseSharepointPath | 
 *GeboAiClient.SharepointBrowsingControllerApi* | [**getSharepointNavigationStatus**](docs/SharepointBrowsingControllerApi.md#getSharepointNavigationStatus) | **POST** /api/admin/SharepointBrowsingController/getSharepointNavigationStatus | 
 *GeboAiClient.SharepointBrowsingControllerApi* | [**getSharepointRoots**](docs/SharepointBrowsingControllerApi.md#getSharepointRoots) | **GET** /api/admin/SharepointBrowsingController/getSharepointRoots | 
@@ -744,6 +1017,9 @@ Class | Method | HTTP request | Description
 *GeboAiClient.SharepointSystemsControllerApi* | [**testSharepointSystem**](docs/SharepointSystemsControllerApi.md#testSharepointSystem) | **POST** /api/admin/SharepointSystemsController/testSharepointSystem | 
 *GeboAiClient.SharepointSystemsControllerApi* | [**updateSharepointEndpoint**](docs/SharepointSystemsControllerApi.md#updateSharepointEndpoint) | **POST** /api/admin/SharepointSystemsController/updateSharepointEndpoint | 
 *GeboAiClient.SharepointSystemsControllerApi* | [**updateSharepointSystem**](docs/SharepointSystemsControllerApi.md#updateSharepointSystem) | **POST** /api/admin/SharepointSystemsController/updateSharepointSystem | 
+*GeboAiClient.SystemMessagesAdminControllerApi* | [**getAllSystemMessages**](docs/SystemMessagesAdminControllerApi.md#getAllSystemMessages) | **GET** /api/admin/SystemMessagesAdminController/getAllSystemMessages | 
+*GeboAiClient.SystemMessagesControllerApi* | [**dismissSystemMessage**](docs/SystemMessagesControllerApi.md#dismissSystemMessage) | **POST** /api/users/SystemMessagesController/dismissSystemMessage | 
+*GeboAiClient.SystemMessagesControllerApi* | [**getMySystemMessages**](docs/SystemMessagesControllerApi.md#getMySystemMessages) | **GET** /api/users/SystemMessagesController/getMySystemMessages | 
 *GeboAiClient.TavilySearchConfigurationControllerApi* | [**deleteGTavilySearchApiCredentials**](docs/TavilySearchConfigurationControllerApi.md#deleteGTavilySearchApiCredentials) | **POST** /api/admin/TavilySearchConfigurationController/deleteGTavilySearchApiCredentials | 
 *GeboAiClient.TavilySearchConfigurationControllerApi* | [**fastInsertTavilySearchApiCredentials**](docs/TavilySearchConfigurationControllerApi.md#fastInsertTavilySearchApiCredentials) | **POST** /api/admin/TavilySearchConfigurationController/fastInsertTavilySearchApiCredentials | 
 *GeboAiClient.TavilySearchConfigurationControllerApi* | [**getTavilySearchApiCredentials**](docs/TavilySearchConfigurationControllerApi.md#getTavilySearchApiCredentials) | **GET** /api/admin/TavilySearchConfigurationController/getTavilySearchApiCredentials | 
@@ -805,7 +1081,13 @@ Class | Method | HTTP request | Description
 *GeboAiClient.UserspaceControllerApi* | [**transferUploadsToUserSpaceAndPublish**](docs/UserspaceControllerApi.md#transferUploadsToUserSpaceAndPublish) | **POST** /api/user/UserspaceController/transferUploadsToUserSpaceAndPublish | 
 *GeboAiClient.UserspaceControllerApi* | [**updateUserKnowledgebase**](docs/UserspaceControllerApi.md#updateUserKnowledgebase) | **POST** /api/user/UserspaceController/updateUserKnowledgebase | 
 *GeboAiClient.UserspaceControllerApi* | [**updateUserspaceFolder**](docs/UserspaceControllerApi.md#updateUserspaceFolder) | **POST** /api/user/UserspaceController/updateUserspaceFolder | 
-*GeboAiClient.UserspaceUploadControllerApi* | [**upload**](docs/UserspaceUploadControllerApi.md#upload) | **POST** /api/user/UserspaceUploadController/upload/{userspaceFolderCode} | 
+*GeboAiClient.UserspaceUploadControllerApi* | [**uploadUserspace**](docs/UserspaceUploadControllerApi.md#uploadUserspace) | **POST** /api/user/UserspaceUploadController/upload/{userspaceFolderCode} | 
+*GeboAiClient.WaitingConditionsAdminControllerApi* | [**adminAbandon**](docs/WaitingConditionsAdminControllerApi.md#adminAbandon) | **POST** /api/admin/WaitingConditionsAdminController/abandon | 
+*GeboAiClient.WaitingConditionsAdminControllerApi* | [**adminGoOnWithout**](docs/WaitingConditionsAdminControllerApi.md#adminGoOnWithout) | **POST** /api/admin/WaitingConditionsAdminController/goOnWithout | 
+*GeboAiClient.WaitingConditionsAdminControllerApi* | [**allWaitingConditions**](docs/WaitingConditionsAdminControllerApi.md#allWaitingConditions) | **GET** /api/admin/WaitingConditionsAdminController/allWaitingConditions | 
+*GeboAiClient.WaitingConditionsControllerApi* | [**abandon**](docs/WaitingConditionsControllerApi.md#abandon) | **POST** /api/users/WaitingConditionsController/abandon | 
+*GeboAiClient.WaitingConditionsControllerApi* | [**goOnWithout**](docs/WaitingConditionsControllerApi.md#goOnWithout) | **POST** /api/users/WaitingConditionsController/goOnWithout | 
+*GeboAiClient.WaitingConditionsControllerApi* | [**waitingConditions**](docs/WaitingConditionsControllerApi.md#waitingConditions) | **GET** /api/users/WaitingConditionsController/waitingConditions | 
 *GeboAiClient.WebdavBrowsingControllerApi* | [**browseWebdavPath**](docs/WebdavBrowsingControllerApi.md#browseWebdavPath) | **POST** /api/admin/WebdavBrowsingController/browseWebdavPath | 
 *GeboAiClient.WebdavBrowsingControllerApi* | [**getWebdavNavigationStatus**](docs/WebdavBrowsingControllerApi.md#getWebdavNavigationStatus) | **POST** /api/admin/WebdavBrowsingController/getWebdavNavigationStatus | 
 *GeboAiClient.WebdavBrowsingControllerApi* | [**getWebdavRoots**](docs/WebdavBrowsingControllerApi.md#getWebdavRoots) | **GET** /api/admin/WebdavBrowsingController/getWebdavRoots | 
@@ -825,21 +1107,80 @@ Class | Method | HTTP request | Description
 *GeboAiClient.WebdavSystemsControllerApi* | [**updateWebdavEndpoint**](docs/WebdavSystemsControllerApi.md#updateWebdavEndpoint) | **POST** /api/admin/WebdavSystemsController/updateWebdavEndpoint | 
 *GeboAiClient.WebdavSystemsControllerApi* | [**updateWebdavSystem**](docs/WebdavSystemsControllerApi.md#updateWebdavSystem) | **POST** /api/admin/WebdavSystemsController/updateWebdavSystem | 
 *GeboAiClient.WorkflowStatsAdminLevelControllerApi* | [**workflowDrillDown**](docs/WorkflowStatsAdminLevelControllerApi.md#workflowDrillDown) | **POST** /api/admin/WorkflowStatsAdminLevelController/drillDown | 
+*GeboAiClient.ZammadBrowsingControllerApi* | [**browseZammadPath**](docs/ZammadBrowsingControllerApi.md#browseZammadPath) | **POST** /api/admin/ZammadBrowsingController/browseZammadPath | 
+*GeboAiClient.ZammadBrowsingControllerApi* | [**getZammadNavigationStatus**](docs/ZammadBrowsingControllerApi.md#getZammadNavigationStatus) | **POST** /api/admin/ZammadBrowsingController/getZammadNavigationStatus | 
+*GeboAiClient.ZammadBrowsingControllerApi* | [**getZammadRoots**](docs/ZammadBrowsingControllerApi.md#getZammadRoots) | **GET** /api/admin/ZammadBrowsingController/getZammadRoots | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restAggregateZammad**](docs/ZammadSearchServiceControllerApi.md#restAggregateZammad) | **POST** /api/users/ZammadSearchServiceController/aggregate | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMapZammad**](docs/ZammadSearchServiceControllerApi.md#restCreateCustomTemplateParamsMapZammad) | **POST** /api/users/ZammadSearchServiceController/createCustomTemplateParamsMap | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferencesZammad**](docs/ZammadSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesZammad) | **POST** /api/users/ZammadSearchServiceController/extractRelatedAnalisysReferences | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restFindSystemByIdZammad**](docs/ZammadSearchServiceControllerApi.md#restFindSystemByIdZammad) | **GET** /api/users/ZammadSearchServiceController/findSystemById | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restFindSystemBySearchResultZammad**](docs/ZammadSearchServiceControllerApi.md#restFindSystemBySearchResultZammad) | **POST** /api/users/ZammadSearchServiceController/findSystemBySearchResult | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restGetCachedCataloguesZammad**](docs/ZammadSearchServiceControllerApi.md#restGetCachedCataloguesZammad) | **GET** /api/users/ZammadSearchServiceController/getCachedCatalogues | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restGetCataloguesListSampleZammad**](docs/ZammadSearchServiceControllerApi.md#restGetCataloguesListSampleZammad) | **GET** /api/users/ZammadSearchServiceController/getCataloguesListSample | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restGetDescriptionZammad**](docs/ZammadSearchServiceControllerApi.md#restGetDescriptionZammad) | **GET** /api/users/ZammadSearchServiceController/getDescription | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restGetIdZammad**](docs/ZammadSearchServiceControllerApi.md#restGetIdZammad) | **GET** /api/users/ZammadSearchServiceController/getId | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restGetMessagingModuleIdZammad**](docs/ZammadSearchServiceControllerApi.md#restGetMessagingModuleIdZammad) | **GET** /api/users/ZammadSearchServiceController/getMessagingModuleId | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCodeZammad**](docs/ZammadSearchServiceControllerApi.md#restGetNativePromptTemplateUseCodeZammad) | **GET** /api/users/ZammadSearchServiceController/getNativePromptTemplateUseCode | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restGetProductIdZammad**](docs/ZammadSearchServiceControllerApi.md#restGetProductIdZammad) | **GET** /api/users/ZammadSearchServiceController/getProductId | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCodeZammad**](docs/ZammadSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeZammad) | **GET** /api/users/ZammadSearchServiceController/getQueriesGenerationPromptUseCode | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restGetSearchableSystemsZammad**](docs/ZammadSearchServiceControllerApi.md#restGetSearchableSystemsZammad) | **GET** /api/users/ZammadSearchServiceController/getSearchableSystems | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restIsEnabledZammad**](docs/ZammadSearchServiceControllerApi.md#restIsEnabledZammad) | **GET** /api/users/ZammadSearchServiceController/isEnabled | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restNativeSearchZammad**](docs/ZammadSearchServiceControllerApi.md#restNativeSearchZammad) | **POST** /api/users/ZammadSearchServiceController/nativeSearch | 
+*GeboAiClient.ZammadSearchServiceControllerApi* | [**restSearchZammad**](docs/ZammadSearchServiceControllerApi.md#restSearchZammad) | **POST** /api/users/ZammadSearchServiceController/search | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**deleteZammadEndpoint**](docs/ZammadSystemsControllerApi.md#deleteZammadEndpoint) | **POST** /api/admin/ZammadSystemsController/deleteZammadEndpoint | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**deleteZammadSystem**](docs/ZammadSystemsControllerApi.md#deleteZammadSystem) | **POST** /api/admin/ZammadSystemsController/deleteZammadSystem | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**fastZammadConfig**](docs/ZammadSystemsControllerApi.md#fastZammadConfig) | **POST** /api/admin/ZammadSystemsController/fastZammadConfig | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**findZammadEndpointByCode**](docs/ZammadSystemsControllerApi.md#findZammadEndpointByCode) | **GET** /api/admin/ZammadSystemsController/findZammadEndpointByCode | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**findZammadEndpointsByProject**](docs/ZammadSystemsControllerApi.md#findZammadEndpointsByProject) | **GET** /api/admin/ZammadSystemsController/findZammadEndpointsByProject | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**findZammadEndpointsByQbe**](docs/ZammadSystemsControllerApi.md#findZammadEndpointsByQbe) | **POST** /api/admin/ZammadSystemsController/findZammadEndpointsByQbe | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**findZammadSystemByCode**](docs/ZammadSystemsControllerApi.md#findZammadSystemByCode) | **GET** /api/admin/ZammadSystemsController/findZammadSystemByCode | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**getZammadSystemType**](docs/ZammadSystemsControllerApi.md#getZammadSystemType) | **GET** /api/admin/ZammadSystemsController/getZammadSystemType | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**getZammadSystems**](docs/ZammadSystemsControllerApi.md#getZammadSystems) | **GET** /api/admin/ZammadSystemsController/getZammadSystems | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**insertZammadEndpoint**](docs/ZammadSystemsControllerApi.md#insertZammadEndpoint) | **POST** /api/admin/ZammadSystemsController/insertZammadEndpoint | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**insertZammadSystem**](docs/ZammadSystemsControllerApi.md#insertZammadSystem) | **POST** /api/admin/ZammadSystemsController/insertZammadSystem | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**publishZammadEndpoint**](docs/ZammadSystemsControllerApi.md#publishZammadEndpoint) | **POST** /api/admin/ZammadSystemsController/publishZammadEndpoint | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**testZammadSystem**](docs/ZammadSystemsControllerApi.md#testZammadSystem) | **POST** /api/admin/ZammadSystemsController/testZammadSystem | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**updateZammadEndpoint**](docs/ZammadSystemsControllerApi.md#updateZammadEndpoint) | **POST** /api/admin/ZammadSystemsController/updateZammadEndpoint | 
+*GeboAiClient.ZammadSystemsControllerApi* | [**updateZammadSystem**](docs/ZammadSystemsControllerApi.md#updateZammadSystem) | **POST** /api/admin/ZammadSystemsController/updateZammadSystem | 
 
 ## Documentation for Models
 
+ - [GeboAiClient.A2AExportKinds](docs/A2AExportKinds.md)
  - [GeboAiClient.A2AExportedAgent](docs/A2AExportedAgent.md)
  - [GeboAiClient.A2ARemoteAgentConfig](docs/A2ARemoteAgentConfig.md)
  - [GeboAiClient.A2ARemoteSkill](docs/A2ARemoteSkill.md)
  - [GeboAiClient.A2AServerConfig](docs/A2AServerConfig.md)
+ - [GeboAiClient.AIResource](docs/AIResource.md)
+ - [GeboAiClient.AIResourceCategory](docs/AIResourceCategory.md)
+ - [GeboAiClient.AIResourceType](docs/AIResourceType.md)
+ - [GeboAiClient.AIToolsAndResourcesLibraryInstance](docs/AIToolsAndResourcesLibraryInstance.md)
+ - [GeboAiClient.AIToolsAndResourcesLibraryType](docs/AIToolsAndResourcesLibraryType.md)
+ - [GeboAiClient.AclEntriesView](docs/AclEntriesView.md)
+ - [GeboAiClient.AclEntry](docs/AclEntry.md)
+ - [GeboAiClient.AclEntryView](docs/AclEntryView.md)
  - [GeboAiClient.AclOwnerParam](docs/AclOwnerParam.md)
+ - [GeboAiClient.ActionRequestView](docs/ActionRequestView.md)
  - [GeboAiClient.AdditionalContent](docs/AdditionalContent.md)
+ - [GeboAiClient.AgentConditionsExpiry](docs/AgentConditionsExpiry.md)
+ - [GeboAiClient.AgentMountedTools](docs/AgentMountedTools.md)
  - [GeboAiClient.AgentNetworkParticipant](docs/AgentNetworkParticipant.md)
  - [GeboAiClient.AgentServiceDescriptor](docs/AgentServiceDescriptor.md)
+ - [GeboAiClient.AgentSuspendedWaitingConditionDto](docs/AgentSuspendedWaitingConditionDto.md)
+ - [GeboAiClient.AgentSuspendedWaitingConditionReactionDto](docs/AgentSuspendedWaitingConditionReactionDto.md)
+ - [GeboAiClient.AgentToolsInfo](docs/AgentToolsInfo.md)
+ - [GeboAiClient.AgentTypeCompatibility](docs/AgentTypeCompatibility.md)
+ - [GeboAiClient.AgenticChatDefaultNetworkInfo](docs/AgenticChatDefaultNetworkInfo.md)
+ - [GeboAiClient.AgenticChatDefaultNetworkRequest](docs/AgenticChatDefaultNetworkRequest.md)
  - [GeboAiClient.AggregateRequestBodyConfluenceResultsExtractionData](docs/AggregateRequestBodyConfluenceResultsExtractionData.md)
+ - [GeboAiClient.AggregateRequestBodyGlpiResultsExtractionData](docs/AggregateRequestBodyGlpiResultsExtractionData.md)
  - [GeboAiClient.AggregateRequestBodyGoogleDriveResultsExtractionData](docs/AggregateRequestBodyGoogleDriveResultsExtractionData.md)
  - [GeboAiClient.AggregateRequestBodyJiraResultsExtractionData](docs/AggregateRequestBodyJiraResultsExtractionData.md)
  - [GeboAiClient.AggregateRequestBodyMicrosoftResultsExtractionData](docs/AggregateRequestBodyMicrosoftResultsExtractionData.md)
+ - [GeboAiClient.AggregateRequestBodyOpenProjectResultsExtractionData](docs/AggregateRequestBodyOpenProjectResultsExtractionData.md)
+ - [GeboAiClient.AggregateRequestBodyRedmineResultsExtractionData](docs/AggregateRequestBodyRedmineResultsExtractionData.md)
+ - [GeboAiClient.AggregateRequestBodyZammadResultsExtractionData](docs/AggregateRequestBodyZammadResultsExtractionData.md)
+ - [GeboAiClient.AllowedPromptPlaceholders](docs/AllowedPromptPlaceholders.md)
+ - [GeboAiClient.AnswerFeedbackRequest](docs/AnswerFeedbackRequest.md)
  - [GeboAiClient.AuthProviderDto](docs/AuthProviderDto.md)
  - [GeboAiClient.AuthResponse](docs/AuthResponse.md)
  - [GeboAiClient.AutotuneVectorStoreInfo](docs/AutotuneVectorStoreInfo.md)
@@ -854,12 +1195,19 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.ChangeUsernamePasswordData](docs/ChangeUsernamePasswordData.md)
  - [GeboAiClient.ChatInfosByQbeParam](docs/ChatInfosByQbeParam.md)
  - [GeboAiClient.ChatInteractions](docs/ChatInteractions.md)
+ - [GeboAiClient.ChatModelInputs](docs/ChatModelInputs.md)
  - [GeboAiClient.ChatModelRequestContextWindowStats](docs/ChatModelRequestContextWindowStats.md)
  - [GeboAiClient.ChatProfileConfigurationByQbeParam](docs/ChatProfileConfigurationByQbeParam.md)
  - [GeboAiClient.ChatProfileConfigurationLookupByQbeParam](docs/ChatProfileConfigurationLookupByQbeParam.md)
+ - [GeboAiClient.ChatRuleConflict](docs/ChatRuleConflict.md)
+ - [GeboAiClient.ChatSessionCreateWithUploadChatModelCodeBody](docs/ChatSessionCreateWithUploadChatModelCodeBody.md)
  - [GeboAiClient.ChatSessionUploadUserSessionCodeBody](docs/ChatSessionUploadUserSessionCodeBody.md)
  - [GeboAiClient.ChatUIOptions](docs/ChatUIOptions.md)
+ - [GeboAiClient.ChatWrittenFile](docs/ChatWrittenFile.md)
  - [GeboAiClient.ChildVirtualFSParam](docs/ChildVirtualFSParam.md)
+ - [GeboAiClient.ClarificationConditionAttributes](docs/ClarificationConditionAttributes.md)
+ - [GeboAiClient.ClarificationOption](docs/ClarificationOption.md)
+ - [GeboAiClient.ClarificationReactionAttributes](docs/ClarificationReactionAttributes.md)
  - [GeboAiClient.ComponentEnabledStatus](docs/ComponentEnabledStatus.md)
  - [GeboAiClient.ComponentLLMSStatus](docs/ComponentLLMSStatus.md)
  - [GeboAiClient.ComponentMetaInfo](docs/ComponentMetaInfo.md)
@@ -867,7 +1215,13 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.ComponentVectorStoreStatus](docs/ComponentVectorStoreStatus.md)
  - [GeboAiClient.ComputedWorkflowResult](docs/ComputedWorkflowResult.md)
  - [GeboAiClient.ComputedWorkflowStatus](docs/ComputedWorkflowStatus.md)
+ - [GeboAiClient.ConditionEvent](docs/ConditionEvent.md)
+ - [GeboAiClient.ConditionEventAck](docs/ConditionEventAck.md)
+ - [GeboAiClient.ConditionEventView](docs/ConditionEventView.md)
+ - [GeboAiClient.ConditionSource](docs/ConditionSource.md)
+ - [GeboAiClient.ConditionTarget](docs/ConditionTarget.md)
  - [GeboAiClient.ConfigurationEntryGBaseChatModelConfig](docs/ConfigurationEntryGBaseChatModelConfig.md)
+ - [GeboAiClient.ConfigurationEntryGBaseDecisionModelConfig](docs/ConfigurationEntryGBaseDecisionModelConfig.md)
  - [GeboAiClient.ConfigurationEntryGBaseEmbeddingModelConfig](docs/ConfigurationEntryGBaseEmbeddingModelConfig.md)
  - [GeboAiClient.ConfigurationEntryGBaseImageModelConfig](docs/ConfigurationEntryGBaseImageModelConfig.md)
  - [GeboAiClient.ConfigurationEntryGBaseRankerModelConfig](docs/ConfigurationEntryGBaseRankerModelConfig.md)
@@ -880,37 +1234,47 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.ConfluenceResultsExtractionData](docs/ConfluenceResultsExtractionData.md)
  - [GeboAiClient.ContentMetaInfo](docs/ContentMetaInfo.md)
  - [GeboAiClient.ContentObject](docs/ContentObject.md)
+ - [GeboAiClient.CreateProviderDealRequest](docs/CreateProviderDealRequest.md)
  - [GeboAiClient.CustomTemplateParamsRequestBody](docs/CustomTemplateParamsRequestBody.md)
  - [GeboAiClient.DataEndpoint](docs/DataEndpoint.md)
+ - [GeboAiClient.DataEndpointAccess](docs/DataEndpointAccess.md)
+ - [GeboAiClient.DataFlowSection](docs/DataFlowSection.md)
  - [GeboAiClient.DataPage](docs/DataPage.md)
  - [GeboAiClient.DataTransformationInfo](docs/DataTransformationInfo.md)
  - [GeboAiClient.DataTransformationMetaInfo](docs/DataTransformationMetaInfo.md)
  - [GeboAiClient.DeepSearchConfig](docs/DeepSearchConfig.md)
  - [GeboAiClient.DeepSearchDataSourceAccess](docs/DeepSearchDataSourceAccess.md)
+ - [GeboAiClient.DefaultConditionAttributes](docs/DefaultConditionAttributes.md)
  - [GeboAiClient.DefaultPromptForChatModelParam](docs/DefaultPromptForChatModelParam.md)
  - [GeboAiClient.DefaultPromptForChatModelReferenceParam](docs/DefaultPromptForChatModelReferenceParam.md)
+ - [GeboAiClient.DefaultReactionAttributes](docs/DefaultReactionAttributes.md)
  - [GeboAiClient.DeletableStatus](docs/DeletableStatus.md)
+ - [GeboAiClient.DismissSystemMessageRequest](docs/DismissSystemMessageRequest.md)
  - [GeboAiClient.DocInternalRef](docs/DocInternalRef.md)
  - [GeboAiClient.DocumentReferenceView](docs/DocumentReferenceView.md)
  - [GeboAiClient.EditableUser](docs/EditableUser.md)
  - [GeboAiClient.FSReference](docs/FSReference.md)
  - [GeboAiClient.FastAwsS3SystemInsertRequest](docs/FastAwsS3SystemInsertRequest.md)
  - [GeboAiClient.FastConfluenceSystemInsertRequest](docs/FastConfluenceSystemInsertRequest.md)
+ - [GeboAiClient.FastGlpiSystemInsertRequest](docs/FastGlpiSystemInsertRequest.md)
  - [GeboAiClient.FastGoogleDriveSystemInsert](docs/FastGoogleDriveSystemInsert.md)
  - [GeboAiClient.FastInstallationSetupData](docs/FastInstallationSetupData.md)
  - [GeboAiClient.FastJiraSystemInsertRequest](docs/FastJiraSystemInsertRequest.md)
+ - [GeboAiClient.FastOpenProjectSystemInsertRequest](docs/FastOpenProjectSystemInsertRequest.md)
+ - [GeboAiClient.FastRedmineSystemInsertRequest](docs/FastRedmineSystemInsertRequest.md)
  - [GeboAiClient.FastSharepointSystemInsertRequest](docs/FastSharepointSystemInsertRequest.md)
  - [GeboAiClient.FastVectorStoreSetupData](docs/FastVectorStoreSetupData.md)
  - [GeboAiClient.FastWebdavSystemInsertRequest](docs/FastWebdavSystemInsertRequest.md)
  - [GeboAiClient.FastWorkDirectorySetupData](docs/FastWorkDirectorySetupData.md)
+ - [GeboAiClient.FastZammadSystemInsertRequest](docs/FastZammadSystemInsertRequest.md)
  - [GeboAiClient.FindByMCPClientConfigQbeParam](docs/FindByMCPClientConfigQbeParam.md)
  - [GeboAiClient.FindUserByQbeParam](docs/FindUserByQbeParam.md)
  - [GeboAiClient.FindUsersGroupParam](docs/FindUsersGroupParam.md)
  - [GeboAiClient.FormControl](docs/FormControl.md)
  - [GeboAiClient.FormGroupMetaInfo](docs/FormGroupMetaInfo.md)
  - [GeboAiClient.GAbstractBuildSystemConfig](docs/GAbstractBuildSystemConfig.md)
- - [GeboAiClient.GAclEntry](docs/GAclEntry.md)
  - [GeboAiClient.GAgentConfig](docs/GAgentConfig.md)
+ - [GeboAiClient.GAgentRole](docs/GAgentRole.md)
  - [GeboAiClient.GAgentsNetwork](docs/GAgentsNetwork.md)
  - [GeboAiClient.GAnthropicChatModelChoice](docs/GAnthropicChatModelChoice.md)
  - [GeboAiClient.GAnthropicChatModelConfig](docs/GAnthropicChatModelConfig.md)
@@ -918,6 +1282,8 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GAwsS3System](docs/GAwsS3System.md)
  - [GeboAiClient.GBaseChatModelChoice](docs/GBaseChatModelChoice.md)
  - [GeboAiClient.GBaseChatModelConfig](docs/GBaseChatModelConfig.md)
+ - [GeboAiClient.GBaseDecisionModelChoice](docs/GBaseDecisionModelChoice.md)
+ - [GeboAiClient.GBaseDecisionModelConfig](docs/GBaseDecisionModelConfig.md)
  - [GeboAiClient.GBaseEmbeddingModelChoice](docs/GBaseEmbeddingModelChoice.md)
  - [GeboAiClient.GBaseEmbeddingModelConfig](docs/GBaseEmbeddingModelConfig.md)
  - [GeboAiClient.GBaseImageModelChoice](docs/GBaseImageModelChoice.md)
@@ -947,27 +1313,39 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GBuildSystem](docs/GBuildSystem.md)
  - [GeboAiClient.GBuildSystemType](docs/GBuildSystemType.md)
  - [GeboAiClient.GCentralizedProjectEndpoint](docs/GCentralizedProjectEndpoint.md)
+ - [GeboAiClient.GChatAnswerFeedback](docs/GChatAnswerFeedback.md)
+ - [GeboAiClient.GChatModelParametersSupport](docs/GChatModelParametersSupport.md)
+ - [GeboAiClient.GChatModelParametersSupportRequest](docs/GChatModelParametersSupportRequest.md)
  - [GeboAiClient.GChatModelType](docs/GChatModelType.md)
  - [GeboAiClient.GChatProfileConfiguration](docs/GChatProfileConfiguration.md)
+ - [GeboAiClient.GChatRule](docs/GChatRule.md)
+ - [GeboAiClient.GChatRuleChange](docs/GChatRuleChange.md)
+ - [GeboAiClient.GChatUploadFileTypes](docs/GChatUploadFileTypes.md)
  - [GeboAiClient.GConfluenceProjectEndpoint](docs/GConfluenceProjectEndpoint.md)
  - [GeboAiClient.GConfluenceSystem](docs/GConfluenceSystem.md)
  - [GeboAiClient.GContentManagementSystem](docs/GContentManagementSystem.md)
  - [GeboAiClient.GContentManagementSystemType](docs/GContentManagementSystemType.md)
  - [GeboAiClient.GContentSelectionFilter](docs/GContentSelectionFilter.md)
  - [GeboAiClient.GContentSelectionFilterCriteria](docs/GContentSelectionFilterCriteria.md)
+ - [GeboAiClient.GConversationFile](docs/GConversationFile.md)
+ - [GeboAiClient.GCurrency](docs/GCurrency.md)
  - [GeboAiClient.GDataFlowMetaInfos](docs/GDataFlowMetaInfos.md)
  - [GeboAiClient.GDataFlowReport](docs/GDataFlowReport.md)
+ - [GeboAiClient.GDecisionModelType](docs/GDecisionModelType.md)
  - [GeboAiClient.GDeepseekChatModelChoice](docs/GDeepseekChatModelChoice.md)
  - [GeboAiClient.GDeepseekChatModelConfig](docs/GDeepseekChatModelConfig.md)
  - [GeboAiClient.GDocumentAttributeValue](docs/GDocumentAttributeValue.md)
  - [GeboAiClient.GDocumentReference](docs/GDocumentReference.md)
  - [GeboAiClient.GDocumentReferenceStreamRequest](docs/GDocumentReferenceStreamRequest.md)
+ - [GeboAiClient.GDocumentTreeRoot](docs/GDocumentTreeRoot.md)
  - [GeboAiClient.GEmbeddingModelType](docs/GEmbeddingModelType.md)
  - [GeboAiClient.GFileSystemShareReference](docs/GFileSystemShareReference.md)
  - [GeboAiClient.GFilesystemContentManagementSystem](docs/GFilesystemContentManagementSystem.md)
  - [GeboAiClient.GFilesystemProjectEndpoint](docs/GFilesystemProjectEndpoint.md)
  - [GeboAiClient.GGitContentManagementSystem](docs/GGitContentManagementSystem.md)
  - [GeboAiClient.GGitProjectEndpoint](docs/GGitProjectEndpoint.md)
+ - [GeboAiClient.GGlpiProjectEndpoint](docs/GGlpiProjectEndpoint.md)
+ - [GeboAiClient.GGlpiSystem](docs/GGlpiSystem.md)
  - [GeboAiClient.GGoogleDriveProjectEndpoint](docs/GGoogleDriveProjectEndpoint.md)
  - [GeboAiClient.GGoogleDriveSystem](docs/GGoogleDriveSystem.md)
  - [GeboAiClient.GGoogleSearchApiCredentials](docs/GGoogleSearchApiCredentials.md)
@@ -977,6 +1355,18 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GGoogleVertexEmbeddingModelConfig](docs/GGoogleVertexEmbeddingModelConfig.md)
  - [GeboAiClient.GImageModelType](docs/GImageModelType.md)
  - [GeboAiClient.GIntegrationProjectEndpoint](docs/GIntegrationProjectEndpoint.md)
+ - [GeboAiClient.GJinferChatModelChoice](docs/GJinferChatModelChoice.md)
+ - [GeboAiClient.GJinferChatModelConfig](docs/GJinferChatModelConfig.md)
+ - [GeboAiClient.GJinferDecisionModelChoice](docs/GJinferDecisionModelChoice.md)
+ - [GeboAiClient.GJinferDecisionModelConfig](docs/GJinferDecisionModelConfig.md)
+ - [GeboAiClient.GJinferEmbeddingModelChoice](docs/GJinferEmbeddingModelChoice.md)
+ - [GeboAiClient.GJinferEmbeddingModelConfig](docs/GJinferEmbeddingModelConfig.md)
+ - [GeboAiClient.GJinferRankerModelChoice](docs/GJinferRankerModelChoice.md)
+ - [GeboAiClient.GJinferRankerModelConfig](docs/GJinferRankerModelConfig.md)
+ - [GeboAiClient.GJinferTextToSpeechModelChoice](docs/GJinferTextToSpeechModelChoice.md)
+ - [GeboAiClient.GJinferTextToSpeechModelConfig](docs/GJinferTextToSpeechModelConfig.md)
+ - [GeboAiClient.GJinferTranscriptModelChoice](docs/GJinferTranscriptModelChoice.md)
+ - [GeboAiClient.GJinferTranscriptModelConfig](docs/GJinferTranscriptModelConfig.md)
  - [GeboAiClient.GJiraProjectEndpoint](docs/GJiraProjectEndpoint.md)
  - [GeboAiClient.GJiraSystem](docs/GJiraSystem.md)
  - [GeboAiClient.GJobStatus](docs/GJobStatus.md)
@@ -988,11 +1378,16 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GMistralChatModelConfig](docs/GMistralChatModelConfig.md)
  - [GeboAiClient.GMistralEmbeddingModelChoice](docs/GMistralEmbeddingModelChoice.md)
  - [GeboAiClient.GMistralEmbeddingModelConfig](docs/GMistralEmbeddingModelConfig.md)
+ - [GeboAiClient.GModelCarriedMediaTypes](docs/GModelCarriedMediaTypes.md)
+ - [GeboAiClient.GModelConfigRef](docs/GModelConfigRef.md)
+ - [GeboAiClient.GModelPricingConditions](docs/GModelPricingConditions.md)
  - [GeboAiClient.GModuleMetaInfo](docs/GModuleMetaInfo.md)
+ - [GeboAiClient.GNestdaddySearchApiCredentials](docs/GNestdaddySearchApiCredentials.md)
  - [GeboAiClient.GONNXTransformersEmbeddingModelChoice](docs/GONNXTransformersEmbeddingModelChoice.md)
  - [GeboAiClient.GONNXTransformersEmbeddingModelConfig](docs/GONNXTransformersEmbeddingModelConfig.md)
  - [GeboAiClient.GObjectRef](docs/GObjectRef.md)
  - [GeboAiClient.GObjectRefGBaseChatModelConfig](docs/GObjectRefGBaseChatModelConfig.md)
+ - [GeboAiClient.GObjectRefGBaseDecisionModelConfig](docs/GObjectRefGBaseDecisionModelConfig.md)
  - [GeboAiClient.GObjectRefGBaseEmbeddingModelConfig](docs/GObjectRefGBaseEmbeddingModelConfig.md)
  - [GeboAiClient.GObjectRefGBaseImageModelConfig](docs/GObjectRefGBaseImageModelConfig.md)
  - [GeboAiClient.GObjectRefGBaseModelConfig](docs/GObjectRefGBaseModelConfig.md)
@@ -1005,10 +1400,14 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GObjectRefGUserspaceProjectEndpoint](docs/GObjectRefGUserspaceProjectEndpoint.md)
  - [GeboAiClient.GOllamaChatModelChoice](docs/GOllamaChatModelChoice.md)
  - [GeboAiClient.GOllamaChatModelConfig](docs/GOllamaChatModelConfig.md)
+ - [GeboAiClient.GOllamaDecisionModelChoice](docs/GOllamaDecisionModelChoice.md)
+ - [GeboAiClient.GOllamaDecisionModelConfig](docs/GOllamaDecisionModelConfig.md)
  - [GeboAiClient.GOllamaEmbeddingModelChoice](docs/GOllamaEmbeddingModelChoice.md)
  - [GeboAiClient.GOllamaEmbeddingModelConfig](docs/GOllamaEmbeddingModelConfig.md)
  - [GeboAiClient.GOpenAIChatModelChoice](docs/GOpenAIChatModelChoice.md)
  - [GeboAiClient.GOpenAIChatModelConfig](docs/GOpenAIChatModelConfig.md)
+ - [GeboAiClient.GOpenAIDecisionModelChoice](docs/GOpenAIDecisionModelChoice.md)
+ - [GeboAiClient.GOpenAIDecisionModelConfig](docs/GOpenAIDecisionModelConfig.md)
  - [GeboAiClient.GOpenAIEmbeddingModelChoice](docs/GOpenAIEmbeddingModelChoice.md)
  - [GeboAiClient.GOpenAIEmbeddingModelConfig](docs/GOpenAIEmbeddingModelConfig.md)
  - [GeboAiClient.GOpenAIImageModelChoice](docs/GOpenAIImageModelChoice.md)
@@ -1017,14 +1416,26 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GOpenAITextToSpeechModelConfig](docs/GOpenAITextToSpeechModelConfig.md)
  - [GeboAiClient.GOpenAITranscriptModelChoice](docs/GOpenAITranscriptModelChoice.md)
  - [GeboAiClient.GOpenAITranscriptModelConfig](docs/GOpenAITranscriptModelConfig.md)
+ - [GeboAiClient.GOpenProjectProjectEndpoint](docs/GOpenProjectProjectEndpoint.md)
+ - [GeboAiClient.GOpenProjectSystem](docs/GOpenProjectSystem.md)
  - [GeboAiClient.GProject](docs/GProject.md)
  - [GeboAiClient.GProjectEndpoint](docs/GProjectEndpoint.md)
  - [GeboAiClient.GPromptPlaceholderInfo](docs/GPromptPlaceholderInfo.md)
  - [GeboAiClient.GPromptTemplateConfig](docs/GPromptTemplateConfig.md)
  - [GeboAiClient.GPromptTemplateLightView](docs/GPromptTemplateLightView.md)
  - [GeboAiClient.GPromptUseInfo](docs/GPromptUseInfo.md)
+ - [GeboAiClient.GProviderApiKey](docs/GProviderApiKey.md)
+ - [GeboAiClient.GProviderCurrency](docs/GProviderCurrency.md)
+ - [GeboAiClient.GProviderDeal](docs/GProviderDeal.md)
+ - [GeboAiClient.GProviderFlatConditions](docs/GProviderFlatConditions.md)
+ - [GeboAiClient.GProviderModelPrice](docs/GProviderModelPrice.md)
+ - [GeboAiClient.GProviderModelPriceInfo](docs/GProviderModelPriceInfo.md)
+ - [GeboAiClient.GProviderSpendingLimits](docs/GProviderSpendingLimits.md)
  - [GeboAiClient.GRankerModelType](docs/GRankerModelType.md)
+ - [GeboAiClient.GRedmineProjectEndpoint](docs/GRedmineProjectEndpoint.md)
+ - [GeboAiClient.GRedmineSystem](docs/GRedmineSystem.md)
  - [GeboAiClient.GResponseDocumentRef](docs/GResponseDocumentRef.md)
+ - [GeboAiClient.GSamplingParameterSupport](docs/GSamplingParameterSupport.md)
  - [GeboAiClient.GSearxngSearchApiCredentials](docs/GSearxngSearchApiCredentials.md)
  - [GeboAiClient.GSerpapiSearchApiCredentials](docs/GSerpapiSearchApiCredentials.md)
  - [GeboAiClient.GSharepointContentManagementSystem](docs/GSharepointContentManagementSystem.md)
@@ -1032,18 +1443,23 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GStatsHolder](docs/GStatsHolder.md)
  - [GeboAiClient.GStatsLabelValue](docs/GStatsLabelValue.md)
  - [GeboAiClient.GStatsLine](docs/GStatsLine.md)
+ - [GeboAiClient.GSystemMessage](docs/GSystemMessage.md)
  - [GeboAiClient.GTavilySearchApiCredentials](docs/GTavilySearchApiCredentials.md)
  - [GeboAiClient.GTextToSpeechModelType](docs/GTextToSpeechModelType.md)
+ - [GeboAiClient.GThinkingOptionSupport](docs/GThinkingOptionSupport.md)
  - [GeboAiClient.GTranscriptModelType](docs/GTranscriptModelType.md)
  - [GeboAiClient.GUploadsContentManagementSystem](docs/GUploadsContentManagementSystem.md)
  - [GeboAiClient.GUploadsProjectEndpoint](docs/GUploadsProjectEndpoint.md)
  - [GeboAiClient.GUserChatInfo](docs/GUserChatInfo.md)
  - [GeboAiClient.GUserChatSession](docs/GUserChatSession.md)
  - [GeboAiClient.GUserMessage](docs/GUserMessage.md)
+ - [GeboAiClient.GUserSession](docs/GUserSession.md)
  - [GeboAiClient.GUserspaceProjectEndpoint](docs/GUserspaceProjectEndpoint.md)
  - [GeboAiClient.GVirtualFilesystemRoot](docs/GVirtualFilesystemRoot.md)
  - [GeboAiClient.GWebdavContentManagementSystem](docs/GWebdavContentManagementSystem.md)
  - [GeboAiClient.GWebdavProjectEndpoint](docs/GWebdavProjectEndpoint.md)
+ - [GeboAiClient.GZammadProjectEndpoint](docs/GZammadProjectEndpoint.md)
+ - [GeboAiClient.GZammadSystem](docs/GZammadSystem.md)
  - [GeboAiClient.GeboAudioDocumentFragment](docs/GeboAudioDocumentFragment.md)
  - [GeboAiClient.GeboAwsConnectionCredentials](docs/GeboAwsConnectionCredentials.md)
  - [GeboAiClient.GeboChatMessageEnvelope](docs/GeboChatMessageEnvelope.md)
@@ -1081,6 +1497,8 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GeneratedApiKeyInfo](docs/GeneratedApiKeyInfo.md)
  - [GeboAiClient.GenericOpenAIAPIChatModelChoice](docs/GenericOpenAIAPIChatModelChoice.md)
  - [GeboAiClient.GenericOpenAIAPIChatModelConfig](docs/GenericOpenAIAPIChatModelConfig.md)
+ - [GeboAiClient.GenericOpenAIAPIDecisionModelChoice](docs/GenericOpenAIAPIDecisionModelChoice.md)
+ - [GeboAiClient.GenericOpenAIAPIDecisionModelConfig](docs/GenericOpenAIAPIDecisionModelConfig.md)
  - [GeboAiClient.GenericOpenAIAPIEmbeddingModelChoice](docs/GenericOpenAIAPIEmbeddingModelChoice.md)
  - [GeboAiClient.GenericOpenAIAPIEmbeddingModelConfig](docs/GenericOpenAIAPIEmbeddingModelConfig.md)
  - [GeboAiClient.GenericOpenAIAPIImageModelChoice](docs/GenericOpenAIAPIImageModelChoice.md)
@@ -1092,12 +1510,16 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GenericOpenAIAPITranscriptModelChoice](docs/GenericOpenAIAPITranscriptModelChoice.md)
  - [GeboAiClient.GenericOpenAIAPITranscriptModelConfig](docs/GenericOpenAIAPITranscriptModelConfig.md)
  - [GeboAiClient.GenericOpenAIChatModelTypeConfig](docs/GenericOpenAIChatModelTypeConfig.md)
+ - [GeboAiClient.GenericOpenAIDecisionModelTypeConfig](docs/GenericOpenAIDecisionModelTypeConfig.md)
  - [GeboAiClient.GenericOpenAIEmbeddingModelTypeConfig](docs/GenericOpenAIEmbeddingModelTypeConfig.md)
  - [GeboAiClient.GenericOpenAIImageModelTypeConfig](docs/GenericOpenAIImageModelTypeConfig.md)
  - [GeboAiClient.GenericOpenAIRankerModelTypeConfig](docs/GenericOpenAIRankerModelTypeConfig.md)
  - [GeboAiClient.GenericOpenAITextToSpeechModelType](docs/GenericOpenAITextToSpeechModelType.md)
  - [GeboAiClient.GenericOpenAITranscriptModelType](docs/GenericOpenAITranscriptModelType.md)
  - [GeboAiClient.GetJobMessagesParam](docs/GetJobMessagesParam.md)
+ - [GeboAiClient.GlpiAdditionalSearchFilter](docs/GlpiAdditionalSearchFilter.md)
+ - [GeboAiClient.GlpiResultsExtractionData](docs/GlpiResultsExtractionData.md)
+ - [GeboAiClient.GlpiSearchFilter](docs/GlpiSearchFilter.md)
  - [GeboAiClient.GoogleDriveResultsExtractionData](docs/GoogleDriveResultsExtractionData.md)
  - [GeboAiClient.GoogleSearchConfig](docs/GoogleSearchConfig.md)
  - [GeboAiClient.GoogleSearchRequest](docs/GoogleSearchRequest.md)
@@ -1108,11 +1530,23 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GroupInfo](docs/GroupInfo.md)
  - [GeboAiClient.HandShakeToken](docs/HandShakeToken.md)
  - [GeboAiClient.HasRunningJobs](docs/HasRunningJobs.md)
+ - [GeboAiClient.HumanInTheLoopAnswerAck](docs/HumanInTheLoopAnswerAck.md)
+ - [GeboAiClient.HumanInTheLoopRequestView](docs/HumanInTheLoopRequestView.md)
  - [GeboAiClient.IngestionFileType](docs/IngestionFileType.md)
  - [GeboAiClient.IngestionHandlerConfig](docs/IngestionHandlerConfig.md)
  - [GeboAiClient.InsertUserParam](docs/InsertUserParam.md)
  - [GeboAiClient.IntegrationDocumentEnvelop](docs/IntegrationDocumentEnvelop.md)
  - [GeboAiClient.IntegrationInputControllerSpoolDocumentBody](docs/IntegrationInputControllerSpoolDocumentBody.md)
+ - [GeboAiClient.JinferCachedModel](docs/JinferCachedModel.md)
+ - [GeboAiClient.JinferCatalogModel](docs/JinferCatalogModel.md)
+ - [GeboAiClient.JinferDownloadRequest](docs/JinferDownloadRequest.md)
+ - [GeboAiClient.JinferDownloadStatus](docs/JinferDownloadStatus.md)
+ - [GeboAiClient.JinferHubModel](docs/JinferHubModel.md)
+ - [GeboAiClient.JinferHubSearchPage](docs/JinferHubSearchPage.md)
+ - [GeboAiClient.JinferModelCompanion](docs/JinferModelCompanion.md)
+ - [GeboAiClient.JinferRemoteFile](docs/JinferRemoteFile.md)
+ - [GeboAiClient.JinferRemoteModelInfo](docs/JinferRemoteModelInfo.md)
+ - [GeboAiClient.JinferRuntimeInfo](docs/JinferRuntimeInfo.md)
  - [GeboAiClient.JiraAdditionalSearchFilter](docs/JiraAdditionalSearchFilter.md)
  - [GeboAiClient.JiraIssueAttributeFilter](docs/JiraIssueAttributeFilter.md)
  - [GeboAiClient.JiraIssuesSearchFilter](docs/JiraIssuesSearchFilter.md)
@@ -1126,6 +1560,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.JobsEntriesForClassNameFilter](docs/JobsEntriesForClassNameFilter.md)
  - [GeboAiClient.JobsEntriesForJobType](docs/JobsEntriesForJobType.md)
  - [GeboAiClient.JobsEntriesForProjectEndpointFilter](docs/JobsEntriesForProjectEndpointFilter.md)
+ - [GeboAiClient.KnownPromptPlaceholders](docs/KnownPromptPlaceholders.md)
  - [GeboAiClient.LLMAutoconfigureCreationData](docs/LLMAutoconfigureCreationData.md)
  - [GeboAiClient.LLMCreateModelData](docs/LLMCreateModelData.md)
  - [GeboAiClient.LLMCredentialsCreationData](docs/LLMCredentialsCreationData.md)
@@ -1144,6 +1579,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.LLMUsageDrillDownLevel](docs/LLMUsageDrillDownLevel.md)
  - [GeboAiClient.LLMUsageDrillDownLevelSubdimensions](docs/LLMUsageDrillDownLevelSubdimensions.md)
  - [GeboAiClient.LLMUsageDrillDownResult](docs/LLMUsageDrillDownResult.md)
+ - [GeboAiClient.LibraryToolCollision](docs/LibraryToolCollision.md)
  - [GeboAiClient.LoginRequest](docs/LoginRequest.md)
  - [GeboAiClient.MCPClientConfig](docs/MCPClientConfig.md)
  - [GeboAiClient.MCPClientProjectEndpoint](docs/MCPClientProjectEndpoint.md)
@@ -1155,18 +1591,35 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.MistralModelCapabilities](docs/MistralModelCapabilities.md)
  - [GeboAiClient.ModelMetaInfo](docs/ModelMetaInfo.md)
  - [GeboAiClient.ModelProviderCapabilities](docs/ModelProviderCapabilities.md)
+ - [GeboAiClient.ModelUseInfos](docs/ModelUseInfos.md)
  - [GeboAiClient.ModuleIntegrationAddress](docs/ModuleIntegrationAddress.md)
+ - [GeboAiClient.MountedTool](docs/MountedTool.md)
+ - [GeboAiClient.NestdaddySearchConfig](docs/NestdaddySearchConfig.md)
+ - [GeboAiClient.NetworkOfAgentsSuspendedState](docs/NetworkOfAgentsSuspendedState.md)
+ - [GeboAiClient.NetworkOfAgentsSuspendedStateReaction](docs/NetworkOfAgentsSuspendedStateReaction.md)
+ - [GeboAiClient.NetworkServiceFactoryDescriptor](docs/NetworkServiceFactoryDescriptor.md)
  - [GeboAiClient.Oauth2ClientAuthorizativeInfo](docs/Oauth2ClientAuthorizativeInfo.md)
  - [GeboAiClient.Oauth2ClientConfig](docs/Oauth2ClientConfig.md)
+ - [GeboAiClient.Oauth2ConfigurationInfo](docs/Oauth2ConfigurationInfo.md)
  - [GeboAiClient.Oauth2CustomAttribute](docs/Oauth2CustomAttribute.md)
+ - [GeboAiClient.Oauth2LoginConfigurationInfo](docs/Oauth2LoginConfigurationInfo.md)
  - [GeboAiClient.Oauth2ModuleStatus](docs/Oauth2ModuleStatus.md)
  - [GeboAiClient.Oauth2ProviderConfig](docs/Oauth2ProviderConfig.md)
  - [GeboAiClient.Oauth2ProviderModifiableData](docs/Oauth2ProviderModifiableData.md)
+ - [GeboAiClient.OpenApiArgument](docs/OpenApiArgument.md)
+ - [GeboAiClient.OpenApiDescribedAuthentication](docs/OpenApiDescribedAuthentication.md)
+ - [GeboAiClient.OpenApiOperation](docs/OpenApiOperation.md)
+ - [GeboAiClient.OpenApiServiceConfig](docs/OpenApiServiceConfig.md)
+ - [GeboAiClient.OpenProjectAdditionalSearchFilter](docs/OpenProjectAdditionalSearchFilter.md)
+ - [GeboAiClient.OpenProjectResultsExtractionData](docs/OpenProjectResultsExtractionData.md)
+ - [GeboAiClient.OpenProjectWorkPackagesSearchFilter](docs/OpenProjectWorkPackagesSearchFilter.md)
  - [GeboAiClient.OperationStatusA2ARemoteAgentConfig](docs/OperationStatusA2ARemoteAgentConfig.md)
  - [GeboAiClient.OperationStatusA2AServerConfig](docs/OperationStatusA2AServerConfig.md)
+ - [GeboAiClient.OperationStatusAgenticChatDefaultNetworkInfo](docs/OperationStatusAgenticChatDefaultNetworkInfo.md)
  - [GeboAiClient.OperationStatusAuthResponse](docs/OperationStatusAuthResponse.md)
  - [GeboAiClient.OperationStatusBoolean](docs/OperationStatusBoolean.md)
  - [GeboAiClient.OperationStatusComponentVectorStoreStatus](docs/OperationStatusComponentVectorStoreStatus.md)
+ - [GeboAiClient.OperationStatusGAgentConfig](docs/OperationStatusGAgentConfig.md)
  - [GeboAiClient.OperationStatusGAgentsNetwork](docs/OperationStatusGAgentsNetwork.md)
  - [GeboAiClient.OperationStatusGAnthropicChatModelConfig](docs/OperationStatusGAnthropicChatModelConfig.md)
  - [GeboAiClient.OperationStatusGAwsS3System](docs/OperationStatusGAwsS3System.md)
@@ -1176,35 +1629,60 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.OperationStatusGBedrockRankerModelConfig](docs/OperationStatusGBedrockRankerModelConfig.md)
  - [GeboAiClient.OperationStatusGBedrockTextToSpeechModelConfig](docs/OperationStatusGBedrockTextToSpeechModelConfig.md)
  - [GeboAiClient.OperationStatusGBedrockTranscriptModelConfig](docs/OperationStatusGBedrockTranscriptModelConfig.md)
+ - [GeboAiClient.OperationStatusGBraveSearchApiCredentials](docs/OperationStatusGBraveSearchApiCredentials.md)
  - [GeboAiClient.OperationStatusGConfluenceSystem](docs/OperationStatusGConfluenceSystem.md)
  - [GeboAiClient.OperationStatusGDeepseekChatModelConfig](docs/OperationStatusGDeepseekChatModelConfig.md)
  - [GeboAiClient.OperationStatusGFileSystemShareReference](docs/OperationStatusGFileSystemShareReference.md)
  - [GeboAiClient.OperationStatusGGitProjectEndpoint](docs/OperationStatusGGitProjectEndpoint.md)
+ - [GeboAiClient.OperationStatusGGlpiSystem](docs/OperationStatusGGlpiSystem.md)
  - [GeboAiClient.OperationStatusGGoogleDriveSystem](docs/OperationStatusGGoogleDriveSystem.md)
+ - [GeboAiClient.OperationStatusGGoogleSearchApiCredentials](docs/OperationStatusGGoogleSearchApiCredentials.md)
  - [GeboAiClient.OperationStatusGGoogleVertexChatModelConfig](docs/OperationStatusGGoogleVertexChatModelConfig.md)
  - [GeboAiClient.OperationStatusGGoogleVertexEmbeddingModelConfig](docs/OperationStatusGGoogleVertexEmbeddingModelConfig.md)
+ - [GeboAiClient.OperationStatusGJinferChatModelConfig](docs/OperationStatusGJinferChatModelConfig.md)
+ - [GeboAiClient.OperationStatusGJinferDecisionModelConfig](docs/OperationStatusGJinferDecisionModelConfig.md)
+ - [GeboAiClient.OperationStatusGJinferEmbeddingModelConfig](docs/OperationStatusGJinferEmbeddingModelConfig.md)
+ - [GeboAiClient.OperationStatusGJinferRankerModelConfig](docs/OperationStatusGJinferRankerModelConfig.md)
+ - [GeboAiClient.OperationStatusGJinferTextToSpeechModelConfig](docs/OperationStatusGJinferTextToSpeechModelConfig.md)
+ - [GeboAiClient.OperationStatusGJinferTranscriptModelConfig](docs/OperationStatusGJinferTranscriptModelConfig.md)
  - [GeboAiClient.OperationStatusGJiraSystem](docs/OperationStatusGJiraSystem.md)
  - [GeboAiClient.OperationStatusGJobStatus](docs/OperationStatusGJobStatus.md)
  - [GeboAiClient.OperationStatusGMistralChatModelConfig](docs/OperationStatusGMistralChatModelConfig.md)
  - [GeboAiClient.OperationStatusGMistralEmbeddingModelConfig](docs/OperationStatusGMistralEmbeddingModelConfig.md)
+ - [GeboAiClient.OperationStatusGNestdaddySearchApiCredentials](docs/OperationStatusGNestdaddySearchApiCredentials.md)
  - [GeboAiClient.OperationStatusGONNXTransformersEmbeddingModelConfig](docs/OperationStatusGONNXTransformersEmbeddingModelConfig.md)
  - [GeboAiClient.OperationStatusGOllamaChatModelConfig](docs/OperationStatusGOllamaChatModelConfig.md)
+ - [GeboAiClient.OperationStatusGOllamaDecisionModelConfig](docs/OperationStatusGOllamaDecisionModelConfig.md)
  - [GeboAiClient.OperationStatusGOllamaEmbeddingModelConfig](docs/OperationStatusGOllamaEmbeddingModelConfig.md)
  - [GeboAiClient.OperationStatusGOpenAIChatModelConfig](docs/OperationStatusGOpenAIChatModelConfig.md)
+ - [GeboAiClient.OperationStatusGOpenAIDecisionModelConfig](docs/OperationStatusGOpenAIDecisionModelConfig.md)
  - [GeboAiClient.OperationStatusGOpenAIEmbeddingModelConfig](docs/OperationStatusGOpenAIEmbeddingModelConfig.md)
  - [GeboAiClient.OperationStatusGOpenAIImageModelConfig](docs/OperationStatusGOpenAIImageModelConfig.md)
  - [GeboAiClient.OperationStatusGOpenAITextToSpeechModelConfig](docs/OperationStatusGOpenAITextToSpeechModelConfig.md)
  - [GeboAiClient.OperationStatusGOpenAITranscriptModelConfig](docs/OperationStatusGOpenAITranscriptModelConfig.md)
+ - [GeboAiClient.OperationStatusGOpenProjectSystem](docs/OperationStatusGOpenProjectSystem.md)
+ - [GeboAiClient.OperationStatusGProviderCurrency](docs/OperationStatusGProviderCurrency.md)
+ - [GeboAiClient.OperationStatusGProviderDeal](docs/OperationStatusGProviderDeal.md)
+ - [GeboAiClient.OperationStatusGRedmineSystem](docs/OperationStatusGRedmineSystem.md)
+ - [GeboAiClient.OperationStatusGSearxngSearchApiCredentials](docs/OperationStatusGSearxngSearchApiCredentials.md)
+ - [GeboAiClient.OperationStatusGSerpapiSearchApiCredentials](docs/OperationStatusGSerpapiSearchApiCredentials.md)
  - [GeboAiClient.OperationStatusGSharepointContentManagementSystem](docs/OperationStatusGSharepointContentManagementSystem.md)
+ - [GeboAiClient.OperationStatusGTavilySearchApiCredentials](docs/OperationStatusGTavilySearchApiCredentials.md)
  - [GeboAiClient.OperationStatusGUploadsProjectEndpoint](docs/OperationStatusGUploadsProjectEndpoint.md)
  - [GeboAiClient.OperationStatusGWebdavContentManagementSystem](docs/OperationStatusGWebdavContentManagementSystem.md)
+ - [GeboAiClient.OperationStatusGZammadSystem](docs/OperationStatusGZammadSystem.md)
  - [GeboAiClient.OperationStatusGenericOpenAIAPIChatModelConfig](docs/OperationStatusGenericOpenAIAPIChatModelConfig.md)
+ - [GeboAiClient.OperationStatusGenericOpenAIAPIDecisionModelConfig](docs/OperationStatusGenericOpenAIAPIDecisionModelConfig.md)
  - [GeboAiClient.OperationStatusGenericOpenAIAPIEmbeddingModelConfig](docs/OperationStatusGenericOpenAIAPIEmbeddingModelConfig.md)
  - [GeboAiClient.OperationStatusGenericOpenAIAPIImageModelConfig](docs/OperationStatusGenericOpenAIAPIImageModelConfig.md)
  - [GeboAiClient.OperationStatusGenericOpenAIAPIRankerModelConfig](docs/OperationStatusGenericOpenAIAPIRankerModelConfig.md)
  - [GeboAiClient.OperationStatusGenericOpenAIAPITextToSpeechModelConfig](docs/OperationStatusGenericOpenAIAPITextToSpeechModelConfig.md)
  - [GeboAiClient.OperationStatusGenericOpenAIAPITranscriptModelConfig](docs/OperationStatusGenericOpenAIAPITranscriptModelConfig.md)
+ - [GeboAiClient.OperationStatusJinferDownloadStatus](docs/OperationStatusJinferDownloadStatus.md)
+ - [GeboAiClient.OperationStatusJinferHubSearchPage](docs/OperationStatusJinferHubSearchPage.md)
+ - [GeboAiClient.OperationStatusJinferRemoteModelInfo](docs/OperationStatusJinferRemoteModelInfo.md)
  - [GeboAiClient.OperationStatusLLMSModelsCreationResult](docs/OperationStatusLLMSModelsCreationResult.md)
+ - [GeboAiClient.OperationStatusListChatModelInputs](docs/OperationStatusListChatModelInputs.md)
  - [GeboAiClient.OperationStatusListGAnthropicChatModelChoice](docs/OperationStatusListGAnthropicChatModelChoice.md)
  - [GeboAiClient.OperationStatusListGBaseModelChoice](docs/OperationStatusListGBaseModelChoice.md)
  - [GeboAiClient.OperationStatusListGBaseModelConfig](docs/OperationStatusListGBaseModelConfig.md)
@@ -1217,30 +1695,46 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.OperationStatusListGDeepseekChatModelChoice](docs/OperationStatusListGDeepseekChatModelChoice.md)
  - [GeboAiClient.OperationStatusListGGoogleVertexChatModelChoice](docs/OperationStatusListGGoogleVertexChatModelChoice.md)
  - [GeboAiClient.OperationStatusListGGoogleVertexEmbeddingModelChoice](docs/OperationStatusListGGoogleVertexEmbeddingModelChoice.md)
+ - [GeboAiClient.OperationStatusListGJinferChatModelChoice](docs/OperationStatusListGJinferChatModelChoice.md)
+ - [GeboAiClient.OperationStatusListGJinferDecisionModelChoice](docs/OperationStatusListGJinferDecisionModelChoice.md)
+ - [GeboAiClient.OperationStatusListGJinferEmbeddingModelChoice](docs/OperationStatusListGJinferEmbeddingModelChoice.md)
+ - [GeboAiClient.OperationStatusListGJinferRankerModelChoice](docs/OperationStatusListGJinferRankerModelChoice.md)
+ - [GeboAiClient.OperationStatusListGJinferTextToSpeechModelChoice](docs/OperationStatusListGJinferTextToSpeechModelChoice.md)
+ - [GeboAiClient.OperationStatusListGJinferTranscriptModelChoice](docs/OperationStatusListGJinferTranscriptModelChoice.md)
  - [GeboAiClient.OperationStatusListGMistralChatModelChoice](docs/OperationStatusListGMistralChatModelChoice.md)
  - [GeboAiClient.OperationStatusListGMistralEmbeddingModelChoice](docs/OperationStatusListGMistralEmbeddingModelChoice.md)
  - [GeboAiClient.OperationStatusListGONNXTransformersEmbeddingModelChoice](docs/OperationStatusListGONNXTransformersEmbeddingModelChoice.md)
  - [GeboAiClient.OperationStatusListGOllamaChatModelChoice](docs/OperationStatusListGOllamaChatModelChoice.md)
+ - [GeboAiClient.OperationStatusListGOllamaDecisionModelChoice](docs/OperationStatusListGOllamaDecisionModelChoice.md)
  - [GeboAiClient.OperationStatusListGOllamaEmbeddingModelChoice](docs/OperationStatusListGOllamaEmbeddingModelChoice.md)
  - [GeboAiClient.OperationStatusListGOpenAIChatModelChoice](docs/OperationStatusListGOpenAIChatModelChoice.md)
+ - [GeboAiClient.OperationStatusListGOpenAIDecisionModelChoice](docs/OperationStatusListGOpenAIDecisionModelChoice.md)
  - [GeboAiClient.OperationStatusListGOpenAIEmbeddingModelChoice](docs/OperationStatusListGOpenAIEmbeddingModelChoice.md)
  - [GeboAiClient.OperationStatusListGOpenAIImageModelChoice](docs/OperationStatusListGOpenAIImageModelChoice.md)
  - [GeboAiClient.OperationStatusListGOpenAITextToSpeechModelChoice](docs/OperationStatusListGOpenAITextToSpeechModelChoice.md)
  - [GeboAiClient.OperationStatusListGOpenAITranscriptModelChoice](docs/OperationStatusListGOpenAITranscriptModelChoice.md)
+ - [GeboAiClient.OperationStatusListGProviderApiKey](docs/OperationStatusListGProviderApiKey.md)
+ - [GeboAiClient.OperationStatusListGProviderModelPriceInfo](docs/OperationStatusListGProviderModelPriceInfo.md)
  - [GeboAiClient.OperationStatusListGVirtualFilesystemRoot](docs/OperationStatusListGVirtualFilesystemRoot.md)
  - [GeboAiClient.OperationStatusListGenericOpenAIAPIChatModelChoice](docs/OperationStatusListGenericOpenAIAPIChatModelChoice.md)
+ - [GeboAiClient.OperationStatusListGenericOpenAIAPIDecisionModelChoice](docs/OperationStatusListGenericOpenAIAPIDecisionModelChoice.md)
  - [GeboAiClient.OperationStatusListGenericOpenAIAPIEmbeddingModelChoice](docs/OperationStatusListGenericOpenAIAPIEmbeddingModelChoice.md)
  - [GeboAiClient.OperationStatusListGenericOpenAIAPIImageModelChoice](docs/OperationStatusListGenericOpenAIAPIImageModelChoice.md)
  - [GeboAiClient.OperationStatusListGenericOpenAIAPIRankerModelChoice](docs/OperationStatusListGenericOpenAIAPIRankerModelChoice.md)
  - [GeboAiClient.OperationStatusListGenericOpenAIAPITextToSpeechModelChoice](docs/OperationStatusListGenericOpenAIAPITextToSpeechModelChoice.md)
  - [GeboAiClient.OperationStatusListGenericOpenAIAPITranscriptModelChoice](docs/OperationStatusListGenericOpenAIAPITranscriptModelChoice.md)
+ - [GeboAiClient.OperationStatusListJinferModelCompanion](docs/OperationStatusListJinferModelCompanion.md)
+ - [GeboAiClient.OperationStatusListJinferRemoteFile](docs/OperationStatusListJinferRemoteFile.md)
  - [GeboAiClient.OperationStatusListPathInfo](docs/OperationStatusListPathInfo.md)
  - [GeboAiClient.OperationStatusListString](docs/OperationStatusListString.md)
  - [GeboAiClient.OperationStatusListUserUploadedContent](docs/OperationStatusListUserUploadedContent.md)
  - [GeboAiClient.OperationStatusListVirtualFilesystemNavigationTreeStatus](docs/OperationStatusListVirtualFilesystemNavigationTreeStatus.md)
  - [GeboAiClient.OperationStatusMCPClientConfig](docs/OperationStatusMCPClientConfig.md)
+ - [GeboAiClient.OperationStatusOpenApiServiceConfig](docs/OperationStatusOpenApiServiceConfig.md)
  - [GeboAiClient.OperationStatusPublishingStatus](docs/OperationStatusPublishingStatus.md)
  - [GeboAiClient.OperationStatusSecretInfo](docs/OperationStatusSecretInfo.md)
+ - [GeboAiClient.OperationStatusUploadedFileNode](docs/OperationStatusUploadedFileNode.md)
+ - [GeboAiClient.OperationStatusUploadsWithNewChat](docs/OperationStatusUploadsWithNewChat.md)
  - [GeboAiClient.OperationStatusWorkFolderSetupStatus](docs/OperationStatusWorkFolderSetupStatus.md)
  - [GeboAiClient.OptimizedThreashold](docs/OptimizedThreashold.md)
  - [GeboAiClient.Order](docs/Order.md)
@@ -1252,9 +1746,11 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.PagedModelGLookupEntry](docs/PagedModelGLookupEntry.md)
  - [GeboAiClient.PagedModelGUserChatInfo](docs/PagedModelGUserChatInfo.md)
  - [GeboAiClient.PagedModelGUserMessage](docs/PagedModelGUserMessage.md)
+ - [GeboAiClient.PagedModelGUserSession](docs/PagedModelGUserSession.md)
  - [GeboAiClient.PagedModelGeboMCPServerConfig](docs/PagedModelGeboMCPServerConfig.md)
  - [GeboAiClient.PagedModelGeneratedApiKeyInfo](docs/PagedModelGeneratedApiKeyInfo.md)
  - [GeboAiClient.PagedModelMCPClientConfig](docs/PagedModelMCPClientConfig.md)
+ - [GeboAiClient.PagedModelOpenApiServiceConfig](docs/PagedModelOpenApiServiceConfig.md)
  - [GeboAiClient.PagedModelUserInfos](docs/PagedModelUserInfos.md)
  - [GeboAiClient.PagedModelUsersGroup](docs/PagedModelUsersGroup.md)
  - [GeboAiClient.PathInfo](docs/PathInfo.md)
@@ -1263,12 +1759,25 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.PipelineChatMenuItemParameter](docs/PipelineChatMenuItemParameter.md)
  - [GeboAiClient.PipelineEnvironment](docs/PipelineEnvironment.md)
  - [GeboAiClient.PipelineRequestBody](docs/PipelineRequestBody.md)
+ - [GeboAiClient.PipelineStepToolingInfo](docs/PipelineStepToolingInfo.md)
+ - [GeboAiClient.PipelineStepToolingUpdate](docs/PipelineStepToolingUpdate.md)
+ - [GeboAiClient.PipelineToolingInfo](docs/PipelineToolingInfo.md)
  - [GeboAiClient.ProjectsResearchFilter](docs/ProjectsResearchFilter.md)
  - [GeboAiClient.PromptFilter](docs/PromptFilter.md)
+ - [GeboAiClient.ProviderCurrencyRequest](docs/ProviderCurrencyRequest.md)
+ - [GeboAiClient.ProviderDealDescriptionRequest](docs/ProviderDealDescriptionRequest.md)
+ - [GeboAiClient.ProviderDealFlatConditionsRequest](docs/ProviderDealFlatConditionsRequest.md)
+ - [GeboAiClient.ProviderDealKeyRequest](docs/ProviderDealKeyRequest.md)
+ - [GeboAiClient.ProviderDealModelPricingRequest](docs/ProviderDealModelPricingRequest.md)
+ - [GeboAiClient.ProviderDealSpendingLimitsRequest](docs/ProviderDealSpendingLimitsRequest.md)
  - [GeboAiClient.PublishingStatus](docs/PublishingStatus.md)
  - [GeboAiClient.QdrantConfig](docs/QdrantConfig.md)
+ - [GeboAiClient.RagChatSessionCreateWithUploadChatProfileCodeBody](docs/RagChatSessionCreateWithUploadChatProfileCodeBody.md)
  - [GeboAiClient.RagQueryOptions](docs/RagQueryOptions.md)
  - [GeboAiClient.RedisConfig](docs/RedisConfig.md)
+ - [GeboAiClient.RedmineAdditionalSearchFilter](docs/RedmineAdditionalSearchFilter.md)
+ - [GeboAiClient.RedmineIssuesSearchFilter](docs/RedmineIssuesSearchFilter.md)
+ - [GeboAiClient.RedmineResultsExtractionData](docs/RedmineResultsExtractionData.md)
  - [GeboAiClient.ReindexTimeComponentMetaInfo](docs/ReindexTimeComponentMetaInfo.md)
  - [GeboAiClient.ReindexTimeStructureMetaInfo](docs/ReindexTimeStructureMetaInfo.md)
  - [GeboAiClient.ReindexingProgrammedTable](docs/ReindexingProgrammedTable.md)
@@ -1297,6 +1806,8 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.SemanticQueryParam](docs/SemanticQueryParam.md)
  - [GeboAiClient.SerpapiSearchConfig](docs/SerpapiSearchConfig.md)
  - [GeboAiClient.ServerSentEventString](docs/ServerSentEventString.md)
+ - [GeboAiClient.SessionsPageRequest](docs/SessionsPageRequest.md)
+ - [GeboAiClient.SessionsQuery](docs/SessionsQuery.md)
  - [GeboAiClient.SetMcpServerAclsParam](docs/SetMcpServerAclsParam.md)
  - [GeboAiClient.SharePointContentAttributeFilter](docs/SharePointContentAttributeFilter.md)
  - [GeboAiClient.SharePointPeopleFilter](docs/SharePointPeopleFilter.md)
@@ -1312,8 +1823,10 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.SystemInfos](docs/SystemInfos.md)
  - [GeboAiClient.TavilySearchConfig](docs/TavilySearchConfig.md)
  - [GeboAiClient.ThreasholdAutotuneProcessResult](docs/ThreasholdAutotuneProcessResult.md)
+ - [GeboAiClient.ToolCallAttribute](docs/ToolCallAttribute.md)
  - [GeboAiClient.ToolCategoriesTree](docs/ToolCategoriesTree.md)
  - [GeboAiClient.ToolReference](docs/ToolReference.md)
+ - [GeboAiClient.ToolSourceInfo](docs/ToolSourceInfo.md)
  - [GeboAiClient.ToolsCategory](docs/ToolsCategory.md)
  - [GeboAiClient.TranscriptResponse](docs/TranscriptResponse.md)
  - [GeboAiClient.UIComponent](docs/UIComponent.md)
@@ -1323,6 +1836,8 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.UploadToEndpointEndpointCodeBody](docs/UploadToEndpointEndpointCodeBody.md)
  - [GeboAiClient.UploadUserspaceFolderCodeBody](docs/UploadUserspaceFolderCodeBody.md)
  - [GeboAiClient.UploadedFileInfo](docs/UploadedFileInfo.md)
+ - [GeboAiClient.UploadedFileNode](docs/UploadedFileNode.md)
+ - [GeboAiClient.UploadsWithNewChat](docs/UploadsWithNewChat.md)
  - [GeboAiClient.UserAccessibleMcpServerView](docs/UserAccessibleMcpServerView.md)
  - [GeboAiClient.UserChangePasswordWithTicket](docs/UserChangePasswordWithTicket.md)
  - [GeboAiClient.UserChatHistory](docs/UserChatHistory.md)
@@ -1342,12 +1857,18 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.VFolderInfo](docs/VFolderInfo.md)
  - [GeboAiClient.VirtualFilesystemNavigationNode](docs/VirtualFilesystemNavigationNode.md)
  - [GeboAiClient.VirtualFilesystemNavigationTreeStatus](docs/VirtualFilesystemNavigationTreeStatus.md)
+ - [GeboAiClient.WaitingBlockView](docs/WaitingBlockView.md)
+ - [GeboAiClient.WaitingConditionView](docs/WaitingConditionView.md)
+ - [GeboAiClient.WaitingConditionsActionAck](docs/WaitingConditionsActionAck.md)
  - [GeboAiClient.WorkFolderSetupStatus](docs/WorkFolderSetupStatus.md)
  - [GeboAiClient.WorkflowStatsAggregationBucket](docs/WorkflowStatsAggregationBucket.md)
  - [GeboAiClient.WorkflowStatsDrillDownLevel](docs/WorkflowStatsDrillDownLevel.md)
  - [GeboAiClient.WorkflowStatsDrillDownLevelSubdimensions](docs/WorkflowStatsDrillDownLevelSubdimensions.md)
  - [GeboAiClient.WorkflowStatsDrillDownResult](docs/WorkflowStatsDrillDownResult.md)
  - [GeboAiClient.WorkflowStatus](docs/WorkflowStatus.md)
+ - [GeboAiClient.ZammadAdditionalSearchFilter](docs/ZammadAdditionalSearchFilter.md)
+ - [GeboAiClient.ZammadResultsExtractionData](docs/ZammadResultsExtractionData.md)
+ - [GeboAiClient.ZammadTicketsSearchFilter](docs/ZammadTicketsSearchFilter.md)
 
 ## Documentation for Authorization
 

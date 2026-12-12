@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from '../ApiClient';
+import GModelPricingConditions from './GModelPricingConditions';
 import ModelMetaInfo from './ModelMetaInfo';
 
 /**
@@ -65,6 +66,8 @@ export default class GOpenAIImageModelChoice {
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
       if (data.hasOwnProperty('nativeModelMetaInfos'))
         obj.nativeModelMetaInfos = ApiClient.convertToType(data['nativeModelMetaInfos'], Object);
+      if (data.hasOwnProperty('pricingConditions'))
+        obj.pricingConditions = GModelPricingConditions.constructFromObject(data['pricingConditions']);
     }
     return obj;
   }
@@ -134,4 +137,9 @@ GOpenAIImageModelChoice.prototype.contextLength = undefined;
  * @member {Object} nativeModelMetaInfos
  */
 GOpenAIImageModelChoice.prototype.nativeModelMetaInfos = undefined;
+
+/**
+ * @member {module:model/GModelPricingConditions} pricingConditions
+ */
+GOpenAIImageModelChoice.prototype.pricingConditions = undefined;
 

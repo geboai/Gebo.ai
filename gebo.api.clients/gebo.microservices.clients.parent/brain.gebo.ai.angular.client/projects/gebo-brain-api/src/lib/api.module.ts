@@ -4,6 +4,8 @@ import { HttpClient } from '@angular/common/http';
 
 
 import { A2AClientConfigControllerService } from './api/a2AClientConfigController.service';
+import { ActionRequestsAdminControllerService } from './api/actionRequestsAdminController.service';
+import { ActionRequestsControllerService } from './api/actionRequestsController.service';
 import { AgenticChatDefaultNetworksAdminControllerService } from './api/agenticChatDefaultNetworksAdminController.service';
 import { AnthropicChatModelsConfigurationControllerService } from './api/anthropicChatModelsConfigurationController.service';
 import { BedrockChatModelsConfigurationControllerService } from './api/bedrockChatModelsConfigurationController.service';
@@ -68,6 +70,7 @@ import { GoogleSearchConfigurationControllerService } from './api/googleSearchCo
 import { GoogleSearchControllerService } from './api/googleSearchController.service';
 import { GoogleVertexChatModelsConfigurationControllerService } from './api/googleVertexChatModelsConfigurationController.service';
 import { GoogleVertexEmbeddingModelsConfigurationControllerService } from './api/googleVertexEmbeddingModelsConfigurationController.service';
+import { HumanInTheLoopRequestsControllerService } from './api/humanInTheLoopRequestsController.service';
 import { ImageModelsControllerService } from './api/imageModelsController.service';
 import { IngestionFileTypesLibraryControllerService } from './api/ingestionFileTypesLibraryController.service';
 import { InternalMessagingTopologyControllerService } from './api/internalMessagingTopologyController.service';
@@ -85,6 +88,7 @@ import { LogViewControllerService } from './api/logViewController.service';
 import { McpClientConfigControllerService } from './api/mcpClientConfigController.service';
 import { MistralAiChatModelsConfigurationControllerService } from './api/mistralAiChatModelsConfigurationController.service';
 import { MistralAiEmbeddingModelsConfigurationControllerService } from './api/mistralAiEmbeddingModelsConfigurationController.service';
+import { NestdaddySearchConfigurationControllerService } from './api/nestdaddySearchConfigurationController.service';
 import { NetworkOfAgentsConditionEventsControllerService } from './api/networkOfAgentsConditionEventsController.service';
 import { OllamaChatModelsConfigurationControllerService } from './api/ollamaChatModelsConfigurationController.service';
 import { OllamaDecisionModelsConfigurationControllerService } from './api/ollamaDecisionModelsConfigurationController.service';
@@ -96,6 +100,7 @@ import { OpenAiEmbeddingModelsConfigurationControllerService } from './api/openA
 import { OpenAiImageModelsConfigurationControllerService } from './api/openAiImageModelsConfigurationController.service';
 import { OpenAiTextToSpeechModelsConfigurationControllerService } from './api/openAiTextToSpeechModelsConfigurationController.service';
 import { OpenAiTranscriptModelsConfigurationControllerService } from './api/openAiTranscriptModelsConfigurationController.service';
+import { OpenApiServiceConfigControllerService } from './api/openApiServiceConfigController.service';
 import { ProjectsControllerService } from './api/projectsController.service';
 import { PromptTemplatesControllerService } from './api/promptTemplatesController.service';
 import { ProviderDealsControllerService } from './api/providerDealsController.service';
@@ -116,6 +121,8 @@ import { WaitingConditionsControllerService } from './api/waitingConditionsContr
   exports:      [],
   providers: [
     A2AClientConfigControllerService,
+    ActionRequestsAdminControllerService,
+    ActionRequestsControllerService,
     AgenticChatDefaultNetworksAdminControllerService,
     AnthropicChatModelsConfigurationControllerService,
     BedrockChatModelsConfigurationControllerService,
@@ -180,6 +187,7 @@ import { WaitingConditionsControllerService } from './api/waitingConditionsContr
     GoogleSearchControllerService,
     GoogleVertexChatModelsConfigurationControllerService,
     GoogleVertexEmbeddingModelsConfigurationControllerService,
+    HumanInTheLoopRequestsControllerService,
     ImageModelsControllerService,
     IngestionFileTypesLibraryControllerService,
     InternalMessagingTopologyControllerService,
@@ -197,6 +205,7 @@ import { WaitingConditionsControllerService } from './api/waitingConditionsContr
     McpClientConfigControllerService,
     MistralAiChatModelsConfigurationControllerService,
     MistralAiEmbeddingModelsConfigurationControllerService,
+    NestdaddySearchConfigurationControllerService,
     NetworkOfAgentsConditionEventsControllerService,
     OllamaChatModelsConfigurationControllerService,
     OllamaDecisionModelsConfigurationControllerService,
@@ -208,6 +217,7 @@ import { WaitingConditionsControllerService } from './api/waitingConditionsContr
     OpenAiImageModelsConfigurationControllerService,
     OpenAiTextToSpeechModelsConfigurationControllerService,
     OpenAiTranscriptModelsConfigurationControllerService,
+    OpenApiServiceConfigControllerService,
     ProjectsControllerService,
     PromptTemplatesControllerService,
     ProviderDealsControllerService,

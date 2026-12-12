@@ -60,6 +60,22 @@ export default class ModelMetaInfo {
         obj.description = ApiClient.convertToType(data['description'], 'String');
       if (data.hasOwnProperty('informativeUrl'))
         obj.informativeUrl = ApiClient.convertToType(data['informativeUrl'], 'String');
+      if (data.hasOwnProperty('supportsVision'))
+        obj.supportsVision = ApiClient.convertToType(data['supportsVision'], 'Boolean');
+      if (data.hasOwnProperty('inputModalities'))
+        obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
+      if (data.hasOwnProperty('outputModalities'))
+        obj.outputModalities = ApiClient.convertToType(data['outputModalities'], ['String']);
+      if (data.hasOwnProperty('supportsReasoning'))
+        obj.supportsReasoning = ApiClient.convertToType(data['supportsReasoning'], 'Boolean');
+      if (data.hasOwnProperty('deprecated'))
+        obj.deprecated = ApiClient.convertToType(data['deprecated'], 'Boolean');
+      if (data.hasOwnProperty('deprecationDate'))
+        obj.deprecationDate = ApiClient.convertToType(data['deprecationDate'], 'String');
+      if (data.hasOwnProperty('retirementDate'))
+        obj.retirementDate = ApiClient.convertToType(data['retirementDate'], 'String');
+      if (data.hasOwnProperty('replacementModel'))
+        obj.replacementModel = ApiClient.convertToType(data['replacementModel'], 'String');
     }
     return obj;
   }
@@ -119,4 +135,116 @@ ModelMetaInfo.prototype.description = undefined;
  * @member {String} informativeUrl
  */
 ModelMetaInfo.prototype.informativeUrl = undefined;
+
+/**
+ * @member {Boolean} supportsVision
+ */
+ModelMetaInfo.prototype.supportsVision = undefined;
+
+/**
+ * Allowed values for the <code>inputModalities</code> property.
+ * @enum {String}
+ * @readonly
+ */
+ModelMetaInfo.InputModalitiesEnum = {
+  /**
+   * value: "TEXT"
+   * @const
+   */
+  TEXT: "TEXT",
+
+  /**
+   * value: "IMAGE"
+   * @const
+   */
+  IMAGE: "IMAGE",
+
+  /**
+   * value: "AUDIO"
+   * @const
+   */
+  AUDIO: "AUDIO",
+
+  /**
+   * value: "VIDEO"
+   * @const
+   */
+  VIDEO: "VIDEO",
+
+  /**
+   * value: "DOCUMENT"
+   * @const
+   */
+  DOCUMENT: "DOCUMENT"
+};
+/**
+ * @member {Array.<module:model/ModelMetaInfo.InputModalitiesEnum>} inputModalities
+ */
+ModelMetaInfo.prototype.inputModalities = undefined;
+
+/**
+ * Allowed values for the <code>outputModalities</code> property.
+ * @enum {String}
+ * @readonly
+ */
+ModelMetaInfo.OutputModalitiesEnum = {
+  /**
+   * value: "TEXT"
+   * @const
+   */
+  TEXT: "TEXT",
+
+  /**
+   * value: "IMAGE"
+   * @const
+   */
+  IMAGE: "IMAGE",
+
+  /**
+   * value: "AUDIO"
+   * @const
+   */
+  AUDIO: "AUDIO",
+
+  /**
+   * value: "VIDEO"
+   * @const
+   */
+  VIDEO: "VIDEO",
+
+  /**
+   * value: "DOCUMENT"
+   * @const
+   */
+  DOCUMENT: "DOCUMENT"
+};
+/**
+ * @member {Array.<module:model/ModelMetaInfo.OutputModalitiesEnum>} outputModalities
+ */
+ModelMetaInfo.prototype.outputModalities = undefined;
+
+/**
+ * @member {Boolean} supportsReasoning
+ */
+ModelMetaInfo.prototype.supportsReasoning = undefined;
+
+/**
+ * @member {Boolean} deprecated
+ */
+ModelMetaInfo.prototype.deprecated = undefined;
+
+/**
+ * @member {String} deprecationDate
+ */
+ModelMetaInfo.prototype.deprecationDate = undefined;
+
+/**
+ * @member {String} retirementDate
+ */
+ModelMetaInfo.prototype.retirementDate = undefined;
+
+/**
+ * @member {String} replacementModel
+ */
+ModelMetaInfo.prototype.replacementModel = undefined;
 

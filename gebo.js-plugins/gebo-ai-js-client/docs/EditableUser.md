@@ -11,6 +11,9 @@ Name | Type | Description | Notes
 **authProvider** | **String** |  | 
 **langCode** | **String** |  | [optional] 
 **customInfos** | **{String: Object}** |  | [optional] 
+**email** | **String** |  | [optional] 
+**oauth2RegistrationId** | **String** |  | [optional] 
+**oauth2Subject** | **String** |  | [optional] 
 
 <a name="AuthProviderEnum"></a>
 ## Enum: AuthProviderEnum
