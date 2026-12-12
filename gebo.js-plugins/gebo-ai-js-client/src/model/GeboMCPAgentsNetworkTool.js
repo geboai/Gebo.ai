@@ -46,6 +46,8 @@ export default class GeboMCPAgentsNetworkTool {
         obj.agentsNetworkCode = ApiClient.convertToType(data['agentsNetworkCode'], 'String');
       if (data.hasOwnProperty('toolName'))
         obj.toolName = ApiClient.convertToType(data['toolName'], 'String');
+      if (data.hasOwnProperty('chatProfileCode'))
+        obj.chatProfileCode = ApiClient.convertToType(data['chatProfileCode'], 'String');
     }
     return obj;
   }
@@ -60,4 +62,9 @@ GeboMCPAgentsNetworkTool.prototype.agentsNetworkCode = undefined;
  * @member {String} toolName
  */
 GeboMCPAgentsNetworkTool.prototype.toolName = undefined;
+
+/**
+ * @member {String} chatProfileCode
+ */
+GeboMCPAgentsNetworkTool.prototype.chatProfileCode = undefined;
 

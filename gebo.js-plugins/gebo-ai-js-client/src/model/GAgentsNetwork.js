@@ -67,6 +67,8 @@ export default class GAgentsNetwork {
         obj.accessibleGroups = ApiClient.convertToType(data['accessibleGroups'], ['String']);
       if (data.hasOwnProperty('aclAliases'))
         obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
+      if (data.hasOwnProperty('aclInherited'))
+        obj.aclInherited = ApiClient.convertToType(data['aclInherited'], 'Boolean');
       if (data.hasOwnProperty('agentsNetworkServiceFactoryId'))
         obj.agentsNetworkServiceFactoryId = ApiClient.convertToType(data['agentsNetworkServiceFactoryId'], 'String');
       if (data.hasOwnProperty('scenarioDescription'))
@@ -75,8 +77,12 @@ export default class GAgentsNetwork {
         obj.agents = ApiClient.convertToType(data['agents'], [AgentNetworkParticipant]);
       if (data.hasOwnProperty('readOnly'))
         obj.readOnly = ApiClient.convertToType(data['readOnly'], 'Boolean');
-      if (data.hasOwnProperty('defaultUserInteractionNetwork'))
-        obj.defaultUserInteractionNetwork = ApiClient.convertToType(data['defaultUserInteractionNetwork'], 'Boolean');
+      if (data.hasOwnProperty('suggestedPurpose'))
+        obj.suggestedPurpose = ApiClient.convertToType(data['suggestedPurpose'], 'String');
+      if (data.hasOwnProperty('choosableForPipelineTypes'))
+        obj.choosableForPipelineTypes = ApiClient.convertToType(data['choosableForPipelineTypes'], ['String']);
+      if (data.hasOwnProperty('rememberAcrossTurns'))
+        obj.rememberAcrossTurns = ApiClient.convertToType(data['rememberAcrossTurns'], 'Boolean');
     }
     return obj;
   }
@@ -138,6 +144,11 @@ GAgentsNetwork.prototype.accessibleGroups = undefined;
 GAgentsNetwork.prototype.aclAliases = undefined;
 
 /**
+ * @member {Boolean} aclInherited
+ */
+GAgentsNetwork.prototype.aclInherited = undefined;
+
+/**
  * @member {String} agentsNetworkServiceFactoryId
  */
 GAgentsNetwork.prototype.agentsNetworkServiceFactoryId = undefined;
@@ -158,7 +169,35 @@ GAgentsNetwork.prototype.agents = undefined;
 GAgentsNetwork.prototype.readOnly = undefined;
 
 /**
- * @member {Boolean} defaultUserInteractionNetwork
+ * @member {String} suggestedPurpose
  */
-GAgentsNetwork.prototype.defaultUserInteractionNetwork = undefined;
+GAgentsNetwork.prototype.suggestedPurpose = undefined;
+
+/**
+ * Allowed values for the <code>choosableForPipelineTypes</code> property.
+ * @enum {String}
+ * @readonly
+ */
+GAgentsNetwork.ChoosableForPipelineTypesEnum = {
+  /**
+   * value: "RAG_PIPELINE"
+   * @const
+   */
+  RAG_PIPELINE: "RAG_PIPELINE",
+
+  /**
+   * value: "PURE_CHAT_PIPELINE"
+   * @const
+   */
+  PURE_CHAT_PIPELINE: "PURE_CHAT_PIPELINE"
+};
+/**
+ * @member {Array.<module:model/GAgentsNetwork.ChoosableForPipelineTypesEnum>} choosableForPipelineTypes
+ */
+GAgentsNetwork.prototype.choosableForPipelineTypes = undefined;
+
+/**
+ * @member {Boolean} rememberAcrossTurns
+ */
+GAgentsNetwork.prototype.rememberAcrossTurns = undefined;
 

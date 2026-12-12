@@ -11,7 +11,11 @@ Name | Type | Description | Notes
 **authGrantType** | **String** |  | [optional] 
 **configurationType** | **String** |  | 
 **description** | **String** |  | 
+**resourceServerAudiences** | **[String]** |  | [optional] 
 **readOnly** | **Boolean** |  | 
+**userMatching** | **String** |  | [optional] 
+**userCount** | **Number** |  | [optional] 
+**usedBy** | **[String]** |  | [optional] 
 
 <a name="AuthProviderEnum"></a>
 ## Enum: AuthProviderEnum
@@ -56,4 +60,11 @@ Name | Type | Description | Notes
 
 * `AUTHENTICATION` (value: `"AUTHENTICATION"`)
 * `INTEGRATION` (value: `"INTEGRATION"`)
+
+
+<a name="UserMatchingEnum"></a>
+## Enum: UserMatchingEnum
+
+* `EMAIL` (value: `"EMAIL"`)
+* `LOGIN_NAME` (value: `"LOGIN_NAME"`)
 

@@ -23,7 +23,7 @@ import java.util.Date;
  * DocumentReferenceView
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-12T14:23:01.991482600+01:00[Europe/Rome]")
 
 public class DocumentReferenceView {
   @JsonProperty("name")
@@ -32,14 +32,14 @@ public class DocumentReferenceView {
   @JsonProperty("extension")
   private String extension = null;
 
-  @JsonProperty("creationDate")
-  private Date creationDate = null;
+  @JsonProperty("contentType")
+  private String contentType = null;
 
   @JsonProperty("description")
   private String description = null;
 
-  @JsonProperty("code")
-  private String code = null;
+  @JsonProperty("messagingModuleId")
+  private String messagingModuleId = null;
 
   @JsonProperty("deleted")
   private Boolean deleted = null;
@@ -47,20 +47,17 @@ public class DocumentReferenceView {
   @JsonProperty("hasChilds")
   private Boolean hasChilds = null;
 
+  @JsonProperty("code")
+  private String code = null;
+
+  @JsonProperty("parentDocumentCode")
+  private String parentDocumentCode = null;
+
   @JsonProperty("modificationDate")
   private Date modificationDate = null;
 
   @JsonProperty("relativePath")
   private String relativePath = null;
-
-  @JsonProperty("messagingModuleId")
-  private String messagingModuleId = null;
-
-  @JsonProperty("parentDocumentCode")
-  private String parentDocumentCode = null;
-
-  @JsonProperty("parentVirtualFolderCode")
-  private String parentVirtualFolderCode = null;
 
   @JsonProperty("parentProjectCode")
   private String parentProjectCode = null;
@@ -68,8 +65,11 @@ public class DocumentReferenceView {
   @JsonProperty("rootKnowledgebaseCode")
   private String rootKnowledgebaseCode = null;
 
-  @JsonProperty("contentType")
-  private String contentType = null;
+  @JsonProperty("parentVirtualFolderCode")
+  private String parentVirtualFolderCode = null;
+
+  @JsonProperty("creationDate")
+  private Date creationDate = null;
 
   public DocumentReferenceView name(String name) {
     this.name = name;
@@ -107,22 +107,22 @@ public class DocumentReferenceView {
     this.extension = extension;
   }
 
-  public DocumentReferenceView creationDate(Date creationDate) {
-    this.creationDate = creationDate;
+  public DocumentReferenceView contentType(String contentType) {
+    this.contentType = contentType;
     return this;
   }
 
    /**
-   * Get creationDate
-   * @return creationDate
+   * Get contentType
+   * @return contentType
   **/
   @Schema(description = "")
-  public Date getCreationDate() {
-    return creationDate;
+  public String getContentType() {
+    return contentType;
   }
 
-  public void setCreationDate(Date creationDate) {
-    this.creationDate = creationDate;
+  public void setContentType(String contentType) {
+    this.contentType = contentType;
   }
 
   public DocumentReferenceView description(String description) {
@@ -143,22 +143,22 @@ public class DocumentReferenceView {
     this.description = description;
   }
 
-  public DocumentReferenceView code(String code) {
-    this.code = code;
+  public DocumentReferenceView messagingModuleId(String messagingModuleId) {
+    this.messagingModuleId = messagingModuleId;
     return this;
   }
 
    /**
-   * Get code
-   * @return code
+   * Get messagingModuleId
+   * @return messagingModuleId
   **/
   @Schema(description = "")
-  public String getCode() {
-    return code;
+  public String getMessagingModuleId() {
+    return messagingModuleId;
   }
 
-  public void setCode(String code) {
-    this.code = code;
+  public void setMessagingModuleId(String messagingModuleId) {
+    this.messagingModuleId = messagingModuleId;
   }
 
   public DocumentReferenceView deleted(Boolean deleted) {
@@ -197,6 +197,42 @@ public class DocumentReferenceView {
     this.hasChilds = hasChilds;
   }
 
+  public DocumentReferenceView code(String code) {
+    this.code = code;
+    return this;
+  }
+
+   /**
+   * Get code
+   * @return code
+  **/
+  @Schema(description = "")
+  public String getCode() {
+    return code;
+  }
+
+  public void setCode(String code) {
+    this.code = code;
+  }
+
+  public DocumentReferenceView parentDocumentCode(String parentDocumentCode) {
+    this.parentDocumentCode = parentDocumentCode;
+    return this;
+  }
+
+   /**
+   * Get parentDocumentCode
+   * @return parentDocumentCode
+  **/
+  @Schema(description = "")
+  public String getParentDocumentCode() {
+    return parentDocumentCode;
+  }
+
+  public void setParentDocumentCode(String parentDocumentCode) {
+    this.parentDocumentCode = parentDocumentCode;
+  }
+
   public DocumentReferenceView modificationDate(Date modificationDate) {
     this.modificationDate = modificationDate;
     return this;
@@ -231,60 +267,6 @@ public class DocumentReferenceView {
 
   public void setRelativePath(String relativePath) {
     this.relativePath = relativePath;
-  }
-
-  public DocumentReferenceView messagingModuleId(String messagingModuleId) {
-    this.messagingModuleId = messagingModuleId;
-    return this;
-  }
-
-   /**
-   * Get messagingModuleId
-   * @return messagingModuleId
-  **/
-  @Schema(description = "")
-  public String getMessagingModuleId() {
-    return messagingModuleId;
-  }
-
-  public void setMessagingModuleId(String messagingModuleId) {
-    this.messagingModuleId = messagingModuleId;
-  }
-
-  public DocumentReferenceView parentDocumentCode(String parentDocumentCode) {
-    this.parentDocumentCode = parentDocumentCode;
-    return this;
-  }
-
-   /**
-   * Get parentDocumentCode
-   * @return parentDocumentCode
-  **/
-  @Schema(description = "")
-  public String getParentDocumentCode() {
-    return parentDocumentCode;
-  }
-
-  public void setParentDocumentCode(String parentDocumentCode) {
-    this.parentDocumentCode = parentDocumentCode;
-  }
-
-  public DocumentReferenceView parentVirtualFolderCode(String parentVirtualFolderCode) {
-    this.parentVirtualFolderCode = parentVirtualFolderCode;
-    return this;
-  }
-
-   /**
-   * Get parentVirtualFolderCode
-   * @return parentVirtualFolderCode
-  **/
-  @Schema(description = "")
-  public String getParentVirtualFolderCode() {
-    return parentVirtualFolderCode;
-  }
-
-  public void setParentVirtualFolderCode(String parentVirtualFolderCode) {
-    this.parentVirtualFolderCode = parentVirtualFolderCode;
   }
 
   public DocumentReferenceView parentProjectCode(String parentProjectCode) {
@@ -323,22 +305,40 @@ public class DocumentReferenceView {
     this.rootKnowledgebaseCode = rootKnowledgebaseCode;
   }
 
-  public DocumentReferenceView contentType(String contentType) {
-    this.contentType = contentType;
+  public DocumentReferenceView parentVirtualFolderCode(String parentVirtualFolderCode) {
+    this.parentVirtualFolderCode = parentVirtualFolderCode;
     return this;
   }
 
    /**
-   * Get contentType
-   * @return contentType
+   * Get parentVirtualFolderCode
+   * @return parentVirtualFolderCode
   **/
   @Schema(description = "")
-  public String getContentType() {
-    return contentType;
+  public String getParentVirtualFolderCode() {
+    return parentVirtualFolderCode;
   }
 
-  public void setContentType(String contentType) {
-    this.contentType = contentType;
+  public void setParentVirtualFolderCode(String parentVirtualFolderCode) {
+    this.parentVirtualFolderCode = parentVirtualFolderCode;
+  }
+
+  public DocumentReferenceView creationDate(Date creationDate) {
+    this.creationDate = creationDate;
+    return this;
+  }
+
+   /**
+   * Get creationDate
+   * @return creationDate
+  **/
+  @Schema(description = "")
+  public Date getCreationDate() {
+    return creationDate;
+  }
+
+  public void setCreationDate(Date creationDate) {
+    this.creationDate = creationDate;
   }
 
 
@@ -353,24 +353,24 @@ public class DocumentReferenceView {
     DocumentReferenceView documentReferenceView = (DocumentReferenceView) o;
     return Objects.equals(this.name, documentReferenceView.name) &&
         Objects.equals(this.extension, documentReferenceView.extension) &&
-        Objects.equals(this.creationDate, documentReferenceView.creationDate) &&
+        Objects.equals(this.contentType, documentReferenceView.contentType) &&
         Objects.equals(this.description, documentReferenceView.description) &&
-        Objects.equals(this.code, documentReferenceView.code) &&
+        Objects.equals(this.messagingModuleId, documentReferenceView.messagingModuleId) &&
         Objects.equals(this.deleted, documentReferenceView.deleted) &&
         Objects.equals(this.hasChilds, documentReferenceView.hasChilds) &&
+        Objects.equals(this.code, documentReferenceView.code) &&
+        Objects.equals(this.parentDocumentCode, documentReferenceView.parentDocumentCode) &&
         Objects.equals(this.modificationDate, documentReferenceView.modificationDate) &&
         Objects.equals(this.relativePath, documentReferenceView.relativePath) &&
-        Objects.equals(this.messagingModuleId, documentReferenceView.messagingModuleId) &&
-        Objects.equals(this.parentDocumentCode, documentReferenceView.parentDocumentCode) &&
-        Objects.equals(this.parentVirtualFolderCode, documentReferenceView.parentVirtualFolderCode) &&
         Objects.equals(this.parentProjectCode, documentReferenceView.parentProjectCode) &&
         Objects.equals(this.rootKnowledgebaseCode, documentReferenceView.rootKnowledgebaseCode) &&
-        Objects.equals(this.contentType, documentReferenceView.contentType);
+        Objects.equals(this.parentVirtualFolderCode, documentReferenceView.parentVirtualFolderCode) &&
+        Objects.equals(this.creationDate, documentReferenceView.creationDate);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, extension, creationDate, description, code, deleted, hasChilds, modificationDate, relativePath, messagingModuleId, parentDocumentCode, parentVirtualFolderCode, parentProjectCode, rootKnowledgebaseCode, contentType);
+    return Objects.hash(name, extension, contentType, description, messagingModuleId, deleted, hasChilds, code, parentDocumentCode, modificationDate, relativePath, parentProjectCode, rootKnowledgebaseCode, parentVirtualFolderCode, creationDate);
   }
 
 
@@ -381,19 +381,19 @@ public class DocumentReferenceView {
     
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
     sb.append("    extension: ").append(toIndentedString(extension)).append("\n");
-    sb.append("    creationDate: ").append(toIndentedString(creationDate)).append("\n");
+    sb.append("    contentType: ").append(toIndentedString(contentType)).append("\n");
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
-    sb.append("    code: ").append(toIndentedString(code)).append("\n");
+    sb.append("    messagingModuleId: ").append(toIndentedString(messagingModuleId)).append("\n");
     sb.append("    deleted: ").append(toIndentedString(deleted)).append("\n");
     sb.append("    hasChilds: ").append(toIndentedString(hasChilds)).append("\n");
+    sb.append("    code: ").append(toIndentedString(code)).append("\n");
+    sb.append("    parentDocumentCode: ").append(toIndentedString(parentDocumentCode)).append("\n");
     sb.append("    modificationDate: ").append(toIndentedString(modificationDate)).append("\n");
     sb.append("    relativePath: ").append(toIndentedString(relativePath)).append("\n");
-    sb.append("    messagingModuleId: ").append(toIndentedString(messagingModuleId)).append("\n");
-    sb.append("    parentDocumentCode: ").append(toIndentedString(parentDocumentCode)).append("\n");
-    sb.append("    parentVirtualFolderCode: ").append(toIndentedString(parentVirtualFolderCode)).append("\n");
     sb.append("    parentProjectCode: ").append(toIndentedString(parentProjectCode)).append("\n");
     sb.append("    rootKnowledgebaseCode: ").append(toIndentedString(rootKnowledgebaseCode)).append("\n");
-    sb.append("    contentType: ").append(toIndentedString(contentType)).append("\n");
+    sb.append("    parentVirtualFolderCode: ").append(toIndentedString(parentVirtualFolderCode)).append("\n");
+    sb.append("    creationDate: ").append(toIndentedString(creationDate)).append("\n");
     sb.append("}");
     return sb.toString();
   }

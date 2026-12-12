@@ -29,7 +29,7 @@ import java.util.List;
  * GeboChatRequest
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-12T14:13:07.075674900+01:00[Europe/Rome]")
 
 public class GeboChatRequest {
   @JsonProperty("id")
@@ -127,6 +127,40 @@ public class GeboChatRequest {
 
   @JsonProperty("attended")
   private Boolean attended = null;
+
+  /**
+   * Gets or Sets requestContextType
+   */
+  public enum RequestContextTypeEnum {
+    CHAT("CHAT"),
+    NON_INTERACTIVE_SERVICE("NON_INTERACTIVE_SERVICE");
+
+    private String value;
+
+    RequestContextTypeEnum(String value) {
+      this.value = value;
+    }
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+    @JsonCreator
+    public static RequestContextTypeEnum fromValue(String input) {
+      for (RequestContextTypeEnum b : RequestContextTypeEnum.values()) {
+        if (b.value.equals(input)) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+  }  @JsonProperty("requestContextType")
+  private RequestContextTypeEnum requestContextType = null;
 
   @JsonProperty("externalSystem")
   private String externalSystem = null;
@@ -543,6 +577,24 @@ public class GeboChatRequest {
     this.attended = attended;
   }
 
+  public GeboChatRequest requestContextType(RequestContextTypeEnum requestContextType) {
+    this.requestContextType = requestContextType;
+    return this;
+  }
+
+   /**
+   * Get requestContextType
+   * @return requestContextType
+  **/
+  @Schema(description = "")
+  public RequestContextTypeEnum getRequestContextType() {
+    return requestContextType;
+  }
+
+  public void setRequestContextType(RequestContextTypeEnum requestContextType) {
+    this.requestContextType = requestContextType;
+  }
+
   public GeboChatRequest externalSystem(String externalSystem) {
     this.externalSystem = externalSystem;
     return this;
@@ -671,6 +723,7 @@ public class GeboChatRequest {
         Objects.equals(this.userLanguage, geboChatRequest.userLanguage) &&
         Objects.equals(this.runOrigin, geboChatRequest.runOrigin) &&
         Objects.equals(this.attended, geboChatRequest.attended) &&
+        Objects.equals(this.requestContextType, geboChatRequest.requestContextType) &&
         Objects.equals(this.externalSystem, geboChatRequest.externalSystem) &&
         Objects.equals(this.externalSessionKey, geboChatRequest.externalSessionKey) &&
         Objects.equals(this.networkOfAgentsSuspendedStateReaction, geboChatRequest.networkOfAgentsSuspendedStateReaction) &&
@@ -680,7 +733,7 @@ public class GeboChatRequest {
 
   @Override
   public int hashCode() {
-    return Objects.hash(id, userChatContextCode, chatProfileCode, chatModelCode, streamResponse, query, rewrittenQuery, customRagConfig, choosedKnowledgeBases, chatPipelineProcessId, forcedRequestDocuments, forcedDocumentsRef, userUploadedContents, deepSearchDataSources, userIntent, searchRequested, searchForbidden, userLanguage, runOrigin, attended, externalSystem, externalSessionKey, networkOfAgentsSuspendedStateReaction, additionalContents, tokensSize);
+    return Objects.hash(id, userChatContextCode, chatProfileCode, chatModelCode, streamResponse, query, rewrittenQuery, customRagConfig, choosedKnowledgeBases, chatPipelineProcessId, forcedRequestDocuments, forcedDocumentsRef, userUploadedContents, deepSearchDataSources, userIntent, searchRequested, searchForbidden, userLanguage, runOrigin, attended, requestContextType, externalSystem, externalSessionKey, networkOfAgentsSuspendedStateReaction, additionalContents, tokensSize);
   }
 
 
@@ -709,6 +762,7 @@ public class GeboChatRequest {
     sb.append("    userLanguage: ").append(toIndentedString(userLanguage)).append("\n");
     sb.append("    runOrigin: ").append(toIndentedString(runOrigin)).append("\n");
     sb.append("    attended: ").append(toIndentedString(attended)).append("\n");
+    sb.append("    requestContextType: ").append(toIndentedString(requestContextType)).append("\n");
     sb.append("    externalSystem: ").append(toIndentedString(externalSystem)).append("\n");
     sb.append("    externalSessionKey: ").append(toIndentedString(externalSessionKey)).append("\n");
     sb.append("    networkOfAgentsSuspendedStateReaction: ").append(toIndentedString(networkOfAgentsSuspendedStateReaction)).append("\n");

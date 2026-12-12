@@ -14,4 +14,5 @@ export interface ConditionTarget {
     users?: Array<string>;
     groups?: Array<string>;
     systems?: Array<string>;
+    groupNames?: Array<string>;
 }

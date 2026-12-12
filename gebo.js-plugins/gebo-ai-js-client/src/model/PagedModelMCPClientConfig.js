@@ -26,8 +26,12 @@ export default class PagedModelMCPClientConfig {
    * Constructs a new <code>PagedModelMCPClientConfig</code>.
    * @alias module:model/PagedModelMCPClientConfig
    * @class
+   * @param content {Array.<module:model/MCPClientConfig>} 
+   * @param page {module:model/PageMetadata} 
    */
-  constructor() {
+  constructor(content, page) {
+    this.content = content;
+    this.page = page;
   }
 
   /**

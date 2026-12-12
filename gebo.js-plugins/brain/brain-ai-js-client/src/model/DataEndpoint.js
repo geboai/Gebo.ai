@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from '../ApiClient';
+import DataEndpointAccess from './DataEndpointAccess';
 import GeboComponentInfo from './GeboComponentInfo';
 
 /**
@@ -73,6 +74,10 @@ export default class DataEndpoint {
         obj.retention = ApiClient.convertToType(data['retention'], 'String');
       if (data.hasOwnProperty('disposer'))
         obj.disposer = GeboComponentInfo.constructFromObject(data['disposer']);
+      if (data.hasOwnProperty('access'))
+        obj.access = ApiClient.convertToType(data['access'], [DataEndpointAccess]);
+      if (data.hasOwnProperty('section'))
+        obj.section = ApiClient.convertToType(data['section'], 'String');
     }
     return obj;
   }
@@ -239,4 +244,14 @@ DataEndpoint.prototype.retention = undefined;
  * @member {module:model/GeboComponentInfo} disposer
  */
 DataEndpoint.prototype.disposer = undefined;
+
+/**
+ * @member {Array.<module:model/DataEndpointAccess>} access
+ */
+DataEndpoint.prototype.access = undefined;
+
+/**
+ * @member {String} section
+ */
+DataEndpoint.prototype.section = undefined;
 

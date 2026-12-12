@@ -3,5 +3,5 @@
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**content** | [**[GChatProfileConfiguration]**](GChatProfileConfiguration.md) |  | [optional] 
-**page** | [**PageMetadata**](PageMetadata.md) |  | [optional] 
+**content** | [**[GChatProfileConfiguration]**](GChatProfileConfiguration.md) |  | 
+**page** | [**PageMetadata**](PageMetadata.md) |  | 

@@ -54,7 +54,7 @@ No authorization required
 
 <a name="fastInsertSearxngSearchApiCredentials"></a>
 # **fastInsertSearxngSearchApiCredentials**
-> GSearxngSearchApiCredentials fastInsertSearxngSearchApiCredentials(body)
+> OperationStatusGSearxngSearchApiCredentials fastInsertSearxngSearchApiCredentials(body)
 
 
 
@@ -81,7 +81,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GSearxngSearchApiCredentials**](GSearxngSearchApiCredentials.md)
+[**OperationStatusGSearxngSearchApiCredentials**](OperationStatusGSearxngSearchApiCredentials.md)
 
 ### Authorization
 
@@ -164,7 +164,7 @@ No authorization required
 
 <a name="insertGSearxngSearchApiCredentials"></a>
 # **insertGSearxngSearchApiCredentials**
-> GSearxngSearchApiCredentials insertGSearxngSearchApiCredentials(body)
+> OperationStatusGSearxngSearchApiCredentials insertGSearxngSearchApiCredentials(body)
 
 
 
@@ -191,7 +191,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GSearxngSearchApiCredentials**](GSearxngSearchApiCredentials.md)
+[**OperationStatusGSearxngSearchApiCredentials**](OperationStatusGSearxngSearchApiCredentials.md)
 
 ### Authorization
 
@@ -244,7 +244,7 @@ No authorization required
 
 <a name="updateGSearxngSearchApiCredentials"></a>
 # **updateGSearxngSearchApiCredentials**
-> GSearxngSearchApiCredentials updateGSearxngSearchApiCredentials(body)
+> OperationStatusGSearxngSearchApiCredentials updateGSearxngSearchApiCredentials(body)
 
 
 
@@ -271,7 +271,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GSearxngSearchApiCredentials**](GSearxngSearchApiCredentials.md)
+[**OperationStatusGSearxngSearchApiCredentials**](OperationStatusGSearxngSearchApiCredentials.md)
 
 ### Authorization
 

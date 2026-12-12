@@ -85,6 +85,8 @@ export default class A2ARemoteAgentConfig {
         obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
       if (data.hasOwnProperty('aclAliases'))
         obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
+      if (data.hasOwnProperty('aclInherited'))
+        obj.aclInherited = ApiClient.convertToType(data['aclInherited'], 'Boolean');
     }
     return obj;
   }
@@ -256,4 +258,9 @@ A2ARemoteAgentConfig.prototype.accessibleToAll = undefined;
  * @member {Array.<Number>} aclAliases
  */
 A2ARemoteAgentConfig.prototype.aclAliases = undefined;
+
+/**
+ * @member {Boolean} aclInherited
+ */
+A2ARemoteAgentConfig.prototype.aclInherited = undefined;
 

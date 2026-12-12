@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from '../ApiClient';
+import GModelPricingConditions from './GModelPricingConditions';
 import ModelMetaInfo from './ModelMetaInfo';
 
 /**
@@ -65,6 +66,8 @@ export default class GOpenAIEmbeddingModelChoice {
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
       if (data.hasOwnProperty('nativeModelMetaInfos'))
         obj.nativeModelMetaInfos = ApiClient.convertToType(data['nativeModelMetaInfos'], Object);
+      if (data.hasOwnProperty('pricingConditions'))
+        obj.pricingConditions = GModelPricingConditions.constructFromObject(data['pricingConditions']);
       if (data.hasOwnProperty('optimalTokenizationParam'))
         obj.optimalTokenizationParam = ApiClient.convertToType(data['optimalTokenizationParam'], 'Number');
     }
@@ -136,6 +139,11 @@ GOpenAIEmbeddingModelChoice.prototype.contextLength = undefined;
  * @member {Object} nativeModelMetaInfos
  */
 GOpenAIEmbeddingModelChoice.prototype.nativeModelMetaInfos = undefined;
+
+/**
+ * @member {module:model/GModelPricingConditions} pricingConditions
+ */
+GOpenAIEmbeddingModelChoice.prototype.pricingConditions = undefined;
 
 /**
  * @member {Number} optimalTokenizationParam

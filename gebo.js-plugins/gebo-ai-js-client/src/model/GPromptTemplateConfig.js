@@ -27,14 +27,12 @@ export default class GPromptTemplateConfig {
    * @param userPromptTemplate {String} 
    * @param chatHistory {module:model/GPromptTemplateConfig.ChatHistoryEnum} 
    * @param contextDocuments {module:model/GPromptTemplateConfig.ContextDocumentsEnum} 
-   * @param toolsCalling {module:model/GPromptTemplateConfig.ToolsCallingEnum} 
    * @param promptUse {String} 
    */
-  constructor(userPromptTemplate, chatHistory, contextDocuments, toolsCalling, promptUse) {
+  constructor(userPromptTemplate, chatHistory, contextDocuments, promptUse) {
     this.userPromptTemplate = userPromptTemplate;
     this.chatHistory = chatHistory;
     this.contextDocuments = contextDocuments;
-    this.toolsCalling = toolsCalling;
     this.promptUse = promptUse;
   }
 
@@ -56,12 +54,12 @@ export default class GPromptTemplateConfig {
         obj.systemPromptTemplate = ApiClient.convertToType(data['systemPromptTemplate'], 'String');
       if (data.hasOwnProperty('userPromptTemplate'))
         obj.userPromptTemplate = ApiClient.convertToType(data['userPromptTemplate'], 'String');
+      if (data.hasOwnProperty('toolsResultsPromptTemplate'))
+        obj.toolsResultsPromptTemplate = ApiClient.convertToType(data['toolsResultsPromptTemplate'], 'String');
       if (data.hasOwnProperty('chatHistory'))
         obj.chatHistory = ApiClient.convertToType(data['chatHistory'], 'String');
       if (data.hasOwnProperty('contextDocuments'))
         obj.contextDocuments = ApiClient.convertToType(data['contextDocuments'], 'String');
-      if (data.hasOwnProperty('toolsCalling'))
-        obj.toolsCalling = ApiClient.convertToType(data['toolsCalling'], 'String');
       if (data.hasOwnProperty('langCode'))
         obj.langCode = ApiClient.convertToType(data['langCode'], 'String');
       if (data.hasOwnProperty('promptUse'))
@@ -108,6 +106,11 @@ GPromptTemplateConfig.prototype.systemPromptTemplate = undefined;
 GPromptTemplateConfig.prototype.userPromptTemplate = undefined;
 
 /**
+ * @member {String} toolsResultsPromptTemplate
+ */
+GPromptTemplateConfig.prototype.toolsResultsPromptTemplate = undefined;
+
+/**
  * Allowed values for the <code>chatHistory</code> property.
  * @enum {String}
  * @readonly
@@ -152,29 +155,6 @@ GPromptTemplateConfig.ContextDocumentsEnum = {
  * @member {module:model/GPromptTemplateConfig.ContextDocumentsEnum} contextDocuments
  */
 GPromptTemplateConfig.prototype.contextDocuments = undefined;
-
-/**
- * Allowed values for the <code>toolsCalling</code> property.
- * @enum {String}
- * @readonly
- */
-GPromptTemplateConfig.ToolsCallingEnum = {
-  /**
-   * value: "REQUIRED"
-   * @const
-   */
-  REQUIRED: "REQUIRED",
-
-  /**
-   * value: "NOT_REQUIRED"
-   * @const
-   */
-  NOT_REQUIRED: "NOT_REQUIRED"
-};
-/**
- * @member {module:model/GPromptTemplateConfig.ToolsCallingEnum} toolsCalling
- */
-GPromptTemplateConfig.prototype.toolsCalling = undefined;
 
 /**
  * @member {String} langCode

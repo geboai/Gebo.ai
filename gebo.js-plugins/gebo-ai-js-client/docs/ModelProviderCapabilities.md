@@ -9,3 +9,15 @@ Name | Type | Description | Notes
 **supportsStructuredOutput** | **Boolean** |  | [optional] 
 **supportsFunctionCalls** | **Boolean** |  | [optional] 
 **functionsTreeList** | [**[ToolCategoriesTree]**](ToolCategoriesTree.md) |  | [optional] 
+**inputModalities** | **[String]** |  | [optional] 
+**inputMimeTypes** | **[String]** |  | [optional] 
+
+<a name="[InputModalitiesEnum]"></a>
+## Enum: [InputModalitiesEnum]
+
+* `TEXT` (value: `"TEXT"`)
+* `IMAGE` (value: `"IMAGE"`)
+* `AUDIO` (value: `"AUDIO"`)
+* `VIDEO` (value: `"VIDEO"`)
+* `DOCUMENT` (value: `"DOCUMENT"`)
+

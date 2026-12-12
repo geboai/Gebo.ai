@@ -22,6 +22,8 @@ Name | Type | Description | Notes
 **accessibleToAll** | **Boolean** |  | [optional] 
 **dataSourcesAccesses** | [**[DeepSearchDataSourceAccess]**](DeepSearchDataSourceAccess.md) |  | [optional] 
 **perDataSourceConfigured** | **Boolean** |  | [optional] 
+**externalSourceSearchEnabledByDefault** | **Boolean** |  | [optional] 
+**aclAliases** | **[Number]** |  | [optional] 
 
 <a name="SearchTypeEnum"></a>
 ## Enum: SearchTypeEnum

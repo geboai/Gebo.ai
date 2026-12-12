@@ -12,11 +12,11 @@
 
 export interface UserInfos { 
     name?: string;
-    username?: string;
-    sourname?: string;
-    roles?: Array<string>;
+    email?: string;
     disabled?: boolean;
+    roles?: Array<string>;
+    sourname?: string;
+    username?: string;
     oauth2Subject?: string;
     oauth2RegistrationId?: string;
-    email?: string;
 }

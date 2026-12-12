@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **endDateTime** | **Date** |  | [optional] 
 **batchDocumentsInput** | **Number** |  | [optional] 
 **batchDiscardedInput** | **Number** |  | [optional] 
+**batchDeletedDocuments** | **Number** |  | [optional] 
 **batchSentToNextStep** | **Number** |  | [optional] 
 **chunksProcessed** | **Number** |  | [optional] 
 **tokensProcessed** | **Number** |  | [optional] 

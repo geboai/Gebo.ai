@@ -7,3 +7,4 @@ Name | Type | Description | Notes
 **accessibleUsers** | **[String]** |  | [optional] 
 **accessibleToAll** | **Boolean** |  | [optional] 
 **dataSourceId** | **String** |  | [optional] 
+**aclAliases** | **[Number]** |  | [optional] 

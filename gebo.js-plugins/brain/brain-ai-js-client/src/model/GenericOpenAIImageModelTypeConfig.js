@@ -52,12 +52,14 @@ export default class GenericOpenAIImageModelTypeConfig {
         obj.dateCreated = ApiClient.convertToType(data['dateCreated'], 'Date');
       if (data.hasOwnProperty('modelConfigurationClass'))
         obj.modelConfigurationClass = ApiClient.convertToType(data['modelConfigurationClass'], 'String');
+      if (data.hasOwnProperty('providerId'))
+        obj.providerId = ApiClient.convertToType(data['providerId'], 'String');
+      if (data.hasOwnProperty('defaultCurrencyCode'))
+        obj.defaultCurrencyCode = ApiClient.convertToType(data['defaultCurrencyCode'], 'String');
       if (data.hasOwnProperty('baseUrl'))
         obj.baseUrl = ApiClient.convertToType(data['baseUrl'], 'String');
       if (data.hasOwnProperty('modelsListProvider'))
         obj.modelsListProvider = ApiClient.convertToType(data['modelsListProvider'], 'String');
-      if (data.hasOwnProperty('providerId'))
-        obj.providerId = ApiClient.convertToType(data['providerId'], 'String');
       if (data.hasOwnProperty('optionalAuthentication'))
         obj.optionalAuthentication = ApiClient.convertToType(data['optionalAuthentication'], 'Boolean');
     }
@@ -101,6 +103,16 @@ GenericOpenAIImageModelTypeConfig.prototype.dateCreated = undefined;
 GenericOpenAIImageModelTypeConfig.prototype.modelConfigurationClass = undefined;
 
 /**
+ * @member {String} providerId
+ */
+GenericOpenAIImageModelTypeConfig.prototype.providerId = undefined;
+
+/**
+ * @member {String} defaultCurrencyCode
+ */
+GenericOpenAIImageModelTypeConfig.prototype.defaultCurrencyCode = undefined;
+
+/**
  * @member {String} baseUrl
  */
 GenericOpenAIImageModelTypeConfig.prototype.baseUrl = undefined;
@@ -109,11 +121,6 @@ GenericOpenAIImageModelTypeConfig.prototype.baseUrl = undefined;
  * @member {String} modelsListProvider
  */
 GenericOpenAIImageModelTypeConfig.prototype.modelsListProvider = undefined;
-
-/**
- * @member {String} providerId
- */
-GenericOpenAIImageModelTypeConfig.prototype.providerId = undefined;
 
 /**
  * @member {Boolean} optionalAuthentication

@@ -30,13 +30,17 @@ export default class AuthProviderDto {
    * @param description {String} 
    * @param multitenant {Boolean} 
    * @param customAttributes {Array.<module:model/Oauth2CustomAttribute>} 
+   * @param loginNameClaims {Array.<String>} 
+   * @param loginNameMatchingAvailable {Boolean} 
    */
-  constructor(provider, type, description, multitenant, customAttributes) {
+  constructor(provider, type, description, multitenant, customAttributes, loginNameClaims, loginNameMatchingAvailable) {
     this.provider = provider;
     this.type = type;
     this.description = description;
     this.multitenant = multitenant;
     this.customAttributes = customAttributes;
+    this.loginNameClaims = loginNameClaims;
+    this.loginNameMatchingAvailable = loginNameMatchingAvailable;
   }
 
   /**
@@ -59,6 +63,12 @@ export default class AuthProviderDto {
         obj.multitenant = ApiClient.convertToType(data['multitenant'], 'Boolean');
       if (data.hasOwnProperty('customAttributes'))
         obj.customAttributes = ApiClient.convertToType(data['customAttributes'], [Oauth2CustomAttribute]);
+      if (data.hasOwnProperty('loginNameClaims'))
+        obj.loginNameClaims = ApiClient.convertToType(data['loginNameClaims'], ['String']);
+      if (data.hasOwnProperty('permanentIdClaim'))
+        obj.permanentIdClaim = ApiClient.convertToType(data['permanentIdClaim'], 'String');
+      if (data.hasOwnProperty('loginNameMatchingAvailable'))
+        obj.loginNameMatchingAvailable = ApiClient.convertToType(data['loginNameMatchingAvailable'], 'Boolean');
     }
     return obj;
   }
@@ -172,4 +182,19 @@ AuthProviderDto.prototype.multitenant = undefined;
  * @member {Array.<module:model/Oauth2CustomAttribute>} customAttributes
  */
 AuthProviderDto.prototype.customAttributes = undefined;
+
+/**
+ * @member {Array.<String>} loginNameClaims
+ */
+AuthProviderDto.prototype.loginNameClaims = undefined;
+
+/**
+ * @member {String} permanentIdClaim
+ */
+AuthProviderDto.prototype.permanentIdClaim = undefined;
+
+/**
+ * @member {Boolean} loginNameMatchingAvailable
+ */
+AuthProviderDto.prototype.loginNameMatchingAvailable = undefined;
 

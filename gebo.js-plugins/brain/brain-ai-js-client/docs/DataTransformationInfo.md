@@ -8,3 +8,13 @@ Name | Type | Description | Notes
 **transformationInfo** | [**DataTransformationMetaInfo**](DataTransformationMetaInfo.md) |  | 
 **dataSourceId** | **String** |  | 
 **dataDestinationId** | **String** |  | 
+**carried** | **String** |  | [optional] 
+**section** | **String** |  | [optional] 
+
+<a name="CarriedEnum"></a>
+## Enum: CarriedEnum
+
+* `CONTENT` (value: `"CONTENT"`)
+* `PROCESSED` (value: `"PROCESSED"`)
+* `REQUEST` (value: `"REQUEST"`)
+

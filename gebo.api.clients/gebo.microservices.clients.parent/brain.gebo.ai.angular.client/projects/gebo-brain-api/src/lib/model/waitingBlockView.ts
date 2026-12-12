@@ -16,6 +16,9 @@ export interface WaitingBlockView {
     conversationCode?: string;
     owner?: string;
     networkCode?: string;
+    source?: string;
+    title?: string;
+    onlyAnswered?: boolean;
     suspendedAt?: Date;
     mandatory?: boolean;
     unwatched?: boolean;

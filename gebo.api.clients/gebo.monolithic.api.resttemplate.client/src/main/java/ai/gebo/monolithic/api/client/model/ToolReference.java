@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ToolReference
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-12T14:13:07.075674900+01:00[Europe/Rome]")
 
 public class ToolReference {
   @JsonProperty("name")
@@ -36,6 +36,41 @@ public class ToolReference {
 
   @JsonProperty("inputSchema")
   private String inputSchema = null;
+
+  /**
+   * Gets or Sets confirmation
+   */
+  public enum ConfirmationEnum {
+    NOT_NEEDED("NOT_NEEDED"),
+    AGENTS_WAIT("AGENTS_WAIT"),
+    ACTION_REQUEST("ACTION_REQUEST");
+
+    private String value;
+
+    ConfirmationEnum(String value) {
+      this.value = value;
+    }
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+    @JsonCreator
+    public static ConfirmationEnum fromValue(String input) {
+      for (ConfirmationEnum b : ConfirmationEnum.values()) {
+        if (b.value.equals(input)) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+  }  @JsonProperty("confirmation")
+  private ConfirmationEnum confirmation = null;
 
   public ToolReference name(String name) {
     this.name = name;
@@ -109,6 +144,24 @@ public class ToolReference {
     this.inputSchema = inputSchema;
   }
 
+  public ToolReference confirmation(ConfirmationEnum confirmation) {
+    this.confirmation = confirmation;
+    return this;
+  }
+
+   /**
+   * Get confirmation
+   * @return confirmation
+  **/
+  @Schema(description = "")
+  public ConfirmationEnum getConfirmation() {
+    return confirmation;
+  }
+
+  public void setConfirmation(ConfirmationEnum confirmation) {
+    this.confirmation = confirmation;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -122,12 +175,13 @@ public class ToolReference {
     return Objects.equals(this.name, toolReference.name) &&
         Objects.equals(this.description, toolReference.description) &&
         Objects.equals(this.userUIfunctionDescription, toolReference.userUIfunctionDescription) &&
-        Objects.equals(this.inputSchema, toolReference.inputSchema);
+        Objects.equals(this.inputSchema, toolReference.inputSchema) &&
+        Objects.equals(this.confirmation, toolReference.confirmation);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, description, userUIfunctionDescription, inputSchema);
+    return Objects.hash(name, description, userUIfunctionDescription, inputSchema, confirmation);
   }
 
 
@@ -140,6 +194,7 @@ public class ToolReference {
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    userUIfunctionDescription: ").append(toIndentedString(userUIfunctionDescription)).append("\n");
     sb.append("    inputSchema: ").append(toIndentedString(inputSchema)).append("\n");
+    sb.append("    confirmation: ").append(toIndentedString(confirmation)).append("\n");
     sb.append("}");
     return sb.toString();
   }

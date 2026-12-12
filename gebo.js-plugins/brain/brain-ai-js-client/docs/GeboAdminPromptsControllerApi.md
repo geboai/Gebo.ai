@@ -6,8 +6,11 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**deletePromptConfig**](GeboAdminPromptsControllerApi.md#deletePromptConfig) | **POST** /api/admin/GeboAdminPromptsController/deletePromptConfig | 
 [**findGPromptUseInfoByUseCode**](GeboAdminPromptsControllerApi.md#findGPromptUseInfoByUseCode) | **GET** /api/admin/GeboAdminPromptsController/findGPromptUseInfoByUseCode | 
+[**findPromptConfigByAgentId**](GeboAdminPromptsControllerApi.md#findPromptConfigByAgentId) | **GET** /api/admin/GeboAdminPromptsController/findPromptConfigByAgentId | 
 [**findPromptConfigByCode**](GeboAdminPromptsControllerApi.md#findPromptConfigByCode) | **GET** /api/admin/GeboAdminPromptsController/findPromptConfigByCode | 
 [**getAllPromptConfigsLightList**](GeboAdminPromptsControllerApi.md#getAllPromptConfigsLightList) | **GET** /api/admin/GeboAdminPromptsController/getAllPromptConfigsLightList | 
+[**getAllowedPromptPlaceholders**](GeboAdminPromptsControllerApi.md#getAllowedPromptPlaceholders) | **GET** /api/admin/GeboAdminPromptsController/getAllowedPromptPlaceholders | 
+[**getKnownPromptPlaceholders**](GeboAdminPromptsControllerApi.md#getKnownPromptPlaceholders) | **GET** /api/admin/GeboAdminPromptsController/getKnownPromptPlaceholders | 
 [**getPromptCategories**](GeboAdminPromptsControllerApi.md#getPromptCategories) | **GET** /api/admin/GeboAdminPromptsController/getPromptCategories | 
 [**getPromptConfigByFilter**](GeboAdminPromptsControllerApi.md#getPromptConfigByFilter) | **POST** /api/admin/GeboAdminPromptsController/getPromptConfigByFilter | 
 [**insertPromptConfig**](GeboAdminPromptsControllerApi.md#insertPromptConfig) | **POST** /api/admin/GeboAdminPromptsController/insertPromptConfig | 
@@ -94,6 +97,46 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
+<a name="findPromptConfigByAgentId"></a>
+# **findPromptConfigByAgentId**
+> [GPromptTemplateConfig] findPromptConfigByAgentId(agentId)
+
+
+
+### Example
+```javascript
+import {BrainClient} from 'gebo.brain.client.js';
+
+let apiInstance = new BrainClient.GeboAdminPromptsControllerApi();
+let agentId = "agentId_example"; // String | 
+
+apiInstance.findPromptConfigByAgentId(agentId).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **agentId** | **String**|  | 
+
+### Return type
+
+[**[GPromptTemplateConfig]**](GPromptTemplateConfig.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
 <a name="findPromptConfigByCode"></a>
 # **findPromptConfigByCode**
 > GPromptTemplateConfig findPromptConfigByCode(code)
@@ -159,6 +202,84 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**[GPromptTemplateLightView]**](GPromptTemplateLightView.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getAllowedPromptPlaceholders"></a>
+# **getAllowedPromptPlaceholders**
+> AllowedPromptPlaceholders getAllowedPromptPlaceholders(promptUse, opts)
+
+
+
+### Example
+```javascript
+import {BrainClient} from 'gebo.brain.client.js';
+
+let apiInstance = new BrainClient.GeboAdminPromptsControllerApi();
+let promptUse = "promptUse_example"; // String | 
+let opts = { 
+  'agentPrompt': true // Boolean | 
+};
+apiInstance.getAllowedPromptPlaceholders(promptUse, opts).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **promptUse** | **String**|  | 
+ **agentPrompt** | **Boolean**|  | [optional] 
+
+### Return type
+
+[**AllowedPromptPlaceholders**](AllowedPromptPlaceholders.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getKnownPromptPlaceholders"></a>
+# **getKnownPromptPlaceholders**
+> KnownPromptPlaceholders getKnownPromptPlaceholders()
+
+
+
+### Example
+```javascript
+import {BrainClient} from 'gebo.brain.client.js';
+
+let apiInstance = new BrainClient.GeboAdminPromptsControllerApi();
+apiInstance.getKnownPromptPlaceholders().then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**KnownPromptPlaceholders**](KnownPromptPlaceholders.md)
 
 ### Authorization
 

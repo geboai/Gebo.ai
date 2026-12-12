@@ -3,5 +3,5 @@
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**content** | [**[GeboMCPServerConfig]**](GeboMCPServerConfig.md) |  | [optional] 
-**page** | [**PageMetadata**](PageMetadata.md) |  | [optional] 
+**content** | [**[GeboMCPServerConfig]**](GeboMCPServerConfig.md) |  | 
+**page** | [**PageMetadata**](PageMetadata.md) |  | 

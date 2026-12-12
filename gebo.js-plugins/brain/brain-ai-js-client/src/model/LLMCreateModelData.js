@@ -52,8 +52,6 @@ export default class LLMCreateModelData {
         obj.serviceHandler = ApiClient.convertToType(data['serviceHandler'], 'String');
       if (data.hasOwnProperty('setAsDefaultModel'))
         obj.setAsDefaultModel = ApiClient.convertToType(data['setAsDefaultModel'], 'Boolean');
-      if (data.hasOwnProperty('enableAllFunctions'))
-        obj.enableAllFunctions = ApiClient.convertToType(data['enableAllFunctions'], 'Boolean');
       if (data.hasOwnProperty('secretId'))
         obj.secretId = ApiClient.convertToType(data['secretId'], 'String');
       if (data.hasOwnProperty('modelCode'))
@@ -68,6 +66,10 @@ export default class LLMCreateModelData {
         obj.maxGeneratedTokens = ApiClient.convertToType(data['maxGeneratedTokens'], 'Number');
       if (data.hasOwnProperty('thinking'))
         obj.thinking = ApiClient.convertToType(data['thinking'], 'String');
+      if (data.hasOwnProperty('inputModalities'))
+        obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
+      if (data.hasOwnProperty('temperature'))
+        obj.temperature = ApiClient.convertToType(data['temperature'], 'Number');
     }
     return obj;
   }
@@ -113,7 +115,13 @@ LLMCreateModelData.TypeEnum = {
    * value: "TRANSCRIPT"
    * @const
    */
-  TRANSCRIPT: "TRANSCRIPT"
+  TRANSCRIPT: "TRANSCRIPT",
+
+  /**
+   * value: "DECISION"
+   * @const
+   */
+  DECISION: "DECISION"
 };
 /**
  * @member {module:model/LLMCreateModelData.TypeEnum} type
@@ -134,11 +142,6 @@ LLMCreateModelData.prototype.serviceHandler = undefined;
  * @member {Boolean} setAsDefaultModel
  */
 LLMCreateModelData.prototype.setAsDefaultModel = undefined;
-
-/**
- * @member {Boolean} enableAllFunctions
- */
-LLMCreateModelData.prototype.enableAllFunctions = undefined;
 
 /**
  * @member {String} secretId
@@ -228,4 +231,50 @@ LLMCreateModelData.ThinkingEnum = {
  * @member {module:model/LLMCreateModelData.ThinkingEnum} thinking
  */
 LLMCreateModelData.prototype.thinking = undefined;
+
+/**
+ * Allowed values for the <code>inputModalities</code> property.
+ * @enum {String}
+ * @readonly
+ */
+LLMCreateModelData.InputModalitiesEnum = {
+  /**
+   * value: "TEXT"
+   * @const
+   */
+  TEXT: "TEXT",
+
+  /**
+   * value: "IMAGE"
+   * @const
+   */
+  IMAGE: "IMAGE",
+
+  /**
+   * value: "AUDIO"
+   * @const
+   */
+  AUDIO: "AUDIO",
+
+  /**
+   * value: "VIDEO"
+   * @const
+   */
+  VIDEO: "VIDEO",
+
+  /**
+   * value: "DOCUMENT"
+   * @const
+   */
+  DOCUMENT: "DOCUMENT"
+};
+/**
+ * @member {Array.<module:model/LLMCreateModelData.InputModalitiesEnum>} inputModalities
+ */
+LLMCreateModelData.prototype.inputModalities = undefined;
+
+/**
+ * @member {Number} temperature
+ */
+LLMCreateModelData.prototype.temperature = undefined;
 

@@ -10,6 +10,7 @@ Method | HTTP request | Description
 [**findProjectByCode**](ProjectsControllerApi.md#findProjectByCode) | **GET** /api/admin/ProjectsController/findProjectByCode | 
 [**findRootProjects**](ProjectsControllerApi.md#findRootProjects) | **GET** /api/admin/ProjectsController/findRootProjects | 
 [**getChildDocuments**](ProjectsControllerApi.md#getChildDocuments) | **POST** /api/admin/ProjectsController/getChildDocuments | 
+[**getChildDocumentsOfDocument**](ProjectsControllerApi.md#getChildDocumentsOfDocument) | **GET** /api/admin/ProjectsController/getChildDocumentsOfDocument | 
 [**getChildFolders**](ProjectsControllerApi.md#getChildFolders) | **POST** /api/admin/ProjectsController/getChildFolders | 
 [**getProjects**](ProjectsControllerApi.md#getProjects) | **GET** /api/admin/ProjectsController/getProjects | 
 [**getRootDocuments**](ProjectsControllerApi.md#getRootDocuments) | **POST** /api/admin/ProjectsController/getRootDocuments | 
@@ -261,6 +262,46 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+<a name="getChildDocumentsOfDocument"></a>
+# **getChildDocumentsOfDocument**
+> [VDocumentInfo] getChildDocumentsOfDocument(documentCode)
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.ProjectsControllerApi();
+let documentCode = "documentCode_example"; // String | 
+
+apiInstance.getChildDocumentsOfDocument(documentCode).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **documentCode** | **String**|  | 
+
+### Return type
+
+[**[VDocumentInfo]**](VDocumentInfo.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 <a name="getChildFolders"></a>

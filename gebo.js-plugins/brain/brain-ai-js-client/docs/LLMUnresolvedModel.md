@@ -18,6 +18,7 @@ Name | Type | Description | Notes
 * `IMAGESGEN` (value: `"IMAGESGEN"`)
 * `TTS` (value: `"TTS"`)
 * `TRANSCRIPT` (value: `"TRANSCRIPT"`)
+* `DECISION` (value: `"DECISION"`)
 
 
 <a name="[UsesEnum]"></a>

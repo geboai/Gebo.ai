@@ -4,24 +4,24 @@ All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**restAggregate2**](GoogleDriveSearchServiceControllerApi.md#restAggregate2) | **POST** /api/users/GoogleDriveSearchServiceController/aggregate | 
-[**restExtractRelatedAnalisysReferences2**](GoogleDriveSearchServiceControllerApi.md#restExtractRelatedAnalisysReferences2) | **POST** /api/users/GoogleDriveSearchServiceController/extractRelatedAnalisysReferences | 
-[**restFindSystemById2**](GoogleDriveSearchServiceControllerApi.md#restFindSystemById2) | **GET** /api/users/GoogleDriveSearchServiceController/findSystemById | 
-[**restFindSystemBySearchResult2**](GoogleDriveSearchServiceControllerApi.md#restFindSystemBySearchResult2) | **POST** /api/users/GoogleDriveSearchServiceController/findSystemBySearchResult | 
-[**restGetCachedCatalogues2**](GoogleDriveSearchServiceControllerApi.md#restGetCachedCatalogues2) | **GET** /api/users/GoogleDriveSearchServiceController/getCachedCatalogues | 
-[**restGetCataloguesListSample2**](GoogleDriveSearchServiceControllerApi.md#restGetCataloguesListSample2) | **GET** /api/users/GoogleDriveSearchServiceController/getCataloguesListSample | 
-[**restGetDescription2**](GoogleDriveSearchServiceControllerApi.md#restGetDescription2) | **GET** /api/users/GoogleDriveSearchServiceController/getDescription | 
-[**restGetId2**](GoogleDriveSearchServiceControllerApi.md#restGetId2) | **GET** /api/users/GoogleDriveSearchServiceController/getId | 
-[**restGetMessagingModuleId2**](GoogleDriveSearchServiceControllerApi.md#restGetMessagingModuleId2) | **GET** /api/users/GoogleDriveSearchServiceController/getMessagingModuleId | 
-[**restGetProductId2**](GoogleDriveSearchServiceControllerApi.md#restGetProductId2) | **GET** /api/users/GoogleDriveSearchServiceController/getProductId | 
-[**restGetQueriesGenerationPromptUseCode2**](GoogleDriveSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCode2) | **GET** /api/users/GoogleDriveSearchServiceController/getQueriesGenerationPromptUseCode | 
-[**restGetSearchableSystems2**](GoogleDriveSearchServiceControllerApi.md#restGetSearchableSystems2) | **GET** /api/users/GoogleDriveSearchServiceController/getSearchableSystems | 
-[**restIsEnabled2**](GoogleDriveSearchServiceControllerApi.md#restIsEnabled2) | **GET** /api/users/GoogleDriveSearchServiceController/isEnabled | 
-[**restSearch2**](GoogleDriveSearchServiceControllerApi.md#restSearch2) | **POST** /api/users/GoogleDriveSearchServiceController/search | 
+[**restAggregateGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restAggregateGoogleDrive) | **POST** /api/users/GoogleDriveSearchServiceController/aggregate | 
+[**restExtractRelatedAnalisysReferencesGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesGoogleDrive) | **POST** /api/users/GoogleDriveSearchServiceController/extractRelatedAnalisysReferences | 
+[**restFindSystemByIdGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restFindSystemByIdGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/findSystemById | 
+[**restFindSystemBySearchResultGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restFindSystemBySearchResultGoogleDrive) | **POST** /api/users/GoogleDriveSearchServiceController/findSystemBySearchResult | 
+[**restGetCachedCataloguesGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restGetCachedCataloguesGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getCachedCatalogues | 
+[**restGetCataloguesListSampleGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restGetCataloguesListSampleGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getCataloguesListSample | 
+[**restGetDescriptionGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restGetDescriptionGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getDescription | 
+[**restGetIdGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restGetIdGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getId | 
+[**restGetMessagingModuleIdGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restGetMessagingModuleIdGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getMessagingModuleId | 
+[**restGetProductIdGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restGetProductIdGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getProductId | 
+[**restGetQueriesGenerationPromptUseCodeGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getQueriesGenerationPromptUseCode | 
+[**restGetSearchableSystemsGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restGetSearchableSystemsGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/getSearchableSystems | 
+[**restIsEnabledGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restIsEnabledGoogleDrive) | **GET** /api/users/GoogleDriveSearchServiceController/isEnabled | 
+[**restSearchGoogleDrive**](GoogleDriveSearchServiceControllerApi.md#restSearchGoogleDrive) | **POST** /api/users/GoogleDriveSearchServiceController/search | 
 
-<a name="restAggregate2"></a>
-# **restAggregate2**
-> GoogleDriveResultsExtractionData restAggregate2(body)
+<a name="restAggregateGoogleDrive"></a>
+# **restAggregateGoogleDrive**
+> GoogleDriveResultsExtractionData restAggregateGoogleDrive(body)
 
 
 
@@ -32,7 +32,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
 let body = new GeboAiClient.AggregateRequestBodyGoogleDriveResultsExtractionData(); // AggregateRequestBodyGoogleDriveResultsExtractionData | 
 
-apiInstance.restAggregate2(body).then((data) => {
+apiInstance.restAggregateGoogleDrive(body).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -59,9 +59,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restExtractRelatedAnalisysReferences2"></a>
-# **restExtractRelatedAnalisysReferences2**
-> SearchResultAnalisysOutcome restExtractRelatedAnalisysReferences2(body, systemId)
+<a name="restExtractRelatedAnalisysReferencesGoogleDrive"></a>
+# **restExtractRelatedAnalisysReferencesGoogleDrive**
+> SearchResultAnalisysOutcome restExtractRelatedAnalisysReferencesGoogleDrive(body, systemId)
 
 
 
@@ -73,7 +73,7 @@ let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
 let body = new GeboAiClient.GoogleDriveResultsExtractionData(); // GoogleDriveResultsExtractionData | 
 let systemId = "systemId_example"; // String | 
 
-apiInstance.restExtractRelatedAnalisysReferences2(body, systemId).then((data) => {
+apiInstance.restExtractRelatedAnalisysReferencesGoogleDrive(body, systemId).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -101,9 +101,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restFindSystemById2"></a>
-# **restFindSystemById2**
-> SearchableSystemMetaData restFindSystemById2(systemId)
+<a name="restFindSystemByIdGoogleDrive"></a>
+# **restFindSystemByIdGoogleDrive**
+> SearchableSystemMetaData restFindSystemByIdGoogleDrive(systemId)
 
 
 
@@ -114,7 +114,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
 let systemId = "systemId_example"; // String | 
 
-apiInstance.restFindSystemById2(systemId).then((data) => {
+apiInstance.restFindSystemByIdGoogleDrive(systemId).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -141,9 +141,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="restFindSystemBySearchResult2"></a>
-# **restFindSystemBySearchResult2**
-> SearchableSystemMetaData restFindSystemBySearchResult2(body)
+<a name="restFindSystemBySearchResultGoogleDrive"></a>
+# **restFindSystemBySearchResultGoogleDrive**
+> SearchableSystemMetaData restFindSystemBySearchResultGoogleDrive(body)
 
 
 
@@ -154,7 +154,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
 let body = new GeboAiClient.SearchResult(); // SearchResult | 
 
-apiInstance.restFindSystemBySearchResult2(body).then((data) => {
+apiInstance.restFindSystemBySearchResultGoogleDrive(body).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -181,9 +181,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restGetCachedCatalogues2"></a>
-# **restGetCachedCatalogues2**
-> [CatalogueSample] restGetCachedCatalogues2(opts)
+<a name="restGetCachedCataloguesGoogleDrive"></a>
+# **restGetCachedCataloguesGoogleDrive**
+> [CatalogueSample] restGetCachedCataloguesGoogleDrive(opts)
 
 
 
@@ -195,7 +195,7 @@ let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
 let opts = { 
   'systemConfigurationCode': "systemConfigurationCode_example" // String | 
 };
-apiInstance.restGetCachedCatalogues2(opts).then((data) => {
+apiInstance.restGetCachedCataloguesGoogleDrive(opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -222,9 +222,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="restGetCataloguesListSample2"></a>
-# **restGetCataloguesListSample2**
-> [CatalogueSample] restGetCataloguesListSample2(configurationCode)
+<a name="restGetCataloguesListSampleGoogleDrive"></a>
+# **restGetCataloguesListSampleGoogleDrive**
+> [CatalogueSample] restGetCataloguesListSampleGoogleDrive(configurationCode)
 
 
 
@@ -235,7 +235,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
 let configurationCode = "configurationCode_example"; // String | 
 
-apiInstance.restGetCataloguesListSample2(configurationCode).then((data) => {
+apiInstance.restGetCataloguesListSampleGoogleDrive(configurationCode).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -262,9 +262,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="restGetDescription2"></a>
-# **restGetDescription2**
-> &#x27;String&#x27; restGetDescription2()
+<a name="restGetDescriptionGoogleDrive"></a>
+# **restGetDescriptionGoogleDrive**
+> &#x27;String&#x27; restGetDescriptionGoogleDrive()
 
 
 
@@ -273,7 +273,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
-apiInstance.restGetDescription2().then((data) => {
+apiInstance.restGetDescriptionGoogleDrive().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -297,9 +297,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetId2"></a>
-# **restGetId2**
-> &#x27;String&#x27; restGetId2()
+<a name="restGetIdGoogleDrive"></a>
+# **restGetIdGoogleDrive**
+> &#x27;String&#x27; restGetIdGoogleDrive()
 
 
 
@@ -308,7 +308,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
-apiInstance.restGetId2().then((data) => {
+apiInstance.restGetIdGoogleDrive().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -332,9 +332,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetMessagingModuleId2"></a>
-# **restGetMessagingModuleId2**
-> &#x27;String&#x27; restGetMessagingModuleId2()
+<a name="restGetMessagingModuleIdGoogleDrive"></a>
+# **restGetMessagingModuleIdGoogleDrive**
+> &#x27;String&#x27; restGetMessagingModuleIdGoogleDrive()
 
 
 
@@ -343,7 +343,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
-apiInstance.restGetMessagingModuleId2().then((data) => {
+apiInstance.restGetMessagingModuleIdGoogleDrive().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -367,9 +367,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetProductId2"></a>
-# **restGetProductId2**
-> &#x27;String&#x27; restGetProductId2()
+<a name="restGetProductIdGoogleDrive"></a>
+# **restGetProductIdGoogleDrive**
+> &#x27;String&#x27; restGetProductIdGoogleDrive()
 
 
 
@@ -378,7 +378,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
-apiInstance.restGetProductId2().then((data) => {
+apiInstance.restGetProductIdGoogleDrive().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -402,9 +402,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetQueriesGenerationPromptUseCode2"></a>
-# **restGetQueriesGenerationPromptUseCode2**
-> &#x27;String&#x27; restGetQueriesGenerationPromptUseCode2()
+<a name="restGetQueriesGenerationPromptUseCodeGoogleDrive"></a>
+# **restGetQueriesGenerationPromptUseCodeGoogleDrive**
+> &#x27;String&#x27; restGetQueriesGenerationPromptUseCodeGoogleDrive()
 
 
 
@@ -413,7 +413,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
-apiInstance.restGetQueriesGenerationPromptUseCode2().then((data) => {
+apiInstance.restGetQueriesGenerationPromptUseCodeGoogleDrive().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -437,9 +437,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetSearchableSystems2"></a>
-# **restGetSearchableSystems2**
-> [SearchableSystemMetaData] restGetSearchableSystems2()
+<a name="restGetSearchableSystemsGoogleDrive"></a>
+# **restGetSearchableSystemsGoogleDrive**
+> [SearchableSystemMetaData] restGetSearchableSystemsGoogleDrive()
 
 
 
@@ -448,7 +448,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
-apiInstance.restGetSearchableSystems2().then((data) => {
+apiInstance.restGetSearchableSystemsGoogleDrive().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -472,9 +472,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="restIsEnabled2"></a>
-# **restIsEnabled2**
-> &#x27;Boolean&#x27; restIsEnabled2()
+<a name="restIsEnabledGoogleDrive"></a>
+# **restIsEnabledGoogleDrive**
+> &#x27;Boolean&#x27; restIsEnabledGoogleDrive()
 
 
 
@@ -483,7 +483,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
-apiInstance.restIsEnabled2().then((data) => {
+apiInstance.restIsEnabledGoogleDrive().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -507,9 +507,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restSearch2"></a>
-# **restSearch2**
-> [SearchResult] restSearch2(body, systemId, nEntryLimit)
+<a name="restSearchGoogleDrive"></a>
+# **restSearchGoogleDrive**
+> [SearchResult] restSearchGoogleDrive(body, systemId, nEntryLimit, opts)
 
 
 
@@ -521,8 +521,12 @@ let apiInstance = new GeboAiClient.GoogleDriveSearchServiceControllerApi();
 let body = new GeboAiClient.SearchQuery(); // SearchQuery | 
 let systemId = "systemId_example"; // String | 
 let nEntryLimit = 56; // Number | 
-
-apiInstance.restSearch2(body, systemId, nEntryLimit).then((data) => {
+let opts = { 
+  'connectTimeoutMillis': 56, // Number | 
+  'readTimeoutMillis': 56, // Number | 
+  'retries': 56 // Number | 
+};
+apiInstance.restSearchGoogleDrive(body, systemId, nEntryLimit, opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -537,6 +541,9 @@ Name | Type | Description  | Notes
  **body** | [**SearchQuery**](SearchQuery.md)|  | 
  **systemId** | **String**|  | 
  **nEntryLimit** | **Number**|  | 
+ **connectTimeoutMillis** | **Number**|  | [optional] 
+ **readTimeoutMillis** | **Number**|  | [optional] 
+ **retries** | **Number**|  | [optional] 
 
 ### Return type
 

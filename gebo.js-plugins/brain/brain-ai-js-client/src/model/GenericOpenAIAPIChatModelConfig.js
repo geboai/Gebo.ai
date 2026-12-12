@@ -71,8 +71,8 @@ export default class GenericOpenAIAPIChatModelConfig {
         obj.accessibleUsers = ApiClient.convertToType(data['accessibleUsers'], ['String']);
       if (data.hasOwnProperty('accessibleToAll'))
         obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
-      if (data.hasOwnProperty('enabledFunctions'))
-        obj.enabledFunctions = ApiClient.convertToType(data['enabledFunctions'], ['String']);
+      if (data.hasOwnProperty('aclAliases'))
+        obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
       if (data.hasOwnProperty('temperature'))
         obj.temperature = ApiClient.convertToType(data['temperature'], 'Number');
       if (data.hasOwnProperty('forUses'))
@@ -83,6 +83,8 @@ export default class GenericOpenAIAPIChatModelConfig {
         obj.thinking = ApiClient.convertToType(data['thinking'], 'String');
       if (data.hasOwnProperty('maxGeneratedTokens'))
         obj.maxGeneratedTokens = ApiClient.convertToType(data['maxGeneratedTokens'], 'Number');
+      if (data.hasOwnProperty('inputModalities'))
+        obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
     }
     return obj;
   }
@@ -169,9 +171,9 @@ GenericOpenAIAPIChatModelConfig.prototype.accessibleUsers = undefined;
 GenericOpenAIAPIChatModelConfig.prototype.accessibleToAll = undefined;
 
 /**
- * @member {Array.<String>} enabledFunctions
+ * @member {Array.<Number>} aclAliases
  */
-GenericOpenAIAPIChatModelConfig.prototype.enabledFunctions = undefined;
+GenericOpenAIAPIChatModelConfig.prototype.aclAliases = undefined;
 
 /**
  * @member {Number} temperature
@@ -287,4 +289,45 @@ GenericOpenAIAPIChatModelConfig.prototype.thinking = undefined;
  * @member {Number} maxGeneratedTokens
  */
 GenericOpenAIAPIChatModelConfig.prototype.maxGeneratedTokens = undefined;
+
+/**
+ * Allowed values for the <code>inputModalities</code> property.
+ * @enum {String}
+ * @readonly
+ */
+GenericOpenAIAPIChatModelConfig.InputModalitiesEnum = {
+  /**
+   * value: "TEXT"
+   * @const
+   */
+  TEXT: "TEXT",
+
+  /**
+   * value: "IMAGE"
+   * @const
+   */
+  IMAGE: "IMAGE",
+
+  /**
+   * value: "AUDIO"
+   * @const
+   */
+  AUDIO: "AUDIO",
+
+  /**
+   * value: "VIDEO"
+   * @const
+   */
+  VIDEO: "VIDEO",
+
+  /**
+   * value: "DOCUMENT"
+   * @const
+   */
+  DOCUMENT: "DOCUMENT"
+};
+/**
+ * @member {Array.<module:model/GenericOpenAIAPIChatModelConfig.InputModalitiesEnum>} inputModalities
+ */
+GenericOpenAIAPIChatModelConfig.prototype.inputModalities = undefined;
 

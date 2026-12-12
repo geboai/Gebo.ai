@@ -52,6 +52,10 @@ export default class GTextToSpeechModelType {
         obj.dateCreated = ApiClient.convertToType(data['dateCreated'], 'Date');
       if (data.hasOwnProperty('modelConfigurationClass'))
         obj.modelConfigurationClass = ApiClient.convertToType(data['modelConfigurationClass'], 'String');
+      if (data.hasOwnProperty('providerId'))
+        obj.providerId = ApiClient.convertToType(data['providerId'], 'String');
+      if (data.hasOwnProperty('defaultCurrencyCode'))
+        obj.defaultCurrencyCode = ApiClient.convertToType(data['defaultCurrencyCode'], 'String');
     }
     return obj;
   }
@@ -91,4 +95,14 @@ GTextToSpeechModelType.prototype.dateCreated = undefined;
  * @member {String} modelConfigurationClass
  */
 GTextToSpeechModelType.prototype.modelConfigurationClass = undefined;
+
+/**
+ * @member {String} providerId
+ */
+GTextToSpeechModelType.prototype.providerId = undefined;
+
+/**
+ * @member {String} defaultCurrencyCode
+ */
+GTextToSpeechModelType.prototype.defaultCurrencyCode = undefined;
 

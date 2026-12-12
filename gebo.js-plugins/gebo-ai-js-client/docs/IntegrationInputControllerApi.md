@@ -6,8 +6,8 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**publishContents**](IntegrationInputControllerApi.md#publishContents) | **PUT** /api/application/IntegrationInputController/publishContents | 
 [**publishSync**](IntegrationInputControllerApi.md#publishSync) | **GET** /api/application/IntegrationInputController/publishSync | 
-[**spoolDocument**](IntegrationInputControllerApi.md#spoolDocument) | **POST** /api/application/IntegrationInputController/spoolDocument | 
-[**spoolDocument1**](IntegrationInputControllerApi.md#spoolDocument1) | **PUT** /api/application/IntegrationInputController/spoolDocument | 
+[**spoolDocumentEnvelope**](IntegrationInputControllerApi.md#spoolDocumentEnvelope) | **POST** /api/application/IntegrationInputController/spoolDocument | 
+[**spoolDocumentFile**](IntegrationInputControllerApi.md#spoolDocumentFile) | **PUT** /api/application/IntegrationInputController/spoolDocument | 
 
 <a name="publishContents"></a>
 # **publishContents**
@@ -91,9 +91,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="spoolDocument"></a>
-# **spoolDocument**
-> JobTicket spoolDocument(body, endpointCode, relativePath)
+<a name="spoolDocumentEnvelope"></a>
+# **spoolDocumentEnvelope**
+> JobTicket spoolDocumentEnvelope(body, endpointCode, relativePath)
 
 
 
@@ -106,7 +106,7 @@ let body = new GeboAiClient.IntegrationDocumentEnvelop(); // IntegrationDocument
 let endpointCode = "endpointCode_example"; // String | 
 let relativePath = "relativePath_example"; // String | 
 
-apiInstance.spoolDocument(body, endpointCode, relativePath).then((data) => {
+apiInstance.spoolDocumentEnvelope(body, endpointCode, relativePath).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -135,9 +135,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="spoolDocument1"></a>
-# **spoolDocument1**
-> JobTicket spoolDocument1(file, endpointCode, relativePath)
+<a name="spoolDocumentFile"></a>
+# **spoolDocumentFile**
+> JobTicket spoolDocumentFile(file, endpointCode, relativePath)
 
 
 
@@ -150,7 +150,7 @@ let file = "file_example"; // Blob |
 let endpointCode = "endpointCode_example"; // String | 
 let relativePath = "relativePath_example"; // String | 
 
-apiInstance.spoolDocument1(file, endpointCode, relativePath).then((data) => {
+apiInstance.spoolDocumentFile(file, endpointCode, relativePath).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);

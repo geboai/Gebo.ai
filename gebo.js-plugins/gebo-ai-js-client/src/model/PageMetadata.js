@@ -24,8 +24,16 @@ export default class PageMetadata {
    * Constructs a new <code>PageMetadata</code>.
    * @alias module:model/PageMetadata
    * @class
+   * @param size {Number} 
+   * @param _number {Number} 
+   * @param totalElements {Number} 
+   * @param totalPages {Number} 
    */
-  constructor() {
+  constructor(size, _number, totalElements, totalPages) {
+    this.size = size;
+    this._number = _number;
+    this.totalElements = totalElements;
+    this.totalPages = totalPages;
   }
 
   /**

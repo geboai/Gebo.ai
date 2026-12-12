@@ -15,6 +15,7 @@
 import ApiClient from "../ApiClient";
 import GeboChatMessageEnvelope from '../model/GeboChatMessageEnvelope';
 import GeboChatResponse from '../model/GeboChatResponse';
+import NetworkOfAgentsSuspendedState from '../model/NetworkOfAgentsSuspendedState';
 import PipelineChatMenu from '../model/PipelineChatMenu';
 import PipelineRequestBody from '../model/PipelineRequestBody';
 
@@ -142,6 +143,108 @@ export default class GeboChatPipelinesControllerApi {
 
 
     /**
+     * @param {module:model/PipelineRequestBody} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GeboChatResponse} and HTTP response
+     */
+    executeDefaultRespawnAgenticChatWithHttpInfo(body) {
+      
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling executeDefaultRespawnAgenticChat");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['application/json'];
+      let returnType = GeboChatResponse;
+
+      return this.apiClient.callApi(
+        '/api/users/GeboChatPipelinesController/executeDefaultRespawnAgenticChat', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GeboChatResponse}
+     */
+    executeDefaultRespawnAgenticChat(body) {
+      return this.executeDefaultRespawnAgenticChatWithHttpInfo(body)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {module:model/PipelineRequestBody} body 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.pipelineCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GeboChatResponse} and HTTP response
+     */
+    executeRespawnAgenticChatWithHttpInfo(body, opts) {
+      opts = opts || {};
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling executeRespawnAgenticChat");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'pipelineCode': opts['pipelineCode']
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['application/json'];
+      let returnType = GeboChatResponse;
+
+      return this.apiClient.callApi(
+        '/api/users/GeboChatPipelinesController/executeRespawnAgenticChat', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.pipelineCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GeboChatResponse}
+     */
+    executeRespawnAgenticChat(body, opts) {
+      return this.executeRespawnAgenticChatWithHttpInfo(body, opts)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
      * @param {String} chatProfileCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/PipelineChatMenu>} and HTTP response
      */
@@ -233,6 +336,55 @@ export default class GeboChatPipelinesControllerApi {
      */
     getPersonalPipelinesChatMenu(opts) {
       return this.getPersonalPipelinesChatMenuWithHttpInfo(opts)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {String} userChatContextCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/NetworkOfAgentsSuspendedState} and HTTP response
+     */
+    pendingNetworkOfAgentsSuspensionWithHttpInfo(userChatContextCode) {
+      
+      let postBody = null;
+      // verify the required parameter 'userChatContextCode' is set
+      if (userChatContextCode === undefined || userChatContextCode === null) {
+        throw new Error("Missing the required parameter 'userChatContextCode' when calling pendingNetworkOfAgentsSuspension");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'userChatContextCode': userChatContextCode
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = NetworkOfAgentsSuspendedState;
+
+      return this.apiClient.callApi(
+        '/api/users/GeboChatPipelinesController/pendingNetworkOfAgentsSuspension', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} userChatContextCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/NetworkOfAgentsSuspendedState}
+     */
+    pendingNetworkOfAgentsSuspension(userChatContextCode) {
+      return this.pendingNetworkOfAgentsSuspensionWithHttpInfo(userChatContextCode)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -384,6 +536,108 @@ export default class GeboChatPipelinesControllerApi {
      */
     streamDefaultChatPipeline(body) {
       return this.streamDefaultChatPipelineWithHttpInfo(body)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {module:model/PipelineRequestBody} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/GeboChatMessageEnvelope>} and HTTP response
+     */
+    streamDefaultRespawnAgenticChatWithHttpInfo(body) {
+      
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling streamDefaultRespawnAgenticChat");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['text/event-stream'];
+      let returnType = [GeboChatMessageEnvelope];
+
+      return this.apiClient.callApi(
+        '/api/users/GeboChatPipelinesController/streamDefaultRespawnAgenticChat', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/GeboChatMessageEnvelope>}
+     */
+    streamDefaultRespawnAgenticChat(body) {
+      return this.streamDefaultRespawnAgenticChatWithHttpInfo(body)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {module:model/PipelineRequestBody} body 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.pipelineCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/GeboChatMessageEnvelope>} and HTTP response
+     */
+    streamRespawnAgenticChatWithHttpInfo(body, opts) {
+      opts = opts || {};
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling streamRespawnAgenticChat");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'pipelineCode': opts['pipelineCode']
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['text/event-stream'];
+      let returnType = [GeboChatMessageEnvelope];
+
+      return this.apiClient.callApi(
+        '/api/users/GeboChatPipelinesController/streamRespawnAgenticChat', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.pipelineCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/GeboChatMessageEnvelope>}
+     */
+    streamRespawnAgenticChat(body, opts) {
+      return this.streamRespawnAgenticChatWithHttpInfo(body, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

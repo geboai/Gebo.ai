@@ -69,6 +69,8 @@ export default class MistralBaseModelCard {
         obj.defaultModelTemperature = ApiClient.convertToType(data['default_model_temperature'], 'Number');
       if (data.hasOwnProperty('archived'))
         obj.archived = ApiClient.convertToType(data['archived'], 'Boolean');
+      if (data.hasOwnProperty('type'))
+        obj.type = ApiClient.convertToType(data['type'], 'String');
     }
     return obj;
   }
@@ -148,4 +150,9 @@ MistralBaseModelCard.prototype.defaultModelTemperature = undefined;
  * @member {Boolean} archived
  */
 MistralBaseModelCard.prototype.archived = undefined;
+
+/**
+ * @member {String} type
+ */
+MistralBaseModelCard.prototype.type = undefined;
 

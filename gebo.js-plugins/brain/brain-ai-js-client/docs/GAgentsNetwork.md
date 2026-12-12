@@ -14,8 +14,18 @@ Name | Type | Description | Notes
 **accessibleUsers** | **[String]** |  | [optional] 
 **accessibleGroups** | **[String]** |  | [optional] 
 **aclAliases** | **[Number]** |  | [optional] 
+**aclInherited** | **Boolean** |  | [optional] 
 **agentsNetworkServiceFactoryId** | **String** |  | 
 **scenarioDescription** | **String** |  | 
 **agents** | [**[AgentNetworkParticipant]**](AgentNetworkParticipant.md) |  | 
 **readOnly** | **Boolean** |  | [optional] 
-**defaultUserInteractionNetwork** | **Boolean** |  | [optional] 
+**suggestedPurpose** | **String** |  | [optional] 
+**choosableForPipelineTypes** | **[String]** |  | [optional] 
+**rememberAcrossTurns** | **Boolean** |  | [optional] 
+
+<a name="[ChoosableForPipelineTypesEnum]"></a>
+## Enum: [ChoosableForPipelineTypesEnum]
+
+* `RAG_PIPELINE` (value: `"RAG_PIPELINE"`)
+* `PURE_CHAT_PIPELINE` (value: `"PURE_CHAT_PIPELINE"`)
+

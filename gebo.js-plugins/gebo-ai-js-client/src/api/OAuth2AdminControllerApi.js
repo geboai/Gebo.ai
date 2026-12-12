@@ -14,6 +14,8 @@
  */
 import ApiClient from "../ApiClient";
 import AuthProviderDto from '../model/AuthProviderDto';
+import Oauth2ConfigurationInfo from '../model/Oauth2ConfigurationInfo';
+import Oauth2LoginConfigurationInfo from '../model/Oauth2LoginConfigurationInfo';
 import Oauth2ProviderModifiableData from '../model/Oauth2ProviderModifiableData';
 
 /**
@@ -129,6 +131,92 @@ export default class OAuth2AdminControllerApi {
      */
     findOauth2ProviderRegistrationByRegistrationId(registrationId) {
       return this.findOauth2ProviderRegistrationByRegistrationIdWithHttpInfo(registrationId)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/Oauth2ConfigurationInfo>} and HTTP response
+     */
+    getOauth2ConfigurationsWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = [Oauth2ConfigurationInfo];
+
+      return this.apiClient.callApi(
+        '/api/admin/OAuth2AdminController/getOauth2Configurations', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/Oauth2ConfigurationInfo>}
+     */
+    getOauth2Configurations() {
+      return this.getOauth2ConfigurationsWithHttpInfo()
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/Oauth2LoginConfigurationInfo>} and HTTP response
+     */
+    getOauth2LoginConfigurationsWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = [Oauth2LoginConfigurationInfo];
+
+      return this.apiClient.callApi(
+        '/api/admin/OAuth2AdminController/getOauth2LoginConfigurations', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/Oauth2LoginConfigurationInfo>}
+     */
+    getOauth2LoginConfigurations() {
+      return this.getOauth2LoginConfigurationsWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });

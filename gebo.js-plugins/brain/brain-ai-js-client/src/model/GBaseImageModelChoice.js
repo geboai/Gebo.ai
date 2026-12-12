@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from '../ApiClient';
+import GModelPricingConditions from './GModelPricingConditions';
 import ModelMetaInfo from './ModelMetaInfo';
 
 /**
@@ -65,6 +66,8 @@ export default class GBaseImageModelChoice {
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
       if (data.hasOwnProperty('nativeModelMetaInfos'))
         obj.nativeModelMetaInfos = ApiClient.convertToType(data['nativeModelMetaInfos'], Object);
+      if (data.hasOwnProperty('pricingConditions'))
+        obj.pricingConditions = GModelPricingConditions.constructFromObject(data['pricingConditions']);
     }
     return obj;
   }
@@ -134,4 +137,9 @@ GBaseImageModelChoice.prototype.contextLength = undefined;
  * @member {Object} nativeModelMetaInfos
  */
 GBaseImageModelChoice.prototype.nativeModelMetaInfos = undefined;
+
+/**
+ * @member {module:model/GModelPricingConditions} pricingConditions
+ */
+GBaseImageModelChoice.prototype.pricingConditions = undefined;
 

@@ -15,7 +15,7 @@ Method | HTTP request | Description
 
 <a name="getChatModelUserInfoByChatProfileCode"></a>
 # **getChatModelUserInfoByChatProfileCode**
-> GeboChatUserInfo getChatModelUserInfoByChatProfileCode(chatProfileCode)
+> GeboChatUserInfo getChatModelUserInfoByChatProfileCode(chatProfileCode, opts)
 
 
 
@@ -25,8 +25,10 @@ import {BrainClient} from 'gebo.brain.client.js';
 
 let apiInstance = new BrainClient.GeboRagChatControllerApi();
 let chatProfileCode = "chatProfileCode_example"; // String | 
-
-apiInstance.getChatModelUserInfoByChatProfileCode(chatProfileCode).then((data) => {
+let opts = { 
+  'pipelineCode': "pipelineCode_example" // String | 
+};
+apiInstance.getChatModelUserInfoByChatProfileCode(chatProfileCode, opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -39,6 +41,7 @@ apiInstance.getChatModelUserInfoByChatProfileCode(chatProfileCode).then((data) =
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **chatProfileCode** | **String**|  | 
+ **pipelineCode** | **String**|  | [optional] 
 
 ### Return type
 
@@ -130,7 +133,7 @@ No authorization required
 
 <a name="getProfileProviderModelCapabilities"></a>
 # **getProfileProviderModelCapabilities**
-> ModelProviderCapabilities getProfileProviderModelCapabilities(chatProfileCode)
+> ModelProviderCapabilities getProfileProviderModelCapabilities(chatProfileCode, opts)
 
 
 
@@ -140,8 +143,10 @@ import {BrainClient} from 'gebo.brain.client.js';
 
 let apiInstance = new BrainClient.GeboRagChatControllerApi();
 let chatProfileCode = "chatProfileCode_example"; // String | 
-
-apiInstance.getProfileProviderModelCapabilities(chatProfileCode).then((data) => {
+let opts = { 
+  'pipelineCode': "pipelineCode_example" // String | 
+};
+apiInstance.getProfileProviderModelCapabilities(chatProfileCode, opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -154,6 +159,7 @@ apiInstance.getProfileProviderModelCapabilities(chatProfileCode).then((data) => 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **chatProfileCode** | **String**|  | 
+ **pipelineCode** | **String**|  | [optional] 
 
 ### Return type
 

@@ -53,6 +53,8 @@ export default class UserChatHistory {
         obj.dateCreated = ApiClient.convertToType(data['dateCreated'], 'Date');
       if (data.hasOwnProperty('interactions'))
         obj.interactions = ApiClient.convertToType(data['interactions'], [ChatInteractions]);
+      if (data.hasOwnProperty('closed'))
+        obj.closed = ApiClient.convertToType(data['closed'], 'Boolean');
     }
     return obj;
   }
@@ -92,4 +94,9 @@ UserChatHistory.prototype.dateCreated = undefined;
  * @member {Array.<module:model/ChatInteractions>} interactions
  */
 UserChatHistory.prototype.interactions = undefined;
+
+/**
+ * @member {Boolean} closed
+ */
+UserChatHistory.prototype.closed = undefined;
 

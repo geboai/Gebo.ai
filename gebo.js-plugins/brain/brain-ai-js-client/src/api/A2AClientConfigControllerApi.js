@@ -43,12 +43,12 @@ export default class A2AClientConfigControllerApi {
      * @param {module:model/A2ARemoteAgentConfig} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusBoolean} and HTTP response
      */
-    delete1WithHttpInfo(body) {
+    deleteA2AClientConfigWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling delete1");
+        throw new Error("Missing the required parameter 'body' when calling deleteA2AClientConfig");
       }
 
       let pathParams = {
@@ -80,8 +80,8 @@ export default class A2AClientConfigControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusBoolean}
      */
-    delete1(body) {
-      return this.delete1WithHttpInfo(body)
+    deleteA2AClientConfig(body) {
+      return this.deleteA2AClientConfigWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -92,12 +92,12 @@ export default class A2AClientConfigControllerApi {
      * @param {String} code 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusA2ARemoteAgentConfig} and HTTP response
      */
-    findByCode2WithHttpInfo(code) {
+    findByCodeA2AClientConfigWithHttpInfo(code) {
       
       let postBody = null;
       // verify the required parameter 'code' is set
       if (code === undefined || code === null) {
-        throw new Error("Missing the required parameter 'code' when calling findByCode2");
+        throw new Error("Missing the required parameter 'code' when calling findByCodeA2AClientConfig");
       }
 
       let pathParams = {
@@ -129,8 +129,8 @@ export default class A2AClientConfigControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} code 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusA2ARemoteAgentConfig}
      */
-    findByCode2(code) {
-      return this.findByCode2WithHttpInfo(code)
+    findByCodeA2AClientConfig(code) {
+      return this.findByCodeA2AClientConfigWithHttpInfo(code)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -141,12 +141,12 @@ export default class A2AClientConfigControllerApi {
      * @param {module:model/A2ARemoteAgentConfig} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusA2ARemoteAgentConfig} and HTTP response
      */
-    insert1WithHttpInfo(body) {
+    insertA2AClientConfigWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling insert1");
+        throw new Error("Missing the required parameter 'body' when calling insertA2AClientConfig");
       }
 
       let pathParams = {
@@ -178,8 +178,8 @@ export default class A2AClientConfigControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusA2ARemoteAgentConfig}
      */
-    insert1(body) {
-      return this.insert1WithHttpInfo(body)
+    insertA2AClientConfig(body) {
+      return this.insertA2AClientConfigWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -192,7 +192,7 @@ export default class A2AClientConfigControllerApi {
      * @param {Number} opts.size  (default to <.>)
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/PageA2ARemoteAgentConfig} and HTTP response
      */
-    listWithHttpInfo(opts) {
+    listA2AClientConfigWithHttpInfo(opts) {
       opts = opts || {};
       let postBody = null;
 
@@ -227,8 +227,8 @@ export default class A2AClientConfigControllerApi {
      * @param {Number} opts.size  (default to <.>)
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/PageA2ARemoteAgentConfig}
      */
-    list(opts) {
-      return this.listWithHttpInfo(opts)
+    listA2AClientConfig(opts) {
+      return this.listA2AClientConfigWithHttpInfo(opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -239,12 +239,61 @@ export default class A2AClientConfigControllerApi {
      * @param {module:model/A2ARemoteAgentConfig} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusA2ARemoteAgentConfig} and HTTP response
      */
-    testAndDiscovery1WithHttpInfo(body) {
+    refreshAgentCardA2AClientConfigWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling testAndDiscovery1");
+        throw new Error("Missing the required parameter 'body' when calling refreshAgentCardA2AClientConfig");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['application/json'];
+      let returnType = OperationStatusA2ARemoteAgentConfig;
+
+      return this.apiClient.callApi(
+        '/api/admin/A2AClientConfigController/refreshAgentCard', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusA2ARemoteAgentConfig}
+     */
+    refreshAgentCardA2AClientConfig(body) {
+      return this.refreshAgentCardA2AClientConfigWithHttpInfo(body)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {module:model/A2ARemoteAgentConfig} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusA2ARemoteAgentConfig} and HTTP response
+     */
+    testAndDiscoveryA2AClientConfigWithHttpInfo(body) {
+      
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling testAndDiscoveryA2AClientConfig");
       }
 
       let pathParams = {
@@ -276,8 +325,8 @@ export default class A2AClientConfigControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusA2ARemoteAgentConfig}
      */
-    testAndDiscovery1(body) {
-      return this.testAndDiscovery1WithHttpInfo(body)
+    testAndDiscoveryA2AClientConfig(body) {
+      return this.testAndDiscoveryA2AClientConfigWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -288,12 +337,12 @@ export default class A2AClientConfigControllerApi {
      * @param {module:model/A2ARemoteAgentConfig} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusA2ARemoteAgentConfig} and HTTP response
      */
-    update1WithHttpInfo(body) {
+    updateA2AClientConfigWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling update1");
+        throw new Error("Missing the required parameter 'body' when calling updateA2AClientConfig");
       }
 
       let pathParams = {
@@ -325,8 +374,8 @@ export default class A2AClientConfigControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusA2ARemoteAgentConfig}
      */
-    update1(body) {
-      return this.update1WithHttpInfo(body)
+    updateA2AClientConfig(body) {
+      return this.updateA2AClientConfigWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

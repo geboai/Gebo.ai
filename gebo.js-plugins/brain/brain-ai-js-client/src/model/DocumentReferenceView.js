@@ -46,20 +46,24 @@ export default class DocumentReferenceView {
         obj.contentType = ApiClient.convertToType(data['contentType'], 'String');
       if (data.hasOwnProperty('description'))
         obj.description = ApiClient.convertToType(data['description'], 'String');
-      if (data.hasOwnProperty('code'))
-        obj.code = ApiClient.convertToType(data['code'], 'String');
       if (data.hasOwnProperty('messagingModuleId'))
         obj.messagingModuleId = ApiClient.convertToType(data['messagingModuleId'], 'String');
-      if (data.hasOwnProperty('rootKnowledgebaseCode'))
-        obj.rootKnowledgebaseCode = ApiClient.convertToType(data['rootKnowledgebaseCode'], 'String');
-      if (data.hasOwnProperty('parentProjectCode'))
-        obj.parentProjectCode = ApiClient.convertToType(data['parentProjectCode'], 'String');
+      if (data.hasOwnProperty('deleted'))
+        obj.deleted = ApiClient.convertToType(data['deleted'], 'Boolean');
+      if (data.hasOwnProperty('hasChilds'))
+        obj.hasChilds = ApiClient.convertToType(data['hasChilds'], 'Boolean');
+      if (data.hasOwnProperty('code'))
+        obj.code = ApiClient.convertToType(data['code'], 'String');
+      if (data.hasOwnProperty('parentDocumentCode'))
+        obj.parentDocumentCode = ApiClient.convertToType(data['parentDocumentCode'], 'String');
       if (data.hasOwnProperty('modificationDate'))
         obj.modificationDate = ApiClient.convertToType(data['modificationDate'], 'Date');
       if (data.hasOwnProperty('relativePath'))
         obj.relativePath = ApiClient.convertToType(data['relativePath'], 'String');
-      if (data.hasOwnProperty('deleted'))
-        obj.deleted = ApiClient.convertToType(data['deleted'], 'Boolean');
+      if (data.hasOwnProperty('parentProjectCode'))
+        obj.parentProjectCode = ApiClient.convertToType(data['parentProjectCode'], 'String');
+      if (data.hasOwnProperty('rootKnowledgebaseCode'))
+        obj.rootKnowledgebaseCode = ApiClient.convertToType(data['rootKnowledgebaseCode'], 'String');
       if (data.hasOwnProperty('parentVirtualFolderCode'))
         obj.parentVirtualFolderCode = ApiClient.convertToType(data['parentVirtualFolderCode'], 'String');
       if (data.hasOwnProperty('creationDate'))
@@ -90,24 +94,29 @@ DocumentReferenceView.prototype.contentType = undefined;
 DocumentReferenceView.prototype.description = undefined;
 
 /**
- * @member {String} code
- */
-DocumentReferenceView.prototype.code = undefined;
-
-/**
  * @member {String} messagingModuleId
  */
 DocumentReferenceView.prototype.messagingModuleId = undefined;
 
 /**
- * @member {String} rootKnowledgebaseCode
+ * @member {Boolean} deleted
  */
-DocumentReferenceView.prototype.rootKnowledgebaseCode = undefined;
+DocumentReferenceView.prototype.deleted = undefined;
 
 /**
- * @member {String} parentProjectCode
+ * @member {Boolean} hasChilds
  */
-DocumentReferenceView.prototype.parentProjectCode = undefined;
+DocumentReferenceView.prototype.hasChilds = undefined;
+
+/**
+ * @member {String} code
+ */
+DocumentReferenceView.prototype.code = undefined;
+
+/**
+ * @member {String} parentDocumentCode
+ */
+DocumentReferenceView.prototype.parentDocumentCode = undefined;
 
 /**
  * @member {Date} modificationDate
@@ -120,9 +129,14 @@ DocumentReferenceView.prototype.modificationDate = undefined;
 DocumentReferenceView.prototype.relativePath = undefined;
 
 /**
- * @member {Boolean} deleted
+ * @member {String} parentProjectCode
  */
-DocumentReferenceView.prototype.deleted = undefined;
+DocumentReferenceView.prototype.parentProjectCode = undefined;
+
+/**
+ * @member {String} rootKnowledgebaseCode
+ */
+DocumentReferenceView.prototype.rootKnowledgebaseCode = undefined;
 
 /**
  * @member {String} parentVirtualFolderCode

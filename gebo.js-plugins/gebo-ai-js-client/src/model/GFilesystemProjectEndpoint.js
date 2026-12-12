@@ -77,10 +77,14 @@ export default class GFilesystemProjectEndpoint {
         obj.objectSpaceType = ApiClient.convertToType(data['objectSpaceType'], 'String');
       if (data.hasOwnProperty('aclAliases'))
         obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
+      if (data.hasOwnProperty('aclInherited'))
+        obj.aclInherited = ApiClient.convertToType(data['aclInherited'], 'Boolean');
       if (data.hasOwnProperty('personalData'))
         obj.personalData = ApiClient.convertToType(data['personalData'], 'Boolean');
       if (data.hasOwnProperty('path'))
         obj.path = ApiClient.convertToType(data['path'], [VFilesystemReference]);
+      if (data.hasOwnProperty('syncOnFilesModifications'))
+        obj.syncOnFilesModifications = ApiClient.convertToType(data['syncOnFilesModifications'], 'Boolean');
     }
     return obj;
   }
@@ -213,6 +217,11 @@ GFilesystemProjectEndpoint.prototype.objectSpaceType = undefined;
 GFilesystemProjectEndpoint.prototype.aclAliases = undefined;
 
 /**
+ * @member {Boolean} aclInherited
+ */
+GFilesystemProjectEndpoint.prototype.aclInherited = undefined;
+
+/**
  * @member {Boolean} personalData
  */
 GFilesystemProjectEndpoint.prototype.personalData = undefined;
@@ -221,4 +230,9 @@ GFilesystemProjectEndpoint.prototype.personalData = undefined;
  * @member {Array.<module:model/VFilesystemReference>} path
  */
 GFilesystemProjectEndpoint.prototype.path = undefined;
+
+/**
+ * @member {Boolean} syncOnFilesModifications
+ */
+GFilesystemProjectEndpoint.prototype.syncOnFilesModifications = undefined;
 

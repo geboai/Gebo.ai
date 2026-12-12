@@ -26,7 +26,7 @@ import java.util.List;
  * OperationStatusListJinferModelCompanion
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-12T14:23:01.991482600+01:00[Europe/Rome]")
 
 public class OperationStatusListJinferModelCompanion {
   @JsonProperty("result")
@@ -35,11 +35,11 @@ public class OperationStatusListJinferModelCompanion {
   @JsonProperty("messages")
   private List<GUserMessage> messages = null;
 
-  @JsonProperty("hasWarnMessages")
-  private Boolean hasWarnMessages = null;
-
   @JsonProperty("hasErrorMessages")
   private Boolean hasErrorMessages = null;
+
+  @JsonProperty("hasWarnMessages")
+  private Boolean hasWarnMessages = null;
 
   public OperationStatusListJinferModelCompanion result(List<JinferModelCompanion> result) {
     this.result = result;
@@ -93,24 +93,6 @@ public class OperationStatusListJinferModelCompanion {
     this.messages = messages;
   }
 
-  public OperationStatusListJinferModelCompanion hasWarnMessages(Boolean hasWarnMessages) {
-    this.hasWarnMessages = hasWarnMessages;
-    return this;
-  }
-
-   /**
-   * Get hasWarnMessages
-   * @return hasWarnMessages
-  **/
-  @Schema(description = "")
-  public Boolean isHasWarnMessages() {
-    return hasWarnMessages;
-  }
-
-  public void setHasWarnMessages(Boolean hasWarnMessages) {
-    this.hasWarnMessages = hasWarnMessages;
-  }
-
   public OperationStatusListJinferModelCompanion hasErrorMessages(Boolean hasErrorMessages) {
     this.hasErrorMessages = hasErrorMessages;
     return this;
@@ -129,6 +111,24 @@ public class OperationStatusListJinferModelCompanion {
     this.hasErrorMessages = hasErrorMessages;
   }
 
+  public OperationStatusListJinferModelCompanion hasWarnMessages(Boolean hasWarnMessages) {
+    this.hasWarnMessages = hasWarnMessages;
+    return this;
+  }
+
+   /**
+   * Get hasWarnMessages
+   * @return hasWarnMessages
+  **/
+  @Schema(description = "")
+  public Boolean isHasWarnMessages() {
+    return hasWarnMessages;
+  }
+
+  public void setHasWarnMessages(Boolean hasWarnMessages) {
+    this.hasWarnMessages = hasWarnMessages;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -141,13 +141,13 @@ public class OperationStatusListJinferModelCompanion {
     OperationStatusListJinferModelCompanion operationStatusListJinferModelCompanion = (OperationStatusListJinferModelCompanion) o;
     return Objects.equals(this.result, operationStatusListJinferModelCompanion.result) &&
         Objects.equals(this.messages, operationStatusListJinferModelCompanion.messages) &&
-        Objects.equals(this.hasWarnMessages, operationStatusListJinferModelCompanion.hasWarnMessages) &&
-        Objects.equals(this.hasErrorMessages, operationStatusListJinferModelCompanion.hasErrorMessages);
+        Objects.equals(this.hasErrorMessages, operationStatusListJinferModelCompanion.hasErrorMessages) &&
+        Objects.equals(this.hasWarnMessages, operationStatusListJinferModelCompanion.hasWarnMessages);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(result, messages, hasWarnMessages, hasErrorMessages);
+    return Objects.hash(result, messages, hasErrorMessages, hasWarnMessages);
   }
 
 
@@ -158,8 +158,8 @@ public class OperationStatusListJinferModelCompanion {
     
     sb.append("    result: ").append(toIndentedString(result)).append("\n");
     sb.append("    messages: ").append(toIndentedString(messages)).append("\n");
-    sb.append("    hasWarnMessages: ").append(toIndentedString(hasWarnMessages)).append("\n");
     sb.append("    hasErrorMessages: ").append(toIndentedString(hasErrorMessages)).append("\n");
+    sb.append("    hasWarnMessages: ").append(toIndentedString(hasWarnMessages)).append("\n");
     sb.append("}");
     return sb.toString();
   }

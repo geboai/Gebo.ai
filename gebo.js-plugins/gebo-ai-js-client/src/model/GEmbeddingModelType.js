@@ -52,6 +52,10 @@ export default class GEmbeddingModelType {
         obj.dateCreated = ApiClient.convertToType(data['dateCreated'], 'Date');
       if (data.hasOwnProperty('modelConfigurationClass'))
         obj.modelConfigurationClass = ApiClient.convertToType(data['modelConfigurationClass'], 'String');
+      if (data.hasOwnProperty('providerId'))
+        obj.providerId = ApiClient.convertToType(data['providerId'], 'String');
+      if (data.hasOwnProperty('defaultCurrencyCode'))
+        obj.defaultCurrencyCode = ApiClient.convertToType(data['defaultCurrencyCode'], 'String');
     }
     return obj;
   }
@@ -91,4 +95,14 @@ GEmbeddingModelType.prototype.dateCreated = undefined;
  * @member {String} modelConfigurationClass
  */
 GEmbeddingModelType.prototype.modelConfigurationClass = undefined;
+
+/**
+ * @member {String} providerId
+ */
+GEmbeddingModelType.prototype.providerId = undefined;
+
+/**
+ * @member {String} defaultCurrencyCode
+ */
+GEmbeddingModelType.prototype.defaultCurrencyCode = undefined;
 

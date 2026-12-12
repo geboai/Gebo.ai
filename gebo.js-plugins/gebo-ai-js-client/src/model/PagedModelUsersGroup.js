@@ -26,8 +26,12 @@ export default class PagedModelUsersGroup {
    * Constructs a new <code>PagedModelUsersGroup</code>.
    * @alias module:model/PagedModelUsersGroup
    * @class
+   * @param content {Array.<module:model/UsersGroup>} 
+   * @param page {module:model/PageMetadata} 
    */
-  constructor() {
+  constructor(content, page) {
+    this.content = content;
+    this.page = page;
   }
 
   /**

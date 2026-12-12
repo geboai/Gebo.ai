@@ -46,12 +46,12 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {module:model/AggregateRequestBodyGoogleDriveResultsExtractionData} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GoogleDriveResultsExtractionData} and HTTP response
      */
-    restAggregate2WithHttpInfo(body) {
+    restAggregateGoogleDriveWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restAggregate2");
+        throw new Error("Missing the required parameter 'body' when calling restAggregateGoogleDrive");
       }
 
       let pathParams = {
@@ -83,8 +83,8 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GoogleDriveResultsExtractionData}
      */
-    restAggregate2(body) {
-      return this.restAggregate2WithHttpInfo(body)
+    restAggregateGoogleDrive(body) {
+      return this.restAggregateGoogleDriveWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -96,16 +96,16 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {String} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SearchResultAnalisysOutcome} and HTTP response
      */
-    restExtractRelatedAnalisysReferences2WithHttpInfo(body, systemId) {
+    restExtractRelatedAnalisysReferencesGoogleDriveWithHttpInfo(body, systemId) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restExtractRelatedAnalisysReferences2");
+        throw new Error("Missing the required parameter 'body' when calling restExtractRelatedAnalisysReferencesGoogleDrive");
       }
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restExtractRelatedAnalisysReferences2");
+        throw new Error("Missing the required parameter 'systemId' when calling restExtractRelatedAnalisysReferencesGoogleDrive");
       }
 
       let pathParams = {
@@ -138,8 +138,8 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SearchResultAnalisysOutcome}
      */
-    restExtractRelatedAnalisysReferences2(body, systemId) {
-      return this.restExtractRelatedAnalisysReferences2WithHttpInfo(body, systemId)
+    restExtractRelatedAnalisysReferencesGoogleDrive(body, systemId) {
+      return this.restExtractRelatedAnalisysReferencesGoogleDriveWithHttpInfo(body, systemId)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -150,12 +150,12 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {String} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SearchableSystemMetaData} and HTTP response
      */
-    restFindSystemById2WithHttpInfo(systemId) {
+    restFindSystemByIdGoogleDriveWithHttpInfo(systemId) {
       
       let postBody = null;
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restFindSystemById2");
+        throw new Error("Missing the required parameter 'systemId' when calling restFindSystemByIdGoogleDrive");
       }
 
       let pathParams = {
@@ -187,8 +187,8 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SearchableSystemMetaData}
      */
-    restFindSystemById2(systemId) {
-      return this.restFindSystemById2WithHttpInfo(systemId)
+    restFindSystemByIdGoogleDrive(systemId) {
+      return this.restFindSystemByIdGoogleDriveWithHttpInfo(systemId)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -199,12 +199,12 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {module:model/SearchResult} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SearchableSystemMetaData} and HTTP response
      */
-    restFindSystemBySearchResult2WithHttpInfo(body) {
+    restFindSystemBySearchResultGoogleDriveWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restFindSystemBySearchResult2");
+        throw new Error("Missing the required parameter 'body' when calling restFindSystemBySearchResultGoogleDrive");
       }
 
       let pathParams = {
@@ -236,8 +236,8 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SearchableSystemMetaData}
      */
-    restFindSystemBySearchResult2(body) {
-      return this.restFindSystemBySearchResult2WithHttpInfo(body)
+    restFindSystemBySearchResultGoogleDrive(body) {
+      return this.restFindSystemBySearchResultGoogleDriveWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -249,7 +249,7 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {String} opts.systemConfigurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/CatalogueSample>} and HTTP response
      */
-    restGetCachedCatalogues2WithHttpInfo(opts) {
+    restGetCachedCataloguesGoogleDriveWithHttpInfo(opts) {
       opts = opts || {};
       let postBody = null;
 
@@ -283,8 +283,8 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {String} opts.systemConfigurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/CatalogueSample>}
      */
-    restGetCachedCatalogues2(opts) {
-      return this.restGetCachedCatalogues2WithHttpInfo(opts)
+    restGetCachedCataloguesGoogleDrive(opts) {
+      return this.restGetCachedCataloguesGoogleDriveWithHttpInfo(opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -295,12 +295,12 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {String} configurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/CatalogueSample>} and HTTP response
      */
-    restGetCataloguesListSample2WithHttpInfo(configurationCode) {
+    restGetCataloguesListSampleGoogleDriveWithHttpInfo(configurationCode) {
       
       let postBody = null;
       // verify the required parameter 'configurationCode' is set
       if (configurationCode === undefined || configurationCode === null) {
-        throw new Error("Missing the required parameter 'configurationCode' when calling restGetCataloguesListSample2");
+        throw new Error("Missing the required parameter 'configurationCode' when calling restGetCataloguesListSampleGoogleDrive");
       }
 
       let pathParams = {
@@ -332,8 +332,8 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} configurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/CatalogueSample>}
      */
-    restGetCataloguesListSample2(configurationCode) {
-      return this.restGetCataloguesListSample2WithHttpInfo(configurationCode)
+    restGetCataloguesListSampleGoogleDrive(configurationCode) {
+      return this.restGetCataloguesListSampleGoogleDriveWithHttpInfo(configurationCode)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -343,7 +343,7 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetDescription2WithHttpInfo() {
+    restGetDescriptionGoogleDriveWithHttpInfo() {
       
       let postBody = null;
 
@@ -375,8 +375,8 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetDescription2() {
-      return this.restGetDescription2WithHttpInfo()
+    restGetDescriptionGoogleDrive() {
+      return this.restGetDescriptionGoogleDriveWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -386,7 +386,7 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetId2WithHttpInfo() {
+    restGetIdGoogleDriveWithHttpInfo() {
       
       let postBody = null;
 
@@ -418,8 +418,8 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetId2() {
-      return this.restGetId2WithHttpInfo()
+    restGetIdGoogleDrive() {
+      return this.restGetIdGoogleDriveWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -429,7 +429,7 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetMessagingModuleId2WithHttpInfo() {
+    restGetMessagingModuleIdGoogleDriveWithHttpInfo() {
       
       let postBody = null;
 
@@ -461,8 +461,8 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetMessagingModuleId2() {
-      return this.restGetMessagingModuleId2WithHttpInfo()
+    restGetMessagingModuleIdGoogleDrive() {
+      return this.restGetMessagingModuleIdGoogleDriveWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -472,7 +472,7 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetProductId2WithHttpInfo() {
+    restGetProductIdGoogleDriveWithHttpInfo() {
       
       let postBody = null;
 
@@ -504,8 +504,8 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetProductId2() {
-      return this.restGetProductId2WithHttpInfo()
+    restGetProductIdGoogleDrive() {
+      return this.restGetProductIdGoogleDriveWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -515,7 +515,7 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetQueriesGenerationPromptUseCode2WithHttpInfo() {
+    restGetQueriesGenerationPromptUseCodeGoogleDriveWithHttpInfo() {
       
       let postBody = null;
 
@@ -547,8 +547,8 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetQueriesGenerationPromptUseCode2() {
-      return this.restGetQueriesGenerationPromptUseCode2WithHttpInfo()
+    restGetQueriesGenerationPromptUseCodeGoogleDrive() {
+      return this.restGetQueriesGenerationPromptUseCodeGoogleDriveWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -558,7 +558,7 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/SearchableSystemMetaData>} and HTTP response
      */
-    restGetSearchableSystems2WithHttpInfo() {
+    restGetSearchableSystemsGoogleDriveWithHttpInfo() {
       
       let postBody = null;
 
@@ -590,8 +590,8 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/SearchableSystemMetaData>}
      */
-    restGetSearchableSystems2() {
-      return this.restGetSearchableSystems2WithHttpInfo()
+    restGetSearchableSystemsGoogleDrive() {
+      return this.restGetSearchableSystemsGoogleDriveWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -601,7 +601,7 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'Boolean'} and HTTP response
      */
-    restIsEnabled2WithHttpInfo() {
+    restIsEnabledGoogleDriveWithHttpInfo() {
       
       let postBody = null;
 
@@ -633,8 +633,8 @@ export default class GoogleDriveSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'Boolean'}
      */
-    restIsEnabled2() {
-      return this.restIsEnabled2WithHttpInfo()
+    restIsEnabledGoogleDrive() {
+      return this.restIsEnabledGoogleDriveWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -645,29 +645,33 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {module:model/SearchQuery} body 
      * @param {String} systemId 
      * @param {Number} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/SearchResult>} and HTTP response
      */
-    restSearch2WithHttpInfo(body, systemId, nEntryLimit) {
-      
+    restSearchGoogleDriveWithHttpInfo(body, systemId, nEntryLimit, opts) {
+      opts = opts || {};
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restSearch2");
+        throw new Error("Missing the required parameter 'body' when calling restSearchGoogleDrive");
       }
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restSearch2");
+        throw new Error("Missing the required parameter 'systemId' when calling restSearchGoogleDrive");
       }
       // verify the required parameter 'nEntryLimit' is set
       if (nEntryLimit === undefined || nEntryLimit === null) {
-        throw new Error("Missing the required parameter 'nEntryLimit' when calling restSearch2");
+        throw new Error("Missing the required parameter 'nEntryLimit' when calling restSearchGoogleDrive");
       }
 
       let pathParams = {
         
       };
       let queryParams = {
-        'systemId': systemId,'nEntryLimit': nEntryLimit
+        'systemId': systemId,'nEntryLimit': nEntryLimit,'connectTimeoutMillis': opts['connectTimeoutMillis'],'readTimeoutMillis': opts['readTimeoutMillis'],'retries': opts['retries']
       };
       let headerParams = {
         
@@ -692,10 +696,14 @@ export default class GoogleDriveSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @param {<&vendorExtensions.x-jsdoc-type>} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/SearchResult>}
      */
-    restSearch2(body, systemId, nEntryLimit) {
-      return this.restSearch2WithHttpInfo(body, systemId, nEntryLimit)
+    restSearchGoogleDrive(body, systemId, nEntryLimit, opts) {
+      return this.restSearchGoogleDriveWithHttpInfo(body, systemId, nEntryLimit, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

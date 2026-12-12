@@ -13,10 +13,13 @@
  *
  */
 import ApiClient from "../ApiClient";
+import AgentMountedTools from '../model/AgentMountedTools';
 import AgentServiceDescriptor from '../model/AgentServiceDescriptor';
+import AgentTypeCompatibility from '../model/AgentTypeCompatibility';
 import GAgentConfig from '../model/GAgentConfig';
 import GAgentsNetwork from '../model/GAgentsNetwork';
 import GBaseObject from '../model/GBaseObject';
+import NetworkServiceFactoryDescriptor from '../model/NetworkServiceFactoryDescriptor';
 import OperationStatusGAgentsNetwork from '../model/OperationStatusGAgentsNetwork';
 
 /**
@@ -38,6 +41,55 @@ export default class GeboAgentsNetworkAdminControllerApi {
         this.apiClient = apiClient || ApiClient.instance;
     }
 
+
+
+    /**
+     * @param {String} code 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGAgentsNetwork} and HTTP response
+     */
+    copyAgentsNetworkWithHttpInfo(code) {
+      
+      let postBody = null;
+      // verify the required parameter 'code' is set
+      if (code === undefined || code === null) {
+        throw new Error("Missing the required parameter 'code' when calling copyAgentsNetwork");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'code': code
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = OperationStatusGAgentsNetwork;
+
+      return this.apiClient.callApi(
+        '/api/admin/GeboAgentsNetworkAdminController/copyAgentsNetwork', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} code 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGAgentsNetwork}
+     */
+    copyAgentsNetwork(code) {
+      return this.copyAgentsNetworkWithHttpInfo(code)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
 
 
     /**
@@ -90,7 +142,7 @@ export default class GeboAgentsNetworkAdminControllerApi {
 
 
     /**
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/GBaseObject>} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/GAgentConfig>} and HTTP response
      */
     getAgentConfigsWithHttpInfo() {
       
@@ -112,7 +164,7 @@ export default class GeboAgentsNetworkAdminControllerApi {
       let authNames = [];
       let contentTypes = [];
       let accepts = ['application/json'];
-      let returnType = [GBaseObject];
+      let returnType = [GAgentConfig];
 
       return this.apiClient.callApi(
         '/api/admin/GeboAgentsNetworkAdminController/getAgentConfigs', 'GET',
@@ -122,7 +174,7 @@ export default class GeboAgentsNetworkAdminControllerApi {
     }
 
     /**
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/GBaseObject>}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/GAgentConfig>}
      */
     getAgentConfigs() {
       return this.getAgentConfigsWithHttpInfo()
@@ -218,6 +270,98 @@ export default class GeboAgentsNetworkAdminControllerApi {
      */
     getAgentServices() {
       return this.getAgentServicesWithHttpInfo()
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/AgentTypeCompatibility>} and HTTP response
+     */
+    getAgentTypesCompatibilityWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = [AgentTypeCompatibility];
+
+      return this.apiClient.callApi(
+        '/api/admin/GeboAgentsNetworkAdminController/getAgentTypesCompatibility', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/AgentTypeCompatibility>}
+     */
+    getAgentTypesCompatibility() {
+      return this.getAgentTypesCompatibilityWithHttpInfo()
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {Array.<String>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/AgentMountedTools>} and HTTP response
+     */
+    getAgentsMountedToolsWithHttpInfo(body) {
+      
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling getAgentsMountedTools");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['application/json'];
+      let returnType = [AgentMountedTools];
+
+      return this.apiClient.callApi(
+        '/api/admin/GeboAgentsNetworkAdminController/getAgentsMountedTools', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/AgentMountedTools>}
+     */
+    getAgentsMountedTools(body) {
+      return this.getAgentsMountedToolsWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -451,6 +595,49 @@ export default class GeboAgentsNetworkAdminControllerApi {
      */
     getNetworkAdapterServices() {
       return this.getNetworkAdapterServicesWithHttpInfo()
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/NetworkServiceFactoryDescriptor>} and HTTP response
+     */
+    getNetworkServiceFactoriesWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = [NetworkServiceFactoryDescriptor];
+
+      return this.apiClient.callApi(
+        '/api/admin/GeboAgentsNetworkAdminController/getNetworkServiceFactories', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/NetworkServiceFactoryDescriptor>}
+     */
+    getNetworkServiceFactories() {
+      return this.getNetworkServiceFactoriesWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });

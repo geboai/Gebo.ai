@@ -40,6 +40,8 @@ export default class LLMUsageDrillDownLevelSubdimensions {
       obj = obj || new LLMUsageDrillDownLevelSubdimensions();
       if (data.hasOwnProperty('providerId'))
         obj.providerId = ApiClient.convertToType(data['providerId'], ['String']);
+      if (data.hasOwnProperty('modelTypeCode'))
+        obj.modelTypeCode = ApiClient.convertToType(data['modelTypeCode'], ['String']);
       if (data.hasOwnProperty('username'))
         obj.username = ApiClient.convertToType(data['username'], ['String']);
       if (data.hasOwnProperty('model'))
@@ -61,6 +63,11 @@ export default class LLMUsageDrillDownLevelSubdimensions {
  * @member {Array.<String>} providerId
  */
 LLMUsageDrillDownLevelSubdimensions.prototype.providerId = undefined;
+
+/**
+ * @member {Array.<String>} modelTypeCode
+ */
+LLMUsageDrillDownLevelSubdimensions.prototype.modelTypeCode = undefined;
 
 /**
  * @member {Array.<String>} username
@@ -117,7 +124,13 @@ LLMUsageDrillDownLevelSubdimensions.ModelTypeEnum = {
    * value: "TRANSCRIPT"
    * @const
    */
-  TRANSCRIPT: "TRANSCRIPT"
+  TRANSCRIPT: "TRANSCRIPT",
+
+  /**
+   * value: "DECISION"
+   * @const
+   */
+  DECISION: "DECISION"
 };
 /**
  * @member {Array.<module:model/LLMUsageDrillDownLevelSubdimensions.ModelTypeEnum>} modelType

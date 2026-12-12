@@ -54,7 +54,7 @@ No authorization required
 
 <a name="fastInsertBraveSearchApiCredentials"></a>
 # **fastInsertBraveSearchApiCredentials**
-> GBraveSearchApiCredentials fastInsertBraveSearchApiCredentials(body)
+> OperationStatusGBraveSearchApiCredentials fastInsertBraveSearchApiCredentials(body)
 
 
 
@@ -81,7 +81,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GBraveSearchApiCredentials**](GBraveSearchApiCredentials.md)
+[**OperationStatusGBraveSearchApiCredentials**](OperationStatusGBraveSearchApiCredentials.md)
 
 ### Authorization
 
@@ -164,7 +164,7 @@ No authorization required
 
 <a name="insertGBraveSearchApiCredentials"></a>
 # **insertGBraveSearchApiCredentials**
-> GBraveSearchApiCredentials insertGBraveSearchApiCredentials(body)
+> OperationStatusGBraveSearchApiCredentials insertGBraveSearchApiCredentials(body)
 
 
 
@@ -191,7 +191,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GBraveSearchApiCredentials**](GBraveSearchApiCredentials.md)
+[**OperationStatusGBraveSearchApiCredentials**](OperationStatusGBraveSearchApiCredentials.md)
 
 ### Authorization
 
@@ -244,7 +244,7 @@ No authorization required
 
 <a name="updateGBraveSearchApiCredentials"></a>
 # **updateGBraveSearchApiCredentials**
-> GBraveSearchApiCredentials updateGBraveSearchApiCredentials(body)
+> OperationStatusGBraveSearchApiCredentials updateGBraveSearchApiCredentials(body)
 
 
 
@@ -271,7 +271,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GBraveSearchApiCredentials**](GBraveSearchApiCredentials.md)
+[**OperationStatusGBraveSearchApiCredentials**](OperationStatusGBraveSearchApiCredentials.md)
 
 ### Authorization
 

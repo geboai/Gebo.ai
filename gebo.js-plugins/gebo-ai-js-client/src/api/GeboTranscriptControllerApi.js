@@ -39,7 +39,7 @@ export default class GeboTranscriptControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'Boolean'} and HTTP response
      */
-    isEnabledWithHttpInfo() {
+    isEnabledTranscriptWithHttpInfo() {
       
       let postBody = null;
 
@@ -71,8 +71,8 @@ export default class GeboTranscriptControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'Boolean'}
      */
-    isEnabled() {
-      return this.isEnabledWithHttpInfo()
+    isEnabledTranscript() {
+      return this.isEnabledTranscriptWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });

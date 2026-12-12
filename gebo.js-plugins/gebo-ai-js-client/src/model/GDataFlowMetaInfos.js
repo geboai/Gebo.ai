@@ -14,6 +14,7 @@
  */
 import ApiClient from '../ApiClient';
 import DataEndpoint from './DataEndpoint';
+import DataFlowSection from './DataFlowSection';
 import DataTransformationInfo from './DataTransformationInfo';
 import DataTransformationMetaInfo from './DataTransformationMetaInfo';
 import GeboComponentInfo from './GeboComponentInfo';
@@ -44,6 +45,10 @@ export default class GDataFlowMetaInfos {
       obj = obj || new GDataFlowMetaInfos();
       if (data.hasOwnProperty('component'))
         obj.component = GeboComponentInfo.constructFromObject(data['component']);
+      if (data.hasOwnProperty('description'))
+        obj.description = ApiClient.convertToType(data['description'], 'String');
+      if (data.hasOwnProperty('sections'))
+        obj.sections = ApiClient.convertToType(data['sections'], [DataFlowSection]);
       if (data.hasOwnProperty('dataEndpoints'))
         obj.dataEndpoints = ApiClient.convertToType(data['dataEndpoints'], [DataEndpoint]);
       if (data.hasOwnProperty('engines'))
@@ -59,6 +64,16 @@ export default class GDataFlowMetaInfos {
  * @member {module:model/GeboComponentInfo} component
  */
 GDataFlowMetaInfos.prototype.component = undefined;
+
+/**
+ * @member {String} description
+ */
+GDataFlowMetaInfos.prototype.description = undefined;
+
+/**
+ * @member {Array.<module:model/DataFlowSection>} sections
+ */
+GDataFlowMetaInfos.prototype.sections = undefined;
 
 /**
  * @member {Array.<module:model/DataEndpoint>} dataEndpoints

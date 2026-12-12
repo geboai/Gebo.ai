@@ -52,6 +52,10 @@ export default class GChatModelType {
         obj.dateCreated = ApiClient.convertToType(data['dateCreated'], 'Date');
       if (data.hasOwnProperty('modelConfigurationClass'))
         obj.modelConfigurationClass = ApiClient.convertToType(data['modelConfigurationClass'], 'String');
+      if (data.hasOwnProperty('providerId'))
+        obj.providerId = ApiClient.convertToType(data['providerId'], 'String');
+      if (data.hasOwnProperty('defaultCurrencyCode'))
+        obj.defaultCurrencyCode = ApiClient.convertToType(data['defaultCurrencyCode'], 'String');
     }
     return obj;
   }
@@ -91,4 +95,14 @@ GChatModelType.prototype.dateCreated = undefined;
  * @member {String} modelConfigurationClass
  */
 GChatModelType.prototype.modelConfigurationClass = undefined;
+
+/**
+ * @member {String} providerId
+ */
+GChatModelType.prototype.providerId = undefined;
+
+/**
+ * @member {String} defaultCurrencyCode
+ */
+GChatModelType.prototype.defaultCurrencyCode = undefined;
 

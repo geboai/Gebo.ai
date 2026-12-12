@@ -24,7 +24,7 @@ import java.util.List;
  * ConditionTarget
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-12T14:23:01.991482600+01:00[Europe/Rome]")
 
 public class ConditionTarget {
   @JsonProperty("users")
@@ -35,6 +35,9 @@ public class ConditionTarget {
 
   @JsonProperty("systems")
   private List<String> systems = null;
+
+  @JsonProperty("groupNames")
+  private List<String> groupNames = null;
 
   public ConditionTarget users(List<String> users) {
     this.users = users;
@@ -114,6 +117,32 @@ public class ConditionTarget {
     this.systems = systems;
   }
 
+  public ConditionTarget groupNames(List<String> groupNames) {
+    this.groupNames = groupNames;
+    return this;
+  }
+
+  public ConditionTarget addGroupNamesItem(String groupNamesItem) {
+    if (this.groupNames == null) {
+      this.groupNames = new ArrayList<>();
+    }
+    this.groupNames.add(groupNamesItem);
+    return this;
+  }
+
+   /**
+   * Get groupNames
+   * @return groupNames
+  **/
+  @Schema(description = "")
+  public List<String> getGroupNames() {
+    return groupNames;
+  }
+
+  public void setGroupNames(List<String> groupNames) {
+    this.groupNames = groupNames;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -126,12 +155,13 @@ public class ConditionTarget {
     ConditionTarget conditionTarget = (ConditionTarget) o;
     return Objects.equals(this.users, conditionTarget.users) &&
         Objects.equals(this.groups, conditionTarget.groups) &&
-        Objects.equals(this.systems, conditionTarget.systems);
+        Objects.equals(this.systems, conditionTarget.systems) &&
+        Objects.equals(this.groupNames, conditionTarget.groupNames);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(users, groups, systems);
+    return Objects.hash(users, groups, systems, groupNames);
   }
 
 
@@ -143,6 +173,7 @@ public class ConditionTarget {
     sb.append("    users: ").append(toIndentedString(users)).append("\n");
     sb.append("    groups: ").append(toIndentedString(groups)).append("\n");
     sb.append("    systems: ").append(toIndentedString(systems)).append("\n");
+    sb.append("    groupNames: ").append(toIndentedString(groupNames)).append("\n");
     sb.append("}");
     return sb.toString();
   }

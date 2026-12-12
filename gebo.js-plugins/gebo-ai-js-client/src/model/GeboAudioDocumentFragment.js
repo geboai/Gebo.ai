@@ -38,26 +38,43 @@ export default class GeboAudioDocumentFragment {
   static constructFromObject(data, obj) {
     if (data) {
       obj = obj || new GeboAudioDocumentFragment();
+      if (data.hasOwnProperty('contentType'))
+        obj.contentType = ApiClient.convertToType(data['contentType'], 'String');
+      if (data.hasOwnProperty('name'))
+        obj.name = ApiClient.convertToType(data['name'], 'String');
+      if (data.hasOwnProperty('is'))
+        obj.is = ApiClient.convertToType(data['is'], Object);
       if (data.hasOwnProperty('customMetaData'))
         obj.customMetaData = ApiClient.convertToType(data['customMetaData'], {'String': Object});
       if (data.hasOwnProperty('fragmentType'))
         obj.fragmentType = ApiClient.convertToType(data['fragmentType'], 'String');
-      if (data.hasOwnProperty('contentType'))
-        obj.contentType = ApiClient.convertToType(data['contentType'], 'String');
       if (data.hasOwnProperty('characterEncoding'))
         obj.characterEncoding = ApiClient.convertToType(data['characterEncoding'], 'String');
       if (data.hasOwnProperty('encoding'))
         obj.encoding = ApiClient.convertToType(data['encoding'], 'String');
       if (data.hasOwnProperty('content'))
         obj.content = ApiClient.convertToType(data['content'], 'String');
-      if (data.hasOwnProperty('name'))
-        obj.name = ApiClient.convertToType(data['name'], 'String');
       if (data.hasOwnProperty('uniqueCode'))
         obj.uniqueCode = ApiClient.convertToType(data['uniqueCode'], 'String');
     }
     return obj;
   }
 }
+
+/**
+ * @member {String} contentType
+ */
+GeboAudioDocumentFragment.prototype.contentType = undefined;
+
+/**
+ * @member {String} name
+ */
+GeboAudioDocumentFragment.prototype.name = undefined;
+
+/**
+ * @member {Object} is
+ */
+GeboAudioDocumentFragment.prototype.is = undefined;
 
 /**
  * @member {Object.<String, Object>} customMetaData
@@ -106,11 +123,6 @@ GeboAudioDocumentFragment.FragmentTypeEnum = {
 GeboAudioDocumentFragment.prototype.fragmentType = undefined;
 
 /**
- * @member {String} contentType
- */
-GeboAudioDocumentFragment.prototype.contentType = undefined;
-
-/**
  * @member {String} characterEncoding
  */
 GeboAudioDocumentFragment.prototype.characterEncoding = undefined;
@@ -124,11 +136,6 @@ GeboAudioDocumentFragment.prototype.encoding = undefined;
  * @member {String} content
  */
 GeboAudioDocumentFragment.prototype.content = undefined;
-
-/**
- * @member {String} name
- */
-GeboAudioDocumentFragment.prototype.name = undefined;
 
 /**
  * @member {String} uniqueCode

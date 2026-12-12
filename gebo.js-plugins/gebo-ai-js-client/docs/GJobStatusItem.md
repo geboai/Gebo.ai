@@ -3,17 +3,17 @@
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**description** | **String** |  | [optional] 
-**error** | **Boolean** |  | [optional] 
-**code** | **String** |  | [optional] 
-**workflowType** | **String** |  | [optional] 
-**workflowId** | **String** |  | [optional] 
-**projectEndpointReference** | [**GObjectRefGProjectEndpoint**](GObjectRefGProjectEndpoint.md) |  | [optional] 
-**startDateTime** | **Date** |  | [optional] 
-**jobType** | **String** |  | [optional] 
+**endDateTime** | **Date** |  | [optional] 
 **processing** | **Boolean** |  | [optional] 
 **finished** | **Boolean** |  | [optional] 
-**endDateTime** | **Date** |  | [optional] 
+**jobType** | **String** |  | [optional] 
+**workflowId** | **String** |  | [optional] 
+**workflowType** | **String** |  | [optional] 
+**error** | **Boolean** |  | [optional] 
+**startDateTime** | **Date** |  | [optional] 
+**description** | **String** |  | [optional] 
+**code** | **String** |  | [optional] 
+**projectEndpointReference** | [**GObjectRefGProjectEndpoint**](GObjectRefGProjectEndpoint.md) |  | [optional] 
 
 <a name="JobTypeEnum"></a>
 ## Enum: JobTypeEnum

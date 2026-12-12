@@ -15,6 +15,6 @@ import { JinferRemoteModelInfo } from './jinferRemoteModelInfo';
 export interface OperationStatusJinferRemoteModelInfo { 
     result?: JinferRemoteModelInfo;
     messages?: Array<GUserMessage>;
-    hasErrorMessages?: boolean;
     hasWarnMessages?: boolean;
+    hasErrorMessages?: boolean;
 }

@@ -45,6 +45,8 @@ export default class GDataFlowReport {
         obj.collectedAt = ApiClient.convertToType(data['collectedAt'], 'Date');
       if (data.hasOwnProperty('modules'))
         obj.modules = ApiClient.convertToType(data['modules'], [GModuleMetaInfo]);
+      if (data.hasOwnProperty('groupDescriptions'))
+        obj.groupDescriptions = ApiClient.convertToType(data['groupDescriptions'], {'String': 'String'});
     }
     return obj;
   }
@@ -64,4 +66,9 @@ GDataFlowReport.prototype.collectedAt = undefined;
  * @member {Array.<module:model/GModuleMetaInfo>} modules
  */
 GDataFlowReport.prototype.modules = undefined;
+
+/**
+ * @member {Object.<String, String>} groupDescriptions
+ */
+GDataFlowReport.prototype.groupDescriptions = undefined;
 

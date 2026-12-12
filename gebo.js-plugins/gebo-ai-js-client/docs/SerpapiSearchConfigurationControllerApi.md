@@ -54,7 +54,7 @@ No authorization required
 
 <a name="fastInsertSerpapiSearchApiCredentials"></a>
 # **fastInsertSerpapiSearchApiCredentials**
-> GSerpapiSearchApiCredentials fastInsertSerpapiSearchApiCredentials(body)
+> OperationStatusGSerpapiSearchApiCredentials fastInsertSerpapiSearchApiCredentials(body)
 
 
 
@@ -81,7 +81,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GSerpapiSearchApiCredentials**](GSerpapiSearchApiCredentials.md)
+[**OperationStatusGSerpapiSearchApiCredentials**](OperationStatusGSerpapiSearchApiCredentials.md)
 
 ### Authorization
 
@@ -164,7 +164,7 @@ No authorization required
 
 <a name="insertGSerpapiSearchApiCredentials"></a>
 # **insertGSerpapiSearchApiCredentials**
-> GSerpapiSearchApiCredentials insertGSerpapiSearchApiCredentials(body)
+> OperationStatusGSerpapiSearchApiCredentials insertGSerpapiSearchApiCredentials(body)
 
 
 
@@ -191,7 +191,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GSerpapiSearchApiCredentials**](GSerpapiSearchApiCredentials.md)
+[**OperationStatusGSerpapiSearchApiCredentials**](OperationStatusGSerpapiSearchApiCredentials.md)
 
 ### Authorization
 
@@ -244,7 +244,7 @@ No authorization required
 
 <a name="updateGSerpapiSearchApiCredentials"></a>
 # **updateGSerpapiSearchApiCredentials**
-> GSerpapiSearchApiCredentials updateGSerpapiSearchApiCredentials(body)
+> OperationStatusGSerpapiSearchApiCredentials updateGSerpapiSearchApiCredentials(body)
 
 
 
@@ -271,7 +271,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GSerpapiSearchApiCredentials**](GSerpapiSearchApiCredentials.md)
+[**OperationStatusGSerpapiSearchApiCredentials**](OperationStatusGSerpapiSearchApiCredentials.md)
 
 ### Authorization
 

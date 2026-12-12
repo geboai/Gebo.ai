@@ -4,10 +4,47 @@ All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**getAIToolsAndResourcesLibraryType**](FunctionsLookupControllerApi.md#getAIToolsAndResourcesLibraryType) | **GET** /api/admin/FunctionsLookupController/getAIToolsAndResourcesLibraryType | 
 [**getAllFunctions**](FunctionsLookupControllerApi.md#getAllFunctions) | **GET** /api/admin/FunctionsLookupController/getAllFunctions | 
 [**getAllFunctionsTree**](FunctionsLookupControllerApi.md#getAllFunctionsTree) | **GET** /api/admin/FunctionsLookupController/getAllFunctionsTree | 
 [**getAllLocalFunctions**](FunctionsLookupControllerApi.md#getAllLocalFunctions) | **GET** /api/admin/FunctionsLookupController/getAllLocalFunctions | 
 [**getAllLocalFunctionsTree**](FunctionsLookupControllerApi.md#getAllLocalFunctionsTree) | **GET** /api/admin/FunctionsLookupController/getAllLocalFunctionsTree | 
+[**getToolSourceInfos**](FunctionsLookupControllerApi.md#getToolSourceInfos) | **GET** /api/admin/FunctionsLookupController/getToolSourceInfos | 
+
+<a name="getAIToolsAndResourcesLibraryType"></a>
+# **getAIToolsAndResourcesLibraryType**
+> [AIToolsAndResourcesLibraryType] getAIToolsAndResourcesLibraryType()
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.FunctionsLookupControllerApi();
+apiInstance.getAIToolsAndResourcesLibraryType().then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**[AIToolsAndResourcesLibraryType]**](AIToolsAndResourcesLibraryType.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
 
 <a name="getAllFunctions"></a>
 # **getAllFunctions**
@@ -151,6 +188,41 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**[ToolCategoriesTree]**](ToolCategoriesTree.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getToolSourceInfos"></a>
+# **getToolSourceInfos**
+> [ToolSourceInfo] getToolSourceInfos()
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.FunctionsLookupControllerApi();
+apiInstance.getToolSourceInfos().then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**[ToolSourceInfo]**](ToolSourceInfo.md)
 
 ### Authorization
 

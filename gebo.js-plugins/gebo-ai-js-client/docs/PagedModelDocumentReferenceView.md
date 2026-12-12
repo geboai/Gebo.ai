@@ -3,5 +3,5 @@
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**content** | [**[DocumentReferenceView]**](DocumentReferenceView.md) |  | [optional] 
-**page** | [**PageMetadata**](PageMetadata.md) |  | [optional] 
+**content** | [**[DocumentReferenceView]**](DocumentReferenceView.md) |  | 
+**page** | [**PageMetadata**](PageMetadata.md) |  | 

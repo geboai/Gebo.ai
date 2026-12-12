@@ -15,6 +15,8 @@ Name | Type | Description | Notes
 **personalData** | **Boolean** |  | [optional] 
 **retention** | **String** |  | [optional] 
 **disposer** | [**GeboComponentInfo**](GeboComponentInfo.md) |  | [optional] 
+**access** | [**[DataEndpointAccess]**](DataEndpointAccess.md) |  | [optional] 
+**section** | **String** |  | [optional] 
 
 <a name="[TypesEnum]"></a>
 ## Enum: [TypesEnum]

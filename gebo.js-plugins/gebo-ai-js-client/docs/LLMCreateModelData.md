@@ -7,7 +7,6 @@ Name | Type | Description | Notes
 **doModelsLookup** | **Boolean** |  | [optional] 
 **serviceHandler** | **String** |  | 
 **setAsDefaultModel** | **Boolean** |  | [optional] 
-**enableAllFunctions** | **Boolean** |  | [optional] 
 **secretId** | **String** |  | [optional] 
 **modelCode** | **String** |  | 
 **baseUrl** | **String** |  | [optional] 
@@ -15,6 +14,8 @@ Name | Type | Description | Notes
 **uses** | **[String]** |  | [optional] 
 **maxGeneratedTokens** | **Number** |  | [optional] 
 **thinking** | **String** |  | [optional] 
+**inputModalities** | **[String]** |  | [optional] 
+**temperature** | **Number** |  | [optional] 
 
 <a name="TypeEnum"></a>
 ## Enum: TypeEnum
@@ -25,6 +26,7 @@ Name | Type | Description | Notes
 * `IMAGESGEN` (value: `"IMAGESGEN"`)
 * `TTS` (value: `"TTS"`)
 * `TRANSCRIPT` (value: `"TRANSCRIPT"`)
+* `DECISION` (value: `"DECISION"`)
 
 
 <a name="[UsesEnum]"></a>
@@ -42,4 +44,14 @@ Name | Type | Description | Notes
 * `MEDIUM_THINKING` (value: `"MEDIUM_THINKING"`)
 * `HIGH_THINKING` (value: `"HIGH_THINKING"`)
 * `AUTO` (value: `"AUTO"`)
+
+
+<a name="[InputModalitiesEnum]"></a>
+## Enum: [InputModalitiesEnum]
+
+* `TEXT` (value: `"TEXT"`)
+* `IMAGE` (value: `"IMAGE"`)
+* `AUDIO` (value: `"AUDIO"`)
+* `VIDEO` (value: `"VIDEO"`)
+* `DOCUMENT` (value: `"DOCUMENT"`)
 

@@ -4,13 +4,13 @@ All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**findAll**](GeboAdminPromptUseInfoControllerApi.md#findAll) | **GET** /api/admin/GeboAdminPromptUseController/findAll | 
+[**findAllPromptUseInfo**](GeboAdminPromptUseInfoControllerApi.md#findAllPromptUseInfo) | **GET** /api/admin/GeboAdminPromptUseController/findAll | 
 [**findByCode**](GeboAdminPromptUseInfoControllerApi.md#findByCode) | **GET** /api/admin/GeboAdminPromptUseController/findByCode | 
 [**findByModule**](GeboAdminPromptUseInfoControllerApi.md#findByModule) | **GET** /api/admin/GeboAdminPromptUseController/findByModule | 
 
-<a name="findAll"></a>
-# **findAll**
-> [GPromptUseInfo] findAll()
+<a name="findAllPromptUseInfo"></a>
+# **findAllPromptUseInfo**
+> [GPromptUseInfo] findAllPromptUseInfo()
 
 
 
@@ -19,7 +19,7 @@ Method | HTTP request | Description
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.GeboAdminPromptUseInfoControllerApi();
-apiInstance.findAll().then((data) => {
+apiInstance.findAllPromptUseInfo().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);

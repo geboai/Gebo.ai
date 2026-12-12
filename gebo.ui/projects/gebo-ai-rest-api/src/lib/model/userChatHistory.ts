@@ -19,6 +19,5 @@ export interface UserChatHistory {
     dateModified?: Date;
     dateCreated?: Date;
     interactions?: Array<ChatInteractions>;
-    /** True for a closed chat: it is read, and nothing more is written in it. */
     closed?: boolean;
 }

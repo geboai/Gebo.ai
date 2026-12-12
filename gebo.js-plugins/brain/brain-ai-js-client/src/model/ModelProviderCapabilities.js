@@ -51,6 +51,10 @@ export default class ModelProviderCapabilities {
         obj.supportsFunctionCalls = ApiClient.convertToType(data['supportsFunctionCalls'], 'Boolean');
       if (data.hasOwnProperty('functionsTreeList'))
         obj.functionsTreeList = ApiClient.convertToType(data['functionsTreeList'], [ToolCategoriesTree]);
+      if (data.hasOwnProperty('inputModalities'))
+        obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
+      if (data.hasOwnProperty('inputMimeTypes'))
+        obj.inputMimeTypes = ApiClient.convertToType(data['inputMimeTypes'], ['String']);
     }
     return obj;
   }
@@ -85,4 +89,50 @@ ModelProviderCapabilities.prototype.supportsFunctionCalls = undefined;
  * @member {Array.<module:model/ToolCategoriesTree>} functionsTreeList
  */
 ModelProviderCapabilities.prototype.functionsTreeList = undefined;
+
+/**
+ * Allowed values for the <code>inputModalities</code> property.
+ * @enum {String}
+ * @readonly
+ */
+ModelProviderCapabilities.InputModalitiesEnum = {
+  /**
+   * value: "TEXT"
+   * @const
+   */
+  TEXT: "TEXT",
+
+  /**
+   * value: "IMAGE"
+   * @const
+   */
+  IMAGE: "IMAGE",
+
+  /**
+   * value: "AUDIO"
+   * @const
+   */
+  AUDIO: "AUDIO",
+
+  /**
+   * value: "VIDEO"
+   * @const
+   */
+  VIDEO: "VIDEO",
+
+  /**
+   * value: "DOCUMENT"
+   * @const
+   */
+  DOCUMENT: "DOCUMENT"
+};
+/**
+ * @member {Array.<module:model/ModelProviderCapabilities.InputModalitiesEnum>} inputModalities
+ */
+ModelProviderCapabilities.prototype.inputModalities = undefined;
+
+/**
+ * @member {Array.<String>} inputMimeTypes
+ */
+ModelProviderCapabilities.prototype.inputMimeTypes = undefined;
 

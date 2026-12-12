@@ -62,6 +62,8 @@ export default class LLMAutoconfigureCreationData {
         obj.ttsModel = ApiClient.convertToType(data['ttsModel'], 'String');
       if (data.hasOwnProperty('imagesModel'))
         obj.imagesModel = ApiClient.convertToType(data['imagesModel'], 'String');
+      if (data.hasOwnProperty('decisionModel'))
+        obj.decisionModel = ApiClient.convertToType(data['decisionModel'], 'String');
     }
     return obj;
   }
@@ -121,4 +123,9 @@ LLMAutoconfigureCreationData.prototype.ttsModel = undefined;
  * @member {String} imagesModel
  */
 LLMAutoconfigureCreationData.prototype.imagesModel = undefined;
+
+/**
+ * @member {String} decisionModel
+ */
+LLMAutoconfigureCreationData.prototype.decisionModel = undefined;
 

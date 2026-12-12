@@ -83,6 +83,12 @@ ComponentVectorStoreStatus.ProductEnum = {
   REDIS: "REDIS",
 
   /**
+   * value: "LOCAL"
+   * @const
+   */
+  LOCAL: "LOCAL",
+
+  /**
    * value: "TEST"
    * @const
    */

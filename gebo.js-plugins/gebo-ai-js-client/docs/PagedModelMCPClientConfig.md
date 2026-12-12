@@ -3,5 +3,5 @@
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**content** | [**[MCPClientConfig]**](MCPClientConfig.md) |  | [optional] 
-**page** | [**PageMetadata**](PageMetadata.md) |  | [optional] 
+**content** | [**[MCPClientConfig]**](MCPClientConfig.md) |  | 
+**page** | [**PageMetadata**](PageMetadata.md) |  | 

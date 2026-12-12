@@ -7,6 +7,7 @@ Method | HTTP request | Description
 [**deleteMCPClientConfig**](McpClientConfigControllerApi.md#deleteMCPClientConfig) | **DELETE** /api/admin/McpClientConfigController/deleteMCPClientConfig | 
 [**findMCPClientConfigByCode**](McpClientConfigControllerApi.md#findMCPClientConfigByCode) | **GET** /api/admin/McpClientConfigController/findMCPClientConfigByCode | 
 [**findMCPClientConfigByQbe**](McpClientConfigControllerApi.md#findMCPClientConfigByQbe) | **POST** /api/admin/McpClientConfigController/findMCPClientConfigByQbe | 
+[**getDefaultRequestTimeoutSeconds**](McpClientConfigControllerApi.md#getDefaultRequestTimeoutSeconds) | **GET** /api/admin/McpClientConfigController/getDefaultRequestTimeoutSeconds | 
 [**insertMCPClientConfig**](McpClientConfigControllerApi.md#insertMCPClientConfig) | **POST** /api/admin/McpClientConfigController/insertMCPClientConfig | 
 [**listMCPClientConfig**](McpClientConfigControllerApi.md#listMCPClientConfig) | **POST** /api/admin/McpClientConfigController/listMCPClientConfig | 
 [**testAndDiscovery**](McpClientConfigControllerApi.md#testAndDiscovery) | **POST** /api/admin/McpClientConfigController/testAndDiscovery | 
@@ -130,6 +131,41 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+<a name="getDefaultRequestTimeoutSeconds"></a>
+# **getDefaultRequestTimeoutSeconds**
+> &#x27;Number&#x27; getDefaultRequestTimeoutSeconds()
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.McpClientConfigControllerApi();
+apiInstance.getDefaultRequestTimeoutSeconds().then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+**&#x27;Number&#x27;**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 <a name="insertMCPClientConfig"></a>

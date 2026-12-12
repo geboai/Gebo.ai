@@ -38,6 +38,7 @@ Name | Type | Description | Notes
 **subscribeAllLibraries** | **Boolean** |  |  [optional]
 **excludedLibraryTypeIds** | **List&lt;String&gt;** |  |  [optional]
 **toolsNeedingConfirmation** | **List&lt;String&gt;** |  |  [optional]
+**toolsRequestedAsActions** | **List&lt;String&gt;** |  |  [optional]
 
 <a name="AgentTypeEnum"></a>
 ## Enum: AgentTypeEnum

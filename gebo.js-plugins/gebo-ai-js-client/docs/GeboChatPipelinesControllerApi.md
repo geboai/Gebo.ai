@@ -6,11 +6,16 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**executeChatPipeline**](GeboChatPipelinesControllerApi.md#executeChatPipeline) | **POST** /api/users/GeboChatPipelinesController/executeChatPipeline | 
 [**executeDefaultChatPipeline**](GeboChatPipelinesControllerApi.md#executeDefaultChatPipeline) | **POST** /api/users/GeboChatPipelinesController/executeDefaultChatPipeline | 
+[**executeDefaultRespawnAgenticChat**](GeboChatPipelinesControllerApi.md#executeDefaultRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeDefaultRespawnAgenticChat | 
+[**executeRespawnAgenticChat**](GeboChatPipelinesControllerApi.md#executeRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeRespawnAgenticChat | 
 [**getDefaultPersonalPipelinesChatMenu**](GeboChatPipelinesControllerApi.md#getDefaultPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/defaultPersonalPipelinesChatMenu | 
 [**getPersonalPipelinesChatMenu**](GeboChatPipelinesControllerApi.md#getPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/personalPipelinesChatMenu | 
+[**pendingNetworkOfAgentsSuspension**](GeboChatPipelinesControllerApi.md#pendingNetworkOfAgentsSuspension) | **GET** /api/users/GeboChatPipelinesController/pendingNetworkOfAgentsSuspension | 
 [**stopChatPipeline**](GeboChatPipelinesControllerApi.md#stopChatPipeline) | **GET** /api/users/GeboChatPipelinesController/stopChatPipeline | 
 [**streamChatPipeline**](GeboChatPipelinesControllerApi.md#streamChatPipeline) | **POST** /api/users/GeboChatPipelinesController/streamChatPipeline | 
 [**streamDefaultChatPipeline**](GeboChatPipelinesControllerApi.md#streamDefaultChatPipeline) | **POST** /api/users/GeboChatPipelinesController/streamDefaultChatPipeline | 
+[**streamDefaultRespawnAgenticChat**](GeboChatPipelinesControllerApi.md#streamDefaultRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/streamDefaultRespawnAgenticChat | 
+[**streamRespawnAgenticChat**](GeboChatPipelinesControllerApi.md#streamRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/streamRespawnAgenticChat | 
 
 <a name="executeChatPipeline"></a>
 # **executeChatPipeline**
@@ -81,6 +86,89 @@ apiInstance.executeDefaultChatPipeline(body).then((data) => {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **body** | [**PipelineRequestBody**](PipelineRequestBody.md)|  | 
+
+### Return type
+
+[**GeboChatResponse**](GeboChatResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+<a name="executeDefaultRespawnAgenticChat"></a>
+# **executeDefaultRespawnAgenticChat**
+> GeboChatResponse executeDefaultRespawnAgenticChat(body)
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.GeboChatPipelinesControllerApi();
+let body = new GeboAiClient.PipelineRequestBody(); // PipelineRequestBody | 
+
+apiInstance.executeDefaultRespawnAgenticChat(body).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**PipelineRequestBody**](PipelineRequestBody.md)|  | 
+
+### Return type
+
+[**GeboChatResponse**](GeboChatResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+<a name="executeRespawnAgenticChat"></a>
+# **executeRespawnAgenticChat**
+> GeboChatResponse executeRespawnAgenticChat(body, opts)
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.GeboChatPipelinesControllerApi();
+let body = new GeboAiClient.PipelineRequestBody(); // PipelineRequestBody | 
+let opts = { 
+  'pipelineCode': "pipelineCode_example" // String | 
+};
+apiInstance.executeRespawnAgenticChat(body, opts).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**PipelineRequestBody**](PipelineRequestBody.md)|  | 
+ **pipelineCode** | **String**|  | [optional] 
 
 ### Return type
 
@@ -168,6 +256,46 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**[PipelineChatMenu]**](PipelineChatMenu.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="pendingNetworkOfAgentsSuspension"></a>
+# **pendingNetworkOfAgentsSuspension**
+> NetworkOfAgentsSuspendedState pendingNetworkOfAgentsSuspension(userChatContextCode)
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.GeboChatPipelinesControllerApi();
+let userChatContextCode = "userChatContextCode_example"; // String | 
+
+apiInstance.pendingNetworkOfAgentsSuspension(userChatContextCode).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **userChatContextCode** | **String**|  | 
+
+### Return type
+
+[**NetworkOfAgentsSuspendedState**](NetworkOfAgentsSuspendedState.md)
 
 ### Authorization
 
@@ -287,6 +415,89 @@ apiInstance.streamDefaultChatPipeline(body).then((data) => {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **body** | [**PipelineRequestBody**](PipelineRequestBody.md)|  | 
+
+### Return type
+
+[**[GeboChatMessageEnvelope]**](GeboChatMessageEnvelope.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: text/event-stream
+
+<a name="streamDefaultRespawnAgenticChat"></a>
+# **streamDefaultRespawnAgenticChat**
+> [GeboChatMessageEnvelope] streamDefaultRespawnAgenticChat(body)
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.GeboChatPipelinesControllerApi();
+let body = new GeboAiClient.PipelineRequestBody(); // PipelineRequestBody | 
+
+apiInstance.streamDefaultRespawnAgenticChat(body).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**PipelineRequestBody**](PipelineRequestBody.md)|  | 
+
+### Return type
+
+[**[GeboChatMessageEnvelope]**](GeboChatMessageEnvelope.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: text/event-stream
+
+<a name="streamRespawnAgenticChat"></a>
+# **streamRespawnAgenticChat**
+> [GeboChatMessageEnvelope] streamRespawnAgenticChat(body, opts)
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.GeboChatPipelinesControllerApi();
+let body = new GeboAiClient.PipelineRequestBody(); // PipelineRequestBody | 
+let opts = { 
+  'pipelineCode': "pipelineCode_example" // String | 
+};
+apiInstance.streamRespawnAgenticChat(body, opts).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**PipelineRequestBody**](PipelineRequestBody.md)|  | 
+ **pipelineCode** | **String**|  | [optional] 
 
 ### Return type
 

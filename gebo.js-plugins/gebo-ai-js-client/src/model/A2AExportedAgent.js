@@ -46,6 +46,8 @@ export default class A2AExportedAgent {
         obj.agentConfigCode = ApiClient.convertToType(data['agentConfigCode'], 'String');
       if (data.hasOwnProperty('skillName'))
         obj.skillName = ApiClient.convertToType(data['skillName'], 'String');
+      if (data.hasOwnProperty('chatProfileCode'))
+        obj.chatProfileCode = ApiClient.convertToType(data['chatProfileCode'], 'String');
       if (data.hasOwnProperty('exposeMemberCapabilities'))
         obj.exposeMemberCapabilities = ApiClient.convertToType(data['exposeMemberCapabilities'], 'Boolean');
     }
@@ -90,6 +92,11 @@ A2AExportedAgent.prototype.agentConfigCode = undefined;
  * @member {String} skillName
  */
 A2AExportedAgent.prototype.skillName = undefined;
+
+/**
+ * @member {String} chatProfileCode
+ */
+A2AExportedAgent.prototype.chatProfileCode = undefined;
 
 /**
  * @member {Boolean} exposeMemberCapabilities

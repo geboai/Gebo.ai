@@ -13,8 +13,10 @@
  *
  */
 import ApiClient from "../ApiClient";
+import AIToolsAndResourcesLibraryType from '../model/AIToolsAndResourcesLibraryType';
 import GLookupEntry from '../model/GLookupEntry';
 import ToolCategoriesTree from '../model/ToolCategoriesTree';
+import ToolSourceInfo from '../model/ToolSourceInfo';
 
 /**
 * FunctionsLookupController service.
@@ -35,6 +37,49 @@ export default class FunctionsLookupControllerApi {
         this.apiClient = apiClient || ApiClient.instance;
     }
 
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/AIToolsAndResourcesLibraryType>} and HTTP response
+     */
+    getAIToolsAndResourcesLibraryTypeWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = [AIToolsAndResourcesLibraryType];
+
+      return this.apiClient.callApi(
+        '/api/admin/FunctionsLookupController/getAIToolsAndResourcesLibraryType', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/AIToolsAndResourcesLibraryType>}
+     */
+    getAIToolsAndResourcesLibraryType() {
+      return this.getAIToolsAndResourcesLibraryTypeWithHttpInfo()
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
 
 
     /**
@@ -211,6 +256,49 @@ export default class FunctionsLookupControllerApi {
      */
     getAllLocalFunctionsTree(opts) {
       return this.getAllLocalFunctionsTreeWithHttpInfo(opts)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/ToolSourceInfo>} and HTTP response
+     */
+    getToolSourceInfosWithHttpInfo() {
+      
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = [ToolSourceInfo];
+
+      return this.apiClient.callApi(
+        '/api/admin/FunctionsLookupController/getToolSourceInfos', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/ToolSourceInfo>}
+     */
+    getToolSourceInfos() {
+      return this.getToolSourceInfosWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });

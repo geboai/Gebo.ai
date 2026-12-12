@@ -10,3 +10,4 @@ Name | Type | Description | Notes
 **dateModified** | **Date** |  | [optional] 
 **dateCreated** | **Date** |  | [optional] 
 **interactions** | [**[ChatInteractions]**](ChatInteractions.md) |  | [optional] 
+**closed** | **Boolean** |  | [optional] 

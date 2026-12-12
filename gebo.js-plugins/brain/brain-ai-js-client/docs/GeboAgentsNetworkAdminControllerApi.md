@@ -4,18 +4,62 @@ All URIs are relative to *http://localhost:13001/brain*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**copyAgentsNetwork**](GeboAgentsNetworkAdminControllerApi.md#copyAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/copyAgentsNetwork | 
 [**deleteAgentsNetwork**](GeboAgentsNetworkAdminControllerApi.md#deleteAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/deleteAgentsNetwork | 
 [**getAgentConfigs**](GeboAgentsNetworkAdminControllerApi.md#getAgentConfigs) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentConfigs | 
 [**getAgentConfigsByServiceId**](GeboAgentsNetworkAdminControllerApi.md#getAgentConfigsByServiceId) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentConfigsByServiceId | 
 [**getAgentServices**](GeboAgentsNetworkAdminControllerApi.md#getAgentServices) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentServices | 
+[**getAgentTypesCompatibility**](GeboAgentsNetworkAdminControllerApi.md#getAgentTypesCompatibility) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentTypesCompatibility | 
+[**getAgentsMountedTools**](GeboAgentsNetworkAdminControllerApi.md#getAgentsMountedTools) | **POST** /api/admin/GeboAgentsNetworkAdminController/getAgentsMountedTools | 
 [**getAgentsNetwork**](GeboAgentsNetworkAdminControllerApi.md#getAgentsNetwork) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentsNetwork | 
 [**getAgentsNetworkByCode**](GeboAgentsNetworkAdminControllerApi.md#getAgentsNetworkByCode) | **GET** /api/admin/GeboAgentsNetworkAdminController/getAgentsNetworkByCode | 
 [**getCompatibleNextServices**](GeboAgentsNetworkAdminControllerApi.md#getCompatibleNextServices) | **GET** /api/admin/GeboAgentsNetworkAdminController/getCompatibleNextServices | 
 [**getCompatiblePreviousServices**](GeboAgentsNetworkAdminControllerApi.md#getCompatiblePreviousServices) | **GET** /api/admin/GeboAgentsNetworkAdminController/getCompatiblePreviousServices | 
 [**getNetworkAdapterServices**](GeboAgentsNetworkAdminControllerApi.md#getNetworkAdapterServices) | **GET** /api/admin/GeboAgentsNetworkAdminController/getNetworkAdapterServices | 
+[**getNetworkServiceFactories**](GeboAgentsNetworkAdminControllerApi.md#getNetworkServiceFactories) | **GET** /api/admin/GeboAgentsNetworkAdminController/getNetworkServiceFactories | 
 [**insertAgentsNetwork**](GeboAgentsNetworkAdminControllerApi.md#insertAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/insertAgentsNetwork | 
 [**updateAgentsNetwork**](GeboAgentsNetworkAdminControllerApi.md#updateAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/updateAgentsNetwork | 
 [**validateAgentsNetwork**](GeboAgentsNetworkAdminControllerApi.md#validateAgentsNetwork) | **POST** /api/admin/GeboAgentsNetworkAdminController/validateAgentsNetwork | 
+
+<a name="copyAgentsNetwork"></a>
+# **copyAgentsNetwork**
+> OperationStatusGAgentsNetwork copyAgentsNetwork(code)
+
+
+
+### Example
+```javascript
+import {BrainClient} from 'gebo.brain.client.js';
+
+let apiInstance = new BrainClient.GeboAgentsNetworkAdminControllerApi();
+let code = "code_example"; // String | 
+
+apiInstance.copyAgentsNetwork(code).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **code** | **String**|  | 
+
+### Return type
+
+[**OperationStatusGAgentsNetwork**](OperationStatusGAgentsNetwork.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
 
 <a name="deleteAgentsNetwork"></a>
 # **deleteAgentsNetwork**
@@ -59,7 +103,7 @@ No authorization required
 
 <a name="getAgentConfigs"></a>
 # **getAgentConfigs**
-> [GBaseObject] getAgentConfigs()
+> [GAgentConfig] getAgentConfigs()
 
 
 
@@ -81,7 +125,7 @@ This endpoint does not need any parameter.
 
 ### Return type
 
-[**[GBaseObject]**](GBaseObject.md)
+[**[GAgentConfig]**](GAgentConfig.md)
 
 ### Authorization
 
@@ -165,6 +209,81 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getAgentTypesCompatibility"></a>
+# **getAgentTypesCompatibility**
+> [AgentTypeCompatibility] getAgentTypesCompatibility()
+
+
+
+### Example
+```javascript
+import {BrainClient} from 'gebo.brain.client.js';
+
+let apiInstance = new BrainClient.GeboAgentsNetworkAdminControllerApi();
+apiInstance.getAgentTypesCompatibility().then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**[AgentTypeCompatibility]**](AgentTypeCompatibility.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getAgentsMountedTools"></a>
+# **getAgentsMountedTools**
+> [AgentMountedTools] getAgentsMountedTools(body)
+
+
+
+### Example
+```javascript
+import {BrainClient} from 'gebo.brain.client.js';
+
+let apiInstance = new BrainClient.GeboAgentsNetworkAdminControllerApi();
+let body = ["body_example"]; // [String] | 
+
+apiInstance.getAgentsMountedTools(body).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**[String]**](String.md)|  | 
+
+### Return type
+
+[**[AgentMountedTools]**](AgentMountedTools.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 
 <a name="getAgentsNetwork"></a>
@@ -347,6 +466,41 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**[AgentServiceDescriptor]**](AgentServiceDescriptor.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getNetworkServiceFactories"></a>
+# **getNetworkServiceFactories**
+> [NetworkServiceFactoryDescriptor] getNetworkServiceFactories()
+
+
+
+### Example
+```javascript
+import {BrainClient} from 'gebo.brain.client.js';
+
+let apiInstance = new BrainClient.GeboAgentsNetworkAdminControllerApi();
+apiInstance.getNetworkServiceFactories().then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**[NetworkServiceFactoryDescriptor]**](NetworkServiceFactoryDescriptor.md)
 
 ### Authorization
 

@@ -26,8 +26,12 @@ export default class PagedModelGLookupEntry {
    * Constructs a new <code>PagedModelGLookupEntry</code>.
    * @alias module:model/PagedModelGLookupEntry
    * @class
+   * @param content {Array.<module:model/GLookupEntry>} 
+   * @param page {module:model/PageMetadata} 
    */
-  constructor() {
+  constructor(content, page) {
+    this.content = content;
+    this.page = page;
   }
 
   /**

@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from '../ApiClient';
+import GModelPricingConditions from './GModelPricingConditions';
 import ModelMetaInfo from './ModelMetaInfo';
 
 /**
@@ -65,6 +66,8 @@ export default class GGoogleVertexEmbeddingModelChoice {
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
       if (data.hasOwnProperty('nativeModelMetaInfos'))
         obj.nativeModelMetaInfos = ApiClient.convertToType(data['nativeModelMetaInfos'], Object);
+      if (data.hasOwnProperty('pricingConditions'))
+        obj.pricingConditions = GModelPricingConditions.constructFromObject(data['pricingConditions']);
       if (data.hasOwnProperty('optimalTokenizationParam'))
         obj.optimalTokenizationParam = ApiClient.convertToType(data['optimalTokenizationParam'], 'Number');
     }
@@ -136,6 +139,11 @@ GGoogleVertexEmbeddingModelChoice.prototype.contextLength = undefined;
  * @member {Object} nativeModelMetaInfos
  */
 GGoogleVertexEmbeddingModelChoice.prototype.nativeModelMetaInfos = undefined;
+
+/**
+ * @member {module:model/GModelPricingConditions} pricingConditions
+ */
+GGoogleVertexEmbeddingModelChoice.prototype.pricingConditions = undefined;
 
 /**
  * @member {Number} optimalTokenizationParam

@@ -16,21 +16,29 @@ Name | Type | Description | Notes
 **mainLoopPromptUseCode** | **String** |  | [optional] 
 **customLoopPrompt** | [**GPromptTemplateConfig**](GPromptTemplateConfig.md) |  | [optional] 
 **subscribeAllTools** | **Boolean** |  | [optional] 
-**agentRoleCode** | **String** |  | 
+**agentRoleCode** | **String** |  | [optional] 
 **useDefaultChatModel** | **Boolean** |  | [optional] 
 **useChatModelWithUse** | **String** |  | [optional] 
 **chatModelReference** | [**GObjectRefGBaseChatModelConfig**](GObjectRefGBaseChatModelConfig.md) |  | [optional] 
-**maxLoopIterations** | **Number** |  | 
 **aclAliases** | **[Number]** |  | [optional] 
+**aclInherited** | **Boolean** |  | [optional] 
 **defaultConfiguration** | **Boolean** |  | [optional] 
 **topP** | **Number** |  | [optional] 
 **temperature** | **Number** |  | [optional] 
 **thinking** | **String** |  | [optional] 
 **readOnly** | **Boolean** |  | [optional] 
+**conditionsExpiry** | [**AgentConditionsExpiry**](AgentConditionsExpiry.md) |  | [optional] 
 **accessibleGroups** | **[String]** |  | [optional] 
 **accessibleUsers** | **[String]** |  | [optional] 
 **accessibleToAll** | **Boolean** |  | [optional] 
 **enabledFunctions** | **[String]** |  | [optional] 
+**excludedToolSources** | **[String]** |  | [optional] 
+**additionalToolSources** | **[String]** |  | [optional] 
+**libraryTypeIds** | **[String]** |  | [optional] 
+**subscribeAllLibraries** | **Boolean** |  | [optional] 
+**excludedLibraryTypeIds** | **[String]** |  | [optional] 
+**toolsNeedingConfirmation** | **[String]** |  | [optional] 
+**toolsRequestedAsActions** | **[String]** |  | [optional] 
 
 <a name="AgentTypeEnum"></a>
 ## Enum: AgentTypeEnum

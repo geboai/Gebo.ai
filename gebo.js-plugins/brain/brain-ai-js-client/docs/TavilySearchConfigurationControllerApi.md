@@ -54,7 +54,7 @@ No authorization required
 
 <a name="fastInsertTavilySearchApiCredentials"></a>
 # **fastInsertTavilySearchApiCredentials**
-> GTavilySearchApiCredentials fastInsertTavilySearchApiCredentials(body)
+> OperationStatusGTavilySearchApiCredentials fastInsertTavilySearchApiCredentials(body)
 
 
 
@@ -81,7 +81,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GTavilySearchApiCredentials**](GTavilySearchApiCredentials.md)
+[**OperationStatusGTavilySearchApiCredentials**](OperationStatusGTavilySearchApiCredentials.md)
 
 ### Authorization
 
@@ -164,7 +164,7 @@ No authorization required
 
 <a name="insertGTavilySearchApiCredentials"></a>
 # **insertGTavilySearchApiCredentials**
-> GTavilySearchApiCredentials insertGTavilySearchApiCredentials(body)
+> OperationStatusGTavilySearchApiCredentials insertGTavilySearchApiCredentials(body)
 
 
 
@@ -191,7 +191,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GTavilySearchApiCredentials**](GTavilySearchApiCredentials.md)
+[**OperationStatusGTavilySearchApiCredentials**](OperationStatusGTavilySearchApiCredentials.md)
 
 ### Authorization
 
@@ -244,7 +244,7 @@ No authorization required
 
 <a name="updateGTavilySearchApiCredentials"></a>
 # **updateGTavilySearchApiCredentials**
-> GTavilySearchApiCredentials updateGTavilySearchApiCredentials(body)
+> OperationStatusGTavilySearchApiCredentials updateGTavilySearchApiCredentials(body)
 
 
 
@@ -271,7 +271,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-[**GTavilySearchApiCredentials**](GTavilySearchApiCredentials.md)
+[**OperationStatusGTavilySearchApiCredentials**](OperationStatusGTavilySearchApiCredentials.md)
 
 ### Authorization
 

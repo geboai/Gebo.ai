@@ -64,6 +64,12 @@ export default class EditableUser {
         obj.langCode = ApiClient.convertToType(data['langCode'], 'String');
       if (data.hasOwnProperty('customInfos'))
         obj.customInfos = ApiClient.convertToType(data['customInfos'], {'String': Object});
+      if (data.hasOwnProperty('email'))
+        obj.email = ApiClient.convertToType(data['email'], 'String');
+      if (data.hasOwnProperty('oauth2RegistrationId'))
+        obj.oauth2RegistrationId = ApiClient.convertToType(data['oauth2RegistrationId'], 'String');
+      if (data.hasOwnProperty('oauth2Subject'))
+        obj.oauth2Subject = ApiClient.convertToType(data['oauth2Subject'], 'String');
     }
     return obj;
   }
@@ -168,4 +174,19 @@ EditableUser.prototype.langCode = undefined;
  * @member {Object.<String, Object>} customInfos
  */
 EditableUser.prototype.customInfos = undefined;
+
+/**
+ * @member {String} email
+ */
+EditableUser.prototype.email = undefined;
+
+/**
+ * @member {String} oauth2RegistrationId
+ */
+EditableUser.prototype.oauth2RegistrationId = undefined;
+
+/**
+ * @member {String} oauth2Subject
+ */
+EditableUser.prototype.oauth2Subject = undefined;
 

@@ -24,17 +24,17 @@ export default class GUserMessage {
    * Constructs a new <code>GUserMessage</code>.
    * @alias module:model/GUserMessage
    * @class
-   * @param severity {module:model/GUserMessage.SeverityEnum} 
    * @param summary {String} 
    * @param detail {String} 
+   * @param severity {module:model/GUserMessage.SeverityEnum} 
    * @param id {String} 
    * @param jobId {String} 
    * @param timestamp {Number} 
    */
-  constructor(severity, summary, detail, id, jobId, timestamp) {
-    this.severity = severity;
+  constructor(summary, detail, severity, id, jobId, timestamp) {
     this.summary = summary;
     this.detail = detail;
+    this.severity = severity;
     this.id = id;
     this.jobId = jobId;
     this.timestamp = timestamp;
@@ -50,16 +50,16 @@ export default class GUserMessage {
   static constructFromObject(data, obj) {
     if (data) {
       obj = obj || new GUserMessage();
-      if (data.hasOwnProperty('severity'))
-        obj.severity = ApiClient.convertToType(data['severity'], 'String');
+      if (data.hasOwnProperty('key'))
+        obj.key = ApiClient.convertToType(data['key'], 'String');
       if (data.hasOwnProperty('summary'))
         obj.summary = ApiClient.convertToType(data['summary'], 'String');
       if (data.hasOwnProperty('detail'))
         obj.detail = ApiClient.convertToType(data['detail'], 'String');
+      if (data.hasOwnProperty('severity'))
+        obj.severity = ApiClient.convertToType(data['severity'], 'String');
       if (data.hasOwnProperty('id'))
         obj.id = ApiClient.convertToType(data['id'], 'String');
-      if (data.hasOwnProperty('key'))
-        obj.key = ApiClient.convertToType(data['key'], 'String');
       if (data.hasOwnProperty('jobId'))
         obj.jobId = ApiClient.convertToType(data['jobId'], 'String');
       if (data.hasOwnProperty('timestamp'))
@@ -68,6 +68,21 @@ export default class GUserMessage {
     return obj;
   }
 }
+
+/**
+ * @member {String} key
+ */
+GUserMessage.prototype.key = undefined;
+
+/**
+ * @member {String} summary
+ */
+GUserMessage.prototype.summary = undefined;
+
+/**
+ * @member {String} detail
+ */
+GUserMessage.prototype.detail = undefined;
 
 /**
  * Allowed values for the <code>severity</code> property.
@@ -105,24 +120,9 @@ GUserMessage.SeverityEnum = {
 GUserMessage.prototype.severity = undefined;
 
 /**
- * @member {String} summary
- */
-GUserMessage.prototype.summary = undefined;
-
-/**
- * @member {String} detail
- */
-GUserMessage.prototype.detail = undefined;
-
-/**
  * @member {String} id
  */
 GUserMessage.prototype.id = undefined;
-
-/**
- * @member {String} key
- */
-GUserMessage.prototype.key = undefined;
 
 /**
  * @member {String} jobId

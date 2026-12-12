@@ -26,8 +26,12 @@ export default class PagedModelA2ARemoteAgentConfig {
    * Constructs a new <code>PagedModelA2ARemoteAgentConfig</code>.
    * @alias module:model/PagedModelA2ARemoteAgentConfig
    * @class
+   * @param content {Array.<module:model/A2ARemoteAgentConfig>} 
+   * @param page {module:model/PageMetadata} 
    */
-  constructor() {
+  constructor(content, page) {
+    this.content = content;
+    this.page = page;
   }
 
   /**

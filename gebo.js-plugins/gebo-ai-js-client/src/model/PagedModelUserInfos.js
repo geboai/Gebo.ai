@@ -26,8 +26,12 @@ export default class PagedModelUserInfos {
    * Constructs a new <code>PagedModelUserInfos</code>.
    * @alias module:model/PagedModelUserInfos
    * @class
+   * @param content {Array.<module:model/UserInfos>} 
+   * @param page {module:model/PageMetadata} 
    */
-  constructor() {
+  constructor(content, page) {
+    this.content = content;
+    this.page = page;
   }
 
   /**

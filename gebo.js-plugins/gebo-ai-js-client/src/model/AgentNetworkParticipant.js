@@ -25,11 +25,9 @@ export default class AgentNetworkParticipant {
    * @alias module:model/AgentNetworkParticipant
    * @class
    * @param agentConfigCode {String} 
-   * @param communicationPolicy {module:model/AgentNetworkParticipant.CommunicationPolicyEnum} 
    */
-  constructor(agentConfigCode, communicationPolicy) {
+  constructor(agentConfigCode) {
     this.agentConfigCode = agentConfigCode;
-    this.communicationPolicy = communicationPolicy;
   }
 
   /**
@@ -52,16 +50,14 @@ export default class AgentNetworkParticipant {
         obj.outputNode = ApiClient.convertToType(data['outputNode'], 'Boolean');
       if (data.hasOwnProperty('allowedToNotifyUser'))
         obj.allowedToNotifyUser = ApiClient.convertToType(data['allowedToNotifyUser'], 'Boolean');
-      if (data.hasOwnProperty('communicationPolicy'))
-        obj.communicationPolicy = ApiClient.convertToType(data['communicationPolicy'], 'String');
       if (data.hasOwnProperty('communicationList'))
         obj.communicationList = ApiClient.convertToType(data['communicationList'], ['String']);
-      if (data.hasOwnProperty('maxInvocations'))
-        obj.maxInvocations = ApiClient.convertToType(data['maxInvocations'], 'Number');
-      if (data.hasOwnProperty('maxConsecutiveInvocations'))
-        obj.maxConsecutiveInvocations = ApiClient.convertToType(data['maxConsecutiveInvocations'], 'Number');
+      if (data.hasOwnProperty('controller'))
+        obj.controller = ApiClient.convertToType(data['controller'], 'Boolean');
       if (data.hasOwnProperty('canCallTools'))
         obj.canCallTools = ApiClient.convertToType(data['canCallTools'], 'Boolean');
+      if (data.hasOwnProperty('additionalToolSources'))
+        obj.additionalToolSources = ApiClient.convertToType(data['additionalToolSources'], ['String']);
       if (data.hasOwnProperty('canCallOtherAgents'))
         obj.canCallOtherAgents = ApiClient.convertToType(data['canCallOtherAgents'], 'Boolean');
       if (data.hasOwnProperty('networkAgentName'))
@@ -97,59 +93,24 @@ AgentNetworkParticipant.prototype.outputNode = undefined;
 AgentNetworkParticipant.prototype.allowedToNotifyUser = undefined;
 
 /**
- * Allowed values for the <code>communicationPolicy</code> property.
- * @enum {String}
- * @readonly
- */
-AgentNetworkParticipant.CommunicationPolicyEnum = {
-  /**
-   * value: "ALLOW_ALL"
-   * @const
-   */
-  ALLOW_ALL: "ALLOW_ALL",
-
-  /**
-   * value: "DENY_ALL"
-   * @const
-   */
-  DENY_ALL: "DENY_ALL",
-
-  /**
-   * value: "ALLOW_LIST"
-   * @const
-   */
-  ALLOW_LIST: "ALLOW_LIST",
-
-  /**
-   * value: "DENY_LIST"
-   * @const
-   */
-  DENY_LIST: "DENY_LIST"
-};
-/**
- * @member {module:model/AgentNetworkParticipant.CommunicationPolicyEnum} communicationPolicy
- */
-AgentNetworkParticipant.prototype.communicationPolicy = undefined;
-
-/**
  * @member {Array.<String>} communicationList
  */
 AgentNetworkParticipant.prototype.communicationList = undefined;
 
 /**
- * @member {Number} maxInvocations
+ * @member {Boolean} controller
  */
-AgentNetworkParticipant.prototype.maxInvocations = undefined;
-
-/**
- * @member {Number} maxConsecutiveInvocations
- */
-AgentNetworkParticipant.prototype.maxConsecutiveInvocations = undefined;
+AgentNetworkParticipant.prototype.controller = undefined;
 
 /**
  * @member {Boolean} canCallTools
  */
 AgentNetworkParticipant.prototype.canCallTools = undefined;
+
+/**
+ * @member {Array.<String>} additionalToolSources
+ */
+AgentNetworkParticipant.prototype.additionalToolSources = undefined;
 
 /**
  * @member {Boolean} canCallOtherAgents

@@ -48,6 +48,8 @@ export default class PathInfo {
         obj.metaType = ApiClient.convertToType(data['metaType'], 'String');
       if (data.hasOwnProperty('iconKey'))
         obj.iconKey = ApiClient.convertToType(data['iconKey'], 'String');
+      if (data.hasOwnProperty('hasChilds'))
+        obj.hasChilds = ApiClient.convertToType(data['hasChilds'], 'Boolean');
     }
     return obj;
   }
@@ -113,4 +115,9 @@ PathInfo.prototype.metaType = undefined;
  * @member {String} iconKey
  */
 PathInfo.prototype.iconKey = undefined;
+
+/**
+ * @member {Boolean} hasChilds
+ */
+PathInfo.prototype.hasChilds = undefined;
 

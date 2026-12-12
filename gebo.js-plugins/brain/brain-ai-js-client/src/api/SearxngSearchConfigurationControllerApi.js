@@ -15,6 +15,7 @@
 import ApiClient from "../ApiClient";
 import ComponentSetupStatus from '../model/ComponentSetupStatus';
 import GSearxngSearchApiCredentials from '../model/GSearxngSearchApiCredentials';
+import OperationStatusGSearxngSearchApiCredentials from '../model/OperationStatusGSearxngSearchApiCredentials';
 import SearxngSearchConfig from '../model/SearxngSearchConfig';
 
 /**
@@ -89,7 +90,7 @@ export default class SearxngSearchConfigurationControllerApi {
 
     /**
      * @param {module:model/SearxngSearchConfig} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GSearxngSearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGSearxngSearchApiCredentials} and HTTP response
      */
     fastInsertSearxngSearchApiCredentialsWithHttpInfo(body) {
       
@@ -115,7 +116,7 @@ export default class SearxngSearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GSearxngSearchApiCredentials;
+      let returnType = OperationStatusGSearxngSearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/SearxngSearchConfigurationController/fastInsertSearxngSearchApiCredentials', 'POST',
@@ -126,7 +127,7 @@ export default class SearxngSearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GSearxngSearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGSearxngSearchApiCredentials}
      */
     fastInsertSearxngSearchApiCredentials(body) {
       return this.fastInsertSearxngSearchApiCredentialsWithHttpInfo(body)
@@ -224,7 +225,7 @@ export default class SearxngSearchConfigurationControllerApi {
 
     /**
      * @param {module:model/GSearxngSearchApiCredentials} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GSearxngSearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGSearxngSearchApiCredentials} and HTTP response
      */
     insertGSearxngSearchApiCredentialsWithHttpInfo(body) {
       
@@ -250,7 +251,7 @@ export default class SearxngSearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GSearxngSearchApiCredentials;
+      let returnType = OperationStatusGSearxngSearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/SearxngSearchConfigurationController/insertGSearxngSearchApiCredentials', 'POST',
@@ -261,7 +262,7 @@ export default class SearxngSearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GSearxngSearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGSearxngSearchApiCredentials}
      */
     insertGSearxngSearchApiCredentials(body) {
       return this.insertGSearxngSearchApiCredentialsWithHttpInfo(body)
@@ -322,7 +323,7 @@ export default class SearxngSearchConfigurationControllerApi {
 
     /**
      * @param {module:model/GSearxngSearchApiCredentials} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GSearxngSearchApiCredentials} and HTTP response
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGSearxngSearchApiCredentials} and HTTP response
      */
     updateGSearxngSearchApiCredentialsWithHttpInfo(body) {
       
@@ -348,7 +349,7 @@ export default class SearxngSearchConfigurationControllerApi {
       let authNames = [];
       let contentTypes = ['application/json'];
       let accepts = ['application/json'];
-      let returnType = GSearxngSearchApiCredentials;
+      let returnType = OperationStatusGSearxngSearchApiCredentials;
 
       return this.apiClient.callApi(
         '/api/admin/SearxngSearchConfigurationController/updateGSearxngSearchApiCredentials', 'POST',
@@ -359,7 +360,7 @@ export default class SearxngSearchConfigurationControllerApi {
 
     /**
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
-     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GSearxngSearchApiCredentials}
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGSearxngSearchApiCredentials}
      */
     updateGSearxngSearchApiCredentials(body) {
       return this.updateGSearxngSearchApiCredentialsWithHttpInfo(body)

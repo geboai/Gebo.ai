@@ -67,6 +67,8 @@ export default class MCPClientConfig {
         obj.sseEndpoint = ApiClient.convertToType(data['sseEndpoint'], 'String');
       if (data.hasOwnProperty('secretCode'))
         obj.secretCode = ApiClient.convertToType(data['secretCode'], 'String');
+      if (data.hasOwnProperty('apiKeyHeaderName'))
+        obj.apiKeyHeaderName = ApiClient.convertToType(data['apiKeyHeaderName'], 'String');
       if (data.hasOwnProperty('oauth2AuthenticatorCode'))
         obj.oauth2AuthenticatorCode = ApiClient.convertToType(data['oauth2AuthenticatorCode'], 'String');
       if (data.hasOwnProperty('stdioCommand'))
@@ -75,6 +77,8 @@ export default class MCPClientConfig {
         obj.stdioArgs = ApiClient.convertToType(data['stdioArgs'], ['String']);
       if (data.hasOwnProperty('stdioEnvironment'))
         obj.stdioEnvironment = ApiClient.convertToType(data['stdioEnvironment'], {'String': 'String'});
+      if (data.hasOwnProperty('requestTimeoutSeconds'))
+        obj.requestTimeoutSeconds = ApiClient.convertToType(data['requestTimeoutSeconds'], 'Number');
       if (data.hasOwnProperty('transportType'))
         obj.transportType = ApiClient.convertToType(data['transportType'], 'String');
       if (data.hasOwnProperty('authMode'))
@@ -89,6 +93,8 @@ export default class MCPClientConfig {
         obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
       if (data.hasOwnProperty('aclAliases'))
         obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
+      if (data.hasOwnProperty('aclInherited'))
+        obj.aclInherited = ApiClient.convertToType(data['aclInherited'], 'Boolean');
       if (data.hasOwnProperty('tools'))
         obj.tools = ApiClient.convertToType(data['tools'], [MCPTool]);
       if (data.hasOwnProperty('resources'))
@@ -151,6 +157,11 @@ MCPClientConfig.prototype.sseEndpoint = undefined;
 MCPClientConfig.prototype.secretCode = undefined;
 
 /**
+ * @member {String} apiKeyHeaderName
+ */
+MCPClientConfig.prototype.apiKeyHeaderName = undefined;
+
+/**
  * @member {String} oauth2AuthenticatorCode
  */
 MCPClientConfig.prototype.oauth2AuthenticatorCode = undefined;
@@ -169,6 +180,11 @@ MCPClientConfig.prototype.stdioArgs = undefined;
  * @member {Object.<String, String>} stdioEnvironment
  */
 MCPClientConfig.prototype.stdioEnvironment = undefined;
+
+/**
+ * @member {Number} requestTimeoutSeconds
+ */
+MCPClientConfig.prototype.requestTimeoutSeconds = undefined;
 
 /**
  * Allowed values for the <code>transportType</code> property.
@@ -276,6 +292,11 @@ MCPClientConfig.prototype.accessibleToAll = undefined;
  * @member {Array.<Number>} aclAliases
  */
 MCPClientConfig.prototype.aclAliases = undefined;
+
+/**
+ * @member {Boolean} aclInherited
+ */
+MCPClientConfig.prototype.aclInherited = undefined;
 
 /**
  * @member {Array.<module:model/MCPTool>} tools

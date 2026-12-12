@@ -39,10 +39,10 @@ export default class ComponentMetaInfo {
   static constructFromObject(data, obj) {
     if (data) {
       obj = obj || new ComponentMetaInfo();
-      if (data.hasOwnProperty('messagingSystemId'))
-        obj.messagingSystemId = ApiClient.convertToType(data['messagingSystemId'], 'String');
       if (data.hasOwnProperty('messagingModuleId'))
         obj.messagingModuleId = ApiClient.convertToType(data['messagingModuleId'], 'String');
+      if (data.hasOwnProperty('messagingSystemId'))
+        obj.messagingSystemId = ApiClient.convertToType(data['messagingSystemId'], 'String');
       if (data.hasOwnProperty('receiver'))
         obj.receiver = ApiClient.convertToType(data['receiver'], 'Boolean');
       if (data.hasOwnProperty('emitter'))
@@ -57,14 +57,14 @@ export default class ComponentMetaInfo {
 }
 
 /**
- * @member {String} messagingSystemId
- */
-ComponentMetaInfo.prototype.messagingSystemId = undefined;
-
-/**
  * @member {String} messagingModuleId
  */
 ComponentMetaInfo.prototype.messagingModuleId = undefined;
+
+/**
+ * @member {String} messagingSystemId
+ */
+ComponentMetaInfo.prototype.messagingSystemId = undefined;
 
 /**
  * @member {Boolean} receiver

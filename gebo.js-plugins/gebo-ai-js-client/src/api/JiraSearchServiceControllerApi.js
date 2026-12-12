@@ -48,12 +48,12 @@ export default class JiraSearchServiceControllerApi {
      * @param {module:model/AggregateRequestBodyJiraResultsExtractionData} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/JiraResultsExtractionData} and HTTP response
      */
-    restAggregate1WithHttpInfo(body) {
+    restAggregateJiraWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restAggregate1");
+        throw new Error("Missing the required parameter 'body' when calling restAggregateJira");
       }
 
       let pathParams = {
@@ -85,8 +85,8 @@ export default class JiraSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/JiraResultsExtractionData}
      */
-    restAggregate1(body) {
-      return this.restAggregate1WithHttpInfo(body)
+    restAggregateJira(body) {
+      return this.restAggregateJiraWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -97,12 +97,12 @@ export default class JiraSearchServiceControllerApi {
      * @param {module:model/CustomTemplateParamsRequestBody} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Object.<String, {'String': Object}>} and HTTP response
      */
-    restCreateCustomTemplateParamsMap1WithHttpInfo(body) {
+    restCreateCustomTemplateParamsMapJiraWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restCreateCustomTemplateParamsMap1");
+        throw new Error("Missing the required parameter 'body' when calling restCreateCustomTemplateParamsMapJira");
       }
 
       let pathParams = {
@@ -134,8 +134,8 @@ export default class JiraSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Object.<String, {'String': Object}>}
      */
-    restCreateCustomTemplateParamsMap1(body) {
-      return this.restCreateCustomTemplateParamsMap1WithHttpInfo(body)
+    restCreateCustomTemplateParamsMapJira(body) {
+      return this.restCreateCustomTemplateParamsMapJiraWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -147,16 +147,16 @@ export default class JiraSearchServiceControllerApi {
      * @param {String} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SearchResultAnalisysOutcome} and HTTP response
      */
-    restExtractRelatedAnalisysReferences1WithHttpInfo(body, systemId) {
+    restExtractRelatedAnalisysReferencesJiraWithHttpInfo(body, systemId) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restExtractRelatedAnalisysReferences1");
+        throw new Error("Missing the required parameter 'body' when calling restExtractRelatedAnalisysReferencesJira");
       }
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restExtractRelatedAnalisysReferences1");
+        throw new Error("Missing the required parameter 'systemId' when calling restExtractRelatedAnalisysReferencesJira");
       }
 
       let pathParams = {
@@ -189,8 +189,8 @@ export default class JiraSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SearchResultAnalisysOutcome}
      */
-    restExtractRelatedAnalisysReferences1(body, systemId) {
-      return this.restExtractRelatedAnalisysReferences1WithHttpInfo(body, systemId)
+    restExtractRelatedAnalisysReferencesJira(body, systemId) {
+      return this.restExtractRelatedAnalisysReferencesJiraWithHttpInfo(body, systemId)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -201,12 +201,12 @@ export default class JiraSearchServiceControllerApi {
      * @param {String} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SearchableSystemMetaData} and HTTP response
      */
-    restFindSystemById1WithHttpInfo(systemId) {
+    restFindSystemByIdJiraWithHttpInfo(systemId) {
       
       let postBody = null;
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restFindSystemById1");
+        throw new Error("Missing the required parameter 'systemId' when calling restFindSystemByIdJira");
       }
 
       let pathParams = {
@@ -238,8 +238,8 @@ export default class JiraSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SearchableSystemMetaData}
      */
-    restFindSystemById1(systemId) {
-      return this.restFindSystemById1WithHttpInfo(systemId)
+    restFindSystemByIdJira(systemId) {
+      return this.restFindSystemByIdJiraWithHttpInfo(systemId)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -250,12 +250,12 @@ export default class JiraSearchServiceControllerApi {
      * @param {module:model/SearchResult} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SearchableSystemMetaData} and HTTP response
      */
-    restFindSystemBySearchResult1WithHttpInfo(body) {
+    restFindSystemBySearchResultJiraWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restFindSystemBySearchResult1");
+        throw new Error("Missing the required parameter 'body' when calling restFindSystemBySearchResultJira");
       }
 
       let pathParams = {
@@ -287,8 +287,8 @@ export default class JiraSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SearchableSystemMetaData}
      */
-    restFindSystemBySearchResult1(body) {
-      return this.restFindSystemBySearchResult1WithHttpInfo(body)
+    restFindSystemBySearchResultJira(body) {
+      return this.restFindSystemBySearchResultJiraWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -300,7 +300,7 @@ export default class JiraSearchServiceControllerApi {
      * @param {String} opts.systemConfigurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/CatalogueSample>} and HTTP response
      */
-    restGetCachedCatalogues1WithHttpInfo(opts) {
+    restGetCachedCataloguesJiraWithHttpInfo(opts) {
       opts = opts || {};
       let postBody = null;
 
@@ -334,8 +334,8 @@ export default class JiraSearchServiceControllerApi {
      * @param {String} opts.systemConfigurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/CatalogueSample>}
      */
-    restGetCachedCatalogues1(opts) {
-      return this.restGetCachedCatalogues1WithHttpInfo(opts)
+    restGetCachedCataloguesJira(opts) {
+      return this.restGetCachedCataloguesJiraWithHttpInfo(opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -346,12 +346,12 @@ export default class JiraSearchServiceControllerApi {
      * @param {String} configurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/CatalogueSample>} and HTTP response
      */
-    restGetCataloguesListSample1WithHttpInfo(configurationCode) {
+    restGetCataloguesListSampleJiraWithHttpInfo(configurationCode) {
       
       let postBody = null;
       // verify the required parameter 'configurationCode' is set
       if (configurationCode === undefined || configurationCode === null) {
-        throw new Error("Missing the required parameter 'configurationCode' when calling restGetCataloguesListSample1");
+        throw new Error("Missing the required parameter 'configurationCode' when calling restGetCataloguesListSampleJira");
       }
 
       let pathParams = {
@@ -383,8 +383,8 @@ export default class JiraSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} configurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/CatalogueSample>}
      */
-    restGetCataloguesListSample1(configurationCode) {
-      return this.restGetCataloguesListSample1WithHttpInfo(configurationCode)
+    restGetCataloguesListSampleJira(configurationCode) {
+      return this.restGetCataloguesListSampleJiraWithHttpInfo(configurationCode)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -394,7 +394,7 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetDescription1WithHttpInfo() {
+    restGetDescriptionJiraWithHttpInfo() {
       
       let postBody = null;
 
@@ -426,8 +426,8 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetDescription1() {
-      return this.restGetDescription1WithHttpInfo()
+    restGetDescriptionJira() {
+      return this.restGetDescriptionJiraWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -437,7 +437,7 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetId1WithHttpInfo() {
+    restGetIdJiraWithHttpInfo() {
       
       let postBody = null;
 
@@ -469,8 +469,8 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetId1() {
-      return this.restGetId1WithHttpInfo()
+    restGetIdJira() {
+      return this.restGetIdJiraWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -480,7 +480,7 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetMessagingModuleId1WithHttpInfo() {
+    restGetMessagingModuleIdJiraWithHttpInfo() {
       
       let postBody = null;
 
@@ -512,8 +512,8 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetMessagingModuleId1() {
-      return this.restGetMessagingModuleId1WithHttpInfo()
+    restGetMessagingModuleIdJira() {
+      return this.restGetMessagingModuleIdJiraWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -523,7 +523,7 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetNativePromptTemplateUseCode1WithHttpInfo() {
+    restGetNativePromptTemplateUseCodeJiraWithHttpInfo() {
       
       let postBody = null;
 
@@ -555,8 +555,8 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetNativePromptTemplateUseCode1() {
-      return this.restGetNativePromptTemplateUseCode1WithHttpInfo()
+    restGetNativePromptTemplateUseCodeJira() {
+      return this.restGetNativePromptTemplateUseCodeJiraWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -566,7 +566,7 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetProductId1WithHttpInfo() {
+    restGetProductIdJiraWithHttpInfo() {
       
       let postBody = null;
 
@@ -598,8 +598,8 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetProductId1() {
-      return this.restGetProductId1WithHttpInfo()
+    restGetProductIdJira() {
+      return this.restGetProductIdJiraWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -609,7 +609,7 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetQueriesGenerationPromptUseCode1WithHttpInfo() {
+    restGetQueriesGenerationPromptUseCodeJiraWithHttpInfo() {
       
       let postBody = null;
 
@@ -641,8 +641,8 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetQueriesGenerationPromptUseCode1() {
-      return this.restGetQueriesGenerationPromptUseCode1WithHttpInfo()
+    restGetQueriesGenerationPromptUseCodeJira() {
+      return this.restGetQueriesGenerationPromptUseCodeJiraWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -652,7 +652,7 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/SearchableSystemMetaData>} and HTTP response
      */
-    restGetSearchableSystems1WithHttpInfo() {
+    restGetSearchableSystemsJiraWithHttpInfo() {
       
       let postBody = null;
 
@@ -684,8 +684,8 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/SearchableSystemMetaData>}
      */
-    restGetSearchableSystems1() {
-      return this.restGetSearchableSystems1WithHttpInfo()
+    restGetSearchableSystemsJira() {
+      return this.restGetSearchableSystemsJiraWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -695,7 +695,7 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'Boolean'} and HTTP response
      */
-    restIsEnabled1WithHttpInfo() {
+    restIsEnabledJiraWithHttpInfo() {
       
       let postBody = null;
 
@@ -727,8 +727,8 @@ export default class JiraSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'Boolean'}
      */
-    restIsEnabled1() {
-      return this.restIsEnabled1WithHttpInfo()
+    restIsEnabledJira() {
+      return this.restIsEnabledJiraWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -739,29 +739,33 @@ export default class JiraSearchServiceControllerApi {
      * @param {module:model/JiraIssuesSearchFilter} body 
      * @param {String} systemId 
      * @param {Number} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/SearchResult>} and HTTP response
      */
-    restNativeSearch1WithHttpInfo(body, systemId, nEntryLimit) {
-      
+    restNativeSearchJiraWithHttpInfo(body, systemId, nEntryLimit, opts) {
+      opts = opts || {};
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restNativeSearch1");
+        throw new Error("Missing the required parameter 'body' when calling restNativeSearchJira");
       }
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restNativeSearch1");
+        throw new Error("Missing the required parameter 'systemId' when calling restNativeSearchJira");
       }
       // verify the required parameter 'nEntryLimit' is set
       if (nEntryLimit === undefined || nEntryLimit === null) {
-        throw new Error("Missing the required parameter 'nEntryLimit' when calling restNativeSearch1");
+        throw new Error("Missing the required parameter 'nEntryLimit' when calling restNativeSearchJira");
       }
 
       let pathParams = {
         
       };
       let queryParams = {
-        'systemId': systemId,'nEntryLimit': nEntryLimit
+        'systemId': systemId,'nEntryLimit': nEntryLimit,'connectTimeoutMillis': opts['connectTimeoutMillis'],'readTimeoutMillis': opts['readTimeoutMillis'],'retries': opts['retries']
       };
       let headerParams = {
         
@@ -786,10 +790,14 @@ export default class JiraSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @param {<&vendorExtensions.x-jsdoc-type>} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/SearchResult>}
      */
-    restNativeSearch1(body, systemId, nEntryLimit) {
-      return this.restNativeSearch1WithHttpInfo(body, systemId, nEntryLimit)
+    restNativeSearchJira(body, systemId, nEntryLimit, opts) {
+      return this.restNativeSearchJiraWithHttpInfo(body, systemId, nEntryLimit, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -800,29 +808,33 @@ export default class JiraSearchServiceControllerApi {
      * @param {module:model/SearchQuery} body 
      * @param {String} systemId 
      * @param {Number} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/SearchResult>} and HTTP response
      */
-    restSearch1WithHttpInfo(body, systemId, nEntryLimit) {
-      
+    restSearchJiraWithHttpInfo(body, systemId, nEntryLimit, opts) {
+      opts = opts || {};
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restSearch1");
+        throw new Error("Missing the required parameter 'body' when calling restSearchJira");
       }
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restSearch1");
+        throw new Error("Missing the required parameter 'systemId' when calling restSearchJira");
       }
       // verify the required parameter 'nEntryLimit' is set
       if (nEntryLimit === undefined || nEntryLimit === null) {
-        throw new Error("Missing the required parameter 'nEntryLimit' when calling restSearch1");
+        throw new Error("Missing the required parameter 'nEntryLimit' when calling restSearchJira");
       }
 
       let pathParams = {
         
       };
       let queryParams = {
-        'systemId': systemId,'nEntryLimit': nEntryLimit
+        'systemId': systemId,'nEntryLimit': nEntryLimit,'connectTimeoutMillis': opts['connectTimeoutMillis'],'readTimeoutMillis': opts['readTimeoutMillis'],'retries': opts['retries']
       };
       let headerParams = {
         
@@ -847,10 +859,14 @@ export default class JiraSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @param {<&vendorExtensions.x-jsdoc-type>} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/SearchResult>}
      */
-    restSearch1(body, systemId, nEntryLimit) {
-      return this.restSearch1WithHttpInfo(body, systemId, nEntryLimit)
+    restSearchJira(body, systemId, nEntryLimit, opts) {
+      return this.restSearchJiraWithHttpInfo(body, systemId, nEntryLimit, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

@@ -348,6 +348,55 @@ export default class ProjectsControllerApi {
 
 
     /**
+     * @param {String} documentCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/VDocumentInfo>} and HTTP response
+     */
+    getChildDocumentsOfDocumentWithHttpInfo(documentCode) {
+      
+      let postBody = null;
+      // verify the required parameter 'documentCode' is set
+      if (documentCode === undefined || documentCode === null) {
+        throw new Error("Missing the required parameter 'documentCode' when calling getChildDocumentsOfDocument");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'documentCode': documentCode
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = [VDocumentInfo];
+
+      return this.apiClient.callApi(
+        '/api/admin/ProjectsController/getChildDocumentsOfDocument', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} documentCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/VDocumentInfo>}
+     */
+    getChildDocumentsOfDocument(documentCode) {
+      return this.getChildDocumentsOfDocumentWithHttpInfo(documentCode)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
      * @param {module:model/ChildVirtualFSParam} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/VFolderInfo>} and HTTP response
      */

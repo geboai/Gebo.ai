@@ -7,7 +7,7 @@ Method | HTTP request | Description
 [**deleteFilesystemEndpoint**](FileSystemsControllerApi.md#deleteFilesystemEndpoint) | **POST** /api/admin/FileSystemsController/deleteFilesystemEndpoint | 
 [**findFileSystemEndpointsByProject**](FileSystemsControllerApi.md#findFileSystemEndpointsByProject) | **GET** /api/admin/FileSystemsController/findFileSystemEndpointsByProject | 
 [**findFileSystemEndpointsByQbe**](FileSystemsControllerApi.md#findFileSystemEndpointsByQbe) | **POST** /api/admin/FileSystemsController/findFileSystemEndpointsByQbe | 
-[**getFileSystemSystemTypes1**](FileSystemsControllerApi.md#getFileSystemSystemTypes1) | **GET** /api/admin/FileSystemsController/getFileSystemSystemTypes | 
+[**getFileSystemSystemTypes**](FileSystemsControllerApi.md#getFileSystemSystemTypes) | **GET** /api/admin/FileSystemsController/getFileSystemSystemTypes | 
 [**getFileSystemSystems**](FileSystemsControllerApi.md#getFileSystemSystems) | **GET** /api/admin/FileSystemsController/getFileSystemSystems | 
 [**insertFilesystemEndpoint**](FileSystemsControllerApi.md#insertFilesystemEndpoint) | **POST** /api/admin/FileSystemsController/insertFilesystemEndpoint | 
 [**publishFilesystemEndpoint**](FileSystemsControllerApi.md#publishFilesystemEndpoint) | **POST** /api/admin/FileSystemsController/publishFilesystemEndpoint | 
@@ -133,9 +133,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="getFileSystemSystemTypes1"></a>
-# **getFileSystemSystemTypes1**
-> [GContentManagementSystemType] getFileSystemSystemTypes1()
+<a name="getFileSystemSystemTypes"></a>
+# **getFileSystemSystemTypes**
+> [GContentManagementSystemType] getFileSystemSystemTypes()
 
 
 
@@ -144,7 +144,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.FileSystemsControllerApi();
-apiInstance.getFileSystemSystemTypes1().then((data) => {
+apiInstance.getFileSystemSystemTypes().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);

@@ -101,7 +101,13 @@ LLMSModelsPresets.TypeEnum = {
    * value: "TRANSCRIPT"
    * @const
    */
-  TRANSCRIPT: "TRANSCRIPT"
+  TRANSCRIPT: "TRANSCRIPT",
+
+  /**
+   * value: "DECISION"
+   * @const
+   */
+  DECISION: "DECISION"
 };
 /**
  * @member {module:model/LLMSModelsPresets.TypeEnum} type

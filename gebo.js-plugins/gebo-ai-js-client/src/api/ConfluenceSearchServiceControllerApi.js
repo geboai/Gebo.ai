@@ -48,12 +48,12 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {module:model/AggregateRequestBodyConfluenceResultsExtractionData} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/ConfluenceResultsExtractionData} and HTTP response
      */
-    restAggregate3WithHttpInfo(body) {
+    restAggregateConfluenceWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restAggregate3");
+        throw new Error("Missing the required parameter 'body' when calling restAggregateConfluence");
       }
 
       let pathParams = {
@@ -85,8 +85,8 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/ConfluenceResultsExtractionData}
      */
-    restAggregate3(body) {
-      return this.restAggregate3WithHttpInfo(body)
+    restAggregateConfluence(body) {
+      return this.restAggregateConfluenceWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -97,12 +97,12 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {module:model/CustomTemplateParamsRequestBody} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Object.<String, {'String': Object}>} and HTTP response
      */
-    restCreateCustomTemplateParamsMap2WithHttpInfo(body) {
+    restCreateCustomTemplateParamsMapConfluenceWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restCreateCustomTemplateParamsMap2");
+        throw new Error("Missing the required parameter 'body' when calling restCreateCustomTemplateParamsMapConfluence");
       }
 
       let pathParams = {
@@ -134,8 +134,8 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Object.<String, {'String': Object}>}
      */
-    restCreateCustomTemplateParamsMap2(body) {
-      return this.restCreateCustomTemplateParamsMap2WithHttpInfo(body)
+    restCreateCustomTemplateParamsMapConfluence(body) {
+      return this.restCreateCustomTemplateParamsMapConfluenceWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -147,16 +147,16 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {String} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SearchResultAnalisysOutcome} and HTTP response
      */
-    restExtractRelatedAnalisysReferences3WithHttpInfo(body, systemId) {
+    restExtractRelatedAnalisysReferencesConfluenceWithHttpInfo(body, systemId) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restExtractRelatedAnalisysReferences3");
+        throw new Error("Missing the required parameter 'body' when calling restExtractRelatedAnalisysReferencesConfluence");
       }
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restExtractRelatedAnalisysReferences3");
+        throw new Error("Missing the required parameter 'systemId' when calling restExtractRelatedAnalisysReferencesConfluence");
       }
 
       let pathParams = {
@@ -189,8 +189,8 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SearchResultAnalisysOutcome}
      */
-    restExtractRelatedAnalisysReferences3(body, systemId) {
-      return this.restExtractRelatedAnalisysReferences3WithHttpInfo(body, systemId)
+    restExtractRelatedAnalisysReferencesConfluence(body, systemId) {
+      return this.restExtractRelatedAnalisysReferencesConfluenceWithHttpInfo(body, systemId)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -201,12 +201,12 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {String} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SearchableSystemMetaData} and HTTP response
      */
-    restFindSystemById3WithHttpInfo(systemId) {
+    restFindSystemByIdConfluenceWithHttpInfo(systemId) {
       
       let postBody = null;
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restFindSystemById3");
+        throw new Error("Missing the required parameter 'systemId' when calling restFindSystemByIdConfluence");
       }
 
       let pathParams = {
@@ -238,8 +238,8 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SearchableSystemMetaData}
      */
-    restFindSystemById3(systemId) {
-      return this.restFindSystemById3WithHttpInfo(systemId)
+    restFindSystemByIdConfluence(systemId) {
+      return this.restFindSystemByIdConfluenceWithHttpInfo(systemId)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -250,12 +250,12 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {module:model/SearchResult} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SearchableSystemMetaData} and HTTP response
      */
-    restFindSystemBySearchResult3WithHttpInfo(body) {
+    restFindSystemBySearchResultConfluenceWithHttpInfo(body) {
       
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restFindSystemBySearchResult3");
+        throw new Error("Missing the required parameter 'body' when calling restFindSystemBySearchResultConfluence");
       }
 
       let pathParams = {
@@ -287,8 +287,8 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SearchableSystemMetaData}
      */
-    restFindSystemBySearchResult3(body) {
-      return this.restFindSystemBySearchResult3WithHttpInfo(body)
+    restFindSystemBySearchResultConfluence(body) {
+      return this.restFindSystemBySearchResultConfluenceWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -300,7 +300,7 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {String} opts.systemConfigurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/CatalogueSample>} and HTTP response
      */
-    restGetCachedCatalogues3WithHttpInfo(opts) {
+    restGetCachedCataloguesConfluenceWithHttpInfo(opts) {
       opts = opts || {};
       let postBody = null;
 
@@ -334,8 +334,8 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {String} opts.systemConfigurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/CatalogueSample>}
      */
-    restGetCachedCatalogues3(opts) {
-      return this.restGetCachedCatalogues3WithHttpInfo(opts)
+    restGetCachedCataloguesConfluence(opts) {
+      return this.restGetCachedCataloguesConfluenceWithHttpInfo(opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -346,12 +346,12 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {String} configurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/CatalogueSample>} and HTTP response
      */
-    restGetCataloguesListSample3WithHttpInfo(configurationCode) {
+    restGetCataloguesListSampleConfluenceWithHttpInfo(configurationCode) {
       
       let postBody = null;
       // verify the required parameter 'configurationCode' is set
       if (configurationCode === undefined || configurationCode === null) {
-        throw new Error("Missing the required parameter 'configurationCode' when calling restGetCataloguesListSample3");
+        throw new Error("Missing the required parameter 'configurationCode' when calling restGetCataloguesListSampleConfluence");
       }
 
       let pathParams = {
@@ -383,8 +383,8 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} configurationCode 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/CatalogueSample>}
      */
-    restGetCataloguesListSample3(configurationCode) {
-      return this.restGetCataloguesListSample3WithHttpInfo(configurationCode)
+    restGetCataloguesListSampleConfluence(configurationCode) {
+      return this.restGetCataloguesListSampleConfluenceWithHttpInfo(configurationCode)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -394,7 +394,7 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetDescription3WithHttpInfo() {
+    restGetDescriptionConfluenceWithHttpInfo() {
       
       let postBody = null;
 
@@ -426,8 +426,8 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetDescription3() {
-      return this.restGetDescription3WithHttpInfo()
+    restGetDescriptionConfluence() {
+      return this.restGetDescriptionConfluenceWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -437,7 +437,7 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetId3WithHttpInfo() {
+    restGetIdConfluenceWithHttpInfo() {
       
       let postBody = null;
 
@@ -469,8 +469,8 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetId3() {
-      return this.restGetId3WithHttpInfo()
+    restGetIdConfluence() {
+      return this.restGetIdConfluenceWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -480,7 +480,7 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetMessagingModuleId3WithHttpInfo() {
+    restGetMessagingModuleIdConfluenceWithHttpInfo() {
       
       let postBody = null;
 
@@ -512,8 +512,8 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetMessagingModuleId3() {
-      return this.restGetMessagingModuleId3WithHttpInfo()
+    restGetMessagingModuleIdConfluence() {
+      return this.restGetMessagingModuleIdConfluenceWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -523,7 +523,7 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetNativePromptTemplateUseCode2WithHttpInfo() {
+    restGetNativePromptTemplateUseCodeConfluenceWithHttpInfo() {
       
       let postBody = null;
 
@@ -555,8 +555,8 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetNativePromptTemplateUseCode2() {
-      return this.restGetNativePromptTemplateUseCode2WithHttpInfo()
+    restGetNativePromptTemplateUseCodeConfluence() {
+      return this.restGetNativePromptTemplateUseCodeConfluenceWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -566,7 +566,7 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetProductId3WithHttpInfo() {
+    restGetProductIdConfluenceWithHttpInfo() {
       
       let postBody = null;
 
@@ -598,8 +598,8 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetProductId3() {
-      return this.restGetProductId3WithHttpInfo()
+    restGetProductIdConfluence() {
+      return this.restGetProductIdConfluenceWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -609,7 +609,7 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'String'} and HTTP response
      */
-    restGetQueriesGenerationPromptUseCode3WithHttpInfo() {
+    restGetQueriesGenerationPromptUseCodeConfluenceWithHttpInfo() {
       
       let postBody = null;
 
@@ -641,8 +641,8 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'String'}
      */
-    restGetQueriesGenerationPromptUseCode3() {
-      return this.restGetQueriesGenerationPromptUseCode3WithHttpInfo()
+    restGetQueriesGenerationPromptUseCodeConfluence() {
+      return this.restGetQueriesGenerationPromptUseCodeConfluenceWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -652,7 +652,7 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/SearchableSystemMetaData>} and HTTP response
      */
-    restGetSearchableSystems3WithHttpInfo() {
+    restGetSearchableSystemsConfluenceWithHttpInfo() {
       
       let postBody = null;
 
@@ -684,8 +684,8 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/SearchableSystemMetaData>}
      */
-    restGetSearchableSystems3() {
-      return this.restGetSearchableSystems3WithHttpInfo()
+    restGetSearchableSystemsConfluence() {
+      return this.restGetSearchableSystemsConfluenceWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -695,7 +695,7 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link 'Boolean'} and HTTP response
      */
-    restIsEnabled3WithHttpInfo() {
+    restIsEnabledConfluenceWithHttpInfo() {
       
       let postBody = null;
 
@@ -727,8 +727,8 @@ export default class ConfluenceSearchServiceControllerApi {
     /**
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link 'Boolean'}
      */
-    restIsEnabled3() {
-      return this.restIsEnabled3WithHttpInfo()
+    restIsEnabledConfluence() {
+      return this.restIsEnabledConfluenceWithHttpInfo()
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -739,29 +739,33 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {module:model/ConfluenceContentSearchFilter} body 
      * @param {String} systemId 
      * @param {Number} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/SearchResult>} and HTTP response
      */
-    restNativeSearch2WithHttpInfo(body, systemId, nEntryLimit) {
-      
+    restNativeSearchConfluenceWithHttpInfo(body, systemId, nEntryLimit, opts) {
+      opts = opts || {};
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restNativeSearch2");
+        throw new Error("Missing the required parameter 'body' when calling restNativeSearchConfluence");
       }
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restNativeSearch2");
+        throw new Error("Missing the required parameter 'systemId' when calling restNativeSearchConfluence");
       }
       // verify the required parameter 'nEntryLimit' is set
       if (nEntryLimit === undefined || nEntryLimit === null) {
-        throw new Error("Missing the required parameter 'nEntryLimit' when calling restNativeSearch2");
+        throw new Error("Missing the required parameter 'nEntryLimit' when calling restNativeSearchConfluence");
       }
 
       let pathParams = {
         
       };
       let queryParams = {
-        'systemId': systemId,'nEntryLimit': nEntryLimit
+        'systemId': systemId,'nEntryLimit': nEntryLimit,'connectTimeoutMillis': opts['connectTimeoutMillis'],'readTimeoutMillis': opts['readTimeoutMillis'],'retries': opts['retries']
       };
       let headerParams = {
         
@@ -786,10 +790,14 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @param {<&vendorExtensions.x-jsdoc-type>} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/SearchResult>}
      */
-    restNativeSearch2(body, systemId, nEntryLimit) {
-      return this.restNativeSearch2WithHttpInfo(body, systemId, nEntryLimit)
+    restNativeSearchConfluence(body, systemId, nEntryLimit, opts) {
+      return this.restNativeSearchConfluenceWithHttpInfo(body, systemId, nEntryLimit, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -800,29 +808,33 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {module:model/SearchQuery} body 
      * @param {String} systemId 
      * @param {Number} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/SearchResult>} and HTTP response
      */
-    restSearch3WithHttpInfo(body, systemId, nEntryLimit) {
-      
+    restSearchConfluenceWithHttpInfo(body, systemId, nEntryLimit, opts) {
+      opts = opts || {};
       let postBody = body;
       // verify the required parameter 'body' is set
       if (body === undefined || body === null) {
-        throw new Error("Missing the required parameter 'body' when calling restSearch3");
+        throw new Error("Missing the required parameter 'body' when calling restSearchConfluence");
       }
       // verify the required parameter 'systemId' is set
       if (systemId === undefined || systemId === null) {
-        throw new Error("Missing the required parameter 'systemId' when calling restSearch3");
+        throw new Error("Missing the required parameter 'systemId' when calling restSearchConfluence");
       }
       // verify the required parameter 'nEntryLimit' is set
       if (nEntryLimit === undefined || nEntryLimit === null) {
-        throw new Error("Missing the required parameter 'nEntryLimit' when calling restSearch3");
+        throw new Error("Missing the required parameter 'nEntryLimit' when calling restSearchConfluence");
       }
 
       let pathParams = {
         
       };
       let queryParams = {
-        'systemId': systemId,'nEntryLimit': nEntryLimit
+        'systemId': systemId,'nEntryLimit': nEntryLimit,'connectTimeoutMillis': opts['connectTimeoutMillis'],'readTimeoutMillis': opts['readTimeoutMillis'],'retries': opts['retries']
       };
       let headerParams = {
         
@@ -847,10 +859,14 @@ export default class ConfluenceSearchServiceControllerApi {
      * @param {<&vendorExtensions.x-jsdoc-type>} body 
      * @param {<&vendorExtensions.x-jsdoc-type>} systemId 
      * @param {<&vendorExtensions.x-jsdoc-type>} nEntryLimit 
+     * @param {Object} opts Optional parameters
+     * @param {Number} opts.connectTimeoutMillis 
+     * @param {Number} opts.readTimeoutMillis 
+     * @param {Number} opts.retries 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/SearchResult>}
      */
-    restSearch3(body, systemId, nEntryLimit) {
-      return this.restSearch3WithHttpInfo(body, systemId, nEntryLimit)
+    restSearchConfluence(body, systemId, nEntryLimit, opts) {
+      return this.restSearchConfluenceWithHttpInfo(body, systemId, nEntryLimit, opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

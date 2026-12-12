@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **batchDocumentsProcessed** | **Number** |  | [optional] 
 **batchSentToNextStep** | **Number** |  | [optional] 
 **batchDiscardedInput** | **Number** |  | [optional] 
+**batchDeletedDocuments** | **Number** |  | [optional] 
 **chunksProcessed** | **Number** |  | [optional] 
 **tokensProcessed** | **Number** |  | [optional] 
 **completed** | **Boolean** |  | [optional] 

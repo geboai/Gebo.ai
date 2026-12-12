@@ -6,6 +6,8 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**deleteOauth2ProviderRegistration**](OAuth2AdminControllerApi.md#deleteOauth2ProviderRegistration) | **DELETE** /api/admin/OAuth2AdminController/deleteOauth2ProviderRegistration | 
 [**findOauth2ProviderRegistrationByRegistrationId**](OAuth2AdminControllerApi.md#findOauth2ProviderRegistrationByRegistrationId) | **GET** /api/admin/OAuth2AdminController/findOauth2ProviderRegistrationByRegistrationId | 
+[**getOauth2Configurations**](OAuth2AdminControllerApi.md#getOauth2Configurations) | **GET** /api/admin/OAuth2AdminController/getOauth2Configurations | 
+[**getOauth2LoginConfigurations**](OAuth2AdminControllerApi.md#getOauth2LoginConfigurations) | **GET** /api/admin/OAuth2AdminController/getOauth2LoginConfigurations | 
 [**getProviders**](OAuth2AdminControllerApi.md#getProviders) | **GET** /api/admin/OAuth2AdminController/getProviders | 
 [**insertOauth2ProviderRegistration**](OAuth2AdminControllerApi.md#insertOauth2ProviderRegistration) | **POST** /api/admin/OAuth2AdminController/insertOauth2ProviderRegistration | 
 [**updateOauth2ProviderRegistration**](OAuth2AdminControllerApi.md#updateOauth2ProviderRegistration) | **POST** /api/admin/OAuth2AdminController/updateOauth2ProviderRegistration | 
@@ -80,6 +82,76 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**Oauth2ProviderModifiableData**](Oauth2ProviderModifiableData.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getOauth2Configurations"></a>
+# **getOauth2Configurations**
+> [Oauth2ConfigurationInfo] getOauth2Configurations()
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.OAuth2AdminControllerApi();
+apiInstance.getOauth2Configurations().then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**[Oauth2ConfigurationInfo]**](Oauth2ConfigurationInfo.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getOauth2LoginConfigurations"></a>
+# **getOauth2LoginConfigurations**
+> [Oauth2LoginConfigurationInfo] getOauth2LoginConfigurations()
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.OAuth2AdminControllerApi();
+apiInstance.getOauth2LoginConfigurations().then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**[Oauth2LoginConfigurationInfo]**](Oauth2LoginConfigurationInfo.md)
 
 ### Authorization
 

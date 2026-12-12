@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from '../ApiClient';
+import AgentConditionsExpiry from './AgentConditionsExpiry';
 import GObjectRefGBaseChatModelConfig from './GObjectRefGBaseChatModelConfig';
 import GPromptTemplateConfig from './GPromptTemplateConfig';
 
@@ -27,13 +28,9 @@ export default class GAgentConfig {
    * @alias module:model/GAgentConfig
    * @class
    * @param agentServiceId {String} 
-   * @param agentRoleCode {String} 
-   * @param maxLoopIterations {Number} 
    */
-  constructor(agentServiceId, agentRoleCode, maxLoopIterations) {
+  constructor(agentServiceId) {
     this.agentServiceId = agentServiceId;
-    this.agentRoleCode = agentRoleCode;
-    this.maxLoopIterations = maxLoopIterations;
   }
 
   /**
@@ -80,10 +77,10 @@ export default class GAgentConfig {
         obj.useChatModelWithUse = ApiClient.convertToType(data['useChatModelWithUse'], 'String');
       if (data.hasOwnProperty('chatModelReference'))
         obj.chatModelReference = GObjectRefGBaseChatModelConfig.constructFromObject(data['chatModelReference']);
-      if (data.hasOwnProperty('maxLoopIterations'))
-        obj.maxLoopIterations = ApiClient.convertToType(data['maxLoopIterations'], 'Number');
       if (data.hasOwnProperty('aclAliases'))
         obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
+      if (data.hasOwnProperty('aclInherited'))
+        obj.aclInherited = ApiClient.convertToType(data['aclInherited'], 'Boolean');
       if (data.hasOwnProperty('defaultConfiguration'))
         obj.defaultConfiguration = ApiClient.convertToType(data['defaultConfiguration'], 'Boolean');
       if (data.hasOwnProperty('topP'))
@@ -94,6 +91,8 @@ export default class GAgentConfig {
         obj.thinking = ApiClient.convertToType(data['thinking'], 'String');
       if (data.hasOwnProperty('readOnly'))
         obj.readOnly = ApiClient.convertToType(data['readOnly'], 'Boolean');
+      if (data.hasOwnProperty('conditionsExpiry'))
+        obj.conditionsExpiry = AgentConditionsExpiry.constructFromObject(data['conditionsExpiry']);
       if (data.hasOwnProperty('accessibleGroups'))
         obj.accessibleGroups = ApiClient.convertToType(data['accessibleGroups'], ['String']);
       if (data.hasOwnProperty('accessibleUsers'))
@@ -102,6 +101,20 @@ export default class GAgentConfig {
         obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
       if (data.hasOwnProperty('enabledFunctions'))
         obj.enabledFunctions = ApiClient.convertToType(data['enabledFunctions'], ['String']);
+      if (data.hasOwnProperty('excludedToolSources'))
+        obj.excludedToolSources = ApiClient.convertToType(data['excludedToolSources'], ['String']);
+      if (data.hasOwnProperty('additionalToolSources'))
+        obj.additionalToolSources = ApiClient.convertToType(data['additionalToolSources'], ['String']);
+      if (data.hasOwnProperty('libraryTypeIds'))
+        obj.libraryTypeIds = ApiClient.convertToType(data['libraryTypeIds'], ['String']);
+      if (data.hasOwnProperty('subscribeAllLibraries'))
+        obj.subscribeAllLibraries = ApiClient.convertToType(data['subscribeAllLibraries'], 'Boolean');
+      if (data.hasOwnProperty('excludedLibraryTypeIds'))
+        obj.excludedLibraryTypeIds = ApiClient.convertToType(data['excludedLibraryTypeIds'], ['String']);
+      if (data.hasOwnProperty('toolsNeedingConfirmation'))
+        obj.toolsNeedingConfirmation = ApiClient.convertToType(data['toolsNeedingConfirmation'], ['String']);
+      if (data.hasOwnProperty('toolsRequestedAsActions'))
+        obj.toolsRequestedAsActions = ApiClient.convertToType(data['toolsRequestedAsActions'], ['String']);
     }
     return obj;
   }
@@ -229,14 +242,14 @@ GAgentConfig.prototype.useChatModelWithUse = undefined;
 GAgentConfig.prototype.chatModelReference = undefined;
 
 /**
- * @member {Number} maxLoopIterations
- */
-GAgentConfig.prototype.maxLoopIterations = undefined;
-
-/**
  * @member {Array.<Number>} aclAliases
  */
 GAgentConfig.prototype.aclAliases = undefined;
+
+/**
+ * @member {Boolean} aclInherited
+ */
+GAgentConfig.prototype.aclInherited = undefined;
 
 /**
  * @member {Boolean} defaultConfiguration
@@ -300,6 +313,11 @@ GAgentConfig.prototype.thinking = undefined;
 GAgentConfig.prototype.readOnly = undefined;
 
 /**
+ * @member {module:model/AgentConditionsExpiry} conditionsExpiry
+ */
+GAgentConfig.prototype.conditionsExpiry = undefined;
+
+/**
  * @member {Array.<String>} accessibleGroups
  */
 GAgentConfig.prototype.accessibleGroups = undefined;
@@ -318,4 +336,39 @@ GAgentConfig.prototype.accessibleToAll = undefined;
  * @member {Array.<String>} enabledFunctions
  */
 GAgentConfig.prototype.enabledFunctions = undefined;
+
+/**
+ * @member {Array.<String>} excludedToolSources
+ */
+GAgentConfig.prototype.excludedToolSources = undefined;
+
+/**
+ * @member {Array.<String>} additionalToolSources
+ */
+GAgentConfig.prototype.additionalToolSources = undefined;
+
+/**
+ * @member {Array.<String>} libraryTypeIds
+ */
+GAgentConfig.prototype.libraryTypeIds = undefined;
+
+/**
+ * @member {Boolean} subscribeAllLibraries
+ */
+GAgentConfig.prototype.subscribeAllLibraries = undefined;
+
+/**
+ * @member {Array.<String>} excludedLibraryTypeIds
+ */
+GAgentConfig.prototype.excludedLibraryTypeIds = undefined;
+
+/**
+ * @member {Array.<String>} toolsNeedingConfirmation
+ */
+GAgentConfig.prototype.toolsNeedingConfirmation = undefined;
+
+/**
+ * @member {Array.<String>} toolsRequestedAsActions
+ */
+GAgentConfig.prototype.toolsRequestedAsActions = undefined;
 

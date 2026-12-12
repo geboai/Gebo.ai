@@ -54,6 +54,12 @@ export default class LLMModelPresetChoice {
         obj.maxGeneratedTokens = ApiClient.convertToType(data['maxGeneratedTokens'], 'Number');
       if (data.hasOwnProperty('thinking'))
         obj.thinking = ApiClient.convertToType(data['thinking'], 'String');
+      if (data.hasOwnProperty('temperature'))
+        obj.temperature = ApiClient.convertToType(data['temperature'], 'Number');
+      if (data.hasOwnProperty('internalServicesThinking'))
+        obj.internalServicesThinking = ApiClient.convertToType(data['internalServicesThinking'], 'String');
+      if (data.hasOwnProperty('inputModalities'))
+        obj.inputModalities = ApiClient.convertToType(data['inputModalities'], ['String']);
     }
     return obj;
   }
@@ -147,4 +153,91 @@ LLMModelPresetChoice.ThinkingEnum = {
  * @member {module:model/LLMModelPresetChoice.ThinkingEnum} thinking
  */
 LLMModelPresetChoice.prototype.thinking = undefined;
+
+/**
+ * @member {Number} temperature
+ */
+LLMModelPresetChoice.prototype.temperature = undefined;
+
+/**
+ * Allowed values for the <code>internalServicesThinking</code> property.
+ * @enum {String}
+ * @readonly
+ */
+LLMModelPresetChoice.InternalServicesThinkingEnum = {
+  /**
+   * value: "NO_THINKING"
+   * @const
+   */
+  NO_THINKING: "NO_THINKING",
+
+  /**
+   * value: "LOW_THINKING"
+   * @const
+   */
+  LOW_THINKING: "LOW_THINKING",
+
+  /**
+   * value: "MEDIUM_THINKING"
+   * @const
+   */
+  MEDIUM_THINKING: "MEDIUM_THINKING",
+
+  /**
+   * value: "HIGH_THINKING"
+   * @const
+   */
+  HIGH_THINKING: "HIGH_THINKING",
+
+  /**
+   * value: "AUTO"
+   * @const
+   */
+  AUTO: "AUTO"
+};
+/**
+ * @member {module:model/LLMModelPresetChoice.InternalServicesThinkingEnum} internalServicesThinking
+ */
+LLMModelPresetChoice.prototype.internalServicesThinking = undefined;
+
+/**
+ * Allowed values for the <code>inputModalities</code> property.
+ * @enum {String}
+ * @readonly
+ */
+LLMModelPresetChoice.InputModalitiesEnum = {
+  /**
+   * value: "TEXT"
+   * @const
+   */
+  TEXT: "TEXT",
+
+  /**
+   * value: "IMAGE"
+   * @const
+   */
+  IMAGE: "IMAGE",
+
+  /**
+   * value: "AUDIO"
+   * @const
+   */
+  AUDIO: "AUDIO",
+
+  /**
+   * value: "VIDEO"
+   * @const
+   */
+  VIDEO: "VIDEO",
+
+  /**
+   * value: "DOCUMENT"
+   * @const
+   */
+  DOCUMENT: "DOCUMENT"
+};
+/**
+ * @member {Array.<module:model/LLMModelPresetChoice.InputModalitiesEnum>} inputModalities
+ */
+LLMModelPresetChoice.prototype.inputModalities = undefined;
 

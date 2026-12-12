@@ -93,7 +93,7 @@ No authorization required
 
 <a name="getChatModelUserInfo"></a>
 # **getChatModelUserInfo**
-> GeboChatUserInfo getChatModelUserInfo(modelCode)
+> GeboChatUserInfo getChatModelUserInfo(modelCode, opts)
 
 
 
@@ -103,8 +103,10 @@ import {BrainClient} from 'gebo.brain.client.js';
 
 let apiInstance = new BrainClient.GeboChatControllerApi();
 let modelCode = "modelCode_example"; // String | 
-
-apiInstance.getChatModelUserInfo(modelCode).then((data) => {
+let opts = { 
+  'pipelineCode': "pipelineCode_example" // String | 
+};
+apiInstance.getChatModelUserInfo(modelCode, opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -117,6 +119,7 @@ apiInstance.getChatModelUserInfo(modelCode).then((data) => {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **modelCode** | **String**|  | 
+ **pipelineCode** | **String**|  | [optional] 
 
 ### Return type
 
@@ -133,7 +136,7 @@ No authorization required
 
 <a name="getProviderCapabilities"></a>
 # **getProviderCapabilities**
-> ModelProviderCapabilities getProviderCapabilities(modelCode)
+> ModelProviderCapabilities getProviderCapabilities(modelCode, opts)
 
 
 
@@ -143,8 +146,10 @@ import {BrainClient} from 'gebo.brain.client.js';
 
 let apiInstance = new BrainClient.GeboChatControllerApi();
 let modelCode = "modelCode_example"; // String | 
-
-apiInstance.getProviderCapabilities(modelCode).then((data) => {
+let opts = { 
+  'pipelineCode': "pipelineCode_example" // String | 
+};
+apiInstance.getProviderCapabilities(modelCode, opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -157,6 +162,7 @@ apiInstance.getProviderCapabilities(modelCode).then((data) => {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **modelCode** | **String**|  | 
+ **pipelineCode** | **String**|  | [optional] 
 
 ### Return type
 

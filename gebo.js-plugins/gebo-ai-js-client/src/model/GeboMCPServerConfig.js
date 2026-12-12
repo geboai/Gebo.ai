@@ -67,6 +67,8 @@ export default class GeboMCPServerConfig {
         obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
       if (data.hasOwnProperty('aclAliases'))
         obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
+      if (data.hasOwnProperty('aclInherited'))
+        obj.aclInherited = ApiClient.convertToType(data['aclInherited'], 'Boolean');
       if (data.hasOwnProperty('shareAllPersonallyVisible'))
         obj.shareAllPersonallyVisible = ApiClient.convertToType(data['shareAllPersonallyVisible'], 'Boolean');
       if (data.hasOwnProperty('enabledTools'))
@@ -147,6 +149,11 @@ GeboMCPServerConfig.prototype.accessibleToAll = undefined;
  * @member {Array.<Number>} aclAliases
  */
 GeboMCPServerConfig.prototype.aclAliases = undefined;
+
+/**
+ * @member {Boolean} aclInherited
+ */
+GeboMCPServerConfig.prototype.aclInherited = undefined;
 
 /**
  * @member {Boolean} shareAllPersonallyVisible

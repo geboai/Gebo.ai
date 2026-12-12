@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from '../ApiClient';
+import GModelPricingConditions from './GModelPricingConditions';
 import MistralBaseModelCard from './MistralBaseModelCard';
 import ModelMetaInfo from './ModelMetaInfo';
 
@@ -66,6 +67,8 @@ export default class GMistralChatModelChoice {
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
       if (data.hasOwnProperty('nativeModelMetaInfos'))
         obj.nativeModelMetaInfos = ApiClient.convertToType(data['nativeModelMetaInfos'], Object);
+      if (data.hasOwnProperty('pricingConditions'))
+        obj.pricingConditions = GModelPricingConditions.constructFromObject(data['pricingConditions']);
       if (data.hasOwnProperty('supportsStructuredOutput'))
         obj.supportsStructuredOutput = ApiClient.convertToType(data['supportsStructuredOutput'], 'Boolean');
       if (data.hasOwnProperty('supportsFunctionCalls'))
@@ -141,6 +144,11 @@ GMistralChatModelChoice.prototype.contextLength = undefined;
  * @member {Object} nativeModelMetaInfos
  */
 GMistralChatModelChoice.prototype.nativeModelMetaInfos = undefined;
+
+/**
+ * @member {module:model/GModelPricingConditions} pricingConditions
+ */
+GMistralChatModelChoice.prototype.pricingConditions = undefined;
 
 /**
  * @member {Boolean} supportsStructuredOutput

@@ -69,6 +69,8 @@ export default class A2AServerConfig {
         obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
       if (data.hasOwnProperty('aclAliases'))
         obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
+      if (data.hasOwnProperty('aclInherited'))
+        obj.aclInherited = ApiClient.convertToType(data['aclInherited'], 'Boolean');
     }
     return obj;
   }
@@ -143,4 +145,9 @@ A2AServerConfig.prototype.accessibleToAll = undefined;
  * @member {Array.<Number>} aclAliases
  */
 A2AServerConfig.prototype.aclAliases = undefined;
+
+/**
+ * @member {Boolean} aclInherited
+ */
+A2AServerConfig.prototype.aclInherited = undefined;
 

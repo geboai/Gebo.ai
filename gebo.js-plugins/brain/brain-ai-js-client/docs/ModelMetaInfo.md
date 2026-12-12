@@ -14,3 +14,31 @@ Name | Type | Description | Notes
 **maxOutputToken** | **Number** |  | [optional] 
 **description** | **String** |  | [optional] 
 **informativeUrl** | **String** |  | [optional] 
+**supportsVision** | **Boolean** |  | [optional] 
+**inputModalities** | **[String]** |  | [optional] 
+**outputModalities** | **[String]** |  | [optional] 
+**supportsReasoning** | **Boolean** |  | [optional] 
+**deprecated** | **Boolean** |  | [optional] 
+**deprecationDate** | **String** |  | [optional] 
+**retirementDate** | **String** |  | [optional] 
+**replacementModel** | **String** |  | [optional] 
+
+<a name="[InputModalitiesEnum]"></a>
+## Enum: [InputModalitiesEnum]
+
+* `TEXT` (value: `"TEXT"`)
+* `IMAGE` (value: `"IMAGE"`)
+* `AUDIO` (value: `"AUDIO"`)
+* `VIDEO` (value: `"VIDEO"`)
+* `DOCUMENT` (value: `"DOCUMENT"`)
+
+
+<a name="[OutputModalitiesEnum]"></a>
+## Enum: [OutputModalitiesEnum]
+
+* `TEXT` (value: `"TEXT"`)
+* `IMAGE` (value: `"IMAGE"`)
+* `AUDIO` (value: `"AUDIO"`)
+* `VIDEO` (value: `"VIDEO"`)
+* `DOCUMENT` (value: `"DOCUMENT"`)
+

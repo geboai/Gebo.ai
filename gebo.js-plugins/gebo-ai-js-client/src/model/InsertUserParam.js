@@ -26,11 +26,9 @@ export default class InsertUserParam {
    * @alias module:model/InsertUserParam
    * @class
    * @param user {module:model/EditableUser} 
-   * @param password {String} 
    */
-  constructor(user, password) {
+  constructor(user) {
     this.user = user;
-    this.password = password;
   }
 
   /**

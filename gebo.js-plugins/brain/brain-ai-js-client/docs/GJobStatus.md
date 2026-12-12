@@ -12,6 +12,8 @@ Name | Type | Description | Notes
 **jobType** | **String** |  | 
 **workflowType** | **String** |  | 
 **workflowId** | **String** |  | 
+**correlationId** | **String** |  | [optional] 
+**minimumModificationTimestamp** | **Date** |  | [optional] 
 **processing** | **Boolean** |  | [optional] 
 **finished** | **Boolean** |  | [optional] 
 **error** | **Boolean** |  | [optional] 

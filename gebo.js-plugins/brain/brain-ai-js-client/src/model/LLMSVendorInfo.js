@@ -56,8 +56,8 @@ export default class LLMSVendorInfo {
         obj.defaultCustomUrl = ApiClient.convertToType(data['defaultCustomUrl'], 'String');
       if (data.hasOwnProperty('requiresApiKey'))
         obj.requiresApiKey = ApiClient.convertToType(data['requiresApiKey'], 'Boolean');
-      if (data.hasOwnProperty('secretType'))
-        obj.secretType = ApiClient.convertToType(data['secretType'], 'String');
+      if (data.hasOwnProperty('secretTypes'))
+        obj.secretTypes = ApiClient.convertToType(data['secretTypes'], ['String']);
       if (data.hasOwnProperty('authProvider'))
         obj.authProvider = ApiClient.convertToType(data['authProvider'], 'String');
       if (data.hasOwnProperty('description'))
@@ -100,11 +100,11 @@ LLMSVendorInfo.prototype.defaultCustomUrl = undefined;
 LLMSVendorInfo.prototype.requiresApiKey = undefined;
 
 /**
- * Allowed values for the <code>secretType</code> property.
+ * Allowed values for the <code>secretTypes</code> property.
  * @enum {String}
  * @readonly
  */
-LLMSVendorInfo.SecretTypeEnum = {
+LLMSVendorInfo.SecretTypesEnum = {
   /**
    * value: "USERNAME_PASSWORD"
    * @const
@@ -160,9 +160,9 @@ LLMSVendorInfo.SecretTypeEnum = {
   AWS_CONNECTION: "AWS_CONNECTION"
 };
 /**
- * @member {module:model/LLMSVendorInfo.SecretTypeEnum} secretType
+ * @member {Array.<module:model/LLMSVendorInfo.SecretTypesEnum>} secretTypes
  */
-LLMSVendorInfo.prototype.secretType = undefined;
+LLMSVendorInfo.prototype.secretTypes = undefined;
 
 /**
  * Allowed values for the <code>authProvider</code> property.

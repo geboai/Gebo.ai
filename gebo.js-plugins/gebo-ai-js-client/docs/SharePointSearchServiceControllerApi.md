@@ -4,27 +4,27 @@ All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**restAggregate**](SharePointSearchServiceControllerApi.md#restAggregate) | **POST** /api/users/SharePointSearchServiceController/aggregate | 
-[**restCreateCustomTemplateParamsMap**](SharePointSearchServiceControllerApi.md#restCreateCustomTemplateParamsMap) | **POST** /api/users/SharePointSearchServiceController/createCustomTemplateParamsMap | 
-[**restExtractRelatedAnalisysReferences**](SharePointSearchServiceControllerApi.md#restExtractRelatedAnalisysReferences) | **POST** /api/users/SharePointSearchServiceController/extractRelatedAnalisysReferences | 
-[**restFindSystemById**](SharePointSearchServiceControllerApi.md#restFindSystemById) | **GET** /api/users/SharePointSearchServiceController/findSystemById | 
-[**restFindSystemBySearchResult**](SharePointSearchServiceControllerApi.md#restFindSystemBySearchResult) | **POST** /api/users/SharePointSearchServiceController/findSystemBySearchResult | 
-[**restGetCachedCatalogues**](SharePointSearchServiceControllerApi.md#restGetCachedCatalogues) | **GET** /api/users/SharePointSearchServiceController/getCachedCatalogues | 
-[**restGetCataloguesListSample**](SharePointSearchServiceControllerApi.md#restGetCataloguesListSample) | **GET** /api/users/SharePointSearchServiceController/getCataloguesListSample | 
-[**restGetDescription**](SharePointSearchServiceControllerApi.md#restGetDescription) | **GET** /api/users/SharePointSearchServiceController/getDescription | 
-[**restGetId**](SharePointSearchServiceControllerApi.md#restGetId) | **GET** /api/users/SharePointSearchServiceController/getId | 
-[**restGetMessagingModuleId**](SharePointSearchServiceControllerApi.md#restGetMessagingModuleId) | **GET** /api/users/SharePointSearchServiceController/getMessagingModuleId | 
-[**restGetNativePromptTemplateUseCode**](SharePointSearchServiceControllerApi.md#restGetNativePromptTemplateUseCode) | **GET** /api/users/SharePointSearchServiceController/getNativePromptTemplateUseCode | 
-[**restGetProductId**](SharePointSearchServiceControllerApi.md#restGetProductId) | **GET** /api/users/SharePointSearchServiceController/getProductId | 
-[**restGetQueriesGenerationPromptUseCode**](SharePointSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCode) | **GET** /api/users/SharePointSearchServiceController/getQueriesGenerationPromptUseCode | 
-[**restGetSearchableSystems**](SharePointSearchServiceControllerApi.md#restGetSearchableSystems) | **GET** /api/users/SharePointSearchServiceController/getSearchableSystems | 
-[**restIsEnabled**](SharePointSearchServiceControllerApi.md#restIsEnabled) | **GET** /api/users/SharePointSearchServiceController/isEnabled | 
-[**restNativeSearch**](SharePointSearchServiceControllerApi.md#restNativeSearch) | **POST** /api/users/SharePointSearchServiceController/nativeSearch | 
-[**restSearch**](SharePointSearchServiceControllerApi.md#restSearch) | **POST** /api/users/SharePointSearchServiceController/search | 
+[**restAggregateSharePoint**](SharePointSearchServiceControllerApi.md#restAggregateSharePoint) | **POST** /api/users/SharePointSearchServiceController/aggregate | 
+[**restCreateCustomTemplateParamsMapSharePoint**](SharePointSearchServiceControllerApi.md#restCreateCustomTemplateParamsMapSharePoint) | **POST** /api/users/SharePointSearchServiceController/createCustomTemplateParamsMap | 
+[**restExtractRelatedAnalisysReferencesSharePoint**](SharePointSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesSharePoint) | **POST** /api/users/SharePointSearchServiceController/extractRelatedAnalisysReferences | 
+[**restFindSystemByIdSharePoint**](SharePointSearchServiceControllerApi.md#restFindSystemByIdSharePoint) | **GET** /api/users/SharePointSearchServiceController/findSystemById | 
+[**restFindSystemBySearchResultSharePoint**](SharePointSearchServiceControllerApi.md#restFindSystemBySearchResultSharePoint) | **POST** /api/users/SharePointSearchServiceController/findSystemBySearchResult | 
+[**restGetCachedCataloguesSharePoint**](SharePointSearchServiceControllerApi.md#restGetCachedCataloguesSharePoint) | **GET** /api/users/SharePointSearchServiceController/getCachedCatalogues | 
+[**restGetCataloguesListSampleSharePoint**](SharePointSearchServiceControllerApi.md#restGetCataloguesListSampleSharePoint) | **GET** /api/users/SharePointSearchServiceController/getCataloguesListSample | 
+[**restGetDescriptionSharePoint**](SharePointSearchServiceControllerApi.md#restGetDescriptionSharePoint) | **GET** /api/users/SharePointSearchServiceController/getDescription | 
+[**restGetIdSharePoint**](SharePointSearchServiceControllerApi.md#restGetIdSharePoint) | **GET** /api/users/SharePointSearchServiceController/getId | 
+[**restGetMessagingModuleIdSharePoint**](SharePointSearchServiceControllerApi.md#restGetMessagingModuleIdSharePoint) | **GET** /api/users/SharePointSearchServiceController/getMessagingModuleId | 
+[**restGetNativePromptTemplateUseCodeSharePoint**](SharePointSearchServiceControllerApi.md#restGetNativePromptTemplateUseCodeSharePoint) | **GET** /api/users/SharePointSearchServiceController/getNativePromptTemplateUseCode | 
+[**restGetProductIdSharePoint**](SharePointSearchServiceControllerApi.md#restGetProductIdSharePoint) | **GET** /api/users/SharePointSearchServiceController/getProductId | 
+[**restGetQueriesGenerationPromptUseCodeSharePoint**](SharePointSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeSharePoint) | **GET** /api/users/SharePointSearchServiceController/getQueriesGenerationPromptUseCode | 
+[**restGetSearchableSystemsSharePoint**](SharePointSearchServiceControllerApi.md#restGetSearchableSystemsSharePoint) | **GET** /api/users/SharePointSearchServiceController/getSearchableSystems | 
+[**restIsEnabledSharePoint**](SharePointSearchServiceControllerApi.md#restIsEnabledSharePoint) | **GET** /api/users/SharePointSearchServiceController/isEnabled | 
+[**restNativeSearchSharePoint**](SharePointSearchServiceControllerApi.md#restNativeSearchSharePoint) | **POST** /api/users/SharePointSearchServiceController/nativeSearch | 
+[**restSearchSharePoint**](SharePointSearchServiceControllerApi.md#restSearchSharePoint) | **POST** /api/users/SharePointSearchServiceController/search | 
 
-<a name="restAggregate"></a>
-# **restAggregate**
-> MicrosoftResultsExtractionData restAggregate(body)
+<a name="restAggregateSharePoint"></a>
+# **restAggregateSharePoint**
+> MicrosoftResultsExtractionData restAggregateSharePoint(body)
 
 
 
@@ -35,7 +35,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
 let body = new GeboAiClient.AggregateRequestBodyMicrosoftResultsExtractionData(); // AggregateRequestBodyMicrosoftResultsExtractionData | 
 
-apiInstance.restAggregate(body).then((data) => {
+apiInstance.restAggregateSharePoint(body).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -62,9 +62,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restCreateCustomTemplateParamsMap"></a>
-# **restCreateCustomTemplateParamsMap**
-> {&#x27;String&#x27;: Object} restCreateCustomTemplateParamsMap(body)
+<a name="restCreateCustomTemplateParamsMapSharePoint"></a>
+# **restCreateCustomTemplateParamsMapSharePoint**
+> {&#x27;String&#x27;: Object} restCreateCustomTemplateParamsMapSharePoint(body)
 
 
 
@@ -75,7 +75,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
 let body = new GeboAiClient.CustomTemplateParamsRequestBody(); // CustomTemplateParamsRequestBody | 
 
-apiInstance.restCreateCustomTemplateParamsMap(body).then((data) => {
+apiInstance.restCreateCustomTemplateParamsMapSharePoint(body).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -102,9 +102,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restExtractRelatedAnalisysReferences"></a>
-# **restExtractRelatedAnalisysReferences**
-> SearchResultAnalisysOutcome restExtractRelatedAnalisysReferences(body, systemId)
+<a name="restExtractRelatedAnalisysReferencesSharePoint"></a>
+# **restExtractRelatedAnalisysReferencesSharePoint**
+> SearchResultAnalisysOutcome restExtractRelatedAnalisysReferencesSharePoint(body, systemId)
 
 
 
@@ -116,7 +116,7 @@ let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
 let body = new GeboAiClient.MicrosoftResultsExtractionData(); // MicrosoftResultsExtractionData | 
 let systemId = "systemId_example"; // String | 
 
-apiInstance.restExtractRelatedAnalisysReferences(body, systemId).then((data) => {
+apiInstance.restExtractRelatedAnalisysReferencesSharePoint(body, systemId).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -144,9 +144,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restFindSystemById"></a>
-# **restFindSystemById**
-> SearchableSystemMetaData restFindSystemById(systemId)
+<a name="restFindSystemByIdSharePoint"></a>
+# **restFindSystemByIdSharePoint**
+> SearchableSystemMetaData restFindSystemByIdSharePoint(systemId)
 
 
 
@@ -157,7 +157,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
 let systemId = "systemId_example"; // String | 
 
-apiInstance.restFindSystemById(systemId).then((data) => {
+apiInstance.restFindSystemByIdSharePoint(systemId).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -184,9 +184,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="restFindSystemBySearchResult"></a>
-# **restFindSystemBySearchResult**
-> SearchableSystemMetaData restFindSystemBySearchResult(body)
+<a name="restFindSystemBySearchResultSharePoint"></a>
+# **restFindSystemBySearchResultSharePoint**
+> SearchableSystemMetaData restFindSystemBySearchResultSharePoint(body)
 
 
 
@@ -197,7 +197,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
 let body = new GeboAiClient.SearchResult(); // SearchResult | 
 
-apiInstance.restFindSystemBySearchResult(body).then((data) => {
+apiInstance.restFindSystemBySearchResultSharePoint(body).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -224,9 +224,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restGetCachedCatalogues"></a>
-# **restGetCachedCatalogues**
-> [CatalogueSample] restGetCachedCatalogues(opts)
+<a name="restGetCachedCataloguesSharePoint"></a>
+# **restGetCachedCataloguesSharePoint**
+> [CatalogueSample] restGetCachedCataloguesSharePoint(opts)
 
 
 
@@ -238,7 +238,7 @@ let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
 let opts = { 
   'systemConfigurationCode': "systemConfigurationCode_example" // String | 
 };
-apiInstance.restGetCachedCatalogues(opts).then((data) => {
+apiInstance.restGetCachedCataloguesSharePoint(opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -265,9 +265,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="restGetCataloguesListSample"></a>
-# **restGetCataloguesListSample**
-> [CatalogueSample] restGetCataloguesListSample(configurationCode)
+<a name="restGetCataloguesListSampleSharePoint"></a>
+# **restGetCataloguesListSampleSharePoint**
+> [CatalogueSample] restGetCataloguesListSampleSharePoint(configurationCode)
 
 
 
@@ -278,7 +278,7 @@ import {GeboAiClient} from 'gebo.ai.client.js';
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
 let configurationCode = "configurationCode_example"; // String | 
 
-apiInstance.restGetCataloguesListSample(configurationCode).then((data) => {
+apiInstance.restGetCataloguesListSampleSharePoint(configurationCode).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -305,9 +305,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="restGetDescription"></a>
-# **restGetDescription**
-> &#x27;String&#x27; restGetDescription()
+<a name="restGetDescriptionSharePoint"></a>
+# **restGetDescriptionSharePoint**
+> &#x27;String&#x27; restGetDescriptionSharePoint()
 
 
 
@@ -316,7 +316,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
-apiInstance.restGetDescription().then((data) => {
+apiInstance.restGetDescriptionSharePoint().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -340,9 +340,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetId"></a>
-# **restGetId**
-> &#x27;String&#x27; restGetId()
+<a name="restGetIdSharePoint"></a>
+# **restGetIdSharePoint**
+> &#x27;String&#x27; restGetIdSharePoint()
 
 
 
@@ -351,7 +351,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
-apiInstance.restGetId().then((data) => {
+apiInstance.restGetIdSharePoint().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -375,9 +375,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetMessagingModuleId"></a>
-# **restGetMessagingModuleId**
-> &#x27;String&#x27; restGetMessagingModuleId()
+<a name="restGetMessagingModuleIdSharePoint"></a>
+# **restGetMessagingModuleIdSharePoint**
+> &#x27;String&#x27; restGetMessagingModuleIdSharePoint()
 
 
 
@@ -386,7 +386,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
-apiInstance.restGetMessagingModuleId().then((data) => {
+apiInstance.restGetMessagingModuleIdSharePoint().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -410,9 +410,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetNativePromptTemplateUseCode"></a>
-# **restGetNativePromptTemplateUseCode**
-> &#x27;String&#x27; restGetNativePromptTemplateUseCode()
+<a name="restGetNativePromptTemplateUseCodeSharePoint"></a>
+# **restGetNativePromptTemplateUseCodeSharePoint**
+> &#x27;String&#x27; restGetNativePromptTemplateUseCodeSharePoint()
 
 
 
@@ -421,7 +421,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
-apiInstance.restGetNativePromptTemplateUseCode().then((data) => {
+apiInstance.restGetNativePromptTemplateUseCodeSharePoint().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -445,9 +445,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetProductId"></a>
-# **restGetProductId**
-> &#x27;String&#x27; restGetProductId()
+<a name="restGetProductIdSharePoint"></a>
+# **restGetProductIdSharePoint**
+> &#x27;String&#x27; restGetProductIdSharePoint()
 
 
 
@@ -456,7 +456,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
-apiInstance.restGetProductId().then((data) => {
+apiInstance.restGetProductIdSharePoint().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -480,9 +480,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetQueriesGenerationPromptUseCode"></a>
-# **restGetQueriesGenerationPromptUseCode**
-> &#x27;String&#x27; restGetQueriesGenerationPromptUseCode()
+<a name="restGetQueriesGenerationPromptUseCodeSharePoint"></a>
+# **restGetQueriesGenerationPromptUseCodeSharePoint**
+> &#x27;String&#x27; restGetQueriesGenerationPromptUseCodeSharePoint()
 
 
 
@@ -491,7 +491,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
-apiInstance.restGetQueriesGenerationPromptUseCode().then((data) => {
+apiInstance.restGetQueriesGenerationPromptUseCodeSharePoint().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -515,9 +515,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restGetSearchableSystems"></a>
-# **restGetSearchableSystems**
-> [SearchableSystemMetaData] restGetSearchableSystems()
+<a name="restGetSearchableSystemsSharePoint"></a>
+# **restGetSearchableSystemsSharePoint**
+> [SearchableSystemMetaData] restGetSearchableSystemsSharePoint()
 
 
 
@@ -526,7 +526,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
-apiInstance.restGetSearchableSystems().then((data) => {
+apiInstance.restGetSearchableSystemsSharePoint().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -550,9 +550,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
-<a name="restIsEnabled"></a>
-# **restIsEnabled**
-> &#x27;Boolean&#x27; restIsEnabled()
+<a name="restIsEnabledSharePoint"></a>
+# **restIsEnabledSharePoint**
+> &#x27;Boolean&#x27; restIsEnabledSharePoint()
 
 
 
@@ -561,7 +561,7 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
-apiInstance.restIsEnabled().then((data) => {
+apiInstance.restIsEnabledSharePoint().then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -585,9 +585,9 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: */*
 
-<a name="restNativeSearch"></a>
-# **restNativeSearch**
-> [SearchResult] restNativeSearch(body, systemId, nEntryLimit)
+<a name="restNativeSearchSharePoint"></a>
+# **restNativeSearchSharePoint**
+> [SearchResult] restNativeSearchSharePoint(body, systemId, nEntryLimit, opts)
 
 
 
@@ -599,8 +599,12 @@ let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
 let body = new GeboAiClient.SharePointSearchFilter(); // SharePointSearchFilter | 
 let systemId = "systemId_example"; // String | 
 let nEntryLimit = 56; // Number | 
-
-apiInstance.restNativeSearch(body, systemId, nEntryLimit).then((data) => {
+let opts = { 
+  'connectTimeoutMillis': 56, // Number | 
+  'readTimeoutMillis': 56, // Number | 
+  'retries': 56 // Number | 
+};
+apiInstance.restNativeSearchSharePoint(body, systemId, nEntryLimit, opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -615,6 +619,9 @@ Name | Type | Description  | Notes
  **body** | [**SharePointSearchFilter**](SharePointSearchFilter.md)|  | 
  **systemId** | **String**|  | 
  **nEntryLimit** | **Number**|  | 
+ **connectTimeoutMillis** | **Number**|  | [optional] 
+ **readTimeoutMillis** | **Number**|  | [optional] 
+ **retries** | **Number**|  | [optional] 
 
 ### Return type
 
@@ -629,9 +636,9 @@ No authorization required
  - **Content-Type**: application/json
  - **Accept**: application/json
 
-<a name="restSearch"></a>
-# **restSearch**
-> [SearchResult] restSearch(body, systemId, nEntryLimit)
+<a name="restSearchSharePoint"></a>
+# **restSearchSharePoint**
+> [SearchResult] restSearchSharePoint(body, systemId, nEntryLimit, opts)
 
 
 
@@ -643,8 +650,12 @@ let apiInstance = new GeboAiClient.SharePointSearchServiceControllerApi();
 let body = new GeboAiClient.SearchQuery(); // SearchQuery | 
 let systemId = "systemId_example"; // String | 
 let nEntryLimit = 56; // Number | 
-
-apiInstance.restSearch(body, systemId, nEntryLimit).then((data) => {
+let opts = { 
+  'connectTimeoutMillis': 56, // Number | 
+  'readTimeoutMillis': 56, // Number | 
+  'retries': 56 // Number | 
+};
+apiInstance.restSearchSharePoint(body, systemId, nEntryLimit, opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -659,6 +670,9 @@ Name | Type | Description  | Notes
  **body** | [**SearchQuery**](SearchQuery.md)|  | 
  **systemId** | **String**|  | 
  **nEntryLimit** | **Number**|  | 
+ **connectTimeoutMillis** | **Number**|  | [optional] 
+ **readTimeoutMillis** | **Number**|  | [optional] 
+ **retries** | **Number**|  | [optional] 
 
 ### Return type
 

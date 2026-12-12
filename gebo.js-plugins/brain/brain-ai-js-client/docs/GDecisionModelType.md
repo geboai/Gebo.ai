@@ -1,0 +1,14 @@
+# BrainClient.GDecisionModelType
+
+## Properties
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**code** | **String** |  | [optional] 
+**description** | **String** |  | [optional] 
+**userModified** | **String** |  | [optional] 
+**userCreated** | **String** |  | [optional] 
+**dateModified** | **Date** |  | [optional] 
+**dateCreated** | **Date** |  | [optional] 
+**modelConfigurationClass** | **String** |  | [optional] 
+**providerId** | **String** |  | [optional] 
+**defaultCurrencyCode** | **String** |  | [optional] 
