@@ -28,6 +28,7 @@ import ai.gebo.application.messaging.model.GDataFlowMetaInfos;
 import ai.gebo.application.messaging.model.GStandardDataFlowEndpoints;
 import ai.gebo.application.messaging.model.MetaEndpointType;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
+import ai.gebo.architecture.search.service.AbstractOpenNetworkSearchServiceImpl;
 import ai.gebo.architecture.search.service.AbstractWebSearchServiceImpl;
 import ai.gebo.architecture.search.service.ISearchService;
 import ai.gebo.architecture.search.service.ISearchServiceRepositoryPattern;
@@ -107,6 +108,21 @@ class GSearchSourcesDataFlowComponentTest {
 		// personal data only from a data source flagged on the same system, by propagation
 		assertFalse(live.isPersonalData());
 		assertFalse(web.isPersonalData());
+	}
+
+	/**
+	 * A searcher of the open network that is not the web search provider (a news
+	 * search, a news feed) sends the question to a third party all the same.
+	 */
+	@Test
+	void anOpenNetworkSearcherIsAWebSearchOfAThirdParty() throws Exception {
+		AbstractOpenNetworkSearchServiceImpl news = service(AbstractOpenNetworkSearchServiceImpl.class, "news-feed", true,
+				searched(null, "news-feed", null));
+
+		DataEndpoint endpoint = endpoint(flowOf(news), GStandardDataFlowEndpoints.searchSourceId("news-feed", "news-feed"));
+
+		assertEquals(List.of(MetaEndpointType.WEB_SEARCH), endpoint.getTypes());
+		assertEquals(DataEndpointLocality.EXTERNAL_PROVIDER, endpoint.getLocality());
 	}
 
 	@Test

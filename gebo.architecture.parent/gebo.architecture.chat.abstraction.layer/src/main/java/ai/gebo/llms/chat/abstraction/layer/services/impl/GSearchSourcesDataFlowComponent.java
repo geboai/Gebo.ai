@@ -27,7 +27,7 @@ import ai.gebo.application.messaging.model.GDataFlowMetaInfos;
 import ai.gebo.application.messaging.model.GStandardDataFlowEndpoints;
 import ai.gebo.application.messaging.model.MetaEndpointType;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
-import ai.gebo.architecture.search.service.AbstractWebSearchServiceImpl;
+import ai.gebo.architecture.search.service.AbstractOpenNetworkSearchServiceImpl;
 import ai.gebo.architecture.search.service.ISearchService;
 import ai.gebo.architecture.search.service.ISearchServiceRepositoryPattern;
 import ai.gebo.architecture.search.service.SearchSources;
@@ -200,12 +200,18 @@ public class GSearchSourcesDataFlowComponent implements IGMessageEmitter {
 		return out;
 	}
 
+	/**
+	 * A searcher of the open network is a web search for the register, the web search
+	 * provider or not (a news search, a news feed): the question leaves the installation
+	 * to the service searched.
+	 */
 	private static MetaEndpointType typeOf(ISearchService service) {
-		return service instanceof AbstractWebSearchServiceImpl ? MetaEndpointType.WEB_SEARCH : MetaEndpointType.DOCUMENTS;
+		return service instanceof AbstractOpenNetworkSearchServiceImpl ? MetaEndpointType.WEB_SEARCH
+				: MetaEndpointType.DOCUMENTS;
 	}
 
 	private static DataEndpoint endpoint(ISearchService service, SearchableSystemMetaData system) {
-		final boolean web = service instanceof AbstractWebSearchServiceImpl;
+		final boolean web = service instanceof AbstractOpenNetworkSearchServiceImpl;
 		final String product = notEmpty(service.getProductId()) ? service.getProductId() : "search service";
 		final String code = SearchSources.systemCode(system);
 		DataEndpoint endpoint = new DataEndpoint();

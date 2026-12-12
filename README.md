@@ -28,7 +28,7 @@ It's a "No AI vendor lock-in"  alternative to cloud vendors platform, it can wor
       - **Profundo AI**
       - Almost every local large language model using **Ollama** or **vLLM**       
       - Every provider/local server compatible with **OpenAi API**
- - Configure tools & functions that each llm configuration can use, including **web search** (**Google Programmable Search**, **Tavily**, **Brave Search**, **SerpApi** or a self-hosted **SearXNG**) — see [Web search & deep search](#web-search--deep-search) below
+ - Configure tools & functions that each llm configuration can use, including **web search** (**Google Programmable Search**, **Tavily**, **Brave Search**, **SerpApi**, **NestDaddy** or a self-hosted **SearXNG**) — see [Web search & deep search](#web-search--deep-search) below
  - Configure additional AI model types besides chat & embedding models:
     - **Image generation** models (OpenAI, AWS Bedrock, Regolo.ai, OpenRouter.ai & OpenAI-compatible providers)
     - **Text to speech** models (OpenAI, AWS Bedrock, Regolo.ai, OpenRouter.ai)
@@ -95,6 +95,7 @@ It's a "No AI vendor lock-in"  alternative to cloud vendors platform, it can wor
     - **Tavily**
     - **Brave Search**
     - **SerpApi** (real Google/Bing/DuckDuckGo results pages)
+    - **NestDaddy** (its own independent web index); its key also adds a **news search** and the **world, financial and tech news feeds** as search sources of their own, each with its own tools and searcher agent
     - **SearXNG**, self-hosted, for companies that do not want their queries handled by a search vendor
  - Only one provider is active at a time: switching provider is just entering the new key, nothing else to reconfigure. Keys are stored as protected secrets and every change to them is traced in the security audit log.
  - The AI does not just send keywords: depending on the chosen provider it also decides **how** to search — how recent the results must be (last day/week/month/year), whether to look at news or general content, which country or language to favour, the safe-search level, or which underlying search engine to use.

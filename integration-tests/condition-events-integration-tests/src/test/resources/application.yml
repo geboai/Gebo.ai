@@ -151,13 +151,14 @@ ai.gebo.core.config:
     timeout: 10000
 # Web search is NOT configured from this file. Since the multi-provider
 # refactoring the active provider (exactly one of google / tavily / brave /
-# searxng / serpapi) is whichever one holds stored credentials, so the harness
+# searxng / serpapi / nestdaddy) is whichever one holds stored credentials, so the harness
 # configures it through the admin API, driven by the FullSetupSecret environment
 # variable - add one entry to its "subsystems" array:
 #
 #   {"product":"TAVILY_SEARCH","apiKey":"<key>"}
 #   {"product":"BRAVE_SEARCH","apiKey":"<token>"}
 #   {"product":"SERPAPI_SEARCH","apiKey":"<key>"}
+#   {"product":"NESTDADDY_SEARCH","apiKey":"<key>"}
 #   {"product":"GOOGLE_SEARCH","apiKey":"<key>","id":"<search engine id>"}
 #   {"product":"SEARXNG_SEARCH","basePath":"https://searxng.example","apiKey":"<optional>"}
 #

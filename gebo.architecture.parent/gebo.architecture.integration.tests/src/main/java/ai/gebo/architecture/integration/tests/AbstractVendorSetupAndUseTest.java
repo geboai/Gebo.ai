@@ -44,6 +44,7 @@ import ai.gebo.monolithic.api.client.api.GeboFastLlmsSetupControllerApi;
 import ai.gebo.monolithic.api.client.api.GoogleDriveSystemsControllerApi;
 import ai.gebo.monolithic.api.client.api.GoogleSearchConfigurationControllerApi;
 import ai.gebo.monolithic.api.client.api.JiraSystemsControllerApi;
+import ai.gebo.monolithic.api.client.api.NestdaddySearchConfigurationControllerApi;
 import ai.gebo.monolithic.api.client.api.SearxngSearchConfigurationControllerApi;
 import ai.gebo.monolithic.api.client.api.SecretsControllerApi;
 import ai.gebo.monolithic.api.client.api.SerpapiSearchConfigurationControllerApi;
@@ -65,6 +66,7 @@ import ai.gebo.monolithic.api.client.model.FastSharepointSystemInsertRequest;
 import ai.gebo.monolithic.api.client.model.FastSharepointSystemInsertRequest.SharepointVersionEnum;
 import ai.gebo.monolithic.api.client.model.GBraveSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.GGoogleSearchApiCredentials;
+import ai.gebo.monolithic.api.client.model.GNestdaddySearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.GSearxngSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.GSerpapiSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.GTavilySearchApiCredentials;
@@ -88,12 +90,14 @@ import ai.gebo.monolithic.api.client.model.OperationStatusGConfluenceSystem;
 import ai.gebo.monolithic.api.client.model.OperationStatusGGoogleDriveSystem;
 import ai.gebo.monolithic.api.client.model.OperationStatusGGoogleSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.OperationStatusGJiraSystem;
+import ai.gebo.monolithic.api.client.model.OperationStatusGNestdaddySearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.OperationStatusGSearxngSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.OperationStatusGSerpapiSearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.OperationStatusGSharepointContentManagementSystem;
 import ai.gebo.monolithic.api.client.model.OperationStatusGTavilySearchApiCredentials;
 import ai.gebo.monolithic.api.client.model.OperationStatusList;
 import ai.gebo.monolithic.api.client.model.OperationStatusListGBaseModelConfig;
+import ai.gebo.monolithic.api.client.model.NestdaddySearchConfig;
 import ai.gebo.monolithic.api.client.model.SearxngSearchConfig;
 import ai.gebo.monolithic.api.client.model.SecretInfo;
 import ai.gebo.monolithic.api.client.model.SecretWrapperGeboTokenContent;
@@ -443,6 +447,18 @@ public class AbstractVendorSetupAndUseTest extends AbstractGeboMonolithicIntegra
 				LOGGER.info("Inserted serpapi search api account config:" + outcome.getResult().getCode());
 			}
 				break;
+			case NESTDADDY_SEARCH: {
+				NestdaddySearchConfigurationControllerApi api = new NestdaddySearchConfigurationControllerApi(geboClient);
+				NestdaddySearchConfig searchConfig = new NestdaddySearchConfig();
+				searchConfig.setEnabled(true);
+				searchConfig.setApiKey(productSetupInfo.getApiKey());
+				// the settings are tested with one search before they are stored
+				OperationStatusGNestdaddySearchApiCredentials outcome = api.fastInsertNestdaddySearchApiCredentials(searchConfig);
+				printMessages(outcome.getMessages());
+				assertFalse(outcome.isHasErrorMessages(), "NestDaddy search configuration cannot lead to errors");
+				LOGGER.info("Inserted nestdaddy search api account config:" + outcome.getResult().getCode());
+			}
+				break;
 			case SHAREPOINT: {
 				SharepointSystemsControllerApi api = new SharepointSystemsControllerApi(geboClient);
 				FastSharepointSystemInsertRequest config = new FastSharepointSystemInsertRequest();
@@ -532,6 +548,10 @@ public class AbstractVendorSetupAndUseTest extends AbstractGeboMonolithicIntegra
 		for (GSerpapiSearchApiCredentials credentials : serpapi.getSerpapiSearchApiCredentials()) {
 			serpapi.deleteGSerpapiSearchApiCredentials(credentials);
 		}
+		NestdaddySearchConfigurationControllerApi nestdaddy = new NestdaddySearchConfigurationControllerApi(geboClient);
+		for (GNestdaddySearchApiCredentials credentials : nestdaddy.getNestdaddySearchApiCredentials()) {
+			nestdaddy.deleteGNestdaddySearchApiCredentials(credentials);
+		}
 		LOGGER.info("Cleared the credentials of every web search provider");
 	}
 
@@ -545,11 +565,13 @@ public class AbstractVendorSetupAndUseTest extends AbstractGeboMonolithicIntegra
 		BraveSearchConfigurationControllerApi brave = new BraveSearchConfigurationControllerApi(geboClient);
 		SearxngSearchConfigurationControllerApi searxng = new SearxngSearchConfigurationControllerApi(geboClient);
 		SerpapiSearchConfigurationControllerApi serpapi = new SerpapiSearchConfigurationControllerApi(geboClient);
+		NestdaddySearchConfigurationControllerApi nestdaddy = new NestdaddySearchConfigurationControllerApi(geboClient);
 		assertWebSearchProviderStatus(Product.GOOGLE_SEARCH, expected, google.getGoogleSearchStatus());
 		assertWebSearchProviderStatus(Product.TAVILY_SEARCH, expected, tavily.getTavilySearchStatus());
 		assertWebSearchProviderStatus(Product.BRAVE_SEARCH, expected, brave.getBraveSearchStatus());
 		assertWebSearchProviderStatus(Product.SEARXNG_SEARCH, expected, searxng.getSearxngSearchStatus());
 		assertWebSearchProviderStatus(Product.SERPAPI_SEARCH, expected, serpapi.getSerpapiSearchStatus());
+		assertWebSearchProviderStatus(Product.NESTDADDY_SEARCH, expected, nestdaddy.getNestdaddySearchStatus());
 		LOGGER.info("Active web search provider: " + expected);
 	}
 

@@ -30,6 +30,8 @@ public class TestSubsystemSetupInfo {
 		SEARXNG_SEARCH,
 		/** SerpApi: needs {@code apiKey} only. */
 		SERPAPI_SEARCH,
+		/** NestDaddy: needs {@code apiKey} only. */
+		NESTDADDY_SEARCH,
 		CONFLUENCE_ONPREMISE, CONFLUENCE_CLOUD, SHAREPOINT, GOOGLE_WORKSPACE, JIRA_CLOUD;
 
 		/**
@@ -43,6 +45,7 @@ public class TestSubsystemSetupInfo {
 			case BRAVE_SEARCH:
 			case SEARXNG_SEARCH:
 			case SERPAPI_SEARCH:
+			case NESTDADDY_SEARCH:
 				return true;
 			default:
 				return false;
