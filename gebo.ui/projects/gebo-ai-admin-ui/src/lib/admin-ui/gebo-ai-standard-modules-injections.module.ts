@@ -15,7 +15,7 @@
  * Exports constants representing different module identifiers used throughout the application.
  * These constants are used to identify various modules that can be plugged into the system.
  */
-import { AwsS3SystemsControllerService, GGlpiProjectEndpoint, GlpiSystemsControllerService, GOpenProjectProjectEndpoint, OpenProjectSystemsControllerService, GZammadProjectEndpoint, ZammadSystemsControllerService, ConfluenceSystemsControllerService, FileSystemsControllerService, FileUploadsControllerService, GAwsS3ProjectEndpoint, GConfluenceProjectEndpoint, GFilesystemProjectEndpoint, GGitProjectEndpoint, GitSystemsControllerService, GJiraProjectEndpoint, GoogleDriveSystemsControllerService, GProject, GRedmineProjectEndpoint, GSharepointProjectEndpoint, GUploadsProjectEndpoint, GWebdavProjectEndpoint, JiraSystemsControllerService, MCPClientProjectEndpoint, McpClientSystemsControllerService, RedmineSystemsControllerService, SharepointSystemsControllerService, WebdavSystemsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { AwsS3SystemsControllerService, GGlpiProjectEndpoint, GlpiSystemsControllerService, GOpenProjectProjectEndpoint, OpenProjectSystemsControllerService, GZammadProjectEndpoint, ZammadSystemsControllerService, GGitHubProjectEndpoint, GitHubSystemsControllerService, ConfluenceSystemsControllerService, FileSystemsControllerService, FileUploadsControllerService, GAwsS3ProjectEndpoint, GConfluenceProjectEndpoint, GFilesystemProjectEndpoint, GGitProjectEndpoint, GitSystemsControllerService, GJiraProjectEndpoint, GoogleDriveSystemsControllerService, GProject, GRedmineProjectEndpoint, GSharepointProjectEndpoint, GUploadsProjectEndpoint, GWebdavProjectEndpoint, JiraSystemsControllerService, MCPClientProjectEndpoint, McpClientSystemsControllerService, RedmineSystemsControllerService, SharepointSystemsControllerService, WebdavSystemsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, GeboActionType, GeboAIEntitiesSettingWizardConfiguration, GeboAIModulesModule, GeboAIPluggableProjectEndpointModule, GeboAIPluggableProjectEndpointModuleService, GeboUIActionRequest } from "@Gebo.ai/reusable-ui";
 import { Observable } from "rxjs";
 import { EnvironmentProviders, Injectable, ModuleWithProviders, NgModule, Provider, Type } from "@angular/core";
@@ -35,6 +35,7 @@ export const REDMINE_MODULE = "redmine-module";
 export const GLPI_MODULE = "glpi-module";
 export const OPENPROJECT_MODULE = "openproject-module";
 export const ZAMMAD_MODULE = "zammad-module";
+export const GITHUB_MODULE = "github-module";
 
 /**
  * Injectable service responsible for managing shared filesystem project endpoints.
@@ -957,6 +958,59 @@ const zammadModuleConfigurationBlock: GeboAIPluggableProjectEndpointModule = {
 };
 
 /**
+ * Injectable service responsible for managing GitHub project endpoints.
+ * Implements GeboAIPluggableProjectEndpointModuleService to provide functionality
+ * for connecting GitHub repositories, issues, pull requests and discussions as data sources.
+ */
+@Injectable({
+    providedIn: "root"
+})
+export class GeboAIGitHubModuleProjectEndpointService implements GeboAIPluggableProjectEndpointModuleService {
+    constructor(private githubService: GitHubSystemsControllerService) {
+    }
+
+    findByProjectEndpoints(code: string): Observable<{
+        code?: string; description?: string; parentProjectCode?: string;
+    }[]> {
+        return this.githubService.findGitHubEndpointsByProject(code);
+    }
+
+    byProjectCreateAction(project: GProject, wizardStepsConfigurations?: GeboAIEntitiesSettingWizardConfiguration[], actualWizardStepConfigrationId?: string): GeboUIActionRequest {
+        let nextStepsParams: any = undefined;
+        if (wizardStepsConfigurations && actualWizardStepConfigrationId) {
+            nextStepsParams = {
+                wizardStepsConfigurations: wizardStepsConfigurations,
+                actualWizardStepConfigrationId: actualWizardStepConfigrationId
+            };
+        }
+        const target: GGitHubProjectEndpoint = {
+            parentProjectCode: project.code
+        };
+        return {
+            actionType: GeboActionType.NEW,
+            context: project,
+            contextType: "GProject",
+            target: target,
+            targetType: "GGitHubProjectEndpoint",
+            targetFormInputs: nextStepsParams
+        };
+    }
+}
+
+/**
+ * Configuration object for the GitHub module.
+ * Defines UI elements, labels, icons and service to be used for GitHub connections.
+ */
+const githubModuleConfigurationBlock: GeboAIPluggableProjectEndpointModule = {
+    moduleId: GITHUB_MODULE,
+    addProjectEndpointicon: "pi pi-github-repo",
+    addProjectEndpointLabel: "+github",
+    addProjectEndpointTitle: "add a GitHub data source (sources, issues, pull requests, discussions, releases, action logs, projects)",
+    projecteEndpointClassName: "ai.gebo.github.handler.GGitHubProjectEndpoint",
+    service: GeboAIGitHubModuleProjectEndpointService
+};
+
+/**
  * NgModule that handles the registration of all module services and configurations.
  * This module is responsible for injecting all the pluggable modules into the application
  * by providing their services and configuration blocks to the dependency injection system.
@@ -978,6 +1032,7 @@ const zammadModuleConfigurationBlock: GeboAIPluggableProjectEndpointModule = {
         GeboAIGlpiModuleProjectEndpointService,
         GeboAIOpenProjectModuleProjectEndpointService,
         GeboAIZammadModuleProjectEndpointService,
+        GeboAIGitHubModuleProjectEndpointService,
         { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: sharedFilesystemModuleConfigurationBlock, multi: true },
         { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: gitModuleConfigurationBlock, multi: true },
         { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: uploadsModuleConfigurationBlock, multi: true },
@@ -991,7 +1046,8 @@ const zammadModuleConfigurationBlock: GeboAIPluggableProjectEndpointModule = {
         { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: redmineModuleConfigurationBlock, multi: true },
         { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: glpiModuleConfigurationBlock, multi: true },
         { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: openProjectModuleConfigurationBlock, multi: true },
-        { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: zammadModuleConfigurationBlock, multi: true }]
+        { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: zammadModuleConfigurationBlock, multi: true },
+        { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: githubModuleConfigurationBlock, multi: true }]
 })
 export class GeboAICommonModulesInjectionsModule {
 
@@ -1013,6 +1069,7 @@ export class GeboAICommonModulesInjectionsModule {
                 GeboAIGlpiModuleProjectEndpointService,
                 GeboAIOpenProjectModuleProjectEndpointService,
                 GeboAIZammadModuleProjectEndpointService,
+                GeboAIGitHubModuleProjectEndpointService,
                 { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: sharedFilesystemModuleConfigurationBlock, multi: true },
                 { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: gitModuleConfigurationBlock, multi: true },
                 { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: uploadsModuleConfigurationBlock, multi: true },
@@ -1026,7 +1083,8 @@ export class GeboAICommonModulesInjectionsModule {
                 { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: redmineModuleConfigurationBlock, multi: true },
                 { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: glpiModuleConfigurationBlock, multi: true },
                 { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: openProjectModuleConfigurationBlock, multi: true },
-                { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: zammadModuleConfigurationBlock, multi: true }]
+                { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: zammadModuleConfigurationBlock, multi: true },
+                { provide: GEBO_AI_PLUGGABLE_MODULE_UI_CONFIG, useValue: githubModuleConfigurationBlock, multi: true }]
         }
         return moduleWithProv;
 

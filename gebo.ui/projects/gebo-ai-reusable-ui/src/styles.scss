@@ -119,7 +119,8 @@ p-block-ui {
 .pi.pi-redmine,
 .pi.pi-glpi,
 .pi.pi-openproject,
-.pi.pi-zammad {
+.pi.pi-zammad,
+.pi.pi-github-repo {
   display: inline-block;
   width: 1.5em;
   height: 1.5em;
@@ -180,6 +181,11 @@ p-block-ui {
 
 .pi.pi-zammad {
   background-image: url("assets/3rdparty/zammad-helpdesk-chat.svg");
+}
+
+/* The GitHub data sources: the same logo as the GitHub login button, at the data source size */
+.pi.pi-github-repo {
+  background-image: url("assets/oauth2/github.svg");
 }
 
 .pi.pi-deep-search {
