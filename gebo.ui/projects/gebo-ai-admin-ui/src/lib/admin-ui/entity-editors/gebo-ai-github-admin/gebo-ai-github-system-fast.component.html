@@ -30,17 +30,34 @@
         </gebo-ai-field>
       </div>
       <div class="col-6">
-        <gebo-ai-field id="token" label="Personal access token" help="Personal access token (classic or fine-grained) of the GitHub account Gebo.ai reads with, with read access to the contents, issues, pull requests, discussions, actions and projects to share." [required]="true">
-          <input type="password" pInputText id="token" formControlName="token" class="col-12 required" [required]="true" gebo-ai-field-element />
+        <gebo-ai-field id="publicAccess" label="Public access, without credentials" help="Read only the public repositories of the owners listed below, with no token. Discussions and the logs of Actions jobs are not read (GitHub gives them only with a token), and GitHub allows 60 requests an hour: a token with no scopes reads the same public contents with a much higher limit.">
+          <p-checkbox id="publicAccess" formControlName="publicAccess" [binary]="true" inputId="fastPublicAccessBinary" gebo-ai-field-element />
         </gebo-ai-field>
       </div>
+      @if (!publicAccess) {
+        <div class="col-6">
+          <gebo-ai-field id="token" label="Personal access token" help="Personal access token (classic or fine-grained) of the GitHub account Gebo.ai reads with, with read access to the contents, issues, pull requests, discussions, actions and projects to share." [required]="true">
+            <input type="password" pInputText id="token" formControlName="token" class="col-12 required" [required]="true" gebo-ai-field-element />
+          </gebo-ai-field>
+        </div>
+      }
       <div class="col-12">
-        <gebo-ai-field id="ownersText" label="Other owners" help="Users or organizations, one login per line, whose repositories are listed besides the token's own account and organizations">
-          <textarea id="ownersText" formControlName="ownersText" rows="3" class="col-12" pTextarea gebo-ai-field-element></textarea>
-        </gebo-ai-field>
+        @if (publicAccess) {
+          <gebo-ai-field id="publicOwnersText" label="Owners" help="Users or organizations, one login per line, whose public repositories are read." [required]="true">
+            <textarea id="publicOwnersText" formControlName="ownersText" rows="3" class="col-12" [required]="true" pTextarea gebo-ai-field-element></textarea>
+          </gebo-ai-field>
+        } @else {
+          <gebo-ai-field id="ownersText" label="Other owners" help="Users or organizations, one login per line, whose repositories are listed besides the token's own account and organizations">
+            <textarea id="ownersText" formControlName="ownersText" rows="3" class="col-12" pTextarea gebo-ai-field-element></textarea>
+          </gebo-ai-field>
+        }
       </div>
       <div class="col-12">
-        <small id="VisibilityNote" gebo-ai-text>Gebo.ai reads what this token can read in GitHub, private repositories included: use a fine-grained token limited to the repositories you want to share.</small>
+        @if (publicAccess) {
+          <small id="PublicAccessNote" gebo-ai-text>Only public repositories are read, without Discussions and Actions job logs, within GitHub's limit of 60 requests an hour.</small>
+        } @else {
+          <small id="VisibilityNote" gebo-ai-text>Gebo.ai reads what this token can read in GitHub, private repositories included: use a fine-grained token limited to the repositories you want to share.</small>
+        }
       </div>
     </div>
   </div>

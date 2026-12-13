@@ -44,15 +44,28 @@
         </gebo-ai-field>
       </div>
       <div class="col-6">
-        <gebo-ai-field id="secretCode" label="Identity used" help="The personal access token (classic or fine-grained) of the GitHub account Gebo.ai reads with. Gebo.ai sees what this token can read, private repositories included." [required]="true" placeholder="Select an identity">
-          <geboai-editable-listbox-component id="secretCode" formControlName="secretCode" [optionsObservable]="identitiesObservable" [required]="true" [createNewRecordRequest]="newSecretAction" gebo-ai-field-element>
-          </geboai-editable-listbox-component>
+        <gebo-ai-field id="publicAccess" label="Public access, without credentials" help="Read only the public repositories of the owners listed below, with no token. Discussions and the logs of Actions jobs are not read (GitHub gives them only with a token), and GitHub allows 60 requests an hour: a token with no scopes reads the same public contents with a much higher limit.">
+          <p-checkbox id="publicAccess" formControlName="publicAccess" [binary]="true" inputId="publicAccessBinary" gebo-ai-field-element />
         </gebo-ai-field>
       </div>
+      @if (!publicAccess) {
+        <div class="col-6">
+          <gebo-ai-field id="secretCode" label="Identity used" help="The personal access token (classic or fine-grained) of the GitHub account Gebo.ai reads with. Gebo.ai sees what this token can read, private repositories included." [required]="true" placeholder="Select an identity">
+            <geboai-editable-listbox-component id="secretCode" formControlName="secretCode" [optionsObservable]="identitiesObservable" [required]="true" [createNewRecordRequest]="newSecretAction" gebo-ai-field-element>
+            </geboai-editable-listbox-component>
+          </gebo-ai-field>
+        </div>
+      }
       <div class="col-12">
-        <gebo-ai-field id="ownersText" label="Other owners" help="Users or organizations, one login per line, whose repositories are listed besides the token's own account and organizations: for example the owner of public repositories, or the resource owner of a fine-grained token.">
-          <textarea id="ownersText" formControlName="ownersText" rows="3" class="col-12" pTextarea gebo-ai-field-element></textarea>
-        </gebo-ai-field>
+        @if (publicAccess) {
+          <gebo-ai-field id="publicOwnersText" label="Owners" help="Users or organizations, one login per line, whose public repositories are read." [required]="true">
+            <textarea id="publicOwnersText" formControlName="ownersText" rows="3" class="col-12" [required]="true" pTextarea gebo-ai-field-element></textarea>
+          </gebo-ai-field>
+        } @else {
+          <gebo-ai-field id="ownersText" label="Other owners" help="Users or organizations, one login per line, whose repositories are listed besides the token's own account and organizations: for example the owner of public repositories, or the resource owner of a fine-grained token.">
+            <textarea id="ownersText" formControlName="ownersText" rows="3" class="col-12" pTextarea gebo-ai-field-element></textarea>
+          </gebo-ai-field>
+        }
       </div>
     </div>
   </div>

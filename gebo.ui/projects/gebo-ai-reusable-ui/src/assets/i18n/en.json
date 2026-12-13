@@ -7049,6 +7049,14 @@
         "placeholder": "Select an identity",
         "help": "The personal access token (classic or fine-grained) of the GitHub account Gebo.ai reads with. Gebo.ai sees what this token can read, private repositories included."
       },
+      "publicAccess": {
+        "label": "Public access, without credentials",
+        "help": "Read only the public repositories of the owners listed below, with no token. Discussions and the logs of Actions jobs are not read (GitHub gives them only with a token), and GitHub allows 60 requests an hour: a token with no scopes reads the same public contents with a much higher limit."
+      },
+      "publicOwnersText": {
+        "label": "Owners",
+        "help": "Users or organizations, one login per line, whose public repositories are read."
+      },
       "ownersText": {
         "label": "Other owners",
         "help": "Users or organizations, one login per line, whose repositories are listed besides the token's own account and organizations: for example the owner of public repositories, or the resource owner of a fine-grained token."
@@ -7121,9 +7129,20 @@
         "label": "Personal access token",
         "help": "Personal access token (classic or fine-grained) of the GitHub account Gebo.ai reads with, with read access to the contents, issues, pull requests, discussions, actions and projects to share."
       },
+      "publicAccess": {
+        "label": "Public access, without credentials",
+        "help": "Read only the public repositories of the owners listed below, with no token. Discussions and the logs of Actions jobs are not read (GitHub gives them only with a token), and GitHub allows 60 requests an hour: a token with no scopes reads the same public contents with a much higher limit."
+      },
+      "publicOwnersText": {
+        "label": "Owners",
+        "help": "Users or organizations, one login per line, whose public repositories are read."
+      },
       "ownersText": {
         "label": "Other owners",
         "help": "Users or organizations, one login per line, whose repositories are listed besides the token's own account and organizations"
+      },
+      "PublicAccessNote": {
+        "label": "Only public repositories are read, without Discussions and Actions job logs, within GitHub's limit of 60 requests an hour."
       },
       "VisibilityNote": { "label": "Gebo.ai reads what this token can read in GitHub, private repositories included: use a fine-grained token limited to the repositories you want to share." }
     }
