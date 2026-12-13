@@ -26,7 +26,7 @@ import java.util.List;
  * GAgentsNetwork
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T21:55:11.447727900+01:00[Europe/Rome]")
 
 public class GAgentsNetwork {
   @JsonProperty("code")
@@ -116,6 +116,9 @@ public class GAgentsNetwork {
 
   @JsonProperty("rememberAcrossTurns")
   private Boolean rememberAcrossTurns = null;
+
+  @JsonProperty("hidden")
+  private Boolean hidden = null;
 
   public GAgentsNetwork code(String code) {
     this.code = code;
@@ -496,6 +499,24 @@ public class GAgentsNetwork {
     this.rememberAcrossTurns = rememberAcrossTurns;
   }
 
+  public GAgentsNetwork hidden(Boolean hidden) {
+    this.hidden = hidden;
+    return this;
+  }
+
+   /**
+   * Get hidden
+   * @return hidden
+  **/
+  @Schema(description = "")
+  public Boolean isHidden() {
+    return hidden;
+  }
+
+  public void setHidden(Boolean hidden) {
+    this.hidden = hidden;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -524,12 +545,13 @@ public class GAgentsNetwork {
         Objects.equals(this.readOnly, gagentsNetwork.readOnly) &&
         Objects.equals(this.suggestedPurpose, gagentsNetwork.suggestedPurpose) &&
         Objects.equals(this.choosableForPipelineTypes, gagentsNetwork.choosableForPipelineTypes) &&
-        Objects.equals(this.rememberAcrossTurns, gagentsNetwork.rememberAcrossTurns);
+        Objects.equals(this.rememberAcrossTurns, gagentsNetwork.rememberAcrossTurns) &&
+        Objects.equals(this.hidden, gagentsNetwork.hidden);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, maxLoopIteration, accessibleToAll, accessibleUsers, accessibleGroups, aclAliases, aclInherited, agentsNetworkServiceFactoryId, scenarioDescription, agents, readOnly, suggestedPurpose, choosableForPipelineTypes, rememberAcrossTurns);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, maxLoopIteration, accessibleToAll, accessibleUsers, accessibleGroups, aclAliases, aclInherited, agentsNetworkServiceFactoryId, scenarioDescription, agents, readOnly, suggestedPurpose, choosableForPipelineTypes, rememberAcrossTurns, hidden);
   }
 
 
@@ -557,6 +579,7 @@ public class GAgentsNetwork {
     sb.append("    suggestedPurpose: ").append(toIndentedString(suggestedPurpose)).append("\n");
     sb.append("    choosableForPipelineTypes: ").append(toIndentedString(choosableForPipelineTypes)).append("\n");
     sb.append("    rememberAcrossTurns: ").append(toIndentedString(rememberAcrossTurns)).append("\n");
+    sb.append("    hidden: ").append(toIndentedString(hidden)).append("\n");
     sb.append("}");
     return sb.toString();
   }

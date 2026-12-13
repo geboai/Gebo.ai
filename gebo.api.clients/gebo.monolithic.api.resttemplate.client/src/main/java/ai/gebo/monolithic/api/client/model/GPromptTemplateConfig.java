@@ -25,7 +25,7 @@ import java.util.Map;
  * GPromptTemplateConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T21:49:43.084322600+01:00[Europe/Rome]")
 
 public class GPromptTemplateConfig {
   @JsonProperty("code")
@@ -137,6 +137,9 @@ public class GPromptTemplateConfig {
 
   @JsonProperty("agentId")
   private String agentId = null;
+
+  @JsonProperty("hidden")
+  private Boolean hidden = null;
 
   @JsonProperty("placeholders")
   private Map<String, Boolean> placeholders = null;
@@ -429,6 +432,24 @@ public class GPromptTemplateConfig {
     this.agentId = agentId;
   }
 
+  public GPromptTemplateConfig hidden(Boolean hidden) {
+    this.hidden = hidden;
+    return this;
+  }
+
+   /**
+   * Get hidden
+   * @return hidden
+  **/
+  @Schema(description = "")
+  public Boolean isHidden() {
+    return hidden;
+  }
+
+  public void setHidden(Boolean hidden) {
+    this.hidden = hidden;
+  }
+
   public GPromptTemplateConfig placeholders(Map<String, Boolean> placeholders) {
     this.placeholders = placeholders;
     return this;
@@ -481,12 +502,13 @@ public class GPromptTemplateConfig {
         Objects.equals(this.configDeclarated, gpromptTemplateConfig.configDeclarated) &&
         Objects.equals(this.agentPrompt, gpromptTemplateConfig.agentPrompt) &&
         Objects.equals(this.agentId, gpromptTemplateConfig.agentId) &&
+        Objects.equals(this.hidden, gpromptTemplateConfig.hidden) &&
         Objects.equals(this.placeholders, gpromptTemplateConfig.placeholders);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, systemPromptTemplate, userPromptTemplate, toolsResultsPromptTemplate, chatHistory, contextDocuments, langCode, promptUse, modelProvider, modelCode, promptCategory, tokensSize, configDeclarated, agentPrompt, agentId, placeholders);
+    return Objects.hash(code, description, systemPromptTemplate, userPromptTemplate, toolsResultsPromptTemplate, chatHistory, contextDocuments, langCode, promptUse, modelProvider, modelCode, promptCategory, tokensSize, configDeclarated, agentPrompt, agentId, hidden, placeholders);
   }
 
 
@@ -511,6 +533,7 @@ public class GPromptTemplateConfig {
     sb.append("    configDeclarated: ").append(toIndentedString(configDeclarated)).append("\n");
     sb.append("    agentPrompt: ").append(toIndentedString(agentPrompt)).append("\n");
     sb.append("    agentId: ").append(toIndentedString(agentId)).append("\n");
+    sb.append("    hidden: ").append(toIndentedString(hidden)).append("\n");
     sb.append("    placeholders: ").append(toIndentedString(placeholders)).append("\n");
     sb.append("}");
     return sb.toString();

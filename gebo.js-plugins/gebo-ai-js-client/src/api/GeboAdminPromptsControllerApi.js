@@ -18,6 +18,7 @@ import GPromptTemplateConfig from '../model/GPromptTemplateConfig';
 import GPromptTemplateLightView from '../model/GPromptTemplateLightView';
 import GPromptUseInfo from '../model/GPromptUseInfo';
 import KnownPromptPlaceholders from '../model/KnownPromptPlaceholders';
+import OperationStatusGPromptTemplateConfig from '../model/OperationStatusGPromptTemplateConfig';
 import PromptFilter from '../model/PromptFilter';
 
 /**
@@ -39,6 +40,61 @@ export default class GeboAdminPromptsControllerApi {
         this.apiClient = apiClient || ApiClient.instance;
     }
 
+
+
+    /**
+     * @param {String} code 
+     * @param {String} promptUse 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/OperationStatusGPromptTemplateConfig} and HTTP response
+     */
+    copyPromptConfigWithHttpInfo(code, promptUse) {
+      
+      let postBody = null;
+      // verify the required parameter 'code' is set
+      if (code === undefined || code === null) {
+        throw new Error("Missing the required parameter 'code' when calling copyPromptConfig");
+      }
+      // verify the required parameter 'promptUse' is set
+      if (promptUse === undefined || promptUse === null) {
+        throw new Error("Missing the required parameter 'promptUse' when calling copyPromptConfig");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'code': code,'promptUse': promptUse
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = OperationStatusGPromptTemplateConfig;
+
+      return this.apiClient.callApi(
+        '/api/admin/GeboAdminPromptsController/copyPromptConfig', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} code 
+     * @param {<&vendorExtensions.x-jsdoc-type>} promptUse 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/OperationStatusGPromptTemplateConfig}
+     */
+    copyPromptConfig(code, promptUse) {
+      return this.copyPromptConfigWithHttpInfo(code, promptUse)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
 
 
     /**

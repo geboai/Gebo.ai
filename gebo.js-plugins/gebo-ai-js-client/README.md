@@ -303,6 +303,7 @@ Class | Method | HTTP request | Description
 *GeboAiClient.GeboAdminPromptUseInfoControllerApi* | [**findAllPromptUseInfo**](docs/GeboAdminPromptUseInfoControllerApi.md#findAllPromptUseInfo) | **GET** /api/admin/GeboAdminPromptUseController/findAll | 
 *GeboAiClient.GeboAdminPromptUseInfoControllerApi* | [**findByCode**](docs/GeboAdminPromptUseInfoControllerApi.md#findByCode) | **GET** /api/admin/GeboAdminPromptUseController/findByCode | 
 *GeboAiClient.GeboAdminPromptUseInfoControllerApi* | [**findByModule**](docs/GeboAdminPromptUseInfoControllerApi.md#findByModule) | **GET** /api/admin/GeboAdminPromptUseController/findByModule | 
+*GeboAiClient.GeboAdminPromptsControllerApi* | [**copyPromptConfig**](docs/GeboAdminPromptsControllerApi.md#copyPromptConfig) | **POST** /api/admin/GeboAdminPromptsController/copyPromptConfig | 
 *GeboAiClient.GeboAdminPromptsControllerApi* | [**deletePromptConfig**](docs/GeboAdminPromptsControllerApi.md#deletePromptConfig) | **POST** /api/admin/GeboAdminPromptsController/deletePromptConfig | 
 *GeboAiClient.GeboAdminPromptsControllerApi* | [**findGPromptUseInfoByUseCode**](docs/GeboAdminPromptsControllerApi.md#findGPromptUseInfoByUseCode) | **GET** /api/admin/GeboAdminPromptsController/findGPromptUseInfoByUseCode | 
 *GeboAiClient.GeboAdminPromptsControllerApi* | [**findPromptConfigByAgentId**](docs/GeboAdminPromptsControllerApi.md#findPromptConfigByAgentId) | **GET** /api/admin/GeboAdminPromptsController/findPromptConfigByAgentId | 
@@ -1697,6 +1698,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.OperationStatusGOpenAITextToSpeechModelConfig](docs/OperationStatusGOpenAITextToSpeechModelConfig.md)
  - [GeboAiClient.OperationStatusGOpenAITranscriptModelConfig](docs/OperationStatusGOpenAITranscriptModelConfig.md)
  - [GeboAiClient.OperationStatusGOpenProjectSystem](docs/OperationStatusGOpenProjectSystem.md)
+ - [GeboAiClient.OperationStatusGPromptTemplateConfig](docs/OperationStatusGPromptTemplateConfig.md)
  - [GeboAiClient.OperationStatusGProviderCurrency](docs/OperationStatusGProviderCurrency.md)
  - [GeboAiClient.OperationStatusGProviderDeal](docs/OperationStatusGProviderDeal.md)
  - [GeboAiClient.OperationStatusGRedmineSystem](docs/OperationStatusGRedmineSystem.md)

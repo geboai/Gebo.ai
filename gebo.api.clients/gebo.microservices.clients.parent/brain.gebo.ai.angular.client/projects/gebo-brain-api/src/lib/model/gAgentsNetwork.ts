@@ -31,6 +31,7 @@ export interface GAgentsNetwork {
     suggestedPurpose?: string;
     choosableForPipelineTypes?: Array<GAgentsNetwork.ChoosableForPipelineTypesEnum>;
     rememberAcrossTurns?: boolean;
+    hidden?: boolean;
 }
 export namespace GAgentsNetwork {
     export type ChoosableForPipelineTypesEnum = 'RAG_PIPELINE' | 'PURE_CHAT_PIPELINE';

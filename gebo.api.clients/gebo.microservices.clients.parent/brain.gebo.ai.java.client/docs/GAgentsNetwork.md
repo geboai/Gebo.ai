@@ -22,6 +22,7 @@ Name | Type | Description | Notes
 **suggestedPurpose** | **String** |  |  [optional]
 **choosableForPipelineTypes** | [**List&lt;ChoosableForPipelineTypesEnum&gt;**](#List&lt;ChoosableForPipelineTypesEnum&gt;) |  |  [optional]
 **rememberAcrossTurns** | **Boolean** |  |  [optional]
+**hidden** | **Boolean** |  |  [optional]
 
 <a name="List<ChoosableForPipelineTypesEnum>"></a>
 ## Enum: List&lt;ChoosableForPipelineTypesEnum&gt;

@@ -83,6 +83,8 @@ export default class GAgentsNetwork {
         obj.choosableForPipelineTypes = ApiClient.convertToType(data['choosableForPipelineTypes'], ['String']);
       if (data.hasOwnProperty('rememberAcrossTurns'))
         obj.rememberAcrossTurns = ApiClient.convertToType(data['rememberAcrossTurns'], 'Boolean');
+      if (data.hasOwnProperty('hidden'))
+        obj.hidden = ApiClient.convertToType(data['hidden'], 'Boolean');
     }
     return obj;
   }
@@ -200,4 +202,9 @@ GAgentsNetwork.prototype.choosableForPipelineTypes = undefined;
  * @member {Boolean} rememberAcrossTurns
  */
 GAgentsNetwork.prototype.rememberAcrossTurns = undefined;
+
+/**
+ * @member {Boolean} hidden
+ */
+GAgentsNetwork.prototype.hidden = undefined;
 

@@ -378,6 +378,7 @@ import OperationStatusGOpenAIEmbeddingModelConfig from './model/OperationStatusG
 import OperationStatusGOpenAIImageModelConfig from './model/OperationStatusGOpenAIImageModelConfig';
 import OperationStatusGOpenAITextToSpeechModelConfig from './model/OperationStatusGOpenAITextToSpeechModelConfig';
 import OperationStatusGOpenAITranscriptModelConfig from './model/OperationStatusGOpenAITranscriptModelConfig';
+import OperationStatusGPromptTemplateConfig from './model/OperationStatusGPromptTemplateConfig';
 import OperationStatusGProviderCurrency from './model/OperationStatusGProviderCurrency';
 import OperationStatusGProviderDeal from './model/OperationStatusGProviderDeal';
 import OperationStatusGSearxngSearchApiCredentials from './model/OperationStatusGSearxngSearchApiCredentials';
@@ -2869,6 +2870,12 @@ export {
      * @property {module:model/OperationStatusGOpenAITranscriptModelConfig}
      */
     OperationStatusGOpenAITranscriptModelConfig,
+
+    /**
+     * The OperationStatusGPromptTemplateConfig model constructor.
+     * @property {module:model/OperationStatusGPromptTemplateConfig}
+     */
+    OperationStatusGPromptTemplateConfig,
 
     /**
      * The OperationStatusGProviderCurrency model constructor.

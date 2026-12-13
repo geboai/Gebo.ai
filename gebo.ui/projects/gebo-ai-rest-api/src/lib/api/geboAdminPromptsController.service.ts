@@ -22,6 +22,7 @@ import { GPromptTemplateConfig } from '../model/gPromptTemplateConfig';
 import { GPromptTemplateLightView } from '../model/gPromptTemplateLightView';
 import { GPromptUseInfo } from '../model/gPromptUseInfo';
 import { KnownPromptPlaceholders } from '../model/knownPromptPlaceholders';
+import { OperationStatusGPromptTemplateConfig } from '../model/operationStatusGPromptTemplateConfig';
 import { PromptFilter } from '../model/promptFilter';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -59,6 +60,61 @@ export class GeboAdminPromptsControllerService {
         return false;
     }
 
+
+    /**
+     * 
+     * 
+     * @param code 
+     * @param promptUse 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public copyPromptConfig(code: string, promptUse: string, observe?: 'body', reportProgress?: boolean): Observable<OperationStatusGPromptTemplateConfig>;
+    public copyPromptConfig(code: string, promptUse: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<OperationStatusGPromptTemplateConfig>>;
+    public copyPromptConfig(code: string, promptUse: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<OperationStatusGPromptTemplateConfig>>;
+    public copyPromptConfig(code: string, promptUse: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+        if (code === null || code === undefined) {
+            throw new Error('Required parameter code was null or undefined when calling copyPromptConfig.');
+        }
+
+        if (promptUse === null || promptUse === undefined) {
+            throw new Error('Required parameter promptUse was null or undefined when calling copyPromptConfig.');
+        }
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (code !== undefined && code !== null) {
+            queryParameters = queryParameters.set('code', <any>code);
+        }
+        if (promptUse !== undefined && promptUse !== null) {
+            queryParameters = queryParameters.set('promptUse', <any>promptUse);
+        }
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+        ];
+
+        return this.httpClient.request<OperationStatusGPromptTemplateConfig>('post',`${this.basePath}/api/admin/GeboAdminPromptsController/copyPromptConfig`,
+            {
+                params: queryParameters,
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
 
     /**
      * 
