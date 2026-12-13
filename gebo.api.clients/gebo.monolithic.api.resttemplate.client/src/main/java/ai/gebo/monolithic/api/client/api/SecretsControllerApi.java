@@ -5,6 +5,7 @@ import ai.gebo.monolithic.api.client.invoker.ApiClient;
 import ai.gebo.monolithic.api.client.model.SecretInfo;
 import ai.gebo.monolithic.api.client.model.SecretWrapperGeboAwsConnectionCredentials;
 import ai.gebo.monolithic.api.client.model.SecretWrapperGeboCustomSecretContent;
+import ai.gebo.monolithic.api.client.model.SecretWrapperGeboGitHubAppContent;
 import ai.gebo.monolithic.api.client.model.SecretWrapperGeboGoogleJsonSecretContent;
 import ai.gebo.monolithic.api.client.model.SecretWrapperGeboGoogleOauth2SecretContent;
 import ai.gebo.monolithic.api.client.model.SecretWrapperGeboOauth2SecretContent;
@@ -31,7 +32,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T09:46:06.897400500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T16:23:18.395849800+01:00[Europe/Rome]")
 
 public class SecretsControllerApi {
     private ApiClient apiClient;
@@ -124,6 +125,52 @@ public class SecretsControllerApi {
             throw new HttpClientErrorException(HttpStatus.BAD_REQUEST, "Missing the required parameter 'body' when calling createCustomSecret");
         }
         String localVarPath = UriComponentsBuilder.fromPath("/api/admin/SecretsController/createCustomSecret").build().toUriString();
+        
+        final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+        final HttpHeaders headerParams = new HttpHeaders();
+        final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+
+        final String[] accepts = { 
+            "application/json"
+         };
+        final List<MediaType> accept = apiClient.selectHeaderAccept(accepts);
+        final String[] contentTypes = { 
+            "application/json"
+         };
+        final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
+
+        String[] authNames = new String[] {  };
+
+        ParameterizedTypeReference<SecretInfo> returnType = new ParameterizedTypeReference<SecretInfo>() {};
+        return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
+    }
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param body  (required)
+     * @return SecretInfo
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public SecretInfo createGitHubAppSecret(SecretWrapperGeboGitHubAppContent body) throws RestClientException {
+        return createGitHubAppSecretWithHttpInfo(body).getBody();
+    }
+
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param body  (required)
+     * @return ResponseEntity&lt;SecretInfo&gt;
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ResponseEntity<SecretInfo> createGitHubAppSecretWithHttpInfo(SecretWrapperGeboGitHubAppContent body) throws RestClientException {
+        Object postBody = body;
+        // verify the required parameter 'body' is set
+        if (body == null) {
+            throw new HttpClientErrorException(HttpStatus.BAD_REQUEST, "Missing the required parameter 'body' when calling createGitHubAppSecret");
+        }
+        String localVarPath = UriComponentsBuilder.fromPath("/api/admin/SecretsController/createGitHubAppSecret").build().toUriString();
         
         final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
         final HttpHeaders headerParams = new HttpHeaders();

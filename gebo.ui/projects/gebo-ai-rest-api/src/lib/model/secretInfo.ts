@@ -18,7 +18,7 @@ export interface SecretInfo {
     readOnly?: boolean;
 }
 export namespace SecretInfo {
-    export type SecretTypeEnum = 'USERNAME_PASSWORD' | 'TOKEN' | 'SSH_KEY' | 'CUSTOM_SECRET' | 'OAUTH2_STANDARD' | 'OAUTH2_GOOGLE' | 'GOOGLE_CLOUD_JSON_CREDENTIALS' | 'OAUTH2_AUTHORIZED_CLIENT' | 'AWS_CONNECTION' | 'X509_CERTIFICATE';
+    export type SecretTypeEnum = 'USERNAME_PASSWORD' | 'TOKEN' | 'SSH_KEY' | 'CUSTOM_SECRET' | 'OAUTH2_STANDARD' | 'OAUTH2_GOOGLE' | 'GOOGLE_CLOUD_JSON_CREDENTIALS' | 'OAUTH2_AUTHORIZED_CLIENT' | 'AWS_CONNECTION' | 'X509_CERTIFICATE' | 'GITHUB_APP';
     export const SecretTypeEnum = {
         USERNAMEPASSWORD: 'USERNAME_PASSWORD' as SecretTypeEnum,
         TOKEN: 'TOKEN' as SecretTypeEnum,
@@ -29,6 +29,7 @@ export namespace SecretInfo {
         GOOGLECLOUDJSONCREDENTIALS: 'GOOGLE_CLOUD_JSON_CREDENTIALS' as SecretTypeEnum,
         OAUTH2AUTHORIZEDCLIENT: 'OAUTH2_AUTHORIZED_CLIENT' as SecretTypeEnum,
         AWSCONNECTION: 'AWS_CONNECTION' as SecretTypeEnum,
-        X509CERTIFICATE: 'X509_CERTIFICATE' as SecretTypeEnum
+        X509CERTIFICATE: 'X509_CERTIFICATE' as SecretTypeEnum,
+        GITHUBAPP: 'GITHUB_APP' as SecretTypeEnum
     };
 }
