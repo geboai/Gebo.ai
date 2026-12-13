@@ -21,7 +21,7 @@
           <span id="OwnerUser" gebo-ai-text>user</span>
         }
       }
-      <a [href]="check.address" target="_blank" rel="noopener">{{ check.owner }}</a>
+      <a class="ml-1" [href]="check.address" target="_blank" rel="noopener">{{ check.owner }}</a>
       @if (check.ownerName && check.ownerName !== check.owner) { ({{ check.ownerName }}) }
     </div>
     @if (check.publicRepositories !== undefined && check.publicRepositories !== null) {
