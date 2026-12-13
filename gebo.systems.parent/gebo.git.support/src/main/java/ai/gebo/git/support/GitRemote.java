@@ -8,14 +8,34 @@
  */
 package ai.gebo.git.support;
 
+import org.eclipse.jgit.api.TransportCommand;
+import org.eclipse.jgit.api.TransportConfigCallback;
 import org.eclipse.jgit.transport.CredentialsProvider;
 
 /**
  * A remote git repository to keep a local copy of: its URI, the branch (null:
- * the remote's default branch) and the credentials (null: none, a public
- * repository).
+ * the remote's default branch), the credentials (null: none, a public
+ * repository) and how to set up the transport (null: as it comes, for
+ * instance the ssh keys of an ssh remote).
  */
-public record GitRemote(String uri, String branch, CredentialsProvider credentials) {
+public record GitRemote(String uri, String branch, CredentialsProvider credentials,
+		TransportConfigCallback transport) {
+
+	public GitRemote(String uri, String branch, CredentialsProvider credentials) {
+		this(uri, branch, credentials, null);
+	}
+
+	/** The remote's credentials and transport set on a command that reaches it. */
+	public <C extends TransportCommand<C, ?>> C configure(C command) {
+		if (credentials != null) {
+			command.setCredentialsProvider(credentials);
+		}
+		if (transport != null) {
+			command.setTransportConfigCallback(transport);
+		}
+		return command;
+	}
+
 	@Override
 	public String toString() {
 		// never the credentials

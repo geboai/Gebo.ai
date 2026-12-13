@@ -110,7 +110,7 @@ export class GeboAiGitEndpointAdminComponent extends BaseEntityEditingComponent<
   /**
    * Action request for creating a new Git secret
    */
-  public newSecretAction = newSecretActionRequest("git", this.entityName, this.entity, ['SSH_KEY', 'USERNAME_PASSWORD']);
+  public newSecretAction = newSecretActionRequest("git", this.entityName, this.entity, ['SSH_KEY', 'USERNAME_PASSWORD', 'TOKEN']);
 
   /**
    * Stores the last values of the endpoint to detect changes

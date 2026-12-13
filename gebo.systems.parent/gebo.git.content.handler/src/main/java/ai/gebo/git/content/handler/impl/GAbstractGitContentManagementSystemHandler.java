@@ -10,27 +10,13 @@
 package ai.gebo.git.content.handler.impl;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.List;
 
-import org.eclipse.jgit.api.CloneCommand;
 import org.eclipse.jgit.api.Git;
-import org.eclipse.jgit.api.PullCommand;
-import org.eclipse.jgit.api.errors.CanceledException;
-import org.eclipse.jgit.api.errors.GitAPIException;
-import org.eclipse.jgit.api.errors.InvalidConfigurationException;
-import org.eclipse.jgit.api.errors.InvalidRemoteException;
-import org.eclipse.jgit.api.errors.NoHeadException;
-import org.eclipse.jgit.api.errors.RefNotAdvertisedException;
-import org.eclipse.jgit.api.errors.RefNotFoundException;
-import org.eclipse.jgit.api.errors.TransportException;
-import org.eclipse.jgit.api.errors.WrongRepositoryStateException;
 import org.eclipse.jgit.lib.Repository;
-import org.eclipse.jgit.transport.CredentialsProvider;
-import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
@@ -42,12 +28,11 @@ import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.git.content.handler.GGitContentManagementSystem;
 import ai.gebo.git.content.handler.GGitProjectEndpoint;
 import ai.gebo.git.content.handler.IGBaseGitContentManagementSystemHandler;
+import ai.gebo.git.support.GitRepositorySync;
+import ai.gebo.git.support.GitSyncResult;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.systems.GBuildSystem;
 import ai.gebo.model.GUserMessage;
-import ai.gebo.secrets.model.AbstractGeboSecretContent;
-import ai.gebo.secrets.model.GeboSecretType;
-import ai.gebo.secrets.model.GeboUsernamePasswordContent;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler;
 import ai.gebo.systems.abstraction.layer.GAbstractContentManagementSystemHandler;
@@ -110,9 +95,11 @@ public abstract class GAbstractGitContentManagementSystemHandler<SystemIntegrati
 	}
 
 	/**
-	 * Implements the content consumption process for Git repositories. Clones or
-	 * pulls the repository based on whether it already exists locally, and then
-	 * processes its contents.
+	 * Implements the content consumption process for Git repositories: the local
+	 * copy of the data source's branch (a shallow copy, the last commit only) is
+	 * cloned or brought to the remote branch, a force push and a changed remote
+	 * or branch included, then its files are consumed. With alwaysClone the copy
+	 * is deleted first, so it is cloned again at every run.
 	 * 
 	 * @param contentManagementConfig Configuration for the content management
 	 *                                system
@@ -132,69 +119,39 @@ public abstract class GAbstractGitContentManagementSystemHandler<SystemIntegrati
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Begin extract(rootItem,contentManagementConfig,buildSystems,endpoint)");
 		}
-
-		File folder2analyze = null;
-		Git git = null;
-
 		try {
 			GVirtualFolder rootItem = createRootItem(contentManagementConfig, endpoint);
 			consumer.accept(rootItem);
-			String identityCode = null;
-			boolean publicAccess = contentManagementConfig.getPublicAccess() != null
-					&& contentManagementConfig.getPublicAccess();
-			if (!publicAccess) {
-				identityCode = contentManagementConfig.getDefaultIdentityCode();
-			}
-			if (endpoint.getPublicAccess() != null && endpoint.getPublicAccess()) {
-				identityCode = null;
-				publicAccess = true;
-			} else {
-				if (endpoint.getIdentityCode() != null) {
-					identityCode = endpoint.getIdentityCode();
-				}
-				publicAccess = false;
-			}
-			AbstractGeboSecretContent identity = null;
-			if (!publicAccess && identityCode != null) {
-				identity = this.secretsAccessService.getSecretContentById(identityCode);
-			}
-
+			GitAccess access = GitAccess.of(contentManagementConfig, endpoint, secretsAccessService);
 			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("Remote repository handling: " + endpoint.getRepositoryUri());
+				LOGGER.debug("Remote repository handling: " + endpoint.getRepositoryUri() + " branch "
+						+ endpoint.getBranch() + (access.isPublicAccess() ? " public" : " with credentials"));
 			}
 			String localFolder = localFolderDiscoveryService.getLocalPersistentFolder(contentManagementConfig,
 					endpoint);
-
-			folder2analyze = new File(localFolder);
-			if (!folder2analyze.exists()) {
-				folder2analyze.mkdirs();
-			}
-			// check if it has .git file
-			File[] allFiles = folder2analyze.listFiles();
-			boolean hasDotGit = false;
-			if (allFiles != null) {
-				for (File file : allFiles) {
-					hasDotGit = hasDotGit || file.getName().equalsIgnoreCase(".git");
+			File folder2analyze = new File(localFolder);
+			if (Boolean.TRUE.equals(endpoint.getAlwaysClone()) && folder2analyze.exists()) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("alwaysClone: deleting the local copy " + folder2analyze);
 				}
+				GitRepositorySync.deleteRecursively(folder2analyze.toPath());
 			}
-			if (hasDotGit) {
-				messagesConsumer.accept(GUserMessage.infoMessage("Try to pull existing local git repo ",
-						"Try to pull already existing local git repo  with remote address:"
-								+ endpoint.getRepositoryUri()));
-				git = this.pullExistingRepo(endpoint, folder2analyze, publicAccess, identity);
-				messagesConsumer.accept(GUserMessage.successMessage("Pulled existing local git repo with success ",
-						"Pulled existing local git repo with success with remote address:"
-								+ endpoint.getRepositoryUri()));
-			} else {
-				messagesConsumer.accept(GUserMessage.infoMessage("Try to clone in local git repo ",
-						"Try to clone in local git repo with remote address:" + endpoint.getRepositoryUri()));
-				git = this.cloneRepository(endpoint, folder2analyze, publicAccess, identity);
-				messagesConsumer.accept(GUserMessage.successMessage("Cloned git repo with success ",
-						"Cloned git repo with success with remote address:" + endpoint.getRepositoryUri()));
-			}
-
+			boolean hadCopy = GitRepositorySync.isGitRepository(folder2analyze);
+			messagesConsumer.accept(GUserMessage.infoMessage(
+					hadCopy ? "Try to update the local git repo " : "Try to clone in local git repo ",
+					(hadCopy ? "Try to bring the local git repo up to date with the remote address:"
+							: "Try to clone in local git repo with remote address:") + endpoint.getRepositoryUri()));
+			GitSyncResult synced = GitRepositorySync.sync(access.remote(endpoint), folder2analyze);
+			messagesConsumer.accept(GUserMessage.successMessage(
+					synced.cloned() ? "Cloned git repo with success " : "Updated local git repo with success ",
+					(synced.cloned() ? "Cloned git repo with success with remote address:"
+							: "Updated the local git repo with success with remote address:")
+							+ endpoint.getRepositoryUri() + ", branch " + synced.branch() + " at commit "
+							+ synced.headCommit()));
 			if (folder2analyze.exists() && folder2analyze.isDirectory()) {
-				consumeGitMetaInformations(git, consumer);
+				try (Git git = Git.open(folder2analyze)) {
+					consumeGitMetaInformations(git, consumer);
+				}
 				super.consume(rootItem, contentManagementConfig, buildSystems, endpoint,
 						Path.of(folder2analyze.getAbsolutePath()), (Path) -> {
 							return !(Files.exists(Path, LinkOption.NOFOLLOW_LINKS)
@@ -203,99 +160,15 @@ public abstract class GAbstractGitContentManagementSystemHandler<SystemIntegrati
 				if (LOGGER.isDebugEnabled()) {
 					LOGGER.debug("End extract(rootItem,contentManagementConfig,buildSystems,endpoint)");
 				}
-
 			} else {
 				throw new GeboContentHandlerSystemException(
 						"The repository " + endpoint.getRepositoryUri() + " does not exist or is not a directory");
 			}
-
 		} catch (Throwable th) {
 			LOGGER.error("Exception in extract(..)", th);
 			errorConsumer.accept(ContentsAccessError.of(th, ContentsAccessedObjectType.FOLDER, getId()));
 			throw new GeboContentHandlerSystemException("exception in extract(.....)", th);
-		} finally {
-
 		}
-
-	}
-
-	/**
-	 * Pulls updates from the remote repository into the existing local repository.
-	 * 
-	 * @param endpoint       Endpoint configuration for the Git repository
-	 * @param folder2analyze Local folder containing the Git repository
-	 * @param publicAccess   Whether the repository is publicly accessible
-	 * @param secret         Secret content for authentication if not public
-	 * @return Git object representing the repository
-	 * @throws IOException                   If there's an I/O error
-	 * @throws WrongRepositoryStateException If the repository state is invalid for
-	 *                                       the operation
-	 * @throws InvalidConfigurationException If there's an invalid configuration
-	 * @throws InvalidRemoteException        If the remote is invalid
-	 * @throws CanceledException             If the operation is canceled
-	 * @throws RefNotFoundException          If a reference is not found
-	 * @throws RefNotAdvertisedException     If a reference is not advertised
-	 * @throws NoHeadException               If there's no HEAD reference
-	 * @throws TransportException            If there's a transport error
-	 * @throws GitAPIException               If there's an error with the Git API
-	 */
-	private Git pullExistingRepo(EndpointConfigType endpoint, File folder2analyze, boolean publicAccess,
-			AbstractGeboSecretContent secret) throws IOException, WrongRepositoryStateException,
-			InvalidConfigurationException, InvalidRemoteException, CanceledException, RefNotFoundException,
-			RefNotAdvertisedException, NoHeadException, TransportException, GitAPIException {
-		Git git = Git.open(folder2analyze);
-		PullCommand pullCmd = git.pull();
-		if (!publicAccess) {
-			if (endpoint.getRepositoryUri().startsWith("ssh:")) {
-				SShTransportConfigCallbackImpl transportConfigCallback = new SShTransportConfigCallbackImpl(endpoint,
-						publicAccess, secret);
-				pullCmd = pullCmd.setTransportConfigCallback(transportConfigCallback);
-			}
-			if (secret != null && secret.type() == GeboSecretType.USERNAME_PASSWORD) {
-				GeboUsernamePasswordContent content = (GeboUsernamePasswordContent) secret;
-				UsernamePasswordCredentialsProvider user = new UsernamePasswordCredentialsProvider(
-						content.getUsername(), content.getPassword());
-				pullCmd = pullCmd.setCredentialsProvider(user);
-			}
-		}
-		pullCmd.setRemote("origin").setRemoteBranchName(endpoint.getBranch()).call();
-		return git;
-	}
-
-	/**
-	 * Clones a remote Git repository into a local folder.
-	 * 
-	 * @param endpoint       Endpoint configuration for the Git repository
-	 * @param folder2analyze Local folder to clone the repository into
-	 * @param publicAccess   Whether the repository is publicly accessible
-	 * @param secret         Secret content for authentication if not public
-	 * @return Git object representing the cloned repository
-	 * @throws InvalidRemoteException            If the remote is invalid
-	 * @throws TransportException                If there's a transport error
-	 * @throws GitAPIException                   If there's an error with the Git
-	 *                                           API
-	 * @throws GeboContentHandlerSystemException If there's a system error in
-	 *                                           handling the content
-	 */
-	private Git cloneRepository(EndpointConfigType endpoint, File folder2analyze, boolean publicAccess,
-			AbstractGeboSecretContent secret)
-			throws InvalidRemoteException, TransportException, GitAPIException, GeboContentHandlerSystemException {
-		CloneCommand clone = Git.cloneRepository().setURI(endpoint.getRepositoryUri()).setBranch(endpoint.getBranch())
-				.setDirectory(folder2analyze);
-		if (!publicAccess) {
-			if (endpoint.getRepositoryUri().startsWith("ssh:")) {
-				SShTransportConfigCallbackImpl transportConfigCallback = new SShTransportConfigCallbackImpl(endpoint,
-						publicAccess, secret);
-				clone = clone.setTransportConfigCallback(transportConfigCallback);
-			}
-			if (secret != null && secret.type() == GeboSecretType.USERNAME_PASSWORD) {
-				CredentialsProvider provider = null;
-				GeboUsernamePasswordContent content = (GeboUsernamePasswordContent) secret;
-				provider = new UsernamePasswordCredentialsProvider(content.getUsername(), content.getPassword());
-				clone = clone.setCredentialsProvider(provider);
-			}
-		}
-		return clone.call();
 	}
 
 	/**

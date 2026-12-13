@@ -19,7 +19,7 @@
 		<!-- gebo.git.content.handler declares jgit and jgit.ssh.jsch with this version;
 		     kept on the release Spring Cloud 2026.0.0 manages, so the microservices that
 		     import the Cloud BOM and the monolith run the same jgit. -->
-		<org.eclipse.jgit.version>7.8.1.202611041320-r</org.eclipse.jgit.version>
+		<org.eclipse.jgit.version>8.0.0.202612020050-r</org.eclipse.jgit.version>
 		<!-- POI 6 needs Java 17+. No tika release is built on it yet (tika 4.2.0
 		     still compiles against 5.5.1): tika's office parsers run on 6.0.0 here. -->
 		<apache-poi.version>6.0.0</apache-poi.version>

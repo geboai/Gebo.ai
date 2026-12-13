@@ -20,7 +20,8 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.LsRemoteCommand;
 import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.lib.Ref;
-import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +30,6 @@ import ai.gebo.git.content.handler.GGitProjectEndpoint;
 import ai.gebo.model.GUserMessage;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.secrets.model.AbstractGeboSecretContent;
-import ai.gebo.secrets.model.GeboUsernamePasswordContent;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 
 /**
@@ -39,6 +39,7 @@ import ai.gebo.secrets.services.IGeboSecretsAccessService;
  */
 @Service
 public class GitClientService {
+	private static final Logger LOGGER = LoggerFactory.getLogger(GitClientService.class);
 	@Autowired
 	IGeboSecretsAccessService secretsAccessService;
 	
@@ -69,22 +70,11 @@ public class GitClientService {
 				// Configure authentication if identity code is provided and repository is not public
 				AbstractGeboSecretContent geboSecret = secretsAccessService
 						.getSecretContentById(endpoint.getIdentityCode());
-				SShTransportConfigCallbackImpl sshTransportCallbackImpl = new SShTransportConfigCallbackImpl(endpoint,
-						publicAccess, geboSecret);
-				lsRemoteCommand.setTransportConfigCallback(sshTransportCallbackImpl);
-				switch (geboSecret.type()) {
-				case USERNAME_PASSWORD: {
-					// Setup username/password authentication
-					GeboUsernamePasswordContent up = (GeboUsernamePasswordContent) geboSecret;
-					lsRemoteCommand.setCredentialsProvider(
-							new UsernamePasswordCredentialsProvider(up.getUsername(), up.getPassword()));
-				}
-					break;
-				case SSH_KEY: {
-					// SSH key authentication is handled by the transport callback
-				}
-					;
-					break;
+				// username and password or token as credentials, ssh key on ssh remotes
+				new GitAccess(false, geboSecret).configure(endpoint, lsRemoteCommand);
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Listing the branches of {} with a {} secret", endpoint.getRepositoryUri(),
+							geboSecret != null ? geboSecret.type() : null);
 				}
 			} else {
 				if (!publicAccess) {

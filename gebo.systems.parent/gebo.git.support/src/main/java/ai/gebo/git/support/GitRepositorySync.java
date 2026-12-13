@@ -21,6 +21,8 @@ import org.eclipse.jgit.api.FetchCommand;
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.ResetCommand.ResetType;
 import org.eclipse.jgit.api.errors.GitAPIException;
+import org.eclipse.jgit.api.errors.InvalidRemoteException;
+import org.eclipse.jgit.api.errors.TransportException;
 import org.eclipse.jgit.lib.ObjectId;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.transport.CredentialsProvider;
@@ -41,7 +43,8 @@ import org.slf4j.LoggerFactory;
  * working tree is reset to it and cleaned. Nothing is ever committed locally, so
  * there is nothing to merge: a force-pushed branch is followed as well.</li>
  * <li>A copy of another remote, or one that cannot be brought up to date: it
- * is deleted and cloned again.</li>
+ * is deleted and cloned again. When the remote cannot be reached (network,
+ * credentials) the copy is kept as it is and the failure is thrown.</li>
  * </ul>
  * The repository is always closed before returning, so the folder is not held
  * open (Windows locks open files).
@@ -75,6 +78,10 @@ public final class GitRepositorySync {
 				if (updated != null) {
 					return updated;
 				}
+			} catch (TransportException | InvalidRemoteException e) {
+				// the remote cannot be reached or is not there: a new clone would fail the
+				// same way, the copy is kept
+				throw e;
 			} catch (GitAPIException | IOException | RuntimeException e) {
 				LOGGER.warn("Cannot bring the local copy " + folder + " of " + remote.uri()
 						+ " up to date, cloning it again", e);
@@ -109,10 +116,7 @@ public final class GitRepositorySync {
 			FetchCommand fetch = git.fetch().setRemote(ORIGIN)
 					.setRefSpecs(new RefSpec("+" + HEADS + branch + ":refs/remotes/" + ORIGIN + "/" + branch))
 					.setDepth(1);
-			if (remote.credentials() != null) {
-				fetch.setCredentialsProvider(remote.credentials());
-			}
-			fetch.call();
+			remote.configure(fetch).call();
 			String remoteBranch = ORIGIN + "/" + branch;
 			if (!branch.equals(repository.getBranch())) {
 				boolean exists = repository.findRef(HEADS + branch) != null;
@@ -136,9 +140,7 @@ public final class GitRepositorySync {
 		if (remote.branch() != null && !remote.branch().isBlank()) {
 			clone.setBranch(HEADS + remote.branch()).setBranchesToClone(List.of(HEADS + remote.branch()));
 		}
-		if (remote.credentials() != null) {
-			clone.setCredentialsProvider(remote.credentials());
-		}
+		remote.configure(clone);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Cloning " + remote.uri() + (remote.branch() != null ? " branch " + remote.branch() : "")
 					+ " into " + folder);

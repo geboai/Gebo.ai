@@ -10,6 +10,7 @@ package ai.gebo.git.support;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
@@ -17,7 +18,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.eclipse.jgit.api.Git;
+import org.eclipse.jgit.api.MergeCommand;
+import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.revwalk.RevCommit;
+import org.eclipse.jgit.transport.PushResult;
+import org.eclipse.jgit.transport.RefSpec;
+import org.eclipse.jgit.transport.RemoteRefUpdate;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -116,5 +122,54 @@ class GitRepositorySyncTest {
 	void sameRemoteIgnoresTrailingSlashAndDotGit() {
 		assertTrue(GitRepositorySync.sameRemote("https://github.com/o/r.git", "https://github.com/o/r/"));
 		assertFalse(GitRepositorySync.sameRemote("https://github.com/o/r", "https://github.com/o/s"));
+	}
+
+	@Test
+	void aShallowCopyCanCommitPushAndPullFastForward() throws Exception {
+		Path origin = temp.resolve("origin.git");
+		Path seed = temp.resolve("seed");
+		File copy = temp.resolve("copy").toFile();
+		Git.init().setBare(true).setDirectory(origin.toFile()).setInitialBranch("main").call().close();
+		try (Git writer = Git.cloneRepository().setURI(uri(origin)).setDirectory(seed.toFile()).call()) {
+			commit(writer, "a.txt", "one", "first");
+			commit(writer, "a.txt", "two", "second");
+			writer.push().setRefSpecs(new RefSpec("HEAD:refs/heads/main")).call();
+
+			GitRepositorySync.sync(new GitRemote(uri(origin), "main", null), copy);
+			try (Git shallow = Git.open(copy)) {
+				assertTrue(shallow.getRepository().getObjectDatabase().getShallowCommits().size() > 0,
+						"the copy is shallow");
+				RevCommit published = commit(shallow, "published.txt", "from the copy", "publish");
+				Iterable<PushResult> pushed = shallow.push().setRemote("origin")
+						.setRefSpecs(new RefSpec("HEAD:refs/heads/main")).call();
+				for (PushResult result : pushed) {
+					for (RemoteRefUpdate update : result.getRemoteUpdates()) {
+						assertEquals(RemoteRefUpdate.Status.OK, update.getStatus());
+					}
+				}
+				writer.pull().setRemote("origin").setRemoteBranchName("main").call();
+				assertEquals(published.name(), writer.getRepository().resolve("HEAD").name());
+				RevCommit upstream = commit(writer, "b.txt", "upstream", "upstream");
+				writer.push().setRefSpecs(new RefSpec("HEAD:refs/heads/main")).call();
+				shallow.pull().setRemote("origin").setRemoteBranchName("main")
+						.setFastForward(MergeCommand.FastForwardMode.FF_ONLY).call();
+				assertEquals(upstream.name(), shallow.getRepository().resolve("HEAD").name());
+			}
+			assertFalse(GitRepositorySync.sync(new GitRemote(uri(origin), "main", null), copy).cloned());
+		}
+	}
+
+	@Test
+	void aRemoteThatIsNotThereKeepsTheCopy() throws Exception {
+		Path origin = temp.resolve("origin");
+		File copy = temp.resolve("copy").toFile();
+		try (Git remote = Git.init().setDirectory(origin.toFile()).setInitialBranch("main").call()) {
+			commit(remote, "a.txt", "one", "first");
+		}
+		GitRemote target = new GitRemote(uri(origin), null, null);
+		GitRepositorySync.sync(target, copy);
+		GitRepositorySync.deleteRecursively(origin);
+		assertThrows(GitAPIException.class, () -> GitRepositorySync.sync(target, copy));
+		assertEquals("one", Files.readString(copy.toPath().resolve("a.txt")), "the copy is kept");
 	}
 }
