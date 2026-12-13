@@ -12,6 +12,7 @@ Method | HTTP request | Description
 [**createSshKeySecret**](SecretsControllerApi.md#createSshKeySecret) | **POST** /api/admin/SecretsController/createSshKeySecret | 
 [**createTokenSecret**](SecretsControllerApi.md#createTokenSecret) | **POST** /api/admin/SecretsController/createTokenSecret | 
 [**createUsernamePasswordSecret**](SecretsControllerApi.md#createUsernamePasswordSecret) | **POST** /api/admin/SecretsController/createUsernamePasswordSecret | 
+[**createX509CertificateSecret**](SecretsControllerApi.md#createX509CertificateSecret) | **POST** /api/admin/SecretsController/createX509CertificateSecret | 
 [**deleteSecret**](SecretsControllerApi.md#deleteSecret) | **DELETE** /api/admin/SecretsController/deleteSecret | 
 [**getSecretsByContextCode**](SecretsControllerApi.md#getSecretsByContextCode) | **GET** /api/admin/SecretsController/getSecretsByContextCode | 
 
@@ -345,6 +346,49 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **body** | [**SecretWrapperGeboUsernamePasswordContent**](SecretWrapperGeboUsernamePasswordContent.md)|  |
+
+### Return type
+
+[**SecretInfo**](SecretInfo.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+<a name="createX509CertificateSecret"></a>
+# **createX509CertificateSecret**
+> SecretInfo createX509CertificateSecret(body)
+
+
+
+### Example
+```java
+// Import classes:
+//import ai.gebo.monolithic.api.client.invoker.ApiException;
+//import ai.gebo.monolithic.api.client.api.SecretsControllerApi;
+
+
+SecretsControllerApi apiInstance = new SecretsControllerApi();
+SecretWrapperGeboX509CertificateContent body = new SecretWrapperGeboX509CertificateContent(); // SecretWrapperGeboX509CertificateContent | 
+try {
+    SecretInfo result = apiInstance.createX509CertificateSecret(body);
+    System.out.println(result);
+} catch (ApiException e) {
+    System.err.println("Exception when calling SecretsControllerApi#createX509CertificateSecret");
+    e.printStackTrace();
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**SecretWrapperGeboX509CertificateContent**](SecretWrapperGeboX509CertificateContent.md)|  |
 
 ### Return type
 
