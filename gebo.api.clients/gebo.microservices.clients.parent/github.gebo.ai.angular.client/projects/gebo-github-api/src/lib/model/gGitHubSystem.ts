@@ -28,6 +28,7 @@ export interface GGitHubSystem {
     secretCode?: string;
     owners?: Array<string>;
     publicAccess?: boolean;
+    address?: string;
 }
 export namespace GGitHubSystem {
     export type UsedCapabilitiesEnum = 'TICKETS_MANAGEMENT' | 'DOCUMENTS_MANAGEMENT' | 'SOURCE_MANAGEMENT' | 'ARTIFACTS_REPOSITORY_MANAGEMENT';

@@ -20,6 +20,7 @@ Name | Type | Description | Notes
 **secretCode** | **String** |  |  [optional]
 **owners** | **List&lt;String&gt;** |  |  [optional]
 **publicAccess** | **Boolean** |  |  [optional]
+**address** | **String** |  |  [optional]
 
 <a name="List<UsedCapabilitiesEnum>"></a>
 ## Enum: List&lt;UsedCapabilitiesEnum&gt;

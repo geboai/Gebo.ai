@@ -24,7 +24,7 @@ import java.util.List;
  * FastGitHubSystemInsertRequest
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T18:06:39.397543100+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T19:39:48.433887800+01:00[Europe/Rome]")
 
 public class FastGitHubSystemInsertRequest {
   @JsonProperty("baseUri")
@@ -35,6 +35,12 @@ public class FastGitHubSystemInsertRequest {
 
   @JsonProperty("token")
   private String token = null;
+
+  @JsonProperty("secretCode")
+  private String secretCode = null;
+
+  @JsonProperty("address")
+  private String address = null;
 
   @JsonProperty("owners")
   private List<String> owners = null;
@@ -96,6 +102,42 @@ public class FastGitHubSystemInsertRequest {
     this.token = token;
   }
 
+  public FastGitHubSystemInsertRequest secretCode(String secretCode) {
+    this.secretCode = secretCode;
+    return this;
+  }
+
+   /**
+   * Get secretCode
+   * @return secretCode
+  **/
+  @Schema(description = "")
+  public String getSecretCode() {
+    return secretCode;
+  }
+
+  public void setSecretCode(String secretCode) {
+    this.secretCode = secretCode;
+  }
+
+  public FastGitHubSystemInsertRequest address(String address) {
+    this.address = address;
+    return this;
+  }
+
+   /**
+   * Get address
+   * @return address
+  **/
+  @Schema(description = "")
+  public String getAddress() {
+    return address;
+  }
+
+  public void setAddress(String address) {
+    this.address = address;
+  }
+
   public FastGitHubSystemInsertRequest owners(List<String> owners) {
     this.owners = owners;
     return this;
@@ -153,13 +195,15 @@ public class FastGitHubSystemInsertRequest {
     return Objects.equals(this.baseUri, fastGitHubSystemInsertRequest.baseUri) &&
         Objects.equals(this.description, fastGitHubSystemInsertRequest.description) &&
         Objects.equals(this.token, fastGitHubSystemInsertRequest.token) &&
+        Objects.equals(this.secretCode, fastGitHubSystemInsertRequest.secretCode) &&
+        Objects.equals(this.address, fastGitHubSystemInsertRequest.address) &&
         Objects.equals(this.owners, fastGitHubSystemInsertRequest.owners) &&
         Objects.equals(this.publicAccess, fastGitHubSystemInsertRequest.publicAccess);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(baseUri, description, token, owners, publicAccess);
+    return Objects.hash(baseUri, description, token, secretCode, address, owners, publicAccess);
   }
 
 
@@ -171,6 +215,8 @@ public class FastGitHubSystemInsertRequest {
     sb.append("    baseUri: ").append(toIndentedString(baseUri)).append("\n");
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    token: ").append(toIndentedString(token)).append("\n");
+    sb.append("    secretCode: ").append(toIndentedString(secretCode)).append("\n");
+    sb.append("    address: ").append(toIndentedString(address)).append("\n");
     sb.append("    owners: ").append(toIndentedString(owners)).append("\n");
     sb.append("    publicAccess: ").append(toIndentedString(publicAccess)).append("\n");
     sb.append("}");
