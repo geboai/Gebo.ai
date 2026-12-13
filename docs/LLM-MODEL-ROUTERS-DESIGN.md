@@ -128,8 +128,8 @@ Further constraints:
 
 - Cluster propagation, `handleDefaultModel`, `findByUses`, the delete protection of referenced
   objects and the model types listings work as they are.
-- **Access:** no runtime check of a chat model's `accessibleUsers` / `accessibleGroups` was found
-  outside the model classes, so a router opens no new access path.
+- **Access:** a chat model has no access list of its own (the profiles, agents and networks
+  using it have theirs), so a router opens no new access path.
 - **HA:** round-robin counters and member health are per instance; to be recorded in
   `docs/HA-GAPS.md`.
 

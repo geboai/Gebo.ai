@@ -11,7 +11,6 @@ package ai.gebo.llms.abstraction.layer.model;
 
 import java.util.List;
 
-import ai.gebo.model.IGObjectWithSecurity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
@@ -19,13 +18,14 @@ import lombok.Getter;
 /**
  * AI generated comments The GBaseChatModelConfig class represents the
  * configuration for a chat model. It includes various configurable parameters
- * related to security, accessibility, and model behavior.
+ * related to model behavior. A chat model has no access list of its own: who may
+ * use it is decided by what uses it (a chat profile, an agent, a network of
+ * agents), each with its own access.
  *
  * @param <ModelChoice> A type parameter that extends GBaseChatModelChoice.
  */
 @Data
-public class GBaseChatModelConfig<ModelChoice extends GBaseChatModelChoice> extends GBaseModelConfig<ModelChoice>
-		implements IGObjectWithSecurity {
+public class GBaseChatModelConfig<ModelChoice extends GBaseChatModelChoice> extends GBaseModelConfig<ModelChoice> {
 	@AllArgsConstructor
 	@Getter
 	public static enum ChatModelThinkingOption {
@@ -39,26 +39,6 @@ public class GBaseChatModelConfig<ModelChoice extends GBaseChatModelChoice> exte
 	 * The probability threshold used for sampling, null by default.
 	 */
 	private Double topP = null;
-
-	/**
-	 * A list of group identifiers that have access to the model configuration.
-	 */
-	protected List<String> accessibleGroups = null;
-
-	/**
-	 * A list of user identifiers that have access to the model configuration.
-	 */
-	protected List<String> accessibleUsers = null;
-
-	/**
-	 * A boolean flag indicating if access is granted to all users.
-	 */
-	protected Boolean accessibleToAll = null;
-	/**
-	 * The ACL: the alias numbers of the principals and grants it names. The access
-	 * lists above are no longer read by any decision.
-	 */
-	protected List<Integer> aclAliases = null;
 
 	/**
 	 * The temperature setting of the model, which affects randomness in responses.

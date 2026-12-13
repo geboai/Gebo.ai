@@ -43,10 +43,12 @@ Every user has aliases: they are registered when the user is created, restored a
 |---|---|---|
 | Knowledge base, project, data source | `READ` (the only grant these kinds are given) | — |
 | Folder, document, chunk (search results, browsing, streaming, graph and name search) | `READ` on the document's own aliases | — |
-| Chat profile, chat model, chat rule | `READ` | — |
+| Chat profile, chat rule | `READ` | — |
 | Agent, network of agents, MCP client and its tools/resources/prompts, MCP server, A2A client and server | `READ` | `EXECUTE` |
 | Shared chat | `READ` + `WRITE` (the owner always) | — |
 | External search sources (deep search) | `READ` on the configuration, or on the row of the source when the access is per data source; with nobody listed, the configuration's "searchable by everyone by default" flag decides | — |
+
+LLM configurations (chat, embedding, ranker, image, speech, transcript and decision models) have no list: they are set up by administrators and every configured chat model is offered to the users. Who reaches a model is decided by what uses it, a chat profile, an agent or a network of agents, each with its own list.
 
 Contents: a non-administrator reads a document only through its stored record, never through a reference sent by the client. A document that cannot be read answers as missing; its stream answers 403; browsing a container that cannot be read lists nothing. The graph leg of the search and the search by name are filtered by the same readable set as the vector and full-text legs.
 
@@ -74,7 +76,7 @@ knowledge base → project → (sub)project → data source → folder → folde
 |---|---|
 | Knowledge base | everyone `READ` |
 | Project, data source | the parent's list (inherited) |
-| Chat profile, chat model | everyone `READ` |
+| Chat profile | everyone `READ` |
 | Agent, network of agents, MCP client, MCP server, A2A client, A2A server | everyone `READ` + `EXECUTE` |
 | MCP tool, resource, prompt | the client's list (inherited) |
 | Chat rule, chat, deep search configuration | none: the creator's (and the administrators') until shared |

@@ -26,7 +26,6 @@ import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.core.contents.security.services.IGKnowledgebaseVisibilityService;
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
-import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
 import ai.gebo.llms.abstraction.layer.model.GBaseModelChoice;
 import ai.gebo.llms.abstraction.layer.model.IChatRequestContext;
 import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDao;
@@ -162,10 +161,6 @@ public class GChatServiceImpl extends AbstractChatService implements IGChatServi
 		List<IGConfigurableChatModel> configurations = chatModelConfigurations.getConfigurations();
 
 		for (IGConfigurableChatModel mconfig : configurations) {
-			// Check access rights for each configuration
-			if (!securityService.isCanAccess((GBaseChatModelConfig) mconfig.getConfig(), true))
-				continue;
-
 			GShortModelInfo object = new GShortModelInfo();
 			object.setCode(mconfig.getCode());
 			object.setDescription(mconfig.getDescription());
