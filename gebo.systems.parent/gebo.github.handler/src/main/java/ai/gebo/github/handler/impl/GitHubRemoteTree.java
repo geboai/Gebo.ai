@@ -414,7 +414,7 @@ public class GitHubRemoteTree {
 			available = true;
 		} catch (RestClientResponseException e) {
 			int status = e.getStatusCode().value();
-			// with public access github.com answers 404 (an Enterprise Server may answer 401)
+			// with public access github.com lists a user's public Projects but answers 404 for an organization's; a server may answer 401
 			if (status != 404 && status != 403 && status != 410 && status != 401) {
 				throw e;
 			}
