@@ -19,6 +19,7 @@
 	-->
 
 	<modules>
+		<module>gebo.git.support</module>
 		<module>gebo.git.content.handler</module>
 		<module>gebo.contentsystems.starter</module>
 		<module>gebo.filesystem.content.handler</module>
