@@ -1,0 +1,20 @@
+# Swagger Codegen Ignore
+#
+# This client is built by Maven (see pom.xml, the generate-rest-api profile).
+# swagger-codegen also emits its own pom, a standalone Gradle/SBT/Travis
+# scaffold, a git_push helper and a README: none of them is used here, and the
+# generated pom would replace the module's own.
+pom.xml
+README.md
+.travis.yml
+build.gradle
+build.sbt
+settings.gradle
+gradle.properties
+gradlew
+gradlew.bat
+gradle/**
+git_push.sh
+src/main/AndroidManifest.xml
+docs/**
+src/test/**
