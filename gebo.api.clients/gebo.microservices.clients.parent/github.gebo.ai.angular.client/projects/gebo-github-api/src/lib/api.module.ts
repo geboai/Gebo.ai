@@ -8,6 +8,9 @@ import { DocumentContentStreamerControllerService } from './api/documentContentS
 import { GeboAngularFormGroupMetaInfoControllerService } from './api/geboAngularFormGroupMetaInfoController.service';
 import { GenericalPublisherControllerService } from './api/genericalPublisherController.service';
 import { GitHubBrowsingControllerService } from './api/gitHubBrowsingController.service';
+import { GitHubCodeSearchServiceControllerService } from './api/gitHubCodeSearchServiceController.service';
+import { GitHubDiscussionsSearchServiceControllerService } from './api/gitHubDiscussionsSearchServiceController.service';
+import { GitHubIssuesSearchServiceControllerService } from './api/gitHubIssuesSearchServiceController.service';
 import { GitHubSystemsControllerService } from './api/gitHubSystemsController.service';
 import { InternalMessagingTopologyControllerService } from './api/internalMessagingTopologyController.service';
 import { JobLauncherControllerService } from './api/jobLauncherController.service';
@@ -22,6 +25,9 @@ import { JobLauncherControllerService } from './api/jobLauncherController.servic
     GeboAngularFormGroupMetaInfoControllerService,
     GenericalPublisherControllerService,
     GitHubBrowsingControllerService,
+    GitHubCodeSearchServiceControllerService,
+    GitHubDiscussionsSearchServiceControllerService,
+    GitHubIssuesSearchServiceControllerService,
     GitHubSystemsControllerService,
     InternalMessagingTopologyControllerService,
     JobLauncherControllerService ]

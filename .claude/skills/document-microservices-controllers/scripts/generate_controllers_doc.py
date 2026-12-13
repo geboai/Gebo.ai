@@ -42,6 +42,7 @@ SERVICES = [
     ("glpi", 13022, "glpi-gebo-ai"),
     ("openproject", 13023, "openproject-gebo-ai"),
     ("zammad", 13024, "zammad-gebo-ai"),
+    ("github", 13025, "github-gebo-ai"),
 ]
 NO_CONTROLLER_SERVICES = {"gateway", "eureka"}
 NOTES_NO_CONTROLLERS = {

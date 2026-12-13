@@ -6,6 +6,19 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 13 December 2026, `github` only, for the GitHub search services. The service
+was built with `swagger-on` and run alone as a Java process; its section and its row of the
+summary were written by the generator from its live spec, every other section is as it was.
+
+- **`github`: first section, 11 controllers, 81 endpoints.** Besides the systems, browsing,
+  publishing and job controllers of a content handler, it hosts three search services:
+  `GitHubCodeSearchServiceController` (source code), `GitHubIssuesSearchServiceController`
+  (issues and pull requests) and `GitHubDiscussionsSearchServiceController` (discussions),
+  each with the generic search paths brain's search clients call.
+
+The two GitHub clients (`github.gebo.ai.java.client`, `github.gebo.ai.angular.client`) were
+regenerated in the same pass.
+
 Regenerated on 12 December 2026, `brain` only, for the NestDaddy web search provider. The
 service was built with `swagger-on` and run alone as a Java process; its section and its row of
 the summary were written by the generator from its live spec, every other section is as it was.
@@ -171,6 +184,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | glpi.gebo.ai | 13022 | `/glpi` | 9 | 46 |
 | openproject.gebo.ai | 13023 | `/openproject` | 9 | 46 |
 | zammad.gebo.ai | 13024 | `/zammad` | 9 | 46 |
+| github.gebo.ai | 13025 | `/github` | 11 | 81 |
 
 
 ## gateway.gebo.ai — port 13000 (`gateway-gebo-ai`)
@@ -2751,3 +2765,133 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 | POST | `/zammad/api/admin/ZammadSystemsController/testZammadSystem` | testZammadSystem |
 | POST | `/zammad/api/admin/ZammadSystemsController/updateZammadEndpoint` | updateZammadEndpoint |
 | POST | `/zammad/api/admin/ZammadSystemsController/updateZammadSystem` | updateZammadSystem |
+
+## github.gebo.ai — port 13025 (`github-gebo-ai`) — context-path `/github`
+
+11 controller(s), 81 endpoint(s):
+
+
+### `contents-reset-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/github/api/admin/ContentsResetController/resetContentsIngestion` | resetContentsIngestion |
+
+### `document-content-streamer-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/github/api/users/DocumentContentStreamerController/streamDocumentReference` | streamDocumentReference |
+| POST | `/github/api/users/DocumentContentStreamerController/streamSearchResult` | streamSearchResult |
+
+### `gebo-angular-form-group-meta-info-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/github/api/admin/AngularFormGroupController/checkDeletableByGObjectRef` | checkDeletableByGObjectRef |
+| POST | `/github/api/admin/AngularFormGroupController/checkDeletableBySimpleGObjectRef` | checkDeletableBySimpleObjectRef |
+| GET | `/github/api/admin/AngularFormGroupController/getFormGroupsMetaInfos` | getFormGroupsMetaInfos |
+
+### `generical-publisher-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/github/api/admin/GenericalPublisherController/publishCentralizedEndpoint` | publishCentralizedEndpoint |
+
+### `git-hub-browsing-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/github/api/admin/GitHubBrowsingController/browseGitHubPath` | browseGitHubPath |
+| POST | `/github/api/admin/GitHubBrowsingController/getGitHubNavigationStatus` | getGitHubNavigationStatus |
+| GET | `/github/api/admin/GitHubBrowsingController/getGitHubRoots` | getGitHubRoots |
+
+### `git-hub-code-search-service-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/github/api/users/GitHubCodeSearchServiceController/aggregate` | restAggregateGitHubCode |
+| POST | `/github/api/users/GitHubCodeSearchServiceController/createCustomTemplateParamsMap` | restCreateCustomTemplateParamsMapGitHubCode |
+| POST | `/github/api/users/GitHubCodeSearchServiceController/extractRelatedAnalisysReferences` | restExtractRelatedAnalisysReferencesGitHubCode |
+| GET | `/github/api/users/GitHubCodeSearchServiceController/findSystemById` | restFindSystemByIdGitHubCode |
+| POST | `/github/api/users/GitHubCodeSearchServiceController/findSystemBySearchResult` | restFindSystemBySearchResultGitHubCode |
+| GET | `/github/api/users/GitHubCodeSearchServiceController/getCachedCatalogues` | restGetCachedCataloguesGitHubCode |
+| GET | `/github/api/users/GitHubCodeSearchServiceController/getCataloguesListSample` | restGetCataloguesListSampleGitHubCode |
+| GET | `/github/api/users/GitHubCodeSearchServiceController/getDescription` | restGetDescriptionGitHubCode |
+| GET | `/github/api/users/GitHubCodeSearchServiceController/getId` | restGetIdGitHubCode |
+| GET | `/github/api/users/GitHubCodeSearchServiceController/getMessagingModuleId` | restGetMessagingModuleIdGitHubCode |
+| GET | `/github/api/users/GitHubCodeSearchServiceController/getNativePromptTemplateUseCode` | restGetNativePromptTemplateUseCodeGitHubCode |
+| GET | `/github/api/users/GitHubCodeSearchServiceController/getProductId` | restGetProductIdGitHubCode |
+| GET | `/github/api/users/GitHubCodeSearchServiceController/getQueriesGenerationPromptUseCode` | restGetQueriesGenerationPromptUseCodeGitHubCode |
+| GET | `/github/api/users/GitHubCodeSearchServiceController/getSearchableSystems` | restGetSearchableSystemsGitHubCode |
+| GET | `/github/api/users/GitHubCodeSearchServiceController/isEnabled` | restIsEnabledGitHubCode |
+| POST | `/github/api/users/GitHubCodeSearchServiceController/nativeSearch` | restNativeSearchGitHubCode |
+| POST | `/github/api/users/GitHubCodeSearchServiceController/search` | restSearchGitHubCode |
+
+### `git-hub-discussions-search-service-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/github/api/users/GitHubDiscussionsSearchServiceController/aggregate` | restAggregateGitHubDiscussions |
+| POST | `/github/api/users/GitHubDiscussionsSearchServiceController/createCustomTemplateParamsMap` | restCreateCustomTemplateParamsMapGitHubDiscussions |
+| POST | `/github/api/users/GitHubDiscussionsSearchServiceController/extractRelatedAnalisysReferences` | restExtractRelatedAnalisysReferencesGitHubDiscussions |
+| GET | `/github/api/users/GitHubDiscussionsSearchServiceController/findSystemById` | restFindSystemByIdGitHubDiscussions |
+| POST | `/github/api/users/GitHubDiscussionsSearchServiceController/findSystemBySearchResult` | restFindSystemBySearchResultGitHubDiscussions |
+| GET | `/github/api/users/GitHubDiscussionsSearchServiceController/getCachedCatalogues` | restGetCachedCataloguesGitHubDiscussions |
+| GET | `/github/api/users/GitHubDiscussionsSearchServiceController/getCataloguesListSample` | restGetCataloguesListSampleGitHubDiscussions |
+| GET | `/github/api/users/GitHubDiscussionsSearchServiceController/getDescription` | restGetDescriptionGitHubDiscussions |
+| GET | `/github/api/users/GitHubDiscussionsSearchServiceController/getId` | restGetIdGitHubDiscussions |
+| GET | `/github/api/users/GitHubDiscussionsSearchServiceController/getMessagingModuleId` | restGetMessagingModuleIdGitHubDiscussions |
+| GET | `/github/api/users/GitHubDiscussionsSearchServiceController/getNativePromptTemplateUseCode` | restGetNativePromptTemplateUseCodeGitHubDiscussions |
+| GET | `/github/api/users/GitHubDiscussionsSearchServiceController/getProductId` | restGetProductIdGitHubDiscussions |
+| GET | `/github/api/users/GitHubDiscussionsSearchServiceController/getQueriesGenerationPromptUseCode` | restGetQueriesGenerationPromptUseCodeGitHubDiscussions |
+| GET | `/github/api/users/GitHubDiscussionsSearchServiceController/getSearchableSystems` | restGetSearchableSystemsGitHubDiscussions |
+| GET | `/github/api/users/GitHubDiscussionsSearchServiceController/isEnabled` | restIsEnabledGitHubDiscussions |
+| POST | `/github/api/users/GitHubDiscussionsSearchServiceController/nativeSearch` | restNativeSearchGitHubDiscussions |
+| POST | `/github/api/users/GitHubDiscussionsSearchServiceController/search` | restSearchGitHubDiscussions |
+
+### `git-hub-issues-search-service-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/github/api/users/GitHubIssuesSearchServiceController/aggregate` | restAggregateGitHubIssues |
+| POST | `/github/api/users/GitHubIssuesSearchServiceController/createCustomTemplateParamsMap` | restCreateCustomTemplateParamsMapGitHubIssues |
+| POST | `/github/api/users/GitHubIssuesSearchServiceController/extractRelatedAnalisysReferences` | restExtractRelatedAnalisysReferencesGitHubIssues |
+| GET | `/github/api/users/GitHubIssuesSearchServiceController/findSystemById` | restFindSystemByIdGitHubIssues |
+| POST | `/github/api/users/GitHubIssuesSearchServiceController/findSystemBySearchResult` | restFindSystemBySearchResultGitHubIssues |
+| GET | `/github/api/users/GitHubIssuesSearchServiceController/getCachedCatalogues` | restGetCachedCataloguesGitHubIssues |
+| GET | `/github/api/users/GitHubIssuesSearchServiceController/getCataloguesListSample` | restGetCataloguesListSampleGitHubIssues |
+| GET | `/github/api/users/GitHubIssuesSearchServiceController/getDescription` | restGetDescriptionGitHubIssues |
+| GET | `/github/api/users/GitHubIssuesSearchServiceController/getId` | restGetIdGitHubIssues |
+| GET | `/github/api/users/GitHubIssuesSearchServiceController/getMessagingModuleId` | restGetMessagingModuleIdGitHubIssues |
+| GET | `/github/api/users/GitHubIssuesSearchServiceController/getNativePromptTemplateUseCode` | restGetNativePromptTemplateUseCodeGitHubIssues |
+| GET | `/github/api/users/GitHubIssuesSearchServiceController/getProductId` | restGetProductIdGitHubIssues |
+| GET | `/github/api/users/GitHubIssuesSearchServiceController/getQueriesGenerationPromptUseCode` | restGetQueriesGenerationPromptUseCodeGitHubIssues |
+| GET | `/github/api/users/GitHubIssuesSearchServiceController/getSearchableSystems` | restGetSearchableSystemsGitHubIssues |
+| GET | `/github/api/users/GitHubIssuesSearchServiceController/isEnabled` | restIsEnabledGitHubIssues |
+| POST | `/github/api/users/GitHubIssuesSearchServiceController/nativeSearch` | restNativeSearchGitHubIssues |
+| POST | `/github/api/users/GitHubIssuesSearchServiceController/search` | restSearchGitHubIssues |
+
+### `git-hub-systems-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/github/api/admin/GitHubSystemsController/checkGitHubAddress` | checkGitHubAddress |
+| POST | `/github/api/admin/GitHubSystemsController/deleteGitHubEndpoint` | deleteGitHubEndpoint |
+| POST | `/github/api/admin/GitHubSystemsController/deleteGitHubSystem` | deleteGitHubSystem |
+| POST | `/github/api/admin/GitHubSystemsController/fastGitHubConfig` | fastGitHubConfig |
+| GET | `/github/api/admin/GitHubSystemsController/findGitHubEndpointByCode` | findGitHubEndpointByCode |
+| GET | `/github/api/admin/GitHubSystemsController/findGitHubEndpointsByProject` | findGitHubEndpointsByProject |
+| POST | `/github/api/admin/GitHubSystemsController/findGitHubEndpointsByQbe` | findGitHubEndpointsByQbe |
+| GET | `/github/api/admin/GitHubSystemsController/findGitHubSystemByCode` | findGitHubSystemByCode |
+| GET | `/github/api/admin/GitHubSystemsController/getGitHubSystemType` | getGitHubSystemType |
+| GET | `/github/api/admin/GitHubSystemsController/getGitHubSystems` | getGitHubSystems |
+| POST | `/github/api/admin/GitHubSystemsController/insertGitHubEndpoint` | insertGitHubEndpoint |
+| POST | `/github/api/admin/GitHubSystemsController/insertGitHubSystem` | insertGitHubSystem |
+| POST | `/github/api/admin/GitHubSystemsController/publishGitHubEndpoint` | publishGitHubEndpoint |
+| POST | `/github/api/admin/GitHubSystemsController/testGitHubSystem` | testGitHubSystem |
+| POST | `/github/api/admin/GitHubSystemsController/updateGitHubEndpoint` | updateGitHubEndpoint |
+| POST | `/github/api/admin/GitHubSystemsController/updateGitHubSystem` | updateGitHubSystem |
+
+### `internal-messaging-topology-controller`
+| Method | Path | Operation |
+|---|---|---|
+| GET | `/github/api/admin/InternalMessagingTopologyController/getLocalTopology` | getLocalTopology |
+
+### `job-launcher-controller`
+| Method | Path | Operation |
+|---|---|---|
+| GET | `/github/api/admin/JobLauncherController/abortJob` | abortJob |
+| POST | `/github/api/admin/JobLauncherController/createJob` | createJob |
+| POST | `/github/api/admin/JobLauncherController/getHasRunningJobs` | getHasRunningJobs |
