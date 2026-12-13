@@ -171,6 +171,13 @@ public class SoapServiceManagementServiceImpl implements SoapServiceManagementSe
 	 * without the other credentials; when it is refused (HTTP 401 or 403) it is read again
 	 * with them, the ones of the calls: the WSDL is as protected as the service.
 	 */
+	/** The time the probe of a certificate request takes at most: the one of the request. */
+	private int probeTimeoutMillis(SoapServiceConfig config) {
+		final Integer seconds = config.getRequestTimeoutSeconds() != null ? config.getRequestTimeoutSeconds()
+				: http.defaultTimeoutSeconds();
+		return (int) Math.min(Integer.MAX_VALUE, 1000L * Math.max(1, seconds));
+	}
+
 	private byte[] fetch(SoapServiceConfig config, URI location, List<GUserMessage> notes)
 			throws SoapDescriptionException {
 		final boolean withCertificate = !isBlank(config.getClientCertificateSecretCode());
@@ -192,7 +199,10 @@ public class SoapServiceManagementServiceImpl implements SoapServiceManagementSe
 		} catch (SoapDescriptionException refused) {
 			throw refused;
 		} catch (Exception unreachable) {
-			if (WebServiceDescriptionAsks.refusesTheCertificate(unreachable)) {
+			// without a certificate, the refusal's alert can race the request (TLS 1.3): a
+			// probe handshake tells whether the server asks for one
+			if (WebServiceDescriptionAsks.refusesTheCertificate(unreachable) || (!withCertificate
+					&& WebServiceDescriptionAsks.asksForACertificate(location, probeTimeoutMillis(config)))) {
 				LOGGER.debug("The WSDL at {} refuses the TLS handshake {}", location,
 						withCertificate ? "with the certificate of the secret " + config.getClientCertificateSecretCode()
 								: "without a client certificate");
