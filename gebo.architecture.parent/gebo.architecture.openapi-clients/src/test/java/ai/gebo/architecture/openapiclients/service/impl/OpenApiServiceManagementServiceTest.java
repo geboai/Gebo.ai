@@ -41,6 +41,9 @@ import ai.gebo.architecture.openapiclients.model.OpenApiKeyLocation;
 import ai.gebo.architecture.openapiclients.model.OpenApiOperation;
 import ai.gebo.architecture.openapiclients.model.OpenApiServiceConfig;
 import ai.gebo.architecture.openapiclients.repository.OpenApiServiceConfigRepository;
+import ai.gebo.architecture.openapiclients.service.WebServiceDescriptionAsks;
+import ai.gebo.model.GUserMessage;
+import ai.gebo.model.GUserMessage.MsgServerity;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.secrets.model.GeboSecretType;
 import ai.gebo.secrets.model.GeboTokenContent;
@@ -79,7 +82,8 @@ class OpenApiServiceManagementServiceTest {
 		final OpenApiClientsConfig settings = new OpenApiClientsConfig();
 		service = new OpenApiServiceManagementServiceImpl(repository, security, secrets,
 				new OpenApiHttpClient(settings, TestObjects.provider(null)),
-				new OpenApiAuthenticator(secrets, null, settings), settings);
+				new OpenApiAuthenticator(secrets, null, settings), settings,
+				TestObjects.provider(new OpenApiToolNames(repository)));
 		when(repository.findById(any())).thenAnswer(x -> Optional.ofNullable(stored.get(x.getArgument(0))));
 		when(repository.existsById(any())).thenAnswer(x -> stored.containsKey(x.getArgument(0)));
 		when(repository.findAllWithTools()).thenAnswer(x -> List.copyOf(stored.values()));
@@ -214,20 +218,56 @@ class OpenApiServiceManagementServiceTest {
 		assertEquals(0, readings);
 	}
 
+	private static String keyOf(OperationStatus<?> status) {
+		return status.getMessages().stream().filter(x -> x.getSeverity() == MsgServerity.error).map(GUserMessage::getKey)
+				.findFirst().orElse(null);
+	}
+
 	@Test
-	void aProtectedDescriptionIsReadWithTheCredentialsOfItsOwnServiceOnly() {
+	void aProtectedDescriptionAsksForCredentialsAndIsReadWithTheChosenOnes() throws Exception {
 		neededKey = "k-1";
 		final OpenApiServiceConfig config = atItsAddress();
 		OperationStatus<OpenApiServiceConfig> status = service.readDescription(config);
-		assertTrue(said(status).contains("HTTP 401"), said(status));
+		assertTrue(said(status).contains("HTTP 401: it asks for credentials"), said(status));
+		assertEquals(WebServiceDescriptionAsks.CREDENTIALS.messageKey(), keyOf(status), "the editor highlights them");
+
+		config.setAuthenticationType(OpenApiAuthenticationType.API_KEY);
+		config.setApiKeyName("X-Api-Key");
+		config.setApiKeyLocation(OpenApiKeyLocation.HEADER);
+		final GeboTokenContent wrong = new GeboTokenContent();
+		wrong.setToken("k-2");
+		final SecretInfo wrongInfo = mock(SecretInfo.class);
+		when(wrongInfo.getSecretType()).thenReturn(GeboSecretType.TOKEN);
+		when(secrets.getSecretInfoById("wrong")).thenReturn(wrongInfo);
+		when(secrets.getSecretContentById("wrong")).thenReturn(wrong);
+		config.setSecretCode("wrong");
+		status = service.readDescription(config);
+		assertTrue(said(status).contains("to the credentials of the chosen secret"), said(status));
+		assertEquals(WebServiceDescriptionAsks.CREDENTIALS.messageKey(), keyOf(status));
+
+		// no address of the service yet: the description is where the credentials are asked for
+		config.setSecretCode("key");
+		readings = 0;
+		status = service.readDescription(config);
+		final OpenApiServiceConfig read = done(status);
+		assertEquals(8, read.getOperations().size());
+		assertEquals(2, readings, "first without the credentials, then with them");
+		assertTrue(said(status).contains("Read with the credentials"), said(status));
+		assertEquals(OpenApiAuthenticationType.API_KEY, read.getAuthenticationType(), "registered with the service");
+		assertEquals("key", read.getSecretCode());
+	}
+
+	@Test
+	void anOpenDescriptionIsReadWithoutCredentialsEvenWhenTheyAreChosen() {
+		final OpenApiServiceConfig config = atItsAddress();
 		config.setAuthenticationType(OpenApiAuthenticationType.API_KEY);
 		config.setApiKeyName("X-Api-Key");
 		config.setApiKeyLocation(OpenApiKeyLocation.HEADER);
 		config.setSecretCode("key");
-		config.setBaseUrl("https://other.example.com");
-		assertTrue(service.readDescription(config).isHasErrorMessages(), "they are not sent to another host");
-		config.setBaseUrl(address + "/v1");
-		assertEquals(8, done(service.readDescription(config)).getOperations().size());
+		final OperationStatus<OpenApiServiceConfig> status = service.readDescription(config);
+		done(status);
+		assertEquals(1, readings);
+		assertFalse(said(status).contains("Read with the credentials"), said(status));
 	}
 
 	@Test

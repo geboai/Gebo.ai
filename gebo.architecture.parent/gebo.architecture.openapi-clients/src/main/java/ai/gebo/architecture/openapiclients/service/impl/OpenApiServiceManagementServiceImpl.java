@@ -26,6 +26,7 @@ import java.util.regex.Pattern;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -38,7 +39,9 @@ import ai.gebo.architecture.openapiclients.model.OpenApiOperation;
 import ai.gebo.architecture.openapiclients.model.OpenApiServiceConfig;
 import ai.gebo.architecture.openapiclients.repository.OpenApiServiceConfigRepository;
 import ai.gebo.architecture.openapiclients.service.OpenApiDescriptionException;
+import ai.gebo.architecture.openapiclients.service.IGWebServiceToolNames;
 import ai.gebo.architecture.openapiclients.service.OpenApiServiceManagementService;
+import ai.gebo.architecture.openapiclients.service.WebServiceDescriptionAsks;
 import ai.gebo.model.GUserMessage;
 import ai.gebo.model.GUserMessage.MsgServerity;
 import ai.gebo.model.OperationStatus;
@@ -66,6 +69,7 @@ public class OpenApiServiceManagementServiceImpl implements OpenApiServiceManage
 	private final OpenApiHttpClient http;
 	private final OpenApiAuthenticator authenticator;
 	private final OpenApiClientsConfig settings;
+	private final ObjectProvider<IGWebServiceToolNames> toolNames;
 
 	// ------------------------------------------------------------- the description
 
@@ -77,7 +81,7 @@ public class OpenApiServiceManagementServiceImpl implements OpenApiServiceManage
 			return rejected(messages);
 		}
 		try {
-			final OpenApiDescription description = describe(config);
+			final OpenApiDescription description = describe(config, messages);
 			final boolean first = config.getOperations() == null || config.getOperations().isEmpty();
 			take(config, description);
 			final int added = first ? 0
@@ -97,12 +101,21 @@ public class OpenApiServiceManagementServiceImpl implements OpenApiServiceManage
 			return OperationStatus.of(config, messages);
 		} catch (OpenApiDescriptionException unreadable) {
 			LOGGER.warn("The OpenAPI description of " + config.getCode() + " cannot be read: " + unreadable.getMessage());
-			messages.add(GUserMessage.errorMessage("The OpenAPI description cannot be read", unreadable.getMessage()));
+			messages.add(unreadable.getAsks() != null
+					// its key has the editor highlight the authentication
+					? new GUserMessage(unreadable.getAsks().messageKey(), "The OpenAPI description asks for credentials",
+							unreadable.getMessage(), MsgServerity.error)
+					: GUserMessage.errorMessage("The OpenAPI description cannot be read", unreadable.getMessage()));
 			return rejected(messages);
 		}
 	}
 
-	private OpenApiDescription describe(OpenApiServiceConfig config) throws OpenApiDescriptionException {
+	/**
+	 * Reads the description. The notes, when given, are told that it was read with the
+	 * credentials of the registration.
+	 */
+	private OpenApiDescription describe(OpenApiServiceConfig config, List<GUserMessage> notes)
+			throws OpenApiDescriptionException {
 		if (config.getDescriptionSource() == OpenApiDescriptionSource.DOCUMENT) {
 			String content = config.getDescriptionContent();
 			if (isBlank(content) && !isBlank(config.getCode())) {
@@ -115,14 +128,18 @@ public class OpenApiServiceManagementServiceImpl implements OpenApiServiceManage
 		}
 		final String url = config.getDescriptionUrl().trim();
 		final OpenApiHttpClient.Answer answer;
+		boolean withCredentials = false;
 		try {
 			OpenApiHttpClient.Answer open = http.send(described(url), config.getRequestTimeoutSeconds(),
 					settings.getMaxDescriptionBytes());
-			if ((open.status() == 401 || open.status() == 403) && givesItsCredentials(config, url)) {
-				// the description is of the service itself, and as protected as the rest of it
+			if (WebServiceDescriptionAsks.refusesCredentials(open.status()) && hasCredentials(config)) {
+				// the description is as protected as the service: the credentials chosen for it open it
+				LOGGER.debug("The OpenAPI description at {} answers HTTP {}: read again with the {} credentials of the secret {}",
+						url, open.status(), config.getAuthenticationType(), config.getSecretCode());
 				final OpenApiRequest request = described(url);
 				authenticator.authenticate(request, config, false);
 				open = http.send(request, config.getRequestTimeoutSeconds(), settings.getMaxDescriptionBytes());
+				withCredentials = true;
 			}
 			answer = open;
 		} catch (Exception unreachable) {
@@ -138,13 +155,29 @@ public class OpenApiServiceManagementServiceImpl implements OpenApiServiceManage
 			throw new OpenApiDescriptionException("It is larger than the " + settings.getMaxDescriptionBytes()
 					+ " bytes this installation reads");
 		}
+		if (WebServiceDescriptionAsks.refusesCredentials(answer.status())) {
+			LOGGER.debug("The OpenAPI description at {} answers HTTP {} {}", url, answer.status(),
+					withCredentials ? "to the credentials of the secret " + config.getSecretCode() : "and no credentials are chosen");
+			throw new OpenApiDescriptionException(withCredentials
+					? url + " answers HTTP " + answer.status() + " to the credentials of the chosen secret: check the secret"
+							+ " and the way to authenticate, then read the description again"
+					: url + " answers HTTP " + answer.status() + ": it asks for credentials. Choose how the web service"
+							+ " authenticates and the secret of its credentials, then read the description again: they are"
+							+ " sent to read it and registered with the web service",
+					WebServiceDescriptionAsks.CREDENTIALS);
+		}
 		if (answer.status() != 200) {
 			throw new OpenApiDescriptionException(url + " answers HTTP " + answer.status()
-					+ (answer.headers().getLocation() != null ? " and sends to " + answer.headers().getLocation() : "")
-					+ (answer.status() == 401 || answer.status() == 403
-							? ": it is protected. Its credentials are sent when the secret is chosen and the description is at"
-									+ " the address of the service; otherwise give the description as a document"
-							: ""));
+					+ (answer.headers().getLocation() != null ? " and sends to " + answer.headers().getLocation() : ""));
+		}
+		if (withCredentials) {
+			LOGGER.debug("The OpenAPI description at {} was read with the credentials of the secret {}", url,
+					config.getSecretCode());
+			if (notes != null) {
+				notes.add(GUserMessage.infoMessage("Read with the credentials",
+						"The address of the description asked for credentials: the chosen secret opened it, and it is"
+								+ " registered with the web service for its calls"));
+			}
 		}
 		return OpenApiDescriptionReader.read(new String(answer.body(), StandardCharsets.UTF_8), URI.create(url));
 	}
@@ -155,21 +188,13 @@ public class OpenApiServiceManagementServiceImpl implements OpenApiServiceManage
 		return request;
 	}
 
-	/** Whether the credentials can be sent to the address of the description: it is the host of the service. */
-	private static boolean givesItsCredentials(OpenApiServiceConfig config, String url) {
-		if (config.getAuthenticationType() == null || config.getAuthenticationType() == OpenApiAuthenticationType.NONE
-				|| isBlank(config.getSecretCode()) || isBlank(config.getBaseUrl())) {
-			return false;
-		}
-		try {
-			final URI description = URI.create(url);
-			final URI service = URI.create(config.getBaseUrl().trim());
-			return Objects.equals(description.getScheme(), service.getScheme())
-					&& description.getHost().equalsIgnoreCase(service.getHost())
-					&& description.getPort() == service.getPort();
-		} catch (RuntimeException notAnAddress) {
-			return false;
-		}
+	/**
+	 * Whether a way to authenticate and its secret are chosen: they are sent to the address of
+	 * the description when it refuses to give it without, and are the ones of the calls.
+	 */
+	private static boolean hasCredentials(OpenApiServiceConfig config) {
+		return config.getAuthenticationType() != null && config.getAuthenticationType() != OpenApiAuthenticationType.NONE
+				&& !isBlank(config.getSecretCode());
 	}
 
 	/** Puts in a registration what its description says, keeping what the administrator set. */
@@ -486,7 +511,7 @@ public class OpenApiServiceManagementServiceImpl implements OpenApiServiceManage
 	private void describeAgain(OpenApiServiceConfig config, List<GUserMessage> messages) {
 		try {
 			final Map<String, OpenApiOperation> described = new LinkedHashMap<>();
-			describe(config).operations().forEach(x -> described.put(x.key(), x));
+			describe(config, null).operations().forEach(x -> described.put(x.key(), x));
 			for (OpenApiOperation operation : config.getOperations()) {
 				if (!operation.offered() || operation.getInputSchema() != null) {
 					continue;
@@ -505,8 +530,12 @@ public class OpenApiServiceManagementServiceImpl implements OpenApiServiceManage
 				operation.setNotUsableWhy(now.getNotUsableWhy());
 			}
 		} catch (OpenApiDescriptionException unreadable) {
-			messages.add(GUserMessage.errorMessage("The OpenAPI description cannot be read",
-					"It is read again for the operations just chosen. " + unreadable.getMessage()));
+			LOGGER.warn("The OpenAPI description of " + config.getCode() + " cannot be read again: " + unreadable.getMessage());
+			final String detail = "It is read again for the operations just chosen. " + unreadable.getMessage();
+			messages.add(unreadable.getAsks() != null
+					? new GUserMessage(unreadable.getAsks().messageKey(), "The OpenAPI description asks for credentials",
+							detail, MsgServerity.error)
+					: GUserMessage.errorMessage("The OpenAPI description cannot be read", detail));
 		}
 	}
 
@@ -520,14 +549,11 @@ public class OpenApiServiceManagementServiceImpl implements OpenApiServiceManage
 						"Two of the operations chosen are called " + operation.getName()));
 			}
 		}
-		for (OpenApiServiceConfig other : repository.findAllWithTools()) {
-			if (other.getCode().equals(config.getCode())) {
-				continue;
-			}
-			other.getOperations().stream().filter(OpenApiOperation::offered)
-					.map(x -> OpenApiToolCallback.exposedName(other, x)).filter(names::contains).findFirst()
-					.ifPresent(name -> messages.add(GUserMessage.errorMessage("The name of a tool is taken",
-							"The web service " + other.getDescription() + " has a tool called " + name
+		// the tools of the other web services, of every kind
+		for (IGWebServiceToolNames kind : toolNames) {
+			kind.toolNames(config.getCode()).entrySet().stream().filter(x -> names.contains(x.getKey())).findFirst()
+					.ifPresent(taken -> messages.add(GUserMessage.errorMessage("The name of a tool is taken",
+							"The web service " + taken.getValue() + " has a tool called " + taken.getKey()
 									+ " already: give this one another prefix")));
 		}
 	}

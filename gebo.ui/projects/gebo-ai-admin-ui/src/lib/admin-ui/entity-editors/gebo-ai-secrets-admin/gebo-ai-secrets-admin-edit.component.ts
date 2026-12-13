@@ -11,8 +11,8 @@
 
 
 import { Component, forwardRef, Injector, Input, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
-import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
-import { GeboSshKeySecretContent, GeboTokenContent, SecretInfo, GeboUsernamePasswordContent, SecretWrapperGeboSshKeySecretContent, SecretWrapperGeboTokenContent, SecretWrapperGeboUsernamePasswordContent, SecretsControllerService, GeboCustomSecretContent, GeboOauth2SecretContent, GeboGoogleOauth2SecretContent, GeboGoogleJsonSecretContent, SecretWrapperGeboGoogleOauth2SecretContent, SecretWrapperGeboOauth2SecretContent, SecretWrapperGeboCustomSecretContent, SecretWrapperGeboGoogleJsonSecretContent, GeboAwsConnectionCredentials, SecretWrapperGeboAwsConnectionCredentials } from "@Gebo.ai/gebo-ai-rest-api"
+import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAITranslationService, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
+import { GeboSshKeySecretContent, GeboTokenContent, SecretInfo, GeboUsernamePasswordContent, SecretWrapperGeboSshKeySecretContent, SecretWrapperGeboTokenContent, SecretWrapperGeboUsernamePasswordContent, SecretsControllerService, GeboCustomSecretContent, GeboOauth2SecretContent, GeboGoogleOauth2SecretContent, GeboGoogleJsonSecretContent, SecretWrapperGeboGoogleOauth2SecretContent, SecretWrapperGeboOauth2SecretContent, SecretWrapperGeboCustomSecretContent, SecretWrapperGeboGoogleJsonSecretContent, GeboAwsConnectionCredentials, SecretWrapperGeboAwsConnectionCredentials, GeboX509CertificateContent, SecretWrapperGeboX509CertificateContent } from "@Gebo.ai/gebo-ai-rest-api"
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from "@angular/forms";
 import { map, Observable, of } from "rxjs";
 import { ConfirmationService } from "@openng/optimus-ui/api";
@@ -40,7 +40,21 @@ export interface SecretWrapper {
     googleOauth2Content?: GeboGoogleOauth2SecretContent;
     googleJsonContent?: GeboGoogleJsonSecretContent;
     awsConnectionContent?: GeboAwsConnectionCredentials;
+    x509CertificateContent?: GeboX509CertificateContent;
 }
+
+/** How an X.509 certificate and its key are given. */
+export type X509CertificateFormat = "PEM" | "PKCS12";
+
+/**
+ * An X.509 certificate is given with its key: as PEM texts, the certificate and the private key,
+ * or as a PKCS#12 keystore. The password and the alias are optional in both.
+ */
+const x509CertificateGiven: ValidatorFn = (group: AbstractControl) => {
+    const value = group.value || {};
+    const filled = (x: any) => !!x && ("" + x).trim().length > 0;
+    return (filled(value.certificate) && filled(value.privateKey)) || filled(value.pkcs12) ? null : { x509CertificateGiven: true };
+};
 
 /**
  * Component for editing secret configurations in the admin interface.
@@ -75,7 +89,8 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
         { code: SecretInfo.SecretTypeEnum.OAUTH2GOOGLE, description: "Google Oauth2" },
         { code: SecretInfo.SecretTypeEnum.GOOGLECLOUDJSONCREDENTIALS, description: "Google credentials Json file content" },
         { code: SecretInfo.SecretTypeEnum.OAUTH2STANDARD, description: "Oauth2 standard registered client with scopes" },
-        { code: SecretInfo.SecretTypeEnum.AWSCONNECTION, description: "AWS connection (access key, secret key & region)" }];
+        { code: SecretInfo.SecretTypeEnum.AWSCONNECTION, description: "AWS connection (access key, secret key & region)" },
+        { code: SecretInfo.SecretTypeEnum.X509CERTIFICATE, description: "X.509 certificate and private key" }];
 
     /** Filtered secret types that can be selected by the user */
     public choosableTypes: { code?: SecretInfo.SecretTypeEnum, description?: string }[] = [];
@@ -83,6 +98,18 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
     /** Selectable AWS regions for the AWS connection secret (value = AWS region code). */
     public awsRegionOptions: { label: string, value: GeboAwsConnectionCredentials.RegionEnum }[] =
         Object.values(GeboAwsConnectionCredentials.RegionEnum).map(region => ({ label: region, value: region }));
+
+    /** How the X.509 certificate is given, PEM texts or a PKCS#12 keystore */
+    public x509Format: X509CertificateFormat = "PEM";
+
+    /** The ways an X.509 certificate is given; the labels are translated by their ids. */
+    public x509Formats: { id: string, label: string, value: X509CertificateFormat }[] = [
+        { id: "X509PemOption", label: "PEM texts (certificate and private key)", value: "PEM" },
+        { id: "X509Pkcs12Option", label: "PKCS#12 keystore (.p12, .pfx)", value: "PKCS12" }
+    ];
+
+    /** The name of the keystore file chosen, shown in place of its content. */
+    public pkcs12FileName?: string;
 
     /** Currently selected secret type */
     public actualSecretType?: SecretInfo.SecretTypeEnum;
@@ -129,6 +156,15 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
                 region: new FormControl()
             }
         ),
+        x509CertificateContent: new FormGroup(
+            {
+                certificate: new FormControl(),
+                privateKey: new FormControl(),
+                pkcs12: new FormControl(),
+                password: new FormControl(),
+                alias: new FormControl()
+            }
+        ),
         oauth2Content: new FormGroup({
 
         })
@@ -138,7 +174,7 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
      * Constructor initializes the component and sets up form validation based on secret type.
      * Subscribes to secretType value changes to dynamically update form validation requirements.
      */
-    constructor(injector: Injector, private secretControllerService: SecretsControllerService, confirmService: ConfirmationService, private geboFsService: GeboFormGroupsService, geboUIActionRoutingService: GeboUIActionRoutingService, outputForwardingService?: GeboUIOutputForwardingService) {
+    constructor(injector: Injector, private secretControllerService: SecretsControllerService, confirmService: ConfirmationService, private geboFsService: GeboFormGroupsService, geboUIActionRoutingService: GeboUIActionRoutingService, private translations: GeboAITranslationService, outputForwardingService?: GeboUIOutputForwardingService) {
         super(injector, geboFsService, confirmService, geboUIActionRoutingService, outputForwardingService);
         this.formGroup.controls["secretType"].valueChanges.subscribe(type => {
             if (this.actualSecretType !== type) {
@@ -150,6 +186,8 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
                 this.switchRequired("googleOauth2Content", false);
                 this.switchRequired("googleJsonContent", false);
                 this.switchRequired("awsConnectionContent", false);
+                this.switchRequired("x509CertificateContent", false);
+                this.getFormGroupChild("x509CertificateContent").clearValidators();
                 const googleJsonContent: FormGroup = this.formGroup.controls["googleJsonContent"] as FormGroup;
                 if (googleJsonContent) {
                     const jsonContent = googleJsonContent.controls["jsonContent"];
@@ -175,6 +213,9 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
                         }; break;
                         case SecretInfo.SecretTypeEnum.AWSCONNECTION: {
                             this.switchRequired("awsConnectionContent", true);
+                        }; break;
+                        case SecretInfo.SecretTypeEnum.X509CERTIFICATE: {
+                            this.enableX509Certificate();
                         }; break;
                         case SecretInfo.SecretTypeEnum.GOOGLECLOUDJSONCREDENTIALS: {
                             this.switchRequired("googleJsonContent", true);
@@ -261,8 +302,73 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
             fg.updateValueAndValidity();
         }
     }
+    override ngOnInit(): void {
+        super.ngOnInit();
+        this.translations.translateMenuItems("GeboAiSecretsAdminModule", this.entityName, this.x509Formats)
+            .subscribe(items => this.x509Formats = [...items] as { id: string, label: string, value: X509CertificateFormat }[]);
+    }
+
     protected getFormGroupChild(name:string):FormGroup {
         return this.formGroup.controls[name] as FormGroup;
+    }
+
+    /**
+     * The fields of an X.509 certificate are not each required: the certificate and its key are
+     * given in one of two ways, the group checks that one of them is complete.
+     */
+    private enableX509Certificate(): void {
+        const group = this.getFormGroupChild("x509CertificateContent");
+        group.enable();
+        Object.keys(group.controls).forEach(k => group.controls[k].clearValidators());
+        group.setValidators(x509CertificateGiven);
+        group.updateValueAndValidity();
+    }
+
+    /** The other way leaves what was given in the first one: only one of them is sent. */
+    public onX509FormatChosen(format: X509CertificateFormat): void {
+        this.x509Format = format;
+        const group = this.getFormGroupChild("x509CertificateContent");
+        if (format === "PEM") {
+            group.patchValue({ pkcs12: null, alias: null });
+            this.pkcs12FileName = undefined;
+        } else {
+            group.patchValue({ certificate: null, privateKey: null });
+        }
+        group.updateValueAndValidity();
+    }
+
+    /** A PEM file chosen is put, as text, in the field given. */
+    public onPemFileChosen(event: Event, field: "certificate" | "privateKey"): void {
+        const input = event.target as HTMLInputElement;
+        const file = input.files?.item(0);
+        if (!file) {
+            return;
+        }
+        file.text().then(text => {
+            this.getFormGroupChild("x509CertificateContent").controls[field].setValue(text);
+            this.formGroup.markAsDirty();
+            input.value = "";
+        });
+    }
+
+    /** The keystore chosen is kept in base64: it is binary. */
+    public onPkcs12FileChosen(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        const file = input.files?.item(0);
+        if (!file) {
+            return;
+        }
+        file.arrayBuffer().then(buffer => {
+            const bytes = new Uint8Array(buffer);
+            let binary = "";
+            for (let i = 0; i < bytes.length; i += 0x8000) {
+                binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            }
+            this.getFormGroupChild("x509CertificateContent").controls["pkcs12"].setValue(btoa(binary));
+            this.pkcs12FileName = file.name;
+            this.formGroup.markAsDirty();
+            input.value = "";
+        });
     }
     /**
      * Handles input property changes, specifically to update the available secret types
@@ -366,6 +472,13 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
             }
             case "AWS_CONNECTION": {
                 return this.secretControllerService.createAWSConnectionSecret({ contextCode: value.contextCode, description: value.description, secretContent: value.awsConnectionContent } as SecretWrapperGeboAwsConnectionCredentials).pipe(map(returned => {
+                    value.code = returned.code;
+                    value.description = returned.description;
+                    return value;
+                }));
+            }
+            case "X509_CERTIFICATE": {
+                return this.secretControllerService.createX509CertificateSecret({ contextCode: value.contextCode, description: value.description, secretContent: value.x509CertificateContent } as SecretWrapperGeboX509CertificateContent).pipe(map(returned => {
                     value.code = returned.code;
                     value.description = returned.description;
                     return value;

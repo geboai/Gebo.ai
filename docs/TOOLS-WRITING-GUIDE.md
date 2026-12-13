@@ -133,7 +133,7 @@ Whatever the path, the tool is wrapped in **`RunAsToolCallback`**, which:
 
 Tools coming from external MCP servers are exported the same way
 (`MCPToolsExporter`) and run inside the same wrapper, and so are the operations of the
-registered web services (`OpenApiToolsSource`, see
+registered web services (`OpenApiToolsSource` and `SoapToolsSource`, see
 [WEB-SERVICES-AS-TOOLS.md](WEB-SERVICES-AS-TOOLS.md)). They implement
 `IGExternalToolCallback`: they need nothing of the run, so that a call of theirs can be made
 when the run is over, and Gebo.ai's own MCP server never re-exposes them. A result of theirs
@@ -376,7 +376,7 @@ description that the result can be large, so the model asks for less.
 | `searchCurrentUsersTeamsColleagues` | `UsersFunctions` | Whole users that fit the room. |
 | `getActualUser`, the date tools, `notifyUser` | `UsersFunctions`, `ActualDateFunctions`, agents | Small results: nothing to do. |
 | MCP client tools | `MCPToolsExporter` | Opaque: the wrapper's safety net. |
-| The operations of the web services | `OpenApiToolsSource` | A text cut at `maxAnswerCharacters`, then the wrapper's safety net. |
+| The operations of the web services | `OpenApiToolsSource`, `SoapToolsSource` | A text cut at `maxAnswerCharacters`, then the wrapper's safety net. |
 | `getActionRequestDecision` | `ConfirmingToolCallback.decorator`, for the agents of a conversation with action requests | Each outcome cut at 8,000 characters. |
 
 ---

@@ -21,6 +21,7 @@ import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.crypting.services.impl.GeboCryptingServiceImpl;
 import ai.gebo.secrets.model.AbstractGeboSecretContent;
 import ai.gebo.secrets.model.GeboAwsConnectionCredentials;
+import ai.gebo.secrets.model.GeboX509CertificateContent;
 import ai.gebo.secrets.model.GeboCustomSecretContent;
 import ai.gebo.secrets.model.GeboGoogleJsonSecretContent;
 import ai.gebo.secrets.model.GeboGoogleOauth2SecretContent;
@@ -215,6 +216,9 @@ public class GeboSecretsAccessServiceImpl implements IGeboSecretsAccessService {
 		}
 		case AWS_CONNECTION: {
 			return uncryptContent(secret, GeboAwsConnectionCredentials.class);
+		}
+		case X509_CERTIFICATE: {
+			return uncryptContent(secret, GeboX509CertificateContent.class);
 		}
 		default:
 			throw new GeboCryptSecretException("Unkown value of SecretType ");

@@ -30,6 +30,7 @@ import ai.gebo.secrets.model.GeboOauth2SecretContent;
 import ai.gebo.secrets.model.GeboSshKeySecretContent;
 import ai.gebo.secrets.model.GeboTokenContent;
 import ai.gebo.secrets.model.GeboUsernamePasswordContent;
+import ai.gebo.secrets.model.GeboX509CertificateContent;
 import ai.gebo.secrets.model.SecretInfo;
 import ai.gebo.secrets.model.SecretWrapper;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
@@ -156,6 +157,23 @@ public class SecretsController {
 	}
 	@PostMapping(value = "createAWSConnectionSecret", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public SecretInfo createAWSConnectionSecret(@RequestBody @Valid @NotNull SecretWrapper<GeboAwsConnectionCredentials> content) throws GeboCryptSecretException {
+		String id = this.secretsService.storeSecret(content.getSecretContent(), content.getDescription(),
+				content.getContextCode());
+		return secretsService.getSecretInfoById(id);
+	}
+
+	/**
+	 * Creates a new X.509 certificate secret: a certificate and its private key, in
+	 * PEM or in a PKCS#12 keystore, for mutual TLS and for message signatures.
+	 *
+	 * @param content the wrapped content containing secret details
+	 * @return the newly created secret information
+	 * @throws GeboCryptSecretException if an error occurs during secret creation
+	 */
+	@PostMapping(value = "createX509CertificateSecret", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public SecretInfo createX509CertificateSecret(
+			@RequestBody @Valid @NotNull SecretWrapper<GeboX509CertificateContent> content)
+			throws GeboCryptSecretException {
 		String id = this.secretsService.storeSecret(content.getSecretContent(), content.getDescription(),
 				content.getContextCode());
 		return secretsService.getSecretInfoById(id);

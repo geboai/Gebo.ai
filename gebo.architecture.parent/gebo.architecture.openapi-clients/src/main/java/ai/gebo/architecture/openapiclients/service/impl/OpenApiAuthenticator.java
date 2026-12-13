@@ -28,7 +28,7 @@ import com.google.auth.oauth2.ServiceAccountCredentials;
 
 import ai.gebo.architecture.openapiclients.config.OpenApiClientsConfig;
 import ai.gebo.architecture.openapiclients.model.OpenApiAuthenticationType;
-import ai.gebo.architecture.openapiclients.model.OpenApiServiceConfig;
+import ai.gebo.architecture.openapiclients.model.IGHttpAuthenticatedService;
 import ai.gebo.secrets.model.AbstractGeboSecretContent;
 import ai.gebo.secrets.model.GeboAwsConnectionCredentials;
 import ai.gebo.secrets.model.GeboCustomSecretContent;
@@ -53,7 +53,7 @@ import software.amazon.awssdk.identity.spi.AwsCredentialsIdentity;
  */
 @Component
 @AllArgsConstructor
-class OpenApiAuthenticator {
+public class OpenApiAuthenticator {
 	private static final Logger LOGGER = LoggerFactory.getLogger(OpenApiAuthenticator.class);
 	private static final String GOOGLE_SCOPE = "https://www.googleapis.com/auth/cloud-platform";
 	private static final String AWS_API_GATEWAY = "execute-api";
@@ -72,7 +72,7 @@ class OpenApiAuthenticator {
 	 * @param again whether the service refused the credentials a moment ago: an access
 	 *              token kept is then asked for again
 	 */
-	void authenticate(OpenApiRequest request, OpenApiServiceConfig service, boolean again) throws Exception {
+	public void authenticate(OpenApiRequest request, IGHttpAuthenticatedService service, boolean again) throws Exception {
 		final OpenApiAuthenticationType type = service.getAuthenticationType();
 		if (type == null || type == OpenApiAuthenticationType.NONE) {
 			return;
@@ -106,12 +106,12 @@ class OpenApiAuthenticator {
 	}
 
 	/** Whether the credentials of the service are tokens that can end before the platform asks for another. */
-	static boolean usesAccessTokens(OpenApiServiceConfig service) {
+	public static boolean usesAccessTokens(IGHttpAuthenticatedService service) {
 		return service.getAuthenticationType() == OpenApiAuthenticationType.OAUTH2_CLIENT_CREDENTIALS
 				|| service.getAuthenticationType() == OpenApiAuthenticationType.GOOGLE_SERVICE_ACCOUNT;
 	}
 
-	private AbstractGeboSecretContent secretOf(OpenApiServiceConfig service) throws Exception {
+	private AbstractGeboSecretContent secretOf(IGHttpAuthenticatedService service) throws Exception {
 		final AbstractGeboSecretContent secret = service.getSecretCode() != null
 				? secrets.getSecretContentById(service.getSecretCode())
 				: null;
@@ -140,7 +140,7 @@ class OpenApiAuthenticator {
 		String get() throws Exception;
 	}
 
-	private String accessToken(OpenApiServiceConfig service, boolean again, TokenSupplier asked) throws Exception {
+	private String accessToken(IGHttpAuthenticatedService service, boolean again, TokenSupplier asked) throws Exception {
 		final String key = String.join("\n", String.valueOf(service.getAuthenticationType()), service.getSecretCode(),
 				String.valueOf(service.getOauth2TokenUrl()), String.valueOf(service.getOauth2Scopes()));
 		final Token kept = again ? null : tokens.get(key);
@@ -158,7 +158,7 @@ class OpenApiAuthenticator {
 		return value;
 	}
 
-	private static String googleToken(GeboGoogleJsonSecretContent secret, OpenApiServiceConfig service)
+	private static String googleToken(GeboGoogleJsonSecretContent secret, IGHttpAuthenticatedService service)
 			throws IOException {
 		final String asked = blankToNull(service.getOauth2Scopes());
 		final List<String> scopes = asked != null ? Arrays.asList(asked.split("[\\s,]+")) : List.of(GOOGLE_SCOPE);
@@ -173,7 +173,7 @@ class OpenApiAuthenticator {
 	}
 
 	/** Signs the request as it is: nothing of it can change afterwards. */
-	private static void sign(OpenApiRequest request, GeboAwsConnectionCredentials keys, OpenApiServiceConfig service) {
+	private static void sign(OpenApiRequest request, GeboAwsConnectionCredentials keys, IGHttpAuthenticatedService service) {
 		final URI uri = request.uri();
 		final SdkHttpRequest.Builder unsigned = SdkHttpRequest.builder()
 				.method(SdkHttpMethod.fromValue(request.method())).uri(uri);

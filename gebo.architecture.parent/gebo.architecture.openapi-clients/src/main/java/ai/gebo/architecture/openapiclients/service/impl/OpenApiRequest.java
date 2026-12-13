@@ -34,7 +34,7 @@ import tools.jackson.databind.node.ObjectNode;
  * encoded, so that what it holds stays a value and never becomes another path,
  * another parameter or another host.
  */
-final class OpenApiRequest {
+public final class OpenApiRequest {
 
 	/** A file an argument names, read. */
 	record SentFile(String name, String contentType, byte[] content) {
@@ -66,16 +66,16 @@ final class OpenApiRequest {
 		this.address = address;
 	}
 
-	String method() {
+	public String method() {
 		return method;
 	}
 
-	byte[] body() {
+	public byte[] body() {
 		return body;
 	}
 
 	/** The headers, the cookies among them. */
-	Map<String, String> headers() {
+	public Map<String, String> headers() {
 		final Map<String, String> all = new LinkedHashMap<>(headers);
 		if (!cookies.isEmpty()) {
 			all.put("Cookie", String.join("; ", cookies.stream().map(Pair::toString).toList()));
@@ -83,13 +83,13 @@ final class OpenApiRequest {
 		return all;
 	}
 
-	URI uri() {
+	public URI uri() {
 		return URI.create(query.isEmpty() ? address
 				: address + "?" + String.join("&", query.stream().map(Pair::toString).toList()));
 	}
 
 	/** Sets a header, in the place of the one of the same name an argument gave. */
-	void header(String name, String value) {
+	public void header(String name, String value) {
 		headers.keySet().removeIf(x -> x.equalsIgnoreCase(name));
 		headers.put(name, value);
 	}
@@ -106,8 +106,16 @@ final class OpenApiRequest {
 	}
 
 	/** A request without arguments: the reading of a description. */
-	static OpenApiRequest get(String address) {
+	public static OpenApiRequest get(String address) {
 		return new OpenApiRequest("GET", address);
+	}
+
+	/** A request that posts a body already written, of a given media type, to an address. */
+	public static OpenApiRequest post(String address, String contentType, byte[] body) {
+		final OpenApiRequest request = new OpenApiRequest("POST", address);
+		request.header("Content-Type", contentType);
+		request.body = body;
+		return request;
 	}
 
 	/**

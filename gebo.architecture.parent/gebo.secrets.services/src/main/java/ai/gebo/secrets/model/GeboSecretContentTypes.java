@@ -39,7 +39,8 @@ public final class GeboSecretContentTypes {
 			GeboSecretType.OAUTH2_GOOGLE, GeboGoogleOauth2SecretContent.class,
 			GeboSecretType.GOOGLE_CLOUD_JSON_CREDENTIALS, GeboGoogleJsonSecretContent.class,
 			GeboSecretType.AWS_CONNECTION, GeboAwsConnectionCredentials.class,
-			GeboSecretType.OAUTH2_AUTHORIZED_CLIENT, GeboOauth2TokenSecretContent.class);
+			GeboSecretType.OAUTH2_AUTHORIZED_CLIENT, GeboOauth2TokenSecretContent.class,
+			GeboSecretType.X509_CERTIFICATE, GeboX509CertificateContent.class);
 
 	private GeboSecretContentTypes() {
 		// constants holder

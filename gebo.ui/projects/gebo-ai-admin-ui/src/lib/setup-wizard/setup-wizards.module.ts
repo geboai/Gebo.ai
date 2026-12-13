@@ -82,6 +82,7 @@ import { GeboAIEasyVendorConfigurationComponent } from "./llms-setup-components/
 import { AgentsNetworksSetupWizardComponent, AgentsNetworksStatusService } from "./agents-networks-setup-wizard.component";
 import { McpServerWizardComponent, McpServerWizardStatusService } from "./mcp-server-wizard.component";
 import { OpenApiServicesWizardComponent, OpenApiServicesWizardStatusService } from "./openapi-services-wizard.component";
+import { SoapServicesWizardComponent, SoapServicesWizardStatusService } from "./soap-services-wizard.component";
 import { GeboAIMCPServerWizardComponent, GeboAIMcpServerWizardStatusService } from "./gebo-ai-mcp-server-wizard.component";
 import { A2AImportWizardComponent, A2AImportWizardStatusService } from "./a2a-import-wizard.component";
 import { A2AExportWizardComponent, A2AExportWizardStatusService } from "./a2a-export-wizard.component";
@@ -515,6 +516,19 @@ const openApiServicesSetupSection: SetupWizardsSection = {
     mandatory: false
 };
 
+const soapServicesSetupSection: SetupWizardsSection = {
+    orderEntry: 19.3,
+    requredStepsIds: [],
+    enabledService: AlwaysTrueStatusService,
+    setupCompletedService: SoapServicesWizardStatusService,
+    label: "Configure SOAP Web Services",
+    description: "Register SOAP web services from their WSDL and select which of their operations are tools of the agents.",
+    wizardComponent: SoapServicesWizardComponent,
+    wizardSectionId: "soapServicesSetupSection",
+    groupId: AI_MODELS_AGENTS_SETUP_GROUP_ID,
+    mandatory: false
+};
+
 const geboMcpServerSetupSection: SetupWizardsSection = {
     orderEntry: 19.5,
     requredStepsIds: [],
@@ -576,7 +590,7 @@ const generatedAdminApiKeySetupSection: SetupWizardsSection = {
  */
 @NgModule({
     imports: [TreeModule, GeboAIChooseLLMFunctionsModule, PopoverModule, CommonModule, ReactiveFormsModule, FormsModule, SetupWizardPanelModule, DialogModule, EditableListboxModule, RadioButtonModule, FieldsetModule, PanelModule, BlockUIModule, ToggleButtonModule, ButtonModule, InputTextModule, GeboAINotificationsModule, TableModule, CheckboxModule, VFilesystemSelectorModule, ProjectAddContextMenuModule, GeboAiAdminModule, PaginatorModule, TextareaModule, GeboAIFieldTranslationContainerModule, AccordionModule, TranslableModule, SelectButtonModule, TabsModule, GeboAIApiKeyModule, GeboAINotificationsModule, SelectModule, DatePickerModule, StepsModule, MultiSelectModule, InputNumberModule, ChipModule, MessageModule],
-    declarations: [LLMSetupWizardComponent, LLMSEasySetupWizardComponent, LLMSEasyIntroStepComponent, LLMSEasyProviderStepComponent, LLMSEasyModelsStepComponent, LLMSEasySummaryStepComponent, LLMSEasyClassStatusComponent, SetupWizardsComponent, WorkFolderWizardComponent, SharedFilesystemWizardComponent, KnowledgeBaseWizardComponent, ChatProfileWizardComponent, UsersWizardComponent, ConfluenceWizardComponent, SharepointWizardComponent, WebdavWizardComponent, RedmineWizardComponent, GlpiWizardComponent, OpenProjectWizardComponent, ZammadWizardComponent, AwsS3WizardComponent, GoogleWorkspacesWizardComponent, JiraWizardComponent, Oauth2WizardComponent, GraphRagWizardComponent, GeboAILLMSVendorConfiguration, GeboAILlmsVendorModelTypeConfig, GeboAIGoogleSearchWizardComponent, GeboAIWebSearchWizardComponent, GeboAIDeepSearchWizardComponent, GeboAIRagAutotuneWizardComponent, GeboAIChatPipelinesToolingWizardComponent, GeboAIEasyVendorConfigurationComponent, AgentsNetworksSetupWizardComponent, McpServerWizardComponent, OpenApiServicesWizardComponent, GeboAIMCPServerWizardComponent, A2AImportWizardComponent, A2AExportWizardComponent, GeneratedAdminApiKeyWizardComponent, ProviderDealsWizardComponent, AgenticChatNetworksWizardComponent],
+    declarations: [LLMSetupWizardComponent, LLMSEasySetupWizardComponent, LLMSEasyIntroStepComponent, LLMSEasyProviderStepComponent, LLMSEasyModelsStepComponent, LLMSEasySummaryStepComponent, LLMSEasyClassStatusComponent, SetupWizardsComponent, WorkFolderWizardComponent, SharedFilesystemWizardComponent, KnowledgeBaseWizardComponent, ChatProfileWizardComponent, UsersWizardComponent, ConfluenceWizardComponent, SharepointWizardComponent, WebdavWizardComponent, RedmineWizardComponent, GlpiWizardComponent, OpenProjectWizardComponent, ZammadWizardComponent, AwsS3WizardComponent, GoogleWorkspacesWizardComponent, JiraWizardComponent, Oauth2WizardComponent, GraphRagWizardComponent, GeboAILLMSVendorConfiguration, GeboAILlmsVendorModelTypeConfig, GeboAIGoogleSearchWizardComponent, GeboAIWebSearchWizardComponent, GeboAIDeepSearchWizardComponent, GeboAIRagAutotuneWizardComponent, GeboAIChatPipelinesToolingWizardComponent, GeboAIEasyVendorConfigurationComponent, AgentsNetworksSetupWizardComponent, McpServerWizardComponent, OpenApiServicesWizardComponent, SoapServicesWizardComponent, GeboAIMCPServerWizardComponent, A2AImportWizardComponent, A2AExportWizardComponent, GeneratedAdminApiKeyWizardComponent, ProviderDealsWizardComponent, AgenticChatNetworksWizardComponent],
     exports: [SetupWizardsComponent],
     providers: [
         Oauth2SetupWizardService,
@@ -618,6 +632,7 @@ const generatedAdminApiKeySetupSection: SetupWizardsSection = {
         AgentsNetworksStatusService,
         McpServerWizardStatusService,
         OpenApiServicesWizardStatusService,
+        SoapServicesWizardStatusService,
         GeboAIMcpServerWizardStatusService,
         A2AImportWizardStatusService,
         A2AExportWizardStatusService,
@@ -649,6 +664,7 @@ const generatedAdminApiKeySetupSection: SetupWizardsSection = {
         { provide: WIZARD_SECTION, useValue: agenticChatNetworksSetupSection, multi: true },
         { provide: WIZARD_SECTION, useValue: mcpServerSetupSection, multi: true },
         { provide: WIZARD_SECTION, useValue: openApiServicesSetupSection, multi: true },
+        { provide: WIZARD_SECTION, useValue: soapServicesSetupSection, multi: true },
         { provide: WIZARD_SECTION, useValue: geboMcpServerSetupSection, multi: true },
         { provide: WIZARD_SECTION, useValue: a2aImportSetupSection, multi: true },
         { provide: WIZARD_SECTION, useValue: a2aExportSetupSection, multi: true },
