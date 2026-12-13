@@ -16,7 +16,8 @@ import ai.gebo.crypting.services.GeboCryptSecretException;
  * secret: sent as "Authorization: Bearer &lt;token&gt;" to the REST and GraphQL
  * APIs and as the password of the git transport. The default reads a personal
  * access token (a TOKEN secret); another bean of this type replaces it, for
- * other ways a token is obtained.
+ * other ways a token is obtained, such as the installation token of a GitHub
+ * App ({@link #access(GGitHubSystem)}).
  */
 public interface IGGitHubAccessTokenProvider {
 	/**
@@ -27,4 +28,15 @@ public interface IGGitHubAccessTokenProvider {
 	 *                                  not take
 	 */
 	String accessToken(GGitHubSystem system) throws GeboCryptSecretException;
+
+	/**
+	 * The token of the system and whether it is a GitHub App installation
+	 * token: by default {@link #accessToken(GGitHubSystem)} as a user's token.
+	 * A provider giving installation tokens overrides it.
+	 *
+	 * @throws IllegalArgumentException as {@link #accessToken(GGitHubSystem)}
+	 */
+	default GitHubAccessToken access(GGitHubSystem system) throws GeboCryptSecretException {
+		return GitHubAccessToken.user(accessToken(system));
+	}
 }

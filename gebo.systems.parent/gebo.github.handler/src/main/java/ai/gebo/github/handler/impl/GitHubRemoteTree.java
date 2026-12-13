@@ -18,6 +18,7 @@ import java.util.Comparator;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -39,6 +40,8 @@ import ai.gebo.github.client.model.ContentTree;
 import ai.gebo.github.client.model.ContenttreeEntries;
 import ai.gebo.github.client.model.DiffEntry;
 import ai.gebo.github.client.model.FullRepository;
+import ai.gebo.github.client.model.AllOfinlineResponse200RepositoriesItems;
+import ai.gebo.github.client.model.InlineResponse200;
 import ai.gebo.github.client.model.InlineResponse20052;
 import ai.gebo.github.client.model.Issue;
 import ai.gebo.github.client.model.IssueComment;
@@ -87,6 +90,13 @@ public class GitHubRemoteTree {
 	private final Map<String, InlineResponse20052> accounts = new HashMap<String, InlineResponse20052>();
 	private final Map<String, GitHubRepositoryInfo> repositories = new HashMap<String, GitHubRepositoryInfo>();
 	private final Map<String, Boolean> projectsAvailable = new HashMap<String, Boolean>();
+	/**
+	 * With an installation token: the repositories the installation reaches, by
+	 * owner (lower case), in the order GitHub lists them; null until read.
+	 */
+	private Map<String, List<GitHubRepositoryInfo>> installationRepositories = null;
+	/** With an installation token: the owners' logins as GitHub writes them, by lower case. */
+	private final Map<String, String> installationOwners = new LinkedHashMap<String, String>();
 
 	/** A browsing tree: sources from the contents API. */
 	public GitHubRemoteTree(GitHubConnection connection, List<String> declaredOwners) {
@@ -137,9 +147,14 @@ public class GitHubRemoteTree {
 	/**
 	 * The account of the token, read once per tree before the first read: a
 	 * refused token fails here with its 401 instead of reading as an empty
-	 * GitHub.
+	 * GitHub. An installation token has no account: the repositories the
+	 * installation reaches are read instead, and null is returned.
 	 */
 	public synchronized String requireIdentity() {
+		if (connection.isInstallation()) {
+			requireInstallationRepositories();
+			return null;
+		}
 		if (login == null) {
 			LOGGER.debug("Checking the GitHub identity on {}", connection.getBaseUri());
 			me = connection.users().usersGetAuthenticated();
@@ -166,7 +181,38 @@ public class GitHubRemoteTree {
 	}
 
 	private boolean isMe(String owner) {
-		return owner.equalsIgnoreCase(requireIdentity());
+		String identity = requireIdentity();
+		return identity != null && owner.equalsIgnoreCase(identity);
+	}
+
+	/**
+	 * The repositories an installation token reaches (GET
+	 * /installation/repositories, every page), grouped by owner; read once per
+	 * tree.
+	 */
+	private synchronized Map<String, List<GitHubRepositoryInfo>> requireInstallationRepositories() {
+		if (installationRepositories == null) {
+			LOGGER.debug("Reading the repositories of the GitHub App installation on {}", connection.getBaseUri());
+			Map<String, List<GitHubRepositoryInfo>> byOwner = new LinkedHashMap<String, List<GitHubRepositoryInfo>>();
+			for (AllOfinlineResponse200RepositoriesItems r : pages(page -> {
+				InlineResponse200 response = connection.apps().appsListReposAccessibleToInstallation(PAGE_SIZE, page);
+				return response != null ? response.getRepositories() : null;
+			})) {
+				if (r.getOwner() == null || r.getOwner().getLogin() == null) {
+					continue;
+				}
+				String ownerLogin = r.getOwner().getLogin();
+				installationOwners.putIfAbsent(ownerLogin.toLowerCase(), ownerLogin);
+				byOwner.computeIfAbsent(ownerLogin.toLowerCase(), k -> new ArrayList<GitHubRepositoryInfo>())
+						.add(info(r));
+			}
+			installationRepositories = byOwner;
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("The GitHub App installation on {} reaches the owners {}", connection.getBaseUri(),
+						installationOwners.values());
+			}
+		}
+		return installationRepositories;
 	}
 
 	/** Every page of a numbered listing, to the last one (shorter than a full page). */
@@ -214,13 +260,22 @@ public class GitHubRemoteTree {
 		requireIdentity();
 		List<GitHubNativePositionObject> owners = new ArrayList<GitHubNativePositionObject>();
 		Set<String> seen = new HashSet<String>();
-		owners.add(GitHubNodes.owner(me.getLogin(), me.getName(), me.getHtmlUrl()));
-		seen.add(me.getLogin().toLowerCase());
-		for (OrganizationSimple organization : pages(
-				page -> connection.orgs().orgsListForAuthenticatedUser(PAGE_SIZE, page))) {
-			if (seen.add(organization.getLogin().toLowerCase())) {
-				owners.add(GitHubNodes.owner(organization.getLogin(), organization.getLogin(),
-						connection.getWebBaseUri() + "/" + organization.getLogin()));
+		if (connection.isInstallation()) {
+			// an installation token: the owners of the repositories it reaches
+			for (String installationOwner : installationOwners.values()) {
+				if (seen.add(installationOwner.toLowerCase())) {
+					owners.add(owner(installationOwner));
+				}
+			}
+		} else {
+			owners.add(GitHubNodes.owner(me.getLogin(), me.getName(), me.getHtmlUrl()));
+			seen.add(me.getLogin().toLowerCase());
+			for (OrganizationSimple organization : pages(
+					page -> connection.orgs().orgsListForAuthenticatedUser(PAGE_SIZE, page))) {
+				if (seen.add(organization.getLogin().toLowerCase())) {
+					owners.add(GitHubNodes.owner(organization.getLogin(), organization.getLogin(),
+							connection.getWebBaseUri() + "/" + organization.getLogin()));
+				}
 			}
 		}
 		for (String declared : declaredOwners) {
@@ -275,7 +330,13 @@ public class GitHubRemoteTree {
 	 */
 	public List<GitHubRepositoryInfo> repositories(String owner) {
 		List<GitHubRepositoryInfo> infos = new ArrayList<GitHubRepositoryInfo>();
-		if (isMe(owner)) {
+		List<GitHubRepositoryInfo> installed = connection.isInstallation()
+				? requireInstallationRepositories().get(owner.toLowerCase())
+				: null;
+		if (installed != null) {
+			// an installation token: the owner's repositories the installation reaches
+			infos.addAll(installed);
+		} else if (isMe(owner)) {
 			for (Repository r : pages(page -> connection.repos().reposListForAuthenticatedUser(null, "owner", null,
 					"full_name", "asc", PAGE_SIZE, page, null, null))) {
 				infos.add(info(r));

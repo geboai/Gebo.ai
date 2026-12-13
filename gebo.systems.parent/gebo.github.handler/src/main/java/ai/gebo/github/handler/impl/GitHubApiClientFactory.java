@@ -26,6 +26,7 @@ import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.github.client.graphql.GitHubGraphQlClient;
 import ai.gebo.github.client.invoker.ApiClient;
 import ai.gebo.github.handler.GGitHubSystem;
+import ai.gebo.github.handler.GitHubAccessToken;
 import ai.gebo.github.handler.IGGitHubAccessTokenProvider;
 import ai.gebo.restintegration.abstraction.layer.GeboHttpClientObservations;
 import io.micrometer.observation.ObservationRegistry;
@@ -62,7 +63,8 @@ public class GitHubApiClientFactory {
 
 	public GitHubConnection getConnection(GGitHubSystem system) throws GeboCryptSecretException {
 		String baseUri = normalizeBaseUri(system.getBaseUri());
-		String token = tokenProvider.accessToken(system);
+		GitHubAccessToken access = tokenProvider.access(system);
+		String token = access.token();
 		ObservationRegistry registry = GeboHttpClientObservations.registryOf(observationRegistry);
 		RestTemplate restTemplate = GeboHttpClientObservations.observed(
 				new RestTemplate(new BufferingClientHttpRequestFactory(new SimpleClientHttpRequestFactory())),
@@ -83,9 +85,11 @@ public class GitHubApiClientFactory {
 						.defaultHeader("User-Agent", USER_AGENT), registry)
 				.build();
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("GitHub connection to {} for the system {}", baseUri, system.getCode());
+			LOGGER.debug("GitHub connection to {} for the system {} ({} token)", baseUri, system.getCode(),
+					access.installation() ? "installation" : "user");
 		}
-		return new GitHubConnection(apiClient, new GitHubGraphQlClient(graphQlClient), downloads, baseUri, token);
+		return new GitHubConnection(apiClient, new GitHubGraphQlClient(graphQlClient), downloads, baseUri, token,
+				access.installation());
 	}
 
 	/**

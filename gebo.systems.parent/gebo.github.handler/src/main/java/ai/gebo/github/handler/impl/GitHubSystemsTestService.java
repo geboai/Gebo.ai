@@ -18,6 +18,7 @@ import org.springframework.web.client.RestClientResponseException;
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.model.GUserMessage;
 import ai.gebo.model.OperationStatus;
+import ai.gebo.github.client.model.InlineResponse200;
 import ai.gebo.github.client.model.InlineResponse20052;
 import ai.gebo.github.handler.GGitHubSystem;
 
@@ -47,13 +48,26 @@ public class GitHubSystemsTestService {
 		String address = GitHubApiClientFactory.normalizeBaseUri(system.getBaseUri());
 		try {
 			GitHubConnection connection = clientFactory.getConnection(system);
-			InlineResponse20052 account = connection.users().usersGetAuthenticated();
-			String login = account != null ? account.getLogin() : null;
-			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("GitHub system {} answered for the account {}", address, login);
+			if (connection.isInstallation()) {
+				// an installation token has no account: it reads the repositories it reaches
+				InlineResponse200 reached = connection.apps().appsListReposAccessibleToInstallation(1, 1);
+				Integer count = reached != null ? reached.getTotalCount() : null;
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("GitHub system {} answered for an installation reaching {} repositories", address,
+							count);
+				}
+				status.getMessages().add(GUserMessage.successMessage("GitHub connected",
+						"Connected to " + connection.getBaseUri() + " as a GitHub App installation"
+								+ (count != null ? " reaching " + count + " repositories" : "")));
+			} else {
+				InlineResponse20052 account = connection.users().usersGetAuthenticated();
+				String login = account != null ? account.getLogin() : null;
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("GitHub system {} answered for the account {}", address, login);
+				}
+				status.getMessages().add(GUserMessage.successMessage("GitHub connected",
+						"Connected to " + connection.getBaseUri() + (login != null ? " as " + login : "")));
 			}
-			status.getMessages().add(GUserMessage.successMessage("GitHub connected",
-					"Connected to " + connection.getBaseUri() + (login != null ? " as " + login : "")));
 		} catch (GeboCryptSecretException e) {
 			LOGGER.error("Cannot read the GitHub credentials " + system.getSecretCode(), e);
 			status.getMessages().add(GUserMessage.errorMessage("Credentials access error",

@@ -31,6 +31,7 @@ import org.springframework.web.client.RestClient;
 
 import ai.gebo.git.support.GitRepositorySync;
 import ai.gebo.github.client.api.ActionsApi;
+import ai.gebo.github.client.api.AppsApi;
 import ai.gebo.github.client.api.IssuesApi;
 import ai.gebo.github.client.api.OrgsApi;
 import ai.gebo.github.client.api.ProjectsApi;
@@ -64,14 +65,31 @@ public class GitHubConnection {
 	private final RestClient downloads;
 	private final String baseUri;
 	private final String accessToken;
+	private final boolean installation;
 
+	/** A connection with a user's token. */
 	public GitHubConnection(ApiClient apiClient, GitHubGraphQlClient graphQl, RestClient downloads, String baseUri,
 			String accessToken) {
+		this(apiClient, graphQl, downloads, baseUri, accessToken, false);
+	}
+
+	/**
+	 * @param installation whether the token is a GitHub App installation token,
+	 *                     which reads no authenticated user
+	 */
+	public GitHubConnection(ApiClient apiClient, GitHubGraphQlClient graphQl, RestClient downloads, String baseUri,
+			String accessToken, boolean installation) {
 		this.apiClient = apiClient;
 		this.graphQl = graphQl;
 		this.downloads = downloads;
 		this.baseUri = baseUri;
 		this.accessToken = accessToken;
+		this.installation = installation;
+	}
+
+	/** Whether the token is a GitHub App installation token rather than a user's. */
+	public boolean isInstallation() {
+		return installation;
 	}
 
 	/** The REST API base: https://api.github.com, or https://&lt;host&gt;/api/v3. */
@@ -120,6 +138,10 @@ public class GitHubConnection {
 
 	public OrgsApi orgs() {
 		return new OrgsApi(apiClient);
+	}
+
+	public AppsApi apps() {
+		return new AppsApi(apiClient);
 	}
 
 	public GitHubGraphQlClient graphQl() {
