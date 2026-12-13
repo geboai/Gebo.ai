@@ -238,7 +238,7 @@ public class GitHubConnection {
 	/** A job's log, plain text. */
 	public InputStream jobLog(String owner, String repository, Long jobId) throws IOException {
 		if (isAnonymous()) {
-			throw new GitHubDownloadException(401,
+			throw new GitHubDownloadException(403,
 					"Job logs cannot be read with public access: GitHub gives them only with a token");
 		}
 		return download(path("repos", owner, repository, "actions", "jobs", String.valueOf(jobId), "logs"),

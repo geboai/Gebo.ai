@@ -186,7 +186,7 @@ public class GGitHubRemoteVirtualFilesystemConsumingServiceImpl extends
 			final ContentsAccessError error = ContentsAccessError.of(e, ContentsAccessedObjectType.FOLDER,
 					position.describe());
 			error.setMsg(e instanceof GitHubSourcesException ? e.getMessage() + ": " + e.getCause().getMessage()
-					: GitHubErrors.of(e, system.getBaseUri()));
+					: GitHubErrors.of(e, system.getBaseUri(), GGitHubSystem.isPublicAccess(system)));
 			errorConsumer.accept(error);
 			throw new GeboContentHandlerSystemException("Cannot read the GitHub item " + position, e);
 		}

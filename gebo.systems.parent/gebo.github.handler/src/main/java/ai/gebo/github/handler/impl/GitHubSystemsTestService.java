@@ -144,7 +144,7 @@ public class GitHubSystemsTestService {
 			int code = e.getStatusCode().value();
 			String detail = code == 404
 					? "No GitHub REST API at this address (404): check the base URI (https://<host>/api/v3 for an Enterprise Server)"
-					: GitHubErrors.refused(e);
+					: GitHubErrors.refused(e, true);
 			status.getMessages().add(GUserMessage.errorMessage("Cannot connect to GitHub", detail));
 		} catch (RestClientException e) {
 			LOGGER.warn("GitHub public access test to " + address + " failed", e);
