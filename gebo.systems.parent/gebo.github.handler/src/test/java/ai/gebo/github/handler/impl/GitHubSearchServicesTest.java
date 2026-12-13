@@ -38,7 +38,6 @@ import ai.gebo.github.client.invoker.ApiClient;
 import ai.gebo.github.handler.GGitHubSystem;
 import ai.gebo.github.search.api.GitHubCodeSearchFilter;
 import ai.gebo.github.search.api.GitHubDiscussionsSearchFilter;
-import ai.gebo.github.search.api.GitHubIssueKind;
 import ai.gebo.github.search.api.GitHubIssuesSearchFilter;
 import ai.gebo.github.search.api.TextMatchMode;
 
@@ -141,13 +140,10 @@ class GitHubSearchServicesTest {
 		server.expect(ExpectedCount.once(), requestTo(BASE + "/repos/Acme/app/issues/7")).andRespond(withSuccess(
 				"{\"number\":7,\"title\":\"Old bug\",\"state\":\"closed\",\"html_url\":\"https://github.com/Acme/app/issues/7\"}",
 				MediaType.APPLICATION_JSON));
-		server.expect(ExpectedCount.once(), requestTo(Matchers.startsWith(BASE + "/search/issues")))
-				.andExpect(query("is:issue repo:Acme/app")).andRespond(withSuccess(
-						"{\"total_count\":0,\"incomplete_results\":false,\"items\":[]}", MediaType.APPLICATION_JSON));
+		// numbers alone: only them, the repository is not searched as a whole
 		GitHubIssuesSearchFilter filter = new GitHubIssuesSearchFilter();
 		filter.setRepositories(List.of("acme/app"));
 		filter.setNumbers(List.of(7));
-		filter.setKind(GitHubIssueKind.ISSUE);
 
 		List<SearchResult> results = new GitHubIssuesSearchService(factory, null, null, null).nativeSearch(filter,
 				searchable, 10);

@@ -122,9 +122,11 @@ public class GitHubDiscussionsSearchService extends GAbstractGitHubSearchService
 		List<String> terms = GitHubSearchQueries.termGroups(filter.getTextTerms(), filter.getTextTermsMatchMode());
 		List<String> qualifiers = qualifiers(filter);
 		boolean repositories = !GitHubSearchQueries.repositories(owners, filter).isEmpty();
-		if (terms.isEmpty() && qualifiers.isEmpty() && !repositories) {
-			LOGGER.debug("GitHub discussions search on {}: no criteria beyond the owners, nothing searched",
-					system.getCode());
+		boolean numbers = filter.getNumbers() != null && !filter.getNumbers().isEmpty();
+		if (terms.isEmpty() && qualifiers.isEmpty() && (numbers || !repositories)) {
+			LOGGER.debug("GitHub discussions search on {}: {}", system.getCode(),
+					numbers ? "only the numbers named, nothing else searched"
+							: "no criteria beyond the owners, nothing searched");
 			return new ArrayList<SearchResult>(results.values());
 		}
 		if (results.size() >= limit) {

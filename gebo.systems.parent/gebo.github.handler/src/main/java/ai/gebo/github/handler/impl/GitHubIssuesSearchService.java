@@ -159,9 +159,11 @@ public class GitHubIssuesSearchService extends GAbstractGitHubSearchService<GitH
 		List<String> qualifiers = qualifiers(filter, tree.getConnection().isAnonymous());
 		List<String> labels = labelVariants(filter.getLabels());
 		boolean repositories = !GitHubSearchQueries.repositories(owners, filter).isEmpty();
-		if (terms.isEmpty() && qualifiers.isEmpty() && labels.isEmpty() && !repositories) {
-			LOGGER.debug("GitHub issues search on {}: no criteria beyond the owners, nothing searched",
-					system.getCode());
+		boolean numbers = filter.getNumbers() != null && !filter.getNumbers().isEmpty();
+		if (terms.isEmpty() && qualifiers.isEmpty() && labels.isEmpty() && (numbers || !repositories)) {
+			LOGGER.debug("GitHub issues search on {}: {}", system.getCode(),
+					numbers ? "only the numbers named, nothing else searched"
+							: "no criteria beyond the owners, nothing searched");
 			return new ArrayList<SearchResult>(results.values());
 		}
 		if (results.size() >= limit) {
