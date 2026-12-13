@@ -183,20 +183,32 @@ public class GitHubSystemsController
 		public String baseUri = null;
 		@NotNull
 		public String description = null;
-		@NotNull
+		/** The personal access token; none with public access. */
 		public String token = null;
 		public List<String> owners = null;
+		/** Read without credentials: the public repositories of the owners only. */
+		public Boolean publicAccess = null;
 	}
 
 	@PostMapping(value = "fastGitHubConfig", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public OperationStatus<GGitHubSystem> fastGitHubConfig(@Valid @RequestBody FastGitHubSystemInsertRequest data) {
 		String secretId = null;
+		boolean publicAccess = Boolean.TRUE.equals(data.publicAccess);
+		if (!publicAccess && (data.token == null || data.token.isBlank())) {
+			OperationStatus<GGitHubSystem> status = new OperationStatus<GGitHubSystem>();
+			status.getMessages().add(GUserMessage.errorMessage("No credentials",
+					"Give a personal access token, or choose public access"));
+			return status;
+		}
 		try {
-			GeboTokenContent secret = new GeboTokenContent();
-			secret.setToken(data.token);
-			secretId = secretAccessService.storeSecret(secret, "GitHub system " + data.description + " account",
-					GitHubContentManagementHandlerImpl.GITHUB);
+			if (!publicAccess) {
+				GeboTokenContent secret = new GeboTokenContent();
+				secret.setToken(data.token);
+				secretId = secretAccessService.storeSecret(secret, "GitHub system " + data.description + " account",
+						GitHubContentManagementHandlerImpl.GITHUB);
+			}
 			GGitHubSystem system = new GGitHubSystem();
+			system.setPublicAccess(publicAccess ? Boolean.TRUE : null);
 			system.setBaseUri(data.baseUri);
 			system.setDescription(data.description);
 			system.setSecretCode(secretId);
@@ -209,11 +221,14 @@ public class GitHubSystemsController
 			system.setContentManagementSystemType(GitHubContentManagementHandlerImpl.GITHUB);
 			OperationStatus<GGitHubSystem> status = testService.testGitHubSystem(system);
 			if (status.isHasErrorMessages()) {
-				secretAccessService.deleteSecret(secretId);
+				if (secretId != null) {
+					secretAccessService.deleteSecret(secretId);
+				}
 				return status;
 			}
 			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("Fast GitHub setup of {} with the owners {}", system.getBaseUri(), system.getOwners());
+				LOGGER.debug("Fast GitHub setup of {} with the owners {}{}", system.getBaseUri(), system.getOwners(),
+						publicAccess ? ", public access" : "");
 			}
 			return OperationStatus.of(persistentObjectManager.insert(system));
 		} catch (Throwable th) {

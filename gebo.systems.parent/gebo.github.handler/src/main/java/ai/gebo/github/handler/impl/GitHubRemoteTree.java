@@ -148,9 +148,24 @@ public class GitHubRemoteTree {
 	 * The account of the token, read once per tree before the first read: a
 	 * refused token fails here with its 401 instead of reading as an empty
 	 * GitHub. An installation token has no account: the repositories the
-	 * installation reaches are read instead, and null is returned.
+	 * installation reaches are read instead, and null is returned. Public
+	 * access has no account either: null.
 	 */
+	/**
+	 * Refuses, with public access, what GitHub gives a signed-in caller only. An
+	 * error and not a missing item: what was read with a token before is kept.
+	 */
+	void requireToken(String what) {
+		if (connection.isAnonymous()) {
+			throw new IllegalArgumentException(
+					what + " cannot be read with public access: GitHub gives them only with a token");
+		}
+	}
+
 	public synchronized String requireIdentity() {
+		if (connection.isAnonymous()) {
+			return null;
+		}
 		if (connection.isInstallation()) {
 			requireInstallationRepositories();
 			return null;
@@ -267,7 +282,7 @@ public class GitHubRemoteTree {
 					owners.add(owner(installationOwner));
 				}
 			}
-		} else {
+		} else if (!connection.isAnonymous()) {
 			owners.add(GitHubNodes.owner(me.getLogin(), me.getName(), me.getHtmlUrl()));
 			seen.add(me.getLogin().toLowerCase());
 			for (OrganizationSimple organization : pages(
@@ -399,7 +414,8 @@ public class GitHubRemoteTree {
 			available = true;
 		} catch (RestClientResponseException e) {
 			int status = e.getStatusCode().value();
-			if (status != 404 && status != 403 && status != 410) {
+			// 401: public access, where GitHub may want a token for Projects
+			if (status != 404 && status != 403 && status != 410 && status != 401) {
 				throw e;
 			}
 			LOGGER.info("The Projects of the GitHub owner {} are not readable on {} ({}): no Projects section", owner,
@@ -464,7 +480,8 @@ public class GitHubRemoteTree {
 		for (GitHubSection section : GitHubSection.values()) {
 			if (section.isOwnerSection() || (section == GitHubSection.ISSUES && Boolean.FALSE.equals(info.hasIssues()))
 					|| (section == GitHubSection.PULL_REQUESTS && Boolean.FALSE.equals(info.hasPullRequests()))
-					|| (section == GitHubSection.DISCUSSIONS && !Boolean.TRUE.equals(info.hasDiscussions()))) {
+					|| (section == GitHubSection.DISCUSSIONS
+							&& (!Boolean.TRUE.equals(info.hasDiscussions()) || connection.isAnonymous()))) {
 				continue;
 			}
 			sections.add(section(owner, info, section));
@@ -537,6 +554,11 @@ public class GitHubRemoteTree {
 		case WORKFLOW_RUN: {
 			WorkflowRun run = run(owner, repository, Long.valueOf(id));
 			children.add(GitHubNodes.runContent(owner, repository, run));
+			if (connection.isAnonymous()) {
+				// GitHub gives the job logs to a signed-in caller only
+				LOGGER.debug("Public access: no job logs for the GitHub run {}/{} {}", owner, repository, id);
+				break;
+			}
 			for (Job job : jobs(owner, repository, run.getId())) {
 				// a log exists once the job is over
 				if (job.getStatus() != null && "completed".equals(job.getStatus().toString())) {
@@ -583,6 +605,7 @@ public class GitHubRemoteTree {
 			}
 			break;
 		case DISCUSSIONS:
+			requireToken("Discussions");
 			for (GitHubDiscussion discussion : connection.graphQl().listAllDiscussions(owner, repository)) {
 				children.add(GitHubNodes.discussion(owner, repository, discussion));
 			}
@@ -748,6 +771,9 @@ public class GitHubRemoteTree {
 			if (section.isOwnerSection()) {
 				return GitHubNodes.section(owner, null, section, projectsUrl(owner));
 			}
+			if (section == GitHubSection.DISCUSSIONS) {
+				requireToken("Discussions");
+			}
 			return section(owner, repository(owner, requireRepository(repository, step)), section);
 		}
 		case SOURCE_FOLDER:
@@ -791,6 +817,7 @@ public class GitHubRemoteTree {
 			return GitHubNodes.runContent(owner, repository,
 					run(owner, requireRepository(repository, step), Long.valueOf(step.id)));
 		case JOB_LOG:
+			requireToken("Job logs");
 			return GitHubNodes.jobLog(owner, repository,
 					job(owner, requireRepository(repository, step), Long.valueOf(step.id)));
 		default:
@@ -852,10 +879,12 @@ public class GitHubRemoteTree {
 	}
 
 	public GitHubDiscussion discussion(String owner, String repository, Integer number) {
+		requireToken("Discussions");
 		return connection.graphQl().getDiscussion(owner, repository, number);
 	}
 
 	public List<GitHubDiscussionComment> discussionComments(String owner, String repository, Integer number) {
+		requireToken("Discussions");
 		return connection.graphQl().listAllComments(owner, repository, number);
 	}
 

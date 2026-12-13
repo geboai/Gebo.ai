@@ -28,6 +28,13 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * token can read without being a member (public repositories, or the owner of
  * a fine-grained token).
  * </p>
+ * <p>
+ * With {@link #getPublicAccess() public access} the system has no credentials:
+ * it reads the public repositories of the declared owners only, without their
+ * Discussions (GraphQL needs a token) and without the logs of Actions jobs
+ * (their download needs a signed-in user), within GitHub's limit of 60
+ * requests an hour for an address.
+ * </p>
  */
 @Document
 public class GGitHubSystem extends GContentManagementSystem {
@@ -35,6 +42,8 @@ public class GGitHubSystem extends GContentManagementSystem {
 	private String secretCode = null;
 	/** Owners (user or organization logins) listed besides the token's own ones. */
 	private List<String> owners = new ArrayList<String>();
+	/** Read without credentials, the public contents of the declared owners only. */
+	private Boolean publicAccess = null;
 
 	public GGitHubSystem() {
 	}
@@ -53,5 +62,18 @@ public class GGitHubSystem extends GContentManagementSystem {
 
 	public void setOwners(List<String> owners) {
 		this.owners = owners;
+	}
+
+	public Boolean getPublicAccess() {
+		return publicAccess;
+	}
+
+	public void setPublicAccess(Boolean publicAccess) {
+		this.publicAccess = publicAccess;
+	}
+
+	/** Whether the system reads without credentials. */
+	public static boolean isPublicAccess(GGitHubSystem system) {
+		return system != null && Boolean.TRUE.equals(system.getPublicAccess());
 	}
 }
