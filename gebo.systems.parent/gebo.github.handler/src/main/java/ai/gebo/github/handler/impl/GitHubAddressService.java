@@ -342,7 +342,7 @@ public class GitHubAddressService {
 		}
 		text.append(" on ").append(check.webBaseUri);
 		if (check.publicRepositories != null) {
-			text.append(", ").append(check.publicRepositories).append(" public repositories");
+			text.append(", ").append(check.publicRepositories).append(check.publicRepositories == 1 ? " public repository" : " public repositories");
 		}
 		if (check.repositoryVisibility != null) {
 			text.append("; repository ").append(check.repository).append(" (").append(check.repositoryVisibility)
