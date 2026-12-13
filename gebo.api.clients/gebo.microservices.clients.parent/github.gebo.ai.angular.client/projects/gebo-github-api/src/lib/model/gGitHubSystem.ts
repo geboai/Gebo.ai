@@ -27,6 +27,7 @@ export interface GGitHubSystem {
     aclAliases?: Array<number>;
     secretCode?: string;
     owners?: Array<string>;
+    publicAccess?: boolean;
 }
 export namespace GGitHubSystem {
     export type UsedCapabilitiesEnum = 'TICKETS_MANAGEMENT' | 'DOCUMENTS_MANAGEMENT' | 'SOURCE_MANAGEMENT' | 'ARTIFACTS_REPOSITORY_MANAGEMENT';
