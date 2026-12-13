@@ -40,5 +40,7 @@ public enum GeboSecretType {
 	GOOGLE_CLOUD_JSON_CREDENTIALS, // JSON credentials for Google Cloud
 	OAUTH2_AUTHORIZED_CLIENT, AWS_CONNECTION,
 	/** An X.509 certificate with its private key: a client certificate, a signing key */
-	X509_CERTIFICATE
+	X509_CERTIFICATE,
+	/** The App ID and the private key of a GitHub App, for its installation access tokens */
+	GITHUB_APP
 }
