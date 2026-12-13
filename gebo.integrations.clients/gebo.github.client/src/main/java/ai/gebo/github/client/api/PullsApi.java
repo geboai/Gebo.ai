@@ -60,7 +60,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
 
 public class PullsApi {
     private ApiClient apiClient;
@@ -154,7 +154,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<InlineResponse2013> returnType = new ParameterizedTypeReference<InlineResponse2013>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -224,7 +224,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<InlineResponse2013> returnType = new ParameterizedTypeReference<InlineResponse2013>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -291,7 +291,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<InlineResponse2013> returnType = new ParameterizedTypeReference<InlineResponse2013>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -362,7 +362,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<PullRequestStackMinimal>> returnType = new ParameterizedTypeReference<List<PullRequestStackMinimal>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -435,7 +435,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<InlineResponse2013> returnType = new ParameterizedTypeReference<InlineResponse2013>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -499,7 +499,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<Void> returnType = new ParameterizedTypeReference<Void>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -569,7 +569,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequest> returnType = new ParameterizedTypeReference<PullRequest>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -651,7 +651,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestReviewComment> returnType = new ParameterizedTypeReference<PullRequestReviewComment>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -724,7 +724,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestReview> returnType = new ParameterizedTypeReference<PullRequestReview>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -801,7 +801,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestReviewComment> returnType = new ParameterizedTypeReference<PullRequestReviewComment>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -877,7 +877,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestReview> returnType = new ParameterizedTypeReference<PullRequestReview>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.DELETE, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -943,7 +943,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<Void> returnType = new ParameterizedTypeReference<Void>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.DELETE, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1027,7 +1027,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestReview> returnType = new ParameterizedTypeReference<PullRequestReview>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.PUT, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1104,7 +1104,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequest> returnType = new ParameterizedTypeReference<PullRequest>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1180,7 +1180,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestMergeAsyncResult> returnType = new ParameterizedTypeReference<PullRequestMergeAsyncResult>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1254,7 +1254,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestReview> returnType = new ParameterizedTypeReference<PullRequestReview>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1323,7 +1323,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestReviewComment> returnType = new ParameterizedTypeReference<PullRequestReviewComment>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1406,7 +1406,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<PullRequestSimple>> returnType = new ParameterizedTypeReference<List<PullRequestSimple>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1486,7 +1486,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<ReviewComment>> returnType = new ParameterizedTypeReference<List<ReviewComment>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1557,7 +1557,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<Commit>> returnType = new ParameterizedTypeReference<List<Commit>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1634,7 +1634,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<DiffEntry>> returnType = new ParameterizedTypeReference<List<DiffEntry>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1699,7 +1699,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestReviewRequest> returnType = new ParameterizedTypeReference<PullRequestReviewRequest>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1779,7 +1779,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<PullRequestReviewComment>> returnType = new ParameterizedTypeReference<List<PullRequestReviewComment>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1852,7 +1852,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<PullRequestReviewComment>> returnType = new ParameterizedTypeReference<List<PullRequestReviewComment>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1923,7 +1923,7 @@ public class PullsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<PullRequestReview>> returnType = new ParameterizedTypeReference<List<PullRequestReview>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -2002,7 +2002,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestMergeResult> returnType = new ParameterizedTypeReference<PullRequestMergeResult>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.PUT, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -2083,7 +2083,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestMergeAsyncResult> returnType = new ParameterizedTypeReference<PullRequestMergeAsyncResult>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.PUT, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -2158,7 +2158,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestSimple> returnType = new ParameterizedTypeReference<PullRequestSimple>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.DELETE, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -2241,7 +2241,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<CopilotCodeReviewRequest> returnType = new ParameterizedTypeReference<CopilotCodeReviewRequest>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -2316,7 +2316,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestSimple> returnType = new ParameterizedTypeReference<PullRequestSimple>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -2389,7 +2389,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestSimple> returnType = new ParameterizedTypeReference<PullRequestSimple>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -2475,7 +2475,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestReview> returnType = new ParameterizedTypeReference<PullRequestReview>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -2548,7 +2548,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequest> returnType = new ParameterizedTypeReference<PullRequest>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.PATCH, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -2621,7 +2621,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<InlineResponse2022> returnType = new ParameterizedTypeReference<InlineResponse2022>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.PUT, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -2703,7 +2703,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestReview> returnType = new ParameterizedTypeReference<PullRequestReview>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.PUT, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -2776,7 +2776,7 @@ public class PullsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<PullRequestReviewComment> returnType = new ParameterizedTypeReference<PullRequestReviewComment>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.PATCH, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);

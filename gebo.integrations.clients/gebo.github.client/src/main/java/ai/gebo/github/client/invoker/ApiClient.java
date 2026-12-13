@@ -50,7 +50,7 @@ import ai.gebo.github.client.invoker.auth.HttpBasicAuth;
 import ai.gebo.github.client.invoker.auth.ApiKeyAuth;
 import ai.gebo.github.client.invoker.auth.OAuth;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
 
 public class ApiClient {
     public enum CollectionFormat {
@@ -104,6 +104,7 @@ public class ApiClient {
     authentications = new HashMap<String, Authentication>();
     authentications.put("key-in-header", new ApiKeyAuth("header","Authorization"));
 
+    authentications.put("key-in-header", new ApiKeyAuth("header", "Authorization"));
         // Prevent the authentications from being modified.
         authentications = Collections.unmodifiableMap(authentications);
     }

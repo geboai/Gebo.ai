@@ -38,7 +38,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
 
 public class ProjectsApi {
     private ApiClient apiClient;
@@ -127,7 +127,7 @@ public class ProjectsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2Field> returnType = new ParameterizedTypeReference<ProjectsV2Field>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -201,7 +201,7 @@ public class ProjectsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2Field> returnType = new ParameterizedTypeReference<ProjectsV2Field>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -273,7 +273,7 @@ public class ProjectsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2ItemSimple> returnType = new ParameterizedTypeReference<ProjectsV2ItemSimple>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -345,7 +345,7 @@ public class ProjectsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2ItemSimple> returnType = new ParameterizedTypeReference<ProjectsV2ItemSimple>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -417,7 +417,7 @@ public class ProjectsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2ItemSimple> returnType = new ParameterizedTypeReference<ProjectsV2ItemSimple>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -489,7 +489,7 @@ public class ProjectsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2ItemSimple> returnType = new ParameterizedTypeReference<ProjectsV2ItemSimple>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -567,7 +567,7 @@ public class ProjectsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2View> returnType = new ParameterizedTypeReference<ProjectsV2View>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -645,7 +645,7 @@ public class ProjectsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2View> returnType = new ParameterizedTypeReference<ProjectsV2View>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -713,7 +713,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<Void> returnType = new ParameterizedTypeReference<Void>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.DELETE, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -781,7 +781,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<Void> returnType = new ParameterizedTypeReference<Void>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.DELETE, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -852,7 +852,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2Field> returnType = new ParameterizedTypeReference<ProjectsV2Field>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -923,7 +923,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2Field> returnType = new ParameterizedTypeReference<ProjectsV2Field>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -987,7 +987,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2> returnType = new ParameterizedTypeReference<ProjectsV2>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1051,7 +1051,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2> returnType = new ParameterizedTypeReference<ProjectsV2>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1125,7 +1125,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2ItemWithContent> returnType = new ParameterizedTypeReference<ProjectsV2ItemWithContent>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1199,7 +1199,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2ItemWithContent> returnType = new ParameterizedTypeReference<ProjectsV2ItemWithContent>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1272,7 +1272,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<ProjectsV2Field>> returnType = new ParameterizedTypeReference<List<ProjectsV2Field>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1345,7 +1345,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<ProjectsV2Field>> returnType = new ParameterizedTypeReference<List<ProjectsV2Field>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1414,7 +1414,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<ProjectsV2>> returnType = new ParameterizedTypeReference<List<ProjectsV2>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1483,7 +1483,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<ProjectsV2>> returnType = new ParameterizedTypeReference<List<ProjectsV2>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1562,7 +1562,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<ProjectsV2ItemWithContent>> returnType = new ParameterizedTypeReference<List<ProjectsV2ItemWithContent>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1641,7 +1641,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<ProjectsV2ItemWithContent>> returnType = new ParameterizedTypeReference<List<ProjectsV2ItemWithContent>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1726,7 +1726,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<ProjectsV2ItemWithContent>> returnType = new ParameterizedTypeReference<List<ProjectsV2ItemWithContent>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1811,7 +1811,7 @@ public class ProjectsApi {
         final String[] contentTypes = {  };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<List<ProjectsV2ItemWithContent>> returnType = new ParameterizedTypeReference<List<ProjectsV2ItemWithContent>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1892,7 +1892,7 @@ public class ProjectsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2ItemWithContent> returnType = new ParameterizedTypeReference<ProjectsV2ItemWithContent>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.PATCH, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
@@ -1973,7 +1973,7 @@ public class ProjectsApi {
          };
         final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
 
-        String[] authNames = new String[] {  };
+        String[] authNames = new String[] { "key-in-header" };
 
         ParameterizedTypeReference<ProjectsV2ItemWithContent> returnType = new ParameterizedTypeReference<ProjectsV2ItemWithContent>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.PATCH, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);

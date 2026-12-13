@@ -52,6 +52,9 @@ import tools.jackson.databind.json.JsonMapper;
  * <li>The reaction counters "+1" and "-1" are dropped: both become the Java
  * name _1 and the model does not compile. The other reactions, and the
  * total, stay; Jackson ignores the two counters GitHub still sends.</li>
+ * <li>The Authorization header is declared as the security of every operation:
+ * the description declares none, so the generated operations would send no
+ * credentials.</li>
  * </ol>
  */
 public class GitHubSpecPatch {
@@ -60,6 +63,8 @@ public class GitHubSpecPatch {
 	private static final List<String> COMPONENT_KINDS = List.of("schemas", "responses", "parameters", "examples",
 			"requestBodies", "headers", "links", "callbacks");
 	private static final String COMPONENTS_REF = "#/components/";
+	/** The name the platform's resttemplate templates map to a header API key. */
+	private static final String AUTHORIZATION_SCHEME = "key-in-header";
 
 	public static void main(String[] args) throws Exception {
 		if (args.length != 3) {
@@ -78,6 +83,7 @@ public class GitHubSpecPatch {
 		keepTags(spec, tags);
 		int freed = freeArrayAlternatives(spec);
 		int counters = dropReactionCounters(spec);
+		declareAuthorizationHeader(spec);
 		int pruned = pruneUnreferencedComponents(spec);
 		out.getParentFile().mkdirs();
 		mapper.writeValue(out, spec);
@@ -197,6 +203,30 @@ public class GitHubSpecPatch {
 			}
 		});
 		return dropped[0];
+	}
+
+	/**
+	 * Declares how GitHub authenticates every call, which its description does
+	 * not: the Authorization header (a personal access token or an installation
+	 * token, "Bearer &lt;token&gt;"), under the name the platform's templates map to
+	 * a header API key ("key-in-header"). Without it every generated operation
+	 * applies no authentication at all.
+	 */
+	@SuppressWarnings("unchecked")
+	static void declareAuthorizationHeader(Map<String, Object> spec) {
+		Map<String, Object> components = (Map<String, Object>) spec.computeIfAbsent("components",
+				k -> new LinkedHashMap<>());
+		Map<String, Object> schemes = (Map<String, Object>) components.computeIfAbsent("securitySchemes",
+				k -> new LinkedHashMap<>());
+		Map<String, Object> header = new LinkedHashMap<>();
+		header.put("type", "apiKey");
+		header.put("in", "header");
+		header.put("name", "Authorization");
+		header.put("description", "\"Bearer <token>\": a personal access token, or a GitHub App installation token");
+		schemes.put(AUTHORIZATION_SCHEME, header);
+		Map<String, Object> requirement = new LinkedHashMap<>();
+		requirement.put(AUTHORIZATION_SCHEME, List.of());
+		spec.put("security", List.of(requirement));
 	}
 
 	/**
