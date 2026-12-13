@@ -153,7 +153,10 @@ public class GitHubConnection {
 		return GitRepositorySync.tokenCredentials(accessToken);
 	}
 
-	/** A path of the REST API with its segments encoded: {@code ("repos", owner, repo)}. */
+	/**
+	 * A path of the REST API with its segments encoded: {@code ("repos", owner,
+	 * repo)}, for the downloads, whose URI is made from it as it is.
+	 */
 	static String path(String... segments) {
 		StringBuilder path = new StringBuilder();
 		for (String segment : segments) {
@@ -174,13 +177,30 @@ public class GitHubConnection {
 	}
 
 	/**
+	 * A path of the REST API given to the generated client, which encodes it
+	 * once when it builds the request: its segments are left as they are (an
+	 * encoded one would be encoded twice, a space becoming %2520), its slashes
+	 * kept.
+	 */
+	static String clientPath(String... segments) {
+		StringBuilder path = new StringBuilder();
+		for (String segment : segments) {
+			for (String part : segment.split("/")) {
+				if (!part.isEmpty()) {
+					path.append('/').append(part);
+				}
+			}
+		}
+		return path.toString();
+	}
+
+	/**
 	 * A directory or a file of a repository as an object (a directory with its
 	 * entries): the generated call asks for application/json, where GitHub
 	 * answers a directory with an array.
 	 */
 	public ContentTree contentObject(String owner, String repository, String path, String ref) {
-		String localPath = path("repos", owner, repository, "contents")
-				+ (path != null && !path.isEmpty() ? filePath(path) : "");
+		String localPath = clientPath("repos", owner, repository, "contents", path != null ? path : "");
 		LinkedMultiValueMap<String, String> query = new LinkedMultiValueMap<String, String>();
 		if (ref != null) {
 			query.add("ref", ref);
