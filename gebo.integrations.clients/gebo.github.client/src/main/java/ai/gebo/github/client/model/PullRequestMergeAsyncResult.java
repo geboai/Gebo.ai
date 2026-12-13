@@ -14,6 +14,7 @@ package ai.gebo.github.client.model;
 
 import java.util.Objects;
 import java.util.Arrays;
+import ai.gebo.github.client.model.PullrequestmergeasyncresultDetails;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -22,7 +23,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * Pull Request Merge Async Result
  */
 @Schema(description = "Pull Request Merge Async Result")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class PullRequestMergeAsyncResult {
   /**
@@ -62,7 +63,7 @@ public class PullRequestMergeAsyncResult {
   private StatusEnum status = null;
 
   @JsonProperty("details")
-  private AnyOfpullRequestMergeAsyncResultDetails details = null;
+  private PullrequestmergeasyncresultDetails details = null;
 
   public PullRequestMergeAsyncResult status(StatusEnum status) {
     this.status = status;
@@ -82,7 +83,7 @@ public class PullRequestMergeAsyncResult {
     this.status = status;
   }
 
-  public PullRequestMergeAsyncResult details(AnyOfpullRequestMergeAsyncResultDetails details) {
+  public PullRequestMergeAsyncResult details(PullrequestmergeasyncresultDetails details) {
     this.details = details;
     return this;
   }
@@ -92,11 +93,11 @@ public class PullRequestMergeAsyncResult {
    * @return details
   **/
   @Schema(required = true, description = "")
-  public AnyOfpullRequestMergeAsyncResultDetails getDetails() {
+  public PullrequestmergeasyncresultDetails getDetails() {
     return details;
   }
 
-  public void setDetails(AnyOfpullRequestMergeAsyncResultDetails details) {
+  public void setDetails(PullrequestmergeasyncresultDetails details) {
     this.details = details;
   }
 

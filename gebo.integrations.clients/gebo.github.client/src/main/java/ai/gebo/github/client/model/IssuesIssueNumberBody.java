@@ -25,11 +25,11 @@ import java.util.List;
  * IssuesIssueNumberBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class IssuesIssueNumberBody {
   @JsonProperty("title")
-  private OneOfissuesIssueNumberBodyTitle title = null;
+  private Object title = null;
 
   @JsonProperty("body")
   private String body = null;
@@ -114,21 +114,21 @@ public class IssuesIssueNumberBody {
   private Long duplicateIssueId = null;
 
   @JsonProperty("milestone")
-  private OneOfissuesIssueNumberBodyMilestone milestone = null;
+  private Object milestone = null;
 
   @JsonProperty("labels")
-  private List<OneOfissuesIssueNumberBodyLabelsItems> labels = null;
+  private List<Object> labels = null;
 
   @JsonProperty("assignees")
-  private List<OneOfissuesIssueNumberBodyAssigneesItems> assignees = null;
+  private List<Object> assignees = null;
 
   @JsonProperty("issue_field_values")
   private List<ReposownerrepoissuesissueNumberIssueFieldValues> issueFieldValues = null;
 
   @JsonProperty("type")
-  private OneOfissuesIssueNumberBodyType type = null;
+  private Object type = null;
 
-  public IssuesIssueNumberBody title(OneOfissuesIssueNumberBodyTitle title) {
+  public IssuesIssueNumberBody title(Object title) {
     this.title = title;
     return this;
   }
@@ -138,11 +138,11 @@ public class IssuesIssueNumberBody {
    * @return title
   **/
   @Schema(description = "The title of the issue.")
-  public OneOfissuesIssueNumberBodyTitle getTitle() {
+  public Object getTitle() {
     return title;
   }
 
-  public void setTitle(OneOfissuesIssueNumberBodyTitle title) {
+  public void setTitle(Object title) {
     this.title = title;
   }
 
@@ -254,7 +254,7 @@ public class IssuesIssueNumberBody {
     this.duplicateIssueId = duplicateIssueId;
   }
 
-  public IssuesIssueNumberBody milestone(OneOfissuesIssueNumberBodyMilestone milestone) {
+  public IssuesIssueNumberBody milestone(Object milestone) {
     this.milestone = milestone;
     return this;
   }
@@ -264,20 +264,20 @@ public class IssuesIssueNumberBody {
    * @return milestone
   **/
   @Schema(description = "")
-  public OneOfissuesIssueNumberBodyMilestone getMilestone() {
+  public Object getMilestone() {
     return milestone;
   }
 
-  public void setMilestone(OneOfissuesIssueNumberBodyMilestone milestone) {
+  public void setMilestone(Object milestone) {
     this.milestone = milestone;
   }
 
-  public IssuesIssueNumberBody labels(List<OneOfissuesIssueNumberBodyLabelsItems> labels) {
+  public IssuesIssueNumberBody labels(List<Object> labels) {
     this.labels = labels;
     return this;
   }
 
-  public IssuesIssueNumberBody addLabelsItem(OneOfissuesIssueNumberBodyLabelsItems labelsItem) {
+  public IssuesIssueNumberBody addLabelsItem(Object labelsItem) {
     if (this.labels == null) {
       this.labels = new ArrayList<>();
     }
@@ -290,20 +290,20 @@ public class IssuesIssueNumberBody {
    * @return labels
   **/
   @Schema(description = "Labels to associate with this issue. Pass one or more labels to _replace_ the set of labels on this issue. Send an empty array (`[]`) to clear all labels from the issue. Only users with push access can set labels for issues. Without push access to the repository, label changes are silently dropped.")
-  public List<OneOfissuesIssueNumberBodyLabelsItems> getLabels() {
+  public List<Object> getLabels() {
     return labels;
   }
 
-  public void setLabels(List<OneOfissuesIssueNumberBodyLabelsItems> labels) {
+  public void setLabels(List<Object> labels) {
     this.labels = labels;
   }
 
-  public IssuesIssueNumberBody assignees(List<OneOfissuesIssueNumberBodyAssigneesItems> assignees) {
+  public IssuesIssueNumberBody assignees(List<Object> assignees) {
     this.assignees = assignees;
     return this;
   }
 
-  public IssuesIssueNumberBody addAssigneesItem(OneOfissuesIssueNumberBodyAssigneesItems assigneesItem) {
+  public IssuesIssueNumberBody addAssigneesItem(Object assigneesItem) {
     if (this.assignees == null) {
       this.assignees = new ArrayList<>();
     }
@@ -316,11 +316,11 @@ public class IssuesIssueNumberBody {
    * @return assignees
   **/
   @Schema(description = "Usernames to assign to this issue. Pass one or more user logins to _replace_ the set of assignees on this issue. Send an empty array (`[]`) to clear all assignees from the issue. Only users with push access can set assignees for new issues. Without push access to the repository, assignee changes are silently dropped.")
-  public List<OneOfissuesIssueNumberBodyAssigneesItems> getAssignees() {
+  public List<Object> getAssignees() {
     return assignees;
   }
 
-  public void setAssignees(List<OneOfissuesIssueNumberBodyAssigneesItems> assignees) {
+  public void setAssignees(List<Object> assignees) {
     this.assignees = assignees;
   }
 
@@ -350,7 +350,7 @@ public class IssuesIssueNumberBody {
     this.issueFieldValues = issueFieldValues;
   }
 
-  public IssuesIssueNumberBody type(OneOfissuesIssueNumberBodyType type) {
+  public IssuesIssueNumberBody type(Object type) {
     this.type = type;
     return this;
   }
@@ -360,11 +360,11 @@ public class IssuesIssueNumberBody {
    * @return type
   **/
   @Schema(description = "The issue type to associate with this issue. Only users with push access can set the type for issues. Without push access to the repository, type changes are silently dropped.")
-  public OneOfissuesIssueNumberBodyType getType() {
+  public Object getType() {
     return type;
   }
 
-  public void setType(OneOfissuesIssueNumberBodyType type) {
+  public void setType(Object type) {
     this.type = type;
   }
 

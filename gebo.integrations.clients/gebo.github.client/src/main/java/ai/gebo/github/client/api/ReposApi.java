@@ -79,7 +79,6 @@ import ai.gebo.github.client.model.Page;
 import ai.gebo.github.client.model.PageBuild;
 import ai.gebo.github.client.model.PageBuildStatus;
 import ai.gebo.github.client.model.PageDeployment;
-import ai.gebo.github.client.model.PagesDeploymentId;
 import ai.gebo.github.client.model.PagesDeploymentStatus;
 import ai.gebo.github.client.model.PagesDeploymentsBody;
 import ai.gebo.github.client.model.PagesHealthCheck;
@@ -164,7 +163,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class ReposApi {
     private ApiClient apiClient;
@@ -625,7 +624,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pages/pages#cancel-a-github-pages-deployment">Cancel a GitHub Pages deployment Documentation</a>
      */
-    public void reposCancelPagesDeployment(String owner, String repo, PagesDeploymentId pagesDeploymentId) throws RestClientException {
+    public void reposCancelPagesDeployment(String owner, String repo, Object pagesDeploymentId) throws RestClientException {
         reposCancelPagesDeploymentWithHttpInfo(owner, repo, pagesDeploymentId);
     }
 
@@ -642,7 +641,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pages/pages#cancel-a-github-pages-deployment">Cancel a GitHub Pages deployment Documentation</a>
      */
-    public ResponseEntity<Void> reposCancelPagesDeploymentWithHttpInfo(String owner, String repo, PagesDeploymentId pagesDeploymentId) throws RestClientException {
+    public ResponseEntity<Void> reposCancelPagesDeploymentWithHttpInfo(String owner, String repo, Object pagesDeploymentId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -7516,7 +7515,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pages/pages#get-the-status-of-a-github-pages-deployment">Get the status of a GitHub Pages deployment Documentation</a>
      */
-    public PagesDeploymentStatus reposGetPagesDeployment(String owner, String repo, PagesDeploymentId pagesDeploymentId) throws RestClientException {
+    public PagesDeploymentStatus reposGetPagesDeployment(String owner, String repo, Object pagesDeploymentId) throws RestClientException {
         return reposGetPagesDeploymentWithHttpInfo(owner, repo, pagesDeploymentId).getBody();
     }
 
@@ -7533,7 +7532,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pages/pages#get-the-status-of-a-github-pages-deployment">Get the status of a GitHub Pages deployment Documentation</a>
      */
-    public ResponseEntity<PagesDeploymentStatus> reposGetPagesDeploymentWithHttpInfo(String owner, String repo, PagesDeploymentId pagesDeploymentId) throws RestClientException {
+    public ResponseEntity<PagesDeploymentStatus> reposGetPagesDeploymentWithHttpInfo(String owner, String repo, Object pagesDeploymentId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {

@@ -24,9 +24,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * Groups of organization members that gives permissions on specified repositories.
  */
 @Schema(description = "Groups of organization members that gives permissions on specified repositories.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
-public class Team implements AnyOfpendingdeploymentReviewersReviewer {
+public class Team {
   @JsonProperty("id")
   private Long id = null;
 

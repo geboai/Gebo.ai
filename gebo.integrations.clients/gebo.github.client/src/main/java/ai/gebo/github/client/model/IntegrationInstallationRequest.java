@@ -14,6 +14,7 @@ package ai.gebo.github.client.model;
 
 import java.util.Objects;
 import java.util.Arrays;
+import ai.gebo.github.client.model.IntegrationOwner;
 import ai.gebo.github.client.model.SimpleUser;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -24,7 +25,7 @@ import java.util.Date;
  * Request to install an integration on a target
  */
 @Schema(description = "Request to install an integration on a target")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class IntegrationInstallationRequest {
   @JsonProperty("id")
@@ -34,7 +35,7 @@ public class IntegrationInstallationRequest {
   private String nodeId = null;
 
   @JsonProperty("account")
-  private AnyOfintegrationInstallationRequestAccount account = null;
+  private IntegrationOwner account = null;
 
   @JsonProperty("requester")
   private SimpleUser requester = null;
@@ -78,7 +79,7 @@ public class IntegrationInstallationRequest {
     this.nodeId = nodeId;
   }
 
-  public IntegrationInstallationRequest account(AnyOfintegrationInstallationRequestAccount account) {
+  public IntegrationInstallationRequest account(IntegrationOwner account) {
     this.account = account;
     return this;
   }
@@ -88,11 +89,11 @@ public class IntegrationInstallationRequest {
    * @return account
   **/
   @Schema(required = true, description = "")
-  public AnyOfintegrationInstallationRequestAccount getAccount() {
+  public IntegrationOwner getAccount() {
     return account;
   }
 
-  public void setAccount(AnyOfintegrationInstallationRequestAccount account) {
+  public void setAccount(IntegrationOwner account) {
     this.account = account;
   }
 

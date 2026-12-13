@@ -12,52 +12,1259 @@
 
 package ai.gebo.github.client.model;
 
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import java.util.Objects;
+import java.util.Arrays;
+import ai.gebo.github.client.model.AuthorAssociation;
+import ai.gebo.github.client.model.GitcommitAuthor;
+import ai.gebo.github.client.model.GitcommitParents;
+import ai.gebo.github.client.model.GitcommitTree;
+import ai.gebo.github.client.model.GitcommitVerification;
+import ai.gebo.github.client.model.IssueTypeWebhook;
+import ai.gebo.github.client.model.IssueeventforissueDismissedReview;
+import ai.gebo.github.client.model.IssueeventforissueLabel;
+import ai.gebo.github.client.model.IssueeventforissueMilestone;
+import ai.gebo.github.client.model.IssueeventforissueProjectCard;
+import ai.gebo.github.client.model.IssueeventforissueRename;
+import ai.gebo.github.client.model.NullableIssueCommentMinimized;
+import ai.gebo.github.client.model.NullableIssueEventIntent;
+import ai.gebo.github.client.model.NullableIssueReference;
+import ai.gebo.github.client.model.NullablePinnedIssueComment;
+import ai.gebo.github.client.model.ReactionRollup;
+import ai.gebo.github.client.model.SimpleUser;
+import ai.gebo.github.client.model.Team;
+import ai.gebo.github.client.model.TimelineissueeventsLinks;
+import ai.gebo.github.client.model.TimelineissueeventsSource;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 /**
-* Timeline Event
-*/
-@JsonTypeInfo(
-  use = JsonTypeInfo.Id.NAME,
-  include = JsonTypeInfo.As.PROPERTY,
-  property = "")
-@JsonSubTypes({
-  @JsonSubTypes.Type(value = LabeledIssueEvent.class, name = "labeled-issue-event"),
-  @JsonSubTypes.Type(value = UnlabeledIssueEvent.class, name = "unlabeled-issue-event"),
-  @JsonSubTypes.Type(value = MilestonedIssueEvent.class, name = "milestoned-issue-event"),
-  @JsonSubTypes.Type(value = DemilestonedIssueEvent.class, name = "demilestoned-issue-event"),
-  @JsonSubTypes.Type(value = RenamedIssueEvent.class, name = "renamed-issue-event"),
-  @JsonSubTypes.Type(value = ReviewRequestedIssueEvent.class, name = "review-requested-issue-event"),
-  @JsonSubTypes.Type(value = ReviewRequestRemovedIssueEvent.class, name = "review-request-removed-issue-event"),
-  @JsonSubTypes.Type(value = ReviewDismissedIssueEvent.class, name = "review-dismissed-issue-event"),
-  @JsonSubTypes.Type(value = LockedIssueEvent.class, name = "locked-issue-event"),
-  @JsonSubTypes.Type(value = AddedToProjectIssueEvent.class, name = "added-to-project-issue-event"),
-  @JsonSubTypes.Type(value = MovedColumnInProjectIssueEvent.class, name = "moved-column-in-project-issue-event"),
-  @JsonSubTypes.Type(value = RemovedFromProjectIssueEvent.class, name = "removed-from-project-issue-event"),
-  @JsonSubTypes.Type(value = ConvertedNoteToIssueIssueEvent.class, name = "converted-note-to-issue-issue-event"),
-  @JsonSubTypes.Type(value = TimelineCommentEvent.class, name = "timeline-comment-event"),
-  @JsonSubTypes.Type(value = TimelineCrossReferencedEvent.class, name = "timeline-cross-referenced-event"),
-  @JsonSubTypes.Type(value = TimelineCommittedEvent.class, name = "timeline-committed-event"),
-  @JsonSubTypes.Type(value = TimelineReviewedEvent.class, name = "timeline-reviewed-event"),
-  @JsonSubTypes.Type(value = TimelineLineCommentedEvent.class, name = "timeline-line-commented-event"),
-  @JsonSubTypes.Type(value = TimelineCommitCommentedEvent.class, name = "timeline-commit-commented-event"),
-  @JsonSubTypes.Type(value = TimelineAssignedIssueEvent.class, name = "timeline-assigned-issue-event"),
-  @JsonSubTypes.Type(value = TimelineUnassignedIssueEvent.class, name = "timeline-unassigned-issue-event"),
-  @JsonSubTypes.Type(value = StateChangeIssueEvent.class, name = "state-change-issue-event"),
-  @JsonSubTypes.Type(value = IssueTypeAddedIssueEvent.class, name = "issue-type-added-issue-event"),
-  @JsonSubTypes.Type(value = IssueTypeRemovedIssueEvent.class, name = "issue-type-removed-issue-event"),
-  @JsonSubTypes.Type(value = IssueTypeChangedIssueEvent.class, name = "issue-type-changed-issue-event"),
-  @JsonSubTypes.Type(value = SubIssueAddedIssueEvent.class, name = "sub-issue-added-issue-event"),
-  @JsonSubTypes.Type(value = SubIssueRemovedIssueEvent.class, name = "sub-issue-removed-issue-event"),
-  @JsonSubTypes.Type(value = ParentIssueAddedIssueEvent.class, name = "parent-issue-added-issue-event"),
-  @JsonSubTypes.Type(value = ParentIssueRemovedIssueEvent.class, name = "parent-issue-removed-issue-event"),
-  @JsonSubTypes.Type(value = BlockedByAddedIssueEvent.class, name = "blocked-by-added-issue-event"),
-  @JsonSubTypes.Type(value = BlockedByRemovedIssueEvent.class, name = "blocked-by-removed-issue-event"),
-  @JsonSubTypes.Type(value = BlockingAddedIssueEvent.class, name = "blocking-added-issue-event"),
-  @JsonSubTypes.Type(value = BlockingRemovedIssueEvent.class, name = "blocking-removed-issue-event"),
-  @JsonSubTypes.Type(value = TimelineConnectedEvent.class, name = "timeline-connected-event"),
-  @JsonSubTypes.Type(value = TimelineDisconnectedEvent.class, name = "timeline-disconnected-event")
-})
-public interface TimelineIssueEvents {
+ * Timeline Event
+ */
+@Schema(description = "Timeline Event")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
+
+public class TimelineIssueEvents {
+  @JsonProperty("id")
+  private Long id = null;
+
+  @JsonProperty("node_id")
+  private String nodeId = null;
+
+  @JsonProperty("url")
+  private Object url = null;
+
+  @JsonProperty("actor")
+  private SimpleUser actor = null;
+
+  @JsonProperty("event")
+  private String event = null;
+
+  @JsonProperty("commit_id")
+  private String commitId = null;
+
+  @JsonProperty("commit_url")
+  private String commitUrl = null;
+
+  @JsonProperty("created_at")
+  private Object createdAt = null;
+
+  @JsonProperty("performed_via_github_app")
+  private Object performedViaGithubApp = null;
+
+  @JsonProperty("label")
+  private IssueeventforissueLabel label = null;
+
+  @JsonProperty("intent")
+  private NullableIssueEventIntent intent = null;
+
+  @JsonProperty("milestone")
+  private IssueeventforissueMilestone milestone = null;
+
+  @JsonProperty("rename")
+  private IssueeventforissueRename rename = null;
+
+  @JsonProperty("review_requester")
+  private SimpleUser reviewRequester = null;
+
+  @JsonProperty("requested_team")
+  private Team requestedTeam = null;
+
+  @JsonProperty("requested_reviewer")
+  private SimpleUser requestedReviewer = null;
+
+  @JsonProperty("dismissed_review")
+  private IssueeventforissueDismissedReview dismissedReview = null;
+
+  @JsonProperty("lock_reason")
+  private String lockReason = null;
+
+  @JsonProperty("project_card")
+  private IssueeventforissueProjectCard projectCard = null;
+
+  @JsonProperty("body")
+  private String body = null;
+
+  @JsonProperty("body_text")
+  private String bodyText = null;
+
+  @JsonProperty("body_html")
+  private String bodyHtml = null;
+
+  @JsonProperty("html_url")
+  private String htmlUrl = null;
+
+  @JsonProperty("user")
+  private SimpleUser user = null;
+
+  @JsonProperty("updated_at")
+  private Date updatedAt = null;
+
+  @JsonProperty("issue_url")
+  private String issueUrl = null;
+
+  @JsonProperty("author_association")
+  private AuthorAssociation authorAssociation = null;
+
+  @JsonProperty("reactions")
+  private ReactionRollup reactions = null;
+
+  @JsonProperty("pin")
+  private NullablePinnedIssueComment pin = null;
+
+  @JsonProperty("minimized")
+  private NullableIssueCommentMinimized minimized = null;
+
+  @JsonProperty("source")
+  private TimelineissueeventsSource source = null;
+
+  @JsonProperty("sha")
+  private String sha = null;
+
+  @JsonProperty("author")
+  private GitcommitAuthor author = null;
+
+  @JsonProperty("committer")
+  private GitcommitAuthor committer = null;
+
+  @JsonProperty("message")
+  private String message = null;
+
+  @JsonProperty("tree")
+  private GitcommitTree tree = null;
+
+  @JsonProperty("parents")
+  private List<GitcommitParents> parents = null;
+
+  @JsonProperty("verification")
+  private GitcommitVerification verification = null;
+
+  @JsonProperty("state")
+  private String state = null;
+
+  @JsonProperty("pull_request_url")
+  private String pullRequestUrl = null;
+
+  @JsonProperty("_links")
+  private TimelineissueeventsLinks _links = null;
+
+  @JsonProperty("submitted_at")
+  private Date submittedAt = null;
+
+  @JsonProperty("comments")
+  private Object comments = null;
+
+  @JsonProperty("assignee")
+  private SimpleUser assignee = null;
+
+  @JsonProperty("state_reason")
+  private String stateReason = null;
+
+  @JsonProperty("issue_type")
+  private IssueTypeWebhook issueType = null;
+
+  @JsonProperty("prev_issue_type")
+  private IssueTypeWebhook prevIssueType = null;
+
+  @JsonProperty("sub_issue")
+  private NullableIssueReference subIssue = null;
+
+  @JsonProperty("parent_issue")
+  private NullableIssueReference parentIssue = null;
+
+  @JsonProperty("blocked_by")
+  private NullableIssueReference blockedBy = null;
+
+  @JsonProperty("blocking")
+  private NullableIssueReference blocking = null;
+
+  public TimelineIssueEvents id(Long id) {
+    this.id = id;
+    return this;
+  }
+
+   /**
+   * Get id
+   * @return id
+  **/
+  @Schema(description = "")
+  public Long getId() {
+    return id;
+  }
+
+  public void setId(Long id) {
+    this.id = id;
+  }
+
+  public TimelineIssueEvents nodeId(String nodeId) {
+    this.nodeId = nodeId;
+    return this;
+  }
+
+   /**
+   * Get nodeId
+   * @return nodeId
+  **/
+  @Schema(description = "")
+  public String getNodeId() {
+    return nodeId;
+  }
+
+  public void setNodeId(String nodeId) {
+    this.nodeId = nodeId;
+  }
+
+  public TimelineIssueEvents url(Object url) {
+    this.url = url;
+    return this;
+  }
+
+   /**
+   * Get url
+   * @return url
+  **/
+  @Schema(description = "")
+  public Object getUrl() {
+    return url;
+  }
+
+  public void setUrl(Object url) {
+    this.url = url;
+  }
+
+  public TimelineIssueEvents actor(SimpleUser actor) {
+    this.actor = actor;
+    return this;
+  }
+
+   /**
+   * Get actor
+   * @return actor
+  **/
+  @Schema(description = "")
+  public SimpleUser getActor() {
+    return actor;
+  }
+
+  public void setActor(SimpleUser actor) {
+    this.actor = actor;
+  }
+
+  public TimelineIssueEvents event(String event) {
+    this.event = event;
+    return this;
+  }
+
+   /**
+   * Get event
+   * @return event
+  **/
+  @Schema(description = "")
+  public String getEvent() {
+    return event;
+  }
+
+  public void setEvent(String event) {
+    this.event = event;
+  }
+
+  public TimelineIssueEvents commitId(String commitId) {
+    this.commitId = commitId;
+    return this;
+  }
+
+   /**
+   * Get commitId
+   * @return commitId
+  **/
+  @Schema(description = "")
+  public String getCommitId() {
+    return commitId;
+  }
+
+  public void setCommitId(String commitId) {
+    this.commitId = commitId;
+  }
+
+  public TimelineIssueEvents commitUrl(String commitUrl) {
+    this.commitUrl = commitUrl;
+    return this;
+  }
+
+   /**
+   * Get commitUrl
+   * @return commitUrl
+  **/
+  @Schema(description = "")
+  public String getCommitUrl() {
+    return commitUrl;
+  }
+
+  public void setCommitUrl(String commitUrl) {
+    this.commitUrl = commitUrl;
+  }
+
+  public TimelineIssueEvents createdAt(Object createdAt) {
+    this.createdAt = createdAt;
+    return this;
+  }
+
+   /**
+   * Get createdAt
+   * @return createdAt
+  **/
+  @Schema(description = "")
+  public Object getCreatedAt() {
+    return createdAt;
+  }
+
+  public void setCreatedAt(Object createdAt) {
+    this.createdAt = createdAt;
+  }
+
+  public TimelineIssueEvents performedViaGithubApp(Object performedViaGithubApp) {
+    this.performedViaGithubApp = performedViaGithubApp;
+    return this;
+  }
+
+   /**
+   * Get performedViaGithubApp
+   * @return performedViaGithubApp
+  **/
+  @Schema(description = "")
+  public Object getPerformedViaGithubApp() {
+    return performedViaGithubApp;
+  }
+
+  public void setPerformedViaGithubApp(Object performedViaGithubApp) {
+    this.performedViaGithubApp = performedViaGithubApp;
+  }
+
+  public TimelineIssueEvents label(IssueeventforissueLabel label) {
+    this.label = label;
+    return this;
+  }
+
+   /**
+   * Get label
+   * @return label
+  **/
+  @Schema(description = "")
+  public IssueeventforissueLabel getLabel() {
+    return label;
+  }
+
+  public void setLabel(IssueeventforissueLabel label) {
+    this.label = label;
+  }
+
+  public TimelineIssueEvents intent(NullableIssueEventIntent intent) {
+    this.intent = intent;
+    return this;
+  }
+
+   /**
+   * Get intent
+   * @return intent
+  **/
+  @Schema(description = "")
+  public NullableIssueEventIntent getIntent() {
+    return intent;
+  }
+
+  public void setIntent(NullableIssueEventIntent intent) {
+    this.intent = intent;
+  }
+
+  public TimelineIssueEvents milestone(IssueeventforissueMilestone milestone) {
+    this.milestone = milestone;
+    return this;
+  }
+
+   /**
+   * Get milestone
+   * @return milestone
+  **/
+  @Schema(description = "")
+  public IssueeventforissueMilestone getMilestone() {
+    return milestone;
+  }
+
+  public void setMilestone(IssueeventforissueMilestone milestone) {
+    this.milestone = milestone;
+  }
+
+  public TimelineIssueEvents rename(IssueeventforissueRename rename) {
+    this.rename = rename;
+    return this;
+  }
+
+   /**
+   * Get rename
+   * @return rename
+  **/
+  @Schema(description = "")
+  public IssueeventforissueRename getRename() {
+    return rename;
+  }
+
+  public void setRename(IssueeventforissueRename rename) {
+    this.rename = rename;
+  }
+
+  public TimelineIssueEvents reviewRequester(SimpleUser reviewRequester) {
+    this.reviewRequester = reviewRequester;
+    return this;
+  }
+
+   /**
+   * Get reviewRequester
+   * @return reviewRequester
+  **/
+  @Schema(description = "")
+  public SimpleUser getReviewRequester() {
+    return reviewRequester;
+  }
+
+  public void setReviewRequester(SimpleUser reviewRequester) {
+    this.reviewRequester = reviewRequester;
+  }
+
+  public TimelineIssueEvents requestedTeam(Team requestedTeam) {
+    this.requestedTeam = requestedTeam;
+    return this;
+  }
+
+   /**
+   * Get requestedTeam
+   * @return requestedTeam
+  **/
+  @Schema(description = "")
+  public Team getRequestedTeam() {
+    return requestedTeam;
+  }
+
+  public void setRequestedTeam(Team requestedTeam) {
+    this.requestedTeam = requestedTeam;
+  }
+
+  public TimelineIssueEvents requestedReviewer(SimpleUser requestedReviewer) {
+    this.requestedReviewer = requestedReviewer;
+    return this;
+  }
+
+   /**
+   * Get requestedReviewer
+   * @return requestedReviewer
+  **/
+  @Schema(description = "")
+  public SimpleUser getRequestedReviewer() {
+    return requestedReviewer;
+  }
+
+  public void setRequestedReviewer(SimpleUser requestedReviewer) {
+    this.requestedReviewer = requestedReviewer;
+  }
+
+  public TimelineIssueEvents dismissedReview(IssueeventforissueDismissedReview dismissedReview) {
+    this.dismissedReview = dismissedReview;
+    return this;
+  }
+
+   /**
+   * Get dismissedReview
+   * @return dismissedReview
+  **/
+  @Schema(description = "")
+  public IssueeventforissueDismissedReview getDismissedReview() {
+    return dismissedReview;
+  }
+
+  public void setDismissedReview(IssueeventforissueDismissedReview dismissedReview) {
+    this.dismissedReview = dismissedReview;
+  }
+
+  public TimelineIssueEvents lockReason(String lockReason) {
+    this.lockReason = lockReason;
+    return this;
+  }
+
+   /**
+   * Get lockReason
+   * @return lockReason
+  **/
+  @Schema(example = "\"off-topic\"", description = "")
+  public String getLockReason() {
+    return lockReason;
+  }
+
+  public void setLockReason(String lockReason) {
+    this.lockReason = lockReason;
+  }
+
+  public TimelineIssueEvents projectCard(IssueeventforissueProjectCard projectCard) {
+    this.projectCard = projectCard;
+    return this;
+  }
+
+   /**
+   * Get projectCard
+   * @return projectCard
+  **/
+  @Schema(description = "")
+  public IssueeventforissueProjectCard getProjectCard() {
+    return projectCard;
+  }
+
+  public void setProjectCard(IssueeventforissueProjectCard projectCard) {
+    this.projectCard = projectCard;
+  }
+
+  public TimelineIssueEvents body(String body) {
+    this.body = body;
+    return this;
+  }
+
+   /**
+   * Contents of the issue comment
+   * @return body
+  **/
+  @Schema(example = "What version of Safari were you using when you observed this bug?", description = "Contents of the issue comment")
+  public String getBody() {
+    return body;
+  }
+
+  public void setBody(String body) {
+    this.body = body;
+  }
+
+  public TimelineIssueEvents bodyText(String bodyText) {
+    this.bodyText = bodyText;
+    return this;
+  }
+
+   /**
+   * Get bodyText
+   * @return bodyText
+  **/
+  @Schema(description = "")
+  public String getBodyText() {
+    return bodyText;
+  }
+
+  public void setBodyText(String bodyText) {
+    this.bodyText = bodyText;
+  }
+
+  public TimelineIssueEvents bodyHtml(String bodyHtml) {
+    this.bodyHtml = bodyHtml;
+    return this;
+  }
+
+   /**
+   * Get bodyHtml
+   * @return bodyHtml
+  **/
+  @Schema(description = "")
+  public String getBodyHtml() {
+    return bodyHtml;
+  }
+
+  public void setBodyHtml(String bodyHtml) {
+    this.bodyHtml = bodyHtml;
+  }
+
+  public TimelineIssueEvents htmlUrl(String htmlUrl) {
+    this.htmlUrl = htmlUrl;
+    return this;
+  }
+
+   /**
+   * Get htmlUrl
+   * @return htmlUrl
+  **/
+  @Schema(description = "")
+  public String getHtmlUrl() {
+    return htmlUrl;
+  }
+
+  public void setHtmlUrl(String htmlUrl) {
+    this.htmlUrl = htmlUrl;
+  }
+
+  public TimelineIssueEvents user(SimpleUser user) {
+    this.user = user;
+    return this;
+  }
+
+   /**
+   * Get user
+   * @return user
+  **/
+  @Schema(description = "")
+  public SimpleUser getUser() {
+    return user;
+  }
+
+  public void setUser(SimpleUser user) {
+    this.user = user;
+  }
+
+  public TimelineIssueEvents updatedAt(Date updatedAt) {
+    this.updatedAt = updatedAt;
+    return this;
+  }
+
+   /**
+   * Get updatedAt
+   * @return updatedAt
+  **/
+  @Schema(example = "2011-04-14T16:00:49Z", description = "")
+  public Date getUpdatedAt() {
+    return updatedAt;
+  }
+
+  public void setUpdatedAt(Date updatedAt) {
+    this.updatedAt = updatedAt;
+  }
+
+  public TimelineIssueEvents issueUrl(String issueUrl) {
+    this.issueUrl = issueUrl;
+    return this;
+  }
+
+   /**
+   * Get issueUrl
+   * @return issueUrl
+  **/
+  @Schema(description = "")
+  public String getIssueUrl() {
+    return issueUrl;
+  }
+
+  public void setIssueUrl(String issueUrl) {
+    this.issueUrl = issueUrl;
+  }
+
+  public TimelineIssueEvents authorAssociation(AuthorAssociation authorAssociation) {
+    this.authorAssociation = authorAssociation;
+    return this;
+  }
+
+   /**
+   * Get authorAssociation
+   * @return authorAssociation
+  **/
+  @Schema(description = "")
+  public AuthorAssociation getAuthorAssociation() {
+    return authorAssociation;
+  }
+
+  public void setAuthorAssociation(AuthorAssociation authorAssociation) {
+    this.authorAssociation = authorAssociation;
+  }
+
+  public TimelineIssueEvents reactions(ReactionRollup reactions) {
+    this.reactions = reactions;
+    return this;
+  }
+
+   /**
+   * Get reactions
+   * @return reactions
+  **/
+  @Schema(description = "")
+  public ReactionRollup getReactions() {
+    return reactions;
+  }
+
+  public void setReactions(ReactionRollup reactions) {
+    this.reactions = reactions;
+  }
+
+  public TimelineIssueEvents pin(NullablePinnedIssueComment pin) {
+    this.pin = pin;
+    return this;
+  }
+
+   /**
+   * Get pin
+   * @return pin
+  **/
+  @Schema(description = "")
+  public NullablePinnedIssueComment getPin() {
+    return pin;
+  }
+
+  public void setPin(NullablePinnedIssueComment pin) {
+    this.pin = pin;
+  }
+
+  public TimelineIssueEvents minimized(NullableIssueCommentMinimized minimized) {
+    this.minimized = minimized;
+    return this;
+  }
+
+   /**
+   * Get minimized
+   * @return minimized
+  **/
+  @Schema(description = "")
+  public NullableIssueCommentMinimized getMinimized() {
+    return minimized;
+  }
+
+  public void setMinimized(NullableIssueCommentMinimized minimized) {
+    this.minimized = minimized;
+  }
+
+  public TimelineIssueEvents source(TimelineissueeventsSource source) {
+    this.source = source;
+    return this;
+  }
+
+   /**
+   * Get source
+   * @return source
+  **/
+  @Schema(description = "")
+  public TimelineissueeventsSource getSource() {
+    return source;
+  }
+
+  public void setSource(TimelineissueeventsSource source) {
+    this.source = source;
+  }
+
+  public TimelineIssueEvents sha(String sha) {
+    this.sha = sha;
+    return this;
+  }
+
+   /**
+   * SHA for the commit
+   * @return sha
+  **/
+  @Schema(example = "7638417db6d59f3c431d3e1f261cc637155684cd", description = "SHA for the commit")
+  public String getSha() {
+    return sha;
+  }
+
+  public void setSha(String sha) {
+    this.sha = sha;
+  }
+
+  public TimelineIssueEvents author(GitcommitAuthor author) {
+    this.author = author;
+    return this;
+  }
+
+   /**
+   * Get author
+   * @return author
+  **/
+  @Schema(description = "")
+  public GitcommitAuthor getAuthor() {
+    return author;
+  }
+
+  public void setAuthor(GitcommitAuthor author) {
+    this.author = author;
+  }
+
+  public TimelineIssueEvents committer(GitcommitAuthor committer) {
+    this.committer = committer;
+    return this;
+  }
+
+   /**
+   * Get committer
+   * @return committer
+  **/
+  @Schema(description = "")
+  public GitcommitAuthor getCommitter() {
+    return committer;
+  }
+
+  public void setCommitter(GitcommitAuthor committer) {
+    this.committer = committer;
+  }
+
+  public TimelineIssueEvents message(String message) {
+    this.message = message;
+    return this;
+  }
+
+   /**
+   * Message describing the purpose of the commit
+   * @return message
+  **/
+  @Schema(example = "Fix #42", description = "Message describing the purpose of the commit")
+  public String getMessage() {
+    return message;
+  }
+
+  public void setMessage(String message) {
+    this.message = message;
+  }
+
+  public TimelineIssueEvents tree(GitcommitTree tree) {
+    this.tree = tree;
+    return this;
+  }
+
+   /**
+   * Get tree
+   * @return tree
+  **/
+  @Schema(description = "")
+  public GitcommitTree getTree() {
+    return tree;
+  }
+
+  public void setTree(GitcommitTree tree) {
+    this.tree = tree;
+  }
+
+  public TimelineIssueEvents parents(List<GitcommitParents> parents) {
+    this.parents = parents;
+    return this;
+  }
+
+  public TimelineIssueEvents addParentsItem(GitcommitParents parentsItem) {
+    if (this.parents == null) {
+      this.parents = new ArrayList<>();
+    }
+    this.parents.add(parentsItem);
+    return this;
+  }
+
+   /**
+   * Get parents
+   * @return parents
+  **/
+  @Schema(description = "")
+  public List<GitcommitParents> getParents() {
+    return parents;
+  }
+
+  public void setParents(List<GitcommitParents> parents) {
+    this.parents = parents;
+  }
+
+  public TimelineIssueEvents verification(GitcommitVerification verification) {
+    this.verification = verification;
+    return this;
+  }
+
+   /**
+   * Get verification
+   * @return verification
+  **/
+  @Schema(description = "")
+  public GitcommitVerification getVerification() {
+    return verification;
+  }
+
+  public void setVerification(GitcommitVerification verification) {
+    this.verification = verification;
+  }
+
+  public TimelineIssueEvents state(String state) {
+    this.state = state;
+    return this;
+  }
+
+   /**
+   * Get state
+   * @return state
+  **/
+  @Schema(example = "CHANGES_REQUESTED", description = "")
+  public String getState() {
+    return state;
+  }
+
+  public void setState(String state) {
+    this.state = state;
+  }
+
+  public TimelineIssueEvents pullRequestUrl(String pullRequestUrl) {
+    this.pullRequestUrl = pullRequestUrl;
+    return this;
+  }
+
+   /**
+   * Get pullRequestUrl
+   * @return pullRequestUrl
+  **/
+  @Schema(example = "https://api.github.com/repos/octocat/Hello-World/pulls/12", description = "")
+  public String getPullRequestUrl() {
+    return pullRequestUrl;
+  }
+
+  public void setPullRequestUrl(String pullRequestUrl) {
+    this.pullRequestUrl = pullRequestUrl;
+  }
+
+  public TimelineIssueEvents _links(TimelineissueeventsLinks _links) {
+    this._links = _links;
+    return this;
+  }
+
+   /**
+   * Get _links
+   * @return _links
+  **/
+  @Schema(description = "")
+  public TimelineissueeventsLinks getLinks() {
+    return _links;
+  }
+
+  public void setLinks(TimelineissueeventsLinks _links) {
+    this._links = _links;
+  }
+
+  public TimelineIssueEvents submittedAt(Date submittedAt) {
+    this.submittedAt = submittedAt;
+    return this;
+  }
+
+   /**
+   * Get submittedAt
+   * @return submittedAt
+  **/
+  @Schema(description = "")
+  public Date getSubmittedAt() {
+    return submittedAt;
+  }
+
+  public void setSubmittedAt(Date submittedAt) {
+    this.submittedAt = submittedAt;
+  }
+
+  public TimelineIssueEvents comments(Object comments) {
+    this.comments = comments;
+    return this;
+  }
+
+   /**
+   * Get comments
+   * @return comments
+  **/
+  @Schema(description = "")
+  public Object getComments() {
+    return comments;
+  }
+
+  public void setComments(Object comments) {
+    this.comments = comments;
+  }
+
+  public TimelineIssueEvents assignee(SimpleUser assignee) {
+    this.assignee = assignee;
+    return this;
+  }
+
+   /**
+   * Get assignee
+   * @return assignee
+  **/
+  @Schema(description = "")
+  public SimpleUser getAssignee() {
+    return assignee;
+  }
+
+  public void setAssignee(SimpleUser assignee) {
+    this.assignee = assignee;
+  }
+
+  public TimelineIssueEvents stateReason(String stateReason) {
+    this.stateReason = stateReason;
+    return this;
+  }
+
+   /**
+   * Get stateReason
+   * @return stateReason
+  **/
+  @Schema(description = "")
+  public String getStateReason() {
+    return stateReason;
+  }
+
+  public void setStateReason(String stateReason) {
+    this.stateReason = stateReason;
+  }
+
+  public TimelineIssueEvents issueType(IssueTypeWebhook issueType) {
+    this.issueType = issueType;
+    return this;
+  }
+
+   /**
+   * Get issueType
+   * @return issueType
+  **/
+  @Schema(description = "")
+  public IssueTypeWebhook getIssueType() {
+    return issueType;
+  }
+
+  public void setIssueType(IssueTypeWebhook issueType) {
+    this.issueType = issueType;
+  }
+
+  public TimelineIssueEvents prevIssueType(IssueTypeWebhook prevIssueType) {
+    this.prevIssueType = prevIssueType;
+    return this;
+  }
+
+   /**
+   * Get prevIssueType
+   * @return prevIssueType
+  **/
+  @Schema(description = "")
+  public IssueTypeWebhook getPrevIssueType() {
+    return prevIssueType;
+  }
+
+  public void setPrevIssueType(IssueTypeWebhook prevIssueType) {
+    this.prevIssueType = prevIssueType;
+  }
+
+  public TimelineIssueEvents subIssue(NullableIssueReference subIssue) {
+    this.subIssue = subIssue;
+    return this;
+  }
+
+   /**
+   * Get subIssue
+   * @return subIssue
+  **/
+  @Schema(description = "")
+  public NullableIssueReference getSubIssue() {
+    return subIssue;
+  }
+
+  public void setSubIssue(NullableIssueReference subIssue) {
+    this.subIssue = subIssue;
+  }
+
+  public TimelineIssueEvents parentIssue(NullableIssueReference parentIssue) {
+    this.parentIssue = parentIssue;
+    return this;
+  }
+
+   /**
+   * Get parentIssue
+   * @return parentIssue
+  **/
+  @Schema(description = "")
+  public NullableIssueReference getParentIssue() {
+    return parentIssue;
+  }
+
+  public void setParentIssue(NullableIssueReference parentIssue) {
+    this.parentIssue = parentIssue;
+  }
+
+  public TimelineIssueEvents blockedBy(NullableIssueReference blockedBy) {
+    this.blockedBy = blockedBy;
+    return this;
+  }
+
+   /**
+   * Get blockedBy
+   * @return blockedBy
+  **/
+  @Schema(description = "")
+  public NullableIssueReference getBlockedBy() {
+    return blockedBy;
+  }
+
+  public void setBlockedBy(NullableIssueReference blockedBy) {
+    this.blockedBy = blockedBy;
+  }
+
+  public TimelineIssueEvents blocking(NullableIssueReference blocking) {
+    this.blocking = blocking;
+    return this;
+  }
+
+   /**
+   * Get blocking
+   * @return blocking
+  **/
+  @Schema(description = "")
+  public NullableIssueReference getBlocking() {
+    return blocking;
+  }
+
+  public void setBlocking(NullableIssueReference blocking) {
+    this.blocking = blocking;
+  }
+
+
+  @Override
+  public boolean equals(java.lang.Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+      return false;
+    }
+    TimelineIssueEvents timelineIssueEvents = (TimelineIssueEvents) o;
+    return Objects.equals(this.id, timelineIssueEvents.id) &&
+        Objects.equals(this.nodeId, timelineIssueEvents.nodeId) &&
+        Objects.equals(this.url, timelineIssueEvents.url) &&
+        Objects.equals(this.actor, timelineIssueEvents.actor) &&
+        Objects.equals(this.event, timelineIssueEvents.event) &&
+        Objects.equals(this.commitId, timelineIssueEvents.commitId) &&
+        Objects.equals(this.commitUrl, timelineIssueEvents.commitUrl) &&
+        Objects.equals(this.createdAt, timelineIssueEvents.createdAt) &&
+        Objects.equals(this.performedViaGithubApp, timelineIssueEvents.performedViaGithubApp) &&
+        Objects.equals(this.label, timelineIssueEvents.label) &&
+        Objects.equals(this.intent, timelineIssueEvents.intent) &&
+        Objects.equals(this.milestone, timelineIssueEvents.milestone) &&
+        Objects.equals(this.rename, timelineIssueEvents.rename) &&
+        Objects.equals(this.reviewRequester, timelineIssueEvents.reviewRequester) &&
+        Objects.equals(this.requestedTeam, timelineIssueEvents.requestedTeam) &&
+        Objects.equals(this.requestedReviewer, timelineIssueEvents.requestedReviewer) &&
+        Objects.equals(this.dismissedReview, timelineIssueEvents.dismissedReview) &&
+        Objects.equals(this.lockReason, timelineIssueEvents.lockReason) &&
+        Objects.equals(this.projectCard, timelineIssueEvents.projectCard) &&
+        Objects.equals(this.body, timelineIssueEvents.body) &&
+        Objects.equals(this.bodyText, timelineIssueEvents.bodyText) &&
+        Objects.equals(this.bodyHtml, timelineIssueEvents.bodyHtml) &&
+        Objects.equals(this.htmlUrl, timelineIssueEvents.htmlUrl) &&
+        Objects.equals(this.user, timelineIssueEvents.user) &&
+        Objects.equals(this.updatedAt, timelineIssueEvents.updatedAt) &&
+        Objects.equals(this.issueUrl, timelineIssueEvents.issueUrl) &&
+        Objects.equals(this.authorAssociation, timelineIssueEvents.authorAssociation) &&
+        Objects.equals(this.reactions, timelineIssueEvents.reactions) &&
+        Objects.equals(this.pin, timelineIssueEvents.pin) &&
+        Objects.equals(this.minimized, timelineIssueEvents.minimized) &&
+        Objects.equals(this.source, timelineIssueEvents.source) &&
+        Objects.equals(this.sha, timelineIssueEvents.sha) &&
+        Objects.equals(this.author, timelineIssueEvents.author) &&
+        Objects.equals(this.committer, timelineIssueEvents.committer) &&
+        Objects.equals(this.message, timelineIssueEvents.message) &&
+        Objects.equals(this.tree, timelineIssueEvents.tree) &&
+        Objects.equals(this.parents, timelineIssueEvents.parents) &&
+        Objects.equals(this.verification, timelineIssueEvents.verification) &&
+        Objects.equals(this.state, timelineIssueEvents.state) &&
+        Objects.equals(this.pullRequestUrl, timelineIssueEvents.pullRequestUrl) &&
+        Objects.equals(this._links, timelineIssueEvents._links) &&
+        Objects.equals(this.submittedAt, timelineIssueEvents.submittedAt) &&
+        Objects.equals(this.comments, timelineIssueEvents.comments) &&
+        Objects.equals(this.assignee, timelineIssueEvents.assignee) &&
+        Objects.equals(this.stateReason, timelineIssueEvents.stateReason) &&
+        Objects.equals(this.issueType, timelineIssueEvents.issueType) &&
+        Objects.equals(this.prevIssueType, timelineIssueEvents.prevIssueType) &&
+        Objects.equals(this.subIssue, timelineIssueEvents.subIssue) &&
+        Objects.equals(this.parentIssue, timelineIssueEvents.parentIssue) &&
+        Objects.equals(this.blockedBy, timelineIssueEvents.blockedBy) &&
+        Objects.equals(this.blocking, timelineIssueEvents.blocking);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(id, nodeId, url, actor, event, commitId, commitUrl, createdAt, performedViaGithubApp, label, intent, milestone, rename, reviewRequester, requestedTeam, requestedReviewer, dismissedReview, lockReason, projectCard, body, bodyText, bodyHtml, htmlUrl, user, updatedAt, issueUrl, authorAssociation, reactions, pin, minimized, source, sha, author, committer, message, tree, parents, verification, state, pullRequestUrl, _links, submittedAt, comments, assignee, stateReason, issueType, prevIssueType, subIssue, parentIssue, blockedBy, blocking);
+  }
+
+
+  @Override
+  public String toString() {
+    StringBuilder sb = new StringBuilder();
+    sb.append("class TimelineIssueEvents {\n");
+    
+    sb.append("    id: ").append(toIndentedString(id)).append("\n");
+    sb.append("    nodeId: ").append(toIndentedString(nodeId)).append("\n");
+    sb.append("    url: ").append(toIndentedString(url)).append("\n");
+    sb.append("    actor: ").append(toIndentedString(actor)).append("\n");
+    sb.append("    event: ").append(toIndentedString(event)).append("\n");
+    sb.append("    commitId: ").append(toIndentedString(commitId)).append("\n");
+    sb.append("    commitUrl: ").append(toIndentedString(commitUrl)).append("\n");
+    sb.append("    createdAt: ").append(toIndentedString(createdAt)).append("\n");
+    sb.append("    performedViaGithubApp: ").append(toIndentedString(performedViaGithubApp)).append("\n");
+    sb.append("    label: ").append(toIndentedString(label)).append("\n");
+    sb.append("    intent: ").append(toIndentedString(intent)).append("\n");
+    sb.append("    milestone: ").append(toIndentedString(milestone)).append("\n");
+    sb.append("    rename: ").append(toIndentedString(rename)).append("\n");
+    sb.append("    reviewRequester: ").append(toIndentedString(reviewRequester)).append("\n");
+    sb.append("    requestedTeam: ").append(toIndentedString(requestedTeam)).append("\n");
+    sb.append("    requestedReviewer: ").append(toIndentedString(requestedReviewer)).append("\n");
+    sb.append("    dismissedReview: ").append(toIndentedString(dismissedReview)).append("\n");
+    sb.append("    lockReason: ").append(toIndentedString(lockReason)).append("\n");
+    sb.append("    projectCard: ").append(toIndentedString(projectCard)).append("\n");
+    sb.append("    body: ").append(toIndentedString(body)).append("\n");
+    sb.append("    bodyText: ").append(toIndentedString(bodyText)).append("\n");
+    sb.append("    bodyHtml: ").append(toIndentedString(bodyHtml)).append("\n");
+    sb.append("    htmlUrl: ").append(toIndentedString(htmlUrl)).append("\n");
+    sb.append("    user: ").append(toIndentedString(user)).append("\n");
+    sb.append("    updatedAt: ").append(toIndentedString(updatedAt)).append("\n");
+    sb.append("    issueUrl: ").append(toIndentedString(issueUrl)).append("\n");
+    sb.append("    authorAssociation: ").append(toIndentedString(authorAssociation)).append("\n");
+    sb.append("    reactions: ").append(toIndentedString(reactions)).append("\n");
+    sb.append("    pin: ").append(toIndentedString(pin)).append("\n");
+    sb.append("    minimized: ").append(toIndentedString(minimized)).append("\n");
+    sb.append("    source: ").append(toIndentedString(source)).append("\n");
+    sb.append("    sha: ").append(toIndentedString(sha)).append("\n");
+    sb.append("    author: ").append(toIndentedString(author)).append("\n");
+    sb.append("    committer: ").append(toIndentedString(committer)).append("\n");
+    sb.append("    message: ").append(toIndentedString(message)).append("\n");
+    sb.append("    tree: ").append(toIndentedString(tree)).append("\n");
+    sb.append("    parents: ").append(toIndentedString(parents)).append("\n");
+    sb.append("    verification: ").append(toIndentedString(verification)).append("\n");
+    sb.append("    state: ").append(toIndentedString(state)).append("\n");
+    sb.append("    pullRequestUrl: ").append(toIndentedString(pullRequestUrl)).append("\n");
+    sb.append("    _links: ").append(toIndentedString(_links)).append("\n");
+    sb.append("    submittedAt: ").append(toIndentedString(submittedAt)).append("\n");
+    sb.append("    comments: ").append(toIndentedString(comments)).append("\n");
+    sb.append("    assignee: ").append(toIndentedString(assignee)).append("\n");
+    sb.append("    stateReason: ").append(toIndentedString(stateReason)).append("\n");
+    sb.append("    issueType: ").append(toIndentedString(issueType)).append("\n");
+    sb.append("    prevIssueType: ").append(toIndentedString(prevIssueType)).append("\n");
+    sb.append("    subIssue: ").append(toIndentedString(subIssue)).append("\n");
+    sb.append("    parentIssue: ").append(toIndentedString(parentIssue)).append("\n");
+    sb.append("    blockedBy: ").append(toIndentedString(blockedBy)).append("\n");
+    sb.append("    blocking: ").append(toIndentedString(blocking)).append("\n");
+    sb.append("}");
+    return sb.toString();
+  }
+
+  /**
+   * Convert the given object to string with each line indented by 4 spaces
+   * (except the first line).
+   */
+  private String toIndentedString(java.lang.Object o) {
+    if (o == null) {
+      return "null";
+    }
+    return o.toString().replace("\n", "\n    ");
+  }
 
 }

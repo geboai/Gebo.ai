@@ -23,9 +23,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * Parameters for a repository ruleset ref name condition
  */
 @Schema(description = "Parameters for a repository ruleset ref name condition")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
-public class RepositoryRulesetConditions implements AnyOfrepositoryRulesetConditions {
+public class RepositoryRulesetConditions {
   @JsonProperty("ref_name")
   private RepositoryrulesetconditionsRefName refName = null;
 

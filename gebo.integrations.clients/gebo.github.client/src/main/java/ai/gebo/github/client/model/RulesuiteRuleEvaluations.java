@@ -14,6 +14,7 @@ package ai.gebo.github.client.model;
 
 import java.util.Objects;
 import java.util.Arrays;
+import ai.gebo.github.client.model.RulesuiteMetadata;
 import ai.gebo.github.client.model.RulesuiteRuleSource;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -23,7 +24,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * RulesuiteRuleEvaluations
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class RulesuiteRuleEvaluations {
   @JsonProperty("rule_source")
@@ -102,7 +103,7 @@ public class RulesuiteRuleEvaluations {
   private String ruleType = null;
 
   @JsonProperty("metadata")
-  private OneOfrulesuiteRuleEvaluationsMetadata metadata = null;
+  private RulesuiteMetadata metadata = null;
 
   @JsonProperty("details")
   private String details = null;
@@ -179,21 +180,21 @@ public class RulesuiteRuleEvaluations {
     this.ruleType = ruleType;
   }
 
-  public RulesuiteRuleEvaluations metadata(OneOfrulesuiteRuleEvaluationsMetadata metadata) {
+  public RulesuiteRuleEvaluations metadata(RulesuiteMetadata metadata) {
     this.metadata = metadata;
     return this;
   }
 
    /**
-   * Additional metadata about the rule evaluation.
+   * Get metadata
    * @return metadata
   **/
-  @Schema(description = "Additional metadata about the rule evaluation.")
-  public OneOfrulesuiteRuleEvaluationsMetadata getMetadata() {
+  @Schema(description = "")
+  public RulesuiteMetadata getMetadata() {
     return metadata;
   }
 
-  public void setMetadata(OneOfrulesuiteRuleEvaluationsMetadata metadata) {
+  public void setMetadata(RulesuiteMetadata metadata) {
     this.metadata = metadata;
   }
 

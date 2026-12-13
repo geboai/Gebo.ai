@@ -12,17 +12,52 @@
 
 package ai.gebo.github.client.model;
 
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import java.util.Objects;
+import java.util.Arrays;
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
-* Conditions for an organization ruleset. The branch and tag rulesets conditions object should contain both &#x60;repository_name&#x60; and &#x60;ref_name&#x60; properties, or both &#x60;repository_id&#x60; and &#x60;ref_name&#x60; properties, or both &#x60;repository_property&#x60; and &#x60;ref_name&#x60; properties. The push rulesets conditions object does not require the &#x60;ref_name&#x60; property. For repository policy rulesets, the conditions object should only contain the &#x60;repository_name&#x60;, the &#x60;repository_id&#x60;, or the &#x60;repository_property&#x60;.
-*/
-@JsonTypeInfo(
-  use = JsonTypeInfo.Id.NAME,
-  include = JsonTypeInfo.As.PROPERTY,
-  property = "")
-@JsonSubTypes({
-})
-public interface OrgRulesetConditions {
+ * Conditions for an organization ruleset. The branch and tag rulesets conditions object should contain both &#x60;repository_name&#x60; and &#x60;ref_name&#x60; properties, or both &#x60;repository_id&#x60; and &#x60;ref_name&#x60; properties, or both &#x60;repository_property&#x60; and &#x60;ref_name&#x60; properties. The push rulesets conditions object does not require the &#x60;ref_name&#x60; property. For repository policy rulesets, the conditions object should only contain the &#x60;repository_name&#x60;, the &#x60;repository_id&#x60;, or the &#x60;repository_property&#x60;.
+ */
+@Schema(description = "Conditions for an organization ruleset. The branch and tag rulesets conditions object should contain both `repository_name` and `ref_name` properties, or both `repository_id` and `ref_name` properties, or both `repository_property` and `ref_name` properties. The push rulesets conditions object does not require the `ref_name` property. For repository policy rulesets, the conditions object should only contain the `repository_name`, the `repository_id`, or the `repository_property`.")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
+
+public class OrgRulesetConditions {
+
+  @Override
+  public boolean equals(java.lang.Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+      return false;
+    }
+    return true;
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash();
+  }
+
+
+  @Override
+  public String toString() {
+    StringBuilder sb = new StringBuilder();
+    sb.append("class OrgRulesetConditions {\n");
+    
+    sb.append("}");
+    return sb.toString();
+  }
+
+  /**
+   * Convert the given object to string with each line indented by 4 spaces
+   * (except the first line).
+   */
+  private String toIndentedString(java.lang.Object o) {
+    if (o == null) {
+      return "null";
+    }
+    return o.toString().replace("\n", "\n    ");
+  }
 
 }

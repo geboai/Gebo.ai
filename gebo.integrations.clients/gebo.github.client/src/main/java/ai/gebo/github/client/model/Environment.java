@@ -15,6 +15,7 @@ package ai.gebo.github.client.model;
 import java.util.Objects;
 import java.util.Arrays;
 import ai.gebo.github.client.model.DeploymentBranchPolicySettings;
+import ai.gebo.github.client.model.EnvironmentProtectionRules;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -26,7 +27,7 @@ import java.util.List;
  * Details of a deployment environment
  */
 @Schema(description = "Details of a deployment environment")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class Environment {
   @JsonProperty("id")
@@ -51,7 +52,7 @@ public class Environment {
   private Date updatedAt = null;
 
   @JsonProperty("protection_rules")
-  private List<AnyOfenvironmentProtectionRulesItems> protectionRules = null;
+  private List<EnvironmentProtectionRules> protectionRules = null;
 
   @JsonProperty("deployment_branch_policy")
   private DeploymentBranchPolicySettings deploymentBranchPolicy = null;
@@ -182,12 +183,12 @@ public class Environment {
     this.updatedAt = updatedAt;
   }
 
-  public Environment protectionRules(List<AnyOfenvironmentProtectionRulesItems> protectionRules) {
+  public Environment protectionRules(List<EnvironmentProtectionRules> protectionRules) {
     this.protectionRules = protectionRules;
     return this;
   }
 
-  public Environment addProtectionRulesItem(AnyOfenvironmentProtectionRulesItems protectionRulesItem) {
+  public Environment addProtectionRulesItem(EnvironmentProtectionRules protectionRulesItem) {
     if (this.protectionRules == null) {
       this.protectionRules = new ArrayList<>();
     }
@@ -200,11 +201,11 @@ public class Environment {
    * @return protectionRules
   **/
   @Schema(description = "Built-in deployment protection rules for the environment.")
-  public List<AnyOfenvironmentProtectionRulesItems> getProtectionRules() {
+  public List<EnvironmentProtectionRules> getProtectionRules() {
     return protectionRules;
   }
 
-  public void setProtectionRules(List<AnyOfenvironmentProtectionRulesItems> protectionRules) {
+  public void setProtectionRules(List<EnvironmentProtectionRules> protectionRules) {
     this.protectionRules = protectionRules;
   }
 

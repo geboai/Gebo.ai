@@ -16,7 +16,7 @@ import java.util.Objects;
 import java.util.Arrays;
 import ai.gebo.github.client.model.AuthorAssociation;
 import ai.gebo.github.client.model.NullableSimpleUser;
-import ai.gebo.github.client.model.TimelinereviewedeventLinks;
+import ai.gebo.github.client.model.TimelineissueeventsLinks;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -26,7 +26,7 @@ import java.util.Date;
  * Pull Request Reviews are reviews on pull requests.
  */
 @Schema(description = "Pull Request Reviews are reviews on pull requests.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class PullRequestReview {
   @JsonProperty("id")
@@ -57,7 +57,7 @@ public class PullRequestReview {
   private String pullRequestUrl = null;
 
   @JsonProperty("_links")
-  private TimelinereviewedeventLinks _links = null;
+  private TimelineissueeventsLinks _links = null;
 
   @JsonProperty("submitted_at")
   private Date submittedAt = null;
@@ -236,7 +236,7 @@ public class PullRequestReview {
     this.pullRequestUrl = pullRequestUrl;
   }
 
-  public PullRequestReview _links(TimelinereviewedeventLinks _links) {
+  public PullRequestReview _links(TimelineissueeventsLinks _links) {
     this._links = _links;
     return this;
   }
@@ -246,11 +246,11 @@ public class PullRequestReview {
    * @return _links
   **/
   @Schema(required = true, description = "")
-  public TimelinereviewedeventLinks getLinks() {
+  public TimelineissueeventsLinks getLinks() {
     return _links;
   }
 
-  public void setLinks(TimelinereviewedeventLinks _links) {
+  public void setLinks(TimelineissueeventsLinks _links) {
     this._links = _links;
   }
 

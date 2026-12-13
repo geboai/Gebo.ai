@@ -39,7 +39,7 @@ import java.util.List;
  * Issues are a great way to keep track of tasks, enhancements, and bugs for your projects.
  */
 @Schema(description = "Issues are a great way to keep track of tasks, enhancements, and bugs for your projects.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class NullableIssue {
   @JsonProperty("id")
@@ -121,7 +121,7 @@ public class NullableIssue {
   private NullableSimpleUser user = null;
 
   @JsonProperty("labels")
-  private List<OneOfnullableIssueLabelsItems> labels = new ArrayList<>();
+  private List<Object> labels = new ArrayList<>();
 
   @JsonProperty("assignee")
   private NullableSimpleUser assignee = null;
@@ -468,12 +468,12 @@ public class NullableIssue {
     this.user = user;
   }
 
-  public NullableIssue labels(List<OneOfnullableIssueLabelsItems> labels) {
+  public NullableIssue labels(List<Object> labels) {
     this.labels = labels;
     return this;
   }
 
-  public NullableIssue addLabelsItem(OneOfnullableIssueLabelsItems labelsItem) {
+  public NullableIssue addLabelsItem(Object labelsItem) {
     this.labels.add(labelsItem);
     return this;
   }
@@ -483,11 +483,11 @@ public class NullableIssue {
    * @return labels
   **/
   @Schema(example = "[\"bug\",\"registration\"]", required = true, description = "Labels to associate with this issue; pass one or more label names to replace the set of labels on this issue; send an empty array to clear all labels from the issue; note that the labels are silently dropped for users without push access to the repository")
-  public List<OneOfnullableIssueLabelsItems> getLabels() {
+  public List<Object> getLabels() {
     return labels;
   }
 
-  public void setLabels(List<OneOfnullableIssueLabelsItems> labels) {
+  public void setLabels(List<Object> labels) {
     this.labels = labels;
   }
 

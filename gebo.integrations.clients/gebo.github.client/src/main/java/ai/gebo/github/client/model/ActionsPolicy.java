@@ -28,7 +28,7 @@ import java.util.List;
  * An Actions policy defines rules for workflow execution protection.
  */
 @Schema(description = "An Actions policy defines rules for workflow execution protection.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class ActionsPolicy {
   @JsonProperty("id")
@@ -112,7 +112,7 @@ public class ActionsPolicy {
   private RepositoryRuleEnforcement enforcement = null;
 
   @JsonProperty("conditions")
-  private AnyOfactionsPolicyConditions conditions = null;
+  private Object conditions = null;
 
   @JsonProperty("rules")
   private List<ActionsRule> rules = null;
@@ -237,7 +237,7 @@ public class ActionsPolicy {
     this.enforcement = enforcement;
   }
 
-  public ActionsPolicy conditions(AnyOfactionsPolicyConditions conditions) {
+  public ActionsPolicy conditions(Object conditions) {
     this.conditions = conditions;
     return this;
   }
@@ -247,11 +247,11 @@ public class ActionsPolicy {
    * @return conditions
   **/
   @Schema(description = "When workflow path targeting is available, detailed responses represent an omitted stored workflow condition as `workflow_path` with `include` set to `[\"~ALL\"]` and `exclude` set to `[]`. When workflow path targeting is unavailable, an omitted stored condition remains omitted.")
-  public AnyOfactionsPolicyConditions getConditions() {
+  public Object getConditions() {
     return conditions;
   }
 
-  public void setConditions(AnyOfactionsPolicyConditions conditions) {
+  public void setConditions(Object conditions) {
     this.conditions = conditions;
   }
 

@@ -24,18 +24,18 @@ import java.util.List;
  * IssueNumberAssigneesBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class IssueNumberAssigneesBody {
   @JsonProperty("assignees")
-  private List<OneOfissueNumberAssigneesBodyAssigneesItems> assignees = null;
+  private List<Object> assignees = null;
 
-  public IssueNumberAssigneesBody assignees(List<OneOfissueNumberAssigneesBodyAssigneesItems> assignees) {
+  public IssueNumberAssigneesBody assignees(List<Object> assignees) {
     this.assignees = assignees;
     return this;
   }
 
-  public IssueNumberAssigneesBody addAssigneesItem(OneOfissueNumberAssigneesBodyAssigneesItems assigneesItem) {
+  public IssueNumberAssigneesBody addAssigneesItem(Object assigneesItem) {
     if (this.assignees == null) {
       this.assignees = new ArrayList<>();
     }
@@ -48,11 +48,11 @@ public class IssueNumberAssigneesBody {
    * @return assignees
   **/
   @Schema(description = "Usernames of people to assign this issue to. _NOTE: Only users with push access can add assignees to an issue. Assignees are silently ignored otherwise._")
-  public List<OneOfissueNumberAssigneesBodyAssigneesItems> getAssignees() {
+  public List<Object> getAssignees() {
     return assignees;
   }
 
-  public void setAssignees(List<OneOfissueNumberAssigneesBodyAssigneesItems> assignees) {
+  public void setAssignees(List<Object> assignees) {
     this.assignees = assignees;
   }
 

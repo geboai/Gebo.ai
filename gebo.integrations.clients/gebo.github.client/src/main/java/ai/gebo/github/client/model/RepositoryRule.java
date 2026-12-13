@@ -12,42 +12,132 @@
 
 package ai.gebo.github.client.model;
 
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import java.util.Objects;
+import java.util.Arrays;
+import ai.gebo.github.client.model.RepositoryruleParameters;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import io.swagger.v3.oas.annotations.media.Schema;
 /**
-* A repository rule.
-*/
-@JsonTypeInfo(
-  use = JsonTypeInfo.Id.NAME,
-  include = JsonTypeInfo.As.PROPERTY,
-  property = "")
-@JsonSubTypes({
-  @JsonSubTypes.Type(value = RepositoryRuleCreation.class, name = "repository-rule-creation"),
-  @JsonSubTypes.Type(value = RepositoryRuleUpdate.class, name = "repository-rule-update"),
-  @JsonSubTypes.Type(value = RepositoryRuleDeletion.class, name = "repository-rule-deletion"),
-  @JsonSubTypes.Type(value = RepositoryRuleRequiredLinearHistory.class, name = "repository-rule-required-linear-history"),
-  @JsonSubTypes.Type(value = RepositoryRuleMergeQueue.class, name = "repository-rule-merge-queue"),
-  @JsonSubTypes.Type(value = RepositoryRuleRequiredDeployments.class, name = "repository-rule-required-deployments"),
-  @JsonSubTypes.Type(value = RepositoryRuleRequiredSignatures.class, name = "repository-rule-required-signatures"),
-  @JsonSubTypes.Type(value = RepositoryRulePullRequest.class, name = "repository-rule-pull-request"),
-  @JsonSubTypes.Type(value = RepositoryRuleRequiredStatusChecks.class, name = "repository-rule-required-status-checks"),
-  @JsonSubTypes.Type(value = RepositoryRuleNonFastForward.class, name = "repository-rule-non-fast-forward"),
-  @JsonSubTypes.Type(value = RepositoryRuleCommitMessagePattern.class, name = "repository-rule-commit-message-pattern"),
-  @JsonSubTypes.Type(value = RepositoryRuleCommitAuthorEmailPattern.class, name = "repository-rule-commit-author-email-pattern"),
-  @JsonSubTypes.Type(value = RepositoryRuleCommitterEmailPattern.class, name = "repository-rule-committer-email-pattern"),
-  @JsonSubTypes.Type(value = RepositoryRuleBranchNamePattern.class, name = "repository-rule-branch-name-pattern"),
-  @JsonSubTypes.Type(value = RepositoryRuleTagNamePattern.class, name = "repository-rule-tag-name-pattern"),
-  @JsonSubTypes.Type(value = RepositoryRuleWorkflows.class, name = "repository-rule-workflows"),
-  @JsonSubTypes.Type(value = RepositoryRuleCodeScanning.class, name = "repository-rule-code-scanning"),
-  @JsonSubTypes.Type(value = RepositoryRuleCodeQuality.class, name = "repository-rule-code-quality"),
-  @JsonSubTypes.Type(value = RepositoryRuleCodeCoverage.class, name = "repository-rule-code-coverage"),
-  @JsonSubTypes.Type(value = RepositoryRuleCopilotCodeReview.class, name = "repository-rule-copilot-code-review"),
-  @JsonSubTypes.Type(value = RepositoryRuleLicenseComplianceScanning.class, name = "repository-rule-license-compliance-scanning"),
-  @JsonSubTypes.Type(value = RepositoryRuleFilePathRestriction.class, name = "repository-rule-file-path-restriction"),
-  @JsonSubTypes.Type(value = RepositoryRuleMaxFilePathLength.class, name = "repository-rule-max-file-path-length"),
-  @JsonSubTypes.Type(value = RepositoryRuleFileExtensionRestriction.class, name = "repository-rule-file-extension-restriction"),
-  @JsonSubTypes.Type(value = RepositoryRuleMaxFileSize.class, name = "repository-rule-max-file-size")
-})
-public interface RepositoryRule {
+ * A repository rule.
+ */
+@Schema(description = "A repository rule.")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
+
+public class RepositoryRule {
+  /**
+   * Gets or Sets type
+   */
+  public enum TypeEnum {
+    CREATION("creation");
+
+    private String value;
+
+    TypeEnum(String value) {
+      this.value = value;
+    }
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+    @JsonCreator
+    public static TypeEnum fromValue(String input) {
+      for (TypeEnum b : TypeEnum.values()) {
+        if (b.value.equals(input)) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+  }  @JsonProperty("type")
+  private TypeEnum type = null;
+
+  @JsonProperty("parameters")
+  private RepositoryruleParameters parameters = null;
+
+  public RepositoryRule type(TypeEnum type) {
+    this.type = type;
+    return this;
+  }
+
+   /**
+   * Get type
+   * @return type
+  **/
+  @Schema(required = true, description = "")
+  public TypeEnum getType() {
+    return type;
+  }
+
+  public void setType(TypeEnum type) {
+    this.type = type;
+  }
+
+  public RepositoryRule parameters(RepositoryruleParameters parameters) {
+    this.parameters = parameters;
+    return this;
+  }
+
+   /**
+   * Get parameters
+   * @return parameters
+  **/
+  @Schema(description = "")
+  public RepositoryruleParameters getParameters() {
+    return parameters;
+  }
+
+  public void setParameters(RepositoryruleParameters parameters) {
+    this.parameters = parameters;
+  }
+
+
+  @Override
+  public boolean equals(java.lang.Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+      return false;
+    }
+    RepositoryRule repositoryRule = (RepositoryRule) o;
+    return Objects.equals(this.type, repositoryRule.type) &&
+        Objects.equals(this.parameters, repositoryRule.parameters);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(type, parameters);
+  }
+
+
+  @Override
+  public String toString() {
+    StringBuilder sb = new StringBuilder();
+    sb.append("class RepositoryRule {\n");
+    
+    sb.append("    type: ").append(toIndentedString(type)).append("\n");
+    sb.append("    parameters: ").append(toIndentedString(parameters)).append("\n");
+    sb.append("}");
+    return sb.toString();
+  }
+
+  /**
+   * Convert the given object to string with each line indented by 4 spaces
+   * (except the first line).
+   */
+  private String toIndentedString(java.lang.Object o) {
+    if (o == null) {
+      return "null";
+    }
+    return o.toString().replace("\n", "\n    ");
+  }
 
 }

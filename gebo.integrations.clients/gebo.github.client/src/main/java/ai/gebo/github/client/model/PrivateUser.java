@@ -14,7 +14,7 @@ package ai.gebo.github.client.model;
 
 import java.util.Objects;
 import java.util.Arrays;
-import ai.gebo.github.client.model.PublicuserPlan;
+import ai.gebo.github.client.model.PrivateuserPlan;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -24,9 +24,9 @@ import java.util.Date;
  * Private User
  */
 @Schema(description = "Private User")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
-public class PrivateUser implements InlineResponse20052 {
+public class PrivateUser {
   @JsonProperty("login")
   private String login = null;
 
@@ -148,7 +148,7 @@ public class PrivateUser implements InlineResponse20052 {
   private Boolean twoFactorAuthentication = null;
 
   @JsonProperty("plan")
-  private PublicuserPlan plan = null;
+  private PrivateuserPlan plan = null;
 
   @JsonProperty("business_plus")
   private Boolean businessPlus = null;
@@ -876,7 +876,7 @@ public class PrivateUser implements InlineResponse20052 {
     this.twoFactorAuthentication = twoFactorAuthentication;
   }
 
-  public PrivateUser plan(PublicuserPlan plan) {
+  public PrivateUser plan(PrivateuserPlan plan) {
     this.plan = plan;
     return this;
   }
@@ -886,11 +886,11 @@ public class PrivateUser implements InlineResponse20052 {
    * @return plan
   **/
   @Schema(description = "")
-  public PublicuserPlan getPlan() {
+  public PrivateuserPlan getPlan() {
     return plan;
   }
 
-  public void setPlan(PublicuserPlan plan) {
+  public void setPlan(PrivateuserPlan plan) {
     this.plan = plan;
   }
 

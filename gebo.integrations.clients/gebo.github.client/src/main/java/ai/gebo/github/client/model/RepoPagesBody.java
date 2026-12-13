@@ -22,9 +22,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * RepoPagesBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
-public class RepoPagesBody implements AnyOfrepoPagesBody {
+public class RepoPagesBody {
   @JsonProperty("cname")
   private String cname = null;
 
@@ -66,7 +66,7 @@ public class RepoPagesBody implements AnyOfrepoPagesBody {
   private BuildTypeEnum buildType = null;
 
   @JsonProperty("source")
-  private AnyOfrepoPagesBodySource source = null;
+  private Object source = null;
 
   public RepoPagesBody cname(String cname) {
     this.cname = cname;
@@ -122,7 +122,7 @@ public class RepoPagesBody implements AnyOfrepoPagesBody {
     this.buildType = buildType;
   }
 
-  public RepoPagesBody source(AnyOfrepoPagesBodySource source) {
+  public RepoPagesBody source(Object source) {
     this.source = source;
     return this;
   }
@@ -132,11 +132,11 @@ public class RepoPagesBody implements AnyOfrepoPagesBody {
    * @return source
   **/
   @Schema(description = "")
-  public AnyOfrepoPagesBodySource getSource() {
+  public Object getSource() {
     return source;
   }
 
-  public void setSource(AnyOfrepoPagesBodySource source) {
+  public void setSource(Object source) {
     this.source = source;
   }
 

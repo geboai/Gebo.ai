@@ -22,14 +22,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ReposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValues
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class ReposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValues {
   @JsonProperty("field_id")
   private Long fieldId = null;
 
   @JsonProperty("value")
-  private OneOfreposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValuesValue value = null;
+  private Object value = null;
 
   public ReposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValues fieldId(Long fieldId) {
     this.fieldId = fieldId;
@@ -49,7 +49,7 @@ public class ReposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValues {
     this.fieldId = fieldId;
   }
 
-  public ReposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValues value(OneOfreposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValuesValue value) {
+  public ReposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValues value(Object value) {
     this.value = value;
     return this;
   }
@@ -59,11 +59,11 @@ public class ReposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValues {
    * @return value
   **/
   @Schema(example = "Critical", required = true, description = "The value to set for the field. The type depends on the field's data type: - For text fields: provide a string value - For single_select fields: provide the option name as a string (must match an existing option) - For number fields: provide a numeric value - For date fields: provide an ISO 8601 date string")
-  public OneOfreposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValuesValue getValue() {
+  public Object getValue() {
     return value;
   }
 
-  public void setValue(OneOfreposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValuesValue value) {
+  public void setValue(Object value) {
     this.value = value;
   }
 

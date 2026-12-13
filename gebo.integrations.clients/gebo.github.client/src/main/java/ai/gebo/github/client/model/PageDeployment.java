@@ -22,11 +22,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * The GitHub Pages deployment status.
  */
 @Schema(description = "The GitHub Pages deployment status.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class PageDeployment {
   @JsonProperty("id")
-  private OneOfpageDeploymentId id = null;
+  private Object id = null;
 
   @JsonProperty("status_url")
   private String statusUrl = null;
@@ -37,7 +37,7 @@ public class PageDeployment {
   @JsonProperty("preview_url")
   private String previewUrl = null;
 
-  public PageDeployment id(OneOfpageDeploymentId id) {
+  public PageDeployment id(Object id) {
     this.id = id;
     return this;
   }
@@ -47,11 +47,11 @@ public class PageDeployment {
    * @return id
   **/
   @Schema(required = true, description = "The ID of the GitHub Pages deployment. This is the Git SHA of the deployed commit.")
-  public OneOfpageDeploymentId getId() {
+  public Object getId() {
     return id;
   }
 
-  public void setId(OneOfpageDeploymentId id) {
+  public void setId(Object id) {
     this.id = id;
   }
 

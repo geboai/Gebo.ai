@@ -44,11 +44,16 @@ import tools.jackson.databind.json.JsonMapper;
  * filesystem and clash in any Windows checkout.</li>
  * <li>Every component nothing kept refers to any more is dropped, so the
  * models generated are the ones the kept operations use.</li>
- * <li>A oneOf or anyOf one of whose alternatives is an array (the contents of a
- * path: a directory listing or a file, a symlink, a submodule) becomes a
- * free JSON value: the generator makes it an interface that a list cannot
- * implement, and its discriminator, a "type" property, cannot tell an array
- * anyway. The caller reads the value and tells the shapes apart.</li>
+ * <li>No oneOf or anyOf is left: the generator makes each an empty interface
+ * that Jackson cannot read without a discriminator matching the JSON (most
+ * have none, the authenticated user's names "userViewType" for the JSON
+ * "user_view_type", which older Enterprise Servers do not send), so a single
+ * label of an issue (a string or an object) would fail the whole issue list.
+ * When every alternative is an object, they are merged into one object
+ * holding all their properties (a property two alternatives declare
+ * differently becomes a free value), which keeps the getters; otherwise (a
+ * string or an object, an array or a file) the composition becomes a free
+ * JSON value the caller tells apart.</li>
  * <li>The reaction counters "+1" and "-1" are dropped: both become the Java
  * name _1 and the model does not compile. The other reactions, and the
  * total, stay; Jackson ignores the two counters GitHub still sends.</li>
@@ -86,15 +91,15 @@ public class GitHubSpecPatch {
 		spec.remove("webhooks");
 		spec.remove("x-webhooks");
 		keepTags(spec, tags);
-		int freed = freeArrayAlternatives(spec);
+		int[] compositions = resolveCompositions(spec);
 		int counters = dropReactionCounters(spec);
 		declareAuthorizationHeader(spec);
 		int widened = widenIntegerIds(spec);
 		int pruned = pruneUnreferencedComponents(spec);
 		out.getParentFile().mkdirs();
 		mapper.writeValue(out, spec);
-		System.out.println("GitHubSpecPatch: kept " + operations + " operations of " + tags + ", " + freed
-				+ " oneOf/anyOf with an array alternative made free values, " + counters
+		System.out.println("GitHubSpecPatch: kept " + operations + " operations of " + tags + ", oneOf/anyOf: "
+				+ compositions[0] + " merged into objects, " + compositions[1] + " made free values, " + counters
 				+ " +1/-1 reaction counters dropped, " + widened + " integer ids made int64, " + pruned + " unreferenced components dropped -> " + out);
 	}
 
@@ -149,47 +154,140 @@ public class GitHubSpecPatch {
 		}
 	}
 
-	/** Makes a free value of every oneOf/anyOf one of whose alternatives is an array. */
+	/**
+	 * Resolves every oneOf and anyOf: merged into one object when all the
+	 * alternatives are objects, else made a free value. Returns {merged, freed}.
+	 */
 	@SuppressWarnings("unchecked")
-	static int freeArrayAlternatives(Map<String, Object> spec) {
+	static int[] resolveCompositions(Map<String, Object> spec) {
 		Map<String, Object> schemas = componentsOf(spec, "schemas");
-		int[] freed = { 0 };
+		int[] counts = { 0, 0 };
 		walk(spec, node -> {
 			for (String composition : List.of("oneOf", "anyOf")) {
-				Object alternatives = node.get(composition);
-				if (alternatives instanceof List<?> list) {
-					boolean array = false;
-					for (Object alternative : list) {
-						if (isArray(alternative, schemas)) {
-							array = true;
-						}
-					}
-					if (array) {
-						node.remove(composition);
-						node.remove("discriminator");
+				if (node.get(composition) instanceof List<?> alternatives) {
+					node.remove(composition);
+					node.remove("discriminator");
+					if (mergeObjects(node, alternatives, schemas)) {
+						counts[0]++;
+					} else {
 						node.remove("type");
-						freed[0]++;
+						node.remove("properties");
+						node.remove("required");
+						counts[1]++;
 					}
 				}
 			}
 		});
-		return freed[0];
+		return counts;
 	}
 
+	/** The keys an alternative may have and still only constrain the object it is in. */
+	private static final Set<String> CONSTRAINT_KEYS = Set.of("required", "description", "title", "nullable");
+
+	/**
+	 * Merges object alternatives into the node: the union of their properties
+	 * (with the node's own), required what all of them require. False, the node
+	 * untouched, when an alternative is not an object.
+	 */
 	@SuppressWarnings("unchecked")
-	static boolean isArray(Object schema, Map<String, Object> schemas) {
+	static boolean mergeObjects(Map<String, Object> node, List<?> alternatives, Map<String, Object> schemas) {
+		Map<String, Object> properties = new LinkedHashMap<>();
+		if (node.get("properties") instanceof Map<?, ?> own) {
+			properties.putAll((Map<String, Object>) own);
+		}
+		boolean nodeIsObject = "object".equals(node.get("type")) || !properties.isEmpty();
+		List<String> required = null;
+		boolean anyObject = nodeIsObject;
+		for (Object alternative : alternatives) {
+			Map<String, Object> schema = resolve(alternative, schemas);
+			if (schema == null || schema.containsKey("oneOf") || schema.containsKey("anyOf")
+					|| schema.containsKey("allOf")) {
+				return false;
+			}
+			boolean object = "object".equals(schema.get("type")) || schema.get("properties") instanceof Map;
+			boolean constraint = !object && CONSTRAINT_KEYS.containsAll(schema.keySet());
+			if (!object && !(constraint && nodeIsObject)) {
+				return false;
+			}
+			anyObject = anyObject || object;
+			if (schema.get("properties") instanceof Map<?, ?> declared) {
+				for (Map.Entry<String, Object> property : ((Map<String, Object>) declared).entrySet()) {
+					Object existing = properties.get(property.getKey());
+					if (existing == null) {
+						properties.put(property.getKey(), property.getValue());
+					} else if (!sameShape(existing, property.getValue())) {
+						properties.put(property.getKey(), new LinkedHashMap<String, Object>());
+					}
+				}
+			}
+			if (object) {
+				List<String> alternativeRequired = schema.get("required") instanceof List<?> list
+						? (List<String>) list
+						: List.of();
+				if (required == null) {
+					required = new ArrayList<>(alternativeRequired);
+				} else {
+					required.retainAll(alternativeRequired);
+				}
+			}
+		}
+		if (!anyObject) {
+			return false;
+		}
+		node.put("type", "object");
+		node.put("properties", properties);
+		List<String> nodeRequired = node.get("required") instanceof List<?> list ? (List<String>) list : null;
+		List<String> merged = new ArrayList<>(nodeRequired != null ? nodeRequired : List.of());
+		if (required != null) {
+			for (String name : required) {
+				if (!merged.contains(name)) {
+					merged.add(name);
+				}
+			}
+		}
+		if (merged.isEmpty()) {
+			node.remove("required");
+		} else {
+			node.put("required", merged);
+		}
+		return true;
+	}
+
+	/**
+	 * Whether two property schemas hold the same kind of value: the same $ref, or
+	 * the same type and format (their descriptions and examples may differ; of
+	 * two arrays, their items alike).
+	 */
+	static boolean sameShape(Object a, Object b) {
+		if (!(a instanceof Map<?, ?> x) || !(b instanceof Map<?, ?> y)) {
+			return java.util.Objects.equals(a, b);
+		}
+		if (x.containsKey("$ref") || y.containsKey("$ref")) {
+			return java.util.Objects.equals(x.get("$ref"), y.get("$ref"));
+		}
+		if (x.containsKey("oneOf") || x.containsKey("anyOf") || y.containsKey("oneOf") || y.containsKey("anyOf")) {
+			return x.equals(y);
+		}
+		return java.util.Objects.equals(x.get("type"), y.get("type"))
+				&& java.util.Objects.equals(x.get("format"), y.get("format"))
+				&& (!"array".equals(x.get("type")) || sameShape(x.get("items"), y.get("items")));
+	}
+
+	/** A schema, following its $ref to the components; null when it cannot be followed. */
+	@SuppressWarnings("unchecked")
+	static Map<String, Object> resolve(Object schema, Map<String, Object> schemas) {
 		Set<String> seen = new HashSet<>();
 		while (schema instanceof Map<?, ?> map) {
-			if ("array".equals(map.get("type"))) {
-				return true;
-			}
 			Object ref = map.get("$ref");
+			if (ref == null) {
+				return (Map<String, Object>) map;
+			}
 			if (!(ref instanceof String r) || !r.startsWith(COMPONENTS_REF + "schemas/") || !seen.add(r)) {
-				return false;
+				return null;
 			}
 			schema = schemas.get(r.substring((COMPONENTS_REF + "schemas/").length()));
 		}
-		return false;
+		return null;
 	}
 
 	/** Drops the "+1" and "-1" properties, and their required entries, wherever a schema has them. */

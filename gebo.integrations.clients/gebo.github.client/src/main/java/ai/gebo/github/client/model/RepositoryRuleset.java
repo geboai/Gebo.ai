@@ -29,7 +29,7 @@ import java.util.List;
  * A set of rules to apply when specified conditions are met.
  */
 @Schema(description = "A set of rules to apply when specified conditions are met.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class RepositoryRuleset {
   @JsonProperty("id")
@@ -161,7 +161,7 @@ public class RepositoryRuleset {
   private RepositoryrulesetLinks _links = null;
 
   @JsonProperty("conditions")
-  private AnyOfrepositoryRulesetConditions conditions = null;
+  private Object conditions = null;
 
   @JsonProperty("rules")
   private List<RepositoryRule> rules = null;
@@ -360,7 +360,7 @@ public class RepositoryRuleset {
     this._links = _links;
   }
 
-  public RepositoryRuleset conditions(AnyOfrepositoryRulesetConditions conditions) {
+  public RepositoryRuleset conditions(Object conditions) {
     this.conditions = conditions;
     return this;
   }
@@ -370,11 +370,11 @@ public class RepositoryRuleset {
    * @return conditions
   **/
   @Schema(description = "")
-  public AnyOfrepositoryRulesetConditions getConditions() {
+  public Object getConditions() {
     return conditions;
   }
 
-  public void setConditions(AnyOfrepositoryRulesetConditions conditions) {
+  public void setConditions(Object conditions) {
     this.conditions = conditions;
   }
 

@@ -35,9 +35,9 @@ import java.util.List;
  * Pull Request Simple
  */
 @Schema(description = "Pull Request Simple")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
-public class PullRequestSimple implements OneOfprojectsV2ItemSimpleContent {
+public class PullRequestSimple {
   @JsonProperty("url")
   private String url = null;
 

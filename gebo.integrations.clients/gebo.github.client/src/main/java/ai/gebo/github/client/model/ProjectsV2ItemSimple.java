@@ -15,6 +15,7 @@ package ai.gebo.github.client.model;
 import java.util.Objects;
 import java.util.Arrays;
 import ai.gebo.github.client.model.ProjectsV2ItemContentType;
+import ai.gebo.github.client.model.Projectsv2itemsimpleContent;
 import ai.gebo.github.client.model.SimpleUser;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -26,7 +27,7 @@ import java.util.Date;
  * An item belonging to a project
  */
 @Schema(description = "An item belonging to a project")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class ProjectsV2ItemSimple {
   @JsonProperty("id")
@@ -36,7 +37,7 @@ public class ProjectsV2ItemSimple {
   private String nodeId = null;
 
   @JsonProperty("content")
-  private OneOfprojectsV2ItemSimpleContent content = null;
+  private Projectsv2itemsimpleContent content = null;
 
   @JsonProperty("content_type")
   private ProjectsV2ItemContentType contentType = null;
@@ -95,21 +96,21 @@ public class ProjectsV2ItemSimple {
     this.nodeId = nodeId;
   }
 
-  public ProjectsV2ItemSimple content(OneOfprojectsV2ItemSimpleContent content) {
+  public ProjectsV2ItemSimple content(Projectsv2itemsimpleContent content) {
     this.content = content;
     return this;
   }
 
    /**
-   * The content represented by the item.
+   * Get content
    * @return content
   **/
-  @Schema(description = "The content represented by the item.")
-  public OneOfprojectsV2ItemSimpleContent getContent() {
+  @Schema(description = "")
+  public Projectsv2itemsimpleContent getContent() {
     return content;
   }
 
-  public void setContent(OneOfprojectsV2ItemSimpleContent content) {
+  public void setContent(Projectsv2itemsimpleContent content) {
     this.content = content;
   }
 

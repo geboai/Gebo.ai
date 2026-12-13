@@ -118,7 +118,6 @@ import ai.gebo.github.client.model.VariablesNameBody1;
 import ai.gebo.github.client.model.VariablesNameBody2;
 import ai.gebo.github.client.model.Workflow;
 import ai.gebo.github.client.model.WorkflowDispatchResponse;
-import ai.gebo.github.client.model.WorkflowId;
 import ai.gebo.github.client.model.WorkflowIdDispatchesBody;
 import ai.gebo.github.client.model.WorkflowRun;
 import ai.gebo.github.client.model.WorkflowRunUsage;
@@ -142,7 +141,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class ActionsApi {
     private ApiClient apiClient;
@@ -1607,7 +1606,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflows#create-a-workflow-dispatch-event">Create a workflow dispatch event Documentation</a>
      */
-    public WorkflowDispatchResponse actionsCreateWorkflowDispatch(WorkflowIdDispatchesBody body, String owner, String repo, WorkflowId workflowId) throws RestClientException {
+    public WorkflowDispatchResponse actionsCreateWorkflowDispatch(WorkflowIdDispatchesBody body, String owner, String repo, Object workflowId) throws RestClientException {
         return actionsCreateWorkflowDispatchWithHttpInfo(body, owner, repo, workflowId).getBody();
     }
 
@@ -1625,7 +1624,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflows#create-a-workflow-dispatch-event">Create a workflow dispatch event Documentation</a>
      */
-    public ResponseEntity<WorkflowDispatchResponse> actionsCreateWorkflowDispatchWithHttpInfo(WorkflowIdDispatchesBody body, String owner, String repo, WorkflowId workflowId) throws RestClientException {
+    public ResponseEntity<WorkflowDispatchResponse> actionsCreateWorkflowDispatchWithHttpInfo(WorkflowIdDispatchesBody body, String owner, String repo, Object workflowId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -2977,7 +2976,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflows#disable-a-workflow">Disable a workflow Documentation</a>
      */
-    public void actionsDisableWorkflow(String owner, String repo, WorkflowId workflowId) throws RestClientException {
+    public void actionsDisableWorkflow(String owner, String repo, Object workflowId) throws RestClientException {
         actionsDisableWorkflowWithHttpInfo(owner, repo, workflowId);
     }
 
@@ -2993,7 +2992,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflows#disable-a-workflow">Disable a workflow Documentation</a>
      */
-    public ResponseEntity<Void> actionsDisableWorkflowWithHttpInfo(String owner, String repo, WorkflowId workflowId) throws RestClientException {
+    public ResponseEntity<Void> actionsDisableWorkflowWithHttpInfo(String owner, String repo, Object workflowId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -3494,7 +3493,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflows#enable-a-workflow">Enable a workflow Documentation</a>
      */
-    public void actionsEnableWorkflow(String owner, String repo, WorkflowId workflowId) throws RestClientException {
+    public void actionsEnableWorkflow(String owner, String repo, Object workflowId) throws RestClientException {
         actionsEnableWorkflowWithHttpInfo(owner, repo, workflowId);
     }
 
@@ -3510,7 +3509,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflows#enable-a-workflow">Enable a workflow Documentation</a>
      */
-    public ResponseEntity<Void> actionsEnableWorkflowWithHttpInfo(String owner, String repo, WorkflowId workflowId) throws RestClientException {
+    public ResponseEntity<Void> actionsEnableWorkflowWithHttpInfo(String owner, String repo, Object workflowId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -7041,7 +7040,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflows#get-a-workflow">Get a workflow Documentation</a>
      */
-    public Workflow actionsGetWorkflow(String owner, String repo, WorkflowId workflowId) throws RestClientException {
+    public Workflow actionsGetWorkflow(String owner, String repo, Object workflowId) throws RestClientException {
         return actionsGetWorkflowWithHttpInfo(owner, repo, workflowId).getBody();
     }
 
@@ -7057,7 +7056,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflows#get-a-workflow">Get a workflow Documentation</a>
      */
-    public ResponseEntity<Workflow> actionsGetWorkflowWithHttpInfo(String owner, String repo, WorkflowId workflowId) throws RestClientException {
+    public ResponseEntity<Workflow> actionsGetWorkflowWithHttpInfo(String owner, String repo, Object workflowId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -7372,7 +7371,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflows#get-workflow-usage">Get workflow usage Documentation</a>
      */
-    public WorkflowUsage actionsGetWorkflowUsage(String owner, String repo, WorkflowId workflowId) throws RestClientException {
+    public WorkflowUsage actionsGetWorkflowUsage(String owner, String repo, Object workflowId) throws RestClientException {
         return actionsGetWorkflowUsageWithHttpInfo(owner, repo, workflowId).getBody();
     }
 
@@ -7388,7 +7387,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflows#get-workflow-usage">Get workflow usage Documentation</a>
      */
-    public ResponseEntity<WorkflowUsage> actionsGetWorkflowUsageWithHttpInfo(String owner, String repo, WorkflowId workflowId) throws RestClientException {
+    public ResponseEntity<WorkflowUsage> actionsGetWorkflowUsageWithHttpInfo(String owner, String repo, Object workflowId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -9494,7 +9493,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow">List workflow runs for a workflow Documentation</a>
      */
-    public InlineResponse20034 actionsListWorkflowRuns(String owner, String repo, WorkflowId workflowId, String actor, String branch, String event, String status, Integer perPage, Integer page, Date created, Boolean excludePullRequests, Long checkSuiteId, String headSha) throws RestClientException {
+    public InlineResponse20034 actionsListWorkflowRuns(String owner, String repo, Object workflowId, String actor, String branch, String event, String status, Integer perPage, Integer page, Date created, Boolean excludePullRequests, Long checkSuiteId, String headSha) throws RestClientException {
         return actionsListWorkflowRunsWithHttpInfo(owner, repo, workflowId, actor, branch, event, status, perPage, page, created, excludePullRequests, checkSuiteId, headSha).getBody();
     }
 
@@ -9520,7 +9519,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#list-workflow-runs-for-a-workflow">List workflow runs for a workflow Documentation</a>
      */
-    public ResponseEntity<InlineResponse20034> actionsListWorkflowRunsWithHttpInfo(String owner, String repo, WorkflowId workflowId, String actor, String branch, String event, String status, Integer perPage, Integer page, Date created, Boolean excludePullRequests, Long checkSuiteId, String headSha) throws RestClientException {
+    public ResponseEntity<InlineResponse20034> actionsListWorkflowRunsWithHttpInfo(String owner, String repo, Object workflowId, String actor, String branch, String event, String status, Integer perPage, Integer page, Date created, Boolean excludePullRequests, Long checkSuiteId, String headSha) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {

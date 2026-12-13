@@ -12,17 +12,119 @@
 
 package ai.gebo.github.client.model;
 
-import com.fasterxml.jackson.annotation.JsonSubTypes;
-import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import java.util.Objects;
+import java.util.Arrays;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.ArrayList;
+import java.util.List;
 /**
-* The request body must include either &#x60;subject_digests&#x60; or &#x60;attestation_ids&#x60;, but not both.
-*/
-@JsonTypeInfo(
-  use = JsonTypeInfo.Id.NAME,
-  include = JsonTypeInfo.As.PROPERTY,
-  property = "")
-@JsonSubTypes({
-})
-public interface AttestationsDeleterequestBody1 {
+ * The request body must include either &#x60;subject_digests&#x60; or &#x60;attestation_ids&#x60;, but not both.
+ */
+@Schema(description = "The request body must include either `subject_digests` or `attestation_ids`, but not both.")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
+
+public class AttestationsDeleterequestBody1 {
+  @JsonProperty("subject_digests")
+  private List<String> subjectDigests = null;
+
+  @JsonProperty("attestation_ids")
+  private List<Integer> attestationIds = null;
+
+  public AttestationsDeleterequestBody1 subjectDigests(List<String> subjectDigests) {
+    this.subjectDigests = subjectDigests;
+    return this;
+  }
+
+  public AttestationsDeleterequestBody1 addSubjectDigestsItem(String subjectDigestsItem) {
+    if (this.subjectDigests == null) {
+      this.subjectDigests = new ArrayList<>();
+    }
+    this.subjectDigests.add(subjectDigestsItem);
+    return this;
+  }
+
+   /**
+   * List of subject digests associated with the artifact attestations to delete.
+   * @return subjectDigests
+  **/
+  @Schema(description = "List of subject digests associated with the artifact attestations to delete.")
+  public List<String> getSubjectDigests() {
+    return subjectDigests;
+  }
+
+  public void setSubjectDigests(List<String> subjectDigests) {
+    this.subjectDigests = subjectDigests;
+  }
+
+  public AttestationsDeleterequestBody1 attestationIds(List<Integer> attestationIds) {
+    this.attestationIds = attestationIds;
+    return this;
+  }
+
+  public AttestationsDeleterequestBody1 addAttestationIdsItem(Integer attestationIdsItem) {
+    if (this.attestationIds == null) {
+      this.attestationIds = new ArrayList<>();
+    }
+    this.attestationIds.add(attestationIdsItem);
+    return this;
+  }
+
+   /**
+   * List of unique IDs associated with the artifact attestations to delete.
+   * @return attestationIds
+  **/
+  @Schema(description = "List of unique IDs associated with the artifact attestations to delete.")
+  public List<Integer> getAttestationIds() {
+    return attestationIds;
+  }
+
+  public void setAttestationIds(List<Integer> attestationIds) {
+    this.attestationIds = attestationIds;
+  }
+
+
+  @Override
+  public boolean equals(java.lang.Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (o == null || getClass() != o.getClass()) {
+      return false;
+    }
+    AttestationsDeleterequestBody1 attestationsDeleterequestBody1 = (AttestationsDeleterequestBody1) o;
+    return Objects.equals(this.subjectDigests, attestationsDeleterequestBody1.subjectDigests) &&
+        Objects.equals(this.attestationIds, attestationsDeleterequestBody1.attestationIds);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(subjectDigests, attestationIds);
+  }
+
+
+  @Override
+  public String toString() {
+    StringBuilder sb = new StringBuilder();
+    sb.append("class AttestationsDeleterequestBody1 {\n");
+    
+    sb.append("    subjectDigests: ").append(toIndentedString(subjectDigests)).append("\n");
+    sb.append("    attestationIds: ").append(toIndentedString(attestationIds)).append("\n");
+    sb.append("}");
+    return sb.toString();
+  }
+
+  /**
+   * Convert the given object to string with each line indented by 4 spaces
+   * (except the first line).
+   */
+  private String toIndentedString(java.lang.Object o) {
+    if (o == null) {
+      return "null";
+    }
+    return o.toString().replace("\n", "\n    ");
+  }
 
 }

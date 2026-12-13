@@ -15,6 +15,7 @@ package ai.gebo.github.client.model;
 import java.util.Objects;
 import java.util.Arrays;
 import ai.gebo.github.client.model.DeploymentReviewerType;
+import ai.gebo.github.client.model.PendingdeploymentReviewer;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -23,14 +24,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * PendingdeploymentReviewers
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class PendingdeploymentReviewers {
   @JsonProperty("type")
   private DeploymentReviewerType type = null;
 
   @JsonProperty("reviewer")
-  private AnyOfpendingdeploymentReviewersReviewer reviewer = null;
+  private PendingdeploymentReviewer reviewer = null;
 
   public PendingdeploymentReviewers type(DeploymentReviewerType type) {
     this.type = type;
@@ -50,7 +51,7 @@ public class PendingdeploymentReviewers {
     this.type = type;
   }
 
-  public PendingdeploymentReviewers reviewer(AnyOfpendingdeploymentReviewersReviewer reviewer) {
+  public PendingdeploymentReviewers reviewer(PendingdeploymentReviewer reviewer) {
     this.reviewer = reviewer;
     return this;
   }
@@ -60,11 +61,11 @@ public class PendingdeploymentReviewers {
    * @return reviewer
   **/
   @Schema(description = "")
-  public AnyOfpendingdeploymentReviewersReviewer getReviewer() {
+  public PendingdeploymentReviewer getReviewer() {
     return reviewer;
   }
 
-  public void setReviewer(AnyOfpendingdeploymentReviewersReviewer reviewer) {
+  public void setReviewer(PendingdeploymentReviewer reviewer) {
     this.reviewer = reviewer;
   }
 

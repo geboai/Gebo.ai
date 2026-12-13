@@ -22,14 +22,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * OrgsorgprojectsV2projectNumberitemsitemIdFields
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class OrgsorgprojectsV2projectNumberitemsitemIdFields {
   @JsonProperty("id")
   private Long id = null;
 
   @JsonProperty("value")
-  private OneOforgsorgprojectsV2projectNumberitemsitemIdFieldsValue value = null;
+  private Object value = null;
 
   public OrgsorgprojectsV2projectNumberitemsitemIdFields id(Long id) {
     this.id = id;
@@ -49,7 +49,7 @@ public class OrgsorgprojectsV2projectNumberitemsitemIdFields {
     this.id = id;
   }
 
-  public OrgsorgprojectsV2projectNumberitemsitemIdFields value(OneOforgsorgprojectsV2projectNumberitemsitemIdFieldsValue value) {
+  public OrgsorgprojectsV2projectNumberitemsitemIdFields value(Object value) {
     this.value = value;
     return this;
   }
@@ -59,11 +59,11 @@ public class OrgsorgprojectsV2projectNumberitemsitemIdFields {
    * @return value
   **/
   @Schema(required = true, description = "The new value for the field: - For text, number, and date fields, provide the new value directly. - For single select and iteration fields, provide the ID of the option or iteration. - To clear the field, set this to null.")
-  public OneOforgsorgprojectsV2projectNumberitemsitemIdFieldsValue getValue() {
+  public Object getValue() {
     return value;
   }
 
-  public void setValue(OneOforgsorgprojectsV2projectNumberitemsitemIdFieldsValue value) {
+  public void setValue(Object value) {
     this.value = value;
   }
 

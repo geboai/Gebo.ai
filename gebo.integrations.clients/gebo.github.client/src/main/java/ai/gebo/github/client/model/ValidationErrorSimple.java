@@ -24,9 +24,9 @@ import java.util.List;
  * Validation Error Simple
  */
 @Schema(description = "Validation Error Simple")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
-public class ValidationErrorSimple implements InlineResponse422 {
+public class ValidationErrorSimple {
   @JsonProperty("message")
   private String message = null;
 

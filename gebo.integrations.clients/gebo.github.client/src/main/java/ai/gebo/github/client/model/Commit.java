@@ -14,6 +14,7 @@ package ai.gebo.github.client.model;
 
 import java.util.Objects;
 import java.util.Arrays;
+import ai.gebo.github.client.model.CommitAuthor;
 import ai.gebo.github.client.model.CommitCommit;
 import ai.gebo.github.client.model.CommitParents;
 import ai.gebo.github.client.model.CommitStats;
@@ -28,7 +29,7 @@ import java.util.List;
  * Commit
  */
 @Schema(description = "Commit")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class Commit {
   @JsonProperty("url")
@@ -50,10 +51,10 @@ public class Commit {
   private CommitCommit commit = null;
 
   @JsonProperty("author")
-  private OneOfcommitAuthor author = null;
+  private CommitAuthor author = null;
 
   @JsonProperty("committer")
-  private OneOfcommitCommitter committer = null;
+  private CommitAuthor committer = null;
 
   @JsonProperty("parents")
   private List<CommitParents> parents = new ArrayList<>();
@@ -172,7 +173,7 @@ public class Commit {
     this.commit = commit;
   }
 
-  public Commit author(OneOfcommitAuthor author) {
+  public Commit author(CommitAuthor author) {
     this.author = author;
     return this;
   }
@@ -182,15 +183,15 @@ public class Commit {
    * @return author
   **/
   @Schema(required = true, description = "")
-  public OneOfcommitAuthor getAuthor() {
+  public CommitAuthor getAuthor() {
     return author;
   }
 
-  public void setAuthor(OneOfcommitAuthor author) {
+  public void setAuthor(CommitAuthor author) {
     this.author = author;
   }
 
-  public Commit committer(OneOfcommitCommitter committer) {
+  public Commit committer(CommitAuthor committer) {
     this.committer = committer;
     return this;
   }
@@ -200,11 +201,11 @@ public class Commit {
    * @return committer
   **/
   @Schema(required = true, description = "")
-  public OneOfcommitCommitter getCommitter() {
+  public CommitAuthor getCommitter() {
     return committer;
   }
 
-  public void setCommitter(OneOfcommitCommitter committer) {
+  public void setCommitter(CommitAuthor committer) {
     this.committer = committer;
   }
 

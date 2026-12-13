@@ -15,6 +15,7 @@ package ai.gebo.github.client.model;
 import java.util.Objects;
 import java.util.Arrays;
 import ai.gebo.github.client.model.AppPermissions;
+import ai.gebo.github.client.model.InstallationAccount;
 import ai.gebo.github.client.model.NullableSimpleUser;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -27,14 +28,14 @@ import java.util.List;
  * Installation
  */
 @Schema(description = "Installation")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class Installation {
   @JsonProperty("id")
   private Long id = null;
 
   @JsonProperty("account")
-  private AnyOfinstallationAccount account = null;
+  private InstallationAccount account = null;
 
   /**
    * Describe whether all repositories have been selected or there&#x27;s a selection involved
@@ -142,7 +143,7 @@ public class Installation {
     this.id = id;
   }
 
-  public Installation account(AnyOfinstallationAccount account) {
+  public Installation account(InstallationAccount account) {
     this.account = account;
     return this;
   }
@@ -152,11 +153,11 @@ public class Installation {
    * @return account
   **/
   @Schema(required = true, description = "")
-  public AnyOfinstallationAccount getAccount() {
+  public InstallationAccount getAccount() {
     return account;
   }
 
-  public void setAccount(AnyOfinstallationAccount account) {
+  public void setAccount(InstallationAccount account) {
     this.account = account;
   }
 

@@ -25,11 +25,11 @@ import java.util.List;
  * RepoIssuesBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class RepoIssuesBody {
   @JsonProperty("title")
-  private OneOfrepoIssuesBodyTitle title = null;
+  private Object title = null;
 
   @JsonProperty("body")
   private String body = null;
@@ -41,10 +41,10 @@ public class RepoIssuesBody {
   private String assignee = null;
 
   @JsonProperty("milestone")
-  private OneOfrepoIssuesBodyMilestone milestone = null;
+  private Object milestone = null;
 
   @JsonProperty("labels")
-  private List<OneOfrepoIssuesBodyLabelsItems> labels = null;
+  private List<Object> labels = null;
 
   @JsonProperty("assignees")
   private List<String> assignees = null;
@@ -58,7 +58,7 @@ public class RepoIssuesBody {
   @JsonProperty("parent_issue_id")
   private Long parentIssueId = null;
 
-  public RepoIssuesBody title(OneOfrepoIssuesBodyTitle title) {
+  public RepoIssuesBody title(Object title) {
     this.title = title;
     return this;
   }
@@ -68,11 +68,11 @@ public class RepoIssuesBody {
    * @return title
   **/
   @Schema(required = true, description = "The title of the issue.")
-  public OneOfrepoIssuesBodyTitle getTitle() {
+  public Object getTitle() {
     return title;
   }
 
-  public void setTitle(OneOfrepoIssuesBodyTitle title) {
+  public void setTitle(Object title) {
     this.title = title;
   }
 
@@ -130,7 +130,7 @@ public class RepoIssuesBody {
     this.assignee = assignee;
   }
 
-  public RepoIssuesBody milestone(OneOfrepoIssuesBodyMilestone milestone) {
+  public RepoIssuesBody milestone(Object milestone) {
     this.milestone = milestone;
     return this;
   }
@@ -140,20 +140,20 @@ public class RepoIssuesBody {
    * @return milestone
   **/
   @Schema(description = "")
-  public OneOfrepoIssuesBodyMilestone getMilestone() {
+  public Object getMilestone() {
     return milestone;
   }
 
-  public void setMilestone(OneOfrepoIssuesBodyMilestone milestone) {
+  public void setMilestone(Object milestone) {
     this.milestone = milestone;
   }
 
-  public RepoIssuesBody labels(List<OneOfrepoIssuesBodyLabelsItems> labels) {
+  public RepoIssuesBody labels(List<Object> labels) {
     this.labels = labels;
     return this;
   }
 
-  public RepoIssuesBody addLabelsItem(OneOfrepoIssuesBodyLabelsItems labelsItem) {
+  public RepoIssuesBody addLabelsItem(Object labelsItem) {
     if (this.labels == null) {
       this.labels = new ArrayList<>();
     }
@@ -166,11 +166,11 @@ public class RepoIssuesBody {
    * @return labels
   **/
   @Schema(description = "Labels to associate with this issue. _NOTE: Only users with push access can set labels for new issues. Labels are silently dropped otherwise._")
-  public List<OneOfrepoIssuesBodyLabelsItems> getLabels() {
+  public List<Object> getLabels() {
     return labels;
   }
 
-  public void setLabels(List<OneOfrepoIssuesBodyLabelsItems> labels) {
+  public void setLabels(List<Object> labels) {
     this.labels = labels;
   }
 

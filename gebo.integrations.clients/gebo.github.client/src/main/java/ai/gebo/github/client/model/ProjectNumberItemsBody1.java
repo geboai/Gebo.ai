@@ -22,9 +22,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ProjectNumberItemsBody1
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
-public class ProjectNumberItemsBody1 implements OneOfprojectNumberItemsBody1 {
+public class ProjectNumberItemsBody1 {
   /**
    * The type of item to add to the project. Must be either Issue or PullRequest.
    */

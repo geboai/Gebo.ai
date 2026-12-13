@@ -15,6 +15,7 @@ package ai.gebo.github.client.model;
 import java.util.Objects;
 import java.util.Arrays;
 import ai.gebo.github.client.model.Integration;
+import ai.gebo.github.client.model.IntegrationOwner;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -26,7 +27,7 @@ import java.util.Map;
  * InlineResponse201
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class InlineResponse201 extends Integration {
   @JsonProperty("client_id")

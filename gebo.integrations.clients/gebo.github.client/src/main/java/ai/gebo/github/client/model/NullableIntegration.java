@@ -14,6 +14,7 @@ package ai.gebo.github.client.model;
 
 import java.util.Objects;
 import java.util.Arrays;
+import ai.gebo.github.client.model.IntegrationOwner;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
@@ -26,7 +27,7 @@ import java.util.Map;
  * GitHub apps are a new way to extend GitHub. They can be installed directly on organizations and user accounts and granted access to specific repositories. They come with granular permissions and built-in webhooks. GitHub apps are first class actors within GitHub.
  */
 @Schema(description = "GitHub apps are a new way to extend GitHub. They can be installed directly on organizations and user accounts and granted access to specific repositories. They come with granular permissions and built-in webhooks. GitHub apps are first class actors within GitHub.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class NullableIntegration {
   @JsonProperty("id")
@@ -42,7 +43,7 @@ public class NullableIntegration {
   private String clientId = null;
 
   @JsonProperty("owner")
-  private OneOfnullableIntegrationOwner owner = null;
+  private IntegrationOwner owner = null;
 
   @JsonProperty("name")
   private String name = null;
@@ -143,7 +144,7 @@ public class NullableIntegration {
     this.clientId = clientId;
   }
 
-  public NullableIntegration owner(OneOfnullableIntegrationOwner owner) {
+  public NullableIntegration owner(IntegrationOwner owner) {
     this.owner = owner;
     return this;
   }
@@ -153,11 +154,11 @@ public class NullableIntegration {
    * @return owner
   **/
   @Schema(required = true, description = "")
-  public OneOfnullableIntegrationOwner getOwner() {
+  public IntegrationOwner getOwner() {
     return owner;
   }
 
-  public void setOwner(OneOfnullableIntegrationOwner owner) {
+  public void setOwner(IntegrationOwner owner) {
     this.owner = owner;
   }
 

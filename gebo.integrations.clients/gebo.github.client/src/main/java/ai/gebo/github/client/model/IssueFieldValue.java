@@ -26,7 +26,7 @@ import java.util.List;
  * A value assigned to an issue field
  */
 @Schema(description = "A value assigned to an issue field")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class IssueFieldValue {
   @JsonProperty("issue_field_id")
@@ -76,7 +76,7 @@ public class IssueFieldValue {
   private DataTypeEnum dataType = null;
 
   @JsonProperty("value")
-  private AnyOfissueFieldValueValue value = null;
+  private Object value = null;
 
   @JsonProperty("single_select_option")
   private IssuefieldvalueSingleSelectOption singleSelectOption = null;
@@ -156,7 +156,7 @@ public class IssueFieldValue {
     this.dataType = dataType;
   }
 
-  public IssueFieldValue value(AnyOfissueFieldValueValue value) {
+  public IssueFieldValue value(Object value) {
     this.value = value;
     return this;
   }
@@ -166,11 +166,11 @@ public class IssueFieldValue {
    * @return value
   **/
   @Schema(required = true, description = "The value of the issue field")
-  public AnyOfissueFieldValueValue getValue() {
+  public Object getValue() {
     return value;
   }
 
-  public void setValue(AnyOfissueFieldValueValue value) {
+  public void setValue(Object value) {
     this.value = value;
   }
 

@@ -24,7 +24,7 @@ import java.util.List;
  * RepoDeploymentsBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:52:23.868027900+01:00[Europe/Rome]")
 
 public class RepoDeploymentsBody {
   @JsonProperty("ref")
@@ -40,7 +40,7 @@ public class RepoDeploymentsBody {
   private List<String> requiredContexts = null;
 
   @JsonProperty("payload")
-  private OneOfrepoDeploymentsBodyPayload payload = null;
+  private Object payload = null;
 
   @JsonProperty("environment")
   private String environment = "production";
@@ -134,7 +134,7 @@ public class RepoDeploymentsBody {
     this.requiredContexts = requiredContexts;
   }
 
-  public RepoDeploymentsBody payload(OneOfrepoDeploymentsBodyPayload payload) {
+  public RepoDeploymentsBody payload(Object payload) {
     this.payload = payload;
     return this;
   }
@@ -144,11 +144,11 @@ public class RepoDeploymentsBody {
    * @return payload
   **/
   @Schema(description = "")
-  public OneOfrepoDeploymentsBodyPayload getPayload() {
+  public Object getPayload() {
     return payload;
   }
 
-  public void setPayload(OneOfrepoDeploymentsBodyPayload payload) {
+  public void setPayload(Object payload) {
     this.payload = payload;
   }
 
