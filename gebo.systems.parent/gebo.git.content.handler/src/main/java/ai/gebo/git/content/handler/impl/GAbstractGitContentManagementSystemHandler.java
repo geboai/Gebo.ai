@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.locks.ReentrantLock;
 
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Repository;
@@ -130,18 +131,26 @@ public abstract class GAbstractGitContentManagementSystemHandler<SystemIntegrati
 			String localFolder = localFolderDiscoveryService.getLocalPersistentFolder(contentManagementConfig,
 					endpoint);
 			File folder2analyze = new File(localFolder);
-			if (Boolean.TRUE.equals(endpoint.getAlwaysClone()) && folder2analyze.exists()) {
-				if (LOGGER.isDebugEnabled()) {
-					LOGGER.debug("alwaysClone: deleting the local copy " + folder2analyze);
+			GitSyncResult synced;
+			// nobody else changes the copy meanwhile (deleting and bringing it up to date)
+			ReentrantLock copyLock = GitRepositorySync.lockOf(folder2analyze);
+			copyLock.lock();
+			try {
+				if (Boolean.TRUE.equals(endpoint.getAlwaysClone()) && folder2analyze.exists()) {
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("alwaysClone: deleting the local copy " + folder2analyze);
+					}
+					GitRepositorySync.deleteRecursively(folder2analyze.toPath());
 				}
-				GitRepositorySync.deleteRecursively(folder2analyze.toPath());
+				boolean hadCopy = GitRepositorySync.isGitRepository(folder2analyze);
+				messagesConsumer.accept(GUserMessage.infoMessage(
+						hadCopy ? "Try to update the local git repo " : "Try to clone in local git repo ",
+						(hadCopy ? "Try to bring the local git repo up to date with the remote address:"
+								: "Try to clone in local git repo with remote address:") + endpoint.getRepositoryUri()));
+				synced = GitRepositorySync.sync(access.remote(endpoint), folder2analyze);
+			} finally {
+				copyLock.unlock();
 			}
-			boolean hadCopy = GitRepositorySync.isGitRepository(folder2analyze);
-			messagesConsumer.accept(GUserMessage.infoMessage(
-					hadCopy ? "Try to update the local git repo " : "Try to clone in local git repo ",
-					(hadCopy ? "Try to bring the local git repo up to date with the remote address:"
-							: "Try to clone in local git repo with remote address:") + endpoint.getRepositoryUri()));
-			GitSyncResult synced = GitRepositorySync.sync(access.remote(endpoint), folder2analyze);
 			messagesConsumer.accept(GUserMessage.successMessage(
 					synced.cloned() ? "Cloned git repo with success " : "Updated local git repo with success ",
 					(synced.cloned() ? "Cloned git repo with success with remote address:"

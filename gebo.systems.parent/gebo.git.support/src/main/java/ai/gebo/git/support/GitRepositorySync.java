@@ -14,6 +14,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Stream;
 
 import org.eclipse.jgit.api.CloneCommand;
@@ -55,6 +57,8 @@ public final class GitRepositorySync {
 	public static final String TOKEN_USER = "x-access-token";
 	private static final String ORIGIN = "origin";
 	private static final String HEADS = "refs/heads/";
+	/** A lock for each local copy, by its absolute path. */
+	private static final ConcurrentHashMap<String, ReentrantLock> LOCKS = new ConcurrentHashMap<String, ReentrantLock>();
 
 	private GitRepositorySync() {
 	}
@@ -72,6 +76,26 @@ public final class GitRepositorySync {
 	 * @param folder the local copy
 	 */
 	public static GitSyncResult sync(GitRemote remote, File folder) throws GitAPIException, IOException {
+		ReentrantLock lock = lockOf(folder);
+		lock.lock();
+		try {
+			return syncLocked(remote, folder);
+		} finally {
+			lock.unlock();
+		}
+	}
+
+	/**
+	 * The lock of a local copy: {@link #sync} holds it while it changes the copy, and
+	 * whoever else changes the copy (deletes it, commits in it) takes it as well, so
+	 * the two never run at once. It is reentrant: a holder can call {@link #sync}.
+	 */
+	public static ReentrantLock lockOf(File folder) {
+		return LOCKS.computeIfAbsent(folder.toPath().toAbsolutePath().normalize().toString(),
+				x -> new ReentrantLock());
+	}
+
+	private static GitSyncResult syncLocked(GitRemote remote, File folder) throws GitAPIException, IOException {
 		if (isGitRepository(folder)) {
 			try {
 				GitSyncResult updated = update(remote, folder);

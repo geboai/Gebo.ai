@@ -172,4 +172,34 @@ class GitRepositorySyncTest {
 		assertThrows(GitAPIException.class, () -> GitRepositorySync.sync(target, copy));
 		assertEquals("one", Files.readString(copy.toPath().resolve("a.txt")), "the copy is kept");
 	}
+
+	@Test
+	void aSyncWaitsForWhoeverHoldsTheCopy() throws Exception {
+		Path origin = temp.resolve("origin");
+		File copy = temp.resolve("copy").toFile();
+		try (Git remote = Git.init().setDirectory(origin.toFile()).setInitialBranch("main").call()) {
+			commit(remote, "a.txt", "one", "first");
+		}
+		GitRemote target = new GitRemote(uri(origin), null, null);
+		java.util.concurrent.locks.ReentrantLock lock = GitRepositorySync.lockOf(copy);
+		assertTrue(lock == GitRepositorySync.lockOf(new File(copy.getPath() + File.separator + ".")),
+				"one lock for one folder");
+		lock.lock();
+		java.util.concurrent.CompletableFuture<GitSyncResult> waiting;
+		try {
+			waiting = java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+				try {
+					return GitRepositorySync.sync(target, copy);
+				} catch (Exception e) {
+					throw new IllegalStateException(e);
+				}
+			});
+			Thread.sleep(300);
+			assertFalse(waiting.isDone(), "the sync waits for the holder");
+			assertTrue(GitRepositorySync.sync(target, copy).cloned(), "the holder can sync (reentrant)");
+		} finally {
+			lock.unlock();
+		}
+		assertFalse(waiting.get(30, java.util.concurrent.TimeUnit.SECONDS).cloned());
+	}
 }
