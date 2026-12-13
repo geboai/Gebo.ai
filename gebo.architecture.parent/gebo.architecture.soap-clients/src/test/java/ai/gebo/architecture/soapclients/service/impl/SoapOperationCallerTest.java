@@ -27,6 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
+import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
 
 import org.junit.jupiter.api.AfterEach;
@@ -203,11 +204,17 @@ class SoapOperationCallerTest {
 					serverIdentity.certificate());
 			final OpenApiHttpClient.Answer answer = http.send(OpenApiRequest.get(address), 5, 1000, withCertificate);
 			assertEquals(200, answer.status());
-			// without the certificate, the server refuses the handshake: that is asking for one
+			// without the certificate, the server refuses the handshake; the alert may race the
+			// request (TLS 1.3), the probe sees the server ask for a certificate in any case
 			final SSLContext withoutCertificate = context(null, serverIdentity.certificate());
-			final Exception refused = assertThrows(org.springframework.web.client.ResourceAccessException.class,
+			assertThrows(org.springframework.web.client.ResourceAccessException.class,
 					() -> http.send(OpenApiRequest.get(address), 5, 1000, withoutCertificate));
-			assertTrue(WebServiceDescriptionAsks.refusesTheCertificate(refused), refused::toString);
+			final TrustManager[] trustingTheServer = trusting(serverIdentity.certificate());
+			assertTrue(WebServiceDescriptionAsks.asksForACertificate(java.net.URI.create(address), 5000,
+					trustingTheServer));
+			// nor does an untrusted server count as asking: it fails before
+			assertFalse(WebServiceDescriptionAsks.asksForACertificate(java.net.URI.create(address), 5000,
+					trusting(clientIdentity.certificate())));
 			// a server this installation does not trust is not a matter of credentials
 			final SSLContext notTrusting = context(clientIdentity, clientIdentity.certificate());
 			final Exception untrusted = assertThrows(org.springframework.web.client.ResourceAccessException.class,
@@ -230,13 +237,19 @@ class SoapOperationCallerTest {
 			keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
 			keys.init(keystore, none);
 		}
+		final SSLContext context = SSLContext.getInstance("TLS");
+		context.init(keys != null ? keys.getKeyManagers() : null, trusting(trusted), null);
+		return context;
+	}
+
+	/** Trust managers trusting one certificate. */
+	private static TrustManager[] trusting(X509Certificate trusted) throws Exception {
+		final char[] none = new char[0];
 		final KeyStore trust = KeyStore.getInstance("PKCS12");
 		trust.load(null, none);
 		trust.setCertificateEntry("trusted", trusted);
 		final TrustManagerFactory trusting = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
 		trusting.init(trust);
-		final SSLContext context = SSLContext.getInstance("TLS");
-		context.init(keys != null ? keys.getKeyManagers() : null, trusting.getTrustManagers(), null);
-		return context;
+		return trusting.getTrustManagers();
 	}
 }

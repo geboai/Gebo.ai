@@ -12,7 +12,7 @@
 
 import { Component, forwardRef, Injector, Input, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAITranslationService, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
-import { GeboSshKeySecretContent, GeboTokenContent, SecretInfo, GeboUsernamePasswordContent, SecretWrapperGeboSshKeySecretContent, SecretWrapperGeboTokenContent, SecretWrapperGeboUsernamePasswordContent, SecretsControllerService, GeboCustomSecretContent, GeboOauth2SecretContent, GeboGoogleOauth2SecretContent, GeboGoogleJsonSecretContent, SecretWrapperGeboGoogleOauth2SecretContent, SecretWrapperGeboOauth2SecretContent, SecretWrapperGeboCustomSecretContent, SecretWrapperGeboGoogleJsonSecretContent, GeboAwsConnectionCredentials, SecretWrapperGeboAwsConnectionCredentials, GeboX509CertificateContent, SecretWrapperGeboX509CertificateContent } from "@Gebo.ai/gebo-ai-rest-api"
+import { GeboSshKeySecretContent, GeboTokenContent, SecretInfo, GeboUsernamePasswordContent, SecretWrapperGeboSshKeySecretContent, SecretWrapperGeboTokenContent, SecretWrapperGeboUsernamePasswordContent, SecretsControllerService, GeboCustomSecretContent, GeboOauth2SecretContent, GeboGoogleOauth2SecretContent, GeboGoogleJsonSecretContent, SecretWrapperGeboGoogleOauth2SecretContent, SecretWrapperGeboOauth2SecretContent, SecretWrapperGeboCustomSecretContent, SecretWrapperGeboGoogleJsonSecretContent, GeboAwsConnectionCredentials, SecretWrapperGeboAwsConnectionCredentials, GeboX509CertificateContent, SecretWrapperGeboX509CertificateContent, GeboGitHubAppContent, SecretWrapperGeboGitHubAppContent } from "@Gebo.ai/gebo-ai-rest-api"
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from "@angular/forms";
 import { map, Observable, of } from "rxjs";
 import { ConfirmationService } from "@openng/optimus-ui/api";
@@ -41,6 +41,7 @@ export interface SecretWrapper {
     googleJsonContent?: GeboGoogleJsonSecretContent;
     awsConnectionContent?: GeboAwsConnectionCredentials;
     x509CertificateContent?: GeboX509CertificateContent;
+    githubAppContent?: GeboGitHubAppContent;
 }
 
 /** How an X.509 certificate and its key are given. */
@@ -90,7 +91,8 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
         { code: SecretInfo.SecretTypeEnum.GOOGLECLOUDJSONCREDENTIALS, description: "Google credentials Json file content" },
         { code: SecretInfo.SecretTypeEnum.OAUTH2STANDARD, description: "Oauth2 standard registered client with scopes" },
         { code: SecretInfo.SecretTypeEnum.AWSCONNECTION, description: "AWS connection (access key, secret key & region)" },
-        { code: SecretInfo.SecretTypeEnum.X509CERTIFICATE, description: "X.509 certificate and private key" }];
+        { code: SecretInfo.SecretTypeEnum.X509CERTIFICATE, description: "X.509 certificate and private key" },
+        { code: SecretInfo.SecretTypeEnum.GITHUBAPP, description: "GitHub App (App ID and private key)" }];
 
     /** Filtered secret types that can be selected by the user */
     public choosableTypes: { code?: SecretInfo.SecretTypeEnum, description?: string }[] = [];
@@ -165,6 +167,13 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
                 alias: new FormControl()
             }
         ),
+        githubAppContent: new FormGroup(
+            {
+                appId: new FormControl(),
+                privateKey: new FormControl(),
+                installationId: new FormControl()
+            }
+        ),
         oauth2Content: new FormGroup({
 
         })
@@ -187,6 +196,7 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
                 this.switchRequired("googleJsonContent", false);
                 this.switchRequired("awsConnectionContent", false);
                 this.switchRequired("x509CertificateContent", false);
+                this.switchRequired("githubAppContent", false);
                 this.getFormGroupChild("x509CertificateContent").clearValidators();
                 const googleJsonContent: FormGroup = this.formGroup.controls["googleJsonContent"] as FormGroup;
                 if (googleJsonContent) {
@@ -216,6 +226,9 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
                         }; break;
                         case SecretInfo.SecretTypeEnum.X509CERTIFICATE: {
                             this.enableX509Certificate();
+                        }; break;
+                        case SecretInfo.SecretTypeEnum.GITHUBAPP: {
+                            this.enableGitHubApp();
                         }; break;
                         case SecretInfo.SecretTypeEnum.GOOGLECLOUDJSONCREDENTIALS: {
                             this.switchRequired("googleJsonContent", true);
@@ -316,6 +329,28 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
      * The fields of an X.509 certificate are not each required: the certificate and its key are
      * given in one of two ways, the group checks that one of them is complete.
      */
+    /** App ID and private key are required; the installation is optional (found from the App's installations). */
+    private enableGitHubApp(): void {
+        this.switchRequired("githubAppContent", true);
+        const installationId = this.getFormGroupChild("githubAppContent").controls["installationId"];
+        installationId.clearValidators();
+        installationId.updateValueAndValidity();
+    }
+
+    /** The private key file GitHub generated for the App, put as text in the form. */
+    public onGitHubAppKeyChosen(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        const file = input.files?.item(0);
+        if (!file) {
+            return;
+        }
+        file.text().then(text => {
+            this.getFormGroupChild("githubAppContent").controls["privateKey"].setValue(text);
+            this.formGroup.markAsDirty();
+            input.value = "";
+        });
+    }
+
     private enableX509Certificate(): void {
         const group = this.getFormGroupChild("x509CertificateContent");
         group.enable();
@@ -479,6 +514,13 @@ export class GeboAiSecretsAdminEditComponent extends BaseEntityEditingComponent<
             }
             case "X509_CERTIFICATE": {
                 return this.secretControllerService.createX509CertificateSecret({ contextCode: value.contextCode, description: value.description, secretContent: value.x509CertificateContent } as SecretWrapperGeboX509CertificateContent).pipe(map(returned => {
+                    value.code = returned.code;
+                    value.description = returned.description;
+                    return value;
+                }));
+            }
+            case "GITHUB_APP": {
+                return this.secretControllerService.createGitHubAppSecret({ contextCode: value.contextCode, description: value.description, secretContent: value.githubAppContent } as SecretWrapperGeboGitHubAppContent).pipe(map(returned => {
                     value.code = returned.code;
                     value.description = returned.description;
                     return value;

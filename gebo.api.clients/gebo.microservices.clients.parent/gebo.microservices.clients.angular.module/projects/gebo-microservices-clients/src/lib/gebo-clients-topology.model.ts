@@ -70,6 +70,7 @@ export const GeboMicroservices = {
   GLPI: 'glpi_gebo_ai',
   OPENPROJECT: 'openproject_gebo_ai',
   ZAMMAD: 'zammad_gebo_ai',
+  GITHUB: 'github_gebo_ai',
 } as const;
 
 /** Any of the {@link GeboMicroservices} ids. */

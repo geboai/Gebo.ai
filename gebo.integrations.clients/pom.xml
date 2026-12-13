@@ -39,6 +39,7 @@
 		<module>gebo.gitlab.client</module>
 		<module>gebo.redmine.client</module>
 		<module>gebo.zammad.client</module>
+		<module>gebo.github.client</module>
 	</modules>
 	<build>
 		<pluginManagement>

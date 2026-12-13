@@ -26,7 +26,7 @@ export interface LLMSVendorInfo {
     supportsAutoconfig?: boolean;
 }
 export namespace LLMSVendorInfo {
-    export type SecretTypesEnum = 'USERNAME_PASSWORD' | 'TOKEN' | 'SSH_KEY' | 'CUSTOM_SECRET' | 'OAUTH2_STANDARD' | 'OAUTH2_GOOGLE' | 'GOOGLE_CLOUD_JSON_CREDENTIALS' | 'OAUTH2_AUTHORIZED_CLIENT' | 'AWS_CONNECTION' | 'X509_CERTIFICATE';
+    export type SecretTypesEnum = 'USERNAME_PASSWORD' | 'TOKEN' | 'SSH_KEY' | 'CUSTOM_SECRET' | 'OAUTH2_STANDARD' | 'OAUTH2_GOOGLE' | 'GOOGLE_CLOUD_JSON_CREDENTIALS' | 'OAUTH2_AUTHORIZED_CLIENT' | 'AWS_CONNECTION' | 'X509_CERTIFICATE' | 'GITHUB_APP';
     export const SecretTypesEnum = {
         USERNAMEPASSWORD: 'USERNAME_PASSWORD' as SecretTypesEnum,
         TOKEN: 'TOKEN' as SecretTypesEnum,
@@ -37,7 +37,8 @@ export namespace LLMSVendorInfo {
         GOOGLECLOUDJSONCREDENTIALS: 'GOOGLE_CLOUD_JSON_CREDENTIALS' as SecretTypesEnum,
         OAUTH2AUTHORIZEDCLIENT: 'OAUTH2_AUTHORIZED_CLIENT' as SecretTypesEnum,
         AWSCONNECTION: 'AWS_CONNECTION' as SecretTypesEnum,
-        X509CERTIFICATE: 'X509_CERTIFICATE' as SecretTypesEnum
+        X509CERTIFICATE: 'X509_CERTIFICATE' as SecretTypesEnum,
+        GITHUBAPP: 'GITHUB_APP' as SecretTypesEnum
     };
     export type AuthProviderEnum = 'local' | 'google' | 'microsoft' | 'microsoft_multitenant' | 'aws_cognito' | 'aws_identity_center' | 'keycloak' | 'oauth2_generic' | 'ldap';
     export const AuthProviderEnum = {

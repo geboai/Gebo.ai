@@ -43,6 +43,7 @@ import { ApiModule as RedmineApiModule, BASE_PATH as REDMINE_BASE_PATH } from '@
 import { ApiModule as GlpiApiModule, BASE_PATH as GLPI_BASE_PATH } from '@Gebo.ai/glpi';
 import { ApiModule as OpenprojectApiModule, BASE_PATH as OPENPROJECT_BASE_PATH } from '@Gebo.ai/openproject';
 import { ApiModule as ZammadApiModule, BASE_PATH as ZAMMAD_BASE_PATH } from '@Gebo.ai/zammad';
+import { ApiModule as GithubApiModule, BASE_PATH as GITHUB_BASE_PATH } from '@Gebo.ai/github';
 
 import { GeboMicroservices, GeboMicroservicesClientsOptions } from './gebo-clients-topology.model';
 import { GEBO_MICROSERVICES_CLIENTS_OPTIONS, GeboClientsTopologyService } from './gebo-clients-topology.service';
@@ -82,6 +83,7 @@ const GEBO_CLIENT_BASE_PATH_TOKENS: ReadonlyArray<readonly [InjectionToken<strin
   [GLPI_BASE_PATH, GeboMicroservices.GLPI],
   [OPENPROJECT_BASE_PATH, GeboMicroservices.OPENPROJECT],
   [ZAMMAD_BASE_PATH, GeboMicroservices.ZAMMAD],
+  [GITHUB_BASE_PATH, GeboMicroservices.GITHUB],
 ];
 
 /**
@@ -161,6 +163,7 @@ const GEBO_CLIENT_BASE_PATH_TOKENS: ReadonlyArray<readonly [InjectionToken<strin
     GlpiApiModule,
     OpenprojectApiModule,
     ZammadApiModule,
+    GithubApiModule,
   ],
 })
 export class MicroservicesClientsModule {

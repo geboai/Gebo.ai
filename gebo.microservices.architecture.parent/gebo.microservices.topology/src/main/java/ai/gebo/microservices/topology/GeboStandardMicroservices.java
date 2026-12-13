@@ -288,6 +288,12 @@ public final class GeboStandardMicroservices {
 							"async-publishing-job-component", "job-status-notifier")
 					.build(),
 
+			GeboMicroservice.named("github_gebo_ai")
+					.module("github-module", "module-ioc-dispatcher-component", "resources-dispose-component",
+							"system-settings-controller-component", "job-status-replicator",
+							"async-publishing-job-component", "job-status-notifier")
+					.build(),
+
 			GeboMicroservice.named("integration_gebo_ai")
 					.module("integration-module", "module-ioc-dispatcher-component", "resources-dispose-component",
 							"system-settings-controller-component", "job-status-replicator",
@@ -343,7 +349,8 @@ public final class GeboStandardMicroservices {
 			Map.entry("ai.gebo.userspace.handler.GUserspaceProjectEndpoint",
 					GStandardModulesConstraints.USERSPACE_MODULE),
 			Map.entry("ai.gebo.webdavcms.handler.GWebdavProjectEndpoint", GStandardModulesConstraints.WEBDAB_CMS_MODULE),
-			Map.entry("ai.gebo.zammad.handler.GZammadProjectEndpoint", GStandardModulesConstraints.ZAMMAD_MODULE));
+			Map.entry("ai.gebo.zammad.handler.GZammadProjectEndpoint", GStandardModulesConstraints.ZAMMAD_MODULE),
+			Map.entry("ai.gebo.github.handler.GGitHubProjectEndpoint", GStandardModulesConstraints.GITHUB_MODULE));
 
 	private GeboStandardMicroservices() {
 		// constants holder

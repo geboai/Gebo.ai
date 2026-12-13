@@ -344,6 +344,11 @@ gebo:
             - module-ioc-dispatcher-component
             - resources-dispose-component
             - system-settings-controller-component
+        github_gebo_ai:
+          github-module:
+            - module-ioc-dispatcher-component
+            - resources-dispose-component
+            - system-settings-controller-component
         integration_gebo_ai:
           integration-module:
             - module-ioc-dispatcher-component

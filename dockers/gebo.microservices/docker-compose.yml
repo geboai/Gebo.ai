@@ -31,6 +31,7 @@
 #                                                       13022 glpi
 #                                                       13023 openproject
 #                                                       13024 zammad
+#                                                       13025 github
 #
 # 13018 extends what used to be a full 13000-13017 block; heimdall was added after
 # every slot in it was taken. 13019 (tyr), 13020 (webdav) and 13021 (redmine) followed the same way.
@@ -196,6 +197,9 @@ services:
       - zammad-home:/v/zammad-home
       - zammad-work:/v/zammad-work
       - zammad-logs:/v/zammad-logs
+      - github-home:/v/github-home
+      - github-work:/v/github-work
+      - github-logs:/v/github-logs
       - graphicator-logs:/v/graphicator-logs
       - fulltextor-logs:/v/fulltextor-logs
       - jira-logs:/v/jira-logs
@@ -584,6 +588,16 @@ services:
     image: geboai/zammad.gebo.ai:${GEBO_VERSION:-1.0.8.0-SNAPSHOT}
     ports:
       - "13024:13024"
+  github:
+    <<: *microservice
+    volumes:
+      - ./config:/opt/gebo.ai/config:ro
+      - github-home:/opt/gebo.ai/home
+      - github-work:/opt/gebo.ai/work
+      - github-logs:/opt/gebo.ai/logs
+    image: geboai/github.gebo.ai:${GEBO_VERSION:-1.0.8.0-SNAPSHOT}
+    ports:
+      - "13025:13025"
   integration:
     <<: *microservice
     volumes:
@@ -715,6 +729,9 @@ volumes:
   zammad-home:
   zammad-work:
   zammad-logs:
+  github-home:
+  github-work:
+  github-logs:
   integration-home:
   integration-work:
   integration-logs:

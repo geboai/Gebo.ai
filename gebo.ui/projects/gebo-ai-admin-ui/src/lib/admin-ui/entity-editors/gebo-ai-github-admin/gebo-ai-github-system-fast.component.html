@@ -1,0 +1,47 @@
+<p-blockUI id="BlockUI" [target]="githubSystemCtrl" [blocked]="loading">
+  <i class="pi pi-lock" style="font-size: 3rem"></i>
+</p-blockUI>
+<p-panel id="MainPanel" gebo-ai-label #githubSystemCtrl header="Create GitHub system configuration" [formGroup]="formGroup">
+  <div class="geboButtonsBar" style="vertical-align: baseline;">
+    <div class="grid">
+      <div class="col-4">
+        <p-button id="CreateBtn" gebo-ai-label [outlined]="true" label="Create" (onClick)="doInsert()" icon="pi pi-save" severity="success"
+          styleClass="w-full" [disabled]="this.formGroup.invalid || loading"></p-button>
+      </div>
+      <div class="col-4">
+        <p-button id="CancelBtn" gebo-ai-label [outlined]="true" label="Cancel" severity="contrast" (onClick)="cancelAction.emit(true)"
+          styleClass="w-full" />
+      </div>
+    </div>
+  </div>
+
+  <div class="geboDialogContent">
+    <gebo-ai-notifications [messages]="userMessages"></gebo-ai-notifications>
+
+    <div class="grid">
+      <div class="col-6">
+        <gebo-ai-field id="description" label="Description" help="Enter the description of the GitHub system." [required]="true">
+          <input pInputText id="description" formControlName="description" maxlength="120" [required]="true" gebo-ai-field-element />
+        </gebo-ai-field>
+      </div>
+      <div class="col-12">
+        <gebo-ai-field id="baseUri" label="API address" help="Leave empty for github.com. For a GitHub Enterprise Server, the address of its REST API (e.g. https://github.example.com/api/v3)">
+          <input type="text" id="baseUri" pInputText formControlName="baseUri" class="col-12" gebo-ai-field-element />
+        </gebo-ai-field>
+      </div>
+      <div class="col-6">
+        <gebo-ai-field id="token" label="Personal access token" help="Personal access token (classic or fine-grained) of the GitHub account Gebo.ai reads with, with read access to the contents, issues, pull requests, discussions, actions and projects to share." [required]="true">
+          <input type="password" pInputText id="token" formControlName="token" class="col-12 required" [required]="true" gebo-ai-field-element />
+        </gebo-ai-field>
+      </div>
+      <div class="col-12">
+        <gebo-ai-field id="ownersText" label="Other owners" help="Users or organizations, one login per line, whose repositories are listed besides the token's own account and organizations">
+          <textarea id="ownersText" formControlName="ownersText" rows="3" class="col-12" pTextarea gebo-ai-field-element></textarea>
+        </gebo-ai-field>
+      </div>
+      <div class="col-12">
+        <small id="VisibilityNote" gebo-ai-text>Gebo.ai reads what this token can read in GitHub, private repositories included: use a fine-grained token limited to the repositories you want to share.</small>
+      </div>
+    </div>
+  </div>
+</p-panel>

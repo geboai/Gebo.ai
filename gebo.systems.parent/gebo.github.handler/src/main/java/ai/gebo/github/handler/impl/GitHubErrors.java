@@ -1,0 +1,89 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+
+package ai.gebo.github.handler.impl;
+
+import java.net.ConnectException;
+import java.net.NoRouteToHostException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+import java.net.http.HttpTimeoutException;
+
+import javax.net.ssl.SSLException;
+
+import org.springframework.web.client.RestClientResponseException;
+
+/**
+ * Words a failure to reach GitHub as something the administrator can act on.
+ */
+public final class GitHubErrors {
+	private GitHubErrors() {
+	}
+
+	/** What the administrator can do about a failed GitHub call. */
+	public static String of(Throwable e, String baseUri) {
+		if (e instanceof RestClientResponseException re) {
+			return refused(re);
+		}
+		if (e instanceof GitHubDownloadException de) {
+			return refused(de.getStatus(), null, null);
+		}
+		return unreachable(e, baseUri);
+	}
+
+	/** A GitHub answer that is not a success, by its status. */
+	public static String refused(RestClientResponseException e) {
+		String remaining = e.getResponseHeaders() != null ? e.getResponseHeaders().getFirst("x-ratelimit-remaining")
+				: null;
+		String reset = e.getResponseHeaders() != null ? e.getResponseHeaders().getFirst("x-ratelimit-reset") : null;
+		return refused(e.getStatusCode().value(), remaining, reset);
+	}
+
+	static String refused(int status, String rateLimitRemaining, String rateLimitReset) {
+		if ((status == 403 || status == 429) && "0".equals(rateLimitRemaining)) {
+			return "GitHub API rate limit exceeded (" + status + ")"
+					+ (rateLimitReset != null ? ": it resets at " + java.time.Instant
+							.ofEpochSecond(Long.parseLong(rateLimitReset)) : "");
+		}
+		switch (status) {
+		case 401:
+			return "GitHub refused the token (401): check the personal access token of the GitHub system, it may be expired or revoked";
+		case 403:
+			return "The GitHub token cannot read this content (403): check its scopes or permissions, or the organization's token policy";
+		case 404:
+			return "Not found on GitHub (404): it may have been deleted, or the token cannot see it";
+		case 410:
+			return "Gone from GitHub (410): a job log past its retention, or a disabled feature";
+		case 429:
+			return "GitHub secondary rate limit (429): too many requests in a short time";
+		default:
+			return "GitHub answered " + status;
+		}
+	}
+
+	/** What went wrong reaching GitHub at all (no HTTP answer). */
+	public static String unreachable(Throwable e, String baseUri) {
+		String where = baseUri != null ? baseUri : "the GitHub server";
+		for (Throwable t = e; t != null; t = t.getCause() == t ? null : t.getCause()) {
+			if (t instanceof UnknownHostException) {
+				return "Unknown host " + t.getMessage() + ": check the base URI of the GitHub system";
+			}
+			if (t instanceof ConnectException || t instanceof NoRouteToHostException) {
+				return "Cannot connect to " + where + ": check the base URI (" + t.getMessage() + ")";
+			}
+			if (t instanceof SocketTimeoutException || t instanceof HttpTimeoutException) {
+				return "No answer from " + where + " in time: check the base URI and the network";
+			}
+			if (t instanceof SSLException) {
+				return "TLS error talking to " + where + ": " + t.getMessage();
+			}
+		}
+		return e.getMessage();
+	}
+}

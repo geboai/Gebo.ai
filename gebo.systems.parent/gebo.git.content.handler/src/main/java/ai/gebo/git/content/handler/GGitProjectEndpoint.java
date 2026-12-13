@@ -48,7 +48,8 @@ public class GGitProjectEndpoint extends GProjectEndpoint {
 	private String identityCode = null;
 	
 	/**
-	 * Flag indicating whether to always clone the repository instead of pulling updates.
+	 * Whether the local copy is deleted and cloned again at every run, instead of
+	 * being brought up to date with the remote branch.
 	 */
 	private Boolean alwaysClone = null;
 	

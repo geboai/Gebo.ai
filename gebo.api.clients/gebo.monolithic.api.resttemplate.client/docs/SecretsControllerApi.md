@@ -6,6 +6,7 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**createAWSConnectionSecret**](SecretsControllerApi.md#createAWSConnectionSecret) | **POST** /api/admin/SecretsController/createAWSConnectionSecret | 
 [**createCustomSecret**](SecretsControllerApi.md#createCustomSecret) | **POST** /api/admin/SecretsController/createCustomSecret | 
+[**createGitHubAppSecret**](SecretsControllerApi.md#createGitHubAppSecret) | **POST** /api/admin/SecretsController/createGitHubAppSecret | 
 [**createGoogleJsonCredentialsSecret**](SecretsControllerApi.md#createGoogleJsonCredentialsSecret) | **POST** /api/admin/SecretsController/createGoogleJsonCredentialsSecret | 
 [**createGoogleOauth2Secret**](SecretsControllerApi.md#createGoogleOauth2Secret) | **POST** /api/admin/SecretsController/createGoogleOauth2Secret | 
 [**createOauth2StandardSecret**](SecretsControllerApi.md#createOauth2StandardSecret) | **POST** /api/admin/SecretsController/createOauth2StandardSecret | 
@@ -88,6 +89,49 @@ try {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **body** | [**SecretWrapperGeboCustomSecretContent**](SecretWrapperGeboCustomSecretContent.md)|  |
+
+### Return type
+
+[**SecretInfo**](SecretInfo.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+<a name="createGitHubAppSecret"></a>
+# **createGitHubAppSecret**
+> SecretInfo createGitHubAppSecret(body)
+
+
+
+### Example
+```java
+// Import classes:
+//import ai.gebo.monolithic.api.client.invoker.ApiException;
+//import ai.gebo.monolithic.api.client.api.SecretsControllerApi;
+
+
+SecretsControllerApi apiInstance = new SecretsControllerApi();
+SecretWrapperGeboGitHubAppContent body = new SecretWrapperGeboGitHubAppContent(); // SecretWrapperGeboGitHubAppContent | 
+try {
+    SecretInfo result = apiInstance.createGitHubAppSecret(body);
+    System.out.println(result);
+} catch (ApiException e) {
+    System.err.println("Exception when calling SecretsControllerApi#createGitHubAppSecret");
+    e.printStackTrace();
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**SecretWrapperGeboGitHubAppContent**](SecretWrapperGeboGitHubAppContent.md)|  |
 
 ### Return type
 

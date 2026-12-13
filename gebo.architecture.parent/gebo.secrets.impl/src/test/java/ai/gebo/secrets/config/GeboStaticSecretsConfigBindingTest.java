@@ -31,6 +31,8 @@ import org.springframework.core.io.ByteArrayResource;
 
 import ai.gebo.secrets.model.GeboAwsConnectionCredentials;
 import ai.gebo.secrets.model.GeboAwsConnectionCredentials.AwsRegion;
+import ai.gebo.secrets.model.GeboGitHubAppContent;
+import ai.gebo.secrets.model.GeboSecretContentTypes;
 import ai.gebo.secrets.model.GeboSecretType;
 import ai.gebo.secrets.model.GeboTokenContent;
 import ai.gebo.secrets.model.GeboUsernamePasswordContent;
@@ -68,6 +70,30 @@ class GeboStaticSecretsConfigBindingTest {
 		}
 		return Binder.get(environment).bind("ai.gebo.secrets.config", GeboStaticSecretsConfig.class)
 				.orElseGet(GeboStaticSecretsConfig::new);
+	}
+
+	@Test
+	void bindsAGitHubAppAndNeverPrintsItsPrivateKey() {
+		GeboStaticSecretsConfig config = bind("""
+				ai.gebo.secrets.config:
+				  github-app:
+				    - code: acme-app
+				      context-code: GITHUB
+				      secret:
+				        app-id: Iv23liAcme
+				        private-key: "-----BEGIN RSA PRIVATE KEY-----\\nMIIE\\n-----END RSA PRIVATE KEY-----"
+				        installation-id: 4242
+				""");
+
+		GeboStaticSecretEntry<GeboGitHubAppContent> app = config.getGithubApp().get(0);
+		assertThat(app.getSecret().type()).isEqualTo(GeboSecretType.GITHUB_APP);
+		assertThat(app.getSecret().getAppId()).isEqualTo("Iv23liAcme");
+		assertThat(app.getSecret().getInstallationId()).isEqualTo(4242L);
+		assertThat(app.getSecret().getPrivateKey()).startsWith("-----BEGIN RSA PRIVATE KEY-----");
+		assertThat(app.getSecret().toString()).doesNotContain("PRIVATE KEY");
+		assertThat(GeboSecretContentTypes.contentClassFor(GeboSecretType.GITHUB_APP))
+				.isEqualTo(GeboGitHubAppContent.class);
+		assertThat(config.allEntries()).hasSize(1);
 	}
 
 	@Test

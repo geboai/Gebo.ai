@@ -1,0 +1,162 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>ai.gebo.integrations.clients</groupId>
+		<artifactId>gebo.integrations.clients.parent</artifactId>
+		<version>1.0.8.0-SNAPSHOT</version>
+	</parent>
+	<artifactId>gebo.github.client</artifactId>
+	<description>GitHub REST API client (github.com, GitHub Enterprise Cloud and GitHub Enterprise Server),
+		generated with swagger-codegen (java, resttemplate, with the platform templates for Spring 7 / Jackson 3)
+		from the OpenAPI 3.0 description GitHub publishes in github/rest-api-description.</description>
+	<properties>
+		<!-- Regenerate with: mvn -P generate-rest-api generate-sources
+		     (override the spec with -Dswagger.file=<url or path>).
+		     The api.github.com description is the one of github.com; GitHub Enterprise
+		     Server answers the same operations under https://<host>/api/v3, each
+		     version a subset of it (descriptions/ghes-3.x in the same repository). -->
+		<swagger.file>https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json</swagger.file>
+		<!-- The API groups (the spec's tags) the platform uses: sources (repos, git),
+		     tickets (issues, pulls), projects, Actions with their logs, search,
+		     the accounts and their permissions (orgs, teams, users), GitHub Apps
+		     (installation tokens), the server meta data and the rate limit. -->
+		<github.tags>actions,apps,git,issues,meta,orgs,projects,pulls,rate-limit,repos,search,teams,users</github.tags>
+		<!-- The downloaded description and the patched one the generator reads -->
+		<github.downloaded.spec>${project.build.directory}/openapi/api.github.com.json</github.downloaded.spec>
+		<github.patched.spec>${project.build.directory}/openapi/api.github.com.patched.json</github.patched.spec>
+		<generated-sources-path>${project.basedir}</generated-sources-path>
+		<generated-sources-java-path>src/main/java</generated-sources-java-path>
+	</properties>
+	<packaging>jar</packaging>
+	<dependencies>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-json</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+		<!--
+		https://mvnrepository.com/artifact/javax.annotation/javax.annotation-api -->
+		<dependency>
+			<groupId>javax.annotation</groupId>
+			<artifactId>javax.annotation-api</artifactId>
+			<version>1.3.2</version>
+		</dependency>
+		<!--
+		https://mvnrepository.com/artifact/io.swagger.core.v3/swagger-annotations  -->
+		<dependency>
+			<groupId>io.swagger.core.v3</groupId>
+			<artifactId>swagger-annotations</artifactId>
+			<version>2.2.42</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<profiles>
+		<profile>
+			<id>generate-rest-api</id>
+			<build>
+				<plugins>
+					<!-- 1. Download the description (swagger.file: a URL or a local path) -->
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-antrun-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>download-github-spec</id>
+								<phase>initialize</phase>
+								<goals>
+									<goal>run</goal>
+								</goals>
+								<configuration>
+									<target>
+										<mkdir dir="${project.build.directory}/openapi" />
+										<get src="${swagger.file}" dest="${github.downloaded.spec}" />
+									</target>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<!-- 2. Patch it for the generator (see src/codegen/java/GitHubSpecPatch.java):
+					     only the tags above, no webhooks, no unreferenced components, the
+					     oneOf/anyOf with an array alternative made free values, no "+1"/"-1"
+					     reaction counters. A single-file program run on this module's own
+					     classpath, which has Jackson. -->
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>exec-maven-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>patch-github-spec</id>
+								<phase>initialize</phase>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<configuration>
+									<executable>${java.home}/bin/java</executable>
+									<arguments>
+										<argument>-classpath</argument>
+										<classpath />
+										<argument>${project.basedir}/src/codegen/java/GitHubSpecPatch.java</argument>
+										<argument>${github.downloaded.spec}</argument>
+										<argument>${github.patched.spec}</argument>
+										<argument>${github.tags}</argument>
+									</arguments>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<!-- 3. Generate the client from the patched description -->
+					<plugin>
+						<groupId>io.swagger.codegen.v3</groupId>
+						<artifactId>swagger-codegen-maven-plugin</artifactId>
+						<version>3.0.75</version>
+						<configuration>
+							<inputSpec>${github.patched.spec}</inputSpec>
+							<templateDirectory>
+								${project.basedir}/../../gebo.api.clients/swagger-codegen-templates/java-resttemplate</templateDirectory>
+							<configOptions>
+								<sourceFolder>${generated-sources-java-path}</sourceFolder>
+							</configOptions>
+							<output>${generated-sources-path}</output>
+						</configuration>
+						<executions>
+							<execution>
+								<id>generate-github-client</id>
+								<phase>generate-sources</phase>
+								<goals>
+									<goal>generate</goal>
+								</goals>
+								<configuration>
+									<language>java</language>
+									<library>resttemplate</library>
+									<java8>true</java8>
+									<dateLibrary>java8</dateLibrary>
+									<useJakartaEe>true</useJakartaEe>
+									<jakarta>true</jakarta>
+									<generateApiTests>false</generateApiTests>
+									<generateModelTests>false</generateModelTests>
+									<generateApiDocumentation>false</generateApiDocumentation>
+									<generateModelDocumentation>false</generateModelDocumentation>
+									<modelPackage>ai.gebo.github.client.model</modelPackage>
+									<apiPackage>ai.gebo.github.client.api</apiPackage>
+									<invokerPackage>ai.gebo.github.client.invoker</invokerPackage>
+									<additionalProperties>
+										java8=true,dateLibrary=legacy,OffsetDateTime=java.time.OffsetDateTime,libraryName=resttemplate</additionalProperties>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+</project>

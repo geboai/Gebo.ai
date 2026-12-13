@@ -66,6 +66,7 @@ const iconsMapping:{[key:string]:string}={
     GGlpiProjectEndpoint:"pi pi-glpi",
     GOpenProjectProjectEndpoint:"pi pi-openproject",
     GZammadProjectEndpoint:"pi pi-zammad",
+    GGitHubProjectEndpoint:"pi pi-github-repo",
     project:"pi pi-list-check",
     knowledgebase:"pi pi-sitemap"
 };

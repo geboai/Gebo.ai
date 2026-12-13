@@ -1,45 +1,53 @@
 /**
- * This Source Code is subject to the terms of the 
+ * This Source Code is subject to the terms of the
  * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
- * If a copy of the LICENCE was not distributed with this file, You can obtain one at 
- * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/  
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
  * and https://mozilla.org/MPL/2.0/.
- * Copyright (c) 2025+ Gebo.ai 
+ * Copyright (c) 2025+ Gebo.ai
  */
- 
- 
- 
 
 package ai.gebo.git.content.handler.impl;
 
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.KeyPair;
+import java.security.PublicKey;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.apache.sshd.common.NamedResource;
+import org.apache.sshd.common.config.keys.FilePasswordProvider;
+import org.apache.sshd.common.config.keys.KeyUtils;
+import org.apache.sshd.common.util.security.SecurityUtils;
 import org.eclipse.jgit.api.TransportConfigCallback;
-import org.eclipse.jgit.internal.transport.ssh.jsch.CredentialsProviderUserInfo;
-import org.eclipse.jgit.transport.SshSessionFactory;
+import org.eclipse.jgit.transport.CredentialsProvider;
 import org.eclipse.jgit.transport.SshTransport;
 import org.eclipse.jgit.transport.Transport;
-import org.eclipse.jgit.transport.UsernamePasswordCredentialsProvider;
-import org.eclipse.jgit.transport.ssh.jsch.JschConfigSessionFactory;
-import org.eclipse.jgit.transport.ssh.jsch.OpenSshConfig;
-import org.eclipse.jgit.util.FS;
-
-import com.jcraft.jsch.JSch;
-import com.jcraft.jsch.JSchException;
-import com.jcraft.jsch.Session;
+import org.eclipse.jgit.transport.sshd.ServerKeyDatabase;
+import org.eclipse.jgit.transport.sshd.SshdSessionFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import ai.gebo.git.content.handler.GGitProjectEndpoint;
 import ai.gebo.secrets.model.AbstractGeboSecretContent;
 import ai.gebo.secrets.model.GeboSecretType;
 import ai.gebo.secrets.model.GeboSshKeySecretContent;
-import ai.gebo.secrets.model.GeboUsernamePasswordContent;
 
 /**
- * AI generated comments
- * 
- * Implementation of TransportConfigCallback that configures SSH transport for Git operations.
- * This class handles both SSH key and username/password authentication methods for Git repositories
- * accessed via SSH protocol.
+ * Sets up the ssh transport of a git command (Apache MINA sshd): with an ssh
+ * key secret, its key (decrypted with its passphrase) is the identity offered;
+ * a username and password, or a token, is the password the command's
+ * credentials give. Remotes that are not ssh ones (https, file) are left as
+ * they are, so the callback can be set on any command. The server's host key
+ * is accepted without a known_hosts check.
  */
 public class SShTransportConfigCallbackImpl implements TransportConfigCallback {
+	private static final Logger LOGGER = LoggerFactory.getLogger(SShTransportConfigCallbackImpl.class);
 	// The Git project endpoint
 	GGitProjectEndpoint endpoint = null;
 	// Flag indicating if the repository access is public
@@ -49,10 +57,11 @@ public class SShTransportConfigCallbackImpl implements TransportConfigCallback {
 
 	/**
 	 * Constructor for SSH transport configuration.
-	 * 
-	 * @param endpoint The Git project endpoint to connect to
+	 *
+	 * @param endpoint     The Git project endpoint to connect to
 	 * @param publicAccess Flag indicating if the repository has public access
-	 * @param secret The secret credentials for authentication (SSH key or username/password)
+	 * @param secret       The secret credentials for authentication (SSH key,
+	 *                     username/password or token)
 	 */
 	public SShTransportConfigCallbackImpl(GGitProjectEndpoint endpoint, boolean publicAccess,
 			AbstractGeboSecretContent secret) {
@@ -61,58 +70,85 @@ public class SShTransportConfigCallbackImpl implements TransportConfigCallback {
 		this.publicAccess = publicAccess;
 	}
 
-	/**
-	 * Custom SSH session factory that configures SSH connection parameters and handles
-	 * authentication with the appropriate credentials.
-	 */
-	private final SshSessionFactory sshSessionFactory = new JschConfigSessionFactory() {
-		/**
-		 * Configures the SSH session, disabling strict host key checking and setting up
-		 * username/password authentication if provided.
-		 * 
-		 * @param hc The host configuration
-		 * @param session The SSH session to configure
-		 */
+	/** Accepts every server host key, as the transport always did. */
+	private static final ServerKeyDatabase ACCEPT_ANY_HOST = new ServerKeyDatabase() {
 		@Override
-		protected void configure(OpenSshConfig.Host hc, Session session) {
-			session.setConfig("StrictHostKeyChecking", "no");
-			if (secret != null && secret.type() == GeboSecretType.USERNAME_PASSWORD) {
-				GeboUsernamePasswordContent content = (GeboUsernamePasswordContent) secret;
-				UsernamePasswordCredentialsProvider user = new UsernamePasswordCredentialsProvider(
-						content.getUsername(), content.getPassword());
-				CredentialsProviderUserInfo uinfo = new CredentialsProviderUserInfo(session, user);
-				session.setUserInfo(uinfo);
-			}
+		public List<PublicKey> lookup(String connectAddress, InetSocketAddress remoteAddress,
+				Configuration config) {
+			return List.of();
 		}
 
-		/**
-		 * Creates and configures the JSch instance with SSH key authentication if provided.
-		 * 
-		 * @param fs The filesystem
-		 * @return The configured JSch instance
-		 * @throws JSchException If there's an error configuring JSch
-		 */
 		@Override
-		protected JSch createDefaultJSch(FS fs) throws JSchException {
-			JSch jSch = super.createDefaultJSch(fs);
-			if (secret != null && secret.type() == GeboSecretType.SSH_KEY) {
-				GeboSshKeySecretContent sshKeyContent = (GeboSshKeySecretContent) secret;
-				jSch.addIdentity(sshKeyContent.getEmail(), sshKeyContent.getKey().getBytes(),
-						sshKeyContent.getPub().getBytes(), sshKeyContent.getPassphrase().getBytes());
+		public boolean accept(String connectAddress, InetSocketAddress remoteAddress, PublicKey serverKey,
+				Configuration config, CredentialsProvider provider) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Accepting the ssh host key {} of {}", KeyUtils.getFingerPrint(serverKey), connectAddress);
 			}
-			return jSch;
+			return true;
+		}
+	};
+
+	/** The key pairs of an ssh key secret. */
+	static List<KeyPair> keyPairs(GeboSshKeySecretContent content) throws IOException, GeneralSecurityException {
+		if (content.getKey() == null || content.getKey().isBlank()) {
+			throw new IOException("The ssh key secret has no private key");
+		}
+		String passphrase = content.getPassphrase();
+		FilePasswordProvider passwords = passphrase != null && !passphrase.isEmpty() ? FilePasswordProvider.of(passphrase)
+				: FilePasswordProvider.EMPTY;
+		List<KeyPair> pairs = new ArrayList<KeyPair>();
+		Iterable<KeyPair> loaded = SecurityUtils.loadKeyPairIdentities(null,
+				NamedResource.ofName(content.getEmail() != null ? content.getEmail() : "gebo-ssh-key"),
+				new ByteArrayInputStream(content.getKey().getBytes(StandardCharsets.UTF_8)), passwords);
+		if (loaded != null) {
+			loaded.forEach(pairs::add);
+		}
+		if (pairs.isEmpty()) {
+			throw new IOException("The ssh key secret holds no private key that can be read");
+		}
+		return pairs;
+	}
+
+	private final SshdSessionFactory sshSessionFactory = new SshdSessionFactory() {
+		@Override
+		protected ServerKeyDatabase getServerKeyDatabase(File homeDir, File sshDir) {
+			return ACCEPT_ANY_HOST;
+		}
+
+		@Override
+		protected Iterable<KeyPair> getDefaultKeys(File sshDir) {
+			if (secret != null && secret.type() == GeboSecretType.SSH_KEY) {
+				try {
+					List<KeyPair> pairs = keyPairs((GeboSshKeySecretContent) secret);
+					if (LOGGER.isDebugEnabled()) {
+						LOGGER.debug("Offering {} ssh key(s) of the secret to {}", pairs.size(),
+								endpoint != null ? endpoint.getRepositoryUri() : null);
+					}
+					return pairs;
+				} catch (IOException | GeneralSecurityException | RuntimeException e) {
+					LOGGER.error("Cannot read the ssh key of the secret for "
+							+ (endpoint != null ? endpoint.getRepositoryUri() : null), e);
+					return List.of();
+				}
+			}
+			return super.getDefaultKeys(sshDir);
 		}
 	};
 
 	/**
-	 * Configures the transport with the SSH session factory.
-	 * 
+	 * Configures an ssh transport with the session factory; other transports are
+	 * left as they are.
+	 *
 	 * @param transport The Git transport to configure
 	 */
 	@Override
 	public void configure(Transport transport) {
-		SshTransport sshTransport = (SshTransport) transport;
-		sshTransport.setSshSessionFactory(sshSessionFactory);
+		if (transport instanceof SshTransport sshTransport) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Ssh transport to {} with {}", transport.getURI(),
+						secret != null ? secret.type() : "no secret");
+			}
+			sshTransport.setSshSessionFactory(sshSessionFactory);
+		}
 	}
-
 }

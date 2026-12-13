@@ -107,6 +107,9 @@
       ],
       "@Gebo.ai/zammad": [
         "../zammad.gebo.ai.angular.client/dist/gebo-zammad-api"
+      ],
+      "@Gebo.ai/github": [
+        "../github.gebo.ai.angular.client/dist/gebo-github-api"
       ]
     },
     "lib": [

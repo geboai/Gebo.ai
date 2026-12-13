@@ -30,17 +30,19 @@ import java.util.Map;
  */
 public final class GeboSecretContentTypes {
 
-	private static final Map<GeboSecretType, Class<? extends AbstractGeboSecretContent>> CONTENT_CLASSES = Map.of(
-			GeboSecretType.USERNAME_PASSWORD, GeboUsernamePasswordContent.class,
-			GeboSecretType.TOKEN, GeboTokenContent.class,
-			GeboSecretType.SSH_KEY, GeboSshKeySecretContent.class,
-			GeboSecretType.CUSTOM_SECRET, GeboCustomSecretContent.class,
-			GeboSecretType.OAUTH2_STANDARD, GeboOauth2SecretContent.class,
-			GeboSecretType.OAUTH2_GOOGLE, GeboGoogleOauth2SecretContent.class,
-			GeboSecretType.GOOGLE_CLOUD_JSON_CREDENTIALS, GeboGoogleJsonSecretContent.class,
-			GeboSecretType.AWS_CONNECTION, GeboAwsConnectionCredentials.class,
-			GeboSecretType.OAUTH2_AUTHORIZED_CLIENT, GeboOauth2TokenSecretContent.class,
-			GeboSecretType.X509_CERTIFICATE, GeboX509CertificateContent.class);
+	// Map.ofEntries: Map.of takes at most ten pairs
+	private static final Map<GeboSecretType, Class<? extends AbstractGeboSecretContent>> CONTENT_CLASSES = Map.ofEntries(
+			Map.entry(GeboSecretType.USERNAME_PASSWORD, GeboUsernamePasswordContent.class),
+			Map.entry(GeboSecretType.TOKEN, GeboTokenContent.class),
+			Map.entry(GeboSecretType.SSH_KEY, GeboSshKeySecretContent.class),
+			Map.entry(GeboSecretType.CUSTOM_SECRET, GeboCustomSecretContent.class),
+			Map.entry(GeboSecretType.OAUTH2_STANDARD, GeboOauth2SecretContent.class),
+			Map.entry(GeboSecretType.OAUTH2_GOOGLE, GeboGoogleOauth2SecretContent.class),
+			Map.entry(GeboSecretType.GOOGLE_CLOUD_JSON_CREDENTIALS, GeboGoogleJsonSecretContent.class),
+			Map.entry(GeboSecretType.AWS_CONNECTION, GeboAwsConnectionCredentials.class),
+			Map.entry(GeboSecretType.OAUTH2_AUTHORIZED_CLIENT, GeboOauth2TokenSecretContent.class),
+			Map.entry(GeboSecretType.X509_CERTIFICATE, GeboX509CertificateContent.class),
+			Map.entry(GeboSecretType.GITHUB_APP, GeboGitHubAppContent.class));
 
 	private GeboSecretContentTypes() {
 		// constants holder
