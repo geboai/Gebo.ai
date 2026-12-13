@@ -65,3 +65,5 @@ scrape_configs:
         labels: { service: openproject }
       - targets: ["zammad:13990"]
         labels: { service: zammad }
+      - targets: ["github:13990"]
+        labels: { service: github }

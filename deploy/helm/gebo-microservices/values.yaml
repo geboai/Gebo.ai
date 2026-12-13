@@ -126,6 +126,7 @@ backends:
   glpi:         { port: 13022, enabled: true }
   openproject:  { port: 13023, enabled: true }
   zammad:       { port: 13024, enabled: true }
+  github:       { port: 13025, enabled: true }
 
 # --- Stateful dependencies -------------------------------------------------
 # enabled:true  -> deployed in-cluster (StatefulSet + PVC + Service).
