@@ -124,6 +124,7 @@ import EditableUser from './model/EditableUser';
 import FSReference from './model/FSReference';
 import FastAwsS3SystemInsertRequest from './model/FastAwsS3SystemInsertRequest';
 import FastConfluenceSystemInsertRequest from './model/FastConfluenceSystemInsertRequest';
+import FastGitHubSystemInsertRequest from './model/FastGitHubSystemInsertRequest';
 import FastGlpiSystemInsertRequest from './model/FastGlpiSystemInsertRequest';
 import FastGoogleDriveSystemInsert from './model/FastGoogleDriveSystemInsert';
 import FastInstallationSetupData from './model/FastInstallationSetupData';
@@ -211,6 +212,8 @@ import GFileSystemShareReference from './model/GFileSystemShareReference';
 import GFilesystemContentManagementSystem from './model/GFilesystemContentManagementSystem';
 import GFilesystemProjectEndpoint from './model/GFilesystemProjectEndpoint';
 import GGitContentManagementSystem from './model/GGitContentManagementSystem';
+import GGitHubProjectEndpoint from './model/GGitHubProjectEndpoint';
+import GGitHubSystem from './model/GGitHubSystem';
 import GGitProjectEndpoint from './model/GGitProjectEndpoint';
 import GGlpiProjectEndpoint from './model/GGlpiProjectEndpoint';
 import GGlpiSystem from './model/GGlpiSystem';
@@ -339,6 +342,7 @@ import GeboComponentInfo from './model/GeboComponentInfo';
 import GeboContentProcessRow from './model/GeboContentProcessRow';
 import GeboCustomSecretContent from './model/GeboCustomSecretContent';
 import GeboDocument from './model/GeboDocument';
+import GeboGitHubAppContent from './model/GeboGitHubAppContent';
 import GeboGoogleJsonSecretContent from './model/GeboGoogleJsonSecretContent';
 import GeboGoogleOauth2SecretContent from './model/GeboGoogleOauth2SecretContent';
 import GeboImageDocumentFragment from './model/GeboImageDocumentFragment';
@@ -359,6 +363,7 @@ import GeboTokenContent from './model/GeboTokenContent';
 import GeboUsernamePasswordContent from './model/GeboUsernamePasswordContent';
 import GeboVideoDocumentFragment from './model/GeboVideoDocumentFragment';
 import GeboWorkingMemoryWindowOccupation from './model/GeboWorkingMemoryWindowOccupation';
+import GeboX509CertificateContent from './model/GeboX509CertificateContent';
 import GenerateAdminGeneratedApiKeyParam from './model/GenerateAdminGeneratedApiKeyParam';
 import GenerateUserGeneratedApiKeyParam from './model/GenerateUserGeneratedApiKeyParam';
 import GeneratedApiKey from './model/GeneratedApiKey';
@@ -385,6 +390,8 @@ import GenericOpenAIRankerModelTypeConfig from './model/GenericOpenAIRankerModel
 import GenericOpenAITextToSpeechModelType from './model/GenericOpenAITextToSpeechModelType';
 import GenericOpenAITranscriptModelType from './model/GenericOpenAITranscriptModelType';
 import GetJobMessagesParam from './model/GetJobMessagesParam';
+import GitHubAddressCheck from './model/GitHubAddressCheck';
+import GitHubAddressCheckRequest from './model/GitHubAddressCheckRequest';
 import GlpiAdditionalSearchFilter from './model/GlpiAdditionalSearchFilter';
 import GlpiResultsExtractionData from './model/GlpiResultsExtractionData';
 import GlpiSearchFilter from './model/GlpiSearchFilter';
@@ -501,6 +508,7 @@ import OperationStatusGBraveSearchApiCredentials from './model/OperationStatusGB
 import OperationStatusGConfluenceSystem from './model/OperationStatusGConfluenceSystem';
 import OperationStatusGDeepseekChatModelConfig from './model/OperationStatusGDeepseekChatModelConfig';
 import OperationStatusGFileSystemShareReference from './model/OperationStatusGFileSystemShareReference';
+import OperationStatusGGitHubSystem from './model/OperationStatusGGitHubSystem';
 import OperationStatusGGitProjectEndpoint from './model/OperationStatusGGitProjectEndpoint';
 import OperationStatusGGlpiSystem from './model/OperationStatusGGlpiSystem';
 import OperationStatusGGoogleDriveSystem from './model/OperationStatusGGoogleDriveSystem';
@@ -546,6 +554,7 @@ import OperationStatusGenericOpenAIAPIImageModelConfig from './model/OperationSt
 import OperationStatusGenericOpenAIAPIRankerModelConfig from './model/OperationStatusGenericOpenAIAPIRankerModelConfig';
 import OperationStatusGenericOpenAIAPITextToSpeechModelConfig from './model/OperationStatusGenericOpenAIAPITextToSpeechModelConfig';
 import OperationStatusGenericOpenAIAPITranscriptModelConfig from './model/OperationStatusGenericOpenAIAPITranscriptModelConfig';
+import OperationStatusGitHubAddressCheck from './model/OperationStatusGitHubAddressCheck';
 import OperationStatusJinferDownloadStatus from './model/OperationStatusJinferDownloadStatus';
 import OperationStatusJinferHubSearchPage from './model/OperationStatusJinferHubSearchPage';
 import OperationStatusJinferRemoteModelInfo from './model/OperationStatusJinferRemoteModelInfo';
@@ -601,6 +610,7 @@ import OperationStatusMCPClientConfig from './model/OperationStatusMCPClientConf
 import OperationStatusOpenApiServiceConfig from './model/OperationStatusOpenApiServiceConfig';
 import OperationStatusPublishingStatus from './model/OperationStatusPublishingStatus';
 import OperationStatusSecretInfo from './model/OperationStatusSecretInfo';
+import OperationStatusSoapServiceConfig from './model/OperationStatusSoapServiceConfig';
 import OperationStatusUploadedFileNode from './model/OperationStatusUploadedFileNode';
 import OperationStatusUploadsWithNewChat from './model/OperationStatusUploadsWithNewChat';
 import OperationStatusWorkFolderSetupStatus from './model/OperationStatusWorkFolderSetupStatus';
@@ -619,6 +629,7 @@ import PagedModelGeboMCPServerConfig from './model/PagedModelGeboMCPServerConfig
 import PagedModelGeneratedApiKeyInfo from './model/PagedModelGeneratedApiKeyInfo';
 import PagedModelMCPClientConfig from './model/PagedModelMCPClientConfig';
 import PagedModelOpenApiServiceConfig from './model/PagedModelOpenApiServiceConfig';
+import PagedModelSoapServiceConfig from './model/PagedModelSoapServiceConfig';
 import PagedModelUserInfos from './model/PagedModelUserInfos';
 import PagedModelUsersGroup from './model/PagedModelUsersGroup';
 import PathInfo from './model/PathInfo';
@@ -664,12 +675,14 @@ import SearxngSearchConfig from './model/SearxngSearchConfig';
 import SecretInfo from './model/SecretInfo';
 import SecretWrapperGeboAwsConnectionCredentials from './model/SecretWrapperGeboAwsConnectionCredentials';
 import SecretWrapperGeboCustomSecretContent from './model/SecretWrapperGeboCustomSecretContent';
+import SecretWrapperGeboGitHubAppContent from './model/SecretWrapperGeboGitHubAppContent';
 import SecretWrapperGeboGoogleJsonSecretContent from './model/SecretWrapperGeboGoogleJsonSecretContent';
 import SecretWrapperGeboGoogleOauth2SecretContent from './model/SecretWrapperGeboGoogleOauth2SecretContent';
 import SecretWrapperGeboOauth2SecretContent from './model/SecretWrapperGeboOauth2SecretContent';
 import SecretWrapperGeboSshKeySecretContent from './model/SecretWrapperGeboSshKeySecretContent';
 import SecretWrapperGeboTokenContent from './model/SecretWrapperGeboTokenContent';
 import SecretWrapperGeboUsernamePasswordContent from './model/SecretWrapperGeboUsernamePasswordContent';
+import SecretWrapperGeboX509CertificateContent from './model/SecretWrapperGeboX509CertificateContent';
 import SecurityHeaderData from './model/SecurityHeaderData';
 import SemanticQueryParam from './model/SemanticQueryParam';
 import SerpapiSearchConfig from './model/SerpapiSearchConfig';
@@ -683,6 +696,11 @@ import SharePointSearchFilter from './model/SharePointSearchFilter';
 import SharedFilesystemUIConfig from './model/SharedFilesystemUIConfig';
 import SharepointAdditionalSearchFilter from './model/SharepointAdditionalSearchFilter';
 import SimpleGObjectRef from './model/SimpleGObjectRef';
+import SoapDescribedPort from './model/SoapDescribedPort';
+import SoapNode from './model/SoapNode';
+import SoapOperation from './model/SoapOperation';
+import SoapPart from './model/SoapPart';
+import SoapServiceConfig from './model/SoapServiceConfig';
 import SpecialFile from './model/SpecialFile';
 import SpeechRequest from './model/SpeechRequest';
 import StartGooglWorkspaceAccessRequest from './model/StartGooglWorkspaceAccessRequest';
@@ -820,6 +838,8 @@ import GenericOpenAiapiImageModelsConfigurationControllerApi from './api/Generic
 import GenericOpenAiapiTextToSpeechModelsConfigurationControllerApi from './api/GenericOpenAiapiTextToSpeechModelsConfigurationControllerApi';
 import GenericOpenAiapiTranscriptModelsConfigurationControllerApi from './api/GenericOpenAiapiTranscriptModelsConfigurationControllerApi';
 import GenericalPublisherControllerApi from './api/GenericalPublisherControllerApi';
+import GitHubBrowsingControllerApi from './api/GitHubBrowsingControllerApi';
+import GitHubSystemsControllerApi from './api/GitHubSystemsControllerApi';
 import GitSystemsControllerApi from './api/GitSystemsControllerApi';
 import GlpiBrowsingControllerApi from './api/GlpiBrowsingControllerApi';
 import GlpiSearchServiceControllerApi from './api/GlpiSearchServiceControllerApi';
@@ -895,6 +915,7 @@ import SessionsAdminControllerApi from './api/SessionsAdminControllerApi';
 import SharePointSearchServiceControllerApi from './api/SharePointSearchServiceControllerApi';
 import SharepointBrowsingControllerApi from './api/SharepointBrowsingControllerApi';
 import SharepointSystemsControllerApi from './api/SharepointSystemsControllerApi';
+import SoapServiceConfigControllerApi from './api/SoapServiceConfigControllerApi';
 import SystemMessagesAdminControllerApi from './api/SystemMessagesAdminControllerApi';
 import SystemMessagesControllerApi from './api/SystemMessagesControllerApi';
 import TavilySearchConfigurationControllerApi from './api/TavilySearchConfigurationControllerApi';
@@ -1623,6 +1644,12 @@ export {
     FastConfluenceSystemInsertRequest,
 
     /**
+     * The FastGitHubSystemInsertRequest model constructor.
+     * @property {module:model/FastGitHubSystemInsertRequest}
+     */
+    FastGitHubSystemInsertRequest,
+
+    /**
      * The FastGlpiSystemInsertRequest model constructor.
      * @property {module:model/FastGlpiSystemInsertRequest}
      */
@@ -2143,6 +2170,18 @@ export {
      * @property {module:model/GGitContentManagementSystem}
      */
     GGitContentManagementSystem,
+
+    /**
+     * The GGitHubProjectEndpoint model constructor.
+     * @property {module:model/GGitHubProjectEndpoint}
+     */
+    GGitHubProjectEndpoint,
+
+    /**
+     * The GGitHubSystem model constructor.
+     * @property {module:model/GGitHubSystem}
+     */
+    GGitHubSystem,
 
     /**
      * The GGitProjectEndpoint model constructor.
@@ -2913,6 +2952,12 @@ export {
     GeboDocument,
 
     /**
+     * The GeboGitHubAppContent model constructor.
+     * @property {module:model/GeboGitHubAppContent}
+     */
+    GeboGitHubAppContent,
+
+    /**
      * The GeboGoogleJsonSecretContent model constructor.
      * @property {module:model/GeboGoogleJsonSecretContent}
      */
@@ -3031,6 +3076,12 @@ export {
      * @property {module:model/GeboWorkingMemoryWindowOccupation}
      */
     GeboWorkingMemoryWindowOccupation,
+
+    /**
+     * The GeboX509CertificateContent model constructor.
+     * @property {module:model/GeboX509CertificateContent}
+     */
+    GeboX509CertificateContent,
 
     /**
      * The GenerateAdminGeneratedApiKeyParam model constructor.
@@ -3187,6 +3238,18 @@ export {
      * @property {module:model/GetJobMessagesParam}
      */
     GetJobMessagesParam,
+
+    /**
+     * The GitHubAddressCheck model constructor.
+     * @property {module:model/GitHubAddressCheck}
+     */
+    GitHubAddressCheck,
+
+    /**
+     * The GitHubAddressCheckRequest model constructor.
+     * @property {module:model/GitHubAddressCheckRequest}
+     */
+    GitHubAddressCheckRequest,
 
     /**
      * The GlpiAdditionalSearchFilter model constructor.
@@ -3885,6 +3948,12 @@ export {
     OperationStatusGFileSystemShareReference,
 
     /**
+     * The OperationStatusGGitHubSystem model constructor.
+     * @property {module:model/OperationStatusGGitHubSystem}
+     */
+    OperationStatusGGitHubSystem,
+
+    /**
      * The OperationStatusGGitProjectEndpoint model constructor.
      * @property {module:model/OperationStatusGGitProjectEndpoint}
      */
@@ -4153,6 +4222,12 @@ export {
      * @property {module:model/OperationStatusGenericOpenAIAPITranscriptModelConfig}
      */
     OperationStatusGenericOpenAIAPITranscriptModelConfig,
+
+    /**
+     * The OperationStatusGitHubAddressCheck model constructor.
+     * @property {module:model/OperationStatusGitHubAddressCheck}
+     */
+    OperationStatusGitHubAddressCheck,
 
     /**
      * The OperationStatusJinferDownloadStatus model constructor.
@@ -4485,6 +4560,12 @@ export {
     OperationStatusSecretInfo,
 
     /**
+     * The OperationStatusSoapServiceConfig model constructor.
+     * @property {module:model/OperationStatusSoapServiceConfig}
+     */
+    OperationStatusSoapServiceConfig,
+
+    /**
      * The OperationStatusUploadedFileNode model constructor.
      * @property {module:model/OperationStatusUploadedFileNode}
      */
@@ -4591,6 +4672,12 @@ export {
      * @property {module:model/PagedModelOpenApiServiceConfig}
      */
     PagedModelOpenApiServiceConfig,
+
+    /**
+     * The PagedModelSoapServiceConfig model constructor.
+     * @property {module:model/PagedModelSoapServiceConfig}
+     */
+    PagedModelSoapServiceConfig,
 
     /**
      * The PagedModelUserInfos model constructor.
@@ -4863,6 +4950,12 @@ export {
     SecretWrapperGeboCustomSecretContent,
 
     /**
+     * The SecretWrapperGeboGitHubAppContent model constructor.
+     * @property {module:model/SecretWrapperGeboGitHubAppContent}
+     */
+    SecretWrapperGeboGitHubAppContent,
+
+    /**
      * The SecretWrapperGeboGoogleJsonSecretContent model constructor.
      * @property {module:model/SecretWrapperGeboGoogleJsonSecretContent}
      */
@@ -4897,6 +4990,12 @@ export {
      * @property {module:model/SecretWrapperGeboUsernamePasswordContent}
      */
     SecretWrapperGeboUsernamePasswordContent,
+
+    /**
+     * The SecretWrapperGeboX509CertificateContent model constructor.
+     * @property {module:model/SecretWrapperGeboX509CertificateContent}
+     */
+    SecretWrapperGeboX509CertificateContent,
 
     /**
      * The SecurityHeaderData model constructor.
@@ -4975,6 +5074,36 @@ export {
      * @property {module:model/SimpleGObjectRef}
      */
     SimpleGObjectRef,
+
+    /**
+     * The SoapDescribedPort model constructor.
+     * @property {module:model/SoapDescribedPort}
+     */
+    SoapDescribedPort,
+
+    /**
+     * The SoapNode model constructor.
+     * @property {module:model/SoapNode}
+     */
+    SoapNode,
+
+    /**
+     * The SoapOperation model constructor.
+     * @property {module:model/SoapOperation}
+     */
+    SoapOperation,
+
+    /**
+     * The SoapPart model constructor.
+     * @property {module:model/SoapPart}
+     */
+    SoapPart,
+
+    /**
+     * The SoapServiceConfig model constructor.
+     * @property {module:model/SoapServiceConfig}
+     */
+    SoapServiceConfig,
 
     /**
      * The SpecialFile model constructor.
@@ -5799,6 +5928,18 @@ export {
     GenericalPublisherControllerApi,
 
     /**
+    * The GitHubBrowsingControllerApi service constructor.
+    * @property {module:api/GitHubBrowsingControllerApi}
+    */
+    GitHubBrowsingControllerApi,
+
+    /**
+    * The GitHubSystemsControllerApi service constructor.
+    * @property {module:api/GitHubSystemsControllerApi}
+    */
+    GitHubSystemsControllerApi,
+
+    /**
     * The GitSystemsControllerApi service constructor.
     * @property {module:api/GitSystemsControllerApi}
     */
@@ -6247,6 +6388,12 @@ export {
     * @property {module:api/SharepointSystemsControllerApi}
     */
     SharepointSystemsControllerApi,
+
+    /**
+    * The SoapServiceConfigControllerApi service constructor.
+    * @property {module:api/SoapServiceConfigControllerApi}
+    */
+    SoapServiceConfigControllerApi,
 
     /**
     * The SystemMessagesAdminControllerApi service constructor.

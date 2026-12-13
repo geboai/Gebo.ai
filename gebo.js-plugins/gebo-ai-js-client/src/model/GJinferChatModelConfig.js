@@ -65,14 +65,6 @@ export default class GJinferChatModelConfig {
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
       if (data.hasOwnProperty('topP'))
         obj.topP = ApiClient.convertToType(data['topP'], 'Number');
-      if (data.hasOwnProperty('accessibleGroups'))
-        obj.accessibleGroups = ApiClient.convertToType(data['accessibleGroups'], ['String']);
-      if (data.hasOwnProperty('accessibleUsers'))
-        obj.accessibleUsers = ApiClient.convertToType(data['accessibleUsers'], ['String']);
-      if (data.hasOwnProperty('accessibleToAll'))
-        obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
-      if (data.hasOwnProperty('aclAliases'))
-        obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
       if (data.hasOwnProperty('temperature'))
         obj.temperature = ApiClient.convertToType(data['temperature'], 'Number');
       if (data.hasOwnProperty('forUses'))
@@ -170,26 +162,6 @@ GJinferChatModelConfig.prototype.contextLength = undefined;
  * @member {Number} topP
  */
 GJinferChatModelConfig.prototype.topP = undefined;
-
-/**
- * @member {Array.<String>} accessibleGroups
- */
-GJinferChatModelConfig.prototype.accessibleGroups = undefined;
-
-/**
- * @member {Array.<String>} accessibleUsers
- */
-GJinferChatModelConfig.prototype.accessibleUsers = undefined;
-
-/**
- * @member {Boolean} accessibleToAll
- */
-GJinferChatModelConfig.prototype.accessibleToAll = undefined;
-
-/**
- * @member {Array.<Number>} aclAliases
- */
-GJinferChatModelConfig.prototype.aclAliases = undefined;
 
 /**
  * @member {Number} temperature

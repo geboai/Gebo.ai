@@ -65,14 +65,6 @@ export default class GBedrockChatModelConfig {
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
       if (data.hasOwnProperty('topP'))
         obj.topP = ApiClient.convertToType(data['topP'], 'Number');
-      if (data.hasOwnProperty('accessibleGroups'))
-        obj.accessibleGroups = ApiClient.convertToType(data['accessibleGroups'], ['String']);
-      if (data.hasOwnProperty('accessibleUsers'))
-        obj.accessibleUsers = ApiClient.convertToType(data['accessibleUsers'], ['String']);
-      if (data.hasOwnProperty('accessibleToAll'))
-        obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
-      if (data.hasOwnProperty('aclAliases'))
-        obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
       if (data.hasOwnProperty('temperature'))
         obj.temperature = ApiClient.convertToType(data['temperature'], 'Number');
       if (data.hasOwnProperty('forUses'))
@@ -154,26 +146,6 @@ GBedrockChatModelConfig.prototype.contextLength = undefined;
  * @member {Number} topP
  */
 GBedrockChatModelConfig.prototype.topP = undefined;
-
-/**
- * @member {Array.<String>} accessibleGroups
- */
-GBedrockChatModelConfig.prototype.accessibleGroups = undefined;
-
-/**
- * @member {Array.<String>} accessibleUsers
- */
-GBedrockChatModelConfig.prototype.accessibleUsers = undefined;
-
-/**
- * @member {Boolean} accessibleToAll
- */
-GBedrockChatModelConfig.prototype.accessibleToAll = undefined;
-
-/**
- * @member {Array.<Number>} aclAliases
- */
-GBedrockChatModelConfig.prototype.aclAliases = undefined;
 
 /**
  * @member {Number} temperature

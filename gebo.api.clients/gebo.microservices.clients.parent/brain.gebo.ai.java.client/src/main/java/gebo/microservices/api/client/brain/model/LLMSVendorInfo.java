@@ -24,7 +24,7 @@ import java.util.List;
  * LLMSVendorInfo
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T21:22:11.763868800+01:00[Europe/Rome]")
 
 public class LLMSVendorInfo {
   @JsonProperty("vendorId")
@@ -51,7 +51,9 @@ public class LLMSVendorInfo {
     OAUTH2_GOOGLE("OAUTH2_GOOGLE"),
     GOOGLE_CLOUD_JSON_CREDENTIALS("GOOGLE_CLOUD_JSON_CREDENTIALS"),
     OAUTH2_AUTHORIZED_CLIENT("OAUTH2_AUTHORIZED_CLIENT"),
-    AWS_CONNECTION("AWS_CONNECTION");
+    AWS_CONNECTION("AWS_CONNECTION"),
+    X509_CERTIFICATE("X509_CERTIFICATE"),
+    GITHUB_APP("GITHUB_APP");
 
     private String value;
 
