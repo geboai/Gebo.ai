@@ -157,7 +157,19 @@ LLMSVendorInfo.SecretTypesEnum = {
    * value: "AWS_CONNECTION"
    * @const
    */
-  AWS_CONNECTION: "AWS_CONNECTION"
+  AWS_CONNECTION: "AWS_CONNECTION",
+
+  /**
+   * value: "X509_CERTIFICATE"
+   * @const
+   */
+  x509CERTIFICATE: "X509_CERTIFICATE",
+
+  /**
+   * value: "GITHUB_APP"
+   * @const
+   */
+  GITHUB_APP: "GITHUB_APP"
 };
 /**
  * @member {Array.<module:model/LLMSVendorInfo.SecretTypesEnum>} secretTypes
