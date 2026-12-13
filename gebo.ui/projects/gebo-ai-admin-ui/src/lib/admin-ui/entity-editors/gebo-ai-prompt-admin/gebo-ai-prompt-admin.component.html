@@ -16,15 +16,19 @@
   @if (!isWizardMode) {
     <div class="geboButtonsBar" style="vertical-align: baseline;">
       <div class="grid">
-        <div class="col-4">
+        <div class="col-3">
           <p-button id="SaveBtn" gebo-ai-label [outlined]="true" label="Save" (onClick)="doSave()"
             icon="pi pi-save" severity="success" [disabled]="saveDisabled" styleClass="w-full"></p-button>
         </div>
-        <div class="col-4">
+        <div class="col-3">
+          <p-button id="CopyBtn" gebo-ai-label [outlined]="true" label="Copy" severity="info" title="Copy the saved template under a new prompt use"
+            icon="pi pi-copy" (onClick)="openCopyDialog()" [disabled]="copyDisabled" styleClass="w-full" />
+        </div>
+        <div class="col-3">
           <p-button id="CancelBtn" gebo-ai-label [outlined]="true" label="Cancel" severity="contrast"
             (onClick)="cancelAction.emit(true)" styleClass="w-full" />
         </div>
-        <div class="col-4">
+        <div class="col-3">
           <p-button id="DeleteBtn" gebo-ai-label [outlined]="true" label="Delete" severity="danger"
             icon="pi pi-trash" (onClick)="doDelete()" styleClass="w-full" [disabled]="deleteDisabled" />
         </div>
@@ -56,4 +60,32 @@
     </div>
   </div>
 </p-panel>
+<p-dialog id="CopyDialog" gebo-ai-label header="Copy the prompt template" [(visible)]="copyDialogVisible" [modal]="true"
+  [closable]="true" [style]="{ width: '560px' }">
+  <div class="grid">
+    <div class="col-12">
+      <span id="CopyExplanation" gebo-ai-text>The copy keeps the texts, language and model of this template and is stored under a prompt use of its own, one that is not yet in the system.</span>
+    </div>
+    @if (formGroup.dirty) {
+      <div class="col-12">
+        <p-message id="CopyUnsavedMsg" severity="warn" styleClass="w-full">
+          <span id="CopyUnsavedText" gebo-ai-text>The changes not saved are not copied: the saved template is.</span>
+        </p-message>
+      </div>
+    }
+    <div class="col-12">
+      <label for="copyPromptUse" id="CopyPromptUseLabel" gebo-ai-text>New prompt use</label>
+      <input pInputText id="copyPromptUse" [formControl]="copyPromptUse" class="w-full" gebo-ai-label
+        placeholder="a prompt use not yet in the system" (keyup.enter)="doCopy()" />
+    </div>
+    <div class="col-6">
+      <p-button id="CopyConfirmBtn" gebo-ai-label label="Copy" icon="pi pi-copy" severity="info" [outlined]="true"
+        [disabled]="copyPromptUse.invalid || loading" (onClick)="doCopy()" styleClass="w-full" />
+    </div>
+    <div class="col-6">
+      <p-button id="CopyCancelBtn" gebo-ai-label label="Cancel" severity="contrast" [outlined]="true"
+        (onClick)="copyDialogVisible = false" styleClass="w-full" />
+    </div>
+  </div>
+</p-dialog>
 <!-- Treated By refactory robot GeboAIHtmlMultilanguageBot -->

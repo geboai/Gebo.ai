@@ -12,7 +12,7 @@
         </div>
         <div class="col-3">
           <p-button id="CopyBtn" gebo-ai-label [outlined]="true" label="Copy" severity="info"
-            icon="pi pi-copy" [disabled]="!entity?.code" (onClick)="copyNetwork()" styleClass="w-full" />
+            icon="pi pi-copy" [disabled]="!entity?.code || entity?.hidden === true" (onClick)="copyNetwork()" styleClass="w-full" />
         </div>
         <div class="col-3">
           <p-button id="CancelBtn" gebo-ai-label [outlined]="true" label="Cancel" severity="contrast"
