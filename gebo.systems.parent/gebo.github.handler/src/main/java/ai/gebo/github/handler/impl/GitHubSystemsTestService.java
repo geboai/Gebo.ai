@@ -43,12 +43,14 @@ public class GitHubSystemsTestService {
 					.add(GUserMessage.errorMessage("No credentials", "The GitHub credentials are missing"));
 			return status;
 		}
+		// The address the client really calls: github.com when the system leaves it empty
+		String address = GitHubApiClientFactory.normalizeBaseUri(system.getBaseUri());
 		try {
 			GitHubConnection connection = clientFactory.getConnection(system);
 			InlineResponse20052 account = connection.users().usersGetAuthenticated();
 			String login = account != null ? account.getLogin() : null;
 			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("GitHub system {} answered for the account {}", system.getBaseUri(), login);
+				LOGGER.debug("GitHub system {} answered for the account {}", address, login);
 			}
 			status.getMessages().add(GUserMessage.successMessage("GitHub connected",
 					"Connected to " + connection.getBaseUri() + (login != null ? " as " + login : "")));
@@ -59,16 +61,16 @@ public class GitHubSystemsTestService {
 		} catch (IllegalArgumentException e) {
 			status.getMessages().add(GUserMessage.errorMessage("Wrong credentials type", e.getMessage()));
 		} catch (RestClientResponseException e) {
-			LOGGER.warn("GitHub connection test to " + system.getBaseUri() + " failed", e);
+			LOGGER.warn("GitHub connection test to " + address + " failed", e);
 			int code = e.getStatusCode().value();
 			String detail = code == 404
 					? "No GitHub REST API at this address (404): check the base URI (https://<host>/api/v3 for an Enterprise Server)"
 					: GitHubErrors.refused(e);
 			status.getMessages().add(GUserMessage.errorMessage("Cannot connect to GitHub", detail));
 		} catch (RestClientException e) {
-			LOGGER.warn("GitHub connection test to " + system.getBaseUri() + " failed", e);
+			LOGGER.warn("GitHub connection test to " + address + " failed", e);
 			status.getMessages().add(GUserMessage.errorMessage("Cannot reach GitHub",
-					GitHubErrors.unreachable(e, system.getBaseUri())));
+					GitHubErrors.unreachable(e, address)));
 		}
 		return status;
 	}
