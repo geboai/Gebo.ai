@@ -37,7 +37,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class TeamsApi {
     private ApiClient apiClient;
@@ -71,7 +71,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#add-team-member-legacy">Add team member (Legacy) Documentation</a>
      */
     @Deprecated
-    public void teamsAddMemberLegacy(Integer teamId, String username) throws RestClientException {
+    public void teamsAddMemberLegacy(Long teamId, String username) throws RestClientException {
         teamsAddMemberLegacyWithHttpInfo(teamId, username);
     }
 
@@ -90,7 +90,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#add-team-member-legacy">Add team member (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<Void> teamsAddMemberLegacyWithHttpInfo(Integer teamId, String username) throws RestClientException {
+    public ResponseEntity<Void> teamsAddMemberLegacyWithHttpInfo(Long teamId, String username) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -211,7 +211,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#add-or-update-team-membership-for-a-user-legacy">Add or update team membership for a user (Legacy) Documentation</a>
      */
     @Deprecated
-    public TeamMembership teamsAddOrUpdateMembershipForUserLegacy(Integer teamId, String username, MembershipsUsernameBody2 body) throws RestClientException {
+    public TeamMembership teamsAddOrUpdateMembershipForUserLegacy(Long teamId, String username, MembershipsUsernameBody2 body) throws RestClientException {
         return teamsAddOrUpdateMembershipForUserLegacyWithHttpInfo(teamId, username, body).getBody();
     }
 
@@ -231,7 +231,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#add-or-update-team-membership-for-a-user-legacy">Add or update team membership for a user (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<TeamMembership> teamsAddOrUpdateMembershipForUserLegacyWithHttpInfo(Integer teamId, String username, MembershipsUsernameBody2 body) throws RestClientException {
+    public ResponseEntity<TeamMembership> teamsAddOrUpdateMembershipForUserLegacyWithHttpInfo(Long teamId, String username, MembershipsUsernameBody2 body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -353,7 +353,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#add-or-update-team-repository-permissions-legacy">Add or update team repository permissions (Legacy) Documentation</a>
      */
     @Deprecated
-    public void teamsAddOrUpdateRepoPermissionsLegacy(Integer teamId, String owner, String repo, OwnerRepoBody2 body) throws RestClientException {
+    public void teamsAddOrUpdateRepoPermissionsLegacy(Long teamId, String owner, String repo, OwnerRepoBody2 body) throws RestClientException {
         teamsAddOrUpdateRepoPermissionsLegacyWithHttpInfo(teamId, owner, repo, body);
     }
 
@@ -373,7 +373,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#add-or-update-team-repository-permissions-legacy">Add or update team repository permissions (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<Void> teamsAddOrUpdateRepoPermissionsLegacyWithHttpInfo(Integer teamId, String owner, String repo, OwnerRepoBody2 body) throws RestClientException {
+    public ResponseEntity<Void> teamsAddOrUpdateRepoPermissionsLegacyWithHttpInfo(Long teamId, String owner, String repo, OwnerRepoBody2 body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -503,7 +503,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#check-team-permissions-for-a-repository-legacy">Check team permissions for a repository (Legacy) Documentation</a>
      */
     @Deprecated
-    public TeamRepository teamsCheckPermissionsForRepoLegacy(Integer teamId, String owner, String repo) throws RestClientException {
+    public TeamRepository teamsCheckPermissionsForRepoLegacy(Long teamId, String owner, String repo) throws RestClientException {
         return teamsCheckPermissionsForRepoLegacyWithHttpInfo(teamId, owner, repo).getBody();
     }
 
@@ -522,7 +522,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#check-team-permissions-for-a-repository-legacy">Check team permissions for a repository (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<TeamRepository> teamsCheckPermissionsForRepoLegacyWithHttpInfo(Integer teamId, String owner, String repo) throws RestClientException {
+    public ResponseEntity<TeamRepository> teamsCheckPermissionsForRepoLegacyWithHttpInfo(Long teamId, String owner, String repo) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -691,7 +691,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#delete-a-team-legacy">Delete a team (Legacy) Documentation</a>
      */
     @Deprecated
-    public void teamsDeleteLegacy(Integer teamId) throws RestClientException {
+    public void teamsDeleteLegacy(Long teamId) throws RestClientException {
         teamsDeleteLegacyWithHttpInfo(teamId);
     }
 
@@ -708,7 +708,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#delete-a-team-legacy">Delete a team (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<Void> teamsDeleteLegacyWithHttpInfo(Integer teamId) throws RestClientException {
+    public ResponseEntity<Void> teamsDeleteLegacyWithHttpInfo(Long teamId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -807,7 +807,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#get-a-team-legacy">Get a team (Legacy) Documentation</a>
      */
     @Deprecated
-    public TeamFull teamsGetLegacy(Integer teamId) throws RestClientException {
+    public TeamFull teamsGetLegacy(Long teamId) throws RestClientException {
         return teamsGetLegacyWithHttpInfo(teamId).getBody();
     }
 
@@ -823,7 +823,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#get-a-team-legacy">Get a team (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<TeamFull> teamsGetLegacyWithHttpInfo(Integer teamId) throws RestClientException {
+    public ResponseEntity<TeamFull> teamsGetLegacyWithHttpInfo(Long teamId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -862,7 +862,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#get-team-member-legacy">Get team member (Legacy) Documentation</a>
      */
     @Deprecated
-    public void teamsGetMemberLegacy(Integer teamId, String username) throws RestClientException {
+    public void teamsGetMemberLegacy(Long teamId, String username) throws RestClientException {
         teamsGetMemberLegacyWithHttpInfo(teamId, username);
     }
 
@@ -879,7 +879,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#get-team-member-legacy">Get team member (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<Void> teamsGetMemberLegacyWithHttpInfo(Integer teamId, String username) throws RestClientException {
+    public ResponseEntity<Void> teamsGetMemberLegacyWithHttpInfo(Long teamId, String username) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -989,7 +989,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#get-team-membership-for-a-user-legacy">Get team membership for a user (Legacy) Documentation</a>
      */
     @Deprecated
-    public TeamMembership teamsGetMembershipForUserLegacy(Integer teamId, String username) throws RestClientException {
+    public TeamMembership teamsGetMembershipForUserLegacy(Long teamId, String username) throws RestClientException {
         return teamsGetMembershipForUserLegacyWithHttpInfo(teamId, username).getBody();
     }
 
@@ -1006,7 +1006,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#get-team-membership-for-a-user-legacy">Get team membership for a user (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<TeamMembership> teamsGetMembershipForUserLegacyWithHttpInfo(Integer teamId, String username) throws RestClientException {
+    public ResponseEntity<TeamMembership> teamsGetMembershipForUserLegacyWithHttpInfo(Long teamId, String username) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -1180,7 +1180,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#list-child-teams-legacy">List child teams (Legacy) Documentation</a>
      */
     @Deprecated
-    public List<Team> teamsListChildLegacy(Integer teamId, Integer perPage, Integer page) throws RestClientException {
+    public List<Team> teamsListChildLegacy(Long teamId, Integer perPage, Integer page) throws RestClientException {
         return teamsListChildLegacyWithHttpInfo(teamId, perPage, page).getBody();
     }
 
@@ -1200,7 +1200,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#list-child-teams-legacy">List child teams (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<List<Team>> teamsListChildLegacyWithHttpInfo(Integer teamId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<Team>> teamsListChildLegacyWithHttpInfo(Long teamId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -1365,7 +1365,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#list-team-members-legacy">List team members (Legacy) Documentation</a>
      */
     @Deprecated
-    public List<TeamMember> teamsListMembersLegacy(Integer teamId, String role, Integer perPage, Integer page) throws RestClientException {
+    public List<TeamMember> teamsListMembersLegacy(Long teamId, String role, Integer perPage, Integer page) throws RestClientException {
         return teamsListMembersLegacyWithHttpInfo(teamId, role, perPage, page).getBody();
     }
 
@@ -1384,7 +1384,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#list-team-members-legacy">List team members (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<List<TeamMember>> teamsListMembersLegacyWithHttpInfo(Integer teamId, String role, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<TeamMember>> teamsListMembersLegacyWithHttpInfo(Long teamId, String role, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -1493,7 +1493,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#list-pending-team-invitations-legacy">List pending team invitations (Legacy) Documentation</a>
      */
     @Deprecated
-    public List<OrganizationInvitation> teamsListPendingInvitationsLegacy(Integer teamId, Integer perPage, Integer page) throws RestClientException {
+    public List<OrganizationInvitation> teamsListPendingInvitationsLegacy(Long teamId, Integer perPage, Integer page) throws RestClientException {
         return teamsListPendingInvitationsLegacyWithHttpInfo(teamId, perPage, page).getBody();
     }
 
@@ -1510,7 +1510,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#list-pending-team-invitations-legacy">List pending team invitations (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<List<OrganizationInvitation>> teamsListPendingInvitationsLegacyWithHttpInfo(Integer teamId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<OrganizationInvitation>> teamsListPendingInvitationsLegacyWithHttpInfo(Long teamId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -1617,7 +1617,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#list-team-repositories-legacy">List team repositories (Legacy) Documentation</a>
      */
     @Deprecated
-    public List<MinimalRepository> teamsListReposLegacy(Integer teamId, Integer perPage, Integer page) throws RestClientException {
+    public List<MinimalRepository> teamsListReposLegacy(Long teamId, Integer perPage, Integer page) throws RestClientException {
         return teamsListReposLegacyWithHttpInfo(teamId, perPage, page).getBody();
     }
 
@@ -1635,7 +1635,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#list-team-repositories-legacy">List team repositories (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<List<MinimalRepository>> teamsListReposLegacyWithHttpInfo(Integer teamId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<MinimalRepository>> teamsListReposLegacyWithHttpInfo(Long teamId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -1676,7 +1676,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#remove-team-member-legacy">Remove team member (Legacy) Documentation</a>
      */
     @Deprecated
-    public void teamsRemoveMemberLegacy(Integer teamId, String username) throws RestClientException {
+    public void teamsRemoveMemberLegacy(Long teamId, String username) throws RestClientException {
         teamsRemoveMemberLegacyWithHttpInfo(teamId, username);
     }
 
@@ -1693,7 +1693,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#remove-team-member-legacy">Remove team member (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<Void> teamsRemoveMemberLegacyWithHttpInfo(Integer teamId, String username) throws RestClientException {
+    public ResponseEntity<Void> teamsRemoveMemberLegacyWithHttpInfo(Long teamId, String username) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -1799,7 +1799,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#remove-team-membership-for-a-user-legacy">Remove team membership for a user (Legacy) Documentation</a>
      */
     @Deprecated
-    public void teamsRemoveMembershipForUserLegacy(Integer teamId, String username) throws RestClientException {
+    public void teamsRemoveMembershipForUserLegacy(Long teamId, String username) throws RestClientException {
         teamsRemoveMembershipForUserLegacyWithHttpInfo(teamId, username);
     }
 
@@ -1816,7 +1816,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/members#remove-team-membership-for-a-user-legacy">Remove team membership for a user (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<Void> teamsRemoveMembershipForUserLegacyWithHttpInfo(Integer teamId, String username) throws RestClientException {
+    public ResponseEntity<Void> teamsRemoveMembershipForUserLegacyWithHttpInfo(Long teamId, String username) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -1927,7 +1927,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#remove-a-repository-from-a-team-legacy">Remove a repository from a team (Legacy) Documentation</a>
      */
     @Deprecated
-    public void teamsRemoveRepoLegacy(Integer teamId, String owner, String repo) throws RestClientException {
+    public void teamsRemoveRepoLegacy(Long teamId, String owner, String repo) throws RestClientException {
         teamsRemoveRepoLegacyWithHttpInfo(teamId, owner, repo);
     }
 
@@ -1944,7 +1944,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#remove-a-repository-from-a-team-legacy">Remove a repository from a team (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<Void> teamsRemoveRepoLegacyWithHttpInfo(Integer teamId, String owner, String repo) throws RestClientException {
+    public ResponseEntity<Void> teamsRemoveRepoLegacyWithHttpInfo(Long teamId, String owner, String repo) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'teamId' is set
         if (teamId == null) {
@@ -2065,7 +2065,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#update-a-team-legacy">Update a team (Legacy) Documentation</a>
      */
     @Deprecated
-    public TeamFull teamsUpdateLegacy(TeamsTeamIdBody body, Integer teamId) throws RestClientException {
+    public TeamFull teamsUpdateLegacy(TeamsTeamIdBody body, Long teamId) throws RestClientException {
         return teamsUpdateLegacyWithHttpInfo(body, teamId).getBody();
     }
 
@@ -2085,7 +2085,7 @@ public class TeamsApi {
      * @see <a href="https://docs.github.com/rest/teams/teams#update-a-team-legacy">Update a team (Legacy) Documentation</a>
      */
     @Deprecated
-    public ResponseEntity<TeamFull> teamsUpdateLegacyWithHttpInfo(TeamsTeamIdBody body, Integer teamId) throws RestClientException {
+    public ResponseEntity<TeamFull> teamsUpdateLegacyWithHttpInfo(TeamsTeamIdBody body, Long teamId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {

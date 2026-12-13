@@ -22,13 +22,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * IssueNumberSubIssueBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class IssueNumberSubIssueBody {
   @JsonProperty("sub_issue_id")
-  private Integer subIssueId = null;
+  private Long subIssueId = null;
 
-  public IssueNumberSubIssueBody subIssueId(Integer subIssueId) {
+  public IssueNumberSubIssueBody subIssueId(Long subIssueId) {
     this.subIssueId = subIssueId;
     return this;
   }
@@ -38,11 +38,11 @@ public class IssueNumberSubIssueBody {
    * @return subIssueId
   **/
   @Schema(required = true, description = "The id of the sub-issue to remove")
-  public Integer getSubIssueId() {
+  public Long getSubIssueId() {
     return subIssueId;
   }
 
-  public void setSubIssueId(Integer subIssueId) {
+  public void setSubIssueId(Long subIssueId) {
     this.subIssueId = subIssueId;
   }
 

@@ -26,11 +26,11 @@ import java.util.List;
  * A custom attribute defined by a personal account for attaching structured data to issues.
  */
 @Schema(description = "A custom attribute defined by a personal account for attaching structured data to issues.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class UserIssueField {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("node_id")
   private String nodeId = null;
@@ -121,7 +121,7 @@ public class UserIssueField {
   @JsonProperty("updated_at")
   private Date updatedAt = null;
 
-  public UserIssueField id(Integer id) {
+  public UserIssueField id(Long id) {
     this.id = id;
     return this;
   }
@@ -131,11 +131,11 @@ public class UserIssueField {
    * @return id
   **/
   @Schema(required = true, description = "The unique identifier of the issue field.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

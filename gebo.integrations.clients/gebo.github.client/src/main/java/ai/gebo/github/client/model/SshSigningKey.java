@@ -23,14 +23,14 @@ import java.util.Date;
  * A public SSH key used to sign Git commits
  */
 @Schema(description = "A public SSH key used to sign Git commits")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class SshSigningKey {
   @JsonProperty("key")
   private String key = null;
 
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("title")
   private String title = null;
@@ -56,7 +56,7 @@ public class SshSigningKey {
     this.key = key;
   }
 
-  public SshSigningKey id(Integer id) {
+  public SshSigningKey id(Long id) {
     this.id = id;
     return this;
   }
@@ -66,11 +66,11 @@ public class SshSigningKey {
    * @return id
   **/
   @Schema(required = true, description = "")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

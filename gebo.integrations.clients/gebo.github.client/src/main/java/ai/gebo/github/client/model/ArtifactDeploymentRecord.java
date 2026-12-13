@@ -26,11 +26,11 @@ import java.util.Map;
  * Artifact Metadata Deployment Record
  */
 @Schema(description = "Artifact Metadata Deployment Record")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ArtifactDeploymentRecord {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("digest")
   private String digest = null;
@@ -93,9 +93,9 @@ public class ArtifactDeploymentRecord {
   private String updatedAt = null;
 
   @JsonProperty("attestation_id")
-  private Integer attestationId = null;
+  private Long attestationId = null;
 
-  public ArtifactDeploymentRecord id(Integer id) {
+  public ArtifactDeploymentRecord id(Long id) {
     this.id = id;
     return this;
   }
@@ -105,11 +105,11 @@ public class ArtifactDeploymentRecord {
    * @return id
   **/
   @Schema(description = "")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
@@ -291,7 +291,7 @@ public class ArtifactDeploymentRecord {
     this.updatedAt = updatedAt;
   }
 
-  public ArtifactDeploymentRecord attestationId(Integer attestationId) {
+  public ArtifactDeploymentRecord attestationId(Long attestationId) {
     this.attestationId = attestationId;
     return this;
   }
@@ -301,11 +301,11 @@ public class ArtifactDeploymentRecord {
    * @return attestationId
   **/
   @Schema(description = "The ID of the provenance attestation associated with the deployment record.")
-  public Integer getAttestationId() {
+  public Long getAttestationId() {
     return attestationId;
   }
 
-  public void setAttestationId(Integer attestationId) {
+  public void setAttestationId(Long attestationId) {
     this.attestationId = attestationId;
   }
 

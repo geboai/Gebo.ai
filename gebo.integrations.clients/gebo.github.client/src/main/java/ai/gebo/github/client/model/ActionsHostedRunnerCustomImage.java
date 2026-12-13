@@ -22,11 +22,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * Provides details of a custom runner image
  */
 @Schema(description = "Provides details of a custom runner image")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ActionsHostedRunnerCustomImage {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("platform")
   private String platform = null;
@@ -49,7 +49,7 @@ public class ActionsHostedRunnerCustomImage {
   @JsonProperty("state")
   private String state = null;
 
-  public ActionsHostedRunnerCustomImage id(Integer id) {
+  public ActionsHostedRunnerCustomImage id(Long id) {
     this.id = id;
     return this;
   }
@@ -59,11 +59,11 @@ public class ActionsHostedRunnerCustomImage {
    * @return id
   **/
   @Schema(example = "1", required = true, description = "The ID of the image. Use this ID for the `image` parameter when creating a new larger runner.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

@@ -22,16 +22,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * WorkflowrunusageBillableUBUNTUJobRuns
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class WorkflowrunusageBillableUBUNTUJobRuns {
   @JsonProperty("job_id")
-  private Integer jobId = null;
+  private Long jobId = null;
 
   @JsonProperty("duration_ms")
   private Integer durationMs = null;
 
-  public WorkflowrunusageBillableUBUNTUJobRuns jobId(Integer jobId) {
+  public WorkflowrunusageBillableUBUNTUJobRuns jobId(Long jobId) {
     this.jobId = jobId;
     return this;
   }
@@ -41,11 +41,11 @@ public class WorkflowrunusageBillableUBUNTUJobRuns {
    * @return jobId
   **/
   @Schema(required = true, description = "")
-  public Integer getJobId() {
+  public Long getJobId() {
     return jobId;
   }
 
-  public void setJobId(Integer jobId) {
+  public void setJobId(Long jobId) {
     this.jobId = jobId;
   }
 

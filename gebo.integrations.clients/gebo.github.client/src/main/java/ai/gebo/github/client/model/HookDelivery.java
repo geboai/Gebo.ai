@@ -26,11 +26,11 @@ import java.util.Date;
  * Delivery made by a webhook.
  */
 @Schema(description = "Delivery made by a webhook.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class HookDelivery {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("guid")
   private String guid = null;
@@ -57,10 +57,10 @@ public class HookDelivery {
   private String action = null;
 
   @JsonProperty("installation_id")
-  private Integer installationId = null;
+  private Long installationId = null;
 
   @JsonProperty("repository_id")
-  private Integer repositoryId = null;
+  private Long repositoryId = null;
 
   @JsonProperty("throttled_at")
   private Date throttledAt = null;
@@ -74,7 +74,7 @@ public class HookDelivery {
   @JsonProperty("response")
   private HookdeliveryResponse response = null;
 
-  public HookDelivery id(Integer id) {
+  public HookDelivery id(Long id) {
     this.id = id;
     return this;
   }
@@ -84,11 +84,11 @@ public class HookDelivery {
    * @return id
   **/
   @Schema(example = "42", required = true, description = "Unique identifier of the delivery.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
@@ -236,7 +236,7 @@ public class HookDelivery {
     this.action = action;
   }
 
-  public HookDelivery installationId(Integer installationId) {
+  public HookDelivery installationId(Long installationId) {
     this.installationId = installationId;
     return this;
   }
@@ -246,15 +246,15 @@ public class HookDelivery {
    * @return installationId
   **/
   @Schema(example = "123", required = true, description = "The id of the GitHub App installation associated with this event.")
-  public Integer getInstallationId() {
+  public Long getInstallationId() {
     return installationId;
   }
 
-  public void setInstallationId(Integer installationId) {
+  public void setInstallationId(Long installationId) {
     this.installationId = installationId;
   }
 
-  public HookDelivery repositoryId(Integer repositoryId) {
+  public HookDelivery repositoryId(Long repositoryId) {
     this.repositoryId = repositoryId;
     return this;
   }
@@ -264,11 +264,11 @@ public class HookDelivery {
    * @return repositoryId
   **/
   @Schema(example = "123", required = true, description = "The id of the repository associated with this event.")
-  public Integer getRepositoryId() {
+  public Long getRepositoryId() {
     return repositoryId;
   }
 
-  public void setRepositoryId(Integer repositoryId) {
+  public void setRepositoryId(Long repositoryId) {
     this.repositoryId = repositoryId;
   }
 

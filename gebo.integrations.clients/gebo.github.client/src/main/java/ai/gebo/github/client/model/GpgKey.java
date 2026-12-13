@@ -27,7 +27,7 @@ import java.util.List;
  * A unique encryption key
  */
 @Schema(description = "A unique encryption key")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class GpgKey {
   @JsonProperty("id")
@@ -37,7 +37,7 @@ public class GpgKey {
   private String name = null;
 
   @JsonProperty("primary_key_id")
-  private Integer primaryKeyId = null;
+  private Long primaryKeyId = null;
 
   @JsonProperty("key_id")
   private String keyId = null;
@@ -111,7 +111,7 @@ public class GpgKey {
     this.name = name;
   }
 
-  public GpgKey primaryKeyId(Integer primaryKeyId) {
+  public GpgKey primaryKeyId(Long primaryKeyId) {
     this.primaryKeyId = primaryKeyId;
     return this;
   }
@@ -121,11 +121,11 @@ public class GpgKey {
    * @return primaryKeyId
   **/
   @Schema(required = true, description = "")
-  public Integer getPrimaryKeyId() {
+  public Long getPrimaryKeyId() {
     return primaryKeyId;
   }
 
-  public void setPrimaryKeyId(Integer primaryKeyId) {
+  public void setPrimaryKeyId(Long primaryKeyId) {
     this.primaryKeyId = primaryKeyId;
   }
 

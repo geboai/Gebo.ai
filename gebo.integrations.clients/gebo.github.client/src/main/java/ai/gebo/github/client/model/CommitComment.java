@@ -26,7 +26,7 @@ import java.util.Date;
  * Commit Comment
  */
 @Schema(description = "Commit Comment")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class CommitComment {
   @JsonProperty("html_url")
@@ -36,7 +36,7 @@ public class CommitComment {
   private String url = null;
 
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("node_id")
   private String nodeId = null;
@@ -107,7 +107,7 @@ public class CommitComment {
     this.url = url;
   }
 
-  public CommitComment id(Integer id) {
+  public CommitComment id(Long id) {
     this.id = id;
     return this;
   }
@@ -117,11 +117,11 @@ public class CommitComment {
    * @return id
   **/
   @Schema(required = true, description = "")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

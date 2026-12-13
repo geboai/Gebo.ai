@@ -31,7 +31,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class SearchApi {
     private ApiClient apiClient;
@@ -279,7 +279,7 @@ public class SearchApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/search/search#search-labels">Search labels Documentation</a>
      */
-    public InlineResponse20048 searchLabels(Integer repositoryId, String q, String sort, String order, Integer perPage, Integer page) throws RestClientException {
+    public InlineResponse20048 searchLabels(Long repositoryId, String q, String sort, String order, Integer perPage, Integer page) throws RestClientException {
         return searchLabelsWithHttpInfo(repositoryId, q, sort, order, perPage, page).getBody();
     }
 
@@ -302,7 +302,7 @@ public class SearchApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/search/search#search-labels">Search labels Documentation</a>
      */
-    public ResponseEntity<InlineResponse20048> searchLabelsWithHttpInfo(Integer repositoryId, String q, String sort, String order, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<InlineResponse20048> searchLabelsWithHttpInfo(Long repositoryId, String q, String sort, String order, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'repositoryId' is set
         if (repositoryId == null) {

@@ -29,11 +29,11 @@ import java.util.List;
  * A set of rules to apply when specified conditions are met.
  */
 @Schema(description = "A set of rules to apply when specified conditions are met.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class RepositoryRuleset {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("name")
   private String name = null;
@@ -172,7 +172,7 @@ public class RepositoryRuleset {
   @JsonProperty("updated_at")
   private Date updatedAt = null;
 
-  public RepositoryRuleset id(Integer id) {
+  public RepositoryRuleset id(Long id) {
     this.id = id;
     return this;
   }
@@ -182,11 +182,11 @@ public class RepositoryRuleset {
    * @return id
   **/
   @Schema(required = true, description = "The ID of the ruleset")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

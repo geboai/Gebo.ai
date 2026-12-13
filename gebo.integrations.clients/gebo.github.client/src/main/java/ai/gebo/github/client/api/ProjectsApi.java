@@ -38,7 +38,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ProjectsApi {
     private ApiClient apiClient;
@@ -663,7 +663,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/items#delete-project-item-for-organization">Delete project item for organization Documentation</a>
      */
-    public void projectsDeleteItemForOrg(Integer projectNumber, String org, Integer itemId) throws RestClientException {
+    public void projectsDeleteItemForOrg(Integer projectNumber, String org, Long itemId) throws RestClientException {
         projectsDeleteItemForOrgWithHttpInfo(projectNumber, org, itemId);
     }
 
@@ -681,7 +681,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/items#delete-project-item-for-organization">Delete project item for organization Documentation</a>
      */
-    public ResponseEntity<Void> projectsDeleteItemForOrgWithHttpInfo(Integer projectNumber, String org, Integer itemId) throws RestClientException {
+    public ResponseEntity<Void> projectsDeleteItemForOrgWithHttpInfo(Integer projectNumber, String org, Long itemId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'projectNumber' is set
         if (projectNumber == null) {
@@ -731,7 +731,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/items#delete-project-item-for-user">Delete project item for user Documentation</a>
      */
-    public void projectsDeleteItemForUser(Integer projectNumber, String username, Integer itemId) throws RestClientException {
+    public void projectsDeleteItemForUser(Integer projectNumber, String username, Long itemId) throws RestClientException {
         projectsDeleteItemForUserWithHttpInfo(projectNumber, username, itemId);
     }
 
@@ -749,7 +749,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/items#delete-project-item-for-user">Delete project item for user Documentation</a>
      */
-    public ResponseEntity<Void> projectsDeleteItemForUserWithHttpInfo(Integer projectNumber, String username, Integer itemId) throws RestClientException {
+    public ResponseEntity<Void> projectsDeleteItemForUserWithHttpInfo(Integer projectNumber, String username, Long itemId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'projectNumber' is set
         if (projectNumber == null) {
@@ -801,7 +801,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/fields#get-project-field-for-organization">Get project field for organization Documentation</a>
      */
-    public ProjectsV2Field projectsGetFieldForOrg(Integer projectNumber, Integer fieldId, String org) throws RestClientException {
+    public ProjectsV2Field projectsGetFieldForOrg(Integer projectNumber, Long fieldId, String org) throws RestClientException {
         return projectsGetFieldForOrgWithHttpInfo(projectNumber, fieldId, org).getBody();
     }
 
@@ -820,7 +820,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/fields#get-project-field-for-organization">Get project field for organization Documentation</a>
      */
-    public ResponseEntity<ProjectsV2Field> projectsGetFieldForOrgWithHttpInfo(Integer projectNumber, Integer fieldId, String org) throws RestClientException {
+    public ResponseEntity<ProjectsV2Field> projectsGetFieldForOrgWithHttpInfo(Integer projectNumber, Long fieldId, String org) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'projectNumber' is set
         if (projectNumber == null) {
@@ -872,7 +872,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/fields#get-project-field-for-user">Get project field for user Documentation</a>
      */
-    public ProjectsV2Field projectsGetFieldForUser(Integer projectNumber, Integer fieldId, String username) throws RestClientException {
+    public ProjectsV2Field projectsGetFieldForUser(Integer projectNumber, Long fieldId, String username) throws RestClientException {
         return projectsGetFieldForUserWithHttpInfo(projectNumber, fieldId, username).getBody();
     }
 
@@ -891,7 +891,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/fields#get-project-field-for-user">Get project field for user Documentation</a>
      */
-    public ResponseEntity<ProjectsV2Field> projectsGetFieldForUserWithHttpInfo(Integer projectNumber, Integer fieldId, String username) throws RestClientException {
+    public ResponseEntity<ProjectsV2Field> projectsGetFieldForUserWithHttpInfo(Integer projectNumber, Long fieldId, String username) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'projectNumber' is set
         if (projectNumber == null) {
@@ -1072,7 +1072,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/items#get-an-item-for-an-organization-owned-project">Get an item for an organization owned project Documentation</a>
      */
-    public ProjectsV2ItemWithContent projectsGetOrgItem(Integer projectNumber, String org, Integer itemId, Object fields) throws RestClientException {
+    public ProjectsV2ItemWithContent projectsGetOrgItem(Integer projectNumber, String org, Long itemId, Object fields) throws RestClientException {
         return projectsGetOrgItemWithHttpInfo(projectNumber, org, itemId, fields).getBody();
     }
 
@@ -1092,7 +1092,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/items#get-an-item-for-an-organization-owned-project">Get an item for an organization owned project Documentation</a>
      */
-    public ResponseEntity<ProjectsV2ItemWithContent> projectsGetOrgItemWithHttpInfo(Integer projectNumber, String org, Integer itemId, Object fields) throws RestClientException {
+    public ResponseEntity<ProjectsV2ItemWithContent> projectsGetOrgItemWithHttpInfo(Integer projectNumber, String org, Long itemId, Object fields) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'projectNumber' is set
         if (projectNumber == null) {
@@ -1146,7 +1146,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/items#get-an-item-for-a-user-owned-project">Get an item for a user owned project Documentation</a>
      */
-    public ProjectsV2ItemWithContent projectsGetUserItem(Integer projectNumber, String username, Integer itemId, Object fields) throws RestClientException {
+    public ProjectsV2ItemWithContent projectsGetUserItem(Integer projectNumber, String username, Long itemId, Object fields) throws RestClientException {
         return projectsGetUserItemWithHttpInfo(projectNumber, username, itemId, fields).getBody();
     }
 
@@ -1166,7 +1166,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/items#get-an-item-for-a-user-owned-project">Get an item for a user owned project Documentation</a>
      */
-    public ResponseEntity<ProjectsV2ItemWithContent> projectsGetUserItemWithHttpInfo(Integer projectNumber, String username, Integer itemId, Object fields) throws RestClientException {
+    public ResponseEntity<ProjectsV2ItemWithContent> projectsGetUserItemWithHttpInfo(Integer projectNumber, String username, Long itemId, Object fields) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'projectNumber' is set
         if (projectNumber == null) {
@@ -1833,7 +1833,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/items#update-project-item-for-organization">Update project item for organization Documentation</a>
      */
-    public ProjectsV2ItemWithContent projectsUpdateItemForOrg(ItemsItemIdBody body, Integer projectNumber, String org, Integer itemId) throws RestClientException {
+    public ProjectsV2ItemWithContent projectsUpdateItemForOrg(ItemsItemIdBody body, Integer projectNumber, String org, Long itemId) throws RestClientException {
         return projectsUpdateItemForOrgWithHttpInfo(body, projectNumber, org, itemId).getBody();
     }
 
@@ -1854,7 +1854,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/items#update-project-item-for-organization">Update project item for organization Documentation</a>
      */
-    public ResponseEntity<ProjectsV2ItemWithContent> projectsUpdateItemForOrgWithHttpInfo(ItemsItemIdBody body, Integer projectNumber, String org, Integer itemId) throws RestClientException {
+    public ResponseEntity<ProjectsV2ItemWithContent> projectsUpdateItemForOrgWithHttpInfo(ItemsItemIdBody body, Integer projectNumber, String org, Long itemId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -1914,7 +1914,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/items#update-project-item-for-user">Update project item for user Documentation</a>
      */
-    public ProjectsV2ItemWithContent projectsUpdateItemForUser(ItemsItemIdBody1 body, Integer projectNumber, String username, Integer itemId) throws RestClientException {
+    public ProjectsV2ItemWithContent projectsUpdateItemForUser(ItemsItemIdBody1 body, Integer projectNumber, String username, Long itemId) throws RestClientException {
         return projectsUpdateItemForUserWithHttpInfo(body, projectNumber, username, itemId).getBody();
     }
 
@@ -1935,7 +1935,7 @@ public class ProjectsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/projects/items#update-project-item-for-user">Update project item for user Documentation</a>
      */
-    public ResponseEntity<ProjectsV2ItemWithContent> projectsUpdateItemForUserWithHttpInfo(ItemsItemIdBody1 body, Integer projectNumber, String username, Integer itemId) throws RestClientException {
+    public ResponseEntity<ProjectsV2ItemWithContent> projectsUpdateItemForUserWithHttpInfo(ItemsItemIdBody1 body, Integer projectNumber, String username, Long itemId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {

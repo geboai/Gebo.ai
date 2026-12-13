@@ -142,7 +142,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ActionsApi {
     private ApiClient apiClient;
@@ -176,7 +176,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#add-custom-labels-to-a-self-hosted-runner-for-an-organization">Add custom labels to a self-hosted runner for an organization Documentation</a>
      */
-    public InlineResponse20017 actionsAddCustomLabelsToSelfHostedRunnerForOrg(RunnerIdLabelsBody1 body, String org, Integer runnerId) throws RestClientException {
+    public InlineResponse20017 actionsAddCustomLabelsToSelfHostedRunnerForOrg(RunnerIdLabelsBody1 body, String org, Long runnerId) throws RestClientException {
         return actionsAddCustomLabelsToSelfHostedRunnerForOrgWithHttpInfo(body, org, runnerId).getBody();
     }
 
@@ -194,7 +194,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#add-custom-labels-to-a-self-hosted-runner-for-an-organization">Add custom labels to a self-hosted runner for an organization Documentation</a>
      */
-    public ResponseEntity<InlineResponse20017> actionsAddCustomLabelsToSelfHostedRunnerForOrgWithHttpInfo(RunnerIdLabelsBody1 body, String org, Integer runnerId) throws RestClientException {
+    public ResponseEntity<InlineResponse20017> actionsAddCustomLabelsToSelfHostedRunnerForOrgWithHttpInfo(RunnerIdLabelsBody1 body, String org, Long runnerId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -247,7 +247,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#add-custom-labels-to-a-self-hosted-runner-for-a-repository">Add custom labels to a self-hosted runner for a repository Documentation</a>
      */
-    public InlineResponse20017 actionsAddCustomLabelsToSelfHostedRunnerForRepo(RunnerIdLabelsBody3 body, String owner, String repo, Integer runnerId) throws RestClientException {
+    public InlineResponse20017 actionsAddCustomLabelsToSelfHostedRunnerForRepo(RunnerIdLabelsBody3 body, String owner, String repo, Long runnerId) throws RestClientException {
         return actionsAddCustomLabelsToSelfHostedRunnerForRepoWithHttpInfo(body, owner, repo, runnerId).getBody();
     }
 
@@ -266,7 +266,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#add-custom-labels-to-a-self-hosted-runner-for-a-repository">Add custom labels to a self-hosted runner for a repository Documentation</a>
      */
-    public ResponseEntity<InlineResponse20017> actionsAddCustomLabelsToSelfHostedRunnerForRepoWithHttpInfo(RunnerIdLabelsBody3 body, String owner, String repo, Integer runnerId) throws RestClientException {
+    public ResponseEntity<InlineResponse20017> actionsAddCustomLabelsToSelfHostedRunnerForRepoWithHttpInfo(RunnerIdLabelsBody3 body, String owner, String repo, Long runnerId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -320,7 +320,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#add-repository-access-to-a-self-hosted-runner-group-in-an-organization">Add repository access to a self-hosted runner group in an organization Documentation</a>
      */
-    public void actionsAddRepoAccessToSelfHostedRunnerGroupInOrg(String org, Integer runnerGroupId, Integer repositoryId) throws RestClientException {
+    public void actionsAddRepoAccessToSelfHostedRunnerGroupInOrg(String org, Long runnerGroupId, Long repositoryId) throws RestClientException {
         actionsAddRepoAccessToSelfHostedRunnerGroupInOrgWithHttpInfo(org, runnerGroupId, repositoryId);
     }
 
@@ -336,7 +336,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#add-repository-access-to-a-self-hosted-runner-group-in-an-organization">Add repository access to a self-hosted runner group in an organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsAddRepoAccessToSelfHostedRunnerGroupInOrgWithHttpInfo(String org, Integer runnerGroupId, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> actionsAddRepoAccessToSelfHostedRunnerGroupInOrgWithHttpInfo(String org, Long runnerGroupId, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -383,7 +383,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/secrets#add-selected-repository-to-an-organization-secret">Add selected repository to an organization secret Documentation</a>
      */
-    public void actionsAddSelectedRepoToOrgSecret(String org, String secretName, Integer repositoryId) throws RestClientException {
+    public void actionsAddSelectedRepoToOrgSecret(String org, String secretName, Long repositoryId) throws RestClientException {
         actionsAddSelectedRepoToOrgSecretWithHttpInfo(org, secretName, repositoryId);
     }
 
@@ -400,7 +400,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/secrets#add-selected-repository-to-an-organization-secret">Add selected repository to an organization secret Documentation</a>
      */
-    public ResponseEntity<Void> actionsAddSelectedRepoToOrgSecretWithHttpInfo(String org, String secretName, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> actionsAddSelectedRepoToOrgSecretWithHttpInfo(String org, String secretName, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -447,7 +447,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/variables#add-selected-repository-to-an-organization-variable">Add selected repository to an organization variable Documentation</a>
      */
-    public void actionsAddSelectedRepoToOrgVariable(String org, String name, Integer repositoryId) throws RestClientException {
+    public void actionsAddSelectedRepoToOrgVariable(String org, String name, Long repositoryId) throws RestClientException {
         actionsAddSelectedRepoToOrgVariableWithHttpInfo(org, name, repositoryId);
     }
 
@@ -464,7 +464,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/variables#add-selected-repository-to-an-organization-variable">Add selected repository to an organization variable Documentation</a>
      */
-    public ResponseEntity<Void> actionsAddSelectedRepoToOrgVariableWithHttpInfo(String org, String name, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> actionsAddSelectedRepoToOrgVariableWithHttpInfo(String org, String name, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -510,7 +510,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#add-a-self-hosted-runner-to-a-group-for-an-organization">Add a self-hosted runner to a group for an organization Documentation</a>
      */
-    public void actionsAddSelfHostedRunnerToGroupForOrg(String org, Integer runnerGroupId, Integer runnerId) throws RestClientException {
+    public void actionsAddSelfHostedRunnerToGroupForOrg(String org, Long runnerGroupId, Long runnerId) throws RestClientException {
         actionsAddSelfHostedRunnerToGroupForOrgWithHttpInfo(org, runnerGroupId, runnerId);
     }
 
@@ -526,7 +526,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#add-a-self-hosted-runner-to-a-group-for-an-organization">Add a self-hosted runner to a group for an organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsAddSelfHostedRunnerToGroupForOrgWithHttpInfo(String org, Integer runnerGroupId, Integer runnerId) throws RestClientException {
+    public ResponseEntity<Void> actionsAddSelfHostedRunnerToGroupForOrgWithHttpInfo(String org, Long runnerGroupId, Long runnerId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -575,7 +575,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#approve-a-workflow-run-for-a-fork-pull-request">Approve a workflow run for a fork pull request Documentation</a>
      */
-    public EmptyObject actionsApproveWorkflowRun(String owner, String repo, Integer runId) throws RestClientException {
+    public EmptyObject actionsApproveWorkflowRun(String owner, String repo, Long runId) throws RestClientException {
         return actionsApproveWorkflowRunWithHttpInfo(owner, repo, runId).getBody();
     }
 
@@ -593,7 +593,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#approve-a-workflow-run-for-a-fork-pull-request">Approve a workflow run for a fork pull request Documentation</a>
      */
-    public ResponseEntity<EmptyObject> actionsApproveWorkflowRunWithHttpInfo(String owner, String repo, Integer runId) throws RestClientException {
+    public ResponseEntity<EmptyObject> actionsApproveWorkflowRunWithHttpInfo(String owner, String repo, Long runId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -643,7 +643,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#cancel-a-workflow-run">Cancel a workflow run Documentation</a>
      */
-    public EmptyObject actionsCancelWorkflowRun(String owner, String repo, Integer runId) throws RestClientException {
+    public EmptyObject actionsCancelWorkflowRun(String owner, String repo, Long runId) throws RestClientException {
         return actionsCancelWorkflowRunWithHttpInfo(owner, repo, runId).getBody();
     }
 
@@ -660,7 +660,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#cancel-a-workflow-run">Cancel a workflow run Documentation</a>
      */
-    public ResponseEntity<EmptyObject> actionsCancelWorkflowRunWithHttpInfo(String owner, String repo, Integer runId) throws RestClientException {
+    public ResponseEntity<EmptyObject> actionsCancelWorkflowRunWithHttpInfo(String owner, String repo, Long runId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -1679,7 +1679,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/cache#delete-a-github-actions-cache-for-a-repository-using-a-cache-id">Delete a GitHub Actions cache for a repository (using a cache ID) Documentation</a>
      */
-    public void actionsDeleteActionsCacheById(String owner, String repo, Integer cacheId) throws RestClientException {
+    public void actionsDeleteActionsCacheById(String owner, String repo, Long cacheId) throws RestClientException {
         actionsDeleteActionsCacheByIdWithHttpInfo(owner, repo, cacheId);
     }
 
@@ -1695,7 +1695,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/cache#delete-a-github-actions-cache-for-a-repository-using-a-cache-id">Delete a GitHub Actions cache for a repository (using a cache ID) Documentation</a>
      */
-    public ResponseEntity<Void> actionsDeleteActionsCacheByIdWithHttpInfo(String owner, String repo, Integer cacheId) throws RestClientException {
+    public ResponseEntity<Void> actionsDeleteActionsCacheByIdWithHttpInfo(String owner, String repo, Long cacheId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -1809,7 +1809,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/artifacts#delete-an-artifact">Delete an artifact Documentation</a>
      */
-    public void actionsDeleteArtifact(String owner, String repo, Integer artifactId) throws RestClientException {
+    public void actionsDeleteArtifact(String owner, String repo, Long artifactId) throws RestClientException {
         actionsDeleteArtifactWithHttpInfo(owner, repo, artifactId);
     }
 
@@ -1825,7 +1825,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/artifacts#delete-an-artifact">Delete an artifact Documentation</a>
      */
-    public ResponseEntity<Void> actionsDeleteArtifactWithHttpInfo(String owner, String repo, Integer artifactId) throws RestClientException {
+    public ResponseEntity<Void> actionsDeleteArtifactWithHttpInfo(String owner, String repo, Long artifactId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -1870,7 +1870,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#delete-a-custom-image-from-the-organization">Delete a custom image from the organization Documentation</a>
      */
-    public void actionsDeleteCustomImageFromOrg(String org, Integer imageDefinitionId) throws RestClientException {
+    public void actionsDeleteCustomImageFromOrg(String org, Long imageDefinitionId) throws RestClientException {
         actionsDeleteCustomImageFromOrgWithHttpInfo(org, imageDefinitionId);
     }
 
@@ -1885,7 +1885,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#delete-a-custom-image-from-the-organization">Delete a custom image from the organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsDeleteCustomImageFromOrgWithHttpInfo(String org, Integer imageDefinitionId) throws RestClientException {
+    public ResponseEntity<Void> actionsDeleteCustomImageFromOrgWithHttpInfo(String org, Long imageDefinitionId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -1926,7 +1926,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#delete-an-image-version-of-custom-image-from-the-organization">Delete an image version of custom image from the organization Documentation</a>
      */
-    public void actionsDeleteCustomImageVersionFromOrg(String org, Integer imageDefinitionId, String version) throws RestClientException {
+    public void actionsDeleteCustomImageVersionFromOrg(String org, Long imageDefinitionId, String version) throws RestClientException {
         actionsDeleteCustomImageVersionFromOrgWithHttpInfo(org, imageDefinitionId, version);
     }
 
@@ -1942,7 +1942,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#delete-an-image-version-of-custom-image-from-the-organization">Delete an image version of custom image from the organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsDeleteCustomImageVersionFromOrgWithHttpInfo(String org, Integer imageDefinitionId, String version) throws RestClientException {
+    public ResponseEntity<Void> actionsDeleteCustomImageVersionFromOrgWithHttpInfo(String org, Long imageDefinitionId, String version) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -2126,7 +2126,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#delete-a-github-hosted-runner-for-an-organization">Delete a GitHub-hosted runner for an organization Documentation</a>
      */
-    public ActionsHostedRunner actionsDeleteHostedRunnerForOrg(String org, Integer hostedRunnerId) throws RestClientException {
+    public ActionsHostedRunner actionsDeleteHostedRunnerForOrg(String org, Long hostedRunnerId) throws RestClientException {
         return actionsDeleteHostedRunnerForOrgWithHttpInfo(org, hostedRunnerId).getBody();
     }
 
@@ -2141,7 +2141,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#delete-a-github-hosted-runner-for-an-organization">Delete a GitHub-hosted runner for an organization Documentation</a>
      */
-    public ResponseEntity<ActionsHostedRunner> actionsDeleteHostedRunnerForOrgWithHttpInfo(String org, Integer hostedRunnerId) throws RestClientException {
+    public ResponseEntity<ActionsHostedRunner> actionsDeleteHostedRunnerForOrgWithHttpInfo(String org, Long hostedRunnerId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -2185,7 +2185,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/policies#delete-an-organization-actions-policy">Delete an organization Actions policy Documentation</a>
      */
-    public void actionsDeleteOrgActionsPolicy(String org, Integer policyId) throws RestClientException {
+    public void actionsDeleteOrgActionsPolicy(String org, Long policyId) throws RestClientException {
         actionsDeleteOrgActionsPolicyWithHttpInfo(org, policyId);
     }
 
@@ -2202,7 +2202,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/policies#delete-an-organization-actions-policy">Delete an organization Actions policy Documentation</a>
      */
-    public ResponseEntity<Void> actionsDeleteOrgActionsPolicyWithHttpInfo(String org, Integer policyId) throws RestClientException {
+    public ResponseEntity<Void> actionsDeleteOrgActionsPolicyWithHttpInfo(String org, Long policyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -2357,7 +2357,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/policies#delete-a-repository-actions-policy">Delete a repository Actions policy Documentation</a>
      */
-    public void actionsDeleteRepoActionsPolicy(String owner, String repo, Integer policyId) throws RestClientException {
+    public void actionsDeleteRepoActionsPolicy(String owner, String repo, Long policyId) throws RestClientException {
         actionsDeleteRepoActionsPolicyWithHttpInfo(owner, repo, policyId);
     }
 
@@ -2375,7 +2375,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/policies#delete-a-repository-actions-policy">Delete a repository Actions policy Documentation</a>
      */
-    public ResponseEntity<Void> actionsDeleteRepoActionsPolicyWithHttpInfo(String owner, String repo, Integer policyId) throws RestClientException {
+    public ResponseEntity<Void> actionsDeleteRepoActionsPolicyWithHttpInfo(String owner, String repo, Long policyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -2547,7 +2547,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#delete-a-self-hosted-runner-from-an-organization">Delete a self-hosted runner from an organization Documentation</a>
      */
-    public void actionsDeleteSelfHostedRunnerFromOrg(String org, Integer runnerId) throws RestClientException {
+    public void actionsDeleteSelfHostedRunnerFromOrg(String org, Long runnerId) throws RestClientException {
         actionsDeleteSelfHostedRunnerFromOrgWithHttpInfo(org, runnerId);
     }
 
@@ -2563,7 +2563,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#delete-a-self-hosted-runner-from-an-organization">Delete a self-hosted runner from an organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsDeleteSelfHostedRunnerFromOrgWithHttpInfo(String org, Integer runnerId) throws RestClientException {
+    public ResponseEntity<Void> actionsDeleteSelfHostedRunnerFromOrgWithHttpInfo(String org, Long runnerId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -2607,7 +2607,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#delete-a-self-hosted-runner-from-a-repository">Delete a self-hosted runner from a repository Documentation</a>
      */
-    public void actionsDeleteSelfHostedRunnerFromRepo(String owner, String repo, Integer runnerId) throws RestClientException {
+    public void actionsDeleteSelfHostedRunnerFromRepo(String owner, String repo, Long runnerId) throws RestClientException {
         actionsDeleteSelfHostedRunnerFromRepoWithHttpInfo(owner, repo, runnerId);
     }
 
@@ -2624,7 +2624,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#delete-a-self-hosted-runner-from-a-repository">Delete a self-hosted runner from a repository Documentation</a>
      */
-    public ResponseEntity<Void> actionsDeleteSelfHostedRunnerFromRepoWithHttpInfo(String owner, String repo, Integer runnerId) throws RestClientException {
+    public ResponseEntity<Void> actionsDeleteSelfHostedRunnerFromRepoWithHttpInfo(String owner, String repo, Long runnerId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -2671,7 +2671,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#delete-a-self-hosted-runner-group-from-an-organization">Delete a self-hosted runner group from an organization Documentation</a>
      */
-    public void actionsDeleteSelfHostedRunnerGroupFromOrg(String org, Integer runnerGroupId) throws RestClientException {
+    public void actionsDeleteSelfHostedRunnerGroupFromOrg(String org, Long runnerGroupId) throws RestClientException {
         actionsDeleteSelfHostedRunnerGroupFromOrgWithHttpInfo(org, runnerGroupId);
     }
 
@@ -2686,7 +2686,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#delete-a-self-hosted-runner-group-from-an-organization">Delete a self-hosted runner group from an organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsDeleteSelfHostedRunnerGroupFromOrgWithHttpInfo(String org, Integer runnerGroupId) throws RestClientException {
+    public ResponseEntity<Void> actionsDeleteSelfHostedRunnerGroupFromOrgWithHttpInfo(String org, Long runnerGroupId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -2727,7 +2727,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#delete-a-workflow-run">Delete a workflow run Documentation</a>
      */
-    public void actionsDeleteWorkflowRun(String owner, String repo, Integer runId) throws RestClientException {
+    public void actionsDeleteWorkflowRun(String owner, String repo, Long runId) throws RestClientException {
         actionsDeleteWorkflowRunWithHttpInfo(owner, repo, runId);
     }
 
@@ -2743,7 +2743,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#delete-a-workflow-run">Delete a workflow run Documentation</a>
      */
-    public ResponseEntity<Void> actionsDeleteWorkflowRunWithHttpInfo(String owner, String repo, Integer runId) throws RestClientException {
+    public ResponseEntity<Void> actionsDeleteWorkflowRunWithHttpInfo(String owner, String repo, Long runId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -2791,7 +2791,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#delete-workflow-run-logs">Delete workflow run logs Documentation</a>
      */
-    public void actionsDeleteWorkflowRunLogs(String owner, String repo, Integer runId) throws RestClientException {
+    public void actionsDeleteWorkflowRunLogs(String owner, String repo, Long runId) throws RestClientException {
         actionsDeleteWorkflowRunLogsWithHttpInfo(owner, repo, runId);
     }
 
@@ -2809,7 +2809,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#delete-workflow-run-logs">Delete workflow run logs Documentation</a>
      */
-    public ResponseEntity<Void> actionsDeleteWorkflowRunLogsWithHttpInfo(String owner, String repo, Integer runId) throws RestClientException {
+    public ResponseEntity<Void> actionsDeleteWorkflowRunLogsWithHttpInfo(String owner, String repo, Long runId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -2856,7 +2856,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/permissions#disable-a-selected-repository-for-github-actions-in-an-organization">Disable a selected repository for GitHub Actions in an organization Documentation</a>
      */
-    public void actionsDisableSelectedRepositoryGithubActionsOrganization(String org, Integer repositoryId) throws RestClientException {
+    public void actionsDisableSelectedRepositoryGithubActionsOrganization(String org, Long repositoryId) throws RestClientException {
         actionsDisableSelectedRepositoryGithubActionsOrganizationWithHttpInfo(org, repositoryId);
     }
 
@@ -2871,7 +2871,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/permissions#disable-a-selected-repository-for-github-actions-in-an-organization">Disable a selected repository for GitHub Actions in an organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsDisableSelectedRepositoryGithubActionsOrganizationWithHttpInfo(String org, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> actionsDisableSelectedRepositoryGithubActionsOrganizationWithHttpInfo(String org, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -2915,7 +2915,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/permissions#remove-a-repository-from-the-list-of-repositories-allowed-to-use-self-hosted-runners-in-an-organization">Remove a repository from the list of repositories allowed to use self-hosted runners in an organization Documentation</a>
      */
-    public void actionsDisableSelectedRepositorySelfHostedRunnersOrganization(String org, Integer repositoryId) throws RestClientException {
+    public void actionsDisableSelectedRepositorySelfHostedRunnersOrganization(String org, Long repositoryId) throws RestClientException {
         actionsDisableSelectedRepositorySelfHostedRunnersOrganizationWithHttpInfo(org, repositoryId);
     }
 
@@ -2934,7 +2934,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/permissions#remove-a-repository-from-the-list-of-repositories-allowed-to-use-self-hosted-runners-in-an-organization">Remove a repository from the list of repositories allowed to use self-hosted runners in an organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsDisableSelectedRepositorySelfHostedRunnersOrganizationWithHttpInfo(String org, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> actionsDisableSelectedRepositorySelfHostedRunnersOrganizationWithHttpInfo(String org, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -3041,7 +3041,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/artifacts#download-an-artifact">Download an artifact Documentation</a>
      */
-    public void actionsDownloadArtifact(String owner, String repo, Integer artifactId, String archiveFormat) throws RestClientException {
+    public void actionsDownloadArtifact(String owner, String repo, Long artifactId, String archiveFormat) throws RestClientException {
         actionsDownloadArtifactWithHttpInfo(owner, repo, artifactId, archiveFormat);
     }
 
@@ -3059,7 +3059,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/artifacts#download-an-artifact">Download an artifact Documentation</a>
      */
-    public ResponseEntity<Void> actionsDownloadArtifactWithHttpInfo(String owner, String repo, Integer artifactId, String archiveFormat) throws RestClientException {
+    public ResponseEntity<Void> actionsDownloadArtifactWithHttpInfo(String owner, String repo, Long artifactId, String archiveFormat) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -3244,7 +3244,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#download-workflow-run-attempt-logs">Download workflow run attempt logs Documentation</a>
      */
-    public void actionsDownloadWorkflowRunAttemptLogs(String owner, String repo, Integer runId, Integer attemptNumber) throws RestClientException {
+    public void actionsDownloadWorkflowRunAttemptLogs(String owner, String repo, Long runId, Integer attemptNumber) throws RestClientException {
         actionsDownloadWorkflowRunAttemptLogsWithHttpInfo(owner, repo, runId, attemptNumber);
     }
 
@@ -3261,7 +3261,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#download-workflow-run-attempt-logs">Download workflow run attempt logs Documentation</a>
      */
-    public ResponseEntity<Void> actionsDownloadWorkflowRunAttemptLogsWithHttpInfo(String owner, String repo, Integer runId, Integer attemptNumber) throws RestClientException {
+    public ResponseEntity<Void> actionsDownloadWorkflowRunAttemptLogsWithHttpInfo(String owner, String repo, Long runId, Integer attemptNumber) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -3312,7 +3312,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#download-workflow-run-logs">Download workflow run logs Documentation</a>
      */
-    public void actionsDownloadWorkflowRunLogs(String owner, String repo, Integer runId) throws RestClientException {
+    public void actionsDownloadWorkflowRunLogs(String owner, String repo, Long runId) throws RestClientException {
         actionsDownloadWorkflowRunLogsWithHttpInfo(owner, repo, runId);
     }
 
@@ -3328,7 +3328,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#download-workflow-run-logs">Download workflow run logs Documentation</a>
      */
-    public ResponseEntity<Void> actionsDownloadWorkflowRunLogsWithHttpInfo(String owner, String repo, Integer runId) throws RestClientException {
+    public ResponseEntity<Void> actionsDownloadWorkflowRunLogsWithHttpInfo(String owner, String repo, Long runId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -3373,7 +3373,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/permissions#enable-a-selected-repository-for-github-actions-in-an-organization">Enable a selected repository for GitHub Actions in an organization Documentation</a>
      */
-    public void actionsEnableSelectedRepositoryGithubActionsOrganization(String org, Integer repositoryId) throws RestClientException {
+    public void actionsEnableSelectedRepositoryGithubActionsOrganization(String org, Long repositoryId) throws RestClientException {
         actionsEnableSelectedRepositoryGithubActionsOrganizationWithHttpInfo(org, repositoryId);
     }
 
@@ -3388,7 +3388,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/permissions#enable-a-selected-repository-for-github-actions-in-an-organization">Enable a selected repository for GitHub Actions in an organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsEnableSelectedRepositoryGithubActionsOrganizationWithHttpInfo(String org, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> actionsEnableSelectedRepositoryGithubActionsOrganizationWithHttpInfo(String org, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -3432,7 +3432,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/permissions#add-a-repository-to-the-list-of-repositories-allowed-to-use-self-hosted-runners-in-an-organization">Add a repository to the list of repositories allowed to use self-hosted runners in an organization Documentation</a>
      */
-    public void actionsEnableSelectedRepositorySelfHostedRunnersOrganization(String org, Integer repositoryId) throws RestClientException {
+    public void actionsEnableSelectedRepositorySelfHostedRunnersOrganization(String org, Long repositoryId) throws RestClientException {
         actionsEnableSelectedRepositorySelfHostedRunnersOrganizationWithHttpInfo(org, repositoryId);
     }
 
@@ -3451,7 +3451,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/permissions#add-a-repository-to-the-list-of-repositories-allowed-to-use-self-hosted-runners-in-an-organization">Add a repository to the list of repositories allowed to use self-hosted runners in an organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsEnableSelectedRepositorySelfHostedRunnersOrganizationWithHttpInfo(String org, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> actionsEnableSelectedRepositorySelfHostedRunnersOrganizationWithHttpInfo(String org, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -3558,7 +3558,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#force-cancel-a-workflow-run">Force cancel a workflow run Documentation</a>
      */
-    public EmptyObject actionsForceCancelWorkflowRun(String owner, String repo, Integer runId) throws RestClientException {
+    public EmptyObject actionsForceCancelWorkflowRun(String owner, String repo, Long runId) throws RestClientException {
         return actionsForceCancelWorkflowRunWithHttpInfo(owner, repo, runId).getBody();
     }
 
@@ -3575,7 +3575,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#force-cancel-a-workflow-run">Force cancel a workflow run Documentation</a>
      */
-    public ResponseEntity<EmptyObject> actionsForceCancelWorkflowRunWithHttpInfo(String owner, String repo, Integer runId) throws RestClientException {
+    public ResponseEntity<EmptyObject> actionsForceCancelWorkflowRunWithHttpInfo(String owner, String repo, Long runId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -4456,7 +4456,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/artifacts#get-an-artifact">Get an artifact Documentation</a>
      */
-    public Artifact actionsGetArtifact(String owner, String repo, Integer artifactId) throws RestClientException {
+    public Artifact actionsGetArtifact(String owner, String repo, Long artifactId) throws RestClientException {
         return actionsGetArtifactWithHttpInfo(owner, repo, artifactId).getBody();
     }
 
@@ -4472,7 +4472,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/artifacts#get-an-artifact">Get an artifact Documentation</a>
      */
-    public ResponseEntity<Artifact> actionsGetArtifactWithHttpInfo(String owner, String repo, Integer artifactId) throws RestClientException {
+    public ResponseEntity<Artifact> actionsGetArtifactWithHttpInfo(String owner, String repo, Long artifactId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -4710,7 +4710,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#get-a-custom-image-definition-for-github-actions-hosted-runners">Get a custom image definition for GitHub Actions Hosted Runners Documentation</a>
      */
-    public ActionsHostedRunnerCustomImage actionsGetCustomImageForOrg(String org, Integer imageDefinitionId) throws RestClientException {
+    public ActionsHostedRunnerCustomImage actionsGetCustomImageForOrg(String org, Long imageDefinitionId) throws RestClientException {
         return actionsGetCustomImageForOrgWithHttpInfo(org, imageDefinitionId).getBody();
     }
 
@@ -4725,7 +4725,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#get-a-custom-image-definition-for-github-actions-hosted-runners">Get a custom image definition for GitHub Actions Hosted Runners Documentation</a>
      */
-    public ResponseEntity<ActionsHostedRunnerCustomImage> actionsGetCustomImageForOrgWithHttpInfo(String org, Integer imageDefinitionId) throws RestClientException {
+    public ResponseEntity<ActionsHostedRunnerCustomImage> actionsGetCustomImageForOrgWithHttpInfo(String org, Long imageDefinitionId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -4769,7 +4769,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#get-an-image-version-of-a-custom-image-for-github-actions-hosted-runners">Get an image version of a custom image for GitHub Actions Hosted Runners Documentation</a>
      */
-    public ActionsHostedRunnerCustomImageVersion actionsGetCustomImageVersionForOrg(String org, Integer imageDefinitionId, String version) throws RestClientException {
+    public ActionsHostedRunnerCustomImageVersion actionsGetCustomImageVersionForOrg(String org, Long imageDefinitionId, String version) throws RestClientException {
         return actionsGetCustomImageVersionForOrgWithHttpInfo(org, imageDefinitionId, version).getBody();
     }
 
@@ -4785,7 +4785,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#get-an-image-version-of-a-custom-image-for-github-actions-hosted-runners">Get an image version of a custom image for GitHub Actions Hosted Runners Documentation</a>
      */
-    public ResponseEntity<ActionsHostedRunnerCustomImageVersion> actionsGetCustomImageVersionForOrgWithHttpInfo(String org, Integer imageDefinitionId, String version) throws RestClientException {
+    public ResponseEntity<ActionsHostedRunnerCustomImageVersion> actionsGetCustomImageVersionForOrgWithHttpInfo(String org, Long imageDefinitionId, String version) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -5435,7 +5435,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#get-a-github-hosted-runner-for-an-organization">Get a GitHub-hosted runner for an organization Documentation</a>
      */
-    public ActionsHostedRunner actionsGetHostedRunnerForOrg(String org, Integer hostedRunnerId) throws RestClientException {
+    public ActionsHostedRunner actionsGetHostedRunnerForOrg(String org, Long hostedRunnerId) throws RestClientException {
         return actionsGetHostedRunnerForOrgWithHttpInfo(org, hostedRunnerId).getBody();
     }
 
@@ -5450,7 +5450,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#get-a-github-hosted-runner-for-an-organization">Get a GitHub-hosted runner for an organization Documentation</a>
      */
-    public ResponseEntity<ActionsHostedRunner> actionsGetHostedRunnerForOrgWithHttpInfo(String org, Integer hostedRunnerId) throws RestClientException {
+    public ResponseEntity<ActionsHostedRunner> actionsGetHostedRunnerForOrgWithHttpInfo(String org, Long hostedRunnerId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -5879,7 +5879,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/policies#get-an-organization-actions-policy">Get an organization Actions policy Documentation</a>
      */
-    public ActionsPolicy actionsGetOrgActionsPolicy(String org, Integer policyId) throws RestClientException {
+    public ActionsPolicy actionsGetOrgActionsPolicy(String org, Long policyId) throws RestClientException {
         return actionsGetOrgActionsPolicyWithHttpInfo(org, policyId).getBody();
     }
 
@@ -5896,7 +5896,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/policies#get-an-organization-actions-policy">Get an organization Actions policy Documentation</a>
      */
-    public ResponseEntity<ActionsPolicy> actionsGetOrgActionsPolicyWithHttpInfo(String org, Integer policyId) throws RestClientException {
+    public ResponseEntity<ActionsPolicy> actionsGetOrgActionsPolicyWithHttpInfo(String org, Long policyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -6107,7 +6107,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#get-pending-deployments-for-a-workflow-run">Get pending deployments for a workflow run Documentation</a>
      */
-    public List<PendingDeployment> actionsGetPendingDeploymentsForRun(String owner, String repo, Integer runId) throws RestClientException {
+    public List<PendingDeployment> actionsGetPendingDeploymentsForRun(String owner, String repo, Long runId) throws RestClientException {
         return actionsGetPendingDeploymentsForRunWithHttpInfo(owner, repo, runId).getBody();
     }
 
@@ -6123,7 +6123,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#get-pending-deployments-for-a-workflow-run">Get pending deployments for a workflow run Documentation</a>
      */
-    public ResponseEntity<List<PendingDeployment>> actionsGetPendingDeploymentsForRunWithHttpInfo(String owner, String repo, Integer runId) throws RestClientException {
+    public ResponseEntity<List<PendingDeployment>> actionsGetPendingDeploymentsForRunWithHttpInfo(String owner, String repo, Long runId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -6362,7 +6362,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/policies#get-a-repository-actions-policy">Get a repository Actions policy Documentation</a>
      */
-    public ActionsPolicy actionsGetRepoActionsPolicy(String owner, String repo, Integer policyId) throws RestClientException {
+    public ActionsPolicy actionsGetRepoActionsPolicy(String owner, String repo, Long policyId) throws RestClientException {
         return actionsGetRepoActionsPolicyWithHttpInfo(owner, repo, policyId).getBody();
     }
 
@@ -6380,7 +6380,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/policies#get-a-repository-actions-policy">Get a repository Actions policy Documentation</a>
      */
-    public ResponseEntity<ActionsPolicy> actionsGetRepoActionsPolicyWithHttpInfo(String owner, String repo, Integer policyId) throws RestClientException {
+    public ResponseEntity<ActionsPolicy> actionsGetRepoActionsPolicyWithHttpInfo(String owner, String repo, Long policyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -6617,7 +6617,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#get-the-review-history-for-a-workflow-run">Get the review history for a workflow run Documentation</a>
      */
-    public List<EnvironmentApprovals> actionsGetReviewsForRun(String owner, String repo, Integer runId) throws RestClientException {
+    public List<EnvironmentApprovals> actionsGetReviewsForRun(String owner, String repo, Long runId) throws RestClientException {
         return actionsGetReviewsForRunWithHttpInfo(owner, repo, runId).getBody();
     }
 
@@ -6633,7 +6633,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#get-the-review-history-for-a-workflow-run">Get the review history for a workflow run Documentation</a>
      */
-    public ResponseEntity<List<EnvironmentApprovals>> actionsGetReviewsForRunWithHttpInfo(String owner, String repo, Integer runId) throws RestClientException {
+    public ResponseEntity<List<EnvironmentApprovals>> actionsGetReviewsForRunWithHttpInfo(String owner, String repo, Long runId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -6804,7 +6804,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#get-a-self-hosted-runner-for-an-organization">Get a self-hosted runner for an organization Documentation</a>
      */
-    public Runner actionsGetSelfHostedRunnerForOrg(String org, Integer runnerId) throws RestClientException {
+    public Runner actionsGetSelfHostedRunnerForOrg(String org, Long runnerId) throws RestClientException {
         return actionsGetSelfHostedRunnerForOrgWithHttpInfo(org, runnerId).getBody();
     }
 
@@ -6819,7 +6819,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#get-a-self-hosted-runner-for-an-organization">Get a self-hosted runner for an organization Documentation</a>
      */
-    public ResponseEntity<Runner> actionsGetSelfHostedRunnerForOrgWithHttpInfo(String org, Integer runnerId) throws RestClientException {
+    public ResponseEntity<Runner> actionsGetSelfHostedRunnerForOrgWithHttpInfo(String org, Long runnerId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -6863,7 +6863,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#get-a-self-hosted-runner-for-a-repository">Get a self-hosted runner for a repository Documentation</a>
      */
-    public Runner actionsGetSelfHostedRunnerForRepo(String owner, String repo, Integer runnerId) throws RestClientException {
+    public Runner actionsGetSelfHostedRunnerForRepo(String owner, String repo, Long runnerId) throws RestClientException {
         return actionsGetSelfHostedRunnerForRepoWithHttpInfo(owner, repo, runnerId).getBody();
     }
 
@@ -6879,7 +6879,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#get-a-self-hosted-runner-for-a-repository">Get a self-hosted runner for a repository Documentation</a>
      */
-    public ResponseEntity<Runner> actionsGetSelfHostedRunnerForRepoWithHttpInfo(String owner, String repo, Integer runnerId) throws RestClientException {
+    public ResponseEntity<Runner> actionsGetSelfHostedRunnerForRepoWithHttpInfo(String owner, String repo, Long runnerId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -6927,7 +6927,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#get-a-self-hosted-runner-group-for-an-organization">Get a self-hosted runner group for an organization Documentation</a>
      */
-    public RunnerGroupsOrg actionsGetSelfHostedRunnerGroupForOrg(String org, Integer runnerGroupId) throws RestClientException {
+    public RunnerGroupsOrg actionsGetSelfHostedRunnerGroupForOrg(String org, Long runnerGroupId) throws RestClientException {
         return actionsGetSelfHostedRunnerGroupForOrgWithHttpInfo(org, runnerGroupId).getBody();
     }
 
@@ -6942,7 +6942,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#get-a-self-hosted-runner-group-for-an-organization">Get a self-hosted runner group for an organization Documentation</a>
      */
-    public ResponseEntity<RunnerGroupsOrg> actionsGetSelfHostedRunnerGroupForOrgWithHttpInfo(String org, Integer runnerGroupId) throws RestClientException {
+    public ResponseEntity<RunnerGroupsOrg> actionsGetSelfHostedRunnerGroupForOrgWithHttpInfo(String org, Long runnerGroupId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -7165,7 +7165,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#get-a-workflow-run">Get a workflow run Documentation</a>
      */
-    public WorkflowRun actionsGetWorkflowRun(String owner, String repo, Integer runId, Boolean excludePullRequests) throws RestClientException {
+    public WorkflowRun actionsGetWorkflowRun(String owner, String repo, Long runId, Boolean excludePullRequests) throws RestClientException {
         return actionsGetWorkflowRunWithHttpInfo(owner, repo, runId, excludePullRequests).getBody();
     }
 
@@ -7182,7 +7182,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#get-a-workflow-run">Get a workflow run Documentation</a>
      */
-    public ResponseEntity<WorkflowRun> actionsGetWorkflowRunWithHttpInfo(String owner, String repo, Integer runId, Boolean excludePullRequests) throws RestClientException {
+    public ResponseEntity<WorkflowRun> actionsGetWorkflowRunWithHttpInfo(String owner, String repo, Long runId, Boolean excludePullRequests) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -7234,7 +7234,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#get-a-workflow-run-attempt">Get a workflow run attempt Documentation</a>
      */
-    public WorkflowRun actionsGetWorkflowRunAttempt(String owner, String repo, Integer runId, Integer attemptNumber, Boolean excludePullRequests) throws RestClientException {
+    public WorkflowRun actionsGetWorkflowRunAttempt(String owner, String repo, Long runId, Integer attemptNumber, Boolean excludePullRequests) throws RestClientException {
         return actionsGetWorkflowRunAttemptWithHttpInfo(owner, repo, runId, attemptNumber, excludePullRequests).getBody();
     }
 
@@ -7252,7 +7252,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#get-a-workflow-run-attempt">Get a workflow run attempt Documentation</a>
      */
-    public ResponseEntity<WorkflowRun> actionsGetWorkflowRunAttemptWithHttpInfo(String owner, String repo, Integer runId, Integer attemptNumber, Boolean excludePullRequests) throws RestClientException {
+    public ResponseEntity<WorkflowRun> actionsGetWorkflowRunAttemptWithHttpInfo(String owner, String repo, Long runId, Integer attemptNumber, Boolean excludePullRequests) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -7307,7 +7307,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#get-workflow-run-usage">Get workflow run usage Documentation</a>
      */
-    public WorkflowRunUsage actionsGetWorkflowRunUsage(String owner, String repo, Integer runId) throws RestClientException {
+    public WorkflowRunUsage actionsGetWorkflowRunUsage(String owner, String repo, Long runId) throws RestClientException {
         return actionsGetWorkflowRunUsageWithHttpInfo(owner, repo, runId).getBody();
     }
 
@@ -7323,7 +7323,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#get-workflow-run-usage">Get workflow run usage Documentation</a>
      */
-    public ResponseEntity<WorkflowRunUsage> actionsGetWorkflowRunUsageWithHttpInfo(String owner, String repo, Integer runId) throws RestClientException {
+    public ResponseEntity<WorkflowRunUsage> actionsGetWorkflowRunUsageWithHttpInfo(String owner, String repo, Long runId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -7575,7 +7575,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/concurrency-groups#list-concurrency-groups-for-a-workflow-run">List concurrency groups for a workflow run Documentation</a>
      */
-    public ConcurrencyGroupRunList actionsListConcurrencyGroupsForWorkflowRun(String owner, String repo, Integer runId, Integer perPage, String before, String after) throws RestClientException {
+    public ConcurrencyGroupRunList actionsListConcurrencyGroupsForWorkflowRun(String owner, String repo, Long runId, Integer perPage, String before, String after) throws RestClientException {
         return actionsListConcurrencyGroupsForWorkflowRunWithHttpInfo(owner, repo, runId, perPage, before, after).getBody();
     }
 
@@ -7596,7 +7596,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/concurrency-groups#list-concurrency-groups-for-a-workflow-run">List concurrency groups for a workflow run Documentation</a>
      */
-    public ResponseEntity<ConcurrencyGroupRunList> actionsListConcurrencyGroupsForWorkflowRunWithHttpInfo(String owner, String repo, Integer runId, Integer perPage, String before, String after) throws RestClientException {
+    public ResponseEntity<ConcurrencyGroupRunList> actionsListConcurrencyGroupsForWorkflowRunWithHttpInfo(String owner, String repo, Long runId, Integer perPage, String before, String after) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -7647,7 +7647,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#list-image-versions-of-a-custom-image-for-an-organization">List image versions of a custom image for an organization Documentation</a>
      */
-    public InlineResponse2004 actionsListCustomImageVersionsForOrg(Integer imageDefinitionId, String org) throws RestClientException {
+    public InlineResponse2004 actionsListCustomImageVersionsForOrg(Long imageDefinitionId, String org) throws RestClientException {
         return actionsListCustomImageVersionsForOrgWithHttpInfo(imageDefinitionId, org).getBody();
     }
 
@@ -7662,7 +7662,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#list-image-versions-of-a-custom-image-for-an-organization">List image versions of a custom image for an organization Documentation</a>
      */
-    public ResponseEntity<InlineResponse2004> actionsListCustomImageVersionsForOrgWithHttpInfo(Integer imageDefinitionId, String org) throws RestClientException {
+    public ResponseEntity<InlineResponse2004> actionsListCustomImageVersionsForOrgWithHttpInfo(Long imageDefinitionId, String org) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'imageDefinitionId' is set
         if (imageDefinitionId == null) {
@@ -7900,7 +7900,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#list-github-hosted-runners-in-a-group-for-an-organization">List GitHub-hosted runners in a group for an organization Documentation</a>
      */
-    public InlineResponse20012 actionsListGithubHostedRunnersInGroupForOrg(String org, Integer runnerGroupId, Integer perPage, Integer page) throws RestClientException {
+    public InlineResponse20012 actionsListGithubHostedRunnersInGroupForOrg(String org, Long runnerGroupId, Integer perPage, Integer page) throws RestClientException {
         return actionsListGithubHostedRunnersInGroupForOrgWithHttpInfo(org, runnerGroupId, perPage, page).getBody();
     }
 
@@ -7917,7 +7917,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#list-github-hosted-runners-in-a-group-for-an-organization">List GitHub-hosted runners in a group for an organization Documentation</a>
      */
-    public ResponseEntity<InlineResponse20012> actionsListGithubHostedRunnersInGroupForOrgWithHttpInfo(String org, Integer runnerGroupId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<InlineResponse20012> actionsListGithubHostedRunnersInGroupForOrgWithHttpInfo(String org, Long runnerGroupId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -8023,7 +8023,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run">List jobs for a workflow run Documentation</a>
      */
-    public InlineResponse20035 actionsListJobsForWorkflowRun(String owner, String repo, Integer runId, String filter, Integer perPage, Integer page) throws RestClientException {
+    public InlineResponse20035 actionsListJobsForWorkflowRun(String owner, String repo, Long runId, String filter, Integer perPage, Integer page) throws RestClientException {
         return actionsListJobsForWorkflowRunWithHttpInfo(owner, repo, runId, filter, perPage, page).getBody();
     }
 
@@ -8042,7 +8042,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run">List jobs for a workflow run Documentation</a>
      */
-    public ResponseEntity<InlineResponse20035> actionsListJobsForWorkflowRunWithHttpInfo(String owner, String repo, Integer runId, String filter, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<InlineResponse20035> actionsListJobsForWorkflowRunWithHttpInfo(String owner, String repo, Long runId, String filter, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -8098,7 +8098,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt">List jobs for a workflow run attempt Documentation</a>
      */
-    public InlineResponse20035 actionsListJobsForWorkflowRunAttempt(String owner, String repo, Integer runId, Integer attemptNumber, Integer perPage, Integer page) throws RestClientException {
+    public InlineResponse20035 actionsListJobsForWorkflowRunAttempt(String owner, String repo, Long runId, Integer attemptNumber, Integer perPage, Integer page) throws RestClientException {
         return actionsListJobsForWorkflowRunAttemptWithHttpInfo(owner, repo, runId, attemptNumber, perPage, page).getBody();
     }
 
@@ -8118,7 +8118,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-jobs#list-jobs-for-a-workflow-run-attempt">List jobs for a workflow run attempt Documentation</a>
      */
-    public ResponseEntity<InlineResponse20035> actionsListJobsForWorkflowRunAttemptWithHttpInfo(String owner, String repo, Integer runId, Integer attemptNumber, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<InlineResponse20035> actionsListJobsForWorkflowRunAttemptWithHttpInfo(String owner, String repo, Long runId, Integer attemptNumber, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -8174,7 +8174,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#list-labels-for-a-self-hosted-runner-for-an-organization">List labels for a self-hosted runner for an organization Documentation</a>
      */
-    public InlineResponse20017 actionsListLabelsForSelfHostedRunnerForOrg(String org, Integer runnerId) throws RestClientException {
+    public InlineResponse20017 actionsListLabelsForSelfHostedRunnerForOrg(String org, Long runnerId) throws RestClientException {
         return actionsListLabelsForSelfHostedRunnerForOrgWithHttpInfo(org, runnerId).getBody();
     }
 
@@ -8190,7 +8190,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#list-labels-for-a-self-hosted-runner-for-an-organization">List labels for a self-hosted runner for an organization Documentation</a>
      */
-    public ResponseEntity<InlineResponse20017> actionsListLabelsForSelfHostedRunnerForOrgWithHttpInfo(String org, Integer runnerId) throws RestClientException {
+    public ResponseEntity<InlineResponse20017> actionsListLabelsForSelfHostedRunnerForOrgWithHttpInfo(String org, Long runnerId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -8235,7 +8235,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#list-labels-for-a-self-hosted-runner-for-a-repository">List labels for a self-hosted runner for a repository Documentation</a>
      */
-    public InlineResponse20017 actionsListLabelsForSelfHostedRunnerForRepo(String owner, String repo, Integer runnerId) throws RestClientException {
+    public InlineResponse20017 actionsListLabelsForSelfHostedRunnerForRepo(String owner, String repo, Long runnerId) throws RestClientException {
         return actionsListLabelsForSelfHostedRunnerForRepoWithHttpInfo(owner, repo, runnerId).getBody();
     }
 
@@ -8252,7 +8252,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#list-labels-for-a-self-hosted-runner-for-a-repository">List labels for a self-hosted runner for a repository Documentation</a>
      */
-    public ResponseEntity<InlineResponse20017> actionsListLabelsForSelfHostedRunnerForRepoWithHttpInfo(String owner, String repo, Integer runnerId) throws RestClientException {
+    public ResponseEntity<InlineResponse20017> actionsListLabelsForSelfHostedRunnerForRepoWithHttpInfo(String owner, String repo, Long runnerId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -8416,7 +8416,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#list-repository-access-to-a-self-hosted-runner-group-in-an-organization">List repository access to a self-hosted runner group in an organization Documentation</a>
      */
-    public InlineResponse20013 actionsListRepoAccessToSelfHostedRunnerGroupInOrg(String org, Integer runnerGroupId, Integer page, Integer perPage) throws RestClientException {
+    public InlineResponse20013 actionsListRepoAccessToSelfHostedRunnerGroupInOrg(String org, Long runnerGroupId, Integer page, Integer perPage) throws RestClientException {
         return actionsListRepoAccessToSelfHostedRunnerGroupInOrgWithHttpInfo(org, runnerGroupId, page, perPage).getBody();
     }
 
@@ -8433,7 +8433,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#list-repository-access-to-a-self-hosted-runner-group-in-an-organization">List repository access to a self-hosted runner group in an organization Documentation</a>
      */
-    public ResponseEntity<InlineResponse20013> actionsListRepoAccessToSelfHostedRunnerGroupInOrgWithHttpInfo(String org, Integer runnerGroupId, Integer page, Integer perPage) throws RestClientException {
+    public ResponseEntity<InlineResponse20013> actionsListRepoAccessToSelfHostedRunnerGroupInOrgWithHttpInfo(String org, Long runnerGroupId, Integer page, Integer perPage) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -9344,7 +9344,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#list-self-hosted-runners-in-a-group-for-an-organization">List self-hosted runners in a group for an organization Documentation</a>
      */
-    public InlineResponse20014 actionsListSelfHostedRunnersInGroupForOrg(String org, Integer runnerGroupId, Integer perPage, Integer page) throws RestClientException {
+    public InlineResponse20014 actionsListSelfHostedRunnersInGroupForOrg(String org, Long runnerGroupId, Integer perPage, Integer page) throws RestClientException {
         return actionsListSelfHostedRunnersInGroupForOrgWithHttpInfo(org, runnerGroupId, perPage, page).getBody();
     }
 
@@ -9361,7 +9361,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#list-self-hosted-runners-in-a-group-for-an-organization">List self-hosted runners in a group for an organization Documentation</a>
      */
-    public ResponseEntity<InlineResponse20014> actionsListSelfHostedRunnersInGroupForOrgWithHttpInfo(String org, Integer runnerGroupId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<InlineResponse20014> actionsListSelfHostedRunnersInGroupForOrgWithHttpInfo(String org, Long runnerGroupId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -9411,7 +9411,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/artifacts#list-workflow-run-artifacts">List workflow run artifacts Documentation</a>
      */
-    public InlineResponse20031 actionsListWorkflowRunArtifacts(String owner, String repo, Integer runId, Integer perPage, Integer page, String name, String direction) throws RestClientException {
+    public InlineResponse20031 actionsListWorkflowRunArtifacts(String owner, String repo, Long runId, Integer perPage, Integer page, String name, String direction) throws RestClientException {
         return actionsListWorkflowRunArtifactsWithHttpInfo(owner, repo, runId, perPage, page, name, direction).getBody();
     }
 
@@ -9431,7 +9431,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/artifacts#list-workflow-run-artifacts">List workflow run artifacts Documentation</a>
      */
-    public ResponseEntity<InlineResponse20031> actionsListWorkflowRunArtifactsWithHttpInfo(String owner, String repo, Integer runId, Integer perPage, Integer page, String name, String direction) throws RestClientException {
+    public ResponseEntity<InlineResponse20031> actionsListWorkflowRunArtifactsWithHttpInfo(String owner, String repo, Long runId, Integer perPage, Integer page, String name, String direction) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -9741,7 +9741,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#re-run-a-workflow">Re-run a workflow Documentation</a>
      */
-    public EmptyObject actionsReRunWorkflow(String owner, String repo, Integer runId, RunIdRerunBody body) throws RestClientException {
+    public EmptyObject actionsReRunWorkflow(String owner, String repo, Long runId, RunIdRerunBody body) throws RestClientException {
         return actionsReRunWorkflowWithHttpInfo(owner, repo, runId, body).getBody();
     }
 
@@ -9758,7 +9758,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#re-run-a-workflow">Re-run a workflow Documentation</a>
      */
-    public ResponseEntity<EmptyObject> actionsReRunWorkflowWithHttpInfo(String owner, String repo, Integer runId, RunIdRerunBody body) throws RestClientException {
+    public ResponseEntity<EmptyObject> actionsReRunWorkflowWithHttpInfo(String owner, String repo, Long runId, RunIdRerunBody body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -9810,7 +9810,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#re-run-failed-jobs-from-a-workflow-run">Re-run failed jobs from a workflow run Documentation</a>
      */
-    public EmptyObject actionsReRunWorkflowFailedJobs(String owner, String repo, Integer runId, RunIdRerunfailedjobsBody body) throws RestClientException {
+    public EmptyObject actionsReRunWorkflowFailedJobs(String owner, String repo, Long runId, RunIdRerunfailedjobsBody body) throws RestClientException {
         return actionsReRunWorkflowFailedJobsWithHttpInfo(owner, repo, runId, body).getBody();
     }
 
@@ -9827,7 +9827,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#re-run-failed-jobs-from-a-workflow-run">Re-run failed jobs from a workflow run Documentation</a>
      */
-    public ResponseEntity<EmptyObject> actionsReRunWorkflowFailedJobsWithHttpInfo(String owner, String repo, Integer runId, RunIdRerunfailedjobsBody body) throws RestClientException {
+    public ResponseEntity<EmptyObject> actionsReRunWorkflowFailedJobsWithHttpInfo(String owner, String repo, Long runId, RunIdRerunfailedjobsBody body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -9878,7 +9878,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#remove-all-custom-labels-from-a-self-hosted-runner-for-an-organization">Remove all custom labels from a self-hosted runner for an organization Documentation</a>
      */
-    public InlineResponse20017 actionsRemoveAllCustomLabelsFromSelfHostedRunnerForOrg(String org, Integer runnerId) throws RestClientException {
+    public InlineResponse20017 actionsRemoveAllCustomLabelsFromSelfHostedRunnerForOrg(String org, Long runnerId) throws RestClientException {
         return actionsRemoveAllCustomLabelsFromSelfHostedRunnerForOrgWithHttpInfo(org, runnerId).getBody();
     }
 
@@ -9894,7 +9894,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#remove-all-custom-labels-from-a-self-hosted-runner-for-an-organization">Remove all custom labels from a self-hosted runner for an organization Documentation</a>
      */
-    public ResponseEntity<InlineResponse20017> actionsRemoveAllCustomLabelsFromSelfHostedRunnerForOrgWithHttpInfo(String org, Integer runnerId) throws RestClientException {
+    public ResponseEntity<InlineResponse20017> actionsRemoveAllCustomLabelsFromSelfHostedRunnerForOrgWithHttpInfo(String org, Long runnerId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -9939,7 +9939,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#remove-all-custom-labels-from-a-self-hosted-runner-for-a-repository">Remove all custom labels from a self-hosted runner for a repository Documentation</a>
      */
-    public InlineResponse20017 actionsRemoveAllCustomLabelsFromSelfHostedRunnerForRepo(String owner, String repo, Integer runnerId) throws RestClientException {
+    public InlineResponse20017 actionsRemoveAllCustomLabelsFromSelfHostedRunnerForRepo(String owner, String repo, Long runnerId) throws RestClientException {
         return actionsRemoveAllCustomLabelsFromSelfHostedRunnerForRepoWithHttpInfo(owner, repo, runnerId).getBody();
     }
 
@@ -9956,7 +9956,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#remove-all-custom-labels-from-a-self-hosted-runner-for-a-repository">Remove all custom labels from a self-hosted runner for a repository Documentation</a>
      */
-    public ResponseEntity<InlineResponse20017> actionsRemoveAllCustomLabelsFromSelfHostedRunnerForRepoWithHttpInfo(String owner, String repo, Integer runnerId) throws RestClientException {
+    public ResponseEntity<InlineResponse20017> actionsRemoveAllCustomLabelsFromSelfHostedRunnerForRepoWithHttpInfo(String owner, String repo, Long runnerId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -10007,7 +10007,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#remove-a-custom-label-from-a-self-hosted-runner-for-an-organization">Remove a custom label from a self-hosted runner for an organization Documentation</a>
      */
-    public InlineResponse20017 actionsRemoveCustomLabelFromSelfHostedRunnerForOrg(String org, Integer runnerId, String name) throws RestClientException {
+    public InlineResponse20017 actionsRemoveCustomLabelFromSelfHostedRunnerForOrg(String org, Long runnerId, String name) throws RestClientException {
         return actionsRemoveCustomLabelFromSelfHostedRunnerForOrgWithHttpInfo(org, runnerId, name).getBody();
     }
 
@@ -10025,7 +10025,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#remove-a-custom-label-from-a-self-hosted-runner-for-an-organization">Remove a custom label from a self-hosted runner for an organization Documentation</a>
      */
-    public ResponseEntity<InlineResponse20017> actionsRemoveCustomLabelFromSelfHostedRunnerForOrgWithHttpInfo(String org, Integer runnerId, String name) throws RestClientException {
+    public ResponseEntity<InlineResponse20017> actionsRemoveCustomLabelFromSelfHostedRunnerForOrgWithHttpInfo(String org, Long runnerId, String name) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -10077,7 +10077,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#remove-a-custom-label-from-a-self-hosted-runner-for-a-repository">Remove a custom label from a self-hosted runner for a repository Documentation</a>
      */
-    public InlineResponse20017 actionsRemoveCustomLabelFromSelfHostedRunnerForRepo(String owner, String repo, Integer runnerId, String name) throws RestClientException {
+    public InlineResponse20017 actionsRemoveCustomLabelFromSelfHostedRunnerForRepo(String owner, String repo, Long runnerId, String name) throws RestClientException {
         return actionsRemoveCustomLabelFromSelfHostedRunnerForRepoWithHttpInfo(owner, repo, runnerId, name).getBody();
     }
 
@@ -10096,7 +10096,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#remove-a-custom-label-from-a-self-hosted-runner-for-a-repository">Remove a custom label from a self-hosted runner for a repository Documentation</a>
      */
-    public ResponseEntity<InlineResponse20017> actionsRemoveCustomLabelFromSelfHostedRunnerForRepoWithHttpInfo(String owner, String repo, Integer runnerId, String name) throws RestClientException {
+    public ResponseEntity<InlineResponse20017> actionsRemoveCustomLabelFromSelfHostedRunnerForRepoWithHttpInfo(String owner, String repo, Long runnerId, String name) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -10149,7 +10149,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#remove-repository-access-to-a-self-hosted-runner-group-in-an-organization">Remove repository access to a self-hosted runner group in an organization Documentation</a>
      */
-    public void actionsRemoveRepoAccessToSelfHostedRunnerGroupInOrg(String org, Integer runnerGroupId, Integer repositoryId) throws RestClientException {
+    public void actionsRemoveRepoAccessToSelfHostedRunnerGroupInOrg(String org, Long runnerGroupId, Long repositoryId) throws RestClientException {
         actionsRemoveRepoAccessToSelfHostedRunnerGroupInOrgWithHttpInfo(org, runnerGroupId, repositoryId);
     }
 
@@ -10165,7 +10165,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#remove-repository-access-to-a-self-hosted-runner-group-in-an-organization">Remove repository access to a self-hosted runner group in an organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsRemoveRepoAccessToSelfHostedRunnerGroupInOrgWithHttpInfo(String org, Integer runnerGroupId, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> actionsRemoveRepoAccessToSelfHostedRunnerGroupInOrgWithHttpInfo(String org, Long runnerGroupId, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -10212,7 +10212,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/secrets#remove-selected-repository-from-an-organization-secret">Remove selected repository from an organization secret Documentation</a>
      */
-    public void actionsRemoveSelectedRepoFromOrgSecret(String org, String secretName, Integer repositoryId) throws RestClientException {
+    public void actionsRemoveSelectedRepoFromOrgSecret(String org, String secretName, Long repositoryId) throws RestClientException {
         actionsRemoveSelectedRepoFromOrgSecretWithHttpInfo(org, secretName, repositoryId);
     }
 
@@ -10229,7 +10229,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/secrets#remove-selected-repository-from-an-organization-secret">Remove selected repository from an organization secret Documentation</a>
      */
-    public ResponseEntity<Void> actionsRemoveSelectedRepoFromOrgSecretWithHttpInfo(String org, String secretName, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> actionsRemoveSelectedRepoFromOrgSecretWithHttpInfo(String org, String secretName, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -10276,7 +10276,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/variables#remove-selected-repository-from-an-organization-variable">Remove selected repository from an organization variable Documentation</a>
      */
-    public void actionsRemoveSelectedRepoFromOrgVariable(String org, String name, Integer repositoryId) throws RestClientException {
+    public void actionsRemoveSelectedRepoFromOrgVariable(String org, String name, Long repositoryId) throws RestClientException {
         actionsRemoveSelectedRepoFromOrgVariableWithHttpInfo(org, name, repositoryId);
     }
 
@@ -10293,7 +10293,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/variables#remove-selected-repository-from-an-organization-variable">Remove selected repository from an organization variable Documentation</a>
      */
-    public ResponseEntity<Void> actionsRemoveSelectedRepoFromOrgVariableWithHttpInfo(String org, String name, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> actionsRemoveSelectedRepoFromOrgVariableWithHttpInfo(String org, String name, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -10339,7 +10339,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#remove-a-self-hosted-runner-from-a-group-for-an-organization">Remove a self-hosted runner from a group for an organization Documentation</a>
      */
-    public void actionsRemoveSelfHostedRunnerFromGroupForOrg(String org, Integer runnerGroupId, Integer runnerId) throws RestClientException {
+    public void actionsRemoveSelfHostedRunnerFromGroupForOrg(String org, Long runnerGroupId, Long runnerId) throws RestClientException {
         actionsRemoveSelfHostedRunnerFromGroupForOrgWithHttpInfo(org, runnerGroupId, runnerId);
     }
 
@@ -10355,7 +10355,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#remove-a-self-hosted-runner-from-a-group-for-an-organization">Remove a self-hosted runner from a group for an organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsRemoveSelfHostedRunnerFromGroupForOrgWithHttpInfo(String org, Integer runnerGroupId, Integer runnerId) throws RestClientException {
+    public ResponseEntity<Void> actionsRemoveSelfHostedRunnerFromGroupForOrgWithHttpInfo(String org, Long runnerGroupId, Long runnerId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -10402,7 +10402,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#review-custom-deployment-protection-rules-for-a-workflow-run">Review custom deployment protection rules for a workflow run Documentation</a>
      */
-    public void actionsReviewCustomGatesForRun(RunIdDeploymentProtectionRuleBody body, String owner, String repo, Integer runId) throws RestClientException {
+    public void actionsReviewCustomGatesForRun(RunIdDeploymentProtectionRuleBody body, String owner, String repo, Long runId) throws RestClientException {
         actionsReviewCustomGatesForRunWithHttpInfo(body, owner, repo, runId);
     }
 
@@ -10419,7 +10419,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#review-custom-deployment-protection-rules-for-a-workflow-run">Review custom deployment protection rules for a workflow run Documentation</a>
      */
-    public ResponseEntity<Void> actionsReviewCustomGatesForRunWithHttpInfo(RunIdDeploymentProtectionRuleBody body, String owner, String repo, Integer runId) throws RestClientException {
+    public ResponseEntity<Void> actionsReviewCustomGatesForRunWithHttpInfo(RunIdDeploymentProtectionRuleBody body, String owner, String repo, Long runId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -10473,7 +10473,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#review-pending-deployments-for-a-workflow-run">Review pending deployments for a workflow run Documentation</a>
      */
-    public List<Deployment> actionsReviewPendingDeploymentsForRun(RunIdPendingDeploymentsBody body, String owner, String repo, Integer runId) throws RestClientException {
+    public List<Deployment> actionsReviewPendingDeploymentsForRun(RunIdPendingDeploymentsBody body, String owner, String repo, Long runId) throws RestClientException {
         return actionsReviewPendingDeploymentsForRunWithHttpInfo(body, owner, repo, runId).getBody();
     }
 
@@ -10490,7 +10490,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/workflow-runs#review-pending-deployments-for-a-workflow-run">Review pending deployments for a workflow run Documentation</a>
      */
-    public ResponseEntity<List<Deployment>> actionsReviewPendingDeploymentsForRunWithHttpInfo(RunIdPendingDeploymentsBody body, String owner, String repo, Integer runId) throws RestClientException {
+    public ResponseEntity<List<Deployment>> actionsReviewPendingDeploymentsForRunWithHttpInfo(RunIdPendingDeploymentsBody body, String owner, String repo, Long runId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -11191,7 +11191,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#set-custom-labels-for-a-self-hosted-runner-for-an-organization">Set custom labels for a self-hosted runner for an organization Documentation</a>
      */
-    public InlineResponse20017 actionsSetCustomLabelsForSelfHostedRunnerForOrg(RunnerIdLabelsBody body, String org, Integer runnerId) throws RestClientException {
+    public InlineResponse20017 actionsSetCustomLabelsForSelfHostedRunnerForOrg(RunnerIdLabelsBody body, String org, Long runnerId) throws RestClientException {
         return actionsSetCustomLabelsForSelfHostedRunnerForOrgWithHttpInfo(body, org, runnerId).getBody();
     }
 
@@ -11209,7 +11209,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#set-custom-labels-for-a-self-hosted-runner-for-an-organization">Set custom labels for a self-hosted runner for an organization Documentation</a>
      */
-    public ResponseEntity<InlineResponse20017> actionsSetCustomLabelsForSelfHostedRunnerForOrgWithHttpInfo(RunnerIdLabelsBody body, String org, Integer runnerId) throws RestClientException {
+    public ResponseEntity<InlineResponse20017> actionsSetCustomLabelsForSelfHostedRunnerForOrgWithHttpInfo(RunnerIdLabelsBody body, String org, Long runnerId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -11262,7 +11262,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#set-custom-labels-for-a-self-hosted-runner-for-a-repository">Set custom labels for a self-hosted runner for a repository Documentation</a>
      */
-    public InlineResponse20017 actionsSetCustomLabelsForSelfHostedRunnerForRepo(RunnerIdLabelsBody2 body, String owner, String repo, Integer runnerId) throws RestClientException {
+    public InlineResponse20017 actionsSetCustomLabelsForSelfHostedRunnerForRepo(RunnerIdLabelsBody2 body, String owner, String repo, Long runnerId) throws RestClientException {
         return actionsSetCustomLabelsForSelfHostedRunnerForRepoWithHttpInfo(body, owner, repo, runnerId).getBody();
     }
 
@@ -11281,7 +11281,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runners#set-custom-labels-for-a-self-hosted-runner-for-a-repository">Set custom labels for a self-hosted runner for a repository Documentation</a>
      */
-    public ResponseEntity<InlineResponse20017> actionsSetCustomLabelsForSelfHostedRunnerForRepoWithHttpInfo(RunnerIdLabelsBody2 body, String owner, String repo, Integer runnerId) throws RestClientException {
+    public ResponseEntity<InlineResponse20017> actionsSetCustomLabelsForSelfHostedRunnerForRepoWithHttpInfo(RunnerIdLabelsBody2 body, String owner, String repo, Long runnerId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -11907,7 +11907,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#set-repository-access-for-a-self-hosted-runner-group-in-an-organization">Set repository access for a self-hosted runner group in an organization Documentation</a>
      */
-    public void actionsSetRepoAccessToSelfHostedRunnerGroupInOrg(RunnerGroupIdRepositoriesBody body, String org, Integer runnerGroupId) throws RestClientException {
+    public void actionsSetRepoAccessToSelfHostedRunnerGroupInOrg(RunnerGroupIdRepositoriesBody body, String org, Long runnerGroupId) throws RestClientException {
         actionsSetRepoAccessToSelfHostedRunnerGroupInOrgWithHttpInfo(body, org, runnerGroupId);
     }
 
@@ -11923,7 +11923,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#set-repository-access-for-a-self-hosted-runner-group-in-an-organization">Set repository access for a self-hosted runner group in an organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsSetRepoAccessToSelfHostedRunnerGroupInOrgWithHttpInfo(RunnerGroupIdRepositoriesBody body, String org, Integer runnerGroupId) throws RestClientException {
+    public ResponseEntity<Void> actionsSetRepoAccessToSelfHostedRunnerGroupInOrgWithHttpInfo(RunnerGroupIdRepositoriesBody body, String org, Long runnerGroupId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -12218,7 +12218,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#set-self-hosted-runners-in-a-group-for-an-organization">Set self-hosted runners in a group for an organization Documentation</a>
      */
-    public void actionsSetSelfHostedRunnersInGroupForOrg(RunnerGroupIdRunnersBody body, String org, Integer runnerGroupId) throws RestClientException {
+    public void actionsSetSelfHostedRunnersInGroupForOrg(RunnerGroupIdRunnersBody body, String org, Long runnerGroupId) throws RestClientException {
         actionsSetSelfHostedRunnersInGroupForOrgWithHttpInfo(body, org, runnerGroupId);
     }
 
@@ -12234,7 +12234,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#set-self-hosted-runners-in-a-group-for-an-organization">Set self-hosted runners in a group for an organization Documentation</a>
      */
-    public ResponseEntity<Void> actionsSetSelfHostedRunnersInGroupForOrgWithHttpInfo(RunnerGroupIdRunnersBody body, String org, Integer runnerGroupId) throws RestClientException {
+    public ResponseEntity<Void> actionsSetSelfHostedRunnersInGroupForOrgWithHttpInfo(RunnerGroupIdRunnersBody body, String org, Long runnerGroupId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -12488,7 +12488,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#update-a-github-hosted-runner-for-an-organization">Update a GitHub-hosted runner for an organization Documentation</a>
      */
-    public ActionsHostedRunner actionsUpdateHostedRunnerForOrg(HostedrunnersHostedRunnerIdBody body, String org, Integer hostedRunnerId) throws RestClientException {
+    public ActionsHostedRunner actionsUpdateHostedRunnerForOrg(HostedrunnersHostedRunnerIdBody body, String org, Long hostedRunnerId) throws RestClientException {
         return actionsUpdateHostedRunnerForOrgWithHttpInfo(body, org, hostedRunnerId).getBody();
     }
 
@@ -12504,7 +12504,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/hosted-runners#update-a-github-hosted-runner-for-an-organization">Update a GitHub-hosted runner for an organization Documentation</a>
      */
-    public ResponseEntity<ActionsHostedRunner> actionsUpdateHostedRunnerForOrgWithHttpInfo(HostedrunnersHostedRunnerIdBody body, String org, Integer hostedRunnerId) throws RestClientException {
+    public ResponseEntity<ActionsHostedRunner> actionsUpdateHostedRunnerForOrgWithHttpInfo(HostedrunnersHostedRunnerIdBody body, String org, Long hostedRunnerId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -12557,7 +12557,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/policies#update-an-organization-actions-policy">Update an organization Actions policy Documentation</a>
      */
-    public ActionsPolicy actionsUpdateOrgActionsPolicy(PoliciesPolicyIdBody body, String org, Integer policyId) throws RestClientException {
+    public ActionsPolicy actionsUpdateOrgActionsPolicy(PoliciesPolicyIdBody body, String org, Long policyId) throws RestClientException {
         return actionsUpdateOrgActionsPolicyWithHttpInfo(body, org, policyId).getBody();
     }
 
@@ -12576,7 +12576,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/policies#update-an-organization-actions-policy">Update an organization Actions policy Documentation</a>
      */
-    public ResponseEntity<ActionsPolicy> actionsUpdateOrgActionsPolicyWithHttpInfo(PoliciesPolicyIdBody body, String org, Integer policyId) throws RestClientException {
+    public ResponseEntity<ActionsPolicy> actionsUpdateOrgActionsPolicyWithHttpInfo(PoliciesPolicyIdBody body, String org, Long policyId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -12693,7 +12693,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/policies#update-a-repository-actions-policy">Update a repository Actions policy Documentation</a>
      */
-    public ActionsPolicy actionsUpdateRepoActionsPolicy(PoliciesPolicyIdBody1 body, String owner, String repo, Integer policyId) throws RestClientException {
+    public ActionsPolicy actionsUpdateRepoActionsPolicy(PoliciesPolicyIdBody1 body, String owner, String repo, Long policyId) throws RestClientException {
         return actionsUpdateRepoActionsPolicyWithHttpInfo(body, owner, repo, policyId).getBody();
     }
 
@@ -12713,7 +12713,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/policies#update-a-repository-actions-policy">Update a repository Actions policy Documentation</a>
      */
-    public ResponseEntity<ActionsPolicy> actionsUpdateRepoActionsPolicyWithHttpInfo(PoliciesPolicyIdBody1 body, String owner, String repo, Integer policyId) throws RestClientException {
+    public ResponseEntity<ActionsPolicy> actionsUpdateRepoActionsPolicyWithHttpInfo(PoliciesPolicyIdBody1 body, String owner, String repo, Long policyId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -12838,7 +12838,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#update-a-self-hosted-runner-group-for-an-organization">Update a self-hosted runner group for an organization Documentation</a>
      */
-    public RunnerGroupsOrg actionsUpdateSelfHostedRunnerGroupForOrg(RunnergroupsRunnerGroupIdBody body, String org, Integer runnerGroupId) throws RestClientException {
+    public RunnerGroupsOrg actionsUpdateSelfHostedRunnerGroupForOrg(RunnergroupsRunnerGroupIdBody body, String org, Long runnerGroupId) throws RestClientException {
         return actionsUpdateSelfHostedRunnerGroupForOrgWithHttpInfo(body, org, runnerGroupId).getBody();
     }
 
@@ -12854,7 +12854,7 @@ public class ActionsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/actions/self-hosted-runner-groups#update-a-self-hosted-runner-group-for-an-organization">Update a self-hosted runner group for an organization Documentation</a>
      */
-    public ResponseEntity<RunnerGroupsOrg> actionsUpdateSelfHostedRunnerGroupForOrgWithHttpInfo(RunnergroupsRunnerGroupIdBody body, String org, Integer runnerGroupId) throws RestClientException {
+    public ResponseEntity<RunnerGroupsOrg> actionsUpdateSelfHostedRunnerGroupForOrgWithHttpInfo(RunnergroupsRunnerGroupIdBody body, String org, Long runnerGroupId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {

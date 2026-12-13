@@ -22,14 +22,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * StatuscheckpolicyChecks
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class StatuscheckpolicyChecks {
   @JsonProperty("context")
   private String context = null;
 
   @JsonProperty("app_id")
-  private Integer appId = null;
+  private Long appId = null;
 
   public StatuscheckpolicyChecks context(String context) {
     this.context = context;
@@ -49,7 +49,7 @@ public class StatuscheckpolicyChecks {
     this.context = context;
   }
 
-  public StatuscheckpolicyChecks appId(Integer appId) {
+  public StatuscheckpolicyChecks appId(Long appId) {
     this.appId = appId;
     return this;
   }
@@ -59,11 +59,11 @@ public class StatuscheckpolicyChecks {
    * @return appId
   **/
   @Schema(required = true, description = "")
-  public Integer getAppId() {
+  public Long getAppId() {
     return appId;
   }
 
-  public void setAppId(Integer appId) {
+  public void setAppId(Long appId) {
     this.appId = appId;
   }
 

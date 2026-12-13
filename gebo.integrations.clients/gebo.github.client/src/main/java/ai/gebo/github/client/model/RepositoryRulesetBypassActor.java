@@ -22,11 +22,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * An actor that can bypass rules in a ruleset
  */
 @Schema(description = "An actor that can bypass rules in a ruleset")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class RepositoryRulesetBypassActor {
   @JsonProperty("actor_id")
-  private Integer actorId = null;
+  private Long actorId = null;
 
   /**
    * The type of actor that can bypass a ruleset.
@@ -101,7 +101,7 @@ public class RepositoryRulesetBypassActor {
   }  @JsonProperty("bypass_mode")
   private BypassModeEnum bypassMode = BypassModeEnum.ALWAYS;
 
-  public RepositoryRulesetBypassActor actorId(Integer actorId) {
+  public RepositoryRulesetBypassActor actorId(Long actorId) {
     this.actorId = actorId;
     return this;
   }
@@ -111,11 +111,11 @@ public class RepositoryRulesetBypassActor {
    * @return actorId
   **/
   @Schema(description = "The ID of the actor that can bypass a ruleset. Required for `Integration`, `RepositoryRole`, `Team`, and `User` actor types. If `actor_type` is `OrganizationAdmin`, `actor_id` is ignored. If `actor_type` is `DeployKey`, this should be null. `OrganizationAdmin` is not applicable for personal repositories.")
-  public Integer getActorId() {
+  public Long getActorId() {
     return actorId;
   }
 
-  public void setActorId(Integer actorId) {
+  public void setActorId(Long actorId) {
     this.actorId = actorId;
   }
 

@@ -47,7 +47,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class AppsApi {
     private ApiClient apiClient;
@@ -80,7 +80,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/installations#add-a-repository-to-an-app-installation">Add a repository to an app installation Documentation</a>
      */
-    public void appsAddRepoToInstallationForAuthenticatedUser(Integer installationId, Integer repositoryId) throws RestClientException {
+    public void appsAddRepoToInstallationForAuthenticatedUser(Long installationId, Long repositoryId) throws RestClientException {
         appsAddRepoToInstallationForAuthenticatedUserWithHttpInfo(installationId, repositoryId);
     }
 
@@ -98,7 +98,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/installations#add-a-repository-to-an-app-installation">Add a repository to an app installation Documentation</a>
      */
-    public ResponseEntity<Void> appsAddRepoToInstallationForAuthenticatedUserWithHttpInfo(Integer installationId, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> appsAddRepoToInstallationForAuthenticatedUserWithHttpInfo(Long installationId, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'installationId' is set
         if (installationId == null) {
@@ -263,7 +263,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/apps#create-an-installation-access-token-for-an-app">Create an installation access token for an app Documentation</a>
      */
-    public InstallationToken appsCreateInstallationAccessToken(Integer installationId, InstallationIdAccessTokensBody body) throws RestClientException {
+    public InstallationToken appsCreateInstallationAccessToken(Long installationId, InstallationIdAccessTokensBody body) throws RestClientException {
         return appsCreateInstallationAccessTokenWithHttpInfo(installationId, body).getBody();
     }
 
@@ -282,7 +282,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/apps#create-an-installation-access-token-for-an-app">Create an installation access token for an app Documentation</a>
      */
-    public ResponseEntity<InstallationToken> appsCreateInstallationAccessTokenWithHttpInfo(Integer installationId, InstallationIdAccessTokensBody body) throws RestClientException {
+    public ResponseEntity<InstallationToken> appsCreateInstallationAccessTokenWithHttpInfo(Long installationId, InstallationIdAccessTokensBody body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'installationId' is set
         if (installationId == null) {
@@ -381,7 +381,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/apps#delete-an-installation-for-the-authenticated-app">Delete an installation for the authenticated app Documentation</a>
      */
-    public void appsDeleteInstallation(Integer installationId) throws RestClientException {
+    public void appsDeleteInstallation(Long installationId) throws RestClientException {
         appsDeleteInstallationWithHttpInfo(installationId);
     }
 
@@ -396,7 +396,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/apps#delete-an-installation-for-the-authenticated-app">Delete an installation for the authenticated app Documentation</a>
      */
-    public ResponseEntity<Void> appsDeleteInstallationWithHttpInfo(Integer installationId) throws RestClientException {
+    public ResponseEntity<Void> appsDeleteInstallationWithHttpInfo(Long installationId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'installationId' is set
         if (installationId == null) {
@@ -591,7 +591,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/apps#get-an-installation-for-the-authenticated-app">Get an installation for the authenticated app Documentation</a>
      */
-    public Installation appsGetInstallation(Integer installationId) throws RestClientException {
+    public Installation appsGetInstallation(Long installationId) throws RestClientException {
         return appsGetInstallationWithHttpInfo(installationId).getBody();
     }
 
@@ -606,7 +606,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/apps#get-an-installation-for-the-authenticated-app">Get an installation for the authenticated app Documentation</a>
      */
-    public ResponseEntity<Installation> appsGetInstallationWithHttpInfo(Integer installationId) throws RestClientException {
+    public ResponseEntity<Installation> appsGetInstallationWithHttpInfo(Long installationId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'installationId' is set
         if (installationId == null) {
@@ -758,7 +758,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/marketplace#get-a-subscription-plan-for-an-account">Get a subscription plan for an account Documentation</a>
      */
-    public MarketplacePurchase appsGetSubscriptionPlanForAccount(Integer accountId) throws RestClientException {
+    public MarketplacePurchase appsGetSubscriptionPlanForAccount(Long accountId) throws RestClientException {
         return appsGetSubscriptionPlanForAccountWithHttpInfo(accountId).getBody();
     }
 
@@ -774,7 +774,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/marketplace#get-a-subscription-plan-for-an-account">Get a subscription plan for an account Documentation</a>
      */
-    public ResponseEntity<MarketplacePurchase> appsGetSubscriptionPlanForAccountWithHttpInfo(Integer accountId) throws RestClientException {
+    public ResponseEntity<MarketplacePurchase> appsGetSubscriptionPlanForAccountWithHttpInfo(Long accountId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'accountId' is set
         if (accountId == null) {
@@ -813,7 +813,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/marketplace#get-a-subscription-plan-for-an-account-stubbed">Get a subscription plan for an account (stubbed) Documentation</a>
      */
-    public MarketplacePurchase appsGetSubscriptionPlanForAccountStubbed(Integer accountId) throws RestClientException {
+    public MarketplacePurchase appsGetSubscriptionPlanForAccountStubbed(Long accountId) throws RestClientException {
         return appsGetSubscriptionPlanForAccountStubbedWithHttpInfo(accountId).getBody();
     }
 
@@ -829,7 +829,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/marketplace#get-a-subscription-plan-for-an-account-stubbed">Get a subscription plan for an account (stubbed) Documentation</a>
      */
-    public ResponseEntity<MarketplacePurchase> appsGetSubscriptionPlanForAccountStubbedWithHttpInfo(Integer accountId) throws RestClientException {
+    public ResponseEntity<MarketplacePurchase> appsGetSubscriptionPlanForAccountStubbedWithHttpInfo(Long accountId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'accountId' is set
         if (accountId == null) {
@@ -961,7 +961,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/webhooks#get-a-delivery-for-an-app-webhook">Get a delivery for an app webhook Documentation</a>
      */
-    public HookDelivery appsGetWebhookDelivery(Integer deliveryId) throws RestClientException {
+    public HookDelivery appsGetWebhookDelivery(Long deliveryId) throws RestClientException {
         return appsGetWebhookDeliveryWithHttpInfo(deliveryId).getBody();
     }
 
@@ -977,7 +977,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/webhooks#get-a-delivery-for-an-app-webhook">Get a delivery for an app webhook Documentation</a>
      */
-    public ResponseEntity<HookDelivery> appsGetWebhookDeliveryWithHttpInfo(Integer deliveryId) throws RestClientException {
+    public ResponseEntity<HookDelivery> appsGetWebhookDeliveryWithHttpInfo(Long deliveryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'deliveryId' is set
         if (deliveryId == null) {
@@ -1021,7 +1021,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/marketplace#list-accounts-for-a-plan">List accounts for a plan Documentation</a>
      */
-    public List<MarketplacePurchase> appsListAccountsForPlan(Integer planId, String sort, String direction, Integer perPage, Integer page) throws RestClientException {
+    public List<MarketplacePurchase> appsListAccountsForPlan(Long planId, String sort, String direction, Integer perPage, Integer page) throws RestClientException {
         return appsListAccountsForPlanWithHttpInfo(planId, sort, direction, perPage, page).getBody();
     }
 
@@ -1042,7 +1042,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/marketplace#list-accounts-for-a-plan">List accounts for a plan Documentation</a>
      */
-    public ResponseEntity<List<MarketplacePurchase>> appsListAccountsForPlanWithHttpInfo(Integer planId, String sort, String direction, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<MarketplacePurchase>> appsListAccountsForPlanWithHttpInfo(Long planId, String sort, String direction, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'planId' is set
         if (planId == null) {
@@ -1088,7 +1088,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/marketplace#list-accounts-for-a-plan-stubbed">List accounts for a plan (stubbed) Documentation</a>
      */
-    public List<MarketplacePurchase> appsListAccountsForPlanStubbed(Integer planId, String sort, String direction, Integer perPage, Integer page) throws RestClientException {
+    public List<MarketplacePurchase> appsListAccountsForPlanStubbed(Long planId, String sort, String direction, Integer perPage, Integer page) throws RestClientException {
         return appsListAccountsForPlanStubbedWithHttpInfo(planId, sort, direction, perPage, page).getBody();
     }
 
@@ -1107,7 +1107,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/marketplace#list-accounts-for-a-plan-stubbed">List accounts for a plan (stubbed) Documentation</a>
      */
-    public ResponseEntity<List<MarketplacePurchase>> appsListAccountsForPlanStubbedWithHttpInfo(Integer planId, String sort, String direction, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<MarketplacePurchase>> appsListAccountsForPlanStubbedWithHttpInfo(Long planId, String sort, String direction, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'planId' is set
         if (planId == null) {
@@ -1153,7 +1153,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/installations#list-repositories-accessible-to-the-user-access-token">List repositories accessible to the user access token Documentation</a>
      */
-    public InlineResponse20053 appsListInstallationReposForAuthenticatedUser(Integer installationId, Integer perPage, Integer page) throws RestClientException {
+    public InlineResponse20053 appsListInstallationReposForAuthenticatedUser(Long installationId, Integer perPage, Integer page) throws RestClientException {
         return appsListInstallationReposForAuthenticatedUserWithHttpInfo(installationId, perPage, page).getBody();
     }
 
@@ -1172,7 +1172,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/installations#list-repositories-accessible-to-the-user-access-token">List repositories accessible to the user access token Documentation</a>
      */
-    public ResponseEntity<InlineResponse20053> appsListInstallationReposForAuthenticatedUserWithHttpInfo(Integer installationId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<InlineResponse20053> appsListInstallationReposForAuthenticatedUserWithHttpInfo(Long installationId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'installationId' is set
         if (installationId == null) {
@@ -1692,7 +1692,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/webhooks#redeliver-a-delivery-for-an-app-webhook">Redeliver a delivery for an app webhook Documentation</a>
      */
-    public Object appsRedeliverWebhookDelivery(Integer deliveryId) throws RestClientException {
+    public Object appsRedeliverWebhookDelivery(Long deliveryId) throws RestClientException {
         return appsRedeliverWebhookDeliveryWithHttpInfo(deliveryId).getBody();
     }
 
@@ -1708,7 +1708,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/webhooks#redeliver-a-delivery-for-an-app-webhook">Redeliver a delivery for an app webhook Documentation</a>
      */
-    public ResponseEntity<Object> appsRedeliverWebhookDeliveryWithHttpInfo(Integer deliveryId) throws RestClientException {
+    public ResponseEntity<Object> appsRedeliverWebhookDeliveryWithHttpInfo(Long deliveryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'deliveryId' is set
         if (deliveryId == null) {
@@ -1749,7 +1749,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/installations#remove-a-repository-from-an-app-installation">Remove a repository from an app installation Documentation</a>
      */
-    public void appsRemoveRepoFromInstallationForAuthenticatedUser(Integer installationId, Integer repositoryId) throws RestClientException {
+    public void appsRemoveRepoFromInstallationForAuthenticatedUser(Long installationId, Long repositoryId) throws RestClientException {
         appsRemoveRepoFromInstallationForAuthenticatedUserWithHttpInfo(installationId, repositoryId);
     }
 
@@ -1768,7 +1768,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/installations#remove-a-repository-from-an-app-installation">Remove a repository from an app installation Documentation</a>
      */
-    public ResponseEntity<Void> appsRemoveRepoFromInstallationForAuthenticatedUserWithHttpInfo(Integer installationId, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> appsRemoveRepoFromInstallationForAuthenticatedUserWithHttpInfo(Long installationId, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'installationId' is set
         if (installationId == null) {
@@ -1977,7 +1977,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/apps#suspend-an-app-installation">Suspend an app installation Documentation</a>
      */
-    public void appsSuspendInstallation(Integer installationId) throws RestClientException {
+    public void appsSuspendInstallation(Long installationId) throws RestClientException {
         appsSuspendInstallationWithHttpInfo(installationId);
     }
 
@@ -1992,7 +1992,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/apps#suspend-an-app-installation">Suspend an app installation Documentation</a>
      */
-    public ResponseEntity<Void> appsSuspendInstallationWithHttpInfo(Integer installationId) throws RestClientException {
+    public ResponseEntity<Void> appsSuspendInstallationWithHttpInfo(Long installationId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'installationId' is set
         if (installationId == null) {
@@ -2029,7 +2029,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/apps#unsuspend-an-app-installation">Unsuspend an app installation Documentation</a>
      */
-    public void appsUnsuspendInstallation(Integer installationId) throws RestClientException {
+    public void appsUnsuspendInstallation(Long installationId) throws RestClientException {
         appsUnsuspendInstallationWithHttpInfo(installationId);
     }
 
@@ -2044,7 +2044,7 @@ public class AppsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/apps/apps#unsuspend-an-app-installation">Unsuspend an app installation Documentation</a>
      */
-    public ResponseEntity<Void> appsUnsuspendInstallationWithHttpInfo(Integer installationId) throws RestClientException {
+    public ResponseEntity<Void> appsUnsuspendInstallationWithHttpInfo(Long installationId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'installationId' is set
         if (installationId == null) {

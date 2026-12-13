@@ -22,14 +22,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ReposownerrepobranchesbranchprotectionRequiredStatusChecksChecks
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ReposownerrepobranchesbranchprotectionRequiredStatusChecksChecks {
   @JsonProperty("context")
   private String context = null;
 
   @JsonProperty("app_id")
-  private Integer appId = null;
+  private Long appId = null;
 
   public ReposownerrepobranchesbranchprotectionRequiredStatusChecksChecks context(String context) {
     this.context = context;
@@ -49,7 +49,7 @@ public class ReposownerrepobranchesbranchprotectionRequiredStatusChecksChecks {
     this.context = context;
   }
 
-  public ReposownerrepobranchesbranchprotectionRequiredStatusChecksChecks appId(Integer appId) {
+  public ReposownerrepobranchesbranchprotectionRequiredStatusChecksChecks appId(Long appId) {
     this.appId = appId;
     return this;
   }
@@ -59,11 +59,11 @@ public class ReposownerrepobranchesbranchprotectionRequiredStatusChecksChecks {
    * @return appId
   **/
   @Schema(description = "The ID of the GitHub App that must provide this check. Omit this field to automatically select the GitHub App that has recently provided this check, or any app if it was not set by a GitHub App. Pass -1 to explicitly allow any app to set the status.")
-  public Integer getAppId() {
+  public Long getAppId() {
     return appId;
   }
 
-  public void setAppId(Integer appId) {
+  public void setAppId(Long appId) {
     this.appId = appId;
   }
 

@@ -24,14 +24,14 @@ import java.util.List;
  * RunnersGeneratejitconfigBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class RunnersGeneratejitconfigBody {
   @JsonProperty("name")
   private String name = null;
 
   @JsonProperty("runner_group_id")
-  private Integer runnerGroupId = null;
+  private Long runnerGroupId = null;
 
   @JsonProperty("labels")
   private List<String> labels = new ArrayList<>();
@@ -57,7 +57,7 @@ public class RunnersGeneratejitconfigBody {
     this.name = name;
   }
 
-  public RunnersGeneratejitconfigBody runnerGroupId(Integer runnerGroupId) {
+  public RunnersGeneratejitconfigBody runnerGroupId(Long runnerGroupId) {
     this.runnerGroupId = runnerGroupId;
     return this;
   }
@@ -67,11 +67,11 @@ public class RunnersGeneratejitconfigBody {
    * @return runnerGroupId
   **/
   @Schema(required = true, description = "The ID of the runner group to register the runner to.")
-  public Integer getRunnerGroupId() {
+  public Long getRunnerGroupId() {
     return runnerGroupId;
   }
 
-  public void setRunnerGroupId(Integer runnerGroupId) {
+  public void setRunnerGroupId(Long runnerGroupId) {
     this.runnerGroupId = runnerGroupId;
   }
 

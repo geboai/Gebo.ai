@@ -101,7 +101,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class OrgsApi {
     private ApiClient apiClient;
@@ -140,7 +140,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/api-insights#get-route-stats-by-actor">Get route stats by actor Documentation</a>
      */
-    public ApiInsightsRouteStats apiInsightsGetRouteStatsByActor(String org, String actorType, Integer actorId, String minTimestamp, String maxTimestamp, Integer page, Integer perPage, String direction, List<String> sort, String apiRouteSubstring) throws RestClientException {
+    public ApiInsightsRouteStats apiInsightsGetRouteStatsByActor(String org, String actorType, Long actorId, String minTimestamp, String maxTimestamp, Integer page, Integer perPage, String direction, List<String> sort, String apiRouteSubstring) throws RestClientException {
         return apiInsightsGetRouteStatsByActorWithHttpInfo(org, actorType, actorId, minTimestamp, maxTimestamp, page, perPage, direction, sort, apiRouteSubstring).getBody();
     }
 
@@ -163,7 +163,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/api-insights#get-route-stats-by-actor">Get route stats by actor Documentation</a>
      */
-    public ResponseEntity<ApiInsightsRouteStats> apiInsightsGetRouteStatsByActorWithHttpInfo(String org, String actorType, Integer actorId, String minTimestamp, String maxTimestamp, Integer page, Integer perPage, String direction, List<String> sort, String apiRouteSubstring) throws RestClientException {
+    public ResponseEntity<ApiInsightsRouteStats> apiInsightsGetRouteStatsByActorWithHttpInfo(String org, String actorType, Long actorId, String minTimestamp, String maxTimestamp, Integer page, Integer perPage, String direction, List<String> sort, String apiRouteSubstring) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -362,7 +362,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/api-insights#get-summary-stats-by-actor">Get summary stats by actor Documentation</a>
      */
-    public ApiInsightsSummaryStats apiInsightsGetSummaryStatsByActor(String org, String minTimestamp, String actorType, Integer actorId, String maxTimestamp) throws RestClientException {
+    public ApiInsightsSummaryStats apiInsightsGetSummaryStatsByActor(String org, String minTimestamp, String actorType, Long actorId, String maxTimestamp) throws RestClientException {
         return apiInsightsGetSummaryStatsByActorWithHttpInfo(org, minTimestamp, actorType, actorId, maxTimestamp).getBody();
     }
 
@@ -380,7 +380,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/api-insights#get-summary-stats-by-actor">Get summary stats by actor Documentation</a>
      */
-    public ResponseEntity<ApiInsightsSummaryStats> apiInsightsGetSummaryStatsByActorWithHttpInfo(String org, String minTimestamp, String actorType, Integer actorId, String maxTimestamp) throws RestClientException {
+    public ResponseEntity<ApiInsightsSummaryStats> apiInsightsGetSummaryStatsByActorWithHttpInfo(String org, String minTimestamp, String actorType, Long actorId, String maxTimestamp) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -574,7 +574,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/api-insights#get-time-stats-by-actor">Get time stats by actor Documentation</a>
      */
-    public ApiInsightsTimeStats apiInsightsGetTimeStatsByActor(String org, String actorType, Integer actorId, String minTimestamp, String timestampIncrement, String maxTimestamp) throws RestClientException {
+    public ApiInsightsTimeStats apiInsightsGetTimeStatsByActor(String org, String actorType, Long actorId, String minTimestamp, String timestampIncrement, String maxTimestamp) throws RestClientException {
         return apiInsightsGetTimeStatsByActorWithHttpInfo(org, actorType, actorId, minTimestamp, timestampIncrement, maxTimestamp).getBody();
     }
 
@@ -593,7 +593,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/api-insights#get-time-stats-by-actor">Get time stats by actor Documentation</a>
      */
-    public ResponseEntity<ApiInsightsTimeStats> apiInsightsGetTimeStatsByActorWithHttpInfo(String org, String actorType, Integer actorId, String minTimestamp, String timestampIncrement, String maxTimestamp) throws RestClientException {
+    public ResponseEntity<ApiInsightsTimeStats> apiInsightsGetTimeStatsByActorWithHttpInfo(String org, String actorType, Long actorId, String minTimestamp, String timestampIncrement, String maxTimestamp) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -869,7 +869,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#assign-an-organization-role-to-a-team">Assign an organization role to a team Documentation</a>
      */
-    public void orgsAssignTeamToOrgRole(String org, String teamSlug, Integer roleId) throws RestClientException {
+    public void orgsAssignTeamToOrgRole(String org, String teamSlug, Long roleId) throws RestClientException {
         orgsAssignTeamToOrgRoleWithHttpInfo(org, teamSlug, roleId);
     }
 
@@ -887,7 +887,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#assign-an-organization-role-to-a-team">Assign an organization role to a team Documentation</a>
      */
-    public ResponseEntity<Void> orgsAssignTeamToOrgRoleWithHttpInfo(String org, String teamSlug, Integer roleId) throws RestClientException {
+    public ResponseEntity<Void> orgsAssignTeamToOrgRoleWithHttpInfo(String org, String teamSlug, Long roleId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -935,7 +935,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#assign-an-organization-role-to-a-user">Assign an organization role to a user Documentation</a>
      */
-    public void orgsAssignUserToOrgRole(String org, String username, Integer roleId) throws RestClientException {
+    public void orgsAssignUserToOrgRole(String org, String username, Long roleId) throws RestClientException {
         orgsAssignUserToOrgRoleWithHttpInfo(org, username, roleId);
     }
 
@@ -953,7 +953,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#assign-an-organization-role-to-a-user">Assign an organization role to a user Documentation</a>
      */
-    public ResponseEntity<Void> orgsAssignUserToOrgRoleWithHttpInfo(String org, String username, Integer roleId) throws RestClientException {
+    public ResponseEntity<Void> orgsAssignUserToOrgRoleWithHttpInfo(String org, String username, Long roleId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -1059,7 +1059,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/members#cancel-an-organization-invitation">Cancel an organization invitation Documentation</a>
      */
-    public void orgsCancelInvitation(String org, Integer invitationId) throws RestClientException {
+    public void orgsCancelInvitation(String org, Long invitationId) throws RestClientException {
         orgsCancelInvitationWithHttpInfo(org, invitationId);
     }
 
@@ -1076,7 +1076,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/members#cancel-an-organization-invitation">Cancel an organization invitation Documentation</a>
      */
-    public ResponseEntity<Void> orgsCancelInvitationWithHttpInfo(String org, Integer invitationId) throws RestClientException {
+    public ResponseEntity<Void> orgsCancelInvitationWithHttpInfo(String org, Long invitationId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -2366,7 +2366,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/attestations#delete-attestations-by-id">Delete attestations by ID Documentation</a>
      */
-    public void orgsDeleteAttestationsById(String org, Integer attestationId) throws RestClientException {
+    public void orgsDeleteAttestationsById(String org, Long attestationId) throws RestClientException {
         orgsDeleteAttestationsByIdWithHttpInfo(org, attestationId);
     }
 
@@ -2384,7 +2384,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/attestations#delete-attestations-by-id">Delete attestations by ID Documentation</a>
      */
-    public ResponseEntity<Void> orgsDeleteAttestationsByIdWithHttpInfo(String org, Integer attestationId) throws RestClientException {
+    public ResponseEntity<Void> orgsDeleteAttestationsByIdWithHttpInfo(String org, Long attestationId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -2489,7 +2489,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/issue-fields#delete-issue-field-for-an-organization">Delete issue field for an organization Documentation</a>
      */
-    public void orgsDeleteIssueField(String org, Integer issueFieldId) throws RestClientException {
+    public void orgsDeleteIssueField(String org, Long issueFieldId) throws RestClientException {
         orgsDeleteIssueFieldWithHttpInfo(org, issueFieldId);
     }
 
@@ -2506,7 +2506,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/issue-fields#delete-issue-field-for-an-organization">Delete issue field for an organization Documentation</a>
      */
-    public ResponseEntity<Void> orgsDeleteIssueFieldWithHttpInfo(String org, Integer issueFieldId) throws RestClientException {
+    public ResponseEntity<Void> orgsDeleteIssueFieldWithHttpInfo(String org, Long issueFieldId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -2550,7 +2550,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/issue-types#delete-issue-type-for-an-organization">Delete issue type for an organization Documentation</a>
      */
-    public void orgsDeleteIssueType(String org, Integer issueTypeId) throws RestClientException {
+    public void orgsDeleteIssueType(String org, Long issueTypeId) throws RestClientException {
         orgsDeleteIssueTypeWithHttpInfo(org, issueTypeId);
     }
 
@@ -2567,7 +2567,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/issue-types#delete-issue-type-for-an-organization">Delete issue type for an organization Documentation</a>
      */
-    public ResponseEntity<Void> orgsDeleteIssueTypeWithHttpInfo(String org, Integer issueTypeId) throws RestClientException {
+    public ResponseEntity<Void> orgsDeleteIssueTypeWithHttpInfo(String org, Long issueTypeId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -2610,7 +2610,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#delete-an-organization-webhook">Delete an organization webhook Documentation</a>
      */
-    public void orgsDeleteWebhook(String org, Integer hookId) throws RestClientException {
+    public void orgsDeleteWebhook(String org, Long hookId) throws RestClientException {
         orgsDeleteWebhookWithHttpInfo(org, hookId);
     }
 
@@ -2626,7 +2626,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#delete-an-organization-webhook">Delete an organization webhook Documentation</a>
      */
-    public ResponseEntity<Void> orgsDeleteWebhookWithHttpInfo(String org, Integer hookId) throws RestClientException {
+    public ResponseEntity<Void> orgsDeleteWebhookWithHttpInfo(String org, Long hookId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -2668,7 +2668,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/orgs#disable-a-selected-repository-for-immutable-releases-in-an-organization">Disable a selected repository for immutable releases in an organization Documentation</a>
      */
-    public void orgsDisableSelectedRepositoryImmutableReleasesOrganization(String org, Integer repositoryId) throws RestClientException {
+    public void orgsDisableSelectedRepositoryImmutableReleasesOrganization(String org, Long repositoryId) throws RestClientException {
         orgsDisableSelectedRepositoryImmutableReleasesOrganizationWithHttpInfo(org, repositoryId);
     }
 
@@ -2683,7 +2683,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/orgs#disable-a-selected-repository-for-immutable-releases-in-an-organization">Disable a selected repository for immutable releases in an organization Documentation</a>
      */
-    public ResponseEntity<Void> orgsDisableSelectedRepositoryImmutableReleasesOrganizationWithHttpInfo(String org, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> orgsDisableSelectedRepositoryImmutableReleasesOrganizationWithHttpInfo(String org, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -2793,7 +2793,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/orgs#enable-a-selected-repository-for-immutable-releases-in-an-organization">Enable a selected repository for immutable releases in an organization Documentation</a>
      */
-    public void orgsEnableSelectedRepositoryImmutableReleasesOrganization(String org, Integer repositoryId) throws RestClientException {
+    public void orgsEnableSelectedRepositoryImmutableReleasesOrganization(String org, Long repositoryId) throws RestClientException {
         orgsEnableSelectedRepositoryImmutableReleasesOrganizationWithHttpInfo(org, repositoryId);
     }
 
@@ -2808,7 +2808,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/orgs#enable-a-selected-repository-for-immutable-releases-in-an-organization">Enable a selected repository for immutable releases in an organization Documentation</a>
      */
-    public ResponseEntity<Void> orgsEnableSelectedRepositoryImmutableReleasesOrganizationWithHttpInfo(String org, Integer repositoryId) throws RestClientException {
+    public ResponseEntity<Void> orgsEnableSelectedRepositoryImmutableReleasesOrganizationWithHttpInfo(String org, Long repositoryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -3281,7 +3281,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/artifact-metadata#get-cluster-deployment-records-job-status">Get cluster deployment records job status Documentation</a>
      */
-    public InlineResponse20022 orgsGetClusterDeploymentRecordsJob(String org, String cluster, Integer jobId) throws RestClientException {
+    public InlineResponse20022 orgsGetClusterDeploymentRecordsJob(String org, String cluster, Long jobId) throws RestClientException {
         return orgsGetClusterDeploymentRecordsJobWithHttpInfo(org, cluster, jobId).getBody();
     }
 
@@ -3298,7 +3298,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/artifact-metadata#get-cluster-deployment-records-job-status">Get cluster deployment records job status Documentation</a>
      */
-    public ResponseEntity<InlineResponse20022> orgsGetClusterDeploymentRecordsJobWithHttpInfo(String org, String cluster, Integer jobId) throws RestClientException {
+    public ResponseEntity<InlineResponse20022> orgsGetClusterDeploymentRecordsJobWithHttpInfo(String org, String cluster, Long jobId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -3573,7 +3573,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#get-an-organization-role">Get an organization role Documentation</a>
      */
-    public OrganizationRole orgsGetOrgRole(String org, Integer roleId) throws RestClientException {
+    public OrganizationRole orgsGetOrgRole(String org, Long roleId) throws RestClientException {
         return orgsGetOrgRoleWithHttpInfo(org, roleId).getBody();
     }
 
@@ -3590,7 +3590,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#get-an-organization-role">Get an organization role Documentation</a>
      */
-    public ResponseEntity<OrganizationRole> orgsGetOrgRoleWithHttpInfo(String org, Integer roleId) throws RestClientException {
+    public ResponseEntity<OrganizationRole> orgsGetOrgRoleWithHttpInfo(String org, Long roleId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -3637,7 +3637,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/rules#get-organization-ruleset-history">Get organization ruleset history Documentation</a>
      */
-    public List<RulesetVersion> orgsGetOrgRulesetHistory(String org, Integer rulesetId, Integer perPage, Integer page) throws RestClientException {
+    public List<RulesetVersion> orgsGetOrgRulesetHistory(String org, Long rulesetId, Integer perPage, Integer page) throws RestClientException {
         return orgsGetOrgRulesetHistoryWithHttpInfo(org, rulesetId, perPage, page).getBody();
     }
 
@@ -3656,7 +3656,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/rules#get-organization-ruleset-history">Get organization ruleset history Documentation</a>
      */
-    public ResponseEntity<List<RulesetVersion>> orgsGetOrgRulesetHistoryWithHttpInfo(String org, Integer rulesetId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<RulesetVersion>> orgsGetOrgRulesetHistoryWithHttpInfo(String org, Long rulesetId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -3704,7 +3704,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/rules#get-organization-ruleset-version">Get organization ruleset version Documentation</a>
      */
-    public RulesetVersionWithState orgsGetOrgRulesetVersion(String org, Integer rulesetId, Integer versionId) throws RestClientException {
+    public RulesetVersionWithState orgsGetOrgRulesetVersion(String org, Long rulesetId, Long versionId) throws RestClientException {
         return orgsGetOrgRulesetVersionWithHttpInfo(org, rulesetId, versionId).getBody();
     }
 
@@ -3722,7 +3722,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/rules#get-organization-ruleset-version">Get organization ruleset version Documentation</a>
      */
-    public ResponseEntity<RulesetVersionWithState> orgsGetOrgRulesetVersionWithHttpInfo(String org, Integer rulesetId, Integer versionId) throws RestClientException {
+    public ResponseEntity<RulesetVersionWithState> orgsGetOrgRulesetVersionWithHttpInfo(String org, Long rulesetId, Long versionId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -3771,7 +3771,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#get-an-organization-webhook">Get an organization webhook Documentation</a>
      */
-    public OrgHook orgsGetWebhook(String org, Integer hookId) throws RestClientException {
+    public OrgHook orgsGetWebhook(String org, Long hookId) throws RestClientException {
         return orgsGetWebhookWithHttpInfo(org, hookId).getBody();
     }
 
@@ -3787,7 +3787,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#get-an-organization-webhook">Get an organization webhook Documentation</a>
      */
-    public ResponseEntity<OrgHook> orgsGetWebhookWithHttpInfo(String org, Integer hookId) throws RestClientException {
+    public ResponseEntity<OrgHook> orgsGetWebhookWithHttpInfo(String org, Long hookId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -3830,7 +3830,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#get-a-webhook-configuration-for-an-organization">Get a webhook configuration for an organization Documentation</a>
      */
-    public WebhookConfig orgsGetWebhookConfigForOrg(String org, Integer hookId) throws RestClientException {
+    public WebhookConfig orgsGetWebhookConfigForOrg(String org, Long hookId) throws RestClientException {
         return orgsGetWebhookConfigForOrgWithHttpInfo(org, hookId).getBody();
     }
 
@@ -3845,7 +3845,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#get-a-webhook-configuration-for-an-organization">Get a webhook configuration for an organization Documentation</a>
      */
-    public ResponseEntity<WebhookConfig> orgsGetWebhookConfigForOrgWithHttpInfo(String org, Integer hookId) throws RestClientException {
+    public ResponseEntity<WebhookConfig> orgsGetWebhookConfigForOrgWithHttpInfo(String org, Long hookId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -3891,7 +3891,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#get-a-webhook-delivery-for-an-organization-webhook">Get a webhook delivery for an organization webhook Documentation</a>
      */
-    public HookDelivery orgsGetWebhookDelivery(String org, Integer hookId, Integer deliveryId) throws RestClientException {
+    public HookDelivery orgsGetWebhookDelivery(String org, Long hookId, Long deliveryId) throws RestClientException {
         return orgsGetWebhookDeliveryWithHttpInfo(org, hookId, deliveryId).getBody();
     }
 
@@ -3909,7 +3909,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#get-a-webhook-delivery-for-an-organization-webhook">Get a webhook delivery for an organization webhook Documentation</a>
      */
-    public ResponseEntity<HookDelivery> orgsGetWebhookDeliveryWithHttpInfo(String org, Integer hookId, Integer deliveryId) throws RestClientException {
+    public ResponseEntity<HookDelivery> orgsGetWebhookDeliveryWithHttpInfo(String org, Long hookId, Long deliveryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -4611,7 +4611,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/members#list-organization-invitation-teams">List organization invitation teams Documentation</a>
      */
-    public List<Team> orgsListInvitationTeams(String org, Integer invitationId, Integer perPage, Integer page) throws RestClientException {
+    public List<Team> orgsListInvitationTeams(String org, Long invitationId, Integer perPage, Integer page) throws RestClientException {
         return orgsListInvitationTeamsWithHttpInfo(org, invitationId, perPage, page).getBody();
     }
 
@@ -4629,7 +4629,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/members#list-organization-invitation-teams">List organization invitation teams Documentation</a>
      */
-    public ResponseEntity<List<Team>> orgsListInvitationTeamsWithHttpInfo(String org, Integer invitationId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<Team>> orgsListInvitationTeamsWithHttpInfo(String org, Long invitationId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -4908,7 +4908,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#list-teams-that-are-assigned-to-an-organization-role">List teams that are assigned to an organization role Documentation</a>
      */
-    public List<TeamRoleAssignment> orgsListOrgRoleTeams(String org, Integer roleId, Integer perPage, Integer page) throws RestClientException {
+    public List<TeamRoleAssignment> orgsListOrgRoleTeams(String org, Long roleId, Integer perPage, Integer page) throws RestClientException {
         return orgsListOrgRoleTeamsWithHttpInfo(org, roleId, perPage, page).getBody();
     }
 
@@ -4927,7 +4927,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#list-teams-that-are-assigned-to-an-organization-role">List teams that are assigned to an organization role Documentation</a>
      */
-    public ResponseEntity<List<TeamRoleAssignment>> orgsListOrgRoleTeamsWithHttpInfo(String org, Integer roleId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<TeamRoleAssignment>> orgsListOrgRoleTeamsWithHttpInfo(String org, Long roleId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -4976,7 +4976,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#list-users-that-are-assigned-to-an-organization-role">List users that are assigned to an organization role Documentation</a>
      */
-    public List<UserRoleAssignment> orgsListOrgRoleUsers(String org, Integer roleId, Integer perPage, Integer page) throws RestClientException {
+    public List<UserRoleAssignment> orgsListOrgRoleUsers(String org, Long roleId, Integer perPage, Integer page) throws RestClientException {
         return orgsListOrgRoleUsersWithHttpInfo(org, roleId, perPage, page).getBody();
     }
 
@@ -4995,7 +4995,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#list-users-that-are-assigned-to-an-organization-role">List users that are assigned to an organization role Documentation</a>
      */
-    public ResponseEntity<List<UserRoleAssignment>> orgsListOrgRoleUsersWithHttpInfo(String org, Integer roleId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<UserRoleAssignment>> orgsListOrgRoleUsersWithHttpInfo(String org, Long roleId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -5160,7 +5160,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/personal-access-tokens#list-repositories-a-fine-grained-personal-access-token-has-access-to">List repositories a fine-grained personal access token has access to Documentation</a>
      */
-    public List<MinimalRepository> orgsListPatGrantRepositories(String org, Integer patId, Integer perPage, Integer page) throws RestClientException {
+    public List<MinimalRepository> orgsListPatGrantRepositories(String org, Long patId, Integer perPage, Integer page) throws RestClientException {
         return orgsListPatGrantRepositoriesWithHttpInfo(org, patId, perPage, page).getBody();
     }
 
@@ -5180,7 +5180,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/personal-access-tokens#list-repositories-a-fine-grained-personal-access-token-has-access-to">List repositories a fine-grained personal access token has access to Documentation</a>
      */
-    public ResponseEntity<List<MinimalRepository>> orgsListPatGrantRepositoriesWithHttpInfo(String org, Integer patId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<MinimalRepository>> orgsListPatGrantRepositoriesWithHttpInfo(String org, Long patId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -5230,7 +5230,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/personal-access-tokens#list-repositories-requested-to-be-accessed-by-a-fine-grained-personal-access-token">List repositories requested to be accessed by a fine-grained personal access token Documentation</a>
      */
-    public List<MinimalRepository> orgsListPatGrantRequestRepositories(String org, Integer patRequestId, Integer perPage, Integer page) throws RestClientException {
+    public List<MinimalRepository> orgsListPatGrantRequestRepositories(String org, Long patRequestId, Integer perPage, Integer page) throws RestClientException {
         return orgsListPatGrantRequestRepositoriesWithHttpInfo(org, patRequestId, perPage, page).getBody();
     }
 
@@ -5250,7 +5250,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/personal-access-tokens#list-repositories-requested-to-be-accessed-by-a-fine-grained-personal-access-token">List repositories requested to be accessed by a fine-grained personal access token Documentation</a>
      */
-    public ResponseEntity<List<MinimalRepository>> orgsListPatGrantRequestRepositoriesWithHttpInfo(String org, Integer patRequestId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<MinimalRepository>> orgsListPatGrantRequestRepositoriesWithHttpInfo(String org, Long patRequestId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -5653,7 +5653,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#list-deliveries-for-an-organization-webhook">List deliveries for an organization webhook Documentation</a>
      */
-    public List<HookDeliveryItem> orgsListWebhookDeliveries(String org, Integer hookId, Integer perPage, String cursor, String status) throws RestClientException {
+    public List<HookDeliveryItem> orgsListWebhookDeliveries(String org, Long hookId, Integer perPage, String cursor, String status) throws RestClientException {
         return orgsListWebhookDeliveriesWithHttpInfo(org, hookId, perPage, cursor, status).getBody();
     }
 
@@ -5673,7 +5673,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#list-deliveries-for-an-organization-webhook">List deliveries for an organization webhook Documentation</a>
      */
-    public ResponseEntity<List<HookDeliveryItem>> orgsListWebhookDeliveriesWithHttpInfo(String org, Integer hookId, Integer perPage, String cursor, String status) throws RestClientException {
+    public ResponseEntity<List<HookDeliveryItem>> orgsListWebhookDeliveriesWithHttpInfo(String org, Long hookId, Integer perPage, String cursor, String status) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -5778,7 +5778,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#ping-an-organization-webhook">Ping an organization webhook Documentation</a>
      */
-    public void orgsPingWebhook(String org, Integer hookId) throws RestClientException {
+    public void orgsPingWebhook(String org, Long hookId) throws RestClientException {
         orgsPingWebhookWithHttpInfo(org, hookId);
     }
 
@@ -5794,7 +5794,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#ping-an-organization-webhook">Ping an organization webhook Documentation</a>
      */
-    public ResponseEntity<Void> orgsPingWebhookWithHttpInfo(String org, Integer hookId) throws RestClientException {
+    public ResponseEntity<Void> orgsPingWebhookWithHttpInfo(String org, Long hookId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -5840,7 +5840,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#redeliver-a-delivery-for-an-organization-webhook">Redeliver a delivery for an organization webhook Documentation</a>
      */
-    public Object orgsRedeliverWebhookDelivery(String org, Integer hookId, Integer deliveryId) throws RestClientException {
+    public Object orgsRedeliverWebhookDelivery(String org, Long hookId, Long deliveryId) throws RestClientException {
         return orgsRedeliverWebhookDeliveryWithHttpInfo(org, hookId, deliveryId).getBody();
     }
 
@@ -5858,7 +5858,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#redeliver-a-delivery-for-an-organization-webhook">Redeliver a delivery for an organization webhook Documentation</a>
      */
-    public ResponseEntity<Object> orgsRedeliverWebhookDeliveryWithHttpInfo(String org, Integer hookId, Integer deliveryId) throws RestClientException {
+    public ResponseEntity<Object> orgsRedeliverWebhookDeliveryWithHttpInfo(String org, Long hookId, Long deliveryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -6201,7 +6201,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/personal-access-tokens#review-a-request-to-access-organization-resources-with-a-fine-grained-personal-access-token">Review a request to access organization resources with a fine-grained personal access token Documentation</a>
      */
-    public void orgsReviewPatGrantRequest(PersonalaccesstokenrequestsPatRequestIdBody body, String org, Integer patRequestId) throws RestClientException {
+    public void orgsReviewPatGrantRequest(PersonalaccesstokenrequestsPatRequestIdBody body, String org, Long patRequestId) throws RestClientException {
         orgsReviewPatGrantRequestWithHttpInfo(body, org, patRequestId);
     }
 
@@ -6221,7 +6221,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/personal-access-tokens#review-a-request-to-access-organization-resources-with-a-fine-grained-personal-access-token">Review a request to access organization resources with a fine-grained personal access token Documentation</a>
      */
-    public ResponseEntity<Void> orgsReviewPatGrantRequestWithHttpInfo(PersonalaccesstokenrequestsPatRequestIdBody body, String org, Integer patRequestId) throws RestClientException {
+    public ResponseEntity<Void> orgsReviewPatGrantRequestWithHttpInfo(PersonalaccesstokenrequestsPatRequestIdBody body, String org, Long patRequestId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -6447,7 +6447,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#remove-an-organization-role-from-a-team">Remove an organization role from a team Documentation</a>
      */
-    public void orgsRevokeOrgRoleTeam(String org, String teamSlug, Integer roleId) throws RestClientException {
+    public void orgsRevokeOrgRoleTeam(String org, String teamSlug, Long roleId) throws RestClientException {
         orgsRevokeOrgRoleTeamWithHttpInfo(org, teamSlug, roleId);
     }
 
@@ -6463,7 +6463,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#remove-an-organization-role-from-a-team">Remove an organization role from a team Documentation</a>
      */
-    public ResponseEntity<Void> orgsRevokeOrgRoleTeamWithHttpInfo(String org, String teamSlug, Integer roleId) throws RestClientException {
+    public ResponseEntity<Void> orgsRevokeOrgRoleTeamWithHttpInfo(String org, String teamSlug, Long roleId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -6509,7 +6509,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#remove-an-organization-role-from-a-user">Remove an organization role from a user Documentation</a>
      */
-    public void orgsRevokeOrgRoleUser(String org, String username, Integer roleId) throws RestClientException {
+    public void orgsRevokeOrgRoleUser(String org, String username, Long roleId) throws RestClientException {
         orgsRevokeOrgRoleUserWithHttpInfo(org, username, roleId);
     }
 
@@ -6525,7 +6525,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/organization-roles#remove-an-organization-role-from-a-user">Remove an organization role from a user Documentation</a>
      */
-    public ResponseEntity<Void> orgsRevokeOrgRoleUserWithHttpInfo(String org, String username, Integer roleId) throws RestClientException {
+    public ResponseEntity<Void> orgsRevokeOrgRoleUserWithHttpInfo(String org, String username, Long roleId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -6997,7 +6997,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/issue-fields#update-issue-field-for-an-organization">Update issue field for an organization Documentation</a>
      */
-    public IssueField orgsUpdateIssueField(OrganizationUpdateIssueField body, String org, Integer issueFieldId) throws RestClientException {
+    public IssueField orgsUpdateIssueField(OrganizationUpdateIssueField body, String org, Long issueFieldId) throws RestClientException {
         return orgsUpdateIssueFieldWithHttpInfo(body, org, issueFieldId).getBody();
     }
 
@@ -7015,7 +7015,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/issue-fields#update-issue-field-for-an-organization">Update issue field for an organization Documentation</a>
      */
-    public ResponseEntity<IssueField> orgsUpdateIssueFieldWithHttpInfo(OrganizationUpdateIssueField body, String org, Integer issueFieldId) throws RestClientException {
+    public ResponseEntity<IssueField> orgsUpdateIssueFieldWithHttpInfo(OrganizationUpdateIssueField body, String org, Long issueFieldId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -7067,7 +7067,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/issue-types#update-issue-type-for-an-organization">Update issue type for an organization Documentation</a>
      */
-    public IssueType orgsUpdateIssueType(IssueTypeRequest body, String org, Integer issueTypeId) throws RestClientException {
+    public IssueType orgsUpdateIssueType(IssueTypeRequest body, String org, Long issueTypeId) throws RestClientException {
         return orgsUpdateIssueTypeWithHttpInfo(body, org, issueTypeId).getBody();
     }
 
@@ -7085,7 +7085,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/issue-types#update-issue-type-for-an-organization">Update issue type for an organization Documentation</a>
      */
-    public ResponseEntity<IssueType> orgsUpdateIssueTypeWithHttpInfo(IssueTypeRequest body, String org, Integer issueTypeId) throws RestClientException {
+    public ResponseEntity<IssueType> orgsUpdateIssueTypeWithHttpInfo(IssueTypeRequest body, String org, Long issueTypeId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -7205,7 +7205,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/personal-access-tokens#update-the-access-a-fine-grained-personal-access-token-has-to-organization-resources">Update the access a fine-grained personal access token has to organization resources Documentation</a>
      */
-    public void orgsUpdatePatAccess(PersonalaccesstokensPatIdBody body, String org, Integer patId) throws RestClientException {
+    public void orgsUpdatePatAccess(PersonalaccesstokensPatIdBody body, String org, Long patId) throws RestClientException {
         orgsUpdatePatAccessWithHttpInfo(body, org, patId);
     }
 
@@ -7225,7 +7225,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/personal-access-tokens#update-the-access-a-fine-grained-personal-access-token-has-to-organization-resources">Update the access a fine-grained personal access token has to organization resources Documentation</a>
      */
-    public ResponseEntity<Void> orgsUpdatePatAccessWithHttpInfo(PersonalaccesstokensPatIdBody body, String org, Integer patId) throws RestClientException {
+    public ResponseEntity<Void> orgsUpdatePatAccessWithHttpInfo(PersonalaccesstokensPatIdBody body, String org, Long patId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -7344,7 +7344,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#update-an-organization-webhook">Update an organization webhook Documentation</a>
      */
-    public OrgHook orgsUpdateWebhook(String org, Integer hookId, HooksHookIdBody body) throws RestClientException {
+    public OrgHook orgsUpdateWebhook(String org, Long hookId, HooksHookIdBody body) throws RestClientException {
         return orgsUpdateWebhookWithHttpInfo(org, hookId, body).getBody();
     }
 
@@ -7362,7 +7362,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#update-an-organization-webhook">Update an organization webhook Documentation</a>
      */
-    public ResponseEntity<OrgHook> orgsUpdateWebhookWithHttpInfo(String org, Integer hookId, HooksHookIdBody body) throws RestClientException {
+    public ResponseEntity<OrgHook> orgsUpdateWebhookWithHttpInfo(String org, Long hookId, HooksHookIdBody body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -7408,7 +7408,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#update-a-webhook-configuration-for-an-organization">Update a webhook configuration for an organization Documentation</a>
      */
-    public WebhookConfig orgsUpdateWebhookConfigForOrg(String org, Integer hookId, HookIdConfigBody body) throws RestClientException {
+    public WebhookConfig orgsUpdateWebhookConfigForOrg(String org, Long hookId, HookIdConfigBody body) throws RestClientException {
         return orgsUpdateWebhookConfigForOrgWithHttpInfo(org, hookId, body).getBody();
     }
 
@@ -7424,7 +7424,7 @@ public class OrgsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/webhooks#update-a-webhook-configuration-for-an-organization">Update a webhook configuration for an organization Documentation</a>
      */
-    public ResponseEntity<WebhookConfig> orgsUpdateWebhookConfigForOrgWithHttpInfo(String org, Integer hookId, HookIdConfigBody body) throws RestClientException {
+    public ResponseEntity<WebhookConfig> orgsUpdateWebhookConfigForOrgWithHttpInfo(String org, Long hookId, HookIdConfigBody body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'org' is set
         if (org == null) {

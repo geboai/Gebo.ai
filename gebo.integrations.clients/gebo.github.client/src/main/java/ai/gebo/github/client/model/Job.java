@@ -26,7 +26,7 @@ import java.util.List;
  * Information of a job execution in a workflow run
  */
 @Schema(description = "Information of a job execution in a workflow run")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class Job {
   @JsonProperty("id")
@@ -152,13 +152,13 @@ public class Job {
   private List<String> labels = new ArrayList<>();
 
   @JsonProperty("runner_id")
-  private Integer runnerId = null;
+  private Long runnerId = null;
 
   @JsonProperty("runner_name")
   private String runnerName = null;
 
   @JsonProperty("runner_group_id")
-  private Integer runnerGroupId = null;
+  private Long runnerGroupId = null;
 
   @JsonProperty("runner_group_name")
   private String runnerGroupName = null;
@@ -488,7 +488,7 @@ public class Job {
     this.labels = labels;
   }
 
-  public Job runnerId(Integer runnerId) {
+  public Job runnerId(Long runnerId) {
     this.runnerId = runnerId;
     return this;
   }
@@ -498,11 +498,11 @@ public class Job {
    * @return runnerId
   **/
   @Schema(example = "1", required = true, description = "The ID of the runner to which this job has been assigned. (If a runner hasn't yet been assigned, this will be null.)")
-  public Integer getRunnerId() {
+  public Long getRunnerId() {
     return runnerId;
   }
 
-  public void setRunnerId(Integer runnerId) {
+  public void setRunnerId(Long runnerId) {
     this.runnerId = runnerId;
   }
 
@@ -524,7 +524,7 @@ public class Job {
     this.runnerName = runnerName;
   }
 
-  public Job runnerGroupId(Integer runnerGroupId) {
+  public Job runnerGroupId(Long runnerGroupId) {
     this.runnerGroupId = runnerGroupId;
     return this;
   }
@@ -534,11 +534,11 @@ public class Job {
    * @return runnerGroupId
   **/
   @Schema(example = "2", required = true, description = "The ID of the runner group to which this job has been assigned. (If a runner hasn't yet been assigned, this will be null.)")
-  public Integer getRunnerGroupId() {
+  public Long getRunnerGroupId() {
     return runnerGroupId;
   }
 
-  public void setRunnerGroupId(Integer runnerGroupId) {
+  public void setRunnerGroupId(Long runnerGroupId) {
     this.runnerGroupId = runnerGroupId;
   }
 

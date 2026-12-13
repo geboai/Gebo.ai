@@ -25,14 +25,14 @@ import java.util.List;
  * GpgkeySubkeys
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class GpgkeySubkeys {
   @JsonProperty("id")
   private Long id = null;
 
   @JsonProperty("primary_key_id")
-  private Integer primaryKeyId = null;
+  private Long primaryKeyId = null;
 
   @JsonProperty("key_id")
   private String keyId = null;
@@ -88,7 +88,7 @@ public class GpgkeySubkeys {
     this.id = id;
   }
 
-  public GpgkeySubkeys primaryKeyId(Integer primaryKeyId) {
+  public GpgkeySubkeys primaryKeyId(Long primaryKeyId) {
     this.primaryKeyId = primaryKeyId;
     return this;
   }
@@ -98,11 +98,11 @@ public class GpgkeySubkeys {
    * @return primaryKeyId
   **/
   @Schema(description = "")
-  public Integer getPrimaryKeyId() {
+  public Long getPrimaryKeyId() {
     return primaryKeyId;
   }
 
-  public void setPrimaryKeyId(Integer primaryKeyId) {
+  public void setPrimaryKeyId(Long primaryKeyId) {
     this.primaryKeyId = primaryKeyId;
   }
 

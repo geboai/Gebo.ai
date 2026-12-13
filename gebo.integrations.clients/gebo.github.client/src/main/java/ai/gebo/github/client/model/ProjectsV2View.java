@@ -25,11 +25,11 @@ import java.util.List;
  * A view inside a projects v2 project
  */
 @Schema(description = "A view inside a projects v2 project")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ProjectsV2View {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("number")
   private Integer number = null;
@@ -105,7 +105,7 @@ public class ProjectsV2View {
   @JsonProperty("vertical_group_by")
   private List<Integer> verticalGroupBy = new ArrayList<>();
 
-  public ProjectsV2View id(Integer id) {
+  public ProjectsV2View id(Long id) {
     this.id = id;
     return this;
   }
@@ -115,11 +115,11 @@ public class ProjectsV2View {
    * @return id
   **/
   @Schema(required = true, description = "The unique identifier of the view.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

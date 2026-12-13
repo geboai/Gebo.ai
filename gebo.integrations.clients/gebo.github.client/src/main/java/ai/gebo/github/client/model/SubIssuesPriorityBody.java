@@ -22,19 +22,19 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * SubIssuesPriorityBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class SubIssuesPriorityBody {
   @JsonProperty("sub_issue_id")
-  private Integer subIssueId = null;
+  private Long subIssueId = null;
 
   @JsonProperty("after_id")
-  private Integer afterId = null;
+  private Long afterId = null;
 
   @JsonProperty("before_id")
-  private Integer beforeId = null;
+  private Long beforeId = null;
 
-  public SubIssuesPriorityBody subIssueId(Integer subIssueId) {
+  public SubIssuesPriorityBody subIssueId(Long subIssueId) {
     this.subIssueId = subIssueId;
     return this;
   }
@@ -44,15 +44,15 @@ public class SubIssuesPriorityBody {
    * @return subIssueId
   **/
   @Schema(required = true, description = "The id of the sub-issue to reprioritize")
-  public Integer getSubIssueId() {
+  public Long getSubIssueId() {
     return subIssueId;
   }
 
-  public void setSubIssueId(Integer subIssueId) {
+  public void setSubIssueId(Long subIssueId) {
     this.subIssueId = subIssueId;
   }
 
-  public SubIssuesPriorityBody afterId(Integer afterId) {
+  public SubIssuesPriorityBody afterId(Long afterId) {
     this.afterId = afterId;
     return this;
   }
@@ -62,15 +62,15 @@ public class SubIssuesPriorityBody {
    * @return afterId
   **/
   @Schema(description = "The id of the sub-issue to be prioritized after (either positional argument after OR before should be specified).")
-  public Integer getAfterId() {
+  public Long getAfterId() {
     return afterId;
   }
 
-  public void setAfterId(Integer afterId) {
+  public void setAfterId(Long afterId) {
     this.afterId = afterId;
   }
 
-  public SubIssuesPriorityBody beforeId(Integer beforeId) {
+  public SubIssuesPriorityBody beforeId(Long beforeId) {
     this.beforeId = beforeId;
     return this;
   }
@@ -80,11 +80,11 @@ public class SubIssuesPriorityBody {
    * @return beforeId
   **/
   @Schema(description = "The id of the sub-issue to be prioritized before (either positional argument after OR before should be specified).")
-  public Integer getBeforeId() {
+  public Long getBeforeId() {
     return beforeId;
   }
 
-  public void setBeforeId(Integer beforeId) {
+  public void setBeforeId(Long beforeId) {
     this.beforeId = beforeId;
   }
 

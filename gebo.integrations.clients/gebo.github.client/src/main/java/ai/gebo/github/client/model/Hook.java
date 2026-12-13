@@ -27,14 +27,14 @@ import java.util.List;
  * Webhooks for repositories.
  */
 @Schema(description = "Webhooks for repositories.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class Hook {
   @JsonProperty("type")
   private String type = null;
 
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("name")
   private String name = null;
@@ -87,7 +87,7 @@ public class Hook {
     this.type = type;
   }
 
-  public Hook id(Integer id) {
+  public Hook id(Long id) {
     this.id = id;
     return this;
   }
@@ -97,11 +97,11 @@ public class Hook {
    * @return id
   **/
   @Schema(example = "42", required = true, description = "Unique identifier of the webhook.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

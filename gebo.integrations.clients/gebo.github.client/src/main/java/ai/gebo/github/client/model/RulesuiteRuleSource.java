@@ -22,14 +22,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * RulesuiteRuleSource
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class RulesuiteRuleSource {
   @JsonProperty("type")
   private String type = null;
 
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("name")
   private String name = null;
@@ -52,7 +52,7 @@ public class RulesuiteRuleSource {
     this.type = type;
   }
 
-  public RulesuiteRuleSource id(Integer id) {
+  public RulesuiteRuleSource id(Long id) {
     this.id = id;
     return this;
   }
@@ -62,11 +62,11 @@ public class RulesuiteRuleSource {
    * @return id
   **/
   @Schema(description = "The ID of the rule source.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

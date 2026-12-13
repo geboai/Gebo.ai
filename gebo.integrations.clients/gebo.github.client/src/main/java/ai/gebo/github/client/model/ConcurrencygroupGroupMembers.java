@@ -22,11 +22,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ConcurrencygroupGroupMembers
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ConcurrencygroupGroupMembers {
   @JsonProperty("run_id")
-  private Integer runId = null;
+  private Long runId = null;
 
   @JsonProperty("run_name")
   private String runName = null;
@@ -38,7 +38,7 @@ public class ConcurrencygroupGroupMembers {
   private String runHtmlUrl = null;
 
   @JsonProperty("job_id")
-  private Integer jobId = null;
+  private Long jobId = null;
 
   @JsonProperty("job_name")
   private String jobName = null;
@@ -83,7 +83,7 @@ public class ConcurrencygroupGroupMembers {
   }  @JsonProperty("status")
   private StatusEnum status = null;
 
-  public ConcurrencygroupGroupMembers runId(Integer runId) {
+  public ConcurrencygroupGroupMembers runId(Long runId) {
     this.runId = runId;
     return this;
   }
@@ -93,11 +93,11 @@ public class ConcurrencygroupGroupMembers {
    * @return runId
   **/
   @Schema(required = true, description = "The ID of the workflow run.")
-  public Integer getRunId() {
+  public Long getRunId() {
     return runId;
   }
 
-  public void setRunId(Integer runId) {
+  public void setRunId(Long runId) {
     this.runId = runId;
   }
 
@@ -155,7 +155,7 @@ public class ConcurrencygroupGroupMembers {
     this.runHtmlUrl = runHtmlUrl;
   }
 
-  public ConcurrencygroupGroupMembers jobId(Integer jobId) {
+  public ConcurrencygroupGroupMembers jobId(Long jobId) {
     this.jobId = jobId;
     return this;
   }
@@ -165,11 +165,11 @@ public class ConcurrencygroupGroupMembers {
    * @return jobId
   **/
   @Schema(description = "The ID of the job, when the item represents a job-level or reusable-workflow-level lease.")
-  public Integer getJobId() {
+  public Long getJobId() {
     return jobId;
   }
 
-  public void setJobId(Integer jobId) {
+  public void setJobId(Long jobId) {
     this.jobId = jobId;
   }
 

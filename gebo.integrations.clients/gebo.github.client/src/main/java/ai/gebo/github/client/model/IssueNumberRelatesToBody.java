@@ -22,13 +22,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * IssueNumberRelatesToBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class IssueNumberRelatesToBody {
   @JsonProperty("issue_id")
-  private Integer issueId = null;
+  private Long issueId = null;
 
-  public IssueNumberRelatesToBody issueId(Integer issueId) {
+  public IssueNumberRelatesToBody issueId(Long issueId) {
     this.issueId = issueId;
     return this;
   }
@@ -38,11 +38,11 @@ public class IssueNumberRelatesToBody {
    * @return issueId
   **/
   @Schema(required = true, description = "The id of the issue to mark as related to the current issue")
-  public Integer getIssueId() {
+  public Long getIssueId() {
     return issueId;
   }
 
-  public void setIssueId(Integer issueId) {
+  public void setIssueId(Long issueId) {
     this.issueId = issueId;
   }
 

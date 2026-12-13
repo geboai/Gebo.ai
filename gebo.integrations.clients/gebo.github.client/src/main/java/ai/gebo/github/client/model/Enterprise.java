@@ -23,7 +23,7 @@ import java.util.Date;
  * An enterprise on GitHub.
  */
 @Schema(description = "An enterprise on GitHub.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class Enterprise implements AnyOfinstallationAccount, OneOfintegrationOwner, AnyOfintegrationInstallationRequestAccount, OneOfnullableIntegrationOwner {
   @JsonProperty("description")
@@ -36,7 +36,7 @@ public class Enterprise implements AnyOfinstallationAccount, OneOfintegrationOwn
   private String websiteUrl = null;
 
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("node_id")
   private String nodeId = null;
@@ -110,7 +110,7 @@ public class Enterprise implements AnyOfinstallationAccount, OneOfintegrationOwn
     this.websiteUrl = websiteUrl;
   }
 
-  public Enterprise id(Integer id) {
+  public Enterprise id(Long id) {
     this.id = id;
     return this;
   }
@@ -120,11 +120,11 @@ public class Enterprise implements AnyOfinstallationAccount, OneOfintegrationOwn
    * @return id
   **/
   @Schema(example = "42", required = true, description = "Unique identifier of the enterprise")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

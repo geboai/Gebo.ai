@@ -24,11 +24,11 @@ import java.util.Date;
  * The historical version of a ruleset
  */
 @Schema(description = "The historical version of a ruleset")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class RulesetVersion {
   @JsonProperty("version_id")
-  private Integer versionId = null;
+  private Long versionId = null;
 
   @JsonProperty("actor")
   private RulesetversionActor actor = null;
@@ -36,7 +36,7 @@ public class RulesetVersion {
   @JsonProperty("updated_at")
   private Date updatedAt = null;
 
-  public RulesetVersion versionId(Integer versionId) {
+  public RulesetVersion versionId(Long versionId) {
     this.versionId = versionId;
     return this;
   }
@@ -46,11 +46,11 @@ public class RulesetVersion {
    * @return versionId
   **/
   @Schema(required = true, description = "The ID of the previous version of the ruleset")
-  public Integer getVersionId() {
+  public Long getVersionId() {
     return versionId;
   }
 
-  public void setVersionId(Integer versionId) {
+  public void setVersionId(Long versionId) {
     this.versionId = versionId;
   }
 

@@ -60,7 +60,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class PullsApi {
     private ApiClient apiClient;
@@ -821,7 +821,7 @@ public class PullsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pulls/reviews#delete-a-pending-review-for-a-pull-request">Delete a pending review for a pull request Documentation</a>
      */
-    public PullRequestReview pullsDeletePendingReview(String owner, String repo, Integer pullNumber, Integer reviewId) throws RestClientException {
+    public PullRequestReview pullsDeletePendingReview(String owner, String repo, Integer pullNumber, Long reviewId) throws RestClientException {
         return pullsDeletePendingReviewWithHttpInfo(owner, repo, pullNumber, reviewId).getBody();
     }
 
@@ -840,7 +840,7 @@ public class PullsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pulls/reviews#delete-a-pending-review-for-a-pull-request">Delete a pending review for a pull request Documentation</a>
      */
-    public ResponseEntity<PullRequestReview> pullsDeletePendingReviewWithHttpInfo(String owner, String repo, Integer pullNumber, Integer reviewId) throws RestClientException {
+    public ResponseEntity<PullRequestReview> pullsDeletePendingReviewWithHttpInfo(String owner, String repo, Integer pullNumber, Long reviewId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -964,7 +964,7 @@ public class PullsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pulls/reviews#dismiss-a-review-for-a-pull-request">Dismiss a review for a pull request Documentation</a>
      */
-    public PullRequestReview pullsDismissReview(ReviewIdDismissalsBody body, String owner, String repo, Integer pullNumber, Integer reviewId) throws RestClientException {
+    public PullRequestReview pullsDismissReview(ReviewIdDismissalsBody body, String owner, String repo, Integer pullNumber, Long reviewId) throws RestClientException {
         return pullsDismissReviewWithHttpInfo(body, owner, repo, pullNumber, reviewId).getBody();
     }
 
@@ -984,7 +984,7 @@ public class PullsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pulls/reviews#dismiss-a-review-for-a-pull-request">Dismiss a review for a pull request Documentation</a>
      */
-    public ResponseEntity<PullRequestReview> pullsDismissReviewWithHttpInfo(ReviewIdDismissalsBody body, String owner, String repo, Integer pullNumber, Integer reviewId) throws RestClientException {
+    public ResponseEntity<PullRequestReview> pullsDismissReviewWithHttpInfo(ReviewIdDismissalsBody body, String owner, String repo, Integer pullNumber, Long reviewId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -1199,7 +1199,7 @@ public class PullsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pulls/reviews#get-a-review-for-a-pull-request">Get a review for a pull request Documentation</a>
      */
-    public PullRequestReview pullsGetReview(String owner, String repo, Integer pullNumber, Integer reviewId) throws RestClientException {
+    public PullRequestReview pullsGetReview(String owner, String repo, Integer pullNumber, Long reviewId) throws RestClientException {
         return pullsGetReviewWithHttpInfo(owner, repo, pullNumber, reviewId).getBody();
     }
 
@@ -1217,7 +1217,7 @@ public class PullsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pulls/reviews#get-a-review-for-a-pull-request">Get a review for a pull request Documentation</a>
      */
-    public ResponseEntity<PullRequestReview> pullsGetReviewWithHttpInfo(String owner, String repo, Integer pullNumber, Integer reviewId) throws RestClientException {
+    public ResponseEntity<PullRequestReview> pullsGetReviewWithHttpInfo(String owner, String repo, Integer pullNumber, Long reviewId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -1427,7 +1427,7 @@ public class PullsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pulls/reviews#list-comments-for-a-pull-request-review">List comments for a pull request review Documentation</a>
      */
-    public List<ReviewComment> pullsListCommentsForReview(String owner, String repo, Integer pullNumber, Integer reviewId, Integer perPage, Integer page) throws RestClientException {
+    public List<ReviewComment> pullsListCommentsForReview(String owner, String repo, Integer pullNumber, Long reviewId, Integer perPage, Integer page) throws RestClientException {
         return pullsListCommentsForReviewWithHttpInfo(owner, repo, pullNumber, reviewId, perPage, page).getBody();
     }
 
@@ -1447,7 +1447,7 @@ public class PullsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pulls/reviews#list-comments-for-a-pull-request-review">List comments for a pull request review Documentation</a>
      */
-    public ResponseEntity<List<ReviewComment>> pullsListCommentsForReviewWithHttpInfo(String owner, String repo, Integer pullNumber, Integer reviewId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<ReviewComment>> pullsListCommentsForReviewWithHttpInfo(String owner, String repo, Integer pullNumber, Long reviewId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -2411,7 +2411,7 @@ public class PullsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pulls/reviews#submit-a-review-for-a-pull-request">Submit a review for a pull request Documentation</a>
      */
-    public PullRequestReview pullsSubmitReview(ReviewIdEventsBody body, String owner, String repo, Integer pullNumber, Integer reviewId) throws RestClientException {
+    public PullRequestReview pullsSubmitReview(ReviewIdEventsBody body, String owner, String repo, Integer pullNumber, Long reviewId) throws RestClientException {
         return pullsSubmitReviewWithHttpInfo(body, owner, repo, pullNumber, reviewId).getBody();
     }
 
@@ -2432,7 +2432,7 @@ public class PullsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pulls/reviews#submit-a-review-for-a-pull-request">Submit a review for a pull request Documentation</a>
      */
-    public ResponseEntity<PullRequestReview> pullsSubmitReviewWithHttpInfo(ReviewIdEventsBody body, String owner, String repo, Integer pullNumber, Integer reviewId) throws RestClientException {
+    public ResponseEntity<PullRequestReview> pullsSubmitReviewWithHttpInfo(ReviewIdEventsBody body, String owner, String repo, Integer pullNumber, Long reviewId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -2641,7 +2641,7 @@ public class PullsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pulls/reviews#update-a-review-for-a-pull-request">Update a review for a pull request Documentation</a>
      */
-    public PullRequestReview pullsUpdateReview(ReviewsReviewIdBody body, String owner, String repo, Integer pullNumber, Integer reviewId) throws RestClientException {
+    public PullRequestReview pullsUpdateReview(ReviewsReviewIdBody body, String owner, String repo, Integer pullNumber, Long reviewId) throws RestClientException {
         return pullsUpdateReviewWithHttpInfo(body, owner, repo, pullNumber, reviewId).getBody();
     }
 
@@ -2660,7 +2660,7 @@ public class PullsApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pulls/reviews#update-a-review-for-a-pull-request">Update a review for a pull request Documentation</a>
      */
-    public ResponseEntity<PullRequestReview> pullsUpdateReviewWithHttpInfo(ReviewsReviewIdBody body, String owner, String repo, Integer pullNumber, Integer reviewId) throws RestClientException {
+    public ResponseEntity<PullRequestReview> pullsUpdateReviewWithHttpInfo(ReviewsReviewIdBody body, String owner, String repo, Integer pullNumber, Long reviewId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {

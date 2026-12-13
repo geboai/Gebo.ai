@@ -30,7 +30,7 @@ import java.util.List;
  * Pull Request Review Comments are comments on a portion of the Pull Request&#x27;s diff.
  */
 @Schema(description = "Pull Request Review Comments are comments on a portion of the Pull Request's diff.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class PullRequestReviewComment {
   @JsonProperty("is_copilot_code_review")
@@ -106,7 +106,7 @@ public class PullRequestReviewComment {
   private String originalCommitId = null;
 
   @JsonProperty("in_reply_to_id")
-  private Integer inReplyToId = null;
+  private Long inReplyToId = null;
 
   @JsonProperty("user")
   private NullableSimpleUser user = null;
@@ -497,7 +497,7 @@ public class PullRequestReviewComment {
     this.originalCommitId = originalCommitId;
   }
 
-  public PullRequestReviewComment inReplyToId(Integer inReplyToId) {
+  public PullRequestReviewComment inReplyToId(Long inReplyToId) {
     this.inReplyToId = inReplyToId;
     return this;
   }
@@ -507,11 +507,11 @@ public class PullRequestReviewComment {
    * @return inReplyToId
   **/
   @Schema(example = "8", description = "The comment ID to reply to.")
-  public Integer getInReplyToId() {
+  public Long getInReplyToId() {
     return inReplyToId;
   }
 
-  public void setInReplyToId(Integer inReplyToId) {
+  public void setInReplyToId(Long inReplyToId) {
     this.inReplyToId = inReplyToId;
   }
 

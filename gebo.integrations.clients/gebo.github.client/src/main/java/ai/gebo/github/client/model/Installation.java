@@ -27,11 +27,11 @@ import java.util.List;
  * Installation
  */
 @Schema(description = "Installation")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class Installation {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("account")
   private AnyOfinstallationAccount account = null;
@@ -80,13 +80,13 @@ public class Installation {
   private String htmlUrl = null;
 
   @JsonProperty("app_id")
-  private Integer appId = null;
+  private Long appId = null;
 
   @JsonProperty("client_id")
   private String clientId = null;
 
   @JsonProperty("target_id")
-  private Integer targetId = null;
+  private Long targetId = null;
 
   @JsonProperty("target_type")
   private String targetType = null;
@@ -124,7 +124,7 @@ public class Installation {
   @JsonProperty("contact_email")
   private String contactEmail = null;
 
-  public Installation id(Integer id) {
+  public Installation id(Long id) {
     this.id = id;
     return this;
   }
@@ -134,11 +134,11 @@ public class Installation {
    * @return id
   **/
   @Schema(example = "1", required = true, description = "The ID of the installation.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
@@ -232,7 +232,7 @@ public class Installation {
     this.htmlUrl = htmlUrl;
   }
 
-  public Installation appId(Integer appId) {
+  public Installation appId(Long appId) {
     this.appId = appId;
     return this;
   }
@@ -242,11 +242,11 @@ public class Installation {
    * @return appId
   **/
   @Schema(example = "1", required = true, description = "")
-  public Integer getAppId() {
+  public Long getAppId() {
     return appId;
   }
 
-  public void setAppId(Integer appId) {
+  public void setAppId(Long appId) {
     this.appId = appId;
   }
 
@@ -268,7 +268,7 @@ public class Installation {
     this.clientId = clientId;
   }
 
-  public Installation targetId(Integer targetId) {
+  public Installation targetId(Long targetId) {
     this.targetId = targetId;
     return this;
   }
@@ -278,11 +278,11 @@ public class Installation {
    * @return targetId
   **/
   @Schema(required = true, description = "The ID of the user or organization this token is being scoped to.")
-  public Integer getTargetId() {
+  public Long getTargetId() {
     return targetId;
   }
 
-  public void setTargetId(Integer targetId) {
+  public void setTargetId(Long targetId) {
     this.targetId = targetId;
   }
 

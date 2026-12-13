@@ -22,17 +22,17 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * AddedtoprojectissueeventProjectCard
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class AddedtoprojectissueeventProjectCard {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("url")
   private String url = null;
 
   @JsonProperty("project_id")
-  private Integer projectId = null;
+  private Long projectId = null;
 
   @JsonProperty("project_url")
   private String projectUrl = null;
@@ -43,7 +43,7 @@ public class AddedtoprojectissueeventProjectCard {
   @JsonProperty("previous_column_name")
   private String previousColumnName = null;
 
-  public AddedtoprojectissueeventProjectCard id(Integer id) {
+  public AddedtoprojectissueeventProjectCard id(Long id) {
     this.id = id;
     return this;
   }
@@ -53,11 +53,11 @@ public class AddedtoprojectissueeventProjectCard {
    * @return id
   **/
   @Schema(required = true, description = "")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
@@ -79,7 +79,7 @@ public class AddedtoprojectissueeventProjectCard {
     this.url = url;
   }
 
-  public AddedtoprojectissueeventProjectCard projectId(Integer projectId) {
+  public AddedtoprojectissueeventProjectCard projectId(Long projectId) {
     this.projectId = projectId;
     return this;
   }
@@ -89,11 +89,11 @@ public class AddedtoprojectissueeventProjectCard {
    * @return projectId
   **/
   @Schema(required = true, description = "")
-  public Integer getProjectId() {
+  public Long getProjectId() {
     return projectId;
   }
 
-  public void setProjectId(Integer projectId) {
+  public void setProjectId(Long projectId) {
     this.projectId = projectId;
   }
 

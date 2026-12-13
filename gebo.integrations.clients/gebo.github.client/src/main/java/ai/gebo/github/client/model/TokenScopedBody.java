@@ -25,7 +25,7 @@ import java.util.List;
  * TokenScopedBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class TokenScopedBody {
   @JsonProperty("access_token")
@@ -35,7 +35,7 @@ public class TokenScopedBody {
   private String target = null;
 
   @JsonProperty("target_id")
-  private Integer targetId = null;
+  private Long targetId = null;
 
   @JsonProperty("repositories")
   private List<String> repositories = null;
@@ -82,7 +82,7 @@ public class TokenScopedBody {
     this.target = target;
   }
 
-  public TokenScopedBody targetId(Integer targetId) {
+  public TokenScopedBody targetId(Long targetId) {
     this.targetId = targetId;
     return this;
   }
@@ -92,11 +92,11 @@ public class TokenScopedBody {
    * @return targetId
   **/
   @Schema(example = "1", description = "The ID of the user or organization to scope the user access token to. **Required** unless `target` is specified.")
-  public Integer getTargetId() {
+  public Long getTargetId() {
     return targetId;
   }
 
-  public void setTargetId(Integer targetId) {
+  public void setTargetId(Long targetId) {
     this.targetId = targetId;
   }
 

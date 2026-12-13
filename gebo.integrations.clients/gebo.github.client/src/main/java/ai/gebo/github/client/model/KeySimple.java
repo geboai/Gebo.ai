@@ -23,11 +23,11 @@ import java.util.Date;
  * Key Simple
  */
 @Schema(description = "Key Simple")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class KeySimple {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("key")
   private String key = null;
@@ -38,7 +38,7 @@ public class KeySimple {
   @JsonProperty("last_used")
   private Date lastUsed = null;
 
-  public KeySimple id(Integer id) {
+  public KeySimple id(Long id) {
     this.id = id;
     return this;
   }
@@ -48,11 +48,11 @@ public class KeySimple {
    * @return id
   **/
   @Schema(required = true, description = "")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

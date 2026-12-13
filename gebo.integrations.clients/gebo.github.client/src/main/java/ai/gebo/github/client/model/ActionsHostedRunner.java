@@ -28,17 +28,17 @@ import java.util.List;
  * A Github-hosted hosted runner.
  */
 @Schema(description = "A Github-hosted hosted runner.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ActionsHostedRunner {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("name")
   private String name = null;
 
   @JsonProperty("runner_group_id")
-  private Integer runnerGroupId = null;
+  private Long runnerGroupId = null;
 
   @JsonProperty("image_details")
   private NullableActionsHostedRunnerPoolImage imageDetails = null;
@@ -101,7 +101,7 @@ public class ActionsHostedRunner {
   @JsonProperty("image_gen")
   private Boolean imageGen = null;
 
-  public ActionsHostedRunner id(Integer id) {
+  public ActionsHostedRunner id(Long id) {
     this.id = id;
     return this;
   }
@@ -111,11 +111,11 @@ public class ActionsHostedRunner {
    * @return id
   **/
   @Schema(example = "5", required = true, description = "The unique identifier of the hosted runner.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
@@ -137,7 +137,7 @@ public class ActionsHostedRunner {
     this.name = name;
   }
 
-  public ActionsHostedRunner runnerGroupId(Integer runnerGroupId) {
+  public ActionsHostedRunner runnerGroupId(Long runnerGroupId) {
     this.runnerGroupId = runnerGroupId;
     return this;
   }
@@ -147,11 +147,11 @@ public class ActionsHostedRunner {
    * @return runnerGroupId
   **/
   @Schema(example = "2", description = "The unique identifier of the group that the hosted runner belongs to.")
-  public Integer getRunnerGroupId() {
+  public Long getRunnerGroupId() {
     return runnerGroupId;
   }
 
-  public void setRunnerGroupId(Integer runnerGroupId) {
+  public void setRunnerGroupId(Long runnerGroupId) {
     this.runnerGroupId = runnerGroupId;
   }
 

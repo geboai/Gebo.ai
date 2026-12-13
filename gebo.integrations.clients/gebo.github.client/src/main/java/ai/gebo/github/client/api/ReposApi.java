@@ -164,7 +164,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ReposApi {
     private ApiClient apiClient;
@@ -197,7 +197,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/collaborators/invitations#accept-a-repository-invitation">Accept a repository invitation Documentation</a>
      */
-    public void reposAcceptInvitationForAuthenticatedUser(Integer invitationId) throws RestClientException {
+    public void reposAcceptInvitationForAuthenticatedUser(Long invitationId) throws RestClientException {
         reposAcceptInvitationForAuthenticatedUserWithHttpInfo(invitationId);
     }
 
@@ -215,7 +215,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/collaborators/invitations#accept-a-repository-invitation">Accept a repository invitation Documentation</a>
      */
-    public ResponseEntity<Void> reposAcceptInvitationForAuthenticatedUserWithHttpInfo(Integer invitationId) throws RestClientException {
+    public ResponseEntity<Void> reposAcceptInvitationForAuthenticatedUserWithHttpInfo(Long invitationId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'invitationId' is set
         if (invitationId == null) {
@@ -1781,7 +1781,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/statuses#create-a-deployment-status">Create a deployment status Documentation</a>
      */
-    public DeploymentStatus reposCreateDeploymentStatus(DeploymentIdStatusesBody body, String owner, String repo, Integer deploymentId) throws RestClientException {
+    public DeploymentStatus reposCreateDeploymentStatus(DeploymentIdStatusesBody body, String owner, String repo, Long deploymentId) throws RestClientException {
         return reposCreateDeploymentStatusWithHttpInfo(body, owner, repo, deploymentId).getBody();
     }
 
@@ -1799,7 +1799,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/statuses#create-a-deployment-status">Create a deployment status Documentation</a>
      */
-    public ResponseEntity<DeploymentStatus> reposCreateDeploymentStatusWithHttpInfo(DeploymentIdStatusesBody body, String owner, String repo, Integer deploymentId) throws RestClientException {
+    public ResponseEntity<DeploymentStatus> reposCreateDeploymentStatusWithHttpInfo(DeploymentIdStatusesBody body, String owner, String repo, Long deploymentId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -2887,7 +2887,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/collaborators/invitations#decline-a-repository-invitation">Decline a repository invitation Documentation</a>
      */
-    public void reposDeclineInvitationForAuthenticatedUser(Integer invitationId) throws RestClientException {
+    public void reposDeclineInvitationForAuthenticatedUser(Long invitationId) throws RestClientException {
         reposDeclineInvitationForAuthenticatedUserWithHttpInfo(invitationId);
     }
 
@@ -2905,7 +2905,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/collaborators/invitations#decline-a-repository-invitation">Decline a repository invitation Documentation</a>
      */
-    public ResponseEntity<Void> reposDeclineInvitationForAuthenticatedUserWithHttpInfo(Integer invitationId) throws RestClientException {
+    public ResponseEntity<Void> reposDeclineInvitationForAuthenticatedUserWithHttpInfo(Long invitationId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'invitationId' is set
         if (invitationId == null) {
@@ -3199,7 +3199,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/autolinks#delete-an-autolink-reference-from-a-repository">Delete an autolink reference from a repository Documentation</a>
      */
-    public void reposDeleteAutolink(String owner, String repo, Integer autolinkId) throws RestClientException {
+    public void reposDeleteAutolink(String owner, String repo, Long autolinkId) throws RestClientException {
         reposDeleteAutolinkWithHttpInfo(owner, repo, autolinkId);
     }
 
@@ -3216,7 +3216,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/autolinks#delete-an-autolink-reference-from-a-repository">Delete an autolink reference from a repository Documentation</a>
      */
-    public ResponseEntity<Void> reposDeleteAutolinkWithHttpInfo(String owner, String repo, Integer autolinkId) throws RestClientException {
+    public ResponseEntity<Void> reposDeleteAutolinkWithHttpInfo(String owner, String repo, Long autolinkId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -3462,7 +3462,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deploy-keys/deploy-keys#delete-a-deploy-key">Delete a deploy key Documentation</a>
      */
-    public void reposDeleteDeployKey(String owner, String repo, Integer keyId) throws RestClientException {
+    public void reposDeleteDeployKey(String owner, String repo, Long keyId) throws RestClientException {
         reposDeleteDeployKeyWithHttpInfo(owner, repo, keyId);
     }
 
@@ -3478,7 +3478,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deploy-keys/deploy-keys#delete-a-deploy-key">Delete a deploy key Documentation</a>
      */
-    public ResponseEntity<Void> reposDeleteDeployKeyWithHttpInfo(String owner, String repo, Integer keyId) throws RestClientException {
+    public ResponseEntity<Void> reposDeleteDeployKeyWithHttpInfo(String owner, String repo, Long keyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -3526,7 +3526,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/deployments#delete-a-deployment">Delete a deployment Documentation</a>
      */
-    public void reposDeleteDeployment(String owner, String repo, Integer deploymentId) throws RestClientException {
+    public void reposDeleteDeployment(String owner, String repo, Long deploymentId) throws RestClientException {
         reposDeleteDeploymentWithHttpInfo(owner, repo, deploymentId);
     }
 
@@ -3544,7 +3544,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/deployments#delete-a-deployment">Delete a deployment Documentation</a>
      */
-    public ResponseEntity<Void> reposDeleteDeploymentWithHttpInfo(String owner, String repo, Integer deploymentId) throws RestClientException {
+    public ResponseEntity<Void> reposDeleteDeploymentWithHttpInfo(String owner, String repo, Long deploymentId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -3593,7 +3593,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/branch-policies#delete-a-deployment-branch-policy">Delete a deployment branch policy Documentation</a>
      */
-    public void reposDeleteDeploymentBranchPolicy(String owner, String repo, String environmentName, Integer branchPolicyId) throws RestClientException {
+    public void reposDeleteDeploymentBranchPolicy(String owner, String repo, String environmentName, Long branchPolicyId) throws RestClientException {
         reposDeleteDeploymentBranchPolicyWithHttpInfo(owner, repo, environmentName, branchPolicyId);
     }
 
@@ -3610,7 +3610,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/branch-policies#delete-a-deployment-branch-policy">Delete a deployment branch policy Documentation</a>
      */
-    public ResponseEntity<Void> reposDeleteDeploymentBranchPolicyWithHttpInfo(String owner, String repo, String environmentName, Integer branchPolicyId) throws RestClientException {
+    public ResponseEntity<Void> reposDeleteDeploymentBranchPolicyWithHttpInfo(String owner, String repo, String environmentName, Long branchPolicyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -3742,7 +3742,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/collaborators/invitations#delete-a-repository-invitation">Delete a repository invitation Documentation</a>
      */
-    public void reposDeleteInvitation(String owner, String repo, Integer invitationId) throws RestClientException {
+    public void reposDeleteInvitation(String owner, String repo, Long invitationId) throws RestClientException {
         reposDeleteInvitationWithHttpInfo(owner, repo, invitationId);
     }
 
@@ -3758,7 +3758,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/collaborators/invitations#delete-a-repository-invitation">Delete a repository invitation Documentation</a>
      */
-    public ResponseEntity<Void> reposDeleteInvitationWithHttpInfo(String owner, String repo, Integer invitationId) throws RestClientException {
+    public ResponseEntity<Void> reposDeleteInvitationWithHttpInfo(String owner, String repo, Long invitationId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -3805,7 +3805,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/rules#delete-an-organization-repository-ruleset">Delete an organization repository ruleset Documentation</a>
      */
-    public void reposDeleteOrgRuleset(String org, Integer rulesetId) throws RestClientException {
+    public void reposDeleteOrgRuleset(String org, Long rulesetId) throws RestClientException {
         reposDeleteOrgRulesetWithHttpInfo(org, rulesetId);
     }
 
@@ -3822,7 +3822,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/rules#delete-an-organization-repository-ruleset">Delete an organization repository ruleset Documentation</a>
      */
-    public ResponseEntity<Void> reposDeleteOrgRulesetWithHttpInfo(String org, Integer rulesetId) throws RestClientException {
+    public ResponseEntity<Void> reposDeleteOrgRulesetWithHttpInfo(String org, Long rulesetId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -3995,7 +3995,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/releases#delete-a-release">Delete a release Documentation</a>
      */
-    public void reposDeleteRelease(String owner, String repo, Integer releaseId) throws RestClientException {
+    public void reposDeleteRelease(String owner, String repo, Long releaseId) throws RestClientException {
         reposDeleteReleaseWithHttpInfo(owner, repo, releaseId);
     }
 
@@ -4012,7 +4012,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/releases#delete-a-release">Delete a release Documentation</a>
      */
-    public ResponseEntity<Void> reposDeleteReleaseWithHttpInfo(String owner, String repo, Integer releaseId) throws RestClientException {
+    public ResponseEntity<Void> reposDeleteReleaseWithHttpInfo(String owner, String repo, Long releaseId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -4061,7 +4061,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/assets#delete-a-release-asset">Delete a release asset Documentation</a>
      */
-    public void reposDeleteReleaseAsset(String owner, String repo, Integer assetId) throws RestClientException {
+    public void reposDeleteReleaseAsset(String owner, String repo, Long assetId) throws RestClientException {
         reposDeleteReleaseAssetWithHttpInfo(owner, repo, assetId);
     }
 
@@ -4078,7 +4078,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/assets#delete-a-release-asset">Delete a release asset Documentation</a>
      */
-    public ResponseEntity<Void> reposDeleteReleaseAssetWithHttpInfo(String owner, String repo, Integer assetId) throws RestClientException {
+    public ResponseEntity<Void> reposDeleteReleaseAssetWithHttpInfo(String owner, String repo, Long assetId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -4128,7 +4128,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/rules#delete-a-repository-ruleset">Delete a repository ruleset Documentation</a>
      */
-    public void reposDeleteRepoRuleset(String owner, String repo, Integer rulesetId) throws RestClientException {
+    public void reposDeleteRepoRuleset(String owner, String repo, Long rulesetId) throws RestClientException {
         reposDeleteRepoRulesetWithHttpInfo(owner, repo, rulesetId);
     }
 
@@ -4146,7 +4146,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/rules#delete-a-repository-ruleset">Delete a repository ruleset Documentation</a>
      */
-    public ResponseEntity<Void> reposDeleteRepoRulesetWithHttpInfo(String owner, String repo, Integer rulesetId) throws RestClientException {
+    public ResponseEntity<Void> reposDeleteRepoRulesetWithHttpInfo(String owner, String repo, Long rulesetId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -4195,7 +4195,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#delete-a-repository-webhook">Delete a repository webhook Documentation</a>
      */
-    public void reposDeleteWebhook(String owner, String repo, Integer hookId) throws RestClientException {
+    public void reposDeleteWebhook(String owner, String repo, Long hookId) throws RestClientException {
         reposDeleteWebhookWithHttpInfo(owner, repo, hookId);
     }
 
@@ -4212,7 +4212,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#delete-a-repository-webhook">Delete a repository webhook Documentation</a>
      */
-    public ResponseEntity<Void> reposDeleteWebhookWithHttpInfo(String owner, String repo, Integer hookId) throws RestClientException {
+    public ResponseEntity<Void> reposDeleteWebhookWithHttpInfo(String owner, String repo, Long hookId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -4316,7 +4316,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/protection-rules#disable-a-custom-protection-rule-for-an-environment">Disable a custom protection rule for an environment Documentation</a>
      */
-    public void reposDisableDeploymentProtectionRule(String environmentName, String repo, String owner, Integer protectionRuleId) throws RestClientException {
+    public void reposDisableDeploymentProtectionRule(String environmentName, String repo, String owner, Long protectionRuleId) throws RestClientException {
         reposDisableDeploymentProtectionRuleWithHttpInfo(environmentName, repo, owner, protectionRuleId);
     }
 
@@ -4333,7 +4333,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/protection-rules#disable-a-custom-protection-rule-for-an-environment">Disable a custom protection rule for an environment Documentation</a>
      */
-    public ResponseEntity<Void> reposDisableDeploymentProtectionRuleWithHttpInfo(String environmentName, String repo, String owner, Integer protectionRuleId) throws RestClientException {
+    public ResponseEntity<Void> reposDisableDeploymentProtectionRuleWithHttpInfo(String environmentName, String repo, String owner, Long protectionRuleId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'environmentName' is set
         if (environmentName == null) {
@@ -5506,7 +5506,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/autolinks#get-an-autolink-reference-of-a-repository">Get an autolink reference of a repository Documentation</a>
      */
-    public Autolink reposGetAutolink(String owner, String repo, Integer autolinkId) throws RestClientException {
+    public Autolink reposGetAutolink(String owner, String repo, Long autolinkId) throws RestClientException {
         return reposGetAutolinkWithHttpInfo(owner, repo, autolinkId).getBody();
     }
 
@@ -5523,7 +5523,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/autolinks#get-an-autolink-reference-of-a-repository">Get an autolink reference of a repository Documentation</a>
      */
-    public ResponseEntity<Autolink> reposGetAutolinkWithHttpInfo(String owner, String repo, Integer autolinkId) throws RestClientException {
+    public ResponseEntity<Autolink> reposGetAutolinkWithHttpInfo(String owner, String repo, Long autolinkId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -6524,7 +6524,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/protection-rules#get-a-custom-deployment-protection-rule">Get a custom deployment protection rule Documentation</a>
      */
-    public DeploymentProtectionRule reposGetCustomDeploymentProtectionRule(String owner, String repo, String environmentName, Integer protectionRuleId) throws RestClientException {
+    public DeploymentProtectionRule reposGetCustomDeploymentProtectionRule(String owner, String repo, String environmentName, Long protectionRuleId) throws RestClientException {
         return reposGetCustomDeploymentProtectionRuleWithHttpInfo(owner, repo, environmentName, protectionRuleId).getBody();
     }
 
@@ -6541,7 +6541,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/protection-rules#get-a-custom-deployment-protection-rule">Get a custom deployment protection rule Documentation</a>
      */
-    public ResponseEntity<DeploymentProtectionRule> reposGetCustomDeploymentProtectionRuleWithHttpInfo(String owner, String repo, String environmentName, Integer protectionRuleId) throws RestClientException {
+    public ResponseEntity<DeploymentProtectionRule> reposGetCustomDeploymentProtectionRuleWithHttpInfo(String owner, String repo, String environmentName, Long protectionRuleId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -6596,7 +6596,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deploy-keys/deploy-keys#get-a-deploy-key">Get a deploy key Documentation</a>
      */
-    public DeployKey reposGetDeployKey(String owner, String repo, Integer keyId) throws RestClientException {
+    public DeployKey reposGetDeployKey(String owner, String repo, Long keyId) throws RestClientException {
         return reposGetDeployKeyWithHttpInfo(owner, repo, keyId).getBody();
     }
 
@@ -6613,7 +6613,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deploy-keys/deploy-keys#get-a-deploy-key">Get a deploy key Documentation</a>
      */
-    public ResponseEntity<DeployKey> reposGetDeployKeyWithHttpInfo(String owner, String repo, Integer keyId) throws RestClientException {
+    public ResponseEntity<DeployKey> reposGetDeployKeyWithHttpInfo(String owner, String repo, Long keyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -6663,7 +6663,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/deployments#get-a-deployment">Get a deployment Documentation</a>
      */
-    public Deployment reposGetDeployment(String owner, String repo, Integer deploymentId) throws RestClientException {
+    public Deployment reposGetDeployment(String owner, String repo, Long deploymentId) throws RestClientException {
         return reposGetDeploymentWithHttpInfo(owner, repo, deploymentId).getBody();
     }
 
@@ -6680,7 +6680,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/deployments#get-a-deployment">Get a deployment Documentation</a>
      */
-    public ResponseEntity<Deployment> reposGetDeploymentWithHttpInfo(String owner, String repo, Integer deploymentId) throws RestClientException {
+    public ResponseEntity<Deployment> reposGetDeploymentWithHttpInfo(String owner, String repo, Long deploymentId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -6730,7 +6730,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/branch-policies#get-a-deployment-branch-policy">Get a deployment branch policy Documentation</a>
      */
-    public DeploymentBranchPolicy reposGetDeploymentBranchPolicy(String owner, String repo, String environmentName, Integer branchPolicyId) throws RestClientException {
+    public DeploymentBranchPolicy reposGetDeploymentBranchPolicy(String owner, String repo, String environmentName, Long branchPolicyId) throws RestClientException {
         return reposGetDeploymentBranchPolicyWithHttpInfo(owner, repo, environmentName, branchPolicyId).getBody();
     }
 
@@ -6747,7 +6747,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/branch-policies#get-a-deployment-branch-policy">Get a deployment branch policy Documentation</a>
      */
-    public ResponseEntity<DeploymentBranchPolicy> reposGetDeploymentBranchPolicyWithHttpInfo(String owner, String repo, String environmentName, Integer branchPolicyId) throws RestClientException {
+    public ResponseEntity<DeploymentBranchPolicy> reposGetDeploymentBranchPolicyWithHttpInfo(String owner, String repo, String environmentName, Long branchPolicyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -6803,7 +6803,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/statuses#get-a-deployment-status">Get a deployment status Documentation</a>
      */
-    public DeploymentStatus reposGetDeploymentStatus(String owner, String repo, Integer deploymentId, Integer statusId) throws RestClientException {
+    public DeploymentStatus reposGetDeploymentStatus(String owner, String repo, Long deploymentId, Long statusId) throws RestClientException {
         return reposGetDeploymentStatusWithHttpInfo(owner, repo, deploymentId, statusId).getBody();
     }
 
@@ -6821,7 +6821,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/statuses#get-a-deployment-status">Get a deployment status Documentation</a>
      */
-    public ResponseEntity<DeploymentStatus> reposGetDeploymentStatusWithHttpInfo(String owner, String repo, Integer deploymentId, Integer statusId) throws RestClientException {
+    public ResponseEntity<DeploymentStatus> reposGetDeploymentStatusWithHttpInfo(String owner, String repo, Long deploymentId, Long statusId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -7122,7 +7122,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/rule-suites#get-an-organization-rule-suite">Get an organization rule suite Documentation</a>
      */
-    public RuleSuite reposGetOrgRuleSuite(String org, Integer ruleSuiteId, Boolean includeMetadata) throws RestClientException {
+    public RuleSuite reposGetOrgRuleSuite(String org, Long ruleSuiteId, Boolean includeMetadata) throws RestClientException {
         return reposGetOrgRuleSuiteWithHttpInfo(org, ruleSuiteId, includeMetadata).getBody();
     }
 
@@ -7140,7 +7140,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/rule-suites#get-an-organization-rule-suite">Get an organization rule suite Documentation</a>
      */
-    public ResponseEntity<RuleSuite> reposGetOrgRuleSuiteWithHttpInfo(String org, Integer ruleSuiteId, Boolean includeMetadata) throws RestClientException {
+    public ResponseEntity<RuleSuite> reposGetOrgRuleSuiteWithHttpInfo(String org, Long ruleSuiteId, Boolean includeMetadata) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -7265,7 +7265,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/rules#get-an-organization-repository-ruleset">Get an organization repository ruleset Documentation</a>
      */
-    public RepositoryRuleset reposGetOrgRuleset(String org, Integer rulesetId) throws RestClientException {
+    public RepositoryRuleset reposGetOrgRuleset(String org, Long rulesetId) throws RestClientException {
         return reposGetOrgRulesetWithHttpInfo(org, rulesetId).getBody();
     }
 
@@ -7282,7 +7282,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/rules#get-an-organization-repository-ruleset">Get an organization repository ruleset Documentation</a>
      */
-    public ResponseEntity<RepositoryRuleset> reposGetOrgRulesetWithHttpInfo(String org, Integer rulesetId) throws RestClientException {
+    public ResponseEntity<RepositoryRuleset> reposGetOrgRulesetWithHttpInfo(String org, Long rulesetId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -7450,7 +7450,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pages/pages#get-apiname-pages-build">Get GitHub Pages build Documentation</a>
      */
-    public PageBuild reposGetPagesBuild(String owner, String repo, Integer buildId) throws RestClientException {
+    public PageBuild reposGetPagesBuild(String owner, String repo, Long buildId) throws RestClientException {
         return reposGetPagesBuildWithHttpInfo(owner, repo, buildId).getBody();
     }
 
@@ -7466,7 +7466,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/pages/pages#get-apiname-pages-build">Get GitHub Pages build Documentation</a>
      */
-    public ResponseEntity<PageBuild> reposGetPagesBuildWithHttpInfo(String owner, String repo, Integer buildId) throws RestClientException {
+    public ResponseEntity<PageBuild> reposGetPagesBuildWithHttpInfo(String owner, String repo, Long buildId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -7973,7 +7973,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/releases#get-a-release">Get a release Documentation</a>
      */
-    public Release reposGetRelease(String owner, String repo, Integer releaseId) throws RestClientException {
+    public Release reposGetRelease(String owner, String repo, Long releaseId) throws RestClientException {
         return reposGetReleaseWithHttpInfo(owner, repo, releaseId).getBody();
     }
 
@@ -7990,7 +7990,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/releases#get-a-release">Get a release Documentation</a>
      */
-    public ResponseEntity<Release> reposGetReleaseWithHttpInfo(String owner, String repo, Integer releaseId) throws RestClientException {
+    public ResponseEntity<Release> reposGetReleaseWithHttpInfo(String owner, String repo, Long releaseId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -8041,7 +8041,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/assets#get-a-release-asset">Get a release asset Documentation</a>
      */
-    public ReleaseAsset reposGetReleaseAsset(String owner, String repo, Integer assetId) throws RestClientException {
+    public ReleaseAsset reposGetReleaseAsset(String owner, String repo, Long assetId) throws RestClientException {
         return reposGetReleaseAssetWithHttpInfo(owner, repo, assetId).getBody();
     }
 
@@ -8059,7 +8059,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/assets#get-a-release-asset">Get a release asset Documentation</a>
      */
-    public ResponseEntity<ReleaseAsset> reposGetReleaseAssetWithHttpInfo(String owner, String repo, Integer assetId) throws RestClientException {
+    public ResponseEntity<ReleaseAsset> reposGetReleaseAssetWithHttpInfo(String owner, String repo, Long assetId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -8178,7 +8178,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/rule-suites#get-a-repository-rule-suite">Get a repository rule suite Documentation</a>
      */
-    public RuleSuite reposGetRepoRuleSuite(String owner, String repo, Integer ruleSuiteId, Boolean includeMetadata) throws RestClientException {
+    public RuleSuite reposGetRepoRuleSuite(String owner, String repo, Long ruleSuiteId, Boolean includeMetadata) throws RestClientException {
         return reposGetRepoRuleSuiteWithHttpInfo(owner, repo, ruleSuiteId, includeMetadata).getBody();
     }
 
@@ -8197,7 +8197,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/rule-suites#get-a-repository-rule-suite">Get a repository rule suite Documentation</a>
      */
-    public ResponseEntity<RuleSuite> reposGetRepoRuleSuiteWithHttpInfo(String owner, String repo, Integer ruleSuiteId, Boolean includeMetadata) throws RestClientException {
+    public ResponseEntity<RuleSuite> reposGetRepoRuleSuiteWithHttpInfo(String owner, String repo, Long ruleSuiteId, Boolean includeMetadata) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -8333,7 +8333,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/rules#get-a-repository-ruleset">Get a repository ruleset Documentation</a>
      */
-    public RepositoryRuleset reposGetRepoRuleset(String owner, String repo, Integer rulesetId, Boolean includesParents) throws RestClientException {
+    public RepositoryRuleset reposGetRepoRuleset(String owner, String repo, Long rulesetId, Boolean includesParents) throws RestClientException {
         return reposGetRepoRulesetWithHttpInfo(owner, repo, rulesetId, includesParents).getBody();
     }
 
@@ -8352,7 +8352,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/rules#get-a-repository-ruleset">Get a repository ruleset Documentation</a>
      */
-    public ResponseEntity<RepositoryRuleset> reposGetRepoRulesetWithHttpInfo(String owner, String repo, Integer rulesetId, Boolean includesParents) throws RestClientException {
+    public ResponseEntity<RepositoryRuleset> reposGetRepoRulesetWithHttpInfo(String owner, String repo, Long rulesetId, Boolean includesParents) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -8406,7 +8406,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/rules#get-repository-ruleset-history">Get repository ruleset history Documentation</a>
      */
-    public List<RulesetVersion> reposGetRepoRulesetHistory(String owner, String repo, Integer rulesetId, Integer perPage, Integer page) throws RestClientException {
+    public List<RulesetVersion> reposGetRepoRulesetHistory(String owner, String repo, Long rulesetId, Integer perPage, Integer page) throws RestClientException {
         return reposGetRepoRulesetHistoryWithHttpInfo(owner, repo, rulesetId, perPage, page).getBody();
     }
 
@@ -8426,7 +8426,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/rules#get-repository-ruleset-history">Get repository ruleset history Documentation</a>
      */
-    public ResponseEntity<List<RulesetVersion>> reposGetRepoRulesetHistoryWithHttpInfo(String owner, String repo, Integer rulesetId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<RulesetVersion>> reposGetRepoRulesetHistoryWithHttpInfo(String owner, String repo, Long rulesetId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -8480,7 +8480,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/rules#get-repository-ruleset-version">Get repository ruleset version Documentation</a>
      */
-    public RulesetVersionWithState reposGetRepoRulesetVersion(String owner, String repo, Integer rulesetId, Integer versionId) throws RestClientException {
+    public RulesetVersionWithState reposGetRepoRulesetVersion(String owner, String repo, Long rulesetId, Long versionId) throws RestClientException {
         return reposGetRepoRulesetVersionWithHttpInfo(owner, repo, rulesetId, versionId).getBody();
     }
 
@@ -8499,7 +8499,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/rules#get-repository-ruleset-version">Get repository ruleset version Documentation</a>
      */
-    public ResponseEntity<RulesetVersionWithState> reposGetRepoRulesetVersionWithHttpInfo(String owner, String repo, Integer rulesetId, Integer versionId) throws RestClientException {
+    public ResponseEntity<RulesetVersionWithState> reposGetRepoRulesetVersionWithHttpInfo(String owner, String repo, Long rulesetId, Long versionId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -9012,7 +9012,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#get-a-repository-webhook">Get a repository webhook Documentation</a>
      */
-    public Hook reposGetWebhook(String owner, String repo, Integer hookId) throws RestClientException {
+    public Hook reposGetWebhook(String owner, String repo, Long hookId) throws RestClientException {
         return reposGetWebhookWithHttpInfo(owner, repo, hookId).getBody();
     }
 
@@ -9029,7 +9029,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#get-a-repository-webhook">Get a repository webhook Documentation</a>
      */
-    public ResponseEntity<Hook> reposGetWebhookWithHttpInfo(String owner, String repo, Integer hookId) throws RestClientException {
+    public ResponseEntity<Hook> reposGetWebhookWithHttpInfo(String owner, String repo, Long hookId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -9078,7 +9078,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#get-a-webhook-configuration-for-a-repository">Get a webhook configuration for a repository Documentation</a>
      */
-    public WebhookConfig reposGetWebhookConfigForRepo(String owner, String repo, Integer hookId) throws RestClientException {
+    public WebhookConfig reposGetWebhookConfigForRepo(String owner, String repo, Long hookId) throws RestClientException {
         return reposGetWebhookConfigForRepoWithHttpInfo(owner, repo, hookId).getBody();
     }
 
@@ -9094,7 +9094,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#get-a-webhook-configuration-for-a-repository">Get a webhook configuration for a repository Documentation</a>
      */
-    public ResponseEntity<WebhookConfig> reposGetWebhookConfigForRepoWithHttpInfo(String owner, String repo, Integer hookId) throws RestClientException {
+    public ResponseEntity<WebhookConfig> reposGetWebhookConfigForRepoWithHttpInfo(String owner, String repo, Long hookId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -9146,7 +9146,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#get-a-delivery-for-a-repository-webhook">Get a delivery for a repository webhook Documentation</a>
      */
-    public HookDelivery reposGetWebhookDelivery(String owner, String repo, Integer hookId, Integer deliveryId) throws RestClientException {
+    public HookDelivery reposGetWebhookDelivery(String owner, String repo, Long hookId, Long deliveryId) throws RestClientException {
         return reposGetWebhookDeliveryWithHttpInfo(owner, repo, hookId, deliveryId).getBody();
     }
 
@@ -9165,7 +9165,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#get-a-delivery-for-a-repository-webhook">Get a delivery for a repository webhook Documentation</a>
      */
-    public ResponseEntity<HookDelivery> reposGetWebhookDeliveryWithHttpInfo(String owner, String repo, Integer hookId, Integer deliveryId) throws RestClientException {
+    public ResponseEntity<HookDelivery> reposGetWebhookDeliveryWithHttpInfo(String owner, String repo, Long hookId, Long deliveryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -10232,7 +10232,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/statuses#list-deployment-statuses">List deployment statuses Documentation</a>
      */
-    public List<DeploymentStatus> reposListDeploymentStatuses(String owner, String repo, Integer deploymentId, Integer perPage, Integer page) throws RestClientException {
+    public List<DeploymentStatus> reposListDeploymentStatuses(String owner, String repo, Long deploymentId, Integer perPage, Integer page) throws RestClientException {
         return reposListDeploymentStatusesWithHttpInfo(owner, repo, deploymentId, perPage, page).getBody();
     }
 
@@ -10251,7 +10251,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/statuses#list-deployment-statuses">List deployment statuses Documentation</a>
      */
-    public ResponseEntity<List<DeploymentStatus>> reposListDeploymentStatusesWithHttpInfo(String owner, String repo, Integer deploymentId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<DeploymentStatus>> reposListDeploymentStatusesWithHttpInfo(String owner, String repo, Long deploymentId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -11142,7 +11142,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/assets#list-release-assets">List release assets Documentation</a>
      */
-    public List<ReleaseAsset> reposListReleaseAssets(String owner, String repo, Integer releaseId, Integer perPage, Integer page) throws RestClientException {
+    public List<ReleaseAsset> reposListReleaseAssets(String owner, String repo, Long releaseId, Integer perPage, Integer page) throws RestClientException {
         return reposListReleaseAssetsWithHttpInfo(owner, repo, releaseId, perPage, page).getBody();
     }
 
@@ -11160,7 +11160,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/assets#list-release-assets">List release assets Documentation</a>
      */
-    public ResponseEntity<List<ReleaseAsset>> reposListReleaseAssetsWithHttpInfo(String owner, String repo, Integer releaseId, Integer perPage, Integer page) throws RestClientException {
+    public ResponseEntity<List<ReleaseAsset>> reposListReleaseAssetsWithHttpInfo(String owner, String repo, Long releaseId, Integer perPage, Integer page) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -11412,7 +11412,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#list-deliveries-for-a-repository-webhook">List deliveries for a repository webhook Documentation</a>
      */
-    public List<HookDeliveryItem> reposListWebhookDeliveries(String owner, String repo, Integer hookId, Integer perPage, String cursor, String status) throws RestClientException {
+    public List<HookDeliveryItem> reposListWebhookDeliveries(String owner, String repo, Long hookId, Integer perPage, String cursor, String status) throws RestClientException {
         return reposListWebhookDeliveriesWithHttpInfo(owner, repo, hookId, perPage, cursor, status).getBody();
     }
 
@@ -11433,7 +11433,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#list-deliveries-for-a-repository-webhook">List deliveries for a repository webhook Documentation</a>
      */
-    public ResponseEntity<List<HookDeliveryItem>> reposListWebhookDeliveriesWithHttpInfo(String owner, String repo, Integer hookId, Integer perPage, String cursor, String status) throws RestClientException {
+    public ResponseEntity<List<HookDeliveryItem>> reposListWebhookDeliveriesWithHttpInfo(String owner, String repo, Long hookId, Integer perPage, String cursor, String status) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -11697,7 +11697,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#ping-a-repository-webhook">Ping a repository webhook Documentation</a>
      */
-    public void reposPingWebhook(String owner, String repo, Integer hookId) throws RestClientException {
+    public void reposPingWebhook(String owner, String repo, Long hookId) throws RestClientException {
         reposPingWebhookWithHttpInfo(owner, repo, hookId);
     }
 
@@ -11714,7 +11714,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#ping-a-repository-webhook">Ping a repository webhook Documentation</a>
      */
-    public ResponseEntity<Void> reposPingWebhookWithHttpInfo(String owner, String repo, Integer hookId) throws RestClientException {
+    public ResponseEntity<Void> reposPingWebhookWithHttpInfo(String owner, String repo, Long hookId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -11766,7 +11766,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#redeliver-a-delivery-for-a-repository-webhook">Redeliver a delivery for a repository webhook Documentation</a>
      */
-    public Object reposRedeliverWebhookDelivery(String owner, String repo, Integer hookId, Integer deliveryId) throws RestClientException {
+    public Object reposRedeliverWebhookDelivery(String owner, String repo, Long hookId, Long deliveryId) throws RestClientException {
         return reposRedeliverWebhookDeliveryWithHttpInfo(owner, repo, hookId, deliveryId).getBody();
     }
 
@@ -11785,7 +11785,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#redeliver-a-delivery-for-a-repository-webhook">Redeliver a delivery for a repository webhook Documentation</a>
      */
-    public ResponseEntity<Object> reposRedeliverWebhookDeliveryWithHttpInfo(String owner, String repo, Integer hookId, Integer deliveryId) throws RestClientException {
+    public ResponseEntity<Object> reposRedeliverWebhookDeliveryWithHttpInfo(String owner, String repo, Long hookId, Long deliveryId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -12831,7 +12831,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#test-the-push-repository-webhook">Test the push repository webhook Documentation</a>
      */
-    public void reposTestPushWebhook(String owner, String repo, Integer hookId) throws RestClientException {
+    public void reposTestPushWebhook(String owner, String repo, Long hookId) throws RestClientException {
         reposTestPushWebhookWithHttpInfo(owner, repo, hookId);
     }
 
@@ -12848,7 +12848,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#test-the-push-repository-webhook">Test the push repository webhook Documentation</a>
      */
-    public ResponseEntity<Void> reposTestPushWebhookWithHttpInfo(String owner, String repo, Integer hookId) throws RestClientException {
+    public ResponseEntity<Void> reposTestPushWebhookWithHttpInfo(String owner, String repo, Long hookId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -13189,7 +13189,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/branch-policies#update-a-deployment-branch-policy">Update a deployment branch policy Documentation</a>
      */
-    public DeploymentBranchPolicy reposUpdateDeploymentBranchPolicy(DeploymentBranchPolicyNamePattern body, String owner, String repo, String environmentName, Integer branchPolicyId) throws RestClientException {
+    public DeploymentBranchPolicy reposUpdateDeploymentBranchPolicy(DeploymentBranchPolicyNamePattern body, String owner, String repo, String environmentName, Long branchPolicyId) throws RestClientException {
         return reposUpdateDeploymentBranchPolicyWithHttpInfo(body, owner, repo, environmentName, branchPolicyId).getBody();
     }
 
@@ -13207,7 +13207,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/deployments/branch-policies#update-a-deployment-branch-policy">Update a deployment branch policy Documentation</a>
      */
-    public ResponseEntity<DeploymentBranchPolicy> reposUpdateDeploymentBranchPolicyWithHttpInfo(DeploymentBranchPolicyNamePattern body, String owner, String repo, String environmentName, Integer branchPolicyId) throws RestClientException {
+    public ResponseEntity<DeploymentBranchPolicy> reposUpdateDeploymentBranchPolicyWithHttpInfo(DeploymentBranchPolicyNamePattern body, String owner, String repo, String environmentName, Long branchPolicyId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -13339,7 +13339,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/collaborators/invitations#update-a-repository-invitation">Update a repository invitation Documentation</a>
      */
-    public RepositoryInvitation reposUpdateInvitation(String owner, String repo, Integer invitationId, InvitationsInvitationIdBody body) throws RestClientException {
+    public RepositoryInvitation reposUpdateInvitation(String owner, String repo, Long invitationId, InvitationsInvitationIdBody body) throws RestClientException {
         return reposUpdateInvitationWithHttpInfo(owner, repo, invitationId, body).getBody();
     }
 
@@ -13356,7 +13356,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/collaborators/invitations#update-a-repository-invitation">Update a repository invitation Documentation</a>
      */
-    public ResponseEntity<RepositoryInvitation> reposUpdateInvitationWithHttpInfo(String owner, String repo, Integer invitationId, InvitationsInvitationIdBody body) throws RestClientException {
+    public ResponseEntity<RepositoryInvitation> reposUpdateInvitationWithHttpInfo(String owner, String repo, Long invitationId, InvitationsInvitationIdBody body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -13410,7 +13410,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/rules#update-an-organization-repository-ruleset">Update an organization repository ruleset Documentation</a>
      */
-    public RepositoryRuleset reposUpdateOrgRuleset(String org, Integer rulesetId, RulesetsRulesetIdBody body) throws RestClientException {
+    public RepositoryRuleset reposUpdateOrgRuleset(String org, Long rulesetId, RulesetsRulesetIdBody body) throws RestClientException {
         return reposUpdateOrgRulesetWithHttpInfo(org, rulesetId, body).getBody();
     }
 
@@ -13429,7 +13429,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/orgs/rules#update-an-organization-repository-ruleset">Update an organization repository ruleset Documentation</a>
      */
-    public ResponseEntity<RepositoryRuleset> reposUpdateOrgRulesetWithHttpInfo(String org, Integer rulesetId, RulesetsRulesetIdBody body) throws RestClientException {
+    public ResponseEntity<RepositoryRuleset> reposUpdateOrgRulesetWithHttpInfo(String org, Long rulesetId, RulesetsRulesetIdBody body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'org' is set
         if (org == null) {
@@ -13548,7 +13548,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/releases#update-a-release">Update a release Documentation</a>
      */
-    public Release reposUpdateRelease(String owner, String repo, Integer releaseId, ReleasesReleaseIdBody body) throws RestClientException {
+    public Release reposUpdateRelease(String owner, String repo, Long releaseId, ReleasesReleaseIdBody body) throws RestClientException {
         return reposUpdateReleaseWithHttpInfo(owner, repo, releaseId, body).getBody();
     }
 
@@ -13566,7 +13566,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/releases#update-a-release">Update a release Documentation</a>
      */
-    public ResponseEntity<Release> reposUpdateReleaseWithHttpInfo(String owner, String repo, Integer releaseId, ReleasesReleaseIdBody body) throws RestClientException {
+    public ResponseEntity<Release> reposUpdateReleaseWithHttpInfo(String owner, String repo, Long releaseId, ReleasesReleaseIdBody body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -13618,7 +13618,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/assets#update-a-release-asset">Update a release asset Documentation</a>
      */
-    public ReleaseAsset reposUpdateReleaseAsset(String owner, String repo, Integer assetId, AssetsAssetIdBody body) throws RestClientException {
+    public ReleaseAsset reposUpdateReleaseAsset(String owner, String repo, Long assetId, AssetsAssetIdBody body) throws RestClientException {
         return reposUpdateReleaseAssetWithHttpInfo(owner, repo, assetId, body).getBody();
     }
 
@@ -13635,7 +13635,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/assets#update-a-release-asset">Update a release asset Documentation</a>
      */
-    public ResponseEntity<ReleaseAsset> reposUpdateReleaseAssetWithHttpInfo(String owner, String repo, Integer assetId, AssetsAssetIdBody body) throws RestClientException {
+    public ResponseEntity<ReleaseAsset> reposUpdateReleaseAssetWithHttpInfo(String owner, String repo, Long assetId, AssetsAssetIdBody body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -13690,7 +13690,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/rules#update-a-repository-ruleset">Update a repository ruleset Documentation</a>
      */
-    public RepositoryRuleset reposUpdateRepoRuleset(String owner, String repo, Integer rulesetId, RulesetsRulesetIdBody1 body) throws RestClientException {
+    public RepositoryRuleset reposUpdateRepoRuleset(String owner, String repo, Long rulesetId, RulesetsRulesetIdBody1 body) throws RestClientException {
         return reposUpdateRepoRulesetWithHttpInfo(owner, repo, rulesetId, body).getBody();
     }
 
@@ -13710,7 +13710,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/rules#update-a-repository-ruleset">Update a repository ruleset Documentation</a>
      */
-    public ResponseEntity<RepositoryRuleset> reposUpdateRepoRulesetWithHttpInfo(String owner, String repo, Integer rulesetId, RulesetsRulesetIdBody1 body) throws RestClientException {
+    public ResponseEntity<RepositoryRuleset> reposUpdateRepoRulesetWithHttpInfo(String owner, String repo, Long rulesetId, RulesetsRulesetIdBody1 body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -13837,7 +13837,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#update-a-repository-webhook">Update a repository webhook Documentation</a>
      */
-    public Hook reposUpdateWebhook(HooksHookIdBody1 body, String owner, String repo, Integer hookId) throws RestClientException {
+    public Hook reposUpdateWebhook(HooksHookIdBody1 body, String owner, String repo, Long hookId) throws RestClientException {
         return reposUpdateWebhookWithHttpInfo(body, owner, repo, hookId).getBody();
     }
 
@@ -13856,7 +13856,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#update-a-repository-webhook">Update a repository webhook Documentation</a>
      */
-    public ResponseEntity<Hook> reposUpdateWebhookWithHttpInfo(HooksHookIdBody1 body, String owner, String repo, Integer hookId) throws RestClientException {
+    public ResponseEntity<Hook> reposUpdateWebhookWithHttpInfo(HooksHookIdBody1 body, String owner, String repo, Long hookId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -13912,7 +13912,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#update-a-webhook-configuration-for-a-repository">Update a webhook configuration for a repository Documentation</a>
      */
-    public WebhookConfig reposUpdateWebhookConfigForRepo(String owner, String repo, Integer hookId, HookIdConfigBody1 body) throws RestClientException {
+    public WebhookConfig reposUpdateWebhookConfigForRepo(String owner, String repo, Long hookId, HookIdConfigBody1 body) throws RestClientException {
         return reposUpdateWebhookConfigForRepoWithHttpInfo(owner, repo, hookId, body).getBody();
     }
 
@@ -13929,7 +13929,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/repos/webhooks#update-a-webhook-configuration-for-a-repository">Update a webhook configuration for a repository Documentation</a>
      */
-    public ResponseEntity<WebhookConfig> reposUpdateWebhookConfigForRepoWithHttpInfo(String owner, String repo, Integer hookId, HookIdConfigBody1 body) throws RestClientException {
+    public ResponseEntity<WebhookConfig> reposUpdateWebhookConfigForRepoWithHttpInfo(String owner, String repo, Long hookId, HookIdConfigBody1 body) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -13984,7 +13984,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/assets#upload-a-release-asset">Upload a release asset Documentation</a>
      */
-    public ReleaseAsset reposUploadReleaseAsset(String name, String owner, String repo, Integer releaseId, Object body, String label) throws RestClientException {
+    public ReleaseAsset reposUploadReleaseAsset(String name, String owner, String repo, Long releaseId, Object body, String label) throws RestClientException {
         return reposUploadReleaseAssetWithHttpInfo(name, owner, repo, releaseId, body, label).getBody();
     }
 
@@ -14004,7 +14004,7 @@ public class ReposApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/releases/assets#upload-a-release-asset">Upload a release asset Documentation</a>
      */
-    public ResponseEntity<ReleaseAsset> reposUploadReleaseAssetWithHttpInfo(String name, String owner, String repo, Integer releaseId, Object body, String label) throws RestClientException {
+    public ResponseEntity<ReleaseAsset> reposUploadReleaseAssetWithHttpInfo(String name, String owner, String repo, Long releaseId, Object body, String label) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'name' is set
         if (name == null) {

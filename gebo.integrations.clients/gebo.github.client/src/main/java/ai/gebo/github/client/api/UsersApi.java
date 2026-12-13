@@ -51,7 +51,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class UsersApi {
     private ApiClient apiClient;
@@ -781,7 +781,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/attestations#delete-attestations-by-id">Delete attestations by ID Documentation</a>
      */
-    public void usersDeleteAttestationsById(String username, Integer attestationId) throws RestClientException {
+    public void usersDeleteAttestationsById(String username, Long attestationId) throws RestClientException {
         usersDeleteAttestationsByIdWithHttpInfo(username, attestationId);
     }
 
@@ -799,7 +799,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/attestations#delete-attestations-by-id">Delete attestations by ID Documentation</a>
      */
-    public ResponseEntity<Void> usersDeleteAttestationsByIdWithHttpInfo(String username, Integer attestationId) throws RestClientException {
+    public ResponseEntity<Void> usersDeleteAttestationsByIdWithHttpInfo(String username, Long attestationId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'username' is set
         if (username == null) {
@@ -961,7 +961,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/gpg-keys#delete-a-gpg-key-for-the-authenticated-user">Delete a GPG key for the authenticated user Documentation</a>
      */
-    public void usersDeleteGpgKeyForAuthenticatedUser(Integer gpgKeyId) throws RestClientException {
+    public void usersDeleteGpgKeyForAuthenticatedUser(Long gpgKeyId) throws RestClientException {
         usersDeleteGpgKeyForAuthenticatedUserWithHttpInfo(gpgKeyId);
     }
 
@@ -980,7 +980,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/gpg-keys#delete-a-gpg-key-for-the-authenticated-user">Delete a GPG key for the authenticated user Documentation</a>
      */
-    public ResponseEntity<Void> usersDeleteGpgKeyForAuthenticatedUserWithHttpInfo(Integer gpgKeyId) throws RestClientException {
+    public ResponseEntity<Void> usersDeleteGpgKeyForAuthenticatedUserWithHttpInfo(Long gpgKeyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'gpgKeyId' is set
         if (gpgKeyId == null) {
@@ -1018,7 +1018,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/issue-fields#delete-an-issue-field">Delete an issue field Documentation</a>
      */
-    public void usersDeleteIssueFieldForAuthenticatedUser(Integer issueFieldId) throws RestClientException {
+    public void usersDeleteIssueFieldForAuthenticatedUser(Long issueFieldId) throws RestClientException {
         usersDeleteIssueFieldForAuthenticatedUserWithHttpInfo(issueFieldId);
     }
 
@@ -1034,7 +1034,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/issue-fields#delete-an-issue-field">Delete an issue field Documentation</a>
      */
-    public ResponseEntity<Void> usersDeleteIssueFieldForAuthenticatedUserWithHttpInfo(Integer issueFieldId) throws RestClientException {
+    public ResponseEntity<Void> usersDeleteIssueFieldForAuthenticatedUserWithHttpInfo(Long issueFieldId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'issueFieldId' is set
         if (issueFieldId == null) {
@@ -1072,7 +1072,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/issue-types#delete-an-issue-type">Delete an issue type Documentation</a>
      */
-    public void usersDeleteIssueTypeForAuthenticatedUser(Integer issueTypeId) throws RestClientException {
+    public void usersDeleteIssueTypeForAuthenticatedUser(Long issueTypeId) throws RestClientException {
         usersDeleteIssueTypeForAuthenticatedUserWithHttpInfo(issueTypeId);
     }
 
@@ -1088,7 +1088,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/issue-types#delete-an-issue-type">Delete an issue type Documentation</a>
      */
-    public ResponseEntity<Void> usersDeleteIssueTypeForAuthenticatedUserWithHttpInfo(Integer issueTypeId) throws RestClientException {
+    public ResponseEntity<Void> usersDeleteIssueTypeForAuthenticatedUserWithHttpInfo(Long issueTypeId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'issueTypeId' is set
         if (issueTypeId == null) {
@@ -1128,7 +1128,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/keys#delete-a-public-ssh-key-for-the-authenticated-user">Delete a public SSH key for the authenticated user Documentation</a>
      */
-    public void usersDeletePublicSshKeyForAuthenticatedUser(Integer keyId) throws RestClientException {
+    public void usersDeletePublicSshKeyForAuthenticatedUser(Long keyId) throws RestClientException {
         usersDeletePublicSshKeyForAuthenticatedUserWithHttpInfo(keyId);
     }
 
@@ -1146,7 +1146,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/keys#delete-a-public-ssh-key-for-the-authenticated-user">Delete a public SSH key for the authenticated user Documentation</a>
      */
-    public ResponseEntity<Void> usersDeletePublicSshKeyForAuthenticatedUserWithHttpInfo(Integer keyId) throws RestClientException {
+    public ResponseEntity<Void> usersDeletePublicSshKeyForAuthenticatedUserWithHttpInfo(Long keyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'keyId' is set
         if (keyId == null) {
@@ -1245,7 +1245,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/ssh-signing-keys#delete-an-ssh-signing-key-for-the-authenticated-user">Delete an SSH signing key for the authenticated user Documentation</a>
      */
-    public void usersDeleteSshSigningKeyForAuthenticatedUser(Integer sshSigningKeyId) throws RestClientException {
+    public void usersDeleteSshSigningKeyForAuthenticatedUser(Long sshSigningKeyId) throws RestClientException {
         usersDeleteSshSigningKeyForAuthenticatedUserWithHttpInfo(sshSigningKeyId);
     }
 
@@ -1263,7 +1263,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/ssh-signing-keys#delete-an-ssh-signing-key-for-the-authenticated-user">Delete an SSH signing key for the authenticated user Documentation</a>
      */
-    public ResponseEntity<Void> usersDeleteSshSigningKeyForAuthenticatedUserWithHttpInfo(Integer sshSigningKeyId) throws RestClientException {
+    public ResponseEntity<Void> usersDeleteSshSigningKeyForAuthenticatedUserWithHttpInfo(Long sshSigningKeyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'sshSigningKeyId' is set
         if (sshSigningKeyId == null) {
@@ -1409,7 +1409,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/users#get-a-user-using-their-id">Get a user using their ID Documentation</a>
      */
-    public InlineResponse20052 usersGetById(Integer accountId) throws RestClientException {
+    public InlineResponse20052 usersGetById(Long accountId) throws RestClientException {
         return usersGetByIdWithHttpInfo(accountId).getBody();
     }
 
@@ -1424,7 +1424,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/users#get-a-user-using-their-id">Get a user using their ID Documentation</a>
      */
-    public ResponseEntity<InlineResponse20052> usersGetByIdWithHttpInfo(Integer accountId) throws RestClientException {
+    public ResponseEntity<InlineResponse20052> usersGetByIdWithHttpInfo(Long accountId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'accountId' is set
         if (accountId == null) {
@@ -1579,7 +1579,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/gpg-keys#get-a-gpg-key-for-the-authenticated-user">Get a GPG key for the authenticated user Documentation</a>
      */
-    public GpgKey usersGetGpgKeyForAuthenticatedUser(Integer gpgKeyId) throws RestClientException {
+    public GpgKey usersGetGpgKeyForAuthenticatedUser(Long gpgKeyId) throws RestClientException {
         return usersGetGpgKeyForAuthenticatedUserWithHttpInfo(gpgKeyId).getBody();
     }
 
@@ -1597,7 +1597,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/gpg-keys#get-a-gpg-key-for-the-authenticated-user">Get a GPG key for the authenticated user Documentation</a>
      */
-    public ResponseEntity<GpgKey> usersGetGpgKeyForAuthenticatedUserWithHttpInfo(Integer gpgKeyId) throws RestClientException {
+    public ResponseEntity<GpgKey> usersGetGpgKeyForAuthenticatedUserWithHttpInfo(Long gpgKeyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'gpgKeyId' is set
         if (gpgKeyId == null) {
@@ -1638,7 +1638,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/keys#get-a-public-ssh-key-for-the-authenticated-user">Get a public SSH key for the authenticated user Documentation</a>
      */
-    public Key usersGetPublicSshKeyForAuthenticatedUser(Integer keyId) throws RestClientException {
+    public Key usersGetPublicSshKeyForAuthenticatedUser(Long keyId) throws RestClientException {
         return usersGetPublicSshKeyForAuthenticatedUserWithHttpInfo(keyId).getBody();
     }
 
@@ -1656,7 +1656,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/keys#get-a-public-ssh-key-for-the-authenticated-user">Get a public SSH key for the authenticated user Documentation</a>
      */
-    public ResponseEntity<Key> usersGetPublicSshKeyForAuthenticatedUserWithHttpInfo(Integer keyId) throws RestClientException {
+    public ResponseEntity<Key> usersGetPublicSshKeyForAuthenticatedUserWithHttpInfo(Long keyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'keyId' is set
         if (keyId == null) {
@@ -1697,7 +1697,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/ssh-signing-keys#get-an-ssh-signing-key-for-the-authenticated-user">Get an SSH signing key for the authenticated user Documentation</a>
      */
-    public SshSigningKey usersGetSshSigningKeyForAuthenticatedUser(Integer sshSigningKeyId) throws RestClientException {
+    public SshSigningKey usersGetSshSigningKeyForAuthenticatedUser(Long sshSigningKeyId) throws RestClientException {
         return usersGetSshSigningKeyForAuthenticatedUserWithHttpInfo(sshSigningKeyId).getBody();
     }
 
@@ -1715,7 +1715,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/ssh-signing-keys#get-an-ssh-signing-key-for-the-authenticated-user">Get an SSH signing key for the authenticated user Documentation</a>
      */
-    public ResponseEntity<SshSigningKey> usersGetSshSigningKeyForAuthenticatedUserWithHttpInfo(Integer sshSigningKeyId) throws RestClientException {
+    public ResponseEntity<SshSigningKey> usersGetSshSigningKeyForAuthenticatedUserWithHttpInfo(Long sshSigningKeyId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'sshSigningKeyId' is set
         if (sshSigningKeyId == null) {
@@ -3111,7 +3111,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/issue-fields#update-an-issue-field">Update an issue field Documentation</a>
      */
-    public UserIssueField usersUpdateIssueFieldForAuthenticatedUser(UserUpdateIssueField body, Integer issueFieldId) throws RestClientException {
+    public UserIssueField usersUpdateIssueFieldForAuthenticatedUser(UserUpdateIssueField body, Long issueFieldId) throws RestClientException {
         return usersUpdateIssueFieldForAuthenticatedUserWithHttpInfo(body, issueFieldId).getBody();
     }
 
@@ -3128,7 +3128,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/issue-fields#update-an-issue-field">Update an issue field Documentation</a>
      */
-    public ResponseEntity<UserIssueField> usersUpdateIssueFieldForAuthenticatedUserWithHttpInfo(UserUpdateIssueField body, Integer issueFieldId) throws RestClientException {
+    public ResponseEntity<UserIssueField> usersUpdateIssueFieldForAuthenticatedUserWithHttpInfo(UserUpdateIssueField body, Long issueFieldId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {
@@ -3174,7 +3174,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/issue-types#update-an-issue-type">Update an issue type Documentation</a>
      */
-    public IssueType usersUpdateIssueTypeForAuthenticatedUser(IssueTypeRequest body, Integer issueTypeId) throws RestClientException {
+    public IssueType usersUpdateIssueTypeForAuthenticatedUser(IssueTypeRequest body, Long issueTypeId) throws RestClientException {
         return usersUpdateIssueTypeForAuthenticatedUserWithHttpInfo(body, issueTypeId).getBody();
     }
 
@@ -3191,7 +3191,7 @@ public class UsersApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/users/issue-types#update-an-issue-type">Update an issue type Documentation</a>
      */
-    public ResponseEntity<IssueType> usersUpdateIssueTypeForAuthenticatedUserWithHttpInfo(IssueTypeRequest body, Integer issueTypeId) throws RestClientException {
+    public ResponseEntity<IssueType> usersUpdateIssueTypeForAuthenticatedUserWithHttpInfo(IssueTypeRequest body, Long issueTypeId) throws RestClientException {
         Object postBody = body;
         // verify the required parameter 'body' is set
         if (body == null) {

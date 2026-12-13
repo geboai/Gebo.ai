@@ -26,14 +26,14 @@ import java.util.List;
  * Response
  */
 @Schema(description = "Response")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class RuleSuite {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("actor_id")
-  private Integer actorId = null;
+  private Long actorId = null;
 
   @JsonProperty("actor_name")
   private String actorName = null;
@@ -48,7 +48,7 @@ public class RuleSuite {
   private String ref = null;
 
   @JsonProperty("repository_id")
-  private Integer repositoryId = null;
+  private Long repositoryId = null;
 
   @JsonProperty("repository_name")
   private String repositoryName = null;
@@ -129,7 +129,7 @@ public class RuleSuite {
   @JsonProperty("rule_evaluations")
   private List<RulesuiteRuleEvaluations> ruleEvaluations = null;
 
-  public RuleSuite id(Integer id) {
+  public RuleSuite id(Long id) {
     this.id = id;
     return this;
   }
@@ -139,15 +139,15 @@ public class RuleSuite {
    * @return id
   **/
   @Schema(description = "The unique identifier of the rule insight.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
-  public RuleSuite actorId(Integer actorId) {
+  public RuleSuite actorId(Long actorId) {
     this.actorId = actorId;
     return this;
   }
@@ -157,11 +157,11 @@ public class RuleSuite {
    * @return actorId
   **/
   @Schema(description = "The number that identifies the user.")
-  public Integer getActorId() {
+  public Long getActorId() {
     return actorId;
   }
 
-  public void setActorId(Integer actorId) {
+  public void setActorId(Long actorId) {
     this.actorId = actorId;
   }
 
@@ -237,7 +237,7 @@ public class RuleSuite {
     this.ref = ref;
   }
 
-  public RuleSuite repositoryId(Integer repositoryId) {
+  public RuleSuite repositoryId(Long repositoryId) {
     this.repositoryId = repositoryId;
     return this;
   }
@@ -247,11 +247,11 @@ public class RuleSuite {
    * @return repositoryId
   **/
   @Schema(description = "The ID of the repository associated with the rule evaluation.")
-  public Integer getRepositoryId() {
+  public Long getRepositoryId() {
     return repositoryId;
   }
 
-  public void setRepositoryId(Integer repositoryId) {
+  public void setRepositoryId(Long repositoryId) {
     this.repositoryId = repositoryId;
   }
 

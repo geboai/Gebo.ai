@@ -23,11 +23,11 @@ import java.util.Date;
  * An autolink reference.
  */
 @Schema(description = "An autolink reference.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class Autolink {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("key_prefix")
   private String keyPrefix = null;
@@ -41,7 +41,7 @@ public class Autolink {
   @JsonProperty("updated_at")
   private Date updatedAt = null;
 
-  public Autolink id(Integer id) {
+  public Autolink id(Long id) {
     this.id = id;
     return this;
   }
@@ -51,11 +51,11 @@ public class Autolink {
    * @return id
   **/
   @Schema(example = "3", required = true, description = "")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

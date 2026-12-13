@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ActionsHostedrunnersBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ActionsHostedrunnersBody {
   @JsonProperty("name")
@@ -36,7 +36,7 @@ public class ActionsHostedrunnersBody {
   private String size = null;
 
   @JsonProperty("runner_group_id")
-  private Integer runnerGroupId = null;
+  private Long runnerGroupId = null;
 
   @JsonProperty("maximum_runners")
   private Integer maximumRunners = null;
@@ -101,7 +101,7 @@ public class ActionsHostedrunnersBody {
     this.size = size;
   }
 
-  public ActionsHostedrunnersBody runnerGroupId(Integer runnerGroupId) {
+  public ActionsHostedrunnersBody runnerGroupId(Long runnerGroupId) {
     this.runnerGroupId = runnerGroupId;
     return this;
   }
@@ -111,11 +111,11 @@ public class ActionsHostedrunnersBody {
    * @return runnerGroupId
   **/
   @Schema(required = true, description = "The existing runner group to add this runner to.")
-  public Integer getRunnerGroupId() {
+  public Long getRunnerGroupId() {
     return runnerGroupId;
   }
 
-  public void setRunnerGroupId(Integer runnerGroupId) {
+  public void setRunnerGroupId(Long runnerGroupId) {
     this.runnerGroupId = runnerGroupId;
   }
 

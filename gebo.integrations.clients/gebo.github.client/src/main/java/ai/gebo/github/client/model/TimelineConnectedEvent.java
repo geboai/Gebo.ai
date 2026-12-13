@@ -24,11 +24,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * Timeline Connected Event
  */
 @Schema(description = "Timeline Connected Event")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class TimelineConnectedEvent implements TimelineIssueEvents {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("node_id")
   private String nodeId = null;
@@ -54,7 +54,7 @@ public class TimelineConnectedEvent implements TimelineIssueEvents {
   @JsonProperty("performed_via_github_app")
   private NullableIntegration performedViaGithubApp = null;
 
-  public TimelineConnectedEvent id(Integer id) {
+  public TimelineConnectedEvent id(Long id) {
     this.id = id;
     return this;
   }
@@ -64,11 +64,11 @@ public class TimelineConnectedEvent implements TimelineIssueEvents {
    * @return id
   **/
   @Schema(required = true, description = "")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

@@ -25,11 +25,11 @@ import java.util.List;
  * InlineResponse20022
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class InlineResponse20022 {
   @JsonProperty("job_id")
-  private Integer jobId = null;
+  private Long jobId = null;
 
   /**
    * The current status of the job.
@@ -76,7 +76,7 @@ public class InlineResponse20022 {
   @JsonProperty("errors")
   private List<Object> errors = null;
 
-  public InlineResponse20022 jobId(Integer jobId) {
+  public InlineResponse20022 jobId(Long jobId) {
     this.jobId = jobId;
     return this;
   }
@@ -86,11 +86,11 @@ public class InlineResponse20022 {
    * @return jobId
   **/
   @Schema(required = true, description = "The ID of the job.")
-  public Integer getJobId() {
+  public Long getJobId() {
     return jobId;
   }
 
-  public void setJobId(Integer jobId) {
+  public void setJobId(Long jobId) {
     this.jobId = jobId;
   }
 

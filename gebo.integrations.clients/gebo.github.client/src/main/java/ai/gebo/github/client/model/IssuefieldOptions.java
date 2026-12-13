@@ -23,11 +23,11 @@ import java.util.Date;
  * IssuefieldOptions
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class IssuefieldOptions {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("name")
   private String name = null;
@@ -84,7 +84,7 @@ public class IssuefieldOptions {
   @JsonProperty("updated_at")
   private Date updatedAt = null;
 
-  public IssuefieldOptions id(Integer id) {
+  public IssuefieldOptions id(Long id) {
     this.id = id;
     return this;
   }
@@ -94,11 +94,11 @@ public class IssuefieldOptions {
    * @return id
   **/
   @Schema(required = true, description = "The unique identifier of the option.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

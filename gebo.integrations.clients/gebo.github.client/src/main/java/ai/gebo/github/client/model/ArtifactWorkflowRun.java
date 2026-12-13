@@ -22,17 +22,17 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ArtifactWorkflowRun
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ArtifactWorkflowRun {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("repository_id")
-  private Integer repositoryId = null;
+  private Long repositoryId = null;
 
   @JsonProperty("head_repository_id")
-  private Integer headRepositoryId = null;
+  private Long headRepositoryId = null;
 
   @JsonProperty("head_branch")
   private String headBranch = null;
@@ -40,7 +40,7 @@ public class ArtifactWorkflowRun {
   @JsonProperty("head_sha")
   private String headSha = null;
 
-  public ArtifactWorkflowRun id(Integer id) {
+  public ArtifactWorkflowRun id(Long id) {
     this.id = id;
     return this;
   }
@@ -50,15 +50,15 @@ public class ArtifactWorkflowRun {
    * @return id
   **/
   @Schema(example = "10", description = "")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
-  public ArtifactWorkflowRun repositoryId(Integer repositoryId) {
+  public ArtifactWorkflowRun repositoryId(Long repositoryId) {
     this.repositoryId = repositoryId;
     return this;
   }
@@ -68,15 +68,15 @@ public class ArtifactWorkflowRun {
    * @return repositoryId
   **/
   @Schema(example = "42", description = "")
-  public Integer getRepositoryId() {
+  public Long getRepositoryId() {
     return repositoryId;
   }
 
-  public void setRepositoryId(Integer repositoryId) {
+  public void setRepositoryId(Long repositoryId) {
     this.repositoryId = repositoryId;
   }
 
-  public ArtifactWorkflowRun headRepositoryId(Integer headRepositoryId) {
+  public ArtifactWorkflowRun headRepositoryId(Long headRepositoryId) {
     this.headRepositoryId = headRepositoryId;
     return this;
   }
@@ -86,11 +86,11 @@ public class ArtifactWorkflowRun {
    * @return headRepositoryId
   **/
   @Schema(example = "42", description = "")
-  public Integer getHeadRepositoryId() {
+  public Long getHeadRepositoryId() {
     return headRepositoryId;
   }
 
-  public void setHeadRepositoryId(Integer headRepositoryId) {
+  public void setHeadRepositoryId(Long headRepositoryId) {
     this.headRepositoryId = headRepositoryId;
   }
 

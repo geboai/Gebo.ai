@@ -25,7 +25,7 @@ import java.util.List;
  * IssuesIssueNumberBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class IssuesIssueNumberBody {
   @JsonProperty("title")
@@ -111,7 +111,7 @@ public class IssuesIssueNumberBody {
   private StateReasonEnum stateReason = null;
 
   @JsonProperty("duplicate_issue_id")
-  private Integer duplicateIssueId = null;
+  private Long duplicateIssueId = null;
 
   @JsonProperty("milestone")
   private OneOfissuesIssueNumberBodyMilestone milestone = null;
@@ -236,7 +236,7 @@ public class IssuesIssueNumberBody {
     this.stateReason = stateReason;
   }
 
-  public IssuesIssueNumberBody duplicateIssueId(Integer duplicateIssueId) {
+  public IssuesIssueNumberBody duplicateIssueId(Long duplicateIssueId) {
     this.duplicateIssueId = duplicateIssueId;
     return this;
   }
@@ -246,11 +246,11 @@ public class IssuesIssueNumberBody {
    * @return duplicateIssueId
   **/
   @Schema(description = "The ID of the issue that this issue duplicates, used when marking this issue as a duplicate with `status: Duplicate` or `state_reason: duplicate`. The issue must exist and be accessible to the authenticated user.")
-  public Integer getDuplicateIssueId() {
+  public Long getDuplicateIssueId() {
     return duplicateIssueId;
   }
 
-  public void setDuplicateIssueId(Integer duplicateIssueId) {
+  public void setDuplicateIssueId(Long duplicateIssueId) {
     this.duplicateIssueId = duplicateIssueId;
   }
 

@@ -22,11 +22,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * An actor authorized to trigger Actions workflows
  */
 @Schema(description = "An actor authorized to trigger Actions workflows")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ActionsRuleParamsActor {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   /**
    * The type of the actor
@@ -68,7 +68,7 @@ public class ActionsRuleParamsActor {
   }  @JsonProperty("type")
   private TypeEnum type = null;
 
-  public ActionsRuleParamsActor id(Integer id) {
+  public ActionsRuleParamsActor id(Long id) {
     this.id = id;
     return this;
   }
@@ -78,11 +78,11 @@ public class ActionsRuleParamsActor {
    * @return id
   **/
   @Schema(required = true, description = "ID of the actor authorized to trigger Actions workflows.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

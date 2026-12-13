@@ -27,14 +27,14 @@ import java.util.List;
  * A field inside a projects v2 project
  */
 @Schema(description = "A field inside a projects v2 project")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ProjectsV2Field {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("issue_field_id")
-  private Integer issueFieldId = null;
+  private Long issueFieldId = null;
 
   @JsonProperty("node_id")
   private String nodeId = null;
@@ -104,7 +104,7 @@ public class ProjectsV2Field {
   @JsonProperty("updated_at")
   private Date updatedAt = null;
 
-  public ProjectsV2Field id(Integer id) {
+  public ProjectsV2Field id(Long id) {
     this.id = id;
     return this;
   }
@@ -114,15 +114,15 @@ public class ProjectsV2Field {
    * @return id
   **/
   @Schema(required = true, description = "The unique identifier of the field.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
-  public ProjectsV2Field issueFieldId(Integer issueFieldId) {
+  public ProjectsV2Field issueFieldId(Long issueFieldId) {
     this.issueFieldId = issueFieldId;
     return this;
   }
@@ -132,11 +132,11 @@ public class ProjectsV2Field {
    * @return issueFieldId
   **/
   @Schema(description = "The ID of the issue field.")
-  public Integer getIssueFieldId() {
+  public Long getIssueFieldId() {
     return issueFieldId;
   }
 
-  public void setIssueFieldId(Integer issueFieldId) {
+  public void setIssueFieldId(Long issueFieldId) {
     this.issueFieldId = issueFieldId;
   }
 

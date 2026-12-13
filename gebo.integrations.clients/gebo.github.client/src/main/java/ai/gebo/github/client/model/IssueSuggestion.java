@@ -23,14 +23,14 @@ import java.util.Date;
  * An agent-proposed change to an issue that a maintainer can approve or dismiss.
  */
 @Schema(description = "An agent-proposed change to an issue that a maintainer can approve or dismiss.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class IssueSuggestion {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("issue_id")
-  private Integer issueId = null;
+  private Long issueId = null;
 
   /**
    * The kind of change proposed.
@@ -108,7 +108,7 @@ public class IssueSuggestion {
   private StateEnum state = null;
 
   @JsonProperty("target_id")
-  private Integer targetId = null;
+  private Long targetId = null;
 
   @JsonProperty("target_value")
   private Object targetValue = null;
@@ -152,10 +152,10 @@ public class IssueSuggestion {
   private ConfidenceEnum confidence = null;
 
   @JsonProperty("actor_id")
-  private Integer actorId = null;
+  private Long actorId = null;
 
   @JsonProperty("issue_event_id")
-  private Integer issueEventId = null;
+  private Long issueEventId = null;
 
   @JsonProperty("resolved_by")
   private Integer resolvedBy = null;
@@ -166,7 +166,7 @@ public class IssueSuggestion {
   @JsonProperty("updated_at")
   private Date updatedAt = null;
 
-  public IssueSuggestion id(Integer id) {
+  public IssueSuggestion id(Long id) {
     this.id = id;
     return this;
   }
@@ -176,15 +176,15 @@ public class IssueSuggestion {
    * @return id
   **/
   @Schema(required = true, description = "The unique identifier of the suggestion.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
-  public IssueSuggestion issueId(Integer issueId) {
+  public IssueSuggestion issueId(Long issueId) {
     this.issueId = issueId;
     return this;
   }
@@ -194,11 +194,11 @@ public class IssueSuggestion {
    * @return issueId
   **/
   @Schema(required = true, description = "The unique identifier of the issue the suggestion applies to.")
-  public Integer getIssueId() {
+  public Long getIssueId() {
     return issueId;
   }
 
-  public void setIssueId(Integer issueId) {
+  public void setIssueId(Long issueId) {
     this.issueId = issueId;
   }
 
@@ -238,7 +238,7 @@ public class IssueSuggestion {
     this.state = state;
   }
 
-  public IssueSuggestion targetId(Integer targetId) {
+  public IssueSuggestion targetId(Long targetId) {
     this.targetId = targetId;
     return this;
   }
@@ -248,11 +248,11 @@ public class IssueSuggestion {
    * @return targetId
   **/
   @Schema(required = true, description = "The identifier of the target the change applies to (issue type, label, field, assignee, or duplicate issue), when applicable.")
-  public Integer getTargetId() {
+  public Long getTargetId() {
     return targetId;
   }
 
-  public void setTargetId(Integer targetId) {
+  public void setTargetId(Long targetId) {
     this.targetId = targetId;
   }
 
@@ -310,7 +310,7 @@ public class IssueSuggestion {
     this.confidence = confidence;
   }
 
-  public IssueSuggestion actorId(Integer actorId) {
+  public IssueSuggestion actorId(Long actorId) {
     this.actorId = actorId;
     return this;
   }
@@ -320,15 +320,15 @@ public class IssueSuggestion {
    * @return actorId
   **/
   @Schema(required = true, description = "The unique identifier of the actor that proposed the suggestion.")
-  public Integer getActorId() {
+  public Long getActorId() {
     return actorId;
   }
 
-  public void setActorId(Integer actorId) {
+  public void setActorId(Long actorId) {
     this.actorId = actorId;
   }
 
-  public IssueSuggestion issueEventId(Integer issueEventId) {
+  public IssueSuggestion issueEventId(Long issueEventId) {
     this.issueEventId = issueEventId;
     return this;
   }
@@ -338,11 +338,11 @@ public class IssueSuggestion {
    * @return issueEventId
   **/
   @Schema(required = true, description = "The identifier of the timeline event created when the suggestion was approved, when applicable.")
-  public Integer getIssueEventId() {
+  public Long getIssueEventId() {
     return issueEventId;
   }
 
-  public void setIssueEventId(Integer issueEventId) {
+  public void setIssueEventId(Long issueEventId) {
     this.issueEventId = issueEventId;
   }
 

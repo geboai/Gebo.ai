@@ -22,20 +22,20 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * Issue Event Project Card
  */
 @Schema(description = "Issue Event Project Card")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class IssueEventProjectCard {
   @JsonProperty("url")
   private String url = null;
 
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("project_url")
   private String projectUrl = null;
 
   @JsonProperty("project_id")
-  private Integer projectId = null;
+  private Long projectId = null;
 
   @JsonProperty("column_name")
   private String columnName = null;
@@ -61,7 +61,7 @@ public class IssueEventProjectCard {
     this.url = url;
   }
 
-  public IssueEventProjectCard id(Integer id) {
+  public IssueEventProjectCard id(Long id) {
     this.id = id;
     return this;
   }
@@ -71,11 +71,11 @@ public class IssueEventProjectCard {
    * @return id
   **/
   @Schema(required = true, description = "")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
@@ -97,7 +97,7 @@ public class IssueEventProjectCard {
     this.projectUrl = projectUrl;
   }
 
-  public IssueEventProjectCard projectId(Integer projectId) {
+  public IssueEventProjectCard projectId(Long projectId) {
     this.projectId = projectId;
     return this;
   }
@@ -107,11 +107,11 @@ public class IssueEventProjectCard {
    * @return projectId
   **/
   @Schema(required = true, description = "")
-  public Integer getProjectId() {
+  public Long getProjectId() {
     return projectId;
   }
 
-  public void setProjectId(Integer projectId) {
+  public void setProjectId(Long projectId) {
     this.projectId = projectId;
   }
 

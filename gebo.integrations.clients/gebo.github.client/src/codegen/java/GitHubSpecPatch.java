@@ -55,6 +55,11 @@ import tools.jackson.databind.json.JsonMapper;
  * <li>The Authorization header is declared as the security of every operation:
  * the description declares none, so the generated operations would send no
  * credentials.</li>
+ * <li>Every integer identifier (an "id" or "..._id" property, a "..._id"
+ * parameter) without a format becomes int64: the description leaves some
+ * 32 bit (the run_id parameter, release and asset ids) while GitHub's ids have
+ * outgrown, or are outgrowing, that range (workflow run ids have, and the run
+ * model itself already says int64), so those calls could not name a real run.</li>
  * </ol>
  */
 public class GitHubSpecPatch {
@@ -84,12 +89,13 @@ public class GitHubSpecPatch {
 		int freed = freeArrayAlternatives(spec);
 		int counters = dropReactionCounters(spec);
 		declareAuthorizationHeader(spec);
+		int widened = widenIntegerIds(spec);
 		int pruned = pruneUnreferencedComponents(spec);
 		out.getParentFile().mkdirs();
 		mapper.writeValue(out, spec);
 		System.out.println("GitHubSpecPatch: kept " + operations + " operations of " + tags + ", " + freed
 				+ " oneOf/anyOf with an array alternative made free values, " + counters
-				+ " +1/-1 reaction counters dropped, " + pruned + " unreferenced components dropped -> " + out);
+				+ " +1/-1 reaction counters dropped, " + widened + " integer ids made int64, " + pruned + " unreferenced components dropped -> " + out);
 	}
 
 	/** Keeps the operations having one of the tags, each with only those tags; drops the paths left empty. */
@@ -203,6 +209,42 @@ public class GitHubSpecPatch {
 			}
 		});
 		return dropped[0];
+	}
+
+	/**
+	 * Makes int64 every integer identifier without a format: the "id" and
+	 * "..._id" properties and the "..._id" parameters.
+	 */
+	@SuppressWarnings("unchecked")
+	static int widenIntegerIds(Map<String, Object> spec) {
+		int[] widened = { 0 };
+		walk(spec, node -> {
+			if (node.get("in") instanceof String && node.get("name") instanceof String name && isIdName(name)
+					&& widen(node.get("schema"))) {
+				widened[0]++;
+			}
+			if (node.get("properties") instanceof Map<?, ?> properties) {
+				for (Map.Entry<?, ?> property : properties.entrySet()) {
+					if (isIdName(String.valueOf(property.getKey())) && widen(property.getValue())) {
+						widened[0]++;
+					}
+				}
+			}
+		});
+		return widened[0];
+	}
+
+	static boolean isIdName(String name) {
+		return name.equals("id") || name.endsWith("_id");
+	}
+
+	@SuppressWarnings("unchecked")
+	static boolean widen(Object schema) {
+		if (schema instanceof Map<?, ?> map && "integer".equals(map.get("type")) && !map.containsKey("format")) {
+			((Map<String, Object>) map).put("format", "int64");
+			return true;
+		}
+		return false;
 	}
 
 	/**

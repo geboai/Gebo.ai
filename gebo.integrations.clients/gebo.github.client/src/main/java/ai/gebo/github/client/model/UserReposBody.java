@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * UserReposBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class UserReposBody {
   @JsonProperty("name")
@@ -50,7 +50,7 @@ public class UserReposBody {
   private Boolean hasDiscussions = false;
 
   @JsonProperty("team_id")
-  private Integer teamId = null;
+  private Long teamId = null;
 
   @JsonProperty("auto_init")
   private Boolean autoInit = false;
@@ -398,7 +398,7 @@ public class UserReposBody {
     this.hasDiscussions = hasDiscussions;
   }
 
-  public UserReposBody teamId(Integer teamId) {
+  public UserReposBody teamId(Long teamId) {
     this.teamId = teamId;
     return this;
   }
@@ -408,11 +408,11 @@ public class UserReposBody {
    * @return teamId
   **/
   @Schema(description = "The id of the team that will be granted access to this repository. This is only valid when creating a repository in an organization.")
-  public Integer getTeamId() {
+  public Long getTeamId() {
     return teamId;
   }
 
-  public void setTeamId(Integer teamId) {
+  public void setTeamId(Long teamId) {
     this.teamId = teamId;
   }
 

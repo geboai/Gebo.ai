@@ -24,7 +24,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * The Relationship a Team has with a role.
  */
 @Schema(description = "The Relationship a Team has with a role.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class TeamRoleAssignment {
   /**
@@ -63,7 +63,7 @@ public class TeamRoleAssignment {
   private AssignmentEnum assignment = null;
 
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("node_id")
   private String nodeId = null;
@@ -139,10 +139,10 @@ public class TeamRoleAssignment {
   private TypeEnum type = null;
 
   @JsonProperty("organization_id")
-  private Integer organizationId = null;
+  private Long organizationId = null;
 
   @JsonProperty("enterprise_id")
-  private Integer enterpriseId = null;
+  private Long enterpriseId = null;
 
   public TeamRoleAssignment assignment(AssignmentEnum assignment) {
     this.assignment = assignment;
@@ -162,7 +162,7 @@ public class TeamRoleAssignment {
     this.assignment = assignment;
   }
 
-  public TeamRoleAssignment id(Integer id) {
+  public TeamRoleAssignment id(Long id) {
     this.id = id;
     return this;
   }
@@ -172,11 +172,11 @@ public class TeamRoleAssignment {
    * @return id
   **/
   @Schema(required = true, description = "")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
@@ -432,7 +432,7 @@ public class TeamRoleAssignment {
     this.type = type;
   }
 
-  public TeamRoleAssignment organizationId(Integer organizationId) {
+  public TeamRoleAssignment organizationId(Long organizationId) {
     this.organizationId = organizationId;
     return this;
   }
@@ -442,15 +442,15 @@ public class TeamRoleAssignment {
    * @return organizationId
   **/
   @Schema(example = "37", description = "Unique identifier of the organization to which this team belongs")
-  public Integer getOrganizationId() {
+  public Long getOrganizationId() {
     return organizationId;
   }
 
-  public void setOrganizationId(Integer organizationId) {
+  public void setOrganizationId(Long organizationId) {
     this.organizationId = organizationId;
   }
 
-  public TeamRoleAssignment enterpriseId(Integer enterpriseId) {
+  public TeamRoleAssignment enterpriseId(Long enterpriseId) {
     this.enterpriseId = enterpriseId;
     return this;
   }
@@ -460,11 +460,11 @@ public class TeamRoleAssignment {
    * @return enterpriseId
   **/
   @Schema(example = "42", description = "Unique identifier of the enterprise to which this team belongs")
-  public Integer getEnterpriseId() {
+  public Long getEnterpriseId() {
     return enterpriseId;
   }
 
-  public void setEnterpriseId(Integer enterpriseId) {
+  public void setEnterpriseId(Long enterpriseId) {
     this.enterpriseId = enterpriseId;
   }
 

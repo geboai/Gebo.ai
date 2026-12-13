@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * TeamsTeamSlugBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class TeamsTeamSlugBody {
   @JsonProperty("name")
@@ -135,7 +135,7 @@ public class TeamsTeamSlugBody {
   private PermissionEnum permission = PermissionEnum.PULL;
 
   @JsonProperty("parent_team_id")
-  private Integer parentTeamId = null;
+  private Long parentTeamId = null;
 
   @JsonProperty("parent_team_slug")
   private String parentTeamSlug = null;
@@ -230,7 +230,7 @@ public class TeamsTeamSlugBody {
     this.permission = permission;
   }
 
-  public TeamsTeamSlugBody parentTeamId(Integer parentTeamId) {
+  public TeamsTeamSlugBody parentTeamId(Long parentTeamId) {
     this.parentTeamId = parentTeamId;
     return this;
   }
@@ -240,11 +240,11 @@ public class TeamsTeamSlugBody {
    * @return parentTeamId
   **/
   @Schema(description = "The ID of a team to set as the parent team.")
-  public Integer getParentTeamId() {
+  public Long getParentTeamId() {
     return parentTeamId;
   }
 
-  public void setParentTeamId(Integer parentTeamId) {
+  public void setParentTeamId(Long parentTeamId) {
     this.parentTeamId = parentTeamId;
   }
 

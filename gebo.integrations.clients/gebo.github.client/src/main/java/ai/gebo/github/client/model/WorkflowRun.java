@@ -30,7 +30,7 @@ import java.util.List;
  * An invocation of a workflow
  */
 @Schema(description = "An invocation of a workflow")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class WorkflowRun {
   @JsonProperty("id")
@@ -76,7 +76,7 @@ public class WorkflowRun {
   private String conclusion = null;
 
   @JsonProperty("workflow_id")
-  private Integer workflowId = null;
+  private Long workflowId = null;
 
   @JsonProperty("url")
   private String url = null;
@@ -136,7 +136,7 @@ public class WorkflowRun {
   private MinimalRepository headRepository = null;
 
   @JsonProperty("head_repository_id")
-  private Integer headRepositoryId = null;
+  private Long headRepositoryId = null;
 
   @JsonProperty("display_title")
   private String displayTitle = null;
@@ -401,7 +401,7 @@ public class WorkflowRun {
     this.conclusion = conclusion;
   }
 
-  public WorkflowRun workflowId(Integer workflowId) {
+  public WorkflowRun workflowId(Long workflowId) {
     this.workflowId = workflowId;
     return this;
   }
@@ -411,11 +411,11 @@ public class WorkflowRun {
    * @return workflowId
   **/
   @Schema(example = "5", required = true, description = "The ID of the parent workflow.")
-  public Integer getWorkflowId() {
+  public Long getWorkflowId() {
     return workflowId;
   }
 
-  public void setWorkflowId(Integer workflowId) {
+  public void setWorkflowId(Long workflowId) {
     this.workflowId = workflowId;
   }
 
@@ -766,7 +766,7 @@ public class WorkflowRun {
     this.headRepository = headRepository;
   }
 
-  public WorkflowRun headRepositoryId(Integer headRepositoryId) {
+  public WorkflowRun headRepositoryId(Long headRepositoryId) {
     this.headRepositoryId = headRepositoryId;
     return this;
   }
@@ -776,11 +776,11 @@ public class WorkflowRun {
    * @return headRepositoryId
   **/
   @Schema(example = "5", description = "")
-  public Integer getHeadRepositoryId() {
+  public Long getHeadRepositoryId() {
     return headRepositoryId;
   }
 
-  public void setHeadRepositoryId(Integer headRepositoryId) {
+  public void setHeadRepositoryId(Long headRepositoryId) {
     this.headRepositoryId = headRepositoryId;
   }
 

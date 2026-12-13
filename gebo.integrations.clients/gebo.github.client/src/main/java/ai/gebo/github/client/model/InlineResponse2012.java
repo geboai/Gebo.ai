@@ -22,13 +22,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * InlineResponse2012
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class InlineResponse2012 {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
-  public InlineResponse2012 id(Integer id) {
+  public InlineResponse2012 id(Long id) {
     this.id = id;
     return this;
   }
@@ -38,11 +38,11 @@ public class InlineResponse2012 {
    * @return id
   **/
   @Schema(description = "The ID of the attestation.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

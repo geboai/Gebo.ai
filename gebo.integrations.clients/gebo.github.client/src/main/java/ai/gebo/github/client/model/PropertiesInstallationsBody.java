@@ -22,16 +22,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * PropertiesInstallationsBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class PropertiesInstallationsBody {
   @JsonProperty("installation_id")
-  private Integer installationId = null;
+  private Long installationId = null;
 
   @JsonProperty("display_name")
   private String displayName = null;
 
-  public PropertiesInstallationsBody installationId(Integer installationId) {
+  public PropertiesInstallationsBody installationId(Long installationId) {
     this.installationId = installationId;
     return this;
   }
@@ -41,11 +41,11 @@ public class PropertiesInstallationsBody {
    * @return installationId
   **/
   @Schema(description = "The unique identifier of the GitHub App installation to register for managing external custom properties. When authenticating as a GitHub App installation, this defaults to the authenticated installation and can be omitted. It is required for all other callers (users and fine-grained personal access tokens).")
-  public Integer getInstallationId() {
+  public Long getInstallationId() {
     return installationId;
   }
 
-  public void setInstallationId(Integer installationId) {
+  public void setInstallationId(Long installationId) {
     this.installationId = installationId;
   }
 

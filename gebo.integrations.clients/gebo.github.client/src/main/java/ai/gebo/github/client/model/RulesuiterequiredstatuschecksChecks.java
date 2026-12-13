@@ -23,11 +23,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * RulesuiterequiredstatuschecksChecks
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class RulesuiterequiredstatuschecksChecks {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("context")
   private String context = null;
@@ -41,7 +41,7 @@ public class RulesuiterequiredstatuschecksChecks {
   @JsonProperty("app")
   private RulesuiterequiredstatuschecksApp app = null;
 
-  public RulesuiterequiredstatuschecksChecks id(Integer id) {
+  public RulesuiterequiredstatuschecksChecks id(Long id) {
     this.id = id;
     return this;
   }
@@ -51,11 +51,11 @@ public class RulesuiterequiredstatuschecksChecks {
    * @return id
   **/
   @Schema(description = "The unique identifier of the status check.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

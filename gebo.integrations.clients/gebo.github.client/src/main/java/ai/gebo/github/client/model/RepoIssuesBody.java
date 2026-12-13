@@ -25,7 +25,7 @@ import java.util.List;
  * RepoIssuesBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class RepoIssuesBody {
   @JsonProperty("title")
@@ -56,7 +56,7 @@ public class RepoIssuesBody {
   private String type = null;
 
   @JsonProperty("parent_issue_id")
-  private Integer parentIssueId = null;
+  private Long parentIssueId = null;
 
   public RepoIssuesBody title(OneOfrepoIssuesBodyTitle title) {
     this.title = title;
@@ -244,7 +244,7 @@ public class RepoIssuesBody {
     this.type = type;
   }
 
-  public RepoIssuesBody parentIssueId(Integer parentIssueId) {
+  public RepoIssuesBody parentIssueId(Long parentIssueId) {
     this.parentIssueId = parentIssueId;
     return this;
   }
@@ -254,11 +254,11 @@ public class RepoIssuesBody {
    * @return parentIssueId
   **/
   @Schema(description = "The id of the parent issue to add this issue to as a sub-issue. _NOTE: Only users with triage access to both the parent issue's repository and this repository can set the parent issue._")
-  public Integer getParentIssueId() {
+  public Long getParentIssueId() {
     return parentIssueId;
   }
 
-  public void setParentIssueId(Integer parentIssueId) {
+  public void setParentIssueId(Long parentIssueId) {
     this.parentIssueId = parentIssueId;
   }
 

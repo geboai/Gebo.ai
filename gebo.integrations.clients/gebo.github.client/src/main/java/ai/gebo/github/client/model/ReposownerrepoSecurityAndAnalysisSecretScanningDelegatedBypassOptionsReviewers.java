@@ -22,11 +22,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ReposownerrepoSecurityAndAnalysisSecretScanningDelegatedBypassOptionsReviewers
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ReposownerrepoSecurityAndAnalysisSecretScanningDelegatedBypassOptionsReviewers {
   @JsonProperty("reviewer_id")
-  private Integer reviewerId = null;
+  private Long reviewerId = null;
 
   /**
    * The type of the bypass reviewer
@@ -96,7 +96,7 @@ public class ReposownerrepoSecurityAndAnalysisSecretScanningDelegatedBypassOptio
   }  @JsonProperty("mode")
   private ModeEnum mode = ModeEnum.ALWAYS;
 
-  public ReposownerrepoSecurityAndAnalysisSecretScanningDelegatedBypassOptionsReviewers reviewerId(Integer reviewerId) {
+  public ReposownerrepoSecurityAndAnalysisSecretScanningDelegatedBypassOptionsReviewers reviewerId(Long reviewerId) {
     this.reviewerId = reviewerId;
     return this;
   }
@@ -106,11 +106,11 @@ public class ReposownerrepoSecurityAndAnalysisSecretScanningDelegatedBypassOptio
    * @return reviewerId
   **/
   @Schema(required = true, description = "The ID of the team or role selected as a bypass reviewer")
-  public Integer getReviewerId() {
+  public Long getReviewerId() {
     return reviewerId;
   }
 
-  public void setReviewerId(Integer reviewerId) {
+  public void setReviewerId(Long reviewerId) {
     this.reviewerId = reviewerId;
   }
 

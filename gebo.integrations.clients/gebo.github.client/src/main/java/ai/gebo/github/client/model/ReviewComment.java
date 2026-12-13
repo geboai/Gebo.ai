@@ -30,7 +30,7 @@ import java.util.List;
  * Legacy Review Comment
  */
 @Schema(description = "Legacy Review Comment")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ReviewComment {
   @JsonProperty("is_copilot_code_review")
@@ -106,7 +106,7 @@ public class ReviewComment {
   private String originalCommitId = null;
 
   @JsonProperty("in_reply_to_id")
-  private Integer inReplyToId = null;
+  private Long inReplyToId = null;
 
   @JsonProperty("user")
   private NullableSimpleUser user = null;
@@ -497,7 +497,7 @@ public class ReviewComment {
     this.originalCommitId = originalCommitId;
   }
 
-  public ReviewComment inReplyToId(Integer inReplyToId) {
+  public ReviewComment inReplyToId(Long inReplyToId) {
     this.inReplyToId = inReplyToId;
     return this;
   }
@@ -507,11 +507,11 @@ public class ReviewComment {
    * @return inReplyToId
   **/
   @Schema(example = "8", description = "")
-  public Integer getInReplyToId() {
+  public Long getInReplyToId() {
     return inReplyToId;
   }
 
-  public void setInReplyToId(Integer inReplyToId) {
+  public void setInReplyToId(Long inReplyToId) {
     this.inReplyToId = inReplyToId;
   }
 

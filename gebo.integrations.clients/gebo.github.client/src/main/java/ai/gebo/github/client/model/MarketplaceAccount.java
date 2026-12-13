@@ -22,14 +22,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * MarketplaceAccount
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class MarketplaceAccount {
   @JsonProperty("url")
   private String url = null;
 
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("type")
   private String type = null;
@@ -64,7 +64,7 @@ public class MarketplaceAccount {
     this.url = url;
   }
 
-  public MarketplaceAccount id(Integer id) {
+  public MarketplaceAccount id(Long id) {
     this.id = id;
     return this;
   }
@@ -74,11 +74,11 @@ public class MarketplaceAccount {
    * @return id
   **/
   @Schema(required = true, description = "")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

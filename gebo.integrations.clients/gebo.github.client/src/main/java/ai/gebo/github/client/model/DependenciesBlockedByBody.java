@@ -22,13 +22,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * DependenciesBlockedByBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class DependenciesBlockedByBody {
   @JsonProperty("issue_id")
-  private Integer issueId = null;
+  private Long issueId = null;
 
-  public DependenciesBlockedByBody issueId(Integer issueId) {
+  public DependenciesBlockedByBody issueId(Long issueId) {
     this.issueId = issueId;
     return this;
   }
@@ -38,11 +38,11 @@ public class DependenciesBlockedByBody {
    * @return issueId
   **/
   @Schema(required = true, description = "The id of the issue that blocks the current issue")
-  public Integer getIssueId() {
+  public Long getIssueId() {
     return issueId;
   }
 
-  public void setIssueId(Integer issueId) {
+  public void setIssueId(Long issueId) {
     this.issueId = issueId;
   }
 

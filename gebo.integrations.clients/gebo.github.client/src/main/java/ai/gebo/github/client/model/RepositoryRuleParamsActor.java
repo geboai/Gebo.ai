@@ -22,11 +22,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * An actor allowed to dismiss pull request reviews
  */
 @Schema(description = "An actor allowed to dismiss pull request reviews")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class RepositoryRuleParamsActor {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   /**
    * The type of the actor
@@ -64,7 +64,7 @@ public class RepositoryRuleParamsActor {
   }  @JsonProperty("type")
   private TypeEnum type = null;
 
-  public RepositoryRuleParamsActor id(Integer id) {
+  public RepositoryRuleParamsActor id(Long id) {
     this.id = id;
     return this;
   }
@@ -74,11 +74,11 @@ public class RepositoryRuleParamsActor {
    * @return id
   **/
   @Schema(required = true, description = "ID of the actor that can dismiss reviews.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

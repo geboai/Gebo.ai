@@ -24,7 +24,7 @@ import java.util.List;
  * OrgTeamsBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class OrgTeamsBody {
   @JsonProperty("name")
@@ -142,7 +142,7 @@ public class OrgTeamsBody {
   private PermissionEnum permission = PermissionEnum.PULL;
 
   @JsonProperty("parent_team_id")
-  private Integer parentTeamId = null;
+  private Long parentTeamId = null;
 
   @JsonProperty("parent_team_slug")
   private String parentTeamSlug = null;
@@ -289,7 +289,7 @@ public class OrgTeamsBody {
     this.permission = permission;
   }
 
-  public OrgTeamsBody parentTeamId(Integer parentTeamId) {
+  public OrgTeamsBody parentTeamId(Long parentTeamId) {
     this.parentTeamId = parentTeamId;
     return this;
   }
@@ -299,11 +299,11 @@ public class OrgTeamsBody {
    * @return parentTeamId
   **/
   @Schema(description = "The ID of a team to set as the parent team.")
-  public Integer getParentTeamId() {
+  public Long getParentTeamId() {
     return parentTeamId;
   }
 
-  public void setParentTeamId(Integer parentTeamId) {
+  public void setParentTeamId(Long parentTeamId) {
     this.parentTeamId = parentTeamId;
   }
 

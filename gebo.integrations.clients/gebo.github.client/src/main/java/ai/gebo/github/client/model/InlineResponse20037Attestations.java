@@ -23,14 +23,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * InlineResponse20037Attestations
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class InlineResponse20037Attestations {
   @JsonProperty("bundle")
   private ReposownerrepoattestationsBundle bundle = null;
 
   @JsonProperty("repository_id")
-  private Integer repositoryId = null;
+  private Long repositoryId = null;
 
   @JsonProperty("bundle_url")
   private String bundleUrl = null;
@@ -56,7 +56,7 @@ public class InlineResponse20037Attestations {
     this.bundle = bundle;
   }
 
-  public InlineResponse20037Attestations repositoryId(Integer repositoryId) {
+  public InlineResponse20037Attestations repositoryId(Long repositoryId) {
     this.repositoryId = repositoryId;
     return this;
   }
@@ -66,11 +66,11 @@ public class InlineResponse20037Attestations {
    * @return repositoryId
   **/
   @Schema(description = "")
-  public Integer getRepositoryId() {
+  public Long getRepositoryId() {
     return repositoryId;
   }
 
-  public void setRepositoryId(Integer repositoryId) {
+  public void setRepositoryId(Long repositoryId) {
     this.repositoryId = repositoryId;
   }
 

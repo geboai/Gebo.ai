@@ -24,11 +24,11 @@ import java.util.List;
  * OrgInvitationsBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class OrgInvitationsBody {
   @JsonProperty("invitee_id")
-  private Integer inviteeId = null;
+  private Long inviteeId = null;
 
   @JsonProperty("email")
   private String email = null;
@@ -72,7 +72,7 @@ public class OrgInvitationsBody {
   @JsonProperty("team_ids")
   private List<Integer> teamIds = null;
 
-  public OrgInvitationsBody inviteeId(Integer inviteeId) {
+  public OrgInvitationsBody inviteeId(Long inviteeId) {
     this.inviteeId = inviteeId;
     return this;
   }
@@ -82,11 +82,11 @@ public class OrgInvitationsBody {
    * @return inviteeId
   **/
   @Schema(description = "**Required unless you provide `email`**. GitHub user ID for the person you are inviting.")
-  public Integer getInviteeId() {
+  public Long getInviteeId() {
     return inviteeId;
   }
 
-  public void setInviteeId(Integer inviteeId) {
+  public void setInviteeId(Long inviteeId) {
     this.inviteeId = inviteeId;
   }
 

@@ -25,7 +25,7 @@ import java.util.Map;
  * OrgReposBody
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class OrgReposBody {
   @JsonProperty("name")
@@ -90,7 +90,7 @@ public class OrgReposBody {
   private Boolean isTemplate = false;
 
   @JsonProperty("team_id")
-  private Integer teamId = null;
+  private Long teamId = null;
 
   @JsonProperty("auto_init")
   private Boolean autoInit = false;
@@ -474,7 +474,7 @@ public class OrgReposBody {
     this.isTemplate = isTemplate;
   }
 
-  public OrgReposBody teamId(Integer teamId) {
+  public OrgReposBody teamId(Long teamId) {
     this.teamId = teamId;
     return this;
   }
@@ -484,11 +484,11 @@ public class OrgReposBody {
    * @return teamId
   **/
   @Schema(description = "The id of the team that will be granted access to this repository. This is only valid when creating a repository in an organization.")
-  public Integer getTeamId() {
+  public Long getTeamId() {
     return teamId;
   }
 
-  public void setTeamId(Integer teamId) {
+  public void setTeamId(Long teamId) {
     this.teamId = teamId;
   }
 

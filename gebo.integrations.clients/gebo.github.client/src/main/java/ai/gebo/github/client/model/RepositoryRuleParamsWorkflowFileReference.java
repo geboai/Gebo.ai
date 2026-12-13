@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * A workflow that must run for this rule to pass
  */
 @Schema(description = "A workflow that must run for this rule to pass")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class RepositoryRuleParamsWorkflowFileReference {
   @JsonProperty("path")
@@ -32,7 +32,7 @@ public class RepositoryRuleParamsWorkflowFileReference {
   private String ref = null;
 
   @JsonProperty("repository_id")
-  private Integer repositoryId = null;
+  private Long repositoryId = null;
 
   @JsonProperty("sha")
   private String sha = null;
@@ -73,7 +73,7 @@ public class RepositoryRuleParamsWorkflowFileReference {
     this.ref = ref;
   }
 
-  public RepositoryRuleParamsWorkflowFileReference repositoryId(Integer repositoryId) {
+  public RepositoryRuleParamsWorkflowFileReference repositoryId(Long repositoryId) {
     this.repositoryId = repositoryId;
     return this;
   }
@@ -83,11 +83,11 @@ public class RepositoryRuleParamsWorkflowFileReference {
    * @return repositoryId
   **/
   @Schema(required = true, description = "The ID of the repository where the workflow is defined")
-  public Integer getRepositoryId() {
+  public Long getRepositoryId() {
     return repositoryId;
   }
 
-  public void setRepositoryId(Integer repositoryId) {
+  public void setRepositoryId(Long repositoryId) {
     this.repositoryId = repositoryId;
   }
 

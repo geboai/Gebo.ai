@@ -22,14 +22,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ReviewdismissedissueeventDismissedReview
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ReviewdismissedissueeventDismissedReview {
   @JsonProperty("state")
   private String state = null;
 
   @JsonProperty("review_id")
-  private Integer reviewId = null;
+  private Long reviewId = null;
 
   @JsonProperty("dismissal_message")
   private String dismissalMessage = null;
@@ -55,7 +55,7 @@ public class ReviewdismissedissueeventDismissedReview {
     this.state = state;
   }
 
-  public ReviewdismissedissueeventDismissedReview reviewId(Integer reviewId) {
+  public ReviewdismissedissueeventDismissedReview reviewId(Long reviewId) {
     this.reviewId = reviewId;
     return this;
   }
@@ -65,11 +65,11 @@ public class ReviewdismissedissueeventDismissedReview {
    * @return reviewId
   **/
   @Schema(required = true, description = "")
-  public Integer getReviewId() {
+  public Long getReviewId() {
     return reviewId;
   }
 
-  public void setReviewId(Integer reviewId) {
+  public void setReviewId(Long reviewId) {
     this.reviewId = reviewId;
   }
 

@@ -25,11 +25,11 @@ import java.util.List;
  * List of custom property values for a repository
  */
 @Schema(description = "List of custom property values for a repository")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class OrgRepoCustomPropertyValues {
   @JsonProperty("repository_id")
-  private Integer repositoryId = null;
+  private Long repositoryId = null;
 
   @JsonProperty("repository_name")
   private String repositoryName = null;
@@ -40,7 +40,7 @@ public class OrgRepoCustomPropertyValues {
   @JsonProperty("properties")
   private List<CustomPropertyValue> properties = new ArrayList<>();
 
-  public OrgRepoCustomPropertyValues repositoryId(Integer repositoryId) {
+  public OrgRepoCustomPropertyValues repositoryId(Long repositoryId) {
     this.repositoryId = repositoryId;
     return this;
   }
@@ -50,11 +50,11 @@ public class OrgRepoCustomPropertyValues {
    * @return repositoryId
   **/
   @Schema(example = "1296269", required = true, description = "")
-  public Integer getRepositoryId() {
+  public Long getRepositoryId() {
     return repositoryId;
   }
 
-  public void setRepositoryId(Integer repositoryId) {
+  public void setRepositoryId(Long repositoryId) {
     this.repositoryId = repositoryId;
   }
 

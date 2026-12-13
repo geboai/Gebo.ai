@@ -23,7 +23,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * The stack information associated with a pull request.
  */
 @Schema(description = "The stack information associated with a pull request.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class PullRequestStack {
   @JsonProperty("base")
@@ -36,7 +36,7 @@ public class PullRequestStack {
   private Integer position = null;
 
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("number")
   private Integer number = null;
@@ -95,7 +95,7 @@ public class PullRequestStack {
     this.position = position;
   }
 
-  public PullRequestStack id(Integer id) {
+  public PullRequestStack id(Long id) {
     this.id = id;
     return this;
   }
@@ -105,11 +105,11 @@ public class PullRequestStack {
    * @return id
   **/
   @Schema(description = "The ID of the stack that this pull request belongs to.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

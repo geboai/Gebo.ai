@@ -24,11 +24,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * Minimal representation of an organization programmatic access grant for enumerations
  */
 @Schema(description = "Minimal representation of an organization programmatic access grant for enumerations")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class OrganizationProgrammaticAccessGrant {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("owner")
   private SimpleUser owner = null;
@@ -78,7 +78,7 @@ public class OrganizationProgrammaticAccessGrant {
   private String accessGrantedAt = null;
 
   @JsonProperty("token_id")
-  private Integer tokenId = null;
+  private Long tokenId = null;
 
   @JsonProperty("token_name")
   private String tokenName = null;
@@ -92,7 +92,7 @@ public class OrganizationProgrammaticAccessGrant {
   @JsonProperty("token_last_used_at")
   private String tokenLastUsedAt = null;
 
-  public OrganizationProgrammaticAccessGrant id(Integer id) {
+  public OrganizationProgrammaticAccessGrant id(Long id) {
     this.id = id;
     return this;
   }
@@ -102,11 +102,11 @@ public class OrganizationProgrammaticAccessGrant {
    * @return id
   **/
   @Schema(required = true, description = "Unique identifier of the fine-grained personal access token grant. The `pat_id` used to get details about an approved fine-grained personal access token.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
@@ -200,7 +200,7 @@ public class OrganizationProgrammaticAccessGrant {
     this.accessGrantedAt = accessGrantedAt;
   }
 
-  public OrganizationProgrammaticAccessGrant tokenId(Integer tokenId) {
+  public OrganizationProgrammaticAccessGrant tokenId(Long tokenId) {
     this.tokenId = tokenId;
     return this;
   }
@@ -210,11 +210,11 @@ public class OrganizationProgrammaticAccessGrant {
    * @return tokenId
   **/
   @Schema(required = true, description = "Unique identifier of the user's token. This field can also be found in audit log events and the organization's settings for their PAT grants.")
-  public Integer getTokenId() {
+  public Long getTokenId() {
     return tokenId;
   }
 
-  public void setTokenId(Integer tokenId) {
+  public void setTokenId(Long tokenId) {
     this.tokenId = tokenId;
   }
 

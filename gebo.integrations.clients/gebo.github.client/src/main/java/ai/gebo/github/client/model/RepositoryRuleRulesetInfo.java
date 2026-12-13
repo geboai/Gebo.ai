@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * User-defined metadata to store domain-specific information limited to 8 keys with scalar values.
  */
 @Schema(description = "User-defined metadata to store domain-specific information limited to 8 keys with scalar values.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class RepositoryRuleRulesetInfo {
   /**
@@ -63,7 +63,7 @@ public class RepositoryRuleRulesetInfo {
   private String rulesetSource = null;
 
   @JsonProperty("ruleset_id")
-  private Integer rulesetId = null;
+  private Long rulesetId = null;
 
   public RepositoryRuleRulesetInfo rulesetSourceType(RulesetSourceTypeEnum rulesetSourceType) {
     this.rulesetSourceType = rulesetSourceType;
@@ -101,7 +101,7 @@ public class RepositoryRuleRulesetInfo {
     this.rulesetSource = rulesetSource;
   }
 
-  public RepositoryRuleRulesetInfo rulesetId(Integer rulesetId) {
+  public RepositoryRuleRulesetInfo rulesetId(Long rulesetId) {
     this.rulesetId = rulesetId;
     return this;
   }
@@ -111,11 +111,11 @@ public class RepositoryRuleRulesetInfo {
    * @return rulesetId
   **/
   @Schema(description = "The ID of the ruleset that includes this rule.")
-  public Integer getRulesetId() {
+  public Long getRulesetId() {
     return rulesetId;
   }
 
-  public void setRulesetId(Integer rulesetId) {
+  public void setRulesetId(Long rulesetId) {
     this.rulesetId = rulesetId;
   }
 

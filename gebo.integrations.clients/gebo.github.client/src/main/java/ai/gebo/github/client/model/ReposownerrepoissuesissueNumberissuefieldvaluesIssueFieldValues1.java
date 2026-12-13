@@ -22,16 +22,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ReposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValues1
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class ReposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValues1 {
   @JsonProperty("field_id")
-  private Integer fieldId = null;
+  private Long fieldId = null;
 
   @JsonProperty("value")
   private Object value = null;
 
-  public ReposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValues1 fieldId(Integer fieldId) {
+  public ReposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValues1 fieldId(Long fieldId) {
     this.fieldId = fieldId;
     return this;
   }
@@ -41,11 +41,11 @@ public class ReposownerrepoissuesissueNumberissuefieldvaluesIssueFieldValues1 {
    * @return fieldId
   **/
   @Schema(example = "123", required = true, description = "The ID of the issue field to set")
-  public Integer getFieldId() {
+  public Long getFieldId() {
     return fieldId;
   }
 
-  public void setFieldId(Integer fieldId) {
+  public void setFieldId(Long fieldId) {
     this.fieldId = fieldId;
   }
 

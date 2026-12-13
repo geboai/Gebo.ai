@@ -59,7 +59,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:41:05.937728600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class IssuesApi {
     private ApiClient apiClient;
@@ -571,7 +571,7 @@ public class IssuesApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/issues/issues#approve-an-issue-suggestion">Approve an issue suggestion Documentation</a>
      */
-    public IssueSuggestion issuesApproveSuggestion(String owner, String repo, Integer issueNumber, Integer suggestionId) throws RestClientException {
+    public IssueSuggestion issuesApproveSuggestion(String owner, String repo, Integer issueNumber, Long suggestionId) throws RestClientException {
         return issuesApproveSuggestionWithHttpInfo(owner, repo, issueNumber, suggestionId).getBody();
     }
 
@@ -591,7 +591,7 @@ public class IssuesApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/issues/issues#approve-an-issue-suggestion">Approve an issue suggestion Documentation</a>
      */
-    public ResponseEntity<IssueSuggestion> issuesApproveSuggestionWithHttpInfo(String owner, String repo, Integer issueNumber, Integer suggestionId) throws RestClientException {
+    public ResponseEntity<IssueSuggestion> issuesApproveSuggestionWithHttpInfo(String owner, String repo, Integer issueNumber, Long suggestionId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -1317,7 +1317,7 @@ public class IssuesApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/issues/issue-field-values#delete-an-issue-field-value-from-an-issue">Delete an issue field value from an issue Documentation</a>
      */
-    public void issuesDeleteIssueFieldValue(String owner, String repo, Integer issueNumber, Integer issueFieldId) throws RestClientException {
+    public void issuesDeleteIssueFieldValue(String owner, String repo, Integer issueNumber, Long issueFieldId) throws RestClientException {
         issuesDeleteIssueFieldValueWithHttpInfo(owner, repo, issueNumber, issueFieldId);
     }
 
@@ -1338,7 +1338,7 @@ public class IssuesApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/issues/issue-field-values#delete-an-issue-field-value-from-an-issue">Delete an issue field value from an issue Documentation</a>
      */
-    public ResponseEntity<Void> issuesDeleteIssueFieldValueWithHttpInfo(String owner, String repo, Integer issueNumber, Integer issueFieldId) throws RestClientException {
+    public ResponseEntity<Void> issuesDeleteIssueFieldValueWithHttpInfo(String owner, String repo, Integer issueNumber, Long issueFieldId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -1524,7 +1524,7 @@ public class IssuesApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/issues/issues#dismiss-an-issue-suggestion">Dismiss an issue suggestion Documentation</a>
      */
-    public IssueSuggestion issuesDismissSuggestion(String owner, String repo, Integer issueNumber, Integer suggestionId) throws RestClientException {
+    public IssueSuggestion issuesDismissSuggestion(String owner, String repo, Integer issueNumber, Long suggestionId) throws RestClientException {
         return issuesDismissSuggestionWithHttpInfo(owner, repo, issueNumber, suggestionId).getBody();
     }
 
@@ -1544,7 +1544,7 @@ public class IssuesApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/issues/issues#dismiss-an-issue-suggestion">Dismiss an issue suggestion Documentation</a>
      */
-    public ResponseEntity<IssueSuggestion> issuesDismissSuggestionWithHttpInfo(String owner, String repo, Integer issueNumber, Integer suggestionId) throws RestClientException {
+    public ResponseEntity<IssueSuggestion> issuesDismissSuggestionWithHttpInfo(String owner, String repo, Integer issueNumber, Long suggestionId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -1741,7 +1741,7 @@ public class IssuesApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/issues/events#get-an-issue-event">Get an issue event Documentation</a>
      */
-    public IssueEvent issuesGetEvent(String owner, String repo, Integer eventId) throws RestClientException {
+    public IssueEvent issuesGetEvent(String owner, String repo, Long eventId) throws RestClientException {
         return issuesGetEventWithHttpInfo(owner, repo, eventId).getBody();
     }
 
@@ -1760,7 +1760,7 @@ public class IssuesApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/issues/events#get-an-issue-event">Get an issue event Documentation</a>
      */
-    public ResponseEntity<IssueEvent> issuesGetEventWithHttpInfo(String owner, String repo, Integer eventId) throws RestClientException {
+    public ResponseEntity<IssueEvent> issuesGetEventWithHttpInfo(String owner, String repo, Long eventId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -4007,7 +4007,7 @@ public class IssuesApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/issues/issue-dependencies#remove-dependency-an-issue-is-blocked-by">Remove dependency an issue is blocked by Documentation</a>
      */
-    public Issue issuesRemoveDependencyBlockedBy(String owner, String repo, Integer issueNumber, Integer issueId) throws RestClientException {
+    public Issue issuesRemoveDependencyBlockedBy(String owner, String repo, Integer issueNumber, Long issueId) throws RestClientException {
         return issuesRemoveDependencyBlockedByWithHttpInfo(owner, repo, issueNumber, issueId).getBody();
     }
 
@@ -4030,7 +4030,7 @@ public class IssuesApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/issues/issue-dependencies#remove-dependency-an-issue-is-blocked-by">Remove dependency an issue is blocked by Documentation</a>
      */
-    public ResponseEntity<Issue> issuesRemoveDependencyBlockedByWithHttpInfo(String owner, String repo, Integer issueNumber, Integer issueId) throws RestClientException {
+    public ResponseEntity<Issue> issuesRemoveDependencyBlockedByWithHttpInfo(String owner, String repo, Integer issueNumber, Long issueId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {
@@ -4168,7 +4168,7 @@ public class IssuesApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/issues/issues#remove-a-related-issue">Remove a related issue Documentation</a>
      */
-    public Issue issuesRemoveRelatesTo(String owner, String repo, Integer issueNumber, Integer issueId) throws RestClientException {
+    public Issue issuesRemoveRelatesTo(String owner, String repo, Integer issueNumber, Long issueId) throws RestClientException {
         return issuesRemoveRelatesToWithHttpInfo(owner, repo, issueNumber, issueId).getBody();
     }
 
@@ -4190,7 +4190,7 @@ public class IssuesApi {
      * API method documentation
      * @see <a href="https://docs.github.com/rest/issues/issues#remove-a-related-issue">Remove a related issue Documentation</a>
      */
-    public ResponseEntity<Issue> issuesRemoveRelatesToWithHttpInfo(String owner, String repo, Integer issueNumber, Integer issueId) throws RestClientException {
+    public ResponseEntity<Issue> issuesRemoveRelatesToWithHttpInfo(String owner, String repo, Integer issueNumber, Long issueId) throws RestClientException {
         Object postBody = null;
         // verify the required parameter 'owner' is set
         if (owner == null) {

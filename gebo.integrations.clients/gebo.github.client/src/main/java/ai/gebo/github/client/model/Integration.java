@@ -26,11 +26,11 @@ import java.util.Map;
  * GitHub apps are a new way to extend GitHub. They can be installed directly on organizations and user accounts and granted access to specific repositories. They come with granular permissions and built-in webhooks. GitHub apps are first class actors within GitHub.
  */
 @Schema(description = "GitHub apps are a new way to extend GitHub. They can be installed directly on organizations and user accounts and granted access to specific repositories. They come with granular permissions and built-in webhooks. GitHub apps are first class actors within GitHub.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class Integration {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("slug")
   private String slug = null;
@@ -71,7 +71,7 @@ public class Integration {
   @JsonProperty("installations_count")
   private Integer installationsCount = null;
 
-  public Integration id(Integer id) {
+  public Integration id(Long id) {
     this.id = id;
     return this;
   }
@@ -81,11 +81,11 @@ public class Integration {
    * @return id
   **/
   @Schema(example = "37", required = true, description = "Unique identifier of the GitHub app")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

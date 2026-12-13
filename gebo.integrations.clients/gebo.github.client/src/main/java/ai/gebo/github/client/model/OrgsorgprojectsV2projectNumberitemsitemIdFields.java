@@ -22,16 +22,16 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * OrgsorgprojectsV2projectNumberitemsitemIdFields
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class OrgsorgprojectsV2projectNumberitemsitemIdFields {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("value")
   private OneOforgsorgprojectsV2projectNumberitemsitemIdFieldsValue value = null;
 
-  public OrgsorgprojectsV2projectNumberitemsitemIdFields id(Integer id) {
+  public OrgsorgprojectsV2projectNumberitemsitemIdFields id(Long id) {
     this.id = id;
     return this;
   }
@@ -41,11 +41,11 @@ public class OrgsorgprojectsV2projectNumberitemsitemIdFields {
    * @return id
   **/
   @Schema(required = true, description = "The ID of the project field to update.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 

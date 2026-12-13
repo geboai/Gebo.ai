@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * InlineResponse20042SuggestionsState
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class InlineResponse20042SuggestionsState {
   @JsonProperty("value")
@@ -32,7 +32,7 @@ public class InlineResponse20042SuggestionsState {
   private String stateReason = null;
 
   @JsonProperty("duplicate_issue_id")
-  private Integer duplicateIssueId = null;
+  private Long duplicateIssueId = null;
 
   @JsonProperty("rationale")
   private String rationale = null;
@@ -148,7 +148,7 @@ public class InlineResponse20042SuggestionsState {
     this.stateReason = stateReason;
   }
 
-  public InlineResponse20042SuggestionsState duplicateIssueId(Integer duplicateIssueId) {
+  public InlineResponse20042SuggestionsState duplicateIssueId(Long duplicateIssueId) {
     this.duplicateIssueId = duplicateIssueId;
     return this;
   }
@@ -158,11 +158,11 @@ public class InlineResponse20042SuggestionsState {
    * @return duplicateIssueId
   **/
   @Schema(description = "")
-  public Integer getDuplicateIssueId() {
+  public Long getDuplicateIssueId() {
     return duplicateIssueId;
   }
 
-  public void setDuplicateIssueId(Integer duplicateIssueId) {
+  public void setDuplicateIssueId(Long duplicateIssueId) {
     this.duplicateIssueId = duplicateIssueId;
   }
 

@@ -22,11 +22,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * A GitHub App that is providing a custom deployment protection rule.
  */
 @Schema(description = "A GitHub App that is providing a custom deployment protection rule.")
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:31:45.086046200+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T11:49:27.710173800+01:00[Europe/Rome]")
 
 public class CustomDeploymentRuleApp {
   @JsonProperty("id")
-  private Integer id = null;
+  private Long id = null;
 
   @JsonProperty("slug")
   private String slug = null;
@@ -37,7 +37,7 @@ public class CustomDeploymentRuleApp {
   @JsonProperty("node_id")
   private String nodeId = null;
 
-  public CustomDeploymentRuleApp id(Integer id) {
+  public CustomDeploymentRuleApp id(Long id) {
     this.id = id;
     return this;
   }
@@ -47,11 +47,11 @@ public class CustomDeploymentRuleApp {
    * @return id
   **/
   @Schema(example = "3515", required = true, description = "The unique identifier of the deployment protection rule integration.")
-  public Integer getId() {
+  public Long getId() {
     return id;
   }
 
-  public void setId(Integer id) {
+  public void setId(Long id) {
     this.id = id;
   }
 
