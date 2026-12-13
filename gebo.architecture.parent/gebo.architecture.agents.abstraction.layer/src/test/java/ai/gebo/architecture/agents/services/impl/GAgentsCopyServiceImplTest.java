@@ -316,6 +316,18 @@ class GAgentsCopyServiceImplTest {
 	}
 
 	@Test
+	void aHiddenNetworkIsNotCopied() {
+		beanNetwork().setHidden(true);
+
+		OperationStatus<GAgentsNetwork> status = service.copyAgentsNetwork("DEFAULT_AGENTS_NETWORK");
+
+		assertNull(status.getResult());
+		assertTrue(status.isHasErrorMessages());
+		assertTrue(storedAgents.isEmpty(), "nothing is stored for a hidden network");
+		assertTrue(storedNetworks.isEmpty());
+	}
+
+	@Test
 	void aMissingNetworkIsNotCopied() {
 		assertNull(service.copyAgentsNetwork("missing").getResult());
 		assertTrue(service.copyAgentsNetwork("missing").isHasErrorMessages());

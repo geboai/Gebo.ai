@@ -39,9 +39,10 @@ public interface IGAgentsCopyService {
 	 * Every agent configuration taking part in the network is copied once, also when
 	 * it takes part more than once under different contextual names, and the copied
 	 * network's participants and communication lists refer to the agent copies, so
-	 * the copy shares no agent configuration with the original. A network that does
-	 * not pass the validation is not copied; when the copy does not pass it, the copy
-	 * and its agents are removed.
+	 * the copy shares no agent configuration with the original. A hidden network
+	 * ({@link ai.gebo.model.base.IGHiddenEntity}) or one that does not pass the
+	 * validation is not copied; when the copy does not pass it, the copy and its
+	 * agents are removed. The copy is never hidden.
 	 *
 	 * @param code the code of the network of agents to copy
 	 * @return the stored network copy, or a {@code null} result with the error

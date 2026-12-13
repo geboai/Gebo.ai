@@ -27,5 +27,10 @@ public class GPromptTemplateLibraryReference {
 	 * calls (see {@link GPromptTemplateConfig#getToolsResultsPromptTemplate()}).
 	 */
 	private String toolsResultsReference = null;
+	/**
+	 * Whether the template is kept out of the prompt templates list of the UI and
+	 * cannot be copied ({@link GPromptTemplateConfig#getHidden()}).
+	 */
+	private Boolean hidden = null;
 
 }
