@@ -67,6 +67,10 @@ public class GitHubGraphQlClient {
 	static final String REPLIES_QUERY = "query($id: ID!, $first: Int!, $after: String) {"
 			+ " node(id: $id) { ... on DiscussionComment {"
 			+ " replies(first: $first, after: $after) { " + PAGE_INFO + " nodes { " + COMMENT_FIELDS + " } } } } }";
+	static final String SEARCH_DISCUSSIONS_QUERY = "query($query: String!, $first: Int!, $after: String) {"
+			+ " search(query: $query, type: DISCUSSION, first: $first, after: $after) {"
+			+ " " + PAGE_INFO + " nodes { ... on Discussion { " + DISCUSSION_FIELDS
+			+ " repository { name owner { login } } } } } }";
 	static final String CATEGORIES_QUERY = "query($owner: String!, $name: String!) {"
 			+ " repository(owner: $owner, name: $name) { id hasDiscussionsEnabled"
 			+ " discussionCategories(first: " + MAX_PAGE_SIZE + ") { nodes { id name slug } } } }";
@@ -177,6 +181,23 @@ public class GitHubGraphQlClient {
 		Map<String, Object> variables = variables("id", commentId, "first", pageSize(first), "after", after);
 		Map<String, Object> connection = path(execute(REPLIES_QUERY, variables), "node", "replies");
 		return page(connection, GitHubDiscussionComment.class);
+	}
+
+	/**
+	 * One page of the discussions a GitHub search query finds (the query syntax of
+	 * the discussions search: terms and qualifiers such as repo:, org:, user:,
+	 * is:answered, category:), each naming its repository.
+	 */
+	public GitHubGraphQlPage<GitHubDiscussion> searchDiscussions(String query, int first, String after)
+			throws RestClientException {
+		Map<String, Object> variables = variables("query", query, "first", pageSize(first), "after", after);
+		Map<String, Object> connection = path(execute(SEARCH_DISCUSSIONS_QUERY, variables), "search");
+		GitHubGraphQlPage<GitHubDiscussion> page = page(connection, GitHubDiscussion.class);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("GitHub discussions search \"" + query + "\": " + page.nodes().size()
+					+ " discussions in this page, more: " + page.hasNextPage());
+		}
+		return page;
 	}
 
 	/** The node id of a repository, whether it has discussions, and its discussion categories. */
