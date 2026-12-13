@@ -15,6 +15,9 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import javax.net.ssl.SSLContext;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,30 +39,44 @@ import io.micrometer.observation.ObservationRegistry;
  * nor the data of a call reach a host nobody registered.
  */
 @Component
-class OpenApiHttpClient {
+public class OpenApiHttpClient {
 	private static final Logger LOGGER = LoggerFactory.getLogger(OpenApiHttpClient.class);
 	private static final int MAX_REDIRECTIONS = 3;
 
 	/** What a web service answered. */
-	record Answer(int status, HttpHeaders headers, byte[] body, boolean tooLarge) {
-		boolean isError() {
+	public record Answer(int status, HttpHeaders headers, byte[] body, boolean tooLarge) {
+		public boolean isError() {
 			return status >= 400;
 		}
 
-		boolean isRedirection() {
+		public boolean isRedirection() {
 			return status >= 300 && status < 400 && status != 304;
 		}
 	}
 
+	/** The most clients kept for the client certificates: past it, they are made again. */
+	private static final int MAX_CERTIFIED_CLIENTS = 64;
+
 	private final OpenApiClientsConfig settings;
 	private final ObservationRegistry observations;
 	private final HttpClient client;
+	/** A client for each TLS context with a client certificate: its connections are its own. */
+	private final Map<SSLContext, HttpClient> certified = new ConcurrentHashMap<>();
 
-	OpenApiHttpClient(OpenApiClientsConfig settings, ObjectProvider<ObservationRegistry> observations) {
+	public OpenApiHttpClient(OpenApiClientsConfig settings, ObjectProvider<ObservationRegistry> observations) {
 		this.settings = settings;
 		this.observations = GeboHttpClientObservations.registryOf(observations);
-		this.client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER)
-				.connectTimeout(Duration.ofSeconds(Math.max(1, settings.getRequestTimeoutSeconds()))).build();
+		this.client = builder().build();
+	}
+
+	private HttpClient.Builder builder() {
+		return HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER)
+				.connectTimeout(Duration.ofSeconds(Math.max(1, settings.getRequestTimeoutSeconds())));
+	}
+
+	/** The time, in seconds, a call waits for its answer when its service sets none. */
+	public int defaultTimeoutSeconds() {
+		return settings.getRequestTimeoutSeconds();
 	}
 
 	/**
@@ -68,8 +85,22 @@ class OpenApiHttpClient {
 	 * @param timeoutSeconds the time it waits, null for the one of the installation
 	 * @param maxBytes       what is longer is not read
 	 */
-	Answer send(OpenApiRequest request, Integer timeoutSeconds, int maxBytes) throws IOException {
-		final JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(client);
+	public Answer send(OpenApiRequest request, Integer timeoutSeconds, int maxBytes) throws IOException {
+		return send(request, timeoutSeconds, maxBytes, null);
+	}
+
+	/**
+	 * Sends a request and reads its answer, whatever its status.
+	 *
+	 * @param timeoutSeconds the time it waits, null for the one of the installation
+	 * @param maxBytes       what is longer is not read
+	 * @param tls            the TLS context with the client certificate the
+	 *                       connection presents (mutual TLS); null: none is presented
+	 */
+	public Answer send(OpenApiRequest request, Integer timeoutSeconds, int maxBytes, SSLContext tls)
+			throws IOException {
+		final JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(
+				tls != null ? certifiedClient(tls) : client);
 		factory.setReadTimeout(
 				Duration.ofSeconds(timeoutSeconds != null ? timeoutSeconds : settings.getRequestTimeoutSeconds()));
 		final RestClient rest = GeboHttpClientObservations
@@ -88,6 +119,18 @@ class OpenApiHttpClient {
 			LOGGER.debug(request + ": " + answer.status() + ", " + answer.body().length + " byte(s)");
 		}
 		return answer;
+	}
+
+	private HttpClient certifiedClient(SSLContext tls) {
+		if (certified.size() >= MAX_CERTIFIED_CLIENTS && !certified.containsKey(tls)) {
+			certified.clear();
+		}
+		return certified.computeIfAbsent(tls, x -> {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("A new HTTP client presenting a client certificate");
+			}
+			return builder().sslContext(x).build();
+		});
 	}
 
 	private static boolean sameHost(URI one, URI other) {

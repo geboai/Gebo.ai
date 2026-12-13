@@ -42,7 +42,7 @@
                         @if (!isDocument) {
                             <div class="col-8">
                                 <gebo-ai-field id="descriptionUrl" label="Address of the description"
-                                    help="The address that answers with the OpenAPI document itself, not with the page that shows it. The credentials of the web service are sent there only when it is on the same host as the service."
+                                    help="The address that answers with the OpenAPI document itself, not with the page that shows it. When it asks for credentials, the ones chosen for the web service are sent there."
                                     placeholder="https://erp.example.com/openapi.json" [required]="true">
                                     <input pInputText id="descriptionUrl" formControlName="descriptionUrl" class="w-full"
                                         gebo-ai-field-element />
@@ -108,7 +108,14 @@
                             }
                         </div>
 
-                        <div class="col-6">
+                        @if (asksCredentials) {
+                            <div class="col-12" id="AuthenticationAskedMessage">
+                                <p-message severity="warn" icon="pi pi-lock" styleClass="w-full">
+                                    <span id="AuthenticationAskedText" gebo-ai-text>The address of the description asks for credentials. Choose how the web service authenticates and the secret of its credentials, then read the description again: they are sent to read it, and registered with the web service for its calls.</span>
+                                </p-message>
+                            </div>
+                        }
+                        <div class="col-6" [ngClass]="asksCredentials ? 'border-2 border-orange-500 border-round' : ''">
                             <gebo-ai-field id="authenticationType" label="Authentication"
                                 help="How this installation makes itself known to the web service. The agents never see the credentials." [required]="true">
                                 <p-select id="authenticationType" formControlName="authenticationType" [options]="authenticationTypes"
@@ -129,7 +136,7 @@
                             }
                         </div>
                         @if (takesSecret) {
-                            <div class="col-6">
+                            <div class="col-6" [ngClass]="asksCredentials ? 'border-2 border-orange-500 border-round' : ''">
                                 <gebo-ai-field id="secretCode" label="Credentials (secret)"
                                     help="The secret sent with each call. The secrets kept for the web services are offered, of the kinds this authentication takes: choose one, or create a new one." [required]="true">
                                     <geboai-editable-listbox-component id="secretCode" formControlName="secretCode"

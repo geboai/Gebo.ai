@@ -27,7 +27,8 @@ import lombok.Data;
  */
 @Data
 @Document
-public class OpenApiServiceConfig extends GBaseObject implements IAclInheritingResource, IGObjectWithSecurity {
+public class OpenApiServiceConfig extends GBaseObject
+		implements IAclInheritingResource, IGObjectWithSecurity, IGHttpAuthenticatedService {
 
 	@NotNull
 	private OpenApiDescriptionSource descriptionSource = null;

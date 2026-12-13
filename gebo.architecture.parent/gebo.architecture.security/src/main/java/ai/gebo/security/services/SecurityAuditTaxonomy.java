@@ -185,8 +185,8 @@ public class SecurityAuditTaxonomy {
 		public static final String AGENTIC_CHAT_DEFAULT_NETWORK_RESET = "agenticChatDefaultNetworkReset";
 
 		// Interoperability configuration (EventType.INTEROPERABILITY_CONFIGURATION): the
-		// external MCP servers whose tools the agents call, the web services whose
-		// operations are tools, the MCP servers this
+		// external MCP servers whose tools the agents call, the web services (OpenAPI
+		// and SOAP) whose operations are tools, the MCP servers this
 		// installation exposes (and their ACLs), the external A2A agents imported and
 		// the agents/networks exported over A2A. Each one opens or closes a path to or
 		// from another system.
@@ -196,6 +196,9 @@ public class SecurityAuditTaxonomy {
 		public static final String OPENAPI_SERVICE_INSERT = "openApiServiceInsert";
 		public static final String OPENAPI_SERVICE_UPDATE = "openApiServiceUpdate";
 		public static final String OPENAPI_SERVICE_DELETE = "openApiServiceDelete";
+		public static final String SOAP_SERVICE_INSERT = "soapServiceInsert";
+		public static final String SOAP_SERVICE_UPDATE = "soapServiceUpdate";
+		public static final String SOAP_SERVICE_DELETE = "soapServiceDelete";
 		public static final String MCP_EXPOSED_SERVER_INSERT = "mcpExposedServerInsert";
 		public static final String MCP_EXPOSED_SERVER_UPDATE = "mcpExposedServerUpdate";
 		public static final String MCP_EXPOSED_SERVER_DELETE = "mcpExposedServerDelete";
@@ -240,6 +243,7 @@ public class SecurityAuditTaxonomy {
 		public static final String AGENTIC_CHAT_DEFAULT_NETWORK = "agenticChatDefaultNetwork";
 		public static final String MCP_SERVER = "mcpServer";
 		public static final String OPENAPI_SERVICE = "openApiService";
+		public static final String SOAP_SERVICE = "soapService";
 		public static final String MCP_EXPOSED_SERVER = "mcpExposedServer";
 		public static final String A2A_REMOTE_AGENT = "a2aRemoteAgent";
 		public static final String A2A_EXPORT = "a2aExport";

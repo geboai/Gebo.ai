@@ -160,22 +160,53 @@ final class OpenApiDescriptionReader {
 			} else {
 				addAddress(found, base != null ? base : "/", from);
 			}
-		} else if (document.path("servers").isArray() && !document.get("servers").isEmpty()) {
-			for (JsonNode server : document.get("servers")) {
-				String url = text(server, "url");
-				if (url == null) {
+		} else {
+			final boolean declared = addServers(found, document.path("servers"), from);
+			// a path or an operation can be at an address of its own, which overrides the
+			// ones of the description for it: with none of the description, it is the one
+			// to propose, before the address the description was read at
+			final int before = found.size();
+			for (Map.Entry<String, JsonNode> entry : document.path("paths").properties()) {
+				final JsonNode item = resolve(document, entry.getValue());
+				if (item == null) {
 					continue;
 				}
-				for (Map.Entry<String, JsonNode> variable : server.path("variables").properties()) {
-					final String value = text(variable.getValue(), "default");
-					url = url.replace("{" + variable.getKey() + "}", value != null ? value : "");
+				addServers(found, item.path("servers"), from);
+				for (String method : METHODS) {
+					final JsonNode operation = item.get(method);
+					if (operation != null) {
+						addServers(found, operation.path("servers"), from);
+					}
 				}
-				addAddress(found, url, from);
 			}
-		} else {
-			addAddress(found, "/", from);
+			if (found.size() > before && LOGGER.isDebugEnabled()) {
+				LOGGER.debug((found.size() - before) + " address(es) declared by the paths or the operations of the"
+						+ " description, " + (declared ? "after the ones of the description" : "proposed first"));
+			}
+			if (!declared) {
+				addAddress(found, "/", from);
+			}
 		}
 		return found.stream().map(x -> x.endsWith("/") ? x.substring(0, x.length() - 1) : x).distinct().toList();
+	}
+
+	/** Adds the addresses of a list of servers of OpenAPI 3, its variables replaced by their defaults: whether it has one. */
+	private static boolean addServers(Set<String> found, JsonNode servers, URI from) {
+		if (!servers.isArray() || servers.isEmpty()) {
+			return false;
+		}
+		for (JsonNode server : servers) {
+			String url = text(server, "url");
+			if (url == null) {
+				continue;
+			}
+			for (Map.Entry<String, JsonNode> variable : server.path("variables").properties()) {
+				final String value = text(variable.getValue(), "default");
+				url = url.replace("{" + variable.getKey() + "}", value != null ? value : "");
+			}
+			addAddress(found, url, from);
+		}
+		return true;
 	}
 
 	private static void addAddress(Set<String> found, String url, URI from) {

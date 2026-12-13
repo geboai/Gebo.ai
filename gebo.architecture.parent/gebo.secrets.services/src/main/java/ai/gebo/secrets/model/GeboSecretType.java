@@ -38,5 +38,7 @@ public enum GeboSecretType {
 	OAUTH2_STANDARD, // OAuth2 standard token type
 	OAUTH2_GOOGLE, // OAuth2 token specifically for Google services
 	GOOGLE_CLOUD_JSON_CREDENTIALS, // JSON credentials for Google Cloud
-	OAUTH2_AUTHORIZED_CLIENT, AWS_CONNECTION
+	OAUTH2_AUTHORIZED_CLIENT, AWS_CONNECTION,
+	/** An X.509 certificate with its private key: a client certificate, a signing key */
+	X509_CERTIFICATE
 }

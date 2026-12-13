@@ -155,7 +155,7 @@ public class OpenApiServicesIntegrationTest extends AbstractBaseTestLLmsIntegrat
 		final GeboTokenContent token = new GeboTokenContent();
 		token.setUser("platform");
 		token.setToken("key-of-the-stock");
-		read.setSecretCode(secretsAccessService.storeSecret(token, "Stock", "openapi-client"));
+		read.setSecretCode(secretsAccessService.storeSecret(token, "Stock", "openapi-tools"));
 		assertEquals(GeboSecretType.TOKEN, secretsAccessService.getSecretInfoById(read.getSecretCode()).getSecretType());
 		operation(read, "getProduct").setExported(true);
 		final OpenApiServiceConfig saved = done(controller.insertOpenApiServiceConfig(read));

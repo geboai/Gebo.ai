@@ -76,6 +76,40 @@ class OpenApiDescriptionReaderTest {
 	}
 
 	@Test
+	void theAddressesOfThePathsAndOfTheOperationsAreProposedBeforeTheOneTheDescriptionWasReadAt() throws Exception {
+		final String paths = """
+				paths:
+				  /v1/forecast:
+				    servers:
+				      - url: https://api.weather.example.com
+				      - url: https://customer-api.weather.example.com
+				    get:
+				      operationId: forecast
+				      responses: {'200': {description: ok}}
+				  /v1/archive:
+				    get:
+				      operationId: archive
+				      servers:
+				        - url: https://archive.weather.example.com/{version}
+				          variables: {version: {default: v2}}
+				      responses: {'200': {description: ok}}
+				""";
+		final URI from = URI.create("https://raw.example.org/weather/openapi.yml");
+		assertEquals(
+				List.of("https://api.weather.example.com", "https://customer-api.weather.example.com",
+						"https://archive.weather.example.com/v2", "https://raw.example.org"),
+				OpenApiDescriptionReader.read("openapi: 3.1.0\ninfo: {title: Weather, version: '1'}\n" + paths, from)
+						.addresses(),
+				"with no address of the description, the ones of its paths come first");
+		assertEquals(
+				List.of("https://weather.example.com/api", "https://api.weather.example.com",
+						"https://customer-api.weather.example.com", "https://archive.weather.example.com/v2"),
+				OpenApiDescriptionReader.read("openapi: 3.0.3\ninfo: {title: Weather, version: '1'}\n"
+						+ "servers:\n  - url: https://weather.example.com/api\n" + paths, from).addresses(),
+				"the address of the description first, then the ones of its paths");
+	}
+
+	@Test
 	void theWaysToAuthenticateAreTheOnesOfThePlatformWhenItHasThem() throws Exception {
 		final List<OpenApiDescribedAuthentication> ways = orders().authentications();
 		assertEquals(List.of("key", "sso", "machine"), ways.stream().map(x -> x.getName()).toList());

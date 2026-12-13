@@ -18,6 +18,7 @@ import org.springframework.validation.annotation.Validated;
 
 import ai.gebo.secrets.model.AbstractGeboSecretContent;
 import ai.gebo.secrets.model.GeboAwsConnectionCredentials;
+import ai.gebo.secrets.model.GeboX509CertificateContent;
 import ai.gebo.secrets.model.GeboCustomSecretContent;
 import ai.gebo.secrets.model.GeboGoogleJsonSecretContent;
 import ai.gebo.secrets.model.GeboGoogleOauth2SecretContent;
@@ -125,6 +126,9 @@ public class GeboStaticSecretsConfig {
 	/** {@code ai.gebo.secrets.config.aws-connection} */
 	private List<@Valid GeboStaticSecretEntry<GeboAwsConnectionCredentials>> awsConnection = null;
 
+	/** {@code ai.gebo.secrets.config.x509-certificate} */
+	private List<@Valid GeboStaticSecretEntry<GeboX509CertificateContent>> x509Certificate = null;
+
 	/**
 	 * Every declared entry, in the order the types are declared above.
 	 *
@@ -146,6 +150,7 @@ public class GeboStaticSecretsConfig {
 		addAll(all, oauth2Google);
 		addAll(all, googleCloudJsonCredentials);
 		addAll(all, awsConnection);
+		addAll(all, x509Certificate);
 		return all;
 	}
 

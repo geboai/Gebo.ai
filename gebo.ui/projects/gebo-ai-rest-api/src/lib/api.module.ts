@@ -161,6 +161,7 @@ import { SessionsAdminControllerService } from './api/sessionsAdminController.se
 import { SharePointSearchServiceControllerService } from './api/sharePointSearchServiceController.service';
 import { SharepointBrowsingControllerService } from './api/sharepointBrowsingController.service';
 import { SharepointSystemsControllerService } from './api/sharepointSystemsController.service';
+import { SoapServiceConfigControllerService } from './api/soapServiceConfigController.service';
 import { SystemMessagesAdminControllerService } from './api/systemMessagesAdminController.service';
 import { SystemMessagesControllerService } from './api/systemMessagesController.service';
 import { TavilySearchConfigurationControllerService } from './api/tavilySearchConfigurationController.service';
@@ -347,6 +348,7 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     SharePointSearchServiceControllerService,
     SharepointBrowsingControllerService,
     SharepointSystemsControllerService,
+    SoapServiceConfigControllerService,
     SystemMessagesAdminControllerService,
     SystemMessagesControllerService,
     TavilySearchConfigurationControllerService,

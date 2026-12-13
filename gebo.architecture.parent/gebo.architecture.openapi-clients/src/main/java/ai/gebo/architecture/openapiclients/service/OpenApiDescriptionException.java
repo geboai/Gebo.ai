@@ -12,12 +12,24 @@ package ai.gebo.architecture.openapiclients.service;
 /** An OpenAPI description that cannot be had or read; its message says why to the administrator. */
 public class OpenApiDescriptionException extends Exception {
 	private static final long serialVersionUID = 1L;
+	/** What the address of the description asked for when it refused it, null when it is not that. */
+	private final WebServiceDescriptionAsks asks;
 
 	public OpenApiDescriptionException(String message) {
-		super(message);
+		this(message, (WebServiceDescriptionAsks) null);
 	}
 
 	public OpenApiDescriptionException(String message, Throwable cause) {
 		super(message, cause);
+		this.asks = null;
+	}
+
+	public OpenApiDescriptionException(String message, WebServiceDescriptionAsks asks) {
+		super(message);
+		this.asks = asks;
+	}
+
+	public WebServiceDescriptionAsks getAsks() {
+		return asks;
 	}
 }

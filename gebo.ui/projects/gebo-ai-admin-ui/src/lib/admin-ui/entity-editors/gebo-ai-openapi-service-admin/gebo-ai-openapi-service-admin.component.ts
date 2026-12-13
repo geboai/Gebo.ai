@@ -9,12 +9,13 @@
 
 import { ChangeDetectionStrategy, Component, forwardRef, Injector, OnInit } from "@angular/core";
 import { FormControl, FormGroup, ValidatorFn, Validators } from "@angular/forms";
-import { OpenApiDescribedAuthentication, OpenApiOperation, OpenApiServiceConfig, OpenApiServiceConfigControllerService, SecretInfo, SecretsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { GUserMessage, OpenApiDescribedAuthentication, OpenApiOperation, OpenApiServiceConfig, OpenApiServiceConfigControllerService, SecretInfo, SecretsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAITranslationService, GeboFormGroupsService, GeboUIActionRequest, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { Observable, of } from "rxjs";
 import { map } from "rxjs/operators";
 import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-request-factory";
+import { descriptionAsks, showAsked, WebServiceDescriptionAsks } from "../utils/web-service-description-asks";
 
 /** A choice of a list, whose label is translated by its id. */
 interface Choice<T> {
@@ -29,7 +30,7 @@ export type OpenApiOperationsShown = "ALL" | "CHOSEN" | "NEW" | "GONE";
 const MODULE = "GeboAIOpenApiServiceAdminModule";
 const ENTITY = "OpenApiServiceConfig";
 /** The secrets of the web services are kept, and offered, under this context. */
-export const OPENAPI_SECRETS_CONTEXT = "openapi-client";
+export const OPENAPI_SECRETS_CONTEXT = "openapi-tools";
 
 /** The kinds of secret each way to authenticate takes: the server refuses the others too. */
 export const SECRETS_OF_AUTHENTICATION: { [type: string]: SecretInfo.SecretTypeEnum[] } = {
@@ -128,6 +129,8 @@ export class GeboAIOpenApiServiceAdminComponent extends BaseEntityEditingCompone
     ];
 
     public tab: string = "service";
+    /** What the address of the description asked for when it refused it: the authentication is highlighted until it is read. */
+    public asks?: WebServiceDescriptionAsks;
     /** Every operation of the registration, as the form holds it. */
     public operations: OpenApiOperation[] = [];
     /** The operations of the table: the filter and the choice of what is shown applied. */
@@ -222,6 +225,7 @@ export class GeboAIOpenApiServiceAdminComponent extends BaseEntityEditingCompone
         this.service.readOpenApiDescription({ ...this.entity, ...this.formGroup.value }).subscribe({
             next: (status) => {
                 this.updateLastOperationStatus(status);
+                this.noteAsked(status?.messages);
                 if (status && status.hasErrorMessages !== true && status.result) {
                     this.formGroup.patchValue(status.result);
                     this.filter = "";
@@ -233,6 +237,22 @@ export class GeboAIOpenApiServiceAdminComponent extends BaseEntityEditingCompone
             error: () => { this.loadingRelatedBackend = false; },
             complete: () => { this.loadingRelatedBackend = false; }
         });
+    }
+
+    /**
+     * When the address of the description asked for credentials, the authentication is highlighted
+     * and brought into view: with a way and its secret chosen, the description is read with them.
+     */
+    private noteAsked(messages: GUserMessage[] | undefined): void {
+        this.asks = descriptionAsks(messages);
+        if (this.asks) {
+            this.tab = "service";
+            showAsked("AuthenticationAskedMessage");
+        }
+    }
+
+    public get asksCredentials(): boolean {
+        return !!this.asks;
     }
 
     /** The other addresses the description declares for the web service. */
@@ -449,6 +469,7 @@ export class GeboAIOpenApiServiceAdminComponent extends BaseEntityEditingCompone
     override save(value: OpenApiServiceConfig): Observable<OpenApiServiceConfig> {
         return this.service.updateOpenApiServiceConfig(value).pipe(map(r => {
             this.updateLastOperationStatus(r);
+            this.noteAsked(r.messages);
             return r.result || value;
         }));
     }
@@ -456,6 +477,7 @@ export class GeboAIOpenApiServiceAdminComponent extends BaseEntityEditingCompone
     override insert(value: OpenApiServiceConfig): Observable<OpenApiServiceConfig> {
         return this.service.insertOpenApiServiceConfig(value).pipe(map(r => {
             this.updateLastOperationStatus(r);
+            this.noteAsked(r.messages);
             return r.result || value;
         }));
     }

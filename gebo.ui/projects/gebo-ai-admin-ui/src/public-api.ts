@@ -160,7 +160,9 @@ export * from "./lib/admin-ui/main-panels/compliance/data-endpoint-node.componen
 export * from "./lib/admin-ui/main-panels/compliance/data-transformation-node.component";
 
 export * from "./lib/admin-ui/entity-editors/gebo-ai-openapi-service-admin/gebo-ai-openapi-service-admin.component";
+export * from "./lib/admin-ui/entity-editors/gebo-ai-soap-service-admin/gebo-ai-soap-service-admin.component";
 export * from "./lib/setup-wizard/openapi-services-wizard.component";
+export * from "./lib/setup-wizard/soap-services-wizard.component";
 export * from "./lib/setup-wizard/mcp-server-wizard.component";
 export * from "./lib/setup-wizard/gebo-ai-mcp-server-wizard.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-mcp-client-admin/gebo-ai-mcp-client-admin.component";

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="OrdersService" targetNamespace="urn:example:orders" xmlns="http://schemas.xmlsoap.org/wsdl/"
+	xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="urn:example:orders" xmlns:ty="urn:example:orders:types"
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+	<types>
+		<xsd:schema targetNamespace="urn:example:orders:types" elementFormDefault="unqualified">
+			<xsd:simpleType name="Status">
+				<xsd:restriction base="xsd:string">
+					<xsd:enumeration value="NEW"/>
+					<xsd:enumeration value="SHIPPED"/>
+				</xsd:restriction>
+			</xsd:simpleType>
+			<xsd:simpleType name="Codes">
+				<xsd:list itemType="xsd:int"/>
+			</xsd:simpleType>
+			<xsd:complexType name="Party">
+				<xsd:sequence>
+					<xsd:element name="name" type="xsd:string"/>
+				</xsd:sequence>
+				<xsd:attribute name="id" type="xsd:string" use="required"/>
+			</xsd:complexType>
+			<xsd:complexType name="Customer">
+				<xsd:complexContent>
+					<xsd:extension base="ty:Party">
+						<xsd:sequence>
+							<xsd:element name="vip" type="xsd:boolean" minOccurs="0"/>
+						</xsd:sequence>
+					</xsd:extension>
+				</xsd:complexContent>
+			</xsd:complexType>
+			<xsd:complexType name="Category">
+				<xsd:sequence>
+					<xsd:element name="label" type="xsd:string"/>
+					<xsd:element name="parent" type="ty:Category" minOccurs="0"/>
+				</xsd:sequence>
+			</xsd:complexType>
+			<xsd:complexType name="Amount">
+				<xsd:simpleContent>
+					<xsd:extension base="xsd:decimal">
+						<xsd:attribute name="currency" type="xsd:string"/>
+					</xsd:extension>
+				</xsd:simpleContent>
+			</xsd:complexType>
+			<xsd:element name="CreateOrder">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="customer" type="ty:Customer"/>
+						<xsd:element name="status" type="ty:Status"/>
+						<xsd:element name="codes" type="ty:Codes" minOccurs="0"/>
+						<xsd:element name="line" maxOccurs="unbounded">
+							<xsd:complexType>
+								<xsd:sequence>
+									<xsd:element name="sku" type="xsd:string"/>
+									<xsd:element name="quantity" type="xsd:int"/>
+								</xsd:sequence>
+							</xsd:complexType>
+						</xsd:element>
+						<xsd:element name="total" type="ty:Amount"/>
+						<xsd:element name="category" type="ty:Category" minOccurs="0"/>
+						<xsd:choice>
+							<xsd:element name="email" type="xsd:string"/>
+							<xsd:element name="phone" type="xsd:string"/>
+						</xsd:choice>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+			<xsd:element name="CreateOrderResponse" type="xsd:string"/>
+			<xsd:element name="Credentials">
+				<xsd:complexType>
+					<xsd:sequence>
+						<xsd:element name="apiKey" type="xsd:string"/>
+					</xsd:sequence>
+				</xsd:complexType>
+			</xsd:element>
+		</xsd:schema>
+	</types>
+	<message name="CreateOrderIn">
+		<part name="body" element="ty:CreateOrder"/>
+		<part name="auth" element="ty:Credentials"/>
+	</message>
+	<message name="CreateOrderOut"><part name="body" element="ty:CreateOrderResponse"/></message>
+	<message name="CountIn">
+		<part name="from" type="xsd:date"/>
+		<part name="status" type="ty:Status"/>
+	</message>
+	<message name="CountOut"><part name="count" type="xsd:int"/></message>
+	<portType name="OrdersPort">
+		<operation name="CreateOrder">
+			<input message="tns:CreateOrderIn"/>
+			<output message="tns:CreateOrderOut"/>
+		</operation>
+		<operation name="CountOrders">
+			<input message="tns:CountIn"/>
+			<output message="tns:CountOut"/>
+		</operation>
+	</portType>
+	<portType name="LegacyPort">
+		<operation name="CountOrders">
+			<input message="tns:CountIn"/>
+			<output message="tns:CountOut"/>
+		</operation>
+	</portType>
+	<binding name="OrdersBinding" type="tns:OrdersPort">
+		<soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<operation name="CreateOrder">
+			<soap:operation soapAction="urn:CreateOrder"/>
+			<input>
+				<soap:header message="tns:CreateOrderIn" part="auth" use="literal"/>
+				<soap:body parts="body" use="literal"/>
+			</input>
+			<output><soap:body use="literal"/></output>
+		</operation>
+		<operation name="CountOrders">
+			<soap:operation soapAction="urn:CountOrders" style="rpc"/>
+			<input><soap:body use="literal" namespace="urn:example:orders:rpc"/></input>
+			<output><soap:body use="literal" namespace="urn:example:orders:rpc"/></output>
+		</operation>
+	</binding>
+	<binding name="LegacyBinding" type="tns:LegacyPort">
+		<soap:binding style="rpc" transport="http://schemas.xmlsoap.org/soap/http"/>
+		<operation name="CountOrders">
+			<soap:operation soapAction="urn:CountOrders"/>
+			<input><soap:body use="encoded" namespace="urn:example:orders:rpc"
+				encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></input>
+			<output><soap:body use="encoded" namespace="urn:example:orders:rpc"
+				encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"/></output>
+		</operation>
+	</binding>
+	<service name="OrdersService">
+		<port name="OrdersPort" binding="tns:OrdersBinding">
+			<soap:address location="/orders"/>
+		</port>
+		<port name="LegacyPort" binding="tns:LegacyBinding">
+			<soap:address location="http://legacy.example.com/orders"/>
+		</port>
+	</service>
+</definitions>
