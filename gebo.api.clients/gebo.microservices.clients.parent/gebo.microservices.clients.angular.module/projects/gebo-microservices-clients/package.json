@@ -28,7 +28,8 @@
     "@Gebo.ai/redmine": "*",
     "@Gebo.ai/glpi": "*",
     "@Gebo.ai/openproject": "*",
-    "@Gebo.ai/zammad": "*"
+    "@Gebo.ai/zammad": "*",
+    "@Gebo.ai/github": "*"
   },
   "dependencies": {
     "tslib": "^2.3.0"

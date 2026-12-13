@@ -40,11 +40,12 @@ public final class GeboMicroservices {
 	public static final String GLPI = "glpi_gebo_ai";
 	public static final String OPENPROJECT = "openproject_gebo_ai";
 	public static final String ZAMMAD = "zammad_gebo_ai";
+	public static final String GITHUB = "github_gebo_ai";
 
 	/** Every service this module ships a client for, in declaration order. */
 	public static final List<String> ALL = List.of(GATEWAY, EUREKA, HEIMDALL, BRAIN, VECTORIZATOR, GRAPHICATOR,
 			CHUNKER, GIT, FILESYSTEM, UPLOADS, USERSPACE, SHAREPOINT, CONFLUENCE, JIRA, AWS_S3, GOOGLEDRIVE,
-			MCPCLIENT, WEBDAV, INTEGRATION, FULLTEXTOR, TYR, REDMINE, GLPI, OPENPROJECT, ZAMMAD);
+			MCPCLIENT, WEBDAV, INTEGRATION, FULLTEXTOR, TYR, REDMINE, GLPI, OPENPROJECT, ZAMMAD, GITHUB);
 
 	private GeboMicroservices() {
 	}

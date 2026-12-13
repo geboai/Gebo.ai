@@ -299,6 +299,11 @@ public class GeboMicroservicesClientsFactory {
 		return client(GeboMicroservices.ZAMMAD, gebo.microservices.api.client.zammad.invoker.ApiClient::new);
 	}
 
+	/** @return the GitHub content-handler client */
+	public gebo.microservices.api.client.github.invoker.ApiClient github() {
+		return client(GeboMicroservices.GITHUB, gebo.microservices.api.client.github.invoker.ApiClient::new);
+	}
+
 	// --- Internals -----------------------------------------------------------
 
 	/**
