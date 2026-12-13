@@ -14,6 +14,8 @@ export interface FastGitHubSystemInsertRequest {
     baseUri?: string;
     description: string;
     token?: string;
+    secretCode?: string;
+    address?: string;
     owners?: Array<string>;
     publicAccess?: boolean;
 }

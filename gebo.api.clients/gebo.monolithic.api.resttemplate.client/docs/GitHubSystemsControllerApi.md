@@ -4,6 +4,7 @@ All URIs are relative to *http://localhost:12999*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**checkGitHubAddress**](GitHubSystemsControllerApi.md#checkGitHubAddress) | **POST** /api/admin/GitHubSystemsController/checkGitHubAddress | 
 [**deleteGitHubEndpoint**](GitHubSystemsControllerApi.md#deleteGitHubEndpoint) | **POST** /api/admin/GitHubSystemsController/deleteGitHubEndpoint | 
 [**deleteGitHubSystem**](GitHubSystemsControllerApi.md#deleteGitHubSystem) | **POST** /api/admin/GitHubSystemsController/deleteGitHubSystem | 
 [**fastGitHubConfig**](GitHubSystemsControllerApi.md#fastGitHubConfig) | **POST** /api/admin/GitHubSystemsController/fastGitHubConfig | 
@@ -19,6 +20,49 @@ Method | HTTP request | Description
 [**testGitHubSystem**](GitHubSystemsControllerApi.md#testGitHubSystem) | **POST** /api/admin/GitHubSystemsController/testGitHubSystem | 
 [**updateGitHubEndpoint**](GitHubSystemsControllerApi.md#updateGitHubEndpoint) | **POST** /api/admin/GitHubSystemsController/updateGitHubEndpoint | 
 [**updateGitHubSystem**](GitHubSystemsControllerApi.md#updateGitHubSystem) | **POST** /api/admin/GitHubSystemsController/updateGitHubSystem | 
+
+<a name="checkGitHubAddress"></a>
+# **checkGitHubAddress**
+> OperationStatusGitHubAddressCheck checkGitHubAddress(body)
+
+
+
+### Example
+```java
+// Import classes:
+//import ai.gebo.monolithic.api.client.invoker.ApiException;
+//import ai.gebo.monolithic.api.client.api.GitHubSystemsControllerApi;
+
+
+GitHubSystemsControllerApi apiInstance = new GitHubSystemsControllerApi();
+GitHubAddressCheckRequest body = new GitHubAddressCheckRequest(); // GitHubAddressCheckRequest | 
+try {
+    OperationStatusGitHubAddressCheck result = apiInstance.checkGitHubAddress(body);
+    System.out.println(result);
+} catch (ApiException e) {
+    System.err.println("Exception when calling GitHubSystemsControllerApi#checkGitHubAddress");
+    e.printStackTrace();
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**GitHubAddressCheckRequest**](GitHubAddressCheckRequest.md)|  |
+
+### Return type
+
+[**OperationStatusGitHubAddressCheck**](OperationStatusGitHubAddressCheck.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
 
 <a name="deleteGitHubEndpoint"></a>
 # **deleteGitHubEndpoint**

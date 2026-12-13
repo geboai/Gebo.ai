@@ -57,17 +57,20 @@ public class GitHubBrowsingService implements IGVirtualFilesystemBrowsingService
 			throw new VirtualFilesystemBrowsingException("No GitHub system found: " + context.getSystemCode());
 		}
 		try {
-			return new GitHubRemoteTree(clientFactory.getConnection(system), system.getOwners());
+			return new GitHubRemoteTree(clientFactory.getConnection(system), system.getOwners())
+					.listedOwnersOnly(GGitHubSystem.isOwnerAddressed(system));
 		} catch (GeboCryptSecretException e) {
 			throw new VirtualFilesystemBrowsingException(
 					"Cannot read the credentials of the GitHub system " + context.getSystemCode(), e);
 		}
 	}
 
-	private static <T> OperationStatus<List<T>> failure(String what, Throwable e) {
+	private <T> OperationStatus<List<T>> failure(String what, Throwable e, GitHubBrowsingContext context) {
 		OperationStatus<List<T>> status = OperationStatus.of(new ArrayList<T>());
 		status.getMessages().clear();
-		status.getMessages().add(GUserMessage.errorMessage("Cannot read the GitHub " + what, GitHubErrors.of(e, null)));
+		GGitHubSystem system = systemsDao.findByCode(context.getSystemCode());
+		status.getMessages().add(GUserMessage.errorMessage("Cannot read the GitHub " + what,
+				GitHubErrors.of(e, null, GGitHubSystem.isPublicAccess(system))));
 		return status;
 	}
 
@@ -85,7 +88,7 @@ public class GitHubBrowsingService implements IGVirtualFilesystemBrowsingService
 			return OperationStatus.of(roots);
 		} catch (RestClientException | IllegalArgumentException e) {
 			LOGGER.error("Cannot list the owners of the GitHub system " + context.getSystemCode(), e);
-			return failure("owners", e);
+			return failure("owners", e, context);
 		}
 	}
 
@@ -116,7 +119,7 @@ public class GitHubBrowsingService implements IGVirtualFilesystemBrowsingService
 		} catch (RestClientException | IllegalArgumentException e) {
 			LOGGER.error("Cannot browse the GitHub path " + param.path + " of the system " + context.getSystemCode(),
 					e);
-			return failure("contents", e);
+			return failure("contents", e, context);
 		}
 	}
 

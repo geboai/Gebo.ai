@@ -62,9 +62,17 @@ public class GitHubApiClientFactory {
 	}
 
 	public GitHubConnection getConnection(GGitHubSystem system) throws GeboCryptSecretException {
-		String baseUri = normalizeBaseUri(system.getBaseUri());
 		// public access: no credentials, the token provider is not asked
 		GitHubAccessToken access = GGitHubSystem.isPublicAccess(system) ? null : tokenProvider.access(system);
+		return getConnection(system, access);
+	}
+
+	/**
+	 * The connection to the server of a system with the given access, none for
+	 * public access: a token typed in a form, checked before it is stored.
+	 */
+	public GitHubConnection getConnection(GGitHubSystem system, GitHubAccessToken access) {
+		String baseUri = normalizeBaseUri(system.getBaseUri());
 		String token = access != null ? access.token() : null;
 		ObservationRegistry registry = GeboHttpClientObservations.registryOf(observationRegistry);
 		RestTemplate restTemplate = GeboHttpClientObservations.observed(
@@ -103,19 +111,6 @@ public class GitHubApiClientFactory {
 	 * (https://&lt;host&gt;) gets the /api/v3.
 	 */
 	static String normalizeBaseUri(String baseUri) {
-		if (baseUri == null || baseUri.isBlank()) {
-			return GitHubConnection.GITHUB_COM_API;
-		}
-		String normalized = baseUri.trim();
-		while (normalized.endsWith("/")) {
-			normalized = normalized.substring(0, normalized.length() - 1);
-		}
-		if (normalized.equalsIgnoreCase("https://github.com") || normalized.equalsIgnoreCase("http://github.com")) {
-			return GitHubConnection.GITHUB_COM_API;
-		}
-		if (!normalized.equalsIgnoreCase(GitHubConnection.GITHUB_COM_API) && !normalized.contains("/api/")) {
-			normalized = normalized + "/api/v3";
-		}
-		return normalized;
+		return GitHubAddress.apiBaseUriOf(baseUri);
 	}
 }

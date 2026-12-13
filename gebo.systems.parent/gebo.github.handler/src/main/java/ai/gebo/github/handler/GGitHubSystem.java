@@ -35,6 +35,14 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * (their download needs a signed-in user), within GitHub's limit of 60
  * requests an hour for an address.
  * </p>
+ * <p>
+ * A system with an {@link #getAddress() address} reads one owner: the user or
+ * organization of that web address (https://github.com/acme,
+ * https://git.acme.local/platform), whose server gives the base URI and whose
+ * login is the only owner; its tree shows that owner alone, not the other
+ * accounts the token reaches. Systems without an address keep the base URI and
+ * owners they were given.
+ * </p>
  */
 @Document
 public class GGitHubSystem extends GContentManagementSystem {
@@ -44,8 +52,23 @@ public class GGitHubSystem extends GContentManagementSystem {
 	private List<String> owners = new ArrayList<String>();
 	/** Read without credentials, the public contents of the declared owners only. */
 	private Boolean publicAccess = null;
+	/** Web address of the one owner the system reads; null for systems given a base URI and owners. */
+	private String address = null;
 
 	public GGitHubSystem() {
+	}
+
+	public String getAddress() {
+		return address;
+	}
+
+	public void setAddress(String address) {
+		this.address = address;
+	}
+
+	/** Whether the system reads the one owner of its address. */
+	public static boolean isOwnerAddressed(GGitHubSystem system) {
+		return system != null && system.getAddress() != null && !system.getAddress().isBlank();
 	}
 
 	public String getSecretCode() {

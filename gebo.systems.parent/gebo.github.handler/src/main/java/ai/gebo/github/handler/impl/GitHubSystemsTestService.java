@@ -14,6 +14,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -34,14 +35,25 @@ import ai.gebo.github.handler.GGitHubSystem;
 public class GitHubSystemsTestService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GitHubSystemsTestService.class);
 	private final GitHubApiClientFactory clientFactory;
+	/** Checks the owner of an addressed system; null only in tests of the other systems. */
+	private final GitHubAddressService addressService;
 
 	public GitHubSystemsTestService(GitHubApiClientFactory clientFactory) {
+		this(clientFactory, null);
+	}
+
+	@Autowired
+	public GitHubSystemsTestService(GitHubApiClientFactory clientFactory, GitHubAddressService addressService) {
 		this.clientFactory = clientFactory;
+		this.addressService = addressService;
 	}
 
 	public OperationStatus<GGitHubSystem> testGitHubSystem(GGitHubSystem system) {
 		OperationStatus<GGitHubSystem> status = new OperationStatus<GGitHubSystem>();
 		status.setResult(system);
+		if (GGitHubSystem.isOwnerAddressed(system)) {
+			return testAddressedSystem(system, status);
+		}
 		if (GGitHubSystem.isPublicAccess(system)) {
 			return testPublicAccess(system, status);
 		}
@@ -96,6 +108,44 @@ public class GitHubSystemsTestService {
 	}
 
 	/**
+	 * A system reading the one owner of its address: the address gives the base
+	 * URI and the owner, then GitHub is asked what the owner is and, with
+	 * credentials, what the token reads of it.
+	 */
+	private OperationStatus<GGitHubSystem> testAddressedSystem(GGitHubSystem system,
+			OperationStatus<GGitHubSystem> status) {
+		GitHubAddress parsed;
+		try {
+			parsed = GitHubAddressService.applyAddress(system);
+		} catch (IllegalArgumentException e) {
+			status.getMessages().add(GUserMessage.errorMessage("Not a GitHub address", e.getMessage()));
+			return status;
+		}
+		boolean publicAccess = GGitHubSystem.isPublicAccess(system);
+		if (!publicAccess && (system.getSecretCode() == null || system.getSecretCode().isBlank())) {
+			status.getMessages().add(GUserMessage.errorMessage("No credentials",
+					"Choose the identity the system reads with, or public access"));
+			return status;
+		}
+		if (addressService == null) {
+			throw new IllegalStateException("No GitHub address service");
+		}
+		try {
+			GitHubConnection connection = clientFactory.getConnection(system);
+			addressService.inspect(parsed, connection,
+					publicAccess ? GitHubAddressService.Mode.PUBLIC : GitHubAddressService.Mode.CREDENTIALS,
+					system.getCode(), status.getMessages());
+		} catch (GeboCryptSecretException e) {
+			LOGGER.error("Cannot read the GitHub credentials " + system.getSecretCode(), e);
+			status.getMessages().add(GUserMessage.errorMessage("Credentials access error",
+					"Something went wrong reading the stored credentials"));
+		} catch (IllegalArgumentException e) {
+			status.getMessages().add(GUserMessage.errorMessage("Wrong credentials type", e.getMessage()));
+		}
+		return status;
+	}
+
+	/**
 	 * Public access: no credentials, so the declared owners are what is read; each
 	 * must exist (one call each).
 	 */
@@ -144,7 +194,7 @@ public class GitHubSystemsTestService {
 			int code = e.getStatusCode().value();
 			String detail = code == 404
 					? "No GitHub REST API at this address (404): check the base URI (https://<host>/api/v3 for an Enterprise Server)"
-					: GitHubErrors.refused(e);
+					: GitHubErrors.refused(e, true);
 			status.getMessages().add(GUserMessage.errorMessage("Cannot connect to GitHub", detail));
 		} catch (RestClientException e) {
 			LOGGER.warn("GitHub public access test to " + address + " failed", e);

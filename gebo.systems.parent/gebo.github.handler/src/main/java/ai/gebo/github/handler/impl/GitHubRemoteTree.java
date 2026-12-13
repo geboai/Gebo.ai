@@ -84,6 +84,8 @@ public class GitHubRemoteTree {
 	private static final String GIT_FOLDER = ".git";
 	private final GitHubConnection connection;
 	private final List<String> declaredOwners;
+	/** The roots are the listed owners only: a system reading the one owner of its address. */
+	private boolean listedOwnersOnly = false;
 	private final GitHubLocalSources sources;
 	private String login = null;
 	private InlineResponse20052 me = null;
@@ -108,6 +110,15 @@ public class GitHubRemoteTree {
 		this.connection = connection;
 		this.declaredOwners = declaredOwners != null ? declaredOwners : List.of();
 		this.sources = sources;
+	}
+
+	/**
+	 * Whether the roots are the listed owners only, not also the account of the
+	 * token and its organizations: a system reading the one owner of its address.
+	 */
+	public GitHubRemoteTree listedOwnersOnly(boolean only) {
+		this.listedOwnersOnly = only;
+		return this;
 	}
 
 	public GitHubConnection getConnection() {
@@ -275,7 +286,9 @@ public class GitHubRemoteTree {
 		requireIdentity();
 		List<GitHubNativePositionObject> owners = new ArrayList<GitHubNativePositionObject>();
 		Set<String> seen = new HashSet<String>();
-		if (connection.isInstallation()) {
+		if (listedOwnersOnly) {
+			LOGGER.debug("GitHub roots on {}: the listed owners {} only", connection.getBaseUri(), declaredOwners);
+		} else if (connection.isInstallation()) {
 			// an installation token: the owners of the repositories it reaches
 			for (String installationOwner : installationOwners.values()) {
 				if (seen.add(installationOwner.toLowerCase())) {
@@ -414,7 +427,7 @@ public class GitHubRemoteTree {
 			available = true;
 		} catch (RestClientResponseException e) {
 			int status = e.getStatusCode().value();
-			// with public access github.com answers 404 (an Enterprise Server may answer 401)
+			// with public access github.com lists a user's public Projects but answers 404 for an organization's; a server may answer 401
 			if (status != 404 && status != 403 && status != 410 && status != 401) {
 				throw e;
 			}

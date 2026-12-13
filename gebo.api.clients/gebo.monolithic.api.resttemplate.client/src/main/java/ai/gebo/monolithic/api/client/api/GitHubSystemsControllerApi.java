@@ -6,8 +6,10 @@ import ai.gebo.monolithic.api.client.model.FastGitHubSystemInsertRequest;
 import ai.gebo.monolithic.api.client.model.GContentManagementSystemType;
 import ai.gebo.monolithic.api.client.model.GGitHubProjectEndpoint;
 import ai.gebo.monolithic.api.client.model.GGitHubSystem;
+import ai.gebo.monolithic.api.client.model.GitHubAddressCheckRequest;
 import ai.gebo.monolithic.api.client.model.OperationStatusGGitHubSystem;
 import ai.gebo.monolithic.api.client.model.OperationStatusGJobStatus;
+import ai.gebo.monolithic.api.client.model.OperationStatusGitHubAddressCheck;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -27,7 +29,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T16:23:18.395849800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T19:39:48.433887800+01:00[Europe/Rome]")
 
 public class GitHubSystemsControllerApi {
     private ApiClient apiClient;
@@ -47,6 +49,52 @@ public class GitHubSystemsControllerApi {
         this.apiClient = apiClient;
     }
 
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param body  (required)
+     * @return OperationStatusGitHubAddressCheck
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public OperationStatusGitHubAddressCheck checkGitHubAddress(GitHubAddressCheckRequest body) throws RestClientException {
+        return checkGitHubAddressWithHttpInfo(body).getBody();
+    }
+
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param body  (required)
+     * @return ResponseEntity&lt;OperationStatusGitHubAddressCheck&gt;
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ResponseEntity<OperationStatusGitHubAddressCheck> checkGitHubAddressWithHttpInfo(GitHubAddressCheckRequest body) throws RestClientException {
+        Object postBody = body;
+        // verify the required parameter 'body' is set
+        if (body == null) {
+            throw new HttpClientErrorException(HttpStatus.BAD_REQUEST, "Missing the required parameter 'body' when calling checkGitHubAddress");
+        }
+        String localVarPath = UriComponentsBuilder.fromPath("/api/admin/GitHubSystemsController/checkGitHubAddress").build().toUriString();
+        
+        final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+        final HttpHeaders headerParams = new HttpHeaders();
+        final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+
+        final String[] accepts = { 
+            "application/json"
+         };
+        final List<MediaType> accept = apiClient.selectHeaderAccept(accepts);
+        final String[] contentTypes = { 
+            "application/json"
+         };
+        final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
+
+        String[] authNames = new String[] {  };
+
+        ParameterizedTypeReference<OperationStatusGitHubAddressCheck> returnType = new ParameterizedTypeReference<OperationStatusGitHubAddressCheck>() {};
+        return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
+    }
     /**
      * 
      * 

@@ -112,6 +112,7 @@ Class | Method | HTTP request | Description
 *GitHubBrowsingControllerApi* | [**browseGitHubPath**](docs/GitHubBrowsingControllerApi.md#browseGitHubPath) | **POST** /api/admin/GitHubBrowsingController/browseGitHubPath | 
 *GitHubBrowsingControllerApi* | [**getGitHubNavigationStatus**](docs/GitHubBrowsingControllerApi.md#getGitHubNavigationStatus) | **POST** /api/admin/GitHubBrowsingController/getGitHubNavigationStatus | 
 *GitHubBrowsingControllerApi* | [**getGitHubRoots**](docs/GitHubBrowsingControllerApi.md#getGitHubRoots) | **GET** /api/admin/GitHubBrowsingController/getGitHubRoots | 
+*GitHubSystemsControllerApi* | [**checkGitHubAddress**](docs/GitHubSystemsControllerApi.md#checkGitHubAddress) | **POST** /api/admin/GitHubSystemsController/checkGitHubAddress | 
 *GitHubSystemsControllerApi* | [**deleteGitHubEndpoint**](docs/GitHubSystemsControllerApi.md#deleteGitHubEndpoint) | **POST** /api/admin/GitHubSystemsController/deleteGitHubEndpoint | 
 *GitHubSystemsControllerApi* | [**deleteGitHubSystem**](docs/GitHubSystemsControllerApi.md#deleteGitHubSystem) | **POST** /api/admin/GitHubSystemsController/deleteGitHubSystem | 
 *GitHubSystemsControllerApi* | [**fastGitHubConfig**](docs/GitHubSystemsControllerApi.md#fastGitHubConfig) | **POST** /api/admin/GitHubSystemsController/fastGitHubConfig | 
@@ -163,9 +164,12 @@ Class | Method | HTTP request | Description
  - [GUserMessage](docs/GUserMessage.md)
  - [GVirtualFilesystemRoot](docs/GVirtualFilesystemRoot.md)
  - [GeboComponentInfo](docs/GeboComponentInfo.md)
+ - [GitHubAddressCheck](docs/GitHubAddressCheck.md)
+ - [GitHubAddressCheckRequest](docs/GitHubAddressCheckRequest.md)
  - [HasRunningJobs](docs/HasRunningJobs.md)
  - [OperationStatusGGitHubSystem](docs/OperationStatusGGitHubSystem.md)
  - [OperationStatusGJobStatus](docs/OperationStatusGJobStatus.md)
+ - [OperationStatusGitHubAddressCheck](docs/OperationStatusGitHubAddressCheck.md)
  - [OperationStatusListGVirtualFilesystemRoot](docs/OperationStatusListGVirtualFilesystemRoot.md)
  - [OperationStatusListPathInfo](docs/OperationStatusListPathInfo.md)
  - [OperationStatusListVirtualFilesystemNavigationTreeStatus](docs/OperationStatusListVirtualFilesystemNavigationTreeStatus.md)

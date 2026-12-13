@@ -9,6 +9,8 @@
 
 package ai.gebo.github.handler.impl;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 
 import ai.gebo.github.handler.GGitHubSystem;
@@ -22,6 +24,26 @@ import ai.gebo.systems.abstraction.layer.GAbstractContentManagementSystemConfigu
 @Service
 public class GitHubSystemsConfigurationDao extends GAbstractContentManagementSystemConfigurationDao<GGitHubSystem> {
 	public GitHubSystemsConfigurationDao(GitHubSystemsConfig config, GitHubSystemDynamicSource dynamic) {
-		super(config.getSystems(), dynamic, GitHubContentManagementHandlerImpl.GITHUB);
+		super(withAddresses(config.getSystems()), dynamic, GitHubContentManagementHandlerImpl.GITHUB);
+	}
+
+	/**
+	 * Declared systems given an address get their base URI and owner from it; an
+	 * address that is not GitHub's stops the startup, as any invalid declaration.
+	 */
+	static List<GGitHubSystem> withAddresses(List<GGitHubSystem> declared) {
+		if (declared != null) {
+			for (GGitHubSystem system : declared) {
+				if (GGitHubSystem.isOwnerAddressed(system)) {
+					try {
+						GitHubAddressService.applyAddress(system);
+					} catch (IllegalArgumentException e) {
+						throw new IllegalStateException(
+								"The declared GitHub system " + system.getCode() + " has a wrong address: " + e.getMessage(), e);
+					}
+				}
+			}
+		}
+		return declared;
 	}
 }

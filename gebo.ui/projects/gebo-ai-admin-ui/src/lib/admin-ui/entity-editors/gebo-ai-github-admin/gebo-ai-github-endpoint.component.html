@@ -61,6 +61,17 @@
                 </geboai-editable-listbox-component>
               </gebo-ai-field>
             </div>
+            @if (mode !== 'EDIT') {
+              <div class="col-12">
+                <gebo-ai-field id="repositoryAddress" label="Add a repository from its address" help="Paste the address of a repository as in the browser (https://github.com/acme/app): the GitHub system reading its owner is chosen and the repository is added to the selected contents. An owner address only chooses the system.">
+                  <div class="flex gap-2" gebo-ai-field-element>
+                    <input type="text" pInputText id="repositoryAddress" [formControl]="repositoryAddress" class="flex-1" placeholder="https://github.com/acme/app" (keydown.enter)="doAddRepositoryAddress(); $event.preventDefault()" />
+                    <p-button id="AddRepositoryBtn" gebo-ai-label [outlined]="true" label="Add" icon="pi pi-plus" (onClick)="doAddRepositoryAddress()" [disabled]="addressChecking || !repositoryAddress.value"></p-button>
+                  </div>
+                </gebo-ai-field>
+                <gebo-ai-github-address-check-component [check]="addressCheck" [messages]="addressMessages" [checking]="addressChecking"></gebo-ai-github-address-check-component>
+              </div>
+            }
             <div class="col-12">
               <gebo-ai-field id="tree" label="Selected GitHub contents" help="Owners (all their repositories and projects), single repositories, or one part of a repository: its sources (or a folder or file of them), issues, pull requests, discussions, releases or action logs, down to a single item" [required]="true">
                 <gebo-ai-vfilesystem-selector-component [loadRootsObservable]="loadRootsObservable" [browsePathObservable]="browsePathObservable"

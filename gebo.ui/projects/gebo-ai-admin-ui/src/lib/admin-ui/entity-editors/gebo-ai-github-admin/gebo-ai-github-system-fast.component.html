@@ -6,7 +6,7 @@
     <div class="grid">
       <div class="col-4">
         <p-button id="CreateBtn" gebo-ai-label [outlined]="true" label="Create" (onClick)="doInsert()" icon="pi pi-save" severity="success"
-          styleClass="w-full" [disabled]="this.formGroup.invalid || loading"></p-button>
+          styleClass="w-full" [disabled]="this.formGroup.invalid || loading || checking"></p-button>
       </div>
       <div class="col-4">
         <p-button id="CancelBtn" gebo-ai-label [outlined]="true" label="Cancel" severity="contrast" (onClick)="cancelAction.emit(true)"
@@ -19,44 +19,51 @@
     <gebo-ai-notifications [messages]="userMessages"></gebo-ai-notifications>
 
     <div class="grid">
-      <div class="col-6">
+      <div class="col-12">
+        <gebo-ai-field id="accessMode" label="Access" help="With credentials, Gebo.ai reads what the credentials' account can read, private repositories included. With public access it reads only the public repositories, without Discussions and Actions job logs, which GitHub gives only to a signed-in caller.">
+          <div class="flex flex-wrap gap-4" gebo-ai-field-element>
+            <div class="flex align-items-center gap-2">
+              <p-radiobutton inputId="fastAccessCredentials" name="fastAccess" [value]="false" formControlName="publicAccess"></p-radiobutton>
+              <label for="fastAccessCredentials" id="AccessCredentialsLabel" gebo-ai-text>With credentials</label>
+            </div>
+            <div class="flex align-items-center gap-2">
+              <p-radiobutton inputId="fastAccessPublic" name="fastAccess" [value]="true" formControlName="publicAccess"></p-radiobutton>
+              <label for="fastAccessPublic" id="AccessPublicLabel" gebo-ai-text>Public access, without credentials</label>
+            </div>
+          </div>
+        </gebo-ai-field>
+      </div>
+      <div class="col-12">
+        <gebo-ai-field id="address" label="Address of the user or organization" help="The web address of the GitHub user or organization this system reads, as in the browser: https://github.com/acme, https://acme.ghe.com/team or, for a GitHub Enterprise Server, https://git.example.com/platform. A repository address is accepted too: the system reads its owner." [required]="true">
+          <input type="text" pInputText id="address" formControlName="address" class="col-12" placeholder="https://github.com/acme" [required]="true" (blur)="doCheck()" gebo-ai-field-element />
+        </gebo-ai-field>
+      </div>
+      @if (!publicAccess) {
+        <div class="col-6">
+          <gebo-ai-field id="token" label="Personal access token" help="A personal access token of a GitHub account that can read the owner's repositories: it may be read-only and belong to any member, not the owner. A fine-grained token needs the organization as its resource owner and read access to contents, metadata, issues, pull requests, discussions, actions and, at organization level, projects.">
+            <input type="password" pInputText id="token" formControlName="token" class="col-12" (blur)="doCheck()" gebo-ai-field-element />
+          </gebo-ai-field>
+        </div>
+        <div class="col-6">
+          <gebo-ai-field id="secretCode" label="Or a stored identity" help="Credentials already stored for GitHub, used instead of a typed token." placeholder="Select an identity">
+            <geboai-editable-listbox-component id="secretCode" formControlName="secretCode" [optionsObservable]="identitiesObservable" [createNewRecordRequest]="newSecretAction" gebo-ai-field-element>
+            </geboai-editable-listbox-component>
+          </gebo-ai-field>
+        </div>
+      }
+      <div class="col-12">
         <gebo-ai-field id="description" label="Description" help="Enter the description of the GitHub system." [required]="true">
           <input pInputText id="description" formControlName="description" maxlength="120" [required]="true" gebo-ai-field-element />
         </gebo-ai-field>
       </div>
       <div class="col-12">
-        <gebo-ai-field id="baseUri" label="API address" help="Leave empty for github.com. For a GitHub Enterprise Server, the address of its REST API (e.g. https://github.example.com/api/v3)">
-          <input type="text" id="baseUri" pInputText formControlName="baseUri" class="col-12" gebo-ai-field-element />
-        </gebo-ai-field>
-      </div>
-      <div class="col-6">
-        <gebo-ai-field id="publicAccess" label="Public access, without credentials" help="Read only the public repositories of the owners listed below, with no token. Discussions and the logs of Actions jobs are not read (GitHub gives them only with a token), and GitHub allows 60 requests an hour: a token with no scopes reads the same public contents with a much higher limit.">
-          <p-checkbox id="publicAccess" formControlName="publicAccess" [binary]="true" inputId="fastPublicAccessBinary" gebo-ai-field-element />
-        </gebo-ai-field>
-      </div>
-      @if (!publicAccess) {
-        <div class="col-6">
-          <gebo-ai-field id="token" label="Personal access token" help="Personal access token (classic or fine-grained) of the GitHub account Gebo.ai reads with, with read access to the contents, issues, pull requests, discussions, actions and projects to share." [required]="true">
-            <input type="password" pInputText id="token" formControlName="token" class="col-12 required" [required]="true" gebo-ai-field-element />
-          </gebo-ai-field>
-        </div>
-      }
-      <div class="col-12">
-        @if (publicAccess) {
-          <gebo-ai-field id="publicOwnersText" label="Owners" help="Users or organizations, one login per line, whose public repositories are read." [required]="true">
-            <textarea id="publicOwnersText" formControlName="ownersText" rows="3" class="col-12" [required]="true" pTextarea gebo-ai-field-element></textarea>
-          </gebo-ai-field>
-        } @else {
-          <gebo-ai-field id="ownersText" label="Other owners" help="Users or organizations, one login per line, whose repositories are listed besides the token's own account and organizations">
-            <textarea id="ownersText" formControlName="ownersText" rows="3" class="col-12" pTextarea gebo-ai-field-element></textarea>
-          </gebo-ai-field>
-        }
+        <gebo-ai-github-address-check-component [check]="check" [messages]="checkMessages" [checking]="checking"></gebo-ai-github-address-check-component>
       </div>
       <div class="col-12">
         @if (publicAccess) {
-          <small id="PublicAccessNote" gebo-ai-text>Only public repositories are read, without Discussions and Actions job logs, within GitHub's limit of 60 requests an hour.</small>
+          <small id="PublicAccessNote" gebo-ai-text>Only public repositories are read, without Discussions and Actions job logs; github.com allows 60 requests an hour without credentials.</small>
         } @else {
-          <small id="VisibilityNote" gebo-ai-text>Gebo.ai reads what this token can read in GitHub, private repositories included: use a fine-grained token limited to the repositories you want to share.</small>
+          <small id="VisibilityNote" gebo-ai-text>Gebo.ai reads what the credentials' account can read in GitHub, private repositories included; the knowledge base access then decides who sees it in Gebo.ai.</small>
         }
       </div>
     </div>

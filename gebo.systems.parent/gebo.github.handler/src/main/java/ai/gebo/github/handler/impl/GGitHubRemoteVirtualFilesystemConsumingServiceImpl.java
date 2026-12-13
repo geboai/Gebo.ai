@@ -96,7 +96,8 @@ public class GGitHubRemoteVirtualFilesystemConsumingServiceImpl extends
 			GitHubLocalSources sources = endpoint != null ? new GitHubLocalSources(sourcesFolder(system, endpoint))
 					: null;
 			environment.put(GITHUB_TREE,
-					new GitHubRemoteTree(clientFactory.getConnection(system), system.getOwners(), sources));
+					new GitHubRemoteTree(clientFactory.getConnection(system), system.getOwners(), sources)
+							.listedOwnersOnly(GGitHubSystem.isOwnerAddressed(system)));
 		} catch (GeboCryptSecretException | IllegalArgumentException e) {
 			LOGGER.error("Cannot open the GitHub connection of the system " + system.getCode(), e);
 			throw new GeboContentHandlerSystemException(e.getMessage(), e);
@@ -186,7 +187,7 @@ public class GGitHubRemoteVirtualFilesystemConsumingServiceImpl extends
 			final ContentsAccessError error = ContentsAccessError.of(e, ContentsAccessedObjectType.FOLDER,
 					position.describe());
 			error.setMsg(e instanceof GitHubSourcesException ? e.getMessage() + ": " + e.getCause().getMessage()
-					: GitHubErrors.of(e, system.getBaseUri()));
+					: GitHubErrors.of(e, system.getBaseUri(), GGitHubSystem.isPublicAccess(system)));
 			errorConsumer.accept(error);
 			throw new GeboContentHandlerSystemException("Cannot read the GitHub item " + position, e);
 		}

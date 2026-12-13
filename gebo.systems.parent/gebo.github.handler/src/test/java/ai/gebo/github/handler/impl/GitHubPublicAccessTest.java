@@ -123,6 +123,36 @@ class GitHubPublicAccessTest {
 	}
 
 	@Test
+	void aServerAskingToSignInIsExplainedAsPrivateMode() throws Exception {
+		GitHubApiClientFactory factory = mock(GitHubApiClientFactory.class);
+		GGitHubSystem system = new GGitHubSystem();
+		system.setPublicAccess(true);
+		system.setBaseUri("https://github.example.com/api/v3");
+		system.setOwners(List.of("platform"));
+		server.expect(ExpectedCount.once(), requestTo(BASE + "/users/platform"))
+				.andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+		org.mockito.Mockito.when(factory.getConnection(system)).thenReturn(connection);
+
+		List<String> errors = new GitHubSystemsTestService(factory).testGitHubSystem(system).getMessages().stream()
+				.map(m -> m.getDetail()).toList();
+
+		assertThat(errors).singleElement().asString().contains("private mode").contains("personal access token")
+				.doesNotContain("refused the token");
+		server.verify();
+	}
+
+	@Test
+	void refusalsOfAPublicAccessSystemNeverBlameAToken() {
+		assertThat(GitHubErrors.refused(401, null, null, true)).contains("private mode");
+		assertThat(GitHubErrors.refused(403, null, null, true)).contains("signed-in caller");
+		assertThat(GitHubErrors.refused(404, null, null, true)).contains("not public");
+		assertThat(GitHubErrors.refused(403, "0", "1797190000", true)).contains("rate limit").contains("60 requests");
+		assertThat(GitHubErrors.refused(401, null, null, false)).contains("refused the token");
+		assertThat(GitHubErrors.of(new GitHubDownloadException(403, "Job logs cannot be read with public access"),
+				null, true)).doesNotContain("private mode");
+	}
+
+	@Test
 	@SuppressWarnings("unchecked")
 	void aPublicAccessSystemNeverAsksForCredentials() throws Exception {
 		IGGitHubAccessTokenProvider tokens = mock(IGGitHubAccessTokenProvider.class);
