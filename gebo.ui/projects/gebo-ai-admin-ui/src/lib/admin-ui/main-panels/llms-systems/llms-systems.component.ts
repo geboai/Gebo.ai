@@ -114,7 +114,6 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
         const formValue = this.createChoices.value;
         const choosedType = this.chatModelsTypes.find(x => x.code === formValue.chat);
         const chatModelConfig: GBaseChatModelConfig = {
-            accessibleToAll: true,
             modelTypeCode: choosedType?.code
         };
         if (choosedType) {
