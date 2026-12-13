@@ -96,7 +96,8 @@ public class GGitHubRemoteVirtualFilesystemConsumingServiceImpl extends
 			GitHubLocalSources sources = endpoint != null ? new GitHubLocalSources(sourcesFolder(system, endpoint))
 					: null;
 			environment.put(GITHUB_TREE,
-					new GitHubRemoteTree(clientFactory.getConnection(system), system.getOwners(), sources));
+					new GitHubRemoteTree(clientFactory.getConnection(system), system.getOwners(), sources)
+							.listedOwnersOnly(GGitHubSystem.isOwnerAddressed(system)));
 		} catch (GeboCryptSecretException | IllegalArgumentException e) {
 			LOGGER.error("Cannot open the GitHub connection of the system " + system.getCode(), e);
 			throw new GeboContentHandlerSystemException(e.getMessage(), e);

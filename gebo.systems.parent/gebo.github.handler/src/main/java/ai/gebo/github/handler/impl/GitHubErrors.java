@@ -55,7 +55,28 @@ public final class GitHubErrors {
 		String remaining = e.getResponseHeaders() != null ? e.getResponseHeaders().getFirst("x-ratelimit-remaining")
 				: null;
 		String reset = e.getResponseHeaders() != null ? e.getResponseHeaders().getFirst("x-ratelimit-reset") : null;
+		String sso = e.getResponseHeaders() != null ? e.getResponseHeaders().getFirst(SSO_HEADER) : null;
+		String ssoRequired = ssoRequired(sso);
+		if (e.getStatusCode().value() == 403 && ssoRequired != null) {
+			return ssoRequired;
+		}
 		return refused(e.getStatusCode().value(), remaining, reset, publicAccess);
+	}
+
+	/** The header GitHub answers with when an organization's single sign-on has not authorized the token. */
+	static final String SSO_HEADER = "X-GitHub-SSO";
+
+	/**
+	 * What to do when GitHub asks for the single sign-on authorization of the token
+	 * ({@code required; url=...}), null otherwise.
+	 */
+	static String ssoRequired(String ssoHeader) {
+		if (ssoHeader == null || !ssoHeader.trim().toLowerCase().startsWith("required")) {
+			return null;
+		}
+		int url = ssoHeader.indexOf("url=");
+		return "The organization uses single sign-on and the token is not authorized for it (403): authorize the token for the organization's single sign-on"
+				+ (url >= 0 ? " at " + ssoHeader.substring(url + "url=".length()).trim() : " in the token's settings on GitHub");
 	}
 
 	static String refused(int status, String rateLimitRemaining, String rateLimitReset) {

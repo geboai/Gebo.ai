@@ -43,6 +43,9 @@ import ai.gebo.github.handler.GGitHubSystem;
 import ai.gebo.github.handler.IGGitHubContentManagementSystemHandler;
 import ai.gebo.github.handler.impl.GitHubContentManagementHandlerImpl;
 import ai.gebo.github.handler.impl.GitHubSystemsTestService;
+import ai.gebo.github.handler.model.GitHubAddressCheckRequest;
+import ai.gebo.github.handler.model.GitHubAddressCheck;
+import ai.gebo.github.handler.impl.GitHubAddressService;
 import ai.gebo.secrets.model.GeboTokenContent;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import ai.gebo.security.services.IGSecurityService;
@@ -72,18 +75,45 @@ public class GitHubSystemsController
 	private final IGGitHubContentManagementSystemHandler handler;
 	private final IGeboSecretsAccessService secretAccessService;
 	private final GitHubSystemsTestService testService;
+	private final GitHubAddressService addressService;
 
 	public GitHubSystemsController(IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			GitHubControllerEmitter controllerEmitter, IGSecurityService securityService,
 			IGGitHubContentManagementSystemHandler handler, IGeboSecretsAccessService secretAccessService,
 			IGEntityProcessingRunnableFactoryRepositoryPattern entityProcessingRunnableFactory,
 			GitHubSystemsTestService testService, IGGeboIngestionJobQueueService jobQueueService,
-			IEntityReplicationService replicationService) {
+			IEntityReplicationService replicationService, GitHubAddressService addressService) {
 		super(persistentObjectManager, messageBroker, controllerEmitter, securityService,
 				entityProcessingRunnableFactory, jobQueueService, replicationService);
 		this.handler = handler;
 		this.secretAccessService = secretAccessService;
 		this.testService = testService;
+		this.addressService = addressService;
+	}
+
+	/**
+	 * What a GitHub address typed in a form stands for, checked on its server:
+	 * without credentials while they are not given, with public access, with a
+	 * typed token or with a stored identity.
+	 */
+	@PostMapping(value = "checkGitHubAddress", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
+	public OperationStatus<GitHubAddressCheck> checkGitHubAddress(@RequestBody GitHubAddressCheckRequest request) {
+		return addressService.check(request);
+	}
+
+	/**
+	 * The saved system with what the test found besides success: warnings and
+	 * notes the administrator should read (what will not be read, duplicates).
+	 */
+	private static OperationStatus<GGitHubSystem> saved(GGitHubSystem system, OperationStatus<GGitHubSystem> test) {
+		OperationStatus<GGitHubSystem> status = OperationStatus.of(system);
+		for (GUserMessage message : test.getMessages()) {
+			if (message.getSeverity() == GUserMessage.MsgServerity.warn
+					|| message.getSeverity() == GUserMessage.MsgServerity.info) {
+				status.getMessages().add(message);
+			}
+		}
+		return status;
 	}
 
 	@GetMapping(value = "getGitHubSystemType", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -132,7 +162,7 @@ public class GitHubSystemsController
 		if (status.isHasErrorMessages()) {
 			return status;
 		}
-		return OperationStatus.of(insertSystem(system));
+		return saved(insertSystem(system), status);
 	}
 
 	@PostMapping(value = "updateGitHubSystem", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -143,7 +173,7 @@ public class GitHubSystemsController
 		if (status.isHasErrorMessages()) {
 			return status;
 		}
-		return OperationStatus.of(updateSystem(system));
+		return saved(updateSystem(system), status);
 	}
 
 	@PostMapping(value = "deleteGitHubSystem", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -183,8 +213,16 @@ public class GitHubSystemsController
 		public String baseUri = null;
 		@NotNull
 		public String description = null;
-		/** The personal access token; none with public access. */
+		/** The personal access token; none with public access or with an identity. */
 		public String token = null;
+		/** A stored identity (secret) to read with, instead of a token typed here. */
+		public String secretCode = null;
+		/**
+		 * The web address of the owner the system reads (https://github.com/acme,
+		 * https://git.acme.local/platform); it gives the base URI and the owner,
+		 * baseUri and owners are then not used.
+		 */
+		public String address = null;
 		public List<String> owners = null;
 		/** Read without credentials: the public repositories of the owners only. */
 		public Boolean publicAccess = null;
@@ -194,14 +232,15 @@ public class GitHubSystemsController
 	public OperationStatus<GGitHubSystem> fastGitHubConfig(@Valid @RequestBody FastGitHubSystemInsertRequest data) {
 		String secretId = null;
 		boolean publicAccess = Boolean.TRUE.equals(data.publicAccess);
-		if (!publicAccess && (data.token == null || data.token.isBlank())) {
+		boolean identity = !publicAccess && data.secretCode != null && !data.secretCode.isBlank();
+		if (!publicAccess && !identity && (data.token == null || data.token.isBlank())) {
 			OperationStatus<GGitHubSystem> status = new OperationStatus<GGitHubSystem>();
 			status.getMessages().add(GUserMessage.errorMessage("No credentials",
-					"Give a personal access token, or choose public access"));
+					"Give a personal access token or an identity, or choose public access"));
 			return status;
 		}
 		try {
-			if (!publicAccess) {
+			if (!publicAccess && !identity) {
 				GeboTokenContent secret = new GeboTokenContent();
 				secret.setToken(data.token);
 				secretId = secretAccessService.storeSecret(secret, "GitHub system " + data.description + " account",
@@ -211,8 +250,10 @@ public class GitHubSystemsController
 			system.setPublicAccess(publicAccess ? Boolean.TRUE : null);
 			system.setBaseUri(data.baseUri);
 			system.setDescription(data.description);
-			system.setSecretCode(secretId);
-			if (data.owners != null) {
+			system.setSecretCode(identity ? data.secretCode : secretId);
+			if (data.address != null && !data.address.isBlank()) {
+				system.setAddress(data.address.trim());
+			} else if (data.owners != null) {
 				system.setOwners(new ArrayList<String>(data.owners));
 			}
 			system.setUsedCapabilities(List.of(GSystemRole.DOCUMENTS_MANAGEMENT));
@@ -230,9 +271,10 @@ public class GitHubSystemsController
 				LOGGER.debug("Fast GitHub setup of {} with the owners {}{}", system.getBaseUri(), system.getOwners(),
 						publicAccess ? ", public access" : "");
 			}
-			return OperationStatus.of(persistentObjectManager.insert(system));
+			return saved(persistentObjectManager.insert(system), status);
 		} catch (Throwable th) {
-			LOGGER.error("Error inserting the GitHub system " + data.baseUri, th);
+			LOGGER.error("Error inserting the GitHub system " + (data.address != null ? data.address : data.baseUri),
+					th);
 			if (secretId != null) {
 				try {
 					secretAccessService.deleteSecret(secretId);

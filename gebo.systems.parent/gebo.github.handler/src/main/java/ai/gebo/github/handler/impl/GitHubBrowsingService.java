@@ -57,7 +57,8 @@ public class GitHubBrowsingService implements IGVirtualFilesystemBrowsingService
 			throw new VirtualFilesystemBrowsingException("No GitHub system found: " + context.getSystemCode());
 		}
 		try {
-			return new GitHubRemoteTree(clientFactory.getConnection(system), system.getOwners());
+			return new GitHubRemoteTree(clientFactory.getConnection(system), system.getOwners())
+					.listedOwnersOnly(GGitHubSystem.isOwnerAddressed(system));
 		} catch (GeboCryptSecretException e) {
 			throw new VirtualFilesystemBrowsingException(
 					"Cannot read the credentials of the GitHub system " + context.getSystemCode(), e);

@@ -108,13 +108,7 @@ public class GitHubConnection {
 	}
 
 	static String webBaseUri(String apiBaseUri) {
-		if (apiBaseUri.equalsIgnoreCase(GITHUB_COM_API)) {
-			return "https://github.com";
-		}
-		if (apiBaseUri.endsWith("/api/v3")) {
-			return apiBaseUri.substring(0, apiBaseUri.length() - "/api/v3".length());
-		}
-		return apiBaseUri;
+		return GitHubAddress.webBaseUriOf(apiBaseUri);
 	}
 
 	public ReposApi repos() {
