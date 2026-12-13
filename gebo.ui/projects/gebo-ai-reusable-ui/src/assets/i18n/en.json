@@ -7060,6 +7060,10 @@
       "ownersText": {
         "label": "Other owners",
         "help": "Users or organizations, one login per line, whose repositories are listed besides the token's own account and organizations: for example the owner of public repositories, or the resource owner of a fine-grained token."
+      },
+      "address": {
+        "label": "Address of the user or organization",
+        "help": "The web address of the GitHub user or organization this system reads, as in the browser: https://github.com/acme, https://acme.ghe.com/team or, for a GitHub Enterprise Server, https://git.example.com/platform. It gives the server and the owner; leave it empty to give the API address and several owners instead."
       }
     },
     "GGitHubProjectEndpoint": {
@@ -7111,7 +7115,12 @@
       "personalData": {
         "label": "Contains personal data",
         "help": "Mark if this data source holds personal data (GDPR/NIS2). Data flows originating from it are treated as carrying personal data in the compliance register."
-      }
+      },
+      "repositoryAddress": {
+        "label": "Add a repository from its address",
+        "help": "Paste the address of a repository as in the browser (https://github.com/acme/app): the GitHub system reading its owner is chosen and the repository is added to the selected contents. An owner address only chooses the system."
+      },
+      "AddRepositoryBtn": { "label": "Add" }
     },
     "GeboAIGitHubSystemFastComponent": {
       "MainPanel": { "label": "Create GitHub system configuration" },
@@ -7127,7 +7136,7 @@
       },
       "token": {
         "label": "Personal access token",
-        "help": "Personal access token (classic or fine-grained) of the GitHub account Gebo.ai reads with, with read access to the contents, issues, pull requests, discussions, actions and projects to share."
+        "help": "A personal access token of a GitHub account that can read the owner's repositories: it may be read-only and belong to any member, not the owner. A fine-grained token needs the organization as its resource owner and read access to contents, metadata, issues, pull requests, discussions, actions and, at organization level, projects."
       },
       "publicAccess": {
         "label": "Public access, without credentials",
@@ -7142,9 +7151,41 @@
         "help": "Users or organizations, one login per line, whose repositories are listed besides the token's own account and organizations"
       },
       "PublicAccessNote": {
-        "label": "Only public repositories are read, without Discussions and Actions job logs, within GitHub's limit of 60 requests an hour."
+        "label": "Only public repositories are read, without Discussions and Actions job logs; github.com allows 60 requests an hour without credentials."
       },
-      "VisibilityNote": { "label": "Gebo.ai reads what this token can read in GitHub, private repositories included: use a fine-grained token limited to the repositories you want to share." }
+      "VisibilityNote": { "label": "Gebo.ai reads what the credentials' account can read in GitHub, private repositories included; the knowledge base access then decides who sees it in Gebo.ai." },
+      "accessMode": {
+        "label": "Access",
+        "help": "With credentials, Gebo.ai reads what the credentials' account can read, private repositories included. With public access it reads only the public repositories, without Discussions and Actions job logs, which GitHub gives only to a signed-in caller."
+      },
+      "AccessCredentialsLabel": { "label": "With credentials" },
+      "AccessPublicLabel": { "label": "Public access, without credentials" },
+      "address": {
+        "label": "Address of the user or organization",
+        "help": "The web address of the GitHub user or organization this system reads, as in the browser: https://github.com/acme, https://acme.ghe.com/team or, for a GitHub Enterprise Server, https://git.example.com/platform. A repository address is accepted too: the system reads its owner."
+      },
+      "secretCode": {
+        "label": "Or a stored identity",
+        "placeholder": "Select an identity",
+        "help": "Credentials already stored for GitHub, used instead of a typed token."
+      }
+    },
+    "GeboAIGitHubAddressCheckComponent": {
+      "CheckingNote": { "label": "Checking the address on GitHub…" },
+      "ServerLabel": { "label": "Server" },
+      "ServerGitHubCom": { "label": "github.com" },
+      "ServerGheCom": { "label": "GitHub Enterprise Cloud with data residency" },
+      "ServerEnterprise": { "label": "GitHub Enterprise Server" },
+      "OwnerLabel": { "label": "Owner" },
+      "OwnerOrganization": { "label": "organization" },
+      "OwnerUser": { "label": "user" },
+      "PublicRepositoriesLabel": { "label": "Public repositories" },
+      "PrivateRepositoriesLabel": { "label": "Private repositories" },
+      "PrivateReadable": { "label": "read by these credentials" },
+      "PrivateNotReadable": { "label": "none read by these credentials" },
+      "RepositoryLabel": { "label": "Repository" },
+      "ReadAsLabel": { "label": "Read as" },
+      "ReadAsInstallation": { "label": "a GitHub App installation" }
     }
   },
   "GeboAIOpenApiServiceAdminModule": {

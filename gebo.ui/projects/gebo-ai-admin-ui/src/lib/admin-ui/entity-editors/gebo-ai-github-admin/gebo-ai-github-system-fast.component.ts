@@ -7,18 +7,33 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { Component, EventEmitter, Output, ChangeDetectionStrategy } from "@angular/core";
-import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { FastGitHubSystemInsertRequest, GGitHubSystem, GitHubSystemsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { Component, EventEmitter, Output, ChangeDetectionStrategy, inject } from "@angular/core";
+import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from "@angular/forms";
+import { FastGitHubSystemInsertRequest, GGitHubSystem, GitHubAddressCheck, GitHubAddressCheckRequest, GitHubSystemsControllerService, GUserMessage, SecretInfo, SecretsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { ToastMessageOptions } from "@openng/optimus-ui/api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
-import { textToOwners } from "./gebo-ai-github-system-admin.component";
+import { Observable } from "rxjs";
+import { GEBO_AI_GITHUB_SECRET_TYPES, githubSecretTypes, GITHUB_SYSTEM_TYPE } from "./gebo-ai-github-system-admin.component";
+import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-request-factory";
+
+/** With credentials, a typed token or a chosen identity is needed. */
+function credentialsGiven(group: AbstractControl): ValidationErrors | null {
+    const value = group.value ?? {};
+    if (value.publicAccess === true) {
+        return null;
+    }
+    const token = (value.token ?? "").trim();
+    const identity = (value.secretCode ?? "").trim();
+    return token.length > 0 || identity.length > 0 ? null : { credentials: true };
+}
 
 /**
- * Fast setup of a GitHub system: github.com or an Enterprise Server, a
- * description, a personal access token (stored as a secret and checked against
- * the server before the system is saved) and the owners to list besides the
- * token's own ones.
+ * Fast setup of a GitHub system from the address of the user or organization
+ * it reads (github.com, GitHub Enterprise Cloud with data residency or a GitHub
+ * Enterprise Server): public access, or credentials typed here (a personal
+ * access token, stored as a secret) or chosen among the stored identities.
+ * The address is recognized and checked on its server as soon as it is left,
+ * and again with the credentials once they are given.
  */
 @Component({
     selector: "gebo-ai-github-system-fast-component",
@@ -35,49 +50,104 @@ export class GeboAIGitHubSystemFastComponent {
 
     public formGroup: FormGroup = new FormGroup({
         description: new FormControl("GitHub system", [Validators.required]),
-        baseUri: new FormControl(""),
-        token: new FormControl("", [Validators.required]),
-        ownersText: new FormControl(""),
-        publicAccess: new FormControl(false)
-    });
+        publicAccess: new FormControl(false),
+        address: new FormControl("", [Validators.required]),
+        token: new FormControl(""),
+        secretCode: new FormControl(null)
+    }, { validators: credentialsGiven });
 
-    /** Read without credentials: no token, the listed owners required instead. */
+    /** Read without credentials: the public repositories of the owner only. */
     public publicAccess: boolean = false;
 
+    /** What the address stands for, as last checked, and the findings of that check. */
+    public check: GitHubAddressCheck | null = null;
+    public checkMessages: GUserMessage[] = [];
+    public checking: boolean = false;
+    private lastCheckKey: string | null = null;
+
     userMessages: ToastMessageOptions[] = [];
+
+    public identitiesObservable: Observable<SecretInfo[]>;
+    public newSecretAction = newSecretActionRequest(GITHUB_SYSTEM_TYPE, "GeboAIGitHubSystemFastComponent", {},
+        githubSecretTypes(inject(GEBO_AI_GITHUB_SECRET_TYPES, { optional: true })));
 
     @Output() newGitHubSystemEvent: EventEmitter<GGitHubSystem> = new EventEmitter();
     @Output() cancelAction: EventEmitter<boolean> = new EventEmitter();
 
-    constructor(private githubSystemsService: GitHubSystemsControllerService) {
+    constructor(private githubSystemsService: GitHubSystemsControllerService, secretsService: SecretsControllerService) {
+        this.identitiesObservable = secretsService.getSecretsByContextCode(GITHUB_SYSTEM_TYPE);
         this.formGroup.controls["publicAccess"].valueChanges.subscribe(value => {
             this.publicAccess = value === true;
-            const token = this.formGroup.controls["token"];
-            const owners = this.formGroup.controls["ownersText"];
-            token.setValidators(this.publicAccess ? [] : [Validators.required]);
-            owners.setValidators(this.publicAccess ? [Validators.required] : []);
             if (this.publicAccess) {
-                token.setValue("");
+                this.formGroup.controls["token"].setValue("", { emitEvent: false });
+                this.formGroup.controls["secretCode"].setValue(null, { emitEvent: false });
             }
-            token.updateValueAndValidity();
-            owners.updateValueAndValidity();
+            this.doCheck();
+        });
+        this.formGroup.controls["secretCode"].valueChanges.subscribe(() => this.doCheck());
+    }
+
+    /**
+     * Checks the address with what is given so far: called when the address or
+     * the token are left, and when the access or the identity change. The same
+     * inputs are not checked twice in a row.
+     */
+    doCheck(): void {
+        const value = this.formGroup.getRawValue();
+        const address = (value.address ?? "").trim();
+        if (!address) {
+            this.check = null;
+            this.checkMessages = [];
+            this.lastCheckKey = null;
+            return;
+        }
+        const request: GitHubAddressCheckRequest = {
+            address: address,
+            publicAccess: this.publicAccess ? true : undefined,
+            token: !this.publicAccess && value.token ? value.token : undefined,
+            secretCode: !this.publicAccess && value.secretCode ? value.secretCode : undefined
+        };
+        const key = JSON.stringify(request);
+        if (key === this.lastCheckKey) {
+            return;
+        }
+        this.lastCheckKey = key;
+        this.checking = true;
+        this.githubSystemsService.checkGitHubAddress(request).subscribe({
+            next: (status) => {
+                this.check = status.result ?? null;
+                this.checkMessages = (status.messages ?? []) as GUserMessage[];
+                const description = this.formGroup.controls["description"];
+                if (this.check?.owner && !description.dirty) {
+                    description.setValue("GitHub " + this.check.owner);
+                }
+            },
+            error: () => {
+                this.checking = false;
+                this.lastCheckKey = null;
+            },
+            complete: () => {
+                this.checking = false;
+            }
         });
     }
 
     doInsert(): void {
-        const value = this.formGroup.value;
+        const value = this.formGroup.getRawValue();
         const data: FastGitHubSystemInsertRequest = {
             description: value.description,
-            baseUri: value.baseUri ? value.baseUri : undefined,
-            token: this.publicAccess ? undefined : value.token,
-            owners: textToOwners(value.ownersText),
-            publicAccess: this.publicAccess ? true : undefined
+            address: (value.address ?? "").trim(),
+            publicAccess: this.publicAccess ? true : undefined,
+            token: !this.publicAccess && value.token ? value.token : undefined,
+            secretCode: !this.publicAccess && !value.token && value.secretCode ? value.secretCode : undefined
         };
         this.loading = true;
         this.githubSystemsService.fastGitHubConfig(data).subscribe({
             next: (result) => {
                 this.userMessages = result.messages as ToastMessageOptions[];
-                if (result.result && result.hasErrorMessages !== true) {
+                if (result.hasErrorMessages === true) {
+                    this.checkMessages = (result.messages ?? []) as GUserMessage[];
+                } else if (result.result) {
                     this.newGitHubSystemEvent.emit(result.result);
                 }
             },

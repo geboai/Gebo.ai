@@ -1,0 +1,63 @@
+@if (checking) {
+  <small id="CheckingNote" gebo-ai-text>Checking the address on GitHub…</small>
+}
+@if (check && !checking) {
+  <div class="grid">
+    <div class="col-12 md:col-6">
+      <span id="ServerLabel" class="font-semibold" gebo-ai-text>Server</span>:
+      @switch (check.server) {
+        @case ("GITHUB_COM") { <span id="ServerGitHubCom" gebo-ai-text>github.com</span> }
+        @case ("GHE_COM") { <span id="ServerGheCom" gebo-ai-text>GitHub Enterprise Cloud with data residency</span> }
+        @default { <span id="ServerEnterprise" gebo-ai-text>GitHub Enterprise Server</span> }
+      }
+      ({{ check.webBaseUri }})
+    </div>
+    <div class="col-12 md:col-6">
+      <span id="OwnerLabel" class="font-semibold" gebo-ai-text>Owner</span>:
+      @if (confirmed) {
+        @if (check.ownerType === "Organization") {
+          <span id="OwnerOrganization" gebo-ai-text>organization</span>
+        } @else {
+          <span id="OwnerUser" gebo-ai-text>user</span>
+        }
+      }
+      <a [href]="check.address" target="_blank" rel="noopener">{{ check.owner }}</a>
+      @if (check.ownerName && check.ownerName !== check.owner) { ({{ check.ownerName }}) }
+    </div>
+    @if (check.publicRepositories !== undefined && check.publicRepositories !== null) {
+      <div class="col-12 md:col-6">
+        <span id="PublicRepositoriesLabel" class="font-semibold" gebo-ai-text>Public repositories</span>: {{ check.publicRepositories }}
+      </div>
+    }
+    @if (check.privateRepositoriesVisible !== undefined && check.privateRepositoriesVisible !== null) {
+      <div class="col-12 md:col-6">
+        <span id="PrivateRepositoriesLabel" class="font-semibold" gebo-ai-text>Private repositories</span>:
+        @if (check.privateRepositoriesVisible) {
+          <span id="PrivateReadable" gebo-ai-text>read by these credentials</span>
+        } @else {
+          <span id="PrivateNotReadable" gebo-ai-text>none read by these credentials</span>
+        }
+      </div>
+    }
+    @if (check.repository) {
+      <div class="col-12 md:col-6">
+        <span id="RepositoryLabel" class="font-semibold" gebo-ai-text>Repository</span>:
+        <a [href]="check.repositoryWebUri" target="_blank" rel="noopener">{{ check.repository }}</a>
+        @if (check.repositoryVisibility) { ({{ check.repositoryVisibility }}) }
+      </div>
+    }
+    @if (check.accountLogin || check.installation) {
+      <div class="col-12 md:col-6">
+        <span id="ReadAsLabel" class="font-semibold" gebo-ai-text>Read as</span>:
+        @if (check.installation) {
+          <span id="ReadAsInstallation" gebo-ai-text>a GitHub App installation</span>
+        } @else {
+          {{ check.accountLogin }}
+        }
+      </div>
+    }
+  </div>
+}
+@for (message of findings; track $index) {
+  <p-message [severity]="severityOf(message)" styleClass="w-full mb-2">{{ message.detail }}</p-message>
+}

@@ -38,11 +38,22 @@
           <input id="code" formControlName="code" readonly="true" pInputText gebo-ai-field-element />
         </gebo-ai-field>
       </div>
-      <div class="col-6">
-        <gebo-ai-field id="baseUri" label="API address" help="Leave empty for github.com. For a GitHub Enterprise Server, the address of its REST API, for example https://github.example.com/api/v3.">
-          <input type="text" id="baseUri" formControlName="baseUri" class="col-12" pInputText gebo-ai-field-element />
+      <div class="col-12">
+        <gebo-ai-field id="address" label="Address of the user or organization" help="The web address of the GitHub user or organization this system reads, as in the browser: https://github.com/acme, https://acme.ghe.com/team or, for a GitHub Enterprise Server, https://git.example.com/platform. It gives the server and the owner; leave it empty to give the API address and several owners instead.">
+          <input type="text" id="address" formControlName="address" class="col-12" placeholder="https://github.com/acme" (blur)="doCheckAddress()" pInputText gebo-ai-field-element />
         </gebo-ai-field>
       </div>
+      @if (addressed) {
+        <div class="col-12">
+          <gebo-ai-github-address-check-component [check]="check" [messages]="checkMessages" [checking]="checking"></gebo-ai-github-address-check-component>
+        </div>
+      } @else {
+        <div class="col-6">
+          <gebo-ai-field id="baseUri" label="API address" help="Leave empty for github.com. For a GitHub Enterprise Server, the address of its REST API, for example https://github.example.com/api/v3.">
+            <input type="text" id="baseUri" formControlName="baseUri" class="col-12" pInputText gebo-ai-field-element />
+          </gebo-ai-field>
+        </div>
+      }
       <div class="col-6">
         <gebo-ai-field id="publicAccess" label="Public access, without credentials" help="Read only the public repositories of the owners listed below, with no token. Discussions and the logs of Actions jobs are not read (GitHub gives them only with a token), and GitHub allows 60 requests an hour: a token with no scopes reads the same public contents with a much higher limit.">
           <p-checkbox id="publicAccess" formControlName="publicAccess" [binary]="true" inputId="publicAccessBinary" gebo-ai-field-element />
@@ -56,6 +67,7 @@
           </gebo-ai-field>
         </div>
       }
+      @if (!addressed) {
       <div class="col-12">
         @if (publicAccess) {
           <gebo-ai-field id="publicOwnersText" label="Owners" help="Users or organizations, one login per line, whose public repositories are read." [required]="true">
@@ -67,6 +79,7 @@
           </gebo-ai-field>
         }
       </div>
+      }
     </div>
   </div>
 </p-panel>
