@@ -24,7 +24,7 @@ import java.util.List;
  * FastGitHubSystemInsertRequest
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T16:23:18.395849800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T18:06:39.397543100+01:00[Europe/Rome]")
 
 public class FastGitHubSystemInsertRequest {
   @JsonProperty("baseUri")
@@ -38,6 +38,9 @@ public class FastGitHubSystemInsertRequest {
 
   @JsonProperty("owners")
   private List<String> owners = null;
+
+  @JsonProperty("publicAccess")
+  private Boolean publicAccess = null;
 
   public FastGitHubSystemInsertRequest baseUri(String baseUri) {
     this.baseUri = baseUri;
@@ -84,7 +87,7 @@ public class FastGitHubSystemInsertRequest {
    * Get token
    * @return token
   **/
-  @Schema(required = true, description = "")
+  @Schema(description = "")
   public String getToken() {
     return token;
   }
@@ -119,6 +122,24 @@ public class FastGitHubSystemInsertRequest {
     this.owners = owners;
   }
 
+  public FastGitHubSystemInsertRequest publicAccess(Boolean publicAccess) {
+    this.publicAccess = publicAccess;
+    return this;
+  }
+
+   /**
+   * Get publicAccess
+   * @return publicAccess
+  **/
+  @Schema(description = "")
+  public Boolean isPublicAccess() {
+    return publicAccess;
+  }
+
+  public void setPublicAccess(Boolean publicAccess) {
+    this.publicAccess = publicAccess;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -132,12 +153,13 @@ public class FastGitHubSystemInsertRequest {
     return Objects.equals(this.baseUri, fastGitHubSystemInsertRequest.baseUri) &&
         Objects.equals(this.description, fastGitHubSystemInsertRequest.description) &&
         Objects.equals(this.token, fastGitHubSystemInsertRequest.token) &&
-        Objects.equals(this.owners, fastGitHubSystemInsertRequest.owners);
+        Objects.equals(this.owners, fastGitHubSystemInsertRequest.owners) &&
+        Objects.equals(this.publicAccess, fastGitHubSystemInsertRequest.publicAccess);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(baseUri, description, token, owners);
+    return Objects.hash(baseUri, description, token, owners, publicAccess);
   }
 
 
@@ -150,6 +172,7 @@ public class FastGitHubSystemInsertRequest {
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    token: ").append(toIndentedString(token)).append("\n");
     sb.append("    owners: ").append(toIndentedString(owners)).append("\n");
+    sb.append("    publicAccess: ").append(toIndentedString(publicAccess)).append("\n");
     sb.append("}");
     return sb.toString();
   }

@@ -19,6 +19,7 @@ Name | Type | Description | Notes
 **aclAliases** | **List&lt;Integer&gt;** |  |  [optional]
 **secretCode** | **String** |  |  [optional]
 **owners** | **List&lt;String&gt;** |  |  [optional]
+**publicAccess** | **Boolean** |  |  [optional]
 
 <a name="List<UsedCapabilitiesEnum>"></a>
 ## Enum: List&lt;UsedCapabilitiesEnum&gt;

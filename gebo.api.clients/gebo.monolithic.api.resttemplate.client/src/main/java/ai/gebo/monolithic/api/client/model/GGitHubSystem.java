@@ -25,7 +25,7 @@ import java.util.List;
  * GGitHubSystem
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T16:23:18.395849800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T18:06:39.397543100+01:00[Europe/Rome]")
 
 public class GGitHubSystem {
   @JsonProperty("code")
@@ -108,6 +108,9 @@ public class GGitHubSystem {
 
   @JsonProperty("owners")
   private List<String> owners = null;
+
+  @JsonProperty("publicAccess")
+  private Boolean publicAccess = null;
 
   public GGitHubSystem code(String code) {
     this.code = code;
@@ -421,6 +424,24 @@ public class GGitHubSystem {
     this.owners = owners;
   }
 
+  public GGitHubSystem publicAccess(Boolean publicAccess) {
+    this.publicAccess = publicAccess;
+    return this;
+  }
+
+   /**
+   * Get publicAccess
+   * @return publicAccess
+  **/
+  @Schema(description = "")
+  public Boolean isPublicAccess() {
+    return publicAccess;
+  }
+
+  public void setPublicAccess(Boolean publicAccess) {
+    this.publicAccess = publicAccess;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -446,12 +467,13 @@ public class GGitHubSystem {
         Objects.equals(this.usedCapabilities, ggitHubSystem.usedCapabilities) &&
         Objects.equals(this.aclAliases, ggitHubSystem.aclAliases) &&
         Objects.equals(this.secretCode, ggitHubSystem.secretCode) &&
-        Objects.equals(this.owners, ggitHubSystem.owners);
+        Objects.equals(this.owners, ggitHubSystem.owners) &&
+        Objects.equals(this.publicAccess, ggitHubSystem.publicAccess);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, creationDate, modificationDate, version, contentManagementSystemType, readonly, baseUri, usedCapabilities, aclAliases, secretCode, owners);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, creationDate, modificationDate, version, contentManagementSystemType, readonly, baseUri, usedCapabilities, aclAliases, secretCode, owners, publicAccess);
   }
 
 
@@ -476,6 +498,7 @@ public class GGitHubSystem {
     sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
     sb.append("    secretCode: ").append(toIndentedString(secretCode)).append("\n");
     sb.append("    owners: ").append(toIndentedString(owners)).append("\n");
+    sb.append("    publicAccess: ").append(toIndentedString(publicAccess)).append("\n");
     sb.append("}");
     return sb.toString();
   }
