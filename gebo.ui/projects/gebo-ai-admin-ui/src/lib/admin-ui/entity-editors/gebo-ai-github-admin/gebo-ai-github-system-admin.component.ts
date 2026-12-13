@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { Component, forwardRef, Injector, ChangeDetectionStrategy } from "@angular/core";
+import { Component, forwardRef, Injector, ChangeDetectionStrategy, inject, InjectionToken } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
 import { GGitHubSystem, GitHubSystemsControllerService, SecretInfo, SecretsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
@@ -17,6 +17,24 @@ import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-re
 
 /** The GitHub system type code, also the context code of its stored credentials. */
 export const GITHUB_SYSTEM_TYPE: string = "GITHUB";
+
+/**
+ * The credential kinds a GitHub system accepts besides a personal access token
+ * (multi provider, each value a list): a module whose backend signs in to
+ * GitHub in other ways adds them, and the "new credentials" form offers them.
+ */
+export const GEBO_AI_GITHUB_SECRET_TYPES = new InjectionToken<SecretInfo.SecretTypeEnum[][]>("GEBO_AI_GITHUB_SECRET_TYPES");
+
+/** The credential kinds of a GitHub system: a token, then the ones provided, without repetitions. */
+export function githubSecretTypes(provided: SecretInfo.SecretTypeEnum[][] | null | undefined): SecretInfo.SecretTypeEnum[] {
+    const types: SecretInfo.SecretTypeEnum[] = [SecretInfo.SecretTypeEnum.TOKEN];
+    (provided ?? []).flat().forEach(type => {
+        if (type && !types.includes(type)) {
+            types.push(type);
+        }
+    });
+    return types;
+}
 
 /** One owner login per line, as the owners textarea shows them. */
 export function ownersToText(owners: string[] | null | undefined): string {
@@ -63,7 +81,8 @@ export class GeboAIGitHubAdminComponent extends BaseEntityEditingComponent<GGitH
 
     public identitiesObservable: Observable<SecretInfo[]> = this.secretControllerService.getSecretsByContextCode(GITHUB_SYSTEM_TYPE);
 
-    public newSecretAction = newSecretActionRequest(GITHUB_SYSTEM_TYPE, this.entityName, this.entity, [SecretInfo.SecretTypeEnum.TOKEN]);
+    public newSecretAction = newSecretActionRequest(GITHUB_SYSTEM_TYPE, this.entityName, this.entity,
+        githubSecretTypes(inject(GEBO_AI_GITHUB_SECRET_TYPES, { optional: true })));
 
     public testing: boolean = false;
 

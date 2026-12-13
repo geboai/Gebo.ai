@@ -4239,6 +4239,21 @@
       "ChoosePrivateKeyBtn": {
         "label": "Choose the private key file"
       },
+      "githubAppId": {
+        "label": "App ID or Client ID",
+        "help": "The App ID or the Client ID shown on the settings page of the GitHub App."
+      },
+      "githubInstallationId": {
+        "label": "Installation id",
+        "help": "The id of the App's installation to read with (in the installation's address). Leave it empty when the App has one installation, or when its account is the first owner of the system."
+      },
+      "githubAppPrivateKey": {
+        "label": "Private key (PEM)",
+        "help": "The private key GitHub generated for the App (the .pem file). Choose its file or paste it."
+      },
+      "ChooseGitHubAppKeyBtn": {
+        "label": "Choose the private key file"
+      },
       "x509Keystore": {
         "label": "PKCS#12 keystore",
         "help": "The .p12 or .pfx file with the certificate and its private key."
