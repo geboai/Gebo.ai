@@ -54,5 +54,6 @@
 		<module>gebo.openproject.handler</module>
 		<module>gebo.zammad.search.api</module>
 		<module>gebo.zammad.handler</module>
+		<module>gebo.github.handler</module>
 	</modules>
 </project>
