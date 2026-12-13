@@ -87,6 +87,11 @@ public class GitHubConnection {
 		this.installation = installation;
 	}
 
+	/** Whether there is no token: public access, the public contents only. */
+	public boolean isAnonymous() {
+		return accessToken == null;
+	}
+
 	/** Whether the token is a GitHub App installation token rather than a user's. */
 	public boolean isInstallation() {
 		return installation;
@@ -150,7 +155,7 @@ public class GitHubConnection {
 
 	/** The credentials of the git transport (HTTPS clone and fetch). */
 	public CredentialsProvider gitCredentials() {
-		return GitRepositorySync.tokenCredentials(accessToken);
+		return accessToken != null ? GitRepositorySync.tokenCredentials(accessToken) : null;
 	}
 
 	/**
@@ -232,6 +237,10 @@ public class GitHubConnection {
 
 	/** A job's log, plain text. */
 	public InputStream jobLog(String owner, String repository, Long jobId) throws IOException {
+		if (isAnonymous()) {
+			throw new GitHubDownloadException(401,
+					"Job logs cannot be read with public access: GitHub gives them only with a token");
+		}
 		return download(path("repos", owner, repository, "actions", "jobs", String.valueOf(jobId), "logs"),
 				"text/plain, */*");
 	}
@@ -259,8 +268,11 @@ public class GitHubConnection {
 	}
 
 	private InputStream exchange(URI uri, String accept) {
-		return downloads.get().uri(uri).header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
-				.header(HttpHeaders.ACCEPT, accept).exchange((request, response) -> {
+		RestClient.RequestHeadersSpec<?> first = downloads.get().uri(uri).header(HttpHeaders.ACCEPT, accept);
+		if (accessToken != null) {
+			first = first.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
+		}
+		return first.exchange((request, response) -> {
 					if (response.getStatusCode().is3xxRedirection()) {
 						URI location = response.getHeaders().getLocation();
 						response.close();
@@ -275,7 +287,7 @@ public class GitHubConnection {
 						}
 						RestClient.RequestHeadersSpec<?> redirected = downloads.get().uri(target)
 								.header(HttpHeaders.ACCEPT, accept);
-						if (sameHost) {
+						if (sameHost && accessToken != null) {
 							redirected = redirected.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
 						}
 						return redirected.exchange((r2, response2) -> body(target, response2), false);

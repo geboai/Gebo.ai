@@ -63,19 +63,24 @@ public class GitHubApiClientFactory {
 
 	public GitHubConnection getConnection(GGitHubSystem system) throws GeboCryptSecretException {
 		String baseUri = normalizeBaseUri(system.getBaseUri());
-		GitHubAccessToken access = tokenProvider.access(system);
-		String token = access.token();
+		// public access: no credentials, the token provider is not asked
+		GitHubAccessToken access = GGitHubSystem.isPublicAccess(system) ? null : tokenProvider.access(system);
+		String token = access != null ? access.token() : null;
 		ObservationRegistry registry = GeboHttpClientObservations.registryOf(observationRegistry);
 		RestTemplate restTemplate = GeboHttpClientObservations.observed(
 				new RestTemplate(new BufferingClientHttpRequestFactory(new SimpleClientHttpRequestFactory())),
 				registry);
 		ApiClient apiClient = new ApiClient(restTemplate);
 		apiClient.setBasePath(baseUri);
-		apiClient.setApiKey(token);
+		if (token != null) {
+			apiClient.setApiKey(token);
+		}
 		apiClient.setUserAgent(USER_AGENT);
 		ApiClient graphQlClient = new ApiClient(restTemplate);
 		graphQlClient.setBasePath(GitHubGraphQlClient.graphQlUrl(baseUri));
-		graphQlClient.setApiKey(token);
+		if (token != null) {
+			graphQlClient.setApiKey(token);
+		}
 		graphQlClient.setUserAgent(USER_AGENT);
 		// downloads stream (no buffering) and see GitHub's redirects to its storage
 		HttpClient httpClient = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER)
@@ -85,11 +90,11 @@ public class GitHubApiClientFactory {
 						.defaultHeader("User-Agent", USER_AGENT), registry)
 				.build();
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("GitHub connection to {} for the system {} ({} token)", baseUri, system.getCode(),
-					access.installation() ? "installation" : "user");
+			LOGGER.debug("GitHub connection to {} for the system {} ({})", baseUri, system.getCode(),
+					access == null ? "public access, no token" : access.installation() ? "installation token" : "user token");
 		}
 		return new GitHubConnection(apiClient, new GitHubGraphQlClient(graphQlClient), downloads, baseUri, token,
-				access.installation());
+				access != null && access.installation());
 	}
 
 	/**

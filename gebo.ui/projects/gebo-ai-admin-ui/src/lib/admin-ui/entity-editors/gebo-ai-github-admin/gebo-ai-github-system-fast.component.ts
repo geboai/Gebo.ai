@@ -37,8 +37,12 @@ export class GeboAIGitHubSystemFastComponent {
         description: new FormControl("GitHub system", [Validators.required]),
         baseUri: new FormControl(""),
         token: new FormControl("", [Validators.required]),
-        ownersText: new FormControl("")
+        ownersText: new FormControl(""),
+        publicAccess: new FormControl(false)
     });
+
+    /** Read without credentials: no token, the listed owners required instead. */
+    public publicAccess: boolean = false;
 
     userMessages: ToastMessageOptions[] = [];
 
@@ -46,6 +50,18 @@ export class GeboAIGitHubSystemFastComponent {
     @Output() cancelAction: EventEmitter<boolean> = new EventEmitter();
 
     constructor(private githubSystemsService: GitHubSystemsControllerService) {
+        this.formGroup.controls["publicAccess"].valueChanges.subscribe(value => {
+            this.publicAccess = value === true;
+            const token = this.formGroup.controls["token"];
+            const owners = this.formGroup.controls["ownersText"];
+            token.setValidators(this.publicAccess ? [] : [Validators.required]);
+            owners.setValidators(this.publicAccess ? [Validators.required] : []);
+            if (this.publicAccess) {
+                token.setValue("");
+            }
+            token.updateValueAndValidity();
+            owners.updateValueAndValidity();
+        });
     }
 
     doInsert(): void {
@@ -53,8 +69,9 @@ export class GeboAIGitHubSystemFastComponent {
         const data: FastGitHubSystemInsertRequest = {
             description: value.description,
             baseUri: value.baseUri ? value.baseUri : undefined,
-            token: value.token,
-            owners: textToOwners(value.ownersText)
+            token: this.publicAccess ? undefined : value.token,
+            owners: textToOwners(value.ownersText),
+            publicAccess: this.publicAccess ? true : undefined
         };
         this.loading = true;
         this.githubSystemsService.fastGitHubConfig(data).subscribe({

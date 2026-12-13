@@ -75,6 +75,7 @@ export class GeboAIGitHubAdminComponent extends BaseEntityEditingComponent<GGitH
         baseUri: new FormControl(),
         usedCapabilities: new FormControl(),
         secretCode: new FormControl(),
+        publicAccess: new FormControl(),
         owners: new FormControl(),
         ownersText: new FormControl("")
     });
@@ -85,6 +86,9 @@ export class GeboAIGitHubAdminComponent extends BaseEntityEditingComponent<GGitH
         githubSecretTypes(inject(GEBO_AI_GITHUB_SECRET_TYPES, { optional: true })));
 
     public testing: boolean = false;
+
+    /** Read without credentials: the public repositories of the listed owners only. */
+    public publicAccess: boolean = false;
 
     constructor(injector: Injector, geboFormGroupsService: GeboFormGroupsService,
         confirmationService: ConfirmationService,
@@ -97,6 +101,13 @@ export class GeboAIGitHubAdminComponent extends BaseEntityEditingComponent<GGitH
         this.formGroup.controls["ownersText"].valueChanges.subscribe(text => {
             this.formGroup.controls["owners"].setValue(textToOwners(text), { emitEvent: false });
         });
+        this.formGroup.controls["publicAccess"].valueChanges.subscribe(value => {
+            this.publicAccess = value === true;
+            if (this.publicAccess && this.formGroup.controls["secretCode"].value) {
+                // public access reads without credentials: none is kept
+                this.formGroup.controls["secretCode"].setValue(null);
+            }
+        });
         this.formGroup.controls["contentManagementSystemType"].valueChanges.subscribe(x => {
             if (x !== GITHUB_SYSTEM_TYPE) {
                 this.formGroup.controls["contentManagementSystemType"].setValue(GITHUB_SYSTEM_TYPE);
@@ -105,11 +116,13 @@ export class GeboAIGitHubAdminComponent extends BaseEntityEditingComponent<GGitH
     }
 
     protected override onNewData(actualValue: GGitHubSystem): void {
+        this.publicAccess = actualValue?.publicAccess === true;
         this.formGroup.controls["contentManagementSystemType"].setValue(GITHUB_SYSTEM_TYPE);
         this.formGroup.controls["ownersText"].setValue(ownersToText(actualValue?.owners));
     }
 
     protected override onLoadedPersistentData(actualValue: GGitHubSystem): void {
+        this.publicAccess = actualValue?.publicAccess === true;
         this.formGroup.controls["ownersText"].setValue(ownersToText(actualValue?.owners));
     }
 

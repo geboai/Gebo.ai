@@ -9,6 +9,9 @@
 
 package ai.gebo.github.handler.impl;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -39,6 +42,9 @@ public class GitHubSystemsTestService {
 	public OperationStatus<GGitHubSystem> testGitHubSystem(GGitHubSystem system) {
 		OperationStatus<GGitHubSystem> status = new OperationStatus<GGitHubSystem>();
 		status.setResult(system);
+		if (GGitHubSystem.isPublicAccess(system)) {
+			return testPublicAccess(system, status);
+		}
 		if (system.getSecretCode() == null || system.getSecretCode().isBlank()) {
 			status.getMessages()
 					.add(GUserMessage.errorMessage("No credentials", "The GitHub credentials are missing"));
@@ -83,6 +89,65 @@ public class GitHubSystemsTestService {
 			status.getMessages().add(GUserMessage.errorMessage("Cannot connect to GitHub", detail));
 		} catch (RestClientException e) {
 			LOGGER.warn("GitHub connection test to " + address + " failed", e);
+			status.getMessages().add(GUserMessage.errorMessage("Cannot reach GitHub",
+					GitHubErrors.unreachable(e, address)));
+		}
+		return status;
+	}
+
+	/**
+	 * Public access: no credentials, so the declared owners are what is read; each
+	 * must exist (one call each).
+	 */
+	private OperationStatus<GGitHubSystem> testPublicAccess(GGitHubSystem system,
+			OperationStatus<GGitHubSystem> status) {
+		List<String> owners = new ArrayList<String>();
+		for (String owner : system.getOwners() != null ? system.getOwners() : List.<String>of()) {
+			if (owner != null && !owner.isBlank()) {
+				owners.add(owner.trim());
+			}
+		}
+		if (owners.isEmpty()) {
+			status.getMessages().add(GUserMessage.errorMessage("No owners",
+					"Public access reads the public repositories of the listed owners only: list at least one user or organization"));
+			return status;
+		}
+		String address = GitHubApiClientFactory.normalizeBaseUri(system.getBaseUri());
+		try {
+			GitHubConnection connection = clientFactory.getConnection(system);
+			for (String owner : owners) {
+				try {
+					connection.users().usersGetByUsername(owner);
+				} catch (RestClientResponseException e) {
+					if (e.getStatusCode().value() != 404) {
+						throw e;
+					}
+					status.getMessages().add(GUserMessage.errorMessage("Unknown owner",
+							"No GitHub user or organization " + owner + " on " + connection.getBaseUri()));
+				}
+			}
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("GitHub system {} answered with public access for the owners {}", address, owners);
+			}
+			if (!status.isHasErrorMessages()) {
+				status.getMessages().add(GUserMessage.successMessage("GitHub connected",
+						"Connected to " + connection.getBaseUri() + " with public access, no credentials: the public repositories of "
+								+ String.join(", ", owners)
+								+ " are read, without Discussions and Actions job logs, within GitHub's limit of 60 requests an hour"));
+			}
+		} catch (GeboCryptSecretException e) {
+			// not reached: public access reads no credentials
+			LOGGER.error("GitHub public access asked for credentials", e);
+			status.getMessages().add(GUserMessage.errorMessage("Credentials access error", e.getMessage()));
+		} catch (RestClientResponseException e) {
+			LOGGER.warn("GitHub public access test to " + address + " failed", e);
+			int code = e.getStatusCode().value();
+			String detail = code == 404
+					? "No GitHub REST API at this address (404): check the base URI (https://<host>/api/v3 for an Enterprise Server)"
+					: GitHubErrors.refused(e);
+			status.getMessages().add(GUserMessage.errorMessage("Cannot connect to GitHub", detail));
+		} catch (RestClientException e) {
+			LOGGER.warn("GitHub public access test to " + address + " failed", e);
 			status.getMessages().add(GUserMessage.errorMessage("Cannot reach GitHub",
 					GitHubErrors.unreachable(e, address)));
 		}
