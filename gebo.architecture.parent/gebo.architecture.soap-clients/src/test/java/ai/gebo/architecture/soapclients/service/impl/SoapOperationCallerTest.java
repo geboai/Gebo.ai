@@ -48,7 +48,6 @@ import ai.gebo.architecture.openapiclients.service.WebServiceDescriptionAsks;
 import ai.gebo.architecture.openapiclients.service.impl.OpenApiAuthenticator;
 import ai.gebo.architecture.openapiclients.service.impl.OpenApiHttpClient;
 import ai.gebo.architecture.openapiclients.service.impl.OpenApiRequest;
-import ai.gebo.architecture.openapiclients.service.impl.WebServiceToolCallAudit;
 import ai.gebo.architecture.soapclients.config.SoapClientsConfig;
 import ai.gebo.architecture.soapclients.model.SoapOperation;
 import ai.gebo.architecture.soapclients.model.SoapPasswordType;
@@ -56,6 +55,7 @@ import ai.gebo.architecture.soapclients.model.SoapServiceConfig;
 import ai.gebo.architecture.soapclients.model.SoapVersion;
 import ai.gebo.secrets.model.GeboUsernamePasswordContent;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
+import ai.gebo.security.services.ExternalToolCallAudit;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 
@@ -100,7 +100,7 @@ class SoapOperationCallerTest {
 		http = new OpenApiHttpClient(httpSettings, TestCertificates.provider(null));
 		caller = new SoapOperationCaller(new SoapClientsConfig(), http,
 				new OpenApiAuthenticator(secrets, null, httpSettings), new SoapCredentials(secrets), secrets,
-				TestCertificates.provider(null), new WebServiceToolCallAudit(new IGSecurityAuditLoggerService() {
+				TestCertificates.provider(null), new ExternalToolCallAudit(new IGSecurityAuditLoggerService() {
 					@Override
 					public void log(SecurityEvent event) {
 						events.add(event);
@@ -182,7 +182,7 @@ class SoapOperationCallerTest {
 		final SoapServiceConfig service = service(SoapVersion.SOAP_11);
 		caller.call(service, add("CalculatorSoap"), "calc_Add", "{\"intA\":2,\"intB\":3}", null);
 		caller.call(service, add("CalculatorSoap"), "calc_Add", "{\"intA\":13,\"intB\":3}", null);
-		caller.refused(service, add("CalculatorSoap"), "calc_Add", null);
+		caller.refused(service, add("CalculatorSoap"), "calc_Add", null, "refused by a person");
 		assertEquals(3, events.size());
 		final SecurityEvent done = events.get(0);
 		assertEquals("toolInvocation", done.getEventType());

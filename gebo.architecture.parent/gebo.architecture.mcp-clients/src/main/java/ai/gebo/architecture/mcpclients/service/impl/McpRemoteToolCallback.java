@@ -9,6 +9,9 @@
 
 package ai.gebo.architecture.mcpclients.service.impl;
 
+import ai.gebo.architecture.ai.service.ToolCallbackDeclarationUtil;
+import ai.gebo.security.services.ExternalToolCallAudit;
+import ai.gebo.security.services.SecurityAuditTaxonomy;
 import ai.gebo.architecture.ai.files.GToolReturnedFiles;
 import ai.gebo.architecture.ai.files.IGConversationGeneratedFilesStore;
 import org.springframework.beans.factory.ObjectProvider;
@@ -46,14 +49,23 @@ class McpRemoteToolCallback implements IGExternalToolCallback {
 	private final ToolDefinition toolDefinition;
 
 	private final ObjectProvider<IGConversationGeneratedFilesStore> generatedFiles;
+	/** Where the calls not made are written; null where there is no security log. */
+	private final ObjectProvider<ExternalToolCallAudit> audit;
 
 	McpRemoteToolCallback(McpClientPool clientPool, MCPClientConfig config, String exposedName, String remoteToolName,
 			String description, String inputSchema) {
-		this(clientPool, config, exposedName, remoteToolName, description, inputSchema, null);
+		this(clientPool, config, exposedName, remoteToolName, description, inputSchema, null, null);
 	}
 
 	McpRemoteToolCallback(McpClientPool clientPool, MCPClientConfig config, String exposedName, String remoteToolName,
 			String description, String inputSchema, ObjectProvider<IGConversationGeneratedFilesStore> generatedFiles) {
+		this(clientPool, config, exposedName, remoteToolName, description, inputSchema, generatedFiles, null);
+	}
+
+	McpRemoteToolCallback(McpClientPool clientPool, MCPClientConfig config, String exposedName, String remoteToolName,
+			String description, String inputSchema, ObjectProvider<IGConversationGeneratedFilesStore> generatedFiles,
+			ObjectProvider<ExternalToolCallAudit> audit) {
+		this.audit = audit;
 		this.clientPool = clientPool;
 		this.config = config;
 		this.remoteToolName = remoteToolName;
@@ -75,6 +87,23 @@ class McpRemoteToolCallback implements IGExternalToolCallback {
 	@Override
 	public String call(String toolInput) {
 		return call(toolInput, null);
+	}
+
+	/**
+	 * Writes in the security log that a call of the tool was not made: a person refused
+	 * it, did not answer, or nobody could be asked. Never the arguments.
+	 */
+	@Override
+	public void refused(String toolInput, ToolContext toolContext, String reason) {
+		final ExternalToolCallAudit writer = audit != null ? audit.getIfAvailable() : null;
+		if (writer == null) {
+			LOGGER.debug("No security log for the refused call of the MCP tool '" + remoteToolName + "'");
+			return;
+		}
+		writer.refused(new ExternalToolCallAudit.Call(SecurityAuditTaxonomy.Action.MCP_TOOL_CALL,
+				SecurityAuditTaxonomy.ResourceType.MCP_SERVER, config.getCode(), toolDefinition.name(),
+				remoteToolName, config.getBaseUrl(), ToolCallbackDeclarationUtil.chatSessionCode(toolContext),
+				ToolCallbackDeclarationUtil.requestId(toolContext)), reason);
 	}
 
 	@Override

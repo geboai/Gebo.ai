@@ -88,10 +88,15 @@ class OpenApiToolCallback implements IGExternalToolCallback, IGConfirmableToolCa
 		if (isConfirmationNeeded()) {
 			LOGGER.info("The tool " + definition.name() + " was called where nobody is asked to allow "
 					+ operation.key() + " of the web service " + service.getCode() + ": the call is not made");
-			caller.refused(service, operation, definition.name(), toolContext);
+			caller.refused(service, operation, definition.name(), toolContext, NOBODY_ASKED);
 			return NOT_CONFIRMED;
 		}
 		return callConfirmed(toolInput, toolContext);
+	}
+
+	@Override
+	public void refused(String toolInput, ToolContext toolContext, String reason) {
+		caller.refused(service, operation, definition.name(), toolContext, reason);
 	}
 
 	@Override

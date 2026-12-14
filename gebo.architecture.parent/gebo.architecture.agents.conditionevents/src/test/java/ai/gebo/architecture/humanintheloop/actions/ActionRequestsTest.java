@@ -168,6 +168,8 @@ class ActionRequestsTest {
 		String calledAs = null;
 		Object calledIn = null;
 		GLibraryFile returns = null;
+		String refusedFor = null;
+		String refusedAs = null;
 
 		@Override
 		public ToolDefinition getToolDefinition() {
@@ -201,6 +203,12 @@ class ActionRequestsTest {
 			calledIn = toolContext.getContext().get(ToolCallbackDeclarationUtil.CHAT_SESSION_CONTEXT_KEY);
 			IGConversationFilesKeeper.report(toolContext, returns);
 			return answer;
+		}
+
+		@Override
+		public void refused(String toolInput, ToolContext toolContext, String reason) {
+			refusedFor = reason;
+			refusedAs = SecurityContextHolder.getContext().getAuthentication().getName();
 		}
 	}
 
@@ -382,6 +390,9 @@ class ActionRequestsTest {
 
 		assertTrue(performing.isEmpty());
 		assertNull(operation.calledWith);
+		// the tool writes the refusal in the security log, as whose the call was
+		assertEquals(IGExternalToolCallback.REFUSED_BY_A_PERSON, operation.refusedFor);
+		assertEquals(OWNER, operation.refusedAs);
 		assertEquals(ActionRequestStatus.REFUSED, read(id).status());
 		assertEquals("Not this month", read(id).message());
 		assertTrue(told.get(1).detail().contains("Not this month"), told.get(1).detail());

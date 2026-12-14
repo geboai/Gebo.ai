@@ -70,6 +70,8 @@ public class MCPToolsExporterImpl implements MCPToolsExporter {
 	private final McpClientPool clientPool;
 	/** Where the files the remote tools return are kept; absent outside a chat application. */
 	private final org.springframework.beans.factory.ObjectProvider<ai.gebo.architecture.ai.files.IGConversationGeneratedFilesStore> generatedFiles;
+	/** Where the calls not made, refused or not answered by a person, are written. */
+	private final org.springframework.beans.factory.ObjectProvider<ai.gebo.security.services.ExternalToolCallAudit> audit;
 
 	@Override
 	public String getId() {
@@ -164,7 +166,7 @@ public class MCPToolsExporterImpl implements MCPToolsExporter {
 		for (MCPTool tool : visibleTools) {
 			String exposedName = prefix + tool.getName();
 			callbacks.add(new McpRemoteToolCallback(clientPool, config, exposedName, tool.getName(),
-					tool.getDescription(), tool.getInputSchema(), generatedFiles));
+					tool.getDescription(), tool.getInputSchema(), generatedFiles, audit));
 		}
 	}
 

@@ -80,11 +80,40 @@ public class ActionRequestPerformer {
 		}
 	}
 
-	private Outcome call(GActionRequest request) {
+	/**
+	 * Tells the tool of a request a person refused that its call is not made, so that a
+	 * tool calling an outside system writes the refusal in the security log, as the
+	 * owner of the conversation the call was asked in. Nothing is told when the tool or
+	 * the account is gone.
+	 */
+	void refused(GActionRequest request) {
+		final UserDetails owner = accountOf(request.getOwner());
+		if (owner == null || !owner.isEnabled()) {
+			return;
+		}
+		try {
+			IdentityUtil.create(owner).<Void, Exception>doRunAsWithReturnAndException(() -> {
+				if (toolOf(request) instanceof IGExternalToolCallback external) {
+					external.refused(request.getToolInput(), contextOf(request, new GConversationFilesKeeper()),
+							IGExternalToolCallback.REFUSED_BY_A_PERSON);
+				}
+				return null;
+			});
+		} catch (Exception | LinkageError failed) {
+			LOGGER.error("The tool of the action request " + request.getCode() + " could not be told it was refused",
+					failed);
+		}
+	}
+
+	private ToolCallback toolOf(GActionRequest request) {
 		final IGToolCallbackSourceRepositoryPattern repository = tools.getIfAvailable();
-		final ToolCallback tool = repository == null ? null
+		return repository == null ? null
 				: repository.getTools().stream()
 						.filter(x -> request.getToolName().equals(x.getToolDefinition().name())).findFirst().orElse(null);
+	}
+
+	private Outcome call(GActionRequest request) {
+		final ToolCallback tool = toolOf(request);
 		if (tool == null) {
 			return new Outcome(false, NO_TOOL.formatted(request.getToolName(), request.getOwner()));
 		}

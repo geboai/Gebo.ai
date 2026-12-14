@@ -222,6 +222,9 @@ public class SecurityAuditTaxonomy {
 		// person's consent and nobody gave it: the call was not made).
 		public static final String OPENAPI_TOOL_CALL = "openApiToolCall";
 		public static final String SOAP_TOOL_CALL = "soapToolCall";
+		// a tool of an external MCP server: only the calls not made (refused, not
+		// answered or with nobody to ask) are written
+		public static final String MCP_TOOL_CALL = "mcpToolCall";
 
 		// Knowledge configuration (EventType.KNOWLEDGE_CONFIGURATION): the chat
 		// profiles users chat through and the knowledge bases and projects their

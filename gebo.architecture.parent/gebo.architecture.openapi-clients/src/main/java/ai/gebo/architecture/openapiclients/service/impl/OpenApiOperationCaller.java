@@ -23,10 +23,12 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 
 import ai.gebo.architecture.ai.service.IGExternalToolCallback;
+import ai.gebo.architecture.ai.service.ToolCallbackDeclarationUtil;
 import ai.gebo.architecture.ai.files.IGConversationGeneratedFilesStore;
 import ai.gebo.architecture.openapiclients.config.OpenApiClientsConfig;
 import ai.gebo.architecture.openapiclients.model.OpenApiOperation;
 import ai.gebo.architecture.openapiclients.model.OpenApiServiceConfig;
+import ai.gebo.security.services.ExternalToolCallAudit;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
 import lombok.AllArgsConstructor;
 import tools.jackson.databind.JsonNode;
@@ -51,7 +53,7 @@ class OpenApiOperationCaller {
 	private final OpenApiHttpClient http;
 	private final OpenApiAuthenticator authenticator;
 	private final OpenApiToolFiles files;
-	private final WebServiceToolCallAudit audit;
+	private final ExternalToolCallAudit audit;
 
 	/**
 	 * Calls the operation with the arguments of its tool, a JSON object, and writes
@@ -59,18 +61,27 @@ class OpenApiOperationCaller {
 	 */
 	String call(OpenApiServiceConfig service, OpenApiOperation operation, String tool, String input,
 			ToolContext context) {
-		final WebServiceToolCallAudit.Trace trace = new WebServiceToolCallAudit.Trace();
+		final ExternalToolCallAudit.Trace trace = new ExternalToolCallAudit.Trace();
 		final String result = call(service, operation, tool, input, context, trace);
-		audit.called(SecurityAuditTaxonomy.Action.OPENAPI_TOOL_CALL, SecurityAuditTaxonomy.ResourceType.OPENAPI_SERVICE,
-				service.getCode(), tool, operation.key(), addressOf(service, operation), trace,
-				result.startsWith(ERROR), context);
+		audit.called(audited(service, operation, tool, context), trace, result.startsWith(ERROR));
 		return result;
 	}
 
-	/** Writes in the security log that the operation was not called: nobody allowed it. */
-	void refused(OpenApiServiceConfig service, OpenApiOperation operation, String tool, ToolContext context) {
-		audit.refused(SecurityAuditTaxonomy.Action.OPENAPI_TOOL_CALL, SecurityAuditTaxonomy.ResourceType.OPENAPI_SERVICE,
-				service.getCode(), tool, operation.key(), addressOf(service, operation), context);
+	/**
+	 * Writes in the security log that the operation was not called: it needs a
+	 * person's consent, and a person refused it or nobody could be asked.
+	 */
+	void refused(OpenApiServiceConfig service, OpenApiOperation operation, String tool, ToolContext context,
+			String reason) {
+		audit.refused(audited(service, operation, tool, context), reason);
+	}
+
+	private static ExternalToolCallAudit.Call audited(OpenApiServiceConfig service, OpenApiOperation operation,
+			String tool, ToolContext context) {
+		return new ExternalToolCallAudit.Call(SecurityAuditTaxonomy.Action.OPENAPI_TOOL_CALL,
+				SecurityAuditTaxonomy.ResourceType.OPENAPI_SERVICE, service.getCode(), tool, operation.key(),
+				addressOf(service, operation), ToolCallbackDeclarationUtil.chatSessionCode(context),
+				ToolCallbackDeclarationUtil.requestId(context));
 	}
 
 	/** Where the operation is, its path as described (the arguments are not in it). */
@@ -81,7 +92,7 @@ class OpenApiOperationCaller {
 	}
 
 	private String call(OpenApiServiceConfig service, OpenApiOperation operation, String tool, String input,
-			ToolContext context, WebServiceToolCallAudit.Trace trace) {
+			ToolContext context, ExternalToolCallAudit.Trace trace) {
 		try {
 			final JsonNode given = input == null || input.isBlank() ? JsonNodeFactory.instance.objectNode()
 					: JSON.readTree(input);

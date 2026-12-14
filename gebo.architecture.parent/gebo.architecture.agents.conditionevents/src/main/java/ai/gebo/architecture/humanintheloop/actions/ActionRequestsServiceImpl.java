@@ -285,6 +285,7 @@ public class ActionRequestsServiceImpl implements IActionRequestsRegistry, IActi
 		if (allowed) {
 			performing.execute(() -> perform(decided));
 		} else {
+			performer.refused(decided);
 			notifier.settled(decided, actionOf(decided));
 		}
 		return Decision.TAKEN;

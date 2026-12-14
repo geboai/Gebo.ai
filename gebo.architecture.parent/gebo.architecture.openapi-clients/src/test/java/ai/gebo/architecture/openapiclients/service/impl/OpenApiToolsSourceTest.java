@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -29,6 +30,7 @@ import org.junit.jupiter.api.Test;
 
 import ai.gebo.architecture.ai.model.ToolCallConfirmation;
 import ai.gebo.architecture.ai.service.IGConfirmableToolCallback;
+import ai.gebo.architecture.ai.service.IGExternalToolCallback;
 import ai.gebo.acl.AclGrantType;
 import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.architecture.ai.model.ToolDataFlowTarget;
@@ -135,7 +137,11 @@ class OpenApiToolsSourceTest {
 		assertEquals(IGConfirmableToolCallback.NOT_CONFIRMED, tool.call("{\"orderId\":\"O-1\"}", null));
 		// no call is made, and each refusal is in the security log
 		verify(caller, never()).call(any(), any(), any(), any(), any());
-		verify(caller, times(2)).refused(any(), any(), any(), any());
+		verify(caller, times(2)).refused(any(), any(), any(), any(), eq(IGExternalToolCallback.NOBODY_ASKED));
+		// told by whoever asked a person and was refused
+		((IGExternalToolCallback) tool).refused("{\"orderId\":\"O-1\"}", null, IGExternalToolCallback.REFUSED_BY_A_PERSON);
+		verify(caller).refused(any(), any(), any(), any(), eq(IGExternalToolCallback.REFUSED_BY_A_PERSON));
+		verify(caller, never()).call(any(), any(), any(), any(), any());
 		assertEquals(
 				List.of("Web service | Orders", "Operation | GET /orders/{orderId}",
 						"Address | https://erp.example.com/v1/orders/{orderId}", "What it does | Reads an order",

@@ -46,6 +46,7 @@ import ai.gebo.architecture.openapiclients.model.OpenApiKeyLocation;
 import ai.gebo.architecture.openapiclients.model.OpenApiOperation;
 import ai.gebo.architecture.openapiclients.model.OpenApiServiceConfig;
 import ai.gebo.restintegration.abstraction.layer.RestTemplateWrapperService;
+import ai.gebo.security.services.ExternalToolCallAudit;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.secrets.model.AbstractGeboSecretContent;
@@ -113,7 +114,7 @@ class OpenApiOperationCallerTest {
 		caller = new OpenApiOperationCaller(settings, new OpenApiHttpClient(settings, TestObjects.provider(null)),
 				new OpenApiAuthenticator(secrets, accessTokens, settings),
 				new OpenApiToolFiles(TestObjects.provider(null), TestObjects.provider(store)),
-				new WebServiceToolCallAudit(securityLog(events)));
+				new ExternalToolCallAudit(securityLog(events)));
 		service = new OpenApiServiceConfig();
 		service.setCode("orders");
 		service.setDescription("Orders");
@@ -433,10 +434,11 @@ class OpenApiOperationCallerTest {
 
 	@Test
 	void aCallNobodyAllowedIsDeniedInTheSecurityLog() throws Exception {
-		caller.refused(service, operation("GET /orders/{orderId}"), "orders_tool", null);
+		caller.refused(service, operation("GET /orders/{orderId}"), "orders_tool", null, "refused by a person");
 		assertEquals(1, events.size());
 		assertEquals("denied", events.get(0).getOutcome());
 		assertEquals("openApiToolCall", events.get(0).getAction());
+		assertEquals("refused by a person", events.get(0).getDetails().get("reason"));
 		assertTrue(received.isEmpty());
 	}
 

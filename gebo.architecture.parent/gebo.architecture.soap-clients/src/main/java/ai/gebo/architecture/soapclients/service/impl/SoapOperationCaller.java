@@ -42,7 +42,7 @@ import ai.gebo.secrets.model.AbstractGeboSecretContent;
 import ai.gebo.secrets.model.GeboTokenContent;
 import ai.gebo.secrets.model.GeboUsernamePasswordContent;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
-import ai.gebo.architecture.openapiclients.service.impl.WebServiceToolCallAudit;
+import ai.gebo.security.services.ExternalToolCallAudit;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
 import lombok.AllArgsConstructor;
 import tools.jackson.databind.JsonNode;
@@ -70,29 +70,38 @@ class SoapOperationCaller {
 	private final SoapCredentials credentials;
 	private final IGeboSecretsAccessService secrets;
 	private final ObjectProvider<IGConversationGeneratedFilesStore> generated;
-	private final WebServiceToolCallAudit audit;
+	private final ExternalToolCallAudit audit;
 
 	/**
 	 * Calls the operation with the arguments of its tool, a JSON object, and writes
 	 * the call in the security log.
 	 */
 	String call(SoapServiceConfig service, SoapOperation operation, String tool, String input, ToolContext context) {
-		final WebServiceToolCallAudit.Trace trace = new WebServiceToolCallAudit.Trace();
+		final ExternalToolCallAudit.Trace trace = new ExternalToolCallAudit.Trace();
 		final String result = call(service, operation, tool, input, context, trace);
-		audit.called(SecurityAuditTaxonomy.Action.SOAP_TOOL_CALL, SecurityAuditTaxonomy.ResourceType.SOAP_SERVICE,
-				service.getCode(), tool, operation.getOperationName(), service.getEndpointUrl(), trace,
-				result.startsWith(ERROR), context);
+		audit.called(audited(service, operation, tool, context), trace, result.startsWith(ERROR));
 		return result;
 	}
 
-	/** Writes in the security log that the operation was not called: nobody allowed it. */
-	void refused(SoapServiceConfig service, SoapOperation operation, String tool, ToolContext context) {
-		audit.refused(SecurityAuditTaxonomy.Action.SOAP_TOOL_CALL, SecurityAuditTaxonomy.ResourceType.SOAP_SERVICE,
-				service.getCode(), tool, operation.getOperationName(), service.getEndpointUrl(), context);
+	/**
+	 * Writes in the security log that the operation was not called: it needs a
+	 * person's consent, and a person refused it or nobody could be asked.
+	 */
+	void refused(SoapServiceConfig service, SoapOperation operation, String tool, ToolContext context,
+			String reason) {
+		audit.refused(audited(service, operation, tool, context), reason);
+	}
+
+	private static ExternalToolCallAudit.Call audited(SoapServiceConfig service, SoapOperation operation, String tool,
+			ToolContext context) {
+		return new ExternalToolCallAudit.Call(SecurityAuditTaxonomy.Action.SOAP_TOOL_CALL,
+				SecurityAuditTaxonomy.ResourceType.SOAP_SERVICE, service.getCode(), tool, operation.getOperationName(),
+				service.getEndpointUrl(), ToolCallbackDeclarationUtil.chatSessionCode(context),
+				ToolCallbackDeclarationUtil.requestId(context));
 	}
 
 	private String call(SoapServiceConfig service, SoapOperation operation, String tool, String input,
-			ToolContext context, WebServiceToolCallAudit.Trace trace) {
+			ToolContext context, ExternalToolCallAudit.Trace trace) {
 		try {
 			final JsonNode given = input == null || input.isBlank() ? JsonNodeFactory.instance.objectNode()
 					: JSON.readTree(input);

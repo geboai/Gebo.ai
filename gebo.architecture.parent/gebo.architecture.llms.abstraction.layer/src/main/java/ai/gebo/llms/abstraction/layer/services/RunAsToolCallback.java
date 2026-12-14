@@ -85,6 +85,20 @@ public class RunAsToolCallback implements IGConfirmableToolCallback {
 		return IGExternalToolCallback.isExternalTool(delegate);
 	}
 
+	/**
+	 * Tells the tool, when it calls an outside system, that a call was not made (see
+	 * {@link IGExternalToolCallback#refused(String, ToolContext, String)}), as the user
+	 * of the run: who the security log names.
+	 */
+	public void refused(String toolInput, ToolContext toolContext, String reason) {
+		if (delegate instanceof IGExternalToolCallback external) {
+			runAs.doRunAsWithReturn(() -> {
+				external.refused(toolInput, toolContext, reason);
+				return null;
+			});
+		}
+	}
+
 	@Override
 	public List<ToolCallAttribute> attributesOf(String toolInput) {
 		return delegate instanceof IGConfirmableToolCallback confirmable ? confirmable.attributesOf(toolInput) : null;
