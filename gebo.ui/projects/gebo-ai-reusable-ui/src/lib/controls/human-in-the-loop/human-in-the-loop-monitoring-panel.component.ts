@@ -70,6 +70,11 @@ export class GeboAIHumanInTheLoopMonitoringPanelComponent implements OnInit, Aft
     private readonly settings = inject(GEBO_AI_HUMAN_IN_THE_LOOP_SETTINGS, { optional: true });
     /** Every user's runs, with the administrators' actions; the user's own human in the loop requests otherwise. */
     @Input() administrator: boolean = false;
+    /**
+     * The requests processes make of people instead of the AI's: the notifications list
+     * them, the "Human in the loop" panel being the AI's.
+     */
+    @Input() processRequests: boolean = false;
     /** How often the list is reloaded. */
     @Input() refreshSeconds: number = this.settings?.refreshSeconds ?? 60;
     /** The chat page: a conversation opens at {@code <chatRoute>/<conversationCode>/load}. */
@@ -153,7 +158,7 @@ export class GeboAIHumanInTheLoopMonitoringPanelComponent implements OnInit, Aft
     }
 
     private load(): Observable<WaitingBlockView[]> {
-        return this.administrator ? this.adminsService.allWaitingConditions() : this.usersService.waitingConditions();
+        return this.administrator ? this.adminsService.allWaitingConditions(this.processRequests) : this.usersService.waitingConditions(this.processRequests);
     }
 
     private show(blocks: WaitingBlockView[]): void {

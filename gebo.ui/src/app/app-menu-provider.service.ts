@@ -33,6 +33,7 @@ const administratorsHumanInTheLoopItems = (): MenuItem[][] => [[{
 const menuItemsProtos: MegaMenuItem[] = [
   { icon: "pi pi-comments", label: "Chat", routerLink: 'ui/chat', id: "chatMenuItem" },
   { icon: "pi pi-user-edit", label: "Human in the loop", routerLink: "ui/human-in-the-loop", id: humanInTheLoopItemId },
+  { icon: "pi pi-bell", label: "Notifications", routerLink: "ui/notifications", id: "notificationsMenuItem" },
   { icon: "pi pi-wrench", label: "Setup", routerLink: "ui/admin-setup", id: setupItemId },
   { icon: "pi pi-cog", label: "Admin", routerLink: 'ui/admin', id: adminItemId },
   { icon: "pi pi-user", label: "edit profile", routerLink: "ui/currentProfile", id: editMyProfileMenuItemId },

@@ -25,6 +25,9 @@
     <p-button id="ChangePasswdBtn" gebo-ai-label icon="pi pi-password" [outlined]="true" label="Change password"
       (onClick)="changePasswordWindowOpened=true"></p-button>
   </div>
+  <div class="col-12">
+    <gebo-ai-notification-preference></gebo-ai-notification-preference>
+  </div>
 </div>
 
 <gebo-ai-change-password-component  [user]="user" [visible]="changePasswordWindowOpened"

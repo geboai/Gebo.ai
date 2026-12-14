@@ -52,6 +52,12 @@ public class WaitingBlockView {
 	 */
 	private boolean humanInTheLoopProcessTreatment = false;
 	/**
+	 * Whether it is a request a process makes of a person, and not one of the AI: no
+	 * agent asked it. It is listed among the person's notifications, and the "Human in
+	 * the loop" panel leaves it out.
+	 */
+	private boolean processRequest = false;
+	/**
 	 * Whether the user listing it may open the conversation: its owner, anyone it
 	 * is shared with, an administrator. A user a request is waited from may not.
 	 */

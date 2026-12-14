@@ -1,0 +1,43 @@
+<!--
+/**
+* This Source Code is subject to the terms of the
+* Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+* If a copy of the LICENCE was not distributed with this file, You can obtain one at
+* https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+* and https://mozilla.org/MPL/2.0/.
+* Copyright (c) 2025+ Gebo.ai
+*/
+-->
+<p-panel id="NotificationsPanel" gebo-ai-label header="My notifications">
+  <h3 id="NotificationsRequestsTitle" class="mt-0" gebo-ai-text>What waits for you</h3>
+  <p id="NotificationsRequestsIntro" class="text-sm text-color-secondary" gebo-ai-text>What a process asks of you: a choice to make, an action to allow. The questions of the agents are in the human in the loop requests.</p>
+  <gebo-ai-human-in-the-loop-monitoring-panel [administrator]="false" [processRequests]="true" [showDecidedActions]="false"></gebo-ai-human-in-the-loop-monitoring-panel>
+
+  <div class="gebo-ai-notifications__bar">
+    <h3 id="NotificationsListTitle" gebo-ai-text>What you were told</h3>
+    <p-button id="MarkAllNotificationsReadBtn" gebo-ai-label label="Mark all read" icon="pi pi-check" [text]="true" [disabled]="!unread" (onClick)="markAllRead()"></p-button>
+  </div>
+  @if (loaded && !notifications.length) {
+    <p id="NoNotificationsText" class="text-color-secondary" gebo-ai-text>You have no notifications.</p>
+  }
+  @for (notification of notifications; track trackById($index, notification)) {
+    <div class="gebo-ai-notification" [class.gebo-ai-notification--unread]="!notification.readAt" [class.gebo-ai-notification--opens]="opens(notification)"
+      role="button" tabindex="0" (click)="open(notification)" (keydown.enter)="open(notification)">
+      <p-tag [severity]="tagOf(notification)" [value]="notification.severity || 'info'"></p-tag>
+      <div class="gebo-ai-notification__body">
+        @if (componentOf(notification); as component) {
+          <ng-container *ngComponentOutlet="component; inputs: { notification: notification }"></ng-container>
+        } @else {
+          <strong>{{ notification.summary }}</strong>
+          @if (notification.detail) {
+            <div class="gebo-ai-notification__detail">{{ notification.detail }}</div>
+          }
+        }
+        @if (notification.emailFailure) {
+          <div class="gebo-ai-notification__mail text-sm"><span id="NotificationNotEmailedText" gebo-ai-text>Not e-mailed:</span> {{ notification.emailFailure }}</div>
+        }
+      </div>
+      <span class="gebo-ai-notification__when text-sm text-color-secondary">{{ notification.updatedAt | date:'short' }}</span>
+    </div>
+  }
+</p-panel>

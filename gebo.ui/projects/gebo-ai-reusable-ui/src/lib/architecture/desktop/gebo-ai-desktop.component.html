@@ -29,6 +29,9 @@
         </nav>
 
         <div class="gebo-app-tools" #serviceMenuArea aria-label="Language tools">
+            @if (userLogged) {
+                <gebo-ai-notifications-bell></gebo-ai-notifications-bell>
+            }
             <gebo-ai-language-resource-download></gebo-ai-language-resource-download>
             <gebo-ai-main-language-choice></gebo-ai-main-language-choice>
         </div>

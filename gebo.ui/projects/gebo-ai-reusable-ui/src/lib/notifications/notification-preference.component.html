@@ -1,0 +1,37 @@
+<!--
+/**
+* This Source Code is subject to the terms of the
+* Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+* If a copy of the LICENCE was not distributed with this file, You can obtain one at
+* https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+* and https://mozilla.org/MPL/2.0/.
+* Copyright (c) 2025+ Gebo.ai
+*/
+-->
+<div class="gebo-ai-notification-preference">
+  <b id="NotificationPreferenceTitle" gebo-ai-text>How you are notified</b>
+  <p id="NotificationPreferenceIntro" class="text-sm text-color-secondary mt-1" gebo-ai-text>Every notification is in your notifications, whatever you choose here.</p>
+  <div class="flex flex-column gap-2">
+    <div class="flex align-items-center gap-2">
+      <p-radioButton name="notificationChoice" value="DEFAULT" inputId="NotificationChoiceDefault" [ngModel]="choice" [disabled]="saving" (onClick)="choose('DEFAULT')"></p-radioButton>
+      <label for="NotificationChoiceDefault"><span id="NotificationChoiceDefaultText" gebo-ai-text>As the platform does</span> ({{ platformDefaultText }})</label>
+    </div>
+    <div class="flex align-items-center gap-2">
+      <p-radioButton name="notificationChoice" value="USER_EMAIL" inputId="NotificationChoiceEmail" [ngModel]="choice" [disabled]="saving" (onClick)="choose('USER_EMAIL')"></p-radioButton>
+      <label for="NotificationChoiceEmail" id="NotificationChoiceEmailText" gebo-ai-text>By e-mail too</label>
+    </div>
+    <div class="flex align-items-center gap-2">
+      <p-radioButton name="notificationChoice" value="PLATFORM" inputId="NotificationChoicePlatform" [ngModel]="choice" [disabled]="saving" (onClick)="choose('PLATFORM')"></p-radioButton>
+      <label for="NotificationChoicePlatform" id="NotificationChoicePlatformText" gebo-ai-text>Only in the platform</label>
+    </div>
+  </div>
+  @if (notEmailedWhy === 'noAddress') {
+    <p-message id="NotificationNoAddressMessage" severity="warn" styleClass="mt-2"><span id="NotificationNoAddressText" gebo-ai-text>You have no e-mail address: you find your notifications in the platform only.</span></p-message>
+  }
+  @if (notEmailedWhy === 'noMail') {
+    <p-message id="NotificationNoMailMessage" severity="warn" styleClass="mt-2"><span id="NotificationNoMailText" gebo-ai-text>The platform cannot send e-mails now: you find your notifications in the platform only.</span></p-message>
+  }
+  @if (failed) {
+    <p-message id="NotificationPreferenceFailedMessage" severity="error" styleClass="mt-2"><span id="NotificationPreferenceFailedText" gebo-ai-text>Your choice could not be read or kept: try again.</span></p-message>
+  }
+</div>

@@ -41,8 +41,10 @@ public class WaitingConditionsAdminController {
 
 	/** Every suspended run still waiting, the latest first. */
 	@GetMapping(value = "allWaitingConditions", produces = MediaType.APPLICATION_JSON_VALUE)
-	public List<WaitingBlockView> allWaitingConditions() {
-		return service.allWaiting();
+	public List<WaitingBlockView> allWaitingConditions(
+			@org.springframework.web.bind.annotation.RequestParam(value = "processRequests", required = false, defaultValue = "false") boolean processRequests) {
+		// the requests of the AI, or with processRequests those processes make of people
+		return service.allWaiting().stream().filter(view -> view.isProcessRequest() == processRequests).toList();
 	}
 
 	/**

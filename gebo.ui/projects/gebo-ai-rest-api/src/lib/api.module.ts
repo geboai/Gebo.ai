@@ -168,6 +168,8 @@ import { SharepointBrowsingControllerService } from './api/sharepointBrowsingCon
 import { SharepointSystemsControllerService } from './api/sharepointSystemsController.service';
 import { SoapServiceConfigControllerService } from './api/soapServiceConfigController.service';
 import { SystemMessagesAdminControllerService } from './api/systemMessagesAdminController.service';
+import { NotificationsAdminControllerService } from './api/notificationsAdminController.service';
+import { NotificationsControllerService } from './api/notificationsController.service';
 import { SystemMessagesControllerService } from './api/systemMessagesController.service';
 import { TavilySearchConfigurationControllerService } from './api/tavilySearchConfigurationController.service';
 import { TextToSpeechModelsControllerService } from './api/textToSpeechModelsController.service';
@@ -361,6 +363,8 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     SoapServiceConfigControllerService,
     SystemMessagesAdminControllerService,
     SystemMessagesControllerService,
+    NotificationsControllerService,
+    NotificationsAdminControllerService,
     TavilySearchConfigurationControllerService,
     TextToSpeechModelsControllerService,
     TokenRenewControllerService,

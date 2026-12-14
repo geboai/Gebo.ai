@@ -36,6 +36,12 @@
 			<artifactId>gebo.architecture.system.messages</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- the requests processes make of people are told among their notifications -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.notifications</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>

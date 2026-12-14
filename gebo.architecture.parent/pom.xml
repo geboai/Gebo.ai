@@ -22,6 +22,8 @@
   	<module>gebo.secrets.services</module>
   	<module>gebo.architecture.security.controllers</module>
   	<module>gebo.architecture.system.messages</module>
+  	<module>gebo.architecture.notifications</module>
+  	<module>gebo.architecture.notifications.controllers</module>
   	<module>gebo.architecture.system.messages.controllers</module>  	
   	
   	<module>gebo.architecture.multithreading</module>

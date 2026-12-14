@@ -222,6 +222,7 @@ class ActionRequestsTest {
 	private final Set<String> sharedWith = new HashSet<String>();
 	private final IGSystemMessagesService messages = mock(IGSystemMessagesService.class);
 	private final List<SystemMessagePublication> told = new ArrayList<SystemMessagePublication>();
+	private ActionRequestsNotifier notifier;
 	private final List<String> takenBack = new ArrayList<String>();
 	private ActionRequestsServiceImpl service;
 	private ActionRequestsSource source;
@@ -284,7 +285,7 @@ class ActionRequestsTest {
 		};
 		service = new ActionRequestsServiceImpl(store,
 				new ActionRequestPerformer(provider(repository), provider(accounts), sessions),
-				new ActionRequestsNotifier(messages), sessions, responders, provider(policy), performing::add, clock);
+				notifier = new ActionRequestsNotifier(messages), sessions, responders, provider(policy), performing::add, clock);
 		source = new ActionRequestsSource(service);
 	}
 
@@ -568,6 +569,38 @@ class ActionRequestsTest {
 		assertEquals(OWNER, operation.calledAs, "as the owner of the conversation, whoever asks");
 		assertEquals(List.of(OWNER), told.get(1).recipients());
 		assertEquals("the job \"Nightly orders\"", service.allDecided().get(0).getAskedBy());
+	}
+
+	@Test
+	void oneAProcessAsksForIsInTheNotificationsOfWhoDecidesAndNotAmongTheAIs() {
+		final ai.gebo.notifications.services.IGNotificationsService notifications = mock(
+				ai.gebo.notifications.services.IGNotificationsService.class);
+		notifier.setNotifications(notifications);
+		final String id = filedByAJob(false);
+
+		final org.mockito.ArgumentCaptor<ai.gebo.notifications.services.GNotificationPublication> published = org.mockito.ArgumentCaptor
+				.forClass(ai.gebo.notifications.services.GNotificationPublication.class);
+		org.mockito.Mockito.verify(notifications).notify(org.mockito.ArgumentMatchers.eq(List.of(MANAGER)),
+				published.capture());
+		assertEquals(ActionRequestsNotifier.TYPE_REQUESTED, published.getValue().getNotificationTypeId());
+		assertEquals("/ui/notifications", published.getValue().getLink());
+		assertEquals(id, published.getValue().getData().get("operation"));
+		assertTrue(published.getValue().getDetail().contains("in your notifications"), published.getValue().getDetail());
+		assertTrue(told.isEmpty(), "no system message for it");
+		assertTrue(source.waitingFor(MANAGER).get(0).isProcessRequest());
+
+		answered(id, ToolCallConfirmationOptions.ALLOW, MANAGER);
+		thePlatformPerforms();
+		org.mockito.Mockito.verify(notifications).retract(ActionRequestsNotifier.SOURCE, "requested:" + id);
+		org.mockito.Mockito.verify(notifications, org.mockito.Mockito.times(2)).notify(org.mockito.ArgumentMatchers.anyList(),
+				published.capture());
+		assertEquals(ActionRequestsNotifier.TYPE_OUTCOME, published.getValue().getNotificationTypeId());
+		assertTrue(told.isEmpty());
+		// one an agent asks for is the AI's, told as before
+		final String ofTheAgents = filed();
+		assertFalse(source.waitingFor(OWNER).stream().filter(x -> x.getBlockCode().equals(ofTheAgents)).findFirst()
+				.orElseThrow().isProcessRequest());
+		assertEquals(1, told.size());
 	}
 
 	@Test
