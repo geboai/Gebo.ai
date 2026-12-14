@@ -13,13 +13,19 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.function.Predicate;
 
+import ai.gebo.architecture.documents.cache.model.ChunkingParams;
+import ai.gebo.architecture.documents.cache.model.IDocumentChunkWithRef;
+import ai.gebo.architecture.documents.cache.service.IDocumentsChunkService;
 import ai.gebo.architecture.search.model.SearchResult;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
 import ai.gebo.architecture.search.service.ISearchService;
+import ai.gebo.llms.deepsearch.service.SearchResultsChunker;
 import ai.gebo.model.base.TypedInputStream;
 
 /**
@@ -65,6 +71,28 @@ final class LiveSearchChecks {
 
 	static List<String> ids(List<SearchResult> results) {
 		return results.stream().map(SearchResult::getId).filter(Objects::nonNull).toList();
+	}
+
+	/**
+	 * The text the chat agents read of a result: the result chunked by the chunking
+	 * service, as the search tools load what they found. Every chunk in error fails.
+	 */
+	static String chunked(IDocumentsChunkService chunkingService, SearchResult result) {
+		ChunkingParams params = SearchResultsChunker.buildChunkingParams(4 * SearchResultsChunker.LLM_CHUNK_TOKENS, 4,
+				List.of());
+		String session = chunkingService.createChunkingSession("live-search-check:" + UUID.randomUUID());
+		List<IDocumentChunkWithRef> chunks = chunkingService.streamChunks(result, params, session).collectList()
+				.block(Duration.ofMinutes(2));
+		assertNotNull(chunks, "The chunking of " + result.getId() + " must end");
+		List<String> errors = chunks.stream().filter(IDocumentChunkWithRef::isErrorState)
+				.map(c -> String.valueOf(c.getErrorMessage())).toList();
+		if (!errors.isEmpty()) {
+			throw new AssertionError("The chunking of " + result.getId() + " failed: " + errors);
+		}
+		StringBuilder text = new StringBuilder();
+		chunks.stream().filter(c -> c.getChunk() != null && c.getChunk().getChunkData() != null)
+				.forEach(c -> text.append(c.getChunk().getChunkData()).append('\n'));
+		return text.toString();
 	}
 
 	/** What the result streams, read as UTF-8 text. */

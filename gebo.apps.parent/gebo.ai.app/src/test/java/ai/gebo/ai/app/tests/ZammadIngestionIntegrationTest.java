@@ -36,6 +36,7 @@ import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.utility.MountableFile;
 
+import ai.gebo.architecture.documents.cache.service.IDocumentsChunkService;
 import ai.gebo.architecture.search.model.SearchQuery;
 import ai.gebo.architecture.search.model.SearchResult;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
@@ -121,6 +122,8 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 	ZammadSystemRepository zammadSystemsRepository;
 	@Autowired
 	ZammadSearchService zammadSearchService;
+	@Autowired
+	IDocumentsChunkService chunkingService;
 
 	@Autowired
 	ZammadSystemsController zammadSystemsController;
@@ -267,6 +270,10 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 				"SMTP relay rejects large mails");
 		assertTrue(LiveSearchChecks.load(zammadSearchService, LiveSearchChecks.childWithId(smtp, "ticket-content-"))
 				.contains("Mails over 10MB bounce since Monday"), "The ticket result streams the conversation");
+		// what the chat agents read of it: the result itself, chunked
+		String read = LiveSearchChecks.chunked(chunkingService, smtp);
+		assertTrue(read.contains("Mails over 10MB bounce since Monday"),
+				"The chat reads the conversation of the result: \"" + read + "\"");
 		SearchResult relayLog = smtp.getChilds().stream().filter(c -> c.getResultReference() != null
 				&& "relay.log".equals(c.getResultReference().getName())).findFirst()
 				.orElseThrow(() -> new AssertionError("The SMTP ticket result holds its attachment: "

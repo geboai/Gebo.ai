@@ -44,6 +44,7 @@ import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.MountableFile;
 
 import ai.gebo.application.messaging.workflow.GStandardWorkflow;
+import ai.gebo.architecture.documents.cache.service.IDocumentsChunkService;
 import ai.gebo.architecture.search.model.SearchQuery;
 import ai.gebo.architecture.search.model.SearchResult;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
@@ -113,6 +114,8 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 	UserMessageRepository userMessageRepository;
 	@Autowired
 	RedmineSearchService redmineSearchService;
+	@Autowired
+	IDocumentsChunkService chunkingService;
 
 	/**
 	 * The documents of the seeded data: issues #1 (with its attachment and its
@@ -238,6 +241,10 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 						+ LiveSearchChecks.ids(crash.getChilds())));
 		assertTrue(LiveSearchChecks.load(redmineSearchService, crashLog)
 				.contains("NullPointerException at Exporter.save"), "The attachment result streams the attachment");
+		// what the chat agents read of it: the result itself, chunked
+		String read = LiveSearchChecks.chunked(chunkingService, crash);
+		assertTrue(read.contains("NullPointerException in the exporter"),
+				"The chat reads the issue of the result: \"" + read + "\"");
 
 		text.setQueryText("mail server");
 		SearchResult guide = LiveSearchChecks.withTitle(redmineSearchService.search(text, searchable, 10),

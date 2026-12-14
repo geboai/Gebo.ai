@@ -33,6 +33,7 @@ import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.utility.MountableFile;
 
+import ai.gebo.architecture.documents.cache.service.IDocumentsChunkService;
 import ai.gebo.architecture.search.model.SearchQuery;
 import ai.gebo.architecture.search.model.SearchResult;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
@@ -97,6 +98,8 @@ public class OpenProjectIngestionIntegrationTest extends AbstractBaseTestLLmsInt
 	OpenProjectSystemRepository openProjectSystemsRepository;
 	@Autowired
 	OpenProjectSearchService openProjectSearchService;
+	@Autowired
+	IDocumentsChunkService chunkingService;
 
 	/**
 	 * The documents of the seeded data, in gebo-demo: the work packages SMTP relay
@@ -208,6 +211,10 @@ public class OpenProjectIngestionIntegrationTest extends AbstractBaseTestLLmsInt
 						+ LiveSearchChecks.ids(smtp.getChilds())));
 		assertTrue(LiveSearchChecks.load(openProjectSearchService, relayLog).contains("message too large (12MB)"),
 				"The attachment result streams the attachment");
+		// what the chat agents read of it: the result itself, chunked
+		String read = LiveSearchChecks.chunked(chunkingService, smtp);
+		assertTrue(read.contains("silently dropped by the relay"),
+				"The chat reads the work package of the result: \"" + read + "\"");
 
 		// a closed Task is the grandchild only
 		OpenProjectWorkPackagesSearchFilter closedTasks = new OpenProjectWorkPackagesSearchFilter();
