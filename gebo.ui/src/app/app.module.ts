@@ -61,6 +61,7 @@ export const routes: Routes = [
   { path: 'ui/admin', canActivate: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAiAdminRoutingModule), pathMatch: 'full' },
   { path: 'ui/admin-setup', canActivate: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAiSetupRoutingModule), pathMatch: 'full' },
   { path: 'ui/human-in-the-loop', loadChildren: () => import('@Gebo.ai/reusable-ui').then(m => m.GeboAIHumanInTheLoopPersonalPageModule) },
+  { path: 'ui/notifications', loadChildren: () => import('@Gebo.ai/reusable-ui').then(m => m.GeboAINotificationsPageModule) },
   { path: 'ui/human-in-the-loop-admin', canActivate: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAIHumanInTheLoopAdminPageModule) },
   { path: 'ui/user-workflows', loadChildren: () => import('@Gebo.ai/reusable-ui').then(m => m.GeboAIUserWorkflowsModule) }
 ];

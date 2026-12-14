@@ -161,6 +161,11 @@ export * from "./lib/controls/field-translation-container/primeng-components-obs
 export * from "./lib/notifications/notification.component";
 export * from "./lib/notifications/display-messages.component";
 export * from "./lib/notifications/system-messages.component";
+export * from "./lib/notifications/notification-types";
+export * from "./lib/notifications/notifications-bell.component";
+export * from "./lib/notifications/notification-preference.component";
+export * from "./lib/notifications/notifications-page.component";
+export * from "./lib/notifications/notifications-page.module";
 export * from "./lib/controls/editable-listbox-component/editable-listbox-bound-object-adapter.component";
 export * from "./lib/controls/deep-search-control/deep-search.component";
 export * from "./lib/controls/content-viewer/gebo-ai-content-viewer.component";

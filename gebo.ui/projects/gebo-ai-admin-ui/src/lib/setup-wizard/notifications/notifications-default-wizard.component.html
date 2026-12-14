@@ -1,0 +1,48 @@
+<!--
+/**
+* This Source Code is subject to the terms of the
+* Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+* If a copy of the LICENCE was not distributed with this file, You can obtain one at
+* https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+* and https://mozilla.org/MPL/2.0/.
+* Copyright (c) 2025+ Gebo.ai
+*/
+-->
+<div class="flex flex-column gap-3">
+  <div id="NotificationsDefaultHint" gebo-ai-text class="text-sm text-600">
+    How the people who did not choose on their own page are notified. Every notification is in their notifications in
+    the platform; by e-mail too, it is also sent to their address through the platform's mail settings.
+  </div>
+  @if (loading) {
+    <i class="pi pi-spin pi-spinner"></i>
+  }
+  <div class="flex flex-column gap-2">
+    <div class="flex align-items-center gap-2">
+      <p-radioButton name="notificationsDefault" value="PLATFORM" inputId="NotificationsDefaultPlatform" [(ngModel)]="chosen" [disabled]="loading"></p-radioButton>
+      <label for="NotificationsDefaultPlatform" id="NotificationsDefaultPlatformText" gebo-ai-text>In the platform only</label>
+    </div>
+    <div class="flex align-items-center gap-2">
+      <p-radioButton name="notificationsDefault" value="USER_EMAIL" inputId="NotificationsDefaultEmail" [(ngModel)]="chosen" [disabled]="loading"></p-radioButton>
+      <label for="NotificationsDefaultEmail" id="NotificationsDefaultEmailText" gebo-ai-text>By e-mail too</label>
+    </div>
+  </div>
+  @if (view) {
+    <div class="text-sm">
+      @if (view.chosen) {
+        <span id="NotificationsDefaultChosenText" gebo-ai-text>Chosen by an administrator. The configuration says:</span>&ngsp;{{ view.configured }}
+      } @else {
+        <span id="NotificationsDefaultConfiguredText" gebo-ai-text>The configuration's default holds:</span>&ngsp;{{ view.configured }}
+      }
+    </div>
+  }
+  @if (chosen === 'USER_EMAIL' && view && !view.canEmail) {
+    <p-message id="NotificationsDefaultNoMailMessage" severity="warn" styleClass="w-full"><span id="NotificationsDefaultNoMailText" gebo-ai-text>The platform's mail settings cannot send now (the mail server, its port and the sender of ai.gebo.userflows): the people are notified in the platform only until they can.</span></p-message>
+  }
+  @if (failed) {
+    <p-message id="NotificationsDefaultFailedMessage" severity="error" styleClass="w-full"><span id="NotificationsDefaultFailedText" gebo-ai-text>The default could not be read or kept: try again.</span></p-message>
+  }
+  <div class="geboButtonsBar">
+    <p-button id="SaveNotificationsDefaultBtn" gebo-ai-label label="Save" icon="pi pi-save" [disabled]="loading || !chosen || chosen === view?.effective && !!view?.chosen" (onClick)="save()"></p-button>
+    <p-button id="ResetNotificationsDefaultBtn" gebo-ai-label label="Back to the configuration's" icon="pi pi-undo" [outlined]="true" severity="secondary" [disabled]="loading || !view?.chosen" (onClick)="reset()"></p-button>
+  </div>
+</div>

@@ -8,10 +8,15 @@ import { ToastModule } from "@openng/optimus-ui/toast";
 import { MessageModule } from "@openng/optimus-ui/message";
 import { ButtonModule } from "@openng/optimus-ui/button";
 import { GeboAISystemMessagesComponent } from "./system-messages.component";
+import { FormsModule } from "@angular/forms";
+import { RadioButtonModule } from "@openng/optimus-ui/radiobutton";
+import { GeboAINotificationsBellComponent } from "./notifications-bell.component";
+import { GeboAINotificationPreferenceComponent } from "./notification-preference.component";
+
 @NgModule({
-  imports: [CommonModule,  GeboAIFieldTranslationContainerModule, ToastModule, MessageModule, ButtonModule],
-  declarations: [GeboAINotificationComponent, GeboAIDisplayMessagesComponent, GeboAISystemMessagesComponent],
-  exports: [GeboAINotificationComponent, GeboAIDisplayMessagesComponent, GeboAISystemMessagesComponent]
+  imports: [CommonModule,  GeboAIFieldTranslationContainerModule, ToastModule, MessageModule, ButtonModule, FormsModule, RadioButtonModule],
+  declarations: [GeboAINotificationComponent, GeboAIDisplayMessagesComponent, GeboAISystemMessagesComponent, GeboAINotificationsBellComponent, GeboAINotificationPreferenceComponent],
+  exports: [GeboAINotificationComponent, GeboAIDisplayMessagesComponent, GeboAISystemMessagesComponent, GeboAINotificationsBellComponent, GeboAINotificationPreferenceComponent]
 })
 export class GeboAINotificationsModule {
   public static forRoot(): ModuleWithProviders<GeboAINotificationsModule> {

@@ -1,0 +1,36 @@
+.gebo-ai-notifications__bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+
+.gebo-ai-notification {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--p-content-border-color, #e5e7eb);
+}
+
+.gebo-ai-notification--opens {
+  cursor: pointer;
+}
+
+.gebo-ai-notification--unread {
+  background: var(--p-highlight-background, rgba(59, 130, 246, 0.06));
+}
+
+.gebo-ai-notification__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.gebo-ai-notification__detail {
+  white-space: pre-wrap;
+  margin-top: 0.2rem;
+}
+
+.gebo-ai-notification__when {
+  white-space: nowrap;
+}

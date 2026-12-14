@@ -161,13 +161,20 @@ export class WaitingConditionsAdminControllerService {
     /**
      * 
      * 
+     * @param processRequests 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.
      */
-    public allWaitingConditions(observe?: 'body', reportProgress?: boolean): Observable<Array<WaitingBlockView>>;
-    public allWaitingConditions(observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<WaitingBlockView>>>;
-    public allWaitingConditions(observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<WaitingBlockView>>>;
-    public allWaitingConditions(observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+    public allWaitingConditions(processRequests?: boolean, observe?: 'body', reportProgress?: boolean): Observable<Array<WaitingBlockView>>;
+    public allWaitingConditions(processRequests?: boolean, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<Array<WaitingBlockView>>>;
+    public allWaitingConditions(processRequests?: boolean, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<Array<WaitingBlockView>>>;
+    public allWaitingConditions(processRequests?: boolean, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (processRequests !== undefined && processRequests !== null) {
+            queryParameters = queryParameters.set('processRequests', <any>processRequests);
+        }
 
         let headers = this.defaultHeaders;
 
@@ -186,6 +193,7 @@ export class WaitingConditionsAdminControllerService {
 
         return this.httpClient.request<Array<WaitingBlockView>>('get',`${this.basePath}/api/admin/WaitingConditionsAdminController/allWaitingConditions`,
             {
+                params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,
