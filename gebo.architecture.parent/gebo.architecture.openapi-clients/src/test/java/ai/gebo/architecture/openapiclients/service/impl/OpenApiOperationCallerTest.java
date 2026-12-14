@@ -46,6 +46,9 @@ import ai.gebo.architecture.openapiclients.model.OpenApiKeyLocation;
 import ai.gebo.architecture.openapiclients.model.OpenApiOperation;
 import ai.gebo.architecture.openapiclients.model.OpenApiServiceConfig;
 import ai.gebo.restintegration.abstraction.layer.RestTemplateWrapperService;
+import ai.gebo.security.services.ExternalToolCallAudit;
+import ai.gebo.security.services.IGSecurityAuditLoggerService;
+import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.secrets.model.AbstractGeboSecretContent;
 import ai.gebo.secrets.model.GeboAwsConnectionCredentials;
 import ai.gebo.secrets.model.GeboCustomSecretContent;
@@ -82,6 +85,7 @@ class OpenApiOperationCallerTest {
 	private final IGeboSecretsAccessService secrets = mock(IGeboSecretsAccessService.class);
 	private final OpenApiClientsConfig settings = new OpenApiClientsConfig();
 	private final List<Object[]> kept = new ArrayList<>();
+	private final List<SecurityEvent> events = new CopyOnWriteArrayList<>();
 	private OpenApiOperationCaller caller;
 	private OpenApiServiceConfig service;
 
@@ -109,12 +113,28 @@ class OpenApiOperationCallerTest {
 		};
 		caller = new OpenApiOperationCaller(settings, new OpenApiHttpClient(settings, TestObjects.provider(null)),
 				new OpenApiAuthenticator(secrets, accessTokens, settings),
-				new OpenApiToolFiles(TestObjects.provider(null), TestObjects.provider(store)));
+				new OpenApiToolFiles(TestObjects.provider(null), TestObjects.provider(store)),
+				new ExternalToolCallAudit(securityLog(events)));
 		service = new OpenApiServiceConfig();
 		service.setCode("orders");
 		service.setDescription("Orders");
 		service.setBaseUrl(address + "/api");
 		service.setSecretCode("secret");
+	}
+
+	/** A security log keeping the events it is given. */
+	static IGSecurityAuditLoggerService securityLog(List<SecurityEvent> events) {
+		return new IGSecurityAuditLoggerService() {
+			@Override
+			public void log(SecurityEvent event) {
+				events.add(event);
+			}
+
+			@Override
+			public SecurityEvent newSecurityEvent() {
+				return new SecurityEvent(null, "someone", null, "test", null, null, null, null, null);
+			}
+		};
 	}
 
 	/** The platform's own client of the token servers, reading the secrets of this test. */
@@ -350,6 +370,75 @@ class OpenApiOperationCallerTest {
 		assertTrue(call("GET /orders/{orderId}", "{\"orderId\":\"7\"}", null).contains("of a kind (SSH_KEY)"));
 		secret(OpenApiAuthenticationType.BEARER, null);
 		assertTrue(call("GET /orders/{orderId}", "{\"orderId\":\"7\"}", null).contains("is not there any more"));
+		assertTrue(received.isEmpty());
+	}
+
+	// ------------------------------------------------------------- the security log
+
+	@Test
+	void eachCallIsInTheSecurityLogWithoutItsArgumentsNorItsAnswer() throws Exception {
+		service.setAuthenticationType(OpenApiAuthenticationType.NONE);
+		final ToolContext context = new ToolContext(Map.of(ToolCallbackDeclarationUtil.CHAT_SESSION_CONTEXT_KEY,
+				"session-1", ToolCallbackDeclarationUtil.REQUEST_ID_CONTEXT_KEY, "request-1"));
+		assertEquals("{\"ok\":true}", call("GET /orders/{orderId}", "{\"orderId\":\"secret-7\"}", context));
+		assertEquals(1, events.size());
+		final SecurityEvent event = events.get(0);
+		assertEquals("toolInvocation", event.getEventType());
+		assertEquals("toolInvocation", event.getCategory());
+		assertEquals("openApiToolCall", event.getAction());
+		assertEquals("openApiService", event.getResourceType());
+		assertEquals("orders", event.getResourceId());
+		assertEquals("success", event.getOutcome());
+		assertEquals("someone", event.getUserId());
+		assertEquals("orders_tool", event.getDetails().get("tool"));
+		assertEquals("GET /orders/{orderId}", event.getDetails().get("operation"));
+		assertEquals(address + "/api/orders/{orderId}", event.getDetails().get("address"));
+		assertEquals(200, event.getDetails().get("httpStatus"));
+		assertEquals("session-1", event.getDetails().get("chatSession"));
+		assertEquals("request-1", event.getDetails().get("requestId"));
+		assertTrue(event.getDetails().get("latencyMs") instanceof Long);
+		assertFalse(event.toString().contains("secret-7"), "the arguments are not in the security log");
+		assertFalse(event.toString().contains("\"ok\""), "the answer is not in the security log");
+	}
+
+	@Test
+	void aCallAnsweredWithAnErrorOrNotMadeIsAFailureInTheSecurityLog() throws Exception {
+		service.setAuthenticationType(OpenApiAuthenticationType.NONE);
+		answer = exchange -> respond(exchange, 500, "text/plain", "private details");
+		assertTrue(call("GET /orders/{orderId}", "{\"orderId\":\"7\"}", null).startsWith(OpenApiOperationCaller.ERROR));
+		secret(OpenApiAuthenticationType.BEARER, null);
+		assertTrue(call("GET /orders/{orderId}", "{\"orderId\":\"7\"}", null).startsWith(OpenApiOperationCaller.ERROR));
+		assertEquals(2, events.size());
+		assertEquals("failure", events.get(0).getOutcome());
+		assertEquals(500, events.get(0).getDetails().get("httpStatus"));
+		assertFalse(events.get(0).toString().contains("private details"), "the answer is not in the security log");
+		assertEquals("failure", events.get(1).getOutcome());
+		assertNull(events.get(1).getDetails().get("httpStatus"), "nothing was sent");
+		assertTrue(events.get(1).getDetails().get("reason").toString().startsWith("not made: "));
+	}
+
+	@Test
+	void aRenewedAccessTokenIsSaidInTheSecurityLog() throws Exception {
+		final GeboOauth2SecretContent client = new GeboOauth2SecretContent();
+		client.setClientId("platform");
+		client.setSecret("s-1");
+		secret(OpenApiAuthenticationType.OAUTH2_CLIENT_CREDENTIALS, client);
+		service.setOauth2TokenUrl(address + "/token");
+		answer = exchange -> respond(exchange, 401, "application/json", "{\"error\":\"no\"}");
+		call("GET /orders/{orderId}", "{\"orderId\":\"7\"}", null);
+		assertEquals(1, events.size(), "one call, one event, however many tries");
+		assertEquals(true, events.get(0).getDetails().get("tokenRenewed"));
+		assertEquals(401, events.get(0).getDetails().get("httpStatus"));
+		assertFalse(events.get(0).toString().contains("token-"), "no token in the security log");
+	}
+
+	@Test
+	void aCallNobodyAllowedIsDeniedInTheSecurityLog() throws Exception {
+		caller.refused(service, operation("GET /orders/{orderId}"), "orders_tool", null, "refused by a person");
+		assertEquals(1, events.size());
+		assertEquals("denied", events.get(0).getOutcome());
+		assertEquals("openApiToolCall", events.get(0).getAction());
+		assertEquals("refused by a person", events.get(0).getDetails().get("reason"));
 		assertTrue(received.isEmpty());
 	}
 

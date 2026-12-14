@@ -233,8 +233,11 @@ public class ConfirmingToolCallback implements ToolCallback {
 						: delegate.call(toolInput, toolContext);
 			}
 			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug("The call to " + name + " was refused by a person: it does not run");
+				LOGGER.debug("The call to " + name + (decision.answered() ? " was refused by a person"
+						: " was not answered by the person asked") + ": it does not run");
 			}
+			notRun(toolInput, toolContext, decision.answered() ? IGExternalToolCallback.REFUSED_BY_A_PERSON
+					: IGExternalToolCallback.NOT_ANSWERED);
 			return refused(name, decision.message());
 		}
 		final IGWaitExternalCondition wait = toolContext != null
@@ -242,6 +245,7 @@ public class ConfirmingToolCallback implements ToolCallback {
 				: null;
 		if (wait == null || !listedByTheAgent && !asking.possible()) {
 			LOGGER.info("The call to " + name + " needs a person's confirmation where nobody can be asked: not run");
+			notRun(toolInput, toolContext, IGExternalToolCallback.NOBODY_ASKED);
 			return NOT_AVAILABLE;
 		}
 		final ToolCallConfirmationOptions options = new ToolCallConfirmationOptions();
@@ -268,6 +272,24 @@ public class ConfirmingToolCallback implements ToolCallback {
 					+ ")");
 		}
 		return WAITING;
+	}
+
+	/**
+	 * Tells a tool calling an outside system that a call was not made, so that it writes
+	 * the refusal in the security log as the user of the run; other tools are not told.
+	 */
+	private void notRun(String toolInput, ToolContext toolContext, String reason) {
+		try {
+			if (delegate instanceof RunAsToolCallback wrapped) {
+				wrapped.refused(toolInput, toolContext, reason);
+			} else if (delegate instanceof IGExternalToolCallback external) {
+				external.refused(toolInput, toolContext, reason);
+			}
+		} catch (RuntimeException notTold) {
+			// the refusal stands all the same
+			LOGGER.error("The tool " + definition.name() + " could not be told that a call was not made (" + reason
+					+ ")", notTold);
+		}
 	}
 
 	/** What the tool says of what it calls, null when it says nothing. */

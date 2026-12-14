@@ -42,6 +42,8 @@ import ai.gebo.secrets.model.AbstractGeboSecretContent;
 import ai.gebo.secrets.model.GeboTokenContent;
 import ai.gebo.secrets.model.GeboUsernamePasswordContent;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
+import ai.gebo.security.services.ExternalToolCallAudit;
+import ai.gebo.security.services.SecurityAuditTaxonomy;
 import lombok.AllArgsConstructor;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -68,26 +70,61 @@ class SoapOperationCaller {
 	private final SoapCredentials credentials;
 	private final IGeboSecretsAccessService secrets;
 	private final ObjectProvider<IGConversationGeneratedFilesStore> generated;
+	private final ExternalToolCallAudit audit;
 
-	/** Calls the operation with the arguments of its tool, a JSON object. */
+	/**
+	 * Calls the operation with the arguments of its tool, a JSON object, and writes
+	 * the call in the security log.
+	 */
 	String call(SoapServiceConfig service, SoapOperation operation, String tool, String input, ToolContext context) {
+		final ExternalToolCallAudit.Trace trace = new ExternalToolCallAudit.Trace();
+		final String result = call(service, operation, tool, input, context, trace);
+		audit.called(audited(service, operation, tool, context), trace, result.startsWith(ERROR));
+		return result;
+	}
+
+	/**
+	 * Writes in the security log that the operation was not called: it needs a
+	 * person's consent, and a person refused it or nobody could be asked.
+	 */
+	void refused(SoapServiceConfig service, SoapOperation operation, String tool, ToolContext context,
+			String reason) {
+		audit.refused(audited(service, operation, tool, context), reason);
+	}
+
+	private static ExternalToolCallAudit.Call audited(SoapServiceConfig service, SoapOperation operation, String tool,
+			ToolContext context) {
+		return new ExternalToolCallAudit.Call(SecurityAuditTaxonomy.Action.SOAP_TOOL_CALL,
+				SecurityAuditTaxonomy.ResourceType.SOAP_SERVICE, service.getCode(), tool, operation.getOperationName(),
+				service.getEndpointUrl(), ToolCallbackDeclarationUtil.chatSessionCode(context),
+				ToolCallbackDeclarationUtil.requestId(context));
+	}
+
+	private String call(SoapServiceConfig service, SoapOperation operation, String tool, String input,
+			ToolContext context, ExternalToolCallAudit.Trace trace) {
 		try {
 			final JsonNode given = input == null || input.isBlank() ? JsonNodeFactory.instance.objectNode()
 					: JSON.readTree(input);
 			if (!given.isObject()) {
+				trace.failed("the arguments are not a JSON object");
 				return ERROR + "the arguments of a tool are a JSON object";
 			}
 			OpenApiHttpClient.Answer answer = send(service, operation, given, false);
+			trace.answered(answer.status());
 			if (answer.status() == 401 && OpenApiAuthenticator.usesAccessTokens(service)) {
 				// the access token ended before its time here: the call was refused, not made
+				trace.tokenRenewed();
 				answer = send(service, operation, given, true);
+				trace.answered(answer.status());
 			}
 			return render(answer, tool, context);
 		} catch (IllegalArgumentException wrong) {
 			LOGGER.info("The SOAP web service tool " + tool + " was called wrong: " + wrong.getMessage());
+			trace.failed("called wrong: " + wrong.getMessage());
 			return ERROR + wrong.getMessage();
 		} catch (Exception failed) {
 			LOGGER.error("Error calling the SOAP web service tool " + tool + " of " + service.getCode(), failed);
+			trace.failed("not made: " + why(failed));
 			return ERROR + "the web service could not be called: " + why(failed);
 		}
 	}

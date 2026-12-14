@@ -154,7 +154,8 @@ public class WazuhSecurityLogCompatibilityTest {
 			Map.entry("agentsConfiguration", Set.of("100217")),
 			Map.entry("interoperabilityConfiguration", Set.of("100218")),
 			Map.entry("knowledgeConfiguration", Set.of("100219")),
-			Map.entry("searchConfiguration", Set.of("100220")));
+			Map.entry("searchConfiguration", Set.of("100220")),
+			Map.entry("toolInvocation", Set.of("100221", "100222", "100223")));
 
 	/** Where the manager reads the local rules the tested file replaces. */
 	private static final String IN_CONTAINER_LOCAL_RULES = "/var/ossec/etc/rules/local_rules.xml";

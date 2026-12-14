@@ -22,8 +22,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
 import java.security.cert.X509Certificate;
 import java.util.Base64;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
@@ -53,6 +55,9 @@ import ai.gebo.architecture.soapclients.model.SoapServiceConfig;
 import ai.gebo.architecture.soapclients.model.SoapVersion;
 import ai.gebo.secrets.model.GeboUsernamePasswordContent;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
+import ai.gebo.security.services.ExternalToolCallAudit;
+import ai.gebo.security.services.IGSecurityAuditLoggerService;
+import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 
 /** The calls to a SOAP web service, over HTTP and over mutual TLS. */
 class SoapOperationCallerTest {
@@ -69,6 +74,7 @@ class SoapOperationCallerTest {
 
 	private final IGeboSecretsAccessService secrets = mock(IGeboSecretsAccessService.class);
 	private final Map<String, String> received = new ConcurrentHashMap<>();
+	private final List<SecurityEvent> events = new CopyOnWriteArrayList<>();
 	private HttpServer server;
 	private SoapOperationCaller caller;
 	private OpenApiHttpClient http;
@@ -94,7 +100,17 @@ class SoapOperationCallerTest {
 		http = new OpenApiHttpClient(httpSettings, TestCertificates.provider(null));
 		caller = new SoapOperationCaller(new SoapClientsConfig(), http,
 				new OpenApiAuthenticator(secrets, null, httpSettings), new SoapCredentials(secrets), secrets,
-				TestCertificates.provider(null));
+				TestCertificates.provider(null), new ExternalToolCallAudit(new IGSecurityAuditLoggerService() {
+					@Override
+					public void log(SecurityEvent event) {
+						events.add(event);
+					}
+
+					@Override
+					public SecurityEvent newSecurityEvent() {
+						return new SecurityEvent(null, "someone", null, "test", null, null, null, null, null);
+					}
+				}));
 		final GeboUsernamePasswordContent user = new GeboUsernamePasswordContent();
 		user.setUsername("ada");
 		user.setPassword("s3cret");
@@ -159,6 +175,34 @@ class SoapOperationCallerTest {
 		final String wrong = caller.call(service(SoapVersion.SOAP_11), add("CalculatorSoap"), "calc_Add",
 				"{\"intA\":2}", null);
 		assertEquals(SoapOperationCaller.ERROR + "these arguments are required and were not given: intB", wrong);
+	}
+
+	@Test
+	void eachCallIsInTheSecurityLogWithoutCredentialsArgumentsNorAnswer() throws Exception {
+		final SoapServiceConfig service = service(SoapVersion.SOAP_11);
+		caller.call(service, add("CalculatorSoap"), "calc_Add", "{\"intA\":2,\"intB\":3}", null);
+		caller.call(service, add("CalculatorSoap"), "calc_Add", "{\"intA\":13,\"intB\":3}", null);
+		caller.refused(service, add("CalculatorSoap"), "calc_Add", null, "refused by a person");
+		assertEquals(3, events.size());
+		final SecurityEvent done = events.get(0);
+		assertEquals("toolInvocation", done.getEventType());
+		assertEquals("soapToolCall", done.getAction());
+		assertEquals("soapService", done.getResourceType());
+		assertEquals("calc", done.getResourceId());
+		assertEquals("success", done.getOutcome());
+		assertEquals("Add", done.getDetails().get("operation"));
+		assertEquals("calc_Add", done.getDetails().get("tool"));
+		assertEquals(service.getEndpointUrl(), done.getDetails().get("address"));
+		assertEquals(200, done.getDetails().get("httpStatus"));
+		final SecurityEvent fault = events.get(1);
+		assertEquals("failure", fault.getOutcome());
+		assertEquals(500, fault.getDetails().get("httpStatus"));
+		assertEquals("denied", events.get(2).getOutcome());
+		for (SecurityEvent event : events) {
+			assertFalse(event.toString().contains("s3cret"), "no credential in the security log");
+			assertFalse(event.toString().contains("intA"), "no argument in the security log");
+			assertFalse(event.toString().contains("AddResult"), "no answer in the security log");
+		}
 	}
 
 	@Test

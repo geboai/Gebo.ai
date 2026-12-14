@@ -141,14 +141,15 @@
     <description>Gebo.ai: agents/networks of agents configuration change ($(action), $(outcome)) by user $(userId) on $(resourceId).</description>
   </rule>
 
-  <!-- A new or changed external MCP server, MCP tool permission, exposed MCP
-       server, imported A2A agent or A2A export widens (or narrows) what reaches
+  <!-- A new or changed external MCP server, MCP tool permission, web service
+       (OpenAPI or SOAP) whose operations are tools, exposed MCP server,
+       imported A2A agent or A2A export widens (or narrows) what reaches
        outside the platform and what outside callers reach: as relevant as a
        credential change. -->
   <rule id="100218" level="7">
     <if_sid>100200</if_sid>
     <field name="eventType">^interoperabilityConfiguration$</field>
-    <description>Gebo.ai: MCP/A2A interoperability configuration change ($(action), $(outcome)) by user $(userId) on $(resourceId).</description>
+    <description>Gebo.ai: MCP/web services/A2A interoperability configuration change ($(action), $(outcome)) by user $(userId) on $(resourceId).</description>
   </rule>
 
   <rule id="100219" level="5">
@@ -200,6 +201,37 @@
     <field name="eventType">^integrationDataAccess$|^llmInvocation$</field>
     <field name="outcome">^failure$</field>
     <description>Gebo.ai: 3rd-party/LLM operation failed ($(eventType)/$(action)) for user $(userId).</description>
+  </rule>
+
+  <!-- ====================== Tools of external web services ======================
+       The AI called an operation of a registered web service (OpenAPI/REST or
+       SOAP) as a tool: an action on another system, on behalf of the user of
+       the conversation. Metadata only: the service (resourceId), the operation,
+       its address, the HTTP status and the time, never the arguments nor the
+       answer. Every call is alerted at a low level; the children raise the
+       ones that failed or that nobody allowed. The tools of external MCP
+       servers (mcpToolCall) write only the calls not made. -->
+  <rule id="100221" level="3">
+    <if_sid>100200</if_sid>
+    <field name="eventType">^toolInvocation$</field>
+    <description>Gebo.ai: external tool called ($(action) $(details.operation), $(outcome)) by user $(userId) on $(resourceId).</description>
+  </rule>
+
+  <!-- The service could not be reached, refused the credentials or answered an
+       error: a revoked credential or a misused operation shows up here. -->
+  <rule id="100222" level="6">
+    <if_sid>100221</if_sid>
+    <field name="outcome">^failure$</field>
+    <description>Gebo.ai: web service tool call failed ($(action) $(details.operation)) for user $(userId) on $(resourceId).</description>
+  </rule>
+
+  <!-- The call needs a person's consent and nobody gave it: a person refused it
+       (in the confirmation or in the human in the loop panel), did not answer,
+       or nobody could be asked (details.reason). The call was not made. -->
+  <rule id="100223" level="5">
+    <if_sid>100221</if_sid>
+    <field name="outcome">^denied$</field>
+    <description>Gebo.ai: external tool call not allowed ($(action) $(details.operation), $(details.reason)) for user $(userId) on $(resourceId).</description>
   </rule>
 
 </group>

@@ -86,9 +86,15 @@ class SoapToolCallback implements IGExternalToolCallback, IGConfirmableToolCallb
 			LOGGER.info("The tool " + definition.name() + " was called where nobody is asked to allow "
 					+ operation.getOperationName() + " of the SOAP web service " + service.getCode()
 					+ ": the call is not made");
+			caller.refused(service, operation, definition.name(), toolContext, NOBODY_ASKED);
 			return NOT_CONFIRMED;
 		}
 		return callConfirmed(toolInput, toolContext);
+	}
+
+	@Override
+	public void refused(String toolInput, ToolContext toolContext, String reason) {
+		caller.refused(service, operation, definition.name(), toolContext, reason);
 	}
 
 	@Override

@@ -29,8 +29,14 @@ import ai.gebo.architecture.agents.model.ToolCallConfirmationOptions;
  */
 public final class ToolCallConfirmations {
 
-	/** What a person decided on a call. */
-	public record Decision(boolean allowed, String message) {
+	/**
+	 * What a person decided on a call: {@code answered} false when nobody answered and
+	 * the call is refused for that.
+	 */
+	public record Decision(boolean allowed, String message, boolean answered) {
+		public Decision(boolean allowed, String message) {
+			this(allowed, message, true);
+		}
 	}
 
 	private record Decided(String toolName, Object arguments, String rawArguments, Decision decision,
@@ -89,7 +95,7 @@ public final class ToolCallConfirmations {
 			}
 			return null;
 		}
-		return new Decision(false, null);
+		return new Decision(false, null, false);
 	}
 
 	/** The message a person left with their answer; null when none. */

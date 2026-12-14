@@ -26,6 +26,11 @@ public class SecurityAuditTaxonomy {
 		public static final String INTEROPERABILITY_CONFIGURATION = "interoperabilityConfiguration";
 		public static final String KNOWLEDGE_CONFIGURATION = "knowledgeConfiguration";
 		public static final String SEARCH_CONFIGURATION = "searchConfiguration";
+		// A call the AI made to an operation of an external web service (OpenAPI/REST
+		// or SOAP) registered as a tool: an outbound action on another system, taken
+		// on behalf of the user of the conversation. Metadata only: the service, the
+		// operation, the HTTP status and the time, never the arguments or the answer.
+		public static final String TOOL_INVOCATION = "toolInvocation";
 	}
 
 	public static class Category {
@@ -42,6 +47,7 @@ public class SecurityAuditTaxonomy {
 		public static final String INTEROPERABILITY_CONFIGURATION = EventType.INTEROPERABILITY_CONFIGURATION;
 		public static final String KNOWLEDGE_CONFIGURATION = EventType.KNOWLEDGE_CONFIGURATION;
 		public static final String SEARCH_CONFIGURATION = EventType.SEARCH_CONFIGURATION;
+		public static final String TOOL_INVOCATION = EventType.TOOL_INVOCATION;
 	}
 
 	public static class Action {
@@ -209,6 +215,16 @@ public class SecurityAuditTaxonomy {
 		public static final String A2A_EXPORT_INSERT = "a2aExportInsert";
 		public static final String A2A_EXPORT_UPDATE = "a2aExportUpdate";
 		public static final String A2A_EXPORT_DELETE = "a2aExportDelete";
+
+		// Tool invocation (EventType.TOOL_INVOCATION): an operation of a registered web
+		// service called as a tool. Outcome success (answered 2xx), failure (not
+		// reached, refused or answered an error) or denied (the operation needs a
+		// person's consent and nobody gave it: the call was not made).
+		public static final String OPENAPI_TOOL_CALL = "openApiToolCall";
+		public static final String SOAP_TOOL_CALL = "soapToolCall";
+		// a tool of an external MCP server: only the calls not made (refused, not
+		// answered or with nobody to ask) are written
+		public static final String MCP_TOOL_CALL = "mcpToolCall";
 
 		// Knowledge configuration (EventType.KNOWLEDGE_CONFIGURATION): the chat
 		// profiles users chat through and the knowledge bases and projects their

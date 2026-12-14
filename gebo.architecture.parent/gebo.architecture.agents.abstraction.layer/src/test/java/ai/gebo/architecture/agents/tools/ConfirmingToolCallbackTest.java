@@ -28,6 +28,7 @@ import org.springframework.ai.tool.definition.ToolDefinition;
 import ai.gebo.architecture.ai.model.ToolCallConfirmation;
 import ai.gebo.llms.abstraction.layer.model.RequestContextType;
 import ai.gebo.architecture.ai.service.IGConfirmableToolCallback;
+import ai.gebo.architecture.ai.service.IGExternalToolCallback;
 import ai.gebo.architecture.ai.model.ToolCallAttribute;
 import ai.gebo.architecture.agents.tools.ConfirmingToolCallback.Asking;
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
@@ -327,6 +328,52 @@ class ConfirmingToolCallbackTest {
 		assertEquals(1, runs.get());
 		asked(gated);
 		assertEquals(1, runs.get(), "the same call made again is put to the person again");
+	}
+
+	/** An external tool that records why its calls were not made. */
+	final List<String> notMade = new java.util.ArrayList<String>();
+
+	final IGExternalToolCallback externalDelete = new IGExternalToolCallback() {
+		@Override
+		public ToolDefinition getToolDefinition() {
+			return deleteDocument.getToolDefinition();
+		}
+
+		@Override
+		public String call(String toolInput) {
+			return deleteDocument.call(toolInput);
+		}
+
+		@Override
+		public void refused(String toolInput, ToolContext toolContext, String reason) {
+			notMade.add(reason);
+		}
+	};
+
+	@Test
+	void anExternalToolIsToldWhyACallWasNotMadeSoThatItIsAudited() {
+		ClarificationAnswer deny = ClarificationAnswer.option(ToolCallConfirmationOptions.DENY);
+		new ConfirmingToolCallback(externalDelete,
+				ToolCallConfirmations.of(List.of(answered("{\"id\":\"doc-1\"}", deny))))
+				.call("{\"id\":\"doc-1\"}", contextWaitingIn(new GWaitExternalConditionSink()));
+		new ConfirmingToolCallback(externalDelete,
+				ToolCallConfirmations.of(List.of(answered("{\"id\":\"doc-1\"}", null))))
+				.call("{\"id\":\"doc-1\"}", contextWaitingIn(new GWaitExternalConditionSink()));
+		new ConfirmingToolCallback(externalDelete, ToolCallConfirmations.NONE).call("{\"id\":\"doc-1\"}", null);
+
+		assertEquals(List.of(IGExternalToolCallback.REFUSED_BY_A_PERSON, IGExternalToolCallback.NOT_ANSWERED,
+				IGExternalToolCallback.NOBODY_ASKED), notMade);
+		assertEquals(0, runs.get());
+
+		// put to a person or allowed, nothing is told
+		new ConfirmingToolCallback(externalDelete, ToolCallConfirmations.NONE).call("{\"id\":\"doc-2\"}",
+				contextWaitingIn(new GWaitExternalConditionSink()));
+		new ConfirmingToolCallback(externalDelete,
+				ToolCallConfirmations.of(List.of(answered("{\"id\":\"doc-1\"}",
+						ClarificationAnswer.option(ToolCallConfirmationOptions.ALLOW)))))
+				.call("{\"id\":\"doc-1\"}", contextWaitingIn(new GWaitExternalConditionSink()));
+		assertEquals(3, notMade.size());
+		assertEquals(1, runs.get());
 	}
 
 	@Test
