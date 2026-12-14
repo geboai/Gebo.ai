@@ -33,7 +33,6 @@ import ai.gebo.llms.chat.abstraction.layer.services.GeboChatException;
 import ai.gebo.llms.chat.abstraction.layer.services.GeboChatSessionLifecycleException;
 import ai.gebo.llms.chat.abstraction.layer.services.GeboChatSuspendedException;
 import ai.gebo.llms.chat.abstraction.layer.services.IGChatSessionLifeCycleService;
-import ai.gebo.llms.chat.abstraction.layer.services.IGRuntimeChatProfileChatModelDao;
 import ai.gebo.llms.chat.abstraction.layer.session.model.GUserChatSession;
 import ai.gebo.llms.chat.pipelines.model.ui.PipelineChatMenu;
 import ai.gebo.llms.chat.pipelines.service.ChatPipelineException;
@@ -58,7 +57,6 @@ public class ChatPipelineServiceImpl implements IChatPipelineService {
 	protected final IGChatModelRuntimeConfigurationDao chatModelsDao;
 	protected final IGPersistentObjectManager persistentObjectManager;
 	protected final IGSecurityService securityService;
-	protected final IGRuntimeChatProfileChatModelDao chatProfileDao;
 	protected final IGChatSessionLifeCycleService chatSessionLifecycleService;
 	protected final IPipelineUserMenuProviderServiceRepositoryPattern pipelineUserMenuProviderServiceRepoPattern;
 	/** Where the suspended runs of the networks of agents are kept: a conversation holds one open block at most. */

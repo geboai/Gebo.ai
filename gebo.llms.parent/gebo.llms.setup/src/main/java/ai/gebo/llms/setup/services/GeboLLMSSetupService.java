@@ -55,7 +55,6 @@ import ai.gebo.llms.abstraction.layer.services.IGTranscriptModelConfigurationSup
 import ai.gebo.llms.abstraction.layer.services.IGTranscriptModelConfigurationSupportServiceRepositoryPattern;
 import ai.gebo.llms.abstraction.layer.services.IGTranscriptModelRuntimeConfigurationDao;
 import ai.gebo.llms.chat.abstraction.layer.services.IGChatProfileManagementService;
-import ai.gebo.llms.chat.abstraction.layer.services.IGRuntimeChatProfileChatModelDao;
 import ai.gebo.llms.setup.config.LLMSModelsPresets;
 import ai.gebo.llms.setup.config.LLMSVendor;
 import ai.gebo.llms.setup.config.LLMSVendorsSetupConfig;
@@ -107,7 +106,6 @@ public class GeboLLMSSetupService {
 	private final IGPersistentObjectManager persistenceManager;
 	private final IGeboSecretsAccessService secretService;
 	private final IGChatProfileManagementService chatProfileManagementService;
-	private final IGRuntimeChatProfileChatModelDao chatProfileChatModelDao;
 	private final IGImageModelRuntimeConfigurationDao imageModelRuntimeDao;
 	private final IGImageModelConfigurationSupportServiceRepositoryPattern imageModelsSupportRepo;
 	private final IGRankerModelRuntimeConfigurationDao rankerModelsRuntimeDao;

@@ -25,7 +25,6 @@ import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDa
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.services.GeboChatSuspendedException;
 import ai.gebo.llms.chat.abstraction.layer.services.IGChatSessionLifeCycleService;
-import ai.gebo.llms.chat.abstraction.layer.services.IGRuntimeChatProfileChatModelDao;
 import ai.gebo.llms.chat.pipelines.service.IChatPipelinesExecutor;
 import ai.gebo.llms.chat.pipelines.service.IPipelineUserMenuProviderServiceRepositoryPattern;
 import ai.gebo.security.services.IGSecurityService;
@@ -42,7 +41,7 @@ class ChatPipelineServiceOpenSuspensionTest {
 	private final GNetworkOfAgentsSuspensionRepository suspensions = mock(GNetworkOfAgentsSuspensionRepository.class);
 	private final ChatPipelineServiceImpl service = new ChatPipelineServiceImpl(executor,
 			mock(IGChatModelRuntimeConfigurationDao.class), mock(IGPersistentObjectManager.class),
-			mock(IGSecurityService.class), mock(IGRuntimeChatProfileChatModelDao.class),
+			mock(IGSecurityService.class),
 			mock(IGChatSessionLifeCycleService.class), mock(IPipelineUserMenuProviderServiceRepositoryPattern.class),
 			suspensions, NetworkOfAgentsSuspensionTransport.plain(), null);
 

@@ -34,7 +34,6 @@ import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatResponse;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.NetworkOfAgentsSuspendedStateReaction;
 import ai.gebo.llms.chat.abstraction.layer.services.IGChatSessionLifeCycleService;
-import ai.gebo.llms.chat.abstraction.layer.services.IGRuntimeChatProfileChatModelDao;
 import ai.gebo.llms.chat.pipelines.service.IChatPipelinesExecutor;
 import ai.gebo.llms.chat.pipelines.service.IConditionReactionRecorder;
 import ai.gebo.llms.chat.pipelines.service.IPipelineUserMenuProviderServiceRepositoryPattern;
@@ -69,7 +68,7 @@ class ChatPipelineServiceOneByOneTest {
 	void setUp() throws Exception {
 		service = new ChatPipelineServiceImpl(executor, mock(IGChatModelRuntimeConfigurationDao.class),
 				mock(IGPersistentObjectManager.class), mock(IGSecurityService.class),
-				mock(IGRuntimeChatProfileChatModelDao.class), lifecycle,
+				lifecycle,
 				mock(IPipelineUserMenuProviderServiceRepositoryPattern.class), suspensions,
 				NetworkOfAgentsSuspensionTransport.plain(), recorders);
 		when(recorders.getIfAvailable()).thenReturn(recorder);

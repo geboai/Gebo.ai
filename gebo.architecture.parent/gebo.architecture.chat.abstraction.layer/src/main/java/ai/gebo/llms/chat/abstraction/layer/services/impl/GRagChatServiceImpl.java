@@ -55,13 +55,12 @@ import ai.gebo.llms.chat.abstraction.layer.repository.LLMGeneratedResourceReposi
 import ai.gebo.llms.chat.abstraction.layer.services.GeboChatException;
 import ai.gebo.llms.chat.abstraction.layer.services.IGChatAgentsToolsDescriber;
 import ai.gebo.llms.chat.pipelines.service.IPipelineStepModelsService;
-import ai.gebo.llms.chat.abstraction.layer.services.IGChatProfileChatModel;
 import ai.gebo.llms.chat.abstraction.layer.services.IGChatResponseParsingFixerServiceRepository;
 import ai.gebo.llms.chat.abstraction.layer.services.IGChatSessionLifeCycleService;
 import ai.gebo.llms.chat.abstraction.layer.services.IGChatStorageAreaService;
 import ai.gebo.llms.chat.abstraction.layer.services.IGDocumentsSearchService;
 import ai.gebo.llms.chat.abstraction.layer.services.IGRagChatService;
-import ai.gebo.llms.chat.abstraction.layer.services.IGRuntimeChatProfileChatModelDao;
+import ai.gebo.llms.chat.abstraction.layer.services.ChatProfileModels;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
@@ -78,7 +77,6 @@ import reactor.core.publisher.Flux;
 @Service
 public class GRagChatServiceImpl extends AbstractChatService implements IGRagChatService {
 	final protected ChatProfilesRepository chatProfilesRepository;
-	final protected IGRuntimeChatProfileChatModelDao chatProfileModelsDao;
 	final protected IGKnowledgebaseVisibilityService knowledgeBaseVisibilityService;
 	final protected IGDocumentsSearchService ragSearchService;
 
@@ -90,7 +88,7 @@ public class GRagChatServiceImpl extends AbstractChatService implements IGRagCha
 			IGKnowledgebaseVisibilityService knowledgeBaseSecurityService,
 			IGChatSessionLifeCycleService chatSessionLifecycleService, IGDocumentsSearchService ragSearchService,
 			IGKnowledgebaseVisibilityService knowledgeBaseVisibilityService,
-			ChatProfilesRepository chatProfilesRepository, IGRuntimeChatProfileChatModelDao chatProfileModelsDao,
+			ChatProfilesRepository chatProfilesRepository,
 			IGTextToSpeechModelRuntimeConfigurationDao ttsModelsDao,
 			IGTranscriptModelRuntimeConfigurationDao transcriptModelsDao,
 			IGSecurityAuditLoggerService securityAuditLoggerService,
@@ -102,7 +100,6 @@ public class GRagChatServiceImpl extends AbstractChatService implements IGRagCha
 				knowledgeBaseSecurityService, chatSessionLifecycleService, ttsModelsDao, transcriptModelsDao,
 				securityAuditLoggerService, agentsToolsDescriber, toolCallingFactory, stepModels);
 		this.chatProfilesRepository = chatProfilesRepository;
-		this.chatProfileModelsDao = chatProfileModelsDao;
 		this.knowledgeBaseVisibilityService = knowledgeBaseVisibilityService;
 		this.ragSearchService = ragSearchService;
 	}
@@ -218,12 +215,18 @@ public class GRagChatServiceImpl extends AbstractChatService implements IGRagCha
 	 */
 	@Override
 	public GBaseChatModelChoice getChatProfileModelMetaInfos(String chatProfileCode) {
-		// Retrieve the runtime chat profile model
-		IGChatProfileChatModel runtime = chatProfileModelsDao.findByCode(chatProfileCode);
-		return runtime != null && runtime.getChatModel() != null && runtime.getChatModel().getConfig() != null
-				&& runtime.getChatModel().getConfig().getChoosedModel() != null
-						? (GBaseChatModelChoice) runtime.getChatModel().getConfig().getChoosedModel()
-						: null;
+		final IGConfigurableChatModel model = profileModel(chatProfileCode);
+		return model != null && model.getConfig() != null && model.getConfig().getChoosedModel() != null
+				? (GBaseChatModelChoice) model.getConfig().getChoosedModel()
+				: null;
+	}
+
+	/** The model of the chats of a profile with no model of their own; null for an unknown profile. */
+	private IGConfigurableChatModel profileModel(String chatProfileCode) {
+		final Optional<GChatProfileConfiguration> profile = chatProfileCode != null
+				? chatProfilesRepository.findById(chatProfileCode)
+				: Optional.empty();
+		return profile.isPresent() ? ChatProfileModels.modelOf(profile.get(), chatModelConfigurations) : null;
 	}
 
 	/**
@@ -239,9 +242,8 @@ public class GRagChatServiceImpl extends AbstractChatService implements IGRagCha
 		// Find the chat profile by its code
 		Optional<GChatProfileConfiguration> profile = chatProfilesRepository.findById(chatProfileCode);
 		if (profile.isPresent()) {
-			IGChatProfileChatModel chatProfileModel = chatProfileModelsDao.getChatModel(profile.get());
-			if (chatProfileModel != null) {
-				IGConfigurableChatModel model = chatProfileModel.getChatModel();
+			final IGConfigurableChatModel model = ChatProfileModels.modelOf(profile.get(), chatModelConfigurations);
+			if (model != null) {
 				boolean supportsTranscript = transcriptModelsDao.defaultHandler() != null;
 				boolean supportsSpeech = ttsModelsDao.defaultHandler() != null;
 				ModelProviderCapabilities cap = new ModelProviderCapabilities(model.getCode(), supportsTranscript,
@@ -271,13 +273,15 @@ public class GRagChatServiceImpl extends AbstractChatService implements IGRagCha
 		// Retrieve chat profile based on code
 		Optional<GChatProfileConfiguration> profile = chatProfilesRepository.findById(chatProfileCode);
 		if (profile.isPresent()) {
-			IGChatProfileChatModel runtime = chatProfileModelsDao.getChatModel(profile.get());
-			IGConfigurableChatModel chatModel = runtime.getChatModel();
+			final IGConfigurableChatModel chatModel = ChatProfileModels.modelOf(profile.get(), chatModelConfigurations);
+			if (chatModel == null) {
+				throw new LLMConfigException("No default LLM configured for the system");
+			}
 			GBaseChatModelConfig config = (GBaseChatModelConfig) chatModel.getConfig();
 			GBaseChatModelChoice modelChoice = (GBaseChatModelChoice) config.getChoosedModel();
 			// the tools are those of the steps of the pipeline: a profile chooses none
 			List<ToolCategoriesTree> functionsTree = pipelineToolsTree(pipelineCode);
-			List<String> kbCodes = runtime.getChatProfile().getKnowledgeBaseCodes();
+			List<String> kbCodes = profile.get().getKnowledgeBaseCodes();
 			List<GKnowledgeBase> list = knowledgeBaseVisibilityService.visiblesAndChildKnowledgebases(kbCodes);
 			// Builds a list of GBaseObject from visible knowledge bases
 			List<GBaseObject> kbases = list.stream().map(x -> {
@@ -288,7 +292,7 @@ public class GRagChatServiceImpl extends AbstractChatService implements IGRagCha
 			}).toList();
 			GeboChatUserInfo infos = new GeboChatUserInfo(config.getModelTypeCode(), modelChoice, kbases,
 					functionsTree);
-			infos.setAgentsTools(agentsTools(runtime.getChatProfile()));
+			infos.setAgentsTools(agentsTools(profile.get()));
 			return infos;
 		} else
 			throw new RuntimeException("Unknown chat profile code" + chatProfileCode);

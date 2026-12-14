@@ -78,7 +78,7 @@ The modules named `*.abstraction.layer` are **not** clean contract jars. Each is
 | 2 | **DTO / value models / enums / exceptions** | `GeboChatRequest/Response`, `SemanticSearchRequest/Response`, `GBaseModelConfig`, `G*ModelType`, `SearchQuery/SearchResult`, `LLMConfigException` | `.interface-models` (contract) — **but see §5.8: strip `@Document`** |
 | 3 | **`@Document` persistence entities** | `ChatFullSessionState`, `GUserChatSession`, `GAgentConfig`, `GAgentsNetwork`, `ContentHandshakeData`, session `CSS*` state | `.impl` (owner only) + a mapped POJO twin in `.interface-models` if it crosses a boundary |
 | 4 | **Mongo repositories** | `ChatProfilesRepository`, `AgentConfigRepository`, `AgentsNetworkRepository`, `GitEndpointRepository`, `SampledSystemCataloguesRepository` | `.impl` (owner only) |
-| 5 | **Concrete services / DAOs / message components** | `services/impl/**`, `GRuntimeChatProfileChatModelDaoImpl`, `GContentVectorizationEmitterComponent`, `SessionShrinkMessagesReceiver`, `GLlmsServiceClientsProviderFactoryImpl` | `.impl` (owner only) |
+| 5 | **Concrete services / DAOs / message components** | `services/impl/**`, `GContentVectorizationEmitterComponent`, `SessionShrinkMessagesReceiver`, `GLlmsServiceClientsProviderFactoryImpl` | `.impl` (owner only) |
 | 6 | **Admin / erogation controllers** | `ChatModelsController`, `EmbeddingModelsControllers`, `GeboAgentAdminController`, `GeboAgentsNetworkAdminController`, `GITSystemsController`, `ContentsResetController` | `.impl` or fold into `.server-proxy` (owner only) |
 | 7 | **SDK abstract base classes (extension points)** | `GAbstractConfigurableChatModel`, `GAbstractConfigurableEmbeddingModel`, `BaseLLMSInvokingAndProvidingService`, `GAbstractReactiveAgentService`, `GAbstractContentManagementSystemHandler`, `GAbstractRemoteVirtualFilesystemContentManagementSystemHandler` | **`.sdk`** (new 5th child — see §5.7) |
 
@@ -1149,10 +1149,9 @@ Extracted directly from the code (constructor params + `@Autowired` fields). **O
 | Impl class | Injected |
 |---|---|
 | `GChatServiceImpl` | `IGChatModelRuntimeConfigurationDao` [svc-local], `IGToolCallbackSourceRepositoryPattern` [svc-local, agents/mcp tools], `IGPersistentObjectManager` [L], `IGPromptConfigDao` [svc-local], `InteractionsContextService` [svc-local], `IGSecurityService` [**heimdall** → CP], `IGChatResponseParsingFixerServiceRepository` [svc-local], `IGChatStorageAreaService` [svc-local], `LLMGeneratedResourceRepository` [svc-local], `IGKnowledgebaseVisibilityService` [svc-local, sec], `IGChatSessionLifeCycleService` [svc-local] |
-| `GRagChatServiceImpl` | (`GChatServiceImpl` set) + `IGDocumentsSearchService` [**RAG query fan-out** → vectorizator/textsearch/graphsearch], `ChatProfilesRepository` [svc-local], `IGRuntimeChatProfileChatModelDao` [svc-local] |
+| `GRagChatServiceImpl` | (`GChatServiceImpl` set) + `IGDocumentsSearchService` [**RAG query fan-out** → vectorizator/textsearch/graphsearch], `ChatProfilesRepository` [svc-local] |
 | `GChatSessionStateShrinkerServiceImpl` | `IGChatModelRuntimeConfigurationDao`, `IGEmbeddingModelRuntimeConfigurationDao` [svc-local], `GeboChatConfigs`, `IGPromptConfigDao`, `ShrinkedChatSessionStateRepository`, `ChatFullSessionStateRepository`, `MinimalChatContextCacheItemRepository` [svc-local] |
 | `SessionShrinkMessagesReceiver` | `GeboChatSessionLifeCycleConfig`, `IGChatSessionStateShrinkerService` [svc-local] (messaging receiver → external-adapter bridged) |
-| `GRuntimeChatProfileChatModelDaoImpl` | `IGChatModelConfigurationSupportServiceRepositoryPattern`, `IGChatModelRuntimeConfigurationDao`, `IGPersistentObjectManager` [svc-local/L] |
 
 ### 14.8 agents.abstraction.layer (`services/impl`) — owner **brain** (constructor injection)
 | Impl class | Injected |

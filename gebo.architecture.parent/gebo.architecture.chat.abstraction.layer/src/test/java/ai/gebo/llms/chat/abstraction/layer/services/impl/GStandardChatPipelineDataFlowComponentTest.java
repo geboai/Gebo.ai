@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -42,8 +41,6 @@ import ai.gebo.llms.abstraction.layer.services.IGRankerModelRuntimeConfiguration
 import ai.gebo.llms.abstraction.layer.services.IGDecisionModelRuntimeConfigurationDao;
 import ai.gebo.llms.chat.abstraction.layer.model.GChatProfileConfiguration;
 import ai.gebo.llms.chat.abstraction.layer.repository.ChatProfilesRepository;
-import ai.gebo.llms.chat.abstraction.layer.services.IGChatProfileChatModel;
-import ai.gebo.llms.chat.abstraction.layer.services.IGRuntimeChatProfileChatModelDao;
 
 /**
  * Pins the read side the chat pipeline puts in the register, every step in the
@@ -77,7 +74,6 @@ class GStandardChatPipelineDataFlowComponentTest {
 	}
 
 	private ChatProfilesRepository profiles;
-	private IGRuntimeChatProfileChatModelDao profileModels;
 	private IGChatModelRuntimeConfigurationDao chatModels;
 	private IGEmbeddingModelRuntimeConfigurationDao embeddingModels;
 	private IGRankerModelRuntimeConfigurationDao rankerModels;
@@ -106,7 +102,6 @@ class GStandardChatPipelineDataFlowComponentTest {
 	@BeforeEach
 	void setUp() throws Exception {
 		profiles = mock(ChatProfilesRepository.class);
-		profileModels = mock(IGRuntimeChatProfileChatModelDao.class);
 		chatModels = mock(IGChatModelRuntimeConfigurationDao.class);
 		embeddingModels = mock(IGEmbeddingModelRuntimeConfigurationDao.class);
 		rankerModels = mock(IGRankerModelRuntimeConfigurationDao.class);
@@ -119,9 +114,8 @@ class GStandardChatPipelineDataFlowComponentTest {
 		when(profiles.findAll()).thenReturn(List.of(profile));
 
 		IGConfigurableChatModel responder = chatModel("responder", "https://api.openai.com/v1");
-		IGChatProfileChatModel profileModel = mock(IGChatProfileChatModel.class);
-		when(profileModel.getChatModel()).thenReturn(responder);
-		when(profileModels.getChatModel(any())).thenReturn(profileModel);
+		// the profile chooses no model: its chats are answered by the default one
+		when(chatModels.defaultHandler()).thenReturn(responder);
 		IGConfigurableChatModel utility = chatModel("utility", "http://localhost:11434");
 		when(chatModels.findByUsesOrGetDefault(ChatModelsUses.INTERNAL_SERVICES)).thenReturn(utility);
 
@@ -149,7 +143,7 @@ class GStandardChatPipelineDataFlowComponentTest {
 	}
 
 	private GDataFlowMetaInfos flow() {
-		return new GStandardChatPipelineDataFlowComponent(provider(profiles), provider(profileModels),
+		return new GStandardChatPipelineDataFlowComponent(provider(profiles),
 				provider(chatModels), provider(embeddingModels), provider(rankerModels),
 				provider((IGDecisionModelRuntimeConfigurationDao) null), provider(searchServices),
 				provider(fullTextSearch), provider(knowledgeGraphSearch)).getDataFlowMetaInfos();
