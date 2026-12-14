@@ -45,8 +45,9 @@ public class SerpapiSearchHandlerConfig implements IGStaticPromptsProvider, IGSt
 			+ "\r\n"
 			+ "Only set an option when it clearly improves the search; leave it unset otherwise.\r\n"
 			+ "\r\n"
-			+ "CONTEXT:\r\n"
-			+ "The actual consolidated knowledge (eventually blank) is:\r\n{consolidated}\r\n"
+			+ "Today is {currentDate}: use it to judge how recent the results must be.\r\n"
+			+ "\r\n"
+			+ "Fill the OUTPUT FORMAT below. If it has other fields than the ones listed above, put the search queries in its list of queries and leave out the options it does not have.\r\n"
 			+ "\r\n"
 			+ "OUTPUT FORMAT\r\n"
 			+ "{format}\r\n";
@@ -56,6 +57,8 @@ public class SerpapiSearchHandlerConfig implements IGStaticPromptsProvider, IGSt
 	public SerpapiSearchHandlerConfig() {
 		prompt = new GPromptTemplateConfig();
 		prompt.setChatHistory(ContextContentRequired.NOT_REQUIRED);
+		// a query is planned from the question alone: no documents are given to it
+		prompt.setContextDocuments(ContextContentRequired.NOT_REQUIRED);
 		prompt.setPromptUse(SERPAPI_SEARCH_QUERY_EXTRACTION_PROMPT);
 		prompt.setSystemPromptTemplate(queryExtractionPrompt);
 		prompt.setUserPromptTemplate("INPUT\r\nThe user question is: {question}\r\n");
@@ -71,18 +74,18 @@ public class SerpapiSearchHandlerConfig implements IGStaticPromptsProvider, IGSt
 		GPromptUseInfo info = new GPromptUseInfo();
 		info.setCode(SERPAPI_SEARCH_QUERY_EXTRACTION_PROMPT);
 		info.setDescription(
-				"Plans a native SerpApi query (search strings plus optional engine/country/language/recency options) from the user's question and the consolidated knowledge gathered so far.");
+				"Plans a native SerpApi query (search strings plus optional engine/country/language/recency options) from the user's question.");
 		info.setModule("serpapisearch");
-		GPromptPlaceholderInfo consolidated = new GPromptPlaceholderInfo();
-		consolidated.setPlaceholder("consolidated");
-		consolidated.setDescription("The knowledge consolidated so far for this request (can be empty).");
+		GPromptPlaceholderInfo currentDate = new GPromptPlaceholderInfo();
+		currentDate.setPlaceholder("currentDate");
+		currentDate.setDescription("Today's date (ISO yyyy-MM-dd), filled by the prompt context providers: it lets the planner judge how recent the results must be.");
 		GPromptPlaceholderInfo format = new GPromptPlaceholderInfo();
 		format.setPlaceholder("format");
 		format.setDescription("The structured-output format/schema instructions the native query object must comply with.");
 		GPromptPlaceholderInfo question = new GPromptPlaceholderInfo();
 		question.setPlaceholder("question");
 		question.setDescription("The user's current question or request text.");
-		info.setPlaceholders(List.of(consolidated, format, question));
+		info.setPlaceholders(List.of(currentDate, format, question));
 		return List.of(info);
 	}
 }

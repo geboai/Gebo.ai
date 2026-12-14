@@ -41,8 +41,11 @@ public class GoogleSearchHandlerConfig implements IGStaticPromptsProvider, IGSta
 			+ "   - a more focused query with exact phrase \"...\" and key terms\r\n"
 			+ "   - a query with site: or filetype: if clearly relevant\r\n"
 			+ "   - a variant with synonyms or related terminology\r\n"
-			+ "4. Prefer fewer but high-quality queries over many noisy ones.\r\n" + "\r\n" + "OUTPUT FORMAT\r\n"
-			+ "{format}\r\n" + "\r\n" + "Rules for \"google_queries\":\r\n" + "- Between 2 and 8 queries\r\n"
+			+ "4. Prefer fewer but high-quality queries over many noisy ones.\r\n" + "\r\n"
+			+ "Today is {currentDate}: use it to judge how recent the results must be.\r\n" + "\r\n"
+			+ "Fill the OUTPUT FORMAT below. If it has other fields than searchedTexts, put the search queries in its list of queries.\r\n"
+			+ "\r\n" + "OUTPUT FORMAT\r\n"
+			+ "{format}\r\n" + "\r\n" + "Rules for the search queries (\"searchedTexts\"):\r\n" + "- Between 2 and 8 queries\r\n"
 			+ "- No duplicates\r\n" + "- Each item must be a single Google search string (no line breaks)\r\n"
 			+ "- Do not include any explanation or natural language text outside the JSON structure.\r\n" + "";
 	private GPromptTemplateConfig prompt = null;
@@ -50,6 +53,8 @@ public class GoogleSearchHandlerConfig implements IGStaticPromptsProvider, IGSta
 	public GoogleSearchHandlerConfig() {
 		prompt = new GPromptTemplateConfig();
 		prompt.setChatHistory(ContextContentRequired.NOT_REQUIRED);
+		// a query is planned from the question alone: no documents are given to it
+		prompt.setContextDocuments(ContextContentRequired.NOT_REQUIRED);
 		prompt.setPromptUse(GOOGLE_SEARCH_QUERY_EXTRACTION_PROMPT);
 		prompt.setSystemPromptTemplate(queryExtractionPrompt);
 		prompt.setUserPromptTemplate("INPUT\r\n" + "The user question is: {question}\r\n" );
@@ -68,13 +73,16 @@ public class GoogleSearchHandlerConfig implements IGStaticPromptsProvider, IGSta
 		info.setDescription(
 				"Plans a small set of optimized Google Search query strings (with operators such as exact match, site:, filetype: when useful) from the user's question.");
 		info.setModule("googlesearch");
+		GPromptPlaceholderInfo currentDate = new GPromptPlaceholderInfo();
+		currentDate.setPlaceholder("currentDate");
+		currentDate.setDescription("Today's date (ISO yyyy-MM-dd), filled by the prompt context providers: it lets the planner judge how recent the results must be.");
 		GPromptPlaceholderInfo format = new GPromptPlaceholderInfo();
 		format.setPlaceholder("format");
 		format.setDescription("The structured-output format/schema instructions the generated queries must comply with.");
 		GPromptPlaceholderInfo question = new GPromptPlaceholderInfo();
 		question.setPlaceholder("question");
 		question.setDescription("The user's current question or request text.");
-		info.setPlaceholders(List.of(format, question));
+		info.setPlaceholders(List.of(currentDate, format, question));
 		return List.of(info);
 	}
 
