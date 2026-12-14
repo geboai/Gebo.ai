@@ -216,8 +216,10 @@ public class OpenProjectIngestionIntegrationTest extends AbstractBaseTestLLmsInt
 		assertTrue(read.contains("silently dropped by the relay"),
 				"The chat reads the work package of the result: \"" + read + "\"");
 
-		// a closed Task is the grandchild only
+		// a closed Task of the seeded project is the grandchild only (the demo project
+		// OpenProject seeds by itself has closed Tasks of its own)
 		OpenProjectWorkPackagesSearchFilter closedTasks = new OpenProjectWorkPackagesSearchFilter();
+		closedTasks.setProjects(List.of("gebo-demo"));
 		closedTasks.setTypes(List.of("Task"));
 		closedTasks.setOpen(false);
 		List<SearchResult> found = openProjectSearchService.nativeSearch(closedTasks, searchable, 10);
