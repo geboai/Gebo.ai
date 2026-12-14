@@ -44,10 +44,10 @@ export default class OperationStatusGitHubAddressCheck {
         obj.result = GitHubAddressCheck.constructFromObject(data['result']);
       if (data.hasOwnProperty('messages'))
         obj.messages = ApiClient.convertToType(data['messages'], [GUserMessage]);
-      if (data.hasOwnProperty('hasErrorMessages'))
-        obj.hasErrorMessages = ApiClient.convertToType(data['hasErrorMessages'], 'Boolean');
       if (data.hasOwnProperty('hasWarnMessages'))
         obj.hasWarnMessages = ApiClient.convertToType(data['hasWarnMessages'], 'Boolean');
+      if (data.hasOwnProperty('hasErrorMessages'))
+        obj.hasErrorMessages = ApiClient.convertToType(data['hasErrorMessages'], 'Boolean');
     }
     return obj;
   }
@@ -64,12 +64,12 @@ OperationStatusGitHubAddressCheck.prototype.result = undefined;
 OperationStatusGitHubAddressCheck.prototype.messages = undefined;
 
 /**
- * @member {Boolean} hasErrorMessages
- */
-OperationStatusGitHubAddressCheck.prototype.hasErrorMessages = undefined;
-
-/**
  * @member {Boolean} hasWarnMessages
  */
 OperationStatusGitHubAddressCheck.prototype.hasWarnMessages = undefined;
+
+/**
+ * @member {Boolean} hasErrorMessages
+ */
+OperationStatusGitHubAddressCheck.prototype.hasErrorMessages = undefined;
 

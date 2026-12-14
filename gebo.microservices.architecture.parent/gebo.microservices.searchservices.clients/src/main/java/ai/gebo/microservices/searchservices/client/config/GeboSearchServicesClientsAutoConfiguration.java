@@ -29,6 +29,9 @@ import ai.gebo.microservices.searchservices.client.GoogleDriveSearchServiceRestC
 import ai.gebo.microservices.searchservices.client.JiraSearchServiceRestClient;
 import ai.gebo.microservices.searchservices.client.OpenProjectSearchServiceRestClient;
 import ai.gebo.microservices.searchservices.client.ZammadSearchServiceRestClient;
+import ai.gebo.microservices.searchservices.client.GitHubCodeSearchServiceRestClient;
+import ai.gebo.microservices.searchservices.client.GitHubDiscussionsSearchServiceRestClient;
+import ai.gebo.microservices.searchservices.client.GitHubIssuesSearchServiceRestClient;
 import ai.gebo.microservices.searchservices.client.RedmineSearchServiceRestClient;
 import ai.gebo.microservices.searchservices.client.SharePointSearchServiceRestClient;
 import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
@@ -36,7 +39,8 @@ import ai.gebo.microservices.topology.config.GeboMicroservicesTopologyAutoConfig
 
 /**
  * Wires the per-connector search-service REST clients (Jira, Confluence,
- * SharePoint, GLPI, OpenProject, Zammad native; Google Drive plain). Each bean is
+ * SharePoint, Redmine, GLPI, OpenProject, Zammad, GitHub code, issues and
+ * discussions native; Google Drive plain). Each bean is
  * {@link ConditionalOnMissingBean @ConditionalOnMissingBean} on its concrete
  * client type: dropped onto a service that already owns the local search handler
  * (the monolith, or the content microservice itself) it stands aside; dropped
@@ -138,6 +142,36 @@ public class GeboSearchServicesClientsAutoConfiguration {
 			GeboSearchServicesClientsProperties properties) {
 		return new RedmineSearchServiceRestClient(webClient, urlResolver, tokenPropagator, documentContentStreamer,
 				properties.getRedmine());
+	}
+
+	@Bean
+	@ConditionalOnMissingBean(GitHubCodeSearchServiceRestClient.class)
+	public GitHubCodeSearchServiceRestClient gitHubCodeSearchServiceRestClient(
+			@Qualifier(WEB_CLIENT_BEAN) WebClient webClient, GeboMicroserviceUrlResolver urlResolver,
+			IGeboCallerTokenPropagator tokenPropagator, @Lazy IGDocumentContentStreamer documentContentStreamer,
+			GeboSearchServicesClientsProperties properties) {
+		return new GitHubCodeSearchServiceRestClient(webClient, urlResolver, tokenPropagator, documentContentStreamer,
+				properties.getGithubCode());
+	}
+
+	@Bean
+	@ConditionalOnMissingBean(GitHubIssuesSearchServiceRestClient.class)
+	public GitHubIssuesSearchServiceRestClient gitHubIssuesSearchServiceRestClient(
+			@Qualifier(WEB_CLIENT_BEAN) WebClient webClient, GeboMicroserviceUrlResolver urlResolver,
+			IGeboCallerTokenPropagator tokenPropagator, @Lazy IGDocumentContentStreamer documentContentStreamer,
+			GeboSearchServicesClientsProperties properties) {
+		return new GitHubIssuesSearchServiceRestClient(webClient, urlResolver, tokenPropagator, documentContentStreamer,
+				properties.getGithubIssues());
+	}
+
+	@Bean
+	@ConditionalOnMissingBean(GitHubDiscussionsSearchServiceRestClient.class)
+	public GitHubDiscussionsSearchServiceRestClient gitHubDiscussionsSearchServiceRestClient(
+			@Qualifier(WEB_CLIENT_BEAN) WebClient webClient, GeboMicroserviceUrlResolver urlResolver,
+			IGeboCallerTokenPropagator tokenPropagator, @Lazy IGDocumentContentStreamer documentContentStreamer,
+			GeboSearchServicesClientsProperties properties) {
+		return new GitHubDiscussionsSearchServiceRestClient(webClient, urlResolver, tokenPropagator, documentContentStreamer,
+				properties.getGithubDiscussions());
 	}
 
 	@Bean

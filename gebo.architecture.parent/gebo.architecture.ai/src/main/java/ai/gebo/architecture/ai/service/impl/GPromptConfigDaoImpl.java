@@ -65,7 +65,16 @@ public class GPromptConfigDaoImpl extends GAbstractRuntimeConfigurationDao<GProm
 			return List.of();
 		boolean hasInvalidPromptTemplates = false;
 		List<GPromptTemplateConfig> out = new ArrayList<GPromptTemplateConfig>();
+		// a provider registered twice by its configuration reaches this list twice
+		List<IGStaticPromptsProvider> read = new ArrayList<IGStaticPromptsProvider>();
 		for (IGStaticPromptsProvider provider : configs) {
+			if (read.contains(provider)) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Skipping a second registration of the prompts provider:" + provider.getId());
+				}
+				continue;
+			}
+			read.add(provider);
 			List<GPromptTemplateConfig> prompts = provider.promptsList();
 			for (GPromptTemplateConfig p : prompts) {
 				if (p.getPromptUse() == null || p.getPromptUse().trim().length() == 0) {

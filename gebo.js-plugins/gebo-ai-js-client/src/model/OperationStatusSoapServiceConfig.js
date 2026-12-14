@@ -44,10 +44,10 @@ export default class OperationStatusSoapServiceConfig {
         obj.result = SoapServiceConfig.constructFromObject(data['result']);
       if (data.hasOwnProperty('messages'))
         obj.messages = ApiClient.convertToType(data['messages'], [GUserMessage]);
-      if (data.hasOwnProperty('hasErrorMessages'))
-        obj.hasErrorMessages = ApiClient.convertToType(data['hasErrorMessages'], 'Boolean');
       if (data.hasOwnProperty('hasWarnMessages'))
         obj.hasWarnMessages = ApiClient.convertToType(data['hasWarnMessages'], 'Boolean');
+      if (data.hasOwnProperty('hasErrorMessages'))
+        obj.hasErrorMessages = ApiClient.convertToType(data['hasErrorMessages'], 'Boolean');
     }
     return obj;
   }
@@ -64,12 +64,12 @@ OperationStatusSoapServiceConfig.prototype.result = undefined;
 OperationStatusSoapServiceConfig.prototype.messages = undefined;
 
 /**
- * @member {Boolean} hasErrorMessages
- */
-OperationStatusSoapServiceConfig.prototype.hasErrorMessages = undefined;
-
-/**
  * @member {Boolean} hasWarnMessages
  */
 OperationStatusSoapServiceConfig.prototype.hasWarnMessages = undefined;
+
+/**
+ * @member {Boolean} hasErrorMessages
+ */
+OperationStatusSoapServiceConfig.prototype.hasErrorMessages = undefined;
 

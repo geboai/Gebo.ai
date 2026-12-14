@@ -87,6 +87,9 @@ import { GenericOpenAiapiTextToSpeechModelsConfigurationControllerService } from
 import { GenericOpenAiapiTranscriptModelsConfigurationControllerService } from './api/genericOpenAiapiTranscriptModelsConfigurationController.service';
 import { GenericalPublisherControllerService } from './api/genericalPublisherController.service';
 import { GitHubBrowsingControllerService } from './api/gitHubBrowsingController.service';
+import { GitHubCodeSearchServiceControllerService } from './api/gitHubCodeSearchServiceController.service';
+import { GitHubDiscussionsSearchServiceControllerService } from './api/gitHubDiscussionsSearchServiceController.service';
+import { GitHubIssuesSearchServiceControllerService } from './api/gitHubIssuesSearchServiceController.service';
 import { GitHubSystemsControllerService } from './api/gitHubSystemsController.service';
 import { GitSystemsControllerService } from './api/gitSystemsController.service';
 import { GlpiBrowsingControllerService } from './api/glpiBrowsingController.service';
@@ -276,6 +279,9 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     GenericOpenAiapiTranscriptModelsConfigurationControllerService,
     GenericalPublisherControllerService,
     GitHubBrowsingControllerService,
+    GitHubCodeSearchServiceControllerService,
+    GitHubDiscussionsSearchServiceControllerService,
+    GitHubIssuesSearchServiceControllerService,
     GitHubSystemsControllerService,
     GitSystemsControllerService,
     GlpiBrowsingControllerService,
