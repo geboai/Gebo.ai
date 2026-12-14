@@ -241,6 +241,7 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 						+ LiveSearchChecks.ids(crash.getChilds())));
 		assertTrue(LiveSearchChecks.load(redmineSearchService, crashLog)
 				.contains("NullPointerException at Exporter.save"), "The attachment result streams the attachment");
+		LiveSearchChecks.assertReadAlongWith(chunkingService, crash, crashLog, "NullPointerException at Exporter.save");
 		// what the chat agents read of it: the result itself, chunked
 		String read = LiveSearchChecks.chunked(chunkingService, crash);
 		assertTrue(read.contains("NullPointerException in the exporter"),

@@ -299,7 +299,9 @@ public class ZammadSearchService extends
 						+ attachment.getId();
 				List<ZammadPathComponent> steps = new ArrayList<ZammadPathComponent>(folder);
 				steps.add(new ZammadPathComponent(ZammadPathNodeType.ATTACHMENT, attachmentId));
-				SearchResult child = result(system, "attachment-" + attachmentId, attachment.getFilename(), uri,
+				// its own address: one result, one code (see SearchResult#getCode)
+				SearchResult child = result(system, "attachment-" + attachmentId, attachment.getFilename(),
+						ZammadNodes.ticketAttachmentUrl(base, id, article.getId(), attachment.getId()),
 						attachment.getFilename(), ZammadNodes.contentTypeOf(attachment.getPreferences()),
 						ZammadPathNodeType.GROUP, groupId, groupName, steps, 1);
 				child.getResultReference().setSize(ZammadNodes.parseSize(attachment.getSize()));
@@ -342,7 +344,9 @@ public class ZammadSearchService extends
 			List<ZammadPathComponent> steps = new ArrayList<ZammadPathComponent>(folder);
 			steps.add(new ZammadPathComponent(ZammadPathNodeType.ATTACHMENT, attachmentId));
 			Object preferences = attachment.get("preferences");
-			SearchResult child = result(system, "attachment-" + attachmentId, fileName, uri, fileName,
+			// its own address: one result, one code (see SearchResult#getCode)
+			SearchResult child = result(system, "attachment-" + attachmentId, fileName,
+					ZammadNodes.attachmentUrl(base, attachmentId), fileName,
 					preferences instanceof Map<?, ?> map ? ZammadNodes.contentTypeOf(map) : null,
 					ZammadPathNodeType.KNOWLEDGE_BASE, String.valueOf(kbId), kbTitle, steps, 1);
 			child.getResultReference().setSize(

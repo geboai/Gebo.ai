@@ -220,10 +220,9 @@ public class SearchToolContentPipeline {
 								+ outcome.results().size() + " result(s)");
 					}
 					service.setOriginOn(outcome.results());
+					// what a result holds (attachments, notes) is read with it
 					for (SearchResult result : outcome.results()) {
-						if (result != null) {
-							found.putIfAbsent(result.getCode(), result);
-						}
+						FoundSearchResults.add(found, result, toolName);
 					}
 				}
 			}

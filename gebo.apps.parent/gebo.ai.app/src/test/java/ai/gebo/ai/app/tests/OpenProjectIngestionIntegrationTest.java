@@ -211,6 +211,7 @@ public class OpenProjectIngestionIntegrationTest extends AbstractBaseTestLLmsInt
 						+ LiveSearchChecks.ids(smtp.getChilds())));
 		assertTrue(LiveSearchChecks.load(openProjectSearchService, relayLog).contains("message too large (12MB)"),
 				"The attachment result streams the attachment");
+		LiveSearchChecks.assertReadAlongWith(chunkingService, smtp, relayLog, "message too large (12MB)");
 		// what the chat agents read of it: the result itself, chunked
 		String read = LiveSearchChecks.chunked(chunkingService, smtp);
 		assertTrue(read.contains("silently dropped by the relay"),

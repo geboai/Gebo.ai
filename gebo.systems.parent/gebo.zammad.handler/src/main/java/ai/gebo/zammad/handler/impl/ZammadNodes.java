@@ -93,6 +93,16 @@ final class ZammadNodes {
 		return baseUri + "/#ticket/zoom/" + ticketId;
 	}
 
+	/** Where the file attached to an article of a ticket is downloaded. */
+	static String ticketAttachmentUrl(String baseUri, Object ticketId, Object articleId, Object attachmentId) {
+		return baseUri + "/api/v1/ticket_attachment/" + ticketId + "/" + articleId + "/" + attachmentId;
+	}
+
+	/** Where the file attached to a knowledge base answer is downloaded. */
+	static String attachmentUrl(String baseUri, Object attachmentId) {
+		return baseUri + "/api/v1/attachments/" + attachmentId;
+	}
+
 	/** "#97002 SMTP relay rejects large mails". */
 	static String ticketLabel(Ticket ticket) {
 		String number = ticket.getNumber() != null ? ticket.getNumber() : String.valueOf(ticket.getId());
