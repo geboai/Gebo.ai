@@ -190,7 +190,11 @@ ai.gebo.contents.reading.library:
           uiViewable: true
           treatAs: plainText
           description: Plain text file
-          contentTypes: text/plain
+          # markdown is known by its type too: the items a source renders as
+          # markdown (tickets, wiki pages) can come with no file name to tell it
+          contentTypes:
+            - text/plain
+            - text/markdown
           extensions:
             - .txt
             - .text

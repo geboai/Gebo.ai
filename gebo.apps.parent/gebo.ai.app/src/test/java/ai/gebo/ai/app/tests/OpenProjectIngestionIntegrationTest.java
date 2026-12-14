@@ -33,6 +33,12 @@ import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.utility.MountableFile;
 
+import ai.gebo.architecture.documents.cache.service.IDocumentsChunkService;
+import ai.gebo.architecture.search.model.SearchQuery;
+import ai.gebo.architecture.search.model.SearchResult;
+import ai.gebo.architecture.search.model.SearchableSystemMetaData;
+import ai.gebo.openproject.handler.impl.OpenProjectSearchService;
+import ai.gebo.openproject.search.api.OpenProjectWorkPackagesSearchFilter;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.systems.GSystemRole;
 import ai.gebo.model.DocumentMetaInfos;
@@ -90,6 +96,10 @@ public class OpenProjectIngestionIntegrationTest extends AbstractBaseTestLLmsInt
 
 	@Autowired
 	OpenProjectSystemRepository openProjectSystemsRepository;
+	@Autowired
+	OpenProjectSearchService openProjectSearchService;
+	@Autowired
+	IDocumentsChunkService chunkingService;
 
 	/**
 	 * The documents of the seeded data, in gebo-demo: the work packages SMTP relay
@@ -171,10 +181,64 @@ public class OpenProjectIngestionIntegrationTest extends AbstractBaseTestLLmsInt
 		// internal comment is selected alone, this OpenProject does not list it under its
 		// work package
 		assertEveryTreeIsReadAgain(endpoint, List.of(2, 2, 2 + EVIDENCE_DOCUMENTS));
+		assertTheLiveSearchesFindTheSeededContents(system);
 
 		cleanPersistent(endpoint);
 		persistentObjectManager.delete(system);
 		secretsAccessService.deleteSecret(secretId);
+	}
+
+	/**
+	 * The live searches the chat agents use, on the same OpenProject: a text search,
+	 * a native search by type and state, and a native search scoped to one project,
+	 * each result streamed back as the ingestion reads it.
+	 */
+	private void assertTheLiveSearchesFindTheSeededContents(GOpenProjectSystem system) throws Exception {
+		final String systemCode = system.getCode();
+		SearchableSystemMetaData searchable = LiveSearchChecks.searchable(openProjectSearchService,
+				c -> c instanceof GOpenProjectSystem s && systemCode.equals(s.getCode()));
+
+		SearchQuery text = new SearchQuery();
+		text.setQueryText("relay attachments");
+		SearchResult smtp = LiveSearchChecks.withTitle(openProjectSearchService.search(text, searchable, 10),
+				"SMTP relay drops attachments over 10 MB");
+		assertTrue(LiveSearchChecks.load(openProjectSearchService,
+				LiveSearchChecks.childWithId(smtp, "work-package-content-")).contains("silently dropped by the relay"),
+				"The work package result streams the work package");
+		SearchResult relayLog = smtp.getChilds().stream().filter(c -> c.getResultReference() != null
+				&& "relay.log".equals(c.getResultReference().getName())).findFirst()
+				.orElseThrow(() -> new AssertionError("The SMTP work package result holds its attachment: "
+						+ LiveSearchChecks.ids(smtp.getChilds())));
+		assertTrue(LiveSearchChecks.load(openProjectSearchService, relayLog).contains("message too large (12MB)"),
+				"The attachment result streams the attachment");
+		// what the chat agents read of it: the result itself, chunked
+		String read = LiveSearchChecks.chunked(chunkingService, smtp);
+		assertTrue(read.contains("silently dropped by the relay"),
+				"The chat reads the work package of the result: \"" + read + "\"");
+
+		// a closed Task is the grandchild only
+		OpenProjectWorkPackagesSearchFilter closedTasks = new OpenProjectWorkPackagesSearchFilter();
+		closedTasks.setTypes(List.of("Task"));
+		closedTasks.setOpen(false);
+		List<SearchResult> found = openProjectSearchService.nativeSearch(closedTasks, searchable, 10);
+		assertEquals(List.of("Document the mail limits"), subjects(found),
+				"One closed Task: " + LiveSearchChecks.titles(found));
+		assertTrue(LiveSearchChecks.load(openProjectSearchService,
+				LiveSearchChecks.childWithId(found.get(0), "work-package-content-")).contains("written in the admin guide"),
+				"The native result streams the work package");
+
+		// the open work packages of the sub-project, not those of its parent
+		OpenProjectWorkPackagesSearchFilter openInTheSubproject = new OpenProjectWorkPackagesSearchFilter();
+		openInTheSubproject.setProjects(List.of("gebo-demo-sub"));
+		openInTheSubproject.setOpen(true);
+		found = openProjectSearchService.nativeSearch(openInTheSubproject, searchable, 10);
+		assertEquals(List.of("Sub project task about slash commands"), subjects(found),
+				"One open work package in the sub-project: " + LiveSearchChecks.titles(found));
+	}
+
+	/** The subjects of the work package results, without their "#id " label prefix. */
+	private static List<String> subjects(List<SearchResult> results) {
+		return results.stream().map(r -> r.getResultReference().getTitle().replaceFirst("^#\\d+ ", "")).toList();
 	}
 
 	private static void assertContains(List<Document> stored, String text, String what) {

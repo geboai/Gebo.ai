@@ -33,6 +33,7 @@ import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.utility.MountableFile;
 
+import ai.gebo.architecture.documents.cache.service.IDocumentsChunkService;
 import ai.gebo.architecture.search.model.SearchQuery;
 import ai.gebo.architecture.search.model.SearchResult;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
@@ -113,6 +114,8 @@ public abstract class AbstractGlpiIngestionIntegrationTest extends AbstractBaseT
 	GlpiSystemsTestService glpiSystemsTestService;
 	@Autowired
 	GlpiSearchService glpiSearchService;
+	@Autowired
+	IDocumentsChunkService chunkingService;
 
 	@Test
 	public void testGlpiIngestion() throws Exception {
@@ -191,6 +194,10 @@ public abstract class AbstractGlpiIngestionIntegrationTest extends AbstractBaseT
 				"The VPN ticket result holds its solution, 2 follow-ups, task and document");
 		assertTrue(load(vpnTicket).contains("drops every evening around 18:00"),
 				"The VPN ticket result streams the ticket body");
+		// what the chat agents read of it: the result itself, chunked
+		String read = LiveSearchChecks.chunked(chunkingService, vpnTicket);
+		assertTrue(read.contains("drops every evening around 18:00"),
+				"The chat reads the ticket of the result: \"" + read + "\"");
 		SearchResult attachedLog = vpnTicket.getChilds().stream().filter(c -> c.getId().startsWith("glpi-document-"))
 				.findFirst().orElseThrow();
 		assertTrue(load(attachedLog).contains("IKE SA rekey failed: lifetime mismatch"),
