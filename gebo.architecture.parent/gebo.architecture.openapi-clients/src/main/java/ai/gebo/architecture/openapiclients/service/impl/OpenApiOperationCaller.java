@@ -27,6 +27,7 @@ import ai.gebo.architecture.ai.files.IGConversationGeneratedFilesStore;
 import ai.gebo.architecture.openapiclients.config.OpenApiClientsConfig;
 import ai.gebo.architecture.openapiclients.model.OpenApiOperation;
 import ai.gebo.architecture.openapiclients.model.OpenApiServiceConfig;
+import ai.gebo.security.services.SecurityAuditTaxonomy;
 import lombok.AllArgsConstructor;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -50,27 +51,60 @@ class OpenApiOperationCaller {
 	private final OpenApiHttpClient http;
 	private final OpenApiAuthenticator authenticator;
 	private final OpenApiToolFiles files;
+	private final WebServiceToolCallAudit audit;
 
-	/** Calls the operation with the arguments of its tool, a JSON object. */
+	/**
+	 * Calls the operation with the arguments of its tool, a JSON object, and writes
+	 * the call in the security log.
+	 */
 	String call(OpenApiServiceConfig service, OpenApiOperation operation, String tool, String input,
 			ToolContext context) {
+		final WebServiceToolCallAudit.Trace trace = new WebServiceToolCallAudit.Trace();
+		final String result = call(service, operation, tool, input, context, trace);
+		audit.called(SecurityAuditTaxonomy.Action.OPENAPI_TOOL_CALL, SecurityAuditTaxonomy.ResourceType.OPENAPI_SERVICE,
+				service.getCode(), tool, operation.key(), addressOf(service, operation), trace,
+				result.startsWith(ERROR), context);
+		return result;
+	}
+
+	/** Writes in the security log that the operation was not called: nobody allowed it. */
+	void refused(OpenApiServiceConfig service, OpenApiOperation operation, String tool, ToolContext context) {
+		audit.refused(SecurityAuditTaxonomy.Action.OPENAPI_TOOL_CALL, SecurityAuditTaxonomy.ResourceType.OPENAPI_SERVICE,
+				service.getCode(), tool, operation.key(), addressOf(service, operation), context);
+	}
+
+	/** Where the operation is, its path as described (the arguments are not in it). */
+	private static String addressOf(OpenApiServiceConfig service, OpenApiOperation operation) {
+		return service.getBaseUrl() != null && operation.getPath() != null
+				? OpenApiRequest.addressOf(service.getBaseUrl(), operation.getPath())
+				: null;
+	}
+
+	private String call(OpenApiServiceConfig service, OpenApiOperation operation, String tool, String input,
+			ToolContext context, WebServiceToolCallAudit.Trace trace) {
 		try {
 			final JsonNode given = input == null || input.isBlank() ? JsonNodeFactory.instance.objectNode()
 					: JSON.readTree(input);
 			if (!given.isObject()) {
+				trace.failed("the arguments are not a JSON object");
 				return ERROR + "the arguments of a tool are a JSON object";
 			}
 			OpenApiHttpClient.Answer answer = send(service, operation, given, context, false);
+			trace.answered(answer.status());
 			if (answer.status() == 401 && OpenApiAuthenticator.usesAccessTokens(service)) {
 				// the access token ended before its time here: the call was refused, not made
+				trace.tokenRenewed();
 				answer = send(service, operation, given, context, true);
+				trace.answered(answer.status());
 			}
 			return render(answer, tool, context);
 		} catch (IllegalArgumentException wrong) {
 			LOGGER.info("The web service tool " + tool + " was called wrong: " + wrong.getMessage());
+			trace.failed("called wrong: " + wrong.getMessage());
 			return ERROR + wrong.getMessage();
 		} catch (Exception failed) {
 			LOGGER.error("Error calling the web service tool " + tool + " of " + service.getCode(), failed);
+			trace.failed("not made: " + why(failed));
 			return ERROR + "the web service could not be called: " + why(failed);
 		}
 	}

@@ -16,6 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Collection;
@@ -38,7 +41,8 @@ import ai.gebo.security.services.IGSecurityService;
 class OpenApiToolsSourceTest {
 	private final OpenApiServiceConfigRepository repository = mock(OpenApiServiceConfigRepository.class);
 	private final IGSecurityService security = mock(IGSecurityService.class);
-	private final OpenApiToolsSource source = new OpenApiToolsSource(repository, security, null);
+	private final OpenApiOperationCaller caller = mock(OpenApiOperationCaller.class);
+	private final OpenApiToolsSource source = new OpenApiToolsSource(repository, security, caller);
 	private List<Integer> granted = List.of(1);
 
 	@BeforeEach
@@ -127,9 +131,11 @@ class OpenApiToolsSourceTest {
 		assertTrue(tool.isConfirmationNeeded());
 		assertEquals(ToolCallConfirmation.AGENTS_WAIT, source.getFullToolReferences().get(0).getConfirmation(),
 				"who chooses the tool is told");
-		// the caller of this source is null: a call that is made fails the test
 		assertEquals(IGConfirmableToolCallback.NOT_CONFIRMED, tool.call("{\"orderId\":\"O-1\"}"));
 		assertEquals(IGConfirmableToolCallback.NOT_CONFIRMED, tool.call("{\"orderId\":\"O-1\"}", null));
+		// no call is made, and each refusal is in the security log
+		verify(caller, never()).call(any(), any(), any(), any(), any());
+		verify(caller, times(2)).refused(any(), any(), any(), any());
 		assertEquals(
 				List.of("Web service | Orders", "Operation | GET /orders/{orderId}",
 						"Address | https://erp.example.com/v1/orders/{orderId}", "What it does | Reads an order",

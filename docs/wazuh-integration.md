@@ -62,8 +62,8 @@ complete JSON object, no timestamp/level prefix:
 
 | Field | Meaning |
 |---|---|
-| `eventType`, `category` | Event family: `authentication`, `sessionManagement`, `llmConfiguration`, `llmInvocation`, `integrationConfiguration`, `integrationDataAccess`, `secretManagement`, `apiKeyManagement`, `userAdministration`, `agentsConfiguration`, `interoperabilityConfiguration`, `knowledgeConfiguration`, `searchConfiguration` |
-| `action` | The specific operation: `authLoginLocal`, `authLoginLocalFailure`, `authLoginOauth2`, `authUnauthorizedAccess`, `sessionTokenRenew`, `llmConfigInsert/Update/Delete`, `llmCredentialsCreate`, `llmInvokeChat/Tts/Transcript/Rank`, `secretCreate/Update/Delete/StorageMigrate`, `apiKeyGenerateSelf/GenerateAdmin/Delete`, `passwordChangeSelf/ChangeAdmin/ResetTicket`, `userInsert/Update/Delete`, `groupInsert/Update/Delete`, `integrationSystem*`, `integrationEndpoint*`, `integrationData*`, `oauth2ClientConfig*`, and the AI platform configuration changes: `agentsNetwork*`, `agent*`, `agenticChatDefaultNetwork*` (agentsConfiguration), `mcpServer*`, `mcpExposedServer*`, `a2aRemoteAgent*`, `a2aExport*` (interoperabilityConfiguration), `chatProfile*`, `knowledgeBase*`, `project*` (knowledgeConfiguration), `webSearchConfig*`, `deepSearchConfig*` (searchConfiguration) |
+| `eventType`, `category` | Event family: `authentication`, `sessionManagement`, `llmConfiguration`, `llmInvocation`, `integrationConfiguration`, `integrationDataAccess`, `secretManagement`, `apiKeyManagement`, `userAdministration`, `agentsConfiguration`, `interoperabilityConfiguration`, `knowledgeConfiguration`, `searchConfiguration`, `toolInvocation` |
+| `action` | The specific operation: `authLoginLocal`, `authLoginLocalFailure`, `authLoginOauth2`, `authUnauthorizedAccess`, `sessionTokenRenew`, `llmConfigInsert/Update/Delete`, `llmCredentialsCreate`, `llmInvokeChat/Tts/Transcript/Rank`, `secretCreate/Update/Delete/StorageMigrate`, `apiKeyGenerateSelf/GenerateAdmin/Delete`, `passwordChangeSelf/ChangeAdmin/ResetTicket`, `userInsert/Update/Delete`, `groupInsert/Update/Delete`, `integrationSystem*`, `integrationEndpoint*`, `integrationData*`, `oauth2ClientConfig*`, and the AI platform configuration changes: `agentsNetwork*`, `agent*`, `agenticChatDefaultNetwork*` (agentsConfiguration), `mcpServer*`, `openApiService*`, `soapService*`, `mcpExposedServer*`, `a2aRemoteAgent*`, `a2aExport*` (interoperabilityConfiguration), `chatProfile*`, `knowledgeBase*`, `project*` (knowledgeConfiguration), `webSearchConfig*`, `deepSearchConfig*` (searchConfiguration), `openApiToolCall`, `soapToolCall` (toolInvocation: a web service operation called as a tool; outcome `denied` when it needs a person's consent nobody gave) |
 | `resourceType`, `resourceId` | The changed object, for the configuration events: e.g. `agentsNetwork` / its code. Their `details` carry the object's access settings when it has any: `accessibleToAll`, `accessibleGroups` (group codes) and `accessibleUsersCount` — the number of users, never the users themselves |
 | `outcome` | `success`, `failure` or `denied` |
 | `architectureType` | `MONOLITHIC` or `MICROSERVICES` |
@@ -156,9 +156,12 @@ ships:
 | 100215 | 0 | LLM invocation (high volume: archived, not alerted) |
 | 100216 | 6 | A 3rd-party/LLM operation failed (spot revoked or expired credentials) |
 | 100217 | 5 | Networks of agents / agents configuration change (incl. copies and the default chat networks) |
-| 100218 | 7 | MCP / A2A interoperability change: external MCP servers and their tool permissions, exposed MCP servers, imported A2A agents, A2A exports |
+| 100218 | 7 | MCP / web services / A2A interoperability change: external MCP servers and their tool permissions, web services (OpenAPI, SOAP) whose operations are tools, exposed MCP servers, imported A2A agents, A2A exports |
 | 100219 | 5 | Knowledge base, project or chat profile change (incl. their access settings) |
 | 100220 | 5 | Web search provider or deep search configuration change (incl. who may use external sources) |
+| 100221 | 3 | A web service operation (OpenAPI/REST or SOAP) called as a tool: service, operation, address, HTTP status, time; never the arguments nor the answer |
+| 100222 | 6 | A web service tool call failed (not reached, credentials refused, error answered) |
+| 100223 | 5 | A web service tool call nobody allowed: the operation needs a person's consent, the call was not made |
 
 Raise or lower the levels to fit your alerting policy; `level 0` means "store
 it, do not alert on it".
