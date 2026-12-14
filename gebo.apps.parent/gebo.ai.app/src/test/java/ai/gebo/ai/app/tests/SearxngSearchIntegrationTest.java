@@ -48,7 +48,8 @@ import ai.gebo.searxngsearch.handler.model.SearxngNativeSearchQuery;
 /**
  * The SearXNG search service on a real SearXNG, in a container. Its only engine is a
  * JSON engine reading a fixture server of this test, so the test reaches no search
- * engine of the internet and its results are always the same. The query goes from
+ * engine of the internet and its results are always the same (plain http, which a
+ * SearXNG engine reaches only with enable_http). The query goes from
  * the service through SearXNG to the engine and the results come back the same way.
  * Each result links to a page of the fixture server, which the service then
  * downloads, as the chat does with the pages it cites.
@@ -140,7 +141,7 @@ public class SearxngSearchIntegrationTest extends AbstractBaseTestLLmsIntegratio
 				"    categories: general",
 				"    search_url: http://host.testcontainers.internal:" + port + "/search?q={query}",
 				"    results_query: results", "    url_query: url", "    title_query: title",
-				"    content_query: content", "    timeout: 5.0", "    disabled: false", "");
+				"    content_query: content", "    enable_http: true", "    timeout: 5.0", "    disabled: false", "");
 	}
 
 	/**
