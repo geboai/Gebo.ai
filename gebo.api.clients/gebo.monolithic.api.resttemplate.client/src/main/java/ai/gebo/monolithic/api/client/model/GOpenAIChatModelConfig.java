@@ -26,7 +26,7 @@ import java.util.List;
  * GOpenAIChatModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T21:18:42.109513700+01:00[Europe/Rome]")
 
 public class GOpenAIChatModelConfig {
   @JsonProperty("code")
@@ -67,18 +67,6 @@ public class GOpenAIChatModelConfig {
 
   @JsonProperty("topP")
   private Double topP = null;
-
-  @JsonProperty("accessibleGroups")
-  private List<String> accessibleGroups = null;
-
-  @JsonProperty("accessibleUsers")
-  private List<String> accessibleUsers = null;
-
-  @JsonProperty("accessibleToAll")
-  private Boolean accessibleToAll = null;
-
-  @JsonProperty("aclAliases")
-  private List<Integer> aclAliases = null;
 
   @JsonProperty("temperature")
   private Double temperature = null;
@@ -465,102 +453,6 @@ public class GOpenAIChatModelConfig {
     this.topP = topP;
   }
 
-  public GOpenAIChatModelConfig accessibleGroups(List<String> accessibleGroups) {
-    this.accessibleGroups = accessibleGroups;
-    return this;
-  }
-
-  public GOpenAIChatModelConfig addAccessibleGroupsItem(String accessibleGroupsItem) {
-    if (this.accessibleGroups == null) {
-      this.accessibleGroups = new ArrayList<>();
-    }
-    this.accessibleGroups.add(accessibleGroupsItem);
-    return this;
-  }
-
-   /**
-   * Get accessibleGroups
-   * @return accessibleGroups
-  **/
-  @Schema(description = "")
-  public List<String> getAccessibleGroups() {
-    return accessibleGroups;
-  }
-
-  public void setAccessibleGroups(List<String> accessibleGroups) {
-    this.accessibleGroups = accessibleGroups;
-  }
-
-  public GOpenAIChatModelConfig accessibleUsers(List<String> accessibleUsers) {
-    this.accessibleUsers = accessibleUsers;
-    return this;
-  }
-
-  public GOpenAIChatModelConfig addAccessibleUsersItem(String accessibleUsersItem) {
-    if (this.accessibleUsers == null) {
-      this.accessibleUsers = new ArrayList<>();
-    }
-    this.accessibleUsers.add(accessibleUsersItem);
-    return this;
-  }
-
-   /**
-   * Get accessibleUsers
-   * @return accessibleUsers
-  **/
-  @Schema(description = "")
-  public List<String> getAccessibleUsers() {
-    return accessibleUsers;
-  }
-
-  public void setAccessibleUsers(List<String> accessibleUsers) {
-    this.accessibleUsers = accessibleUsers;
-  }
-
-  public GOpenAIChatModelConfig accessibleToAll(Boolean accessibleToAll) {
-    this.accessibleToAll = accessibleToAll;
-    return this;
-  }
-
-   /**
-   * Get accessibleToAll
-   * @return accessibleToAll
-  **/
-  @Schema(description = "")
-  public Boolean isAccessibleToAll() {
-    return accessibleToAll;
-  }
-
-  public void setAccessibleToAll(Boolean accessibleToAll) {
-    this.accessibleToAll = accessibleToAll;
-  }
-
-  public GOpenAIChatModelConfig aclAliases(List<Integer> aclAliases) {
-    this.aclAliases = aclAliases;
-    return this;
-  }
-
-  public GOpenAIChatModelConfig addAclAliasesItem(Integer aclAliasesItem) {
-    if (this.aclAliases == null) {
-      this.aclAliases = new ArrayList<>();
-    }
-    this.aclAliases.add(aclAliasesItem);
-    return this;
-  }
-
-   /**
-   * Get aclAliases
-   * @return aclAliases
-  **/
-  @Schema(description = "")
-  public List<Integer> getAclAliases() {
-    return aclAliases;
-  }
-
-  public void setAclAliases(List<Integer> aclAliases) {
-    this.aclAliases = aclAliases;
-  }
-
   public GOpenAIChatModelConfig temperature(Double temperature) {
     this.temperature = temperature;
     return this;
@@ -716,10 +608,6 @@ public class GOpenAIChatModelConfig {
         Objects.equals(this.baseUrl, gopenAIChatModelConfig.baseUrl) &&
         Objects.equals(this.contextLength, gopenAIChatModelConfig.contextLength) &&
         Objects.equals(this.topP, gopenAIChatModelConfig.topP) &&
-        Objects.equals(this.accessibleGroups, gopenAIChatModelConfig.accessibleGroups) &&
-        Objects.equals(this.accessibleUsers, gopenAIChatModelConfig.accessibleUsers) &&
-        Objects.equals(this.accessibleToAll, gopenAIChatModelConfig.accessibleToAll) &&
-        Objects.equals(this.aclAliases, gopenAIChatModelConfig.aclAliases) &&
         Objects.equals(this.temperature, gopenAIChatModelConfig.temperature) &&
         Objects.equals(this.forUses, gopenAIChatModelConfig.forUses) &&
         Objects.equals(this.features, gopenAIChatModelConfig.features) &&
@@ -730,7 +618,7 @@ public class GOpenAIChatModelConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelTypeCode, defaultModel, apiSecretCode, choosedModel, baseUrl, contextLength, topP, temperature, forUses, features, thinking, maxGeneratedTokens, inputModalities);
   }
 
 
@@ -752,10 +640,6 @@ public class GOpenAIChatModelConfig {
     sb.append("    baseUrl: ").append(toIndentedString(baseUrl)).append("\n");
     sb.append("    contextLength: ").append(toIndentedString(contextLength)).append("\n");
     sb.append("    topP: ").append(toIndentedString(topP)).append("\n");
-    sb.append("    accessibleGroups: ").append(toIndentedString(accessibleGroups)).append("\n");
-    sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
-    sb.append("    accessibleToAll: ").append(toIndentedString(accessibleToAll)).append("\n");
-    sb.append("    aclAliases: ").append(toIndentedString(aclAliases)).append("\n");
     sb.append("    temperature: ").append(toIndentedString(temperature)).append("\n");
     sb.append("    forUses: ").append(toIndentedString(forUses)).append("\n");
     sb.append("    features: ").append(toIndentedString(features)).append("\n");

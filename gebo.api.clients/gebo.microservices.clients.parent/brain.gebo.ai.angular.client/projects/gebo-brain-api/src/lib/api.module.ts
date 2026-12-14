@@ -107,6 +107,7 @@ import { ProviderDealsControllerService } from './api/providerDealsController.se
 import { RankerModelsControllerService } from './api/rankerModelsController.service';
 import { SearxngSearchConfigurationControllerService } from './api/searxngSearchConfigurationController.service';
 import { SerpapiSearchConfigurationControllerService } from './api/serpapiSearchConfigurationController.service';
+import { SoapServiceConfigControllerService } from './api/soapServiceConfigController.service';
 import { TavilySearchConfigurationControllerService } from './api/tavilySearchConfigurationController.service';
 import { TextToSpeechModelsControllerService } from './api/textToSpeechModelsController.service';
 import { TranscriptModelsControllerService } from './api/transcriptModelsController.service';
@@ -224,6 +225,7 @@ import { WaitingConditionsControllerService } from './api/waitingConditionsContr
     RankerModelsControllerService,
     SearxngSearchConfigurationControllerService,
     SerpapiSearchConfigurationControllerService,
+    SoapServiceConfigControllerService,
     TavilySearchConfigurationControllerService,
     TextToSpeechModelsControllerService,
     TranscriptModelsControllerService,

@@ -1699,7 +1699,6 @@
       "TestChatBtn": { "label": "Test chat" }
     },
     "GOpenAIChatModelConfig": {
-      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "DeleteBtn": { "label": "Delete" },
@@ -1779,7 +1778,6 @@
       }
     },
     "GOllamaChatModelConfig": {
-      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "code": {
@@ -1823,7 +1821,6 @@
       }
     },
     "GAnthropicChatModelConfig": {
-      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "DeleteBtn": { "label": "Delete" },
@@ -1860,7 +1857,6 @@
       }
     },
     "GMistralChatModelConfig": {
-      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "description": {
         "label": "Description",
@@ -1897,7 +1893,6 @@
       }
     },
     "GGoogleVertexChatModelConfig": {
-      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "defaultModel": {
         "label": "set this as default chat model",
@@ -1936,7 +1931,6 @@
       }
     },
     "GDeepseekChatModelConfig": {
-      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "DeleteBtn": { "label": "Delete" },
       "CancelBtn": { "label": "Cancel" },
       "SaveBtn": { "label": "Save" },
@@ -1973,7 +1967,6 @@
       }
     },
     "GenericOpenAIAPIChatModelConfig": {
-      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
       "description": {
@@ -2484,7 +2477,6 @@
       }
     },
     "GBedrockChatModelConfig": {
-      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "DeleteBtn": { "label": "Delete" },
       "CancelBtn": { "label": "Cancel" },
       "SaveBtn": { "label": "Save" },
@@ -2852,7 +2844,6 @@
         }
       },
     "GJinferChatModelConfig": {
-      "SecurityAccessSettingsTab": { "label": "Security access settings" },
       "MainPanel": {
         "label": "Editing a chat model Gebo.ai runs itself (jinfer)"
       },

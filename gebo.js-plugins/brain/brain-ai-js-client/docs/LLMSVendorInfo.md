@@ -29,6 +29,8 @@ Name | Type | Description | Notes
 * `GOOGLE_CLOUD_JSON_CREDENTIALS` (value: `"GOOGLE_CLOUD_JSON_CREDENTIALS"`)
 * `oAUTH2AUTHORIZEDCLIENT` (value: `"OAUTH2_AUTHORIZED_CLIENT"`)
 * `AWS_CONNECTION` (value: `"AWS_CONNECTION"`)
+* `x509CERTIFICATE` (value: `"X509_CERTIFICATE"`)
+* `GITHUB_APP` (value: `"GITHUB_APP"`)
 
 
 <a name="AuthProviderEnum"></a>

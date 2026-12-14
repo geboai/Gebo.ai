@@ -25,10 +25,6 @@ export interface GBedrockChatModelConfig {
     baseUrl?: string;
     contextLength?: number;
     topP?: number;
-    accessibleGroups?: Array<string>;
-    accessibleUsers?: Array<string>;
-    accessibleToAll?: boolean;
-    aclAliases?: Array<number>;
     temperature?: number;
     forUses?: Array<GBedrockChatModelConfig.ForUsesEnum>;
     features?: Array<GBedrockChatModelConfig.FeaturesEnum>;

@@ -6,6 +6,17 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 13 December 2026, `brain` only, after chat models lost their access list. The
+service was built with `swagger-on` and run alone as a Java process; its section and its row of
+the summary were written by the generator from its live spec, every other section is as it was.
+
+- **`brain`: 111 → 112 controllers, 562 → 569 endpoints.** New: `soap-service-config-controller`, the SOAP web services configuration, which reached brain without a pass of its own.
+  The chat model configurations no longer carry `accessibleUsers`, `accessibleGroups`,
+  `accessibleToAll` and `aclAliases`; the secret types gain `GITHUB_APP` and `X509_CERTIFICATE`.
+
+The two brain clients (`brain.gebo.ai.java.client`, `brain.gebo.ai.angular.client`) and the
+brain JavaScript client were regenerated in the same pass.
+
 Regenerated on 13 December 2026, `github` only, for the GitHub search services. The service
 was built with `swagger-on` and run alone as a Java process; its section and its row of the
 summary were written by the generator from its live spec, every other section is as it was.
@@ -160,7 +171,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | Service | Port | Context-path | Controllers | Endpoints |
 |---|---|---|---|---|
 | gateway.gebo.ai | 13000 | `—` | 1 | 1 |
-| brain.gebo.ai | 13001 | `/brain` | 111 | 562 |
+| brain.gebo.ai | 13001 | `/brain` | 112 | 569 |
 | vectorizator.gebo.ai | 13002 | `/vectorizator` | 3 | 6 |
 | graphicator.gebo.ai | 13003 | `/graphicator` | 3 | 13 |
 | chunker.gebo.ai | 13004 | `/chunker` | 5 | 18 |
@@ -199,7 +210,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 
 ## brain.gebo.ai — port 13001 (`brain-gebo-ai`) — context-path `/brain`
 
-111 controller(s), 562 endpoint(s):
+112 controller(s), 569 endpoint(s):
 
 
 ### `a-2-a-client-config-controller`
@@ -1154,6 +1165,17 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | POST | `/brain/api/admin/SerpapiSearchConfigurationController/insertGSerpapiSearchApiCredentials` | insertGSerpapiSearchApiCredentials |
 | GET | `/brain/api/admin/SerpapiSearchConfigurationController/searchGSerpapiSearchApiCredentialsByCode` | searchGSerpapiSearchApiCredentialsByCode |
 | POST | `/brain/api/admin/SerpapiSearchConfigurationController/updateGSerpapiSearchApiCredentials` | updateGSerpapiSearchApiCredentials |
+
+### `soap-service-config-controller`
+| Method | Path | Operation |
+|---|---|---|
+| DELETE | `/brain/api/admin/SoapServiceConfigController/deleteSoapServiceConfig` | deleteSoapServiceConfig |
+| GET | `/brain/api/admin/SoapServiceConfigController/findSoapServiceConfigByCode` | findSoapServiceConfigByCode |
+| GET | `/brain/api/admin/SoapServiceConfigController/getSoapDefaultRequestTimeoutSeconds` | getSoapDefaultRequestTimeoutSeconds |
+| POST | `/brain/api/admin/SoapServiceConfigController/insertSoapServiceConfig` | insertSoapServiceConfig |
+| POST | `/brain/api/admin/SoapServiceConfigController/listSoapServiceConfig` | listSoapServiceConfig |
+| POST | `/brain/api/admin/SoapServiceConfigController/readSoapDescription` | readSoapDescription |
+| POST | `/brain/api/admin/SoapServiceConfigController/updateSoapServiceConfig` | updateSoapServiceConfig |
 
 ### `tavily-search-configuration-controller`
 | Method | Path | Operation |

@@ -25,10 +25,6 @@ export interface GJinferChatModelConfig {
     baseUrl?: string;
     contextLength?: number;
     topP?: number;
-    accessibleGroups?: Array<string>;
-    accessibleUsers?: Array<string>;
-    accessibleToAll?: boolean;
-    aclAliases?: Array<number>;
     temperature?: number;
     forUses?: Array<GJinferChatModelConfig.ForUsesEnum>;
     features?: Array<GJinferChatModelConfig.FeaturesEnum>;

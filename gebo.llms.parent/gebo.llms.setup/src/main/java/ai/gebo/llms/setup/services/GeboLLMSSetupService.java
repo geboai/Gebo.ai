@@ -1202,7 +1202,7 @@ public class GeboLLMSSetupService {
 					configuration.setApiSecretCode(config.getSecretId());
 					configuration.setBaseUrl(config.getBaseUrl());
 					configuration.setDefaultModel(config.getSetAsDefaultModel());
-					// no ACL set here: a chat model stored without one is born readable by everyone
+					// a chat model has no ACL: who uses it is decided by its profiles and agents
 					configuration.setForUses(config.getUses());
 					// No temperature is written unless the preset or the caller gives one: the
 					// chat model decides it from the model's parameter rules when it starts -

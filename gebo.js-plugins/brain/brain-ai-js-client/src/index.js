@@ -443,6 +443,7 @@ import OperationStatusListVirtualFilesystemNavigationTreeStatus from './model/Op
 import OperationStatusMCPClientConfig from './model/OperationStatusMCPClientConfig';
 import OperationStatusOpenApiServiceConfig from './model/OperationStatusOpenApiServiceConfig';
 import OperationStatusSecretInfo from './model/OperationStatusSecretInfo';
+import OperationStatusSoapServiceConfig from './model/OperationStatusSoapServiceConfig';
 import OperationStatusUploadsWithNewChat from './model/OperationStatusUploadsWithNewChat';
 import OptimizedThreashold from './model/OptimizedThreashold';
 import Order from './model/Order';
@@ -456,6 +457,7 @@ import PageGUserMessage from './model/PageGUserMessage';
 import PageGeboMCPServerConfig from './model/PageGeboMCPServerConfig';
 import PageMCPClientConfig from './model/PageMCPClientConfig';
 import PageOpenApiServiceConfig from './model/PageOpenApiServiceConfig';
+import PageSoapServiceConfig from './model/PageSoapServiceConfig';
 import PageableObject from './model/PageableObject';
 import PathInfo from './model/PathInfo';
 import PipelineChatMenu from './model/PipelineChatMenu';
@@ -494,6 +496,11 @@ import SerpapiSearchConfig from './model/SerpapiSearchConfig';
 import ServerSentEventString from './model/ServerSentEventString';
 import SetMcpServerAclsParam from './model/SetMcpServerAclsParam';
 import SimpleGObjectRef from './model/SimpleGObjectRef';
+import SoapDescribedPort from './model/SoapDescribedPort';
+import SoapNode from './model/SoapNode';
+import SoapOperation from './model/SoapOperation';
+import SoapPart from './model/SoapPart';
+import SoapServiceConfig from './model/SoapServiceConfig';
 import SortObject from './model/SortObject';
 import SpecialFile from './model/SpecialFile';
 import SpeechRequest from './model/SpeechRequest';
@@ -626,6 +633,7 @@ import ProviderDealsControllerApi from './api/ProviderDealsControllerApi';
 import RankerModelsControllerApi from './api/RankerModelsControllerApi';
 import SearxngSearchConfigurationControllerApi from './api/SearxngSearchConfigurationControllerApi';
 import SerpapiSearchConfigurationControllerApi from './api/SerpapiSearchConfigurationControllerApi';
+import SoapServiceConfigControllerApi from './api/SoapServiceConfigControllerApi';
 import TavilySearchConfigurationControllerApi from './api/TavilySearchConfigurationControllerApi';
 import TextToSpeechModelsControllerApi from './api/TextToSpeechModelsControllerApi';
 import TranscriptModelsControllerApi from './api/TranscriptModelsControllerApi';
@@ -3253,6 +3261,12 @@ export {
     OperationStatusSecretInfo,
 
     /**
+     * The OperationStatusSoapServiceConfig model constructor.
+     * @property {module:model/OperationStatusSoapServiceConfig}
+     */
+    OperationStatusSoapServiceConfig,
+
+    /**
      * The OperationStatusUploadsWithNewChat model constructor.
      * @property {module:model/OperationStatusUploadsWithNewChat}
      */
@@ -3329,6 +3343,12 @@ export {
      * @property {module:model/PageOpenApiServiceConfig}
      */
     PageOpenApiServiceConfig,
+
+    /**
+     * The PageSoapServiceConfig model constructor.
+     * @property {module:model/PageSoapServiceConfig}
+     */
+    PageSoapServiceConfig,
 
     /**
      * The PageableObject model constructor.
@@ -3557,6 +3577,36 @@ export {
      * @property {module:model/SimpleGObjectRef}
      */
     SimpleGObjectRef,
+
+    /**
+     * The SoapDescribedPort model constructor.
+     * @property {module:model/SoapDescribedPort}
+     */
+    SoapDescribedPort,
+
+    /**
+     * The SoapNode model constructor.
+     * @property {module:model/SoapNode}
+     */
+    SoapNode,
+
+    /**
+     * The SoapOperation model constructor.
+     * @property {module:model/SoapOperation}
+     */
+    SoapOperation,
+
+    /**
+     * The SoapPart model constructor.
+     * @property {module:model/SoapPart}
+     */
+    SoapPart,
+
+    /**
+     * The SoapServiceConfig model constructor.
+     * @property {module:model/SoapServiceConfig}
+     */
+    SoapServiceConfig,
 
     /**
      * The SortObject model constructor.
@@ -4349,6 +4399,12 @@ export {
     * @property {module:api/SerpapiSearchConfigurationControllerApi}
     */
     SerpapiSearchConfigurationControllerApi,
+
+    /**
+    * The SoapServiceConfigControllerApi service constructor.
+    * @property {module:api/SoapServiceConfigControllerApi}
+    */
+    SoapServiceConfigControllerApi,
 
     /**
     * The TavilySearchConfigurationControllerApi service constructor.

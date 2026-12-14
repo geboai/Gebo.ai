@@ -29,7 +29,6 @@ import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDa
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
 import ai.gebo.model.base.GLookupEntry;
 import ai.gebo.model.base.GLookupEntryRef;
-import ai.gebo.security.services.IGSecurityService;
 
 /**
  * Controller class to manage chat model lookups.
@@ -46,8 +45,6 @@ public class ChatModelsLookupController {
     @Autowired
     IGChatModelRuntimeConfigurationDao runtimeDao;
 
-    @Autowired
-    IGSecurityService securityService;
 
     /**
      * Default constructor for ChatModelsLookupController.
@@ -71,7 +68,7 @@ public class ChatModelsLookupController {
 
     /**
      * Retrieves runtime configured chat models based on an optional model type code.
-     * Filters the configurations through a security service to ensure accessibility.
+     * A chat model has no access list of its own: every configured one is listed.
      *
      * @param modelTypeCode the optional code of the model type to filter configurations.
      * @return a list of {@link GLookupEntryRef} with {@link GBaseChatModelConfig} entries.
@@ -96,7 +93,6 @@ public class ChatModelsLookupController {
                 return (x.getConfig());
             }).toList()));
         }
-        configs = securityService.filterAccessible(configs, true);
         return configs.stream().map(GLookupEntryRef::of).toList();
     }
 

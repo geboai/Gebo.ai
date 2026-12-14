@@ -40,7 +40,6 @@
             <p-tablist>
               <p-tab [value]="0">General infos</p-tab>
               <p-tab [value]="1">Advanced settings</p-tab>
-              <p-tab id="SecurityAccessSettingsTab" [value]="2" gebo-ai-text>Security access settings</p-tab>
             </p-tablist>
             <p-tabpanels>
         <p-tabpanel [value]="0">
@@ -83,9 +82,6 @@
           </p-tabpanel>
           <p-tabpanel [value]="1">
             <gebo-ai-standard-chat-model-settings-component [formGroup]="formGroup"></gebo-ai-standard-chat-model-settings-component>
-          </p-tabpanel>
-          <p-tabpanel [value]="2">
-            <gebo-ai-acl-settings-component [formGroup]="formGroup" [defaultGrants]="['READ']" [isNew]="mode==='NEW'"></gebo-ai-acl-settings-component>
           </p-tabpanel>
         </p-tabpanels>
           </p-tabs>

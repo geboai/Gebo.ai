@@ -65,14 +65,6 @@ export default class GOpenAIChatModelConfig {
         obj.contextLength = ApiClient.convertToType(data['contextLength'], 'Number');
       if (data.hasOwnProperty('topP'))
         obj.topP = ApiClient.convertToType(data['topP'], 'Number');
-      if (data.hasOwnProperty('accessibleGroups'))
-        obj.accessibleGroups = ApiClient.convertToType(data['accessibleGroups'], ['String']);
-      if (data.hasOwnProperty('accessibleUsers'))
-        obj.accessibleUsers = ApiClient.convertToType(data['accessibleUsers'], ['String']);
-      if (data.hasOwnProperty('accessibleToAll'))
-        obj.accessibleToAll = ApiClient.convertToType(data['accessibleToAll'], 'Boolean');
-      if (data.hasOwnProperty('aclAliases'))
-        obj.aclAliases = ApiClient.convertToType(data['aclAliases'], ['Number']);
       if (data.hasOwnProperty('temperature'))
         obj.temperature = ApiClient.convertToType(data['temperature'], 'Number');
       if (data.hasOwnProperty('forUses'))
@@ -154,26 +146,6 @@ GOpenAIChatModelConfig.prototype.contextLength = undefined;
  * @member {Number} topP
  */
 GOpenAIChatModelConfig.prototype.topP = undefined;
-
-/**
- * @member {Array.<String>} accessibleGroups
- */
-GOpenAIChatModelConfig.prototype.accessibleGroups = undefined;
-
-/**
- * @member {Array.<String>} accessibleUsers
- */
-GOpenAIChatModelConfig.prototype.accessibleUsers = undefined;
-
-/**
- * @member {Boolean} accessibleToAll
- */
-GOpenAIChatModelConfig.prototype.accessibleToAll = undefined;
-
-/**
- * @member {Array.<Number>} aclAliases
- */
-GOpenAIChatModelConfig.prototype.aclAliases = undefined;
 
 /**
  * @member {Number} temperature
