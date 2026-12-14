@@ -92,6 +92,8 @@ public class GitHubRemoteTree {
 	private final Map<String, InlineResponse20052> accounts = new HashMap<String, InlineResponse20052>();
 	private final Map<String, GitHubRepositoryInfo> repositories = new HashMap<String, GitHubRepositoryInfo>();
 	private final Map<String, Boolean> projectsAvailable = new HashMap<String, Boolean>();
+	/** The organizations of the token's account listed by {@link #owners()}, by lower case login. */
+	private final Set<String> listedOrganizations = new HashSet<String>();
 	/**
 	 * With an installation token: the repositories the installation reaches, by
 	 * owner (lower case), in the order GitHub lists them; null until read.
@@ -300,6 +302,7 @@ public class GitHubRemoteTree {
 			seen.add(me.getLogin().toLowerCase());
 			for (OrganizationSimple organization : pages(
 					page -> connection.orgs().orgsListForAuthenticatedUser(PAGE_SIZE, page))) {
+				listedOrganizations.add(organization.getLogin().toLowerCase());
 				if (seen.add(organization.getLogin().toLowerCase())) {
 					owners.add(GitHubNodes.owner(organization.getLogin(), organization.getLogin(),
 							connection.getWebBaseUri() + "/" + organization.getLogin()));
@@ -323,6 +326,18 @@ public class GitHubRemoteTree {
 			LOGGER.debug("GitHub owners on {}: {}", connection.getBaseUri(), owners);
 		}
 		return owners;
+	}
+
+	/**
+	 * Whether an owner is an organization: known for the organizations
+	 * {@link #owners()} listed, read from the owner's account (cached) for the
+	 * others.
+	 */
+	public boolean isOrganizationOwner(String owner) {
+		if (listedOrganizations.contains(owner.toLowerCase())) {
+			return true;
+		}
+		return isOrganization(owner);
 	}
 
 	public GitHubNativePositionObject owner(String owner) {

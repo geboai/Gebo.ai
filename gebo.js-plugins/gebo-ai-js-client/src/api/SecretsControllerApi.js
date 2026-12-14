@@ -16,12 +16,14 @@ import ApiClient from "../ApiClient";
 import SecretInfo from '../model/SecretInfo';
 import SecretWrapperGeboAwsConnectionCredentials from '../model/SecretWrapperGeboAwsConnectionCredentials';
 import SecretWrapperGeboCustomSecretContent from '../model/SecretWrapperGeboCustomSecretContent';
+import SecretWrapperGeboGitHubAppContent from '../model/SecretWrapperGeboGitHubAppContent';
 import SecretWrapperGeboGoogleJsonSecretContent from '../model/SecretWrapperGeboGoogleJsonSecretContent';
 import SecretWrapperGeboGoogleOauth2SecretContent from '../model/SecretWrapperGeboGoogleOauth2SecretContent';
 import SecretWrapperGeboOauth2SecretContent from '../model/SecretWrapperGeboOauth2SecretContent';
 import SecretWrapperGeboSshKeySecretContent from '../model/SecretWrapperGeboSshKeySecretContent';
 import SecretWrapperGeboTokenContent from '../model/SecretWrapperGeboTokenContent';
 import SecretWrapperGeboUsernamePasswordContent from '../model/SecretWrapperGeboUsernamePasswordContent';
+import SecretWrapperGeboX509CertificateContent from '../model/SecretWrapperGeboX509CertificateContent';
 
 /**
 * SecretsController service.
@@ -136,6 +138,55 @@ export default class SecretsControllerApi {
      */
     createCustomSecret(body) {
       return this.createCustomSecretWithHttpInfo(body)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {module:model/SecretWrapperGeboGitHubAppContent} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SecretInfo} and HTTP response
+     */
+    createGitHubAppSecretWithHttpInfo(body) {
+      
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling createGitHubAppSecret");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['application/json'];
+      let returnType = SecretInfo;
+
+      return this.apiClient.callApi(
+        '/api/admin/SecretsController/createGitHubAppSecret', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SecretInfo}
+     */
+    createGitHubAppSecret(body) {
+      return this.createGitHubAppSecretWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });
@@ -430,6 +481,55 @@ export default class SecretsControllerApi {
      */
     createUsernamePasswordSecret(body) {
       return this.createUsernamePasswordSecretWithHttpInfo(body)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {module:model/SecretWrapperGeboX509CertificateContent} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/SecretInfo} and HTTP response
+     */
+    createX509CertificateSecretWithHttpInfo(body) {
+      
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling createX509CertificateSecret");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['application/json'];
+      let returnType = SecretInfo;
+
+      return this.apiClient.callApi(
+        '/api/admin/SecretsController/createX509CertificateSecret', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/SecretInfo}
+     */
+    createX509CertificateSecret(body) {
+      return this.createX509CertificateSecretWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

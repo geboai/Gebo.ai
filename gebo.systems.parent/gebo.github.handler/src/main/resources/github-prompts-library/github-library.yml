@@ -1,0 +1,92 @@
+ai.gebo.github.library:
+  - promptUse: github-code-standard-query-extraction-prompt
+    langCode: en
+    systemReference: /github-prompts-library/en/github-code-standard-query-extraction-prompt-system-prompt.txt
+    userReference: /github-prompts-library/en/github-code-standard-query-extraction-prompt-user-prompt.txt
+    chatHistory: REQUIRED
+    contextDocuments: NOT_REQUIRED
+  - promptUse: github-code-native-query-extraction-prompt
+    langCode: en
+    systemReference: /github-prompts-library/en/github-code-native-query-extraction-prompt-system-prompt.txt
+    userReference: /github-prompts-library/en/github-code-native-query-extraction-prompt-user-prompt.txt
+    chatHistory: REQUIRED
+    contextDocuments: NOT_REQUIRED
+  - promptUse: github-issues-standard-query-extraction-prompt
+    langCode: en
+    systemReference: /github-prompts-library/en/github-issues-standard-query-extraction-prompt-system-prompt.txt
+    userReference: /github-prompts-library/en/github-issues-standard-query-extraction-prompt-user-prompt.txt
+    chatHistory: REQUIRED
+    contextDocuments: NOT_REQUIRED
+  - promptUse: github-issues-native-query-extraction-prompt
+    langCode: en
+    systemReference: /github-prompts-library/en/github-issues-native-query-extraction-prompt-system-prompt.txt
+    userReference: /github-prompts-library/en/github-issues-native-query-extraction-prompt-user-prompt.txt
+    chatHistory: REQUIRED
+    contextDocuments: NOT_REQUIRED
+  - promptUse: github-discussions-standard-query-extraction-prompt
+    langCode: en
+    systemReference: /github-prompts-library/en/github-discussions-standard-query-extraction-prompt-system-prompt.txt
+    userReference: /github-prompts-library/en/github-discussions-standard-query-extraction-prompt-user-prompt.txt
+    chatHistory: REQUIRED
+    contextDocuments: NOT_REQUIRED
+  - promptUse: github-discussions-native-query-extraction-prompt
+    langCode: en
+    systemReference: /github-prompts-library/en/github-discussions-native-query-extraction-prompt-system-prompt.txt
+    userReference: /github-prompts-library/en/github-discussions-native-query-extraction-prompt-user-prompt.txt
+    chatHistory: REQUIRED
+    contextDocuments: NOT_REQUIRED
+ai.gebo.github.uses:
+  - code: github-code-standard-query-extraction-prompt
+    description: Extracts a few plain-text, operator-free search strings from the user's question for the GitHub search of the source code.
+    module: github
+    placeholders:
+      - placeholder: format
+        description: The structured-output format the extracted search strings must comply with.
+      - placeholder: question
+        description: The user's current question or request text.
+  - code: github-code-native-query-extraction-prompt
+    description: Generates a structured GitHub the source code search filter (as JSON) from the user's question and the GitHub owners available, translated server side into GitHub search queries.
+    module: github
+    placeholders:
+      - placeholder: format
+        description: The JSON format of the GitHub the source code search filter.
+      - placeholder: githubOwners
+        description: Catalog of the GitHub owners (users and organizations) available to be searched.
+      - placeholder: question
+        description: The user's current question or request text.
+  - code: github-issues-standard-query-extraction-prompt
+    description: Extracts a few plain-text, operator-free search strings from the user's question for the GitHub search of issues and pull requests.
+    module: github
+    placeholders:
+      - placeholder: format
+        description: The structured-output format the extracted search strings must comply with.
+      - placeholder: question
+        description: The user's current question or request text.
+  - code: github-issues-native-query-extraction-prompt
+    description: Generates a structured GitHub issues and pull requests search filter (as JSON) from the user's question and the GitHub owners available, translated server side into GitHub search queries.
+    module: github
+    placeholders:
+      - placeholder: format
+        description: The JSON format of the GitHub issues and pull requests search filter.
+      - placeholder: githubOwners
+        description: Catalog of the GitHub owners (users and organizations) available to be searched.
+      - placeholder: question
+        description: The user's current question or request text.
+  - code: github-discussions-standard-query-extraction-prompt
+    description: Extracts a few plain-text, operator-free search strings from the user's question for the GitHub search of discussions.
+    module: github
+    placeholders:
+      - placeholder: format
+        description: The structured-output format the extracted search strings must comply with.
+      - placeholder: question
+        description: The user's current question or request text.
+  - code: github-discussions-native-query-extraction-prompt
+    description: Generates a structured GitHub discussions search filter (as JSON) from the user's question and the GitHub owners available, translated server side into GitHub search queries.
+    module: github
+    placeholders:
+      - placeholder: format
+        description: The JSON format of the GitHub discussions search filter.
+      - placeholder: githubOwners
+        description: Catalog of the GitHub owners (users and organizations) available to be searched.
+      - placeholder: question
+        description: The user's current question or request text.

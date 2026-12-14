@@ -46,6 +46,16 @@ public class GeboSearchServicesClientsProperties {
 	private Endpoint redmine = Endpoint.of("redmine_gebo_ai", "api/users/RedmineSearchServiceController", "redmine",
 			"Redmine Search", "redmine", "redmine-module", "redmine-standard-query-extraction-prompt",
 			"redmine-native-query-extraction-prompt");
+	private Endpoint githubCode = Endpoint.of("github_gebo_ai", "api/users/GitHubCodeSearchServiceController",
+			"github-code", "GitHub Code Search", "github-code", "github-module",
+			"github-code-standard-query-extraction-prompt", "github-code-native-query-extraction-prompt");
+	private Endpoint githubIssues = Endpoint.of("github_gebo_ai", "api/users/GitHubIssuesSearchServiceController",
+			"github-issues", "GitHub Issues and Pull Requests Search", "github-issues", "github-module",
+			"github-issues-standard-query-extraction-prompt", "github-issues-native-query-extraction-prompt");
+	private Endpoint githubDiscussions = Endpoint.of("github_gebo_ai",
+			"api/users/GitHubDiscussionsSearchServiceController", "github-discussions", "GitHub Discussions Search",
+			"github-discussions", "github-module", "github-discussions-standard-query-extraction-prompt",
+			"github-discussions-native-query-extraction-prompt");
 	private Endpoint glpi = Endpoint.of("glpi_gebo_ai", "api/users/GlpiSearchServiceController", "glpi", "GLPI Search",
 			"glpi", "glpi-module", "glpi-standard-query-extraction-prompt", "glpi-native-query-extraction-prompt");
 	private Endpoint openproject = Endpoint.of("openproject_gebo_ai", "api/users/OpenProjectSearchServiceController",

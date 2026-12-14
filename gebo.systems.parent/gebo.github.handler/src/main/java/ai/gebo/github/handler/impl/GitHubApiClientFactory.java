@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestTemplate;
 
+import ai.gebo.architecture.search.model.SearchCallParameters;
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.github.client.graphql.GitHubGraphQlClient;
 import ai.gebo.github.client.invoker.ApiClient;
@@ -62,9 +63,18 @@ public class GitHubApiClientFactory {
 	}
 
 	public GitHubConnection getConnection(GGitHubSystem system) throws GeboCryptSecretException {
+		return getConnection(system, (SearchCallParameters) null);
+	}
+
+	/**
+	 * The connection to a system, with the timeouts of a search call when given
+	 * (the REST and GraphQL calls; the downloads keep their own).
+	 */
+	public GitHubConnection getConnection(GGitHubSystem system, SearchCallParameters searchParameters)
+			throws GeboCryptSecretException {
 		// public access: no credentials, the token provider is not asked
 		GitHubAccessToken access = GGitHubSystem.isPublicAccess(system) ? null : tokenProvider.access(system);
-		return getConnection(system, access);
+		return getConnection(system, access, searchParameters);
 	}
 
 	/**
@@ -72,12 +82,21 @@ public class GitHubApiClientFactory {
 	 * public access: a token typed in a form, checked before it is stored.
 	 */
 	public GitHubConnection getConnection(GGitHubSystem system, GitHubAccessToken access) {
+		return getConnection(system, access, null);
+	}
+
+	private GitHubConnection getConnection(GGitHubSystem system, GitHubAccessToken access,
+			SearchCallParameters searchParameters) {
 		String baseUri = normalizeBaseUri(system.getBaseUri());
 		String token = access != null ? access.token() : null;
 		ObservationRegistry registry = GeboHttpClientObservations.registryOf(observationRegistry);
-		RestTemplate restTemplate = GeboHttpClientObservations.observed(
-				new RestTemplate(new BufferingClientHttpRequestFactory(new SimpleClientHttpRequestFactory())),
-				registry);
+		SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
+		if (searchParameters != null) {
+			requestFactory.setConnectTimeout(searchParameters.connectTimeout());
+			requestFactory.setReadTimeout(searchParameters.readTimeout());
+		}
+		RestTemplate restTemplate = GeboHttpClientObservations
+				.observed(new RestTemplate(new BufferingClientHttpRequestFactory(requestFactory)), registry);
 		ApiClient apiClient = new ApiClient(restTemplate);
 		apiClient.setBasePath(baseUri);
 		if (token != null) {
@@ -98,8 +117,9 @@ public class GitHubApiClientFactory {
 						.defaultHeader("User-Agent", USER_AGENT), registry)
 				.build();
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("GitHub connection to {} for the system {} ({})", baseUri, system.getCode(),
-					access == null ? "public access, no token" : access.installation() ? "installation token" : "user token");
+			LOGGER.debug("GitHub connection to {} for the system {} ({}){}", baseUri, system.getCode(),
+					access == null ? "public access, no token" : access.installation() ? "installation token" : "user token",
+					searchParameters != null ? " with the search timeouts " + searchParameters : "");
 		}
 		return new GitHubConnection(apiClient, new GitHubGraphQlClient(graphQlClient), downloads, baseUri, token,
 				access != null && access.installation());

@@ -513,6 +513,76 @@ Class | Method | HTTP request | Description
 *GeboAiClient.GenericOpenAiapiTranscriptModelsConfigurationControllerApi* | [**insertGenericOpenAIAPITranscriptModelConfig**](docs/GenericOpenAiapiTranscriptModelsConfigurationControllerApi.md#insertGenericOpenAIAPITranscriptModelConfig) | **POST** /api/admin/GenericOpenAIAPITranscriptModelsConfigurationController/insertGenericOpenAIAPITranscriptModelConfig | 
 *GeboAiClient.GenericOpenAiapiTranscriptModelsConfigurationControllerApi* | [**updateGenericOpenAIAPITranscriptModelConfig**](docs/GenericOpenAiapiTranscriptModelsConfigurationControllerApi.md#updateGenericOpenAIAPITranscriptModelConfig) | **POST** /api/admin/GenericOpenAIAPITranscriptModelsConfigurationController/updateGenericOpenAIAPITranscriptModelConfig | 
 *GeboAiClient.GenericalPublisherControllerApi* | [**publishCentralizedEndpoint**](docs/GenericalPublisherControllerApi.md#publishCentralizedEndpoint) | **POST** /api/admin/GenericalPublisherController/publishCentralizedEndpoint | 
+*GeboAiClient.GitHubBrowsingControllerApi* | [**browseGitHubPath**](docs/GitHubBrowsingControllerApi.md#browseGitHubPath) | **POST** /api/admin/GitHubBrowsingController/browseGitHubPath | 
+*GeboAiClient.GitHubBrowsingControllerApi* | [**getGitHubNavigationStatus**](docs/GitHubBrowsingControllerApi.md#getGitHubNavigationStatus) | **POST** /api/admin/GitHubBrowsingController/getGitHubNavigationStatus | 
+*GeboAiClient.GitHubBrowsingControllerApi* | [**getGitHubRoots**](docs/GitHubBrowsingControllerApi.md#getGitHubRoots) | **GET** /api/admin/GitHubBrowsingController/getGitHubRoots | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restAggregateGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restAggregateGitHubCode) | **POST** /api/users/GitHubCodeSearchServiceController/aggregate | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMapGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restCreateCustomTemplateParamsMapGitHubCode) | **POST** /api/users/GitHubCodeSearchServiceController/createCustomTemplateParamsMap | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferencesGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesGitHubCode) | **POST** /api/users/GitHubCodeSearchServiceController/extractRelatedAnalisysReferences | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restFindSystemByIdGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restFindSystemByIdGitHubCode) | **GET** /api/users/GitHubCodeSearchServiceController/findSystemById | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restFindSystemBySearchResultGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restFindSystemBySearchResultGitHubCode) | **POST** /api/users/GitHubCodeSearchServiceController/findSystemBySearchResult | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restGetCachedCataloguesGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restGetCachedCataloguesGitHubCode) | **GET** /api/users/GitHubCodeSearchServiceController/getCachedCatalogues | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restGetCataloguesListSampleGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restGetCataloguesListSampleGitHubCode) | **GET** /api/users/GitHubCodeSearchServiceController/getCataloguesListSample | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restGetDescriptionGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restGetDescriptionGitHubCode) | **GET** /api/users/GitHubCodeSearchServiceController/getDescription | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restGetIdGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restGetIdGitHubCode) | **GET** /api/users/GitHubCodeSearchServiceController/getId | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restGetMessagingModuleIdGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restGetMessagingModuleIdGitHubCode) | **GET** /api/users/GitHubCodeSearchServiceController/getMessagingModuleId | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCodeGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restGetNativePromptTemplateUseCodeGitHubCode) | **GET** /api/users/GitHubCodeSearchServiceController/getNativePromptTemplateUseCode | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restGetProductIdGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restGetProductIdGitHubCode) | **GET** /api/users/GitHubCodeSearchServiceController/getProductId | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCodeGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeGitHubCode) | **GET** /api/users/GitHubCodeSearchServiceController/getQueriesGenerationPromptUseCode | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restGetSearchableSystemsGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restGetSearchableSystemsGitHubCode) | **GET** /api/users/GitHubCodeSearchServiceController/getSearchableSystems | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restIsEnabledGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restIsEnabledGitHubCode) | **GET** /api/users/GitHubCodeSearchServiceController/isEnabled | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restNativeSearchGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restNativeSearchGitHubCode) | **POST** /api/users/GitHubCodeSearchServiceController/nativeSearch | 
+*GeboAiClient.GitHubCodeSearchServiceControllerApi* | [**restSearchGitHubCode**](docs/GitHubCodeSearchServiceControllerApi.md#restSearchGitHubCode) | **POST** /api/users/GitHubCodeSearchServiceController/search | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restAggregateGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restAggregateGitHubDiscussions) | **POST** /api/users/GitHubDiscussionsSearchServiceController/aggregate | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMapGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restCreateCustomTemplateParamsMapGitHubDiscussions) | **POST** /api/users/GitHubDiscussionsSearchServiceController/createCustomTemplateParamsMap | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferencesGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesGitHubDiscussions) | **POST** /api/users/GitHubDiscussionsSearchServiceController/extractRelatedAnalisysReferences | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restFindSystemByIdGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restFindSystemByIdGitHubDiscussions) | **GET** /api/users/GitHubDiscussionsSearchServiceController/findSystemById | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restFindSystemBySearchResultGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restFindSystemBySearchResultGitHubDiscussions) | **POST** /api/users/GitHubDiscussionsSearchServiceController/findSystemBySearchResult | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restGetCachedCataloguesGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restGetCachedCataloguesGitHubDiscussions) | **GET** /api/users/GitHubDiscussionsSearchServiceController/getCachedCatalogues | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restGetCataloguesListSampleGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restGetCataloguesListSampleGitHubDiscussions) | **GET** /api/users/GitHubDiscussionsSearchServiceController/getCataloguesListSample | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restGetDescriptionGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restGetDescriptionGitHubDiscussions) | **GET** /api/users/GitHubDiscussionsSearchServiceController/getDescription | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restGetIdGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restGetIdGitHubDiscussions) | **GET** /api/users/GitHubDiscussionsSearchServiceController/getId | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restGetMessagingModuleIdGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restGetMessagingModuleIdGitHubDiscussions) | **GET** /api/users/GitHubDiscussionsSearchServiceController/getMessagingModuleId | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCodeGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restGetNativePromptTemplateUseCodeGitHubDiscussions) | **GET** /api/users/GitHubDiscussionsSearchServiceController/getNativePromptTemplateUseCode | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restGetProductIdGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restGetProductIdGitHubDiscussions) | **GET** /api/users/GitHubDiscussionsSearchServiceController/getProductId | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCodeGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeGitHubDiscussions) | **GET** /api/users/GitHubDiscussionsSearchServiceController/getQueriesGenerationPromptUseCode | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restGetSearchableSystemsGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restGetSearchableSystemsGitHubDiscussions) | **GET** /api/users/GitHubDiscussionsSearchServiceController/getSearchableSystems | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restIsEnabledGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restIsEnabledGitHubDiscussions) | **GET** /api/users/GitHubDiscussionsSearchServiceController/isEnabled | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restNativeSearchGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restNativeSearchGitHubDiscussions) | **POST** /api/users/GitHubDiscussionsSearchServiceController/nativeSearch | 
+*GeboAiClient.GitHubDiscussionsSearchServiceControllerApi* | [**restSearchGitHubDiscussions**](docs/GitHubDiscussionsSearchServiceControllerApi.md#restSearchGitHubDiscussions) | **POST** /api/users/GitHubDiscussionsSearchServiceController/search | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restAggregateGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restAggregateGitHubIssues) | **POST** /api/users/GitHubIssuesSearchServiceController/aggregate | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restCreateCustomTemplateParamsMapGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restCreateCustomTemplateParamsMapGitHubIssues) | **POST** /api/users/GitHubIssuesSearchServiceController/createCustomTemplateParamsMap | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restExtractRelatedAnalisysReferencesGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restExtractRelatedAnalisysReferencesGitHubIssues) | **POST** /api/users/GitHubIssuesSearchServiceController/extractRelatedAnalisysReferences | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restFindSystemByIdGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restFindSystemByIdGitHubIssues) | **GET** /api/users/GitHubIssuesSearchServiceController/findSystemById | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restFindSystemBySearchResultGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restFindSystemBySearchResultGitHubIssues) | **POST** /api/users/GitHubIssuesSearchServiceController/findSystemBySearchResult | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restGetCachedCataloguesGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restGetCachedCataloguesGitHubIssues) | **GET** /api/users/GitHubIssuesSearchServiceController/getCachedCatalogues | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restGetCataloguesListSampleGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restGetCataloguesListSampleGitHubIssues) | **GET** /api/users/GitHubIssuesSearchServiceController/getCataloguesListSample | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restGetDescriptionGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restGetDescriptionGitHubIssues) | **GET** /api/users/GitHubIssuesSearchServiceController/getDescription | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restGetIdGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restGetIdGitHubIssues) | **GET** /api/users/GitHubIssuesSearchServiceController/getId | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restGetMessagingModuleIdGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restGetMessagingModuleIdGitHubIssues) | **GET** /api/users/GitHubIssuesSearchServiceController/getMessagingModuleId | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restGetNativePromptTemplateUseCodeGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restGetNativePromptTemplateUseCodeGitHubIssues) | **GET** /api/users/GitHubIssuesSearchServiceController/getNativePromptTemplateUseCode | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restGetProductIdGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restGetProductIdGitHubIssues) | **GET** /api/users/GitHubIssuesSearchServiceController/getProductId | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restGetQueriesGenerationPromptUseCodeGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restGetQueriesGenerationPromptUseCodeGitHubIssues) | **GET** /api/users/GitHubIssuesSearchServiceController/getQueriesGenerationPromptUseCode | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restGetSearchableSystemsGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restGetSearchableSystemsGitHubIssues) | **GET** /api/users/GitHubIssuesSearchServiceController/getSearchableSystems | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restIsEnabledGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restIsEnabledGitHubIssues) | **GET** /api/users/GitHubIssuesSearchServiceController/isEnabled | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restNativeSearchGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restNativeSearchGitHubIssues) | **POST** /api/users/GitHubIssuesSearchServiceController/nativeSearch | 
+*GeboAiClient.GitHubIssuesSearchServiceControllerApi* | [**restSearchGitHubIssues**](docs/GitHubIssuesSearchServiceControllerApi.md#restSearchGitHubIssues) | **POST** /api/users/GitHubIssuesSearchServiceController/search | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**checkGitHubAddress**](docs/GitHubSystemsControllerApi.md#checkGitHubAddress) | **POST** /api/admin/GitHubSystemsController/checkGitHubAddress | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**deleteGitHubEndpoint**](docs/GitHubSystemsControllerApi.md#deleteGitHubEndpoint) | **POST** /api/admin/GitHubSystemsController/deleteGitHubEndpoint | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**deleteGitHubSystem**](docs/GitHubSystemsControllerApi.md#deleteGitHubSystem) | **POST** /api/admin/GitHubSystemsController/deleteGitHubSystem | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**fastGitHubConfig**](docs/GitHubSystemsControllerApi.md#fastGitHubConfig) | **POST** /api/admin/GitHubSystemsController/fastGitHubConfig | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**findGitHubEndpointByCode**](docs/GitHubSystemsControllerApi.md#findGitHubEndpointByCode) | **GET** /api/admin/GitHubSystemsController/findGitHubEndpointByCode | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**findGitHubEndpointsByProject**](docs/GitHubSystemsControllerApi.md#findGitHubEndpointsByProject) | **GET** /api/admin/GitHubSystemsController/findGitHubEndpointsByProject | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**findGitHubEndpointsByQbe**](docs/GitHubSystemsControllerApi.md#findGitHubEndpointsByQbe) | **POST** /api/admin/GitHubSystemsController/findGitHubEndpointsByQbe | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**findGitHubSystemByCode**](docs/GitHubSystemsControllerApi.md#findGitHubSystemByCode) | **GET** /api/admin/GitHubSystemsController/findGitHubSystemByCode | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**getGitHubSystemType**](docs/GitHubSystemsControllerApi.md#getGitHubSystemType) | **GET** /api/admin/GitHubSystemsController/getGitHubSystemType | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**getGitHubSystems**](docs/GitHubSystemsControllerApi.md#getGitHubSystems) | **GET** /api/admin/GitHubSystemsController/getGitHubSystems | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**insertGitHubEndpoint**](docs/GitHubSystemsControllerApi.md#insertGitHubEndpoint) | **POST** /api/admin/GitHubSystemsController/insertGitHubEndpoint | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**insertGitHubSystem**](docs/GitHubSystemsControllerApi.md#insertGitHubSystem) | **POST** /api/admin/GitHubSystemsController/insertGitHubSystem | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**publishGitHubEndpoint**](docs/GitHubSystemsControllerApi.md#publishGitHubEndpoint) | **POST** /api/admin/GitHubSystemsController/publishGitHubEndpoint | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**testGitHubSystem**](docs/GitHubSystemsControllerApi.md#testGitHubSystem) | **POST** /api/admin/GitHubSystemsController/testGitHubSystem | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**updateGitHubEndpoint**](docs/GitHubSystemsControllerApi.md#updateGitHubEndpoint) | **POST** /api/admin/GitHubSystemsController/updateGitHubEndpoint | 
+*GeboAiClient.GitHubSystemsControllerApi* | [**updateGitHubSystem**](docs/GitHubSystemsControllerApi.md#updateGitHubSystem) | **POST** /api/admin/GitHubSystemsController/updateGitHubSystem | 
 *GeboAiClient.GitSystemsControllerApi* | [**deleteGitEndpoint**](docs/GitSystemsControllerApi.md#deleteGitEndpoint) | **POST** /api/admin/GITSystemsController/deleteGitEndpoint | 
 *GeboAiClient.GitSystemsControllerApi* | [**deleteGitSystem**](docs/GitSystemsControllerApi.md#deleteGitSystem) | **POST** /api/admin/GITSystemsController/deleteGitSystem | 
 *GeboAiClient.GitSystemsControllerApi* | [**findGitEndpointsByProject**](docs/GitSystemsControllerApi.md#findGitEndpointsByProject) | **GET** /api/admin/GITSystemsController/findGitEndpointsByProject | 
@@ -961,12 +1031,14 @@ Class | Method | HTTP request | Description
 *GeboAiClient.SearxngSearchConfigurationControllerApi* | [**updateGSearxngSearchApiCredentials**](docs/SearxngSearchConfigurationControllerApi.md#updateGSearxngSearchApiCredentials) | **POST** /api/admin/SearxngSearchConfigurationController/updateGSearxngSearchApiCredentials | 
 *GeboAiClient.SecretsControllerApi* | [**createAWSConnectionSecret**](docs/SecretsControllerApi.md#createAWSConnectionSecret) | **POST** /api/admin/SecretsController/createAWSConnectionSecret | 
 *GeboAiClient.SecretsControllerApi* | [**createCustomSecret**](docs/SecretsControllerApi.md#createCustomSecret) | **POST** /api/admin/SecretsController/createCustomSecret | 
+*GeboAiClient.SecretsControllerApi* | [**createGitHubAppSecret**](docs/SecretsControllerApi.md#createGitHubAppSecret) | **POST** /api/admin/SecretsController/createGitHubAppSecret | 
 *GeboAiClient.SecretsControllerApi* | [**createGoogleJsonCredentialsSecret**](docs/SecretsControllerApi.md#createGoogleJsonCredentialsSecret) | **POST** /api/admin/SecretsController/createGoogleJsonCredentialsSecret | 
 *GeboAiClient.SecretsControllerApi* | [**createGoogleOauth2Secret**](docs/SecretsControllerApi.md#createGoogleOauth2Secret) | **POST** /api/admin/SecretsController/createGoogleOauth2Secret | 
 *GeboAiClient.SecretsControllerApi* | [**createOauth2StandardSecret**](docs/SecretsControllerApi.md#createOauth2StandardSecret) | **POST** /api/admin/SecretsController/createOauth2StandardSecret | 
 *GeboAiClient.SecretsControllerApi* | [**createSshKeySecret**](docs/SecretsControllerApi.md#createSshKeySecret) | **POST** /api/admin/SecretsController/createSshKeySecret | 
 *GeboAiClient.SecretsControllerApi* | [**createTokenSecret**](docs/SecretsControllerApi.md#createTokenSecret) | **POST** /api/admin/SecretsController/createTokenSecret | 
 *GeboAiClient.SecretsControllerApi* | [**createUsernamePasswordSecret**](docs/SecretsControllerApi.md#createUsernamePasswordSecret) | **POST** /api/admin/SecretsController/createUsernamePasswordSecret | 
+*GeboAiClient.SecretsControllerApi* | [**createX509CertificateSecret**](docs/SecretsControllerApi.md#createX509CertificateSecret) | **POST** /api/admin/SecretsController/createX509CertificateSecret | 
 *GeboAiClient.SecretsControllerApi* | [**deleteSecret**](docs/SecretsControllerApi.md#deleteSecret) | **DELETE** /api/admin/SecretsController/deleteSecret | 
 *GeboAiClient.SecretsControllerApi* | [**getSecretsByContextCode**](docs/SecretsControllerApi.md#getSecretsByContextCode) | **GET** /api/admin/SecretsController/getSecretsByContextCode | 
 *GeboAiClient.SecurityHeaderDataCompletionControllerApi* | [**complete**](docs/SecurityHeaderDataCompletionControllerApi.md#complete) | **GET** /api/users/SecurityHeaderDataCompletionController/complete | 
@@ -1017,6 +1089,13 @@ Class | Method | HTTP request | Description
 *GeboAiClient.SharepointSystemsControllerApi* | [**testSharepointSystem**](docs/SharepointSystemsControllerApi.md#testSharepointSystem) | **POST** /api/admin/SharepointSystemsController/testSharepointSystem | 
 *GeboAiClient.SharepointSystemsControllerApi* | [**updateSharepointEndpoint**](docs/SharepointSystemsControllerApi.md#updateSharepointEndpoint) | **POST** /api/admin/SharepointSystemsController/updateSharepointEndpoint | 
 *GeboAiClient.SharepointSystemsControllerApi* | [**updateSharepointSystem**](docs/SharepointSystemsControllerApi.md#updateSharepointSystem) | **POST** /api/admin/SharepointSystemsController/updateSharepointSystem | 
+*GeboAiClient.SoapServiceConfigControllerApi* | [**deleteSoapServiceConfig**](docs/SoapServiceConfigControllerApi.md#deleteSoapServiceConfig) | **DELETE** /api/admin/SoapServiceConfigController/deleteSoapServiceConfig | 
+*GeboAiClient.SoapServiceConfigControllerApi* | [**findSoapServiceConfigByCode**](docs/SoapServiceConfigControllerApi.md#findSoapServiceConfigByCode) | **GET** /api/admin/SoapServiceConfigController/findSoapServiceConfigByCode | 
+*GeboAiClient.SoapServiceConfigControllerApi* | [**getSoapDefaultRequestTimeoutSeconds**](docs/SoapServiceConfigControllerApi.md#getSoapDefaultRequestTimeoutSeconds) | **GET** /api/admin/SoapServiceConfigController/getSoapDefaultRequestTimeoutSeconds | 
+*GeboAiClient.SoapServiceConfigControllerApi* | [**insertSoapServiceConfig**](docs/SoapServiceConfigControllerApi.md#insertSoapServiceConfig) | **POST** /api/admin/SoapServiceConfigController/insertSoapServiceConfig | 
+*GeboAiClient.SoapServiceConfigControllerApi* | [**listSoapServiceConfig**](docs/SoapServiceConfigControllerApi.md#listSoapServiceConfig) | **POST** /api/admin/SoapServiceConfigController/listSoapServiceConfig | 
+*GeboAiClient.SoapServiceConfigControllerApi* | [**readSoapDescription**](docs/SoapServiceConfigControllerApi.md#readSoapDescription) | **POST** /api/admin/SoapServiceConfigController/readSoapDescription | 
+*GeboAiClient.SoapServiceConfigControllerApi* | [**updateSoapServiceConfig**](docs/SoapServiceConfigControllerApi.md#updateSoapServiceConfig) | **POST** /api/admin/SoapServiceConfigController/updateSoapServiceConfig | 
 *GeboAiClient.SystemMessagesAdminControllerApi* | [**getAllSystemMessages**](docs/SystemMessagesAdminControllerApi.md#getAllSystemMessages) | **GET** /api/admin/SystemMessagesAdminController/getAllSystemMessages | 
 *GeboAiClient.SystemMessagesControllerApi* | [**dismissSystemMessage**](docs/SystemMessagesControllerApi.md#dismissSystemMessage) | **POST** /api/users/SystemMessagesController/dismissSystemMessage | 
 *GeboAiClient.SystemMessagesControllerApi* | [**getMySystemMessages**](docs/SystemMessagesControllerApi.md#getMySystemMessages) | **GET** /api/users/SystemMessagesController/getMySystemMessages | 
@@ -1172,6 +1251,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.AgenticChatDefaultNetworkInfo](docs/AgenticChatDefaultNetworkInfo.md)
  - [GeboAiClient.AgenticChatDefaultNetworkRequest](docs/AgenticChatDefaultNetworkRequest.md)
  - [GeboAiClient.AggregateRequestBodyConfluenceResultsExtractionData](docs/AggregateRequestBodyConfluenceResultsExtractionData.md)
+ - [GeboAiClient.AggregateRequestBodyGitHubResultsExtractionData](docs/AggregateRequestBodyGitHubResultsExtractionData.md)
  - [GeboAiClient.AggregateRequestBodyGlpiResultsExtractionData](docs/AggregateRequestBodyGlpiResultsExtractionData.md)
  - [GeboAiClient.AggregateRequestBodyGoogleDriveResultsExtractionData](docs/AggregateRequestBodyGoogleDriveResultsExtractionData.md)
  - [GeboAiClient.AggregateRequestBodyJiraResultsExtractionData](docs/AggregateRequestBodyJiraResultsExtractionData.md)
@@ -1256,6 +1336,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.FSReference](docs/FSReference.md)
  - [GeboAiClient.FastAwsS3SystemInsertRequest](docs/FastAwsS3SystemInsertRequest.md)
  - [GeboAiClient.FastConfluenceSystemInsertRequest](docs/FastConfluenceSystemInsertRequest.md)
+ - [GeboAiClient.FastGitHubSystemInsertRequest](docs/FastGitHubSystemInsertRequest.md)
  - [GeboAiClient.FastGlpiSystemInsertRequest](docs/FastGlpiSystemInsertRequest.md)
  - [GeboAiClient.FastGoogleDriveSystemInsert](docs/FastGoogleDriveSystemInsert.md)
  - [GeboAiClient.FastInstallationSetupData](docs/FastInstallationSetupData.md)
@@ -1343,6 +1424,8 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GFilesystemContentManagementSystem](docs/GFilesystemContentManagementSystem.md)
  - [GeboAiClient.GFilesystemProjectEndpoint](docs/GFilesystemProjectEndpoint.md)
  - [GeboAiClient.GGitContentManagementSystem](docs/GGitContentManagementSystem.md)
+ - [GeboAiClient.GGitHubProjectEndpoint](docs/GGitHubProjectEndpoint.md)
+ - [GeboAiClient.GGitHubSystem](docs/GGitHubSystem.md)
  - [GeboAiClient.GGitProjectEndpoint](docs/GGitProjectEndpoint.md)
  - [GeboAiClient.GGlpiProjectEndpoint](docs/GGlpiProjectEndpoint.md)
  - [GeboAiClient.GGlpiSystem](docs/GGlpiSystem.md)
@@ -1471,6 +1554,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GeboContentProcessRow](docs/GeboContentProcessRow.md)
  - [GeboAiClient.GeboCustomSecretContent](docs/GeboCustomSecretContent.md)
  - [GeboAiClient.GeboDocument](docs/GeboDocument.md)
+ - [GeboAiClient.GeboGitHubAppContent](docs/GeboGitHubAppContent.md)
  - [GeboAiClient.GeboGoogleJsonSecretContent](docs/GeboGoogleJsonSecretContent.md)
  - [GeboAiClient.GeboGoogleOauth2SecretContent](docs/GeboGoogleOauth2SecretContent.md)
  - [GeboAiClient.GeboImageDocumentFragment](docs/GeboImageDocumentFragment.md)
@@ -1491,6 +1575,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GeboUsernamePasswordContent](docs/GeboUsernamePasswordContent.md)
  - [GeboAiClient.GeboVideoDocumentFragment](docs/GeboVideoDocumentFragment.md)
  - [GeboAiClient.GeboWorkingMemoryWindowOccupation](docs/GeboWorkingMemoryWindowOccupation.md)
+ - [GeboAiClient.GeboX509CertificateContent](docs/GeboX509CertificateContent.md)
  - [GeboAiClient.GenerateAdminGeneratedApiKeyParam](docs/GenerateAdminGeneratedApiKeyParam.md)
  - [GeboAiClient.GenerateUserGeneratedApiKeyParam](docs/GenerateUserGeneratedApiKeyParam.md)
  - [GeboAiClient.GeneratedApiKey](docs/GeneratedApiKey.md)
@@ -1517,6 +1602,13 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GenericOpenAITextToSpeechModelType](docs/GenericOpenAITextToSpeechModelType.md)
  - [GeboAiClient.GenericOpenAITranscriptModelType](docs/GenericOpenAITranscriptModelType.md)
  - [GeboAiClient.GetJobMessagesParam](docs/GetJobMessagesParam.md)
+ - [GeboAiClient.GitHubAdditionalSearchFilter](docs/GitHubAdditionalSearchFilter.md)
+ - [GeboAiClient.GitHubAddressCheck](docs/GitHubAddressCheck.md)
+ - [GeboAiClient.GitHubAddressCheckRequest](docs/GitHubAddressCheckRequest.md)
+ - [GeboAiClient.GitHubCodeSearchFilter](docs/GitHubCodeSearchFilter.md)
+ - [GeboAiClient.GitHubDiscussionsSearchFilter](docs/GitHubDiscussionsSearchFilter.md)
+ - [GeboAiClient.GitHubIssuesSearchFilter](docs/GitHubIssuesSearchFilter.md)
+ - [GeboAiClient.GitHubResultsExtractionData](docs/GitHubResultsExtractionData.md)
  - [GeboAiClient.GlpiAdditionalSearchFilter](docs/GlpiAdditionalSearchFilter.md)
  - [GeboAiClient.GlpiResultsExtractionData](docs/GlpiResultsExtractionData.md)
  - [GeboAiClient.GlpiSearchFilter](docs/GlpiSearchFilter.md)
@@ -1633,6 +1725,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.OperationStatusGConfluenceSystem](docs/OperationStatusGConfluenceSystem.md)
  - [GeboAiClient.OperationStatusGDeepseekChatModelConfig](docs/OperationStatusGDeepseekChatModelConfig.md)
  - [GeboAiClient.OperationStatusGFileSystemShareReference](docs/OperationStatusGFileSystemShareReference.md)
+ - [GeboAiClient.OperationStatusGGitHubSystem](docs/OperationStatusGGitHubSystem.md)
  - [GeboAiClient.OperationStatusGGitProjectEndpoint](docs/OperationStatusGGitProjectEndpoint.md)
  - [GeboAiClient.OperationStatusGGlpiSystem](docs/OperationStatusGGlpiSystem.md)
  - [GeboAiClient.OperationStatusGGoogleDriveSystem](docs/OperationStatusGGoogleDriveSystem.md)
@@ -1678,6 +1771,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.OperationStatusGenericOpenAIAPIRankerModelConfig](docs/OperationStatusGenericOpenAIAPIRankerModelConfig.md)
  - [GeboAiClient.OperationStatusGenericOpenAIAPITextToSpeechModelConfig](docs/OperationStatusGenericOpenAIAPITextToSpeechModelConfig.md)
  - [GeboAiClient.OperationStatusGenericOpenAIAPITranscriptModelConfig](docs/OperationStatusGenericOpenAIAPITranscriptModelConfig.md)
+ - [GeboAiClient.OperationStatusGitHubAddressCheck](docs/OperationStatusGitHubAddressCheck.md)
  - [GeboAiClient.OperationStatusJinferDownloadStatus](docs/OperationStatusJinferDownloadStatus.md)
  - [GeboAiClient.OperationStatusJinferHubSearchPage](docs/OperationStatusJinferHubSearchPage.md)
  - [GeboAiClient.OperationStatusJinferRemoteModelInfo](docs/OperationStatusJinferRemoteModelInfo.md)
@@ -1733,6 +1827,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.OperationStatusOpenApiServiceConfig](docs/OperationStatusOpenApiServiceConfig.md)
  - [GeboAiClient.OperationStatusPublishingStatus](docs/OperationStatusPublishingStatus.md)
  - [GeboAiClient.OperationStatusSecretInfo](docs/OperationStatusSecretInfo.md)
+ - [GeboAiClient.OperationStatusSoapServiceConfig](docs/OperationStatusSoapServiceConfig.md)
  - [GeboAiClient.OperationStatusUploadedFileNode](docs/OperationStatusUploadedFileNode.md)
  - [GeboAiClient.OperationStatusUploadsWithNewChat](docs/OperationStatusUploadsWithNewChat.md)
  - [GeboAiClient.OperationStatusWorkFolderSetupStatus](docs/OperationStatusWorkFolderSetupStatus.md)
@@ -1751,6 +1846,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.PagedModelGeneratedApiKeyInfo](docs/PagedModelGeneratedApiKeyInfo.md)
  - [GeboAiClient.PagedModelMCPClientConfig](docs/PagedModelMCPClientConfig.md)
  - [GeboAiClient.PagedModelOpenApiServiceConfig](docs/PagedModelOpenApiServiceConfig.md)
+ - [GeboAiClient.PagedModelSoapServiceConfig](docs/PagedModelSoapServiceConfig.md)
  - [GeboAiClient.PagedModelUserInfos](docs/PagedModelUserInfos.md)
  - [GeboAiClient.PagedModelUsersGroup](docs/PagedModelUsersGroup.md)
  - [GeboAiClient.PathInfo](docs/PathInfo.md)
@@ -1796,12 +1892,14 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.SecretInfo](docs/SecretInfo.md)
  - [GeboAiClient.SecretWrapperGeboAwsConnectionCredentials](docs/SecretWrapperGeboAwsConnectionCredentials.md)
  - [GeboAiClient.SecretWrapperGeboCustomSecretContent](docs/SecretWrapperGeboCustomSecretContent.md)
+ - [GeboAiClient.SecretWrapperGeboGitHubAppContent](docs/SecretWrapperGeboGitHubAppContent.md)
  - [GeboAiClient.SecretWrapperGeboGoogleJsonSecretContent](docs/SecretWrapperGeboGoogleJsonSecretContent.md)
  - [GeboAiClient.SecretWrapperGeboGoogleOauth2SecretContent](docs/SecretWrapperGeboGoogleOauth2SecretContent.md)
  - [GeboAiClient.SecretWrapperGeboOauth2SecretContent](docs/SecretWrapperGeboOauth2SecretContent.md)
  - [GeboAiClient.SecretWrapperGeboSshKeySecretContent](docs/SecretWrapperGeboSshKeySecretContent.md)
  - [GeboAiClient.SecretWrapperGeboTokenContent](docs/SecretWrapperGeboTokenContent.md)
  - [GeboAiClient.SecretWrapperGeboUsernamePasswordContent](docs/SecretWrapperGeboUsernamePasswordContent.md)
+ - [GeboAiClient.SecretWrapperGeboX509CertificateContent](docs/SecretWrapperGeboX509CertificateContent.md)
  - [GeboAiClient.SecurityHeaderData](docs/SecurityHeaderData.md)
  - [GeboAiClient.SemanticQueryParam](docs/SemanticQueryParam.md)
  - [GeboAiClient.SerpapiSearchConfig](docs/SerpapiSearchConfig.md)
@@ -1815,6 +1913,11 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.SharedFilesystemUIConfig](docs/SharedFilesystemUIConfig.md)
  - [GeboAiClient.SharepointAdditionalSearchFilter](docs/SharepointAdditionalSearchFilter.md)
  - [GeboAiClient.SimpleGObjectRef](docs/SimpleGObjectRef.md)
+ - [GeboAiClient.SoapDescribedPort](docs/SoapDescribedPort.md)
+ - [GeboAiClient.SoapNode](docs/SoapNode.md)
+ - [GeboAiClient.SoapOperation](docs/SoapOperation.md)
+ - [GeboAiClient.SoapPart](docs/SoapPart.md)
+ - [GeboAiClient.SoapServiceConfig](docs/SoapServiceConfig.md)
  - [GeboAiClient.SpecialFile](docs/SpecialFile.md)
  - [GeboAiClient.SpeechRequest](docs/SpeechRequest.md)
  - [GeboAiClient.StartGooglWorkspaceAccessRequest](docs/StartGooglWorkspaceAccessRequest.md)
