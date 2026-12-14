@@ -17,6 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -58,6 +60,14 @@ import ai.gebo.architecture.openapiclients.model.OpenApiDescriptionSource;
 import ai.gebo.architecture.openapiclients.model.OpenApiServiceConfig;
 import ai.gebo.architecture.mcpserver.model.GeboMCPServerConfig;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
+import ai.gebo.filesystem.content.handler.GFileSystemShareReference;
+import ai.gebo.filesystem.content.handler.config.GeboAiFilesystemsConfig;
+import ai.gebo.filesystem.content.handler.controllers.FileSystemSharesSettingController;
+import ai.gebo.model.virtualfs.VFilesystemReference;
+import ai.gebo.zammad.handler.GZammadSystem;
+import ai.gebo.zammad.handler.controllers.ZammadSystemsController;
+import ai.gebo.zammad.handler.controllers.ZammadSystemsController.FastZammadSystemInsertRequest;
+import ai.gebo.zammad.handler.impl.ZammadSystemsTestService;
 import ai.gebo.core.controllers.KnowledgeBaseController;
 import ai.gebo.core.controllers.ProjectsController;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
@@ -129,6 +139,15 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 	private TavilySearchTestService tavilyTestService;
 	@Autowired
 	private UsersAdminController usersAdminController;
+	@Autowired
+	private ZammadSystemsController zammadController;
+	/** The system is tested before it is stored: no Zammad in the tests */
+	@MockitoBean
+	private ZammadSystemsTestService zammadTestService;
+	@Autowired
+	private FileSystemSharesSettingController fileSharesController;
+	@Autowired
+	private GeboAiFilesystemsConfig filesystemsConfig;
 
 	private Logger securityLogger;
 	private ListAppender<ILoggingEvent> listAppender;
@@ -649,6 +668,72 @@ public class ConfigurationSecurityAuditIntegrationTest extends AbstractBaseInteg
 		singleConfigurationEvent(SecurityAuditTaxonomy.EventType.SEARCH_CONFIGURATION,
 				SecurityAuditTaxonomy.Action.WEB_SEARCH_CONFIG_DELETE, SecurityAuditTaxonomy.ResourceType.WEB_SEARCH_CONFIG,
 				code, SecurityAuditTaxonomy.Outcome.SUCCESS);
+	}
+
+	// ------------------------------------------------------------------------------
+	// Integration configuration made outside the systems editor
+	// ------------------------------------------------------------------------------
+
+	/**
+	 * The integration configuration event of an action, which has no resource type:
+	 * exactly one, then forgets the events logged so far.
+	 */
+	private JsonNode singleIntegrationEvent(String action, String outcome) {
+		List<JsonNode> found = loggedEventsWithAction(action);
+		assertEquals(1, found.size(), "Exactly one \"" + action + "\" event should have been logged, found: " + found);
+		JsonNode event = found.get(0);
+		assertEquals(SecurityAuditTaxonomy.EventType.INTEGRATION_CONFIGURATION, event.get("eventType").asText());
+		assertEquals(SecurityAuditTaxonomy.Category.INTEGRATION_CONFIGURATION, event.get("category").asText());
+		assertEquals(outcome, event.get("outcome").asText(), "outcome of " + action);
+		listAppender.list.clear();
+		return event;
+	}
+
+	/** A system made by a fast setup (system and secret in one step) is audited as any other insert. */
+	@Test
+	public void aSystemMadeByAFastSetupIsAuditedAsAnInsert() {
+		when(zammadTestService.testZammadSystem(any(GZammadSystem.class)))
+				.thenAnswer(invocation -> OperationStatus.of((GZammadSystem) invocation.getArgument(0)));
+		FastZammadSystemInsertRequest request = new FastZammadSystemInsertRequest();
+		request.baseUri = "http://127.0.0.1:1/zammad";
+		request.description = unique("audit-zammad");
+		request.accessToken = "a-token-for-the-audit-test";
+		OperationStatus<GZammadSystem> saved = zammadController.fastZammadConfig(request);
+		assertFalse(saved.isHasErrorMessages(), () -> "The fast setup failed: " + saved.getMessages());
+		JsonNode event = singleIntegrationEvent(SecurityAuditTaxonomy.Action.INTEGRATION_SYSTEM_INSERT,
+				SecurityAuditTaxonomy.Outcome.SUCCESS);
+		assertEquals(saved.getResult().getCode(), event.get("resourceId").asText());
+		assertTrue(event.get("details").get("fastSetup").asBoolean(), "the event says it comes from a fast setup");
+		assertFalse(event.toString().contains(request.accessToken), "no secret in the security log");
+	}
+
+	/** Opening or closing a folder of the server to ingestion is a security event. */
+	@Test
+	public void fileSystemSharesAreAuditedOnInsertAndDelete() throws Exception {
+		Path folder = Files.createTempDirectory("audit-share");
+		// the shares are edited only where the installation allows it
+		final Boolean allowed = filesystemsConfig.getAllowFilesystemSharesUI();
+		filesystemsConfig.setAllowFilesystemSharesUI(true);
+		try {
+			GFileSystemShareReference share = new GFileSystemShareReference();
+			share.setDescription(unique("audit-share"));
+			share.setMongoConfigured(true);
+			share.setReference(VFilesystemReference.from(folder));
+			GFileSystemShareReference saved = fileSharesController.insertFileSystemShareReference(share);
+			JsonNode insertEvent = singleIntegrationEvent(SecurityAuditTaxonomy.Action.INTEGRATION_SYSTEM_INSERT,
+					SecurityAuditTaxonomy.Outcome.SUCCESS);
+			assertEquals(SecurityAuditTaxonomy.ResourceType.FILE_SYSTEM_SHARE, insertEvent.get("resourceType").asText());
+			assertEquals(saved.getCode(), insertEvent.get("resourceId").asText());
+			assertEquals(String.valueOf(share.getReference()), insertEvent.get("details").get("path").asText());
+
+			fileSharesController.deleteFileSystemShareReference(saved);
+			JsonNode deleteEvent = singleIntegrationEvent(SecurityAuditTaxonomy.Action.INTEGRATION_SYSTEM_DELETE,
+					SecurityAuditTaxonomy.Outcome.SUCCESS);
+			assertEquals(saved.getCode(), deleteEvent.get("resourceId").asText());
+		} finally {
+			filesystemsConfig.setAllowFilesystemSharesUI(allowed);
+			Files.deleteIfExists(folder);
+		}
 	}
 
 	// ------------------------------------------------------------------------------

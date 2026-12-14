@@ -211,7 +211,7 @@ public class OpenProjectSystemsController
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("Fast OpenProject setup of {} with an API key", data.baseUri);
 			}
-			return OperationStatus.of(persistentObjectManager.insert(system));
+			return OperationStatus.of(insertSystem(system, true));
 		} catch (Throwable th) {
 			LOGGER.error("Error inserting the OpenProject system " + data.baseUri, th);
 			if (secretId != null) {

@@ -20,6 +20,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -44,6 +47,10 @@ import ai.gebo.model.virtualfs.GVirtualFilesystemRoot;
 import ai.gebo.model.virtualfs.PathInfo;
 import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.model.virtualfs.VirtualFilesystemNavigationTreeStatus;
+import ai.gebo.security.services.ConfigurationAuditSupport;
+import ai.gebo.security.services.IGSecurityAuditLoggerService;
+import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
+import ai.gebo.security.services.SecurityAuditTaxonomy;
 import ai.gebo.systems.abstraction.layer.IGServerVirtualFilesystemBrowsingService;
 import ai.gebo.systems.abstraction.layer.VirtualFilesystemBrowsingException;
 import ai.gebo.systems.abstraction.layer.model.ServerFileSystemContext;
@@ -60,6 +67,7 @@ import jakarta.validation.constraints.NotNull;
 @PreAuthorize("hasRole('ADMIN')")
 @RequestMapping(value = "api/admin/FileSystemSharesSettingController")
 public class FileSystemSharesSettingController {
+	private static final Logger LOGGER = LoggerFactory.getLogger(FileSystemSharesSettingController.class);
 	@Autowired
 	GeboAiFilesystemsConfig filesystemConfig;
 	@Autowired
@@ -71,6 +79,8 @@ public class FileSystemSharesSettingController {
 
 	@Autowired
 	IGServerVirtualFilesystemBrowsingService serverFilesystemBrowsingService;
+	@Autowired
+	IGSecurityAuditLoggerService securityAuditLoggerService;
 
 	/**
 	 * Default constructor
@@ -85,6 +95,19 @@ public class FileSystemSharesSettingController {
 	 * 
 	 * @return ServerFileSystemContext containing available file system roots
 	 */
+	/**
+	 * The security event of a change of the folders of the server opened to
+	 * ingestion: the folder is a detail, it is what the change opens or closes.
+	 */
+	private SecurityEvent shareEvent(GFileSystemShareReference share) {
+		final SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
+		event.getDetails().put("path", String.valueOf(share.getReference()));
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("File system share " + share.getCode() + " on " + share.getReference() + " changed");
+		}
+		return event;
+	}
+
 	private ServerFileSystemContext getServerFilesystemContext() {
 		ServerFileSystemContext context = new ServerFileSystemContext();
 		File[] roots = File.listRoots();
@@ -196,8 +219,12 @@ public class FileSystemSharesSettingController {
 			File file = data.getReference().toPath().toFile();
 			if (!file.isDirectory() || !file.exists())
 				throw new IllegalStateException("Illegal filesystem reference");
-
-			return persistentObjectManager.insert(data);
+			// a folder of the server opened to ingestion: a security event
+			return ConfigurationAuditSupport.audited(securityAuditLoggerService, shareEvent(data),
+					SecurityAuditTaxonomy.EventType.INTEGRATION_CONFIGURATION,
+					SecurityAuditTaxonomy.Action.INTEGRATION_SYSTEM_INSERT,
+					SecurityAuditTaxonomy.ResourceType.FILE_SYSTEM_SHARE, null, null,
+					() -> persistentObjectManager.insert(data));
 		} else
 			throw new IllegalStateException("Illegal filesystem reference");
 	}
@@ -218,7 +245,11 @@ public class FileSystemSharesSettingController {
 			File file = data.getReference().toPath().toFile();
 			if (!file.isDirectory() || !file.exists())
 				throw new IllegalStateException("Illegal filesystem reference");
-			persistentObjectManager.delete(data);
+			ConfigurationAuditSupport.auditedVoid(securityAuditLoggerService, shareEvent(data),
+					SecurityAuditTaxonomy.EventType.INTEGRATION_CONFIGURATION,
+					SecurityAuditTaxonomy.Action.INTEGRATION_SYSTEM_DELETE,
+					SecurityAuditTaxonomy.ResourceType.FILE_SYSTEM_SHARE, data.getCode(), null,
+					() -> persistentObjectManager.delete(data));
 		} else
 			throw new IllegalStateException("Illegal filesystem reference");
 	}

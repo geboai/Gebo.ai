@@ -223,7 +223,7 @@ public class GlpiSystemsController extends GAbstractSystemsArchitectureControlle
 				rollback(clientSecretId, userSecretId);
 				return status;
 			}
-			system = persistentObjectManager.insert(system);
+			system = insertSystem(system, true);
 			OperationStatus<GGlpiSystem> out = OperationStatus.of(system);
 			out.getMessages().addAll(status.getMessages());
 			return out;

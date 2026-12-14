@@ -438,7 +438,27 @@ public GAbstractSystemsArchitectureController(IGPersistentObjectManager persiste
 	 * @throws GeboPersistenceException If insertion fails.
 	 */
 	protected SystemType insertSystem(SystemType endpoint) throws GeboPersistenceException {
+		return insertSystem(endpoint, false);
+	}
+
+	/**
+	 * Inserts the given system into the persistent storage, saying in its security
+	 * event whether it comes from a fast setup (the system and its secret made in
+	 * one step) rather than from the system editor.
+	 * 
+	 * @param endpoint  The system to be inserted.
+	 * @param fastSetup Whether a fast setup inserts it.
+	 * @return The inserted system.
+	 * @throws GeboPersistenceException If insertion fails.
+	 */
+	protected SystemType insertSystem(SystemType endpoint, boolean fastSetup) throws GeboPersistenceException {
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
+		if (fastSetup) {
+			event.getDetails().put("fastSetup", true);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Inserting the system " + endpoint.getDescription() + (fastSetup ? " from a fast setup" : ""));
+		}
 		try {
 			refuseIfDeclaredInConfiguration(endpoint);
 			SystemType outdata = persistentObjectManager.insert(endpoint);
