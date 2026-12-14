@@ -51,16 +51,16 @@
         // expect(instance.messages).to.be(expectedValueLiteral);
       });
 
-      it('should have the property hasErrorMessages (base name: "hasErrorMessages")', function() {
-        // TODO: update the code to test the property hasErrorMessages
-        expect(instance).to.have.property('hasErrorMessages');
-        // expect(instance.hasErrorMessages).to.be(expectedValueLiteral);
-      });
-
       it('should have the property hasWarnMessages (base name: "hasWarnMessages")', function() {
         // TODO: update the code to test the property hasWarnMessages
         expect(instance).to.have.property('hasWarnMessages');
         // expect(instance.hasWarnMessages).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property hasErrorMessages (base name: "hasErrorMessages")', function() {
+        // TODO: update the code to test the property hasErrorMessages
+        expect(instance).to.have.property('hasErrorMessages');
+        // expect(instance.hasErrorMessages).to.be(expectedValueLiteral);
       });
 
     });

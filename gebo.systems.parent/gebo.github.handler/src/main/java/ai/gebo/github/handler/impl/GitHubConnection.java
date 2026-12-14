@@ -37,6 +37,7 @@ import ai.gebo.github.client.api.OrgsApi;
 import ai.gebo.github.client.api.ProjectsApi;
 import ai.gebo.github.client.api.PullsApi;
 import ai.gebo.github.client.api.ReposApi;
+import ai.gebo.github.client.api.SearchApi;
 import ai.gebo.github.client.api.UsersApi;
 import ai.gebo.github.client.graphql.GitHubGraphQlClient;
 import ai.gebo.github.client.invoker.ApiClient;
@@ -121,6 +122,10 @@ public class GitHubConnection {
 
 	public PullsApi pulls() {
 		return new PullsApi(apiClient);
+	}
+
+	public SearchApi search() {
+		return new SearchApi(apiClient);
 	}
 
 	public ActionsApi actions() {

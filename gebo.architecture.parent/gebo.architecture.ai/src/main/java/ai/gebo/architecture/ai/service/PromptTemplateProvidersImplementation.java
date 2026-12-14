@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.hibernate.validator.internal.util.ConcurrentReferenceHashMap.ReferenceType;
 import org.slf4j.Logger;
@@ -153,5 +154,30 @@ public class PromptTemplateProvidersImplementation implements IGStaticPromptsPro
 			uniqueByCode.put(info.getCode(), info);
 		}
 		return new ArrayList<>(uniqueByCode.values());
+	}
+
+	/**
+	 * A prompts configuration registers this class twice, once as
+	 * {@link IGStaticPromptsProvider} and once as
+	 * {@link IGStaticPromptUseInfoProvider}, and Spring injects each instance
+	 * wherever its class fits: both twins reach both lists. Two instances built by
+	 * the same configuration object from the same lists are one provider, so the
+	 * collectors can skip the second.
+	 */
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null || obj.getClass() != getClass())
+			return false;
+		PromptTemplateProvidersImplementation other = (PromptTemplateProvidersImplementation) obj;
+		return objectFromActualClassLoader == other.objectFromActualClassLoader
+				&& Objects.equals(library, other.library) && Objects.equals(override, other.override)
+				&& Objects.equals(uses, other.uses);
+	}
+
+	@Override
+	public int hashCode() {
+		return System.identityHashCode(objectFromActualClassLoader);
 	}
 }

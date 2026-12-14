@@ -44,10 +44,10 @@ export default class OperationStatusGGitHubSystem {
         obj.result = GGitHubSystem.constructFromObject(data['result']);
       if (data.hasOwnProperty('messages'))
         obj.messages = ApiClient.convertToType(data['messages'], [GUserMessage]);
-      if (data.hasOwnProperty('hasErrorMessages'))
-        obj.hasErrorMessages = ApiClient.convertToType(data['hasErrorMessages'], 'Boolean');
       if (data.hasOwnProperty('hasWarnMessages'))
         obj.hasWarnMessages = ApiClient.convertToType(data['hasWarnMessages'], 'Boolean');
+      if (data.hasOwnProperty('hasErrorMessages'))
+        obj.hasErrorMessages = ApiClient.convertToType(data['hasErrorMessages'], 'Boolean');
     }
     return obj;
   }
@@ -64,12 +64,12 @@ OperationStatusGGitHubSystem.prototype.result = undefined;
 OperationStatusGGitHubSystem.prototype.messages = undefined;
 
 /**
- * @member {Boolean} hasErrorMessages
- */
-OperationStatusGGitHubSystem.prototype.hasErrorMessages = undefined;
-
-/**
  * @member {Boolean} hasWarnMessages
  */
 OperationStatusGGitHubSystem.prototype.hasWarnMessages = undefined;
+
+/**
+ * @member {Boolean} hasErrorMessages
+ */
+OperationStatusGGitHubSystem.prototype.hasErrorMessages = undefined;
 

@@ -40,6 +40,7 @@ import AgentTypeCompatibility from './model/AgentTypeCompatibility';
 import AgenticChatDefaultNetworkInfo from './model/AgenticChatDefaultNetworkInfo';
 import AgenticChatDefaultNetworkRequest from './model/AgenticChatDefaultNetworkRequest';
 import AggregateRequestBodyConfluenceResultsExtractionData from './model/AggregateRequestBodyConfluenceResultsExtractionData';
+import AggregateRequestBodyGitHubResultsExtractionData from './model/AggregateRequestBodyGitHubResultsExtractionData';
 import AggregateRequestBodyGlpiResultsExtractionData from './model/AggregateRequestBodyGlpiResultsExtractionData';
 import AggregateRequestBodyGoogleDriveResultsExtractionData from './model/AggregateRequestBodyGoogleDriveResultsExtractionData';
 import AggregateRequestBodyJiraResultsExtractionData from './model/AggregateRequestBodyJiraResultsExtractionData';
@@ -390,8 +391,13 @@ import GenericOpenAIRankerModelTypeConfig from './model/GenericOpenAIRankerModel
 import GenericOpenAITextToSpeechModelType from './model/GenericOpenAITextToSpeechModelType';
 import GenericOpenAITranscriptModelType from './model/GenericOpenAITranscriptModelType';
 import GetJobMessagesParam from './model/GetJobMessagesParam';
+import GitHubAdditionalSearchFilter from './model/GitHubAdditionalSearchFilter';
 import GitHubAddressCheck from './model/GitHubAddressCheck';
 import GitHubAddressCheckRequest from './model/GitHubAddressCheckRequest';
+import GitHubCodeSearchFilter from './model/GitHubCodeSearchFilter';
+import GitHubDiscussionsSearchFilter from './model/GitHubDiscussionsSearchFilter';
+import GitHubIssuesSearchFilter from './model/GitHubIssuesSearchFilter';
+import GitHubResultsExtractionData from './model/GitHubResultsExtractionData';
 import GlpiAdditionalSearchFilter from './model/GlpiAdditionalSearchFilter';
 import GlpiResultsExtractionData from './model/GlpiResultsExtractionData';
 import GlpiSearchFilter from './model/GlpiSearchFilter';
@@ -839,6 +845,9 @@ import GenericOpenAiapiTextToSpeechModelsConfigurationControllerApi from './api/
 import GenericOpenAiapiTranscriptModelsConfigurationControllerApi from './api/GenericOpenAiapiTranscriptModelsConfigurationControllerApi';
 import GenericalPublisherControllerApi from './api/GenericalPublisherControllerApi';
 import GitHubBrowsingControllerApi from './api/GitHubBrowsingControllerApi';
+import GitHubCodeSearchServiceControllerApi from './api/GitHubCodeSearchServiceControllerApi';
+import GitHubDiscussionsSearchServiceControllerApi from './api/GitHubDiscussionsSearchServiceControllerApi';
+import GitHubIssuesSearchServiceControllerApi from './api/GitHubIssuesSearchServiceControllerApi';
 import GitHubSystemsControllerApi from './api/GitHubSystemsControllerApi';
 import GitSystemsControllerApi from './api/GitSystemsControllerApi';
 import GlpiBrowsingControllerApi from './api/GlpiBrowsingControllerApi';
@@ -1138,6 +1147,12 @@ export {
      * @property {module:model/AggregateRequestBodyConfluenceResultsExtractionData}
      */
     AggregateRequestBodyConfluenceResultsExtractionData,
+
+    /**
+     * The AggregateRequestBodyGitHubResultsExtractionData model constructor.
+     * @property {module:model/AggregateRequestBodyGitHubResultsExtractionData}
+     */
+    AggregateRequestBodyGitHubResultsExtractionData,
 
     /**
      * The AggregateRequestBodyGlpiResultsExtractionData model constructor.
@@ -3240,6 +3255,12 @@ export {
     GetJobMessagesParam,
 
     /**
+     * The GitHubAdditionalSearchFilter model constructor.
+     * @property {module:model/GitHubAdditionalSearchFilter}
+     */
+    GitHubAdditionalSearchFilter,
+
+    /**
      * The GitHubAddressCheck model constructor.
      * @property {module:model/GitHubAddressCheck}
      */
@@ -3250,6 +3271,30 @@ export {
      * @property {module:model/GitHubAddressCheckRequest}
      */
     GitHubAddressCheckRequest,
+
+    /**
+     * The GitHubCodeSearchFilter model constructor.
+     * @property {module:model/GitHubCodeSearchFilter}
+     */
+    GitHubCodeSearchFilter,
+
+    /**
+     * The GitHubDiscussionsSearchFilter model constructor.
+     * @property {module:model/GitHubDiscussionsSearchFilter}
+     */
+    GitHubDiscussionsSearchFilter,
+
+    /**
+     * The GitHubIssuesSearchFilter model constructor.
+     * @property {module:model/GitHubIssuesSearchFilter}
+     */
+    GitHubIssuesSearchFilter,
+
+    /**
+     * The GitHubResultsExtractionData model constructor.
+     * @property {module:model/GitHubResultsExtractionData}
+     */
+    GitHubResultsExtractionData,
 
     /**
      * The GlpiAdditionalSearchFilter model constructor.
@@ -5932,6 +5977,24 @@ export {
     * @property {module:api/GitHubBrowsingControllerApi}
     */
     GitHubBrowsingControllerApi,
+
+    /**
+    * The GitHubCodeSearchServiceControllerApi service constructor.
+    * @property {module:api/GitHubCodeSearchServiceControllerApi}
+    */
+    GitHubCodeSearchServiceControllerApi,
+
+    /**
+    * The GitHubDiscussionsSearchServiceControllerApi service constructor.
+    * @property {module:api/GitHubDiscussionsSearchServiceControllerApi}
+    */
+    GitHubDiscussionsSearchServiceControllerApi,
+
+    /**
+    * The GitHubIssuesSearchServiceControllerApi service constructor.
+    * @property {module:api/GitHubIssuesSearchServiceControllerApi}
+    */
+    GitHubIssuesSearchServiceControllerApi,
 
     /**
     * The GitHubSystemsControllerApi service constructor.

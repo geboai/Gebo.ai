@@ -1,0 +1,29 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>ai.gebo.systems</groupId>
+		<artifactId>gebo.systems.parent</artifactId>
+		<version>1.0.8.0-SNAPSHOT</version>
+	</parent>
+	<artifactId>gebo.github.search.api</artifactId>
+	<!--
+	  Lightweight shared search DTOs for GitHub: the native search filters of the
+	  code, issues and pull requests, and discussions searches, and the results
+	  extraction data type. Kept out of gebo.github.handler so the handler and the
+	  topology-aware search REST clients on brain can share them without brain
+	  pulling the GitHub REST client.
+	-->
+	<dependencies>
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.search.abstraction.layer</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-annotations</artifactId>
+		</dependency>
+	</dependencies>
+</project>

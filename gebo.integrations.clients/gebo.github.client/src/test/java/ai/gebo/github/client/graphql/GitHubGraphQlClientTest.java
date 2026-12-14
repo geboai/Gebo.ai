@@ -148,4 +148,25 @@ class GitHubGraphQlClientTest {
 		server.verify();
 		assertEquals(12, created.number());
 	}
+
+	@Test
+	void aDiscussionsSearchNamesTheRepositoryOfEachDiscussion() {
+		server.expect(requestTo(ENDPOINT)).andExpect(method(HttpMethod.POST))
+				.andExpect(content().string(Matchers.containsString("type: DISCUSSION")))
+				.andExpect(content().string(Matchers.containsString("\"query\":\"login is:open org:acme\"")))
+				.andExpect(content().string(Matchers.containsString("\"after\":\"C1\"")))
+				.andRespond(withSuccess("""
+						{"data":{"search":{
+						 "pageInfo":{"hasNextPage":false,"endCursor":"C2"},
+						 "nodes":[{"id":"D_1","number":7,"title":"Login?","url":"https://x/7",
+						  "repository":{"name":"widgets","owner":{"login":"acme"}}},{}]}}}
+						""", MediaType.APPLICATION_JSON));
+
+		GitHubGraphQlPage<GitHubDiscussion> page = client.searchDiscussions("login is:open org:acme", 50, "C1");
+
+		server.verify();
+		assertEquals(false, page.hasNextPage());
+		assertEquals("widgets", page.nodes().get(0).repository().name());
+		assertEquals("acme", page.nodes().get(0).repository().owner().login());
+	}
 }
