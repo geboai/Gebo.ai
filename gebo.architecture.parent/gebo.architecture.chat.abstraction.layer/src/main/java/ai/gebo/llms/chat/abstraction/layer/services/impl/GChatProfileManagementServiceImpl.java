@@ -22,7 +22,6 @@ import ai.gebo.llms.chat.abstraction.layer.config.GeboRagSearchConfig;
 import ai.gebo.llms.chat.abstraction.layer.model.GChatProfileConfiguration;
 import ai.gebo.llms.chat.abstraction.layer.repository.ChatProfilesRepository;
 import ai.gebo.llms.chat.abstraction.layer.services.IGChatProfileManagementService;
-import ai.gebo.llms.chat.abstraction.layer.services.IGRuntimeChatProfileChatModelDao;
 import ai.gebo.security.services.IGSecurityService;
 import lombok.AllArgsConstructor;
 
@@ -34,7 +33,6 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor
 public class GChatProfileManagementServiceImpl implements IGChatProfileManagementService {
 
-	protected final IGRuntimeChatProfileChatModelDao chatProfileModelsDao;
 	protected final IGEmbeddingModelRuntimeConfigurationDao embeddingModelsDao;
 	protected final ChatProfilesRepository chatProfilesRepository;
 	protected final IGSecurityService securityService;

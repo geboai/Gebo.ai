@@ -46,8 +46,7 @@ import ai.gebo.llms.abstraction.layer.services.IGRankerModelRuntimeConfiguration
 import ai.gebo.llms.abstraction.layer.services.IGDecisionModelRuntimeConfigurationDao;
 import ai.gebo.llms.chat.abstraction.layer.model.GChatProfileConfiguration;
 import ai.gebo.llms.chat.abstraction.layer.repository.ChatProfilesRepository;
-import ai.gebo.llms.chat.abstraction.layer.services.IGChatProfileChatModel;
-import ai.gebo.llms.chat.abstraction.layer.services.IGRuntimeChatProfileChatModelDao;
+import ai.gebo.llms.chat.abstraction.layer.services.ChatProfileModels;
 import ai.gebo.llms.chat.abstraction.layer.services.impl.DataFlowEndpoints.KnowledgeBaseSearchLegs;
 
 /**
@@ -108,7 +107,6 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 	public static final String STANDARD_CHAT_PIPELINE_COMPONENT = "standard-chat-pipeline";
 
 	private final ObjectProvider<ChatProfilesRepository> chatProfilesRepositoryProvider;
-	private final ObjectProvider<IGRuntimeChatProfileChatModelDao> chatProfileModelsDaoProvider;
 	private final ObjectProvider<IGChatModelRuntimeConfigurationDao> chatModelsDaoProvider;
 	private final ObjectProvider<IGEmbeddingModelRuntimeConfigurationDao> embeddingModelsDaoProvider;
 	private final ObjectProvider<IGRankerModelRuntimeConfigurationDao> rankerModelsDaoProvider;
@@ -119,7 +117,6 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 
 	public GStandardChatPipelineDataFlowComponent(
 			@Autowired ObjectProvider<ChatProfilesRepository> chatProfilesRepositoryProvider,
-			@Autowired ObjectProvider<IGRuntimeChatProfileChatModelDao> chatProfileModelsDaoProvider,
 			@Autowired ObjectProvider<IGChatModelRuntimeConfigurationDao> chatModelsDaoProvider,
 			@Autowired ObjectProvider<IGEmbeddingModelRuntimeConfigurationDao> embeddingModelsDaoProvider,
 			@Autowired ObjectProvider<IGRankerModelRuntimeConfigurationDao> rankerModelsDaoProvider,
@@ -128,7 +125,6 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 			@Autowired ObjectProvider<IGFullTextSearchDocumentsCachedDao> fullTextSearchProvider,
 			@Autowired ObjectProvider<IKnowledgeGraphSearchService> knowledgeGraphSearchProvider) {
 		this.chatProfilesRepositoryProvider = chatProfilesRepositoryProvider;
-		this.chatProfileModelsDaoProvider = chatProfileModelsDaoProvider;
 		this.chatModelsDaoProvider = chatModelsDaoProvider;
 		this.embeddingModelsDaoProvider = embeddingModelsDaoProvider;
 		this.rankerModelsDaoProvider = rankerModelsDaoProvider;
@@ -162,8 +158,7 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 	@Override
 	public GDataFlowMetaInfos getDataFlowMetaInfos() {
 		ChatProfilesRepository chatProfilesRepository = chatProfilesRepositoryProvider.getIfAvailable();
-		IGRuntimeChatProfileChatModelDao chatProfileModelsDao = chatProfileModelsDaoProvider.getIfAvailable();
-		if (chatProfilesRepository == null || chatProfileModelsDao == null) {
+		if (chatProfilesRepository == null) {
 			return null;
 		}
 		IGChatModelRuntimeConfigurationDao chatModelsDao = chatModelsDaoProvider.getIfAvailable();
@@ -239,7 +234,7 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 			flow.getDataEndpoints().add(query);
 
 			// Responder (CHAT) model - gets the query plus retrieved KB content.
-			final IGConfigurableChatModel responderChatModel = responderModel(profile, chatProfileModelsDao);
+			final IGConfigurableChatModel responderChatModel = responderModel(profile, chatModelsDao);
 			DataEndpoint responder = describeChatModel("chat", responderChatModel, "Responder chat model");
 			if (responder != null) {
 				addUnique(flow, responder);
@@ -443,12 +438,13 @@ public class GStandardChatPipelineDataFlowComponent implements IGMessageEmitter 
 		return DataFlowEndpoints.embeddingModel(model);
 	}
 
+	/** The model answering the chats of the profile; null when it cannot be told. */
 	private IGConfigurableChatModel responderModel(GChatProfileConfiguration profile,
-			IGRuntimeChatProfileChatModelDao chatProfileModelsDao) {
+			IGChatModelRuntimeConfigurationDao chatModelsDao) {
 		try {
-			IGChatProfileChatModel resolved = chatProfileModelsDao.getChatModel(profile);
-			return resolved != null ? resolved.getChatModel() : null;
-		} catch (Exception e) {
+			return ChatProfileModels.modelOf(profile, chatModelsDao);
+		} catch (RuntimeException e) {
+			LOGGER.warn("The chat model of the chat profile:" + profile.getCode() + " cannot be told: " + e);
 			return null;
 		}
 	}
