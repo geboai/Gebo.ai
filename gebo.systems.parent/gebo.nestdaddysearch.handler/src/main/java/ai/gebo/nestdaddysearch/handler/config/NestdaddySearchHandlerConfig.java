@@ -37,8 +37,9 @@ public class NestdaddySearchHandlerConfig implements IGStaticPromptsProvider, IG
 	public static final String NESTDADDY_NEWS_QUERY_EXTRACTION_PROMPT = "nestdaddy-news-query-extraction-prompt";
 	public static final String NESTDADDY_FEED_QUERY_EXTRACTION_PROMPT = "nestdaddy-feed-query-extraction-prompt";
 
-	private static final String CONTEXT_AND_FORMAT = "CONTEXT:\r\n"
-			+ "The actual consolidated knowledge (eventually blank) is:\r\n{consolidated}\r\n"
+	private static final String DATE_AND_FORMAT = "Today is {currentDate}: use it to judge how recent the results must be.\r\n"
+			+ "\r\n"
+			+ "Fill the OUTPUT FORMAT below. If it has other fields than the ones listed above, put the search queries in its list of queries and leave out the options it does not have.\r\n"
 			+ "\r\n"
 			+ "OUTPUT FORMAT\r\n"
 			+ "{format}\r\n";
@@ -52,8 +53,9 @@ public class NestdaddySearchHandlerConfig implements IGStaticPromptsProvider, IG
 			+ "\r\n"
 			+ "Only set an option when it clearly improves the search; leave it unset otherwise.\r\n"
 			+ "\r\n"
-			+ "CONTEXT:\r\n"
-			+ "The actual consolidated knowledge (eventually blank) is:\r\n{consolidated}\r\n"
+			+ "Today is {currentDate}: use it to judge how recent the results must be.\r\n"
+			+ "\r\n"
+			+ "Fill the OUTPUT FORMAT below. If it has other fields than the ones listed above, put the search queries in its list of queries and leave out the options it does not have.\r\n"
 			+ "\r\n"
 			+ "OUTPUT FORMAT\r\n"
 			+ "{format}\r\n";
@@ -67,7 +69,7 @@ public class NestdaddySearchHandlerConfig implements IGStaticPromptsProvider, IG
 			+ "\r\n"
 			+ "Only set an option when it clearly improves the search; leave it unset otherwise.\r\n"
 			+ "\r\n"
-			+ CONTEXT_AND_FORMAT;
+			+ DATE_AND_FORMAT;
 
 	private static final String feedQueryExtractionPrompt = "You are reading a NEWS FEED of NestDaddy: it gives its latest articles, it is NOT searched by words.\r\n"
 			+ "\r\n"
@@ -75,7 +77,7 @@ public class NestdaddySearchHandlerConfig implements IGStaticPromptsProvider, IG
 			+ "- keywords: 2 to 8 single words of what the question looks for in the latest articles (no duplicates).\r\n"
 			+ "- country (optional): 2-letter country code (e.g. \"US\", \"IT\") when the question is about a country's news; only the world news feed uses it.\r\n"
 			+ "\r\n"
-			+ CONTEXT_AND_FORMAT;
+			+ DATE_AND_FORMAT;
 
 	private GPromptTemplateConfig prompt = null;
 	private GPromptTemplateConfig newsPrompt = null;
@@ -90,6 +92,8 @@ public class NestdaddySearchHandlerConfig implements IGStaticPromptsProvider, IG
 	private static GPromptTemplateConfig promptOf(String use, String systemTemplate) {
 		GPromptTemplateConfig config = new GPromptTemplateConfig();
 		config.setChatHistory(ContextContentRequired.NOT_REQUIRED);
+		// a query is planned from the question alone: no documents are given to it
+		config.setContextDocuments(ContextContentRequired.NOT_REQUIRED);
 		config.setPromptUse(use);
 		config.setSystemPromptTemplate(systemTemplate);
 		config.setUserPromptTemplate("INPUT\r\nThe user question is: {question}\r\n");
@@ -105,11 +109,11 @@ public class NestdaddySearchHandlerConfig implements IGStaticPromptsProvider, IG
 	public List<GPromptUseInfo> uses() {
 		return List.of(
 				useOf(NESTDADDY_SEARCH_QUERY_EXTRACTION_PROMPT,
-						"Plans a native NestDaddy web query (search strings plus optional language/country options) from the user's question and the consolidated knowledge gathered so far."),
+						"Plans a native NestDaddy web query (search strings plus optional language/country options) from the user's question."),
 				useOf(NESTDADDY_NEWS_QUERY_EXTRACTION_PROMPT,
-						"Plans a native NestDaddy news query (search strings plus optional country and number of days back) from the user's question and the consolidated knowledge gathered so far."),
+						"Plans a native NestDaddy news query (search strings plus optional country and number of days back) from the user's question."),
 				useOf(NESTDADDY_FEED_QUERY_EXTRACTION_PROMPT,
-						"Plans what to look for in a NestDaddy news feed (keywords plus an optional country for the world news) from the user's question and the consolidated knowledge gathered so far."));
+						"Plans what to look for in a NestDaddy news feed (keywords plus an optional country for the world news) from the user's question."));
 	}
 
 	private static GPromptUseInfo useOf(String code, String description) {
@@ -117,16 +121,16 @@ public class NestdaddySearchHandlerConfig implements IGStaticPromptsProvider, IG
 		info.setCode(code);
 		info.setDescription(description);
 		info.setModule("nestdaddysearch");
-		GPromptPlaceholderInfo consolidated = new GPromptPlaceholderInfo();
-		consolidated.setPlaceholder("consolidated");
-		consolidated.setDescription("The knowledge consolidated so far for this request (can be empty).");
+		GPromptPlaceholderInfo currentDate = new GPromptPlaceholderInfo();
+		currentDate.setPlaceholder("currentDate");
+		currentDate.setDescription("Today's date (ISO yyyy-MM-dd), filled by the prompt context providers: it lets the planner judge how recent the results must be.");
 		GPromptPlaceholderInfo format = new GPromptPlaceholderInfo();
 		format.setPlaceholder("format");
 		format.setDescription("The structured-output format/schema instructions the native query object must comply with.");
 		GPromptPlaceholderInfo question = new GPromptPlaceholderInfo();
 		question.setPlaceholder("question");
 		question.setDescription("The user's current question or request text.");
-		info.setPlaceholders(List.of(consolidated, format, question));
+		info.setPlaceholders(List.of(currentDate, format, question));
 		return info;
 	}
 }
