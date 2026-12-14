@@ -234,7 +234,7 @@ public class WebdavSystemsController
 				}
 				return status;
 			}
-			system = persistentObjectManager.insert(system);
+			system = insertSystem(system, true);
 			return OperationStatus.of(system);
 		} catch (Throwable th) {
 			LOGGER.error("Error trying inserting WebDAV system configuration", th);

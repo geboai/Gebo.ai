@@ -231,7 +231,7 @@ public class RedmineSystemsController
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("Fast Redmine setup of {} with {} credentials", data.baseUri, data.authType);
 			}
-			return OperationStatus.of(persistentObjectManager.insert(system));
+			return OperationStatus.of(insertSystem(system, true));
 		} catch (Throwable th) {
 			LOGGER.error("Error inserting the Redmine system " + data.baseUri, th);
 			if (secretId != null) {

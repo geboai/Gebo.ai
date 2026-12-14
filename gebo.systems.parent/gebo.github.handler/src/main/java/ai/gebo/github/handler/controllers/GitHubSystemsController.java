@@ -271,7 +271,7 @@ public class GitHubSystemsController
 				LOGGER.debug("Fast GitHub setup of {} with the owners {}{}", system.getBaseUri(), system.getOwners(),
 						publicAccess ? ", public access" : "");
 			}
-			return saved(persistentObjectManager.insert(system), status);
+			return saved(insertSystem(system, true), status);
 		} catch (Throwable th) {
 			LOGGER.error("Error inserting the GitHub system " + (data.address != null ? data.address : data.baseUri),
 					th);

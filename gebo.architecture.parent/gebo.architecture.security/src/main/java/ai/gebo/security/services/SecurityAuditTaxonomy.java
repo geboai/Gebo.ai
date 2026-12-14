@@ -268,6 +268,8 @@ public class SecurityAuditTaxonomy {
 		public static final String PROJECT = "project";
 		public static final String WEB_SEARCH_CONFIG = "webSearchConfig";
 		public static final String DEEP_SEARCH_CONFIG = "deepSearchConfig";
+		// A folder of the server opened to ingestion (integrationConfiguration)
+		public static final String FILE_SYSTEM_SHARE = "fileSystemShare";
 	}
 
 	public static class Outcome {

@@ -353,7 +353,7 @@ public class SharepointSystemsController
 			if (status.isHasErrorMessages()) {
 				return status;
 			}
-			system = persistentObjectManager.insert(system);
+			system = insertSystem(system, true);
 			return OperationStatus.of(system);
 		} catch (Throwable th) {
 			// ResourceAccessException

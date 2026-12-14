@@ -151,7 +151,7 @@ ships:
 | 100210 | 7 | Secret / API-key create, rotate, delete |
 | 100211 | 5 | LLM configuration change |
 | 100212 | 7 | User / group administration |
-| 100213 | 3 | 3rd-party integration configuration change |
+| 100213 | 3 | 3rd-party integration configuration change: systems (also the ones made by a fast setup, `details.fastSetup: true`), data sources, and the server folders opened to ingestion (`resourceType: fileSystemShare`, `details.path`) |
 | 100214 | 0 | 3rd-party data access (high volume: archived, not alerted) |
 | 100215 | 0 | LLM invocation (high volume: archived, not alerted) |
 | 100216 | 6 | A 3rd-party/LLM operation failed (spot revoked or expired credentials) |

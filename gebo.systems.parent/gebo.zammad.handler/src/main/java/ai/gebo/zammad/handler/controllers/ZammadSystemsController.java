@@ -211,7 +211,7 @@ public class ZammadSystemsController
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("Fast Zammad setup of {} with an access token", data.baseUri);
 			}
-			return OperationStatus.of(persistentObjectManager.insert(system));
+			return OperationStatus.of(insertSystem(system, true));
 		} catch (Throwable th) {
 			LOGGER.error("Error inserting the Zammad system " + data.baseUri, th);
 			if (secretId != null) {
