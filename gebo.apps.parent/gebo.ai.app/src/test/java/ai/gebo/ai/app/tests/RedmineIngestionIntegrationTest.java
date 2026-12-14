@@ -44,6 +44,9 @@ import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.utility.MountableFile;
 
 import ai.gebo.application.messaging.workflow.GStandardWorkflow;
+import ai.gebo.architecture.search.model.SearchQuery;
+import ai.gebo.architecture.search.model.SearchResult;
+import ai.gebo.architecture.search.model.SearchableSystemMetaData;
 import ai.gebo.application.messaging.workflow.GWorkflowType;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
@@ -56,6 +59,8 @@ import ai.gebo.redmine.handler.GRedmineProjectEndpoint;
 import ai.gebo.redmine.handler.GRedmineSystem;
 import ai.gebo.redmine.handler.impl.RedmineContentManagementHandlerImpl;
 import ai.gebo.redmine.handler.impl.RedmineNavigationUtil;
+import ai.gebo.redmine.handler.impl.RedmineSearchService;
+import ai.gebo.redmine.search.api.RedmineIssuesSearchFilter;
 import ai.gebo.redmine.handler.model.RedmineNativePositionObject;
 import ai.gebo.redmine.handler.repositories.RedmineSystemRepository;
 import ai.gebo.secrets.model.GeboTokenContent;
@@ -106,6 +111,8 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 	RedmineSystemRepository redmineSystemsRepository;
 	@Autowired
 	UserMessageRepository userMessageRepository;
+	@Autowired
+	RedmineSearchService redmineSearchService;
 
 	/**
 	 * The documents of the seeded data: issues #1 (with its attachment and its
@@ -186,6 +193,7 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 		// the crash issue with its attachments and its private note, and not its sub-issues;
 		// the guide with its attachment, and not the page under it
 		assertEveryTreeIsReadAgain(endpoint, List.of(2, 3 + EVIDENCE_DOCUMENTS));
+		assertTheLiveSearchesFindTheSeededContents(system);
 
 		// the subproject alone: at its top level, its parent's project not being selected
 		GRedmineProjectEndpoint subprojectOnly = createAndPersist(
@@ -205,6 +213,58 @@ public class RedmineIngestionIntegrationTest extends AbstractBaseTestLLmsIntegra
 		cleanPersistent(endpoint);
 		persistentObjectManager.delete(system);
 		secretsAccessService.deleteSecret(secretId);
+	}
+
+	/**
+	 * The live searches the chat agents use, on the same Redmine: a text search over
+	 * issues and wiki pages, a native search by tracker and state (through the
+	 * issues queries) and a native text search scoped to one project (through the
+	 * Redmine full text search), each result streamed back as the ingestion reads it.
+	 */
+	private void assertTheLiveSearchesFindTheSeededContents(GRedmineSystem system) throws Exception {
+		final String systemCode = system.getCode();
+		SearchableSystemMetaData searchable = LiveSearchChecks.searchable(redmineSearchService,
+				c -> c instanceof GRedmineSystem s && systemCode.equals(s.getCode()));
+
+		SearchQuery text = new SearchQuery();
+		text.setQueryText("exporter NullPointerException");
+		SearchResult crash = LiveSearchChecks.withTitle(redmineSearchService.search(text, searchable, 10),
+				"Crash on save when the title contains a slash");
+		assertTrue(LiveSearchChecks.load(redmineSearchService, LiveSearchChecks.childWithId(crash, "issue-content-"))
+				.contains("throws a NullPointerException in the exporter"), "The issue result streams the issue");
+		SearchResult crashLog = crash.getChilds().stream().filter(c -> c.getResultReference() != null
+				&& "crash-log.txt".equals(c.getResultReference().getName())).findFirst()
+				.orElseThrow(() -> new AssertionError("The crash issue result holds its attachment: "
+						+ LiveSearchChecks.ids(crash.getChilds())));
+		assertTrue(LiveSearchChecks.load(redmineSearchService, crashLog)
+				.contains("NullPointerException at Exporter.save"), "The attachment result streams the attachment");
+
+		text.setQueryText("mail server");
+		SearchResult guide = LiveSearchChecks.withTitle(redmineSearchService.search(text, searchable, 10),
+				"Install_guide");
+		assertTrue(LiveSearchChecks.load(redmineSearchService, LiveSearchChecks.childWithId(guide, "wiki-content-"))
+				.contains("configure the mail server"), "The wiki page result streams the page");
+
+		// the issues queries: a closed Feature is the PDF export only
+		RedmineIssuesSearchFilter closedFeatures = new RedmineIssuesSearchFilter();
+		closedFeatures.setTrackers(List.of("Feature"));
+		closedFeatures.setOpen(false);
+		List<SearchResult> found = redmineSearchService.nativeSearch(closedFeatures, searchable, 10);
+		assertEquals(List.of("Export issues to PDF"), found.stream()
+				.map(r -> r.getResultReference().getTitle().replaceFirst("^#\\d+ ", "")).toList(),
+				"One closed Feature: " + LiveSearchChecks.titles(found));
+		assertTrue(LiveSearchChecks.load(redmineSearchService, LiveSearchChecks.childWithId(found.get(0),
+				"issue-content-")).contains("Users want a PDF export"), "The native result streams the issue");
+
+		// the full text search scoped to the subproject: the wiki question, not the
+		// issues of the parent project
+		RedmineIssuesSearchFilter inTheSubproject = new RedmineIssuesSearchFilter();
+		inTheSubproject.setProjects(List.of("gebo-demo-sub"));
+		inTheSubproject.setTextTerms(List.of("wiki"));
+		found = redmineSearchService.nativeSearch(inTheSubproject, searchable, 10);
+		assertEquals(1, found.size(), "One issue of the subproject speaks of the wiki: "
+				+ LiveSearchChecks.titles(found));
+		LiveSearchChecks.withTitle(found, "Question about the subproject setup");
 	}
 
 	/**

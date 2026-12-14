@@ -36,6 +36,11 @@ import org.testcontainers.utility.DockerImageName;
 import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.utility.MountableFile;
 
+import ai.gebo.architecture.search.model.SearchQuery;
+import ai.gebo.architecture.search.model.SearchResult;
+import ai.gebo.architecture.search.model.SearchableSystemMetaData;
+import ai.gebo.zammad.handler.impl.ZammadSearchService;
+import ai.gebo.zammad.search.api.ZammadTicketsSearchFilter;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.knlowledgebase.model.projects.GProject;
@@ -114,6 +119,8 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 
 	@Autowired
 	ZammadSystemRepository zammadSystemsRepository;
+	@Autowired
+	ZammadSearchService zammadSearchService;
 
 	@Autowired
 	ZammadSystemsController zammadSystemsController;
@@ -192,6 +199,7 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 			// the install guide with its checklist; the open ticket with its attachments, its
 			// internal note and the attachment of the note
 			assertEveryTreeIsReadAgain(endpoint, List.of(2, 4 + EVIDENCE_DOCUMENTS));
+			assertTheLiveSearchesFindTheSeededContents(system);
 
 			// deleted through its controller, as the admin UI does: the data source, its
 			// documents, their vectors and the acknowledgements of their ingestion all go
@@ -239,6 +247,64 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 			REDIS.stop();
 			POSTGRES.stop();
 		}
+	}
+
+	/**
+	 * The live searches the chat agents use, on the same Zammad (without
+	 * Elasticsearch, so on its database): a text search, a native search by state
+	 * in one group, a native search of a word of a message body, and a native
+	 * search of the knowledge base, each result streamed back as the ingestion
+	 * reads it.
+	 */
+	private void assertTheLiveSearchesFindTheSeededContents(GZammadSystem system) throws Exception {
+		final String systemCode = system.getCode();
+		SearchableSystemMetaData searchable = LiveSearchChecks.searchable(zammadSearchService,
+				c -> c instanceof GZammadSystem s && systemCode.equals(s.getCode()));
+
+		SearchQuery text = new SearchQuery();
+		text.setQueryText("SMTP relay");
+		SearchResult smtp = LiveSearchChecks.withTitle(zammadSearchService.search(text, searchable, 10),
+				"SMTP relay rejects large mails");
+		assertTrue(LiveSearchChecks.load(zammadSearchService, LiveSearchChecks.childWithId(smtp, "ticket-content-"))
+				.contains("Mails over 10MB bounce since Monday"), "The ticket result streams the conversation");
+		SearchResult relayLog = smtp.getChilds().stream().filter(c -> c.getResultReference() != null
+				&& "relay.log".equals(c.getResultReference().getName())).findFirst()
+				.orElseThrow(() -> new AssertionError("The SMTP ticket result holds its attachment: "
+						+ LiveSearchChecks.ids(smtp.getChilds())));
+		assertTrue(LiveSearchChecks.load(zammadSearchService, relayLog).contains("message too large (12MB)"),
+				"The attachment result streams the attachment");
+
+		// the closed tickets of the support group: the mail limits page
+		ZammadTicketsSearchFilter closedInSupport = new ZammadTicketsSearchFilter();
+		closedInSupport.setGroups(List.of("Gebo Support"));
+		closedInSupport.setStates(List.of("closed"));
+		List<SearchResult> found = zammadSearchService.nativeSearch(closedInSupport, searchable, 10);
+		assertEquals(List.of("Document the mail limits"), titlesWithoutNumber(found),
+				"One closed ticket in the support group: " + LiveSearchChecks.titles(found));
+		assertTrue(LiveSearchChecks.load(zammadSearchService, LiveSearchChecks.childWithId(found.get(0),
+				"ticket-content-")).contains("Write the mail limits page"), "The native result streams the ticket");
+
+		// a word of a message body, not of any title, tickets only
+		ZammadTicketsSearchFilter bounced = new ZammadTicketsSearchFilter();
+		bounced.setTextTerms(List.of("bounce"));
+		bounced.setSearchKnowledgeBase(false);
+		found = zammadSearchService.nativeSearch(bounced, searchable, 10);
+		assertEquals(List.of("SMTP relay rejects large mails"), titlesWithoutNumber(found),
+				"One ticket speaks of bounces: " + LiveSearchChecks.titles(found));
+
+		// the knowledge base: the published install guide
+		ZammadTicketsSearchFilter port = new ZammadTicketsSearchFilter();
+		port.setTextTerms(List.of("port 8080"));
+		found = zammadSearchService.nativeSearch(port, searchable, 10);
+		SearchResult guide = LiveSearchChecks.withTitle(found, "Install guide");
+		assertTrue(guide.getId().startsWith("answer-"), "The install guide is a knowledge base answer: " + guide.getId());
+		assertTrue(LiveSearchChecks.load(zammadSearchService, LiveSearchChecks.childWithId(guide, "answer-content-"))
+				.contains("open the port 8080"), "The answer result streams the answer");
+	}
+
+	/** The titles of the ticket results, without their "#number " label prefix. */
+	private static List<String> titlesWithoutNumber(List<SearchResult> results) {
+		return results.stream().map(r -> r.getResultReference().getTitle().replaceFirst("^#\\d+ ", "")).toList();
 	}
 
 	/**
