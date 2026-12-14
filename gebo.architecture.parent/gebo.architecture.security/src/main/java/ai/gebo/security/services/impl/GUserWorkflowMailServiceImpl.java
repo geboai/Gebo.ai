@@ -1,11 +1,9 @@
 package ai.gebo.security.services.impl;
 
-import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Properties;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,14 +15,6 @@ import ai.gebo.security.model.UserWorkflowTicket;
 import ai.gebo.security.model.UserWorkflowType;
 import ai.gebo.security.services.IGUserWorkflowMailService;
 import jakarta.annotation.PostConstruct;
-import jakarta.mail.Authenticator;
-import jakarta.mail.Message;
-import jakarta.mail.MessagingException;
-import jakarta.mail.PasswordAuthentication;
-import jakarta.mail.Session;
-import jakarta.mail.Transport;
-import jakarta.mail.internet.InternetAddress;
-import jakarta.mail.internet.MimeMessage;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -36,6 +26,9 @@ public class GUserWorkflowMailServiceImpl implements IGUserWorkflowMailService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GUserWorkflowMailServiceImpl.class);
 
 	private final GeboUserWorkflowsConfig workflowsConfig;
+
+	/** The platform's mail settings, which these e-mails are sent through as any other. */
+	private final ai.gebo.security.services.IGPlatformMailSender platformMail;
 
 	@PostConstruct
 	public void validateConfigurationOnStartup() {
@@ -63,19 +56,9 @@ public class GUserWorkflowMailServiceImpl implements IGUserWorkflowMailService {
 		validateTicketAndRuntimeConfig(ticket);
 
 		try {
-			Session session = createMailSession();
-
-			MimeMessage message = new MimeMessage(session);
-			message.setFrom(new InternetAddress(workflowsConfig.getMailSender(), "Gebo.ai"));
-			message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(ticket.getEmail(), false));
-
-			message.setSubject(buildSubject(ticket), StandardCharsets.UTF_8.name());
-			message.setContent(buildHtmlBody(ticket), "text/html; charset=UTF-8");
-
-			Transport.send(message);
-
-		} catch (MessagingException | UnsupportedEncodingException e) {
-			throw new UserWorkflowMailException("Cannot send user workflow email to " + ticket.getEmail(), e);
+			platformMail.send(ticket.getEmail(), buildSubject(ticket), null, buildHtmlBody(ticket));
+		} catch (ai.gebo.security.services.IGPlatformMailSender.PlatformMailException e) {
+			throw new UserWorkflowMailException("Cannot send user workflow email to " + ticket.getEmail(), e.getCause());
 		}
 	}
 
@@ -157,33 +140,6 @@ public class GUserWorkflowMailServiceImpl implements IGUserWorkflowMailService {
 			throw new IllegalStateException(
 					"Invalid Gebo user workflow mail configuration: " + String.join("; ", configErrors));
 		}
-	}
-
-	private Session createMailSession() {
-		Properties props = new Properties();
-
-		props.put("mail.smtp.host", workflowsConfig.getMailServer());
-		props.put("mail.smtp.port", String.valueOf(workflowsConfig.getMailPort()));
-
-		boolean authEnabled = StringUtils.hasText(workflowsConfig.getMailUserName());
-
-		props.put("mail.smtp.auth", String.valueOf(authEnabled));
-		props.put("mail.smtp.starttls.enable", String.valueOf(workflowsConfig.isMailStartTlsEnabled()));
-		props.put("mail.smtp.starttls.required", "false");
-		props.put("mail.smtp.connectiontimeout", String.valueOf(workflowsConfig.getConnectiontimeout()));
-		props.put("mail.smtp.timeout", String.valueOf(workflowsConfig.getTimeout()));
-		props.put("mail.smtp.writetimeout",String.valueOf(workflowsConfig.getWriteTimeout()));
-
-		if (!authEnabled) {
-			return Session.getInstance(props);
-		}
-
-		return Session.getInstance(props, new Authenticator() {
-			@Override
-			protected PasswordAuthentication getPasswordAuthentication() {
-				return new PasswordAuthentication(workflowsConfig.getMailUserName(), workflowsConfig.getMailPassword());
-			}
-		});
 	}
 
 	private String buildSubject(UserWorkflowTicket ticket) {

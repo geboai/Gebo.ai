@@ -77,6 +77,8 @@ public class ActionRequestsSource implements IHumanInTheLoopRequestsSource {
 		block.setBlockCode(request.getCode());
 		block.setSource(SOURCE);
 		block.setTitle(ActionRequestsServiceImpl.actionOf(request));
+		// asked by what is no agent (a step of a process with no model): a request of the process
+		block.setProcessRequest(isOfAProcess(request));
 		block.setOnlyAnswered(true);
 		block.setMandatory(request.isAwaited());
 		block.setOwner(request.getOwner());
@@ -181,5 +183,11 @@ public class ActionRequestsSource implements IHumanInTheLoopRequestsSource {
 		}
 		return given.getClarificationAttributes() != null ? given.getClarificationAttributes().mergeInto(attributes)
 				: attributes;
+	}
+
+	/** Whether no agent asked for it: something of a process did, which says so in {@code askedBy}. */
+	static boolean isOfAProcess(GActionRequest request) {
+		return request != null && request.getAskedBy() != null && !request.getAskedBy().isBlank()
+				&& (request.getAgentName() == null || request.getAgentName().isBlank());
 	}
 }

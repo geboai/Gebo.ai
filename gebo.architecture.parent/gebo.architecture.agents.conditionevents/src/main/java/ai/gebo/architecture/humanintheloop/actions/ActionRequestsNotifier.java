@@ -33,10 +33,26 @@ public class ActionRequestsNotifier {
 	static final String REQUESTED = "requested:";
 	static final String OUTCOME = "outcome:";
 	private static final int MAX_RESULT = 1000;
+	/** The type of the notification of a request a process makes, waiting for a decision. */
+	public static final String TYPE_REQUESTED = "action-request";
+	/** The type of the notification of what came of a request a process made. */
+	public static final String TYPE_OUTCOME = "action-request-outcome";
+	/** Where the people asked decide on a request of a process: their notifications. */
+	static final String NOTIFICATIONS_PAGE = "/ui/notifications";
 	private final IGSystemMessagesService messages;
+	private ai.gebo.notifications.services.IGNotificationsService notifications = null;
 
 	public ActionRequestsNotifier(@Autowired(required = false) IGSystemMessagesService messages) {
 		this.messages = messages;
+	}
+
+	/**
+	 * The notifications: a request a process makes (no agent asked it) is told there,
+	 * the "Human in the loop" panel being the AI's.
+	 */
+	@Autowired(required = false)
+	public void setNotifications(ai.gebo.notifications.services.IGNotificationsService notifications) {
+		this.notifications = notifications;
 	}
 
 	/** A request waits: the users named to decide on it are told, the owner when it names none. */
@@ -45,10 +61,12 @@ public class ActionRequestsNotifier {
 				? request.getTarget().getUsers()
 				: List.of();
 		final List<String> people = named.isEmpty() ? List.of(request.getOwner()) : named;
-		publish(REQUESTED + request.getCode(), MsgServerity.info, "A requested action waits for your decision",
-				(request.getAskedBy() != null ? capitalized(request.getAskedBy()) : "The agents") + " asked for an action: " + action + ". It is performed only if you allow it, in the human in the loop"
-						+ " requests. Operation " + request.getCode() + ".",
-				people);
+		final boolean ofAProcess = ActionRequestsSource.isOfAProcess(request);
+		publish(request, REQUESTED + request.getCode(), MsgServerity.info, "A requested action waits for your decision",
+				(request.getAskedBy() != null ? capitalized(request.getAskedBy()) : "The agents") + " asked for an action: " + action
+						+ ". It is performed only if you allow it, in " + (ofAProcess ? "your notifications" : "the human in the loop"
+						+ " requests") + ". Operation " + request.getCode() + ".",
+				people, TYPE_REQUESTED);
 	}
 
 	/** It is not needed any more: nobody is asked for it. */
@@ -70,20 +88,28 @@ public class ActionRequestsNotifier {
 		final String result = request.getResult() != null && request.getResult().length() > MAX_RESULT
 				? request.getResult().substring(0, MAX_RESULT - 1) + "…"
 				: request.getResult();
-		publish(OUTCOME + request.getCode(), performed ? MsgServerity.info : MsgServerity.warn,
+		publish(request, OUTCOME + request.getCode(), performed ? MsgServerity.info : MsgServerity.warn,
 				performed ? "A requested action was performed"
 						: refused ? "A requested action was refused" : "A requested action did not succeed",
 				action + ". " + (refused ? "Refused" : "Allowed") + " by " + request.getDecidedBy()
 						+ (request.getMessage() != null ? ", who wrote: " + request.getMessage() : "") + "."
 						+ (result != null ? " Result: " + result : "") + " Operation " + request.getCode() + ".",
-				List.of(request.getOwner()));
+				List.of(request.getOwner()), TYPE_OUTCOME);
 	}
 
 	private static String capitalized(String words) {
 		return words.isEmpty() ? words : Character.toUpperCase(words.charAt(0)) + words.substring(1);
 	}
 
+	/** Takes back what told of a request, as a message and as a notification, whichever it was. */
 	private void retract(String key) {
+		if (notifications != null) {
+			try {
+				notifications.retract(SOURCE, key);
+			} catch (RuntimeException e) {
+				LOGGER.warn("Cannot take back the notification " + key + ": " + e.getMessage(), e);
+			}
+		}
 		if (messages == null) {
 			return;
 		}
@@ -94,9 +120,26 @@ public class ActionRequestsNotifier {
 		}
 	}
 
-	private void publish(String key, MsgServerity severity, String summary, String detail, List<String> people) {
+	/** Tells people: a notification for a request of a process, a system message for one of the agents. */
+	private void publish(GActionRequest request, String key, MsgServerity severity, String summary, String detail,
+			List<String> people, String notificationType) {
 		final List<String> told = people.stream().filter(x -> x != null && !x.isBlank()).distinct().toList();
-		if (messages == null || told.isEmpty()) {
+		if (told.isEmpty()) {
+			return;
+		}
+		if (notifications != null && ActionRequestsSource.isOfAProcess(request)) {
+			try {
+				final ai.gebo.notifications.services.GNotificationPublication publication = ai.gebo.notifications.services.GNotificationPublication
+						.of(notificationType, SOURCE, key, summary).setSeverity(severity).setDetail(detail)
+						.setLink(NOTIFICATIONS_PAGE);
+				publication.getData().put("operation", request.getCode());
+				notifications.notify(told, publication);
+				return;
+			} catch (RuntimeException e) {
+				LOGGER.warn("Cannot notify " + told + " of " + key + ": " + e.getMessage(), e);
+			}
+		}
+		if (messages == null) {
 			return;
 		}
 		try {

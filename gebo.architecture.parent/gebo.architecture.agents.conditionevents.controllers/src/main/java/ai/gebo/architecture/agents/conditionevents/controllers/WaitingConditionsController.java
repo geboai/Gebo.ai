@@ -42,10 +42,16 @@ public class WaitingConditionsController {
 		this.service = service;
 	}
 
-	/** The suspended runs of the user's conversations still waiting, the latest first. */
+	/**
+	 * The suspended runs of the user's conversations still waiting, the latest first:
+	 * the requests of the AI; with {@code processRequests}, the requests processes make
+	 * of the user instead, which the notifications list.
+	 */
 	@GetMapping(value = "waitingConditions", produces = MediaType.APPLICATION_JSON_VALUE)
-	public List<WaitingBlockView> waitingConditions() {
-		return service.waitingFor(username());
+	public List<WaitingBlockView> waitingConditions(
+			@RequestParam(value = "processRequests", required = false, defaultValue = "false") boolean processRequests) {
+		return service.waitingFor(username()).stream().filter(view -> view.isProcessRequest() == processRequests)
+				.toList();
 	}
 
 	/**
