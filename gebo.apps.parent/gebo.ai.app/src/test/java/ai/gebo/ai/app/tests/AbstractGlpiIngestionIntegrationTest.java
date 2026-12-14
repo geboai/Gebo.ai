@@ -202,6 +202,8 @@ public abstract class AbstractGlpiIngestionIntegrationTest extends AbstractBaseT
 				.findFirst().orElseThrow();
 		assertTrue(load(attachedLog).contains("IKE SA rekey failed: lifetime mismatch"),
 				"The document child streams the attached file");
+		LiveSearchChecks.assertReadAlongWith(chunkingService, vpnTicket, attachedLog,
+				"IKE SA rekey failed: lifetime mismatch");
 
 		GlpiSearchFilter articles = new GlpiSearchFilter();
 		articles.setItemKinds(List.of(GlpiItemKind.KB_ARTICLE));

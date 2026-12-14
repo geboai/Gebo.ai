@@ -162,13 +162,16 @@ public class SearchServiceDeepSearchTool<Q> extends AbstractDeepSearchTool<Q> {
 				Math.min(MAX_RESULTS_PER_SEARCH, (int) Math.ceil((double) maxDocuments / queriesToRun.size())));
 		final List<SearchableSystemMetaData> systems = service.getSearchableSystems();
 		final Map<String, SearchResult> found = new LinkedHashMap<>();
+		// the results found, the documents they hold riding along: only results count
+		// against maxDocuments
+		int foundResults = 0;
 		int runs = 0;
 		int failed = 0;
 		search: for (Object query : queriesToRun) {
 			if (systems == null) {
 				break;
 			}
-			final int foundBefore = found.size();
+			final int foundBefore = foundResults;
 			int results = 0;
 			final SearchCoverage searchYield = new SearchCoverage(queryText(query), 0, 0);
 			if (searches != null) {
@@ -197,10 +200,11 @@ public class SearchServiceDeepSearchTool<Q> extends AbstractDeepSearchTool<Q> {
 				results += outcome.results().size();
 				searchYield.setResults(results);
 				for (SearchResult result : outcome.results()) {
-					if (result != null && result.getCode() != null) {
-						found.putIfAbsent(result.getCode(), result);
-						searchYield.setNewDocuments(found.size() - foundBefore);
-						if (found.size() >= maxDocuments) {
+					// what a result holds (attachments, notes) is read with it
+					if (FoundSearchResults.add(found, result, toolName)) {
+						foundResults++;
+						searchYield.setNewDocuments(foundResults - foundBefore);
+						if (foundResults >= maxDocuments) {
 							break search;
 						}
 					}
@@ -209,7 +213,7 @@ public class SearchServiceDeepSearchTool<Q> extends AbstractDeepSearchTool<Q> {
 		}
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Tool:" + toolName + " ran " + runs + " search(es), " + failed + " not done, found "
-					+ found.size() + " distinct document(s)");
+					+ foundResults + " distinct result(s), " + found.size() + " document(s) with what they hold");
 		}
 		if (found.isEmpty()) {
 			if (runs > 0 && failed == runs) {

@@ -95,6 +95,22 @@ final class LiveSearchChecks {
 		return text.toString();
 	}
 
+	/**
+	 * What a result holds is read by the chat with it: an address (a code) of its own,
+	 * else the search tools take it for the result and leave it unread, and its content
+	 * read through the chunking service.
+	 */
+	static void assertReadAlongWith(IDocumentsChunkService chunkingService, SearchResult holder, SearchResult held,
+			String expected) {
+		if (holder.getCode().equals(held.getCode())) {
+			throw new AssertionError(held.getId() + " has the code of " + holder.getId() + ": " + held.getCode());
+		}
+		String read = chunked(chunkingService, held);
+		if (!read.contains(expected)) {
+			throw new AssertionError("The chat reads " + held.getId() + " of " + holder.getId() + ": \"" + read + "\"");
+		}
+	}
+
 	/** What the result streams, read as UTF-8 text. */
 	static String load(ISearchService<?> service, SearchResult result) throws Exception {
 		TypedInputStream content = service.loadSearchResult(result);

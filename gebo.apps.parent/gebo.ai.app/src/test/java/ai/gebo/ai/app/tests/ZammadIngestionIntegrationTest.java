@@ -280,6 +280,7 @@ public class ZammadIngestionIntegrationTest extends AbstractBaseTestLLmsIntegrat
 						+ LiveSearchChecks.ids(smtp.getChilds())));
 		assertTrue(LiveSearchChecks.load(zammadSearchService, relayLog).contains("message too large (12MB)"),
 				"The attachment result streams the attachment");
+		LiveSearchChecks.assertReadAlongWith(chunkingService, smtp, relayLog, "message too large (12MB)");
 
 		// the closed tickets of the support group: the mail limits page
 		ZammadTicketsSearchFilter closedInSupport = new ZammadTicketsSearchFilter();
