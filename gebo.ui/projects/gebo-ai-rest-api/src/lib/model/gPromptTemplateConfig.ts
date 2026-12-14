@@ -27,6 +27,7 @@ export interface GPromptTemplateConfig {
     configDeclarated?: boolean;
     agentPrompt?: boolean;
     agentId?: string;
+    hidden?: boolean;
     placeholders?: { [key: string]: boolean; };
 }
 export namespace GPromptTemplateConfig {

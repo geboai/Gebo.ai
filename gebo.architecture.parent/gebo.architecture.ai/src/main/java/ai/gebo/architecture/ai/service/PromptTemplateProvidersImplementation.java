@@ -116,6 +116,11 @@ public class PromptTemplateProvidersImplementation implements IGStaticPromptsPro
 		prompt.setAgentId(reference.getAgentId());
 		prompt.setAgentPrompt(reference.getAgentPrompt());
 		prompt.setDescription(reference.getDescription());
+		prompt.setHidden(reference.getHidden());
+		if (LOGGER.isDebugEnabled() && Boolean.TRUE.equals(reference.getHidden())) {
+			LOGGER.debug("Prompt:" + reference.getPromptUse() + " lang:" + reference.getLangCode()
+					+ " is declared hidden: left out of the UI lists, not copied");
+		}
 		return prompt;
 	}
 

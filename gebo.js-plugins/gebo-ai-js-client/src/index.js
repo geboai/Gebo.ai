@@ -543,6 +543,7 @@ import OperationStatusGOpenAIImageModelConfig from './model/OperationStatusGOpen
 import OperationStatusGOpenAITextToSpeechModelConfig from './model/OperationStatusGOpenAITextToSpeechModelConfig';
 import OperationStatusGOpenAITranscriptModelConfig from './model/OperationStatusGOpenAITranscriptModelConfig';
 import OperationStatusGOpenProjectSystem from './model/OperationStatusGOpenProjectSystem';
+import OperationStatusGPromptTemplateConfig from './model/OperationStatusGPromptTemplateConfig';
 import OperationStatusGProviderCurrency from './model/OperationStatusGProviderCurrency';
 import OperationStatusGProviderDeal from './model/OperationStatusGProviderDeal';
 import OperationStatusGRedmineSystem from './model/OperationStatusGRedmineSystem';
@@ -4165,6 +4166,12 @@ export {
      * @property {module:model/OperationStatusGOpenProjectSystem}
      */
     OperationStatusGOpenProjectSystem,
+
+    /**
+     * The OperationStatusGPromptTemplateConfig model constructor.
+     * @property {module:model/OperationStatusGPromptTemplateConfig}
+     */
+    OperationStatusGPromptTemplateConfig,
 
     /**
      * The OperationStatusGProviderCurrency model constructor.

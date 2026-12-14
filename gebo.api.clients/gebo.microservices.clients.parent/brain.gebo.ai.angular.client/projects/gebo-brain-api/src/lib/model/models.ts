@@ -363,6 +363,7 @@ export * from './operationStatusGOpenAIEmbeddingModelConfig';
 export * from './operationStatusGOpenAIImageModelConfig';
 export * from './operationStatusGOpenAITextToSpeechModelConfig';
 export * from './operationStatusGOpenAITranscriptModelConfig';
+export * from './operationStatusGPromptTemplateConfig';
 export * from './operationStatusGProviderCurrency';
 export * from './operationStatusGProviderDeal';
 export * from './operationStatusGSearxngSearchApiCredentials';

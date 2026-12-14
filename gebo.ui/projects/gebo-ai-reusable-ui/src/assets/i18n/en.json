@@ -4703,6 +4703,21 @@
       "DeleteBtn": { "label": "Delete" },
       "SaveBtn": { "label": "Save" },
       "CancelBtn": { "label": "Cancel" },
+      "CopyBtn": {
+        "label": "Copy",
+        "help": "Copy the saved template under a new prompt use"
+      },
+      "CopyDialog": { "label": "Copy the prompt template" },
+      "CopyExplanation": {
+        "label": "The copy keeps the texts, language and model of this template and is stored under a prompt use of its own, one that is not yet in the system."
+      },
+      "CopyUnsavedText": {
+        "label": "The changes not saved are not copied: the saved template is."
+      },
+      "CopyPromptUseLabel": { "label": "New prompt use" },
+      "copyPromptUse": { "placeholder": "a prompt use not yet in the system" },
+      "CopyConfirmBtn": { "label": "Copy" },
+      "CopyCancelBtn": { "label": "Cancel" },
       "PromptCategorySelect": {
         "placeholder": "Enter or insert the prompt category"
       },

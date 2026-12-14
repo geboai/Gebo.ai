@@ -3,6 +3,7 @@ package ai.gebo.architecture.agents.controllers;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -38,6 +39,7 @@ import ai.gebo.architecture.agents.services.IGReactiveToNetworkAgentAdapterFacto
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.base.IGHiddenEntity;
 import ai.gebo.security.services.ConfigurationAuditSupport;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
@@ -93,14 +95,20 @@ public class GeboAgentsNetworkAdminController {
 	// Network listing / retrieval
 	// ---------------------------------------------------------------------
 
+	/**
+	 * The networks of agents the UI lists and offers to choose: the hidden ones
+	 * ({@link IGHiddenEntity}) are left out, they are still found by their code.
+	 */
 	@GetMapping(value = "getAgentsNetwork", produces = MediaType.APPLICATION_JSON_VALUE)
 	public List<GBaseObject> getAgentsNetwork() {
 		IAgentsNetworkDao agentsNetworkDao = get(IAgentsNetworkDao.class);
 		List<GAgentsNetwork> configs = agentsNetworkDao.getConfigurations();
+		List<GAgentsNetwork> visible = IGHiddenEntity.visible(configs);
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("REST getAgentsNetwork returned " + (configs != null ? configs.size() : 0) + " network(s)");
+			LOGGER.debug("REST getAgentsNetwork returned " + visible.size() + " network(s), "
+					+ ((configs != null ? configs.size() : 0) - visible.size()) + " hidden left out");
 		}
-		return configs.stream().map(x -> new GBaseObject(x)).toList();
+		return visible.stream().map(x -> new GBaseObject(x)).toList();
 	}
 
 	@GetMapping(value = "getAgentsNetworkByCode", produces = MediaType.APPLICATION_JSON_VALUE)
@@ -150,6 +158,7 @@ public class GeboAgentsNetworkAdminController {
 			LOGGER.trace(String.valueOf(network));
 			LOGGER.trace("</AGENTS_NETWORK_UPDATE>");
 		}
+		keepHidden(network);
 		// created on entry, so the event's caller stack points at this endpoint
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		OperationStatus<GAgentsNetwork> status = ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
@@ -174,6 +183,7 @@ public class GeboAgentsNetworkAdminController {
 			LOGGER.trace(String.valueOf(network));
 			LOGGER.trace("</AGENTS_NETWORK_INSERT>");
 		}
+		keepHidden(network);
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		OperationStatus<GAgentsNetwork> status = ConfigurationAuditSupport.audited(securityAuditLoggerService, event,
 				SecurityAuditTaxonomy.EventType.AGENTS_CONFIGURATION, SecurityAuditTaxonomy.Action.AGENTS_NETWORK_INSERT,
@@ -208,6 +218,23 @@ public class GeboAgentsNetworkAdminController {
 					+ (status != null && status.getMessages() != null ? status.getMessages().size() : 0));
 		}
 		return status;
+	}
+
+	/**
+	 * The hidden flag is the system's, never the client's: the network sent takes
+	 * the one of the stored network with its code (none for a new network).
+	 */
+	private void keepHidden(GAgentsNetwork network) {
+		if (network == null) {
+			return;
+		}
+		GAgentsNetwork stored = network.getCode() != null ? get(IAgentsNetworkDao.class).findByCode(network.getCode())
+				: null;
+		if (LOGGER.isDebugEnabled() && !Objects.equals(network.getHidden(), stored != null ? stored.getHidden() : null)) {
+			LOGGER.debug("The hidden flag:" + network.getHidden() + " sent for the network code:" + network.getCode()
+					+ " is not the client's to change, kept:" + (stored != null ? stored.getHidden() : null));
+		}
+		IGHiddenEntity.keepHidden(network, stored);
 	}
 
 	/**

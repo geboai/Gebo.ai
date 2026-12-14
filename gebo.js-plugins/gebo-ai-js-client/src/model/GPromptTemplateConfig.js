@@ -78,6 +78,8 @@ export default class GPromptTemplateConfig {
         obj.agentPrompt = ApiClient.convertToType(data['agentPrompt'], 'Boolean');
       if (data.hasOwnProperty('agentId'))
         obj.agentId = ApiClient.convertToType(data['agentId'], 'String');
+      if (data.hasOwnProperty('hidden'))
+        obj.hidden = ApiClient.convertToType(data['hidden'], 'Boolean');
       if (data.hasOwnProperty('placeholders'))
         obj.placeholders = ApiClient.convertToType(data['placeholders'], {'String': 'Boolean'});
     }
@@ -200,6 +202,11 @@ GPromptTemplateConfig.prototype.agentPrompt = undefined;
  * @member {String} agentId
  */
 GPromptTemplateConfig.prototype.agentId = undefined;
+
+/**
+ * @member {Boolean} hidden
+ */
+GPromptTemplateConfig.prototype.hidden = undefined;
 
 /**
  * @member {Object.<String, Boolean>} placeholders

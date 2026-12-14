@@ -209,6 +209,7 @@ Class | Method | HTTP request | Description
 *BrainClient.GeboAdminPromptUseInfoControllerApi* | [**findAllPromptUseInfo**](docs/GeboAdminPromptUseInfoControllerApi.md#findAllPromptUseInfo) | **GET** /api/admin/GeboAdminPromptUseController/findAll | 
 *BrainClient.GeboAdminPromptUseInfoControllerApi* | [**findByCode**](docs/GeboAdminPromptUseInfoControllerApi.md#findByCode) | **GET** /api/admin/GeboAdminPromptUseController/findByCode | 
 *BrainClient.GeboAdminPromptUseInfoControllerApi* | [**findByModule**](docs/GeboAdminPromptUseInfoControllerApi.md#findByModule) | **GET** /api/admin/GeboAdminPromptUseController/findByModule | 
+*BrainClient.GeboAdminPromptsControllerApi* | [**copyPromptConfig**](docs/GeboAdminPromptsControllerApi.md#copyPromptConfig) | **POST** /api/admin/GeboAdminPromptsController/copyPromptConfig | 
 *BrainClient.GeboAdminPromptsControllerApi* | [**deletePromptConfig**](docs/GeboAdminPromptsControllerApi.md#deletePromptConfig) | **POST** /api/admin/GeboAdminPromptsController/deletePromptConfig | 
 *BrainClient.GeboAdminPromptsControllerApi* | [**findGPromptUseInfoByUseCode**](docs/GeboAdminPromptsControllerApi.md#findGPromptUseInfoByUseCode) | **GET** /api/admin/GeboAdminPromptsController/findGPromptUseInfoByUseCode | 
 *BrainClient.GeboAdminPromptsControllerApi* | [**findPromptConfigByAgentId**](docs/GeboAdminPromptsControllerApi.md#findPromptConfigByAgentId) | **GET** /api/admin/GeboAdminPromptsController/findPromptConfigByAgentId | 
@@ -1024,6 +1025,7 @@ Class | Method | HTTP request | Description
  - [BrainClient.OperationStatusGOpenAIImageModelConfig](docs/OperationStatusGOpenAIImageModelConfig.md)
  - [BrainClient.OperationStatusGOpenAITextToSpeechModelConfig](docs/OperationStatusGOpenAITextToSpeechModelConfig.md)
  - [BrainClient.OperationStatusGOpenAITranscriptModelConfig](docs/OperationStatusGOpenAITranscriptModelConfig.md)
+ - [BrainClient.OperationStatusGPromptTemplateConfig](docs/OperationStatusGPromptTemplateConfig.md)
  - [BrainClient.OperationStatusGProviderCurrency](docs/OperationStatusGProviderCurrency.md)
  - [BrainClient.OperationStatusGProviderDeal](docs/OperationStatusGProviderDeal.md)
  - [BrainClient.OperationStatusGSearxngSearchApiCredentials](docs/OperationStatusGSearxngSearchApiCredentials.md)

@@ -13,6 +13,7 @@ import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.model.IGObjectWithSecurity;
 import ai.gebo.model.IJsonClonable;
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.base.IGHiddenEntity;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -20,7 +21,8 @@ import lombok.Data;
 @Data
 @Document
 public class GAgentsNetwork extends GBaseObject
-		implements IJsonClonable<GAgentsNetwork>, IGObjectWithSecurity, IAclInheritingResource, IGCopiedEntity {
+		implements IJsonClonable<GAgentsNetwork>, IGObjectWithSecurity, IAclInheritingResource, IGCopiedEntity,
+		IGHiddenEntity {
 	/*
 	 * public String owner(); public Boolean getAccessibleToAll(); public
 	 * List<String> getAccessibleUsers(); public List<String> getAccessibleGroups();
@@ -125,5 +127,13 @@ public class GAgentsNetwork extends GBaseObject
 	 * conversation itself keeps.
 	 */
 	private Boolean rememberAcrossTurns = null;
+	/**
+	 * Whether the network is kept out of sight: not listed where networks are
+	 * listed or chosen in the UI, and not copied. It runs as any other network and
+	 * is still found by its code. Set by the system (the configuration beans
+	 * declaring it, or the code storing it), never from the UI: the editing
+	 * endpoints keep the stored value.
+	 */
+	private Boolean hidden = null;
 
 }

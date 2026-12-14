@@ -10,7 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -32,6 +31,8 @@ import ai.gebo.model.GUserMessage;
 import ai.gebo.model.GUserMessage.MsgServerity;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.base.GCopyDescriptions;
+import ai.gebo.model.base.IGHiddenEntity;
 
 /**
  * Default {@link IGAgentsCopyService} implementation.
@@ -54,9 +55,6 @@ public class GAgentsCopyServiceImpl implements IGAgentsCopyService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GAgentsCopyServiceImpl.class);
 	/** The copy numbers tried for a unique description before giving up. */
 	static final int MAX_COPY_NUMBER = 100;
-	/** The copy marks ending the description of a copy: {@code " (copy)"}, {@code " (copy 2)"}... */
-	private static final Pattern COPY_MARKS_PATTERN = Pattern.compile("(?:\\s*\\(copy(?:\\s+\\d+)?\\))+$",
-			Pattern.CASE_INSENSITIVE);
 
 	private final IGRuntimeBinder runtimeBinder;
 
@@ -135,6 +133,15 @@ public class GAgentsCopyServiceImpl implements IGAgentsCopyService {
 			}
 			messages.add(
 					GUserMessage.errorMessage("Network does not exist", "No network with code '" + code + "' exists"));
+			return reject(messages);
+		}
+		// A hidden network is kept out of sight: it is not copied either.
+		if (IGHiddenEntity.isHidden(source)) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("copyAgentsNetwork(...) rejected: network code:" + code + " is hidden");
+			}
+			messages.add(GUserMessage.errorMessage("Network cannot be copied",
+					"The network '" + code + "' is a hidden network of the system: it cannot be copied"));
 			return reject(messages);
 		}
 		// An invalid network is not copied: checked before any copy is stored.
@@ -294,6 +301,8 @@ public class GAgentsCopyServiceImpl implements IGAgentsCopyService {
 		copy.setCode(null);
 		// A copy is editable also when the original is a read-only configuration bean.
 		copy.setReadOnly(false);
+		// and the administrator's own, never hidden
+		copy.setHidden(null);
 		clearAudit(copy);
 		// its code is made from the original's (GAgentsNetworkCopyCodeGenerator)
 		copy.setCopiedFromCode(source.getCode());
@@ -356,9 +365,9 @@ public class GAgentsCopyServiceImpl implements IGAgentsCopyService {
 		}
 	}
 
-	/** The description of the given copy number of an entity described by base. */
+	/** The description of the given copy number of an entity described by base ({@link GCopyDescriptions}). */
 	static String copyDescription(String base, int number) {
-		return base + (number == 1 ? " (copy)" : " (copy " + number + ")");
+		return GCopyDescriptions.copyDescription(base, number);
 	}
 
 	/**
@@ -368,16 +377,9 @@ public class GAgentsCopyServiceImpl implements IGAgentsCopyService {
 	 * never {@code "X (copy) (copy)"}).
 	 */
 	static String baseDescription(GBaseObject source) {
-		if (isBlank(source.getDescription())) {
-			return source.getCode();
-		}
-		final String description = source.getDescription().trim();
-		final String root = COPY_MARKS_PATTERN.matcher(description).replaceFirst("");
-		if (root.isBlank()) {
-			// nothing but copy marks: kept as it is
-			return description;
-		}
-		if (LOGGER.isDebugEnabled() && root.length() != description.length()) {
+		final String root = GCopyDescriptions.baseDescription(source.getDescription(), source.getCode());
+		if (LOGGER.isDebugEnabled() && !isBlank(source.getDescription())
+				&& root.length() != source.getDescription().trim().length()) {
 			LOGGER.debug("Copies of:" + source.getCode() + " named after its root description:" + root);
 		}
 		return root;

@@ -10,7 +10,10 @@
 package ai.gebo.llms.chat.client.rest.controllers;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
@@ -30,8 +33,11 @@ import ai.gebo.architecture.ai.model.GPromptTemplateConfig;
 import ai.gebo.architecture.ai.model.GPromptTemplateLightView;
 import ai.gebo.architecture.ai.model.GPromptUseInfo;
 import ai.gebo.architecture.ai.service.IGPromptConfigDao;
+import ai.gebo.architecture.ai.service.IGPromptTemplatesCopyService;
 import ai.gebo.architecture.ai.service.IGPromptUseInfoDao;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
+import ai.gebo.model.OperationStatus;
+import ai.gebo.model.base.IGHiddenEntity;
 import org.springframework.beans.factory.ObjectProvider;
 import ai.gebo.architecture.ai.service.IGPromptPlaceholdersCatalog;
 import lombok.NoArgsConstructor;
@@ -70,6 +76,9 @@ public class GeboAdminPromptsController {
 
 	/** What a prompt may name and be sure somebody fills; absent where no provider is deployed. */
 	final ObjectProvider<IGPromptPlaceholdersCatalog> placeholdersCatalog;
+
+	/** Copies a prompt template under a new prompt use. */
+	final IGPromptTemplatesCopyService promptTemplatesCopyService;
 
 	/** The placeholders a prompt may name: what the renderer fills on every call, and what is filled on demand. */
 	@Data
@@ -133,7 +142,9 @@ public class GeboAdminPromptsController {
 	/**
 	 * Returns a lightweight view (use code, language, description) of every prompt
 	 * template known at runtime (static library ones plus their mongo overrides),
-	 * for the prompt templates list. The full template texts are not shipped.
+	 * for the prompt templates list. The full template texts are not shipped. The
+	 * hidden templates ({@link IGHiddenEntity}) are left out: a code is hidden when
+	 * its library template or its stored override is.
 	 *
 	 * @return the light views of all prompt templates
 	 */
@@ -144,12 +155,21 @@ public class GeboAdminPromptsController {
 		// override is the one that actually resolves, so collapse duplicates by code
 		// keeping the non-static (mongo) one when both are present.
 		java.util.LinkedHashMap<String, GPromptTemplateConfig> byCode = new java.util.LinkedHashMap<>();
+		final Set<String> hiddenCodes = new HashSet<>();
 		for (GPromptTemplateConfig config : promptConfigDao.getConfigurations()) {
+			if (IGHiddenEntity.isHidden(config)) {
+				hiddenCodes.add(config.getCode());
+			}
 			GPromptTemplateConfig existing = byCode.get(config.getCode());
 			boolean isDynamic = config.getConfigDeclarated() == null || !config.getConfigDeclarated();
 			if (existing == null || isDynamic) {
 				byCode.put(config.getCode(), config);
 			}
+		}
+		byCode.keySet().removeAll(hiddenCodes);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("getAllPromptConfigsLightList listing " + byCode.size() + " prompt template(s), "
+					+ hiddenCodes.size() + " hidden left out");
 		}
 		return byCode.values().stream().map(config -> {
 			GPromptTemplateLightView view = GPromptTemplateLightView.of(config);
@@ -205,6 +225,7 @@ public class GeboAdminPromptsController {
 	@PostMapping(value = "insertPromptConfig", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public GPromptTemplateConfig insertPromptConfig(@RequestBody GPromptTemplateConfig Config)
 			throws GeboPersistenceException {
+		keepHidden(Config);
 		return promptConfigDao.insert(Config);
 	}
 
@@ -219,7 +240,52 @@ public class GeboAdminPromptsController {
 	@PostMapping(value = "updatePromptConfig", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public GPromptTemplateConfig updatePromptConfig(@RequestBody GPromptTemplateConfig Config)
 			throws GeboPersistenceException {
+		keepHidden(Config);
 		return promptConfigDao.update(Config);
+	}
+
+	/**
+	 * The hidden flag is the system's, never the client's: the template sent takes
+	 * the one of the template with its code, the library one when it is an override
+	 * being created (none for a new template).
+	 */
+	private void keepHidden(GPromptTemplateConfig config) {
+		if (config == null) {
+			return;
+		}
+		final GPromptTemplateConfig known = config.getCode() != null ? promptConfigDao.findByCode(config.getCode())
+				: null;
+		if (LOGGER.isDebugEnabled() && !Objects.equals(config.getHidden(), known != null ? known.getHidden() : null)) {
+			LOGGER.debug("The hidden flag:" + config.getHidden() + " sent for the prompt template code:"
+					+ config.getCode() + " is not the client's to change, kept:"
+					+ (known != null ? known.getHidden() : null));
+		}
+		IGHiddenEntity.keepHidden(config, known);
+	}
+
+	/**
+	 * Copies the prompt template with the given code under a new prompt use, one
+	 * not yet in the system (see
+	 * {@link IGPromptTemplatesCopyService#copyPromptTemplate(String, String)}).
+	 *
+	 * @param code      the code of the prompt template to copy
+	 * @param promptUse the prompt use of the copy
+	 * @return the stored copy, or a {@code null} result with the error messages
+	 */
+	@PostMapping(value = "copyPromptConfig", produces = MediaType.APPLICATION_JSON_VALUE)
+	public OperationStatus<GPromptTemplateConfig> copyPromptConfig(@RequestParam("code") String code,
+			@RequestParam("promptUse") String promptUse) {
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("REST copyPromptConfig code:" + code + " promptUse:" + promptUse);
+		}
+		final OperationStatus<GPromptTemplateConfig> status = promptTemplatesCopyService.copyPromptTemplate(code,
+				promptUse);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("REST copyPromptConfig code:" + code + " produced a copy:"
+					+ (status != null && status.getResult() != null ? status.getResult().getCode() : null)
+					+ " message(s):" + (status != null && status.getMessages() != null ? status.getMessages().size() : 0));
+		}
+		return status;
 	}
 
 	/**

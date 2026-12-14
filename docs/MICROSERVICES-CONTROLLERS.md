@@ -6,6 +6,18 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 13 December 2026, `brain` only, for the hidden networks of agents and prompt
+templates and the copy of a prompt template. The service was built with `swagger-on` and run alone
+as a Java process; its section and its row of the summary were written by the generator from its
+live spec, every other section is as it was.
+
+- **`brain`: still 112 controllers, 569 → 570 endpoints.** One operation is new:
+  `GeboAdminPromptsController.copyPromptConfig`, the copy of a prompt template under a new prompt
+  use. `GAgentsNetwork` and `GPromptTemplateConfig` carry the `hidden` flag.
+
+The two brain clients (`brain.gebo.ai.java.client`, `brain.gebo.ai.angular.client`) and the
+brain JavaScript client were regenerated in the same pass.
+
 Regenerated on 13 December 2026, `brain` only, after chat models lost their access list. The
 service was built with `swagger-on` and run alone as a Java process; its section and its row of
 the summary were written by the generator from its live spec, every other section is as it was.
@@ -171,7 +183,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | Service | Port | Context-path | Controllers | Endpoints |
 |---|---|---|---|---|
 | gateway.gebo.ai | 13000 | `—` | 1 | 1 |
-| brain.gebo.ai | 13001 | `/brain` | 112 | 569 |
+| brain.gebo.ai | 13001 | `/brain` | 112 | 570 |
 | vectorizator.gebo.ai | 13002 | `/vectorizator` | 3 | 6 |
 | graphicator.gebo.ai | 13003 | `/graphicator` | 3 | 13 |
 | chunker.gebo.ai | 13004 | `/chunker` | 5 | 18 |
@@ -210,7 +222,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 
 ## brain.gebo.ai — port 13001 (`brain-gebo-ai`) — context-path `/brain`
 
-112 controller(s), 569 endpoint(s):
+112 controller(s), 570 endpoint(s):
 
 
 ### `a-2-a-client-config-controller`
@@ -454,6 +466,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 ### `gebo-admin-prompts-controller`
 | Method | Path | Operation |
 |---|---|---|
+| POST | `/brain/api/admin/GeboAdminPromptsController/copyPromptConfig` | copyPromptConfig |
 | POST | `/brain/api/admin/GeboAdminPromptsController/deletePromptConfig` | deletePromptConfig |
 | GET | `/brain/api/admin/GeboAdminPromptsController/findGPromptUseInfoByUseCode` | findGPromptUseInfoByUseCode |
 | GET | `/brain/api/admin/GeboAdminPromptsController/findPromptConfigByAgentId` | findPromptConfigByAgentId |

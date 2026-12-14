@@ -1254,7 +1254,8 @@ export class GeboAIAgentsNetworkAdminComponent extends BaseEntityEditingComponen
      */
     protected copyNetwork(): void {
         const code = this.entity?.code;
-        if (!code) return;
+        // a hidden network is not copied (the backend refuses it too)
+        if (!code || this.entity?.hidden === true) return;
         if (!this.formGroup.dirty) {
             this.doCopyNetwork(code);
             return;

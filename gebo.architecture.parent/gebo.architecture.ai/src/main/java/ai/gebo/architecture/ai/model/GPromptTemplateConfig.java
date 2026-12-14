@@ -20,6 +20,7 @@ import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.index.HashIndexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import ai.gebo.model.base.IGHiddenEntity;
 import jakarta.validation.constraints.NotNull;
 import lombok.ToString;
 
@@ -30,7 +31,7 @@ import lombok.ToString;
  */
 @Document
 @ToString
-public class GPromptTemplateConfig implements Cloneable, ITokensCountable {
+public class GPromptTemplateConfig implements Cloneable, ITokensCountable, IGHiddenEntity {
 	public static final String DEFAULT_LANGUAGE = "en";
 	private static final String SEPARATOR = "-";
 	private static final String FIELD_PLACEHOLDER = "-|-";
@@ -71,6 +72,14 @@ public class GPromptTemplateConfig implements Cloneable, ITokensCountable {
 	private Boolean configDeclarated;
 	private Boolean agentPrompt = null;
 	private String agentId = null;
+	/**
+	 * Whether the template is kept out of sight: not listed among the prompt
+	 * templates of the UI and not copied. It is used as any other template and is
+	 * still found by its code. Set by the system (the library declaring it), never
+	 * from the UI: the editing endpoints keep the value of the template with the
+	 * same code.
+	 */
+	private Boolean hidden = null;
 	/**
 	 * Placeholders ({placeholder} tokens) discovered in the system/user prompt
 	 * templates. Derived and runtime-maintained: it is (re)computed from the
@@ -303,5 +312,15 @@ public class GPromptTemplateConfig implements Cloneable, ITokensCountable {
 
 	public void setAgentId(String agentId) {
 		this.agentId = agentId;
+	}
+
+	@Override
+	public Boolean getHidden() {
+		return hidden;
+	}
+
+	@Override
+	public void setHidden(Boolean hidden) {
+		this.hidden = hidden;
 	}
 }

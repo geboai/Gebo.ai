@@ -528,6 +528,7 @@ export * from './operationStatusGOpenAIImageModelConfig';
 export * from './operationStatusGOpenAITextToSpeechModelConfig';
 export * from './operationStatusGOpenAITranscriptModelConfig';
 export * from './operationStatusGOpenProjectSystem';
+export * from './operationStatusGPromptTemplateConfig';
 export * from './operationStatusGProviderCurrency';
 export * from './operationStatusGProviderDeal';
 export * from './operationStatusGRedmineSystem';

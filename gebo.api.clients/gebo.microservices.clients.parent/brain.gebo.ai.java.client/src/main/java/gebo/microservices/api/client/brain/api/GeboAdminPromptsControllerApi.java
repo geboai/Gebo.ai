@@ -7,6 +7,7 @@ import gebo.microservices.api.client.brain.model.GPromptTemplateConfig;
 import gebo.microservices.api.client.brain.model.GPromptTemplateLightView;
 import gebo.microservices.api.client.brain.model.GPromptUseInfo;
 import gebo.microservices.api.client.brain.model.KnownPromptPlaceholders;
+import gebo.microservices.api.client.brain.model.OperationStatusGPromptTemplateConfig;
 import gebo.microservices.api.client.brain.model.PromptFilter;
 
 import java.util.ArrayList;
@@ -27,7 +28,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T21:55:11.447727900+01:00[Europe/Rome]")
 
 public class GeboAdminPromptsControllerApi {
     private ApiClient apiClient;
@@ -47,6 +48,58 @@ public class GeboAdminPromptsControllerApi {
         this.apiClient = apiClient;
     }
 
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param code  (required)
+     * @param promptUse  (required)
+     * @return OperationStatusGPromptTemplateConfig
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public OperationStatusGPromptTemplateConfig copyPromptConfig(String code, String promptUse) throws RestClientException {
+        return copyPromptConfigWithHttpInfo(code, promptUse).getBody();
+    }
+
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param code  (required)
+     * @param promptUse  (required)
+     * @return ResponseEntity&lt;OperationStatusGPromptTemplateConfig&gt;
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ResponseEntity<OperationStatusGPromptTemplateConfig> copyPromptConfigWithHttpInfo(String code, String promptUse) throws RestClientException {
+        Object postBody = null;
+        // verify the required parameter 'code' is set
+        if (code == null) {
+            throw new HttpClientErrorException(HttpStatus.BAD_REQUEST, "Missing the required parameter 'code' when calling copyPromptConfig");
+        }
+        // verify the required parameter 'promptUse' is set
+        if (promptUse == null) {
+            throw new HttpClientErrorException(HttpStatus.BAD_REQUEST, "Missing the required parameter 'promptUse' when calling copyPromptConfig");
+        }
+        String localVarPath = UriComponentsBuilder.fromPath("/api/admin/GeboAdminPromptsController/copyPromptConfig").build().toUriString();
+        
+        final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+        final HttpHeaders headerParams = new HttpHeaders();
+        final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+        queryParams.putAll(apiClient.parameterToMultiValueMap(null, "code", code));
+        queryParams.putAll(apiClient.parameterToMultiValueMap(null, "promptUse", promptUse));
+
+        final String[] accepts = { 
+            "application/json"
+         };
+        final List<MediaType> accept = apiClient.selectHeaderAccept(accepts);
+        final String[] contentTypes = {  };
+        final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
+
+        String[] authNames = new String[] {  };
+
+        ParameterizedTypeReference<OperationStatusGPromptTemplateConfig> returnType = new ParameterizedTypeReference<OperationStatusGPromptTemplateConfig>() {};
+        return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
+    }
     /**
      * 
      * 

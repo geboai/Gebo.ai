@@ -23,7 +23,7 @@
  *  - only mongo templates can be deleted; static ones cannot.
  */
 import { Component, forwardRef, Injector, ChangeDetectionStrategy } from "@angular/core";
-import { FormControl, FormGroup } from "@angular/forms";
+import { FormControl, FormGroup, Validators } from "@angular/forms";
 import { GeboAdminPromptsControllerService, GPromptTemplateConfig, KnownPromptPlaceholders } from "@Gebo.ai/gebo-ai-rest-api";
 import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
@@ -58,6 +58,12 @@ export class GeboAIPromptAdminComponent extends BaseEntityEditingComponent<GProm
 
     /** ConfirmationService kept for the delete confirmation dialog. */
     private confirmSvc: ConfirmationService;
+
+    /** Whether the dialog asking the prompt use of a copy is shown. */
+    public copyDialogVisible: boolean = false;
+
+    /** The prompt use of the copy: one not yet in the system, the backend checks it. */
+    public copyPromptUse: FormControl<string | null> = new FormControl<string | null>(null, [Validators.required, Validators.pattern(/\S/)]);
 
     constructor(injector: Injector, geboFormGroupsService: GeboFormGroupsService,
         private geboPromptConfigurationService: GeboAdminPromptsControllerService,
@@ -119,6 +125,57 @@ export class GeboAIPromptAdminComponent extends BaseEntityEditingComponent<GProm
     /** Save is possible only when editing is enabled and the template is valid. */
     public get saveDisabled(): boolean {
         return this.formGroup.invalid || !this.editingEnabled;
+    }
+
+    /** Copy is possible on a saved template that is not hidden, when editing is enabled. */
+    public get copyDisabled(): boolean {
+        return !this.entity?.code || !this.editingEnabled || this.entity?.hidden === true;
+    }
+
+    /** Opens the dialog asking the prompt use of the copy. */
+    public openCopyDialog(): void {
+        if (this.copyDisabled) {
+            return;
+        }
+        this.copyPromptUse.reset(null);
+        this.copyDialogVisible = true;
+    }
+
+    /**
+     * Copies the saved template under the prompt use chosen, which must not be in
+     * the system yet; the copy then takes the place of the original in this editor.
+     */
+    public doCopy(): void {
+        const code = this.entity?.code;
+        const promptUse = (this.copyPromptUse.value ?? "").trim();
+        if (!code || !promptUse || this.copyDisabled) {
+            return;
+        }
+        this.loadingRelatedBackend = true;
+        this.geboPromptConfigurationService.copyPromptConfig(code, promptUse).subscribe({
+            next: (status) => {
+                this.loadingRelatedBackend = false;
+                this.assignBackendMessages(status?.messages);
+                const copy = status?.result;
+                if (copy?.code) {
+                    // whoever opened the editor (the prompt templates list) learns a template was created
+                    this.copyDialogVisible = false;
+                    this.mode = "EDIT";
+                    this.entity = copy;
+                    this.formGroup.controls["promptTemplate"].setValue(copy);
+                    this.formGroup.markAsPristine();
+                    this.refreshCanDelete(copy);
+                    this.createdNew.emit(copy);
+                }
+            },
+            error: (error) => {
+                this.loadingRelatedBackend = false;
+                this.userMessages = [{
+                    id: "COPY-ERROR", severity: "error", summary: "Copy failed",
+                    detail: "Server error copying the prompt template: " + GeboAIPromptAdminComponent.reasonOf(error)
+                }];
+            }
+        });
     }
 
     /** Delete is possible only when editing is enabled, the template is a mongo one, and the backend allows it. */
