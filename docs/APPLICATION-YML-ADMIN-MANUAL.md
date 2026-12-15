@@ -150,6 +150,8 @@ it can be pre-seeded here.
 A browser login through one of these providers ends with the browser holding **the provider's own
 token**, which it presents on every request (`X-AuthType: OAUTH2`, `X-Authprovider-id: <registrationId>`).
 No token is minted by this installation for such a login.
+The whole behaviour, step by step, with what changes at the upgrade and the known limits, is in
+[`SINGLE-SIGN-ON-BEHAVIOUR.md`](SINGLE-SIGN-ON-BEHAVIOUR.md).
 
 - **Which token.** The provider's access token, when the API accepts it for the user who logged in
   (Keycloak, AWS Cognito, Microsoft Entra with an API scope of the application). Otherwise the
