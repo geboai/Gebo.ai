@@ -13,10 +13,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
+
+import ai.gebo.secrets.model.GeboOauth2SecretContent;
+import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 
 /**
  * The audience gate that keeps a validly-signed token from another client of the
@@ -96,5 +100,45 @@ class GeboOauth2AudienceValidatorTest {
 		// rather than install one that accepts everything.
 		assertThatThrownBy(() -> new GeboOauth2AudienceValidator(List.of()))
 				.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	private static Oauth2RuntimeConfiguration configuration(String clientId, List<String> audiences) {
+		Oauth2RuntimeConfiguration configuration = new Oauth2RuntimeConfiguration();
+		configuration.setRegistrationId("keycloak-1");
+		if (clientId != null) {
+			GeboOauth2SecretContent client = new GeboOauth2SecretContent();
+			client.setClientId(clientId);
+			configuration.setClient(client);
+		}
+		configuration.setResourceServerAudiences(audiences);
+		return configuration;
+	}
+
+	@Test
+	void aConfigurationAcceptsTheAudiencesItLists() {
+		// and those only: its own client id is one more value to list
+		assertThat(GeboOauth2AudienceValidator.acceptedBy(configuration("gebo-ai", List.of("office-plugin", "proxy"))))
+				.containsExactly("office-plugin", "proxy");
+	}
+
+	@Test
+	void aConfigurationThatListsNoAudienceAcceptsItsOwnClientId() {
+		assertThat(GeboOauth2AudienceValidator.acceptedBy(configuration("gebo-ai", null))).containsExactly("gebo-ai");
+		assertThat(GeboOauth2AudienceValidator.acceptedBy(configuration("gebo-ai", List.of())))
+				.containsExactly("gebo-ai");
+		// what an editor may leave behind is no audience either
+		assertThat(GeboOauth2AudienceValidator.acceptedBy(configuration("gebo-ai", Arrays.asList(" ", null))))
+				.containsExactly("gebo-ai");
+	}
+
+	@Test
+	void aConfigurationWithNoAudienceAndNoKnownClientAcceptsNothing() {
+		// the client of a stored configuration is not there when its secret cannot be read
+		assertThat(GeboOauth2AudienceValidator.acceptedBy(configuration(null, null))).isEmpty();
+		assertThat(GeboOauth2AudienceValidator.acceptedBy(null)).isEmpty();
+
+		Jwt forItsOwnClient = baseJwt().audience(List.of("gebo-ai")).claim("azp", "gebo-ai").build();
+		assertThat(GeboOauth2AudienceValidator.refusingEveryToken().validate(forItsOwnClient).hasErrors()).isTrue();
+		assertThat(GeboOauth2AudienceValidator.refusingEveryToken().validate(baseJwt().build()).hasErrors()).isTrue();
 	}
 }
