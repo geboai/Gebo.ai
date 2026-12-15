@@ -6,11 +6,15 @@ import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
+import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.security.services.BackendOauth2LoginSPASupportException;
 import ai.gebo.security.services.IGBackendOauth2LoginSPASupportService;
+import ai.gebo.security.services.IGBackendOauth2LoginSPASupportService.Oauth2LoginOutcome;
 import ai.gebo.security.services.IGOAuth2AuthenticationSuccessHandler;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
@@ -27,6 +31,32 @@ public class GOAuth2AuthenticationSuccessHandler implements IGOAuth2Authenticati
 	private final static Logger LOGGER = LoggerFactory.getLogger(GOAuth2AuthenticationSuccessHandler.class);
 	private final IGBackendOauth2LoginSPASupportService backendOauth2LoginSpaSupportService;
 	private final IGSecurityAuditLoggerService securityAuditLoggerService;
+	// Where the tokens of a login are read when the request does not carry them.
+	private final OAuth2AuthorizedClientService authorizedClientService;
+
+	/**
+	 * The tokens the provider issued for the login being completed. They are left in
+	 * the request by the service that stores them, a moment before this handler
+	 * runs; the stored copy, one per user and configuration, is read only when they
+	 * are not there.
+	 */
+	private OAuth2AuthorizedClient authorizedClientOf(HttpServletRequest request, Authentication authentication) {
+		Object left = request.getAttribute(GOauth2AuthorizedClientService.LOGIN_AUTHORIZED_CLIENT_ATTRIBUTE);
+		if (left instanceof OAuth2AuthorizedClient client) {
+			return client;
+		}
+		if (authentication instanceof OAuth2AuthenticationToken login && authorizedClientService != null) {
+			try {
+				LOGGER.debug("The tokens of the login are not in the request, reading the stored ones");
+				return authorizedClientService.loadAuthorizedClient(login.getAuthorizedClientRegistrationId(),
+						login.getName());
+			} catch (RuntimeException e) {
+				LOGGER.warn("Cannot read the tokens the provider issued for the login of {}: {}", login.getName(),
+						e.getMessage());
+			}
+		}
+		return null;
+	}
 
 	@Override
 	public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
@@ -50,11 +80,23 @@ public class GOAuth2AuthenticationSuccessHandler implements IGOAuth2Authenticati
 				String loginAttemptCryptedId = cookieValue.get().getValue();
 				String remoteAddress = request.getRemoteAddr();
 				try {
-					String nextUri = backendOauth2LoginSpaSupportService.oauth2LoginSuccess(loginAttemptCryptedId,
-							remoteAddress, principal);
+					Oauth2LoginOutcome outcome = backendOauth2LoginSpaSupportService.oauth2LoginSuccess(
+							loginAttemptCryptedId, remoteAddress, principal,
+							authorizedClientOf(request, authentication));
+					if (outcome.isRefused()) {
+						// the provider accepted the person, this installation hands out no
+						// token: recorded as the failed login it is, and the browser still
+						// goes on to be told why
+						LOGGER.warn("OAuth2 login of {} refused: {}", authentication.getName(), outcome.refusal());
+						event.setOutcome(SecurityAuditTaxonomy.Outcome.FAILURE);
+						event.getDetails().put("message", outcome.refusal());
+						securityAuditLoggerService.log(event);
+						response.sendRedirect(SafeRedirectUri.resolve(outcome.nextUri(), request, "/ui/chat"));
+						return;
+					}
 					// the address was a parameter of whatever started this login, so it is
 					// only followed when it leads back here
-					response.sendRedirect(SafeRedirectUri.resolve(nextUri, request, "/ui/chat"));
+					response.sendRedirect(SafeRedirectUri.resolve(outcome.nextUri(), request, "/ui/chat"));
 				} catch (BackendOauth2LoginSPASupportException | GeboCryptSecretException e) {
 					throw new RuntimeException("Exception in IGBackendOauth2LoginSPASupportService", e);
 				}

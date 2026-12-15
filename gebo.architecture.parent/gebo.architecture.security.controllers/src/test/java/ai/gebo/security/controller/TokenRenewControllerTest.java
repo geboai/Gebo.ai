@@ -35,6 +35,7 @@ import ai.gebo.security.model.SecurityHeaderUtil.XAuthType;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
+import ai.gebo.security.services.impl.GOauth2TokenSessionService;
 import ai.gebo.security.services.impl.LocalJwtTokenProvider;
 
 /**
@@ -50,6 +51,7 @@ class TokenRenewControllerTest {
 
 	private LocalJwtTokenProvider tokens;
 	private IGSecurityAuditLoggerService audit;
+	private GOauth2TokenSessionService oauth2TokenSessions;
 	private TokenRenewController controller;
 
 	@BeforeEach
@@ -62,7 +64,19 @@ class TokenRenewControllerTest {
 		// a real event, so that what the controller sets on it can be read back
 		when(audit.newSecurityEvent())
 				.thenAnswer(call -> new SecurityEvent(null, USER, null, null, null, null, null, null, null));
-		controller = new TokenRenewController(tokens, audit);
+		// by default a token of a provider is of no session here: it comes back as it is
+		oauth2TokenSessions = mock(GOauth2TokenSessionService.class);
+		when(oauth2TokenSessions.renew(any())).thenAnswer(call -> call.getArgument(0));
+		controller = new TokenRenewController(tokens, oauth2TokenSessions, audit);
+	}
+
+	/** The request a browser sends to renew the provider's token a single sign-on login gave it. */
+	private MockHttpServletRequest renewalOfProviderToken(String token) {
+		MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/TokenRenewController/renew");
+		request.addHeader(SecurityHeaderUtil.AUTHORIZATION, "Bearer " + token);
+		request.addHeader(SecurityHeaderUtil.AUTHORIZATION_TYPE, XAuthType.OAUTH2.name());
+		request.addHeader(SecurityHeaderUtil.AUTHORIZATION_PROVIDER_ID, "keycloak-company");
+		return request;
 	}
 
 	/** A session token of the user, expiring after the given time. */
@@ -117,11 +131,39 @@ class TokenRenewControllerTest {
 		verify(audit, never()).log(any());
 	}
 
+	/** A token of an identity provider is renewed by its provider, and that renewal is recorded too. */
+	@Test
+	void aProviderTokenIsRenewedByTheSingleSignOnSessionAndTheRenewalIsRecorded() {
+		when(oauth2TokenSessions.renew(any())).thenAnswer(call -> {
+			SecurityHeaderData presented = call.getArgument(0);
+			return new SecurityHeaderData("the-providers-new-token", presented.getAuthType(),
+					presented.getAuthProviderId(), presented.getAuthTenantId(), false);
+		});
+
+		SecurityHeaderData answer = controller.renew(renewalOfProviderToken("the-providers-token"));
+
+		assertEquals("the-providers-new-token", answer.getToken());
+		assertEquals(XAuthType.OAUTH2, answer.getAuthType());
+		assertEquals("keycloak-company", answer.getAuthProviderId());
+		ArgumentCaptor<SecurityEvent> recorded = ArgumentCaptor.forClass(SecurityEvent.class);
+		verify(audit, times(1)).log(recorded.capture());
+		assertEquals(SecurityAuditTaxonomy.Action.SESSION_TOKEN_RENEW, recorded.getValue().getAction());
+		assertEquals(SecurityAuditTaxonomy.Outcome.SUCCESS, recorded.getValue().getOutcome());
+	}
+
+	@Test
+	void aProviderTokenThatIsNotRenewedComesBackAsItIsAndNothingIsRecorded() {
+		SecurityHeaderData answer = controller.renew(renewalOfProviderToken("the-providers-token"));
+
+		assertEquals("the-providers-token", answer.getToken());
+		verify(audit, never()).log(any());
+	}
+
 	@Test
 	void aRenewalThatFailsIsRecordedAsAFailure() {
 		LocalJwtTokenProvider failing = mock(LocalJwtTokenProvider.class);
 		when(failing.renew(any())).thenThrow(new IllegalStateException("the renewal broke"));
-		TokenRenewController failingController = new TokenRenewController(failing, audit);
+		TokenRenewController failingController = new TokenRenewController(failing, oauth2TokenSessions, audit);
 
 		assertThrows(IllegalStateException.class,
 				() -> failingController.renew(renewalOf(sessionTokenExpiringIn(60_000L))));

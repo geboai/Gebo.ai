@@ -218,8 +218,11 @@ public class GUserSessionServiceImpl implements IGUserSessionService {
 		if (claims != null) {
 			sessionId = sessionIdOf(claims.getId(), claims);
 		} else {
-			// not minted here: an external token, listed under its hash
-			sessionId = LocalJwtTokenProvider.tokenHash(token);
+			// not minted here: an external token, listed under the session of the single
+			// sign-on login that handed it out, or under its own hash
+			String tokenId = LocalJwtTokenProvider.tokenHash(token);
+			String handedOutFor = tokenProvider.sessionIdOfExternalToken(tokenId);
+			sessionId = handedOutFor != null ? handedOutFor : tokenId;
 		}
 		return revoke(sessionId, revokedBy);
 	}

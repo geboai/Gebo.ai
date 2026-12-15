@@ -18,12 +18,15 @@
 
 import { Inject, Injectable } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
-import { AuthControllerService, BASE_PATH, ChangePasswordParam, ChangePasswordResponse, Oauth2ClientAuthorizativeInfo, Oauth2ClientConfig, AuthProvidersControllerService, SecurityHeaderData, UserControllerService, UserInfo, TokenRenewControllerService, SessionControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { AuthControllerService, BASE_PATH, ChangePasswordParam, ChangePasswordResponse, Oauth2ClientAuthorizativeInfo, Oauth2ClientConfig, AuthProvidersControllerService, SecurityHeaderData, UserControllerService, UserInfo, TokenRenewControllerService, SessionControllerService, GUserMessage } from "@Gebo.ai/gebo-ai-rest-api";
 import { ToastMessageOptions } from "@openng/optimus-ui/api";
 import { map, Observable, of, Subject, Subscription } from "rxjs";
 import { getAuth, resetAuth, saveAuth } from "../gebo-credentials";
 import { AuthConfig } from 'angular-oauth2-oidc';
 import { Oauth2LoginService } from "./oauth2/oauth2-login.service";
+
+/** Where the reason of a refused single sign-on login waits for the login page to show it. */
+const SSO_REFUSAL_MESSAGES_KEY = "gebo.ai.ssoRefusalMessages";
 
 
 /**
@@ -82,18 +85,35 @@ export class LoginService {
       this.pollTokenRenew();
     }, this.tokenRenewPollingPeriodMsec);
   }
+  /**
+   * Asks the backend to renew the session token, then waits for the next turn,
+   * whatever the answer was.
+   *
+   * The next turn used to be scheduled only after an answer that carried a token.
+   * So the renewals stopped for good after one failed request, and never started
+   * when nobody was logged in yet at the first turn: the session then ended with
+   * the token it held, however long the person kept working. A token of an identity
+   * provider can live five minutes, which made one lost request the end of the
+   * session.
+   */
   private pollTokenRenew(): void {
     const currentAuth = getAuth();
-    if (currentAuth) {
-      this.tokenRenewService.renew().subscribe({
-        next: (renewed) => {
-          this.authDataSubject.next(renewed);
-          this.startTokenRenew();
-        }, error: (e) => {
-
-        }
-      });
+    if (!currentAuth) {
+      // nobody is logged in: nothing to renew now, asked again at the next turn
+      this.startTokenRenew();
+      return;
     }
+    this.tokenRenewService.renew().subscribe({
+      next: (renewed) => {
+        this.authDataSubject.next(renewed);
+        this.startTokenRenew();
+      }, error: (e) => {
+        // a refused or lost request renews nothing: the token held stays the one in
+        // use, and the next turn asks again
+        console.debug("Token renewal failed, it is asked again at the next turn", e);
+        this.startTokenRenew();
+      }
+    });
   }
   public authDataSubject: Subject<SecurityHeaderData | undefined> = new Subject<SecurityHeaderData | undefined>();
 
@@ -198,7 +218,7 @@ export class LoginService {
       return this.loadProviderConfig(clicked.registrationId).pipe(map(authConfig => {
         resetAuth();
 
-        this.oauth2Service.oauth2Login(authConfig, () => { this.onSuccessfullLogin(); }, () => { this.onUnsuccessfullLogin(); });
+        this.oauth2Service.oauth2Login(authConfig, () => { this.onSuccessfullLogin(); }, (msgs) => { this.onUnsuccessfullLogin(msgs); });
         return true;
       }));
 
@@ -210,10 +230,36 @@ export class LoginService {
 
     this.router.navigate(['ui', 'reloader'], { relativeTo: this.activatedRouter });
   }
-  private onUnsuccessfullLogin(): void {
+  /**
+   * A single sign-on login that did not end with a session: back to the login page,
+   * which tells the person it was refused. What the backend gave as the reason is
+   * kept for that page to show: it used to be dropped here, and the person was left
+   * on the login page with no word on what had happened.
+   */
+  private onUnsuccessfullLogin(msgs?: GUserMessage[]): void {
     resetAuth();
-    this.router.navigate(['ui', 'login'], { relativeTo: this.activatedRouter });
+    if (msgs && msgs.length) {
+      sessionStorage.setItem(SSO_REFUSAL_MESSAGES_KEY, JSON.stringify(msgs));
+    } else {
+      sessionStorage.removeItem(SSO_REFUSAL_MESSAGES_KEY);
+    }
+    this.router.navigate(['ui', 'login'], { relativeTo: this.activatedRouter, queryParams: { ssoRefused: "true" } });
 
+  }
+  /**
+   * The reason the backend gave for refusing the last single sign-on login, if any.
+   * It is read once: the next visit of the login page does not show it again.
+   */
+  public takeSsoRefusalMessages(): GUserMessage[] | undefined {
+    const stored = sessionStorage.getItem(SSO_REFUSAL_MESSAGES_KEY);
+    sessionStorage.removeItem(SSO_REFUSAL_MESSAGES_KEY);
+    if (!stored) return undefined;
+    try {
+      const msgs = JSON.parse(stored);
+      return Array.isArray(msgs) && msgs.length ? msgs : undefined;
+    } catch (e) {
+      return undefined;
+    }
   }
   /****************************
    * Called from the reloaded SPA application redirected URL component to get accessToken
@@ -224,7 +270,7 @@ export class LoginService {
     if (authProviderId) {
       this.loadProviderConfig(authProviderId).subscribe((authConfig) => {
 
-        this.oauth2Service.oauth2RedirectLanding(authConfig, () => { this.onSuccessfullLogin(); }, () => { this.onUnsuccessfullLogin(); });
+        this.oauth2Service.oauth2RedirectLanding(authConfig, () => { this.onSuccessfullLogin(); }, (msgs) => { this.onUnsuccessfullLogin(msgs); });
       });
     }
 

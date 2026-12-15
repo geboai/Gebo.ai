@@ -9,6 +9,8 @@ package ai.gebo.security.services.impl;
 import java.util.List;
 
 import org.springframework.security.core.Authentication;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
@@ -27,6 +29,13 @@ import lombok.AllArgsConstructor;
  */
 @AllArgsConstructor
 public class GOauth2AuthorizedClientService implements OAuth2AuthorizedClientService {
+
+	/**
+	 * The request attribute under which the tokens of the login being completed are
+	 * left for the success handler of the same request.
+	 */
+	public static final String LOGIN_AUTHORIZED_CLIENT_ATTRIBUTE = GOauth2AuthorizedClientService.class.getName()
+			+ ".LOGIN_AUTHORIZED_CLIENT";
 
 	private final ClientRegistrationRepository clientRegistrationRepository;
 	private final IGeboSecretsAccessService secrets;
@@ -54,6 +63,14 @@ public class GOauth2AuthorizedClientService implements OAuth2AuthorizedClientSer
 	 */
 	@Override
 	public void saveAuthorizedClient(OAuth2AuthorizedClient client, Authentication principal) {
+		// The login that is being completed hands these very tokens to its success
+		// handler. The record written below is one per user and configuration, so
+		// reading it back there could give the tokens of another device of the same
+		// person logging in at the same moment.
+		RequestAttributes request = RequestContextHolder.getRequestAttributes();
+		if (request != null) {
+			request.setAttribute(LOGIN_AUTHORIZED_CLIENT_ATTRIBUTE, client, RequestAttributes.SCOPE_REQUEST);
+		}
 		GeboOauth2TokenSecretContent content = new GeboOauth2TokenSecretContent();
 		// Store principal name and client registration details
 		content.setPrincipalName(principal.getName());

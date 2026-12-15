@@ -12,12 +12,15 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.Instant;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,35 +29,47 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
+import org.springframework.security.oauth2.client.registration.ClientRegistration;
+import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.OAuth2AccessToken;
+import org.springframework.security.oauth2.core.OAuth2RefreshToken;
 import org.springframework.security.oauth2.core.oidc.OidcIdToken;
 import org.springframework.security.oauth2.core.oidc.user.DefaultOidcUser;
 
 import ai.gebo.crypting.services.IGeboCryptingService;
-import ai.gebo.security.config.GeboSecurityConfig;
+import ai.gebo.model.OperationStatus;
 import ai.gebo.security.model.AuthProvider;
-import ai.gebo.security.model.AuthProviderType;
 import ai.gebo.security.model.EditableUser;
+import ai.gebo.security.model.SecurityHeaderData;
+import ai.gebo.security.model.SecurityHeaderUtil;
+import ai.gebo.security.model.SecurityHeaderUtil.XAuthType;
 import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
 import ai.gebo.security.model.oauth2.Oauth2DeliveryData;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.model.oauth2.Oauth2UserMatching;
 import ai.gebo.security.repository.Oauth2DeliveryDataRepository;
 import ai.gebo.security.services.BackendOauth2LoginSPASupportException;
+import ai.gebo.security.services.IGBackendOauth2LoginSPASupportService.Oauth2LoginOutcome;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IGUsersAdminService;
-import io.jsonwebtoken.Claims;
+import ai.gebo.security.services.Oauth2TokenNotDeliverableException;
+import ai.gebo.security.services.impl.GOauth2TokenSessionService.ProviderTokens;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * The session token Gebo.ai mints after a browser login through an OAuth2 provider:
- * its subject is the username of the Gebo.ai user the login was resolved to. It used
- * to be the provider's e-mail as the provider wrote it, which is not the username of
- * a user stored lower-cased, matched by login name, or renamed at the provider.
+ * What a browser login through an OAuth2 provider leaves for the browser: the
+ * provider's own token, handed out for the Gebo.ai user the login was resolved
+ * to, or the reason why none is. No token is minted here for such a login.
+ *
+ * <p>
+ * The user is the stored one: it used to be read from the provider's e-mail as the
+ * provider wrote it, which is not the username of a user stored lower-cased,
+ * matched by login name, or renamed at the provider.
+ * </p>
  */
 class GBackendOauth2LoginSPASupportServiceImplTest {
 
-	/** jjwt base64-decodes the signing key: a hex string, as real deployments configure. */
-	private static final String SECRET = "a3f1c9e7b5d2046f8e1c3a5b7d9f0e2c4a6b8d0f1e3c5a7b9d1f3e5c7a9b0d2fa3f1c9e7b5d2046f8e1c3a5b7d9f0e2c4a6b8d0f1e3c5a7b9d1f3e5c7a9b0d2f";
 	private static final String REGISTRATION = "keycloak-company";
 	private static final String SUBJECT = "0b0e5b1c-permanent-id";
 	private static final String ATTEMPT = "attempt-1";
@@ -63,26 +78,23 @@ class GBackendOauth2LoginSPASupportServiceImplTest {
 	private Oauth2DeliveryDataRepository deliveries;
 	private IGUsersAdminService users;
 	private Oauth2RuntimeConfiguration configuration;
-	private LocalJwtTokenProvider tokens;
+	private GOauth2TokenSessionService tokenSessions;
+	private Oauth2DeliveryData attempt;
 	private GBackendOauth2LoginSPASupportServiceImpl service;
 
 	@BeforeEach
 	void setUp() throws Exception {
-		GeboSecurityConfig securityConfig = new GeboSecurityConfig();
-		securityConfig.getAuth().setTokenSecret(SECRET);
-		securityConfig.getAuth().setTokenExpirationMsec(120_000L);
-		tokens = new LocalJwtTokenProvider(securityConfig);
-
 		// "crypted" in clear, so the test can read what the service delivers
 		IGeboCryptingService crypting = mock(IGeboCryptingService.class);
 		when(crypting.crypt(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
 		when(crypting.decrypt(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
 
-		Oauth2DeliveryData attempt = new Oauth2DeliveryData();
+		attempt = new Oauth2DeliveryData();
 		attempt.setId(ATTEMPT);
 		attempt.setRemoteAddress(ADDRESS);
 		attempt.setRegistrationId(REGISTRATION);
 		attempt.setNextUri("/ui/chat");
+		attempt.setExpires(new Date(System.currentTimeMillis() + 600_000L));
 		deliveries = mock(Oauth2DeliveryDataRepository.class);
 		when(deliveries.findById(ATTEMPT)).thenReturn(Optional.of(attempt));
 
@@ -93,8 +105,15 @@ class GBackendOauth2LoginSPASupportServiceImplTest {
 		IGOauth2RuntimeConfigurationDao configurations = mock(IGOauth2RuntimeConfigurationDao.class);
 		when(configurations.findByCode(REGISTRATION)).thenReturn(configuration);
 
+		// hands out the access token of whatever login it is asked to open
+		tokenSessions = mock(GOauth2TokenSessionService.class);
+		when(tokenSessions.open(any(), anyString(), anyString(), any()))
+				.thenAnswer(invocation -> new SecurityHeaderData(invocation.<ProviderTokens>getArgument(3).accessToken(),
+						XAuthType.OAUTH2, REGISTRATION, SecurityHeaderUtil.DEFAULT_TENANT, false));
+
 		users = mock(IGUsersAdminService.class);
-		service = new GBackendOauth2LoginSPASupportServiceImpl(crypting, deliveries, tokens, configurations, users);
+		service = new GBackendOauth2LoginSPASupportServiceImpl(crypting, deliveries, tokenSessions, configurations,
+				users);
 	}
 
 	private static DefaultOidcUser login(Instant expiresAt, Object... namesAndValues) {
@@ -109,6 +128,19 @@ class GBackendOauth2LoginSPASupportServiceImplTest {
 		return new DefaultOidcUser(List.of(), new OidcIdToken("an-id-token", expiresAt.minusSeconds(300), expiresAt, claims));
 	}
 
+	/** The tokens Spring obtained from the provider for the login. */
+	private static OAuth2AuthorizedClient providerTokens(String refreshToken) {
+		Instant now = Instant.now();
+		ClientRegistration registration = ClientRegistration.withRegistrationId(REGISTRATION).clientId("gebo-ai")
+				.authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+				.redirectUri("{baseUrl}/login/oauth2/code/{registrationId}")
+				.authorizationUri("https://sso.example.com/auth").tokenUri("https://sso.example.com/token").build();
+		return new OAuth2AuthorizedClient(registration, SUBJECT,
+				new OAuth2AccessToken(OAuth2AccessToken.TokenType.BEARER, "an-access-token", now,
+						now.plusSeconds(300)),
+				refreshToken != null ? new OAuth2RefreshToken(refreshToken, now) : null);
+	}
+
 	private static EditableUser user(String username, String registrationId, String subject) {
 		EditableUser user = new EditableUser();
 		user.setUsername(username);
@@ -118,75 +150,122 @@ class GBackendOauth2LoginSPASupportServiceImplTest {
 		return user;
 	}
 
-	/** The claims of the token the service delivered for the login attempt. */
-	private Claims mintedToken() throws Exception {
+	/** The user the provider's token was asked for. */
+	private String userTheTokenWasAskedFor() throws Exception {
+		ArgumentCaptor<String> username = ArgumentCaptor.forClass(String.class);
+		verify(tokenSessions).open(eq(configuration), username.capture(), eq(SUBJECT), any());
+		return username.getValue();
+	}
+
+	/** The browser is left the provider's token, with the headers a request presents it with. */
+	@Test
+	void theBrowserIsLeftTheProvidersTokenNotOneMintedHere() throws Exception {
+		when(users.findUserByUsername("anna.bianchi@example.com"))
+				.thenReturn(user("anna.bianchi@example.com", REGISTRATION, SUBJECT));
+
+		Oauth2LoginOutcome outcome = service.oauth2LoginSuccess(ATTEMPT, ADDRESS,
+				login(Instant.now().plusSeconds(600), "email", "anna.bianchi@example.com"),
+				providerTokens("a-refresh-token"));
+
+		assertThat(outcome.nextUri()).isEqualTo("/ui/chat");
+		assertThat(outcome.isRefused()).isFalse();
+		ArgumentCaptor<ProviderTokens> tokens = ArgumentCaptor.forClass(ProviderTokens.class);
+		verify(tokenSessions).open(eq(configuration), eq("anna.bianchi@example.com"), eq(SUBJECT), tokens.capture());
+		assertThat(tokens.getValue().accessToken()).isEqualTo("an-access-token");
+		assertThat(tokens.getValue().idToken()).isEqualTo("an-id-token");
+		assertThat(tokens.getValue().refreshToken()).isEqualTo("a-refresh-token");
+
 		ArgumentCaptor<Oauth2DeliveryData> saved = ArgumentCaptor.forClass(Oauth2DeliveryData.class);
 		verify(deliveries).save(saved.capture());
-		String token = new ObjectMapper().readTree(saved.getValue().getData()).get("token").asString();
-		assertThat(tokens.validateToken(token)).isTrue();
-		return tokens.parseClaims(token);
+		var delivered = new ObjectMapper().readTree(saved.getValue().getData());
+		assertThat(delivered.get("token").asString()).isEqualTo("an-access-token");
+		assertThat(delivered.get("authType").asString()).isEqualTo("OAUTH2");
+		assertThat(delivered.get("authProviderId").asString()).isEqualTo(REGISTRATION);
+
+		OperationStatus<SecurityHeaderData> collected = service.getAuthorizationData(ATTEMPT, ADDRESS);
+		assertThat(collected.getResult().getToken()).isEqualTo("an-access-token");
+		assertThat(collected.getResult().getAuthType()).isEqualTo(XAuthType.OAUTH2);
+	}
+
+	/** Only the ID token is known when the tokens of the login cannot be read: it is still a login. */
+	@Test
+	void aLoginWhoseOtherTokensAreNotKnownOffersItsIdTokenOnly() throws Exception {
+		when(users.findUserByUsername("anna.bianchi@example.com"))
+				.thenReturn(user("anna.bianchi@example.com", REGISTRATION, SUBJECT));
+
+		service.oauth2LoginSuccess(ATTEMPT, ADDRESS,
+				login(Instant.now().plusSeconds(600), "email", "anna.bianchi@example.com"), null);
+
+		ArgumentCaptor<ProviderTokens> tokens = ArgumentCaptor.forClass(ProviderTokens.class);
+		verify(tokenSessions).open(eq(configuration), anyString(), anyString(), tokens.capture());
+		assertThat(tokens.getValue().accessToken()).isNull();
+		assertThat(tokens.getValue().refreshToken()).isNull();
+		assertThat(tokens.getValue().idToken()).isEqualTo("an-id-token");
+	}
+
+	/**
+	 * The provider accepted the person and the API would accept none of its tokens
+	 * for them: nothing is handed out, and the browser is told why.
+	 */
+	@Test
+	void aLoginWithNoTokenTheApiAcceptsIsRefusedAndTheBrowserIsToldWhy() throws Exception {
+		when(users.findUserByUsername("anna.bianchi@example.com"))
+				.thenReturn(user("anna.bianchi@example.com", REGISTRATION, SUBJECT));
+		doThrow(new Oauth2TokenNotDeliverableException("no token this installation can verify")).when(tokenSessions)
+				.open(any(), anyString(), anyString(), any());
+
+		Oauth2LoginOutcome outcome = service.oauth2LoginSuccess(ATTEMPT, ADDRESS,
+				login(Instant.now().plusSeconds(600), "email", "anna.bianchi@example.com"), providerTokens(null));
+
+		assertThat(outcome.isRefused()).isTrue();
+		assertThat(outcome.refusal()).contains("no token this installation can verify");
+		assertThat(outcome.nextUri()).isEqualTo("/ui/chat");
+		assertThat(attempt.getData()).isNull();
+
+		OperationStatus<SecurityHeaderData> collected = service.getAuthorizationData(ATTEMPT, ADDRESS);
+		assertThat(collected.getResult()).isNull();
+		assertThat(collected.getMessages()).anySatisfy(
+				message -> assertThat(message.getDetail()).contains("no token this installation can verify"));
 	}
 
 	/**
 	 * A provider that writes its e-mails in mixed case: the user is stored
-	 * lower-cased, and the token names the stored user. Named as the provider wrote
-	 * it, the token was the token of nobody.
+	 * lower-cased, and the token is asked for the stored user. Asked as the provider
+	 * wrote it, it was the token of nobody.
 	 */
 	@Test
-	void theSubjectIsTheStoredUsernameOfAProviderEmailInMixedCase() throws Exception {
+	void theTokenIsAskedForTheStoredUsernameOfAProviderEmailInMixedCase() throws Exception {
 		when(users.findUserByUsername("anna.bianchi@example.com"))
 				.thenReturn(user("anna.bianchi@example.com", REGISTRATION, SUBJECT));
 
-		String next = service.oauth2LoginSuccess(ATTEMPT, ADDRESS,
-				login(Instant.now().plusSeconds(600), "email", "Anna.Bianchi@Example.COM"));
+		service.oauth2LoginSuccess(ATTEMPT, ADDRESS,
+				login(Instant.now().plusSeconds(600), "email", "Anna.Bianchi@Example.COM"), providerTokens(null));
 
-		assertThat(next).isEqualTo("/ui/chat");
-		assertThat(mintedToken().getSubject()).isEqualTo("anna.bianchi@example.com");
+		assertThat(userTheTokenWasAskedFor()).isEqualTo("anna.bianchi@example.com");
 		verify(users, never()).findUserByUsername("Anna.Bianchi@Example.COM");
 	}
 
-	/** Renamed at the provider: the token is still the one of the Gebo.ai user. */
+	/** Renamed at the provider: the token is still asked for the Gebo.ai user. */
 	@Test
-	void theSubjectIsTheUserThatCarriesThePermanentIdWhateverTheEmailSaysNow() throws Exception {
+	void theTokenIsAskedForTheUserThatCarriesThePermanentIdWhateverTheEmailSaysNow() throws Exception {
 		when(users.findUserByOauth2Subject(REGISTRATION, SUBJECT))
 				.thenReturn(user("anna.bianchi@example.com", REGISTRATION, SUBJECT));
 
 		service.oauth2LoginSuccess(ATTEMPT, ADDRESS,
-				login(Instant.now().plusSeconds(600), "email", "anna.rossi@example.com"));
+				login(Instant.now().plusSeconds(600), "email", "anna.rossi@example.com"), providerTokens(null));
 
-		assertThat(mintedToken().getSubject()).isEqualTo("anna.bianchi@example.com");
+		assertThat(userTheTokenWasAskedFor()).isEqualTo("anna.bianchi@example.com");
 	}
 
 	@Test
-	void byLoginNameTheSubjectIsTheLoginNameNotTheEmail() throws Exception {
+	void byLoginNameTheTokenIsAskedForTheLoginNameNotTheEmail() throws Exception {
 		configuration.setUserMatching(Oauth2UserMatching.LOGIN_NAME);
 		when(users.findUserByUsername("abianchi")).thenReturn(user("abianchi", REGISTRATION, null));
 
 		service.oauth2LoginSuccess(ATTEMPT, ADDRESS, login(Instant.now().plusSeconds(600), "email",
-				"anna.bianchi@example.com", "preferred_username", "ABianchi"));
+				"anna.bianchi@example.com", "preferred_username", "ABianchi"), providerTokens(null));
 
-		assertThat(mintedToken().getSubject()).isEqualTo("abianchi");
-	}
-
-	/** Only the subject changed: the other claims of the token are what they were. */
-	@Test
-	void theOtherClaimsOfTheTokenAreUnchanged() throws Exception {
-		when(users.findUserByUsername("anna.bianchi@example.com"))
-				.thenReturn(user("anna.bianchi@example.com", REGISTRATION, SUBJECT));
-		Instant idTokenExpiry = Instant.now().plusSeconds(600);
-
-		service.oauth2LoginSuccess(ATTEMPT, ADDRESS, login(idTokenExpiry, "email", "anna.bianchi@example.com"));
-
-		Claims claims = mintedToken();
-		assertThat(claims.get(LocalJwtTokenProvider.AUTH_TYPE_CLAIM)).isEqualTo(AuthProviderType.OAUTH2.name());
-		assertThat(claims.get(LocalJwtTokenProvider.AUTH_PROVIDER_CLAIM)).isEqualTo(AuthProvider.keycloak.name());
-		assertThat(claims.get(LocalJwtTokenProvider.AUTH_PROVIDER_REGISTRATION_ID)).isEqualTo(REGISTRATION);
-		assertThat(claims.get(LocalJwtTokenProvider.SESSION_ID_CLAIM)).isNotNull();
-		assertThat(claims.get(LocalJwtTokenProvider.INSTALLATION_ID_CLAIM))
-				.isEqualTo(LocalJwtTokenProvider.STANDALONE_INSTALLATION_ID);
-		assertThat(claims.getId()).isNotBlank();
-		// the session ends with the provider's id token, as before
-		assertThat(claims.getExpiration().toInstant().getEpochSecond()).isEqualTo(idTokenExpiry.getEpochSecond());
+		assertThat(userTheTokenWasAskedFor()).isEqualTo("abianchi");
 	}
 
 	/** A login that is no user of the configuration its attempt was registered for gets no token. */
@@ -194,16 +273,17 @@ class GBackendOauth2LoginSPASupportServiceImplTest {
 	void aLoginThatIsNoUserOfItsConfigurationGetsNoToken() throws Exception {
 		// nobody of that name
 		assertThatThrownBy(() -> service.oauth2LoginSuccess(ATTEMPT, ADDRESS,
-				login(Instant.now().plusSeconds(600), "email", "nobody@example.com")))
+				login(Instant.now().plusSeconds(600), "email", "nobody@example.com"), providerTokens(null)))
 				.isInstanceOf(BackendOauth2LoginSPASupportException.class).hasMessageContaining("unknownIdentity");
 		// a user of that name of another configuration
 		when(users.findUserByUsername("anna.bianchi@example.com"))
 				.thenReturn(user("anna.bianchi@example.com", "keycloak-partners", null));
 		assertThatThrownBy(() -> service.oauth2LoginSuccess(ATTEMPT, ADDRESS,
-				login(Instant.now().plusSeconds(600), "email", "anna.bianchi@example.com")))
+				login(Instant.now().plusSeconds(600), "email", "anna.bianchi@example.com"), providerTokens(null)))
 				.isInstanceOf(BackendOauth2LoginSPASupportException.class)
 				.hasMessageContaining("otherLoginConfiguration");
 
 		verify(deliveries, never()).save(any());
+		verify(tokenSessions, never()).open(any(), anyString(), anyString(), any());
 	}
 }

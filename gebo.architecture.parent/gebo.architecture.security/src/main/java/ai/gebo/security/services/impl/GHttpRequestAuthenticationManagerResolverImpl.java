@@ -11,6 +11,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.oauth2.server.resource.InvalidBearerTokenException;
+import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -292,6 +293,28 @@ public class GHttpRequestAuthenticationManagerResolverImpl implements IGHttpRequ
 		} catch (Throwable e) {
 			return null;
 		}
+	}
+
+	@Override
+	public Authentication authenticateOauth2Token(Oauth2RuntimeConfiguration configuration, String token) {
+		if (configuration == null || token == null) {
+			throw invalidBearerToken("no oauth2 configuration or no token to authenticate");
+		}
+		// The managers of a request naming this configuration, without the user
+		// provisioning (the user of a login exists already) and without the session
+		// tracking (nothing was handed out yet).
+		SecurityHeaderData header = new SecurityHeaderData(token, SecurityHeaderUtil.XAuthType.OAUTH2,
+				configuration.getRegistrationId(), SecurityHeaderUtil.DEFAULT_TENANT, false);
+		AuthenticationManager manager = isJwtFormatStrict(token)
+				? new SingleOauth2ConfigJwtAuthenticationManager(header, configuration, jwtAuthenticationConverter,
+						jwtDecoderCache, null)
+				: new SingleOauth2ConfigOpaqueTokenAuthenticationManager(header, configuration,
+						tokenAuthenticationConverter, null, opaqueTokenIntrospectorCache);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Authenticating a token of the oauth2 configuration {} with {}",
+					configuration.getRegistrationId(), manager.getClass().getSimpleName());
+		}
+		return manager.authenticate(new BearerTokenAuthenticationToken(token));
 	}
 
 	@Override

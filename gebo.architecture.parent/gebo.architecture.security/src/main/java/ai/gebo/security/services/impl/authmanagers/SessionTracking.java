@@ -55,7 +55,17 @@ public final class SessionTracking {
 		return claims;
 	}
 
-	private static Instant expiryOf(Authentication authentication) {
+	/** When the token an authentication was built on was issued, when it says so. */
+	public static Instant issuedAtOf(Authentication authentication) {
+		if (authentication instanceof AbstractOAuth2TokenAuthenticationToken<?> tokenAuth
+				&& tokenAuth.getToken() instanceof Jwt jwt) {
+			return jwt.getIssuedAt();
+		}
+		return null;
+	}
+
+	/** When the token an authentication was built on expires, when it says so. */
+	public static Instant expiryOf(Authentication authentication) {
 		if (authentication instanceof AbstractOAuth2TokenAuthenticationToken<?> tokenAuth) {
 			Object token = tokenAuth.getToken();
 			if (token instanceof Jwt jwt) {
@@ -86,6 +96,16 @@ public final class SessionTracking {
 		}
 		String tokenId = LocalJwtTokenProvider.tokenHash(token);
 		Map<String, Object> claims = claimsOf(authenticated, authProviderId);
+		// A token handed out by a single sign-on login here belongs to the session of
+		// that login, with the tokens it was renewed from and into: revoking the
+		// session refuses them all. Any other external token is a session of its own.
+		String sessionId = tokenProvider.sessionIdOfExternalToken(tokenId);
+		if (sessionId != null) {
+			claims.put(LocalJwtTokenProvider.SESSION_ID_CLAIM, sessionId);
+			if (LOGGER.isTraceEnabled()) {
+				LOGGER.trace("External token {} is of the single sign-on session {}", tokenId, sessionId);
+			}
+		}
 		if (tokenProvider.isRevoked(tokenId, claims)) {
 			throw new BadCredentialsException("revoked token");
 		}
