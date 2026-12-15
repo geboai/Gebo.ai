@@ -23,7 +23,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-15T15:20:51.369479+01:00[Europe/Rome]")
 
 public class WaitingConditionsControllerApi {
     private ApiClient apiClient;
@@ -141,27 +141,30 @@ public class WaitingConditionsControllerApi {
      * 
      * 
      * <p><b>200</b> - OK
+     * @param processRequests  (optional, default to false)
      * @return List&lt;WaitingBlockView&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public List<WaitingBlockView> waitingConditions() throws RestClientException {
-        return waitingConditionsWithHttpInfo().getBody();
+    public List<WaitingBlockView> waitingConditions(Boolean processRequests) throws RestClientException {
+        return waitingConditionsWithHttpInfo(processRequests).getBody();
     }
 
     /**
      * 
      * 
      * <p><b>200</b> - OK
+     * @param processRequests  (optional, default to false)
      * @return ResponseEntity&lt;List&lt;WaitingBlockView&gt;&gt;
      * @throws RestClientException if an error occurs while attempting to invoke the API
      */
-    public ResponseEntity<List<WaitingBlockView>> waitingConditionsWithHttpInfo() throws RestClientException {
+    public ResponseEntity<List<WaitingBlockView>> waitingConditionsWithHttpInfo(Boolean processRequests) throws RestClientException {
         Object postBody = null;
         String localVarPath = UriComponentsBuilder.fromPath("/api/users/WaitingConditionsController/waitingConditions").build().toUriString();
         
         final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
         final HttpHeaders headerParams = new HttpHeaders();
         final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+        queryParams.putAll(apiClient.parameterToMultiValueMap(null, "processRequests", processRequests));
 
         final String[] accepts = { 
             "application/json"

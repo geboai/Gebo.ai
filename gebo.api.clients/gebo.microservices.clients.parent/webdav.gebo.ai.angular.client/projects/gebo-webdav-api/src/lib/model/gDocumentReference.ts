@@ -10,6 +10,7 @@
  * Do not edit the class manually.
  */
 import { GDocumentAttributeValue } from './gDocumentAttributeValue';
+import { GDocumentTreeRoot } from './gDocumentTreeRoot';
 import { GObjectRefGProjectEndpoint } from './gObjectRefGProjectEndpoint';
 import { GeboComponentInfo } from './geboComponentInfo';
 
@@ -59,6 +60,7 @@ export interface GDocumentReference {
     author?: string;
     hasChilds?: boolean;
     parentDocumentCode?: string;
+    treeRoot?: GDocumentTreeRoot;
 }
 export namespace GDocumentReference {
     export type ReferenceTypeEnum = 'FILE' | 'WEB';

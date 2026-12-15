@@ -18,6 +18,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import gebo.microservices.api.client.uploads.model.GDocumentAttributeValue;
+import gebo.microservices.api.client.uploads.model.GDocumentTreeRoot;
 import gebo.microservices.api.client.uploads.model.GObjectRefGProjectEndpoint;
 import gebo.microservices.api.client.uploads.model.GeboComponentInfo;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -30,7 +31,7 @@ import java.util.Map;
  * GDocumentReference
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:04:57.546532100+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-15T15:09:55.551859+01:00[Europe/Rome]")
 
 public class GDocumentReference {
   @JsonProperty("code")
@@ -198,6 +199,9 @@ public class GDocumentReference {
 
   @JsonProperty("parentDocumentCode")
   private String parentDocumentCode = null;
+
+  @JsonProperty("treeRoot")
+  private GDocumentTreeRoot treeRoot = null;
 
   public GDocumentReference code(String code) {
     this.code = code;
@@ -1041,6 +1045,24 @@ public class GDocumentReference {
     this.parentDocumentCode = parentDocumentCode;
   }
 
+  public GDocumentReference treeRoot(GDocumentTreeRoot treeRoot) {
+    this.treeRoot = treeRoot;
+    return this;
+  }
+
+   /**
+   * Get treeRoot
+   * @return treeRoot
+  **/
+  @Schema(description = "")
+  public GDocumentTreeRoot getTreeRoot() {
+    return treeRoot;
+  }
+
+  public void setTreeRoot(GDocumentTreeRoot treeRoot) {
+    this.treeRoot = treeRoot;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -1095,12 +1117,13 @@ public class GDocumentReference {
         Objects.equals(this.publishedDate, gdocumentReference.publishedDate) &&
         Objects.equals(this.author, gdocumentReference.author) &&
         Objects.equals(this.hasChilds, gdocumentReference.hasChilds) &&
-        Objects.equals(this.parentDocumentCode, gdocumentReference.parentDocumentCode);
+        Objects.equals(this.parentDocumentCode, gdocumentReference.parentDocumentCode) &&
+        Objects.equals(this.treeRoot, gdocumentReference.treeRoot);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, creationDate, modificationDate, version, parentVirtualFolderCode, uniqueId, absolutePath, parentProjectCode, rootKnowledgebaseCode, uri, relativePath, name, deleted, messagingModuleId, projectEndpointReference, nestedInArchive, absoluteArchivePath, archiveInternalPath, customMetaInfos, lastesJobId, aclAliases, extIntegrationCode, synchronizationUUID, extension, contentType, geboFileArchetypeId, fileSize, unmanagedContentType, referenceType, skippedVectorizationContent, artificiallyGeneratedContent, originComponent, attributesValues, langCode, translationOfDocumentCode, categoryCodes, publishedDate, author, hasChilds, parentDocumentCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, creationDate, modificationDate, version, parentVirtualFolderCode, uniqueId, absolutePath, parentProjectCode, rootKnowledgebaseCode, uri, relativePath, name, deleted, messagingModuleId, projectEndpointReference, nestedInArchive, absoluteArchivePath, archiveInternalPath, customMetaInfos, lastesJobId, aclAliases, extIntegrationCode, synchronizationUUID, extension, contentType, geboFileArchetypeId, fileSize, unmanagedContentType, referenceType, skippedVectorizationContent, artificiallyGeneratedContent, originComponent, attributesValues, langCode, translationOfDocumentCode, categoryCodes, publishedDate, author, hasChilds, parentDocumentCode, treeRoot);
   }
 
 
@@ -1154,6 +1177,7 @@ public class GDocumentReference {
     sb.append("    author: ").append(toIndentedString(author)).append("\n");
     sb.append("    hasChilds: ").append(toIndentedString(hasChilds)).append("\n");
     sb.append("    parentDocumentCode: ").append(toIndentedString(parentDocumentCode)).append("\n");
+    sb.append("    treeRoot: ").append(toIndentedString(treeRoot)).append("\n");
     sb.append("}");
     return sb.toString();
   }

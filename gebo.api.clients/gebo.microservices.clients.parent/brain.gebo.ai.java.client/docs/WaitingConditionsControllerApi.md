@@ -98,7 +98,7 @@ No authorization required
 
 <a name="waitingConditions"></a>
 # **waitingConditions**
-> List&lt;WaitingBlockView&gt; waitingConditions()
+> List&lt;WaitingBlockView&gt; waitingConditions(processRequests)
 
 
 
@@ -110,8 +110,9 @@ No authorization required
 
 
 WaitingConditionsControllerApi apiInstance = new WaitingConditionsControllerApi();
+Boolean processRequests = false; // Boolean | 
 try {
-    List<WaitingBlockView> result = apiInstance.waitingConditions();
+    List<WaitingBlockView> result = apiInstance.waitingConditions(processRequests);
     System.out.println(result);
 } catch (ApiException e) {
     System.err.println("Exception when calling WaitingConditionsControllerApi#waitingConditions");
@@ -120,7 +121,10 @@ try {
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **processRequests** | **Boolean**|  | [optional] [default to false]
 
 ### Return type
 
