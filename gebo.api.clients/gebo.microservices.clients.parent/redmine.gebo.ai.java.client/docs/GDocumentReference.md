@@ -48,6 +48,7 @@ Name | Type | Description | Notes
 **author** | **String** |  |  [optional]
 **hasChilds** | **Boolean** |  |  [optional]
 **parentDocumentCode** | **String** |  |  [optional]
+**treeRoot** | [**GDocumentTreeRoot**](GDocumentTreeRoot.md) |  |  [optional]
 
 <a name="ReferenceTypeEnum"></a>
 ## Enum: ReferenceTypeEnum

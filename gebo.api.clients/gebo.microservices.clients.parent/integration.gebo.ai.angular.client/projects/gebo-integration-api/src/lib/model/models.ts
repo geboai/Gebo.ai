@@ -15,6 +15,7 @@ export * from './gDataFlowMetaInfos';
 export * from './gDocumentAttributeValue';
 export * from './gDocumentReference';
 export * from './gDocumentReferenceStreamRequest';
+export * from './gDocumentTreeRoot';
 export * from './gIntegrationProjectEndpoint';
 export * from './gJobStatus';
 export * from './gModuleMetaInfo';

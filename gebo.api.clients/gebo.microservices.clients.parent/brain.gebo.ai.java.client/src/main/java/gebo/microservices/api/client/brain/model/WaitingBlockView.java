@@ -26,7 +26,7 @@ import java.util.List;
  * WaitingBlockView
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-12T14:23:01.991482600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-15T15:20:51.369479+01:00[Europe/Rome]")
 
 public class WaitingBlockView {
   @JsonProperty("blockCode")
@@ -67,6 +67,9 @@ public class WaitingBlockView {
 
   @JsonProperty("humanInTheLoopProcessTreatment")
   private Boolean humanInTheLoopProcessTreatment = null;
+
+  @JsonProperty("processRequest")
+  private Boolean processRequest = null;
 
   @JsonProperty("conversationAccessible")
   private Boolean conversationAccessible = null;
@@ -311,6 +314,24 @@ public class WaitingBlockView {
     this.humanInTheLoopProcessTreatment = humanInTheLoopProcessTreatment;
   }
 
+  public WaitingBlockView processRequest(Boolean processRequest) {
+    this.processRequest = processRequest;
+    return this;
+  }
+
+   /**
+   * Get processRequest
+   * @return processRequest
+  **/
+  @Schema(description = "")
+  public Boolean isProcessRequest() {
+    return processRequest;
+  }
+
+  public void setProcessRequest(Boolean processRequest) {
+    this.processRequest = processRequest;
+  }
+
   public WaitingBlockView conversationAccessible(Boolean conversationAccessible) {
     this.conversationAccessible = conversationAccessible;
     return this;
@@ -396,6 +417,7 @@ public class WaitingBlockView {
         Objects.equals(this.earliestExpiryAt, waitingBlockView.earliestExpiryAt) &&
         Objects.equals(this.expired, waitingBlockView.expired) &&
         Objects.equals(this.humanInTheLoopProcessTreatment, waitingBlockView.humanInTheLoopProcessTreatment) &&
+        Objects.equals(this.processRequest, waitingBlockView.processRequest) &&
         Objects.equals(this.conversationAccessible, waitingBlockView.conversationAccessible) &&
         Objects.equals(this.otherConditionsWaiting, waitingBlockView.otherConditionsWaiting) &&
         Objects.equals(this.conditions, waitingBlockView.conditions);
@@ -403,7 +425,7 @@ public class WaitingBlockView {
 
   @Override
   public int hashCode() {
-    return Objects.hash(blockCode, conversationCode, owner, networkCode, source, title, onlyAnswered, suspendedAt, mandatory, unwatched, earliestExpiryAt, expired, humanInTheLoopProcessTreatment, conversationAccessible, otherConditionsWaiting, conditions);
+    return Objects.hash(blockCode, conversationCode, owner, networkCode, source, title, onlyAnswered, suspendedAt, mandatory, unwatched, earliestExpiryAt, expired, humanInTheLoopProcessTreatment, processRequest, conversationAccessible, otherConditionsWaiting, conditions);
   }
 
 
@@ -425,6 +447,7 @@ public class WaitingBlockView {
     sb.append("    earliestExpiryAt: ").append(toIndentedString(earliestExpiryAt)).append("\n");
     sb.append("    expired: ").append(toIndentedString(expired)).append("\n");
     sb.append("    humanInTheLoopProcessTreatment: ").append(toIndentedString(humanInTheLoopProcessTreatment)).append("\n");
+    sb.append("    processRequest: ").append(toIndentedString(processRequest)).append("\n");
     sb.append("    conversationAccessible: ").append(toIndentedString(conversationAccessible)).append("\n");
     sb.append("    otherConditionsWaiting: ").append(toIndentedString(otherConditionsWaiting)).append("\n");
     sb.append("    conditions: ").append(toIndentedString(conditions)).append("\n");

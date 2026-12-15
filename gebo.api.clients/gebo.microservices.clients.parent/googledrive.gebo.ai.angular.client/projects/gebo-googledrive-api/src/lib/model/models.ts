@@ -19,6 +19,7 @@ export * from './gDataFlowMetaInfos';
 export * from './gDocumentAttributeValue';
 export * from './gDocumentReference';
 export * from './gDocumentReferenceStreamRequest';
+export * from './gDocumentTreeRoot';
 export * from './gGoogleDriveProjectEndpoint';
 export * from './gGoogleDriveSystem';
 export * from './gJobStatus';

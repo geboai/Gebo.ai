@@ -91,6 +91,32 @@
 
 	<dependencyManagement>
 		<dependencies>
+			<!-- The Cloud BOM below manages jgit at the release Spring Cloud Config is
+			     built on (7.8.1), and a managed version wins over the one a module
+			     declares: without these entries the git and github services would ship
+			     that jgit while the monolith ships ${org.eclipse.jgit.version}, the one
+			     the git handler is built and tested with. An entry declared here wins
+			     over an imported one. -->
+			<dependency>
+				<groupId>org.eclipse.jgit</groupId>
+				<artifactId>org.eclipse.jgit</artifactId>
+				<version>${org.eclipse.jgit.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.eclipse.jgit</groupId>
+				<artifactId>org.eclipse.jgit.ssh.apache</artifactId>
+				<version>${org.eclipse.jgit.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.eclipse.jgit</groupId>
+				<artifactId>org.eclipse.jgit.http.apache</artifactId>
+				<version>${org.eclipse.jgit.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.eclipse.jgit</groupId>
+				<artifactId>org.eclipse.jgit.junit.http</artifactId>
+				<version>${org.eclipse.jgit.version}</version>
+			</dependency>
 			<dependency>
 				<groupId>org.springframework.cloud</groupId>
 				<artifactId>spring-cloud-dependencies</artifactId>
