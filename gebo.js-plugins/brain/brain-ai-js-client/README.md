@@ -566,13 +566,6 @@ Class | Method | HTTP request | Description
 *BrainClient.OpenAiTranscriptModelsConfigurationControllerApi* | [**getOpenAITranscriptModels**](docs/OpenAiTranscriptModelsConfigurationControllerApi.md#getOpenAITranscriptModels) | **POST** /api/admin/OpenAITranscriptModelsConfigurationController/getOpenAITranscriptModels | 
 *BrainClient.OpenAiTranscriptModelsConfigurationControllerApi* | [**insertOpenAITranscriptModelConfig**](docs/OpenAiTranscriptModelsConfigurationControllerApi.md#insertOpenAITranscriptModelConfig) | **POST** /api/admin/OpenAITranscriptModelsConfigurationController/insertOpenAITranscriptModelConfig | 
 *BrainClient.OpenAiTranscriptModelsConfigurationControllerApi* | [**updateOpenAITranscriptModelConfig**](docs/OpenAiTranscriptModelsConfigurationControllerApi.md#updateOpenAITranscriptModelConfig) | **POST** /api/admin/OpenAITranscriptModelsConfigurationController/updateOpenAITranscriptModelConfig | 
-*BrainClient.OpenApiServiceConfigControllerApi* | [**deleteOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#deleteOpenApiServiceConfig) | **DELETE** /api/admin/OpenApiServiceConfigController/deleteOpenApiServiceConfig | 
-*BrainClient.OpenApiServiceConfigControllerApi* | [**findOpenApiServiceConfigByCode**](docs/OpenApiServiceConfigControllerApi.md#findOpenApiServiceConfigByCode) | **GET** /api/admin/OpenApiServiceConfigController/findOpenApiServiceConfigByCode | 
-*BrainClient.OpenApiServiceConfigControllerApi* | [**getOpenApiDefaultRequestTimeoutSeconds**](docs/OpenApiServiceConfigControllerApi.md#getOpenApiDefaultRequestTimeoutSeconds) | **GET** /api/admin/OpenApiServiceConfigController/getOpenApiDefaultRequestTimeoutSeconds | 
-*BrainClient.OpenApiServiceConfigControllerApi* | [**insertOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#insertOpenApiServiceConfig) | **POST** /api/admin/OpenApiServiceConfigController/insertOpenApiServiceConfig | 
-*BrainClient.OpenApiServiceConfigControllerApi* | [**listOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#listOpenApiServiceConfig) | **POST** /api/admin/OpenApiServiceConfigController/listOpenApiServiceConfig | 
-*BrainClient.OpenApiServiceConfigControllerApi* | [**readOpenApiDescription**](docs/OpenApiServiceConfigControllerApi.md#readOpenApiDescription) | **POST** /api/admin/OpenApiServiceConfigController/readOpenApiDescription | 
-*BrainClient.OpenApiServiceConfigControllerApi* | [**updateOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#updateOpenApiServiceConfig) | **POST** /api/admin/OpenApiServiceConfigController/updateOpenApiServiceConfig | 
 *BrainClient.ProjectsControllerApi* | [**deleteProject**](docs/ProjectsControllerApi.md#deleteProject) | **POST** /api/admin/ProjectsController/deleteProject | 
 *BrainClient.ProjectsControllerApi* | [**findChildProjects**](docs/ProjectsControllerApi.md#findChildProjects) | **GET** /api/admin/ProjectsController/findChildProjects | 
 *BrainClient.ProjectsControllerApi* | [**findOtherKnowledgeBaseIncludableProjects**](docs/ProjectsControllerApi.md#findOtherKnowledgeBaseIncludableProjects) | **GET** /api/admin/ProjectsController/findOtherKnowledgeBaseIncludableProjects | 
@@ -625,13 +618,6 @@ Class | Method | HTTP request | Description
 *BrainClient.SerpapiSearchConfigurationControllerApi* | [**insertGSerpapiSearchApiCredentials**](docs/SerpapiSearchConfigurationControllerApi.md#insertGSerpapiSearchApiCredentials) | **POST** /api/admin/SerpapiSearchConfigurationController/insertGSerpapiSearchApiCredentials | 
 *BrainClient.SerpapiSearchConfigurationControllerApi* | [**searchGSerpapiSearchApiCredentialsByCode**](docs/SerpapiSearchConfigurationControllerApi.md#searchGSerpapiSearchApiCredentialsByCode) | **GET** /api/admin/SerpapiSearchConfigurationController/searchGSerpapiSearchApiCredentialsByCode | 
 *BrainClient.SerpapiSearchConfigurationControllerApi* | [**updateGSerpapiSearchApiCredentials**](docs/SerpapiSearchConfigurationControllerApi.md#updateGSerpapiSearchApiCredentials) | **POST** /api/admin/SerpapiSearchConfigurationController/updateGSerpapiSearchApiCredentials | 
-*BrainClient.SoapServiceConfigControllerApi* | [**deleteSoapServiceConfig**](docs/SoapServiceConfigControllerApi.md#deleteSoapServiceConfig) | **DELETE** /api/admin/SoapServiceConfigController/deleteSoapServiceConfig | 
-*BrainClient.SoapServiceConfigControllerApi* | [**findSoapServiceConfigByCode**](docs/SoapServiceConfigControllerApi.md#findSoapServiceConfigByCode) | **GET** /api/admin/SoapServiceConfigController/findSoapServiceConfigByCode | 
-*BrainClient.SoapServiceConfigControllerApi* | [**getSoapDefaultRequestTimeoutSeconds**](docs/SoapServiceConfigControllerApi.md#getSoapDefaultRequestTimeoutSeconds) | **GET** /api/admin/SoapServiceConfigController/getSoapDefaultRequestTimeoutSeconds | 
-*BrainClient.SoapServiceConfigControllerApi* | [**insertSoapServiceConfig**](docs/SoapServiceConfigControllerApi.md#insertSoapServiceConfig) | **POST** /api/admin/SoapServiceConfigController/insertSoapServiceConfig | 
-*BrainClient.SoapServiceConfigControllerApi* | [**listSoapServiceConfig**](docs/SoapServiceConfigControllerApi.md#listSoapServiceConfig) | **POST** /api/admin/SoapServiceConfigController/listSoapServiceConfig | 
-*BrainClient.SoapServiceConfigControllerApi* | [**readSoapDescription**](docs/SoapServiceConfigControllerApi.md#readSoapDescription) | **POST** /api/admin/SoapServiceConfigController/readSoapDescription | 
-*BrainClient.SoapServiceConfigControllerApi* | [**updateSoapServiceConfig**](docs/SoapServiceConfigControllerApi.md#updateSoapServiceConfig) | **POST** /api/admin/SoapServiceConfigController/updateSoapServiceConfig | 
 *BrainClient.TavilySearchConfigurationControllerApi* | [**deleteGTavilySearchApiCredentials**](docs/TavilySearchConfigurationControllerApi.md#deleteGTavilySearchApiCredentials) | **POST** /api/admin/TavilySearchConfigurationController/deleteGTavilySearchApiCredentials | 
 *BrainClient.TavilySearchConfigurationControllerApi* | [**fastInsertTavilySearchApiCredentials**](docs/TavilySearchConfigurationControllerApi.md#fastInsertTavilySearchApiCredentials) | **POST** /api/admin/TavilySearchConfigurationController/fastInsertTavilySearchApiCredentials | 
 *BrainClient.TavilySearchConfigurationControllerApi* | [**getTavilySearchApiCredentials**](docs/TavilySearchConfigurationControllerApi.md#getTavilySearchApiCredentials) | **GET** /api/admin/TavilySearchConfigurationController/getTavilySearchApiCredentials | 
@@ -982,10 +968,6 @@ Class | Method | HTTP request | Description
  - [BrainClient.NetworkOfAgentsSuspendedState](docs/NetworkOfAgentsSuspendedState.md)
  - [BrainClient.NetworkOfAgentsSuspendedStateReaction](docs/NetworkOfAgentsSuspendedStateReaction.md)
  - [BrainClient.NetworkServiceFactoryDescriptor](docs/NetworkServiceFactoryDescriptor.md)
- - [BrainClient.OpenApiArgument](docs/OpenApiArgument.md)
- - [BrainClient.OpenApiDescribedAuthentication](docs/OpenApiDescribedAuthentication.md)
- - [BrainClient.OpenApiOperation](docs/OpenApiOperation.md)
- - [BrainClient.OpenApiServiceConfig](docs/OpenApiServiceConfig.md)
  - [BrainClient.OperationStatusA2ARemoteAgentConfig](docs/OperationStatusA2ARemoteAgentConfig.md)
  - [BrainClient.OperationStatusA2AServerConfig](docs/OperationStatusA2AServerConfig.md)
  - [BrainClient.OperationStatusAgenticChatDefaultNetworkInfo](docs/OperationStatusAgenticChatDefaultNetworkInfo.md)
@@ -1089,9 +1071,7 @@ Class | Method | HTTP request | Description
  - [BrainClient.OperationStatusListUserUploadedContent](docs/OperationStatusListUserUploadedContent.md)
  - [BrainClient.OperationStatusListVirtualFilesystemNavigationTreeStatus](docs/OperationStatusListVirtualFilesystemNavigationTreeStatus.md)
  - [BrainClient.OperationStatusMCPClientConfig](docs/OperationStatusMCPClientConfig.md)
- - [BrainClient.OperationStatusOpenApiServiceConfig](docs/OperationStatusOpenApiServiceConfig.md)
  - [BrainClient.OperationStatusSecretInfo](docs/OperationStatusSecretInfo.md)
- - [BrainClient.OperationStatusSoapServiceConfig](docs/OperationStatusSoapServiceConfig.md)
  - [BrainClient.OperationStatusUploadsWithNewChat](docs/OperationStatusUploadsWithNewChat.md)
  - [BrainClient.OptimizedThreashold](docs/OptimizedThreashold.md)
  - [BrainClient.Order](docs/Order.md)
@@ -1104,8 +1084,6 @@ Class | Method | HTTP request | Description
  - [BrainClient.PageGUserMessage](docs/PageGUserMessage.md)
  - [BrainClient.PageGeboMCPServerConfig](docs/PageGeboMCPServerConfig.md)
  - [BrainClient.PageMCPClientConfig](docs/PageMCPClientConfig.md)
- - [BrainClient.PageOpenApiServiceConfig](docs/PageOpenApiServiceConfig.md)
- - [BrainClient.PageSoapServiceConfig](docs/PageSoapServiceConfig.md)
  - [BrainClient.PageableObject](docs/PageableObject.md)
  - [BrainClient.PathInfo](docs/PathInfo.md)
  - [BrainClient.PipelineChatMenu](docs/PipelineChatMenu.md)
@@ -1144,11 +1122,6 @@ Class | Method | HTTP request | Description
  - [BrainClient.ServerSentEventString](docs/ServerSentEventString.md)
  - [BrainClient.SetMcpServerAclsParam](docs/SetMcpServerAclsParam.md)
  - [BrainClient.SimpleGObjectRef](docs/SimpleGObjectRef.md)
- - [BrainClient.SoapDescribedPort](docs/SoapDescribedPort.md)
- - [BrainClient.SoapNode](docs/SoapNode.md)
- - [BrainClient.SoapOperation](docs/SoapOperation.md)
- - [BrainClient.SoapPart](docs/SoapPart.md)
- - [BrainClient.SoapServiceConfig](docs/SoapServiceConfig.md)
  - [BrainClient.SortObject](docs/SortObject.md)
  - [BrainClient.SpecialFile](docs/SpecialFile.md)
  - [BrainClient.SpeechRequest](docs/SpeechRequest.md)

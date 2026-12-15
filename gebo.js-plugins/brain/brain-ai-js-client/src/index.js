@@ -335,10 +335,6 @@ import NestdaddySearchConfig from './model/NestdaddySearchConfig';
 import NetworkOfAgentsSuspendedState from './model/NetworkOfAgentsSuspendedState';
 import NetworkOfAgentsSuspendedStateReaction from './model/NetworkOfAgentsSuspendedStateReaction';
 import NetworkServiceFactoryDescriptor from './model/NetworkServiceFactoryDescriptor';
-import OpenApiArgument from './model/OpenApiArgument';
-import OpenApiDescribedAuthentication from './model/OpenApiDescribedAuthentication';
-import OpenApiOperation from './model/OpenApiOperation';
-import OpenApiServiceConfig from './model/OpenApiServiceConfig';
 import OperationStatusA2ARemoteAgentConfig from './model/OperationStatusA2ARemoteAgentConfig';
 import OperationStatusA2AServerConfig from './model/OperationStatusA2AServerConfig';
 import OperationStatusAgenticChatDefaultNetworkInfo from './model/OperationStatusAgenticChatDefaultNetworkInfo';
@@ -442,9 +438,7 @@ import OperationStatusListPathInfo from './model/OperationStatusListPathInfo';
 import OperationStatusListUserUploadedContent from './model/OperationStatusListUserUploadedContent';
 import OperationStatusListVirtualFilesystemNavigationTreeStatus from './model/OperationStatusListVirtualFilesystemNavigationTreeStatus';
 import OperationStatusMCPClientConfig from './model/OperationStatusMCPClientConfig';
-import OperationStatusOpenApiServiceConfig from './model/OperationStatusOpenApiServiceConfig';
 import OperationStatusSecretInfo from './model/OperationStatusSecretInfo';
-import OperationStatusSoapServiceConfig from './model/OperationStatusSoapServiceConfig';
 import OperationStatusUploadsWithNewChat from './model/OperationStatusUploadsWithNewChat';
 import OptimizedThreashold from './model/OptimizedThreashold';
 import Order from './model/Order';
@@ -457,8 +451,6 @@ import PageGUserChatInfo from './model/PageGUserChatInfo';
 import PageGUserMessage from './model/PageGUserMessage';
 import PageGeboMCPServerConfig from './model/PageGeboMCPServerConfig';
 import PageMCPClientConfig from './model/PageMCPClientConfig';
-import PageOpenApiServiceConfig from './model/PageOpenApiServiceConfig';
-import PageSoapServiceConfig from './model/PageSoapServiceConfig';
 import PageableObject from './model/PageableObject';
 import PathInfo from './model/PathInfo';
 import PipelineChatMenu from './model/PipelineChatMenu';
@@ -497,11 +489,6 @@ import SerpapiSearchConfig from './model/SerpapiSearchConfig';
 import ServerSentEventString from './model/ServerSentEventString';
 import SetMcpServerAclsParam from './model/SetMcpServerAclsParam';
 import SimpleGObjectRef from './model/SimpleGObjectRef';
-import SoapDescribedPort from './model/SoapDescribedPort';
-import SoapNode from './model/SoapNode';
-import SoapOperation from './model/SoapOperation';
-import SoapPart from './model/SoapPart';
-import SoapServiceConfig from './model/SoapServiceConfig';
 import SortObject from './model/SortObject';
 import SpecialFile from './model/SpecialFile';
 import SpeechRequest from './model/SpeechRequest';
@@ -627,14 +614,12 @@ import OpenAiEmbeddingModelsConfigurationControllerApi from './api/OpenAiEmbeddi
 import OpenAiImageModelsConfigurationControllerApi from './api/OpenAiImageModelsConfigurationControllerApi';
 import OpenAiTextToSpeechModelsConfigurationControllerApi from './api/OpenAiTextToSpeechModelsConfigurationControllerApi';
 import OpenAiTranscriptModelsConfigurationControllerApi from './api/OpenAiTranscriptModelsConfigurationControllerApi';
-import OpenApiServiceConfigControllerApi from './api/OpenApiServiceConfigControllerApi';
 import ProjectsControllerApi from './api/ProjectsControllerApi';
 import PromptTemplatesControllerApi from './api/PromptTemplatesControllerApi';
 import ProviderDealsControllerApi from './api/ProviderDealsControllerApi';
 import RankerModelsControllerApi from './api/RankerModelsControllerApi';
 import SearxngSearchConfigurationControllerApi from './api/SearxngSearchConfigurationControllerApi';
 import SerpapiSearchConfigurationControllerApi from './api/SerpapiSearchConfigurationControllerApi';
-import SoapServiceConfigControllerApi from './api/SoapServiceConfigControllerApi';
 import TavilySearchConfigurationControllerApi from './api/TavilySearchConfigurationControllerApi';
 import TextToSpeechModelsControllerApi from './api/TextToSpeechModelsControllerApi';
 import TranscriptModelsControllerApi from './api/TranscriptModelsControllerApi';
@@ -2614,30 +2599,6 @@ export {
     NetworkServiceFactoryDescriptor,
 
     /**
-     * The OpenApiArgument model constructor.
-     * @property {module:model/OpenApiArgument}
-     */
-    OpenApiArgument,
-
-    /**
-     * The OpenApiDescribedAuthentication model constructor.
-     * @property {module:model/OpenApiDescribedAuthentication}
-     */
-    OpenApiDescribedAuthentication,
-
-    /**
-     * The OpenApiOperation model constructor.
-     * @property {module:model/OpenApiOperation}
-     */
-    OpenApiOperation,
-
-    /**
-     * The OpenApiServiceConfig model constructor.
-     * @property {module:model/OpenApiServiceConfig}
-     */
-    OpenApiServiceConfig,
-
-    /**
      * The OperationStatusA2ARemoteAgentConfig model constructor.
      * @property {module:model/OperationStatusA2ARemoteAgentConfig}
      */
@@ -3256,22 +3217,10 @@ export {
     OperationStatusMCPClientConfig,
 
     /**
-     * The OperationStatusOpenApiServiceConfig model constructor.
-     * @property {module:model/OperationStatusOpenApiServiceConfig}
-     */
-    OperationStatusOpenApiServiceConfig,
-
-    /**
      * The OperationStatusSecretInfo model constructor.
      * @property {module:model/OperationStatusSecretInfo}
      */
     OperationStatusSecretInfo,
-
-    /**
-     * The OperationStatusSoapServiceConfig model constructor.
-     * @property {module:model/OperationStatusSoapServiceConfig}
-     */
-    OperationStatusSoapServiceConfig,
 
     /**
      * The OperationStatusUploadsWithNewChat model constructor.
@@ -3344,18 +3293,6 @@ export {
      * @property {module:model/PageMCPClientConfig}
      */
     PageMCPClientConfig,
-
-    /**
-     * The PageOpenApiServiceConfig model constructor.
-     * @property {module:model/PageOpenApiServiceConfig}
-     */
-    PageOpenApiServiceConfig,
-
-    /**
-     * The PageSoapServiceConfig model constructor.
-     * @property {module:model/PageSoapServiceConfig}
-     */
-    PageSoapServiceConfig,
 
     /**
      * The PageableObject model constructor.
@@ -3584,36 +3521,6 @@ export {
      * @property {module:model/SimpleGObjectRef}
      */
     SimpleGObjectRef,
-
-    /**
-     * The SoapDescribedPort model constructor.
-     * @property {module:model/SoapDescribedPort}
-     */
-    SoapDescribedPort,
-
-    /**
-     * The SoapNode model constructor.
-     * @property {module:model/SoapNode}
-     */
-    SoapNode,
-
-    /**
-     * The SoapOperation model constructor.
-     * @property {module:model/SoapOperation}
-     */
-    SoapOperation,
-
-    /**
-     * The SoapPart model constructor.
-     * @property {module:model/SoapPart}
-     */
-    SoapPart,
-
-    /**
-     * The SoapServiceConfig model constructor.
-     * @property {module:model/SoapServiceConfig}
-     */
-    SoapServiceConfig,
 
     /**
      * The SortObject model constructor.
@@ -4366,12 +4273,6 @@ export {
     OpenAiTranscriptModelsConfigurationControllerApi,
 
     /**
-    * The OpenApiServiceConfigControllerApi service constructor.
-    * @property {module:api/OpenApiServiceConfigControllerApi}
-    */
-    OpenApiServiceConfigControllerApi,
-
-    /**
     * The ProjectsControllerApi service constructor.
     * @property {module:api/ProjectsControllerApi}
     */
@@ -4406,12 +4307,6 @@ export {
     * @property {module:api/SerpapiSearchConfigurationControllerApi}
     */
     SerpapiSearchConfigurationControllerApi,
-
-    /**
-    * The SoapServiceConfigControllerApi service constructor.
-    * @property {module:api/SoapServiceConfigControllerApi}
-    */
-    SoapServiceConfigControllerApi,
 
     /**
     * The TavilySearchConfigurationControllerApi service constructor.

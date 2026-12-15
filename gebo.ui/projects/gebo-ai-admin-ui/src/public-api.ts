@@ -67,6 +67,7 @@ export * from "./lib/admin-ui/entity-editors/gebo-ai-knowledgebase-admin/gebo-ai
 export * from "./lib/admin-ui/entity-editors/gebo-ai-knowledgebase-admin/gebo-ai-project-admin.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-secrets-admin/gebo-ai-secrets-admin-list.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-secrets-admin/gebo-ai-secrets-admin-edit.component";
+export * from "./lib/admin-ui/entity-editors/utils/gebo-ai-create-secret-action-request-factory";
 export * from "./lib/admin-ui/entity-editors/controls/build-systems-chooser/build-systems-chooser.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-job-status-viewer/gebo-ai-job-status-viewer.component";
 export * from "./lib/admin-ui/main-panels/logs-view/logs-view.component";
@@ -163,10 +164,6 @@ export * from "./lib/admin-ui/main-panels/compliance/compliance-data-flow.model"
 export * from "./lib/admin-ui/main-panels/compliance/data-endpoint-node.component";
 export * from "./lib/admin-ui/main-panels/compliance/data-transformation-node.component";
 
-export * from "./lib/admin-ui/entity-editors/gebo-ai-openapi-service-admin/gebo-ai-openapi-service-admin.component";
-export * from "./lib/admin-ui/entity-editors/gebo-ai-soap-service-admin/gebo-ai-soap-service-admin.component";
-export * from "./lib/setup-wizard/openapi-services-wizard.component";
-export * from "./lib/setup-wizard/soap-services-wizard.component";
 export * from "./lib/setup-wizard/mcp-server-wizard.component";
 export * from "./lib/setup-wizard/gebo-ai-mcp-server-wizard.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-mcp-client-admin/gebo-ai-mcp-client-admin.component";

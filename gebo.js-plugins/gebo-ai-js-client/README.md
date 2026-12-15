@@ -905,13 +905,6 @@ Class | Method | HTTP request | Description
 *GeboAiClient.OpenAiTranscriptModelsConfigurationControllerApi* | [**getOpenAITranscriptModels**](docs/OpenAiTranscriptModelsConfigurationControllerApi.md#getOpenAITranscriptModels) | **POST** /api/admin/OpenAITranscriptModelsConfigurationController/getOpenAITranscriptModels | 
 *GeboAiClient.OpenAiTranscriptModelsConfigurationControllerApi* | [**insertOpenAITranscriptModelConfig**](docs/OpenAiTranscriptModelsConfigurationControllerApi.md#insertOpenAITranscriptModelConfig) | **POST** /api/admin/OpenAITranscriptModelsConfigurationController/insertOpenAITranscriptModelConfig | 
 *GeboAiClient.OpenAiTranscriptModelsConfigurationControllerApi* | [**updateOpenAITranscriptModelConfig**](docs/OpenAiTranscriptModelsConfigurationControllerApi.md#updateOpenAITranscriptModelConfig) | **POST** /api/admin/OpenAITranscriptModelsConfigurationController/updateOpenAITranscriptModelConfig | 
-*GeboAiClient.OpenApiServiceConfigControllerApi* | [**deleteOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#deleteOpenApiServiceConfig) | **DELETE** /api/admin/OpenApiServiceConfigController/deleteOpenApiServiceConfig | 
-*GeboAiClient.OpenApiServiceConfigControllerApi* | [**findOpenApiServiceConfigByCode**](docs/OpenApiServiceConfigControllerApi.md#findOpenApiServiceConfigByCode) | **GET** /api/admin/OpenApiServiceConfigController/findOpenApiServiceConfigByCode | 
-*GeboAiClient.OpenApiServiceConfigControllerApi* | [**getOpenApiDefaultRequestTimeoutSeconds**](docs/OpenApiServiceConfigControllerApi.md#getOpenApiDefaultRequestTimeoutSeconds) | **GET** /api/admin/OpenApiServiceConfigController/getOpenApiDefaultRequestTimeoutSeconds | 
-*GeboAiClient.OpenApiServiceConfigControllerApi* | [**insertOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#insertOpenApiServiceConfig) | **POST** /api/admin/OpenApiServiceConfigController/insertOpenApiServiceConfig | 
-*GeboAiClient.OpenApiServiceConfigControllerApi* | [**listOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#listOpenApiServiceConfig) | **POST** /api/admin/OpenApiServiceConfigController/listOpenApiServiceConfig | 
-*GeboAiClient.OpenApiServiceConfigControllerApi* | [**readOpenApiDescription**](docs/OpenApiServiceConfigControllerApi.md#readOpenApiDescription) | **POST** /api/admin/OpenApiServiceConfigController/readOpenApiDescription | 
-*GeboAiClient.OpenApiServiceConfigControllerApi* | [**updateOpenApiServiceConfig**](docs/OpenApiServiceConfigControllerApi.md#updateOpenApiServiceConfig) | **POST** /api/admin/OpenApiServiceConfigController/updateOpenApiServiceConfig | 
 *GeboAiClient.OpenProjectBrowsingControllerApi* | [**browseOpenProjectPath**](docs/OpenProjectBrowsingControllerApi.md#browseOpenProjectPath) | **POST** /api/admin/OpenProjectBrowsingController/browseOpenProjectPath | 
 *GeboAiClient.OpenProjectBrowsingControllerApi* | [**getOpenProjectNavigationStatus**](docs/OpenProjectBrowsingControllerApi.md#getOpenProjectNavigationStatus) | **POST** /api/admin/OpenProjectBrowsingController/getOpenProjectNavigationStatus | 
 *GeboAiClient.OpenProjectBrowsingControllerApi* | [**getOpenProjectRoots**](docs/OpenProjectBrowsingControllerApi.md#getOpenProjectRoots) | **GET** /api/admin/OpenProjectBrowsingController/getOpenProjectRoots | 
@@ -1090,13 +1083,6 @@ Class | Method | HTTP request | Description
 *GeboAiClient.SharepointSystemsControllerApi* | [**testSharepointSystem**](docs/SharepointSystemsControllerApi.md#testSharepointSystem) | **POST** /api/admin/SharepointSystemsController/testSharepointSystem | 
 *GeboAiClient.SharepointSystemsControllerApi* | [**updateSharepointEndpoint**](docs/SharepointSystemsControllerApi.md#updateSharepointEndpoint) | **POST** /api/admin/SharepointSystemsController/updateSharepointEndpoint | 
 *GeboAiClient.SharepointSystemsControllerApi* | [**updateSharepointSystem**](docs/SharepointSystemsControllerApi.md#updateSharepointSystem) | **POST** /api/admin/SharepointSystemsController/updateSharepointSystem | 
-*GeboAiClient.SoapServiceConfigControllerApi* | [**deleteSoapServiceConfig**](docs/SoapServiceConfigControllerApi.md#deleteSoapServiceConfig) | **DELETE** /api/admin/SoapServiceConfigController/deleteSoapServiceConfig | 
-*GeboAiClient.SoapServiceConfigControllerApi* | [**findSoapServiceConfigByCode**](docs/SoapServiceConfigControllerApi.md#findSoapServiceConfigByCode) | **GET** /api/admin/SoapServiceConfigController/findSoapServiceConfigByCode | 
-*GeboAiClient.SoapServiceConfigControllerApi* | [**getSoapDefaultRequestTimeoutSeconds**](docs/SoapServiceConfigControllerApi.md#getSoapDefaultRequestTimeoutSeconds) | **GET** /api/admin/SoapServiceConfigController/getSoapDefaultRequestTimeoutSeconds | 
-*GeboAiClient.SoapServiceConfigControllerApi* | [**insertSoapServiceConfig**](docs/SoapServiceConfigControllerApi.md#insertSoapServiceConfig) | **POST** /api/admin/SoapServiceConfigController/insertSoapServiceConfig | 
-*GeboAiClient.SoapServiceConfigControllerApi* | [**listSoapServiceConfig**](docs/SoapServiceConfigControllerApi.md#listSoapServiceConfig) | **POST** /api/admin/SoapServiceConfigController/listSoapServiceConfig | 
-*GeboAiClient.SoapServiceConfigControllerApi* | [**readSoapDescription**](docs/SoapServiceConfigControllerApi.md#readSoapDescription) | **POST** /api/admin/SoapServiceConfigController/readSoapDescription | 
-*GeboAiClient.SoapServiceConfigControllerApi* | [**updateSoapServiceConfig**](docs/SoapServiceConfigControllerApi.md#updateSoapServiceConfig) | **POST** /api/admin/SoapServiceConfigController/updateSoapServiceConfig | 
 *GeboAiClient.SystemMessagesAdminControllerApi* | [**getAllSystemMessages**](docs/SystemMessagesAdminControllerApi.md#getAllSystemMessages) | **GET** /api/admin/SystemMessagesAdminController/getAllSystemMessages | 
 *GeboAiClient.SystemMessagesControllerApi* | [**dismissSystemMessage**](docs/SystemMessagesControllerApi.md#dismissSystemMessage) | **POST** /api/users/SystemMessagesController/dismissSystemMessage | 
 *GeboAiClient.SystemMessagesControllerApi* | [**getMySystemMessages**](docs/SystemMessagesControllerApi.md#getMySystemMessages) | **GET** /api/users/SystemMessagesController/getMySystemMessages | 
@@ -1699,10 +1685,6 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.Oauth2ModuleStatus](docs/Oauth2ModuleStatus.md)
  - [GeboAiClient.Oauth2ProviderConfig](docs/Oauth2ProviderConfig.md)
  - [GeboAiClient.Oauth2ProviderModifiableData](docs/Oauth2ProviderModifiableData.md)
- - [GeboAiClient.OpenApiArgument](docs/OpenApiArgument.md)
- - [GeboAiClient.OpenApiDescribedAuthentication](docs/OpenApiDescribedAuthentication.md)
- - [GeboAiClient.OpenApiOperation](docs/OpenApiOperation.md)
- - [GeboAiClient.OpenApiServiceConfig](docs/OpenApiServiceConfig.md)
  - [GeboAiClient.OpenProjectAdditionalSearchFilter](docs/OpenProjectAdditionalSearchFilter.md)
  - [GeboAiClient.OpenProjectResultsExtractionData](docs/OpenProjectResultsExtractionData.md)
  - [GeboAiClient.OpenProjectWorkPackagesSearchFilter](docs/OpenProjectWorkPackagesSearchFilter.md)
@@ -1826,10 +1808,8 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.OperationStatusListUserUploadedContent](docs/OperationStatusListUserUploadedContent.md)
  - [GeboAiClient.OperationStatusListVirtualFilesystemNavigationTreeStatus](docs/OperationStatusListVirtualFilesystemNavigationTreeStatus.md)
  - [GeboAiClient.OperationStatusMCPClientConfig](docs/OperationStatusMCPClientConfig.md)
- - [GeboAiClient.OperationStatusOpenApiServiceConfig](docs/OperationStatusOpenApiServiceConfig.md)
  - [GeboAiClient.OperationStatusPublishingStatus](docs/OperationStatusPublishingStatus.md)
  - [GeboAiClient.OperationStatusSecretInfo](docs/OperationStatusSecretInfo.md)
- - [GeboAiClient.OperationStatusSoapServiceConfig](docs/OperationStatusSoapServiceConfig.md)
  - [GeboAiClient.OperationStatusUploadedFileNode](docs/OperationStatusUploadedFileNode.md)
  - [GeboAiClient.OperationStatusUploadsWithNewChat](docs/OperationStatusUploadsWithNewChat.md)
  - [GeboAiClient.OperationStatusWorkFolderSetupStatus](docs/OperationStatusWorkFolderSetupStatus.md)
@@ -1847,8 +1827,6 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.PagedModelGeboMCPServerConfig](docs/PagedModelGeboMCPServerConfig.md)
  - [GeboAiClient.PagedModelGeneratedApiKeyInfo](docs/PagedModelGeneratedApiKeyInfo.md)
  - [GeboAiClient.PagedModelMCPClientConfig](docs/PagedModelMCPClientConfig.md)
- - [GeboAiClient.PagedModelOpenApiServiceConfig](docs/PagedModelOpenApiServiceConfig.md)
- - [GeboAiClient.PagedModelSoapServiceConfig](docs/PagedModelSoapServiceConfig.md)
  - [GeboAiClient.PagedModelUserInfos](docs/PagedModelUserInfos.md)
  - [GeboAiClient.PagedModelUsersGroup](docs/PagedModelUsersGroup.md)
  - [GeboAiClient.PathInfo](docs/PathInfo.md)
@@ -1915,11 +1893,6 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.SharedFilesystemUIConfig](docs/SharedFilesystemUIConfig.md)
  - [GeboAiClient.SharepointAdditionalSearchFilter](docs/SharepointAdditionalSearchFilter.md)
  - [GeboAiClient.SimpleGObjectRef](docs/SimpleGObjectRef.md)
- - [GeboAiClient.SoapDescribedPort](docs/SoapDescribedPort.md)
- - [GeboAiClient.SoapNode](docs/SoapNode.md)
- - [GeboAiClient.SoapOperation](docs/SoapOperation.md)
- - [GeboAiClient.SoapPart](docs/SoapPart.md)
- - [GeboAiClient.SoapServiceConfig](docs/SoapServiceConfig.md)
  - [GeboAiClient.SpecialFile](docs/SpecialFile.md)
  - [GeboAiClient.SpeechRequest](docs/SpeechRequest.md)
  - [GeboAiClient.StartGooglWorkspaceAccessRequest](docs/StartGooglWorkspaceAccessRequest.md)

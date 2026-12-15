@@ -6,6 +6,18 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Changed on 15 December 2026, `brain` only, without a pass of the generator: the web services
+registered as tools (from an OpenAPI description or from a WSDL) are no longer part of this
+repository, so the sections of their two controllers were taken out by hand and the counts of
+`brain` lowered by what they held.
+
+- **`brain`: 112 → 110 controllers, 570 → 556 endpoints.** Gone: `open-api-service-config-controller`
+  and `soap-service-config-controller`, seven operations each.
+
+The stubs of the two controllers were taken out of the two brain clients
+(`brain.gebo.ai.java.client`, `brain.gebo.ai.angular.client`) and of the brain JavaScript client
+the same way.
+
 Regenerated on 13 December 2026, `brain` only, for the hidden networks of agents and prompt
 templates and the copy of a prompt template. The service was built with `swagger-on` and run alone
 as a Java process; its section and its row of the summary were written by the generator from its
@@ -183,7 +195,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | Service | Port | Context-path | Controllers | Endpoints |
 |---|---|---|---|---|
 | gateway.gebo.ai | 13000 | `—` | 1 | 1 |
-| brain.gebo.ai | 13001 | `/brain` | 112 | 570 |
+| brain.gebo.ai | 13001 | `/brain` | 110 | 556 |
 | vectorizator.gebo.ai | 13002 | `/vectorizator` | 3 | 6 |
 | graphicator.gebo.ai | 13003 | `/graphicator` | 3 | 13 |
 | chunker.gebo.ai | 13004 | `/chunker` | 5 | 18 |
@@ -222,7 +234,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 
 ## brain.gebo.ai — port 13001 (`brain-gebo-ai`) — context-path `/brain`
 
-112 controller(s), 570 endpoint(s):
+110 controller(s), 556 endpoint(s):
 
 
 ### `a-2-a-client-config-controller`
@@ -1092,17 +1104,6 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | POST | `/brain/api/admin/OpenAITranscriptModelsConfigurationController/insertOpenAITranscriptModelConfig` | insertOpenAITranscriptModelConfig |
 | POST | `/brain/api/admin/OpenAITranscriptModelsConfigurationController/updateOpenAITranscriptModelConfig` | updateOpenAITranscriptModelConfig |
 
-### `open-api-service-config-controller`
-| Method | Path | Operation |
-|---|---|---|
-| DELETE | `/brain/api/admin/OpenApiServiceConfigController/deleteOpenApiServiceConfig` | deleteOpenApiServiceConfig |
-| GET | `/brain/api/admin/OpenApiServiceConfigController/findOpenApiServiceConfigByCode` | findOpenApiServiceConfigByCode |
-| GET | `/brain/api/admin/OpenApiServiceConfigController/getOpenApiDefaultRequestTimeoutSeconds` | getOpenApiDefaultRequestTimeoutSeconds |
-| POST | `/brain/api/admin/OpenApiServiceConfigController/insertOpenApiServiceConfig` | insertOpenApiServiceConfig |
-| POST | `/brain/api/admin/OpenApiServiceConfigController/listOpenApiServiceConfig` | listOpenApiServiceConfig |
-| POST | `/brain/api/admin/OpenApiServiceConfigController/readOpenApiDescription` | readOpenApiDescription |
-| POST | `/brain/api/admin/OpenApiServiceConfigController/updateOpenApiServiceConfig` | updateOpenApiServiceConfig |
-
 ### `projects-controller`
 | Method | Path | Operation |
 |---|---|---|
@@ -1178,17 +1179,6 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | POST | `/brain/api/admin/SerpapiSearchConfigurationController/insertGSerpapiSearchApiCredentials` | insertGSerpapiSearchApiCredentials |
 | GET | `/brain/api/admin/SerpapiSearchConfigurationController/searchGSerpapiSearchApiCredentialsByCode` | searchGSerpapiSearchApiCredentialsByCode |
 | POST | `/brain/api/admin/SerpapiSearchConfigurationController/updateGSerpapiSearchApiCredentials` | updateGSerpapiSearchApiCredentials |
-
-### `soap-service-config-controller`
-| Method | Path | Operation |
-|---|---|---|
-| DELETE | `/brain/api/admin/SoapServiceConfigController/deleteSoapServiceConfig` | deleteSoapServiceConfig |
-| GET | `/brain/api/admin/SoapServiceConfigController/findSoapServiceConfigByCode` | findSoapServiceConfigByCode |
-| GET | `/brain/api/admin/SoapServiceConfigController/getSoapDefaultRequestTimeoutSeconds` | getSoapDefaultRequestTimeoutSeconds |
-| POST | `/brain/api/admin/SoapServiceConfigController/insertSoapServiceConfig` | insertSoapServiceConfig |
-| POST | `/brain/api/admin/SoapServiceConfigController/listSoapServiceConfig` | listSoapServiceConfig |
-| POST | `/brain/api/admin/SoapServiceConfigController/readSoapDescription` | readSoapDescription |
-| POST | `/brain/api/admin/SoapServiceConfigController/updateSoapServiceConfig` | updateSoapServiceConfig |
 
 ### `tavily-search-configuration-controller`
 | Method | Path | Operation |

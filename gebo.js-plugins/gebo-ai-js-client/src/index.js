@@ -487,10 +487,6 @@ import Oauth2LoginConfigurationInfo from './model/Oauth2LoginConfigurationInfo';
 import Oauth2ModuleStatus from './model/Oauth2ModuleStatus';
 import Oauth2ProviderConfig from './model/Oauth2ProviderConfig';
 import Oauth2ProviderModifiableData from './model/Oauth2ProviderModifiableData';
-import OpenApiArgument from './model/OpenApiArgument';
-import OpenApiDescribedAuthentication from './model/OpenApiDescribedAuthentication';
-import OpenApiOperation from './model/OpenApiOperation';
-import OpenApiServiceConfig from './model/OpenApiServiceConfig';
 import OpenProjectAdditionalSearchFilter from './model/OpenProjectAdditionalSearchFilter';
 import OpenProjectResultsExtractionData from './model/OpenProjectResultsExtractionData';
 import OpenProjectWorkPackagesSearchFilter from './model/OpenProjectWorkPackagesSearchFilter';
@@ -614,10 +610,8 @@ import OperationStatusListString from './model/OperationStatusListString';
 import OperationStatusListUserUploadedContent from './model/OperationStatusListUserUploadedContent';
 import OperationStatusListVirtualFilesystemNavigationTreeStatus from './model/OperationStatusListVirtualFilesystemNavigationTreeStatus';
 import OperationStatusMCPClientConfig from './model/OperationStatusMCPClientConfig';
-import OperationStatusOpenApiServiceConfig from './model/OperationStatusOpenApiServiceConfig';
 import OperationStatusPublishingStatus from './model/OperationStatusPublishingStatus';
 import OperationStatusSecretInfo from './model/OperationStatusSecretInfo';
-import OperationStatusSoapServiceConfig from './model/OperationStatusSoapServiceConfig';
 import OperationStatusUploadedFileNode from './model/OperationStatusUploadedFileNode';
 import OperationStatusUploadsWithNewChat from './model/OperationStatusUploadsWithNewChat';
 import OperationStatusWorkFolderSetupStatus from './model/OperationStatusWorkFolderSetupStatus';
@@ -635,8 +629,6 @@ import PagedModelGUserSession from './model/PagedModelGUserSession';
 import PagedModelGeboMCPServerConfig from './model/PagedModelGeboMCPServerConfig';
 import PagedModelGeneratedApiKeyInfo from './model/PagedModelGeneratedApiKeyInfo';
 import PagedModelMCPClientConfig from './model/PagedModelMCPClientConfig';
-import PagedModelOpenApiServiceConfig from './model/PagedModelOpenApiServiceConfig';
-import PagedModelSoapServiceConfig from './model/PagedModelSoapServiceConfig';
 import PagedModelUserInfos from './model/PagedModelUserInfos';
 import PagedModelUsersGroup from './model/PagedModelUsersGroup';
 import PathInfo from './model/PathInfo';
@@ -703,11 +695,6 @@ import SharePointSearchFilter from './model/SharePointSearchFilter';
 import SharedFilesystemUIConfig from './model/SharedFilesystemUIConfig';
 import SharepointAdditionalSearchFilter from './model/SharepointAdditionalSearchFilter';
 import SimpleGObjectRef from './model/SimpleGObjectRef';
-import SoapDescribedPort from './model/SoapDescribedPort';
-import SoapNode from './model/SoapNode';
-import SoapOperation from './model/SoapOperation';
-import SoapPart from './model/SoapPart';
-import SoapServiceConfig from './model/SoapServiceConfig';
 import SpecialFile from './model/SpecialFile';
 import SpeechRequest from './model/SpeechRequest';
 import StartGooglWorkspaceAccessRequest from './model/StartGooglWorkspaceAccessRequest';
@@ -904,7 +891,6 @@ import OpenAiEmbeddingModelsConfigurationControllerApi from './api/OpenAiEmbeddi
 import OpenAiImageModelsConfigurationControllerApi from './api/OpenAiImageModelsConfigurationControllerApi';
 import OpenAiTextToSpeechModelsConfigurationControllerApi from './api/OpenAiTextToSpeechModelsConfigurationControllerApi';
 import OpenAiTranscriptModelsConfigurationControllerApi from './api/OpenAiTranscriptModelsConfigurationControllerApi';
-import OpenApiServiceConfigControllerApi from './api/OpenApiServiceConfigControllerApi';
 import OpenProjectBrowsingControllerApi from './api/OpenProjectBrowsingControllerApi';
 import OpenProjectSearchServiceControllerApi from './api/OpenProjectSearchServiceControllerApi';
 import OpenProjectSystemsControllerApi from './api/OpenProjectSystemsControllerApi';
@@ -925,7 +911,6 @@ import SessionsAdminControllerApi from './api/SessionsAdminControllerApi';
 import SharePointSearchServiceControllerApi from './api/SharePointSearchServiceControllerApi';
 import SharepointBrowsingControllerApi from './api/SharepointBrowsingControllerApi';
 import SharepointSystemsControllerApi from './api/SharepointSystemsControllerApi';
-import SoapServiceConfigControllerApi from './api/SoapServiceConfigControllerApi';
 import SystemMessagesAdminControllerApi from './api/SystemMessagesAdminControllerApi';
 import SystemMessagesControllerApi from './api/SystemMessagesControllerApi';
 import TavilySearchConfigurationControllerApi from './api/TavilySearchConfigurationControllerApi';
@@ -3832,30 +3817,6 @@ export {
     Oauth2ProviderModifiableData,
 
     /**
-     * The OpenApiArgument model constructor.
-     * @property {module:model/OpenApiArgument}
-     */
-    OpenApiArgument,
-
-    /**
-     * The OpenApiDescribedAuthentication model constructor.
-     * @property {module:model/OpenApiDescribedAuthentication}
-     */
-    OpenApiDescribedAuthentication,
-
-    /**
-     * The OpenApiOperation model constructor.
-     * @property {module:model/OpenApiOperation}
-     */
-    OpenApiOperation,
-
-    /**
-     * The OpenApiServiceConfig model constructor.
-     * @property {module:model/OpenApiServiceConfig}
-     */
-    OpenApiServiceConfig,
-
-    /**
      * The OpenProjectAdditionalSearchFilter model constructor.
      * @property {module:model/OpenProjectAdditionalSearchFilter}
      */
@@ -4594,12 +4555,6 @@ export {
     OperationStatusMCPClientConfig,
 
     /**
-     * The OperationStatusOpenApiServiceConfig model constructor.
-     * @property {module:model/OperationStatusOpenApiServiceConfig}
-     */
-    OperationStatusOpenApiServiceConfig,
-
-    /**
      * The OperationStatusPublishingStatus model constructor.
      * @property {module:model/OperationStatusPublishingStatus}
      */
@@ -4610,12 +4565,6 @@ export {
      * @property {module:model/OperationStatusSecretInfo}
      */
     OperationStatusSecretInfo,
-
-    /**
-     * The OperationStatusSoapServiceConfig model constructor.
-     * @property {module:model/OperationStatusSoapServiceConfig}
-     */
-    OperationStatusSoapServiceConfig,
 
     /**
      * The OperationStatusUploadedFileNode model constructor.
@@ -4718,18 +4667,6 @@ export {
      * @property {module:model/PagedModelMCPClientConfig}
      */
     PagedModelMCPClientConfig,
-
-    /**
-     * The PagedModelOpenApiServiceConfig model constructor.
-     * @property {module:model/PagedModelOpenApiServiceConfig}
-     */
-    PagedModelOpenApiServiceConfig,
-
-    /**
-     * The PagedModelSoapServiceConfig model constructor.
-     * @property {module:model/PagedModelSoapServiceConfig}
-     */
-    PagedModelSoapServiceConfig,
 
     /**
      * The PagedModelUserInfos model constructor.
@@ -5126,36 +5063,6 @@ export {
      * @property {module:model/SimpleGObjectRef}
      */
     SimpleGObjectRef,
-
-    /**
-     * The SoapDescribedPort model constructor.
-     * @property {module:model/SoapDescribedPort}
-     */
-    SoapDescribedPort,
-
-    /**
-     * The SoapNode model constructor.
-     * @property {module:model/SoapNode}
-     */
-    SoapNode,
-
-    /**
-     * The SoapOperation model constructor.
-     * @property {module:model/SoapOperation}
-     */
-    SoapOperation,
-
-    /**
-     * The SoapPart model constructor.
-     * @property {module:model/SoapPart}
-     */
-    SoapPart,
-
-    /**
-     * The SoapServiceConfig model constructor.
-     * @property {module:model/SoapServiceConfig}
-     */
-    SoapServiceConfig,
 
     /**
      * The SpecialFile model constructor.
@@ -6334,12 +6241,6 @@ export {
     OpenAiTranscriptModelsConfigurationControllerApi,
 
     /**
-    * The OpenApiServiceConfigControllerApi service constructor.
-    * @property {module:api/OpenApiServiceConfigControllerApi}
-    */
-    OpenApiServiceConfigControllerApi,
-
-    /**
     * The OpenProjectBrowsingControllerApi service constructor.
     * @property {module:api/OpenProjectBrowsingControllerApi}
     */
@@ -6458,12 +6359,6 @@ export {
     * @property {module:api/SharepointSystemsControllerApi}
     */
     SharepointSystemsControllerApi,
-
-    /**
-    * The SoapServiceConfigControllerApi service constructor.
-    * @property {module:api/SoapServiceConfigControllerApi}
-    */
-    SoapServiceConfigControllerApi,
 
     /**
     * The SystemMessagesAdminControllerApi service constructor.
