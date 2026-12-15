@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * Oauth2ProviderConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:38.516142171+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-15T11:04:18.424020100+01:00[Europe/Rome]")
 
 public class Oauth2ProviderConfig {
   /**
@@ -86,6 +86,9 @@ public class Oauth2ProviderConfig {
 
   @JsonProperty("jwkSetUri")
   private String jwkSetUri = null;
+
+  @JsonProperty("revocationUri")
+  private String revocationUri = null;
 
   public Oauth2ProviderConfig provider(ProviderEnum provider) {
     this.provider = provider;
@@ -231,6 +234,24 @@ public class Oauth2ProviderConfig {
     this.jwkSetUri = jwkSetUri;
   }
 
+  public Oauth2ProviderConfig revocationUri(String revocationUri) {
+    this.revocationUri = revocationUri;
+    return this;
+  }
+
+   /**
+   * Get revocationUri
+   * @return revocationUri
+  **/
+  @Schema(description = "")
+  public String getRevocationUri() {
+    return revocationUri;
+  }
+
+  public void setRevocationUri(String revocationUri) {
+    this.revocationUri = revocationUri;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -248,12 +269,13 @@ public class Oauth2ProviderConfig {
         Objects.equals(this.userNameAttribute, oauth2ProviderConfig.userNameAttribute) &&
         Objects.equals(this.introspectionUri, oauth2ProviderConfig.introspectionUri) &&
         Objects.equals(this.issuerUri, oauth2ProviderConfig.issuerUri) &&
-        Objects.equals(this.jwkSetUri, oauth2ProviderConfig.jwkSetUri);
+        Objects.equals(this.jwkSetUri, oauth2ProviderConfig.jwkSetUri) &&
+        Objects.equals(this.revocationUri, oauth2ProviderConfig.revocationUri);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(provider, authorizationUri, tokenUri, userInfoUri, userNameAttribute, introspectionUri, issuerUri, jwkSetUri);
+    return Objects.hash(provider, authorizationUri, tokenUri, userInfoUri, userNameAttribute, introspectionUri, issuerUri, jwkSetUri, revocationUri);
   }
 
 
@@ -270,6 +292,7 @@ public class Oauth2ProviderConfig {
     sb.append("    introspectionUri: ").append(toIndentedString(introspectionUri)).append("\n");
     sb.append("    issuerUri: ").append(toIndentedString(issuerUri)).append("\n");
     sb.append("    jwkSetUri: ").append(toIndentedString(jwkSetUri)).append("\n");
+    sb.append("    revocationUri: ").append(toIndentedString(revocationUri)).append("\n");
     sb.append("}");
     return sb.toString();
   }

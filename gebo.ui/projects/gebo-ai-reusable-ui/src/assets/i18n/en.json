@@ -796,8 +796,8 @@
       },
       "resourceServerAudiences": {
         "label": "Accepted audiences",
-        "help": "Which application a token sent to the API must be meant for to be accepted for this provider, separated by commas if more than one. The Client ID above is accepted whether the provider names it as the token's audience or as the application that requested it. For a stricter check, give the tokens an audience of their own at the provider (in Keycloak, an audience mapper on the client) and enter that instead. Leave it empty to accept any token this provider signed, including one issued to another of its applications.",
-        "placeholder": "Empty: accept any token of this provider"
+        "help": "Which applications a token sent to the API may be meant for to be accepted for this provider, separated by commas if more than one. Leave it empty to accept only the tokens of the Client ID above, whether the provider names it as the token's audience or as the application that requested it. What you enter here replaces it: to also accept the tokens of other applications of this provider, such as the office plugins, enter their client ids together with the Client ID above. For a stricter check, give the tokens an audience of their own at the provider (in Keycloak, an audience mapper on the client) and enter that instead. A single sign-on login is refused when its own token is not accepted here.",
+        "placeholder": "Empty: only the tokens of the Client ID above"
       },
       "authorizationUri": {
         "label": "Authorization URL",
@@ -806,6 +806,10 @@
       "jwkSetUri": {
         "label": "Jwk Set Uri",
         "help": "Enter the OAUTH2 Jwk Set url of the provider"
+      },
+      "revocationUri": {
+        "label": "Revocation URL",
+        "help": "Enter the OAUTH2 token revocation URL of the provider (RFC 7009), called with the refresh token when a single sign-on session ends. Enter it only if the provider revokes just the token it is given: if a revocation there ends every session of the person, leave it empty and the token is only forgotten here."
       },
       "userInfoUri": {
         "label": "User info URL",

@@ -19,6 +19,7 @@ export interface Oauth2ProviderConfig {
     introspectionUri?: string;
     issuerUri?: string;
     jwkSetUri?: string;
+    revocationUri?: string;
 }
 export namespace Oauth2ProviderConfig {
     export type ProviderEnum = 'local' | 'google' | 'microsoft' | 'microsoft_multitenant' | 'aws_cognito' | 'aws_identity_center' | 'keycloak' | 'oauth2_generic' | 'ldap';
