@@ -18,4 +18,9 @@ public class Oauth2DeliveryData {
 	private String nextUri=null;
 	private String tenantId=null;
 	private String registrationId=null;
+	/**
+	 * Why the login was refused after the provider accepted it, for the person who
+	 * tried: set instead of {@link #data} when no token could be handed out.
+	 */
+	private String refusal=null;
 }

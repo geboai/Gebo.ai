@@ -15,6 +15,8 @@ import ai.gebo.security.model.SecurityHeaderUtil;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
+import ai.gebo.security.model.SecurityHeaderUtil.XAuthType;
+import ai.gebo.security.services.impl.GOauth2TokenSessionService;
 import ai.gebo.security.services.impl.LocalJwtTokenProvider;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
@@ -27,11 +29,14 @@ public class TokenRenewController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(TokenRenewController.class);
 	private final LocalJwtTokenProvider tokenProvider;
+	private final GOauth2TokenSessionService oauth2TokenSessions;
 	private final IGSecurityAuditLoggerService securityAuditLoggerService;
 
 	/**
 	 * Gives back a new token when the one presented is about to expire (see
-	 * {@link LocalJwtTokenProvider#renew}), and the very same token otherwise.
+	 * {@link LocalJwtTokenProvider#renew} for a token minted here and
+	 * {@link GOauth2TokenSessionService#renew} for a token of an identity provider),
+	 * and the very same token otherwise.
 	 *
 	 * <p>
 	 * A security event is written only when a token is minted, or when the renewal
@@ -44,7 +49,11 @@ public class TokenRenewController {
 		SecurityHeaderData data = SecurityHeaderUtil.getSecurityHeaderData(request);
 		SecurityHeaderData renewed;
 		try {
-			renewed = tokenProvider.renew(data);
+			// A token minted here is renewed here. A token of an identity provider, handed
+			// out by a single sign-on login, is renewed by its provider; any other token
+			// comes back as it is.
+			renewed = data.getAuthType() == XAuthType.LOCAL_JWT ? tokenProvider.renew(data)
+					: oauth2TokenSessions.renew(data);
 		} catch (RuntimeException e) {
 			LOGGER.debug("Token renewal failed, recording the failure", e);
 			audit(SecurityAuditTaxonomy.Outcome.FAILURE);

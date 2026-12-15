@@ -8,6 +8,7 @@
  */
 package ai.gebo.security.model.oauth2;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,7 @@ import org.springframework.security.oauth2.client.registration.ClientRegistratio
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 
+import ai.gebo.security.model.AuthProvider;
 import ai.gebo.secrets.model.GeboOauth2SecretContent;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -34,6 +36,32 @@ import lombok.Getter;
 @Getter
 public class Oauth2ClientRegistration {
 	private final static List<String> STANDARD_AUTHENTICATION_SCOPES = List.of("openid", "profile", "email");
+	/**
+	 * The scope Microsoft Entra issues a refresh token for. A login configuration
+	 * asks for it whatever scopes it lists: the session of a login is renewed by the
+	 * provider, and without a refresh token it ends with its first token.
+	 */
+	public final static String MICROSOFT_REFRESH_TOKEN_SCOPE = "offline_access";
+	/**
+	 * Under which the provider of the configuration is told to whoever holds the
+	 * client registration only (the authorization request resolver), next to the
+	 * custom attributes of the client.
+	 */
+	public final static String AUTH_PROVIDER_METADATA = "gebo.authProvider";
+
+	/**
+	 * The scopes a login configuration asks its provider for: the ones it was given,
+	 * plus what its provider needs to issue a refresh token.
+	 */
+	static List<String> loginScopes(AuthProvider provider, List<String> scopes) {
+		if ((provider == AuthProvider.microsoft || provider == AuthProvider.microsoft_multitenant)
+				&& scopes != null && !scopes.contains(MICROSOFT_REFRESH_TOKEN_SCOPE)) {
+			List<String> withRefresh = new ArrayList<>(scopes);
+			withRefresh.add(MICROSOFT_REFRESH_TOKEN_SCOPE);
+			return withRefresh;
+		}
+		return scopes;
+	}
 	// Contains the secret content necessary for OAuth2 client registration.
 	private final GeboOauth2SecretContent clientRegistration;
 
@@ -87,6 +115,9 @@ public class Oauth2ClientRegistration {
 				&& scopes == null) {
 			scopes = STANDARD_AUTHENTICATION_SCOPES;
 		}
+		if (registration.getRuntimeConfiguration().getConfigurationType() == Oauth2ConfigurationType.AUTHENTICATION) {
+			scopes = loginScopes(registration.getRuntimeConfiguration().getProvider(), scopes);
+		}
 		builder.scope(scopes);
 		if (registration.getRuntimeConfiguration().getProviderConfig().getUserNameAttribute() != null)
 			builder.userNameAttributeName(
@@ -94,6 +125,10 @@ public class Oauth2ClientRegistration {
 		Map<String, Object> configurationMetaData = new HashMap<String, Object>();
 		if (registration.getClientRegistration().getCustomAttributes() != null) {
 			configurationMetaData.putAll(registration.getClientRegistration().getCustomAttributes());
+		}
+		if (registration.getRuntimeConfiguration().getProvider() != null) {
+			configurationMetaData.put(AUTH_PROVIDER_METADATA,
+					registration.getRuntimeConfiguration().getProvider().name());
 		}
 		builder.providerConfigurationMetadata(configurationMetaData);
 		builder.redirectUri("{baseUrl}/login/oauth2/code/{registrationId}");

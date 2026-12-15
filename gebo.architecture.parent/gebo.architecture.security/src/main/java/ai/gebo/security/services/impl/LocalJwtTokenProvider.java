@@ -36,6 +36,7 @@ import ai.gebo.security.model.AuthProviderType;
 import ai.gebo.security.model.SecurityHeaderData;
 import ai.gebo.security.model.SecurityHeaderUtil.XAuthType;
 import ai.gebo.security.model.UserPrincipal;
+import ai.gebo.security.services.IGExternalTokenSessionDirectory;
 import ai.gebo.security.services.IGInstallationIdProvider;
 import ai.gebo.security.services.IGIssuedTokenRevocationChecker;
 import io.jsonwebtoken.Claims;
@@ -115,6 +116,9 @@ public class LocalJwtTokenProvider {
 	// The installation id, resolved lazily too (it is read from the database)
 	private final ObjectProvider<IGInstallationIdProvider> installationIdProvider;
 	private final String fixedInstallationId;
+	// Which session a token not minted here belongs to: none when nothing here hands
+	// out such tokens, and then every external token is a session of its own.
+	private ObjectProvider<IGExternalTokenSessionDirectory> externalTokenSessions;
 
 	/**
 	 * Constructs a TokenProvider with specified application security properties.
@@ -247,6 +251,25 @@ public class LocalJwtTokenProvider {
 			}
 		}
 		return false;
+	}
+
+	@Autowired(required = false)
+	public void setExternalTokenSessions(ObjectProvider<IGExternalTokenSessionDirectory> externalTokenSessions) {
+		this.externalTokenSessions = externalTokenSessions;
+	}
+
+	/**
+	 * The session a token not minted here belongs to, when a single sign-on login
+	 * handed it out here.
+	 *
+	 * @param tokenId the hash of the token ({@link #tokenHash})
+	 * @return the session id, or null when the token is a session of its own
+	 */
+	public String sessionIdOfExternalToken(String tokenId) {
+		IGExternalTokenSessionDirectory directory = externalTokenSessions != null
+				? externalTokenSessions.getIfAvailable()
+				: null;
+		return directory != null && tokenId != null ? directory.sessionIdOfToken(tokenId) : null;
 	}
 
 	/** The id of a token not minted here: the SHA-256 of its value, in hex. */

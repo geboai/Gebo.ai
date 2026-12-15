@@ -276,7 +276,7 @@ public class GeboAISecurityConfig {
 		this.point = point;
 		this.cryptService = cryptService;
 		this.authenticationSuccessHandler = new GOAuth2AuthenticationSuccessHandler(backendOauth2LoginSPASupportService,
-				securityAuditLoggerService);
+				securityAuditLoggerService, this.oauth2AuthorizedClientService);
 		this.authenticationFailureHandler = new GOAuth2AuthenticationFailureHandler(securityAuditLoggerService);
 
 	}
