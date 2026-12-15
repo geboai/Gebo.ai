@@ -1,0 +1,44 @@
+{
+  "realm": "gebo-test",
+  "enabled": true,
+  "accessTokenLifespan": 30,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "clients": [
+    {
+      "clientId": "gebo-ai",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "gebo-ai-test-only-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["*"],
+      "webOrigins": ["*"]
+    },
+    {
+      "clientId": "hr-portal",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "hr-portal-test-only-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "redirectUris": ["*"],
+      "webOrigins": ["*"]
+    }
+  ],
+  "users": [
+    {
+      "username": "anna",
+      "enabled": true,
+      "email": "anna.bianchi@gebo-test.example",
+      "emailVerified": true,
+      "firstName": "Anna",
+      "lastName": "Bianchi",
+      "credentials": [
+        { "type": "password", "value": "anna-test-only-password", "temporary": false }
+      ]
+    }
+  ]
+}

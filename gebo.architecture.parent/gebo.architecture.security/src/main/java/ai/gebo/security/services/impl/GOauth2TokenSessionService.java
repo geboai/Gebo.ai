@@ -115,7 +115,10 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 	private final ObjectProvider<IGHttpRequestAuthenticationManagerResolver> resolver;
 	private final IGOauth2RuntimeConfigurationDao configurations;
 	private final ConcurrentHashMap<String, Remembered> sessionByTokenId = new ConcurrentHashMap<>();
-	private final ConcurrentHashMap<String, Object> renewalLocks = new ConcurrentHashMap<>();
+	// One renewal at a time for a session, in this instance: a lock among a fixed few,
+	// chosen by the session id. Two sessions may share one, and then merely wait for
+	// each other.
+	private final Object[] renewalLocks = new Object[64];
 
 	public GOauth2TokenSessionService(Oauth2TokenSessionRepository repository,
 			ObjectProvider<MongoTemplate> mongoTemplate, IGeboCryptingService cryptingService,
@@ -127,6 +130,9 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 		this.refresher = refresher;
 		this.resolver = resolver;
 		this.configurations = configurations;
+		for (int i = 0; i < renewalLocks.length; i++) {
+			renewalLocks[i] = new Object();
+		}
 	}
 
 	@PostConstruct
@@ -313,13 +319,8 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 					+ "returned as it is");
 			return data;
 		}
-		Object lock = renewalLocks.computeIfAbsent(sessionId, k -> new Object());
-		try {
-			synchronized (lock) {
-				return renew(data, tokenId, sessionId);
-			}
-		} finally {
-			renewalLocks.remove(sessionId, lock);
+		synchronized (renewalLocks[Math.floorMod(sessionId.hashCode(), renewalLocks.length)]) {
+			return renew(data, tokenId, sessionId);
 		}
 	}
 

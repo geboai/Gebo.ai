@@ -145,6 +145,33 @@ it can be pre-seeded here.
 | `authGrantType` | enum | Defaults to `AUTHORIZATION_CODE`. |
 | `providerConfig.*` | object | Only used when `provider: oauth2_generic` — `authorizationUri`, `tokenUri`, `userInfoUri`, `introspectionUri`, `issuerUri`, `jwkSetUri`, `userNameAttribute`. |
 
+#### After a single sign-on login: the provider's own token
+
+A browser login through one of these providers ends with the browser holding **the provider's own
+token**, which it presents on every request (`X-AuthType: OAUTH2`, `X-Authprovider-id: <registrationId>`).
+No token is minted by this installation for such a login.
+
+- **Which token.** The provider's access token, when the API accepts it for the user who logged in
+  (Keycloak, AWS Cognito, Microsoft Entra with an API scope of the application). Otherwise the
+  provider's ID token (Google, whose access token is opaque; Microsoft Entra without an API scope,
+  whose access token is meant for Microsoft Graph). The choice is made at each login by presenting
+  the token to the API's own authentication: nothing is configured.
+- **A login is refused** when the API accepts neither token for that user (a wrong issuer or key
+  set, an accepted-audiences list that leaves out the configuration's own client id, a token that
+  does not carry what the users are matched by). The login page shows the reason.
+- **Renewal.** The browser asks for a renewal every minute, as before. When the token is close to
+  its end (ten minutes, or half its life when shorter) the provider is asked for a new one with
+  the session's refresh token. A session the provider does not renew — the person was disabled
+  there, their session at the provider was ended, the refresh token expired — ends with its
+  token. The token a renewal replaces is left to expire.
+- **Refresh token.** Microsoft Entra issues one for the `offline_access` scope, which a login
+  configuration now asks for whatever scopes it lists (the people may be asked once to consent to
+  it); Google is asked for offline access. Without a refresh token a session ends with its first
+  token and the person logs in again.
+- **Sessions.** One login is one session in the sessions list, whatever the number of tokens it
+  went through; revoking it, or logging out, refuses all of them. Two devices of the same person
+  are two sessions.
+
 ### 6.2 `ai.gebo.secrets.config` — declaratively configured read-only secrets (lists)
 
 > For how these are referenced by a declared content system, and which type each connector
