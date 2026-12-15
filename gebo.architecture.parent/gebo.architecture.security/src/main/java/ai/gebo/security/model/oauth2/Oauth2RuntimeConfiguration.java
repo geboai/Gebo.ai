@@ -105,10 +105,12 @@ public class Oauth2RuntimeConfiguration {
 	 * where AWS Cognito access tokens carry the recipient).
 	 *
 	 * <p>
-	 * Optional: {@code null}/empty means no audience check - only signature, issuer
-	 * and expiry are enforced, which is the pre-existing behaviour, so existing
-	 * configurations are unaffected. Set it to pin a registration to tokens minted
-	 * for this deployment and keep out tokens from other clients of the same issuer.
+	 * Optional: {@code null}/empty means the configuration's own client id, so only
+	 * tokens issued to this deployment's client are accepted and those of the other
+	 * clients of the same issuer are kept out. It used to mean no audience check at
+	 * all. List here the client ids of the other applications that present tokens of
+	 * their own to the API (an office plugin, a proxy in front of one), or an
+	 * audience of their own given to the tokens at the provider.
 	 * Applies only to JWT resource-server validation; the interactive oauth2Login
 	 * flow already binds the audience to the client during the code exchange, and
 	 * opaque-token introspection is scoped by the introspecting client's own

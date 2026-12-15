@@ -154,6 +154,131 @@ class JwtDecoderCacheTest {
                 .isInstanceOf(JwtValidationException.class);
     }
 
+    /** A configuration signing under an issuer of its own, as a Keycloak realm does. */
+    private static Oauth2RuntimeConfiguration realm(String registrationId, String path, List<String> audiences) {
+        Oauth2RuntimeConfiguration configuration = MicrosoftTokenSigner.otherProvider(registrationId,
+                AuthProvider.keycloak, signer.serveIssuer(path), null);
+        configuration.setResourceServerAudiences(audiences);
+        return configuration;
+    }
+
+    private static String issuerOf(Oauth2RuntimeConfiguration configuration) {
+        return configuration.getProviderConfig().getIssuerUri();
+    }
+
+    /**
+     * A configuration that lists no audience used to accept every token of its
+     * issuer, those of its other applications included. It accepts the tokens issued
+     * to its own client, wherever the provider names the client.
+     */
+    @Test
+    void aConfigurationThatListsNoAudienceAcceptsTheTokensOfItsOwnClientOnly() throws Exception {
+        JwtDecoderCache cache = new JwtDecoderCache();
+        Oauth2RuntimeConfiguration realm = realm("keycloak-own", "/realms/own", null);
+        String issuer = issuerOf(realm);
+
+        assertThat(cache.forConfiguration(realm).decode(signer.sign(claimsOf(CONTOSO).issuer(issuer))))
+                .as("the client as the audience, as on an id token").isNotNull();
+        assertThat(cache.forConfiguration(realm)
+                .decode(signer.sign(claimsOf(CONTOSO).issuer(issuer).audience("account").claim("azp", CLIENT_ID))))
+                .as("the client as the authorized party, as on a Keycloak access token").isNotNull();
+        assertThat(cache.forConfiguration(realm).decode(
+                signer.sign(claimsOf(CONTOSO).issuer(issuer).audience((String) null).claim("client_id", CLIENT_ID))))
+                .as("the client as client_id, as on a Cognito access token").isNotNull();
+
+        String ofAnotherApplication = signer
+                .sign(claimsOf(CONTOSO).issuer(issuer).audience("account").claim("azp", "hr-portal"));
+        assertThatThrownBy(() -> cache.forConfiguration(realm).decode(ofAnotherApplication))
+                .as("issued to another application of the same realm").isInstanceOf(JwtValidationException.class);
+    }
+
+    /** The applications that present tokens of their own are listed, and the list is the rule. */
+    @Test
+    void theAudiencesListedReplaceTheClientId() throws Exception {
+        JwtDecoderCache cache = new JwtDecoderCache();
+        Oauth2RuntimeConfiguration realm = realm("keycloak-listed", "/realms/listed",
+                List.of(CLIENT_ID, "office-plugin"));
+        String issuer = issuerOf(realm);
+
+        assertThat(cache.forConfiguration(realm)
+                .decode(signer.sign(claimsOf(CONTOSO).issuer(issuer).audience("account").claim("azp", "office-plugin"))))
+                .isNotNull();
+        assertThat(cache.forConfiguration(realm).decode(signer.sign(claimsOf(CONTOSO).issuer(issuer)))).isNotNull();
+
+        Oauth2RuntimeConfiguration pluginOnly = realm("keycloak-listed", "/realms/plugin-only",
+                List.of("office-plugin"));
+        String ofItsOwnClient = signer.sign(claimsOf(CONTOSO).issuer(issuerOf(pluginOnly)));
+        assertThatThrownBy(() -> cache.forConfiguration(pluginOnly).decode(ofItsOwnClient))
+                .as("the client id is not listed").isInstanceOf(JwtValidationException.class);
+    }
+
+    /** An edit of the list applies from the next request, as an edit of the tenants does. */
+    @Test
+    void anAudienceTakenOffTheListIsRefusedFromTheNextRequest() throws Exception {
+        JwtDecoderCache cache = new JwtDecoderCache();
+        Oauth2RuntimeConfiguration listing = realm("keycloak-edited", "/realms/edited",
+                List.of(CLIENT_ID, "office-plugin"));
+        String issuer = issuerOf(listing);
+        String ofThePlugin = signer
+                .sign(claimsOf(CONTOSO).issuer(issuer).audience("account").claim("azp", "office-plugin"));
+        assertThat(cache.forConfiguration(listing).decode(ofThePlugin)).isNotNull();
+
+        Oauth2RuntimeConfiguration emptied = MicrosoftTokenSigner.otherProvider("keycloak-edited",
+                AuthProvider.keycloak, issuer, null);
+        assertThatThrownBy(() -> cache.forConfiguration(emptied).decode(ofThePlugin))
+                .isInstanceOf(JwtValidationException.class);
+    }
+
+    /** The Microsoft accounts configuration follows the same rule. */
+    @Test
+    void theMicrosoftAccountsConfigurationThatListsNoAudienceAcceptsItsOwnClientOnly() throws Exception {
+        JwtDecoderCache cache = new JwtDecoderCache();
+        Oauth2RuntimeConfiguration configuration = admitting(CONTOSO);
+
+        assertThat(cache.forConfiguration(configuration).decode(signer.sign(claimsOf(CONTOSO)))).isNotNull();
+        String forAnotherApplication = signer.sign(claimsOf(CONTOSO).audience("another-client"));
+        assertThatThrownBy(() -> cache.forConfiguration(configuration).decode(forAnotherApplication))
+                .as("issued to another application of the tenant").isInstanceOf(JwtValidationException.class);
+    }
+
+    /**
+     * A stored configuration whose client secret cannot be read comes without its
+     * client: with no audience listed either, there is nothing a token could be
+     * addressed to.
+     */
+    @Test
+    void aConfigurationWithNoAudienceAndNoKnownClientAcceptsNoToken() throws Exception {
+        JwtDecoderCache cache = new JwtDecoderCache();
+        Oauth2RuntimeConfiguration realm = realm("keycloak-clientless", "/realms/clientless", null);
+        String token = signer.sign(claimsOf(CONTOSO).issuer(issuerOf(realm)));
+        assertThat(cache.forConfiguration(realm).decode(token)).as("with its client").isNotNull();
+
+        realm.setClient(null);
+
+        assertThatThrownBy(() -> cache.forConfiguration(realm).decode(token)).as("without its client")
+                .isInstanceOf(JwtValidationException.class);
+    }
+
+    @Test
+    void theReactiveApiChecksTheAudienceTheSameWay() throws Exception {
+        ReactiveJwtDecoderCache cache = new ReactiveJwtDecoderCache();
+        Oauth2RuntimeConfiguration realm = realm("keycloak-reactive", "/realms/reactive", null);
+        String issuer = issuerOf(realm);
+
+        assertThat(cache.forConfiguration(realm)
+                .decode(signer.sign(claimsOf(CONTOSO).issuer(issuer).audience("account").claim("azp", CLIENT_ID)))
+                .block()).isNotNull();
+        String ofAnotherApplication = signer
+                .sign(claimsOf(CONTOSO).issuer(issuer).audience("account").claim("azp", "hr-portal"));
+        assertThatThrownBy(() -> cache.forConfiguration(realm).decode(ofAnotherApplication).block())
+                .isInstanceOf(JwtValidationException.class);
+
+        Oauth2RuntimeConfiguration microsoft = admitting(CONTOSO);
+        String forAnotherApplication = signer.sign(claimsOf(CONTOSO).audience("another-client"));
+        assertThatThrownBy(() -> cache.forConfiguration(microsoft).decode(forAnotherApplication).block())
+                .isInstanceOf(JwtValidationException.class);
+    }
+
     @Test
     void theReactiveApiAcceptsTheSameTokens() throws Exception {
         ReactiveJwtDecoderCache cache = new ReactiveJwtDecoderCache();
