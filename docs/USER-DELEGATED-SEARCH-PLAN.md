@@ -121,9 +121,34 @@ Routes A, B and C are what the question asks for: the single sign-on is enough. 
 - A token with the right permission and the header `X-On-Behalf-Of: <id, login or e-mail>` acts as that user.
 - **To verify:** the permission the token needs, and whether Zammad's OAuth2 applications give route D.
 
-### 3.9 MCP and A2A connectors
+### 3.9 Remote MCP tools (and A2A agents)
 
-Not searches, but the same subject: they already relay the person's token (fact 9). They would gain route B from the common part of §4 with no change of their own.
+Not searches, but the same subject, and the case where the person's token matters most: a remote tool can write, not only read.
+
+**What happens today.** A remote MCP server configured with a per-person mode receives the inbound token of the request as it is (fact 9). Since 1.0.8.0 that is the identity provider's token for a single sign-on session; before, such a session carried a token minted here, and the relay sent a short-lived token minted here, which only another Gebo.ai accepts.
+
+**When the relay is right.** Only when the remote server belongs to the same trust domain and is set to accept tokens issued to the Gebo.ai client: an internal server, another Gebo.ai installation.
+
+**When it is not.**
+
+- The relayed token is valid on the Gebo.ai API for the rest of its life. A remote server that receives it can call Gebo.ai as that person.
+- The MCP authorization specification requires a server to accept only tokens issued for itself, by audience. A compliant third-party server refuses a token issued to Gebo.ai.
+- When the session holds the ID token (Google, Microsoft Entra without an API scope), an ID token is relayed. It is not a credential for an API.
+
+**What is meaningful.**
+
+| Remote server | Route |
+|---|---|
+| Internal, same provider, accepts the Gebo.ai audience | relay (today) |
+| Internal, same provider, own audience | exchange for a token addressed to it (route B, the common part of §4) |
+| Of a vendor (Atlassian, GitHub, ...) | the authorization flow of MCP itself, per person (route D) |
+
+A vendor's MCP server is also a second way to the six systems of 3.4-3.8: the vendor then owns the per-person authorization, and Atlassian already accepts an identity provider's assertion on its own MCP server. It gives tools to the agents, not a search source.
+
+**Defects found while reading, not fixed.**
+
+- The token is read once, when the connection opens, and the connection is kept and reused for 300 seconds (`connectionPoolTtlSeconds`). A provider token that is renewed or expires in the meantime is still the one sent; a failed call reconnects once.
+- The connections are pooled by username, not by session: two sessions of one person share a connection, and so the token of one of them.
 
 ## 4. Design
 
@@ -169,7 +194,7 @@ A timed run or a condition event (fact 6) never passes 1.
 | # | Phase | Content | How it can be tried |
 |---|---|---|---|
 | 0 | Decisions | §6 | |
-| 1 | Common part | the setting, the rule of 4.2, the credential service with relay and RFC 8693 exchange, the catalogue rule, result reading, cluster endpoint | unit tests; Keycloak 26 container |
+| 1 | Common part | the setting, the rule of 4.2, the credential service with relay and RFC 8693 exchange, the catalogue rule, result reading, cluster endpoint; the MCP and A2A connectors on the same service, with the token read at each call | unit tests; Keycloak 26 container |
 | 2 | OpenProject | bearer token of the provider | Keycloak 26 and OpenProject containers |
 | 3 | SharePoint | on-behalf-of and refresh redemption, delegated Graph search | a real Entra tenant is needed |
 | 4 | Google Drive | the person's e-mail as the delegated user | a real Workspace domain is needed |
@@ -185,7 +210,8 @@ Phase 6 is a project of its own: it is the only one that adds a screen for every
 3. **Per-person consent (phase 6).** In scope now, later, or not at all? Without it Jira, Confluence, GitHub and GLPI stay on the system's credential.
 4. **SharePoint.** On-behalf-of only, which requires an API scope on the login configuration, or also the redemption of the refresh token for logins that hold the ID token?
 5. **Catalogue of roots** for a system that searches as the person: sampled per person, or left out of the prompt?
-6. **Test tenants.** Is there an Entra tenant and a Google Workspace domain to try phases 3 and 4 on? Without them those phases can only be unit-tested.
+6. **Remote MCP servers.** Keep the relay of the token as it is for every server set to a per-person mode, or restrict it to servers declared as internal and require an exchange or the MCP flow for the others?
+7. **Test tenants.** Is there an Entra tenant and a Google Workspace domain to try phases 3 and 4 on? Without them those phases can only be unit-tested.
 
 ## 7. What is verified and what is not
 
@@ -206,3 +232,4 @@ Sources:
 - <https://www.atlassian.com/blog/development/enterprise-managed-authorization-rovo-mcp-xaa-id-jag>
 - <https://confluence.atlassian.com/adminjiraserver/configure-an-incoming-link-1115659067.html>
 - <https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-a-user-access-token-for-a-github-app>
+- <https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization>
