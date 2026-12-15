@@ -87,6 +87,15 @@ spring:
               uri: lb://heimdall-gebo-ai
               predicates:
                 - Path=/heimdall/auth/**,/heimdall/public/**,/heimdall/api/users/**
+            # The single sign-on round trip, which is all the browser's own: heimdall
+            # sends it to the identity provider from /heimdall/oauth2/authorization/{id}
+            # and the provider sends it back to /heimdall/login/oauth2/code/{id}. Without
+            # this route both answered 404 at the edge, and no login through a provider
+            # could be completed through the gateway. Still NOT /heimdall/**.
+            - id: heimdall_sso
+              uri: lb://heimdall-gebo-ai
+              predicates:
+                - Path=/heimdall/oauth2/**,/heimdall/login/oauth2/**
 
 # Dedicated HTTP port. Every Gebo microservice owns one port of the 13000-13017
 # block (gateway 13000 ... eureka 13017), so the whole deployment can run side by

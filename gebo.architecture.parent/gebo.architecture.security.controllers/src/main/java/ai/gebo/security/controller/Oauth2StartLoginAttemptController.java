@@ -33,6 +33,9 @@ public class Oauth2StartLoginAttemptController {
 				SecurityHeaderUtil.DEFAULT_TENANT, registrationId);
 		CookieUtils.addCookie(response, IGBackendOauth2LoginSPASupportService.BACKEND_OAUTH2_COOKIE_NAME, cookieContent,
 				1200);
-		response.sendRedirect("/oauth2/authorization/" + registrationId);
+		// under the context path of this application: without it the browser was sent
+		// to the root of the host, where nothing answers when the application is
+		// served under a path of its own
+		response.sendRedirect(request.getContextPath() + "/oauth2/authorization/" + registrationId);
 	}
 }

@@ -20,12 +20,16 @@ import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import ai.gebo.microservices.cluster.config.GeboClusterCommonsAutoConfiguration;
+import ai.gebo.microservices.security.client.RestExternalTokenSessionDirectory;
+import ai.gebo.microservices.security.client.RestOauth2StoredConfigurationsSource;
 import ai.gebo.microservices.security.client.SessionActivityForwarder;
 import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
 import ai.gebo.microservices.topology.config.GeboMicroservicesTopologyAutoConfiguration;
 import ai.gebo.security.config.GeboSecurityConfig;
 import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGAuthenticatedTokenObserver;
+import ai.gebo.security.services.IGExternalTokenSessionDirectory;
+import ai.gebo.security.services.IGOauth2StoredConfigurationsSource;
 import ai.gebo.security.services.IGInstallationIdProvider;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityDirectory;
@@ -114,6 +118,30 @@ class GeboSecurityMicroserviceClientAutoConfigurationTest {
 				.run(context -> assertThat(
 						ReflectionTestUtils.getField(context.getBean(SessionActivityForwarder.class), "interval"))
 						.isEqualTo(Duration.ofSeconds(30)));
+	}
+
+	/**
+	 * What a single sign-on login needs outside heimdall: the stored OAuth2
+	 * configurations and the session of a provider token are asked of heimdall, and
+	 * the directory that asks takes precedence over the one of the service's own
+	 * store, which nothing fills there.
+	 */
+	@Test
+	void theConfigurationsAndTheSessionsOfTheProviderTokensAreAskedOfHeimdall() {
+		runner.withBean("ownStoreDirectory", IGExternalTokenSessionDirectory.class,
+				() -> mock(IGExternalTokenSessionDirectory.class)).run(context -> {
+					assertThat(context).hasNotFailed().hasSingleBean(IGOauth2StoredConfigurationsSource.class);
+					GeboMicroserviceUrlResolver topology = context.getBean(GeboMicroserviceUrlResolver.class);
+					IGOauth2StoredConfigurationsSource source = context
+							.getBean(IGOauth2StoredConfigurationsSource.class);
+					assertThat(source).isInstanceOf(RestOauth2StoredConfigurationsSource.class);
+					assertThat(urlResolverOf(source)).isSameAs(topology);
+					assertThat(context.getBeansOfType(IGExternalTokenSessionDirectory.class)).hasSize(2);
+					IGExternalTokenSessionDirectory directory = context
+							.getBeanProvider(IGExternalTokenSessionDirectory.class).getIfAvailable();
+					assertThat(directory).isInstanceOf(RestExternalTokenSessionDirectory.class);
+					assertThat(urlResolverOf(directory)).isSameAs(topology);
+				});
 	}
 
 	@Test
