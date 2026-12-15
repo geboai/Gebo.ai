@@ -16,9 +16,10 @@
 		<java.version>25</java.version>
 		<maven.compiler.source>${java.version}</maven.compiler.source>
 		<maven.compiler.target>${java.version}</maven.compiler.target>
-		<!-- gebo.git.content.handler declares jgit and jgit.ssh.jsch with this version;
-		     kept on the release Spring Cloud 2026.0.0 manages, so the microservices that
-		     import the Cloud BOM and the monolith run the same jgit. -->
+		<!-- gebo.git.support declares jgit and gebo.git.content.handler jgit.ssh.apache
+		     with this version. Spring Cloud 2026.0.0 manages an older jgit (7.8.1): the
+		     microservices parent, which imports the Cloud BOM, manages the jgit artifacts
+		     with this property, so the microservices and the monolith run the same jgit. -->
 		<org.eclipse.jgit.version>8.0.0.202612020050-r</org.eclipse.jgit.version>
 		<!-- POI 6 needs Java 17+. No tika release is built on it yet (tika 4.2.0
 		     still compiles against 5.5.1): tika's office parsers run on 6.0.0 here. -->
