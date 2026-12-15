@@ -20,12 +20,14 @@ import { Observable }                                        from 'rxjs';
 import { SecretInfo } from '../model/secretInfo';
 import { SecretWrapperGeboAwsConnectionCredentials } from '../model/secretWrapperGeboAwsConnectionCredentials';
 import { SecretWrapperGeboCustomSecretContent } from '../model/secretWrapperGeboCustomSecretContent';
+import { SecretWrapperGeboGitHubAppContent } from '../model/secretWrapperGeboGitHubAppContent';
 import { SecretWrapperGeboGoogleJsonSecretContent } from '../model/secretWrapperGeboGoogleJsonSecretContent';
 import { SecretWrapperGeboGoogleOauth2SecretContent } from '../model/secretWrapperGeboGoogleOauth2SecretContent';
 import { SecretWrapperGeboOauth2SecretContent } from '../model/secretWrapperGeboOauth2SecretContent';
 import { SecretWrapperGeboSshKeySecretContent } from '../model/secretWrapperGeboSshKeySecretContent';
 import { SecretWrapperGeboTokenContent } from '../model/secretWrapperGeboTokenContent';
 import { SecretWrapperGeboUsernamePasswordContent } from '../model/secretWrapperGeboUsernamePasswordContent';
+import { SecretWrapperGeboX509CertificateContent } from '../model/secretWrapperGeboX509CertificateContent';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
 import { Configuration }                                     from '../configuration';
@@ -147,6 +149,53 @@ export class SecretsControllerService {
         }
 
         return this.httpClient.request<SecretInfo>('post',`${this.basePath}/api/admin/SecretsController/createCustomSecret`,
+            {
+                body: body,
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * 
+     * 
+     * @param body 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public createGitHubAppSecret(body: SecretWrapperGeboGitHubAppContent, observe?: 'body', reportProgress?: boolean): Observable<SecretInfo>;
+    public createGitHubAppSecret(body: SecretWrapperGeboGitHubAppContent, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<SecretInfo>>;
+    public createGitHubAppSecret(body: SecretWrapperGeboGitHubAppContent, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<SecretInfo>>;
+    public createGitHubAppSecret(body: SecretWrapperGeboGitHubAppContent, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+        if (body === null || body === undefined) {
+            throw new Error('Required parameter body was null or undefined when calling createGitHubAppSecret.');
+        }
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected != undefined) {
+            headers = headers.set('Content-Type', httpContentTypeSelected);
+        }
+
+        return this.httpClient.request<SecretInfo>('post',`${this.basePath}/api/admin/SecretsController/createGitHubAppSecret`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,
@@ -429,6 +478,53 @@ export class SecretsControllerService {
         }
 
         return this.httpClient.request<SecretInfo>('post',`${this.basePath}/api/admin/SecretsController/createUsernamePasswordSecret`,
+            {
+                body: body,
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * 
+     * 
+     * @param body 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public createX509CertificateSecret(body: SecretWrapperGeboX509CertificateContent, observe?: 'body', reportProgress?: boolean): Observable<SecretInfo>;
+    public createX509CertificateSecret(body: SecretWrapperGeboX509CertificateContent, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<SecretInfo>>;
+    public createX509CertificateSecret(body: SecretWrapperGeboX509CertificateContent, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<SecretInfo>>;
+    public createX509CertificateSecret(body: SecretWrapperGeboX509CertificateContent, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+        if (body === null || body === undefined) {
+            throw new Error('Required parameter body was null or undefined when calling createX509CertificateSecret.');
+        }
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected != undefined) {
+            headers = headers.set('Content-Type', httpContentTypeSelected);
+        }
+
+        return this.httpClient.request<SecretInfo>('post',`${this.basePath}/api/admin/SecretsController/createX509CertificateSecret`,
             {
                 body: body,
                 withCredentials: this.configuration.withCredentials,

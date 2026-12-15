@@ -13,6 +13,8 @@ import { GeneratedAdminApiKeyControllerService } from './api/generatedAdminApiKe
 import { GeneratedUserApiKeyControllerService } from './api/generatedUserApiKeyController.service';
 import { InstallationClusterControllerService } from './api/installationClusterController.service';
 import { InternalMessagingTopologyControllerService } from './api/internalMessagingTopologyController.service';
+import { NotificationsAdminControllerService } from './api/notificationsAdminController.service';
+import { NotificationsControllerService } from './api/notificationsController.service';
 import { OAuth2AdminControllerService } from './api/oAuth2AdminController.service';
 import { Oauth2ModuleStatusControllerService } from './api/oauth2ModuleStatusController.service';
 import { SecretsControllerService } from './api/secretsController.service';
@@ -41,6 +43,8 @@ import { UsersAdminControllerService } from './api/usersAdminController.service'
     GeneratedUserApiKeyControllerService,
     InstallationClusterControllerService,
     InternalMessagingTopologyControllerService,
+    NotificationsAdminControllerService,
+    NotificationsControllerService,
     OAuth2AdminControllerService,
     Oauth2ModuleStatusControllerService,
     SecretsControllerService,
