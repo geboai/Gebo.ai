@@ -99,4 +99,10 @@ public class GOauth2TokenSession {
 	private String refreshToken = null;
 	private Date dateCreated = null;
 	private Date lastRenewed = null;
+	/**
+	 * When the session was ended here, by a logout or a revocation: from then on it
+	 * holds no token, only the list that tells its tokens belong to it, so that each
+	 * of them is refused until it expires.
+	 */
+	private Date closed = null;
 }

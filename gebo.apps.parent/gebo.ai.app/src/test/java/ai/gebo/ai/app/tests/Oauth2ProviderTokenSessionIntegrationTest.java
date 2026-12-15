@@ -174,6 +174,17 @@ public class Oauth2ProviderTokenSessionIntegrationTest extends AbstractMongoOnly
 				now, expiry, json.path("refresh_token").asString());
 	}
 
+	/** Asks Keycloak for new tokens with a refresh token, as the client of this installation: the HTTP status. */
+	private int refreshAtKeycloak(String refreshToken) throws Exception {
+		String body = "grant_type=refresh_token&client_id=" + CLIENT_ID + "&client_secret=" + CLIENT_SECRET
+				+ "&refresh_token=" + URLEncoder.encode(refreshToken, StandardCharsets.UTF_8);
+		return http.send(HttpRequest
+				.newBuilder(URI.create(keycloakUrl() + "/realms/" + REALM + "/protocol/openid-connect/token"))
+				.header("Content-Type", "application/x-www-form-urlencoded")
+				.POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString())
+				.statusCode();
+	}
+
 	/** A login configuration of the realm as an administrator saves it: no accepted audience listed. */
 	private Oauth2RuntimeConfiguration loginConfiguration() throws Exception {
 		GeboOauth2SecretContent client = new GeboOauth2SecretContent();
@@ -339,5 +350,19 @@ public class Oauth2ProviderTokenSessionIntegrationTest extends AbstractMongoOnly
 					"The token it was renewed from is refused too, though Keycloak would still vouch for it");
 		}
 		assertEquals(200, status(mvc, idHeader, renewedIdToken), "The other session of the person goes on");
+
+		// ---- what the login obtained from Keycloak is given up: the refresh token is
+		// forgotten here, the list of its tokens stays to refuse them. Keycloak is not asked
+		// to revoke it: its revocation endpoint would end the person's other session too
+		stored = tokenSessionsRepository.findById(sessionId).orElseThrow();
+		assertNotNull(stored.getClosed(), "The session of the login is ended");
+		assertNull(stored.getRefreshToken(), "Its refresh token is forgotten");
+		assertNull(stored.getCurrentToken(), "Its token is forgotten");
+		assertEquals(2, stored.getTokens().size());
+		assertEquals(200, refreshAtKeycloak(issuedAgain.refreshToken()),
+				"Keycloak still renews the other session of the person");
+		GOauth2TokenSession other = tokenSessionsRepository.findById(idSessionId).orElseThrow();
+		assertNull(other.getClosed());
+		assertNotNull(other.getRefreshToken());
 	}
 }

@@ -28,4 +28,13 @@ public interface IGExternalTokenSessionDirectory {
 	 *         was not handed out here (the token is then a session of its own)
 	 */
 	String sessionIdOfToken(String tokenId);
+
+	/**
+	 * A session was ended here, by a logout or a revocation: if it is one a login
+	 * handed tokens out for, what the login obtained from its provider is given up.
+	 *
+	 * @param sessionId the id of the session
+	 */
+	default void sessionEnded(String sessionId) {
+	}
 }

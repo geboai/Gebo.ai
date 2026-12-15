@@ -56,6 +56,13 @@ public class Oauth2ProviderConfig {
 	private String introspectionUri;
 	private String issuerUri;
 	private String jwkSetUri;
+	/**
+	 * Where a token is revoked (RFC 7009), when the provider has such an endpoint: at
+	 * the logout of a single sign-on login, and when its session is revoked, the
+	 * refresh token of the session is revoked there. Left empty, nothing is asked of
+	 * the provider: the session ends here, and the refresh token is forgotten.
+	 */
+	private String revocationUri;
 	public AuthProvider getProvider() {
 		return provider;
 	}
@@ -103,5 +110,11 @@ public class Oauth2ProviderConfig {
 	}
 	public void setJwkSetUri(String jwkSetUri) {
 		this.jwkSetUri = jwkSetUri;
+	}
+	public String getRevocationUri() {
+		return revocationUri;
+	}
+	public void setRevocationUri(String revocationUri) {
+		this.revocationUri = revocationUri;
 	}
 }

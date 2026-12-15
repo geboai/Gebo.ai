@@ -65,6 +65,24 @@ class Oauth2ProviderLibraryTest {
     }
 
     /**
+     * A logout revokes the refresh token of its session at the provider only where
+     * the library names a revocation endpoint, and the library names one only for a
+     * provider that revokes the one token it is given. Keycloak's ends every session
+     * of the person with the client, Google does not document what its does to the
+     * person's other sessions, Microsoft has none: a logout on one device must not
+     * end the others, so their refresh tokens are forgotten, not revoked.
+     */
+    @Test
+    void onlyAProviderThatRevokesTheOneTokenItIsGivenHasARevocationEndpoint() {
+        assertThat((String) entryOf(AuthProvider.aws_cognito).get("revocationUri"))
+                .isEqualTo("https://{cognitoDomain}.auth.{region}.amazoncognito.com/oauth2/revoke");
+        for (AuthProvider provider : List.of(AuthProvider.keycloak, AuthProvider.google, AuthProvider.microsoft,
+                AuthProvider.microsoft_multitenant)) {
+            assertThat(entryOf(provider).get("revocationUri")).as("revocation endpoint of %s", provider).isNull();
+        }
+    }
+
+    /**
      * Every OAUTH2 provider except the generic one takes its endpoints from the
      * library: the generic one is the only one whose URLs the administrator types.
      */
