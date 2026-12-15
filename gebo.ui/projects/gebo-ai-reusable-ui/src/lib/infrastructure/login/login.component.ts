@@ -137,7 +137,9 @@ export class LoginComponent implements OnInit {
       this.userMessages = [sessionExpiredMessage];
     }
     if (this.activatedRoute.snapshot.queryParamMap.get("ssoRefused") === "true") {
-      this.userMessages = [ssoRefusedMessage];
+      // the reason the backend gave, when it gave one; else the general notice
+      const refusal = this.loginService.takeSsoRefusalMessages();
+      this.userMessages = refusal ? refusal as ToastMessageOptions[] : [ssoRefusedMessage];
     }
     this.loginService.loginActivated.next(true);
 
