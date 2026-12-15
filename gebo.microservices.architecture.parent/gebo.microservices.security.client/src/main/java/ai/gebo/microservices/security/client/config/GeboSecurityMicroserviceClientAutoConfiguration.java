@@ -13,11 +13,15 @@ import ai.gebo.security.services.IGInstallationIdProvider;
 
 import ai.gebo.security.config.GeboSecurityConfig;
 
+import ai.gebo.microservices.security.client.RestExternalTokenSessionDirectory;
 import ai.gebo.microservices.security.client.RestInstallationIdProvider;
+import ai.gebo.microservices.security.client.RestOauth2StoredConfigurationsSource;
 import ai.gebo.microservices.security.client.RestIssuedTokenRevocationChecker;
 import ai.gebo.microservices.security.client.SessionActivityForwarder;
 import ai.gebo.security.services.GatewayRequestOrigins;
+import ai.gebo.security.services.IGExternalTokenSessionDirectory;
 import ai.gebo.security.services.IGIssuedTokenRevocationChecker;
+import ai.gebo.security.services.IGOauth2StoredConfigurationsSource;
 
 import java.time.Duration;
 
@@ -206,6 +210,42 @@ public class GeboSecurityMicroserviceClientAutoConfiguration {
 		return new RestIssuedTokenRevocationChecker(geboSecurityClientWebClient, urlResolver, tokenPropagator,
 				properties.getMicroserviceId(), properties.getBasePath(),
 				new GeboTtlCache(properties.getRevocationCacheTtl(), properties.getCacheMaxEntries()));
+	}
+
+	/**
+	 * The OAuth2 configurations are saved on heimdall: a service that packages this
+	 * module has none of its own, and its configurations DAO reads the stored ones
+	 * through this source, to verify the tokens of the same providers. Heimdall does
+	 * not include this module.
+	 */
+	@Bean
+	public IGOauth2StoredConfigurationsSource restOauth2StoredConfigurationsSource(
+			@Qualifier(WEB_CLIENT_BEAN) WebClient geboSecurityClientWebClient,
+			ObjectProvider<GeboMicroserviceUrlResolver> topologyResolver, IGeboCallerTokenPropagator tokenPropagator,
+			GeboSecurityClientProperties properties) {
+		GeboMicroserviceUrlResolver urlResolver = heimdallUrlResolver(topologyResolver, properties);
+		return new RestOauth2StoredConfigurationsSource(geboSecurityClientWebClient, urlResolver, tokenPropagator,
+				properties.getMicroserviceId(), properties.getBasePath(),
+				new GeboTtlCache(properties.getCacheTtl(), properties.getCacheMaxEntries()));
+	}
+
+	/**
+	 * The single sign-on logins are completed on heimdall, which alone knows the
+	 * session each provider token it handed out belongs to: a service that packages
+	 * this module asks it, and this directory takes precedence over the one the
+	 * security module carries, which reads a store this service does not fill.
+	 * Heimdall does not include this module.
+	 */
+	@Bean
+	@Primary
+	public IGExternalTokenSessionDirectory restExternalTokenSessionDirectory(
+			@Qualifier(WEB_CLIENT_BEAN) WebClient geboSecurityClientWebClient,
+			ObjectProvider<GeboMicroserviceUrlResolver> topologyResolver, IGeboCallerTokenPropagator tokenPropagator,
+			GeboSecurityClientProperties properties) {
+		GeboMicroserviceUrlResolver urlResolver = heimdallUrlResolver(topologyResolver, properties);
+		return new RestExternalTokenSessionDirectory(geboSecurityClientWebClient, urlResolver, tokenPropagator,
+				properties.getMicroserviceId(), properties.getBasePath(),
+				new GeboTtlCache(properties.getCacheTtl(), properties.getCacheMaxEntries()));
 	}
 
 	/**

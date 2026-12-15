@@ -189,6 +189,14 @@ public class GUserSessionServiceImpl implements IGUserSessionService {
 			session.setRevokedBy(revokedBy);
 			session.setRevokedAt(new Date());
 			session = repository.save(session);
+			// the session of a single sign-on login also gives up what the login
+			// obtained from its provider; a failure there leaves the session revoked
+			try {
+				tokenProvider.externalSessionEnded(sessionId);
+			} catch (RuntimeException e) {
+				LOGGER.warn("Session {} is revoked, but what its login obtained from the provider could not be "
+						+ "given up: {}", sessionId, e.getMessage());
+			}
 		}
 		return session;
 	}

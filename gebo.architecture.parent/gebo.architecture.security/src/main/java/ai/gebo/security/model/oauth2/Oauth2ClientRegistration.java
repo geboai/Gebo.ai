@@ -48,6 +48,12 @@ public class Oauth2ClientRegistration {
 	 * custom attributes of the client.
 	 */
 	public final static String AUTH_PROVIDER_METADATA = "gebo.authProvider";
+	/**
+	 * Under which the revocation endpoint of the provider (RFC 7009) is told to
+	 * whoever holds the client registration only, by the name the provider's own
+	 * metadata gives it. Absent when the provider configuration has none.
+	 */
+	public final static String REVOCATION_ENDPOINT_METADATA = "revocation_endpoint";
 
 	/**
 	 * The scopes a login configuration asks its provider for: the ones it was given,
@@ -130,6 +136,11 @@ public class Oauth2ClientRegistration {
 			configurationMetaData.put(AUTH_PROVIDER_METADATA,
 					registration.getRuntimeConfiguration().getProvider().name());
 		}
+		String revocationUri = handlerPlaceHolders(
+				registration.getRuntimeConfiguration().getProviderConfig().getRevocationUri(), registration);
+		if (revocationUri != null && !revocationUri.isBlank()) {
+			configurationMetaData.put(REVOCATION_ENDPOINT_METADATA, revocationUri);
+		}
 		builder.providerConfigurationMetadata(configurationMetaData);
 		builder.redirectUri("{baseUrl}/login/oauth2/code/{registrationId}");
 		// Build and return the ClientRegistration.
@@ -196,6 +207,7 @@ public class Oauth2ClientRegistration {
 		resolved.setIntrospectionUri(resolvePlaceHolders(providerConfig.getIntrospectionUri(), attributes));
 		resolved.setIssuerUri(resolvePlaceHolders(providerConfig.getIssuerUri(), attributes));
 		resolved.setJwkSetUri(resolvePlaceHolders(providerConfig.getJwkSetUri(), attributes));
+		resolved.setRevocationUri(resolvePlaceHolders(providerConfig.getRevocationUri(), attributes));
 		return resolved;
 	}
 

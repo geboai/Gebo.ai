@@ -143,7 +143,7 @@ it can be pre-seeded here.
 | `resourceServerAudiences` | List\<String> | For a login configuration (`AUTHENTICATION`): which application a bearer token presented to the API must be issued to. A value is accepted whether the provider names it as the token's audience (`aud`) or as the application that requested the token (`azp`, `client_id`). **Empty: the configuration's own `client.clientId`**, so the tokens of the provider's other applications are refused. List here the client id of every other application that calls the API with tokens of its own (an office plugin, a proxy in front of one), together with `client.clientId` if the tokens of this deployment's own client must still be accepted. Before release 1.0.8.0 an empty list accepted every token the provider signed. |
 | `clientAuthMethod` | enum | Token-endpoint auth method. |
 | `authGrantType` | enum | Defaults to `AUTHORIZATION_CODE`. |
-| `providerConfig.*` | object | Only used when `provider: oauth2_generic` — `authorizationUri`, `tokenUri`, `userInfoUri`, `introspectionUri`, `issuerUri`, `jwkSetUri`, `userNameAttribute`. |
+| `providerConfig.*` | object | Only used when `provider: oauth2_generic` — `authorizationUri`, `tokenUri`, `userInfoUri`, `introspectionUri`, `revocationUri`, `issuerUri`, `jwkSetUri`, `userNameAttribute`. |
 
 #### After a single sign-on login: the provider's own token
 
@@ -168,6 +168,18 @@ No token is minted by this installation for such a login.
   configuration now asks for whatever scopes it lists (the people may be asked once to consent to
   it); Google is asked for offline access. Without a refresh token a session ends with its first
   token and the person logs in again.
+- **Logout and revocation.** A logout, and the revocation of the session by an administrator,
+  refuse every token of the session from the next request and give up what the login obtained
+  from the provider: the refresh token is forgotten here and, where the provider configuration
+  names a revocation endpoint (RFC 7009), revoked there first. The library names one for AWS
+  Cognito, which revokes that one refresh token (the app client must have token revocation
+  enabled). It names none for Keycloak, whose endpoint ends every session of the person with the
+  client, so that a logout on one device would end the others; none for Google, which does not
+  document what its endpoint does to the person's other sessions; Microsoft Entra has none. A
+  generic provider has the one written in `providerConfig.revocationUri`: write it only if the
+  provider revokes the one token it is given. When the provider does not answer, the refresh
+  token is forgotten here all the same. The person stays logged in at the provider: the next
+  login through it may not ask for the password again.
 - **Sessions.** One login is one session in the sessions list, whatever the number of tokens it
   went through; revoking it, or logging out, refuses all of them. Two devices of the same person
   are two sessions.

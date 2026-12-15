@@ -6,6 +6,10 @@ ai.gebo.oauth2.library:
       userInfoUri: https://openidconnect.googleapis.com/v1/userinfo
       issuerUri: https://accounts.google.com
       introspectionUri: https://oauth2.googleapis.com/tokeninfo
+      # No revocationUri: Google's documentation does not say that revoking one refresh
+      # token (https://oauth2.googleapis.com/revoke) leaves the person's other sessions
+      # with the same client alone, and a logout on one device must not end the others.
+      # The refresh token of a session that ends is forgotten here, not revoked there.
       jwkSetUri: https://www.googleapis.com/oauth2/v3/certs
       userNameAttribute: sub
 
@@ -13,6 +17,10 @@ ai.gebo.oauth2.library:
       authorizationUri: "https://{cognitoDomain}.auth.{region}.amazoncognito.com/oauth2/authorize"
       tokenUri: "https://{cognitoDomain}.auth.{region}.amazoncognito.com/oauth2/token"
       userInfoUri: "https://{cognitoDomain}.auth.{region}.amazoncognito.com/oauth2/userInfo"
+      # Revokes the one refresh token it is given and the tokens issued from it; the
+      # person's other refresh tokens are not affected. The app client must have token
+      # revocation enabled.
+      revocationUri: "https://{cognitoDomain}.auth.{region}.amazoncognito.com/oauth2/revoke"
       issuerUri: "https://cognito-idp.{region}.amazonaws.com/{userPoolId}"
       jwkSetUri: "https://cognito-idp.{region}.amazonaws.com/{userPoolId}/.well-known/jwks.json"
       userNameAttribute: sub
@@ -45,6 +53,12 @@ ai.gebo.oauth2.library:
       userInfoUri: "{serverUrl}/realms/{realm}/protocol/openid-connect/userinfo"
       issuerUri: "{serverUrl}/realms/{realm}"
       introspectionUri: "{serverUrl}/realms/{realm}/protocol/openid-connect/token/introspect"
+      # No revocationUri: Keycloak's revocation endpoint
+      # ({serverUrl}/realms/{realm}/protocol/openid-connect/revoke), given one refresh
+      # token, ends every session of that person with the client (seen with Keycloak
+      # 26.0: the refresh tokens of their other logins answer "Session not active"), so
+      # a logout on one device would end the others. The refresh token of a session
+      # that ends is forgotten here, not revoked there.
       jwkSetUri: "{serverUrl}/realms/{realm}/protocol/openid-connect/certs"
       userNameAttribute: email
 

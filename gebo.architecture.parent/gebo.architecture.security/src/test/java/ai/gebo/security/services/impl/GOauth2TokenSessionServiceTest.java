@@ -45,6 +45,7 @@ import ai.gebo.security.services.IGHttpRequestAuthenticationManagerResolver;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IGOauth2TokenRefresher;
 import ai.gebo.security.services.IGOauth2TokenRefresher.RefreshedTokens;
+import ai.gebo.security.services.IGOauth2TokenRevoker;
 import ai.gebo.security.services.Oauth2TokenNotDeliverableException;
 import ai.gebo.security.services.impl.GOauth2TokenSessionService.ProviderTokens;
 
@@ -66,6 +67,7 @@ class GOauth2TokenSessionServiceTest {
 	private final Map<String, AcceptedFor> acceptedByTheApi = new LinkedHashMap<>();
 	private Oauth2TokenSessionRepository repository;
 	private IGOauth2TokenRefresher refresher;
+	private IGOauth2TokenRevoker revoker;
 	private Oauth2RuntimeConfiguration configuration;
 	private GOauth2TokenSessionService service;
 
@@ -111,7 +113,10 @@ class GOauth2TokenSessionServiceTest {
 		when(apiProvider.getObject()).thenReturn(api);
 
 		refresher = mock(IGOauth2TokenRefresher.class);
-		service = new GOauth2TokenSessionService(repository, null, crypting, refresher, apiProvider, configurations);
+		revoker = mock(IGOauth2TokenRevoker.class);
+		when(revoker.revokeRefreshToken(anyString(), anyString())).thenReturn(IGOauth2TokenRevoker.Outcome.REVOKED);
+		service = new GOauth2TokenSessionService(repository, null, crypting, refresher, revoker, apiProvider,
+				configurations);
 	}
 
 	/** The API accepts the token for the user, and the token lives from now for the given seconds. */
@@ -361,6 +366,89 @@ class GOauth2TokenSessionServiceTest {
 
 		assertThat(theSession().getTokens()).extracting("tokenId").containsExactly(
 				LocalJwtTokenProvider.tokenHash("access-1"), LocalJwtTokenProvider.tokenHash("access-2"));
+	}
+
+	// ------------------------------------------------------------------------ end
+
+	@Test
+	void anEndedSessionRevokesItsRefreshTokenAtTheProviderAndForgetsItsTokens() throws Exception {
+		theApiAccepts("access-1", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issued("access-1", "id-1", "refresh-1"));
+		String sessionId = theSession().getId();
+
+		service.sessionEnded(sessionId);
+
+		verify(revoker).revokeRefreshToken(REGISTRATION, "refresh-1");
+		GOauth2TokenSession session = theSession();
+		assertThat(session.getRefreshToken()).isNull();
+		assertThat(session.getCurrentToken()).isNull();
+		assertThat(session.getClosed()).isNotNull();
+		// its tokens are still known as its own: that is what refuses them
+		assertThat(service.sessionIdOfToken(LocalJwtTokenProvider.tokenHash("access-1"))).isEqualTo(sessionId);
+
+		// told again, it asks the provider nothing more
+		service.sessionEnded(sessionId);
+		verify(revoker, times(1)).revokeRefreshToken(anyString(), anyString());
+	}
+
+	@Test
+	void theRefreshTokenRevokedIsTheOneTheProviderLastIssued() throws Exception {
+		theApiAccepts("access-1", USER, 240, 60);
+		service.open(configuration, USER, "sub-1", issued("access-1", "id-1", "refresh-1"));
+		theApiAccepts("access-2", USER, 0, 300);
+		when(refresher.refresh(REGISTRATION, "refresh-1")).thenReturn(new RefreshedTokens("access-2", Instant.now(),
+				Instant.now().plusSeconds(300), "id-2", "refresh-2"));
+		service.renew(presenting("access-1"));
+
+		service.sessionEnded(theSession().getId());
+
+		verify(revoker).revokeRefreshToken(REGISTRATION, "refresh-2");
+		verify(revoker, never()).revokeRefreshToken(REGISTRATION, "refresh-1");
+	}
+
+	@Test
+	void anEndedSessionIsForgottenHereEvenWhenTheProviderDoesNotRevoke() throws Exception {
+		theApiAccepts("access-1", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issued("access-1", "id-1", "refresh-1"));
+		when(revoker.revokeRefreshToken(REGISTRATION, "refresh-1")).thenReturn(IGOauth2TokenRevoker.Outcome.FAILED);
+
+		service.sessionEnded(theSession().getId());
+
+		assertThat(theSession().getRefreshToken()).isNull();
+		assertThat(theSession().getClosed()).isNotNull();
+	}
+
+	@Test
+	void anEndedSessionWithoutARefreshTokenAsksTheProviderNothing() throws Exception {
+		theApiAccepts("access-1", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issued("access-1", "id-1", null));
+
+		service.sessionEnded(theSession().getId());
+
+		verify(revoker, never()).revokeRefreshToken(anyString(), anyString());
+		assertThat(theSession().getCurrentToken()).isNull();
+		assertThat(theSession().getClosed()).isNotNull();
+	}
+
+	@Test
+	void anEndedSessionIsNotRenewed() throws Exception {
+		theApiAccepts("access-1", USER, 240, 60);
+		service.open(configuration, USER, "sub-1", issued("access-1", "id-1", "refresh-1"));
+		service.sessionEnded(theSession().getId());
+
+		SecurityHeaderData answer = service.renew(presenting("access-1"));
+
+		assertThat(answer.getToken()).isEqualTo("access-1");
+		verify(refresher, never()).refresh(anyString(), anyString());
+	}
+
+	@Test
+	void aSessionThatIsNotOfASingleSignOnLoginGivesNothingUp() {
+		service.sessionEnded("a-local-session");
+		service.sessionEnded(null);
+
+		verify(revoker, never()).revokeRefreshToken(anyString(), anyString());
+		assertThat(stored).isEmpty();
 	}
 
 	// --------------------------------------------------------------------- window

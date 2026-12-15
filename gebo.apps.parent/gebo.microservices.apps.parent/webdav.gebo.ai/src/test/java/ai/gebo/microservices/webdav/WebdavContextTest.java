@@ -31,11 +31,17 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import ai.gebo.architecture.environment.EnvironmentHolder;
 import ai.gebo.microservices.acl.client.RestAclAliasesDao;
+import ai.gebo.microservices.security.client.RestExternalTokenSessionDirectory;
+import ai.gebo.microservices.security.client.RestOauth2StoredConfigurationsSource;
 import ai.gebo.microservices.security.client.RestSecurityDirectory;
 import ai.gebo.microservices.secrets.client.GeboSecretsAccessServiceRestClient;
 import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
 import ai.gebo.acl.IAclAliasesDao;
+import ai.gebo.security.services.IGExternalTokenSessionDirectory;
+import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
+import ai.gebo.security.services.IGOauth2StoredConfigurationsSource;
 import ai.gebo.security.services.IGSecurityDirectory;
+import ai.gebo.security.services.impl.LocalJwtTokenProvider;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 
@@ -102,6 +108,24 @@ class WebdavContextTest {
 				.isInstanceOf(GeboSecretsAccessServiceRestClient.class);
 		assertThat(context.getBean(IGSecurityDirectory.class)).isInstanceOf(RestSecurityDirectory.class);
 		assertThat(context.getBean(IAclAliasesDao.class)).isInstanceOf(RestAclAliasesDao.class);
+	}
+
+	/**
+	 * What accepting the token of an identity provider takes on a service that is
+	 * not heimdall: the stored OAuth2 configurations and the session of a provider
+	 * token are heimdall's, asked through their REST clients. Heimdall is not there
+	 * in this test: the service then has no stored configuration and no session to
+	 * file the token under, and neither question fails.
+	 */
+	@Test
+	void asksHeimdallForWhatAProviderTokenNeeds() {
+		assertThat(context.getBean(IGOauth2StoredConfigurationsSource.class))
+				.isInstanceOf(RestOauth2StoredConfigurationsSource.class);
+		assertThat(context.getBean(IGExternalTokenSessionDirectory.class))
+				.isInstanceOf(RestExternalTokenSessionDirectory.class);
+
+		assertThat(context.getBean(IGOauth2RuntimeConfigurationDao.class).findByCode("keycloak-1")).isNull();
+		assertThat(context.getBean(LocalJwtTokenProvider.class).sessionIdOfExternalToken("hash-1")).isNull();
 	}
 
 	/** The topology url resolver these clients depend on for ordering. */

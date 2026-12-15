@@ -272,6 +272,22 @@ public class LocalJwtTokenProvider {
 		return directory != null && tokenId != null ? directory.sessionIdOfToken(tokenId) : null;
 	}
 
+	/**
+	 * Tells that a session was ended here, by a logout or a revocation: when it is
+	 * the session of a single sign-on login, what the login obtained from its
+	 * provider is given up.
+	 *
+	 * @param sessionId the id of the session
+	 */
+	public void externalSessionEnded(String sessionId) {
+		IGExternalTokenSessionDirectory directory = externalTokenSessions != null
+				? externalTokenSessions.getIfAvailable()
+				: null;
+		if (directory != null && sessionId != null) {
+			directory.sessionEnded(sessionId);
+		}
+	}
+
 	/** The id of a token not minted here: the SHA-256 of its value, in hex. */
 	public static String tokenHash(String token) {
 		try {

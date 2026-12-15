@@ -32,7 +32,8 @@ export class GeboAIOauth2RegistrationComponent extends BaseEntityEditingComponen
             userNameAttribute: new FormControl(),
             introspectionUri: new FormControl(),
             issuerUri: new FormControl(),
-            jwkSetUri: new FormControl()
+            jwkSetUri: new FormControl(),
+            revocationUri: new FormControl()
         }),
         oauth2ClientContent: new FormControl(),
         authClientMethod: new FormControl(),

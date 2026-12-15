@@ -331,6 +331,26 @@ reached):
 /uploads/api/admin/UploadsBrowsingController/serveUploadsEndpointFile   401
 ```
 
+### 4.5 Single sign-on with the provider's own token
+**PARTLY FIXED — never run against a cluster**
+
+After a single sign-on login the browser holds the identity provider's own token
+and sends it to every service. Four things stood in the way outside the
+monolith; the first four rows are fixed in code and covered by unit tests only.
+
+| Gap | State |
+|---|---|
+| Only heimdall stores the OAuth2 configurations, so every other service had none to verify a provider token by, and refused it | fixed: heimdall gives them to the services of the cluster (`api/cluster/SecurityController/findStoredOauth2Configurations`, no client secret among them), and each service reads them through a short-lived cache; the client is read from the secret store as on heimdall |
+| Only heimdall knows which login a provider token belongs to, so every other service filed each token as a session of its own | fixed: the services ask heimdall (`findSessionOfExternalToken`), and file the token under the session of its login |
+| The login start redirected to `/oauth2/authorization/{id}` without heimdall's context path | fixed: the redirect is under the context path |
+| The gateway routed neither `/heimdall/oauth2/**` nor `/heimdall/login/oauth2/**`, so the round trip to the provider 404'd at the edge | fixed: `heimdall_sso` route |
+| The address the provider sends the browser back to is built from the request heimdall receives. Behind the gateway that is heimdall's own address unless heimdall honours the gateway's forwarded headers, which it is not configured to do | **open**: needs a decision, since the forwarded headers are also what tells the sessions store a request came through the gateway |
+
+A configuration saved, changed or deleted on heimdall reaches the other services
+within the cache time of the security client (`ai.gebo.security.client.cache-ttl`,
+60 seconds by default). When heimdall does not answer, a service has no stored
+configuration and refuses the tokens of their providers until it answers again.
+
 ---
 
 ## 5. Build, generation and CI
@@ -416,6 +436,7 @@ have caught 5.2 in minutes), with the full suite post-merge or nightly.
 | 4.3 | Cluster JWT TTL — bump, or make the UI renew | deployment config + decision |
 | 5.3 | Split CI into a fast required gate + slow suite | CI |
 | — | `MICROSERVICES-UI-MIGRATION.md` §3.3 and §9.1 are stale | docs |
+| 4.5 | Single sign-on through the gateway: the provider's return address behind the gateway, then a run against a cluster | deployment config + decision, testing |
 | — | Runtime gate: no screen has been exercised against the cluster yet | testing |
 
 The UI work itself compiles clean — all three libraries and the host app build

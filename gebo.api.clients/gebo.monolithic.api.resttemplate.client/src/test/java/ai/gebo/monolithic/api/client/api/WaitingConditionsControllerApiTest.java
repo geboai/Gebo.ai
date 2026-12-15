@@ -71,7 +71,8 @@ public class WaitingConditionsControllerApiTest {
      */
     @Test
     public void waitingConditionsTest() {
-        List<WaitingBlockView> response = api.waitingConditions();
+        Boolean processRequests = null;
+        List<WaitingBlockView> response = api.waitingConditions(processRequests);
 
         // TODO: test validations
     }

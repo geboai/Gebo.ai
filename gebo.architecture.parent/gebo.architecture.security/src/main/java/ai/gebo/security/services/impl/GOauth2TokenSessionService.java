@@ -40,6 +40,7 @@ import ai.gebo.security.services.IGHttpRequestAuthenticationManagerResolver;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IGOauth2TokenRefresher;
 import ai.gebo.security.services.IGOauth2TokenRefresher.RefreshedTokens;
+import ai.gebo.security.services.IGOauth2TokenRevoker;
 import ai.gebo.security.services.Oauth2TokenNotDeliverableException;
 import ai.gebo.security.services.impl.authmanagers.SessionTracking;
 import jakarta.annotation.PostConstruct;
@@ -109,6 +110,7 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 	private final ObjectProvider<MongoTemplate> mongoTemplate;
 	private final IGeboCryptingService cryptingService;
 	private final IGOauth2TokenRefresher refresher;
+	private final IGOauth2TokenRevoker revoker;
 	// Asked for when a token is tested, not when this is built: the resolver is a
 	// bean of the security configuration, which is itself built on the login
 	// services that use this one.
@@ -122,12 +124,14 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 
 	public GOauth2TokenSessionService(Oauth2TokenSessionRepository repository,
 			ObjectProvider<MongoTemplate> mongoTemplate, IGeboCryptingService cryptingService,
-			IGOauth2TokenRefresher refresher, ObjectProvider<IGHttpRequestAuthenticationManagerResolver> resolver,
+			IGOauth2TokenRefresher refresher, IGOauth2TokenRevoker revoker,
+			ObjectProvider<IGHttpRequestAuthenticationManagerResolver> resolver,
 			IGOauth2RuntimeConfigurationDao configurations) {
 		this.repository = repository;
 		this.mongoTemplate = mongoTemplate;
 		this.cryptingService = cryptingService;
 		this.refresher = refresher;
+		this.revoker = revoker;
 		this.resolver = resolver;
 		this.configurations = configurations;
 		for (int i = 0; i < renewalLocks.length; i++) {
@@ -331,6 +335,11 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 					sessionId);
 			return data;
 		}
+		if (session.getClosed() != null) {
+			LOGGER.debug("Token renewal: the single sign-on session {} was ended, the token is returned as it is",
+					sessionId);
+			return data;
+		}
 		long now = System.currentTimeMillis();
 		Date expiresAt = session.getCurrentTokenExpiresAt();
 		if (!tokenId.equals(session.getCurrentTokenId())) {
@@ -463,6 +472,60 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 			return cryptingService.decrypt(value);
 		} catch (GeboCryptSecretException e) {
 			throw new IllegalStateException("Cannot decrypt a token of a single sign-on session", e);
+		}
+	}
+
+	// ---------------------------------------------------------------------- end
+
+	/**
+	 * The session was ended here, by a logout or a revocation. Its refresh token is
+	 * revoked at the provider, where the provider has an endpoint for that, and
+	 * forgotten here with the token the session held: nothing is left that could
+	 * obtain a token again. The list of the tokens it handed out stays until they
+	 * expire, since it is what tells each of them belongs to a revoked session.
+	 *
+	 * <p>
+	 * The provider not answering, or refusing, does not keep the session alive here:
+	 * the refresh token is forgotten all the same, and is then good at the provider,
+	 * for whoever holds a copy, until it expires or is revoked there.
+	 * </p>
+	 */
+	@Override
+	public void sessionEnded(String sessionId) {
+		if (sessionId == null) {
+			return;
+		}
+		// under the lock of the renewals: a renewal in flight ends first, and what it
+		// obtained is what gets revoked
+		synchronized (renewalLocks[Math.floorMod(sessionId.hashCode(), renewalLocks.length)]) {
+			GOauth2TokenSession session = repository.findById(sessionId).orElse(null);
+			if (session == null) {
+				LOGGER.debug("Session {} ended: not the session of a single sign-on login, nothing to give up",
+						sessionId);
+				return;
+			}
+			if (session.getClosed() != null) {
+				LOGGER.debug("Single sign-on session {} ended: given up already", sessionId);
+				return;
+			}
+			IGOauth2TokenRevoker.Outcome outcome = null;
+			if (session.getRefreshToken() != null) {
+				try {
+					outcome = revoker.revokeRefreshToken(session.getRegistrationId(),
+							decrypt(session.getRefreshToken()));
+				} catch (RuntimeException e) {
+					LOGGER.warn("The refresh token of the single sign-on session {} of user {} could not be "
+							+ "revoked at the provider: {}", sessionId, session.getUsername(), e.getMessage());
+					outcome = IGOauth2TokenRevoker.Outcome.FAILED;
+				}
+			}
+			session.setRefreshToken(null);
+			session.setCurrentToken(null);
+			session.setClosed(new Date());
+			repository.save(session);
+			LOGGER.debug("Single sign-on session {} of user {} ended: its tokens are forgotten here; refresh "
+					+ "token at the provider of {}: {}", sessionId, session.getUsername(),
+					session.getRegistrationId(), outcome != null ? outcome : "none was held");
 		}
 	}
 

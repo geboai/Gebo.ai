@@ -58,6 +58,25 @@ public class GOAuth2AuthenticationSuccessHandler implements IGOAuth2Authenticati
 		return null;
 	}
 
+	/**
+	 * From here on the tokens of the login are kept with its session, one per login,
+	 * and given up when that session ends. The copy filed while the login was being
+	 * completed, one per user and configuration, is removed: nothing reads it again,
+	 * and it would keep a refresh token no logout reaches.
+	 */
+	private void forgetStoredTokens(Authentication authentication) {
+		if (authentication instanceof OAuth2AuthenticationToken login && authorizedClientService != null) {
+			try {
+				authorizedClientService.removeAuthorizedClient(login.getAuthorizedClientRegistrationId(),
+						login.getName());
+				LOGGER.debug("The copy of the tokens filed for the login of {} is removed", login.getName());
+			} catch (RuntimeException e) {
+				LOGGER.warn("Cannot remove the copy of the tokens filed for the login of {}: {}", login.getName(),
+						e.getMessage());
+			}
+		}
+	}
+
 	@Override
 	public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
 			Authentication authentication) throws IOException, ServletException {
@@ -83,6 +102,7 @@ public class GOAuth2AuthenticationSuccessHandler implements IGOAuth2Authenticati
 					Oauth2LoginOutcome outcome = backendOauth2LoginSpaSupportService.oauth2LoginSuccess(
 							loginAttemptCryptedId, remoteAddress, principal,
 							authorizedClientOf(request, authentication));
+					forgetStoredTokens(authentication);
 					if (outcome.isRefused()) {
 						// the provider accepted the person, this installation hands out no
 						// token: recorded as the failed login it is, and the browser still

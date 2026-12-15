@@ -6,6 +6,8 @@ import java.util.function.Predicate;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ai.gebo.architecture.patterns.GAbstractRuntimeConfigurationDao;
@@ -23,7 +25,7 @@ import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.repository.Oauth2RuntimeConfigurationRepository;
 import ai.gebo.security.services.IGOauth2ProvidersLibraryDao;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
-import lombok.AllArgsConstructor;
+import ai.gebo.security.services.IGOauth2StoredConfigurationsSource;
 
 @Service
 public class GOauth2RuntimeConfigurationDaoImpl extends GAbstractRuntimeConfigurationDao<Oauth2RuntimeConfiguration>
@@ -33,18 +35,42 @@ public class GOauth2RuntimeConfigurationDaoImpl extends GAbstractRuntimeConfigur
 	private final IGOauth2ProvidersLibraryDao providersLibraryDao;
 	private final IGeboSecretsAccessService secretsService;
 
-	@AllArgsConstructor
+	// Present on a service that does not keep the configurations itself: they are
+	// then read from the one that does, and never written here.
+	private final ObjectProvider<IGOauth2StoredConfigurationsSource> keptElsewhere;
+
+	/**
+	 * The stored configurations: those of this service's own store, or, on a service
+	 * that does not keep them, those of the service that does.
+	 */
 	static class Oauth2RuntimeConfigurationSource implements IGDynamicConfigurationSource<Oauth2RuntimeConfiguration> {
 		private final Oauth2RuntimeConfigurationRepository repo;
+		private final ObjectProvider<IGOauth2StoredConfigurationsSource> keptElsewhere;
+
+		Oauth2RuntimeConfigurationSource(Oauth2RuntimeConfigurationRepository repo,
+				ObjectProvider<IGOauth2StoredConfigurationsSource> keptElsewhere) {
+			this.repo = repo;
+			this.keptElsewhere = keptElsewhere;
+		}
+
+		// Asked for at each read, not when this is built: the source is a client of
+		// another service, built on beans that may not be there yet.
+		private IGOauth2StoredConfigurationsSource elsewhere() {
+			return keptElsewhere != null ? keptElsewhere.getIfAvailable() : null;
+		}
 
 		@Override
 		public List<Oauth2RuntimeConfiguration> getConfigurations() {
-
-			return repo.findAll();
+			IGOauth2StoredConfigurationsSource elsewhere = elsewhere();
+			return elsewhere != null ? elsewhere.getConfigurations() : repo.findAll();
 		}
 
 		@Override
 		public Oauth2RuntimeConfiguration findByCode(String code) {
+			IGOauth2StoredConfigurationsSource elsewhere = elsewhere();
+			if (elsewhere != null) {
+				return elsewhere.findByCode(code);
+			}
 			Optional<Oauth2RuntimeConfiguration> data = repo.findById(code);
 			return data.isPresent() ? data.get() : null;
 		}
@@ -54,7 +80,17 @@ public class GOauth2RuntimeConfigurationDaoImpl extends GAbstractRuntimeConfigur
 	public GOauth2RuntimeConfigurationDaoImpl(GeboSecurityConfig staticConfigs,
 			Oauth2RuntimeConfigurationRepository repo, IGOauth2ProvidersLibraryDao providersLibraryDao,
 			IGeboSecretsAccessService secretsService) {
-		super(makeReadOnlyAndValidate(staticConfigs.getOauth2configs()), new Oauth2RuntimeConfigurationSource(repo));
+		this(staticConfigs, repo, providersLibraryDao, secretsService, null);
+	}
+
+	@Autowired
+	public GOauth2RuntimeConfigurationDaoImpl(GeboSecurityConfig staticConfigs,
+			Oauth2RuntimeConfigurationRepository repo, IGOauth2ProvidersLibraryDao providersLibraryDao,
+			IGeboSecretsAccessService secretsService,
+			ObjectProvider<IGOauth2StoredConfigurationsSource> keptElsewhere) {
+		super(makeReadOnlyAndValidate(staticConfigs.getOauth2configs()),
+				new Oauth2RuntimeConfigurationSource(repo, keptElsewhere));
+		this.keptElsewhere = keptElsewhere;
 		this.repo = repo;
 		this.providersLibraryDao = providersLibraryDao;
 		this.secretsService = secretsService;
@@ -98,8 +134,22 @@ public class GOauth2RuntimeConfigurationDaoImpl extends GAbstractRuntimeConfigur
 		return entry.isPresent() ? completeProvider(entry.get()) : null;
 	}
 
+	/**
+	 * A service that reads the configurations from the one that keeps them writes
+	 * none: a configuration written to its own store would be read by nobody, this
+	 * service included.
+	 */
+	private void refuseWhenKeptElsewhere(String what) {
+		if (keptElsewhere != null && keptElsewhere.getIfAvailable() != null) {
+			LOGGER.warn("Oauth2 configuration not {}: this service does not keep the oauth2 configurations", what);
+			throw new IllegalStateException("The oauth2 configurations are kept by another service of the "
+					+ "deployment: they are saved, changed and deleted there");
+		}
+	}
+
 	@Override
 	public void insert(Oauth2RuntimeConfiguration configuration) {
+		refuseWhenKeptElsewhere("inserted");
 		if (configuration.getReadOnly() != null && configuration.getReadOnly()) {
 			throw new RuntimeException("The configuration with id:" + configuration.getRegistrationId()
 					+ " cannot be saved because is readonly");
@@ -132,6 +182,7 @@ public class GOauth2RuntimeConfigurationDaoImpl extends GAbstractRuntimeConfigur
 
 	@Override
 	public void delete(Oauth2RuntimeConfiguration oauth2RuntimeConfiguration) {
+		refuseWhenKeptElsewhere("deleted");
 		if (oauth2RuntimeConfiguration.getReadOnly() != null && oauth2RuntimeConfiguration.getReadOnly()) {
 			throw new RuntimeException("The configuration with id:" + oauth2RuntimeConfiguration.getRegistrationId()
 					+ " cannot be saved because is readonly");
@@ -161,6 +212,7 @@ public class GOauth2RuntimeConfigurationDaoImpl extends GAbstractRuntimeConfigur
 
 	@Override
 	public void save(Oauth2RuntimeConfiguration data) {
+		refuseWhenKeptElsewhere("saved");
 		if (data.getReadOnly() != null && data.getReadOnly()) {
 			throw new RuntimeException("The configuration with id:" + data.getRegistrationId()
 					+ " cannot be saved because is readonly and comes from spring boot configuration");

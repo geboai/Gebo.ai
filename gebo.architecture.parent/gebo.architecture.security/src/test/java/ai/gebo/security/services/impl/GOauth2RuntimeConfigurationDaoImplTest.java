@@ -9,18 +9,23 @@
 package ai.gebo.security.services.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 
@@ -35,6 +40,7 @@ import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.model.oauth2.Oauth2UserMatching;
 import ai.gebo.security.repository.Oauth2RuntimeConfigurationRepository;
 import ai.gebo.security.services.IGOauth2ProvidersLibraryDao;
+import ai.gebo.security.services.IGOauth2StoredConfigurationsSource;
 
 /**
  * A stored oauth2 configuration is deliberately partial: a provider that has a
@@ -75,6 +81,41 @@ class GOauth2RuntimeConfigurationDaoImplTest {
         template.setAuthorizationUri("https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/authorize");
         template.setIntrospectionUri("https://login.microsoftonline.com/{tenantId}/oauth2/v2.0/introspect");
         when(library.findByCode(AuthProvider.microsoft_multitenant.name())).thenReturn(template);
+    }
+
+    /**
+     * On a service that does not keep the configurations, they are those of the
+     * service that does: read from there, completed here as those of the own store
+     * are, and never written here.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void aServiceThatDoesNotKeepTheConfigurationsReadsThemFromTheOneThatDoes() throws Exception {
+        IGOauth2StoredConfigurationsSource elsewhere = mock(IGOauth2StoredConfigurationsSource.class);
+        when(elsewhere.getConfigurations()).thenReturn(List.of(stored()));
+        when(elsewhere.findByCode(REGISTRATION)).thenReturn(stored());
+        ObjectProvider<IGOauth2StoredConfigurationsSource> provided = mock(ObjectProvider.class);
+        when(provided.getIfAvailable()).thenReturn(elsewhere);
+        when(secrets.getSecretContentById(SECRET_ID)).thenReturn(storedClient());
+        GOauth2RuntimeConfigurationDaoImpl remote = new GOauth2RuntimeConfigurationDaoImpl(new GeboSecurityConfig(),
+                repository, library, secrets, provided);
+
+        Oauth2RuntimeConfiguration read = remote.findByCode(REGISTRATION);
+
+        assertThat(read).isNotNull();
+        assertThat(read.getProviderConfig().getIssuerUri())
+                .isEqualTo("https://login.microsoftonline.com/" + TENANT + "/v2.0");
+        assertThat(read.getClient().getClientId()).isEqualTo("gebo-ai");
+        assertThat(remote.findByConfigurationType(Oauth2ConfigurationType.AUTHENTICATION)).hasSize(1);
+        verify(repository, never()).findAll();
+        verify(repository, never()).findById(anyString());
+
+        assertThatThrownBy(() -> remote.save(stored())).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> remote.insert(stored())).isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> remote.delete(stored())).isInstanceOf(IllegalStateException.class);
+        verify(repository, never()).save(any());
+        verify(repository, never()).insert(any(Oauth2RuntimeConfiguration.class));
+        verify(repository, never()).delete(any());
     }
 
     /** What the store holds: no endpoints of its own, and only a pointer to its client. */
