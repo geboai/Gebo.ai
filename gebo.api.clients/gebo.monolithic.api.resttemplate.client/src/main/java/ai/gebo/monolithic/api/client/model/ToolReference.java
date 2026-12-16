@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ToolReference
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-12T14:13:07.075674900+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T17:16:50.603530800+01:00[Europe/Rome]")
 
 public class ToolReference {
   @JsonProperty("name")
@@ -71,6 +71,9 @@ public class ToolReference {
 
   }  @JsonProperty("confirmation")
   private ConfirmationEnum confirmation = null;
+
+  @JsonProperty("automountingSkipped")
+  private Boolean automountingSkipped = null;
 
   public ToolReference name(String name) {
     this.name = name;
@@ -162,6 +165,24 @@ public class ToolReference {
     this.confirmation = confirmation;
   }
 
+  public ToolReference automountingSkipped(Boolean automountingSkipped) {
+    this.automountingSkipped = automountingSkipped;
+    return this;
+  }
+
+   /**
+   * Get automountingSkipped
+   * @return automountingSkipped
+  **/
+  @Schema(description = "")
+  public Boolean isAutomountingSkipped() {
+    return automountingSkipped;
+  }
+
+  public void setAutomountingSkipped(Boolean automountingSkipped) {
+    this.automountingSkipped = automountingSkipped;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -176,12 +197,13 @@ public class ToolReference {
         Objects.equals(this.description, toolReference.description) &&
         Objects.equals(this.userUIfunctionDescription, toolReference.userUIfunctionDescription) &&
         Objects.equals(this.inputSchema, toolReference.inputSchema) &&
-        Objects.equals(this.confirmation, toolReference.confirmation);
+        Objects.equals(this.confirmation, toolReference.confirmation) &&
+        Objects.equals(this.automountingSkipped, toolReference.automountingSkipped);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, description, userUIfunctionDescription, inputSchema, confirmation);
+    return Objects.hash(name, description, userUIfunctionDescription, inputSchema, confirmation, automountingSkipped);
   }
 
 
@@ -195,6 +217,7 @@ public class ToolReference {
     sb.append("    userUIfunctionDescription: ").append(toIndentedString(userUIfunctionDescription)).append("\n");
     sb.append("    inputSchema: ").append(toIndentedString(inputSchema)).append("\n");
     sb.append("    confirmation: ").append(toIndentedString(confirmation)).append("\n");
+    sb.append("    automountingSkipped: ").append(toIndentedString(automountingSkipped)).append("\n");
     sb.append("}");
     return sb.toString();
   }

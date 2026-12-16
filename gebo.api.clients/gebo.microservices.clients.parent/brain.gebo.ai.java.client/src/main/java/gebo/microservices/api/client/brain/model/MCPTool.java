@@ -24,7 +24,7 @@ import java.util.List;
  * MCPTool
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T17:23:27.862322900+01:00[Europe/Rome]")
 
 public class MCPTool {
   @JsonProperty("accessibleGroups")
@@ -56,6 +56,9 @@ public class MCPTool {
 
   @JsonProperty("inputSchema")
   private String inputSchema = null;
+
+  @JsonProperty("automountingSkipped")
+  private Boolean automountingSkipped = null;
 
   public MCPTool accessibleGroups(List<String> accessibleGroups) {
     this.accessibleGroups = accessibleGroups;
@@ -261,6 +264,24 @@ public class MCPTool {
     this.inputSchema = inputSchema;
   }
 
+  public MCPTool automountingSkipped(Boolean automountingSkipped) {
+    this.automountingSkipped = automountingSkipped;
+    return this;
+  }
+
+   /**
+   * Get automountingSkipped
+   * @return automountingSkipped
+  **/
+  @Schema(description = "")
+  public Boolean isAutomountingSkipped() {
+    return automountingSkipped;
+  }
+
+  public void setAutomountingSkipped(Boolean automountingSkipped) {
+    this.automountingSkipped = automountingSkipped;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -280,12 +301,13 @@ public class MCPTool {
         Objects.equals(this.deletedOnMCPServer, mcPTool.deletedOnMCPServer) &&
         Objects.equals(this.addedOnMCPServer, mcPTool.addedOnMCPServer) &&
         Objects.equals(this.description, mcPTool.description) &&
-        Objects.equals(this.inputSchema, mcPTool.inputSchema);
+        Objects.equals(this.inputSchema, mcPTool.inputSchema) &&
+        Objects.equals(this.automountingSkipped, mcPTool.automountingSkipped);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited, name, deletedOnMCPServer, addedOnMCPServer, description, inputSchema);
+    return Objects.hash(accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited, name, deletedOnMCPServer, addedOnMCPServer, description, inputSchema, automountingSkipped);
   }
 
 
@@ -304,6 +326,7 @@ public class MCPTool {
     sb.append("    addedOnMCPServer: ").append(toIndentedString(addedOnMCPServer)).append("\n");
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
     sb.append("    inputSchema: ").append(toIndentedString(inputSchema)).append("\n");
+    sb.append("    automountingSkipped: ").append(toIndentedString(automountingSkipped)).append("\n");
     sb.append("}");
     return sb.toString();
   }

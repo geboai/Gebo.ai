@@ -16,5 +16,6 @@ Name | Type | Description | Notes
 
 * `AGENT_CONFIGURATION` (value: `"AGENT_CONFIGURATION"`)
 * `SYSTEM_SETTINGS` (value: `"SYSTEM_SETTINGS"`)
+* `TOOL_SOURCE` (value: `"TOOL_SOURCE"`)
 * `AGENT_SERVICE` (value: `"AGENT_SERVICE"`)
 

@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * MountedTool
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T17:23:27.862322900+01:00[Europe/Rome]")
 
 public class MountedTool {
   @JsonProperty("name")
@@ -49,6 +49,7 @@ public class MountedTool {
   public enum ExclusionEnum {
     AGENT_CONFIGURATION("AGENT_CONFIGURATION"),
     SYSTEM_SETTINGS("SYSTEM_SETTINGS"),
+    TOOL_SOURCE("TOOL_SOURCE"),
     AGENT_SERVICE("AGENT_SERVICE");
 
     private String value;

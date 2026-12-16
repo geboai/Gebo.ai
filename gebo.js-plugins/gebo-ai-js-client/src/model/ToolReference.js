@@ -48,6 +48,8 @@ export default class ToolReference {
         obj.inputSchema = ApiClient.convertToType(data['inputSchema'], 'String');
       if (data.hasOwnProperty('confirmation'))
         obj.confirmation = ApiClient.convertToType(data['confirmation'], 'String');
+      if (data.hasOwnProperty('automountingSkipped'))
+        obj.automountingSkipped = ApiClient.convertToType(data['automountingSkipped'], 'Boolean');
     }
     return obj;
   }
@@ -101,4 +103,9 @@ ToolReference.ConfirmationEnum = {
  * @member {module:model/ToolReference.ConfirmationEnum} confirmation
  */
 ToolReference.prototype.confirmation = undefined;
+
+/**
+ * @member {Boolean} automountingSkipped
+ */
+ToolReference.prototype.automountingSkipped = undefined;
 

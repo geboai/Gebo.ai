@@ -13,3 +13,4 @@ Name | Type | Description | Notes
 **addedOnMCPServer** | **Boolean** |  |  [optional]
 **description** | **String** |  |  [optional]
 **inputSchema** | **String** |  |  [optional]
+**automountingSkipped** | **Boolean** |  |  [optional]
