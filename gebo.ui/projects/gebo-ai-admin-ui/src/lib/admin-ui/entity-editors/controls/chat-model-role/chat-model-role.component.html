@@ -10,7 +10,7 @@
 -->
 
 <gebo-ai-field id="modelRole" label="Model role"
-  help="One system default service model and one system default chat model are kept: choosing one of them here takes the role from the model holding it, which becomes a chat model">
+  help="One system default service model, one system default chat model and one system architect model are kept: choosing one of them here takes the role from the model holding it, which becomes a chat model">
   <div class="flex flex-column gap-3">
     <div class="flex align-items-start gap-2">
       <p-radiobutton inputId="modelRoleService" name="modelRole" value="SERVICE" [(ngModel)]="role"
@@ -26,6 +26,19 @@
       <div class="flex flex-column gap-1">
         <label for="modelRoleDefaultChat" id="RoleDefaultChatLabel" gebo-ai-text>System default chat model</label>
         <small id="RoleDefaultChatHelp" gebo-ai-text>Will be used as high capacity agentic model and quality responder</small>
+      </div>
+    </div>
+    <div class="flex align-items-start gap-2">
+      <p-radiobutton inputId="modelRoleArchitect" name="modelRole" value="ARCHITECT" [(ngModel)]="role"
+        [ngModelOptions]="{ standalone: true }" [disabled]="disabled || architectFit!==true" (onClick)="chooseRole('ARCHITECT')"></p-radiobutton>
+      <div class="flex flex-column gap-1">
+        <label for="modelRoleArchitect" id="RoleArchitectLabel" gebo-ai-text>System architect model</label>
+        <small id="RoleArchitectHelp" gebo-ai-text>Will be used by the platform configuration wizards and checks, it takes a frontier model with a context of about a million tokens</small>
+        @if (architectRefused) {
+          <small id="RoleArchitectNotFit" class="text-red-600" gebo-ai-text>The chosen model cannot be the system architect model: the models library does not flag it as fit for this role. Choose another model or another role</small>
+        } @else if (architectFit===false) {
+          <small id="RoleArchitectNotOffered" class="gebo-status-meta" gebo-ai-text>Not available for the chosen model: only the models the models library flags as fit for this role can take it</small>
+        }
       </div>
     </div>
     <div class="flex align-items-start gap-2">

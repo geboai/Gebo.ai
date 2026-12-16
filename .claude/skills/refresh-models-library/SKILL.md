@@ -104,7 +104,16 @@ Regolo, the generic OpenAI compatible lookup (`context_window` or `max_model_len
   entry of their own, e.g. dated variants `gpt-5.2-20*`), `api` (OpenAI: `responses` for
   models whose page marks Chat Completions "Not supported", read by `OpenAiApiRouting`
   before its version rule), `temperatureRange` / `topPRange` (`{min, max}`; a `models: ["*"]`
-  rule placed last gives the provider's range from its api reference).
+  rule placed last gives the provider's range from its api reference), and `architect`
+  (`true`: the models may hold the system architect role, `ChatModelsUses.ARCHITECT`;
+  `false`, placed before a family rule, takes some of its models out; no rule = not fit).
+  `architect` is a choice of the platform, not a provider's fact: the user decides which
+  model families get it (frontier models with a context of about a million tokens; the
+  flash variants of a family are not frontier models and are taken out), its
+  `source:` names that decision and its date, and a refresh never adds or removes it on
+  its own. When a refresh changes the `contextLength` of a flagged model to well under a
+  million tokens, or a provider starts serving a model of a flagged family, report it and
+  ask. The fast setup presets tagged `ARCHITECT` must stay flagged here.
 - Every rule ends with `source: <page>, <yyyy-mm-dd>`; a YAML comment above a rule
   quotes the sentence that justifies it.
 

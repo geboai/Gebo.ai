@@ -115,6 +115,12 @@ public abstract class AbstractBaseChatModelsConfigurationCRUDController<ChatMode
 					? inputModalitiesResolver.of(config.getModelTypeCode(), config.getChoosedModel())
 					: IGChatModelConfigurationSupportService.inputModalitiesOf(config.getChoosedModel()));
 		}
+		// a system role the chosen model may not hold (the architect role, for the models
+		// the library tells fit) is refused before anything is stored
+		final String rolesRefusal = configureHandler.systemRolesRefusal(config);
+		if (rolesRefusal != null) {
+			return OperationStatus.<ChatModelConfigType>ofError("Model role not available", rolesRefusal);
+		}
 		try {
 			out = persistentObjectManager.insert(config);
 		} catch (Throwable e) {
@@ -174,6 +180,10 @@ public abstract class AbstractBaseChatModelsConfigurationCRUDController<ChatMode
 	}
 
 	private OperationStatus<ChatModelConfigType> updateInternal(ChatModelConfigType config) {
+		final String rolesRefusal = configureHandler.systemRolesRefusal(config);
+		if (rolesRefusal != null) {
+			return OperationStatus.<ChatModelConfigType>ofError("Model role not available", rolesRefusal);
+		}
 		try {
 			this.modelRuntimeConfigurationDao.reconfigureByConfigClustered(config);
 		} catch (Throwable e) {

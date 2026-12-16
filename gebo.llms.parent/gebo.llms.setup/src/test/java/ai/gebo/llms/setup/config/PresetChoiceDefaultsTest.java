@@ -10,6 +10,7 @@
 package ai.gebo.llms.setup.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -82,8 +83,10 @@ class PresetChoiceDefaultsTest {
 				.flatMap(v -> v.getPresets().stream()).filter(p -> p.getType() == ModelType.CHAT)
 				.flatMap(p -> p.getChoices().stream()).toList();
 
-		assertEquals(List.of("gpt-6.2-sol", "gpt-6-luna"), chat.stream().map(LLMModelPresetChoice::getCode).toList(),
-				"gpt-5.2 and gpt-5.4-mini with EU data residency shut down on 2027-01-11");
+		assertEquals(List.of("gpt-6.2-sol", "gpt-6-luna", "gpt-6.2-astra"),
+				chat.stream().map(LLMModelPresetChoice::getCode).toList(),
+				"gpt-5.2 and gpt-5.4-mini with EU data residency shut down on 2027-01-11; gpt-6.2-astra is the"
+						+ " system architect model");
 		LLMModelPresetChoice main = chat.get(0);
 		assertTrue(main.isDefaultChoice());
 		assertEquals(List.of(ChatModelsUses.CHAT), main.getUses());
@@ -93,6 +96,10 @@ class PresetChoiceDefaultsTest {
 		assertEquals(List.of(ChatModelsUses.INTERNAL_SERVICES), services.getUses());
 		assertEquals(ChatModelThinkingOption.NO_THINKING, services.thinkingFor(services.getUses()),
 				"short judgement calls, no reasoning");
+		LLMModelPresetChoice architect = chat.get(2);
+		assertEquals(List.of(ChatModelsUses.ARCHITECT), architect.getUses());
+		assertEquals(ChatModelThinkingOption.MEDIUM_THINKING, architect.thinkingFor(architect.getUses()),
+				"the architect model thinks as a chat model");
 		for (LLMModelPresetChoice choice : chat) {
 			assertEquals(922000, choice.getContextWindow(), choice.getCode() + ": the input OpenAI accepts");
 		}
@@ -123,6 +130,38 @@ class PresetChoiceDefaultsTest {
 								choice.getCode() + ": " + chat);
 					}
 				});
+	}
+
+	@Test
+	void theArchitectModelIsPresetOncePerVendorServingOneAndThinksAsAChatModel() throws Exception {
+		StandardEnvironment environment = new StandardEnvironment();
+		environment.getPropertySources().addFirst(new GeboYamlPropertySourceFactory().createPropertySource(null,
+				new EncodedResource(new ClassPathResource("llms-fast-setup-library/library.yml"))));
+		LLMSVendorsSetupConfig library = Binder.get(environment)
+				.bind("ai.gebo.llms.vendors.setup.config", LLMSVendorsSetupConfig.class).get();
+
+		final java.util.Map<String, String> architects = new java.util.TreeMap<>();
+		for (LLMSVendor vendor : library.getVendors()) {
+			final List<LLMModelPresetChoice> presets = vendor.getPresets().stream()
+					.filter(p -> p.getType() == ModelType.CHAT).filter(p -> p.getChoices() != null)
+					.flatMap(p -> p.getChoices().stream())
+					.filter(c -> c.getUses() != null && c.getUses().contains(ChatModelsUses.ARCHITECT)).toList();
+			assertTrue(presets.size() <= 1, vendor.getVendorInfo().getVendorId() + " presets one architect model: "
+					+ presets.stream().map(LLMModelPresetChoice::getCode).toList());
+			for (LLMModelPresetChoice preset : presets) {
+				architects.put(vendor.getVendorInfo().getVendorId(), preset.getCode());
+				final ChatModelThinkingOption thinking = preset.thinkingFor(List.of(ChatModelsUses.ARCHITECT));
+				assertTrue(thinking == null || thinking == ChatModelThinkingOption.MEDIUM_THINKING,
+						preset.getCode() + ": " + thinking);
+				assertFalse(preset.getUses().contains(ChatModelsUses.INTERNAL_SERVICES),
+						preset.getCode() + ": a frontier model is not the service model");
+			}
+		}
+		// the vendors serving a model the models library tells fit for the role: NVidia and
+		// OpenRouter.ai serve the flash variant of GLM 5.3 only, which is not a frontier model
+		assertEquals(java.util.Map.of("openai", "gpt-6.2-astra", "anthropic", "claude-fable-5-2", "aws-bedrock",
+				"global.anthropic.claude-opus-5-5", "google-vertex", "gemini-4-hydrogen", "mistral.ai", "zai-glm-5-3"),
+				architects);
 	}
 
 	@Test

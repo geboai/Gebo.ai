@@ -713,3 +713,17 @@ ai.gebo.models.providers.aws-bedrock:
       models: ["*anthropic.claude-opus-4-8*", "*anthropic.claude-opus-4-7*"]
       sampling: REJECTED
       source: platform.claude.com/docs/en/build-with-claude/thinking, 2026-10-11
+    # The system architect role (ChatModelsUses.ARCHITECT, the model the interactive
+    # configuration of the platform works with): frontier models with a context of about a
+    # million tokens. A choice of the platform, not a provider's statement (2026-12-16);
+    # the Fable 5, Opus 5, GPT-6 Astra and GLM 5.3 models served here have 922,000 to 1,000,000 tokens
+    # (zai.glm-5, at 200,000, is left out). The flash variants of GLM are not frontier
+    # models: the rule before the family's takes them out, should one be served here (2026-12-16).
+    - providerId: aws-bedrock
+      models: ["*zai.glm-5*flash*"]
+      architect: false
+      source: platform choice of the architect models, 2026-12-16
+    - providerId: aws-bedrock
+      models: ["*anthropic.claude-fable-5*", "*anthropic.claude-opus-5*", "*openai.gpt-6*astra*", "*zai.glm-5.3*"]
+      architect: true
+      source: platform choice of the architect models, 2026-12-16; context lengths as in modelsInfo of this file

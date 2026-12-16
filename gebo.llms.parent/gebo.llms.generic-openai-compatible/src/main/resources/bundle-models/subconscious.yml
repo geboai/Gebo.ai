@@ -38,3 +38,12 @@ ai.gebo.models.providers.subconscious:
       contextLength: 1000000
       description: DeepSeek V4.1 1017 Marathon
       informativeUrl: https://www.subconscious.dev/pricing
+  parameterRules:
+    # The system architect role (ChatModelsUses.ARCHITECT, the model the interactive
+    # configuration of the platform works with): frontier models with a context of about a
+    # million tokens. A choice of the platform, not a provider's statement (2026-12-16);
+    # subconscious/glm-5.3 has a context of 1,000,000 tokens (its marathon variant, at 200,000, is left out).
+    - providerId: subconscious
+      models: ["subconscious/glm-5.3"]
+      architect: true
+      source: platform choice of the architect models, 2026-12-16; context lengths as in modelsInfo of this file

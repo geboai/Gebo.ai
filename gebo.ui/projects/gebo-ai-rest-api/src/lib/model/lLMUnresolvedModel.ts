@@ -29,9 +29,10 @@ export namespace LLMUnresolvedModel {
         TRANSCRIPT: 'TRANSCRIPT' as TypeEnum,
         DECISION: 'DECISION' as TypeEnum
     };
-    export type UsesEnum = 'CHAT' | 'INTERNAL_SERVICES';
+    export type UsesEnum = 'CHAT' | 'INTERNAL_SERVICES' | 'ARCHITECT';
     export const UsesEnum = {
         CHAT: 'CHAT' as UsesEnum,
-        INTERNALSERVICES: 'INTERNAL_SERVICES' as UsesEnum
+        INTERNALSERVICES: 'INTERNAL_SERVICES' as UsesEnum,
+        ARCHITECT: 'ARCHITECT' as UsesEnum
     };
 }

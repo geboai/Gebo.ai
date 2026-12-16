@@ -20,7 +20,7 @@ import ai.gebo.llms.abstraction.layer.model.GChatModelParametersSupport;
  * The thinking level the setup gives a chat model its preset leaves without one, by the
  * platform's rule (llms-fast-setup-library/library.yml): a model serving the internal
  * services does not think where it can stop thinking, else thinks low; a chat model
- * thinks medium. Decided on what the model's integration tells it takes
+ * thinks medium, and so does the system architect model. Decided on what the model's integration tells it takes
  * ({@link GChatModelParametersSupport}): a model whose integration tells nothing, or
  * that no thinking reaches, keeps its provider's default.
  */

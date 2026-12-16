@@ -29,6 +29,24 @@ import ai.gebo.llms.models.metainfos.impl.GModelsLibraryDaoImpl;
  */
 class BedrockModelsLibrarySegmentTest {
 
+	/**
+	 * The system architect role is for the models the library flags as fit for it:
+	 * the Fable 5, Opus 5, GPT-6 Astra and GLM 5.3 models under every id they are served by;
+	 * zai.glm-5, at 200,000 tokens, is not.
+	 */
+	@Test
+	void onlyTheFrontierModelsWithAMillionTokensAreFitForTheArchitectRole() throws Exception {
+		GModelsLibraryDaoImpl library = new GModelsLibraryDaoImpl(new ModelsLibraryConfig(),
+				List.of(GProviderModelsLibrary.load(BedrockModelsLibrary.YML, BedrockModelsLibrary.PREFIX, BedrockModelsLibrary.class)));
+
+		for (String id : List.of("anthropic.claude-opus-5-5", "global.anthropic.claude-opus-5-5", "eu.anthropic.claude-fable-5-2", "anthropic.claude-opus-5", "openai.gpt-6.2-astra", "openai.gpt-6-astra", "zai.glm-5.3")) {
+			org.junit.jupiter.api.Assertions.assertTrue(library.isArchitectModel("aws-bedrock", id), id);
+		}
+		for (String id : List.of("zai.glm-5", "zai.glm-5.3-flash", "global.anthropic.claude-sonnet-5-5", "global.anthropic.claude-haiku-5-5", "anthropic.claude-opus-4-8")) {
+			org.junit.jupiter.api.Assertions.assertFalse(library.isArchitectModel("aws-bedrock", id), id);
+		}
+	}
+
 	@Test
 	void claudeModelsRefusingSamplingAreCoveredUnderEveryId() throws Exception {
 		GModelsLibraryDaoImpl library = new GModelsLibraryDaoImpl(new ModelsLibraryConfig(), List.of(

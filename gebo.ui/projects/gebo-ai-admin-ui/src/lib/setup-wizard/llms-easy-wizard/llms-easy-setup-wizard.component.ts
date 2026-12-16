@@ -23,13 +23,13 @@
  */
 import { Component, ChangeDetectionStrategy, Injector } from "@angular/core";
 import {
-    ComponentLLMSStatus, GBaseModelChoice, GeboFastLlmsSetupControllerService, GUserMessage,
+    ChatModelsControllerService, ComponentLLMSStatus, GBaseModelChoice, GeboFastLlmsSetupControllerService, GUserMessage,
     LLMCreateModelData, LLMSSetupConfiguration, LLMSSetupConfigurationData
 } from "@Gebo.ai/gebo-ai-rest-api";
 import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboAITranslationService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
 import { MenuItem, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { forkJoin, Observable } from "rxjs";
-import { MODEL_CLASSES, ModelChoiceOption, ModelClassDecision, ModelClassDescriptor } from "./model-classes";
+import { MODEL_CLASSES, ModelChoiceOption, ModelClassDecision, ModelClassDescriptor, presetOffersClass } from "./model-classes";
 import { saveAskingOnDefaultEmbeddingModelChange } from "../../admin-ui/entity-editors/utils/default-embedding-model-change";
 
 /** A chosen model the provider no longer offers, with the live choices to replace it from. */
@@ -98,6 +98,7 @@ export class LLMSEasySetupWizardComponent extends BaseWizardSectionComponent {
 
     constructor(setupWizardComunicationService: SetupWizardComunicationService,
         private setupService: GeboFastLlmsSetupControllerService,
+        private chatModelsControllerService: ChatModelsControllerService,
         private translationService: GeboAITranslationService,
         private injector: Injector) {
         super(setupWizardComunicationService);
@@ -215,7 +216,8 @@ export class LLMSEasySetupWizardComponent extends BaseWizardSectionComponent {
         const vendor = this.selectedVendor;
         this.decisions = MODEL_CLASSES.map(descriptor => {
             const preset = vendor.libraryModel.find(p => p.type === descriptor.type);
-            const offered = preset != null;
+            // the architect slot only where the library presets a model for it
+            const offered = presetOffersClass(preset, descriptor);
             const alreadyConfigured = descriptor.statusSetup(this.status) === true;
             const currentCode = descriptor.statusCode(this.status);
             const currentProvider = descriptor.statusProvider(this.status);
@@ -235,18 +237,24 @@ export class LLMSEasySetupWizardComponent extends BaseWizardSectionComponent {
     /** Names of every vendor whose library offers this model kind (across the whole catalogue). */
     private providersFor(descriptor: ModelClassDescriptor): string[] {
         return (this.actualConfiguration?.configurations ?? [])
-            .filter(c => (c.libraryModel ?? []).some(preset => (preset.type as string) === (descriptor.type as string)))
+            .filter(c => (c.libraryModel ?? []).some(preset => presetOffersClass(preset, descriptor)))
             .map(c => c.parentModel?.name)
             .filter((name): name is string => !!name);
     }
 
-    /** The preset code preselected for a class: the INTERNAL_SERVICES choice for the service slot, the defaultChoice otherwise. */
+    /**
+     * The preset code preselected for a class: the INTERNAL_SERVICES choice for the service slot,
+     * the ARCHITECT choice (and no other) for the architect slot, the defaultChoice otherwise.
+     */
     private preselectCode(descriptor: ModelClassDescriptor): string | undefined {
         const preset = this.selectedVendor?.libraryModel.find(p => p.type === descriptor.type);
         if (!preset?.choices?.length) return undefined;
         if (descriptor.id === "SERVICE") {
             const service = preset.choices.find(c => c.uses?.some(u => u === "INTERNAL_SERVICES"));
             if (service?.code) return service.code;
+        }
+        if (descriptor.id === "ARCHITECT") {
+            return preset.choices.find(c => c.uses?.some(u => u === "ARCHITECT"))?.code;
         }
         const def = preset.choices.find(c => c.defaultChoice === true);
         return (def ?? preset.choices[0])?.code;
@@ -261,6 +269,9 @@ export class LLMSEasySetupWizardComponent extends BaseWizardSectionComponent {
             // services, but fall back to the whole chat list so the user is never left empty.
             const service = choices.filter(c => c.uses?.some(u => u === "INTERNAL_SERVICES"));
             if (service.length) choices = service;
+        } else if (descriptor.id === "ARCHITECT") {
+            // only the models preset for the role: no other chat model may take it
+            choices = choices.filter(c => c.uses?.some(u => u === "ARCHITECT"));
         } else if (descriptor.id === "CHAT") {
             const chat = choices.filter(c => c.uses?.some(u => u === "CHAT"));
             if (chat.length) choices = chat;
@@ -270,7 +281,8 @@ export class LLMSEasySetupWizardComponent extends BaseWizardSectionComponent {
 
     /**
      * Downloads, once per distinct backend model type, the models the provider really offers, and
-     * hands them to every decision of that type (the two chat slots share the CHAT catalogue). A
+     * hands them to every decision of that type (the chat slots share the CHAT catalogue; the
+     * architect slot takes, of it, the models the models library flags as fit for the role). A
      * type the library excludes from lookup, or a lookup the provider refuses, keeps the library
      * presets: a catalogue we could not read proves nothing about a model.
      */
@@ -305,21 +317,72 @@ export class LLMSEasySetupWizardComponent extends BaseWizardSectionComponent {
     /** Fills every decision of a type with what the provider offers, revoking a preselection it dropped. */
     private applyLookedUpModels(type: LLMCreateModelData.TypeEnum, models: GBaseModelChoice[]): void {
         this.decisions.filter(d => d.descriptor.type === type).forEach(decision => {
-            decision.choices = this.describeModels(models, decision);
-            if (!models.length && !decision.descriptor.required && !decision.alreadyConfigured) {
-                // The provider answered and offers nothing of this kind to this key: a suggested
-                // class stays off instead of pre-ticked over an empty choice (it was skipped on apply)
-                decision.enabled = false;
-                decision.chosenCode = undefined;
-                return;
-            }
-            if (decision.chosenCode && !models.some(m => m.code?.toLowerCase() === decision.chosenCode?.toLowerCase())) {
-                // The preselected model is gone from the provider: clear it and, when the class was
-                // meant to be applied, force it open so the user picks a replacement.
-                decision.chosenCode = undefined;
-                if (decision.enabled) decision.modifying = true;
+            if (decision.descriptor.id === "ARCHITECT") {
+                this.offerArchitectModels(decision, models);
+            } else {
+                this.offerModels(decision, models);
             }
         });
+    }
+
+    /**
+     * The architect slot takes only the models the models library flags as fit for the role:
+     * the backend is asked which of the provider's models are, and only those are offered. A
+     * provider offering none leaves the slot off. When the question cannot be asked the slot
+     * keeps the library presets the provider lists: the backend refuses any other model.
+     */
+    private offerArchitectModels(decision: ModelClassDecision, models: GBaseModelChoice[]): void {
+        const preset = this.selectedVendor?.libraryModel.find(p => p.type === decision.descriptor.type);
+        const requestedVendorId = this.selectedVendor?.parentModel.vendorId;
+        const modelTypeCode = preset?.serviceHandler;
+        const modelCodes = models.map(m => m.code).filter((code): code is string => !!code);
+        const presetCodes = this.libraryChoices(decision.descriptor).map(c => c.code?.toLowerCase());
+        const offer = (fit: GBaseModelChoice[]) => {
+            // a late answer for a provider that has since been switched must not land here
+            if (requestedVendorId !== this.selectedVendor?.parentModel.vendorId || this.decisions.indexOf(decision) < 0) return;
+            const presetOffered = presetOffersClass(preset, decision.descriptor);
+            if (!presetOffered && fit.length > 0 && !decision.offered) {
+                // no preset, but the provider lists a model flagged as fit: offered, left to the user
+                decision.offered = true;
+                decision.enabled = false;
+                decision.chosenCode = undefined;
+            }
+            this.offerModels(decision, fit);
+        };
+        if (!modelTypeCode || !modelCodes.length) {
+            offer([]);
+            return;
+        }
+        this.lookupsRunning++;
+        this.chatModelsControllerService.getChatModelRolesSupport({ modelTypeCode: modelTypeCode, modelCodes: modelCodes }).subscribe({
+            next: (support) => {
+                const architects = (support?.architectModels ?? []).map(code => code.toLowerCase());
+                offer(models.filter(m => m.code && architects.indexOf(m.code.toLowerCase()) >= 0));
+            },
+            error: () => {
+                this.lookupsRunning--;
+                offer(models.filter(m => m.code && presetCodes.indexOf(m.code.toLowerCase()) >= 0));
+            },
+            complete: () => { this.lookupsRunning--; }
+        });
+    }
+
+    /** Fills one decision with the models it may take, revoking a preselection that is not among them. */
+    private offerModels(decision: ModelClassDecision, models: GBaseModelChoice[]): void {
+        decision.choices = this.describeModels(models, decision);
+        if (!models.length && !decision.descriptor.required && !decision.alreadyConfigured) {
+            // The provider answered and offers nothing of this kind to this key: a suggested
+            // class stays off instead of pre-ticked over an empty choice (it was skipped on apply)
+            decision.enabled = false;
+            decision.chosenCode = undefined;
+            return;
+        }
+        if (decision.chosenCode && !models.some(m => m.code?.toLowerCase() === decision.chosenCode?.toLowerCase())) {
+            // The preselected model is gone from the provider: clear it and, when the class was
+            // meant to be applied, force it open so the user picks a replacement.
+            decision.chosenCode = undefined;
+            if (decision.enabled) decision.modifying = true;
+        }
     }
 
     /** Merges the provider catalogue with the library: library entries keep their description and lead. */
@@ -366,14 +429,15 @@ export class LLMSEasySetupWizardComponent extends BaseWizardSectionComponent {
     private buildCreateModelData(decision: ModelClassDecision): LLMCreateModelData | undefined {
         const preset = this.selectedVendor?.libraryModel.find(p => p.type === decision.descriptor.type);
         if (!preset || !decision.chosenCode) return undefined;
-        const isService = decision.descriptor.id === "SERVICE";
+        // the service and the architect model are system roles of their own, never the default chat model
+        const isService = decision.descriptor.id === "SERVICE" || decision.descriptor.id === "ARCHITECT";
         return {
             modelCode: decision.chosenCode,
             type: decision.descriptor.type,
             uses: decision.descriptor.uses,
             serviceHandler: preset.serviceHandler,
             doModelsLookup: preset.doModelsLookup === true,
-            // The service (internal) chat model is always non-default; every other class is set as
+            // The service (internal) and the architect chat models are always non-default; every other class is set as
             // the default of its kind, which also overrides a previous default when modifying.
             setAsDefaultModel: isService ? false : true,
             secretId: this.secretId,
@@ -406,13 +470,19 @@ export class LLMSEasySetupWizardComponent extends BaseWizardSectionComponent {
 
     private buildResolutions(unresolved: { type?: LLMCreateModelData.TypeEnum, uses?: Array<LLMCreateModelData.UsesEnum>, requestedModelCode?: string, availableChoices?: GBaseModelChoice[] }[], requests: LLMCreateModelData[]): void {
         this.resolutions = unresolved.map(u => {
-            const isService = (u.uses ?? []).some(x => x === "INTERNAL_SERVICES");
+            // the chat slots are told apart by the use the refused model was asked for
+            const uses = u.uses ?? [];
+            const slot = uses.some(x => x === "ARCHITECT") ? "ARCHITECT"
+                : uses.some(x => x === "INTERNAL_SERVICES") ? "SERVICE" : undefined;
             const decision = this.decisions.find(d => d.descriptor.type === u.type
-                && (d.descriptor.id === "SERVICE") === isService) ?? this.decisions[0];
+                && (slot ? d.descriptor.id === slot : (d.descriptor.id !== "SERVICE" && d.descriptor.id !== "ARCHITECT"))) ?? this.decisions[0];
+            // the architect slot is replaced only by a model flagged as fit for the role
+            const fit = decision.descriptor.id === "ARCHITECT" ? decision.choices.map(c => c.code?.toLowerCase()) : undefined;
             return {
                 decision,
                 requestedModelCode: u.requestedModelCode,
-                availableChoices: (u.availableChoices ?? []).map(c => ({ code: c.code, description: c.description || c.code })),
+                availableChoices: (u.availableChoices ?? []).filter(c => !fit || fit.indexOf(c.code?.toLowerCase()) >= 0)
+                    .map(c => ({ code: c.code, description: c.description || c.code })),
                 chosenCode: undefined
             } as ModelResolution;
         });

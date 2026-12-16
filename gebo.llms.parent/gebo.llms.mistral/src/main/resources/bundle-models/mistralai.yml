@@ -234,3 +234,16 @@ ai.gebo.models.providers.mistralai:
       models: ["zai-glm-5-3*"]
       reasoningEfforts: [low, high, max]
       source: docs.mistral.ai/capabilities/reasoning, 2026-10-11
+    # The system architect role (ChatModelsUses.ARCHITECT, the model the interactive
+    # configuration of the platform works with): frontier models with a context of about a
+    # million tokens. A choice of the platform, not a provider's statement (2026-12-16);
+    # the GLM 5 models served here have a context of 1,000,000 tokens. Their flash variants
+    # are not frontier models: the rule before the family's takes them out (2026-12-16).
+    - providerId: mistralai
+      models: ["zai-glm-5*flash*"]
+      architect: false
+      source: platform choice of the architect models, 2026-12-16
+    - providerId: mistralai
+      models: ["zai-glm-5*"]
+      architect: true
+      source: platform choice of the architect models, 2026-12-16; context lengths as in modelsInfo of this file

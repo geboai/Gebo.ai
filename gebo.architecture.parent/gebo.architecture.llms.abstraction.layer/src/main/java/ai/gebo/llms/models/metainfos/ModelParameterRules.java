@@ -149,6 +149,16 @@ public class ModelParameterRules {
 	private ValueRange temperatureRange = null;
 	/** The range of the top_p the covered models take, as {@link #temperatureRange}. */
 	private ValueRange topPRange = null;
+	/**
+	 * Whether the covered models may hold the system architect role
+	 * ({@code ChatModelsUses.ARCHITECT}), the model the interactive configuration of the
+	 * platform works with: true for the frontier models with a context of about a
+	 * million tokens, false to take out of a family rule the models of it that are not;
+	 * null when the rule says nothing of it. Read apart from the parameters, see
+	 * {@link IGModelsLibraryDao#isArchitectModel(String, String)}: the first rule covering
+	 * the model that tells it decides, a model no rule tells of is not fit.
+	 */
+	private Boolean architect = null;
 	/** Where the rule comes from: the provider page it was read on, and when. */
 	private String source = null;
 
@@ -205,9 +215,14 @@ public class ModelParameterRules {
 		return api != null && !api.isBlank();
 	}
 
+	/** Whether the rule tells if its models may hold the system architect role. */
+	public boolean statesArchitect() {
+		return architect != null;
+	}
+
 	/**
 	 * Whether the rule says anything of the request parameters. A rule that only tells
-	 * the input modalities, the api or the ranges does not, and is skipped when the parameter rules
+	 * the input modalities, the api, the ranges or the architect role does not, and is skipped when the parameter rules
 	 * of a model are looked for, so that it never hides the rule after it.
 	 */
 	public boolean statesParameters() {
@@ -282,6 +297,7 @@ public class ModelParameterRules {
 		merged.api = library.api;
 		merged.temperatureRange = library.temperatureRange;
 		merged.topPRange = library.topPRange;
+		merged.architect = library.architect;
 		merged.inputModalities = new ArrayList<>(live.knowsInputModalities() ? live.inputModalities
 				: library.inputModalities != null ? library.inputModalities : List.of());
 		merged.source = live.source + "; " + library.source;
@@ -300,6 +316,6 @@ public class ModelParameterRules {
 				+ ", reasoningEfforts=" + reasoningEfforts + ", queryInputType=" + queryInputType
 				+ ", documentInputType=" + documentInputType + ", speechFormat=" + speechFormat
 				+ ", inputModalities=" + inputModalities + ", api=" + api + ", temperatureRange=" + temperatureRange
-				+ ", topPRange=" + topPRange + "]";
+				+ ", topPRange=" + topPRange + ", architect=" + architect + "]";
 	}
 }

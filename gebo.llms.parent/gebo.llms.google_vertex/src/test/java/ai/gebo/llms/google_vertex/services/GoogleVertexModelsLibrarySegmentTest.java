@@ -30,6 +30,23 @@ import ai.gebo.llms.models.metainfos.impl.GModelsLibraryDaoImpl;
  */
 class GoogleVertexModelsLibrarySegmentTest {
 
+	/**
+	 * The system architect role is for the models the library flags as fit for it:
+	 * the Gemini 4 models, and no other model.
+	 */
+	@Test
+	void onlyTheGemini4ModelsAreFitForTheArchitectRole() throws Exception {
+		GModelsLibraryDaoImpl library = new GModelsLibraryDaoImpl(new ModelsLibraryConfig(),
+				List.of(GProviderModelsLibrary.load(GoogleVertexModelsLibrary.YML, GoogleVertexModelsLibrary.PREFIX, GoogleVertexModelsLibrary.class)));
+
+		for (String id : List.of("gemini-4-hydrogen", "gemini-4-argon", "gemini-4-carbon", "gemini-4-neon")) {
+			org.junit.jupiter.api.Assertions.assertTrue(library.isArchitectModel("google-vertex", id), id);
+		}
+		for (String id : List.of("gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash")) {
+			org.junit.jupiter.api.Assertions.assertFalse(library.isArchitectModel("google-vertex", id), id);
+		}
+	}
+
 	@Test
 	void announcedRetirementsAreKnown() throws Exception {
 		GModelsLibraryDaoImpl library = new GModelsLibraryDaoImpl(new ModelsLibraryConfig(), List.of(GProviderModelsLibrary

@@ -26,6 +26,24 @@ import ai.gebo.llms.models.metainfos.impl.GModelsLibraryDaoImpl;
 /** Pins the Mistral segment of the models library this module ships. */
 class MistralModelsLibrarySegmentTest {
 
+	/**
+	 * The system architect role is for the models the library flags as fit for it:
+	 * the GLM 5 models served here (a million tokens of context) but their flash variant,
+	 * which is not a frontier model, and no other model.
+	 */
+	@Test
+	void onlyTheGlm5ModelsAreFitForTheArchitectRole() throws Exception {
+		GModelsLibraryDaoImpl library = new GModelsLibraryDaoImpl(new ModelsLibraryConfig(),
+				List.of(GProviderModelsLibrary.load(MistralModelsLibrary.YML, MistralModelsLibrary.PREFIX, MistralModelsLibrary.class)));
+
+		for (String id : List.of("zai-glm-5-3", "zai-glm-5")) {
+			org.junit.jupiter.api.Assertions.assertTrue(library.isArchitectModel("mistralai", id), id);
+		}
+		for (String id : List.of("zai-glm-5-3-flash", "zai-glm-latest", "mistral-large-4-0", "mistral-small-latest", "ministral-8b-latest")) {
+			org.junit.jupiter.api.Assertions.assertFalse(library.isArchitectModel("mistralai", id), id);
+		}
+	}
+
 	@Test
 	void theMistralSegmentCarriesTheDocumentedEfforts() throws Exception {
 		GModelsLibraryDaoImpl library = new GModelsLibraryDaoImpl(new ModelsLibraryConfig(),
