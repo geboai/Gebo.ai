@@ -7,6 +7,7 @@ Method | HTTP request | Description
 [**applyModelsMetadataInputModalities**](ChatModelsControllerApi.md#applyModelsMetadataInputModalities) | **POST** /api/admin/ChatModelsController/applyModelsMetadataInputModalities | 
 [**getCarriedMediaTypes**](ChatModelsControllerApi.md#getCarriedMediaTypes) | **GET** /api/admin/ChatModelsController/getCarriedMediaTypes | 
 [**getChatModelParametersSupport**](ChatModelsControllerApi.md#getChatModelParametersSupport) | **POST** /api/admin/ChatModelsController/getChatModelParametersSupport | What a chat model takes of temperature, top_p and thinking, as its integration sends them
+[**getChatModelRolesSupport**](ChatModelsControllerApi.md#getChatModelRolesSupport) | **POST** /api/admin/ChatModelsController/getChatModelRolesSupport | The system roles some chat models may hold, as the models library tells
 [**getChatModelTypes**](ChatModelsControllerApi.md#getChatModelTypes) | **GET** /api/admin/ChatModelsController/getChatModelTypes | 
 [**getChatModelsInputs**](ChatModelsControllerApi.md#getChatModelsInputs) | **GET** /api/admin/ChatModelsController/getChatModelsInputs | 
 [**getFileKindsSentToModels**](ChatModelsControllerApi.md#getFileKindsSentToModels) | **GET** /api/admin/ChatModelsController/getFileKindsSentToModels | 
@@ -120,6 +121,46 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**GChatModelParametersSupport**](GChatModelParametersSupport.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+<a name="getChatModelRolesSupport"></a>
+# **getChatModelRolesSupport**
+> GChatModelRolesSupport getChatModelRolesSupport(body)
+
+The system roles some chat models may hold, as the models library tells
+
+### Example
+```javascript
+import {BrainClient} from 'gebo.brain.client.js';
+
+let apiInstance = new BrainClient.ChatModelsControllerApi();
+let body = new BrainClient.GChatModelRolesSupportRequest(); // GChatModelRolesSupportRequest | 
+
+apiInstance.getChatModelRolesSupport(body).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**GChatModelRolesSupportRequest**](GChatModelRolesSupportRequest.md)|  | 
+
+### Return type
+
+[**GChatModelRolesSupport**](GChatModelRolesSupport.md)
 
 ### Authorization
 

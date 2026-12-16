@@ -27,3 +27,4 @@ Name | Value
 ---- | -----
 CHAT | &quot;CHAT&quot;
 INTERNAL_SERVICES | &quot;INTERNAL_SERVICES&quot;
+ARCHITECT | &quot;ARCHITECT&quot;

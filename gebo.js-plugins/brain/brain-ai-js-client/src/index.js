@@ -139,6 +139,8 @@ import GCentralizedProjectEndpoint from './model/GCentralizedProjectEndpoint';
 import GChatAnswerFeedback from './model/GChatAnswerFeedback';
 import GChatModelParametersSupport from './model/GChatModelParametersSupport';
 import GChatModelParametersSupportRequest from './model/GChatModelParametersSupportRequest';
+import GChatModelRolesSupport from './model/GChatModelRolesSupport';
+import GChatModelRolesSupportRequest from './model/GChatModelRolesSupportRequest';
 import GChatModelType from './model/GChatModelType';
 import GChatProfileConfiguration from './model/GChatProfileConfiguration';
 import GChatRule from './model/GChatRule';
@@ -1421,6 +1423,18 @@ export {
      * @property {module:model/GChatModelParametersSupportRequest}
      */
     GChatModelParametersSupportRequest,
+
+    /**
+     * The GChatModelRolesSupport model constructor.
+     * @property {module:model/GChatModelRolesSupport}
+     */
+    GChatModelRolesSupport,
+
+    /**
+     * The GChatModelRolesSupportRequest model constructor.
+     * @property {module:model/GChatModelRolesSupportRequest}
+     */
+    GChatModelRolesSupportRequest,
 
     /**
      * The GChatModelType model constructor.

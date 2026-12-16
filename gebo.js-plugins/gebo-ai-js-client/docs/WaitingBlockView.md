@@ -16,6 +16,7 @@ Name | Type | Description | Notes
 **earliestExpiryAt** | **Date** |  | [optional] 
 **expired** | **Boolean** |  | [optional] 
 **humanInTheLoopProcessTreatment** | **Boolean** |  | [optional] 
+**processRequest** | **Boolean** |  | [optional] 
 **conversationAccessible** | **Boolean** |  | [optional] 
 **otherConditionsWaiting** | **Number** |  | [optional] 
 **conditions** | [**[WaitingConditionView]**](WaitingConditionView.md) |  | [optional] 

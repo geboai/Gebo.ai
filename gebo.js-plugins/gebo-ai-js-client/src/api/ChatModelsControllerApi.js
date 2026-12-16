@@ -17,6 +17,8 @@ import ChatModelInputs from '../model/ChatModelInputs';
 import ConfigurationEntryGBaseChatModelConfig from '../model/ConfigurationEntryGBaseChatModelConfig';
 import GChatModelParametersSupport from '../model/GChatModelParametersSupport';
 import GChatModelParametersSupportRequest from '../model/GChatModelParametersSupportRequest';
+import GChatModelRolesSupport from '../model/GChatModelRolesSupport';
+import GChatModelRolesSupportRequest from '../model/GChatModelRolesSupportRequest';
 import GChatModelType from '../model/GChatModelType';
 import GModelCarriedMediaTypes from '../model/GModelCarriedMediaTypes';
 import OperationStatusListChatModelInputs from '../model/OperationStatusListChatModelInputs';
@@ -183,6 +185,57 @@ export default class ChatModelsControllerApi {
      */
     getChatModelParametersSupport(body) {
       return this.getChatModelParametersSupportWithHttpInfo(body)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * The system roles some chat models may hold, as the models library tells
+     * @param {module:model/GChatModelRolesSupportRequest} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GChatModelRolesSupport} and HTTP response
+     */
+    getChatModelRolesSupportWithHttpInfo(body) {
+      
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling getChatModelRolesSupport");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['application/json'];
+      let returnType = GChatModelRolesSupport;
+
+      return this.apiClient.callApi(
+        '/api/admin/ChatModelsController/getChatModelRolesSupport', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * The system roles some chat models may hold, as the models library tells
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/GChatModelRolesSupport}
+     */
+    getChatModelRolesSupport(body) {
+      return this.getChatModelRolesSupportWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

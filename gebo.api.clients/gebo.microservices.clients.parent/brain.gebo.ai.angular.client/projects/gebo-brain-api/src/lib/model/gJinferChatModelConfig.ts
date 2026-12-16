@@ -41,10 +41,11 @@ export interface GJinferChatModelConfig {
     speculationDepth?: number;
 }
 export namespace GJinferChatModelConfig {
-    export type ForUsesEnum = 'CHAT' | 'INTERNAL_SERVICES';
+    export type ForUsesEnum = 'CHAT' | 'INTERNAL_SERVICES' | 'ARCHITECT';
     export const ForUsesEnum = {
         CHAT: 'CHAT' as ForUsesEnum,
-        INTERNALSERVICES: 'INTERNAL_SERVICES' as ForUsesEnum
+        INTERNALSERVICES: 'INTERNAL_SERVICES' as ForUsesEnum,
+        ARCHITECT: 'ARCHITECT' as ForUsesEnum
     };
     export type FeaturesEnum = 'CHAT' | 'REASONING' | 'STRUCTURED_OUTPUT' | 'MULTIMEDIA' | 'FUNCTION_CALLING';
     export const FeaturesEnum = {

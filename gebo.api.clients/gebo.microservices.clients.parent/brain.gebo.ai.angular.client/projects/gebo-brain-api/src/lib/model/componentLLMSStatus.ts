@@ -14,6 +14,7 @@ export interface ComponentLLMSStatus {
     isSetup?: boolean;
     chatModelSetup?: boolean;
     internalServicesChatModelSetup?: boolean;
+    architectChatModelSetup?: boolean;
     embeddedModelSetup?: boolean;
     rankingModelSetup?: boolean;
     imagesModelSetup?: boolean;
@@ -22,6 +23,7 @@ export interface ComponentLLMSStatus {
     decisionModelSetup?: boolean;
     chatModelCode?: string;
     internalServicesChatModelCode?: string;
+    architectChatModelCode?: string;
     embeddedModelCode?: string;
     rankingModelCode?: string;
     imagesModelCode?: string;
@@ -30,6 +32,7 @@ export interface ComponentLLMSStatus {
     decisionModelCode?: string;
     chatModelProviderId?: string;
     internalServicesChatModelProviderId?: string;
+    architectChatModelProviderId?: string;
     embeddedModelProviderId?: string;
     rankingModelProviderId?: string;
     imagesModelProviderId?: string;

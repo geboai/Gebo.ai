@@ -25,7 +25,7 @@ import java.util.List;
  * LLMUnresolvedModel
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:58:05.751541400+01:00[Europe/Rome]")
 
 public class LLMUnresolvedModel {
   /**
@@ -72,7 +72,8 @@ public class LLMUnresolvedModel {
    */
   public enum UsesEnum {
     CHAT("CHAT"),
-    INTERNAL_SERVICES("INTERNAL_SERVICES");
+    INTERNAL_SERVICES("INTERNAL_SERVICES"),
+    ARCHITECT("ARCHITECT");
 
     private String value;
 

@@ -52,6 +52,8 @@ export default class LLMAutoconfigureCreationData {
         obj.defaultChatModel = ApiClient.convertToType(data['defaultChatModel'], 'String');
       if (data.hasOwnProperty('internalServicesModel'))
         obj.internalServicesModel = ApiClient.convertToType(data['internalServicesModel'], 'String');
+      if (data.hasOwnProperty('architectModel'))
+        obj.architectModel = ApiClient.convertToType(data['architectModel'], 'String');
       if (data.hasOwnProperty('embeddingModel'))
         obj.embeddingModel = ApiClient.convertToType(data['embeddingModel'], 'String');
       if (data.hasOwnProperty('rankerModel'))
@@ -98,6 +100,11 @@ LLMAutoconfigureCreationData.prototype.defaultChatModel = undefined;
  * @member {String} internalServicesModel
  */
 LLMAutoconfigureCreationData.prototype.internalServicesModel = undefined;
+
+/**
+ * @member {String} architectModel
+ */
+LLMAutoconfigureCreationData.prototype.architectModel = undefined;
 
 /**
  * @member {String} embeddingModel

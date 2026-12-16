@@ -6,6 +6,8 @@ import ai.gebo.monolithic.api.client.model.ChatModelInputs;
 import ai.gebo.monolithic.api.client.model.ConfigurationEntryGBaseChatModelConfig;
 import ai.gebo.monolithic.api.client.model.GChatModelParametersSupport;
 import ai.gebo.monolithic.api.client.model.GChatModelParametersSupportRequest;
+import ai.gebo.monolithic.api.client.model.GChatModelRolesSupport;
+import ai.gebo.monolithic.api.client.model.GChatModelRolesSupportRequest;
 import ai.gebo.monolithic.api.client.model.GChatModelType;
 import ai.gebo.monolithic.api.client.model.GModelCarriedMediaTypes;
 import ai.gebo.monolithic.api.client.model.OperationStatusListChatModelInputs;
@@ -28,7 +30,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:39:39.336958+01:00[Europe/Rome]")
 
 public class ChatModelsControllerApi {
     private ApiClient apiClient;
@@ -178,6 +180,52 @@ public class ChatModelsControllerApi {
         String[] authNames = new String[] {  };
 
         ParameterizedTypeReference<GChatModelParametersSupport> returnType = new ParameterizedTypeReference<GChatModelParametersSupport>() {};
+        return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
+    }
+    /**
+     * The system roles some chat models may hold, as the models library tells
+     * 
+     * <p><b>200</b> - OK
+     * @param body  (required)
+     * @return GChatModelRolesSupport
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public GChatModelRolesSupport getChatModelRolesSupport(GChatModelRolesSupportRequest body) throws RestClientException {
+        return getChatModelRolesSupportWithHttpInfo(body).getBody();
+    }
+
+    /**
+     * The system roles some chat models may hold, as the models library tells
+     * 
+     * <p><b>200</b> - OK
+     * @param body  (required)
+     * @return ResponseEntity&lt;GChatModelRolesSupport&gt;
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ResponseEntity<GChatModelRolesSupport> getChatModelRolesSupportWithHttpInfo(GChatModelRolesSupportRequest body) throws RestClientException {
+        Object postBody = body;
+        // verify the required parameter 'body' is set
+        if (body == null) {
+            throw new HttpClientErrorException(HttpStatus.BAD_REQUEST, "Missing the required parameter 'body' when calling getChatModelRolesSupport");
+        }
+        String localVarPath = UriComponentsBuilder.fromPath("/api/admin/ChatModelsController/getChatModelRolesSupport").build().toUriString();
+        
+        final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+        final HttpHeaders headerParams = new HttpHeaders();
+        final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+
+        final String[] accepts = { 
+            "application/json"
+         };
+        final List<MediaType> accept = apiClient.selectHeaderAccept(accepts);
+        final String[] contentTypes = { 
+            "application/json"
+         };
+        final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
+
+        String[] authNames = new String[] {  };
+
+        ParameterizedTypeReference<GChatModelRolesSupport> returnType = new ParameterizedTypeReference<GChatModelRolesSupport>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**

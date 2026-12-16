@@ -49,6 +49,8 @@ export default class LLMSSetupConfigurationData {
         obj.defaultChatModelExists = ApiClient.convertToType(data['defaultChatModelExists'], 'Boolean');
       if (data.hasOwnProperty('internalServicesChatModelExists'))
         obj.internalServicesChatModelExists = ApiClient.convertToType(data['internalServicesChatModelExists'], 'Boolean');
+      if (data.hasOwnProperty('architectChatModelExists'))
+        obj.architectChatModelExists = ApiClient.convertToType(data['architectChatModelExists'], 'Boolean');
       if (data.hasOwnProperty('rankerModelExists'))
         obj.rankerModelExists = ApiClient.convertToType(data['rankerModelExists'], 'Boolean');
       if (data.hasOwnProperty('imagesModelExists'))
@@ -88,6 +90,11 @@ LLMSSetupConfigurationData.prototype.defaultChatModelExists = undefined;
  * @member {Boolean} internalServicesChatModelExists
  */
 LLMSSetupConfigurationData.prototype.internalServicesChatModelExists = undefined;
+
+/**
+ * @member {Boolean} architectChatModelExists
+ */
+LLMSSetupConfigurationData.prototype.architectChatModelExists = undefined;
 
 /**
  * @member {Boolean} rankerModelExists

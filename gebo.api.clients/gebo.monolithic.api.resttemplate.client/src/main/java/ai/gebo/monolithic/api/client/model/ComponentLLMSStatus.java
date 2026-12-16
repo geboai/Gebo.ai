@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * ComponentLLMSStatus
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:39:39.336958+01:00[Europe/Rome]")
 
 public class ComponentLLMSStatus {
   @JsonProperty("isSetup")
@@ -33,6 +33,9 @@ public class ComponentLLMSStatus {
 
   @JsonProperty("internalServicesChatModelSetup")
   private Boolean internalServicesChatModelSetup = null;
+
+  @JsonProperty("architectChatModelSetup")
+  private Boolean architectChatModelSetup = null;
 
   @JsonProperty("embeddedModelSetup")
   private Boolean embeddedModelSetup = null;
@@ -58,6 +61,9 @@ public class ComponentLLMSStatus {
   @JsonProperty("internalServicesChatModelCode")
   private String internalServicesChatModelCode = null;
 
+  @JsonProperty("architectChatModelCode")
+  private String architectChatModelCode = null;
+
   @JsonProperty("embeddedModelCode")
   private String embeddedModelCode = null;
 
@@ -81,6 +87,9 @@ public class ComponentLLMSStatus {
 
   @JsonProperty("internalServicesChatModelProviderId")
   private String internalServicesChatModelProviderId = null;
+
+  @JsonProperty("architectChatModelProviderId")
+  private String architectChatModelProviderId = null;
 
   @JsonProperty("embeddedModelProviderId")
   private String embeddedModelProviderId = null;
@@ -152,6 +161,24 @@ public class ComponentLLMSStatus {
 
   public void setInternalServicesChatModelSetup(Boolean internalServicesChatModelSetup) {
     this.internalServicesChatModelSetup = internalServicesChatModelSetup;
+  }
+
+  public ComponentLLMSStatus architectChatModelSetup(Boolean architectChatModelSetup) {
+    this.architectChatModelSetup = architectChatModelSetup;
+    return this;
+  }
+
+   /**
+   * Get architectChatModelSetup
+   * @return architectChatModelSetup
+  **/
+  @Schema(description = "")
+  public Boolean isArchitectChatModelSetup() {
+    return architectChatModelSetup;
+  }
+
+  public void setArchitectChatModelSetup(Boolean architectChatModelSetup) {
+    this.architectChatModelSetup = architectChatModelSetup;
   }
 
   public ComponentLLMSStatus embeddedModelSetup(Boolean embeddedModelSetup) {
@@ -298,6 +325,24 @@ public class ComponentLLMSStatus {
     this.internalServicesChatModelCode = internalServicesChatModelCode;
   }
 
+  public ComponentLLMSStatus architectChatModelCode(String architectChatModelCode) {
+    this.architectChatModelCode = architectChatModelCode;
+    return this;
+  }
+
+   /**
+   * Get architectChatModelCode
+   * @return architectChatModelCode
+  **/
+  @Schema(description = "")
+  public String getArchitectChatModelCode() {
+    return architectChatModelCode;
+  }
+
+  public void setArchitectChatModelCode(String architectChatModelCode) {
+    this.architectChatModelCode = architectChatModelCode;
+  }
+
   public ComponentLLMSStatus embeddedModelCode(String embeddedModelCode) {
     this.embeddedModelCode = embeddedModelCode;
     return this;
@@ -442,6 +487,24 @@ public class ComponentLLMSStatus {
     this.internalServicesChatModelProviderId = internalServicesChatModelProviderId;
   }
 
+  public ComponentLLMSStatus architectChatModelProviderId(String architectChatModelProviderId) {
+    this.architectChatModelProviderId = architectChatModelProviderId;
+    return this;
+  }
+
+   /**
+   * Get architectChatModelProviderId
+   * @return architectChatModelProviderId
+  **/
+  @Schema(description = "")
+  public String getArchitectChatModelProviderId() {
+    return architectChatModelProviderId;
+  }
+
+  public void setArchitectChatModelProviderId(String architectChatModelProviderId) {
+    this.architectChatModelProviderId = architectChatModelProviderId;
+  }
+
   public ComponentLLMSStatus embeddedModelProviderId(String embeddedModelProviderId) {
     this.embeddedModelProviderId = embeddedModelProviderId;
     return this;
@@ -563,6 +626,7 @@ public class ComponentLLMSStatus {
     return Objects.equals(this.isSetup, componentLLMSStatus.isSetup) &&
         Objects.equals(this.chatModelSetup, componentLLMSStatus.chatModelSetup) &&
         Objects.equals(this.internalServicesChatModelSetup, componentLLMSStatus.internalServicesChatModelSetup) &&
+        Objects.equals(this.architectChatModelSetup, componentLLMSStatus.architectChatModelSetup) &&
         Objects.equals(this.embeddedModelSetup, componentLLMSStatus.embeddedModelSetup) &&
         Objects.equals(this.rankingModelSetup, componentLLMSStatus.rankingModelSetup) &&
         Objects.equals(this.imagesModelSetup, componentLLMSStatus.imagesModelSetup) &&
@@ -571,6 +635,7 @@ public class ComponentLLMSStatus {
         Objects.equals(this.decisionModelSetup, componentLLMSStatus.decisionModelSetup) &&
         Objects.equals(this.chatModelCode, componentLLMSStatus.chatModelCode) &&
         Objects.equals(this.internalServicesChatModelCode, componentLLMSStatus.internalServicesChatModelCode) &&
+        Objects.equals(this.architectChatModelCode, componentLLMSStatus.architectChatModelCode) &&
         Objects.equals(this.embeddedModelCode, componentLLMSStatus.embeddedModelCode) &&
         Objects.equals(this.rankingModelCode, componentLLMSStatus.rankingModelCode) &&
         Objects.equals(this.imagesModelCode, componentLLMSStatus.imagesModelCode) &&
@@ -579,6 +644,7 @@ public class ComponentLLMSStatus {
         Objects.equals(this.decisionModelCode, componentLLMSStatus.decisionModelCode) &&
         Objects.equals(this.chatModelProviderId, componentLLMSStatus.chatModelProviderId) &&
         Objects.equals(this.internalServicesChatModelProviderId, componentLLMSStatus.internalServicesChatModelProviderId) &&
+        Objects.equals(this.architectChatModelProviderId, componentLLMSStatus.architectChatModelProviderId) &&
         Objects.equals(this.embeddedModelProviderId, componentLLMSStatus.embeddedModelProviderId) &&
         Objects.equals(this.rankingModelProviderId, componentLLMSStatus.rankingModelProviderId) &&
         Objects.equals(this.imagesModelProviderId, componentLLMSStatus.imagesModelProviderId) &&
@@ -589,7 +655,7 @@ public class ComponentLLMSStatus {
 
   @Override
   public int hashCode() {
-    return Objects.hash(isSetup, chatModelSetup, internalServicesChatModelSetup, embeddedModelSetup, rankingModelSetup, imagesModelSetup, ttsModelSetup, transcriptModelSetup, decisionModelSetup, chatModelCode, internalServicesChatModelCode, embeddedModelCode, rankingModelCode, imagesModelCode, ttsModelCode, transcriptModelCode, decisionModelCode, chatModelProviderId, internalServicesChatModelProviderId, embeddedModelProviderId, rankingModelProviderId, imagesModelProviderId, ttsModelProviderId, transcriptModelProviderId, decisionModelProviderId);
+    return Objects.hash(isSetup, chatModelSetup, internalServicesChatModelSetup, architectChatModelSetup, embeddedModelSetup, rankingModelSetup, imagesModelSetup, ttsModelSetup, transcriptModelSetup, decisionModelSetup, chatModelCode, internalServicesChatModelCode, architectChatModelCode, embeddedModelCode, rankingModelCode, imagesModelCode, ttsModelCode, transcriptModelCode, decisionModelCode, chatModelProviderId, internalServicesChatModelProviderId, architectChatModelProviderId, embeddedModelProviderId, rankingModelProviderId, imagesModelProviderId, ttsModelProviderId, transcriptModelProviderId, decisionModelProviderId);
   }
 
 
@@ -601,6 +667,7 @@ public class ComponentLLMSStatus {
     sb.append("    isSetup: ").append(toIndentedString(isSetup)).append("\n");
     sb.append("    chatModelSetup: ").append(toIndentedString(chatModelSetup)).append("\n");
     sb.append("    internalServicesChatModelSetup: ").append(toIndentedString(internalServicesChatModelSetup)).append("\n");
+    sb.append("    architectChatModelSetup: ").append(toIndentedString(architectChatModelSetup)).append("\n");
     sb.append("    embeddedModelSetup: ").append(toIndentedString(embeddedModelSetup)).append("\n");
     sb.append("    rankingModelSetup: ").append(toIndentedString(rankingModelSetup)).append("\n");
     sb.append("    imagesModelSetup: ").append(toIndentedString(imagesModelSetup)).append("\n");
@@ -609,6 +676,7 @@ public class ComponentLLMSStatus {
     sb.append("    decisionModelSetup: ").append(toIndentedString(decisionModelSetup)).append("\n");
     sb.append("    chatModelCode: ").append(toIndentedString(chatModelCode)).append("\n");
     sb.append("    internalServicesChatModelCode: ").append(toIndentedString(internalServicesChatModelCode)).append("\n");
+    sb.append("    architectChatModelCode: ").append(toIndentedString(architectChatModelCode)).append("\n");
     sb.append("    embeddedModelCode: ").append(toIndentedString(embeddedModelCode)).append("\n");
     sb.append("    rankingModelCode: ").append(toIndentedString(rankingModelCode)).append("\n");
     sb.append("    imagesModelCode: ").append(toIndentedString(imagesModelCode)).append("\n");
@@ -617,6 +685,7 @@ public class ComponentLLMSStatus {
     sb.append("    decisionModelCode: ").append(toIndentedString(decisionModelCode)).append("\n");
     sb.append("    chatModelProviderId: ").append(toIndentedString(chatModelProviderId)).append("\n");
     sb.append("    internalServicesChatModelProviderId: ").append(toIndentedString(internalServicesChatModelProviderId)).append("\n");
+    sb.append("    architectChatModelProviderId: ").append(toIndentedString(architectChatModelProviderId)).append("\n");
     sb.append("    embeddedModelProviderId: ").append(toIndentedString(embeddedModelProviderId)).append("\n");
     sb.append("    rankingModelProviderId: ").append(toIndentedString(rankingModelProviderId)).append("\n");
     sb.append("    imagesModelProviderId: ").append(toIndentedString(imagesModelProviderId)).append("\n");

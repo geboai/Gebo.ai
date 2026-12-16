@@ -93,7 +93,7 @@ No authorization required
 
 <a name="waitingConditions"></a>
 # **waitingConditions**
-> [WaitingBlockView] waitingConditions()
+> [WaitingBlockView] waitingConditions(opts)
 
 
 
@@ -102,7 +102,10 @@ No authorization required
 import {BrainClient} from 'gebo.brain.client.js';
 
 let apiInstance = new BrainClient.WaitingConditionsControllerApi();
-apiInstance.waitingConditions().then((data) => {
+let opts = { 
+  'processRequests': false // Boolean | 
+};
+apiInstance.waitingConditions(opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -111,7 +114,10 @@ apiInstance.waitingConditions().then((data) => {
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **processRequests** | **Boolean**|  | [optional] [default to false]
 
 ### Return type
 

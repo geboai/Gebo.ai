@@ -34,6 +34,7 @@ Name | Type | Description | Notes
 
 * `CHAT` (value: `"CHAT"`)
 * `INTERNAL_SERVICES` (value: `"INTERNAL_SERVICES"`)
+* `ARCHITECT` (value: `"ARCHITECT"`)
 
 
 <a name="ThinkingEnum"></a>

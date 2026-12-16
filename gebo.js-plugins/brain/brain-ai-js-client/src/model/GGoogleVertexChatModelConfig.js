@@ -168,7 +168,13 @@ GGoogleVertexChatModelConfig.ForUsesEnum = {
    * value: "INTERNAL_SERVICES"
    * @const
    */
-  INTERNAL_SERVICES: "INTERNAL_SERVICES"
+  INTERNAL_SERVICES: "INTERNAL_SERVICES",
+
+  /**
+   * value: "ARCHITECT"
+   * @const
+   */
+  ARCHITECT: "ARCHITECT"
 };
 /**
  * @member {Array.<module:model/GGoogleVertexChatModelConfig.ForUsesEnum>} forUses

@@ -17,6 +17,7 @@ export interface LLMAutoconfigureCreationData {
     newUserName?: string;
     defaultChatModel?: string;
     internalServicesModel?: string;
+    architectModel?: string;
     embeddingModel?: string;
     rankerModel?: string;
     transcriptModel?: string;

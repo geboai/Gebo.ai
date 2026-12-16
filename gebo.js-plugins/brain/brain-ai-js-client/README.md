@@ -149,6 +149,7 @@ Class | Method | HTTP request | Description
 *BrainClient.ChatModelsControllerApi* | [**applyModelsMetadataInputModalities**](docs/ChatModelsControllerApi.md#applyModelsMetadataInputModalities) | **POST** /api/admin/ChatModelsController/applyModelsMetadataInputModalities | 
 *BrainClient.ChatModelsControllerApi* | [**getCarriedMediaTypes**](docs/ChatModelsControllerApi.md#getCarriedMediaTypes) | **GET** /api/admin/ChatModelsController/getCarriedMediaTypes | 
 *BrainClient.ChatModelsControllerApi* | [**getChatModelParametersSupport**](docs/ChatModelsControllerApi.md#getChatModelParametersSupport) | **POST** /api/admin/ChatModelsController/getChatModelParametersSupport | What a chat model takes of temperature, top_p and thinking, as its integration sends them
+*BrainClient.ChatModelsControllerApi* | [**getChatModelRolesSupport**](docs/ChatModelsControllerApi.md#getChatModelRolesSupport) | **POST** /api/admin/ChatModelsController/getChatModelRolesSupport | The system roles some chat models may hold, as the models library tells
 *BrainClient.ChatModelsControllerApi* | [**getChatModelTypes**](docs/ChatModelsControllerApi.md#getChatModelTypes) | **GET** /api/admin/ChatModelsController/getChatModelTypes | 
 *BrainClient.ChatModelsControllerApi* | [**getChatModelsInputs**](docs/ChatModelsControllerApi.md#getChatModelsInputs) | **GET** /api/admin/ChatModelsController/getChatModelsInputs | 
 *BrainClient.ChatModelsControllerApi* | [**getFileKindsSentToModels**](docs/ChatModelsControllerApi.md#getFileKindsSentToModels) | **GET** /api/admin/ChatModelsController/getFileKindsSentToModels | 
@@ -772,6 +773,8 @@ Class | Method | HTTP request | Description
  - [BrainClient.GChatAnswerFeedback](docs/GChatAnswerFeedback.md)
  - [BrainClient.GChatModelParametersSupport](docs/GChatModelParametersSupport.md)
  - [BrainClient.GChatModelParametersSupportRequest](docs/GChatModelParametersSupportRequest.md)
+ - [BrainClient.GChatModelRolesSupport](docs/GChatModelRolesSupport.md)
+ - [BrainClient.GChatModelRolesSupportRequest](docs/GChatModelRolesSupportRequest.md)
  - [BrainClient.GChatModelType](docs/GChatModelType.md)
  - [BrainClient.GChatProfileConfiguration](docs/GChatProfileConfiguration.md)
  - [BrainClient.GChatRule](docs/GChatRule.md)

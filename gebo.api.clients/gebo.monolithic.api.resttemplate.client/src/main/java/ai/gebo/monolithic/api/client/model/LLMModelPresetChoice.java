@@ -24,7 +24,7 @@ import java.util.List;
  * LLMModelPresetChoice
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:39:39.336958+01:00[Europe/Rome]")
 
 public class LLMModelPresetChoice {
   @JsonProperty("code")
@@ -44,7 +44,8 @@ public class LLMModelPresetChoice {
    */
   public enum UsesEnum {
     CHAT("CHAT"),
-    INTERNAL_SERVICES("INTERNAL_SERVICES");
+    INTERNAL_SERVICES("INTERNAL_SERVICES"),
+    ARCHITECT("ARCHITECT");
 
     private String value;
 
