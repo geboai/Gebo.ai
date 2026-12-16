@@ -32,6 +32,7 @@ import ai.gebo.application.messaging.model.DataTransformationMetaInfo;
 import ai.gebo.application.messaging.model.GDataFlowMetaInfos;
 import ai.gebo.application.messaging.model.MetaEndpointType;
 import ai.gebo.application.messaging.model.GStandardDataFlowEndpoints;
+import ai.gebo.architecture.agents.model.AgentInlineTools;
 import ai.gebo.architecture.agents.model.AgentMountedTools;
 import ai.gebo.architecture.agents.model.GAgentConfig;
 import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
@@ -370,9 +371,18 @@ public class GAgentsNetworkDataFlowComponent implements IGMessageEmitter {
 						+ " model:" + (model != null ? model.getId() : null) + " mounts " + tools.size() + " tool(s)");
 			}
 			for (AgentMountedTools.MountedTool tool : tools) {
-				final List<ToolDataFlowTarget> declared = tool != null ? toolTargets.get(tool.getName()) : null;
+				// a tool declared in code for the member is in no tool source: what it reaches
+				// is told where it is declared
+				final List<ToolDataFlowTarget> declared = tool == null ? null
+						: AgentInlineTools.isInline(tool) && AgentInlineTools.declaredBy(config)
+								? config.getInlineTools().dataFlowTargetsOf(tool.getName())
+								: toolTargets.get(tool.getName());
 				if (declared == null) {
 					continue;
+				}
+				if (LOGGER.isDebugEnabled() && AgentInlineTools.isInline(tool)) {
+					LOGGER.debug("Network:" + code + " member:" + member + " tool:" + tool.getName()
+							+ " is declared in code and reaches " + declared.size() + " target(s)");
 				}
 				for (ToolDataFlowTarget target : declared) {
 					final List<ResolvedTarget> resolvedTargets = resolve(flow, target, chatModelsDao, legs, searchServices);

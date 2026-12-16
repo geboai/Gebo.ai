@@ -21,6 +21,7 @@ read the real implementation next to this guide.
 | `RunAsToolCallback` | `gebo.architecture.llms.abstraction.layer` | The wrapper every tool runs inside: the user's identity, the tool-call recording, the room accounting. |
 | `GAbstractConfigurableChatModel.prepareCall(...)` | same | Builds every model call: declares the tools, sets the room. |
 | `GeboToolCalling`, `GeboToolCallingManagerFactory` | same (`...services.toolcalling`) | What the software controlling a call adds to it: tools the call must declare, interfaces the tools call back, the loop's limits (section 9). |
+| `AgentInlineTools` | `gebo.architecture.agents.abstraction.layer` (`ai.gebo.architecture.agents.model`) | The tools the code declaring an agent gives to that agent alone, in no tool source (section 10). |
 
 A tool module only needs to depend on **`gebo.architecture.ai`**: that is all the
 existing tool modules depend on (standard functions, build systems, MCP clients…).
@@ -121,6 +122,10 @@ A tool is **never mounted by being a bean**: something has to enable it by name.
    `GeboToolCalling` (section 9) declares the container's *mandatory* tools
    whatever the configuration says, even when the prompt does not require
    tools; a configured tool of the same name gives way to the mandatory one.
+5. **Tools declared in code for one agent.** The code that declares an agent
+   gives it tools written inline (`GAgentConfig.inlineTools`, section 10): they
+   are mounted on that agent whatever else it mounts, through the same
+   `additionalTools` of path 3, and no tool source registers them.
 
 Whatever the path, the tool is wrapped in **`RunAsToolCallback`**, which:
 
@@ -546,3 +551,120 @@ model that waiting is not available and the loop goes on as the model decides.
 
 The test `GeboToolCallingTest` (`gebo.architecture.llms.abstraction.layer`) shows
 every piece through a real `ChatClient` loop.
+
+---
+
+## 10. Tools declared in code for one agent: `AgentInlineTools`
+
+A tool source gives its tools to the whole installation: they are in the catalogue,
+an administrator can choose them for any agent or pipeline step, and an agent
+mounting every tool gets them. Some tools make sense for one agent only, the one a
+developer declares in code together with its network. Those are written inline,
+where the agent configuration is built:
+
+```java
+@Bean
+public IGDynamicAgentConfigDataSource buyerAgentConfigDataSource(StockService stock) {
+	// written as the tools of a source are: the function takes the ToolContext of the
+	// model call, and a tool returning contents sizes them on the room (section 6)
+	BiFunction<StockParam, ToolContext, String> readStock = (param, toolContext) -> {
+		if (ToolsTokenBudget.noUsefulRoom(toolContext)) {
+			return "No room is left in the context for more contents: answer with the contents already found.";
+		}
+		return ToolsTokenBudget.fitText(stock.of(param.getArticle()), ToolsTokenBudget.grantFor(toolContext, 2000));
+	};
+	GAgentConfig config = new GAgentConfig();
+	config.setCode("buyerAgent");
+	config.setAgentServiceId(...);
+	// ... the model, the prompt, the role, who may use it
+	config.setInlineTools(AgentInlineTools.builder()
+			.add(readStock, "readStock", "The stock of an article", StockParam.class, String.class,
+					ToolDataFlowTarget.externalDatabase("erp", "ERP", "jdbc:db2://erp/stock", "erp-db", "stock read"))
+			.add(anyOtherToolCallback)
+			.build());
+	return IGDynamicAgentConfigDataSource.of(config);
+}
+```
+
+`add(function, name, description, parameterType, resultType)` declares the tool as
+`ToolCallbackDeclarationUtil.declare(...)` does; `add(ToolCallback)` takes a callback
+built in any other way. Either form takes, last, what the tool reaches
+(`ToolDataFlowTarget`), for the compliance data-flow register.
+
+### What they share with every tool
+
+They are made as the search and deep search tools are: a function of its parameter
+and of the `ToolContext`, declared with `ToolCallbackDeclarationUtil`. Nothing of
+what those tools rely on comes from their being in a tool source: it comes from the
+model call, which treats the tools made for one use of it (path 3 of section 3) as
+the registered ones (`GAbstractConfigurableChatModel.prepareCall`):
+
+- they run inside `RunAsToolCallback`: as the user of the request, recorded, their
+  results admitted to the room and cut when they do not fit;
+- their definitions are counted with the others when the room is computed
+  (`withToolsRoom`);
+- they receive the one `ToolContext` of the call: the room (`ToolsTokenBudget`, the
+  model call's or the smaller one their agent shares), the request id, the chat's
+  knowledge bases, the `GeboToolCalling` of the run, and what the agent shares with
+  its tools (`ToolsFoundDocuments`, `ToolsProgress`).
+
+So everything of sections 4 to 6 applies to them, the sizing of a result on the room
+first: the wrapper is their safety net as it is for any tool, not the way to size
+what they return. What an agent configuration says of its tools by name holds for
+them too: a tool listed in `toolsNeedingConfirmation` is put to a person before it
+runs, one listed in `toolsRequestedAsActions` is an action request. A callback that
+is an `IGExternalToolCallback` or an `IGConfirmableToolCallback` is treated as one;
+an action request a person allows after the run finds the tool on the agent that
+asked for it (`ActionRequestPerformer`), since no catalogue has it.
+
+### What sets them apart
+
+- **No tool source registers them.** They are not in the catalogue of the tools
+  (`IGToolCallbackSourceRepositoryPattern`, `FunctionsLookupController`), no tool
+  chooser offers them, nobody mounts them by name (`enabledFunctions`, a pipeline
+  step's tools), an agent mounting every tool does not get them, and Gebo.ai's own
+  MCP server does not export them.
+- **They are mounted on their agent whatever else it mounts**: also by an agent
+  selecting no tool by name. Both mounting paths of the agents apply them
+  (`GAbstractGenericalAgentService.withTheInlineTools`).
+- **They are told with their agent, not with the tools.** The capabilities the agent
+  shows to the other agents of its network, the tools it mounts as the network
+  editor and the chat show them (`getMountedTools`), and the data-flow register
+  report them, under the category *Tools declared in code*
+  (`AgentInlineTools.CATEGORY`), which is not a category of the catalogue.
+
+### Volatile
+
+The structure lives in the memory of the application that declares the agent.
+`GAgentConfig.inlineTools` is neither stored (`@Transient`) nor written to JSON
+(`@JsonIgnore`), so it is in no REST answer and in no generated client. It follows
+that:
+
+- only an agent declared by a configuration bean (`IGDynamicAgentConfigDataSource`)
+  keeps them: the configuration service gives a copy of the declared agent at each
+  lookup, and the copy carries the same instance (`GAgentConfig.jsonClone`);
+- a stored agent has none. Storing a configuration that carries them writes a
+  warning in the log and stores the rest;
+- the copy an administrator makes of a declared agent, or of its network, works
+  without them, and whoever copies is told which ones;
+- in a deployment split in services they exist in the service whose code declares
+  the agent, which has to be the one running it.
+
+An `AgentInlineTools` cannot be changed once built, the same instance being shared
+by every run of the agent: the functions must be safe to call from several runs at
+the same time.
+
+### Names
+
+A name is declared once for an agent: `build` refuses a second tool of the same
+name. Against the other tools of the agent, both cases are errors of the
+declaration and are written as errors in the log:
+
+- a tool declared in code takes the place of the registered tool of its name the
+  agent mounts;
+- a tool of a library the agent holds keeps its name: the one declared in code is
+  left out.
+
+The tests `AgentInlineToolsMountingTest` (`gebo.architecture.agents.abstraction.layer`)
+and `AgentInlineToolsEndToEndTest` (`gebo.ai.app`) show the mounting, the reports and
+what is never stored.

@@ -168,4 +168,30 @@ public class GAgentConfig extends GBaseObject
 	@Transient
 	@JsonIgnore
 	private String copiedFromCode = null;
+
+	/**
+	 * The tools the code declaring this agent gives it, on top of the ones it mounts by
+	 * name or from the tool sources: tools written inline where the configuration is
+	 * built, called as any other tool (as the user, recorded, sized, confirmed by a
+	 * person when listed in {@link #toolsNeedingConfirmation}) but registered by no tool
+	 * source, so that the catalogue of the tools does not list them, no tool chooser
+	 * offers them and no other agent mounts them. Volatile: set by code only, neither
+	 * stored nor exchanged, so only an agent declared by a configuration bean
+	 * ({@code IGDynamicAgentConfigDataSource}) keeps them; a stored agent, the copy of a
+	 * declared one included, has none. Null for an agent with none.
+	 */
+	@Transient
+	@JsonIgnore
+	private AgentInlineTools inlineTools = null;
+
+	/**
+	 * The copy through JSON, carrying what JSON does not: the tools declared in code
+	 * ({@link #inlineTools}), the same instance, which cannot be changed.
+	 */
+	@Override
+	public GAgentConfig jsonClone(Class<GAgentConfig> type) {
+		final GAgentConfig clone = IJsonClonable.super.jsonClone(type);
+		clone.setInlineTools(inlineTools);
+		return clone;
+	}
 }

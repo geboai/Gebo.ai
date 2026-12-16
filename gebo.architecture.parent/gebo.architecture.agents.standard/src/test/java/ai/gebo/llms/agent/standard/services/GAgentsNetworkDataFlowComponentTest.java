@@ -42,6 +42,7 @@ import ai.gebo.application.messaging.model.GModuleMetaInfo;
 import ai.gebo.application.messaging.model.GStandardDataFlowEndpoints;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 import ai.gebo.application.messaging.model.MetaEndpointType;
+import ai.gebo.architecture.agents.model.AgentInlineTools;
 import ai.gebo.architecture.agents.model.AgentMountedTools;
 import ai.gebo.architecture.agents.model.GAgentConfig;
 import ai.gebo.architecture.agents.model.GAgentsNetwork;
@@ -377,6 +378,35 @@ class GAgentsNetworkDataFlowComponentTest {
 		DataTransformationInfo rowsRead = flow.getTransformations().stream()
 				.filter(x -> database.equals(x.getDataSourceId())).findFirst().orElseThrow();
 		assertEquals("Queries sent, rows read (tools: searchArchive)", rowsRead.getDescription());
+	}
+
+	@Test
+	void aToolDeclaredInCodeReachesWhatItsDeclarationTells() {
+		// no tool source knows the tool: the agent's declaration says what it reaches
+		IGGenericAgentService buyer = mock(IGGenericAgentService.class);
+		when(buyer.getId()).thenReturn("buyer-service");
+		when(buyer.isCallingChatModel()).thenReturn(false);
+		AgentMountedTools mounted = new AgentMountedTools();
+		mounted.getTools().add(new AgentMountedTools.MountedTool("readErpStock", "Reads the stock",
+				AgentInlineTools.CATEGORY.getCode(), AgentInlineTools.CATEGORY.getDescription(),
+				AgentInlineTools.SOURCE_ID, AgentInlineTools.SOURCE_DESCRIPTION, null));
+		when(buyer.getMountedTools(any())).thenReturn(mounted);
+		services.put("buyer-service", buyer);
+		agent("buyer-config", "buyer-service");
+		configs.get("buyer-config").setInlineTools(AgentInlineTools.builder().add(tool("readErpStock"),
+				ToolDataFlowTarget.externalDatabase("erp", "ERP (DB2)", "jdbc:db2://erp.example.com:50000/ERP", "erp-db",
+						"stock read"))
+				.build());
+
+		GDataFlowMetaInfos flow = flowOf(network("BUYER", "adapter-config", "buyer-config"));
+
+		String database = flow.qualifiedId("external-database-erp");
+		assertEquals(List.of(database), destinationsFrom(flow, "BUYER"));
+		assertEquals(List.of(database), sourcesInto(flow, "BUYER"));
+		assertEquals("ERP (DB2)", endpoint(flow, "external-database-erp").getProduct());
+		assertEquals("erp-db", endpoint(flow, "external-database-erp").getSecretReference());
+		assertEquals("Queries sent, rows read (tools: readErpStock)", flow.getTransformations().stream()
+				.filter(x -> database.equals(x.getDataSourceId())).findFirst().orElseThrow().getDescription());
 	}
 
 	@Test

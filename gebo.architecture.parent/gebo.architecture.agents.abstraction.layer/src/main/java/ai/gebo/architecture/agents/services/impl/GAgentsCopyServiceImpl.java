@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.architecture.agents.model.AgentInlineTools;
 import ai.gebo.architecture.agents.model.GAgentConfig;
 import ai.gebo.architecture.agents.model.GAgentsNetwork;
 import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
@@ -100,6 +101,7 @@ public class GAgentsCopyServiceImpl implements IGAgentsCopyService {
 			GAgentConfig copy = insertAgentCopy(source, agentDao, descriptionsOf(agentDao.getConfigurations()));
 			messages.add(GUserMessage.successMessage("Agent copied", "Agent '" + code + "' has been copied as '"
 					+ copy.getCode() + "' (" + copy.getDescription() + ")"));
+			addToolsNotCopiedWarning(source, copy, messages);
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("End copyAgent(...) agent code:" + code + " copied as:" + copy.getCode()
 						+ " sourceReadOnly:" + source.getReadOnly());
@@ -156,6 +158,8 @@ public class GAgentsCopyServiceImpl implements IGAgentsCopyService {
 			return reject(messages);
 		}
 		final List<GAgentConfig> agentCopies = new ArrayList<>();
+		// told only when the copy is kept
+		final List<GUserMessage> toolsNotCopied = new ArrayList<>();
 		GAgentsNetwork networkCopy = null;
 		try {
 			final Set<String> takenAgentDescriptions = descriptionsOf(agentDao.getConfigurations());
@@ -179,6 +183,7 @@ public class GAgentsCopyServiceImpl implements IGAgentsCopyService {
 				GAgentConfig agentCopy = insertAgentCopy(agent, agentDao, takenAgentDescriptions);
 				agentCopies.add(agentCopy);
 				agentCodes.put(agentCode, agentCopy.getCode());
+				addToolsNotCopiedWarning(agent, agentCopy, toolsNotCopied);
 			}
 			networkCopy = insertNetworkCopy(source, rewiredCopy(source, agentCodes), networkDao);
 			// The copy is validated as stored, its participants resolving to the agent copies.
@@ -198,6 +203,7 @@ public class GAgentsCopyServiceImpl implements IGAgentsCopyService {
 			messages.add(GUserMessage.infoMessage("Agents copied",
 					agentCodes.entrySet().stream().map(x -> "'" + x.getKey() + "' copied as '" + x.getValue() + "'")
 							.collect(Collectors.joining(", "))));
+			messages.addAll(toolsNotCopied);
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("End copyAgentsNetwork(...) network code:" + code + " copied as:" + networkCopy.getCode()
 						+ " sourceReadOnly:" + source.getReadOnly() + " agent copies:" + agentCodes);
@@ -222,6 +228,8 @@ public class GAgentsCopyServiceImpl implements IGAgentsCopyService {
 		// A copy is an entity of its own: editable also when the original is a read-only
 		// configuration bean, and never the default configuration of its agent service.
 		copy.setReadOnly(false);
+		// and a stored one: the tools declared in code for the original are not its own
+		copy.setInlineTools(null);
 		copy.setDefaultConfiguration(null);
 		clearAudit(copy);
 		// its code is made from the original's (GAgentConfigCopyCodeGenerator)
@@ -233,6 +241,22 @@ public class GAgentsCopyServiceImpl implements IGAgentsCopyService {
 		}
 		return insertUniqueCopy("agent", source, copy, takenDescriptions, agentDao::insert, agentDao::findByCode,
 				x -> Boolean.TRUE.equals(x.getReadOnly()), agentDao::delete);
+	}
+
+	/**
+	 * Tells that the copy works without the tools declared in code for the original,
+	 * which only the agent a configuration bean declares keeps.
+	 */
+	private static void addToolsNotCopiedWarning(GAgentConfig source, GAgentConfig copy, List<GUserMessage> messages) {
+		if (!AgentInlineTools.declaredBy(source)) {
+			return;
+		}
+		final List<String> names = source.getInlineTools().getToolNames();
+		LOGGER.warn("The copy:{} of the agent:{} has none of its tools declared in code: {}", copy.getCode(),
+				source.getCode(), names);
+		messages.add(GUserMessage.warnMessage("Tools not copied",
+				"The agent '" + source.getCode() + "' has tools declared in code (" + String.join(", ", names)
+						+ "): its copy '" + copy.getCode() + "' works without them"));
 	}
 
 	/**
