@@ -22,7 +22,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * LLMAutoconfigureCreationData
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:39:39.336958+01:00[Europe/Rome]")
 
 public class LLMAutoconfigureCreationData {
   @JsonProperty("vendorId")
@@ -42,6 +42,9 @@ public class LLMAutoconfigureCreationData {
 
   @JsonProperty("internalServicesModel")
   private String internalServicesModel = null;
+
+  @JsonProperty("architectModel")
+  private String architectModel = null;
 
   @JsonProperty("embeddingModel")
   private String embeddingModel = null;
@@ -169,6 +172,24 @@ public class LLMAutoconfigureCreationData {
     this.internalServicesModel = internalServicesModel;
   }
 
+  public LLMAutoconfigureCreationData architectModel(String architectModel) {
+    this.architectModel = architectModel;
+    return this;
+  }
+
+   /**
+   * Get architectModel
+   * @return architectModel
+  **/
+  @Schema(description = "")
+  public String getArchitectModel() {
+    return architectModel;
+  }
+
+  public void setArchitectModel(String architectModel) {
+    this.architectModel = architectModel;
+  }
+
   public LLMAutoconfigureCreationData embeddingModel(String embeddingModel) {
     this.embeddingModel = embeddingModel;
     return this;
@@ -293,6 +314,7 @@ public class LLMAutoconfigureCreationData {
         Objects.equals(this.newUserName, llMAutoconfigureCreationData.newUserName) &&
         Objects.equals(this.defaultChatModel, llMAutoconfigureCreationData.defaultChatModel) &&
         Objects.equals(this.internalServicesModel, llMAutoconfigureCreationData.internalServicesModel) &&
+        Objects.equals(this.architectModel, llMAutoconfigureCreationData.architectModel) &&
         Objects.equals(this.embeddingModel, llMAutoconfigureCreationData.embeddingModel) &&
         Objects.equals(this.rankerModel, llMAutoconfigureCreationData.rankerModel) &&
         Objects.equals(this.transcriptModel, llMAutoconfigureCreationData.transcriptModel) &&
@@ -303,7 +325,7 @@ public class LLMAutoconfigureCreationData {
 
   @Override
   public int hashCode() {
-    return Objects.hash(vendorId, secretId, newApiSecret, newUserName, defaultChatModel, internalServicesModel, embeddingModel, rankerModel, transcriptModel, ttsModel, imagesModel, decisionModel);
+    return Objects.hash(vendorId, secretId, newApiSecret, newUserName, defaultChatModel, internalServicesModel, architectModel, embeddingModel, rankerModel, transcriptModel, ttsModel, imagesModel, decisionModel);
   }
 
 
@@ -318,6 +340,7 @@ public class LLMAutoconfigureCreationData {
     sb.append("    newUserName: ").append(toIndentedString(newUserName)).append("\n");
     sb.append("    defaultChatModel: ").append(toIndentedString(defaultChatModel)).append("\n");
     sb.append("    internalServicesModel: ").append(toIndentedString(internalServicesModel)).append("\n");
+    sb.append("    architectModel: ").append(toIndentedString(architectModel)).append("\n");
     sb.append("    embeddingModel: ").append(toIndentedString(embeddingModel)).append("\n");
     sb.append("    rankerModel: ").append(toIndentedString(rankerModel)).append("\n");
     sb.append("    transcriptModel: ").append(toIndentedString(transcriptModel)).append("\n");

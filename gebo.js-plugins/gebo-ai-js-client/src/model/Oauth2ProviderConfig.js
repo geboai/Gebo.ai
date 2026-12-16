@@ -64,6 +64,8 @@ export default class Oauth2ProviderConfig {
         obj.issuerUri = ApiClient.convertToType(data['issuerUri'], 'String');
       if (data.hasOwnProperty('jwkSetUri'))
         obj.jwkSetUri = ApiClient.convertToType(data['jwkSetUri'], 'String');
+      if (data.hasOwnProperty('revocationUri'))
+        obj.revocationUri = ApiClient.convertToType(data['revocationUri'], 'String');
     }
     return obj;
   }
@@ -168,4 +170,9 @@ Oauth2ProviderConfig.prototype.issuerUri = undefined;
  * @member {String} jwkSetUri
  */
 Oauth2ProviderConfig.prototype.jwkSetUri = undefined;
+
+/**
+ * @member {String} revocationUri
+ */
+Oauth2ProviderConfig.prototype.revocationUri = undefined;
 

@@ -186,6 +186,8 @@ import GCentralizedProjectEndpoint from './model/GCentralizedProjectEndpoint';
 import GChatAnswerFeedback from './model/GChatAnswerFeedback';
 import GChatModelParametersSupport from './model/GChatModelParametersSupport';
 import GChatModelParametersSupportRequest from './model/GChatModelParametersSupportRequest';
+import GChatModelRolesSupport from './model/GChatModelRolesSupport';
+import GChatModelRolesSupportRequest from './model/GChatModelRolesSupportRequest';
 import GChatModelType from './model/GChatModelType';
 import GChatProfileConfiguration from './model/GChatProfileConfiguration';
 import GChatRule from './model/GChatRule';
@@ -255,6 +257,7 @@ import GModelConfigRef from './model/GModelConfigRef';
 import GModelPricingConditions from './model/GModelPricingConditions';
 import GModuleMetaInfo from './model/GModuleMetaInfo';
 import GNestdaddySearchApiCredentials from './model/GNestdaddySearchApiCredentials';
+import GNotification from './model/GNotification';
 import GONNXTransformersEmbeddingModelChoice from './model/GONNXTransformersEmbeddingModelChoice';
 import GONNXTransformersEmbeddingModelConfig from './model/GONNXTransformersEmbeddingModelConfig';
 import GObjectRef from './model/GObjectRef';
@@ -479,6 +482,11 @@ import NestdaddySearchConfig from './model/NestdaddySearchConfig';
 import NetworkOfAgentsSuspendedState from './model/NetworkOfAgentsSuspendedState';
 import NetworkOfAgentsSuspendedStateReaction from './model/NetworkOfAgentsSuspendedStateReaction';
 import NetworkServiceFactoryDescriptor from './model/NetworkServiceFactoryDescriptor';
+import NotificationPreferenceChoice from './model/NotificationPreferenceChoice';
+import NotificationPreferenceView from './model/NotificationPreferenceView';
+import NotificationsDefaultChoice from './model/NotificationsDefaultChoice';
+import NotificationsDefaultView from './model/NotificationsDefaultView';
+import NotificationsToMark from './model/NotificationsToMark';
 import Oauth2ClientAuthorizativeInfo from './model/Oauth2ClientAuthorizativeInfo';
 import Oauth2ClientConfig from './model/Oauth2ClientConfig';
 import Oauth2ConfigurationInfo from './model/Oauth2ConfigurationInfo';
@@ -879,6 +887,8 @@ import MistralAiChatModelsConfigurationControllerApi from './api/MistralAiChatMo
 import MistralAiEmbeddingModelsConfigurationControllerApi from './api/MistralAiEmbeddingModelsConfigurationControllerApi';
 import NestdaddySearchConfigurationControllerApi from './api/NestdaddySearchConfigurationControllerApi';
 import NetworkOfAgentsConditionEventsControllerApi from './api/NetworkOfAgentsConditionEventsControllerApi';
+import NotificationsAdminControllerApi from './api/NotificationsAdminControllerApi';
+import NotificationsControllerApi from './api/NotificationsControllerApi';
 import OAuth2AdminControllerApi from './api/OAuth2AdminControllerApi';
 import Oauth2ModuleStatusControllerApi from './api/Oauth2ModuleStatusControllerApi';
 import OllamaChatModelsConfigurationControllerApi from './api/OllamaChatModelsConfigurationControllerApi';
@@ -2011,6 +2021,18 @@ export {
     GChatModelParametersSupportRequest,
 
     /**
+     * The GChatModelRolesSupport model constructor.
+     * @property {module:model/GChatModelRolesSupport}
+     */
+    GChatModelRolesSupport,
+
+    /**
+     * The GChatModelRolesSupportRequest model constructor.
+     * @property {module:model/GChatModelRolesSupportRequest}
+     */
+    GChatModelRolesSupportRequest,
+
+    /**
      * The GChatModelType model constructor.
      * @property {module:model/GChatModelType}
      */
@@ -2423,6 +2445,12 @@ export {
      * @property {module:model/GNestdaddySearchApiCredentials}
      */
     GNestdaddySearchApiCredentials,
+
+    /**
+     * The GNotification model constructor.
+     * @property {module:model/GNotification}
+     */
+    GNotification,
 
     /**
      * The GONNXTransformersEmbeddingModelChoice model constructor.
@@ -3767,6 +3795,36 @@ export {
      * @property {module:model/NetworkServiceFactoryDescriptor}
      */
     NetworkServiceFactoryDescriptor,
+
+    /**
+     * The NotificationPreferenceChoice model constructor.
+     * @property {module:model/NotificationPreferenceChoice}
+     */
+    NotificationPreferenceChoice,
+
+    /**
+     * The NotificationPreferenceView model constructor.
+     * @property {module:model/NotificationPreferenceView}
+     */
+    NotificationPreferenceView,
+
+    /**
+     * The NotificationsDefaultChoice model constructor.
+     * @property {module:model/NotificationsDefaultChoice}
+     */
+    NotificationsDefaultChoice,
+
+    /**
+     * The NotificationsDefaultView model constructor.
+     * @property {module:model/NotificationsDefaultView}
+     */
+    NotificationsDefaultView,
+
+    /**
+     * The NotificationsToMark model constructor.
+     * @property {module:model/NotificationsToMark}
+     */
+    NotificationsToMark,
 
     /**
      * The Oauth2ClientAuthorizativeInfo model constructor.
@@ -6167,6 +6225,18 @@ export {
     * @property {module:api/NetworkOfAgentsConditionEventsControllerApi}
     */
     NetworkOfAgentsConditionEventsControllerApi,
+
+    /**
+    * The NotificationsAdminControllerApi service constructor.
+    * @property {module:api/NotificationsAdminControllerApi}
+    */
+    NotificationsAdminControllerApi,
+
+    /**
+    * The NotificationsControllerApi service constructor.
+    * @property {module:api/NotificationsControllerApi}
+    */
+    NotificationsControllerApi,
 
     /**
     * The OAuth2AdminControllerApi service constructor.

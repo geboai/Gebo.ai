@@ -17,6 +17,7 @@ export interface LLMSSetupConfigurationData {
     embeddingModelExists?: boolean;
     defaultChatModelExists?: boolean;
     internalServicesChatModelExists?: boolean;
+    architectChatModelExists?: boolean;
     rankerModelExists?: boolean;
     imagesModelExists?: boolean;
     ttsModelExists?: boolean;

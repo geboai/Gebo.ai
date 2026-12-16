@@ -171,6 +171,7 @@ Class | Method | HTTP request | Description
 *GeboAiClient.ChatModelsControllerApi* | [**applyModelsMetadataInputModalities**](docs/ChatModelsControllerApi.md#applyModelsMetadataInputModalities) | **POST** /api/admin/ChatModelsController/applyModelsMetadataInputModalities | 
 *GeboAiClient.ChatModelsControllerApi* | [**getCarriedMediaTypes**](docs/ChatModelsControllerApi.md#getCarriedMediaTypes) | **GET** /api/admin/ChatModelsController/getCarriedMediaTypes | 
 *GeboAiClient.ChatModelsControllerApi* | [**getChatModelParametersSupport**](docs/ChatModelsControllerApi.md#getChatModelParametersSupport) | **POST** /api/admin/ChatModelsController/getChatModelParametersSupport | What a chat model takes of temperature, top_p and thinking, as its integration sends them
+*GeboAiClient.ChatModelsControllerApi* | [**getChatModelRolesSupport**](docs/ChatModelsControllerApi.md#getChatModelRolesSupport) | **POST** /api/admin/ChatModelsController/getChatModelRolesSupport | The system roles some chat models may hold, as the models library tells
 *GeboAiClient.ChatModelsControllerApi* | [**getChatModelTypes**](docs/ChatModelsControllerApi.md#getChatModelTypes) | **GET** /api/admin/ChatModelsController/getChatModelTypes | 
 *GeboAiClient.ChatModelsControllerApi* | [**getChatModelsInputs**](docs/ChatModelsControllerApi.md#getChatModelsInputs) | **GET** /api/admin/ChatModelsController/getChatModelsInputs | 
 *GeboAiClient.ChatModelsControllerApi* | [**getFileKindsSentToModels**](docs/ChatModelsControllerApi.md#getFileKindsSentToModels) | **GET** /api/admin/ChatModelsController/getFileKindsSentToModels | 
@@ -847,6 +848,15 @@ Class | Method | HTTP request | Description
 *GeboAiClient.NestdaddySearchConfigurationControllerApi* | [**updateGNestdaddySearchApiCredentials**](docs/NestdaddySearchConfigurationControllerApi.md#updateGNestdaddySearchApiCredentials) | **POST** /api/admin/NestdaddySearchConfigurationController/updateGNestdaddySearchApiCredentials | 
 *GeboAiClient.NetworkOfAgentsConditionEventsControllerApi* | [**conditionEventStatus**](docs/NetworkOfAgentsConditionEventsControllerApi.md#conditionEventStatus) | **GET** /api/users/NetworkOfAgentsConditionEventsController/conditionEventStatus | 
 *GeboAiClient.NetworkOfAgentsConditionEventsControllerApi* | [**deliverConditionEvent**](docs/NetworkOfAgentsConditionEventsControllerApi.md#deliverConditionEvent) | **POST** /api/users/NetworkOfAgentsConditionEventsController/deliverConditionEvent | 
+*GeboAiClient.NotificationsAdminControllerApi* | [**getNotificationsDefault**](docs/NotificationsAdminControllerApi.md#getNotificationsDefault) | **GET** /api/admin/NotificationsAdminController/getNotificationsDefault | 
+*GeboAiClient.NotificationsAdminControllerApi* | [**resetNotificationsDefault**](docs/NotificationsAdminControllerApi.md#resetNotificationsDefault) | **POST** /api/admin/NotificationsAdminController/resetNotificationsDefault | 
+*GeboAiClient.NotificationsAdminControllerApi* | [**setNotificationsDefault**](docs/NotificationsAdminControllerApi.md#setNotificationsDefault) | **POST** /api/admin/NotificationsAdminController/setNotificationsDefault | 
+*GeboAiClient.NotificationsControllerApi* | [**getMyNotificationPreference**](docs/NotificationsControllerApi.md#getMyNotificationPreference) | **GET** /api/users/NotificationsController/getMyNotificationPreference | 
+*GeboAiClient.NotificationsControllerApi* | [**getMyNotifications**](docs/NotificationsControllerApi.md#getMyNotifications) | **GET** /api/users/NotificationsController/getMyNotifications | 
+*GeboAiClient.NotificationsControllerApi* | [**getMyUnreadNotificationsCount**](docs/NotificationsControllerApi.md#getMyUnreadNotificationsCount) | **GET** /api/users/NotificationsController/getMyUnreadNotificationsCount | 
+*GeboAiClient.NotificationsControllerApi* | [**markAllMyNotificationsRead**](docs/NotificationsControllerApi.md#markAllMyNotificationsRead) | **POST** /api/users/NotificationsController/markAllMyNotificationsRead | 
+*GeboAiClient.NotificationsControllerApi* | [**markMyNotificationsRead**](docs/NotificationsControllerApi.md#markMyNotificationsRead) | **POST** /api/users/NotificationsController/markMyNotificationsRead | 
+*GeboAiClient.NotificationsControllerApi* | [**setMyNotificationPreference**](docs/NotificationsControllerApi.md#setMyNotificationPreference) | **POST** /api/users/NotificationsController/setMyNotificationPreference | 
 *GeboAiClient.OAuth2AdminControllerApi* | [**deleteOauth2ProviderRegistration**](docs/OAuth2AdminControllerApi.md#deleteOauth2ProviderRegistration) | **DELETE** /api/admin/OAuth2AdminController/deleteOauth2ProviderRegistration | 
 *GeboAiClient.OAuth2AdminControllerApi* | [**findOauth2ProviderRegistrationByRegistrationId**](docs/OAuth2AdminControllerApi.md#findOauth2ProviderRegistrationByRegistrationId) | **GET** /api/admin/OAuth2AdminController/findOauth2ProviderRegistrationByRegistrationId | 
 *GeboAiClient.OAuth2AdminControllerApi* | [**getOauth2Configurations**](docs/OAuth2AdminControllerApi.md#getOauth2Configurations) | **GET** /api/admin/OAuth2AdminController/getOauth2Configurations | 
@@ -1384,6 +1394,8 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GChatAnswerFeedback](docs/GChatAnswerFeedback.md)
  - [GeboAiClient.GChatModelParametersSupport](docs/GChatModelParametersSupport.md)
  - [GeboAiClient.GChatModelParametersSupportRequest](docs/GChatModelParametersSupportRequest.md)
+ - [GeboAiClient.GChatModelRolesSupport](docs/GChatModelRolesSupport.md)
+ - [GeboAiClient.GChatModelRolesSupportRequest](docs/GChatModelRolesSupportRequest.md)
  - [GeboAiClient.GChatModelType](docs/GChatModelType.md)
  - [GeboAiClient.GChatProfileConfiguration](docs/GChatProfileConfiguration.md)
  - [GeboAiClient.GChatRule](docs/GChatRule.md)
@@ -1453,6 +1465,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GModelPricingConditions](docs/GModelPricingConditions.md)
  - [GeboAiClient.GModuleMetaInfo](docs/GModuleMetaInfo.md)
  - [GeboAiClient.GNestdaddySearchApiCredentials](docs/GNestdaddySearchApiCredentials.md)
+ - [GeboAiClient.GNotification](docs/GNotification.md)
  - [GeboAiClient.GONNXTransformersEmbeddingModelChoice](docs/GONNXTransformersEmbeddingModelChoice.md)
  - [GeboAiClient.GONNXTransformersEmbeddingModelConfig](docs/GONNXTransformersEmbeddingModelConfig.md)
  - [GeboAiClient.GObjectRef](docs/GObjectRef.md)
@@ -1677,6 +1690,11 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.NetworkOfAgentsSuspendedState](docs/NetworkOfAgentsSuspendedState.md)
  - [GeboAiClient.NetworkOfAgentsSuspendedStateReaction](docs/NetworkOfAgentsSuspendedStateReaction.md)
  - [GeboAiClient.NetworkServiceFactoryDescriptor](docs/NetworkServiceFactoryDescriptor.md)
+ - [GeboAiClient.NotificationPreferenceChoice](docs/NotificationPreferenceChoice.md)
+ - [GeboAiClient.NotificationPreferenceView](docs/NotificationPreferenceView.md)
+ - [GeboAiClient.NotificationsDefaultChoice](docs/NotificationsDefaultChoice.md)
+ - [GeboAiClient.NotificationsDefaultView](docs/NotificationsDefaultView.md)
+ - [GeboAiClient.NotificationsToMark](docs/NotificationsToMark.md)
  - [GeboAiClient.Oauth2ClientAuthorizativeInfo](docs/Oauth2ClientAuthorizativeInfo.md)
  - [GeboAiClient.Oauth2ClientConfig](docs/Oauth2ClientConfig.md)
  - [GeboAiClient.Oauth2ConfigurationInfo](docs/Oauth2ConfigurationInfo.md)

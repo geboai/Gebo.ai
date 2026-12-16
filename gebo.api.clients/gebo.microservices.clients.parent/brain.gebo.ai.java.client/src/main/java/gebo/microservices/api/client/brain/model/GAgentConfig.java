@@ -28,7 +28,7 @@ import java.util.List;
  * GAgentConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-12T14:23:01.991482600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:58:05.751541400+01:00[Europe/Rome]")
 
 public class GAgentConfig {
   @JsonProperty("code")
@@ -112,7 +112,8 @@ public class GAgentConfig {
    */
   public enum UseChatModelWithUseEnum {
     CHAT("CHAT"),
-    INTERNAL_SERVICES("INTERNAL_SERVICES");
+    INTERNAL_SERVICES("INTERNAL_SERVICES"),
+    ARCHITECT("ARCHITECT");
 
     private String value;
 

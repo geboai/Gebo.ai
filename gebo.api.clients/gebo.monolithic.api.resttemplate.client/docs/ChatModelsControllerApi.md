@@ -7,6 +7,7 @@ Method | HTTP request | Description
 [**applyModelsMetadataInputModalities**](ChatModelsControllerApi.md#applyModelsMetadataInputModalities) | **POST** /api/admin/ChatModelsController/applyModelsMetadataInputModalities | 
 [**getCarriedMediaTypes**](ChatModelsControllerApi.md#getCarriedMediaTypes) | **GET** /api/admin/ChatModelsController/getCarriedMediaTypes | 
 [**getChatModelParametersSupport**](ChatModelsControllerApi.md#getChatModelParametersSupport) | **POST** /api/admin/ChatModelsController/getChatModelParametersSupport | What a chat model takes of temperature, top_p and thinking, as its integration sends them
+[**getChatModelRolesSupport**](ChatModelsControllerApi.md#getChatModelRolesSupport) | **POST** /api/admin/ChatModelsController/getChatModelRolesSupport | The system roles some chat models may hold, as the models library tells
 [**getChatModelTypes**](ChatModelsControllerApi.md#getChatModelTypes) | **GET** /api/admin/ChatModelsController/getChatModelTypes | 
 [**getChatModelsInputs**](ChatModelsControllerApi.md#getChatModelsInputs) | **GET** /api/admin/ChatModelsController/getChatModelsInputs | 
 [**getFileKindsSentToModels**](ChatModelsControllerApi.md#getFileKindsSentToModels) | **GET** /api/admin/ChatModelsController/getFileKindsSentToModels | 
@@ -129,6 +130,49 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**GChatModelParametersSupport**](GChatModelParametersSupport.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: application/json
+
+<a name="getChatModelRolesSupport"></a>
+# **getChatModelRolesSupport**
+> GChatModelRolesSupport getChatModelRolesSupport(body)
+
+The system roles some chat models may hold, as the models library tells
+
+### Example
+```java
+// Import classes:
+//import ai.gebo.monolithic.api.client.invoker.ApiException;
+//import ai.gebo.monolithic.api.client.api.ChatModelsControllerApi;
+
+
+ChatModelsControllerApi apiInstance = new ChatModelsControllerApi();
+GChatModelRolesSupportRequest body = new GChatModelRolesSupportRequest(); // GChatModelRolesSupportRequest | 
+try {
+    GChatModelRolesSupport result = apiInstance.getChatModelRolesSupport(body);
+    System.out.println(result);
+} catch (ApiException e) {
+    System.err.println("Exception when calling ChatModelsControllerApi#getChatModelRolesSupport");
+    e.printStackTrace();
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**GChatModelRolesSupportRequest**](GChatModelRolesSupportRequest.md)|  |
+
+### Return type
+
+[**GChatModelRolesSupport**](GChatModelRolesSupport.md)
 
 ### Authorization
 

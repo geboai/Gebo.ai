@@ -140,17 +140,19 @@ export default class WaitingConditionsAdminControllerApi {
 
 
     /**
+     * @param {Object} opts Optional parameters
+     * @param {Boolean} opts.processRequests  (default to <.>)
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link Array.<module:model/WaitingBlockView>} and HTTP response
      */
-    allWaitingConditionsWithHttpInfo() {
-      
+    allWaitingConditionsWithHttpInfo(opts) {
+      opts = opts || {};
       let postBody = null;
 
       let pathParams = {
         
       };
       let queryParams = {
-        
+        'processRequests': opts['processRequests']
       };
       let headerParams = {
         
@@ -172,10 +174,12 @@ export default class WaitingConditionsAdminControllerApi {
     }
 
     /**
+     * @param {Object} opts Optional parameters
+     * @param {Boolean} opts.processRequests  (default to <.>)
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link Array.<module:model/WaitingBlockView>}
      */
-    allWaitingConditions() {
-      return this.allWaitingConditionsWithHttpInfo()
+    allWaitingConditions(opts) {
+      return this.allWaitingConditionsWithHttpInfo(opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

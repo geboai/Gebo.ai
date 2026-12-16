@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **introspectionUri** | **String** |  | [optional] 
 **issuerUri** | **String** |  | [optional] 
 **jwkSetUri** | **String** |  | [optional] 
+**revocationUri** | **String** |  | [optional] 
 
 <a name="ProviderEnum"></a>
 ## Enum: ProviderEnum

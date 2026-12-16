@@ -44,6 +44,8 @@ export default class ComponentLLMSStatus {
         obj.chatModelSetup = ApiClient.convertToType(data['chatModelSetup'], 'Boolean');
       if (data.hasOwnProperty('internalServicesChatModelSetup'))
         obj.internalServicesChatModelSetup = ApiClient.convertToType(data['internalServicesChatModelSetup'], 'Boolean');
+      if (data.hasOwnProperty('architectChatModelSetup'))
+        obj.architectChatModelSetup = ApiClient.convertToType(data['architectChatModelSetup'], 'Boolean');
       if (data.hasOwnProperty('embeddedModelSetup'))
         obj.embeddedModelSetup = ApiClient.convertToType(data['embeddedModelSetup'], 'Boolean');
       if (data.hasOwnProperty('rankingModelSetup'))
@@ -60,6 +62,8 @@ export default class ComponentLLMSStatus {
         obj.chatModelCode = ApiClient.convertToType(data['chatModelCode'], 'String');
       if (data.hasOwnProperty('internalServicesChatModelCode'))
         obj.internalServicesChatModelCode = ApiClient.convertToType(data['internalServicesChatModelCode'], 'String');
+      if (data.hasOwnProperty('architectChatModelCode'))
+        obj.architectChatModelCode = ApiClient.convertToType(data['architectChatModelCode'], 'String');
       if (data.hasOwnProperty('embeddedModelCode'))
         obj.embeddedModelCode = ApiClient.convertToType(data['embeddedModelCode'], 'String');
       if (data.hasOwnProperty('rankingModelCode'))
@@ -76,6 +80,8 @@ export default class ComponentLLMSStatus {
         obj.chatModelProviderId = ApiClient.convertToType(data['chatModelProviderId'], 'String');
       if (data.hasOwnProperty('internalServicesChatModelProviderId'))
         obj.internalServicesChatModelProviderId = ApiClient.convertToType(data['internalServicesChatModelProviderId'], 'String');
+      if (data.hasOwnProperty('architectChatModelProviderId'))
+        obj.architectChatModelProviderId = ApiClient.convertToType(data['architectChatModelProviderId'], 'String');
       if (data.hasOwnProperty('embeddedModelProviderId'))
         obj.embeddedModelProviderId = ApiClient.convertToType(data['embeddedModelProviderId'], 'String');
       if (data.hasOwnProperty('rankingModelProviderId'))
@@ -107,6 +113,11 @@ ComponentLLMSStatus.prototype.chatModelSetup = undefined;
  * @member {Boolean} internalServicesChatModelSetup
  */
 ComponentLLMSStatus.prototype.internalServicesChatModelSetup = undefined;
+
+/**
+ * @member {Boolean} architectChatModelSetup
+ */
+ComponentLLMSStatus.prototype.architectChatModelSetup = undefined;
 
 /**
  * @member {Boolean} embeddedModelSetup
@@ -149,6 +160,11 @@ ComponentLLMSStatus.prototype.chatModelCode = undefined;
 ComponentLLMSStatus.prototype.internalServicesChatModelCode = undefined;
 
 /**
+ * @member {String} architectChatModelCode
+ */
+ComponentLLMSStatus.prototype.architectChatModelCode = undefined;
+
+/**
  * @member {String} embeddedModelCode
  */
 ComponentLLMSStatus.prototype.embeddedModelCode = undefined;
@@ -187,6 +203,11 @@ ComponentLLMSStatus.prototype.chatModelProviderId = undefined;
  * @member {String} internalServicesChatModelProviderId
  */
 ComponentLLMSStatus.prototype.internalServicesChatModelProviderId = undefined;
+
+/**
+ * @member {String} architectChatModelProviderId
+ */
+ComponentLLMSStatus.prototype.architectChatModelProviderId = undefined;
 
 /**
  * @member {String} embeddedModelProviderId

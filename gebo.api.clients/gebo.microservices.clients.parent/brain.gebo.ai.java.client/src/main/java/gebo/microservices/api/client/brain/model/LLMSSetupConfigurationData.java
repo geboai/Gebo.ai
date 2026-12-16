@@ -25,7 +25,7 @@ import java.util.List;
  * LLMSSetupConfigurationData
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:58:05.751541400+01:00[Europe/Rome]")
 
 public class LLMSSetupConfigurationData {
   @JsonProperty("configurations")
@@ -42,6 +42,9 @@ public class LLMSSetupConfigurationData {
 
   @JsonProperty("internalServicesChatModelExists")
   private Boolean internalServicesChatModelExists = null;
+
+  @JsonProperty("architectChatModelExists")
+  private Boolean architectChatModelExists = null;
 
   @JsonProperty("rankerModelExists")
   private Boolean rankerModelExists = null;
@@ -156,6 +159,24 @@ public class LLMSSetupConfigurationData {
     this.internalServicesChatModelExists = internalServicesChatModelExists;
   }
 
+  public LLMSSetupConfigurationData architectChatModelExists(Boolean architectChatModelExists) {
+    this.architectChatModelExists = architectChatModelExists;
+    return this;
+  }
+
+   /**
+   * Get architectChatModelExists
+   * @return architectChatModelExists
+  **/
+  @Schema(description = "")
+  public Boolean isArchitectChatModelExists() {
+    return architectChatModelExists;
+  }
+
+  public void setArchitectChatModelExists(Boolean architectChatModelExists) {
+    this.architectChatModelExists = architectChatModelExists;
+  }
+
   public LLMSSetupConfigurationData rankerModelExists(Boolean rankerModelExists) {
     this.rankerModelExists = rankerModelExists;
     return this;
@@ -261,6 +282,7 @@ public class LLMSSetupConfigurationData {
         Objects.equals(this.embeddingModelExists, llMSSetupConfigurationData.embeddingModelExists) &&
         Objects.equals(this.defaultChatModelExists, llMSSetupConfigurationData.defaultChatModelExists) &&
         Objects.equals(this.internalServicesChatModelExists, llMSSetupConfigurationData.internalServicesChatModelExists) &&
+        Objects.equals(this.architectChatModelExists, llMSSetupConfigurationData.architectChatModelExists) &&
         Objects.equals(this.rankerModelExists, llMSSetupConfigurationData.rankerModelExists) &&
         Objects.equals(this.imagesModelExists, llMSSetupConfigurationData.imagesModelExists) &&
         Objects.equals(this.ttsModelExists, llMSSetupConfigurationData.ttsModelExists) &&
@@ -270,7 +292,7 @@ public class LLMSSetupConfigurationData {
 
   @Override
   public int hashCode() {
-    return Objects.hash(configurations, canRunAutoconfigure, embeddingModelExists, defaultChatModelExists, internalServicesChatModelExists, rankerModelExists, imagesModelExists, ttsModelExists, transcriptModelExists, decisionModelExists);
+    return Objects.hash(configurations, canRunAutoconfigure, embeddingModelExists, defaultChatModelExists, internalServicesChatModelExists, architectChatModelExists, rankerModelExists, imagesModelExists, ttsModelExists, transcriptModelExists, decisionModelExists);
   }
 
 
@@ -284,6 +306,7 @@ public class LLMSSetupConfigurationData {
     sb.append("    embeddingModelExists: ").append(toIndentedString(embeddingModelExists)).append("\n");
     sb.append("    defaultChatModelExists: ").append(toIndentedString(defaultChatModelExists)).append("\n");
     sb.append("    internalServicesChatModelExists: ").append(toIndentedString(internalServicesChatModelExists)).append("\n");
+    sb.append("    architectChatModelExists: ").append(toIndentedString(architectChatModelExists)).append("\n");
     sb.append("    rankerModelExists: ").append(toIndentedString(rankerModelExists)).append("\n");
     sb.append("    imagesModelExists: ").append(toIndentedString(imagesModelExists)).append("\n");
     sb.append("    ttsModelExists: ").append(toIndentedString(ttsModelExists)).append("\n");

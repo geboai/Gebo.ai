@@ -28,7 +28,7 @@ import java.util.Map;
  * GJinferChatModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T21:22:11.763868800+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:58:05.751541400+01:00[Europe/Rome]")
 
 public class GJinferChatModelConfig {
   @JsonProperty("code")
@@ -78,7 +78,8 @@ public class GJinferChatModelConfig {
    */
   public enum ForUsesEnum {
     CHAT("CHAT"),
-    INTERNAL_SERVICES("INTERNAL_SERVICES");
+    INTERNAL_SERVICES("INTERNAL_SERVICES"),
+    ARCHITECT("ARCHITECT");
 
     private String value;
 

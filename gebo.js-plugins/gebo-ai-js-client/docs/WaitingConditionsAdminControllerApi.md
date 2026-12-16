@@ -93,7 +93,7 @@ No authorization required
 
 <a name="allWaitingConditions"></a>
 # **allWaitingConditions**
-> [WaitingBlockView] allWaitingConditions()
+> [WaitingBlockView] allWaitingConditions(opts)
 
 
 
@@ -102,7 +102,10 @@ No authorization required
 import {GeboAiClient} from 'gebo.ai.client.js';
 
 let apiInstance = new GeboAiClient.WaitingConditionsAdminControllerApi();
-apiInstance.allWaitingConditions().then((data) => {
+let opts = { 
+  'processRequests': false // Boolean | 
+};
+apiInstance.allWaitingConditions(opts).then((data) => {
   console.log('API called successfully. Returned data: ' + data);
 }, (error) => {
   console.error(error);
@@ -111,7 +114,10 @@ apiInstance.allWaitingConditions().then((data) => {
 ```
 
 ### Parameters
-This endpoint does not need any parameter.
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **processRequests** | **Boolean**|  | [optional] [default to false]
 
 ### Return type
 

@@ -26,7 +26,7 @@ import java.util.List;
  * GenericOpenAIAPIChatModelConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T21:18:42.109513700+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-16T08:39:39.336958+01:00[Europe/Rome]")
 
 public class GenericOpenAIAPIChatModelConfig {
   @JsonProperty("code")
@@ -76,7 +76,8 @@ public class GenericOpenAIAPIChatModelConfig {
    */
   public enum ForUsesEnum {
     CHAT("CHAT"),
-    INTERNAL_SERVICES("INTERNAL_SERVICES");
+    INTERNAL_SERVICES("INTERNAL_SERVICES"),
+    ARCHITECT("ARCHITECT");
 
     private String value;
 

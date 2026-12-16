@@ -65,6 +65,8 @@ export default class WaitingBlockView {
         obj.expired = ApiClient.convertToType(data['expired'], 'Boolean');
       if (data.hasOwnProperty('humanInTheLoopProcessTreatment'))
         obj.humanInTheLoopProcessTreatment = ApiClient.convertToType(data['humanInTheLoopProcessTreatment'], 'Boolean');
+      if (data.hasOwnProperty('processRequest'))
+        obj.processRequest = ApiClient.convertToType(data['processRequest'], 'Boolean');
       if (data.hasOwnProperty('conversationAccessible'))
         obj.conversationAccessible = ApiClient.convertToType(data['conversationAccessible'], 'Boolean');
       if (data.hasOwnProperty('otherConditionsWaiting'))
@@ -140,6 +142,11 @@ WaitingBlockView.prototype.expired = undefined;
  * @member {Boolean} humanInTheLoopProcessTreatment
  */
 WaitingBlockView.prototype.humanInTheLoopProcessTreatment = undefined;
+
+/**
+ * @member {Boolean} processRequest
+ */
+WaitingBlockView.prototype.processRequest = undefined;
 
 /**
  * @member {Boolean} conversationAccessible

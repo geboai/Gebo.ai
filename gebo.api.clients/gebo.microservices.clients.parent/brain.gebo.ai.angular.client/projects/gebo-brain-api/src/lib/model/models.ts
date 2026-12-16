@@ -124,6 +124,8 @@ export * from './gCentralizedProjectEndpoint';
 export * from './gChatAnswerFeedback';
 export * from './gChatModelParametersSupport';
 export * from './gChatModelParametersSupportRequest';
+export * from './gChatModelRolesSupport';
+export * from './gChatModelRolesSupportRequest';
 export * from './gChatModelType';
 export * from './gChatProfileConfiguration';
 export * from './gChatRule';
