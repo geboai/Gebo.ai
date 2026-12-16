@@ -747,15 +747,19 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 		}
 		if (auto) {
 			// why each tool is left out: the agent configuration's own excluded sources, the
-			// system settings, else the agent service's own rule
+			// tool's source, the system settings, else the agent service's own rule
 			final Set<String> configurationExcluded = toolNamesOfSources(agentConfig.getExcludedToolSources());
+			final Set<String> sourceExcluded = new HashSet<>(toolNamesOfSourcesMountedOnlyWhenAsked());
+			sourceExcluded.addAll(toolNamesSkippingAutomounting());
 			final Set<String> systemExcluded = autoMountExcludedToolNames();
 			for (AgentMountedTools.MountedTool tool : registered.values()) {
 				if (!mountedNames.contains(tool.getName())) {
 					tool.setExclusion(configurationExcluded.contains(tool.getName())
 							? AgentMountedTools.Exclusion.AGENT_CONFIGURATION
-							: systemExcluded.contains(tool.getName()) ? AgentMountedTools.Exclusion.SYSTEM_SETTINGS
-									: AgentMountedTools.Exclusion.AGENT_SERVICE);
+							: sourceExcluded.contains(tool.getName()) ? AgentMountedTools.Exclusion.TOOL_SOURCE
+									: systemExcluded.contains(tool.getName())
+											? AgentMountedTools.Exclusion.SYSTEM_SETTINGS
+											: AgentMountedTools.Exclusion.AGENT_SERVICE);
 					mounted.getExcludedTools().add(tool);
 				}
 			}
@@ -841,8 +845,9 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 	/**
 	 * Resolves the set of tool names to keep out of automatic mounting: the tools of
 	 * the sources that are mounted only on the agents asking for them
-	 * ({@link #toolNamesOfSourcesMountedOnlyWhenAsked()}), which always hold, plus
-	 * what the installation itself excludes - the tool names it lists and every tool
+	 * ({@link #toolNamesOfSourcesMountedOnlyWhenAsked()}) and the tools their source
+	 * declares skipping automatic mounting ({@link #toolNamesSkippingAutomounting()}),
+	 * which always hold, plus what the installation itself excludes - the tool names it lists and every tool
 	 * of a source it lists (see {@link AgentsToolsAutoMountingConfig}). The
 	 * installation's part is resolved lazily through the runtime binder so
 	 * subclasses do not need the config injected; a missing config leaves only the
@@ -850,6 +855,7 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 	 */
 	protected Set<String> autoMountExcludedToolNames() {
 		Set<String> excluded = new HashSet<>(toolNamesOfSourcesMountedOnlyWhenAsked());
+		excluded.addAll(toolNamesSkippingAutomounting());
 		AgentsToolsAutoMountingConfig config;
 		try {
 			config = runtimeBinder.getImplementationOf(AgentsToolsAutoMountingConfig.class);
@@ -905,6 +911,53 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 		}
 		if (!names.isEmpty() && LOGGER.isDebugEnabled()) {
 			LOGGER.debug(names.size() + " tool(s) are mounted only on the agents asking for their source");
+		}
+		return names;
+	}
+
+	/**
+	 * The names of the tools their source declares skipping automatic mounting
+	 * ({@link ToolReference#isAutomountingSkipped()} in
+	 * {@link IGToolCallbackSource#getFullToolReferences()}), usually because they are
+	 * dangerous: an agent in automounting mode does not mount them, whatever it is.
+	 * Like the sources mounted only when asked, this is the tools' own nature and
+	 * always holds; an agent reaches them by naming their source
+	 * ({@link GAgentConfig#getAdditionalToolSources()}), or by selecting them by name
+	 * when it does not automount. A source whose references cannot be read
+	 * contributes nothing and is logged.
+	 */
+	protected Set<String> toolNamesSkippingAutomounting() {
+		Set<String> names = new HashSet<>();
+		if (toolsRepositoryPattern == null) {
+			return names;
+		}
+		List<IGToolCallbackSource> sources = toolsRepositoryPattern.getImplementations();
+		if (sources == null) {
+			return names;
+		}
+		for (IGToolCallbackSource source : sources) {
+			if (source == null) {
+				continue;
+			}
+			final List<ToolReference> references;
+			try {
+				references = source.getFullToolReferences();
+			} catch (Throwable th) {
+				LOGGER.warn("Cannot read the tool references of source '" + source.getId()
+						+ "' while computing the tools skipping automatic mounting", th);
+				continue;
+			}
+			if (references == null) {
+				continue;
+			}
+			for (ToolReference reference : references) {
+				if (reference != null && reference.getName() != null && reference.isAutomountingSkipped()) {
+					names.add(reference.getName());
+				}
+			}
+		}
+		if (!names.isEmpty() && LOGGER.isDebugEnabled()) {
+			LOGGER.debug(names.size() + " tool(s) skip automatic mounting, as their source declares: " + names);
 		}
 		return names;
 	}

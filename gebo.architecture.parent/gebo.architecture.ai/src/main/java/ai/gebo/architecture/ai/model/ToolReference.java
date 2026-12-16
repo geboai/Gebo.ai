@@ -43,6 +43,10 @@ public class ToolReference {
     // Whether a person allows each call, as who registered the tool said
     private ToolCallConfirmation confirmation = ToolCallConfirmation.NOT_NEEDED;
 
+    // Whether the tool is left out of the tools an agent in automounting mode
+    // mounts: such an agent then reaches it only by naming its source
+    private boolean automountingSkipped = false;
+
     /**
      * Default constructor for ToolReference.
      */
@@ -82,6 +86,29 @@ public class ToolReference {
      */
     public void setConfirmation(ToolCallConfirmation confirmation) {
         this.confirmation = confirmation != null ? confirmation : ToolCallConfirmation.NOT_NEEDED;
+    }
+
+    /**
+     * Returns whether the tool is left out of automatic mounting: an agent in
+     * automounting mode ({@code GAgentConfig.subscribeAllTools}), which mounts every
+     * registered tool, does not mount it. Such an agent reaches it only by naming its
+     * source ({@code GAgentConfig.additionalToolSources}); an agent selecting its
+     * tools by name mounts it as any other. Declared by the tool source in
+     * {@link ai.gebo.architecture.ai.service.IGToolCallbackSource#getFullToolReferences()}.
+     * 
+     * @return true when automounting agents do not mount the tool; false by default.
+     */
+    public boolean isAutomountingSkipped() {
+        return automountingSkipped;
+    }
+
+    /**
+     * Sets whether the tool is left out of automatic mounting.
+     * 
+     * @param automountingSkipped true when automounting agents must not mount the tool.
+     */
+    public void setAutomountingSkipped(boolean automountingSkipped) {
+        this.automountingSkipped = automountingSkipped;
     }
 
     /**

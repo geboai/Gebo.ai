@@ -205,6 +205,7 @@ export class GeboAIAgentsNetworkAdminComponent extends BaseEntityEditingComponen
         { id: "NodeToolFallback", label: "Tool" },
         { id: "NodeToolCollisionsTooltip", label: "The tool of the library is used, the other one never reaches the model" },
         { id: "NodeExcludedByConfiguration", label: "Left out by this agent's configuration (its tool sources left out)" },
+        { id: "NodeExcludedBySource", label: "Kept out by its tool source (it reaches only the agents naming the source)" },
         { id: "NodeExcludedBySystem", label: "Kept out by the system settings" },
         { id: "NodeExcludedByService", label: "Left out by the agent service's own rule" },
         { id: "NodeExcludedUnknown", label: "Left out" }

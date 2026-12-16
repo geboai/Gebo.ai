@@ -17,4 +17,10 @@ public class MCPTool  extends BaseMCPObject {
 	// by the MCP server. Used as the inputSchema of the exported ToolCallback so the
 	// LLM knows how to call it.
 	private String inputSchema = null;
+
+	// Whether the tool is left out of the tools an agent in automounting mode mounts,
+	// usually because it is dangerous: the administrator says so when configuring the
+	// importation, and a refresh of the server's tools keeps it. Such an agent reaches
+	// it only by naming the MCP tools source; one selecting its tools by name mounts it.
+	private boolean automountingSkipped = false;
 }
