@@ -670,3 +670,11 @@ ai.gebo.models.providers.openai:
       temperatureRange: {min: 0, max: 2}
       topPRange: {min: 0, max: 1}
       source: developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create and responses/methods/create, 2026-11-27
+    # The system architect role (ChatModelsUses.ARCHITECT, the model the interactive
+    # configuration of the platform works with): frontier models with a context of about a
+    # million tokens. A choice of the platform, not a provider's statement (2026-12-16);
+    # gpt-6-astra and gpt-6.2-astra take 922,000 tokens of input in a 1,050,000 window.
+    - providerId: openai
+      models: ["gpt-6*astra*"]
+      architect: true
+      source: platform choice of the architect models, 2026-12-16; context lengths as in modelsInfo of this file

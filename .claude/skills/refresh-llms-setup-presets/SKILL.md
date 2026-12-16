@@ -57,6 +57,18 @@ quoted with its URL and date; never from memory.**
    documents none (the handler would send it as asked and could be refused). A preset
    without one gets the same rule from `GeboLLMSSetupService.applyThinkingDefault`, when
    the model's integration tells what it takes (`parametersSupport`).
+   The system architect model (`uses: ARCHITECT`, the model the interactive configuration
+   of the platform works with) thinks as a chat model does.
+3b. **Architect model:** at most one choice per vendor carries `ARCHITECT` among its `uses`
+   (alone, or next to `CHAT` when the same model is also a chat preset, never with
+   `INTERNAL_SERVICES`), and only a model the models library flags as fit for the role
+   (`architect: true` in a rule of the provider's `bundle-models/<provider>.yml`: a frontier
+   model with a context of about a million tokens). Which model families are fit is the
+   user's decision, not a provider's statement: never add or remove the flag on your own,
+   ask. When a vendor's architect preset is retired, replace it with the newest model of
+   the same flagged family the provider serves; a vendor serving no flagged model presets
+   none, and the setup then offers no architect model for it. The setup and the chat model
+   editors refuse the role to any model the library does not flag.
 4. **Temperature:** no preset writes one. The chat model sets temperature 0 wherever the
    model takes it (the models library's `sampling` rules); a model whose provider
    recommends its own default (`PROVIDER_DEFAULT`, Gemini 3) keeps it.

@@ -36,6 +36,7 @@ import { AncestorPanelComponent } from "../ancestor-panel/ancestor-admin-panel.c
         .gebo-model-role { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; color: var(--gebo-text-muted); }
         .gebo-model-role--default { color: var(--gebo-success); background: var(--gebo-success-bg); }
         .gebo-model-role--service { color: var(--gebo-info); background: var(--gebo-info-bg); }
+        .gebo-model-role--architect { color: var(--gebo-warning); background: var(--gebo-warning-bg); }
     `],
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: GEBO_AI_MODULE, useValue: "LlmsPanelModule", multi: false }, {

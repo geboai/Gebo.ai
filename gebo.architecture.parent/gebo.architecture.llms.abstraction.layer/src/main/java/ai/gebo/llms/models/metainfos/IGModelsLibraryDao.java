@@ -107,6 +107,16 @@ public interface IGModelsLibraryDao {
      * that recognise the other kinds by markers in their ids ("audio", "image") keep
      * such a model: a chat model that listens or draws carries those markers too.
      */
+    /**
+     * Whether the model of the provider may hold the system architect role
+     * ({@code ChatModelsUses.ARCHITECT}): what the first rule covering it that tells of
+     * the role says ({@link ModelParameterRules#getArchitect()}), the installation's
+     * rules first; false when no rule tells of it.
+     */
+    public default boolean isArchitectModel(String providerId, String modelId) {
+        return false;
+    }
+
     public default boolean knowsAsChatModel(String providerId, String modelId) {
         if (providerId == null || modelId == null) {
             return false;

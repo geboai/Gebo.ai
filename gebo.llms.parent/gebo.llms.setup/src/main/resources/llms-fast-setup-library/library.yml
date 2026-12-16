@@ -7,6 +7,12 @@ ai.gebo.llms.vendors.setup.config:
   #   thinks at NO_THINKING where the model can stop thinking, else LOW_THINKING, and
   #   takes temperature 0 wherever it takes a temperature (the chat model sets it when
   #   none is configured);
+  # - the system architect model (uses ARCHITECT: the interactive configuration of the
+  #   platform) is preset only for the vendors serving a model the models library tells
+  #   fit for the role (architect: true in its bundle-models rules: a frontier model
+  #   with a context of about a million tokens; the flash variants of a family are not
+  #   frontier models), one preset per vendor; it thinks as a chat model does. A vendor without such a model presets none, and the setup offers
+  #   no architect model for it (decided 2026-12-16);
   # - a model left without a thinking level here gets it by the same rule when its
   #   integration tells what the model takes (GeboLLMSSetupService), else keeps the
   #   provider's default;
@@ -146,6 +152,13 @@ ai.gebo.llms.vendors.setup.config:
               contextWindow: 922000
               uses: INTERNAL_SERVICES
               thinking: NO_THINKING
+            # The system architect model: the Astra of the 6.2 family, the same input the
+            # other version 6 presets take (the models library's contextLength).
+            - code: gpt-6.2-astra
+              description: GPT-6.2 Astra
+              contextWindow: 922000
+              uses: ARCHITECT
+              thinking: MEDIUM_THINKING
         - type: EMBEDDING
           serviceHandler: embedding-OpenAI
           doModelsLookup: true
@@ -234,10 +247,11 @@ ai.gebo.llms.vendors.setup.config:
               thinking: MEDIUM_THINKING
             # Fable 5.2 is the Fable of the latest models (5.1 stays active, no sooner than
             # 2027-09-01, models overview and deprecations, 2026-11-27). It thinks on every
-            # request: "no thinking" is not accepted by this model.
+            # request: "no thinking" is not accepted by this model. It is also the preset
+            # of the system architect model.
             - code: claude-fable-5-2
               description: Claude Fable 5.2
-              uses: CHAT
+              uses: CHAT , ARCHITECT
               thinking: MEDIUM_THINKING
 
 # AWS Bedrock: credentials and region travel in one AWS_CONNECTION secret, picked or
@@ -276,10 +290,11 @@ ai.gebo.llms.vendors.setup.config:
               uses: CHAT
               defaultChoice: true
               thinking: MEDIUM_THINKING
+            # also the preset of the system architect model
             - code: global.anthropic.claude-opus-5-5
               description: Anthropic Claude Opus 5.5 (global inference profile)
               contextWindow: 1000000
-              uses: CHAT
+              uses: CHAT , ARCHITECT
               thinking: MEDIUM_THINKING
             - code: global.anthropic.claude-haiku-5-5
               description: Anthropic Claude Haiku 5.5 (global inference profile)
@@ -354,9 +369,10 @@ ai.gebo.llms.vendors.setup.config:
               uses: CHAT
               defaultChoice: true
             # "cutting-edge intelligence with speed and efficiency" (its model page)
+            # also the preset of the system architect model
             - code: gemini-4-hydrogen
               description: Gemini 4 Hydrogen
-              uses: CHAT
+              uses: CHAT , ARCHITECT
             # "the latest in our cost-effective Flash-Lite line of models" (its model page)
             - code: gemini-3.5-flash-lite
               description: Gemini 3.5 Flash-Lite
@@ -533,6 +549,13 @@ ai.gebo.llms.vendors.setup.config:
             - code: ministral-8b-latest
               description: Ministral 8b
               uses: INTERNAL_SERVICES
+            # The system architect model: the GLM 5.3 Mistral serves, 1,000,000 tokens of
+            # context (bundle-models/mistralai.yml, docs.mistral.ai/models/zai-glm-5-3); its
+            # efforts are low, high and max, MEDIUM_THINKING is sent as the nearest.
+            - code: zai-glm-5-3
+              description: Z.ai GLM 5.3
+              uses: ARCHITECT
+              thinking: MEDIUM_THINKING
 
         - type: EMBEDDING
           serviceHandler: embedding-mistral

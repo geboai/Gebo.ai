@@ -12,6 +12,11 @@ public class LLMAutoconfigureCreationData {
 	private String newUserName = null;
 	private String defaultChatModel = null;
 	private String internalServicesModel = null;
+	/**
+	 * The model created as the system architect model (uses ARCHITECT), one of the
+	 * vendor's presets the models library tells fit for the role; none when empty.
+	 */
+	private String architectModel = null;
 	private String embeddingModel = null;
 	private String rankerModel = null;
 	private String transcriptModel = null;

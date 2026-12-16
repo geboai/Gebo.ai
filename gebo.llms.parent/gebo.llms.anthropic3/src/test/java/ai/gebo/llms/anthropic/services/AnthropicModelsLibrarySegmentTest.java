@@ -32,6 +32,23 @@ import ai.gebo.llms.models.metainfos.impl.GModelsLibraryDaoImpl;
  */
 class AnthropicModelsLibrarySegmentTest {
 
+	/**
+	 * The system architect role is for the models the library flags as fit for it:
+	 * the Fable 5 and Opus 5 models, and no other model.
+	 */
+	@Test
+	void onlyTheFable5AndOpus5ModelsAreFitForTheArchitectRole() throws Exception {
+		GModelsLibraryDaoImpl library = new GModelsLibraryDaoImpl(new ModelsLibraryConfig(),
+				List.of(GProviderModelsLibrary.load(AnthropicModelsLibrary.YML, AnthropicModelsLibrary.PREFIX, AnthropicModelsLibrary.class)));
+
+		for (String id : List.of("claude-fable-5-2", "claude-fable-5-1", "claude-fable-5", "claude-opus-5-5", "claude-opus-5")) {
+			org.junit.jupiter.api.Assertions.assertTrue(library.isArchitectModel("anthropic", id), id);
+		}
+		for (String id : List.of("claude-sonnet-5-5", "claude-haiku-5-5", "claude-mythos-5", "claude-opus-4-8")) {
+			org.junit.jupiter.api.Assertions.assertFalse(library.isArchitectModel("anthropic", id), id);
+		}
+	}
+
 	@Test
 	void modelsThatCannotTurnThinkingOffAreCovered() throws Exception {
 		GModelsLibraryDaoImpl library = new GModelsLibraryDaoImpl(new ModelsLibraryConfig(), List.of(GProviderModelsLibrary

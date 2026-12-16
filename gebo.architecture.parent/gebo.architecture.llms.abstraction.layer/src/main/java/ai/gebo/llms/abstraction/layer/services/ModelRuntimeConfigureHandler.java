@@ -31,11 +31,17 @@ import lombok.AllArgsConstructor;
 public class ModelRuntimeConfigureHandler {
 	private final IGPersistentObjectManager persistentManager;
 	private final IGRuntimeBinder runtimeBinder;
+	/** Which system roles a chat model may hold, as the models library tells. */
+	private final GChatModelRolesResolver rolesResolver;
 	private final static Logger LOGGER = LoggerFactory.getLogger(ModelRuntimeConfigureHandler.class);
 
 	@Transactional("mongoTransactionManager")
 	public <ModelType extends GBaseModelConfig> OperationStatus<ModelType> insertAndConfigure(ModelType model,
 			GModelType modelType) throws GeboPersistenceException, LLMConfigException {
+		if (model instanceof GBaseChatModelConfig<?> chatModel) {
+			// refused before anything is stored: a role its model may not hold
+			checkSystemRoles(chatModel);
+		}
 		model = persistentManager.insert(model);
 		try {
 			return configureInserted(model);
@@ -101,10 +107,33 @@ public class ModelRuntimeConfigureHandler {
 	}
 
 	/**
+	 * Why the configuration cannot be saved with the system roles it asks for, null when
+	 * it can: the architect role ({@link ChatModelsUses#ARCHITECT}) is for the models the
+	 * models library tells fit for it (see {@link GChatModelRolesResolver}).
+	 */
+	public String systemRolesRefusal(GBaseChatModelConfig<?> config) {
+		final String refusal = rolesResolver != null ? rolesResolver.refusalOf(config) : null;
+		if (refusal != null) {
+			LOGGER.warn("Chat model configuration " + (config.getCode() != null ? config.getCode() : "(new)")
+					+ " refused: " + refusal);
+		}
+		return refusal;
+	}
+
+	/** Refuses a configuration asking for a system role its model may not hold. */
+	public void checkSystemRoles(GBaseChatModelConfig<?> config) throws LLMConfigException {
+		final String refusal = systemRolesRefusal(config);
+		if (refusal != null) {
+			throw new LLMConfigException(refusal);
+		}
+	}
+
+	/**
 	 * The system roles of a chat model saved by a chat model configuration screen, each
 	 * held by one model of the configured ones: the system default service model
-	 * ({@link ChatModelsUses#INTERNAL_SERVICES}, not default) and the system default chat
-	 * model ({@link ChatModelsUses#CHAT}, default).
+	 * ({@link ChatModelsUses#INTERNAL_SERVICES}, not default), the system default chat
+	 * model ({@link ChatModelsUses#CHAT}, default) and the system architect model
+	 * ({@link ChatModelsUses#ARCHITECT}).
 	 */
 	public void handleSystemChatModels(GBaseChatModelConfig config) throws GeboPersistenceException {
 		handleDefaultModel(GBaseChatModelConfig.class, config,
@@ -112,12 +141,13 @@ public class ModelRuntimeConfigureHandler {
 	}
 
 	/**
-	 * Keeps one default model of the kind and, for chat models, the two system roles
-	 * unique: the system default chat model (uses CHAT, default) and the system default
-	 * service model (uses INTERNAL_SERVICES, not default). When the given model takes a
-	 * role, the other models holding it lose it; a chat model losing a role is a plain
-	 * chat model (uses CHAT, not default). Two models with the service use left the
-	 * runtime on the first one found, whatever the setup showed.
+	 * Keeps one default model of the kind and, for chat models, the system roles
+	 * unique: the system default chat model (uses CHAT, default), the system default
+	 * service model (uses INTERNAL_SERVICES, not default) and the system architect model
+	 * (uses ARCHITECT). When the given model takes a role, the other models holding it
+	 * lose it; a chat model losing a role is a plain chat model (uses CHAT, not default).
+	 * Two models with the service use left the runtime on the first one found, whatever
+	 * the setup showed.
 	 */
 	protected void handleDefaultModel(Class<? extends GBaseModelConfig> configType, GBaseModelConfig config,
 			IGRuntimeModelConfigurationDao<? extends IGConfigurableModel, ? extends GBaseModelConfig> dao)
@@ -130,6 +160,28 @@ public class ModelRuntimeConfigureHandler {
 			takeRoleFromOthers(configType, config, dao, "system default service model",
 					other -> other instanceof GBaseChatModelConfig otherChat && isServiceModel(otherChat),
 					ModelRuntimeConfigureHandler::toPlainModel);
+		}
+		if (config instanceof GBaseChatModelConfig chatConfig && isArchitectModel(chatConfig)) {
+			takeRoleFromOthers(configType, config, dao, "system architect model",
+					other -> other instanceof GBaseChatModelConfig otherChat && isArchitectModel(otherChat),
+					ModelRuntimeConfigureHandler::withoutTheArchitectRole);
+		}
+	}
+
+	private static boolean isArchitectModel(GBaseChatModelConfig config) {
+		return config.getForUses() != null && config.getForUses().contains(ChatModelsUses.ARCHITECT);
+	}
+
+	/**
+	 * A chat model without the architect role: what else it is for is kept, a model that
+	 * was for nothing else is a plain chat model.
+	 */
+	@SuppressWarnings({ "rawtypes", "unchecked" })
+	private static void withoutTheArchitectRole(GBaseModelConfig config) {
+		if (config instanceof GBaseChatModelConfig chatConfig && chatConfig.getForUses() != null) {
+			final List<ChatModelsUses> left = new ArrayList<>(chatConfig.getForUses());
+			left.removeIf(use -> use == ChatModelsUses.ARCHITECT);
+			chatConfig.setForUses(left.isEmpty() ? new ArrayList<>(List.of(ChatModelsUses.CHAT)) : left);
 		}
 	}
 

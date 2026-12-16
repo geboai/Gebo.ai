@@ -15,6 +15,11 @@ public class LLMModelPresetChoice {
 	String description = null;
 	boolean defaultChoice = false;
 	Integer contextWindow = null;
+	/**
+	 * The roles the choice is offered for: CHAT (the default chat model),
+	 * INTERNAL_SERVICES (the service model), ARCHITECT (the system architect model, for
+	 * a model the models library tells fit for the role).
+	 */
 	List<ChatModelsUses> uses = null;
 	Integer maxGeneratedTokens = null;
 	ChatModelThinkingOption thinking = null;

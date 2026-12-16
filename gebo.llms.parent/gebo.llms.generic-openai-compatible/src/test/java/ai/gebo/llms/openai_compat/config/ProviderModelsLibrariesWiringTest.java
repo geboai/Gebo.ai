@@ -69,6 +69,22 @@ class ProviderModelsLibrariesWiringTest {
 					assertThat(library.findParameterRules("openrouter.ai", "google/gemini-3.1-flash-tts-preview")
 							.getSpeechFormat()).isEqualTo("pcm");
 					assertThat(library.findByProviderIdAndModelId("nvidia", "bigcode/starcoder2-15b")).isNotNull();
+					// the system architect role: the GLM 5 models where they are served with a context
+					// of about a million tokens, and nowhere else; their flash variants, the only ones
+					// NVidia and OpenRouter.ai list, are not frontier models
+					assertThat(library.isArchitectModel("nvidia", "z-ai/glm-5.3-flash")).isFalse();
+					assertThat(library.isArchitectModel("openrouter.ai", "z-ai/glm-5.3-flash")).isFalse();
+					assertThat(library.isArchitectModel("openrouter.ai", "z-ai/glm-5.3-flashx")).isFalse();
+					assertThat(library.isArchitectModel("cheapestinference", "glm-5.3")).isTrue();
+					assertThat(library.isArchitectModel("subconscious", "subconscious/glm-5.3")).isTrue();
+					assertThat(library.isArchitectModel("subconscious", "subconscious/glm-5.3-marathon")).isFalse();
+					assertThat(library.isArchitectModel("cheapestinference", "qwen3.8-max")).isFalse();
+					assertThat(library.isArchitectModel("profundoai", "glm-5.3")).isFalse();
+					assertThat(library.isArchitectModel("profundoai", "gpt-6-astra")).isFalse();
+					assertThat(library.isArchitectModel("regolo.ai", "glm5.2")).isFalse();
+					assertThat(library.isArchitectModel("nvidia", "nvidia/nemotron-3.5-super-vl-120b-a12b")).isFalse();
+					assertThat(library.isArchitectModel("openrouter.ai", "openai/gpt-oss-120b")).isFalse();
+					assertThat(library.isArchitectModel("groq", "openai/gpt-oss-20b")).isFalse();
 				});
 	}
 }

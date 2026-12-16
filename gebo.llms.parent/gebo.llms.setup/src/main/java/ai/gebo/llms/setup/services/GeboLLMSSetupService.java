@@ -96,6 +96,8 @@ import lombok.AllArgsConstructor;
 public class GeboLLMSSetupService {
 	/** What a chosen model accepts: its stored metadata, else the models library. */
 	private final org.springframework.beans.factory.ObjectProvider<ai.gebo.llms.abstraction.layer.services.GChatModelInputModalitiesResolver> inputModalitiesResolver;
+	/** Which system roles a model may hold, as the models library tells. */
+	private final org.springframework.beans.factory.ObjectProvider<ai.gebo.llms.abstraction.layer.services.GChatModelRolesResolver> rolesResolver;
 	private final IGSecurityService securityService;
 	private final IGChatModelRuntimeConfigurationDao chatModelsConfigDao;
 	private final IGChatModelConfigurationSupportServiceRepositoryPattern chatModelsSupportRepo;
@@ -161,7 +163,7 @@ public class GeboLLMSSetupService {
 	/**
 	 * Lightweight snapshot of which model "kinds" already have a suitable model
 	 * configured. Presence is default-based (a model flagged as default), except the
-	 * internal-services chat slot which is identified by its declared uses. This is
+	 * internal-services and the architect chat slots which are identified by their declared uses. This is
 	 * the single source of truth shared by {@link #getActualConfiguration()},
 	 * {@link #getLLMSSetupStatus()} and the wizard-only creation guards, so the
 	 * various entry points can never disagree on what is already set up.
@@ -169,6 +171,7 @@ public class GeboLLMSSetupService {
 	private static class ModelKindPresence {
 		boolean defaultChat;
 		boolean internalServicesChat;
+		boolean architectChat;
 		boolean embedding;
 		boolean ranker;
 		boolean images;
@@ -179,6 +182,7 @@ public class GeboLLMSSetupService {
 		// internal-services model) of each kind, for display in the expert UI.
 		String defaultChatCode;
 		String internalServicesChatCode;
+		String architectChatCode;
 		String embeddingCode;
 		String rankerCode;
 		String imagesCode;
@@ -189,6 +193,7 @@ public class GeboLLMSSetupService {
 		// of each current default, so the expert UI can show which provider owns it.
 		String defaultChatProviderId;
 		String internalServicesChatProviderId;
+		String architectChatProviderId;
 		String embeddingProviderId;
 		String rankerProviderId;
 		String imagesProviderId;
@@ -241,6 +246,12 @@ public class GeboLLMSSetupService {
 					presence.internalServicesChat = true;
 					presence.internalServicesChatCode = modelCodeOf(chatModelConfig);
 					presence.internalServicesChatProviderId = providerIdOf(chatModel.getType());
+				}
+				if (chatModelConfig.getForUses() != null
+						&& chatModelConfig.getForUses().contains(ChatModelsUses.ARCHITECT)) {
+					presence.architectChat = true;
+					presence.architectChatCode = modelCodeOf(chatModelConfig);
+					presence.architectChatProviderId = providerIdOf(chatModel.getType());
 				}
 			}
 		}
@@ -508,6 +519,7 @@ public class GeboLLMSSetupService {
 		configData.setDefaultChatModelExists(presence.defaultChat);
 		configData.setEmbeddingModelExists(presence.embedding);
 		configData.setInternalServicesChatModelExists(presence.internalServicesChat);
+		configData.setArchitectChatModelExists(presence.architectChat);
 		configData.setImagesModelExists(presence.images);
 		configData.setRankerModelExists(presence.ranker);
 		configData.setTranscriptModelExists(presence.transcript);
@@ -528,6 +540,7 @@ public class GeboLLMSSetupService {
 		ModelKindPresence presence = computeModelKindPresence();
 		status.chatModelSetup = presence.defaultChat;
 		status.internalServicesChatModelSetup = presence.internalServicesChat;
+		status.architectChatModelSetup = presence.architectChat;
 		status.embeddedModelSetup = presence.embedding;
 		status.rankingModelSetup = presence.ranker;
 		status.imagesModelSetup = presence.images;
@@ -536,6 +549,7 @@ public class GeboLLMSSetupService {
 		status.decisionModelSetup = presence.decision;
 		status.chatModelCode = presence.defaultChatCode;
 		status.internalServicesChatModelCode = presence.internalServicesChatCode;
+		status.architectChatModelCode = presence.architectChatCode;
 		status.embeddedModelCode = presence.embeddingCode;
 		status.rankingModelCode = presence.rankerCode;
 		status.imagesModelCode = presence.imagesCode;
@@ -544,6 +558,7 @@ public class GeboLLMSSetupService {
 		status.decisionModelCode = presence.decisionCode;
 		status.chatModelProviderId = presence.defaultChatProviderId;
 		status.internalServicesChatModelProviderId = presence.internalServicesChatProviderId;
+		status.architectChatModelProviderId = presence.architectChatProviderId;
 		status.embeddedModelProviderId = presence.embeddingProviderId;
 		status.rankingModelProviderId = presence.rankerProviderId;
 		status.imagesModelProviderId = presence.imagesProviderId;
@@ -782,6 +797,14 @@ public class GeboLLMSSetupService {
 							&& autoconfiguredata.getInternalServicesModel().trim().length() > 0) {
 						LLMCreateModelData modelData = createChatModel(secretId, vendorData,
 								autoconfiguredata.getInternalServicesModel(), false, ChatModelsUses.INTERNAL_SERVICES);
+						configs.add(modelData);
+					}
+					// optional: the system architect model, one of the presets the models
+					// library tells fit for the role (refused on creation otherwise)
+					if (autoconfiguredata.getArchitectModel() != null
+							&& autoconfiguredata.getArchitectModel().trim().length() > 0) {
+						LLMCreateModelData modelData = createChatModel(secretId, vendorData,
+								autoconfiguredata.getArchitectModel(), false, ChatModelsUses.ARCHITECT);
 						configs.add(modelData);
 					}
 
@@ -1202,6 +1225,29 @@ public class GeboLLMSSetupService {
 					configuration.setDefaultModel(config.getSetAsDefaultModel());
 					// a chat model has no ACL: who uses it is decided by its profiles and agents
 					configuration.setForUses(config.getUses());
+					// the system architect model is one the models library tells fit for the
+					// role: another one is refused here, before the provider is asked anything
+					if (config.getUses() != null && config.getUses().contains(ChatModelsUses.ARCHITECT)) {
+						final ai.gebo.llms.abstraction.layer.services.GChatModelRolesResolver roles = rolesResolver != null
+								? rolesResolver.getIfAvailable()
+								: null;
+						final boolean fit = roles != null
+								&& roles.isArchitectFit(config.getServiceHandler(), config.getModelCode());
+						if (LOGGER.isDebugEnabled()) {
+							LOGGER.debug("Model '{}' on {} asked as the system architect model: {}",
+									config.getModelCode(), config.getServiceHandler(), fit ? "fit" : "not fit");
+						}
+						if (!fit) {
+							LOGGER.warn("Model '{}' on {} refused as the system architect model: the models library"
+									+ " does not flag it as fit for this role", config.getModelCode(),
+									config.getServiceHandler());
+							operationsOutput.add(OperationStatus.ofError("Model role not available", "The model '"
+									+ config.getModelCode()
+									+ "' cannot be the system architect model: the models library does not flag it as"
+									+ " fit for this role (a frontier model with a context of about a million tokens)"));
+							break;
+						}
+					}
 					// No temperature is written unless the preset or the caller gives one: the
 					// chat model decides it from the model's parameter rules when it starts -
 					// temperature 0, deterministic, where the model takes one (the ranking

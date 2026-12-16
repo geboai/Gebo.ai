@@ -26,6 +26,9 @@ public class ComponentLLMSStatus extends ai.gebo.architecture.setup.model.Compon
     // Boolean flag indicating whether a chat model for internal services (uses
     // INTERNAL_SERVICES) is configured
     public boolean internalServicesChatModelSetup;
+    // Boolean flag indicating whether a system architect chat model (uses ARCHITECT)
+    // is configured
+    public boolean architectChatModelSetup;
 
     // Boolean flag indicating whether a default embedding model is configured
     public boolean embeddedModelSetup;
@@ -46,6 +49,7 @@ public class ComponentLLMSStatus extends ai.gebo.architecture.setup.model.Compon
     public String chatModelCode;
 
     public String internalServicesChatModelCode;
+    public String architectChatModelCode;
 
     public String embeddedModelCode;
 
@@ -63,6 +67,7 @@ public class ComponentLLMSStatus extends ai.gebo.architecture.setup.model.Compon
     public String chatModelProviderId;
 
     public String internalServicesChatModelProviderId;
+    public String architectChatModelProviderId;
 
     public String embeddedModelProviderId;
 

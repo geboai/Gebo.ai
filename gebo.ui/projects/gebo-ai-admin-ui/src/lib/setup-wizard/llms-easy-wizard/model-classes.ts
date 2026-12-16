@@ -10,21 +10,24 @@
 import { ComponentLLMSStatus, LLMCreateModelData } from "@Gebo.ai/gebo-ai-rest-api";
 
 /**
- * The eight model "classes" the easy wizard drives, in the order they are shown. A class is a
- * single configurable model slot: two of them (CHAT and SERVICE) share the backend ModelType
- * CHAT but differ by their {@link ModelClassDescriptor.uses}, the others map one-to-one to a
- * backend ModelType. This one descriptor table replaces the seven times repeated per-kind code
+ * The nine model "classes" the easy wizard drives, in the order they are shown: the three chat
+ * slots first (default chat model, service model, architect model), then the others. A class is a
+ * single configurable model slot: three of them (CHAT, SERVICE and ARCHITECT) share the backend
+ * ModelType CHAT but differ by their {@link ModelClassDescriptor.uses}, the others map one-to-one
+ * to a backend ModelType. The ARCHITECT slot (the model the platform configuration wizards and
+ * checks use) is offered only by the providers whose library presets a model for it,
+ * and takes only the models the models library flags as fit for the role. This one descriptor table replaces the seven times repeated per-kind code
  * of the original easy/expert components: every step in the wizard iterates over
  * {@link MODEL_CLASSES} instead of hand-listing each kind.
  */
-export type ModelClassId = "CHAT" | "SERVICE" | "EMBEDDING" | "RANKING" | "TTS" | "TRANSCRIPT" | "IMAGESGEN" | "DECISION";
+export type ModelClassId = "CHAT" | "SERVICE" | "ARCHITECT" | "EMBEDDING" | "RANKING" | "TTS" | "TRANSCRIPT" | "IMAGESGEN" | "DECISION";
 
 export interface ModelClassDescriptor {
     /** Internal per-slot id, also the DOM id / i18n component id prefix of its controls. */
     id: ModelClassId;
-    /** The backend model type this slot creates (CHAT for both the CHAT and the SERVICE slot). */
+    /** The backend model type this slot creates (CHAT for the CHAT, the SERVICE and the ARCHITECT slot). */
     type: LLMCreateModelData.TypeEnum;
-    /** The uses tag sent on creation; distinguishes the two chat slots. Undefined for non-chat kinds. */
+    /** The uses tag sent on creation; distinguishes the three chat slots. Undefined for non-chat kinds. */
     uses?: Array<LLMCreateModelData.UsesEnum>;
     /** Required slots (default chat, embedding) gate the whole setup; the rest are suggested. */
     required: boolean;
@@ -46,16 +49,22 @@ export const MODEL_CLASSES: ModelClassDescriptor[] = [
         statusProvider: s => s?.chatModelProviderId
     },
     {
-        id: "EMBEDDING", type: "EMBEDDING", required: true, fieldId: "ClassEmbedding",
-        statusSetup: s => s?.embeddedModelSetup,
-        statusCode: s => s?.embeddedModelCode,
-        statusProvider: s => s?.embeddedModelProviderId
-    },
-    {
         id: "SERVICE", type: "CHAT", uses: ["INTERNAL_SERVICES"], required: false, fieldId: "ClassService",
         statusSetup: s => s?.internalServicesChatModelSetup,
         statusCode: s => s?.internalServicesChatModelCode,
         statusProvider: s => s?.internalServicesChatModelProviderId
+    },
+    {
+        id: "ARCHITECT", type: "CHAT", uses: ["ARCHITECT"], required: false, fieldId: "ClassArchitect",
+        statusSetup: s => s?.architectChatModelSetup,
+        statusCode: s => s?.architectChatModelCode,
+        statusProvider: s => s?.architectChatModelProviderId
+    },
+    {
+        id: "EMBEDDING", type: "EMBEDDING", required: true, fieldId: "ClassEmbedding",
+        statusSetup: s => s?.embeddedModelSetup,
+        statusCode: s => s?.embeddedModelCode,
+        statusProvider: s => s?.embeddedModelProviderId
     },
     {
         id: "RANKING", type: "RANKING", required: false, fieldId: "ClassRanking",
@@ -90,6 +99,20 @@ export const MODEL_CLASSES: ModelClassDescriptor[] = [
 ];
 
 /**
+ * Whether a provider's library preset offers a model class: a preset of the class's model type,
+ * and for the ARCHITECT slot one holding a choice tagged for that use (the provider serves a
+ * model fit for the role).
+ */
+export function presetOffersClass(preset: { type?: string, choices?: Array<{ uses?: string[] }> } | undefined, descriptor: ModelClassDescriptor): boolean {
+    if (!preset || (preset.type as string) !== (descriptor.type as string)) {
+        return false;
+    }
+    if (descriptor.id === "ARCHITECT") {
+        return (preset.choices ?? []).some(choice => (choice.uses ?? []).some(use => use === "ARCHITECT"));
+    }
+    return true;
+}
+/**
  * Human readable name and purpose of each model class, shown in the intro, choice and summary
  * steps. Kept here so the three steps describe a class identically; each step still registers its
  * own i18n entry (componentId = descriptor.fieldId) under its own component entity.
@@ -99,13 +122,17 @@ export const CLASS_TEXT: Record<ModelClassId, { label: string; description: stri
         label: "Default chat model",
         description: "Answers users and runs the workflows that have no model of their own. It should be capable and reliable, with a good balance of cost, speed and quality."
     },
-    EMBEDDING: {
-        label: "Embedding model",
-        description: "Turns your documents and questions into vectors for semantic indexing and retrieval. Required for the software to work."
-    },
     SERVICE: {
         label: "Internal services chat model",
         description: "A fast and cheap chat model used for internal work: extracting, summarizing and running internal steps. Suggested to keep the main chat model free for users."
+    },
+    ARCHITECT: {
+        label: "System architect model",
+        description: "Used by the platform configuration wizards and checks. It takes a frontier model with a context of about a million tokens: only the models the models library flags as fit for this role are offered."
+    },
+    EMBEDDING: {
+        label: "Embedding model",
+        description: "Turns your documents and questions into vectors for semantic indexing and retrieval. Required for the software to work."
     },
     RANKING: {
         label: "Ranker model",

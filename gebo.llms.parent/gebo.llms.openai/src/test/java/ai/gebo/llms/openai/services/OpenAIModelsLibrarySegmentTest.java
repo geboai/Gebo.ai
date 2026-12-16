@@ -38,6 +38,22 @@ class OpenAIModelsLibrarySegmentTest {
 				List.of(GProviderModelsLibrary.load(OpenAIModelsLibrary.YML, OpenAIModelsLibrary.PREFIX, OpenAIModelsLibrary.class)));
 	}
 
+	/**
+	 * The system architect role is for the models the library flags as fit for it:
+	 * the Astra models of version 6, dated variants included, and no other model.
+	 */
+	@Test
+	void onlyTheAstraModelsOfVersion6AreFitForTheArchitectRole() throws Exception {
+		GModelsLibraryDaoImpl library = library();
+
+		for (String id : List.of("gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-astra-2026-11-20")) {
+			org.junit.jupiter.api.Assertions.assertTrue(library.isArchitectModel("openai", id), id);
+		}
+		for (String id : List.of("gpt-6.2-sol", "gpt-6-luna", "gpt-6-cyber", "gpt-5.2", "text-embedding-3-large")) {
+			org.junit.jupiter.api.Assertions.assertFalse(library.isArchitectModel("openai", id), id);
+		}
+	}
+
 	@Test
 	void theOpenAISegmentCarriesItsModelsAndRules() throws Exception {
 		GModelsLibraryDaoImpl library = library();

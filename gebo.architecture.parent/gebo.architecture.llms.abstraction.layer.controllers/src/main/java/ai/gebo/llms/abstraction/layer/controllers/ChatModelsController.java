@@ -30,6 +30,8 @@ import ai.gebo.model.GUserMessage;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.llms.abstraction.layer.controllers.model.ChatModelInputs;
 import ai.gebo.llms.abstraction.layer.model.GChatModelParametersSupport;
+import ai.gebo.llms.abstraction.layer.model.GChatModelRolesSupport;
+import ai.gebo.llms.abstraction.layer.model.GChatModelRolesSupportRequest;
 import ai.gebo.llms.abstraction.layer.model.GChatModelParametersSupportRequest;
 import ai.gebo.llms.abstraction.layer.model.GModelCarriedMediaTypes;
 import io.swagger.v3.oas.annotations.Operation;
@@ -73,6 +75,9 @@ public class ChatModelsController {
         return resolver != null ? resolver.of(config.getModelTypeCode(), config.getChoosedModel())
                 : IGChatModelConfigurationSupportService.inputModalitiesOf(config.getChoosedModel());
     }
+    /** Which system roles a model may hold, as the models library tells. */
+    @Autowired
+    org.springframework.beans.factory.ObjectProvider<ai.gebo.llms.abstraction.layer.services.GChatModelRolesResolver> rolesResolver;
     private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(ChatModelsController.class);
 
     /**
@@ -151,6 +156,33 @@ public class ChatModelsController {
             @RequestParam(name = "modelCode", required = false) String modelCode) {
         IGChatModelConfigurationSupportService handler = chatModelsTypesRepo.findByCode(modelTypeCode);
         return handler != null ? handler.carriedMediaTypes(modelCode) : GModelCarriedMediaTypes.none();
+    }
+
+    /**
+     * The system roles some models of a chat model type may hold besides the ones every
+     * chat model may: which of them may be the system architect model, as the models
+     * library tells. The chat model editors (the chosen model) and the setup (the models
+     * a provider lists) offer the role by it; a configuration asking for it with another
+     * model is refused when saved.
+     */
+    @PostMapping(value = "getChatModelRolesSupport", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    @Operation(operationId = "getChatModelRolesSupport",
+            summary = "The system roles some chat models may hold, as the models library tells")
+    public GChatModelRolesSupport getChatModelRolesSupport(@RequestBody GChatModelRolesSupportRequest request) {
+        final ai.gebo.llms.abstraction.layer.services.GChatModelRolesResolver resolver = rolesResolver != null
+                ? rolesResolver.getIfAvailable()
+                : null;
+        final String modelTypeCode = request != null ? request.getModelTypeCode() : null;
+        final GChatModelRolesSupport support = resolver != null && request != null
+                ? resolver.of(modelTypeCode, request.getModelCodes())
+                : new GChatModelRolesSupport(modelTypeCode, null);
+        if (LOGGER.isDebugEnabled()) {
+            LOGGER.debug("getChatModelRolesSupport(" + modelTypeCode + ", "
+                    + (request != null && request.getModelCodes() != null ? request.getModelCodes().size() : 0)
+                    + " model(s)) => " + support.getArchitectModels());
+        }
+        return support;
     }
 
     /**

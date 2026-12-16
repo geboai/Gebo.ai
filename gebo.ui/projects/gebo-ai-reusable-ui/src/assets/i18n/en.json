@@ -1634,7 +1634,8 @@
         },
         "ConfigureBtn7": {
           "label": "configure"
-        }
+        },
+      "RoleArchitect": { "label": "System architect model" }
     }
   },
   "GeboAiLargeLanguageModelsModule": {
@@ -5455,7 +5456,11 @@
         "label": "Decision model",
         "help": "A small, fast model answering yes/no questions: it judges whether each retrieved fragment is useful to the question, so the answering model works on relevant material."
       },
-      "SupportedByLabel": { "label": "Supported by providers:" }
+      "SupportedByLabel": { "label": "Supported by providers:" },
+      "ClassArchitect": {
+        "label": "System architect model",
+        "help": "Used by the platform configuration wizards and checks. It takes a frontier model with a context of about a million tokens: only the models the models library flags as fit for this role are offered."
+      }
     },
     "LLMSEasyProviderStepComponent": {
       "ProviderChoice": {
@@ -5598,7 +5603,16 @@
       "ClassDecisionEnable": { "label": "Configure this model" },
       "ClassDecisionRetires": { "label": "The provider retires this model on" },
       "ClassDecisionDeprecated": { "label": "The provider has deprecated this model" },
-      "ClassDecisionReplacement": { "label": "It suggests in its place" }
+      "ClassDecisionReplacement": { "label": "It suggests in its place" },
+      "ClassArchitect": {
+        "label": "System architect model",
+        "help": "Used by the platform configuration wizards and checks. It takes a frontier model with a context of about a million tokens: only the models the models library flags as fit for this role are offered."
+      },
+      "ClassArchitectModify": { "label": "Change this model" },
+      "ClassArchitectEnable": { "label": "Configure this model" },
+      "ClassArchitectRetires": { "label": "The provider retires this model on" },
+      "ClassArchitectDeprecated": { "label": "The provider has deprecated this model" },
+      "ClassArchitectReplacement": { "label": "It suggests in its place" }
     },
     "LLMSEasySummaryStepComponent": {
       "SummaryComplete": {
@@ -5623,7 +5637,8 @@
       "ClassImages": { "label": "Image generation model" },
       "ClassImagesSummaryNone": { "label": "Not configured" },
       "ClassDecision": { "label": "Decision model" },
-      "ClassDecisionSummaryNone": { "label": "Not configured" }
+      "ClassDecisionSummaryNone": { "label": "Not configured" },
+      "ClassArchitect": { "label": "System architect model" }
     },
     "LLMSEasyClassStatusComponent": {
       "ClassStatusNotConfigured": { "label": "Not configured yet" },
@@ -8314,7 +8329,7 @@
     "GeboAIChatModelRoleComponent": {
       "modelRole": {
         "label": "Model role",
-        "help": "One system default service model and one system default chat model are kept: choosing one of them here takes the role from the model holding it, which becomes a chat model"
+        "help": "One system default service model, one system default chat model and one system architect model are kept: choosing one of them here takes the role from the model holding it, which becomes a chat model"
       },
       "RoleServiceLabel": { "label": "System default service model" },
       "RoleServiceHelp": {
@@ -8325,7 +8340,11 @@
         "label": "Will be used as high capacity agentic model and quality responder"
       },
       "RoleChatLabel": { "label": "Chat model" },
-      "RoleChatHelp": { "label": "Model to be used in explicit configurations" }
+      "RoleChatHelp": { "label": "Model to be used in explicit configurations" },
+      "RoleArchitectLabel": { "label": "System architect model" },
+      "RoleArchitectHelp": { "label": "Will be used by the platform configuration wizards and checks, it takes a frontier model with a context of about a million tokens" },
+      "RoleArchitectNotFit": { "label": "The chosen model cannot be the system architect model: the models library does not flag it as fit for this role. Choose another model or another role" },
+      "RoleArchitectNotOffered": { "label": "Not available for the chosen model: only the models the models library flags as fit for this role can take it" }
     }
   },
   "BuildPackagingSystemsPanelModule": {

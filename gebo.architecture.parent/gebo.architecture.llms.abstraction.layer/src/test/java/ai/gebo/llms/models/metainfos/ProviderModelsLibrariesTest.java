@@ -95,6 +95,40 @@ class ProviderModelsLibrariesTest {
 	}
 
 	@Test
+	void theArchitectRoleIsForTheModelsARuleTellsFitAndHidesNoParameterRule() {
+		ModelParameterRules family = rule("alpha", "alpha-*", Sampling.REJECTED);
+		// the small model of a family that is fit: taken out before the family rule
+		ModelParameterRules small = new ModelParameterRules();
+		small.setProviderId("alpha");
+		small.setModels(List.of("alpha-6*mini*"));
+		small.setArchitect(false);
+		ModelParameterRules frontier = new ModelParameterRules();
+		frontier.setProviderId("alpha");
+		frontier.setModels(List.of("alpha-6*"));
+		frontier.setArchitect(true);
+		// the installation's rules are read first: one of its own models made fit
+		ModelsLibraryConfig installation = new ModelsLibraryConfig();
+		ModelParameterRules own = new ModelParameterRules();
+		own.setProviderId("alpha");
+		own.setModels(List.of("alpha-local"));
+		own.setArchitect(true);
+		installation.setParameterRules(List.of(own));
+
+		GModelsLibraryDaoImpl library = new GModelsLibraryDaoImpl(installation,
+				List.of(provider(null, small, frontier, family)));
+
+		assertTrue(library.isArchitectModel("alpha", "alpha-6.2-astra"), "a model of the family told fit");
+		assertTrue(library.isArchitectModel("alpha", "alpha-6.2-astra-2026-12-01"), "and its dated variants");
+		assertFalse(library.isArchitectModel("alpha", "alpha-6-mini"), "the first rule telling of the role decides");
+		assertFalse(library.isArchitectModel("alpha", "alpha-5"), "a model no rule tells of is not fit");
+		assertFalse(library.isArchitectModel("beta", "alpha-6.2-astra"), "a rule is its provider's only");
+		assertFalse(library.isArchitectModel("alpha", null));
+		assertTrue(library.isArchitectModel("alpha", "alpha-local"), "the installation makes a model of its own fit");
+		assertFalse(frontier.statesParameters());
+		assertSame(family, library.findParameterRules("alpha", "alpha-6.2-astra"), "the role is read apart");
+	}
+
+	@Test
 	void theRangeOfAModelIsItsRulesElseItsProvidersAndHidesNoParameterRule() {
 		ModelParameterRules family = rule("alpha", "alpha-*", Sampling.REJECTED);
 		ModelParameterRules narrow = new ModelParameterRules();

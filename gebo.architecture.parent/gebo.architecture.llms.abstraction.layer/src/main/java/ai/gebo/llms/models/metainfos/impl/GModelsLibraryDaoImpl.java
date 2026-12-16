@@ -138,6 +138,19 @@ public class GModelsLibraryDaoImpl implements IGModelsLibraryDao {
 	}
 
 	@Override
+	public boolean isArchitectModel(String providerId, String modelId) {
+		if (providerId == null || modelId == null) {
+			return false;
+		}
+		final boolean fit = firstRule(providerId, modelId, ModelParameterRules::statesArchitect)
+				.map(rule -> Boolean.TRUE.equals(rule.getArchitect())).orElse(false);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("isArchitectModel(" + providerId + ", " + modelId + ") => " + fit);
+		}
+		return fit;
+	}
+
+	@Override
 	public String findApi(String providerId, String modelId) {
 		final String found = all(ModelsLibraryConfig::getParameterRules, GProviderModelsLibrary::getParameterRules)
 				.stream().filter(Objects::nonNull).filter(ModelParameterRules::statesApi)

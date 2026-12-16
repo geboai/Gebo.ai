@@ -14,7 +14,7 @@
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { ComponentLLMSStatus, LLMSSetupConfigurationData } from "@Gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
-import { CLASS_TEXT, MODEL_CLASSES, ModelClassDescriptor } from "./model-classes";
+import { CLASS_TEXT, MODEL_CLASSES, ModelClassDescriptor, presetOffersClass } from "./model-classes";
 
 interface SummaryRow {
     descriptor: ModelClassDescriptor;
@@ -59,10 +59,10 @@ export class LLMSEasySummaryStepComponent {
         });
     }
 
-    /** Names of the vendors whose library declares a preset of this model kind. */
+    /** Names of the vendors whose library declares a preset of this model kind (for the architect slot, a model preset for it). */
     private providersFor(descriptor: ModelClassDescriptor): string[] {
         return (this._configuration?.configurations ?? [])
-            .filter(c => (c.libraryModel ?? []).some(preset => (preset.type as string) === (descriptor.type as string)))
+            .filter(c => (c.libraryModel ?? []).some(preset => presetOffersClass(preset, descriptor)))
             .map(c => c.parentModel?.name)
             .filter((name): name is string => !!name);
     }
