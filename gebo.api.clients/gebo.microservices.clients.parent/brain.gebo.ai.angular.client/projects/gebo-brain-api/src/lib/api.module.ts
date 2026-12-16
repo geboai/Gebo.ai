@@ -100,14 +100,12 @@ import { OpenAiEmbeddingModelsConfigurationControllerService } from './api/openA
 import { OpenAiImageModelsConfigurationControllerService } from './api/openAiImageModelsConfigurationController.service';
 import { OpenAiTextToSpeechModelsConfigurationControllerService } from './api/openAiTextToSpeechModelsConfigurationController.service';
 import { OpenAiTranscriptModelsConfigurationControllerService } from './api/openAiTranscriptModelsConfigurationController.service';
-import { OpenApiServiceConfigControllerService } from './api/openApiServiceConfigController.service';
 import { ProjectsControllerService } from './api/projectsController.service';
 import { PromptTemplatesControllerService } from './api/promptTemplatesController.service';
 import { ProviderDealsControllerService } from './api/providerDealsController.service';
 import { RankerModelsControllerService } from './api/rankerModelsController.service';
 import { SearxngSearchConfigurationControllerService } from './api/searxngSearchConfigurationController.service';
 import { SerpapiSearchConfigurationControllerService } from './api/serpapiSearchConfigurationController.service';
-import { SoapServiceConfigControllerService } from './api/soapServiceConfigController.service';
 import { TavilySearchConfigurationControllerService } from './api/tavilySearchConfigurationController.service';
 import { TextToSpeechModelsControllerService } from './api/textToSpeechModelsController.service';
 import { TranscriptModelsControllerService } from './api/transcriptModelsController.service';
@@ -218,14 +216,12 @@ import { WaitingConditionsControllerService } from './api/waitingConditionsContr
     OpenAiImageModelsConfigurationControllerService,
     OpenAiTextToSpeechModelsConfigurationControllerService,
     OpenAiTranscriptModelsConfigurationControllerService,
-    OpenApiServiceConfigControllerService,
     ProjectsControllerService,
     PromptTemplatesControllerService,
     ProviderDealsControllerService,
     RankerModelsControllerService,
     SearxngSearchConfigurationControllerService,
     SerpapiSearchConfigurationControllerService,
-    SoapServiceConfigControllerService,
     TavilySearchConfigurationControllerService,
     TextToSpeechModelsControllerService,
     TranscriptModelsControllerService,

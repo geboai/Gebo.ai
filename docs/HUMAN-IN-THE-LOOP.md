@@ -17,14 +17,15 @@ chooses which (`ToolCallConfirmation`):
 | When the call is made | by the agent, after the answer | by the platform, as soon as somebody allows it |
 | Where a person decides | in the conversation, or in the human in the loop requests when nobody is in it | in the human in the loop requests |
 | What came of it | in the answer of the agents | in the human in the loop requests, in a message to who the agents worked for, and read by the agents with the identifier |
-| Which tools | every tool | the ones that call outside: web services and MCP servers (`IGExternalToolCallback`) |
+| Which tools | every tool | the ones that call outside, MCP servers for one (`IGExternalToolCallback`) |
 
 `NOT_NEEDED` is the third value: the call is made as the model makes it.
 
 ### Who chooses
 
-- **For a web service**, each operation is set where the service is registered (see
-  [WEB-SERVICES-AS-TOOLS.md](WEB-SERVICES-AS-TOOLS.md)). It holds for every agent.
+- **For a tool that says so itself** (`IGConfirmableToolCallback.getConfirmation()`), what the tool
+  answers: a module that registers outside services as tools can let each of them be set where it
+  is registered. It holds for every agent.
 - **For every other tool**, the configuration of the agent: `toolsNeedingConfirmation` lists
   the tools a person confirms, `toolsRequestedAsActions` the ones of them that are action
   requests. A tool that works on the files or on the state of the run cannot be performed
@@ -43,7 +44,7 @@ always among the human in the loop requests.
 
 ### What the person reads
 
-A table, attribute and value (`ToolCallAttribute`): the web service, the operation, its
+A table, attribute and value (`ToolCallAttribute`): the service, the operation, its
 address, what it does, then each parameter with its description and the value the model
 gave. The same table is shown in the conversation, in the panel, and beside what came of the
 action.
@@ -155,5 +156,4 @@ and the panel are opened. The editor of a kind of request is registered with
 `ConfirmingToolCallbackTest`, `ActionRequestToolCallsTest`,
 `GMongoNetworkOfAgentsSuspensionHandlerTest`, `ActionRequestsTest`,
 `HumanInTheLoopRequestsServiceImplTest`, `HumanInTheLoopTargetPolicyTest`,
-`WaitingConditionsServiceImplTest`; end to end in `gebo.ai.app` with the scripted model and a
-web service, `WebServiceConfirmationEndToEndTest`.
+`WaitingConditionsServiceImplTest`.

@@ -145,7 +145,6 @@ import { OpenAiEmbeddingModelsConfigurationControllerService } from './api/openA
 import { OpenAiImageModelsConfigurationControllerService } from './api/openAiImageModelsConfigurationController.service';
 import { OpenAiTextToSpeechModelsConfigurationControllerService } from './api/openAiTextToSpeechModelsConfigurationController.service';
 import { OpenAiTranscriptModelsConfigurationControllerService } from './api/openAiTranscriptModelsConfigurationController.service';
-import { OpenApiServiceConfigControllerService } from './api/openApiServiceConfigController.service';
 import { OpenProjectBrowsingControllerService } from './api/openProjectBrowsingController.service';
 import { OpenProjectSearchServiceControllerService } from './api/openProjectSearchServiceController.service';
 import { OpenProjectSystemsControllerService } from './api/openProjectSystemsController.service';
@@ -166,7 +165,6 @@ import { SessionsAdminControllerService } from './api/sessionsAdminController.se
 import { SharePointSearchServiceControllerService } from './api/sharePointSearchServiceController.service';
 import { SharepointBrowsingControllerService } from './api/sharepointBrowsingController.service';
 import { SharepointSystemsControllerService } from './api/sharepointSystemsController.service';
-import { SoapServiceConfigControllerService } from './api/soapServiceConfigController.service';
 import { SystemMessagesAdminControllerService } from './api/systemMessagesAdminController.service';
 import { NotificationsAdminControllerService } from './api/notificationsAdminController.service';
 import { NotificationsControllerService } from './api/notificationsController.service';
@@ -339,7 +337,6 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     OpenAiImageModelsConfigurationControllerService,
     OpenAiTextToSpeechModelsConfigurationControllerService,
     OpenAiTranscriptModelsConfigurationControllerService,
-    OpenApiServiceConfigControllerService,
     OpenProjectBrowsingControllerService,
     OpenProjectSearchServiceControllerService,
     OpenProjectSystemsControllerService,
@@ -360,7 +357,6 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     SharePointSearchServiceControllerService,
     SharepointBrowsingControllerService,
     SharepointSystemsControllerService,
-    SoapServiceConfigControllerService,
     SystemMessagesAdminControllerService,
     SystemMessagesControllerService,
     NotificationsControllerService,
