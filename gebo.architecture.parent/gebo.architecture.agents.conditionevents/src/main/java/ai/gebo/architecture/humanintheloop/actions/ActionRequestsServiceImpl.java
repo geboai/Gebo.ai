@@ -164,6 +164,35 @@ public class ActionRequestsServiceImpl implements IActionRequestsRegistry, IActi
 		return true;
 	}
 
+	@Override
+	public boolean waitFrom(String conversationCode, String operationId, ConditionTarget people, boolean beside) {
+		if (people == null || !people.isSet()) {
+			return false;
+		}
+		final GActionRequest request = store.find(operationId).orElse(null);
+		if (request == null || !Objects.equals(conversationCode, request.getConversationCode())
+				|| request.getStatus() != ActionRequestStatus.WAITING) {
+			return false;
+		}
+		ConditionTarget target = people.copy();
+		if (beside) {
+			// who it named, or, when it named nobody, who the agents work for: nobody loses the request
+			target = request.getTarget() != null && request.getTarget().isSet() ? request.getTarget().with(people)
+					: ConditionTarget.of(request.getOwner() != null ? List.of(request.getOwner()) : List.of(), List.of(),
+							List.of()).with(people);
+		}
+		final GActionRequest changed = store.waitFrom(operationId, target, new Date(clock.millis())).orElse(null);
+		if (changed == null) {
+			return false;
+		}
+		LOGGER.info("Action request " + operationId + " is waited from " + target.label() + " now"
+				+ (beside ? "" : ", in the place of who it was waited from"));
+		// who was told and decides no more is told no more; who decides now is told
+		notifier.withdrawn(request);
+		notifier.requested(changed, actionOf(changed));
+		return true;
+	}
+
 	/** The request the same run filed for the same call, unless it did not succeed. */
 	private GActionRequest filedBefore(ActionRequestFiling filing) {
 		if (filing.runCode() == null) {

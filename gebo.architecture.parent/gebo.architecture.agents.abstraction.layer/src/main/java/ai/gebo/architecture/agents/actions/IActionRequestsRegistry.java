@@ -8,6 +8,7 @@
  */
 package ai.gebo.architecture.agents.actions;
 
+import ai.gebo.architecture.agents.model.ConditionTarget;
 import java.util.Collection;
 import java.util.List;
 
@@ -40,6 +41,21 @@ public interface IActionRequestsRegistry {
 	 *         conversation
 	 */
 	boolean withdraw(String conversationCode, String operationId);
+
+	/**
+	 * Changes who a request nobody decided on yet is waited from: what asked for it
+	 * waited long enough for who it named.
+	 *
+	 * @param people who decides on it from now on
+	 * @param beside whether they decide beside who it was waited from, or in their
+	 *               place. A request that named nobody is waited, beside them, from
+	 *               who the agents work for too
+	 * @return whether it is waited from them now; false when it was decided on, is
+	 *         not of the conversation, or nobody is given
+	 */
+	default boolean waitFrom(String conversationCode, String operationId, ConditionTarget people, boolean beside) {
+		return false;
+	}
 
 	/** The requests of a conversation, the latest first. */
 	List<ActionRequestState> ofConversation(String conversationCode);

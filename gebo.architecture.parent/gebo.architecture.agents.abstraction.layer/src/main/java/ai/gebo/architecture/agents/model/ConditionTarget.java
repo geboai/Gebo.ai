@@ -99,6 +99,24 @@ public class ConditionTarget implements Serializable {
 		return of(users, groups, systems);
 	}
 
+	/** This one and another together: everyone and everything either lists, each once. */
+	public ConditionTarget with(ConditionTarget other) {
+		if (other == null) {
+			return copy();
+		}
+		return of(both(users, other.getUsers()), both(groups, other.getGroups()), both(systems, other.getSystems()));
+	}
+
+	private static List<String> both(List<String> ours, List<String> theirs) {
+		final List<String> ids = new ArrayList<String>(idsOf(ours));
+		for (String id : idsOf(theirs)) {
+			if (!ids.contains(id)) {
+				ids.add(id);
+			}
+		}
+		return ids;
+	}
+
 	/**
 	 * A copy that also says what its groups are called, to show it to people.
 	 *
