@@ -41,6 +41,7 @@ import tools.jackson.databind.node.ObjectNode;
 import ai.gebo.acl.AclGrantType;
 import ai.gebo.architecture.agents.model.AgentCapabilities;
 import ai.gebo.architecture.agents.model.AgentCapabilityResource;
+import ai.gebo.architecture.agents.model.AgentInlineTools;
 import ai.gebo.architecture.agents.model.AgentMountedTools;
 import ai.gebo.architecture.agents.model.AgentPrivateSessionContext;
 import ai.gebo.architecture.agents.model.AgentProducedSessionContribution;
@@ -217,8 +218,9 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 	 * when {@code subscribeAllTools} is set every registered tool is advertised
 	 * (with its description), otherwise the explicitly enabled functions are, in
 	 * both cases together with the tools of the sources the configuration mounts on
-	 * top ({@link GAgentConfig#getAdditionalToolSources()}) and the ones its libraries
-	 * declare ({@link GAgentConfig#getLibraryTypeIds()}).
+	 * top ({@link GAgentConfig#getAdditionalToolSources()}), the ones its libraries
+	 * declare ({@link GAgentConfig#getLibraryTypeIds()}) and the ones declared in code
+	 * for it ({@link GAgentConfig#getInlineTools()}).
 	 */
 	protected void appendConfiguredTools(AgentCapabilities capabilities, GAgentConfig agentConfig) {
 		if (agentConfig == null) {
@@ -267,6 +269,16 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 			for (ToolReference tool : library.getTools() != null ? library.getTools() : List.<ToolReference>of()) {
 				if (tool != null && tool.getName() != null && advertised.add(tool.getName())) {
 					capabilities.addTool(AgentCapabilityResource.of(tool.getName(), tool.getName(), tool.getDescription()));
+				}
+			}
+		}
+		if (AgentInlineTools.declaredBy(agentConfig)) {
+			for (AgentInlineTools.InlineTool tool : agentConfig.getInlineTools().getTools()) {
+				if (advertised.add(tool.name())) {
+					if (LOGGER.isTraceEnabled()) {
+						LOGGER.trace("Tool declared in code: " + tool.name() + " description: " + tool.description());
+					}
+					capabilities.addTool(AgentCapabilityResource.of(tool.name(), tool.name(), tool.description()));
 				}
 			}
 		}
@@ -354,7 +366,9 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 	 * exactly the enabled functions. With no registered tools to subscribe the
 	 * enabled functions are kept. The tools of the libraries are not among them: they
 	 * are not registered, a run binds them (see
-	 * {@link #reclaimTheLibrariesOfTheConversation(IChatRequestContext, GAgentConfig)}).
+	 * {@link #reclaimTheLibrariesOfTheConversation(IChatRequestContext, GAgentConfig)}),
+	 * and neither are the ones declared in code for the agent (see
+	 * {@link #withTheInlineTools(GAgentConfig, List)}).
 	 *
 	 * @param registeredTools the registered tools, read only when the configuration
 	 *                        subscribes all of them
@@ -548,31 +562,81 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 	}
 
 	/**
+	 * The tools no tool source registers that a run of the agent mounts: the tools of
+	 * the libraries it holds in the run, then the ones declared in code for it
+	 * ({@link GAgentConfig#getInlineTools()}), the only way such a tool reaches a
+	 * model. A tool declared in code having the name of a library tool is left out,
+	 * the library's being bound to the resources of the run: an error of the
+	 * declaration, logged as such.
+	 *
+	 * @param libraryTools the tools of the libraries the agent holds in this run, as
+	 *                     {@link #reclaimTheLibrariesOfTheConversation(IChatRequestContext, GAgentConfig)}
+	 *                     gives them
+	 */
+	protected List<ToolCallback> withTheInlineTools(GAgentConfig agentConfig, List<ToolCallback> libraryTools) {
+		final List<ToolCallback> bound = new ArrayList<ToolCallback>(
+				libraryTools != null ? libraryTools : List.<ToolCallback>of());
+		if (!AgentInlineTools.declaredBy(agentConfig)) {
+			return bound;
+		}
+		final Set<String> taken = new HashSet<String>();
+		for (ToolCallback tool : bound) {
+			taken.add(tool.getToolDefinition().name());
+		}
+		int added = 0;
+		for (ToolCallback tool : agentConfig.getInlineTools().getToolCallbacks()) {
+			final String name = tool.getToolDefinition().name();
+			if (!taken.add(name)) {
+				LOGGER.error("Tool name collision on agent config code:" + agentConfig.getCode() + ": the tool:" + name
+						+ " declared in code is left out, a library tool of the run has its name");
+				continue;
+			}
+			bound.add(tool);
+			added++;
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Agent config code:" + agentConfig.getCode() + " mounts " + added + " of its "
+					+ agentConfig.getInlineTools().getToolNames().size() + " tool(s) declared in code, for agent service id:"
+					+ getId());
+		}
+		if (LOGGER.isTraceEnabled()) {
+			LOGGER.trace("Tools declared in code of agent config code:" + agentConfig.getCode() + " : "
+					+ agentConfig.getInlineTools().getToolNames());
+		}
+		return bound;
+	}
+
+	/**
 	 * The names the model of a run declares: the ones the configuration mounts and the
-	 * ones of the library tools the run bound. A bound tool having the name of a tool
-	 * the configuration mounts takes its place, which is an error of the configuration
-	 * and is logged as such.
+	 * ones of the tools the run bound, the library tools and the ones declared in code
+	 * (see {@link #withTheInlineTools(GAgentConfig, List)}). A bound tool having the
+	 * name of a tool the configuration mounts takes its place, which is an error of the
+	 * configuration and is logged as such.
 	 */
 	protected List<String> withTheBoundLibraryTools(GAgentConfig agentConfig, List<String> toolNames,
-			List<ToolCallback> libraryTools) {
-		if (libraryTools == null || libraryTools.isEmpty()) {
+			List<ToolCallback> boundTools) {
+		if (boundTools == null || boundTools.isEmpty()) {
 			return toolNames;
 		}
+		final AgentInlineTools inlineTools = agentConfig != null ? agentConfig.getInlineTools() : null;
 		final List<String> mounted = new ArrayList<String>(toolNames != null ? toolNames : List.of());
 		boolean collision = false;
-		for (ToolCallback tool : libraryTools) {
+		for (ToolCallback tool : boundTools) {
 			final String name = tool.getToolDefinition().name();
-			if (mounted.contains(name)) {
-				collision = true;
-			} else {
+			if (!mounted.contains(name)) {
 				mounted.add(name);
+			} else if (inlineTools != null && inlineTools.find(name) == tool) {
+				LOGGER.error("Tool name collision on agent config code:" + agentConfig.getCode() + ": the tool:" + name
+						+ " declared in code takes the place of the mounted tool of its name");
+			} else {
+				collision = true;
 			}
 		}
 		if (collision) {
 			logToolCollisions(agentConfig);
 		}
 		if (LOGGER.isTraceEnabled()) {
-			LOGGER.trace("Tool names with the library tools of agent config code:" + agentConfig.getCode() + " : "
+			LOGGER.trace("Tool names with the bound tools of agent config code:" + agentConfig.getCode() + " : "
 					+ mounted);
 		}
 		return mounted;
@@ -703,6 +767,7 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 			}
 		}
 		addTheToolsOfTheLibraries(mounted, agentConfig);
+		addTheToolsDeclaredInCode(mounted, agentConfig);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("getMountedTools(...) agent service id:" + getId() + " agentConfig code:"
 					+ agentConfig.getCode() + " mode:" + mounted.getMountMode() + " mounted:"
@@ -739,6 +804,37 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 						"Library: " + (library.getDescription() != null ? library.getDescription() : library.getId()),
 						null));
 			}
+		}
+	}
+
+	/**
+	 * Adds the tools declared in code for the agent ({@link GAgentConfig#getInlineTools()})
+	 * to the ones it mounts, under their own category, as the agent mounts them when it
+	 * runs: one takes the place of the mounted tool of its name, and is left out when a
+	 * library tool has its name (see {@link #withTheInlineTools(GAgentConfig, List)}).
+	 */
+	private void addTheToolsDeclaredInCode(AgentMountedTools mounted, GAgentConfig agentConfig) {
+		if (!AgentInlineTools.declaredBy(agentConfig)) {
+			return;
+		}
+		final String libraryCategory = IGAIToolsLibraryInstancesService.LIBRARY_CATEGORY.getCode();
+		for (AgentInlineTools.InlineTool tool : agentConfig.getInlineTools().getTools()) {
+			final String name = tool.name();
+			if (mounted.getTools().stream().anyMatch(
+					other -> name.equals(other.getName()) && libraryCategory.equals(other.getCategoryCode()))) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("Agent config code:" + agentConfig.getCode() + ": the tool:" + name
+							+ " declared in code is left out, a library tool has its name");
+				}
+				continue;
+			}
+			if (mounted.getTools().removeIf(other -> name.equals(other.getName())) && LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Agent config code:" + agentConfig.getCode() + ": the tool:" + name
+						+ " declared in code takes the place of the mounted tool of its name");
+			}
+			mounted.getTools().add(new AgentMountedTools.MountedTool(name, tool.description(),
+					AgentInlineTools.CATEGORY.getCode(), AgentInlineTools.CATEGORY.getDescription(),
+					AgentInlineTools.SOURCE_ID, AgentInlineTools.SOURCE_DESCRIPTION, null));
 		}
 	}
 
@@ -904,12 +1000,13 @@ public abstract class GAbstractGenericalAgentService extends BaseLLMSInvokingSer
 				throw new LLMConfigException("Default chat model not set in the system");
 		}
 
+		// the tools no tool source registers: the libraries' and the ones declared in code
+		final List<ToolCallback> boundTools = withTheInlineTools(agentConfig, libraryTools);
 		List<String> allFunctions = new ArrayList<String>(withTheBoundLibraryTools(agentConfig,
 				resolveMountedToolNames(agentConfig,
 						Boolean.TRUE.equals(agentConfig.getSubscribeAllTools()) ? toolsRepositoryPattern.getTools() : null),
-				libraryTools));
-		List<ToolCallback> additionalFunctions = new ArrayList<ToolCallback>(
-				libraryTools != null ? libraryTools : List.<ToolCallback>of());
+				boundTools));
+		List<ToolCallback> additionalFunctions = new ArrayList<ToolCallback>(boundTools);
 		if (notificationSink != null) {
 			ToolCallback userMessageTool = createUserMessageTool(notificationSink);
 			additionalFunctions.add(userMessageTool);

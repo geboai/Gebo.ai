@@ -50,8 +50,14 @@ import ai.gebo.architecture.agents.actions.ActionRequestStatus;
 import ai.gebo.architecture.agents.actions.IActionRequestsRegistry.Filed;
 import ai.gebo.architecture.agents.conditionevents.model.WaitingBlockView;
 import ai.gebo.architecture.agents.conditionevents.services.impl.ConditionRespondersAuthorizationImpl;
+import ai.gebo.architecture.agents.model.AgentInlineTools;
 import ai.gebo.architecture.agents.model.ConditionTarget;
+import ai.gebo.architecture.agents.model.GAgentConfig;
+import ai.gebo.architecture.agents.model.GAgentsNetwork;
+import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
 import ai.gebo.architecture.agents.model.ToolCallConfirmationOptions;
+import ai.gebo.architecture.agents.services.IAgentConfigDao;
+import ai.gebo.architecture.agents.services.IAgentsNetworkDao;
 import ai.gebo.architecture.agents.services.IWaitingConditionTargetPolicy;
 import ai.gebo.architecture.ai.files.GConversationFile;
 import ai.gebo.architecture.ai.files.GLibraryFile;
@@ -219,6 +225,8 @@ class ActionRequestsTest {
 	private Instant now = Instant.parse("2026-12-11T10:00:00Z");
 	private final List<Runnable> performing = new ArrayList<Runnable>();
 	private final GUserChatSessionRepository sessions = mock(GUserChatSessionRepository.class);
+	private final IAgentsNetworkDao networks = mock(IAgentsNetworkDao.class);
+	private final IAgentConfigDao agentConfigs = mock(IAgentConfigDao.class);
 	private final Set<String> sharedWith = new HashSet<String>();
 	private final IGSystemMessagesService messages = mock(IGSystemMessagesService.class);
 	private final List<SystemMessagePublication> told = new ArrayList<SystemMessagePublication>();
@@ -284,7 +292,8 @@ class ActionRequestsTest {
 			}
 		};
 		service = new ActionRequestsServiceImpl(store,
-				new ActionRequestPerformer(provider(repository), provider(accounts), sessions),
+				new ActionRequestPerformer(provider(repository), provider(accounts), sessions, provider(networks),
+						provider(agentConfigs)),
 				notifier = new ActionRequestsNotifier(messages), sessions, responders, provider(policy), performing::add, clock);
 		source = new ActionRequestsSource(service);
 	}
@@ -382,6 +391,48 @@ class ActionRequestsTest {
 		assertEquals(List.of("requested:" + id), takenBack);
 		assertEquals(List.of(OWNER), told.get(1).recipients());
 		assertTrue(told.get(1).detail().contains("order 17"), told.get(1).detail());
+	}
+
+	/** The network of the requests, its buyer agent declared with the given tools in code. */
+	private void theBuyerIsDeclaredWith(AgentInlineTools inlineTools) {
+		final AgentNetworkParticipant buyer = new AgentNetworkParticipant();
+		buyer.setAgentConfigCode("the-buyer");
+		final GAgentsNetwork network = new GAgentsNetwork();
+		network.setCode("the-network");
+		network.setAgents(List.of(buyer));
+		final GAgentConfig config = new GAgentConfig();
+		config.setCode("the-buyer");
+		config.setInlineTools(inlineTools);
+		when(networks.findByCode("the-network")).thenReturn(network);
+		when(agentConfigs.findByCode("the-buyer")).thenReturn(config);
+	}
+
+	@Test
+	void oneAskedOfAToolDeclaredInCodeIsPerformedThoughNoCatalogueHasTheTool() {
+		tools = List.of();
+		theBuyerIsDeclaredWith(AgentInlineTools.of(operation));
+		final String id = filed();
+
+		assertEquals(Outcome.ANSWERED, answered(id, ToolCallConfirmationOptions.ALLOW, OWNER).getOutcome());
+		thePlatformPerforms();
+
+		assertEquals(INPUT, operation.calledWith);
+		assertEquals(OWNER, operation.calledAs);
+		assertEquals(ActionRequestStatus.PERFORMED, read(id).status());
+		assertEquals("order 17", read(id).result());
+	}
+
+	@Test
+	void aToolDeclaredInCodeForAnotherAgentIsNotTheOneOfTheRequest() {
+		tools = List.of();
+		theBuyerIsDeclaredWith(null);
+		final String id = filed();
+
+		assertEquals(Outcome.ANSWERED, answered(id, ToolCallConfirmationOptions.ALLOW, OWNER).getOutcome());
+		thePlatformPerforms();
+
+		assertNull(operation.calledWith);
+		assertEquals(ActionRequestStatus.FAILED, read(id).status());
 	}
 
 	@Test

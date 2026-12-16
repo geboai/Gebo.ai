@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.architecture.agents.model.AgentInlineTools;
 import ai.gebo.architecture.agents.model.GAgentConfig;
 import ai.gebo.architecture.agents.repository.AgentConfigRepository;
 import ai.gebo.architecture.agents.services.IAgentConfigDao;
@@ -62,7 +63,12 @@ public class AgentConfigDaoImpl extends GAbstractRuntimeConfigurationDao<GAgentC
 									+ (cfgs != null ? cfgs.size() : 0) + " read only configuration(s)");
 						}
 						for (GAgentConfig cfg : cfgs) {
+							// the copy carries the tools declared in code, which JSON does not
 							GAgentConfig clone = cfg.jsonClone();
+							if (LOGGER.isTraceEnabled() && AgentInlineTools.declaredBy(clone)) {
+								LOGGER.trace("Declared agent config code:" + clone.getCode() + " has the tools declared in code: "
+										+ clone.getInlineTools().getToolNames());
+							}
 							clone.setReadOnly(true);
 							// declared in code, never stored: born with the ACL of its kind
 							if (aclLifecycle != null) {
@@ -104,6 +110,7 @@ public class AgentConfigDaoImpl extends GAbstractRuntimeConfigurationDao<GAgentC
 		}
 		if (config.getReadOnly() != null && config.getReadOnly())
 			throw new GeboPersistenceException("This agentConfig cannot be inserted " + config);
+		warnOfTheToolsNotStored(config);
 		return persistentObjectManager.insert(config);
 	}
 
@@ -114,7 +121,20 @@ public class AgentConfigDaoImpl extends GAbstractRuntimeConfigurationDao<GAgentC
 		}
 		if (config.getReadOnly() != null && config.getReadOnly())
 			throw new GeboPersistenceException("This agentConfig cannot be updated " + config);
+		warnOfTheToolsNotStored(config);
 		return persistentObjectManager.update(config);
+	}
+
+	/**
+	 * The tools declared in code are volatile: a stored configuration keeps none of
+	 * them, which whoever stores one carrying them is told.
+	 */
+	private static void warnOfTheToolsNotStored(GAgentConfig config) {
+		if (AgentInlineTools.declaredBy(config)) {
+			LOGGER.warn("The agent config code:" + config.getCode() + " is stored without its tools declared in code "
+					+ config.getInlineTools().getToolNames() + ": they are kept only by an agent a configuration bean"
+					+ " declares");
+		}
 	}
 
 	@Override

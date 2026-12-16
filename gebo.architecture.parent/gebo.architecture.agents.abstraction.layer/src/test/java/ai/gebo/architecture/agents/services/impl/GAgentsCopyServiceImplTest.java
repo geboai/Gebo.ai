@@ -157,6 +157,26 @@ class GAgentsCopyServiceImplTest {
 	}
 
 	@Test
+	void theCopyHasNoneOfTheToolsDeclaredInCodeAndSaysSo() {
+		org.springframework.ai.tool.ToolCallback readStock = mock(org.springframework.ai.tool.ToolCallback.class);
+		when(readStock.getToolDefinition()).thenReturn(org.springframework.ai.tool.definition.ToolDefinition.builder()
+				.name("readStock").description("Reads the stock").inputSchema("{}").build());
+		GAgentConfig original = beanAgent("buyer", "Buyer", "buyerService");
+		original.setInlineTools(ai.gebo.architecture.agents.model.AgentInlineTools.of(readStock));
+
+		OperationStatus<GAgentConfig> status = service.copyAgent("buyer");
+
+		assertFalse(status.isHasErrorMessages());
+		assertNull(status.getResult().getInlineTools(), "a stored agent keeps no tool declared in code");
+		assertNotNull(original.getInlineTools(), "the original is untouched");
+		assertTrue(status.getMessages().stream().anyMatch(x -> "Tools not copied".equals(x.getSummary())
+				&& x.getDetail().contains("readStock") && x.getDetail().contains("buyer-1")),
+				String.valueOf(status.getMessages()));
+		assertFalse(service.copyAgent("buyer-1").getMessages().stream()
+				.anyMatch(x -> "Tools not copied".equals(x.getSummary())), "nothing to tell of an agent with none");
+	}
+
+	@Test
 	void everyCopyGetsItsOwnDescriptionAndCode() {
 		beanAgent("writer", "Writer", "ReportWriterNetworkAgentService");
 

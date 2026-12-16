@@ -22,6 +22,12 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Component;
 
+import ai.gebo.architecture.agents.model.AgentInlineTools;
+import ai.gebo.architecture.agents.model.GAgentConfig;
+import ai.gebo.architecture.agents.model.GAgentsNetwork;
+import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
+import ai.gebo.architecture.agents.services.IAgentConfigDao;
+import ai.gebo.architecture.agents.services.IAgentsNetworkDao;
 import ai.gebo.architecture.ai.files.GConversationFile;
 import ai.gebo.architecture.ai.files.GConversationFilesKeeper;
 import ai.gebo.architecture.ai.files.IGConversationFilesKeeper;
@@ -58,12 +64,17 @@ public class ActionRequestPerformer {
 	private final ObjectProvider<IGToolCallbackSourceRepositoryPattern> tools;
 	private final ObjectProvider<UserDetailsService> accounts;
 	private final GUserChatSessionRepository sessions;
+	private final ObjectProvider<IAgentsNetworkDao> networks;
+	private final ObjectProvider<IAgentConfigDao> agentConfigs;
 
 	public ActionRequestPerformer(ObjectProvider<IGToolCallbackSourceRepositoryPattern> tools,
-			ObjectProvider<UserDetailsService> accounts, GUserChatSessionRepository sessions) {
+			ObjectProvider<UserDetailsService> accounts, GUserChatSessionRepository sessions,
+			ObjectProvider<IAgentsNetworkDao> networks, ObjectProvider<IAgentConfigDao> agentConfigs) {
 		this.tools = tools;
 		this.accounts = accounts;
 		this.sessions = sessions;
+		this.networks = networks;
+		this.agentConfigs = agentConfigs;
 	}
 
 	Outcome perform(GActionRequest request) {
@@ -105,11 +116,60 @@ public class ActionRequestPerformer {
 		}
 	}
 
+	/**
+	 * The tool the request asked for: the one declared in code for the agent that asked,
+	 * which takes the place of a registered tool of its name there as it does in a run,
+	 * else the registered one.
+	 */
 	private ToolCallback toolOf(GActionRequest request) {
+		final ToolCallback declaredInCode = toolDeclaredInCodeFor(request);
+		if (declaredInCode != null) {
+			return declaredInCode;
+		}
 		final IGToolCallbackSourceRepositoryPattern repository = tools.getIfAvailable();
 		return repository == null ? null
 				: repository.getTools().stream()
 						.filter(x -> request.getToolName().equals(x.getToolDefinition().name())).findFirst().orElse(null);
+	}
+
+	/**
+	 * The tool of the request among the ones declared in code for the agent that asked
+	 * ({@code GAgentConfig.inlineTools}), found from the network and the agent the
+	 * request names: no tool source registers such a tool. Null when the request names
+	 * no agent, when the network or the agent is gone, or when the agent declares no
+	 * tool of that name.
+	 */
+	private ToolCallback toolDeclaredInCodeFor(GActionRequest request) {
+		if (request.getNetworkCode() == null || request.getAgentName() == null || request.getToolName() == null) {
+			return null;
+		}
+		final IAgentsNetworkDao networksDao = networks != null ? networks.getIfAvailable() : null;
+		final IAgentConfigDao agentConfigsDao = agentConfigs != null ? agentConfigs.getIfAvailable() : null;
+		if (networksDao == null || agentConfigsDao == null) {
+			return null;
+		}
+		final GAgentsNetwork network = networksDao.findByCode(request.getNetworkCode());
+		if (network == null || network.getAgents() == null) {
+			return null;
+		}
+		for (AgentNetworkParticipant participant : network.getAgents()) {
+			if (participant == null || !request.getAgentName().equals(participant.getNetworkAgentName())) {
+				continue;
+			}
+			final GAgentConfig config = participant.getAgentConfigCode() != null
+					? agentConfigsDao.findByCode(participant.getAgentConfigCode())
+					: null;
+			final ToolCallback tool = AgentInlineTools.declaredBy(config)
+					? config.getInlineTools().find(request.getToolName())
+					: null;
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Action request " + request.getCode() + ": the tool " + request.getToolName()
+						+ (tool != null ? " is" : " is not") + " declared in code for the agent "
+						+ request.getAgentName() + " of the network " + request.getNetworkCode());
+			}
+			return tool;
+		}
+		return null;
 	}
 
 	private Outcome call(GActionRequest request) {

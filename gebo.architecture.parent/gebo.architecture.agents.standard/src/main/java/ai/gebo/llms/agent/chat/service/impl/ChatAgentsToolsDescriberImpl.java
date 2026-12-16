@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.architecture.agents.model.AgentInlineTools;
 import ai.gebo.architecture.agents.model.AgentMountedTools;
 import ai.gebo.architecture.agents.model.GAgentConfig;
 import ai.gebo.architecture.agents.model.GAgentsNetwork;
@@ -31,6 +32,7 @@ import ai.gebo.architecture.agents.services.IGGenericAgentService;
 import ai.gebo.architecture.ai.model.AIToolsAndResourcesLibraryType;
 import ai.gebo.architecture.ai.model.ToolCategoriesTree;
 import ai.gebo.architecture.ai.model.ToolReference;
+import ai.gebo.architecture.ai.model.ToolsCategory;
 import ai.gebo.architecture.ai.service.IGAIToolsLibraryInstancesService;
 import ai.gebo.architecture.ai.service.IGToolCallbackSourceRepositoryPattern;
 import ai.gebo.llms.chat.abstraction.layer.model.AgentToolsInfo;
@@ -121,10 +123,13 @@ public class ChatAgentsToolsDescriberImpl implements IGChatAgentsToolsDescriber 
 			final List<AgentMountedTools.MountedTool> tools = mounted != null && mounted.getTools() != null
 					? mounted.getTools()
 					: List.of();
-			final List<String> names = tools.stream().filter(x -> !isLibraryTool(x))
+			final List<String> names = tools.stream().filter(x -> !isLibraryTool(x) && !AgentInlineTools.isInline(x))
 					.map(AgentMountedTools.MountedTool::getName).filter(x -> x != null).toList();
 			info.setMountMode(mounted != null && mounted.getMountMode() != null ? mounted.getMountMode().name() : null);
-			info.setTools(withTheLibraryTools(toolsRepository.getEnabledToolsTree(names), tools));
+			info.setTools(withTheToolsOf(AgentInlineTools.CATEGORY,
+					withTheToolsOf(IGAIToolsLibraryInstancesService.LIBRARY_CATEGORY,
+							toolsRepository.getEnabledToolsTree(names), tools),
+					tools));
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("describeAgentsTools(...) agent:" + info.getAgentName() + " service:"
 						+ info.getAgentServiceId() + " mountMode:" + info.getMountMode() + " tools:" + names.size());
@@ -186,23 +191,26 @@ public class ChatAgentsToolsDescriberImpl implements IGChatAgentsToolsDescriber 
 		return IGAIToolsLibraryInstancesService.LIBRARY_CATEGORY.getCode().equals(tool.getCategoryCode());
 	}
 
-	/** The tools of the libraries are not registered: they come from what the agent mounts, under their category. */
-	private static List<ToolCategoriesTree> withTheLibraryTools(List<ToolCategoriesTree> registered,
+	/**
+	 * The tools of the libraries, and the ones declared in code for the agent, are not
+	 * registered: they come from what the agent mounts, under their category.
+	 */
+	private static List<ToolCategoriesTree> withTheToolsOf(ToolsCategory category, List<ToolCategoriesTree> registered,
 			List<AgentMountedTools.MountedTool> tools) {
-		final ToolCategoriesTree libraries = new ToolCategoriesTree(IGAIToolsLibraryInstancesService.LIBRARY_CATEGORY);
+		final ToolCategoriesTree ofTheCategory = new ToolCategoriesTree(category);
 		for (AgentMountedTools.MountedTool tool : tools) {
-			if (isLibraryTool(tool)) {
+			if (category.getCode().equals(tool.getCategoryCode())) {
 				final ToolReference reference = new ToolReference();
 				reference.setName(tool.getName());
 				reference.setDescription(tool.getDescription());
-				libraries.getToolsReference().add(reference);
+				ofTheCategory.getToolsReference().add(reference);
 			}
 		}
-		if (libraries.getToolsReference().isEmpty()) {
+		if (ofTheCategory.getToolsReference().isEmpty()) {
 			return registered;
 		}
 		final List<ToolCategoriesTree> all = new ArrayList<>(registered != null ? registered : List.of());
-		all.add(libraries);
+		all.add(ofTheCategory);
 		return all;
 	}
 }

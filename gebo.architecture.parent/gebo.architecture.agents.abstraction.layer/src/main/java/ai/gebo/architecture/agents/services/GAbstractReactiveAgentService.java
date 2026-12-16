@@ -140,9 +140,11 @@ public abstract class GAbstractReactiveAgentService<RequestType, ResponseType,  
 		// the libraries the agent works with are reclaimed from the conversation as it
 		// enters, so that every step of it works on the same pool of resources
 		final AgentLibraries libraries = reclaimTheLibrariesOfTheConversation(chatRequestContext, agentConfig);
+		// the tools no tool source registers: the libraries' and the ones declared in code
+		final List<ToolCallback> runTools = withTheInlineTools(agentConfig, libraries.tools());
 		List<String> allFunctions = withTheBoundLibraryTools(agentConfig, resolveMountedToolNames(agentConfig,
 				Boolean.TRUE.equals(agentConfig.getSubscribeAllTools()) ? toolsRepositoryPattern.getTools() : null),
-				libraries.tools());
+				runTools);
 		if (LOGGER.isTraceEnabled()) {
 			LOGGER.trace("Reactive agent id:" + getId() + " enabled function names: " + allFunctions);
 			LOGGER.trace("<REACTIVE_AGENT_REQUEST agent=" + getId() + ">");
@@ -168,7 +170,7 @@ public abstract class GAbstractReactiveAgentService<RequestType, ResponseType,  
 								.toList());
 			}
 		}
-		final List<ToolCallback> boundTools = new ArrayList<ToolCallback>(libraries.tools());
+		final List<ToolCallback> boundTools = new ArrayList<ToolCallback>(runTools);
 		if (executionTools != null) {
 			boundTools.addAll(executionTools);
 		}
