@@ -79,6 +79,11 @@ class McpRemoteToolCallback implements IGExternalToolCallback {
 		return config;
 	}
 
+	/** The name of the tool on its MCP server, without the exporting prefix. */
+	String getRemoteToolName() {
+		return remoteToolName;
+	}
+
 	@Override
 	public ToolDefinition getToolDefinition() {
 		return toolDefinition;

@@ -85,10 +85,40 @@ public class MCPToolsExporterImpl implements MCPToolsExporter {
 		return category;
 	}
 
+	/**
+	 * The platform references of the imported tools, each telling whether the
+	 * administrator keeps it out of automatic mounting ({@link MCPTool#isAutomountingSkipped()}).
+	 */
 	@Override
 	public List<ToolReference> getFullToolReferences() {
+		final List<ToolReference> references = new ArrayList<>();
+		for (ToolCallback callback : getToolCallbacks()) {
+			final ToolReference reference = new ToolReference(callback);
+			if (callback instanceof McpRemoteToolCallback remote) {
+				reference.setAutomountingSkipped(automountingSkippedOf(remote));
+			}
+			references.add(reference);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("MCP tools references: " + references.size() + ", skipping automatic mounting: "
+					+ references.stream().filter(ToolReference::isAutomountingSkipped).map(ToolReference::getName)
+							.toList());
+		}
+		return references;
+	}
 
-		return getToolCallbacks().stream().map(x -> new ToolReference(x)).toList();
+	/** Whether the imported tool a callback calls is kept out of automatic mounting, as its configuration says. */
+	static boolean automountingSkippedOf(McpRemoteToolCallback remote) {
+		final MCPClientConfig config = remote.getConfig();
+		if (config == null || config.getTools() == null) {
+			return false;
+		}
+		for (MCPTool tool : config.getTools()) {
+			if (tool != null && remote.getRemoteToolName() != null && remote.getRemoteToolName().equals(tool.getName())) {
+				return tool.isAutomountingSkipped();
+			}
+		}
+		return false;
 	}
 
 	@Override

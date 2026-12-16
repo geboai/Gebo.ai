@@ -185,6 +185,11 @@ class AgentAdditionalToolSourcesTest {
 		assertTrue(tools.contains("getActualDate"), "it mounts the tools that are mounted on everyone");
 		assertFalse(tools.contains(GOAL_REACHED),
 				"no setting is needed: the source itself says who its tools are for");
+		assertEquals(AgentMountedTools.Exclusion.TOOL_SOURCE,
+				agent(repository, binderExcluding()).getMountedTools(anAgentMountingEveryTool()).getExcludedTools()
+						.stream().filter(x -> GOAL_REACHED.equals(x.getName())).findFirst().orElseThrow()
+						.getExclusion(),
+				"the administrator is told its source keeps it out, not the system settings");
 	}
 
 	@Test

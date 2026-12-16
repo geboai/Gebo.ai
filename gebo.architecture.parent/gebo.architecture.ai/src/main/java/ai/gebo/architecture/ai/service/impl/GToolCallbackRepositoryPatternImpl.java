@@ -11,9 +11,11 @@ package ai.gebo.architecture.ai.service.impl;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Predicate;
 
@@ -132,11 +134,16 @@ public class GToolCallbackRepositoryPatternImpl extends GAbstractImplementations
 			// The description a tool declares for the admin, beside the one the model
 			// reads: the source's full references carry it, by tool name
 			final Map<String, String> adminDescriptions = new HashMap<>();
+			// and the tools it keeps out of automatic mounting, which only it declares
+			final Set<String> automountingSkipped = new HashSet<>();
 			final List<ToolReference> declared = y.getFullToolReferences();
 			if (declared != null) {
 				for (ToolReference reference : declared) {
 					if (reference.getName() != null && reference.getUserUIfunctionDescription() != null) {
 						adminDescriptions.put(reference.getName(), reference.getUserUIfunctionDescription());
+					}
+					if (reference.getName() != null && reference.isAutomountingSkipped()) {
+						automountingSkipped.add(reference.getName());
 					}
 				}
 			}
@@ -144,7 +151,12 @@ public class GToolCallbackRepositoryPatternImpl extends GAbstractImplementations
 			for (ToolCallback wraps : wrappers) {
 				final ToolReference reference = new ToolReference(wraps);
 				reference.setUserUIfunctionDescription(adminDescriptions.get(reference.getName()));
+				reference.setAutomountingSkipped(automountingSkipped.contains(reference.getName()));
 				functions.put(reference.getName(), reference);
+			}
+			if (!automountingSkipped.isEmpty() && LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Tool source:" + y.getId() + " keeps out of automatic mounting the tool(s) "
+						+ automountingSkipped);
 			}
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("Tool source:" + y.getId() + " category:" + y.getToolCategory().getCode() + " exposes "

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
+import ai.gebo.architecture.ai.model.ToolReference;
 import ai.gebo.architecture.ai.service.IGToolCallbackSource;
 import ai.gebo.architecture.ai.service.IGToolCallbackSourceRepositoryPattern;
 import ai.gebo.architecture.agents.model.GAgentsNetwork;
@@ -153,5 +154,40 @@ class ChatNetworkOfAgentsChoiceTest {
 		assertEquals(List.of("searchWeb"), pure.filterAutoMountedTools(registered));
 		// the agent that asks for the source is given its tools back after this, as any other agent is
 		// (see AgentAdditionalToolSourcesTest)
+	}
+
+	/**
+	 * Nor do they mount a tool its source declares skipping automatic mounting,
+	 * usually a dangerous one, while they mount the other tools of its source (the
+	 * other agents: see ToolsSkippingAutomountingTest).
+	 */
+	@Test
+	void theLoopAgentsDoNotMountAToolSkippingAutomounting() {
+		ToolCallback dangerous = mock(ToolCallback.class);
+		when(dangerous.getToolDefinition()).thenReturn(
+				ToolDefinition.builder().name("deleteTicket").description("deleteTicket").inputSchema("{}").build());
+		ToolCallback harmless = mock(ToolCallback.class);
+		when(harmless.getToolDefinition()).thenReturn(
+				ToolDefinition.builder().name("readTicket").description("readTicket").inputSchema("{}").build());
+		ToolReference skipped = new ToolReference();
+		skipped.setName("deleteTicket");
+		skipped.setAutomountingSkipped(true);
+		ToolReference mounted = new ToolReference();
+		mounted.setName("readTicket");
+		IGToolCallbackSource tickets = mock(IGToolCallbackSource.class);
+		when(tickets.getId()).thenReturn("tickets-tool-source");
+		when(tickets.getToolCallbacks()).thenReturn(List.of(harmless, dangerous));
+		when(tickets.getFullToolReferences()).thenReturn(List.of(mounted, skipped));
+		IGToolCallbackSourceRepositoryPattern repository = mock(IGToolCallbackSourceRepositoryPattern.class);
+		when(repository.getImplementations()).thenReturn(List.of(tickets));
+		AgenticLoopReactiveAgentServiceImpl rag = new AgenticLoopReactiveAgentServiceImpl(null, repository, null, null,
+				null, null, null);
+		AgenticLoopPureChatReactiveAgentServiceImpl pure = new AgenticLoopPureChatReactiveAgentServiceImpl(null,
+				repository, null, null, null, null, null);
+		List<String> registered = List.of("readTicket", "deleteTicket");
+
+		assertEquals(List.of("readTicket"), rag.filterAutoMountedTools(registered),
+				"the agent operating every tool leaves it out too");
+		assertEquals(List.of("readTicket"), pure.filterAutoMountedTools(registered));
 	}
 }

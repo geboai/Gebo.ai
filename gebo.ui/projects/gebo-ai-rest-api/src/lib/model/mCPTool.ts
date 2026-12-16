@@ -21,4 +21,5 @@ export interface MCPTool {
     addedOnMCPServer?: boolean;
     description?: string;
     inputSchema?: string;
+    automountingSkipped?: boolean;
 }

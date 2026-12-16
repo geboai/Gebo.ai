@@ -7188,6 +7188,8 @@
       "ToolDescriptionHeader": { "label": "Description" },
       "ToolAccessibleHeader": { "label": "Access" },
       "ToolStatusHeader": { "label": "Status" },
+      "ToolAutomountingSkippedHeader": { "label": "Not automounted" },
+      "ToolAutomountingSkippedHint": { "label": "A ticked tool is not mounted by the agents that mount every tool, usually because it is dangerous: it reaches only the agents naming the MCP tools source." },
       "ResNameHeader": { "label": "Name" },
       "ResStatusHeader": { "label": "Status" },
       "ResAccessibleHeader": { "label": "Access" },
@@ -7600,6 +7602,9 @@
       },
       "NodeExcludedByConfiguration": {
         "label": "Left out by this agent's configuration (its tool sources left out)"
+      },
+      "NodeExcludedBySource": {
+        "label": "Kept out by its tool source (it reaches only the agents naming the source)"
       },
       "NodeExcludedBySystem": {
         "label": "Kept out by the system settings"

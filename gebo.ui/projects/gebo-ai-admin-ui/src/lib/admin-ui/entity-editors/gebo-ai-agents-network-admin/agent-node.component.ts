@@ -245,6 +245,7 @@ export class AgentNodeComponent implements NgDiagramNodeTemplate<AgentNetworkPar
     /** What the administrator is told for each reason a tool is left out, as composer texts of the parent. */
     private static readonly EXCLUSION_TITLES: { reason: MountedTool.ExclusionEnum, textId: string }[] = [
         { reason: "AGENT_CONFIGURATION", textId: "NodeExcludedByConfiguration" },
+        { reason: "TOOL_SOURCE", textId: "NodeExcludedBySource" },
         { reason: "SYSTEM_SETTINGS", textId: "NodeExcludedBySystem" },
         { reason: "AGENT_SERVICE", textId: "NodeExcludedByService" }
     ];

@@ -207,20 +207,25 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 	 * ({@link #toolNamesOfSourcesMountedOnlyWhenAsked()}) are not among them: they
 	 * belong to a run, not to every chat, and reach this agent as any other, when
 	 * its configuration or the network participant it runs as names their source.
+	 * Nor are the tools their source declares skipping automatic mounting
+	 * ({@link #toolNamesSkippingAutomounting()}), usually dangerous ones, which reach
+	 * it the same way.
 	 */
 	@Override
 	protected List<String> filterAutoMountedTools(List<String> toolNames) {
 		if (toolNames == null || toolNames.isEmpty()) {
 			return toolNames;
 		}
-		final Set<String> onlyWhenAsked = toolNamesOfSourcesMountedOnlyWhenAsked();
+		final Set<String> onlyWhenAsked = new HashSet<>(toolNamesOfSourcesMountedOnlyWhenAsked());
+		onlyWhenAsked.addAll(toolNamesSkippingAutomounting());
 		if (onlyWhenAsked.isEmpty()) {
 			return toolNames;
 		}
 		final List<String> filtered = toolNames.stream().filter(name -> !onlyWhenAsked.contains(name)).toList();
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Agentic loop agent id:" + getId() + " mounts " + filtered.size() + " of " + toolNames.size()
-					+ " tool(s), without the ones of the sources mounted only on the agents asking for them");
+					+ " tool(s), without the ones of the sources mounted only on the agents asking for them"
+					+ " and the ones skipping automatic mounting");
 		}
 		return filtered;
 	}

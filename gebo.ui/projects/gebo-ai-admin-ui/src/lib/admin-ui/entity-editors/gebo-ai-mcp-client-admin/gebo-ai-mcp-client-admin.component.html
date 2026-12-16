@@ -204,7 +204,9 @@
                 <ng-container>
 
                     <div class="grid">
-                        <div class="col-12"></div>
+                        <div class="col-12">
+                            <span id="ToolAutomountingSkippedHint" gebo-ai-text class="text-sm">A ticked tool is not mounted by the agents that mount every tool, usually because it is dangerous: it reaches only the agents naming the MCP tools source.</span>
+                        </div>
                         <div class="col-12">
                             <p-table [value]="tools" [tableStyle]="{ 'min-width': '50rem' }">
                                 <ng-template #header pTemplate="header">
@@ -213,6 +215,7 @@
                                         <th id="ToolDescriptionHeader" gebo-ai-text>Description</th>
                                         <th id="ToolAccessibleHeader" gebo-ai-text>Access</th>
                                         <th id="ToolStatusHeader" gebo-ai-text>Status</th>
+                                        <th id="ToolAutomountingSkippedHeader" gebo-ai-text>Not automounted</th>
                                         <th></th>
                                     </tr>
                                 </ng-template>
@@ -234,6 +237,11 @@
                                                 id="AddedOnServerText" gebo-ai-text class="text-green-500 font-semibold">Added on Server</span>
                                             <span
                                                 *ngIf="!item.deletedOnMCPServer && !item.addedOnMCPServer" id="SynchronizedText" gebo-ai-text>Synchronized</span>
+                                        </td>
+                                        <td>
+                                            <p-checkbox [binary]="true" [ngModel]="item.automountingSkipped === true"
+                                                [ngModelOptions]="{ standalone: true }" [disabled]="readonly"
+                                                (onChange)="setToolAutomountingSkipped(i, $event.checked === true)"></p-checkbox>
                                         </td>
                                         <td>
                                             <p-button id="EditPermissionsBtn" gebo-ai-label label="Edit Permissions" icon="pi pi-shield" [outlined]="true"

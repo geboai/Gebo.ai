@@ -33,6 +33,12 @@ public class AgentMountedTools {
 		AGENT_CONFIGURATION,
 		/** the system settings keep it out ({@code ai.gebo.agents.tools.auto-mounting}) */
 		SYSTEM_SETTINGS,
+		/**
+		 * its tool source keeps it out: the source is mounted only on the agents asking
+		 * for it, or it declares the tool skipping automatic mounting
+		 * ({@code ToolReference.automountingSkipped})
+		 */
+		TOOL_SOURCE,
 		/** the agent service's own rule leaves it out (e.g. a free chat without the knowledge base tools) */
 		AGENT_SERVICE
 	}

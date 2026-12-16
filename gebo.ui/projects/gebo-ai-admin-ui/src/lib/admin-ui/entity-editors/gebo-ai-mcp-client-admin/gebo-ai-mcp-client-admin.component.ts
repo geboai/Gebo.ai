@@ -350,6 +350,14 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         return this.formGroup.controls["aclAliases"]?.value ?? [];
     }
 
+    /** Keeps the tool out of the tools an agent mounting every tool mounts, or puts it back. */
+    public setToolAutomountingSkipped(index: number, skipped: boolean): void {
+        if (!this.tools[index]) return;
+        this.tools[index].automountingSkipped = skipped;
+        this.formGroup.controls["tools"].setValue([...this.tools]);
+        this.formGroup.markAsDirty();
+    }
+
     // Export permissions editing
     public editItemPermissions(type: 'tool' | 'resource' | 'prompt', index: number, item: any): void {
         this.editingItemType = type;
