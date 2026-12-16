@@ -8,6 +8,7 @@
  */
 package ai.gebo.architecture.humanintheloop.actions;
 
+import ai.gebo.architecture.agents.model.ConditionTarget;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -119,6 +120,15 @@ public class MongoActionRequestsStore implements IActionRequestsStore {
 		return mongo().remove(
 				new Query(Criteria.where("_id").is(code).and("status").is(ActionRequestStatus.WAITING.name())),
 				GActionRequest.class).getDeletedCount() > 0;
+	}
+
+	@Override
+	public Optional<GActionRequest> waitFrom(String code, ConditionTarget target, Date at) {
+		// one write, on a request that still waits: a decision taken at the same moment is not undone
+		return Optional.ofNullable(mongo().findAndModify(
+				new Query(Criteria.where("_id").is(code).and("status").is(ActionRequestStatus.WAITING.name())),
+				new Update().set("target", target).set("dateModified", at),
+				FindAndModifyOptions.options().returnNew(true), GActionRequest.class));
 	}
 
 	@Override

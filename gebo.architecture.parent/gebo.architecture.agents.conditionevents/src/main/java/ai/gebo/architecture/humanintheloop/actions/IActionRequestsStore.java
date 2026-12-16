@@ -8,6 +8,7 @@
  */
 package ai.gebo.architecture.humanintheloop.actions;
 
+import ai.gebo.architecture.agents.model.ConditionTarget;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -45,6 +46,21 @@ public interface IActionRequestsStore {
 
 	/** Takes away a request that still waits; false when it was decided on, or there is none. */
 	boolean withdraw(String code);
+
+	/**
+	 * Changes who a request that still waits is waited from.
+	 *
+	 * @return the request as it is now; empty when it was decided on, or there is none
+	 */
+	default Optional<GActionRequest> waitFrom(String code, ConditionTarget target, Date at) {
+		final GActionRequest request = find(code).orElse(null);
+		if (request == null || request.getStatus() != ActionRequestStatus.WAITING) {
+			return Optional.empty();
+		}
+		request.setTarget(target);
+		request.setDateModified(at);
+		return Optional.of(save(request));
+	}
 
 	/**
 	 * Decides on a request that still waits: one decision wins, whoever else decides at

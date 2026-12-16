@@ -674,6 +674,28 @@ class ActionRequestsTest {
 	}
 
 	@Test
+	void oneThatWaitedLongEnoughIsWaitedFromOthersBesideWhoItNamedOrInTheirPlace() {
+		final String id = filedByAJob(true);
+		final ConditionTarget colleague = ConditionTarget.of(List.of(COLLEAGUE), List.of(), List.of());
+		assertTrue(source.waitingFor(COLLEAGUE).isEmpty());
+
+		assertFalse(service.waitFrom(OTHER_CONVERSATION, id, colleague, true), "of another conversation");
+		assertFalse(service.waitFrom(CONVERSATION, id, ConditionTarget.of(List.of(), List.of(), List.of()), true),
+				"nobody given");
+		assertTrue(service.waitFrom(CONVERSATION, id, colleague, true));
+		assertEquals(1, source.waitingFor(COLLEAGUE).size(), "beside who it named");
+		assertEquals(1, source.waitingFor(MANAGER).size());
+		assertEquals(1, takenBack.size(), "who was told is told again, with who decides now");
+
+		assertTrue(service.waitFrom(CONVERSATION, id, colleague, false));
+		assertTrue(source.waitingFor(MANAGER).isEmpty(), "in their place: who it named decides no more");
+		assertEquals(Outcome.REFUSED, answered(id, ToolCallConfirmationOptions.ALLOW, MANAGER).getOutcome());
+		assertEquals(Outcome.ANSWERED, answered(id, ToolCallConfirmationOptions.ALLOW, COLLEAGUE).getOutcome());
+
+		assertFalse(service.waitFrom(CONVERSATION, id, colleague, true), "decided on: it waits from nobody");
+	}
+
+	@Test
 	void oneNobodyDecidedOnIsTakenBack() {
 		final String id = filedByAJob(true);
 		assertFalse(service.withdraw(OTHER_CONVERSATION, id), "of another conversation");

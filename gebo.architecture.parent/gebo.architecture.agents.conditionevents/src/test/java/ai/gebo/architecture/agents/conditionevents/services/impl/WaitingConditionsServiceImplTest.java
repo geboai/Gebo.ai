@@ -563,6 +563,41 @@ class WaitingConditionsServiceImplTest {
 		assertEquals(1, theirs.getOtherConditionsWaiting(), "counted, never said");
 	}
 
+	@Test
+	void aRequestThatWaitedLongEnoughIsWaitedFromOthersBesideWhoItWasPutToOrInTheirPlace() {
+		final AgentSuspendedWaitingCondition<?, ?> request = question("approval", true);
+		request.setTarget(ConditionTarget.of(List.of("manager"), null, null));
+		final GNetworkOfAgentsSuspension kept = block(clarification("c1", false), request);
+		assertTrue(waiting.waitingFor("director").isEmpty());
+
+		assertEquals(0, waiting.waitFrom(kept.getCode(), ConditionTarget.of(null, null, null), true), "nobody given");
+		assertEquals(0, waiting.waitFrom("no-such-block", ConditionTarget.of(List.of("director"), null, null), true));
+		assertEquals(1, waiting.waitFrom(kept.getCode(), ConditionTarget.of(List.of("director"), List.of("board"), null),
+				true), "the request, not the clarification of the conversation");
+		ConditionTarget now = waiting.waitingFor("director").get(0).getConditions().get(0).getTarget();
+		assertEquals(List.of("manager", "director"), now.getUsers());
+		assertEquals(List.of("board"), now.getGroups());
+		assertEquals(1, waiting.waitingFor("manager").size(), "who it was put to still answers");
+		assertEquals(List.of("approval"), idsOf(waiting.waitingFor("director").get(0)), "never the clarification");
+
+		assertEquals(1, waiting.waitFrom(kept.getCode(), ConditionTarget.of(List.of("deputy"), null, null), false));
+		assertTrue(waiting.waitingFor("manager").isEmpty(), "in their place: who it was put to answers no more");
+		assertTrue(waiting.waitingFor("director").isEmpty());
+		now = waiting.waitingFor("deputy").get(0).getConditions().get(0).getTarget();
+		assertEquals(List.of("deputy"), now.getUsers());
+		assertTrue(now.getGroups().isEmpty());
+		assertEquals(1, waiting.waitingFor(OWNER).size(), "the owner follows the run as before");
+	}
+
+	@Test
+	void aRequestThatNamedNobodyIsWaitedFromTheOwnerTooWhenOthersAnswerBesideThem() {
+		final GNetworkOfAgentsSuspension kept = block(question("approval", true));
+
+		assertEquals(1, waiting.waitFrom(kept.getCode(), ConditionTarget.of(List.of("director"), null, null), true));
+		assertEquals(List.of(OWNER, "director"),
+				waiting.waitingFor("director").get(0).getConditions().get(0).getTarget().getUsers());
+	}
+
 	private static List<String> idsOf(WaitingBlockView view) {
 		return view.getConditions().stream().map(WaitingConditionView::getConditionId).toList();
 	}

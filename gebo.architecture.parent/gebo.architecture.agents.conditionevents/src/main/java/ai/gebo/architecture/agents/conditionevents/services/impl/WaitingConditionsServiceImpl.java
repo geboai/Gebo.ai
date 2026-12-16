@@ -420,6 +420,68 @@ public class WaitingConditionsServiceImpl implements IWaitingConditionsService {
 	}
 
 	@Override
+	public int waitFrom(String blockCode, ConditionTarget people, boolean beside) {
+		final GNetworkOfAgentsSuspension block = openBlock(blockCode);
+		if (block == null || people == null || !people.isSet()) {
+			return 0;
+		}
+		final GConditionDispatch dispatch = store.findDispatch(blockCode).orElse(null);
+		if (dispatch != null && dispatch.getState() == GConditionDispatch.State.RUNNING) {
+			// the run is going on with the answers: nothing of it waits for a person
+			return 0;
+		}
+		final String owner = ownerOf(block);
+		final Date now = new Date(clock.millis());
+		final Update update = new Update().set("dateModified", now);
+		final Map<String, ConditionTarget> targets = new LinkedHashMap<String, ConditionTarget>();
+		for (int agent = 0; agent < block.getSuspendedAgents().size(); agent++) {
+			final List<WaitingCondition> conditions = block.getSuspendedAgents().get(agent).getWaitingConditions();
+			for (int index = 0; index < conditions.size(); index++) {
+				final WaitingCondition condition = conditions.get(index);
+				if (!condition.isHumanInTheLoopProcessTreatment() || condition.getSolvedBy() != null) {
+					continue;
+				}
+				ConditionTarget target = people.copy();
+				if (beside) {
+					// who it named, or, when it named nobody, the owner: nobody loses the request
+					target = condition.getTarget() != null && condition.getTarget().isSet()
+							? condition.getTarget().with(people)
+							: ConditionTarget.of(owner != null ? List.of(owner) : List.of(), List.of(), List.of())
+									.with(people);
+				}
+				final String path = "suspendedAgents." + agent + ".waitingConditions." + index + ".target";
+				update.set(path, target);
+				targets.put(path, target);
+			}
+		}
+		if (targets.isEmpty()) {
+			return 0;
+		}
+		final boolean written = writeOpen(block, update, open -> {
+			for (int agent = 0; agent < open.getSuspendedAgents().size(); agent++) {
+				final List<WaitingCondition> conditions = open.getSuspendedAgents().get(agent).getWaitingConditions();
+				for (int index = 0; index < conditions.size(); index++) {
+					final ConditionTarget target = targets
+							.get("suspendedAgents." + agent + ".waitingConditions." + index + ".target");
+					if (target != null) {
+						conditions.get(index).setTarget(target.copy());
+					}
+				}
+			}
+			open.setDateModified(now);
+		});
+		if (!written) {
+			return 0;
+		}
+		if (LOGGER.isInfoEnabled()) {
+			LOGGER.info("Block:" + blockCode + " of conversation:" + block.getConversationCode() + ": "
+					+ targets.size() + " request(s) waited from " + people.label() + " now"
+					+ (beside ? ", beside who they were waited from" : ", in the place of who they were waited from"));
+		}
+		return targets.size();
+	}
+
+	@Override
 	public void applyExpiries() {
 		final Date now = new Date(clock.millis());
 		final ConditionSource expiry = ConditionSource.of(Kind.SYSTEM, PLATFORM, "expiry", "the expiry of the condition");

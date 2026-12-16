@@ -8,6 +8,7 @@
  */
 package ai.gebo.architecture.agents.conditionevents.services;
 
+import ai.gebo.architecture.agents.model.ConditionTarget;
 import java.util.List;
 
 import ai.gebo.architecture.agents.conditionevents.model.WaitingBlockView;
@@ -52,6 +53,22 @@ public interface IWaitingConditionsService {
 	 * answered with no value, the owner of one whose expiry does not is told once.
 	 * Doing it again changes nothing.
 	 */
+	/**
+	 * Changes who the human in the loop requests of a block that still waits are
+	 * waited from: what runs the agents waited long enough for who they were put to.
+	 * Requests already answered are left as they are.
+	 *
+	 * @param people who answers them from now on
+	 * @param beside whether they answer beside who the requests were waited from, or
+	 *               in their place. A request that named nobody is waited, beside
+	 *               them, from the owner of the conversation too
+	 * @return how many requests are waited from them now; 0 when the block is not
+	 *         open, has none, or nobody is given
+	 */
+	default int waitFrom(String blockCode, ConditionTarget people, boolean beside) {
+		return 0;
+	}
+
 	void applyExpiries();
 
 	/**
