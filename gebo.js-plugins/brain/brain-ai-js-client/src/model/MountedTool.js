@@ -106,6 +106,12 @@ MountedTool.ExclusionEnum = {
   SYSTEM_SETTINGS: "SYSTEM_SETTINGS",
 
   /**
+   * value: "TOOL_SOURCE"
+   * @const
+   */
+  TOOL_SOURCE: "TOOL_SOURCE",
+
+  /**
    * value: "AGENT_SERVICE"
    * @const
    */

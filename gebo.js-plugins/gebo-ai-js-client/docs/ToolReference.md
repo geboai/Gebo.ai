@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **userUIfunctionDescription** | **String** |  | [optional] 
 **inputSchema** | **String** |  | [optional] 
 **confirmation** | **String** |  | [optional] 
+**automountingSkipped** | **Boolean** |  | [optional] 
 
 <a name="ConfirmationEnum"></a>
 ## Enum: ConfirmationEnum

@@ -58,6 +58,8 @@ export default class MCPTool {
         obj.description = ApiClient.convertToType(data['description'], 'String');
       if (data.hasOwnProperty('inputSchema'))
         obj.inputSchema = ApiClient.convertToType(data['inputSchema'], 'String');
+      if (data.hasOwnProperty('automountingSkipped'))
+        obj.automountingSkipped = ApiClient.convertToType(data['automountingSkipped'], 'Boolean');
     }
     return obj;
   }
@@ -112,4 +114,9 @@ MCPTool.prototype.description = undefined;
  * @member {String} inputSchema
  */
 MCPTool.prototype.inputSchema = undefined;
+
+/**
+ * @member {Boolean} automountingSkipped
+ */
+MCPTool.prototype.automountingSkipped = undefined;
 

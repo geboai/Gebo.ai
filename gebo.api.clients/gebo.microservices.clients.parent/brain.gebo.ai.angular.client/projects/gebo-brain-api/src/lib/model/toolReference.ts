@@ -16,6 +16,7 @@ export interface ToolReference {
     userUIfunctionDescription?: string;
     inputSchema?: string;
     confirmation?: ToolReference.ConfirmationEnum;
+    automountingSkipped?: boolean;
 }
 export namespace ToolReference {
     export type ConfirmationEnum = 'NOT_NEEDED' | 'AGENTS_WAIT' | 'ACTION_REQUEST';

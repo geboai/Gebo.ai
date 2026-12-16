@@ -20,10 +20,11 @@ export interface MountedTool {
     exclusion?: MountedTool.ExclusionEnum;
 }
 export namespace MountedTool {
-    export type ExclusionEnum = 'AGENT_CONFIGURATION' | 'SYSTEM_SETTINGS' | 'AGENT_SERVICE';
+    export type ExclusionEnum = 'AGENT_CONFIGURATION' | 'SYSTEM_SETTINGS' | 'TOOL_SOURCE' | 'AGENT_SERVICE';
     export const ExclusionEnum = {
         AGENTCONFIGURATION: 'AGENT_CONFIGURATION' as ExclusionEnum,
         SYSTEMSETTINGS: 'SYSTEM_SETTINGS' as ExclusionEnum,
+        TOOLSOURCE: 'TOOL_SOURCE' as ExclusionEnum,
         AGENTSERVICE: 'AGENT_SERVICE' as ExclusionEnum
     };
 }
