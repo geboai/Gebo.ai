@@ -1,0 +1,121 @@
+<!--
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+ -->
+<!-- one link of the menu: an entry, a link of a group, a link of the group beside the icons -->
+<ng-template #link let-item let-css="css" let-iconOnly="iconOnly">
+    @if (item.routerLink) {
+        <a [class]="css" [ngClass]="item.styleClass" [routerLink]="item.routerLink" [queryParams]="item.queryParams"
+            [class.gebo-side-menu-active]="isActive(item)" [attr.aria-current]="isActive(item) ? 'page' : null"
+            [attr.title]="item.title || (iconOnly ? item.label : null)" [attr.aria-label]="iconOnly ? item.label : null"
+            (click)="follow(item, $event)">
+            <ng-container *ngTemplateOutlet="face; context: { $implicit: item, iconOnly: iconOnly }"></ng-container>
+        </a>
+    } @else if (item.url) {
+        <a [class]="css" [ngClass]="item.styleClass" [href]="item.url" [attr.target]="item.target"
+            [attr.rel]="item.target ? 'noopener noreferrer' : null"
+            [attr.title]="item.title || (iconOnly ? item.label : null)" [attr.aria-label]="iconOnly ? item.label : null"
+            (click)="follow(item, $event)">
+            <ng-container *ngTemplateOutlet="face; context: { $implicit: item, iconOnly: iconOnly }"></ng-container>
+        </a>
+    } @else {
+        <button type="button" [class]="css" [ngClass]="item.styleClass"
+            [attr.title]="item.title || (iconOnly ? item.label : null)" [attr.aria-label]="iconOnly ? item.label : null"
+            (click)="follow(item, $event)">
+            <ng-container *ngTemplateOutlet="face; context: { $implicit: item, iconOnly: iconOnly }"></ng-container>
+        </button>
+    }
+</ng-template>
+
+<ng-template #face let-item let-iconOnly="iconOnly">
+    @if (item.icon) {
+        <span class="gebo-side-menu-icon" [ngClass]="item.icon" aria-hidden="true"></span>
+    }
+    @if (!iconOnly) {
+        <span class="gebo-side-menu-label">{{ item.label }}</span>
+    }
+</ng-template>
+
+<nav id="geboSideMenu" class="gebo-side-menu" aria-labelledby="geboSideMenuName">
+    <span id="geboSideMenuName" gebo-ai-text class="gebo-side-menu-hidden">Main menu</span>
+
+    @if (collapsed && !mobile) {
+        <!-- SHRUNK TO ITS ICONS: a group opens beside the strip -->
+        <ul class="gebo-side-menu-list gebo-side-menu-rail">
+            @for (entry of entries; track entry.key) {
+                <li>
+                    @if (entry.sections) {
+                        <button type="button" class="gebo-side-menu-entry gebo-side-menu-icon-only" [ngClass]="entry.item.styleClass"
+                            [class.gebo-side-menu-active]="groupActive(entry) || flyoutKey === entry.key"
+                            [attr.aria-label]="entry.item.label" [attr.title]="entry.item.title || entry.item.label"
+                            [attr.aria-expanded]="flyoutKey === entry.key" aria-haspopup="true"
+                            (click)="toggleFlyout(entry, $event); $event.stopPropagation()">
+                            @if (entry.item.icon) {
+                                <span class="gebo-side-menu-icon" [ngClass]="entry.item.icon" aria-hidden="true"></span>
+                            }
+                        </button>
+                    } @else {
+                        <ng-container *ngTemplateOutlet="link; context: { $implicit: entry.item, css: 'gebo-side-menu-entry gebo-side-menu-icon-only', iconOnly: true }"></ng-container>
+                    }
+                </li>
+            }
+        </ul>
+        @if (flyoutEntry; as group) {
+            <div class="gebo-side-menu-flyout" [style.top.px]="flyoutTop" role="group" [attr.aria-label]="group.item.label">
+                <div class="gebo-side-menu-flyout-title">{{ group.item.label }}</div>
+                @for (section of group.sections; track $index) {
+                    @if (section.label) {
+                        <div class="gebo-side-menu-section">{{ section.label }}</div>
+                    }
+                    <ul class="gebo-side-menu-list">
+                        @for (item of section.links; track $index) {
+                            <li><ng-container *ngTemplateOutlet="link; context: { $implicit: item, css: 'gebo-side-menu-link' }"></ng-container></li>
+                        }
+                    </ul>
+                }
+            </div>
+        }
+    } @else {
+        <!-- OPEN: groups open in place -->
+        <ul class="gebo-side-menu-list gebo-side-menu-scroll">
+            @for (entry of entries; track entry.key) {
+                <li>
+                    @if (entry.sections) {
+                        <button type="button" class="gebo-side-menu-entry" [ngClass]="entry.item.styleClass"
+                            [class.gebo-side-menu-holds-active]="groupActive(entry)" [attr.title]="entry.item.title"
+                            [attr.aria-expanded]="expanded.has(entry.key)" [attr.aria-controls]="'geboSideMenuGroup-' + entry.key"
+                            (click)="toggleGroup(entry)">
+                            @if (entry.item.icon) {
+                                <span class="gebo-side-menu-icon" [ngClass]="entry.item.icon" aria-hidden="true"></span>
+                            }
+                            <span class="gebo-side-menu-label">{{ entry.item.label }}</span>
+                            <span class="gebo-side-menu-chevron pi" [ngClass]="expanded.has(entry.key) ? 'pi-chevron-down' : 'pi-chevron-right'" aria-hidden="true"></span>
+                        </button>
+                        @if (expanded.has(entry.key)) {
+                            <div [id]="'geboSideMenuGroup-' + entry.key" class="gebo-side-menu-group">
+                                @for (section of entry.sections; track $index) {
+                                    @if (section.label) {
+                                        <div class="gebo-side-menu-section">{{ section.label }}</div>
+                                    }
+                                    <ul class="gebo-side-menu-list">
+                                        @for (item of section.links; track $index) {
+                                            <li><ng-container *ngTemplateOutlet="link; context: { $implicit: item, css: 'gebo-side-menu-link' }"></ng-container></li>
+                                        }
+                                    </ul>
+                                }
+                            </div>
+                        }
+                    } @else {
+                        <ng-container *ngTemplateOutlet="link; context: { $implicit: entry.item, css: 'gebo-side-menu-entry' }"></ng-container>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</nav>

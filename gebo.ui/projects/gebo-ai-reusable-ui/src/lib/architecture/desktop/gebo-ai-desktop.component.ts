@@ -7,29 +7,61 @@
  * Copyright (c) 2025+ Gebo.ai 
  */
 
-import { Component, Input, OnDestroy, OnInit, Optional, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, Input, OnDestroy, OnInit, Optional, ChangeDetectionStrategy } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { UserInfo } from '@Gebo.ai/gebo-ai-rest-api';
 import { MegaMenuItem } from '@openng/optimus-ui/api';
 import { LoginService } from '../../infrastructure/login/login.service';
 import { Optimus } from '@openng/optimus-ui/config';
-import { Subscription } from 'rxjs';
+import { Subscription, filter } from 'rxjs';
 import { GeboAITranslationService } from '../../controls/field-translation-container/gebo-translation.service';
 import { getAuth, resetAuth, saveAuth } from '../../infrastructure/gebo-credentials';
 import { ApplicationMenuProviderService } from './application-menu-provider.service';
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from '../../controls/field-host-component-iface/field-host-component-iface';
+import { geboAIMenuItemPath } from './gebo-ai-side-menu.component';
+
+/** The menu entries the shell shows in its top bar, next to the language, and not in the side menu. */
+const PROFILE_MENU_ITEM_ID: string = "editMyProfileMenuItem";
+const LOGOUT_MENU_ITEM_ID: string = "logoutMenuItem";
+const PROFILE_MENU_ITEM_PATH: string = "ui/currentProfile";
+const LOGOUT_MENU_ITEM_PATH: string = "ui/logout";
+/** Phone width (the 48rem breakpoint of the shell): the side menu becomes a drawer. */
+const MOBILE_MEDIA_QUERY: string = "(max-width: 48rem)";
+const MENU_COLLAPSED_STORAGE_KEY: string = "gebo-ai-side-menu-collapsed";
 
 @Component({
   selector: 'gebo-ai-desktop',
   templateUrl: './gebo-ai-desktop.component.html',
   styleUrls: ['./gebo-ai-desktop.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  standalone: false
+  standalone: false,
+  providers: [
+    { provide: GEBO_AI_MODULE, useValue: 'GeboUIArchitectureModule', multi: false },
+    { provide: GEBO_AI_FIELD_HOST, useValue: fieldHostComponentName('GeboAIDesktopComponent'), multi: false }
+  ]
 })
 export class GeboAIDesktopComponent implements OnInit, OnDestroy {
   @Input() version: string = '';
   public userLogged: boolean = false;
   public userInfo?: UserInfo;
   public menuItems: MegaMenuItem[] = [];
+  /** The menu of the provider without the profile and logout entries, which sit in the top bar. */
+  public sideMenuItems: MegaMenuItem[] = [];
+  public profileItem?: MegaMenuItem;
+  public logoutItem?: MegaMenuItem;
+  /** Desktop: the side menu shrunk to its icons, remembered in this browser. */
+  public menuCollapsed: boolean = false;
+  /** Phone width: the side menu is a drawer, closed until the burger opens it. */
+  public mobile: boolean = false;
+  public drawerOpen: boolean = false;
+  private mobileQuery?: MediaQueryList;
+  private readonly onMobileChange = (e: MediaQueryListEvent | MediaQueryList) => {
+    this.mobile = e.matches;
+    this.drawerOpen = false;
+    console.debug("[desktop] phone width " + this.mobile);
+  };
+  private routerSubscription?: Subscription;
   private subscription?: Subscription;
   private bodyClassObserver?: MutationObserver;
   private scrollLockSweepScheduled: boolean = false;
@@ -38,6 +70,7 @@ export class GeboAIDesktopComponent implements OnInit, OnDestroy {
     private optimusConfig: Optimus,
     private loginService: LoginService,
     private geboTranslationService: GeboAITranslationService,
+    private router: Router,
     @Optional() private applicationMenuProviderService?: ApplicationMenuProviderService
   ) {
     this.loginService.authDataSubject.subscribe({
@@ -89,6 +122,70 @@ export class GeboAIDesktopComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.bodyClassObserver?.disconnect();
+    this.mobileQuery?.removeEventListener("change", this.onMobileChange);
+    this.routerSubscription?.unsubscribe();
+  }
+
+  /** Splits the menu of the provider: profile and logout go to the top bar, the rest to the side menu. */
+  private set menu(items: MegaMenuItem[]) {
+    this.menuItems = items ?? [];
+    const isProfile = (x: MegaMenuItem) => x.id === PROFILE_MENU_ITEM_ID || geboAIMenuItemPath(x) === PROFILE_MENU_ITEM_PATH;
+    const isLogout = (x: MegaMenuItem) => x.id === LOGOUT_MENU_ITEM_ID || geboAIMenuItemPath(x) === LOGOUT_MENU_ITEM_PATH;
+    this.profileItem = this.menuItems.find(isProfile);
+    this.logoutItem = this.menuItems.find(isLogout);
+    this.sideMenuItems = this.menuItems.filter(x => !isProfile(x) && !isLogout(x));
+    console.debug("[desktop] menu of " + this.menuItems.length + " entries, " + this.sideMenuItems.length + " in the side menu");
+  }
+
+  /** True when the side menu shows its labels (desktop) or the drawer is open (phone). */
+  public get menuShown(): boolean {
+    return this.mobile ? this.drawerOpen : !this.menuCollapsed;
+  }
+
+  public toggleMenu(): void {
+    if (this.mobile) {
+      this.drawerOpen = !this.drawerOpen;
+      console.debug("[desktop] side menu drawer " + (this.drawerOpen ? "opened" : "closed"));
+      return;
+    }
+    this.menuCollapsed = !this.menuCollapsed;
+    try {
+      localStorage.setItem(MENU_COLLAPSED_STORAGE_KEY, String(this.menuCollapsed));
+    } catch (e) {
+      console.debug("[desktop] the side menu state cannot be remembered", e);
+    }
+    console.debug("[desktop] side menu " + (this.menuCollapsed ? "shrunk to its icons" : "open"));
+  }
+
+  public closeDrawer(): void {
+    this.drawerOpen = false;
+  }
+
+  public onNavigated(): void {
+    if (this.mobile) {
+      this.drawerOpen = false;
+    }
+  }
+
+  @HostListener("keydown.escape")
+  onEscape(): void {
+    if (this.mobile && this.drawerOpen) {
+      this.drawerOpen = false;
+    }
+  }
+
+  private installSideMenuState(): void {
+    try {
+      this.menuCollapsed = localStorage.getItem(MENU_COLLAPSED_STORAGE_KEY) === "true";
+    } catch (e) {
+      this.menuCollapsed = false;
+    }
+    if (typeof window !== "undefined" && window.matchMedia) {
+      this.mobileQuery = window.matchMedia(MOBILE_MEDIA_QUERY);
+      this.onMobileChange(this.mobileQuery);
+      this.mobileQuery.addEventListener("change", this.onMobileChange);
+    }
+    this.routerSubscription = this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(() => this.drawerOpen = false);
   }
 
   private loadUserAndMenu(): void {
@@ -104,7 +201,7 @@ export class GeboAIDesktopComponent implements OnInit, OnDestroy {
 
         if (this.applicationMenuProviderService) {
           this.subscription = this.applicationMenuProviderService.getMenuItems(this.userInfo).subscribe(items => {
-            this.menuItems = items;
+            this.menu = items;
             // Translate menu items
             this.geboTranslationService.translateMegaMenuItems("AppModule", "AppComponent", this.menuItems).subscribe({
               next: (translated) => {
@@ -112,14 +209,14 @@ export class GeboAIDesktopComponent implements OnInit, OnDestroy {
                   // new items: the translation changes the labels in place, and the menubar keeps
                   // showing the English labels of the same objects (a user's menu is never
                   // emitted again, unlike the admin's setup status refresh)
-                  this.menuItems = translated.map(item => ({ ...item }));
+                  this.menu = translated.map(item => ({ ...item }));
                 }
               }
             });
           });
         }
       } else {
-        this.menuItems = [];
+        this.menu = [];
       }
     });
   }
@@ -127,6 +224,7 @@ export class GeboAIDesktopComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.optimusConfig.ripple.set(true);
     this.installBodyScrollLockGuard();
+    this.installSideMenuState();
 
     if (!this.loginService.isOauth2LandingPage()) {
       this.loginService.logged.subscribe(user => {
@@ -134,7 +232,7 @@ export class GeboAIDesktopComponent implements OnInit, OnDestroy {
         if (this.userLogged) {
           this.loadUserAndMenu();
         } else {
-          this.menuItems = [];
+          this.menu = [];
           this.userInfo = undefined;
         }
       });
@@ -144,12 +242,12 @@ export class GeboAIDesktopComponent implements OnInit, OnDestroy {
       if (getAuth()) {
         this.loadUserAndMenu();
       } else {
-        this.menuItems = [];
+        this.menu = [];
       }
     }
     this.loginService.loginActivated.subscribe({
       next: (activated) => {
-        this.menuItems = [];
+        this.menu = [];
         this.userLogged = false;
         this.userInfo = undefined;
       }

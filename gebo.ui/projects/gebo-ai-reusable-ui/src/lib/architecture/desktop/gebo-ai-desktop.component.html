@@ -17,16 +17,17 @@
 <p-confirm-dialog></p-confirm-dialog>
 <div class="gebo-app-shell">
     <header class="gebo-app-header">
+        @if (userLogged) {
+            <button type="button" class="gebo-app-burger" aria-controls="geboSideMenu" aria-labelledby="geboSideMenuToggle"
+                [attr.aria-expanded]="menuShown" (click)="toggleMenu()">
+                <span class="pi pi-bars" aria-hidden="true"></span>
+                <span id="geboSideMenuToggle" gebo-ai-text class="gebo-app-hidden">Main menu</span>
+            </button>
+        }
         <a class="gebo-app-brand" href="https://gebo.ai" target="_blank" rel="noopener noreferrer"
             aria-label="Gebo.ai website">
             <img src="assets/Gebo.png" alt="Gebo.ai">
         </a>
-
-        <nav class="gebo-app-nav" #MenuArea aria-label="Primary navigation">
-            @if (userLogged) {
-                <p-megaMenu [model]="menuItems" orientation="horizontal" class="megaMenuWhite" />
-            }
-        </nav>
 
         <div class="gebo-app-tools" #serviceMenuArea aria-label="Language tools">
             @if (userLogged) {
@@ -34,6 +35,19 @@
             }
             <gebo-ai-language-resource-download></gebo-ai-language-resource-download>
             <gebo-ai-main-language-choice [profile]="userInfo"></gebo-ai-main-language-choice>
+            @if (userLogged && profileItem) {
+                <a class="gebo-app-account" [routerLink]="profileItem.routerLink" [attr.title]="profileItem.label"
+                    [attr.aria-label]="profileItem.label" routerLinkActive="gebo-app-account-active" ariaCurrentWhenActive="page">
+                    <span [class]="profileItem.icon || 'pi pi-user'" aria-hidden="true"></span>
+                    <span class="gebo-app-account-name" aria-hidden="true">{{ userInfo?.username }}</span>
+                </a>
+            }
+            @if (userLogged && logoutItem) {
+                <a class="gebo-app-account" [routerLink]="logoutItem.routerLink" [attr.title]="logoutItem.label">
+                    <span [class]="logoutItem.icon || 'pi pi-sign-out'" aria-hidden="true"></span>
+                    <span class="gebo-app-account-name">{{ logoutItem.label }}</span>
+                </a>
+            }
         </div>
     </header>
 
@@ -42,9 +56,19 @@
         <gebo-ai-system-messages></gebo-ai-system-messages>
     }
 
-    <main class="gebo-app-content">
-        <router-outlet />
-    </main>
+    <div class="gebo-app-body">
+        @if (userLogged) {
+            <gebo-ai-side-menu [items]="sideMenuItems" [collapsed]="menuCollapsed" [mobile]="mobile" [open]="drawerOpen"
+                (navigated)="onNavigated()"></gebo-ai-side-menu>
+            @if (mobile && drawerOpen) {
+                <div class="gebo-app-scrim" aria-hidden="true" (click)="closeDrawer()"></div>
+            }
+        }
+
+        <main class="gebo-app-content">
+            <router-outlet />
+        </main>
+    </div>
 </div>
 
 <div class="version-display">
