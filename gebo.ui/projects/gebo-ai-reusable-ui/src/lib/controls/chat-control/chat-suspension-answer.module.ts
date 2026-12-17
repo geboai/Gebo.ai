@@ -16,6 +16,7 @@ import { RadioButtonModule } from "@openng/optimus-ui/radiobutton";
 import { TextareaModule } from "@openng/optimus-ui/textarea";
 import { GeboAIFieldTranslationContainerModule } from "../field-translation-container/field-container.module";
 import { GeboAIChatSuspensionAnswerComponent } from "./chat-suspension-answer.component";
+import { GeboAIEntityOperationEditorComponent } from "./entity-operation-editor.component";
 import { GeboAIToolCallAttributesComponent } from "./tool-call-attributes.component";
 
 /**
@@ -26,7 +27,7 @@ import { GeboAIToolCallAttributesComponent } from "./tool-call-attributes.compon
 @NgModule({
   imports: [CommonModule, FormsModule, ButtonModule, CheckboxModule, RadioButtonModule, TextareaModule,
     GeboAIFieldTranslationContainerModule],
-  declarations: [GeboAIChatSuspensionAnswerComponent, GeboAIToolCallAttributesComponent],
+  declarations: [GeboAIChatSuspensionAnswerComponent, GeboAIToolCallAttributesComponent, GeboAIEntityOperationEditorComponent],
   exports: [GeboAIChatSuspensionAnswerComponent, GeboAIToolCallAttributesComponent]
 })
 export class GeboAIChatSuspensionAnswerModule { }

@@ -1,0 +1,44 @@
+<!--
+/**
+* This Source Code is subject to the terms of the
+* Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+* If a copy of the LICENCE was not distributed with this file, You can obtain one at
+* https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+* and https://mozilla.org/MPL/2.0/.
+* Copyright (c) 2025+ Gebo.ai
+*/
+-->
+<div class="gebo-ai-entity-operation">
+  @if (stepTitle) {
+    <div class="gebo-ai-entity-operation__title">{{stepTitle}}</div>
+  }
+  @if (stepDetailedIndications) {
+    <div class="gebo-ai-entity-operation__details">{{stepDetailedIndications}}</div>
+  }
+  @if (done) {
+    <div class="gebo-ai-entity-operation__outcome">
+      <i class="pi pi-check-circle" aria-hidden="true"></i> {{answer?.text}}
+    </div>
+    <div id="OperationDone" gebo-ai-text>Send the answer to let the agents go on</div>
+  } @else {
+    @if (skipped) {
+      <div class="gebo-ai-entity-operation__outcome">
+        <i class="pi pi-forward" aria-hidden="true"></i> {{answer?.text}}
+      </div>
+      <div id="OperationSkipped" gebo-ai-text>Send the answer to let the agents go on without it, or open the form again</div>
+    }
+    @if (noForm) {
+      <div class="gebo-ai-entity-operation__no-form" role="alert">
+        <span id="NoForm" gebo-ai-text>There is no form for this entity here: you can only skip it</span>
+      </div>
+    }
+    <div class="gebo-ai-entity-operation__buttons">
+      <p-button id="openEntityFormBtn" gebo-ai-label label="Open the form" icon="pi pi-external-link"
+        [disabled]="disabled" (onClick)="open()"></p-button>
+      @if (!skipped) {
+        <p-button id="skipEntityOperationBtn" gebo-ai-label label="Skip it" severity="secondary" [text]="true"
+          [disabled]="disabled" (onClick)="skip()"></p-button>
+      }
+    </div>
+  }
+</div>

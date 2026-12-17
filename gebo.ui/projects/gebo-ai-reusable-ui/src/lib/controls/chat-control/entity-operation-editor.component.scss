@@ -1,0 +1,29 @@
+.gebo-ai-entity-operation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.gebo-ai-entity-operation__title {
+  font-weight: 600;
+}
+
+.gebo-ai-entity-operation__details {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.gebo-ai-entity-operation__outcome {
+  font-weight: 500;
+}
+
+.gebo-ai-entity-operation__no-form {
+  color: var(--p-red-600, #dc2626);
+}
+
+.gebo-ai-entity-operation__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

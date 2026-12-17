@@ -796,6 +796,33 @@ textarea.p-inputtextarea:read-only {
     margin: 0;
   }
 
+  /* what the user is asked to do, by an agent, above the form */
+  .gebo-modal-indications {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--gebo-space-3);
+    max-height: 30vh;
+    overflow-y: auto;
+    padding: var(--gebo-space-3) var(--gebo-space-4);
+    border: 1px solid var(--gebo-border-subtle);
+    border-left: 3px solid var(--gebo-primary-600);
+    border-radius: var(--gebo-radius-panel);
+    background: var(--gebo-surface-selected);
+
+    > .pi { margin-top: 0.2rem; color: var(--gebo-primary-600); }
+  }
+
+  .gebo-modal-indications__title {
+    color: var(--gebo-text-strong);
+    font-size: var(--gebo-font-size-lg);
+    font-weight: var(--gebo-font-weight-semibold);
+  }
+
+  .gebo-modal-indications__details {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
   .gebo-modal-wizard-actions {
     padding-top: 0;
   }

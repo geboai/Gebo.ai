@@ -90,6 +90,10 @@ export interface GeboUIActionRequest {
     targetType: string;
     target: { code?: string, description?: string };
     targetFormInputs?:{[key:string]:any};
+    /** What the user is asked to do, as whoever asks wrote it: the title shown above the form. */
+    stepTitle?: string;
+    /** The details of what the user is asked to do, shown under the title above the form. */
+    stepDetailedIndications?: string;
     onActionPerformed?:GeboActionPerformedCallback;
     onWizardActionPerformed?:GeboWizardActionPerformedCallback;
 };

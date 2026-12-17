@@ -92,5 +92,6 @@
    	<module>
    		gebo.architecture.datasource_to_component_resolver
    	</module>
+   	<module>gebo.architecture.architect.agents.tools</module>
   </modules>
 </project>

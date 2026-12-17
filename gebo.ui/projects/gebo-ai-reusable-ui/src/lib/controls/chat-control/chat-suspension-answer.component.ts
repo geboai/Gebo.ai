@@ -11,6 +11,7 @@ import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, Type, 
 import { AgentSuspendedWaitingConditionDto, AgentSuspendedWaitingConditionReactionDto, NetworkOfAgentsSuspendedState, NetworkOfAgentsSuspendedStateReaction } from "@Gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
 import { GeboAIChatConditionEditor, GeboAIChatConditionEditorAnswer, GeboAIChatConditionEditorsRegistry } from "./chat-condition-editor";
+import { ENTITY_OPERATION_CONDITION_TYPE, GeboAIEntityOperationEditorComponent } from "./entity-operation-editor.component";
 import { GeboAISuspensionTextsService, isToolCallConfirmation, SuspensionTexts, TOOL_CALL_ALLOW, TOOL_CALL_DENY, ToolCallAttributeRow, toolCallAttributesOf, toolCallOptionLabel } from "./chat-suspension-texts";
 
 /** What the user answered, as the request that respawns the network carries it, and as the chat shows it. */
@@ -39,6 +40,14 @@ interface ConditionAnswer {
 
 /** The attribute of an answer asking to go on without the condition (read by the chat only). */
 const GO_ON_WITHOUT = "goOnWithout";
+/**
+ * The editors of the platform's own types of condition. They are no providers of
+ * GEBO_AI_CHAT_CONDITION_EDITOR: in the injector of a lazy module they would hide the ones
+ * an application registers in its root.
+ */
+const PLATFORM_EDITORS: { [conditionType: string]: Type<GeboAIChatConditionEditor> } = {
+    [ENTITY_OPERATION_CONDITION_TYPE]: GeboAIEntityOperationEditorComponent
+};
 /** The line shown in the chat for a condition the user goes on without. */
 const GONE_ON_WITHOUT_TEXT = "(no answer: go on without it)";
 
@@ -133,9 +142,10 @@ export class GeboAIChatSuspensionAnswerComponent {
         return condition.conditionType === "clarification" || !!condition.clarificationAttributes;
     }
 
-    /** The editor registered for the type of a condition, undefined for the types the form draws by itself. */
+    /** The editor of the type of a condition, a registered one first; undefined for the types the form draws by itself. */
     editorOf(condition: AgentSuspendedWaitingConditionDto): Type<GeboAIChatConditionEditor> | undefined {
-        return this.conditionEditors.editorOf(condition.conditionType);
+        return this.conditionEditors.editorOf(condition.conditionType)
+            ?? (condition.conditionType ? PLATFORM_EDITORS[condition.conditionType] : undefined);
     }
 
     /** What the editor of a condition is given: the condition, the answer it fills, whether it can write. */

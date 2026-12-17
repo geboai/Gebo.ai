@@ -151,13 +151,21 @@ const request: GeboUIActionRequest = {
   context: someProject,
   actionType: GeboActionType.OPEN_OR_NEW,   // NEW | OPEN | OPEN_OR_NEW
   targetType: "GGitSystem",                  // must match a registered entityName/entityAliases
-  target: undefined,                         // existing entity when actionType is OPEN
+  target: {},                                // the existing entity when actionType is OPEN; required, {} for NEW
+  stepTitle: "Register the repository",      // optional: what the user is asked to do,
+  stepDetailedIndications: "Use the SSH address", // written above the form by the modal wrapper
   onActionPerformed: (event) => {
     // event.actionType: SAVED | DELETED | INSERTED | CLOSING_WINDOW
   },
 };
-this.geboUIActionRoutingService.routeEvent(request);
+this.geboUIActionRoutingService.routeEvent(request);   // false when no form is registered for targetType
 ```
+
+A form that saved, inserted or deleted closes afterwards: `onActionPerformed` is told
+`CLOSING_WINDOW` after `SAVED`, `INSERTED` or `DELETED` as well, so it means that nothing was
+done only when none of them came before. `DELETED` comes with an empty `target`.
+`GeboAIEntityOperationEditorComponent` (the chat's editor for an agent asking the user to work
+on an entity) is an example.
 
 ## 5. Generic (non-entity) modal
 

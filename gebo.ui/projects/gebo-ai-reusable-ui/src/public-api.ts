@@ -44,6 +44,7 @@ export * from './lib/controls/chat-control/chat-library-download.service';
 export * from './lib/controls/chat-control/chat-suspension-answer.component';
 export * from './lib/controls/chat-control/chat-suspension-answer.module';
 export * from './lib/controls/chat-control/chat-condition-editor';
+export * from './lib/controls/chat-control/entity-operation-editor.component';
 // what waits for a person's answer: the panel, its page, and what else can be drawn in it
 export * from './lib/controls/chat-control/tool-call-attributes.component';
 export * from './lib/controls/human-in-the-loop/action-requests.component';

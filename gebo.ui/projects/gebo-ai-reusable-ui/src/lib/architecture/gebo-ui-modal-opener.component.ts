@@ -214,7 +214,9 @@ export class GeboUIModalOpenerComponent implements GeboUIActionRequestListener, 
             const object: OpenedModals = {
                 mode: mode,
                 entity: action.target,
-                composedInputs: composedInputs
+                composedInputs: composedInputs,
+                stepTitle: action.stepTitle,
+                stepDetailedIndications: action.stepDetailedIndications
             };
             this.modal = object;
             this.actionPerformedCallback = action.onActionPerformed;

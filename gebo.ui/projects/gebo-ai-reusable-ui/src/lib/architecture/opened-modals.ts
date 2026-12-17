@@ -35,4 +35,10 @@ export interface OpenedModals {
      * Allows for flexible data passing between components
      */
     composedInputs?: { [key: string]: any } ;
+
+    /** The title of what the user is asked to do, shown above the form; nothing when missing. */
+    stepTitle?: string;
+
+    /** The details of what the user is asked to do, shown above the form; nothing when missing. */
+    stepDetailedIndications?: string;
 }

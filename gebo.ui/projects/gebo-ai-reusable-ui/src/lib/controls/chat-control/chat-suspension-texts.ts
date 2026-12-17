@@ -52,7 +52,11 @@ export const DEFAULT_SUSPENSION_TEXTS = {
     WaitsForSomething: "The work waits for something from you.",
     MoreThanOneNote: "(You may choose more than one.)",
     OwnWordsLine: "or explain in your own words",
-    MayLeaveUnansweredNote: "(You may leave this unanswered and go on.)"
+    MayLeaveUnansweredNote: "(You may leave this unanswered and go on.)",
+    EntityInserted: "Inserted:",
+    EntityUpdated: "Updated:",
+    EntityDeleted: "Deleted:",
+    EntityOperationSkipped: "Not done: skipped"
 };
 export type SuspensionTexts = typeof DEFAULT_SUSPENSION_TEXTS;
 

@@ -110,6 +110,13 @@
 			<artifactId>gebo.architecture.agents.standard</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- The tools asking the user to insert, update or delete an entity on the UI,
+		     with the translator of their condition. -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.architect.agents.tools</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<!-- The subscriptions to the changes of the documents of a data source. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>

@@ -66,6 +66,12 @@ public class AgentSuspendedWaitingCondition<T, O> {
 	 */
 	private UnansweredBecause unansweredBecause = null;
 	/**
+	 * How it ended, as the agents are told it: what the translator of its type makes
+	 * of the value when it is resolved, kept so that every later turn reads the same;
+	 * null for the platform's own words.
+	 */
+	private String resolutionText = null;
+	/**
 	 * Whether this is a human in the loop request handled as a process: shown to its
 	 * owner outside the conversation, in the agents processes area, where it may be
 	 * answered when the conversation is not open; false for a clarification the
