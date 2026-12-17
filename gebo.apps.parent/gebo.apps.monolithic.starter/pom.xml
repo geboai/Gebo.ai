@@ -219,6 +219,13 @@
 			<artifactId>gebo.architecture.agents.standard</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- The tools asking the user to insert, update or delete an entity on the UI,
+		     with the translator of their condition. -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.architect.agents.tools</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<!-- The events solving the conditions of suspended networks of agents, from
 		     any source (REST, the message broker), and their REST entry. -->
 		<dependency>

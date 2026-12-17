@@ -22,6 +22,7 @@ waited for whole, and everything not yet delivered is frozen in its place.
 | agents abstraction | `IGWaitExternalCondition`, `GWaitExternalConditionSink` | The contract a tool declares a condition through; the sink the agent loads for each model call. |
 | agents abstraction | `AgentSuspensionTurn` | What an agent able to wait does around its model calls in one turn: loads the sink, tells the model the answers on a respawn, asks the suspension once the calls ended. Used by the reactive adapter and by the tool-calling, task performer, routing and documents search agents. An agent only suspends when one of its tools declares a condition: in practice, when its configuration names the user questions library. A search agent is told the answers in its search command. |
 | agents abstraction | `AskUserSingleChoiceQuestionTool`, `AskUserMultipleChoiceQuestionTool` | The tools of the common case: a question with one answer, or with several, among options with a label and a description, an explanation of the user's own when allowed. |
+| architect agents tools | `AskUserEntityOperationsToolFactory`, `AskUserEntityOperationToolConditionTransportTranslator` | The tools asking the user to insert, update or delete an entity in its own form on the UI, and the translator of their condition. |
 | agents standard | `UserQuestionsLibrarySource` | The library bundling those tools, "User questions and clarifications tool" (type `user-questions-and-clarifications`). It holds no resources, and its instance keeps nothing. Mounted only on the agents that name the library type among their `libraryTypeIds`, and on every agent running on the agentic loop service, which implies it (`IGGenericAgentService.getImpliedLibraryTypeIds`): the single agent answering the user may ask them, whatever its configuration names. |
 | chat abstraction | `NetworkOfAgentsSuspendedState`, `AgentSuspendedWaitingConditionDto` | What the client reads: the block id and one DTO per condition. |
 | chat abstraction | `NetworkOfAgentsSuspendedStateReaction`, `AgentSuspendedWaitingConditionReactionDto` | What the client sends back on the respawn. |
@@ -120,6 +121,40 @@ model to decide by itself: it reads that as a tool result and goes on. Mount the
 through a source that is `isMountedOnlyWhenAsked()`, and name the source on the agents
 that may wait. Add a translator when the client should see the condition in a form of
 its own; the default translator carries any condition by its types.
+
+### Asking the user to work on an entity
+
+`AskUserEntityOperationsToolFactory` (`gebo.architecture.architect.agents.tools`) declares
+the tools `askUserInsert<Entity>`, `askUserUpdate<Entity>` and `askUserDelete<Entity>` for
+an entity class. No tool source mounts them: the code declaring an agent gives them to it.
+The entity name is the one the UI has a form registered for. The model gives the code of
+the entity to update or delete, so `IEntityOperationAccessService` checks first that it
+exists and that the user may change it; otherwise the model is told and nobody is asked.
+
+Whoever declares a tool says, with its `mandatory` parameter, whether the conversation waits
+for the user to do or skip the operation, or may go on without it, the suspended run being
+dropped then. The model has no say in it.
+
+The condition has the type `standard-platform-user-editing-operation` and travels with
+these attributes:
+
+| Direction | Attribute | Value |
+|---|---|---|
+| to the client | `entityName` | the name of the form |
+| | `operation` | `INSERT`, `UPDATE` or `DELETE` |
+| | `uiAction` | `NEW` or `OPEN` |
+| | `code` | the entity; missing for an insert |
+| | `stepTitle`, `stepDetailedIndications` | the texts to show |
+| from the client | `feedbackAction` | `INSERTED`, `SAVED`, `DELETED`, or `CLOSING_WINDOW` when the user skipped it |
+| | `code` | the entity worked on; required for an insert |
+| | `description` | optional |
+
+On the UI `GeboAIEntityOperationEditorComponent` answers it: it opens the form of the entity
+through `GeboUIActionRoutingService`, `stepTitle` and `stepDetailedIndications` being written
+above the form, and the user sends what they did there as the answer.
+
+An operation or an entity other than the ones asked for is refused. The answer is what the
+client says: code acting on the entity reads it again, with the user's permissions.
 
 ## The type of a condition and its typed attributes
 
