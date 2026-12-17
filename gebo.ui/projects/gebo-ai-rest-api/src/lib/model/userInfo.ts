@@ -14,4 +14,5 @@ export interface UserInfo {
     username?: string;
     roles?: Array<string>;
     email?: string;
+    langCode?: string;
 }

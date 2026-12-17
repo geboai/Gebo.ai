@@ -11,8 +11,14 @@ package ai.gebo.security.controller;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContext;
@@ -22,6 +28,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.security.exception.ResourceNotFoundException;
@@ -60,6 +67,10 @@ public class UserController {
 	private IGSecurityService securityService; // Security service for accessing additional security features
 	@Autowired
 	private IGSecurityAuditLoggerService securityAuditLoggerService;
+	@Autowired
+	private MongoTemplate mongoTemplate;
+	/** A language code as the bar of the application offers them: en, it, pt-BR, zh-Hant. */
+	private static final Pattern LANGUAGE_CODE = Pattern.compile("[a-z]{2,3}(-[A-Za-z0-9]{2,8})*");
 
 	/**
 	 * Retrieves the current user's information based on the provided credentials.
@@ -80,6 +91,7 @@ public class UserController {
 				userInfo.setUsername(u.getUsername());
 				userInfo.setRoles(u.getRoles());
 				userInfo.setEmail(u.getEmail());
+				userInfo.setLangCode(u.getLangCode());
 				return userInfo;
 			} else {
 				throw new ResourceNotFoundException("User", "id", userName);
@@ -98,6 +110,39 @@ public class UserController {
 		List<UsersGroup> glist = securityService.getCurrentUserGroups();
 
 		return glist.stream().map(GroupInfo::of).toList();
+	}
+
+	/** The language the signed-in user chose in the bar of the application. */
+	public static class MyLanguageParam {
+		/** The language code, as en or pt-BR; empty to forget the one kept. */
+		public String langCode = null;
+	}
+
+	/**
+	 * Keeps the language the signed-in user chose in the bar of the application on
+	 * their account, so that whatever the platform writes to them can be in it, and
+	 * so that another browser shows it after they sign in. Only the language of the
+	 * user is changed, in place: nothing else of the account is written.
+	 *
+	 * @return the user as {@link #getCurrentUser()} gives them, with the language kept
+	 */
+	@PostMapping(value = "setMyLanguage", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	public UserInfo setMyLanguage(@RequestBody MyLanguageParam param) {
+		final SecurityContext context = SecurityContextHolder.getContext();
+		if (context == null || context.getAuthentication() == null || context.getAuthentication().getName() == null) {
+			throw new ResourceNotFoundException("User", "id", "unknown user");
+		}
+		final String userName = context.getAuthentication().getName();
+		final String said = param != null && param.langCode != null ? param.langCode.trim() : "";
+		if (!said.isEmpty() && !LANGUAGE_CODE.matcher(said).matches()) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Not a language code: " + said);
+		}
+		final Update update = said.isEmpty() ? new Update().unset("langCode") : new Update().set("langCode", said);
+		if (mongoTemplate.updateFirst(Query.query(Criteria.where("_id").is(userName)), update, User.class)
+				.getMatchedCount() == 0) {
+			throw new ResourceNotFoundException("User", "id", userName);
+		}
+		return getCurrentUser();
 	}
 
 	/**

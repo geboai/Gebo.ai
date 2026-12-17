@@ -98,6 +98,17 @@ public interface UserInfos {
 	String getOauth2Subject();
 
 	/**
+	 * The language the person chose in the bar of the application, kept in their
+	 * profile: what is written to them is in it, where the writer has it.
+	 *
+	 * @return its code (as {@code en} or {@code it}); {@code null} if they chose
+	 *         none, or the directory does not keep it
+	 */
+	default String getLangCode() {
+		return null;
+	}
+
+	/**
 	 * A view of a {@link User} as {@link UserInfos}.
 	 *
 	 * @param user the user
@@ -153,6 +164,11 @@ public interface UserInfos {
 			@Override
 			public String getOauth2Subject() {
 				return user.getOauth2Subject();
+			}
+
+			@Override
+			public String getLangCode() {
+				return user.getLangCode();
 			}
 		};
 

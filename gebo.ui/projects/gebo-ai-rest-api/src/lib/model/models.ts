@@ -714,6 +714,7 @@ export * from './uploadsWithNewChat';
 export * from './userAccessibleMcpServerView';
 export * from './userChangePasswordWithTicket';
 export * from './userChatHistory';
+export * from './myLanguageParam';
 export * from './userInfo';
 export * from './userInfos';
 export * from './userUploadToUserSpaceParam';

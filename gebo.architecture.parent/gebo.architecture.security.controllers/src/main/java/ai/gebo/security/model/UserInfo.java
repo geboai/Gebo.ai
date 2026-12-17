@@ -10,6 +10,16 @@ public class UserInfo {
 	private String username;
 	private List<String> roles = new ArrayList<String>();
 	private String email;
+	/** The language the user chose in the bar of the application; null while they chose none. */
+	private String langCode;
+
+	public String getLangCode() {
+		return langCode;
+	}
+
+	public void setLangCode(String langCode) {
+		this.langCode = langCode;
+	}
 
 	/**
 	 * Gets the username of the user.
