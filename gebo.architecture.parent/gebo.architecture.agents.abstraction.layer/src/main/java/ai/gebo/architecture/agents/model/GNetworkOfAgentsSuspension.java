@@ -401,6 +401,8 @@ public class GNetworkOfAgentsSuspension extends GBaseObject {
 		private boolean expiryUnblocks = false;
 		/** Why it was resolved with no value, once it was. */
 		private UnansweredBecause unansweredBecause = null;
+		/** How it ended, as the agents are told it, when its translator says it in its own words. */
+		private String resolutionText = null;
 		/** Whether it is a human in the loop request handled as a process, shown in the agents processes area. */
 		private boolean humanInTheLoopProcessTreatment = false;
 		/** Who or what it is waited from; null for the usual answerers. */
@@ -432,6 +434,7 @@ public class GNetworkOfAgentsSuspension extends GBaseObject {
 				waiting.setExpiryUnblocks(condition.getExpiry().isExpiryUnblocks());
 			}
 			waiting.setUnansweredBecause(condition.getUnansweredBecause());
+			waiting.setResolutionText(condition.getResolutionText());
 			waiting.setHumanInTheLoopProcessTreatment(condition.isHumanInTheLoopProcessTreatment());
 			waiting.setTarget(condition.getTarget() != null ? condition.getTarget().copy() : null);
 			return waiting;
@@ -454,6 +457,7 @@ public class GNetworkOfAgentsSuspension extends GBaseObject {
 				condition.setExpiry(new ConditionExpiry(expiresAt, expiryUnblocks));
 			}
 			condition.setUnansweredBecause(unansweredBecause);
+			condition.setResolutionText(resolutionText);
 			condition.setHumanInTheLoopProcessTreatment(humanInTheLoopProcessTreatment);
 			condition.setTarget(target != null ? target.copy() : null);
 			if (suspendedConditionId != null) {

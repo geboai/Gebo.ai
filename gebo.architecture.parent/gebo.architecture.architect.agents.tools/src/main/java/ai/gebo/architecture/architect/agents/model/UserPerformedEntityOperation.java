@@ -25,20 +25,4 @@ public class UserPerformedEntityOperation {
 	/** The entity worked on; null when the user skipped the operation. */
 	private EntityReference reference = null;
 	private UserEntityEventOperation performedOperation = null;
-
-	/** Read by the model when the run goes on, after "It came: ". */
-	@Override
-	public String toString() {
-		if (performedOperation == null || performedOperation == UserEntityEventOperation.SKIP) {
-			return "the user skipped the operation: it was not done";
-		}
-		final StringBuilder text = new StringBuilder("the user completed the ").append(performedOperation);
-		if (reference != null) {
-			text.append(" of the entry with code: ").append(reference.getCode());
-			if (reference.getDescription() != null) {
-				text.append(", description: ").append(reference.getDescription());
-			}
-		}
-		return text.toString();
-	}
 }

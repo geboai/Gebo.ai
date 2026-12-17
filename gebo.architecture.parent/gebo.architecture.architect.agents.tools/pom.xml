@@ -9,8 +9,8 @@
 	</parent>
 	<!--
 	  The tools through which an agent asks the user to insert, update or delete an
-	  entity on the UI, and the translator carrying that request to the client and the
-	  answer back.
+	  entity on the UI, the translator carrying that request to the client and the
+	  answer back, and the line an answer given by an event leaves in the history.
 	-->
 	<artifactId>gebo.architecture.architect.agents.tools</artifactId>
 	<dependencies>
@@ -22,6 +22,11 @@
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.chat.abstraction.layer</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.agents.conditionevents</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

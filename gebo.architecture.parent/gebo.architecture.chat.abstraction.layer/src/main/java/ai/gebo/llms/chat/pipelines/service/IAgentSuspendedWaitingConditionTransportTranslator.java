@@ -33,4 +33,18 @@ public interface IAgentSuspendedWaitingConditionTransportTranslator {
 	 */
 	public AgentSuspendedWaitingCondition translateReaction(AgentSuspendedWaitingConditionReactionDto reaction,
 			AgentSuspendedWaitingCondition savedCondition);
+
+	/**
+	 * How the condition ended, as the agents read it when the run goes on: the one
+	 * that asked, after what it waited for, and the others of the network, so told of
+	 * whoever answered (see {@link AgentSuspendedWaitingCondition#getSolvedBy()}) and
+	 * never of "you". It is kept with the condition. Not asked for a condition left
+	 * unanswered, which the platform tells.
+	 *
+	 * @param resolved the condition {@link #translateReaction} resolved, with its value
+	 * @return null for the platform's own words
+	 */
+	public default String renderResolution(AgentSuspendedWaitingCondition resolved) {
+		return null;
+	}
 }

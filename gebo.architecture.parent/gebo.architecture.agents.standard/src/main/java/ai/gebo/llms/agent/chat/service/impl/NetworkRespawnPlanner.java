@@ -125,6 +125,7 @@ public class NetworkRespawnPlanner {
 				if (translated != null) {
 					// who answered, as the events layer kept it; none on a reaction a client sent
 					translated.setSolvedBy(answer.getSource());
+					translated.setResolutionText(resolutionTextOf(translator, translated));
 					resolved.add(translated);
 				}
 			} catch (IllegalArgumentException refused) {
@@ -132,6 +133,29 @@ public class NetworkRespawnPlanner {
 			}
 		}
 		return resolved;
+	}
+
+	/**
+	 * How the condition ended in the words of its translator; null for the platform's
+	 * own, also when the translator fails to say it: the answer is good all the same.
+	 */
+	private static String resolutionTextOf(IAgentSuspendedWaitingConditionTransportTranslator translator,
+			AgentSuspendedWaitingCondition<?, ?> resolved) {
+		if (resolved.getInstanceValue() == null) {
+			return null;
+		}
+		try {
+			final String text = translator.renderResolution(resolved);
+			if (LOGGER.isTraceEnabled()) {
+				LOGGER.trace("Condition:" + resolved.getSuspendedConditionId() + " told by translator:"
+						+ translator.getId() + " as: " + text);
+			}
+			return text;
+		} catch (RuntimeException failed) {
+			LOGGER.warn("Translator:" + translator.getId() + " could not tell how condition:"
+					+ resolved.getSuspendedConditionId() + " ended, the platform's words are used", failed);
+			return null;
+		}
 	}
 
 	private static AgentSuspendedWaitingConditionReactionDto reactionTo(NetworkOfAgentsSuspendedStateReaction reaction,

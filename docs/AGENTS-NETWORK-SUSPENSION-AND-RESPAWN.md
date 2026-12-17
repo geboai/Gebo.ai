@@ -120,7 +120,11 @@ waits: declaring the condition is what ends the call. Where nothing is loaded, t
 model to decide by itself: it reads that as a tool result and goes on. Mount the tool
 through a source that is `isMountedOnlyWhenAsked()`, and name the source on the agents
 that may wait. Add a translator when the client should see the condition in a form of
-its own; the default translator carries any condition by its types.
+its own; the default translator carries any condition by its types. Its `renderResolution`
+says how the condition ended in words of its own: the respawn keeps them with the condition
+(`resolutionText`), and every agent reads them in place of "It came: ...", now and in later
+turns. The platform's words are used when it returns null or fails, and always for a
+condition left unanswered.
 
 ### Asking the user to work on an entity
 
@@ -152,6 +156,11 @@ these attributes:
 On the UI `GeboAIEntityOperationEditorComponent` answers it: it opens the form of the entity
 through `GeboUIActionRoutingService`, `stepTitle` and `stepDetailedIndications` being written
 above the form, and the user sends what they did there as the answer.
+
+The agents are told, for example, "The user inserted the Customer with code: c9,
+description: Rossi", or "The user skipped it: the Customer was not inserted"
+(`renderResolution`). When an event answers instead of the chat,
+`EntityOperationConditionEventTextRenderer` writes the line of the history.
 
 An operation or an entity other than the ones asked for is refused. The answer is what the
 client says: code acting on the entity reads it again, with the user's permissions.

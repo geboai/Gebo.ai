@@ -275,4 +275,37 @@ class ChatNetworkRespawnStepTest {
 		assertEquals("arossi", resolved.get(0).getSolvedBy().getId());
 		assertNull(resolved.get(1).getSolvedBy(), "nobody said: told as the user's, as always");
 	}
+
+	private static String toldWith(ClarificationConditionTransportTranslator translator) throws Exception {
+		AgentSuspendedWaitingCondition<ClarificationAnswer, ClarificationOptions> asked = clarification(true);
+		GNetworkOfAgentsSuspension block = new GNetworkOfAgentsSuspension();
+		block.getSuspendedAgents().add(SuspendedAgentState.of(null, null, null, asked));
+		AgentSuspendedWaitingConditionReactionDto answer = new AgentSuspendedWaitingConditionReactionDto();
+		answer.setConditionType("clarification");
+		answer.setConditionId(asked.getSuspendedConditionId());
+		answer.setAttributes(new java.util.LinkedHashMap<String, Object>(Map.of("chosenOption", "2024")));
+		NetworkOfAgentsSuspendedStateReaction reaction = new NetworkOfAgentsSuspendedStateReaction();
+		reaction.setReactions(List.of(answer));
+		return new NetworkRespawnPlanner(null, new NetworkOfAgentsSuspensionTransport(
+				new AgentSuspendedWaitingConditionTransportTranslatorRepositoryPatternImpl(List.of(translator))))
+				.resolve(block, reaction).get(0).getResolutionText();
+	}
+
+	@Test
+	@SuppressWarnings("rawtypes")
+	void theTranslatorSaysHowTheConditionEndedUnlessItHasNoWordsOrFails() throws Exception {
+		assertEquals("The year is settled", toldWith(new ClarificationConditionTransportTranslator() {
+			@Override
+			public String renderResolution(AgentSuspendedWaitingCondition resolved) {
+				return "The year is settled";
+			}
+		}));
+		assertNull(toldWith(new ClarificationConditionTransportTranslator()), "the platform's words");
+		assertNull(toldWith(new ClarificationConditionTransportTranslator() {
+			@Override
+			public String renderResolution(AgentSuspendedWaitingCondition resolved) {
+				throw new IllegalStateException("no words");
+			}
+		}), "the answer is kept all the same");
+	}
 }

@@ -25,6 +25,9 @@ import ai.gebo.architecture.agents.tools.GAbstractAskUserChoiceQuestionTool;
  * that the work goes on without it. The notes the agent wrote to itself when it
  * stopped follow, whichever of these it is.
  * <p>
+ * A value is told in the words of the translator of its condition when it has some
+ * (see {@link AgentSuspendedWaitingCondition#getResolutionText()}), else in these.
+ * <p>
  * The other agents of the network read the same condition told from outside
  * ({@link #renderForPeers}), as settled, and never the notes.
  */
@@ -61,6 +64,8 @@ public final class ResolvedConditionText {
 		}
 		if (condition.getInstanceValue() == null) {
 			text.append("\n").append(declinedBy(condition));
+		} else if (inItsOwnWords(condition)) {
+			text.append("\n").append(condition.getResolutionText().strip());
 		} else {
 			final String answer = GAbstractAskUserChoiceQuestionTool.answerOf(condition);
 			text.append(answer != null ? answer : "\n" + cameOf(condition));
@@ -68,7 +73,17 @@ public final class ResolvedConditionText {
 		return text.toString();
 	}
 
+	/** Whether the translator of the condition says how it ended; a condition left unanswered is the platform's. */
+	private static boolean inItsOwnWords(AgentSuspendedWaitingCondition<?, ?> condition) {
+		return condition.getInstanceValue() != null && condition.getResolutionText() != null
+				&& !condition.getResolutionText().isBlank();
+	}
+
 	private static String outcomeOf(AgentSuspendedWaitingCondition<?, ?> condition) {
+		if (inItsOwnWords(condition)) {
+			return "You were waiting for: " + condition.getWaitingConditionStatement() + "\n"
+					+ condition.getResolutionText().strip();
+		}
 		final String confirmation = ConfirmingToolCallback.answered(condition);
 		if (confirmation != null) {
 			// a tool call put to a person: allowed, refused or left unanswered

@@ -16,6 +16,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
+import ai.gebo.architecture.agents.tools.GAbstractAskUserChoiceQuestionTool;
 import ai.gebo.architecture.architect.agents.model.EntityDialogSettings;
 import ai.gebo.architecture.architect.agents.model.EntityReference;
 import ai.gebo.architecture.architect.agents.model.UserEntityEventOperation;
@@ -29,7 +30,8 @@ import ai.gebo.llms.chat.pipelines.service.impl.GAbstractConditionTransportTrans
  * {@link WaitedEntityOperation}): down, the form to open and the
  * texts to show beside it; up, what the form reported ({@value #FEEDBACK_ACTION},
  * the name of the UI's performed action) and the entity it was done on. An
- * operation or an entity other than the ones asked for is refused.
+ * operation or an entity other than the ones asked for is refused. The agents are
+ * told which entity was worked on, by its code.
  */
 @Service
 public class AskUserEntityOperationToolConditionTransportTranslator extends GAbstractConditionTransportTranslator {
@@ -110,6 +112,31 @@ public class AskUserEntityOperationToolConditionTransportTranslator extends GAbs
 					+ " of " + waited.getEntityAlias() + ", the user did " + done
 					+ (reference != null ? " on code:" + reference.getCode() : ""));
 		}
+	}
+
+	@Override
+	public String renderResolution(AgentSuspendedWaitingCondition resolved) {
+		final WaitedEntityOperation waited = waitedIn(resolved);
+		if (!(resolved.getInstanceValue() instanceof UserPerformedEntityOperation performed)) {
+			return null;
+		}
+		final String who = GAbstractAskUserChoiceQuestionTool.whoAnswered(resolved);
+		final EntityReference reference = performed.getReference();
+		if (reference == null) {
+			return who + " skipped it: the " + waited.getEntityAlias() + " was not " + pastOf(waited.getOperation());
+		}
+		return who + " " + pastOf(performed.getPerformedOperation()) + " the " + waited.getEntityAlias()
+				+ " with code: " + reference.getCode()
+				+ (reference.getDescription() != null ? ", description: " + reference.getDescription() : "");
+	}
+
+	private static String pastOf(UserEntityEventOperation operation) {
+		return switch (operation) {
+		case INSERT -> "inserted";
+		case UPDATE -> "updated";
+		case DELETE -> "deleted";
+		case SKIP -> "done";
+		};
 	}
 
 	private static UserEntityEventOperation doneIn(AgentSuspendedWaitingConditionReactionDto reaction) {

@@ -89,4 +89,23 @@ class ResolvedConditionTextTest {
 						String.class, "The approval", " ", "yes", true)));
 		assertNull(ResolvedConditionText.renderForPeers("the-asker", null));
 	}
+
+	@Test
+	void theWordsOfTheTranslatorReplaceThePlatformsForAValueOnlyAndAreKeptWithTheBlock() {
+		AgentSuspendedWaitingCondition approval = noted(
+				new AgentSuspendedWaitingCondition<String, Object>(String.class, "The approval", null, "yes", true));
+		approval.setResolutionText("The user approved it");
+		AgentSuspendedWaitingCondition kept = WaitingCondition.of(approval).toCondition();
+
+		assertEquals("You were waiting for: The approval\nThe user approved it"
+				+ "\nYour notes from before you stopped: the report needs the closed year",
+				ResolvedConditionText.render(kept));
+		assertEquals("Already settled, do not ask for it again. Agent buyer waited for: The approval\nThe user approved it",
+				ResolvedConditionText.renderForPeers("buyer", kept));
+
+		kept.setInstanceValue(null);
+		assertEquals("You were waiting for: The approval\nThe user chose not to answer: go on without it, saying what you assumed."
+				+ "\nYour notes from before you stopped: the report needs the closed year",
+				ResolvedConditionText.render(kept));
+	}
 }

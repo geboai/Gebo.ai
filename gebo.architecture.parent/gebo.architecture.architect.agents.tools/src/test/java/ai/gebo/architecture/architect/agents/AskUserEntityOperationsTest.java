@@ -35,6 +35,7 @@ import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
 import com.mongodb.MongoClientSettings;
 
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
+import ai.gebo.architecture.agents.model.ConditionSource;
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension.WaitingCondition;
 import ai.gebo.architecture.agents.services.GWaitExternalConditionSink;
 import ai.gebo.architecture.agents.services.IGWaitExternalCondition;
@@ -97,7 +98,10 @@ class AskUserEntityOperationsTest {
 		reaction.setConditionType(translator.getId());
 		reaction.setConditionId(saved.getSuspendedConditionId());
 		reaction.setAttributes(new LinkedHashMap<String, Object>(attributes));
-		return translator.translateReaction(reaction, saved);
+		// as the respawn does: resolved, then told in the translator's words, kept with the block
+		final AgentSuspendedWaitingCondition resolved = translator.translateReaction(reaction, saved);
+		resolved.setResolutionText(translator.renderResolution(resolved));
+		return WaitingCondition.of(resolved).toCondition();
 	}
 
 	private static UserPerformedEntityOperation valueOf(AgentSuspendedWaitingCondition condition) {
@@ -125,10 +129,13 @@ class AskUserEntityOperationsTest {
 		assertFalse(shown.containsKey("code"));
 		assertFalse(shown.containsValue("order 12"), "the notes are the model's own");
 
-		final String told = ResolvedConditionText.render(react(saved, "INSERTED", "c9"));
+		final AgentSuspendedWaitingCondition resolved = react(saved, "INSERTED", "c9");
 
-		assertTrue(told.contains("the user completed the INSERT of the entry with code: c9, description: Rossi"), told);
-		assertTrue(told.contains("order 12"), told);
+		final String done = "The user inserted the Customer with code: c9, description: Rossi";
+		assertEquals("You were waiting for: " + saved.getWaitingConditionStatement() + "\n" + done
+				+ "\nYour notes from before you stopped: order 12", ResolvedConditionText.render(resolved));
+		final String toldToPeers = ResolvedConditionText.renderForPeers("buyer", resolved);
+		assertTrue(toldToPeers.endsWith("\n" + done), toldToPeers);
 	}
 
 	@Test
@@ -167,7 +174,19 @@ class AskUserEntityOperationsTest {
 
 		assertEquals(UserEntityEventOperation.SKIP, valueOf(resolved).getPerformedOperation());
 		assertNull(valueOf(resolved).getReference());
-		assertTrue(ResolvedConditionText.render(resolved).contains("skipped"));
+		assertTrue(ResolvedConditionText.render(resolved).endsWith("\nThe user skipped it: the Customer was not updated"));
+	}
+
+	@Test
+	void anAnswerFromAnotherSourceIsToldAsItsOwn() {
+		call(AskUserEntityOperationsToolFactory.declareAskUserDeleteTool(Customer.class, ONLY_C1, true), ON_C1);
+		final AgentSuspendedWaitingCondition resolved = react(waitedAndSaved(), "DELETED", null);
+		final ConditionSource anna = ConditionSource.of(ConditionSource.Kind.PERSON, "ERP", "arossi", "Anna Rossi");
+		anna.setVerified(true);
+		resolved.setSolvedBy(anna);
+
+		assertEquals("Anna Rossi (ERP) deleted the Customer with code: c1, description: Rossi",
+				translator.renderResolution(resolved));
 	}
 
 	@Test

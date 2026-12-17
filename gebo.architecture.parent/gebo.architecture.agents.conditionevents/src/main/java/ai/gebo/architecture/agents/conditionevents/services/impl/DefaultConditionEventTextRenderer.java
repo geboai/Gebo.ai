@@ -27,7 +27,7 @@ import ai.gebo.llms.chat.pipelines.service.impl.GAbstractConditionTransportTrans
 @Service
 public class DefaultConditionEventTextRenderer implements IConditionEventTextRenderer {
 	static final String NO_STATEMENT = "A condition the work waited for";
-	static final String DECLINED = "declined";
+	public static final String DECLINED = "declined";
 
 	@Override
 	public String getConditionType() {
@@ -41,7 +41,7 @@ public class DefaultConditionEventTextRenderer implements IConditionEventTextRen
 	}
 
 	/** The attribute of the condition named, else its statement, else a generic one. */
-	static String statementOf(AgentSuspendedWaitingConditionDto condition, String attribute) {
+	public static String statementOf(AgentSuspendedWaitingConditionDto condition, String attribute) {
 		final Map<String, Object> attributes = condition != null ? condition.getAttributes() : null;
 		Object statement = attributes != null ? attributes.get(attribute) : null;
 		if (isBlank(statement) && attributes != null) {
@@ -50,14 +50,15 @@ public class DefaultConditionEventTextRenderer implements IConditionEventTextRen
 		return !isBlank(statement) ? String.valueOf(statement).strip() : NO_STATEMENT;
 	}
 
-	static boolean isDeclined(GConditionEvent event) {
+	public static boolean isDeclined(GConditionEvent event) {
 		final Object declined = event.getAttributes() != null
 				? event.getAttributes().get(GAbstractConditionTransportTranslator.DECLINED)
 				: null;
 		return declined instanceof Boolean b ? b : declined != null && Boolean.parseBoolean(String.valueOf(declined));
 	}
 
-	static String fromOf(GConditionEvent event) {
+	/** The source of the event, as the end of a line; empty for none. */
+	public static String fromOf(GConditionEvent event) {
 		final String from = sourceLabelOf(event);
 		return from != null ? " (from " + from + ")" : "";
 	}
