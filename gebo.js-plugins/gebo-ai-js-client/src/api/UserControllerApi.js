@@ -16,6 +16,7 @@ import ApiClient from "../ApiClient";
 import ChangePasswordParam from '../model/ChangePasswordParam';
 import ChangePasswordResponse from '../model/ChangePasswordResponse';
 import GroupInfo from '../model/GroupInfo';
+import MyLanguageParam from '../model/MyLanguageParam';
 import UserInfo from '../model/UserInfo';
 
 /**
@@ -168,6 +169,55 @@ export default class UserControllerApi {
      */
     getMyGroups() {
       return this.getMyGroupsWithHttpInfo()
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {module:model/MyLanguageParam} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/UserInfo} and HTTP response
+     */
+    setMyLanguageWithHttpInfo(body) {
+      
+      let postBody = body;
+      // verify the required parameter 'body' is set
+      if (body === undefined || body === null) {
+        throw new Error("Missing the required parameter 'body' when calling setMyLanguage");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = ['application/json'];
+      let accepts = ['application/json'];
+      let returnType = UserInfo;
+
+      return this.apiClient.callApi(
+        '/api/users/ActualUserController/setMyLanguage', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} body 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/UserInfo}
+     */
+    setMyLanguage(body) {
+      return this.setMyLanguageWithHttpInfo(body)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

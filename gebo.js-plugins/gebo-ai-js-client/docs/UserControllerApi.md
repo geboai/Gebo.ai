@@ -7,6 +7,7 @@ Method | HTTP request | Description
 [**changePassword**](UserControllerApi.md#changePassword) | **POST** /api/users/ActualUserController/changePassword | 
 [**getCurrentUser**](UserControllerApi.md#getCurrentUser) | **GET** /api/users/ActualUserController/me | 
 [**getMyGroups**](UserControllerApi.md#getMyGroups) | **GET** /api/users/ActualUserController/getMyGroups | 
+[**setMyLanguage**](UserControllerApi.md#setMyLanguage) | **POST** /api/users/ActualUserController/setMyLanguage | 
 
 <a name="changePassword"></a>
 # **changePassword**
@@ -116,5 +117,45 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="setMyLanguage"></a>
+# **setMyLanguage**
+> UserInfo setMyLanguage(body)
+
+
+
+### Example
+```javascript
+import {GeboAiClient} from 'gebo.ai.client.js';
+
+let apiInstance = new GeboAiClient.UserControllerApi();
+let body = new GeboAiClient.MyLanguageParam(); // MyLanguageParam | 
+
+apiInstance.setMyLanguage(body).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**MyLanguageParam**](MyLanguageParam.md)|  | 
+
+### Return type
+
+[**UserInfo**](UserInfo.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
  - **Accept**: application/json
 

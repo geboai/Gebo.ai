@@ -19,6 +19,7 @@ import { BuildSystemsControllerService } from './api/buildSystemsController.serv
 import { ChatModelsControllerService } from './api/chatModelsController.service';
 import { ChatModelsLookupControllerService } from './api/chatModelsLookupController.service';
 import { CompanySystemsControllerService } from './api/companySystemsController.service';
+import { ConfigMonsterControllerService } from './api/configMonsterController.service';
 import { ContentMetaInfosControllerService } from './api/contentMetaInfosController.service';
 import { ContentsResetControllerService } from './api/contentsResetController.service';
 import { DataFlowMetaInfoControllerService } from './api/dataFlowMetaInfoController.service';
@@ -135,6 +136,7 @@ import { WaitingConditionsControllerService } from './api/waitingConditionsContr
     ChatModelsControllerService,
     ChatModelsLookupControllerService,
     CompanySystemsControllerService,
+    ConfigMonsterControllerService,
     ContentMetaInfosControllerService,
     ContentsResetControllerService,
     DataFlowMetaInfoControllerService,

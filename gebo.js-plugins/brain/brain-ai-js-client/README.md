@@ -164,6 +164,9 @@ Class | Method | HTTP request | Description
 *BrainClient.CompanySystemsControllerApi* | [**getProjectEndpoint**](docs/CompanySystemsControllerApi.md#getProjectEndpoint) | **GET** /api/admin/CompanySystemsController/getProjectEndpoint | 
 *BrainClient.CompanySystemsControllerApi* | [**getProjectEndpointByObjectRef**](docs/CompanySystemsControllerApi.md#getProjectEndpointByObjectRef) | **POST** /api/admin/CompanySystemsController/getProjectEndpointByObjectRef | 
 *BrainClient.CompanySystemsControllerApi* | [**getProjectEndpointSystemInfos**](docs/CompanySystemsControllerApi.md#getProjectEndpointSystemInfos) | **POST** /api/admin/CompanySystemsController/getProjectEndpointSystemInfos | 
+*BrainClient.ConfigMonsterControllerApi* | [**createConfigMonsterChat**](docs/ConfigMonsterControllerApi.md#createConfigMonsterChat) | **POST** /api/admin/ConfigMonsterController/createConfigMonsterChat | 
+*BrainClient.ConfigMonsterControllerApi* | [**getConfigMonsterPipelines**](docs/ConfigMonsterControllerApi.md#getConfigMonsterPipelines) | **GET** /api/admin/ConfigMonsterController/getConfigMonsterPipelines | 
+*BrainClient.ConfigMonsterControllerApi* | [**getMyConfigMonsterChats**](docs/ConfigMonsterControllerApi.md#getMyConfigMonsterChats) | **GET** /api/admin/ConfigMonsterController/getMyConfigMonsterChats | 
 *BrainClient.ContentMetaInfosControllerApi* | [**findDocumentReferenceViewByCode**](docs/ContentMetaInfosControllerApi.md#findDocumentReferenceViewByCode) | **POST** /api/users/ContentMetaInfosController/findDocumentReferenceViewByCode | 
 *BrainClient.ContentMetaInfosControllerApi* | [**getContentMetaInfos**](docs/ContentMetaInfosControllerApi.md#getContentMetaInfos) | **GET** /api/users/ContentMetaInfosController/getContentMetaInfos | 
 *BrainClient.ContentMetaInfosControllerApi* | [**getContentObject**](docs/ContentMetaInfosControllerApi.md#getContentObject) | **GET** /api/users/ContentMetaInfosController/getContentObject | 
@@ -702,6 +705,7 @@ Class | Method | HTTP request | Description
  - [BrainClient.ConditionEventView](docs/ConditionEventView.md)
  - [BrainClient.ConditionSource](docs/ConditionSource.md)
  - [BrainClient.ConditionTarget](docs/ConditionTarget.md)
+ - [BrainClient.ConfigMonsterPipelineInfo](docs/ConfigMonsterPipelineInfo.md)
  - [BrainClient.ConfigurationEntryGBaseChatModelConfig](docs/ConfigurationEntryGBaseChatModelConfig.md)
  - [BrainClient.ConfigurationEntryGBaseDecisionModelConfig](docs/ConfigurationEntryGBaseDecisionModelConfig.md)
  - [BrainClient.ConfigurationEntryGBaseEmbeddingModelConfig](docs/ConfigurationEntryGBaseEmbeddingModelConfig.md)

@@ -40,20 +40,22 @@ export default class UserInfos {
       obj = obj || new UserInfos();
       if (data.hasOwnProperty('name'))
         obj.name = ApiClient.convertToType(data['name'], 'String');
-      if (data.hasOwnProperty('email'))
-        obj.email = ApiClient.convertToType(data['email'], 'String');
-      if (data.hasOwnProperty('disabled'))
-        obj.disabled = ApiClient.convertToType(data['disabled'], 'Boolean');
-      if (data.hasOwnProperty('roles'))
-        obj.roles = ApiClient.convertToType(data['roles'], ['String']);
-      if (data.hasOwnProperty('sourname'))
-        obj.sourname = ApiClient.convertToType(data['sourname'], 'String');
       if (data.hasOwnProperty('username'))
         obj.username = ApiClient.convertToType(data['username'], 'String');
-      if (data.hasOwnProperty('oauth2Subject'))
-        obj.oauth2Subject = ApiClient.convertToType(data['oauth2Subject'], 'String');
+      if (data.hasOwnProperty('disabled'))
+        obj.disabled = ApiClient.convertToType(data['disabled'], 'Boolean');
+      if (data.hasOwnProperty('email'))
+        obj.email = ApiClient.convertToType(data['email'], 'String');
+      if (data.hasOwnProperty('roles'))
+        obj.roles = ApiClient.convertToType(data['roles'], ['String']);
+      if (data.hasOwnProperty('langCode'))
+        obj.langCode = ApiClient.convertToType(data['langCode'], 'String');
+      if (data.hasOwnProperty('sourname'))
+        obj.sourname = ApiClient.convertToType(data['sourname'], 'String');
       if (data.hasOwnProperty('oauth2RegistrationId'))
         obj.oauth2RegistrationId = ApiClient.convertToType(data['oauth2RegistrationId'], 'String');
+      if (data.hasOwnProperty('oauth2Subject'))
+        obj.oauth2Subject = ApiClient.convertToType(data['oauth2Subject'], 'String');
     }
     return obj;
   }
@@ -65,9 +67,9 @@ export default class UserInfos {
 UserInfos.prototype.name = undefined;
 
 /**
- * @member {String} email
+ * @member {String} username
  */
-UserInfos.prototype.email = undefined;
+UserInfos.prototype.username = undefined;
 
 /**
  * @member {Boolean} disabled
@@ -75,9 +77,19 @@ UserInfos.prototype.email = undefined;
 UserInfos.prototype.disabled = undefined;
 
 /**
+ * @member {String} email
+ */
+UserInfos.prototype.email = undefined;
+
+/**
  * @member {Array.<String>} roles
  */
 UserInfos.prototype.roles = undefined;
+
+/**
+ * @member {String} langCode
+ */
+UserInfos.prototype.langCode = undefined;
 
 /**
  * @member {String} sourname
@@ -85,17 +97,12 @@ UserInfos.prototype.roles = undefined;
 UserInfos.prototype.sourname = undefined;
 
 /**
- * @member {String} username
+ * @member {String} oauth2RegistrationId
  */
-UserInfos.prototype.username = undefined;
+UserInfos.prototype.oauth2RegistrationId = undefined;
 
 /**
  * @member {String} oauth2Subject
  */
 UserInfos.prototype.oauth2Subject = undefined;
-
-/**
- * @member {String} oauth2RegistrationId
- */
-UserInfos.prototype.oauth2RegistrationId = undefined;
 

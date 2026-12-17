@@ -4,10 +4,11 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **name** | **String** |  |  [optional]
-**email** | **String** |  |  [optional]
-**disabled** | **Boolean** |  |  [optional]
-**roles** | **List&lt;String&gt;** |  |  [optional]
-**sourname** | **String** |  |  [optional]
 **username** | **String** |  |  [optional]
-**oauth2Subject** | **String** |  |  [optional]
+**disabled** | **Boolean** |  |  [optional]
+**email** | **String** |  |  [optional]
+**roles** | **List&lt;String&gt;** |  |  [optional]
+**langCode** | **String** |  |  [optional]
+**sourname** | **String** |  |  [optional]
 **oauth2RegistrationId** | **String** |  |  [optional]
+**oauth2Subject** | **String** |  |  [optional]

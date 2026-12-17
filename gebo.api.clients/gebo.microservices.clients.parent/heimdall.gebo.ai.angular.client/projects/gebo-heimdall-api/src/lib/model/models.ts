@@ -49,6 +49,7 @@ export * from './generatedApiKeyInfo';
 export * from './groupInfo';
 export * from './insertUserParam';
 export * from './loginRequest';
+export * from './myLanguageParam';
 export * from './notificationPreferenceChoice';
 export * from './notificationPreferenceView';
 export * from './notificationsDefaultChoice';

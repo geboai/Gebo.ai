@@ -14,9 +14,10 @@ export interface UserInfos {
     name?: string;
     username?: string;
     roles?: Array<string>;
-    disabled?: boolean;
-    sourname?: string;
     email?: string;
-    oauth2RegistrationId?: string;
+    disabled?: boolean;
     oauth2Subject?: string;
+    oauth2RegistrationId?: string;
+    sourname?: string;
+    langCode?: string;
 }

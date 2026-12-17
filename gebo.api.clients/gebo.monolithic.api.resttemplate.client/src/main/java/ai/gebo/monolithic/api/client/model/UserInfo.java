@@ -24,7 +24,7 @@ import java.util.List;
  * UserInfo
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-17T21:45:30.839759800+01:00[Europe/Rome]")
 
 public class UserInfo {
   @JsonProperty("username")
@@ -35,6 +35,9 @@ public class UserInfo {
 
   @JsonProperty("email")
   private String email = null;
+
+  @JsonProperty("langCode")
+  private String langCode = null;
 
   public UserInfo username(String username) {
     this.username = username;
@@ -98,6 +101,24 @@ public class UserInfo {
     this.email = email;
   }
 
+  public UserInfo langCode(String langCode) {
+    this.langCode = langCode;
+    return this;
+  }
+
+   /**
+   * Get langCode
+   * @return langCode
+  **/
+  @Schema(description = "")
+  public String getLangCode() {
+    return langCode;
+  }
+
+  public void setLangCode(String langCode) {
+    this.langCode = langCode;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -110,12 +131,13 @@ public class UserInfo {
     UserInfo userInfo = (UserInfo) o;
     return Objects.equals(this.username, userInfo.username) &&
         Objects.equals(this.roles, userInfo.roles) &&
-        Objects.equals(this.email, userInfo.email);
+        Objects.equals(this.email, userInfo.email) &&
+        Objects.equals(this.langCode, userInfo.langCode);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(username, roles, email);
+    return Objects.hash(username, roles, email, langCode);
   }
 
 
@@ -127,6 +149,7 @@ public class UserInfo {
     sb.append("    username: ").append(toIndentedString(username)).append("\n");
     sb.append("    roles: ").append(toIndentedString(roles)).append("\n");
     sb.append("    email: ").append(toIndentedString(email)).append("\n");
+    sb.append("    langCode: ").append(toIndentedString(langCode)).append("\n");
     sb.append("}");
     return sb.toString();
   }

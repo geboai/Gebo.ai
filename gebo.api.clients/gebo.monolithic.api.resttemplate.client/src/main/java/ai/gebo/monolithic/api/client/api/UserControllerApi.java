@@ -5,6 +5,7 @@ import ai.gebo.monolithic.api.client.invoker.ApiClient;
 import ai.gebo.monolithic.api.client.model.ChangePasswordParam;
 import ai.gebo.monolithic.api.client.model.ChangePasswordResponse;
 import ai.gebo.monolithic.api.client.model.GroupInfo;
+import ai.gebo.monolithic.api.client.model.MyLanguageParam;
 import ai.gebo.monolithic.api.client.model.UserInfo;
 
 import java.util.ArrayList;
@@ -25,7 +26,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-17T21:45:30.839759800+01:00[Europe/Rome]")
 
 public class UserControllerApi {
     private ApiClient apiClient;
@@ -166,5 +167,51 @@ public class UserControllerApi {
 
         ParameterizedTypeReference<List<GroupInfo>> returnType = new ParameterizedTypeReference<List<GroupInfo>>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
+    }
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param body  (required)
+     * @return UserInfo
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public UserInfo setMyLanguage(MyLanguageParam body) throws RestClientException {
+        return setMyLanguageWithHttpInfo(body).getBody();
+    }
+
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param body  (required)
+     * @return ResponseEntity&lt;UserInfo&gt;
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ResponseEntity<UserInfo> setMyLanguageWithHttpInfo(MyLanguageParam body) throws RestClientException {
+        Object postBody = body;
+        // verify the required parameter 'body' is set
+        if (body == null) {
+            throw new HttpClientErrorException(HttpStatus.BAD_REQUEST, "Missing the required parameter 'body' when calling setMyLanguage");
+        }
+        String localVarPath = UriComponentsBuilder.fromPath("/api/users/ActualUserController/setMyLanguage").build().toUriString();
+        
+        final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+        final HttpHeaders headerParams = new HttpHeaders();
+        final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+
+        final String[] accepts = { 
+            "application/json"
+         };
+        final List<MediaType> accept = apiClient.selectHeaderAccept(accepts);
+        final String[] contentTypes = { 
+            "application/json"
+         };
+        final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
+
+        String[] authNames = new String[] {  };
+
+        ParameterizedTypeReference<UserInfo> returnType = new ParameterizedTypeReference<UserInfo>() {};
+        return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
 }
