@@ -6,6 +6,19 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 17 December 2026, `brain` and `heimdall` only, for the config monster. Each service
+was built with `swagger-on` and run alone as a Java process; its section and its row of the
+summary were written by the generator from its live spec, every other section is as it was.
+
+- **`brain`: 110 → 111 controllers, 556 → 560 endpoints.** New: `config-monster-controller`, the
+  chat pipelines that help the administrators to configure the platform, three operations.
+  `ChatModelsController.getChatModelRolesSupport` had reached brain without a pass of its own.
+- **`heimdall`: 22 → 24 controllers, 71 → 83 endpoints.** New: `setMyLanguage` of the signed-in
+  user. The two controllers of the notifications and the `GITHUB_APP` and `X509_CERTIFICATE`
+  secrets had reached heimdall without a pass of their own.
+
+The brain and heimdall clients and the brain JavaScript client were regenerated in the same pass.
+
 Changed on 15 December 2026, `brain` only, without a pass of the generator: the web services
 registered as tools (from an OpenAPI description or from a WSDL) are no longer part of this
 repository, so the sections of their two controllers were taken out by hand and the counts of
@@ -195,7 +208,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | Service | Port | Context-path | Controllers | Endpoints |
 |---|---|---|---|---|
 | gateway.gebo.ai | 13000 | `—` | 1 | 1 |
-| brain.gebo.ai | 13001 | `/brain` | 110 | 556 |
+| brain.gebo.ai | 13001 | `/brain` | 111 | 560 |
 | vectorizator.gebo.ai | 13002 | `/vectorizator` | 3 | 6 |
 | graphicator.gebo.ai | 13003 | `/graphicator` | 3 | 13 |
 | chunker.gebo.ai | 13004 | `/chunker` | 5 | 18 |
@@ -212,7 +225,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | integration.gebo.ai | 13015 | `/integration` | 8 | 20 |
 | fulltextor.gebo.ai | 13016 | `/fulltextor` | 2 | 4 |
 | eureka.gebo.ai | 13017 | `—` | 0 | 0 |
-| heimdall.gebo.ai | 13018 | `/heimdall` | 22 | 71 |
+| heimdall.gebo.ai | 13018 | `/heimdall` | 24 | 83 |
 | tyr.gebo.ai | 13019 | `/tyr` | 10 | 20 |
 | webdav.gebo.ai | 13020 | `/webdav` | 8 | 29 |
 | redmine.gebo.ai | 13021 | `/redmine` | 9 | 46 |
@@ -234,7 +247,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 
 ## brain.gebo.ai — port 13001 (`brain-gebo-ai`) — context-path `/brain`
 
-110 controller(s), 556 endpoint(s):
+111 controller(s), 560 endpoint(s):
 
 
 ### `a-2-a-client-config-controller`
@@ -354,6 +367,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | POST | `/brain/api/admin/ChatModelsController/applyModelsMetadataInputModalities` | applyModelsMetadataInputModalities |
 | GET | `/brain/api/admin/ChatModelsController/getCarriedMediaTypes` | getCarriedMediaTypes |
 | POST | `/brain/api/admin/ChatModelsController/getChatModelParametersSupport` | getChatModelParametersSupport |
+| POST | `/brain/api/admin/ChatModelsController/getChatModelRolesSupport` | getChatModelRolesSupport |
 | GET | `/brain/api/admin/ChatModelsController/getChatModelTypes` | getChatModelTypes |
 | GET | `/brain/api/admin/ChatModelsController/getChatModelsInputs` | getChatModelsInputs |
 | GET | `/brain/api/admin/ChatModelsController/getFileKindsSentToModels` | getFileKindsSentToModels |
@@ -376,6 +390,13 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | GET | `/brain/api/admin/CompanySystemsController/getProjectEndpoint` | getProjectEndpoint |
 | POST | `/brain/api/admin/CompanySystemsController/getProjectEndpointByObjectRef` | getProjectEndpointByObjectRef |
 | POST | `/brain/api/admin/CompanySystemsController/getProjectEndpointSystemInfos` | getProjectEndpointSystemInfos |
+
+### `config-monster-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/brain/api/admin/ConfigMonsterController/createConfigMonsterChat` | createConfigMonsterChat |
+| GET | `/brain/api/admin/ConfigMonsterController/getConfigMonsterPipelines` | getConfigMonsterPipelines |
+| GET | `/brain/api/admin/ConfigMonsterController/getMyConfigMonsterChats` | getMyConfigMonsterChats |
 
 ### `content-meta-infos-controller`
 | Method | Path | Operation |
@@ -2150,7 +2171,7 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 
 ## heimdall.gebo.ai — port 13018 (`heimdall-gebo-ai`) — context-path `/heimdall`
 
-22 controller(s), 71 endpoint(s):
+24 controller(s), 83 endpoint(s):
 
 
 ### `acl-entries-controller`
@@ -2217,6 +2238,23 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 |---|---|---|
 | GET | `/heimdall/api/admin/InternalMessagingTopologyController/getLocalTopology` | getLocalTopology |
 
+### `notifications-admin-controller`
+| Method | Path | Operation |
+|---|---|---|
+| GET | `/heimdall/api/admin/NotificationsAdminController/getNotificationsDefault` | getNotificationsDefault |
+| POST | `/heimdall/api/admin/NotificationsAdminController/resetNotificationsDefault` | resetNotificationsDefault |
+| POST | `/heimdall/api/admin/NotificationsAdminController/setNotificationsDefault` | setNotificationsDefault |
+
+### `notifications-controller`
+| Method | Path | Operation |
+|---|---|---|
+| GET | `/heimdall/api/users/NotificationsController/getMyNotificationPreference` | getMyNotificationPreference |
+| GET | `/heimdall/api/users/NotificationsController/getMyNotifications` | getMyNotifications |
+| GET | `/heimdall/api/users/NotificationsController/getMyUnreadNotificationsCount` | getMyUnreadNotificationsCount |
+| POST | `/heimdall/api/users/NotificationsController/markAllMyNotificationsRead` | markAllMyNotificationsRead |
+| POST | `/heimdall/api/users/NotificationsController/markMyNotificationsRead` | markMyNotificationsRead |
+| POST | `/heimdall/api/users/NotificationsController/setMyNotificationPreference` | setMyNotificationPreference |
+
 ### `o-auth-2-admin-controller`
 | Method | Path | Operation |
 |---|---|---|
@@ -2238,12 +2276,14 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 |---|---|---|
 | POST | `/heimdall/api/admin/SecretsController/createAWSConnectionSecret` | createAWSConnectionSecret |
 | POST | `/heimdall/api/admin/SecretsController/createCustomSecret` | createCustomSecret |
+| POST | `/heimdall/api/admin/SecretsController/createGitHubAppSecret` | createGitHubAppSecret |
 | POST | `/heimdall/api/admin/SecretsController/createGoogleJsonCredentialsSecret` | createGoogleJsonCredentialsSecret |
 | POST | `/heimdall/api/admin/SecretsController/createGoogleOauth2Secret` | createGoogleOauth2Secret |
 | POST | `/heimdall/api/admin/SecretsController/createOauth2StandardSecret` | createOauth2StandardSecret |
 | POST | `/heimdall/api/admin/SecretsController/createSshKeySecret` | createSshKeySecret |
 | POST | `/heimdall/api/admin/SecretsController/createTokenSecret` | createTokenSecret |
 | POST | `/heimdall/api/admin/SecretsController/createUsernamePasswordSecret` | createUsernamePasswordSecret |
+| POST | `/heimdall/api/admin/SecretsController/createX509CertificateSecret` | createX509CertificateSecret |
 | DELETE | `/heimdall/api/admin/SecretsController/deleteSecret` | deleteSecret |
 | GET | `/heimdall/api/admin/SecretsController/getSecretsByContextCode` | getSecretsByContextCode |
 
@@ -2287,6 +2327,7 @@ _The Eureka **registry** itself; it is not a `swagger-on` service and exposes no
 | POST | `/heimdall/api/users/ActualUserController/changePassword` | changePassword |
 | GET | `/heimdall/api/users/ActualUserController/getMyGroups` | getMyGroups |
 | GET | `/heimdall/api/users/ActualUserController/me` | getCurrentUser |
+| POST | `/heimdall/api/users/ActualUserController/setMyLanguage` | setMyLanguage |
 
 ### `user-workflows-controller`
 | Method | Path | Operation |
