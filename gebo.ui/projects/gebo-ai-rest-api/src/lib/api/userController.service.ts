@@ -18,6 +18,7 @@ import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 import { Observable }                                        from 'rxjs';
 
 import { ChangePasswordParam } from '../model/changePasswordParam';
+import { MyLanguageParam } from '../model/myLanguageParam';
 import { ChangePasswordResponse } from '../model/changePasswordResponse';
 import { GroupInfo } from '../model/groupInfo';
 import { UserInfo } from '../model/userInfo';
@@ -169,6 +170,53 @@ export class UserControllerService {
 
         return this.httpClient.request<Array<GroupInfo>>('get',`${this.basePath}/api/users/ActualUserController/getMyGroups`,
             {
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Keeps on the account of the signed-in user the language they chose in the bar of the application.
+     * 
+     * @param body 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public setMyLanguage(body: MyLanguageParam, observe?: 'body', reportProgress?: boolean): Observable<UserInfo>;
+    public setMyLanguage(body: MyLanguageParam, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<UserInfo>>;
+    public setMyLanguage(body: MyLanguageParam, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<UserInfo>>;
+    public setMyLanguage(body: MyLanguageParam, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+        if (body === null || body === undefined) {
+            throw new Error('Required parameter body was null or undefined when calling setMyLanguage.');
+        }
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected != undefined) {
+            headers = headers.set('Content-Type', httpContentTypeSelected);
+        }
+
+        return this.httpClient.request<UserInfo>('post',`${this.basePath}/api/users/ActualUserController/setMyLanguage`,
+            {
+                body: body,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,
                 observe: observe,

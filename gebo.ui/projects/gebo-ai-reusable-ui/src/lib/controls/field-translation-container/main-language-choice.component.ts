@@ -1,8 +1,9 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild, ChangeDetectionStrategy } from "@angular/core";
+import { Component, EventEmitter, Input, OnChanges, OnInit, Optional, Output, SimpleChanges, ViewChild, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
 import { GeboAITranslationService } from "./gebo-translation.service";
 
 import { MegaMenuItem } from "@openng/optimus-ui/api";
+import { UserControllerService, UserInfo } from "@Gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
 import { GEBO_AI_LOCAL_STORAGE_LANG } from "./text-language-resources";
 interface LanguageSetting {
@@ -28,12 +29,28 @@ export class GeboAIMainLanguageChoiceComponent implements OnInit, OnChanges {
     @Input() menuItem?: MegaMenuItem;
     @Input() appendTo?: any;
     @Output() languageChange: EventEmitter<string> = new EventEmitter();
+    /**
+     * The signed-in user, as the server gives them; undefined while nobody is signed in.
+     * The language chosen here is kept on their profile, and after they sign in the
+     * language their profile keeps is the one shown, in any browser.
+     */
+    @Input() profile?: UserInfo;
     /** The language popover, present only while `appendTo` is set; hosts toggle it. */
     @ViewChild("languageChoice") languageChoice: any;
-    constructor(private geboTranslationService: GeboAITranslationService) {
+    /** Whether the language of this browser is known: the profile is looked at only then. */
+    private ready: boolean = false;
+    /** The user whose profile was looked at already. */
+    private alignedWith?: string;
+    /** The language the profile is known to keep. */
+    private profileLanguage?: string;
+    constructor(private geboTranslationService: GeboAITranslationService,
+        @Optional() private userControllerService?: UserControllerService) {
 
     }
     ngOnChanges(changes: SimpleChanges): void {
+        if (changes["profile"]) {
+            this.alignWithTheProfile();
+        }
         if ((this.menuItem && changes["menuItem"]) || (this.appendTo && changes["appendTo"])) {
             if (this.menuItem) {
                 this.menuItem.icon = this.currentLanguageCodeIcon;
@@ -94,8 +111,47 @@ export class GeboAIMainLanguageChoiceComponent implements OnInit, OnChanges {
                     this.geboTranslationService.changeActualLanguage(langCode);
                     localStorage.setItem(GEBO_AI_LOCAL_STORAGE_LANG, JSON.stringify(data));
                     this.languageChange.emit(this.currentLanguageCode);
+                    this.saveInTheProfile(langCode);
                 }
             }
+        });
+        this.ready = true;
+        this.alignWithTheProfile();
+    }
+
+    /**
+     * Once a user is signed in: the language their profile keeps, when this bar offers
+     * it, becomes the one shown; a profile that keeps none is given the one shown.
+     */
+    private alignWithTheProfile(): void {
+        const username = this.profile?.username;
+        if (!this.ready || !username || this.alignedWith === username) {
+            return;
+        }
+        this.alignedWith = username;
+        this.profileLanguage = undefined;
+        const kept = this.profile?.langCode;
+        const offered = (this.geboTranslationService.languagesList || []).some(x => x.langCode === kept);
+        if (kept && offered) {
+            this.profileLanguage = kept;
+            if (kept !== this.currentLanguageCode) {
+                // as if chosen here: shown, kept in this browser and told to the host
+                this.formGroup.setValue({ langCode: kept });
+            }
+        } else {
+            this.saveInTheProfile(this.currentLanguageCode);
+        }
+    }
+
+    /** Keeps a language on the profile of the signed-in user, when it is not the one it keeps already. */
+    private saveInTheProfile(langCode: string | undefined): void {
+        if (!this.profile?.username || !this.userControllerService || !langCode || langCode === this.profileLanguage) {
+            return;
+        }
+        this.profileLanguage = langCode;
+        this.userControllerService.setMyLanguage({ langCode: langCode }).subscribe({
+            // not kept: tried again at the next choice
+            error: () => { this.profileLanguage = undefined; }
         });
     }
 
