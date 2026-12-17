@@ -16,6 +16,21 @@
   @if (componentType && modal) {
     <span>
       <div class="grid gebo-modal-layout">
+        @if (stepTitle || stepDetailedIndications) {
+          <div class="col-12">
+            <div class="gebo-modal-indications" role="note">
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              <div>
+                @if (stepTitle) {
+                  <div class="gebo-modal-indications__title">{{stepTitle}}</div>
+                }
+                @if (stepDetailedIndications) {
+                  <div class="gebo-modal-indications__details">{{stepDetailedIndications}}</div>
+                }
+              </div>
+            </div>
+          </div>
+        }
         @if (isWizardMode ) {
           <div class="col-12">
             <p-steps [model]="items" [readonly]="true" [activeIndex]="activeIndex" />

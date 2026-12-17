@@ -3937,7 +3937,20 @@
       "WaitsForSomething": { "label": "The work waits for something from you." },
       "MoreThanOneNote": { "label": "(You may choose more than one.)" },
       "OwnWordsLine": { "label": "or explain in your own words" },
-      "MayLeaveUnansweredNote": { "label": "(You may leave this unanswered and go on.)" }
+      "MayLeaveUnansweredNote": { "label": "(You may leave this unanswered and go on.)" },
+      "EntityInserted": { "label": "Inserted:" },
+      "EntityUpdated": { "label": "Updated:" },
+      "EntityDeleted": { "label": "Deleted:" },
+      "EntityOperationSkipped": { "label": "Not done: skipped" }
+    },
+    "GeboAIEntityOperationEditorComponent": {
+      "OperationDone": { "label": "Send the answer to let the agents go on" },
+      "OperationSkipped": {
+        "label": "Send the answer to let the agents go on without it, or open the form again"
+      },
+      "NoForm": { "label": "There is no form for this entity here: you can only skip it" },
+      "openEntityFormBtn": { "label": "Open the form" },
+      "skipEntityOperationBtn": { "label": "Skip it" }
     }
   },
   "GeboAIAudioControlModule": {

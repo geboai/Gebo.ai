@@ -49,6 +49,17 @@ export class GeboUIModalOpenerWrapperComponent implements OnChanges, OnInit, Aft
      * Modal configuration data including entity and mode information
      */
     @Input() modal?: OpenedModals;
+
+    /**
+     * The title of what the user is asked to do in the form, written above it: an
+     * agent's, when an agent asks the user to work on the entity
+     */
+    @Input() stepTitle?: string;
+
+    /**
+     * The details of what the user is asked to do in the form, written above it
+     */
+    @Input() stepDetailedIndications?: string;
     
     /**
      * Event emitted when a new entity is created in the modal
