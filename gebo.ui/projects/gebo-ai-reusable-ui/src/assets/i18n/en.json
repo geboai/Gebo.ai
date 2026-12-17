@@ -3941,7 +3941,18 @@
       "EntityInserted": { "label": "Inserted:" },
       "EntityUpdated": { "label": "Updated:" },
       "EntityDeleted": { "label": "Deleted:" },
-      "EntityOperationSkipped": { "label": "Not done: skipped" }
+      "EntityOperationSkipped": { "label": "Not done: skipped" },
+      "ToolConfirmCallQuestion": { "label": "Allow the agent to make this call?" },
+      "ToolCallAttributeColumn": { "label": "Attribute" },
+      "ToolCallValueColumn": { "label": "Value" },
+      "ToolCallKindTool": { "label": "Tool" },
+      "ToolCallKindService": { "label": "Web service" },
+      "ToolCallKindEndpoint": { "label": "Address" },
+      "ToolCallKindOperation": { "label": "Operation" },
+      "ToolCallKindDescription": { "label": "What it does" },
+      "ActionRequestQuestion": { "label": "Allow this action?" },
+      "ActionRequestAllowDescription": { "label": "The platform performs it now, with these values" },
+      "ActionRequestDenyDescription": { "label": "Nothing is called; you may say why, for who asked" }
     },
     "GeboAIEntityOperationEditorComponent": {
       "OperationDone": { "label": "Send the answer to let the agents go on" },
