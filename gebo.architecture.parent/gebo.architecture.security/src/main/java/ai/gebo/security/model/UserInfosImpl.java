@@ -26,6 +26,8 @@ public class UserInfosImpl implements UserInfos {
 	String username, name, sourname;
 	// The person's e-mail, the login configuration and the provider's permanent id
 	String email, oauth2RegistrationId, oauth2Subject;
+	// The language of the person's profile, chosen in the bar of the application
+	String langCode;
 	// List of roles associated with the user
 	List<String> roles;
 	// Indicates whether the user is disabled
@@ -48,6 +50,7 @@ public class UserInfosImpl implements UserInfos {
 		email = user.getEmail();
 		oauth2RegistrationId = user.getOauth2RegistrationId();
 		oauth2Subject = user.getOauth2Subject();
+		langCode = user.getLangCode();
 	}
 
 	/**
@@ -90,6 +93,16 @@ public class UserInfosImpl implements UserInfos {
 
 	public void setDisabled(Boolean disabled) {
 		this.disabled = disabled;
+	}
+
+	/** @param langCode the language of the person's profile */
+	public void setLangCode(String langCode) {
+		this.langCode = langCode;
+	}
+
+	@Override
+	public String getLangCode() {
+		return langCode;
 	}
 
 	public void setCustomInfos(Map<String, Object> customInfos) {
