@@ -306,3 +306,58 @@ anything else degrade to `PURE_LLM_RESPONSE`); (3) blank → the open-chat netwo
 `deepSearchedSystems` to the enabled **external (non-`IKB_SYSTEM`)** sources and never
 leaves it empty (an empty list would make the shared deep-search handler fall back to
 the internal KB — see §5 / `DefaultDeepSearchStreamingOutputChatPipelineStepServiceImpl`).
+
+## 11. The config monster pipelines — hidden, administrators only
+
+Module `gebo.architecture.parent/gebo.architecture.architect.agents.layer`, package
+`ai.gebo.architecture.architect.agents.configmonster`. The config monster is a series of
+chat pipelines, each handing every request straight to one network of agents that assists
+the administrator in configuring the platform. They exist only in code: **a bean
+implementing `IConfigurationMonsterPipeline` is the whole declaration of one**.
+
+```java
+@Bean
+IConfigurationMonsterPipeline modelsConfigMonster() { // getPipelineId(), getTitle(), getAgentsNetworkCode()
+	return new ModelsConfigMonsterPipeline();
+}
+```
+
+| Key | Value |
+| --- | --- |
+| Registration | `ConfigMonsterPipelines` adds one `ChatPipelineConfiguration` with `hidden=true` for each bean at startup; a blank id, or the id of another pipeline, stops the startup |
+| Input step | reuses `default-input-step` |
+| Router step | `ConfigMonsterRoutingStepService` (programmatic, no LLM): always the network, whatever `chatPipelineProcessId` asks for |
+| Network step | `ConfigMonsterNetworkStreamingStepService` |
+| Respawn step | `ConfigMonsterNetworkRespawnStepService`, so a suspended network goes on (see `AGENTS-NETWORK-SUSPENSION-AND-RESPAWN.md`) |
+| Agents network | the one named by `getAgentsNetworkCode()`, declared as usual by an `IDynamicAgentsNetworkDataSource` bean with its `hidden` flag set: the listings leave it out, the step finds it by code |
+| Menu provider | the declaration itself: the agentic chat alone |
+| Conversations | `contextCode=config-monster` and no chat profile: they are not among the user's chats and reach no knowledge base |
+| REST | `ConfigMonsterController` (`api/admin/ConfigMonsterController`, role ADMIN): the pipelines by title, a new conversation, the administrator's own conversations. Messages, stop and respawn go through `GeboChatPipelinesController` with the pipeline's code, as for every pipeline |
+| UI | `ui/config-monster` (`GeboAIConfigMonsterComponent`), in the menu of the administrators only |
+
+The three steps are shared by every config monster pipeline: the code of the pipeline in
+the runtime data of the run tells which network to use. `GeboChatPipelinesController`
+accepts any pipeline code from any user, so the guard is in the network step, which the
+respawn step inherits: it asks `IGSecurityService.isCurrentUserAdmin()` and refuses the run
+of whoever is not an administrator before any agent runs.
+
+### 11.1 Where the assistants go
+
+Module `config.architect.oss`, in the monolithic starter and in the brain microservice: it
+is empty, and the panel says that no assistant is available until one is declared. An
+assistant is three beans:
+
+| Bean | What it declares |
+| --- | --- |
+| `IGDynamicAgentConfigDataSource` | the agents. Their tools are written inline in the configuration (`GAgentConfig.inlineTools`), so no other agent, chat or catalogue has them. `setUseChatModelWithUse(ChatModelsUses.ARCHITECT)` runs an agent on the system architect model, else the default chat model |
+| `IDynamicAgentsNetworkDataSource` | the network, with `hidden` set |
+| `IConfigurationMonsterPipeline` | the code, the title shown in the panel and the network |
+
+An agent changes nothing itself: the tools of `AskUserEntityOperationsToolFactory` suspend
+the run and open the form of the entity, the form of a new one filled with the agent's draft
+of it (see `AGENTS-NETWORK-SUSPENSION-AND-RESPAWN.md`). The UI must have a form registered
+under the alias given to the tool (`GEBO_UI_ENTITY_FORM_TOKEN`). `AskUserInsertEndToEndTest`
+(`gebo.ai.app`) declares a whole assistant of one agent.
+
+A prompt that tells the user what to write in a form should list the fields the form has:
+a model not told them makes some up.

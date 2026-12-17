@@ -18,8 +18,9 @@ import { GeboSetupWizardService } from '@Gebo.ai/gebo-ai-admin-ui';
 const editMyProfileMenuItemId: string = "editMyProfileMenuItem";
 const setupItemId: string = "setupMenuItem";
 const adminItemId: string = "adminMenuItem";
+const configMonsterItemId: string = "configMonsterMenuItem";
 const humanInTheLoopItemId: string = "humanInTheLoopMenuItem";
-const privilegedMenuIds: string[] = [setupItemId, adminItemId];
+const privilegedMenuIds: string[] = [setupItemId, adminItemId, configMonsterItemId];
 /**
  * What an administrator finds under the "Human in the loop" entry: their own requests
  * and every user's. A user has their own ones only, opened by the entry itself.
@@ -36,6 +37,7 @@ const menuItemsProtos: MegaMenuItem[] = [
   { icon: "pi pi-bell", label: "Notifications", routerLink: "ui/notifications", id: "notificationsMenuItem" },
   { icon: "pi pi-wrench", label: "Setup", routerLink: "ui/admin-setup", id: setupItemId },
   { icon: "pi pi-cog", label: "Admin", routerLink: 'ui/admin', id: adminItemId },
+  { icon: "pi pi-config-monster", label: "Config Monster", routerLink: "ui/config-monster", id: configMonsterItemId },
   { icon: "pi pi-user", label: "edit profile", routerLink: "ui/currentProfile", id: editMyProfileMenuItemId },
   { icon: "pi pi-sign-out", label: "logout", routerLink: 'ui/logout', id: "logoutMenuItem" }
 ];

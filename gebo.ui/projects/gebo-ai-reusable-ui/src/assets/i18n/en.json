@@ -3948,6 +3948,9 @@
       "OperationSkipped": {
         "label": "Send the answer to let the agents go on without it, or open the form again"
       },
+      "DraftedEntity": {
+        "label": "The form opens filled with what the agent proposes: check it before saving"
+      },
       "NoForm": { "label": "There is no form for this entity here: you can only skip it" },
       "openEntityFormBtn": { "label": "Open the form" },
       "skipEntityOperationBtn": { "label": "Skip it" }
@@ -4959,6 +4962,7 @@
       "humanInTheLoopAllMenuItem": {
         "label": "Of every user"
       },
+      "configMonsterMenuItem": { "label": "Config Monster" },
       "setupMenuItem": {
         "label": "Setup",
         "help": "Setup is incomplete, please consider press here and manage it"
@@ -8441,6 +8445,15 @@
     "GeboAIDataSourceAclComponent": {
       "DataSourceAccessFieldset": { "label": "Who can read its contents" },
       "DataSourceAccessHint": { "label": "The folders and the documents of this data source take this list when it is published; a change reaches the documents already ingested at the next publication." }
+    }
+  },
+  "GeboAIConfigMonsterModule": {
+    "GeboAIConfigMonsterComponent": {
+      "ConfigMonsterTitle": { "label": "Config Monster" },
+      "ConfigMonsterIntro": { "label": "Choose an assistant to start a conversation: it helps you to configure the platform." },
+      "ConfigMonsterFailed": { "label": "The request could not be completed, try again later." },
+      "ConfigMonsterNone": { "label": "No configuration assistant is available in this installation." },
+      "ConfigMonsterChats": { "label": "Your conversations" }
     }
   }
 }

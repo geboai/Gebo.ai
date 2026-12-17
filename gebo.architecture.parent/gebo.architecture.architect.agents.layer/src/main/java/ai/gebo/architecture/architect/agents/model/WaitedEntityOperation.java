@@ -15,8 +15,8 @@ import lombok.NoArgsConstructor;
 
 /**
  * The operation on an entity the run waits the user to do: saved with the
- * suspended run, so it holds names and codes only, never the class or the entity
- * itself.
+ * suspended run, so it holds names, codes and text only, never the class or the
+ * entity itself.
  */
 @Data
 @NoArgsConstructor
@@ -26,10 +26,22 @@ public class WaitedEntityOperation {
 	public static final String CONDITION_TYPE = "standard-platform-user-editing-operation";
 	/** The name of the Java class of the entity. */
 	private String waitedType = null;
-	/** The name the UI has a form registered for. */
+	/** The name of the entity in the code: the one the UI has a form registered for. */
 	private String entityAlias = null;
+	/** The name of the entity for the people, as "knowledge base"; null in what was saved before it existed. */
+	private String entityDescription = null;
 	/** The code of the entity; null when the user inserts it. */
 	private String code = null;
 	private UserEntityEventOperation operation = null;
 	private EntityDialogSettings entityDialog = null;
+	/**
+	 * The entity to insert as the model drafted it, as JSON text and with no code; null
+	 * when it drafted none, and for the other operations.
+	 */
+	private String draft = null;
+
+	/** How the entity is called in what people and models read. */
+	public String readableEntityName() {
+		return entityDescription != null && !entityDescription.isBlank() ? entityDescription : entityAlias;
+	}
 }

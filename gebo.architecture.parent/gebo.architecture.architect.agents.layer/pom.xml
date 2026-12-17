@@ -11,6 +11,8 @@
 	  The tools through which an agent asks the user to insert, update or delete an
 	  entity on the UI, the translator carrying that request to the client and the
 	  answer back, and the line an answer given by an event leaves in the history.
+	  The config monster: the administrators' chat pipelines declared by beans, each
+	  going straight to its hidden network of agents.
 	-->
 	<artifactId>gebo.architecture.architect.agents.layer</artifactId>
 	<dependencies>
@@ -27,6 +29,11 @@
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.agents.conditionevents</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.agents.standard</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

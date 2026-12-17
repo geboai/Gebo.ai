@@ -59,10 +59,10 @@
               </gebo-ai-field>
             </div>
             <div class="col-6">
-              <gebo-ai-field id="rootKnowledgeBaseCode" label="knowledge base" help="knowledge base.">
+              <gebo-ai-field id="rootKnowledgeBaseCode" label="knowledge base" help="knowledge base." [required]="knowledgeBaseChoosable">
                 <geboai-editable-listbox-component id="rootKnowledgeBaseCode" formControlName="rootKnowledgeBaseCode"
                   [optionsObservable]="knowledgeBases"
-                  [readonly]="editKnowledgebase!==true" gebo-ai-field-element>
+                  [readonly]="!knowledgeBaseChoosable" [required]="knowledgeBaseChoosable" gebo-ai-field-element>
                 </geboai-editable-listbox-component>
               </gebo-ai-field>
             </div>

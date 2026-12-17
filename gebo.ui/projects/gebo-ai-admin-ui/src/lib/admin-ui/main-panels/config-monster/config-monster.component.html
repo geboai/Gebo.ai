@@ -1,0 +1,68 @@
+<!--
+/**
+* This Source Code is subject to the terms of the
+* Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+* If a copy of the LICENCE was not distributed with this file, You can obtain one at
+* https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+* and https://mozilla.org/MPL/2.0/.
+* Copyright (c) 2025+ Gebo.ai
+*/
+-->
+<div class="gebo-ai-config-monster">
+  <aside class="gebo-ai-config-monster__side">
+    <h2 class="gebo-ai-config-monster__title">
+      <i class="pi pi-config-monster" aria-hidden="true"></i>
+      <span id="ConfigMonsterTitle" gebo-ai-text>Config Monster</span>
+    </h2>
+    <p class="mt-0">
+      <span id="ConfigMonsterIntro" gebo-ai-text>Choose an assistant to start a conversation: it helps you to configure the platform.</span>
+    </p>
+    @if (failed()) {
+      <p-message severity="error" [closable]="false" styleClass="w-full">
+        <span id="ConfigMonsterFailed" gebo-ai-text>The request could not be completed, try again later.</span>
+      </p-message>
+    }
+    @if (pipelines()?.length === 0) {
+      <p-message severity="info" [closable]="false" styleClass="w-full">
+        <span id="ConfigMonsterNone" gebo-ai-text>No configuration assistant is available in this installation.</span>
+      </p-message>
+    }
+    <ul class="gebo-ai-config-monster__list">
+      @for (pipeline of pipelines(); track pipeline.pipelineId) {
+        <li>
+          <p-button [label]="pipeline.title" icon="pi pi-pen-to-square" [text]="true" [disabled]="opening()"
+            [attr.data-pipeline]="pipeline.pipelineId" (onClick)="startChat(pipeline)"></p-button>
+        </li>
+      }
+    </ul>
+    @if (chats().length) {
+      <h3 class="gebo-ai-config-monster__subtitle">
+        <span id="ConfigMonsterChats" gebo-ai-text>Your conversations</span>
+      </h3>
+      <ul class="gebo-ai-config-monster__list gebo-ai-config-monster__list--chats">
+        @for (chat of chats(); track chat.code) {
+          <li>
+            <button type="button" class="gebo-ai-config-monster__chat" [attr.data-chat]="chat.code"
+              [class.gebo-ai-config-monster__chat--current]="chat.code === currentChat()?.code" (click)="openChat(chat)">
+              <span>{{chat.description}}</span>
+              <small>{{titleOf(chat)}}</small>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </aside>
+  <section class="gebo-ai-config-monster__chat-area">
+    <!-- A chat control of its own for each conversation. One whose assistant is no longer there can only be read. -->
+    @if (currentChat(); as current) {
+      @if (pipelines()) {
+        @for (chat of [current]; track chat.code) {
+          <gebo-ai-reusable-chat-component [ragsystem]="true" [pipelineId]="titleOf(chat) ? chat.pipelineCode : undefined"
+            [readOnly]="!titleOf(chat)" [chatInfo]="chat" [disableFilesBrowsers]="true" [chatWithExternalFiles]="false"
+            [title]="titleOf(chat)" (deleteChatAction)="closeChat()" (updatedChatAction)="loadChats()"
+            (branchedChatAction)="onBranchedChat($event)"></gebo-ai-reusable-chat-component>
+        }
+      }
+    }
+  </section>
+</div>

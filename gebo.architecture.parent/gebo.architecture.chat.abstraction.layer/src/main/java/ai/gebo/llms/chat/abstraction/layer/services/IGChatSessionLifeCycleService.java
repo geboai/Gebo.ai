@@ -188,8 +188,17 @@ public interface IGChatSessionLifeCycleService {
 	 * session so it reopens through that pipeline. This is the path a pipeline-only
 	 * chat takes: it needs only a model, not a chat profile (profiles are for RAG).
 	 */
-	public GUserChatInfo createCleanChatByModel(IGConfigurableChatModel chatModel, String pipelineCode)
-			throws GeboPersistenceException;
+	public default GUserChatInfo createCleanChatByModel(IGConfigurableChatModel chatModel, String pipelineCode)
+			throws GeboPersistenceException {
+		return createCleanChatByModel(chatModel, null, pipelineCode);
+	}
+
+	/**
+	 * The same, opening the chat in an external context: a chat with a context code is
+	 * listed by that context only, never among the user's own chats.
+	 */
+	public GUserChatInfo createCleanChatByModel(IGConfigurableChatModel chatModel, String contextCode,
+			String pipelineCode) throws GeboPersistenceException;
 
 	public default GUserChatInfo createCleanChatByChatProfileCode(String chatProfileCode)
 			throws GeboPersistenceException {

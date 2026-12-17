@@ -1424,11 +1424,12 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 	}
 
 	@Override
-	public GUserChatInfo createCleanChatByModel(IGConfigurableChatModel chatModel, String pipelineCode)
-			throws GeboPersistenceException {
+	public GUserChatInfo createCleanChatByModel(IGConfigurableChatModel chatModel, String contextCode,
+			String pipelineCode) throws GeboPersistenceException {
 		UserInfos user = securityService.getCurrentUser();
 		GUserChatSession userContext = new GUserChatSession();
 		userContext.setChatModelCode(chatModel.getCode());
+		userContext.setContextCode(contextCode != null && !contextCode.isBlank() ? contextCode : null);
 		userContext.setPipelineCode(pipelineCode != null && !pipelineCode.isBlank() ? pipelineCode : null);
 		String description = "Chat with "
 				+ (chatModel.getConfig() != null && chatModel.getConfig().getChoosedModel() != null

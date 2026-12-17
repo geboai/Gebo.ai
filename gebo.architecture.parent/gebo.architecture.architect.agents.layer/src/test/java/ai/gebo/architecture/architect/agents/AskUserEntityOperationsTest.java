@@ -15,10 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.bson.BsonDocument;
 import org.bson.BsonDocumentReader;
@@ -32,6 +34,8 @@ import org.springframework.data.mongodb.core.convert.MappingMongoConverter;
 import org.springframework.data.mongodb.core.convert.NoOpDbRefResolver;
 import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mongodb.MongoClientSettings;
 
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
@@ -42,12 +46,15 @@ import ai.gebo.architecture.agents.services.IGWaitExternalCondition;
 import ai.gebo.architecture.agents.services.ResolvedConditionText;
 import ai.gebo.architecture.architect.agents.model.UserEntityEventOperation;
 import ai.gebo.architecture.architect.agents.model.UserPerformedEntityOperation;
+import ai.gebo.architecture.architect.agents.model.WaitedEntityOperation;
 import ai.gebo.architecture.architect.agents.services.AskUserEntityOperationToolConditionTransportTranslator;
 import ai.gebo.architecture.architect.agents.services.IEntityOperationAccessService;
 import ai.gebo.architecture.architect.agents.tools.AskUserEntityOperationsToolFactory;
 import ai.gebo.llms.abstraction.layer.services.toolcalling.GeboToolCalling;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.AgentSuspendedWaitingConditionReactionDto;
+import ai.gebo.model.annotations.GObjectReference;
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.base.GObjectRef;
 
 /**
  * Pins the tools asking the user to work on an entity, from the model's call to
@@ -57,17 +64,80 @@ import ai.gebo.model.base.GBaseObject;
 @SuppressWarnings({ "rawtypes", "unchecked" })
 class AskUserEntityOperationsTest {
 	public static class Customer extends GBaseObject {
+		private String city = null;
+		private Integer discount = null;
+		private Boolean accessibleToAll = null;
+		@GObjectReference(referencedType = Customer.class)
+		private String parentCode = null;
+		private List<GObjectRef<Customer>> partners = null;
+
+		public String getCity() {
+			return city;
+		}
+
+		public void setCity(String city) {
+			this.city = city;
+		}
+
+		public Integer getDiscount() {
+			return discount;
+		}
+
+		public void setDiscount(Integer discount) {
+			this.discount = discount;
+		}
+
+		public Boolean getAccessibleToAll() {
+			return accessibleToAll;
+		}
+
+		public void setAccessibleToAll(Boolean accessibleToAll) {
+			this.accessibleToAll = accessibleToAll;
+		}
+
+		public String getParentCode() {
+			return parentCode;
+		}
+
+		public void setParentCode(String parentCode) {
+			this.parentCode = parentCode;
+		}
+
+		public List<GObjectRef<Customer>> getPartners() {
+			return partners;
+		}
+
+		public void setPartners(List<GObjectRef<Customer>> partners) {
+			this.partners = partners;
+		}
 	}
 
 	private static final String DIALOG = "\"dialog\":{\"stepTitle\":\"The customer\",\"stepDetailedIndications\":\"Fill it\"}";
 	private static final String INSERT = "{" + DIALOG
 			+ ",\"whyNeeded\":\"the order needs it\",\"notesForLater\":\"order 12\"}";
 	private static final String ON_C1 = "{\"code\":\" c1 \"," + DIALOG + ",\"whyNeeded\":\"the address is old\"}";
+	/** How the user and the model read the type, whose alias in the code is Customer. */
+	private static final String CUSTOMER = "client of the shop";
 	/** Only c1 exists for the user. */
 	private static final IEntityOperationAccessService ONLY_C1 = (type, code) -> "c1".equals(code);
 
 	private final AskUserEntityOperationToolConditionTransportTranslator translator = new AskUserEntityOperationToolConditionTransportTranslator();
 	private final GWaitExternalConditionSink wait = new GWaitExternalConditionSink();
+
+	private static ToolCallback askInsert(boolean mandatory) {
+		return AskUserEntityOperationsToolFactory.declareAskUserInsertTool(Customer.class, "Customer", CUSTOMER,
+				ONLY_C1, mandatory);
+	}
+
+	private static ToolCallback askUpdate(boolean mandatory) {
+		return AskUserEntityOperationsToolFactory.declareAskUserUpdateTool(Customer.class, "Customer", CUSTOMER,
+				ONLY_C1, mandatory);
+	}
+
+	private static ToolCallback askDelete(boolean mandatory) {
+		return AskUserEntityOperationsToolFactory.declareAskUserDeleteTool(Customer.class, "Customer", CUSTOMER,
+				ONLY_C1, mandatory);
+	}
 
 	private String call(ToolCallback tool, String input) {
 		final GeboToolCalling calling = GeboToolCalling.builder().provide(IGWaitExternalCondition.class, wait).build();
@@ -110,9 +180,8 @@ class AskUserEntityOperationsTest {
 
 	@Test
 	void anInsertOpensANewFormAndTheModelIsToldTheCodeOfTheEntry() {
-		final ToolCallback tool = AskUserEntityOperationsToolFactory.declareAskUserInsertTool(Customer.class, true);
+		final ToolCallback tool = askInsert(true);
 		assertEquals("askUserInsertCustomer", tool.getToolDefinition().name());
-		assertFalse(tool.getToolDefinition().inputSchema().contains("\"code\""), "there is no entry yet");
 
 		call(tool, INSERT);
 
@@ -122,25 +191,92 @@ class AskUserEntityOperationsTest {
 		final Map<String, Object> shown = translator.translate(saved).getAttributes();
 		assertEquals("INSERT", shown.get("operation"));
 		assertEquals("NEW", shown.get("uiAction"));
-		assertEquals("Customer", shown.get("entityName"));
+		assertEquals("Customer", shown.get("entityAlias"));
+		assertEquals(CUSTOMER, shown.get("entityDescription"));
+		assertEquals("Insert a new client of the shop", shown.get("statement"));
 		assertEquals("The customer", shown.get("stepTitle"));
 		assertEquals("Fill it", shown.get("stepDetailedIndications"));
 		assertEquals("the order needs it", shown.get("explanation"));
 		assertFalse(shown.containsKey("code"));
+		assertFalse(shown.containsKey("draft"), "none was drafted");
 		assertFalse(shown.containsValue("order 12"), "the notes are the model's own");
 
 		final AgentSuspendedWaitingCondition resolved = react(saved, "INSERTED", "c9");
 
-		final String done = "The user inserted the Customer with code: c9, description: Rossi";
+		final String done = "The user inserted the client of the shop with code: c9, description: Rossi";
 		assertEquals("You were waiting for: " + saved.getWaitingConditionStatement() + "\n" + done
 				+ "\nYour notes from before you stopped: order 12", ResolvedConditionText.render(resolved));
 		final String toldToPeers = ResolvedConditionText.renderForPeers("buyer", resolved);
 		assertTrue(toldToPeers.endsWith("\n" + done), toldToPeers);
 	}
 
+	private static String inserting(String draft) {
+		return "{" + DIALOG + ",\"draft\":" + draft + "}";
+	}
+
+	private Map<String, Object> draftShown() {
+		return (Map<String, Object>) translator.translate(waitedAndSaved()).getAttributes().get("draft");
+	}
+
+	@Test
+	void theModelIsOfferedTheFieldsOfTheEntryButNotTheOnesOfThePlatform() throws Exception {
+		final JsonNode schema = new ObjectMapper()
+				.readTree(askInsert(true).getToolDefinition().inputSchema());
+		final JsonNode draft = schema.path("properties").path("draft");
+
+		final List<String> fields = new ArrayList<>();
+		draft.path("properties").fieldNames().forEachRemaining(fields::add);
+		assertEquals(Set.of("description", "city", "discount", "parentCode", "partners"), Set.copyOf(fields));
+		assertTrue(draft.findValues("required").isEmpty(), "or the model makes a value up for each: " + draft);
+		assertFalse(schema.path("required").toString().contains("draft"), "it may ask without drafting");
+		assertFalse(askUpdate(true).getToolDefinition().inputSchema().contains("\"draft\""), "only a new entry is drafted");
+	}
+
+	@Test
+	void theFormOpensOnTheDraftWithItsCodeReset() {
+		call(askInsert(true), inserting("{\"code\":\"made-up\",\"description\":\"Rossi\",\"city\":\"Rome\",\"discount\":\"5\","
+				+ "\"parentCode\":\"c1\",\"accessibleToAll\":true,\"userCreated\":\"me\","
+				+ "\"partners\":[{\"className\":\"Customer\",\"code\":\"c7\"}]}"));
+
+		final Map<String, Object> draft = draftShown();
+
+		assertEquals(Map.of("description", "Rossi", "city", "Rome", "discount", 5, "parentCode", "c1", "partners",
+				List.of(Map.of("className", "Customer", "code", "c7"))), draft,
+				"typed as the entry is, without what is the platform's; the code of another entry stays");
+	}
+
+	@Test
+	void aDraftWrittenAsTextOrFilledWithBlanksIsReadAsWell() {
+		call(askInsert(true), inserting("\"{\\\"description\\\":\\\"Rossi\\\",\\\"city\\\":\\\"\\\",\\\"discount\\\":null}\""));
+
+		assertEquals(Map.of("description", "Rossi"), draftShown());
+	}
+
+	@Test
+	void anEmptyDraftIsNone() {
+		call(askInsert(true), inserting("{\"code\":\"made-up\",\"city\":\" \"}"));
+
+		assertFalse(translator.translate(waitedAndSaved()).getAttributes().containsKey("draft"));
+	}
+
+	@Test
+	void aWrongDraftGoesBackToTheModel() {
+		final ToolCallback tool = askInsert(true);
+
+		final String unknownField = call(tool, inserting("{\"description\":\"Rossi\",\"notes\":\"good\"}"));
+		assertTrue(unknownField.contains("Not a field: notes") && unknownField.contains("city"), unknownField);
+		assertFalse(unknownField.contains("userCreated"), unknownField);
+		final String wrongValue = call(tool, inserting("{\"discount\":\"a lot\"}"));
+		assertTrue(wrongValue.contains("cannot be read"), wrongValue);
+		final String madeUpCode = call(tool, inserting("{\"description\":\"Rossi\",\"parentCode\":\"c2\"}"));
+		assertTrue(madeUpCode.contains("parentCode, code: c2"), madeUpCode);
+		assertTrue(call(tool, inserting("[1]")).contains("not an object"));
+		assertTrue(wait.waited().isEmpty(), "nothing is asked to the user");
+	}
+
 	@Test
 	void anUpdateOpensTheEntryTheModelNamed() {
-		call(AskUserEntityOperationsToolFactory.declareAskUserUpdateTool(Customer.class, ONLY_C1, true), ON_C1);
+		call(askUpdate(true), ON_C1);
 
 		final AgentSuspendedWaitingCondition saved = waitedAndSaved();
 		final Map<String, Object> shown = translator.translate(saved).getAttributes();
@@ -155,7 +291,7 @@ class AskUserEntityOperationsTest {
 
 	@Test
 	void aDeletionIsToldApartFromAnUpdateAndReportedWithoutACode() {
-		final ToolCallback tool = AskUserEntityOperationsToolFactory.declareAskUserDeleteTool(Customer.class, ONLY_C1, true);
+		final ToolCallback tool = askDelete(true);
 		assertEquals("askUserDeleteCustomer", tool.getToolDefinition().name());
 		call(tool, ON_C1);
 
@@ -168,32 +304,30 @@ class AskUserEntityOperationsTest {
 
 	@Test
 	void closingTheFormSkipsTheOperationEvenWhenMandatory() {
-		call(AskUserEntityOperationsToolFactory.declareAskUserUpdateTool(Customer.class, ONLY_C1, true), ON_C1);
+		call(askUpdate(true), ON_C1);
 
 		final AgentSuspendedWaitingCondition resolved = react(waitedAndSaved(), "CLOSING_WINDOW", null);
 
 		assertEquals(UserEntityEventOperation.SKIP, valueOf(resolved).getPerformedOperation());
 		assertNull(valueOf(resolved).getReference());
-		assertTrue(ResolvedConditionText.render(resolved).endsWith("\nThe user skipped it: the Customer was not updated"));
+		assertTrue(ResolvedConditionText.render(resolved).endsWith("\nThe user skipped it: the client of the shop was not updated"));
 	}
 
 	@Test
 	void anAnswerFromAnotherSourceIsToldAsItsOwn() {
-		call(AskUserEntityOperationsToolFactory.declareAskUserDeleteTool(Customer.class, ONLY_C1, true), ON_C1);
+		call(askDelete(true), ON_C1);
 		final AgentSuspendedWaitingCondition resolved = react(waitedAndSaved(), "DELETED", null);
 		final ConditionSource anna = ConditionSource.of(ConditionSource.Kind.PERSON, "ERP", "arossi", "Anna Rossi");
 		anna.setVerified(true);
 		resolved.setSolvedBy(anna);
 
-		assertEquals("Anna Rossi (ERP) deleted the Customer with code: c1, description: Rossi",
+		assertEquals("Anna Rossi (ERP) deleted the client of the shop with code: c1, description: Rossi",
 				translator.renderResolution(resolved));
 	}
 
 	@Test
 	void whoeverDeclaresTheToolSaysWhetherTheConversationWaits() {
-		for (ToolCallback tool : List.of(AskUserEntityOperationsToolFactory.declareAskUserInsertTool(Customer.class, false),
-				AskUserEntityOperationsToolFactory.declareAskUserUpdateTool(Customer.class, ONLY_C1, false),
-				AskUserEntityOperationsToolFactory.declareAskUserDeleteTool(Customer.class, ONLY_C1, false))) {
+		for (ToolCallback tool : List.of(askInsert(false), askUpdate(false), askDelete(false))) {
 			call(tool, ON_C1);
 		}
 
@@ -206,7 +340,7 @@ class AskUserEntityOperationsTest {
 
 	@Test
 	void anAnswerToSomethingElseIsRefused() {
-		call(AskUserEntityOperationsToolFactory.declareAskUserUpdateTool(Customer.class, ONLY_C1, true), ON_C1);
+		call(askUpdate(true), ON_C1);
 		final AgentSuspendedWaitingCondition saved = waitedAndSaved();
 
 		assertThrows(IllegalArgumentException.class, () -> react(saved, "SAVED", "c2"), "another entry");
@@ -218,7 +352,7 @@ class AskUserEntityOperationsTest {
 
 	@Test
 	void anInsertWithoutTheCodeOfTheEntryIsRefused() {
-		call(AskUserEntityOperationsToolFactory.declareAskUserInsertTool(Customer.class, true), INSERT);
+		call(askInsert(true), INSERT);
 		final AgentSuspendedWaitingCondition saved = waitedAndSaved();
 
 		assertThrows(IllegalArgumentException.class, () -> react(saved, "INSERTED", null));
@@ -226,7 +360,7 @@ class AskUserEntityOperationsTest {
 
 	@Test
 	void anEntryTheUserMayNotChangeGoesBackToTheModel() {
-		final ToolCallback tool = AskUserEntityOperationsToolFactory.declareAskUserUpdateTool(Customer.class, ONLY_C1, true);
+		final ToolCallback tool = askUpdate(true);
 
 		assertTrue(call(tool, "{\"code\":\"c2\"," + DIALOG + "}").contains("no entry with this code"));
 		assertTrue(call(tool, "{" + DIALOG + "}").contains("The code is missing"));
@@ -234,8 +368,24 @@ class AskUserEntityOperationsTest {
 	}
 
 	@Test
+	void whatWasSavedWithoutTheDescriptionIsReadByItsAlias() {
+		final WaitedEntityOperation before = new WaitedEntityOperation();
+		before.setEntityAlias("Customer");
+
+		assertEquals("Customer", before.readableEntityName());
+	}
+
+	@Test
+	void theAliasAndTheDescriptionAreRequired() {
+		assertThrows(IllegalArgumentException.class, () -> AskUserEntityOperationsToolFactory
+				.declareAskUserInsertTool(Customer.class, "Customer", " ", ONLY_C1, true));
+		assertThrows(IllegalArgumentException.class, () -> AskUserEntityOperationsToolFactory
+				.declareAskUserDeleteTool(Customer.class, null, CUSTOMER, ONLY_C1, true));
+	}
+
+	@Test
 	void whereNothingCanWaitTheModelIsTold() {
-		final String told = AskUserEntityOperationsToolFactory.declareAskUserInsertTool(Customer.class, true).call(INSERT,
+		final String told = askInsert(true).call(INSERT,
 				new ToolContext(GeboToolCalling.builder().build().toolsContext(Map.of())));
 
 		assertTrue(told.contains("not available here"), told);
@@ -244,10 +394,10 @@ class AskUserEntityOperationsTest {
 	@Test
 	void theToolNameTakesAClassNameAsAlias() {
 		final ToolCallback tool = AskUserEntityOperationsToolFactory.declareAskUserInsertTool(Customer.class,
-				"ai.gebo.Customer", true);
+				"ai.gebo.Customer", CUSTOMER, ONLY_C1, true);
 
 		assertEquals("askUserInsertai_gebo_Customer", tool.getToolDefinition().name());
 		call(tool, INSERT);
-		assertEquals("ai.gebo.Customer", translator.translate(waitedAndSaved()).getAttributes().get("entityName"));
+		assertEquals("ai.gebo.Customer", translator.translate(waitedAndSaved()).getAttributes().get("entityAlias"));
 	}
 }

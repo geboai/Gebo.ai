@@ -201,6 +201,16 @@ p-block-ui {
   background-color: currentColor;
 }
 
+.pi.pi-config-monster {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+  mask: url('assets/config-monster.svg') no-repeat center / contain;
+  -webkit-mask: url('assets/config-monster.svg') no-repeat center / contain;
+  background-color: currentColor;
+}
+
 //.pi.pi-google,
 .pi.pi-facebook,
 .pi.pi-github,

@@ -10,10 +10,15 @@
 package ai.gebo.architecture.architect.agents.services;
 
 import java.util.LinkedHashMap;
+import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
 import ai.gebo.architecture.agents.tools.GAbstractAskUserChoiceQuestionTool;
@@ -39,7 +44,10 @@ public class AskUserEntityOperationToolConditionTransportTranslator extends GAbs
 			.getLogger(AskUserEntityOperationToolConditionTransportTranslator.class);
 	public static final String STANDARD_USER_EDITED_HANDLER = WaitedEntityOperation.CONDITION_TYPE;
 	/** The attributes of the DTO. */
-	public static final String ENTITY_NAME = "entityName";
+	/** The name of the entity in the code, which the UI has the form of. */
+	public static final String ENTITY_ALIAS = "entityAlias";
+	/** The name of the entity the user reads. */
+	public static final String ENTITY_DESCRIPTION = "entityDescription";
 	/** What the user is asked to do: an {@link UserEntityEventOperation} but SKIP. */
 	public static final String OPERATION = "operation";
 	/** How the UI opens the form: {@value #NEW} or {@value #OPEN}, its names of the actions. */
@@ -50,6 +58,8 @@ public class AskUserEntityOperationToolConditionTransportTranslator extends GAbs
 	public static final String STEP_DETAILED_INDICATIONS = "stepDetailedIndications";
 	/** The code of the entity: in the DTO, but for an insert, and in the reaction. */
 	public static final String CODE = "code";
+	/** The entity to insert as the agent drafted it, with no code: the form opens filled with it. */
+	public static final String DRAFT = "draft";
 	/** The attributes of the reaction. */
 	public static final String DESCRIPTION = "description";
 	/** {@value #INSERTED}, {@value #SAVED}, {@value #DELETED} or {@value #CLOSING_WINDOW}. */
@@ -59,6 +69,7 @@ public class AskUserEntityOperationToolConditionTransportTranslator extends GAbs
 	public static final String DELETED = "DELETED";
 	/** The form closed with nothing done: the user skipped the operation. */
 	public static final String CLOSING_WINDOW = "CLOSING_WINDOW";
+	private static final ObjectMapper JSON = new ObjectMapper();
 	static final String DEFAULT_TITLE = "The agent is suggesting to complete this data";
 	static final String DEFAULT_INDICATIONS = "The agent is suggesting to complete this data, if unsure simply close the window";
 	static final String NOT_AN_ENTITY_OPERATION = "The condition does not wait for an operation on an entity: ";
@@ -85,11 +96,34 @@ public class AskUserEntityOperationToolConditionTransportTranslator extends GAbs
 		attributes.put(STEP_TITLE, textOr(dialog != null ? dialog.getStepTitle() : null, DEFAULT_TITLE));
 		attributes.put(STEP_DETAILED_INDICATIONS,
 				textOr(dialog != null ? dialog.getStepDetailedIndications() : null, DEFAULT_INDICATIONS));
-		attributes.put(ENTITY_NAME, waited.getEntityAlias());
+		attributes.put(ENTITY_ALIAS, waited.getEntityAlias());
+		attributes.put(ENTITY_DESCRIPTION, waited.readableEntityName());
 		attributes.put(OPERATION, waited.getOperation().name());
 		attributes.put(UI_ACTION, waited.getOperation() == UserEntityEventOperation.INSERT ? NEW : OPEN);
 		if (waited.getCode() != null && !waited.getCode().isBlank()) {
 			attributes.put(CODE, waited.getCode());
+		}
+		final Map<String, Object> draft = draftOf(waited);
+		if (!draft.isEmpty()) {
+			attributes.put(DRAFT, draft);
+		}
+	}
+
+	/** The draft of the entity to insert; empty when there is none, the form then opening empty. */
+	private static Map<String, Object> draftOf(WaitedEntityOperation waited) {
+		if (waited.getOperation() != UserEntityEventOperation.INSERT || waited.getDraft() == null) {
+			return Map.of();
+		}
+		try {
+			final Map<String, Object> draft = JSON.readValue(waited.getDraft(),
+					new TypeReference<LinkedHashMap<String, Object>>() {
+					});
+			// a new entity: the platform writes its code
+			draft.remove(CODE);
+			return draft;
+		} catch (JsonProcessingException e) {
+			LOGGER.error("The draft of a new " + waited.getEntityAlias() + " cannot be read: the form opens empty", e);
+			return Map.of();
 		}
 	}
 
@@ -123,9 +157,9 @@ public class AskUserEntityOperationToolConditionTransportTranslator extends GAbs
 		final String who = GAbstractAskUserChoiceQuestionTool.whoAnswered(resolved);
 		final EntityReference reference = performed.getReference();
 		if (reference == null) {
-			return who + " skipped it: the " + waited.getEntityAlias() + " was not " + pastOf(waited.getOperation());
+			return who + " skipped it: the " + waited.readableEntityName() + " was not " + pastOf(waited.getOperation());
 		}
-		return who + " " + pastOf(performed.getPerformedOperation()) + " the " + waited.getEntityAlias()
+		return who + " " + pastOf(performed.getPerformedOperation()) + " the " + waited.readableEntityName()
 				+ " with code: " + reference.getCode()
 				+ (reference.getDescription() != null ? ", description: " + reference.getDescription() : "");
 	}

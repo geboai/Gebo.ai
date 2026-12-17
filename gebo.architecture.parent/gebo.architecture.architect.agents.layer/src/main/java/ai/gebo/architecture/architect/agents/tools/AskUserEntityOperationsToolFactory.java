@@ -15,11 +15,16 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
+import org.springframework.ai.tool.function.FunctionToolCallback;
+import org.springframework.ai.tool.metadata.ToolMetadata;
+import org.springframework.core.ResolvableType;
 
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
 import ai.gebo.architecture.agents.services.IGWaitExternalCondition;
 import ai.gebo.architecture.ai.service.ToolCallbackDeclarationUtil;
 import ai.gebo.architecture.architect.agents.model.ExistingEntityParam;
+import ai.gebo.architecture.architect.agents.model.InsertEntityDraftParam;
 import ai.gebo.architecture.architect.agents.model.InsertEntityParam;
 import ai.gebo.architecture.architect.agents.model.UserEntityEventOperation;
 import ai.gebo.architecture.architect.agents.model.UserPerformedEntityOperation;
@@ -39,6 +44,10 @@ import ai.gebo.model.base.GBaseObject;
  * what the tool returns once it asked, so its description tells it
  * ({@link #STOPS_THE_WORK}).
  * <p>
+ * Asking for an insert, the model may draft the new entity ({@link EntityDraftReader}):
+ * its form opens already filled with the draft, which the user checks, changes and
+ * saves. The draft never has a code, whatever the model gives.
+ * <p>
  * Whoever declares a tool says whether its condition is mandatory: a mandatory one
  * holds the conversation until the user does the operation or skips it, which is an
  * answer; one that is not leaves the conversation free to go on, the suspended run
@@ -55,6 +64,10 @@ public final class AskUserEntityOperationsToolFactory {
 	static final String NO_CODE = "The code is missing: give the code of the entry the user must work on.";
 	static final String NOT_ACCESSIBLE = "There is no entry with this code the user may change. Code: ";
 	static final String WAITING = "The operation was put to the user: the work stops here and goes on when they are done.";
+	/** What a model is told of the draft of the entry to insert. */
+	static final String DRAFTS_THE_ENTRY = " Give in draft the entry as you propose it: the form opens already filled"
+			+ " with it, and the user checks it, changes what they want and saves it. Leave out of the draft what you"
+			+ " do not know. Its code is written by the platform when it is saved, and you are told it then.";
 	/** How every tool's description ends: what calling it does to the model's work. */
 	static final String STOPS_THE_WORK = " The user may also skip the operation."
 			+ " You will not see what this tool returns: your work stops here, and when the user is done"
@@ -66,92 +79,116 @@ public final class AskUserEntityOperationsToolFactory {
 	}
 
 	/**************************************************************************************
-	 * Declares a tool to let the user insert an entry of type passed, the angular
-	 * UI must have an editor for the type alias equivalent to the type simple type
-	 * name
+	 * Declares a tool to let the user insert an entry of type passed, which the model
+	 * may draft: the fields of the type are the ones it is offered.
 	 * 
-	 * @param mandatory whether the conversation waits for the user to do or skip it
+	 * @param entityAlias       the name of the entity in the code: the angular UI must
+	 *                          have an editor registered for it, and it ends the name
+	 *                          of the tool
+	 * @param entityDescription the name of the entity the user and the model read, as
+	 *                          "knowledge base"
+	 * @param access            tells whether the entries a draft names by their code
+	 *                          exist and the user may work on them
+	 * @param mandatory         whether the conversation waits for the user to do or skip it
 	 */
-	public static <T> ToolCallback declareAskUserInsertTool(Class<T> type, boolean mandatory) {
-		return declareAskUserInsertTool(type, type.getSimpleName(), mandatory);
-	}
-
-	/******************************************************************************************
-	 * Declares a tool to let the user insert an entry of type passed, the angular
-	 * UI must have an editor for the type alias equivalent to entityName
-	 * 
-	 * @param mandatory whether the conversation waits for the user to do or skip it
-	 */
-	public static <T> ToolCallback declareAskUserInsertTool(Class<T> type, String entityName, boolean mandatory) {
-		return ToolCallbackDeclarationUtil.declare(
-				(InsertEntityParam param, ToolContext toolContext) -> askInsert(type, entityName, mandatory, param,
-						toolContext),
-				toolName(ASK_USER_INSERT_TOOL_PREFIX, entityName),
-				"Asks the user to insert an entry of type: " + entityName + "." + STOPS_THE_WORK,
-				InsertEntityParam.class, String.class);
+	public static <T> ToolCallback declareAskUserInsertTool(Class<T> type, String entityAlias,
+			String entityDescription, IEntityOperationAccessService access, boolean mandatory) {
+		final WorkedEntity entity = new WorkedEntity(type, entityAlias, entityDescription);
+		final EntityDraftReader drafts = new EntityDraftReader(type, access);
+		final ToolDefinition definition = ToolDefinition.builder()
+				.name(toolName(ASK_USER_INSERT_TOOL_PREFIX, entityAlias))
+				.description("Asks the user to insert a new entry of type: " + entityDescription + "."
+						+ DRAFTS_THE_ENTRY + STOPS_THE_WORK)
+				.inputSchema(drafts.parameterSchema()).build();
+		// the draft is taken as it comes and read here, so that the model is told what is wrong in it
+		return new FunctionToolCallback<InsertEntityDraftParam<Object>, String>(definition,
+				ToolMetadata.builder().build(),
+				ResolvableType.forClassWithGenerics(InsertEntityDraftParam.class, Object.class).getType(),
+				(param, toolContext) -> askToInsert(entity, drafts, mandatory, param, waitIn(toolContext)), null);
 	}
 
 	/**************************************************************************************
 	 * Declares a tool to let the user update the entry of type passed whose code the
-	 * model gives, the angular UI must have an editor for the type alias equivalent to
-	 * the type simple type name
+	 * model gives.
 	 * 
-	 * @param access    tells whether the entry exists and the user may change it
-	 * @param mandatory whether the conversation waits for the user to do or skip it
+	 * @param entityAlias       as in {@link #declareAskUserInsertTool}
+	 * @param entityDescription as in {@link #declareAskUserInsertTool}
+	 * @param access            tells whether the entry exists and the user may change it
+	 * @param mandatory         whether the conversation waits for the user to do or skip it
 	 */
-	public static <T extends GBaseObject> ToolCallback declareAskUserUpdateTool(Class<T> type,
-			IEntityOperationAccessService access, boolean mandatory) {
-		return declareAskUserUpdateTool(type, type.getSimpleName(), access, mandatory);
-	}
-
-	/** As {@link #declareAskUserUpdateTool(Class, IEntityOperationAccessService, boolean)}, for the UI's type alias entityName. */
-	public static <T extends GBaseObject> ToolCallback declareAskUserUpdateTool(Class<T> type, String entityName,
-			IEntityOperationAccessService access, boolean mandatory) {
-		return declareOnExisting(type, entityName, access, mandatory, UserEntityEventOperation.UPDATE,
-				ASK_USER_UPDATE_TOOL_PREFIX, "Asks the user to update the entry with the given code, of type: ");
+	public static <T extends GBaseObject> ToolCallback declareAskUserUpdateTool(Class<T> type, String entityAlias,
+			String entityDescription, IEntityOperationAccessService access, boolean mandatory) {
+		return declareOnExisting(type, new WorkedEntity(type, entityAlias, entityDescription), access, mandatory,
+				UserEntityEventOperation.UPDATE, ASK_USER_UPDATE_TOOL_PREFIX,
+				"Asks the user to update the entry with the given code, of type: ");
 	}
 
 	/**************************************************************************************
 	 * Declares a tool to let the user delete the entry of type passed whose code the
-	 * model gives, the angular UI must have an editor for the type alias equivalent to
-	 * the type simple type name
+	 * model gives.
 	 * 
-	 * @param access    tells whether the entry exists and the user may change it
-	 * @param mandatory whether the conversation waits for the user to do or skip it
+	 * @param entityAlias       as in {@link #declareAskUserInsertTool}
+	 * @param entityDescription as in {@link #declareAskUserInsertTool}
+	 * @param access            tells whether the entry exists and the user may change it
+	 * @param mandatory         whether the conversation waits for the user to do or skip it
 	 */
-	public static <T extends GBaseObject> ToolCallback declareAskUserDeleteTool(Class<T> type,
-			IEntityOperationAccessService access, boolean mandatory) {
-		return declareAskUserDeleteTool(type, type.getSimpleName(), access, mandatory);
+	public static <T extends GBaseObject> ToolCallback declareAskUserDeleteTool(Class<T> type, String entityAlias,
+			String entityDescription, IEntityOperationAccessService access, boolean mandatory) {
+		return declareOnExisting(type, new WorkedEntity(type, entityAlias, entityDescription), access, mandatory,
+				UserEntityEventOperation.DELETE, ASK_USER_DELETE_TOOL_PREFIX,
+				"Asks the user to delete the entry with the given code, of type: ");
 	}
 
-	/** As {@link #declareAskUserDeleteTool(Class, IEntityOperationAccessService, boolean)}, for the UI's type alias entityName. */
-	public static <T extends GBaseObject> ToolCallback declareAskUserDeleteTool(Class<T> type, String entityName,
-			IEntityOperationAccessService access, boolean mandatory) {
-		return declareOnExisting(type, entityName, access, mandatory, UserEntityEventOperation.DELETE,
-				ASK_USER_DELETE_TOOL_PREFIX, "Asks the user to delete the entry with the given code, of type: ");
+	/** The entity a tool works on: its class, its name in the code and the one people read. */
+	private record WorkedEntity(Class<?> type, String alias, String description) {
+		private WorkedEntity {
+			Objects.requireNonNull(type, "The type of the entity is required");
+			requireText(alias, "The alias of the entity is required: the UI opens its form by it");
+			requireText(description, "The description of the entity is required: the user reads it");
+		}
+
+		private static void requireText(String text, String otherwise) {
+			if (text == null || text.isBlank()) {
+				throw new IllegalArgumentException(otherwise);
+			}
+		}
 	}
 
-	private static <T extends GBaseObject> ToolCallback declareOnExisting(Class<T> type, String entityName,
+	private static <T extends GBaseObject> ToolCallback declareOnExisting(Class<T> type, WorkedEntity entity,
 			IEntityOperationAccessService access, boolean mandatory, UserEntityEventOperation operation,
 			String toolPrefix, String description) {
 		Objects.requireNonNull(access, "The access service is required: the code comes from the model");
 		return ToolCallbackDeclarationUtil.declare(
-				(ExistingEntityParam param, ToolContext toolContext) -> askOnExisting(type, entityName, access,
-						mandatory, operation, param, toolContext),
-				toolName(toolPrefix, entityName), description + entityName + "." + STOPS_THE_WORK,
+				(ExistingEntityParam param, ToolContext toolContext) -> askOnExisting(type, entity, access, mandatory,
+						operation, param, toolContext),
+				toolName(toolPrefix, entity.alias()), description + entity.description() + "." + STOPS_THE_WORK,
 				ExistingEntityParam.class, String.class);
 	}
 
-	private static String toolName(String prefix, String entityName) {
-		return prefix + entityName.replaceAll(NOT_IN_A_TOOL_NAME, "_");
+	private static String askToInsert(WorkedEntity entity, EntityDraftReader drafts, boolean mandatory,
+			InsertEntityDraftParam<Object> param, IGWaitExternalCondition wait) {
+		String draft = null;
+		if (wait != null && param != null && param.getDraft() != null) {
+			try {
+				draft = drafts.read(param.getDraft());
+			} catch (EntityDraftReader.DraftRefusedException e) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("INSERT of " + entity.alias() + " not put to the user, the draft goes back to the model");
+				}
+				if (LOGGER.isTraceEnabled()) {
+					LOGGER.trace("Draft of " + entity.alias() + ": " + param.getDraft() + " refused: " + e.getMessage());
+				}
+				return e.getMessage();
+			}
+		}
+		return ask(entity, mandatory, UserEntityEventOperation.INSERT, null, draft, param, wait);
 	}
 
-	private static String askInsert(Class<?> type, String entityName, boolean mandatory, InsertEntityParam param,
-			ToolContext toolContext) {
-		return ask(type, entityName, mandatory, UserEntityEventOperation.INSERT, null, param, waitIn(toolContext));
+	private static String toolName(String prefix, String entityAlias) {
+		return prefix + entityAlias.replaceAll(NOT_IN_A_TOOL_NAME, "_");
 	}
 
-	private static String askOnExisting(Class<? extends GBaseObject> type, String entityName,
+	private static String askOnExisting(Class<? extends GBaseObject> type, WorkedEntity entity,
 			IEntityOperationAccessService access, boolean mandatory, UserEntityEventOperation operation,
 			ExistingEntityParam param, ToolContext toolContext) {
 		final String code = param != null && param.getCode() != null ? param.getCode().strip() : "";
@@ -161,12 +198,12 @@ public final class AskUserEntityOperationsToolFactory {
 		final IGWaitExternalCondition wait = waitIn(toolContext);
 		if (wait != null && !access.isCanChange(type, code)) {
 			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug(operation + " of " + entityName + " code:" + code
+				LOGGER.debug(operation + " of " + entity.alias() + " code:" + code
 						+ " not put to the user: no such entry they may change");
 			}
 			return NOT_ACCESSIBLE + code;
 		}
-		return ask(type, entityName, mandatory, operation, code, param, wait);
+		return ask(entity, mandatory, operation, code, null, param, wait);
 	}
 
 	private static IGWaitExternalCondition waitIn(ToolContext toolContext) {
@@ -174,18 +211,18 @@ public final class AskUserEntityOperationsToolFactory {
 	}
 
 	/** Declares the operation to the loaded wait, which ends the call. */
-	private static String ask(Class<?> type, String entityName, boolean mandatory, UserEntityEventOperation operation,
-			String code, InsertEntityParam param, IGWaitExternalCondition wait) {
+	private static String ask(WorkedEntity entity, boolean mandatory, UserEntityEventOperation operation, String code,
+			String draft, InsertEntityParam param, IGWaitExternalCondition wait) {
 		if (wait == null) {
 			if (LOGGER.isDebugEnabled()) {
-				LOGGER.debug(operation + " of " + entityName + " called where nothing can wait for the user");
+				LOGGER.debug(operation + " of " + entity.alias() + " called where nothing can wait for the user");
 			}
 			return NOT_AVAILABLE;
 		}
-		final WaitedEntityOperation waited = new WaitedEntityOperation(type.getName(), entityName, code, operation,
-				param != null ? param.getDialog() : null);
+		final WaitedEntityOperation waited = new WaitedEntityOperation(entity.type().getName(), entity.alias(),
+				entity.description(), code, operation, param != null ? param.getDialog() : null, draft);
 		final AgentSuspendedWaitingCondition<UserPerformedEntityOperation, WaitedEntityOperation> condition = new AgentSuspendedWaitingCondition<UserPerformedEntityOperation, WaitedEntityOperation>(
-				UserPerformedEntityOperation.class, statementOf(operation, entityName, code),
+				UserPerformedEntityOperation.class, statementOf(operation, entity.description(), code),
 				param != null ? param.getWhyNeeded() : null, null, mandatory, WaitedEntityOperation.class, waited);
 		condition.setConditionType(WaitedEntityOperation.CONDITION_TYPE);
 		if (param != null && param.getNotesForLater() != null && !param.getNotesForLater().isBlank()) {
@@ -193,8 +230,9 @@ public final class AskUserEntityOperationsToolFactory {
 		}
 		wait.waitFor(condition);
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug(operation + " of " + entityName + (code != null ? " code:" + code : "") + " put to the user"
+			LOGGER.debug(operation + " of " + entity.alias() + (code != null ? " code:" + code : "") + " put to the user"
 					+ (mandatory ? ", mandatory" : ", may be left undone")
+					+ (draft != null ? ", drafted" : "")
 					+ (condition.getNotesForLater() != null ? ", with notes for later" : "") + " (condition:"
 					+ condition.getSuspendedConditionId() + ")");
 		}
@@ -205,11 +243,11 @@ public final class AskUserEntityOperationsToolFactory {
 	}
 
 	/** Read by the user above the form, and by the model after "You were waiting for: ". */
-	private static String statementOf(UserEntityEventOperation operation, String entityName, String code) {
+	private static String statementOf(UserEntityEventOperation operation, String entityDescription, String code) {
 		return switch (operation) {
-		case INSERT -> "Insert of an entry of type " + entityName;
-		case UPDATE -> "Update of the entry of type " + entityName + " with code " + code;
-		case DELETE -> "Deletion of the entry of type " + entityName + " with code " + code;
+		case INSERT -> "Insert a new " + entityDescription;
+		case UPDATE -> "Update the " + entityDescription + " with code " + code;
+		case DELETE -> "Delete the " + entityDescription + " with code " + code;
 		case SKIP -> throw new IllegalArgumentException("Skipping is an answer of the user, not an operation to ask");
 		};
 	}

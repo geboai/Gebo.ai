@@ -23,10 +23,11 @@ import { GeboAIChatSuspensionAnswerModule } from "./chat-suspension-answer.modul
 import { ENTITY_OPERATION_CONDITION_TYPE } from "./entity-operation-editor.component";
 
 /** The form of an entity, telling what it did as every entity form does: the event, then that it closes. */
-@Component({ selector: "test-customer-form", template: "<div class='customer-form'>{{mode}} {{entity?.code}}</div>", standalone: true })
+@Component({ selector: "test-customer-form", template: "<div class='customer-form'>{{mode}} {{entity?.code}}{{entity?.description}}</div>", standalone: true })
 class CustomerFormComponent {
     static opened?: CustomerFormComponent;
-    @Input() entity?: { code?: string };
+    @Input() entity?: { code?: string, description?: string, city?: { name?: string } };
+    @Input() draftedEntity: boolean = false;
     @Input() mode?: string;
     createdNew = new EventEmitter<any>();
     updated = new EventEmitter<any>();
@@ -65,7 +66,7 @@ describe("an agent asking the user to work on an entity", () => {
     const asked = (operation: string, attributes: { [name: string]: unknown } = {}): void => {
         const condition: AgentSuspendedWaitingConditionDto = {
             conditionId: "c-1", conditionType: ENTITY_OPERATION_CONDITION_TYPE, attributes: {
-                statement: "The customer", mandatory: true, entityName: "Customer", operation: operation,
+                statement: "The customer", mandatory: true, entityAlias: "Customer", entityDescription: "client of the shop", operation: operation,
                 uiAction: operation === "INSERT" ? "NEW" : "OPEN", stepTitle: "Register Rossi",
                 stepDetailedIndications: "Use the <b>VAT</b> number", ...(operation === "INSERT" ? {} : { code: "c1" }), ...attributes
             }
@@ -93,6 +94,9 @@ describe("an agent asking the user to work on an entity", () => {
         expect(textOf(layout()!.querySelector(".gebo-modal-indications__title"))).toBe("Register Rossi");
         expect(textOf(layout()!.querySelector(".gebo-modal-indications__details"))).withContext("as text, never as HTML").toBe("Use the <b>VAT</b> number");
         expect(textOf(layout()!.querySelector(".customer-form"))).toBe("NEW");
+        expect(form().entity).withContext("nothing drafted").toEqual({});
+        expect(form().draftedEntity).toBeFalse();
+        expect(button("DraftedEntity")).toBeNull();
         expect(layout()!.firstElementChild!.querySelector(".gebo-modal-indications")).withContext("above the form").not.toBeNull();
 
         form().createdNew.emit({ code: "c9", description: "Rossi", other: "not sent" });
@@ -105,6 +109,28 @@ describe("an agent asking the user to work on an entity", () => {
         expect(sent[0].reaction.reactions![0]).toEqual({ conditionType: ENTITY_OPERATION_CONDITION_TYPE, conditionId: "c-1",
             attributes: { feedbackAction: "INSERTED", code: "c9", description: "Rossi" } });
         expect(sent[0].text).toBe("Inserted: Rossi");
+    });
+
+    it("opens the new form filled with the draft of the agent, never with a code", () => {
+        asked("INSERT", { draft: { code: "made-up", description: "Rossi", city: { name: "Rome" } } });
+        expect(textOf(button("DraftedEntity"))).toContain("check it before saving");
+
+        click("openEntityFormBtn");
+        expect(textOf(layout()!.querySelector(".customer-form"))).toBe("NEW Rossi");
+        expect(form().entity?.code).withContext("the platform writes it").toBeUndefined();
+        expect(form().draftedEntity).toBeTrue();
+
+        form().entity!.city!.name = "Milan";
+        form().cancelAction.emit(true);
+        refresh();
+        click("openEntityFormBtn");
+        expect(form().entity?.city?.name).withContext("the draft again, not what was left in the form").toBe("Rome");
+
+        form().createdNew.emit({ code: "c9", description: "Rossi" });
+        form().cancelAction.emit(true);
+        refresh();
+        click("answerSuspensionBtn");
+        expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "INSERTED", code: "c9", description: "Rossi" });
     });
 
     it("opens the entry to update", () => {
@@ -160,9 +186,11 @@ describe("an agent asking the user to work on an entity", () => {
     });
 
     it("says when there is no form for the entity, which can be skipped", () => {
-        asked("INSERT", { entityName: "Unknown" });
+        asked("INSERT", { entityAlias: "Unknown" });
         click("openEntityFormBtn");
         expect(textOf(chat.nativeElement)).toContain("There is no form for this entity here");
+        expect(textOf(chat.nativeElement)).toContain("client of the shop");
+        expect(textOf(chat.nativeElement)).not.toContain("Unknown");
         expect(chat.componentInstance.canSend()).toBeFalse();
 
         click("skipEntityOperationBtn");

@@ -131,9 +131,31 @@ condition left unanswered.
 `AskUserEntityOperationsToolFactory` (`gebo.architecture.architect.agents.layer`) declares
 the tools `askUserInsert<Entity>`, `askUserUpdate<Entity>` and `askUserDelete<Entity>` for
 an entity class. No tool source mounts them: the code declaring an agent gives them to it.
-The entity name is the one the UI has a form registered for. The model gives the code of
+Whoever declares a tool names the entity twice: `entityAlias` for the code (the name the UI
+has a form registered for, and the end of the tool's name) and `entityDescription` for the
+people and the model, as "knowledge base". The alias is never shown. The model gives the code of
 the entity to update or delete, so `IEntityOperationAccessService` checks first that it
 exists and that the user may change it; otherwise the model is told and nobody is asked.
+
+To insert, the model may **draft** the entity: the parameter `draft` of the tool has the
+fields of the entity class, none required, and the form opens already filled with it. The
+user checks it, changes it and saves it, or skips it: the draft alone writes nothing. Knowing the
+code of a knowledge base, the model drafts a project with its `rootKnowledgeBaseCode`.
+`EntityDraftReader` reads the draft into the class before anybody is asked:
+
+- the code is always reset: a new entity takes it from the platform when it is inserted. The UI
+  resets it again before it opens the form;
+- who created the entity and when, its version, whether the installation declares it, whether it is
+  hidden, its object space and who may access it are neither offered to the model nor kept;
+- a field the entity does not have, or a value that is not of its type, is told to the model, which
+  corrects the draft;
+- a field marked `@GObjectReference` that holds a code is checked with
+  `IEntityOperationAccessService`. The lists of codes (the `knowledgeBaseCodes` of a chat
+  profile) and the references to a family of types (the models) are not.
+
+The form shows a draft as any new entity, by `patchValue` on its form group: a value with no
+control in the form is dropped. `draftedEntity` tells the form that the values are a proposal and
+not the place it was opened from, so the project form lets the knowledge base be changed.
 
 Whoever declares a tool says, with its `mandatory` parameter, whether the conversation waits
 for the user to do or skip the operation, or may go on without it, the suspended run being
@@ -144,10 +166,12 @@ these attributes:
 
 | Direction | Attribute | Value |
 |---|---|---|
-| to the client | `entityName` | the name of the form |
+| to the client | `entityAlias` | the name of the entity in the code: the form to open |
+| | `entityDescription` | the name of the entity the user reads |
 | | `operation` | `INSERT`, `UPDATE` or `DELETE` |
 | | `uiAction` | `NEW` or `OPEN` |
 | | `code` | the entity; missing for an insert |
+| | `draft` | the entity to insert as the model drafted it, with no code; missing when it drafted none |
 | | `stepTitle`, `stepDetailedIndications` | the texts to show |
 | from the client | `feedbackAction` | `INSERTED`, `SAVED`, `DELETED`, or `CLOSING_WINDOW` when the user skipped it |
 | | `code` | the entity worked on; required for an insert |
@@ -157,8 +181,8 @@ On the UI `GeboAIEntityOperationEditorComponent` answers it: it opens the form o
 through `GeboUIActionRoutingService`, `stepTitle` and `stepDetailedIndications` being written
 above the form, and the user sends what they did there as the answer.
 
-The agents are told, for example, "The user inserted the Customer with code: c9,
-description: Rossi", or "The user skipped it: the Customer was not inserted"
+The agents are told, for example, "The user inserted the knowledge base with code:
+c9, description: Contracts", or "The user skipped it: the knowledge base was not inserted"
 (`renderResolution`). When an event answers instead of the chat,
 `EntityOperationConditionEventTextRenderer` writes the line of the history.
 
