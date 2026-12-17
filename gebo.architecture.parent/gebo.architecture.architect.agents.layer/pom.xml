@@ -12,7 +12,7 @@
 	  entity on the UI, the translator carrying that request to the client and the
 	  answer back, and the line an answer given by an event leaves in the history.
 	-->
-	<artifactId>gebo.architecture.architect.agents.tools</artifactId>
+	<artifactId>gebo.architecture.architect.agents.layer</artifactId>
 	<dependencies>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
