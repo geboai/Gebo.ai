@@ -3501,6 +3501,9 @@
       "MandatoryTag": {
         "label": "holds the conversation"
       },
+      "RunWaitsTag": {
+        "label": "the run waits for it"
+      },
       "OptionalTag": {
         "label": "optional"
       },
@@ -3927,6 +3930,7 @@
     },
     "GeboAIChatSuspensionAnswerComponent": {
       "SuspensionTitle": { "label": "The agents need your answer before going on" },
+      "ProcessSuspensionTitle": { "label": "The process needs your answer before going on" },
       "ActionRequestTitle": {
         "label": "Nothing waits for this action: it is performed only if you allow it"
       },

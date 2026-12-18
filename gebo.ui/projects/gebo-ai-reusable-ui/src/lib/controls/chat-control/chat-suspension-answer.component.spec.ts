@@ -46,6 +46,13 @@ describe("the answer to a call of the agents put to a person", () => {
         expect(textOf(form)).toContain("The agents need your answer before going on");
     });
 
+    it("speaks of the process, not of agents, for a request of a process", () => {
+        fixture.componentRef.setInput("ofAProcess", true);
+        const form = ask(call());
+        expect(textOf(form)).toContain("The process needs your answer before going on");
+        expect(textOf(form)).not.toContain("The agents need your answer");
+    });
+
     it("shows the arguments of a call kept before the rows existed", () => {
         const form = ask(call({ toolCallAttributes: undefined }));
         expect(form.querySelector("tbody")).toBeNull();

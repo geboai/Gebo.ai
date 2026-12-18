@@ -28,7 +28,7 @@ class DetailsComponent {
 
 @Component({
     selector: "test-page", standalone: false, changeDetection: ChangeDetectionStrategy.Eager,
-    template: `<gebo-ai-human-in-the-loop-monitoring-panel>
+    template: `<gebo-ai-human-in-the-loop-monitoring-panel [processRequests]="processRequests">
         @if (titled) {
           <ng-template geboAIHumanInTheLoopTemplate="title" let-block="block"><i class="own-title">{{block.networkCode}}!</i></ng-template>
         }
@@ -36,6 +36,7 @@ class DetailsComponent {
 })
 class PageComponent {
     titled = false;
+    processRequests = false;
 }
 
 @NgModule({ imports: [GeboAIHumanInTheLoopMonitoringPanelModule], declarations: [PageComponent, DetailsComponent] })
@@ -114,6 +115,15 @@ describe("the human in the loop panel", () => {
         action.mandatory = undefined;
         expect(textOf(ofTheAction)).toContain("action requested, waited for");
         expect(buttonsOf(ofTheAction)).toEqual(["Answer"]);
+    });
+
+    it("says of a request of a process that its run waits for it, not that it holds a conversation", async () => {
+        expect(textOf((await shown())[0])).toContain("holds the conversation");
+        fixture = TestBed.createComponent(PageComponent);
+        fixture.componentInstance.processRequests = true;
+        const [ofTheRun] = await shown();
+        expect(textOf(ofTheRun)).toContain("the run waits for it");
+        expect(textOf(ofTheRun)).not.toContain("holds the conversation");
     });
 
     it("says by name what asks and the group a request is waited from, by code when nobody knows it", async () => {
