@@ -87,6 +87,7 @@
 
 .gebo-side-menu-entry,
 .gebo-side-menu-link {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -131,6 +132,18 @@
     background: var(--gebo-primary-100, #dceef3);
     color: var(--gebo-primary-800, #123f57);
     font-weight: 600;
+}
+
+/* the narrow accent on the left edge of the current entry */
+.gebo-side-menu-active::before {
+    content: "";
+    position: absolute;
+    top: 0.375rem;
+    bottom: 0.375rem;
+    left: 0;
+    width: 3px;
+    border-radius: 0 2px 2px 0;
+    background: var(--gebo-primary-600, #146084);
 }
 
 .gebo-side-menu-holds-active {
