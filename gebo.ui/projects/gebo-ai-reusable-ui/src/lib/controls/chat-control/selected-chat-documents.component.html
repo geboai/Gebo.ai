@@ -35,7 +35,7 @@
 
 <p-dialog header="Documents to chat with" id="SELECTED_CHAT_DOCS_WINDOW" gebo-ai-label
   [(visible)]="openedFullListWindow" [modal]="true" styleClass="gebo-entity-dialog" [maximizable]="true"
-  [draggable]="false" [resizable]="false">
+  [draggable]="false" [resizable]="false" appendTo="body">
   <div class="flex flex-column gap-2 mt-3">
     @for (doc of documents; track doc.uuid || doc.documentCode) {
       <div class="flex align-items-center justify-content-between mb-2">

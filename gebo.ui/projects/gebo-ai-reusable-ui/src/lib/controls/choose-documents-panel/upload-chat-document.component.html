@@ -12,7 +12,7 @@
   </ng-template>
 
   <p-dialog [modal]="true" [maximizable]="true" [visible]="showUpload" [modal]="true" styleClass="gebo-entity-dialog"
-    [closable]="true" (visibleChange)="showUploadChange.emit(false)">
+    [closable]="true" (visibleChange)="showUploadChange.emit(false)" appendTo="body">
     <p-blockUI [blocked]="loading" [target]="uploadFilesArea">
       <i class="pi pi-lock" style="font-size: 3rem"></i>
     </p-blockUI>

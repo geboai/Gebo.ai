@@ -7,14 +7,20 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
+/* a column that can be given a height (the side menu's open panel): then the list takes what is left */
 :host {
-    display: block;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
 }
 
 .gebo-chats-menu {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 0.5rem;
+    min-height: 0;
     padding: 0.25rem 0 0.5rem;
 }
 
@@ -89,16 +95,23 @@
     font-weight: 600;
 }
 
-/* its own scroll, so the entries after Chat stay in reach */
+/*
+ * Its own scroll, so the entries after Chat stay in reach. The side menu sets the two
+ * heights: no maximum when the list fills the open panel or when the menu scrolls whole.
+ */
 .gebo-chats-menu-list {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     gap: 1px;
-    max-height: min(28rem, 50vh);
+    min-height: var(--gebo-chats-menu-list-min-height, 0);
+    max-height: var(--gebo-chats-menu-list-max-height, min(28rem, 50vh));
     margin: 0;
     padding: 0;
     overflow-y: auto;
     list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gebo-border-strong, #d1d5db) transparent;
 }
 
 .gebo-chats-menu-row {

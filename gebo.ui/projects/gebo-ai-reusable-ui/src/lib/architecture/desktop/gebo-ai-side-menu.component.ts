@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, HostListener, Inject, InjectionToken, Input, OnChanges, OnDestroy, OnInit, Optional, Output, SimpleChanges, Type } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, HostListener, Inject, InjectionToken, Input, OnChanges, OnDestroy, OnInit, Optional, Output, SimpleChanges, Type, ViewChild } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { MegaMenuItem, MenuItem } from '@openng/optimus-ui/api';
 import { Subscription, filter } from 'rxjs';
@@ -88,7 +88,7 @@ export function geboAIMenuItemPath(item: MenuItem | MegaMenuItem | undefined): s
     '[style.width.px]': 'resizable ? width : null'
   }
 })
-export class GeboAISideMenuComponent implements OnInit, OnChanges, OnDestroy {
+export class GeboAISideMenuComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
   /** The entries to show, already without the ones the shell keeps in its top bar. */
   @Input() items: MegaMenuItem[] = [];
   /** Shrunk to its icons (desktop only). */
@@ -114,8 +114,17 @@ export class GeboAISideMenuComponent implements OnInit, OnChanges, OnDestroy {
   private dragStartWidth: number = 0;
   private currentPath: string = '';
   private routerSubscription?: Subscription;
+  /**
+   * An open panel (the chats under Chat) takes the height the other entries leave and
+   * scrolls inside, so the menu shows one scrollbar. When that height is too short for
+   * its list, the panel is laid out whole and the menu scrolls instead: one scrollbar again.
+   */
+  public panelFill: boolean = true;
+  private fitFrame?: number;
+  private fitTimer?: ReturnType<typeof setTimeout>;
+  @ViewChild('menuScroll') private menuScroll?: ElementRef<HTMLElement>;
 
-  constructor(private router: Router, private host: ElementRef<HTMLElement>,
+  constructor(private router: Router, private host: ElementRef<HTMLElement>, private changeDetector: ChangeDetectorRef,
     @Optional() @Inject(GEBO_AI_SIDE_MENU_PANEL) private panels?: GeboAISideMenuPanel[] | null) { }
 
   ngOnInit(): void {
@@ -125,7 +134,14 @@ export class GeboAISideMenuComponent implements OnInit, OnChanges, OnDestroy {
       this.currentPath = this.pathOf((e as NavigationEnd).urlAfterRedirects);
       this.flyoutKey = undefined;
       this.expandActiveGroup();
+      this.fitPanel();
     });
+  }
+
+  ngAfterViewInit(): void {
+    this.fitPanel();
+    // the panel fills its own content in a while (the start buttons, the chats)
+    this.fitTimer = setTimeout(() => this.fitPanel(), 1500);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -139,10 +155,45 @@ export class GeboAISideMenuComponent implements OnInit, OnChanges, OnDestroy {
     if (changes['collapsed'] || changes['mobile'] || changes['open']) {
       this.flyoutKey = undefined;
     }
+    this.fitPanel();
   }
 
   ngOnDestroy(): void {
     this.routerSubscription?.unsubscribe();
+    if (this.fitFrame !== undefined) cancelAnimationFrame(this.fitFrame);
+    if (this.fitTimer !== undefined) clearTimeout(this.fitTimer);
+  }
+
+  /** The open panel fills the height left, unless the menu then overflows: see panelFill. */
+  public fitPanel(): void {
+    if (this.fitFrame !== undefined) cancelAnimationFrame(this.fitFrame);
+    // measured in the next frame, before it is painted: never inside a check of this view
+    this.fitFrame = requestAnimationFrame(() => {
+      this.fitFrame = undefined;
+      if (!this.entries.some(e => e.panel && this.expanded.has(e.key))) return;
+      const scroll = this.menuScroll?.nativeElement;
+      if (!scroll || !scroll.clientHeight) return;
+      const wasFill = this.panelFill;
+      const scrolledTo = scroll.scrollTop;
+      if (!this.panelFill) {
+        // try the panel filling the height again: the window may have grown
+        this.panelFill = true;
+        this.changeDetector.detectChanges();
+      }
+      const fill = scroll.scrollHeight <= scroll.clientHeight + 1;
+      if (fill !== this.panelFill) {
+        this.panelFill = fill;
+        this.changeDetector.detectChanges();
+      }
+      if (!fill && !wasFill) {
+        // still laid out whole: the menu stays where the user scrolled it
+        scroll.scrollTop = scrolledTo;
+      }
+      if (fill !== wasFill) {
+        console.debug('[side-menu] open panel ' + (fill ? 'fills the height left' : 'laid out whole, the menu scrolls')
+          + ' (' + scroll.scrollHeight + 'px of ' + scroll.clientHeight + 'px)');
+      }
+    });
   }
 
   private pathOf(url: string): string {
@@ -191,6 +242,7 @@ export class GeboAISideMenuComponent implements OnInit, OnChanges, OnDestroy {
       this.expanded.add(entry.key);
     }
     console.debug('[side-menu] group ' + entry.key + (this.expanded.has(entry.key) ? ' opened' : ' closed'));
+    this.fitPanel();
   }
 
   public toggleFlyout(entry: GeboAISideMenuEntry, event: Event): void {
@@ -317,6 +369,14 @@ export class GeboAISideMenuComponent implements OnInit, OnChanges, OnDestroy {
     if (this.width !== undefined && this.width > this.maxWidth) {
       this.width = this.maxWidth;
     }
+    this.fitPanel();
+  }
+
+  /** What is shown in a panel can change its height (the choice of a profile, a search). */
+  @HostListener('click')
+  @HostListener('input')
+  onPanelInteraction(): void {
+    this.fitPanel();
   }
 
   @HostListener('document:click', ['$event'])
