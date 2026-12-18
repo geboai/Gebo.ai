@@ -53,6 +53,7 @@ public class JinferTranscriptModelConfigurationSupportService implements
 				"Jinfer: speech recognition models Gebo.ai runs itself (in-process, no external server)");
 		type.setModelConfigurationClass(GJinferTranscriptModelConfig.class.getName());
 		type.setProviderId(JinferModelSupport.PROVIDER_ID);
+		type.setProviderName(JinferModelSupport.PROVIDER_NAME);
 	}
 
 	/** A transcription model has no settings of its own beside its files. */

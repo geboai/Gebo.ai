@@ -33,6 +33,13 @@ public class GModelType extends GBaseObject {
     private String providerId = null;
 
     /**
+     * The name of the provider behind this model type as people read it, e.g. "OpenAI",
+     * "Regolo.ai": shown in place of {@link #providerId} wherever a screen names the
+     * provider. The same for every model type of that provider.
+     */
+    private String providerName = null;
+
+    /**
      * ISO 4217 code of the currency the provider prices its models in, e.g. "EUR":
      * the default currency of the provider's prices, which the admin can change.
      * Null for USD, the default when the provider declares none.
@@ -71,6 +78,15 @@ public class GModelType extends GBaseObject {
 
     public void setProviderId(String providerId) {
         this.providerId = providerId;
+    }
+
+    /** @return the provider's readable name, see {@link #providerName}. */
+    public String getProviderName() {
+        return providerName;
+    }
+
+    public void setProviderName(String providerName) {
+        this.providerName = providerName;
     }
 
     /** @return the provider's price currency, see {@link #defaultCurrencyCode}. */

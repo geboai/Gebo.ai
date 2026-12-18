@@ -57,6 +57,7 @@ public class TestEmbeddingModelSupportServiceImpl extends AbstractTestingBusines
 	static {
 		type.setCode(TEST_EMBEDDING_MODEL);
 		type.setProviderId("test");
+		type.setProviderName("Test");
 		model.setCode(TEST_EMBEDDING_MODEL_001);
 		
 	}

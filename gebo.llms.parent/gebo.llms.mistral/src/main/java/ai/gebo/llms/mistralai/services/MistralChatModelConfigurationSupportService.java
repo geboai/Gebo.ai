@@ -69,6 +69,7 @@ public class MistralChatModelConfigurationSupportService
 		type.setDescription("chat model service hosted on Mistral AI");
 		type.setModelConfigurationClass(GMistralChatModelConfig.class.getName());
 		type.setProviderId("mistralai");
+		type.setProviderName("Mistral AI");
 	}
 
 	/**

@@ -45,6 +45,8 @@ public class JinferModelSupport {
 	private static final Logger LOGGER = LoggerFactory.getLogger(JinferModelSupport.class);
 	/** the provider id of every jinfer model type */
 	public static final String PROVIDER_ID = "jinfer";
+	/** The readable name of the provider, see GModelType.providerName. */
+	public static final String PROVIDER_NAME = "Jinfer (in-process)";
 
 	private final JinferModelStoreService store;
 	private final JinferCatalog catalog;

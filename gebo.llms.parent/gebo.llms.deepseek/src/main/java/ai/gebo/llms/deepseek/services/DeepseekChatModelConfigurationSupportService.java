@@ -74,6 +74,7 @@ public class DeepseekChatModelConfigurationSupportService
 		type.setDescription("Chat models hosted on Deepseek");
 		type.setModelConfigurationClass(GDeepseekChatModelConfig.class.getName());
 		type.setProviderId("deepseek");
+		type.setProviderName("DeepSeek");
 	}
 
 	/**

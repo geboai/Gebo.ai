@@ -70,6 +70,7 @@ public class OpenAITranscriptModelConfigurationSupportService implements
 		type.setDescription("OpenAI transcript service");
 		type.setModelConfigurationClass(GOpenAITranscriptModelConfig.class.getName());
 		type.setProviderId("openai");
+		type.setProviderName("OpenAI");
 	}
 
 	/**

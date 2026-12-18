@@ -19,6 +19,7 @@ export interface GenericOpenAIEmbeddingModelTypeConfig {
     dateCreated?: Date;
     modelConfigurationClass?: string;
     providerId?: string;
+    providerName?: string;
     defaultCurrencyCode?: string;
     baseUrl?: string;
     modelsListProvider?: string;

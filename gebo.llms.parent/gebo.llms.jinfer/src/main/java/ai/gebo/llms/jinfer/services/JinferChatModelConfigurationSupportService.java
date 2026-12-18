@@ -74,6 +74,7 @@ public class JinferChatModelConfigurationSupportService
 		type.setDescription("Jinfer: chat models Gebo.ai runs itself (in-process, no external server)");
 		type.setModelConfigurationClass(GJinferChatModelConfig.class.getName());
 		type.setProviderId(JinferModelSupport.PROVIDER_ID);
+		type.setProviderName(JinferModelSupport.PROVIDER_NAME);
 	}
 
 	/** The engine settings a pool of chat pipelines is built with. */

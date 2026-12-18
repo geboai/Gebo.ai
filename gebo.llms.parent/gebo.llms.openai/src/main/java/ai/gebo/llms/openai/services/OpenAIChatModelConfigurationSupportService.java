@@ -78,6 +78,7 @@ public class OpenAIChatModelConfigurationSupportService
 		type.setDescription("chatgpt service hosted on OpenAI");
 		type.setModelConfigurationClass(GOpenAIChatModelConfig.class.getName());
 		type.setProviderId("openai");
+		type.setProviderName("OpenAI");
 	}
 
 	final IGeboSecretsAccessService secretService;

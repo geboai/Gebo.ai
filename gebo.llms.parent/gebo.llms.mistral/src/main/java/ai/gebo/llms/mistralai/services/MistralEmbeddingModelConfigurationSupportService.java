@@ -59,6 +59,7 @@ public class MistralEmbeddingModelConfigurationSupportService implements
 		type.setDescription("embedding service hosted on Mistral AI");
 		type.setModelConfigurationClass(GMistralEmbeddingModelConfig.class.getName());
 		type.setProviderId("mistralai");
+		type.setProviderName("Mistral AI");
 	}
 
 	/**

@@ -48,6 +48,7 @@ public class BedrockImageModelConfigurationSupportService
 		type.setDescription("Image generation models hosted on AWS Bedrock");
 		type.setModelConfigurationClass(GBedrockImageModelConfig.class.getName());
 		type.setProviderId("aws-bedrock");
+		type.setProviderName("Amazon Web Services");
 	}
 
 	final BedrockCredentialsResolver credentialsResolver;

@@ -61,6 +61,7 @@ public class OpenAIDecisionModelConfigurationSupportService
 		type.setDescription("decision service hosted on OpenAI");
 		type.setModelConfigurationClass(GOpenAIDecisionModelConfig.class.getName());
 		type.setProviderId("openai");
+		type.setProviderName("OpenAI");
 	}
 
 	final IGeboSecretsAccessService secretService;

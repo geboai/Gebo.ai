@@ -57,6 +57,7 @@ public class BedrockEmbeddingModelConfigurationSupportService implements
 		type.setDescription("Embedding models hosted on AWS Bedrock (Amazon Titan / Cohere)");
 		type.setModelConfigurationClass(GBedrockEmbeddingModelConfig.class.getName());
 		type.setProviderId("aws-bedrock");
+		type.setProviderName("Amazon Web Services");
 	}
 
 	static final Duration API_TIMEOUT = Duration.ofMinutes(2);
