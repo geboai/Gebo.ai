@@ -16,6 +16,8 @@ import java.io.OutputStream;
 import java.util.List;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
@@ -67,6 +69,7 @@ import lombok.AllArgsConstructor;
 @RequestMapping(path = "api/users/GeboUserChatsController")
 @AllArgsConstructor
 public class GeboUserChatsController {
+	private static final Logger LOGGER = LoggerFactory.getLogger(GeboUserChatsController.class);
 	private static final String PDF_MIME = "application/pdf";
 	private static final String DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 	private static final String EXCEL_MIME = "application/vnd.ms-excel";
@@ -129,14 +132,15 @@ public class GeboUserChatsController {
 
 	@GetMapping(value = "getMyChats", produces = MediaType.APPLICATION_JSON_VALUE)
 	public List<GUserChatInfo> getMyChats() {
-		return repository.findByUsernameAndContextCodeIsNullAndTransientRunNot(
+		// the last used first
+		return repository.findByUsernameAndContextCodeIsNullAndTransientRunNotOrderByLastInteractionDateTimeDescDateCreatedDesc(
 				securityService.getCurrentUser().getUsername(), Boolean.TRUE);
 	}
 
 	@GetMapping(value = "getMyChatsByContextCode", produces = MediaType.APPLICATION_JSON_VALUE)
 	public List<GUserChatInfo> getMyChatsByContextCode(@RequestParam("contextCode") String contextCode) {
-		return repository.findByUsernameAndContextCodeAndTransientRunNot(securityService.getCurrentUser().getUsername(),
-				contextCode, Boolean.TRUE);
+		return repository.findByUsernameAndContextCodeAndTransientRunNotOrderByLastInteractionDateTimeDescDateCreatedDesc(
+				securityService.getCurrentUser().getUsername(), contextCode, Boolean.TRUE);
 	}
 
 	/**
@@ -154,8 +158,39 @@ public class GeboUserChatsController {
 		_page.setPage(page);
 		_page.setPageSize(pageSize);
 
-		return repository.findByUsernameAndContextCodeIsNullAndTransientRunNot(
+		return repository.findByUsernameAndContextCodeIsNullAndTransientRunNotOrderByLastInteractionDateTimeDescDateCreatedDesc(
 				securityService.getCurrentUser().getUsername(), Boolean.TRUE, _page.toPageable());
+	}
+
+	/**
+	 * A page of the current user's chats, the last used first, whose title or one of
+	 * whose questions holds the text (case ignored); with no text, all of them.
+	 * 
+	 * @param text     The text searched, taken literally
+	 * @param page     The page number to retrieve
+	 * @param pageSize The number of items per page
+	 * @return A page of chat information for the current user
+	 */
+	@GetMapping(value = "searchMyChats", produces = MediaType.APPLICATION_JSON_VALUE)
+	public Page<GUserChatInfo> searchMyChats(@RequestParam(name = "text", required = false) String text,
+			@RequestParam("page") Integer page, @RequestParam("pageSize") Integer pageSize) {
+		final String username = securityService.getCurrentUser().getUsername();
+		final DataPage _page = new DataPage();
+		_page.setPage(page);
+		_page.setPageSize(pageSize);
+		final boolean searched = text != null && !text.isBlank();
+		final Page<GUserChatInfo> found = searched
+				? repository.findMyChatsHolding(username, text.trim(), _page.toPageable())
+				: repository.findByUsernameAndContextCodeIsNullAndTransientRunNotOrderByLastInteractionDateTimeDescDateCreatedDesc(
+						username, Boolean.TRUE, _page.toPageable());
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("searchMyChats {} page {} of {}: {} chats of {}", searched ? "by text" : "without text", page,
+					pageSize, found.getNumberOfElements(), found.getTotalElements());
+		}
+		if (searched && LOGGER.isTraceEnabled()) {
+			LOGGER.trace("searchMyChats text: {}", text);
+		}
+		return found;
 	}
 
 	/**

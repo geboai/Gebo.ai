@@ -31,7 +31,7 @@ import { ListboxModule } from '@openng/optimus-ui/listbox';
 import { ScrollerModule } from '@openng/optimus-ui/scroller';
 import { TreeModule } from '@openng/optimus-ui/tree';
 import { PaginatorModule } from '@openng/optimus-ui/paginator';
-import { EditableListboxModule, GEBO_AI_MODULE, GeboAIReusableChatModule, GeboAIFieldTranslationContainerModule, GeboAINotificationsModule, GeboBlockableContainerDirective } from "@Gebo.ai/reusable-ui";
+import { EditableListboxModule, GEBO_AI_MODULE, GeboAIReusableChatModule, GeboAIFieldTranslationContainerModule, GeboAINotificationsModule, GeboBlockableContainerDirective, GeboAIChatStartComponent } from "@Gebo.ai/reusable-ui";
 import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { PanelModule } from "@openng/optimus-ui/panel";
 import { ScrollPanelModule } from "@openng/optimus-ui/scrollpanel";
@@ -53,7 +53,7 @@ import { RouterLinkWithHref } from "@angular/router";
  * - Custom Gebo.ai components (EditableListboxModule, GeboAIReusableChatModel)
  */
 @NgModule({
-    imports: [CommonModule, ReactiveFormsModule, PaginatorModule, FormsModule, ButtonModule, ProgressSpinnerModule, BlockUIModule, ListboxModule, ScrollerModule, TreeModule, GeboAIReusableChatModule, EditableListboxModule, DrawerModule, PanelModule, GeboAIFieldTranslationContainerModule, ScrollPanelModule, PopoverModule, MessageModule, RouterLinkWithHref,GeboAINotificationsModule, GeboBlockableContainerDirective],
+    imports: [CommonModule, ReactiveFormsModule, PaginatorModule, FormsModule, ButtonModule, ProgressSpinnerModule, BlockUIModule, ListboxModule, ScrollerModule, TreeModule, GeboAIReusableChatModule, EditableListboxModule, DrawerModule, PanelModule, GeboAIFieldTranslationContainerModule, ScrollPanelModule, PopoverModule, MessageModule, RouterLinkWithHref,GeboAINotificationsModule, GeboBlockableContainerDirective, GeboAIChatStartComponent],
     declarations: [GeboAiChatSectionComponent],
     exports: [GeboAiChatSectionComponent],
     providers: [{ provide: GEBO_AI_MODULE, useValue: "GeboAiChatModule", multi: false }]

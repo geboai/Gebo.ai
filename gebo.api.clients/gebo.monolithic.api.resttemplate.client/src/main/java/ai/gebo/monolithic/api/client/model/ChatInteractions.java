@@ -20,11 +20,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.Date;
 /**
  * ChatInteractions
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-18T11:01:46.065269800+01:00[Europe/Rome]")
 
 public class ChatInteractions {
   @JsonProperty("request")
@@ -38,6 +39,12 @@ public class ChatInteractions {
 
   @JsonProperty("responseNTokens")
   private Integer responseNTokens = null;
+
+  @JsonProperty("requestDateTime")
+  private Date requestDateTime = null;
+
+  @JsonProperty("responseDateTime")
+  private Date responseDateTime = null;
 
   @JsonProperty("tokensSize")
   private Integer tokensSize = null;
@@ -114,6 +121,42 @@ public class ChatInteractions {
     this.responseNTokens = responseNTokens;
   }
 
+  public ChatInteractions requestDateTime(Date requestDateTime) {
+    this.requestDateTime = requestDateTime;
+    return this;
+  }
+
+   /**
+   * Get requestDateTime
+   * @return requestDateTime
+  **/
+  @Schema(description = "")
+  public Date getRequestDateTime() {
+    return requestDateTime;
+  }
+
+  public void setRequestDateTime(Date requestDateTime) {
+    this.requestDateTime = requestDateTime;
+  }
+
+  public ChatInteractions responseDateTime(Date responseDateTime) {
+    this.responseDateTime = responseDateTime;
+    return this;
+  }
+
+   /**
+   * Get responseDateTime
+   * @return responseDateTime
+  **/
+  @Schema(description = "")
+  public Date getResponseDateTime() {
+    return responseDateTime;
+  }
+
+  public void setResponseDateTime(Date responseDateTime) {
+    this.responseDateTime = responseDateTime;
+  }
+
   public ChatInteractions tokensSize(Integer tokensSize) {
     this.tokensSize = tokensSize;
     return this;
@@ -146,12 +189,14 @@ public class ChatInteractions {
         Objects.equals(this.requestNTokens, chatInteractions.requestNTokens) &&
         Objects.equals(this.response, chatInteractions.response) &&
         Objects.equals(this.responseNTokens, chatInteractions.responseNTokens) &&
+        Objects.equals(this.requestDateTime, chatInteractions.requestDateTime) &&
+        Objects.equals(this.responseDateTime, chatInteractions.responseDateTime) &&
         Objects.equals(this.tokensSize, chatInteractions.tokensSize);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(request, requestNTokens, response, responseNTokens, tokensSize);
+    return Objects.hash(request, requestNTokens, response, responseNTokens, requestDateTime, responseDateTime, tokensSize);
   }
 
 
@@ -164,6 +209,8 @@ public class ChatInteractions {
     sb.append("    requestNTokens: ").append(toIndentedString(requestNTokens)).append("\n");
     sb.append("    response: ").append(toIndentedString(response)).append("\n");
     sb.append("    responseNTokens: ").append(toIndentedString(responseNTokens)).append("\n");
+    sb.append("    requestDateTime: ").append(toIndentedString(requestDateTime)).append("\n");
+    sb.append("    responseDateTime: ").append(toIndentedString(responseDateTime)).append("\n");
     sb.append("    tokensSize: ").append(toIndentedString(tokensSize)).append("\n");
     sb.append("}");
     return sb.toString();

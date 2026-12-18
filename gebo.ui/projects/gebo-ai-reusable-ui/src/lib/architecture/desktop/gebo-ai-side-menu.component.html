@@ -50,9 +50,9 @@
         <ul class="gebo-side-menu-list gebo-side-menu-rail">
             @for (entry of entries; track entry.key) {
                 <li>
-                    @if (entry.sections) {
+                    @if (entry.sections || entry.panel) {
                         <button type="button" class="gebo-side-menu-entry gebo-side-menu-icon-only" [ngClass]="entry.item.styleClass"
-                            [class.gebo-side-menu-active]="groupActive(entry) || flyoutKey === entry.key"
+                            [class.gebo-side-menu-active]="groupActive(entry) || (entry.panel && isActive(entry.item)) || flyoutKey === entry.key"
                             [attr.aria-label]="entry.item.label" [attr.title]="entry.item.title || entry.item.label"
                             [attr.aria-expanded]="flyoutKey === entry.key" aria-haspopup="true"
                             (click)="toggleFlyout(entry, $event); $event.stopPropagation()">
@@ -67,8 +67,13 @@
             }
         </ul>
         @if (flyoutEntry; as group) {
-            <div class="gebo-side-menu-flyout" [style.top.px]="flyoutTop" role="group" [attr.aria-label]="group.item.label">
+            <div class="gebo-side-menu-flyout" [class.gebo-side-menu-flyout-panel]="group.panel" [style.top.px]="flyoutTop" role="group" [attr.aria-label]="group.item.label">
+                @if (group.panel) {
+                    <ng-container *ngTemplateOutlet="link; context: { $implicit: group.item, css: 'gebo-side-menu-link gebo-side-menu-flyout-link' }"></ng-container>
+                    <ng-container *ngComponentOutlet="group.panel"></ng-container>
+                } @else {
                 <div class="gebo-side-menu-flyout-title">{{ group.item.label }}</div>
+                }
                 @for (section of group.sections; track $index) {
                     @if (section.label) {
                         <div class="gebo-side-menu-section">{{ section.label }}</div>
@@ -111,11 +116,35 @@
                                 }
                             </div>
                         }
+                    } @else if (entry.panel) {
+                        <div class="gebo-side-menu-with-panel">
+                            <ng-container *ngTemplateOutlet="link; context: { $implicit: entry.item, css: 'gebo-side-menu-entry' }"></ng-container>
+                            <button type="button" class="gebo-side-menu-panel-toggle" [attr.aria-expanded]="expanded.has(entry.key)"
+                                [attr.aria-controls]="'geboSideMenuGroup-' + entry.key" (click)="toggleGroup(entry)">
+                                <span class="pi" [ngClass]="expanded.has(entry.key) ? 'pi-chevron-down' : 'pi-chevron-right'" aria-hidden="true"></span>
+                                <span id="ShowPanelText" gebo-ai-text class="gebo-side-menu-hidden">Show or hide its list</span>
+                            </button>
+                        </div>
+                        @if (expanded.has(entry.key)) {
+                            <div [id]="'geboSideMenuGroup-' + entry.key" class="gebo-side-menu-panel">
+                                <ng-container *ngComponentOutlet="entry.panel"></ng-container>
+                            </div>
+                        }
                     } @else {
                         <ng-container *ngTemplateOutlet="link; context: { $implicit: entry.item, css: 'gebo-side-menu-entry' }"></ng-container>
                     }
                 </li>
             }
         </ul>
+    }
+    @if (resizable) {
+        <!-- the edge between the menu and the page: dragged, or moved with the arrow keys -->
+        <div class="gebo-side-menu-resizer" role="separator" aria-orientation="vertical" tabindex="0"
+            aria-labelledby="SideMenuResizeText" [attr.aria-valuenow]="shownWidth" [attr.aria-valuemin]="minWidth"
+            [attr.aria-valuemax]="maxWidth" (pointerdown)="startResize($event)" (pointermove)="moveResize($event)"
+            (pointerup)="endResize($event)" (pointercancel)="endResize($event)" (keydown)="resizeByKey($event)"
+            (dblclick)="resetWidth()">
+            <span id="SideMenuResizeText" gebo-ai-text class="gebo-side-menu-hidden">Drag to change the width of the menu, double click to restore it</span>
+        </div>
     }
 </nav>

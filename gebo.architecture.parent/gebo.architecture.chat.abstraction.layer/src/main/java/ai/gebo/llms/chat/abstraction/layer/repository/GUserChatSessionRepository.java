@@ -12,10 +12,12 @@ package ai.gebo.llms.chat.abstraction.layer.repository;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.repository.Query;
 
 import ai.gebo.architecture.persistence.IGBaseMongoDBRepository;
 import ai.gebo.llms.chat.abstraction.layer.model.GUserChatInfo;
@@ -104,6 +106,42 @@ public interface GUserChatSessionRepository extends IGBaseMongoDBRepository<GUse
 	/** The same, paged. */
 	public Page<GUserChatInfo> findByUsernameAndContextCodeIsNullAndTransientRunNot(String username,
 			Boolean transientRun, Pageable page);
+
+	/**
+	 * The chats of a person that belong to no external context, without the
+	 * transient conversations, the last used first: sorted on
+	 * {@link GUserChatSession#getLastInteractionDateTime()}, then on the creation
+	 * date for the chats saved before the last use was kept.
+	 */
+	public List<GUserChatInfo> findByUsernameAndContextCodeIsNullAndTransientRunNotOrderByLastInteractionDateTimeDescDateCreatedDesc(
+			String username, Boolean transientRun);
+
+	/** The same, paged. */
+	public Page<GUserChatInfo> findByUsernameAndContextCodeIsNullAndTransientRunNotOrderByLastInteractionDateTimeDescDateCreatedDesc(
+			String username, Boolean transientRun, Pageable page);
+
+	/** The chats of a person in an external context, without the transient conversations, the last used first. */
+	public List<GUserChatInfo> findByUsernameAndContextCodeAndTransientRunNotOrderByLastInteractionDateTimeDescDateCreatedDesc(
+			String username, String contextCode, Boolean transientRun);
+
+	/**
+	 * The chats of a person that belong to no external context, without the
+	 * transient conversations, whose title or one of whose questions holds the
+	 * pattern (case ignored), the last used first. Use
+	 * {@link #findMyChatsHolding(String, String, Pageable)}, which turns the text
+	 * searched into the pattern.
+	 */
+	@Query(value = "{ 'username': ?0, 'contextCode': null, 'transientRun': { $ne: true }, $or: [ { 'description': { $regex: ?1, $options: 'i' } }, { 'interactions.request.query': { $regex: ?1, $options: 'i' } } ] }", fields = "{ 'interactions': 0 }", sort = "{ 'lastInteractionDateTime': -1, 'dateCreated': -1 }")
+	public Page<GUserChatInfo> findByUsernameAndTextPattern(String username, String pattern, Pageable page);
+
+	/**
+	 * The chats of a person, outside any external context, whose title or one of
+	 * whose questions holds the text (case ignored, taken literally), the last used
+	 * first.
+	 */
+	public default Page<GUserChatInfo> findMyChatsHolding(String username, String text, Pageable page) {
+		return findByUsernameAndTextPattern(username, Pattern.quote(text), page);
+	}
 
 	/** The chats of a person in an external context, leaving out the transient conversations. */
 	public List<GUserChatInfo> findByUsernameAndContextCodeAndTransientRunNot(String username, String contextCode,

@@ -23,6 +23,49 @@
     background: var(--gebo-white, #fff);
 }
 
+/* the open menu of a desktop: its width can be dragged, never past half the window */
+:host(:not(.gebo-side-menu-collapsed):not(.gebo-side-menu-mobile)) {
+    min-width: 14rem;
+    max-width: 50vw;
+}
+
+/* while the edge is dragged the text below it is not selected */
+:host(.gebo-side-menu-resizing) {
+    user-select: none;
+}
+
+.gebo-side-menu-resizer {
+    position: absolute;
+    top: 0;
+    right: -4px;
+    bottom: 0;
+    z-index: 1;
+    width: 8px;
+    cursor: col-resize;
+    touch-action: none;
+}
+
+.gebo-side-menu-resizer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    background: transparent;
+    transition: background 0.15s ease;
+}
+
+.gebo-side-menu-resizer:hover::after,
+.gebo-side-menu-resizer:focus-visible::after,
+:host(.gebo-side-menu-resizing) .gebo-side-menu-resizer::after {
+    background: var(--gebo-primary-400, #4e9eb8);
+}
+
+.gebo-side-menu-resizer:focus-visible {
+    outline: none;
+}
+
 :host(.gebo-side-menu-collapsed) {
     width: var(--gebo-side-menu-rail-width);
 }
@@ -185,6 +228,47 @@
     font-weight: 600;
 }
 
+/* A link with its panel (the chats under Chat): the toggle sits at the end of the link */
+.gebo-side-menu-with-panel {
+    position: relative;
+}
+
+.gebo-side-menu-with-panel .gebo-side-menu-entry {
+    padding-right: 2.75rem;
+}
+
+.gebo-side-menu-panel-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0.25rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: var(--gebo-radius-control, 0.375rem);
+    background: transparent;
+    color: var(--gebo-text-subtle, #6b7280);
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.gebo-side-menu-panel-toggle:hover {
+    background: var(--gebo-surface-hover, #f3f4f6);
+    color: var(--gebo-text-strong, #111827);
+}
+
+.gebo-side-menu-panel-toggle:focus-visible {
+    outline: 2px solid var(--gebo-primary-400, #4e9eb8);
+    outline-offset: -2px;
+}
+
+.gebo-side-menu-panel {
+    padding: 0.25rem 0 0.5rem 0.625rem;
+}
+
 /* Shrunk to its icons */
 .gebo-side-menu-icon-only {
     justify-content: center;
@@ -210,6 +294,16 @@
     border-radius: var(--gebo-radius-panel, 0.5rem);
     background: var(--gebo-white, #fff);
     box-shadow: 0 8px 24px rgba(17, 24, 39, 0.10);
+}
+
+/* the panel beside the icons: wider, for the titles of the chats */
+.gebo-side-menu-flyout-panel {
+    width: 20rem;
+}
+
+.gebo-side-menu-flyout .gebo-side-menu-flyout-link {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
 }
 
 .gebo-side-menu-flyout-title {

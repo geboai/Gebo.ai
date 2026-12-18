@@ -1,0 +1,50 @@
+<!--
+/**
+* This Source Code is subject to the terms of the
+* Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+* If a copy of the LICENCE was not distributed with this file, You can obtain one at
+* https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+* and https://mozilla.org/MPL/2.0/.
+* Copyright (c) 2025+ Gebo.ai
+*/
+-->
+@if (llmsSetupDone === false) {
+<p-message severity="warn" [closable]="false" styleClass="w-full">
+    <span id="LLMSNotConfiguredText" gebo-ai-text>Chatting is not available yet: the system administrator must finish setting up the large language models before you can start a chat.</span>
+</p-message>
+} @else {
+<div class="gebo-chat-start" [class.gebo-chat-start-compact]="compact">
+    @if (profiles.length) {
+    <button type="button" id="NewRagChatBtn" class="gebo-chat-start-button gebo-chat-start-primary" gebo-ai-label
+        title="Start a chat over the documents of the company knowledge bases" [disabled]="starting"
+        [attr.aria-expanded]="profiles.length > 1 ? profilesOpen : null"
+        [attr.aria-controls]="profiles.length > 1 ? 'geboChatStartProfiles' : null" (click)="startRagChat()">
+        <span class="pi pi-pen-to-square" aria-hidden="true"></span>
+        <span id="NewRagChatText" class="gebo-chat-start-label" gebo-ai-text>Chat with knowledge base</span>
+        @if (profiles.length > 1) {
+        <span class="pi gebo-chat-start-chevron" [ngClass]="profilesOpen ? 'pi-chevron-up' : 'pi-chevron-down'" aria-hidden="true"></span>
+        }
+    </button>
+    @if (profilesOpen) {
+    <div id="geboChatStartProfiles" class="gebo-chat-start-profiles" role="group" aria-labelledby="ChooseProfileText">
+        <span id="ChooseProfileText" class="gebo-chat-start-caption" gebo-ai-text>Choose the knowledge bases</span>
+        <ul>
+            @for (profile of profiles; track profile.code) {
+            <li>
+                <button type="button" class="gebo-chat-start-profile" [disabled]="starting" (click)="startRagChatWith(profile)">{{ profile.description || profile.code }}</button>
+            </li>
+            }
+        </ul>
+    </div>
+    }
+    }
+    @if (openChatShown) {
+    <button type="button" id="NewOpenChatBtn" class="gebo-chat-start-button" gebo-ai-label
+        title="Chat freely with external web/systems search and your files, without company knowledge base retrieval"
+        [disabled]="starting" (click)="startOpenChat()">
+        <span class="pi pi-comments" aria-hidden="true"></span>
+        <span id="NewOpenChatText" class="gebo-chat-start-label" gebo-ai-text>Chat</span>
+    </button>
+    }
+</div>
+}

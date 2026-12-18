@@ -31,6 +31,7 @@ import { forkJoin, map, Observable, of, Subject } from "rxjs";
 import { v4 as uuidv4 } from 'uuid';
 import { AgenticChatRequestBody, ReactiveRagChatService } from "./reactive-chat.service";
 import { GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAIFieldHost } from "../field-host-component-iface/field-host-component-iface";
+import { GeboAIChatsListService } from "../chats-menu/gebo-ai-chats-list.service";
 
 import { IGeboChatMessage } from "../../services/gebo-chat-message";
 import { GeboAIRootNotificationService } from "../../notifications/root-notification.service";
@@ -549,6 +550,8 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     private readonly chatScrollListener = (event: Event) => this.onChatScroll(event);
     @ViewChild("chatBody") chatBody?: ElementRef<HTMLElement>;
     private readonly ngZone: NgZone = inject(NgZone);
+    /** Tells the lists of the user's chats that this chat changed: they show the last used first. */
+    private readonly chatsList: GeboAIChatsListService = inject(GeboAIChatsListService);
     /**
      * Metadata about the current chat model
      */
@@ -1530,6 +1533,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                 } else {
                     this.chatInfo = value;
                 }
+                this.chatsList.changed("chat renamed");
             },
             complete: () => {
                 this.loadingChatHistory = false;
@@ -1552,6 +1556,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                 this.geboUserChatsControllerService.deleteChat(actualChat.code).subscribe({
                     next: (value) => {
                         this.deleteChatAction.emit(actualChat);
+                        this.chatsList.changed("chat deleted");
                     },
                     complete: () => {
                         this.loadingChatHistory = false
@@ -1636,6 +1641,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                                             this.chatInfo.description = value?.description;
                                         }
                                         this.updatedChatAction.emit(value);
+                                        this.chatsList.changed("chat title");
                                     },
                                     error: () => {
 
@@ -1644,6 +1650,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                             }
                         }
                         this.lastInteractionMessages = response?.backendMessages ? response.backendMessages as ToastMessageOptions[] : [];
+                        this.chatsList.changed("answer saved");
 
                         // the query is not reset here: sendMessage cleared it, and what the user
                         // typed while waiting is the next message
@@ -1756,6 +1763,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                                     this.chatInfo.description = value?.description;
                                 }
                                 this.updatedChatAction.emit(value);
+                                this.chatsList.changed("chat title");
                             },
                             error: () => {
 
@@ -1764,6 +1772,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                     }
                 }
                 this.lastInteractionMessages = response?.backendMessages ? response.backendMessages as ToastMessageOptions[] : [];
+                this.chatsList.changed("answer saved");
                 // On stream end, always surface the additionalContent produced by the backend
                 // (e.g. the office assistant's document part) to the host: the actual array
                 // when present, or an empty array when nothing was produced, so the host can

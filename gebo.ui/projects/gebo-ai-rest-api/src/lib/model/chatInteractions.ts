@@ -17,5 +17,7 @@ export interface ChatInteractions {
     requestNTokens?: number;
     response?: GeboTemplatedChatResponse;
     responseNTokens?: number;
+    requestDateTime?: Date;
+    responseDateTime?: Date;
     tokensSize?: number;
 }

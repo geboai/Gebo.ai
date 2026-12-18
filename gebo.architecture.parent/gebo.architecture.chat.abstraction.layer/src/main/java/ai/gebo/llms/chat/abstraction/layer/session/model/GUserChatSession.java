@@ -43,13 +43,20 @@ import lombok.Data;
 // the chats of a user, in a context or not, and the purge of the transient ones
 @CompoundIndexes({
 		@CompoundIndex(name = "username_contextCode_transientRun", def = "{'username': 1, 'contextCode': 1, 'transientRun': 1}"),
-		@CompoundIndex(name = "transientRun_dateCreated", def = "{'transientRun': 1, 'dateCreated': 1}") })
+		@CompoundIndex(name = "transientRun_dateCreated", def = "{'transientRun': 1, 'dateCreated': 1}"),
+		@CompoundIndex(name = "username_contextCode_lastInteraction", def = "{'username': 1, 'contextCode': 1, 'lastInteractionDateTime': -1, 'dateCreated': -1}") })
 @Document
 @Data
 public class GUserChatSession extends GBaseObject implements IGObjectWithSecurity, IAclInheritingResource {
 
 	private static final String EMPTY_TEXT = "<<empty text>>";
 	private Date chatCreationDateTime = null; // Timestamp for chat creation
+	/**
+	 * The last time the chat was used: its creation, then every saved answer. The
+	 * lists of a person's chats are sorted on it, the latest first; the chats saved
+	 * before it was kept have none and follow, by their creation date.
+	 */
+	private Date lastInteractionDateTime = null;
 	// indexed with contextCode and transientRun, as the finders read it (on the class)
 	private String username = null; // Username for the chat context
 

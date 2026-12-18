@@ -197,6 +197,7 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 			s.setUsername(user.getUsername());
 			s.setChatProfileCode(request.getChatProfileCode());
 			s.setChatModelCode(request.getChatModelCode());
+			s.setLastInteractionDateTime(new Date());
 			keepExternalSession(s, request);
 			if (options != null) {
 				// a run from outside a chat: what it is, and who else works in it
@@ -369,6 +370,10 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 		ChatInteractions interaction = addInteraction ? new ChatInteractions() : alredyInInteraction.get();
 		interaction.setRequest(request);
 		interaction.setRequestNTokens(ITokensCountable.stringsTokensSize(request.getQuery()));
+		// when it was asked: a restarted request keeps the time it was first asked
+		if (interaction.getRequestDateTime() == null) {
+			interaction.setRequestDateTime(new Date());
+		}
 		if (addInteraction)
 			context.getInteractions().add(interaction);
 		int index = currentInteractionIndex(context, request);
@@ -970,9 +975,20 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 		interaction.setRequestNTokens(ITokensCountable.stringsTokensSize(request.getQuery()));
 		interaction.setResponse(response);
 		interaction.setResponseNTokens(ITokensCountable.stringsTokensSize(response.getQueryResponse()));
+		// the times of the interaction, and the chat's last use the lists are sorted on
+		final Date answered = new Date();
+		if (interaction.getRequestDateTime() == null) {
+			interaction.setRequestDateTime(answered);
+		}
+		interaction.setResponseDateTime(answered);
+		context.setLastInteractionDateTime(answered);
 		if (addInteraction)
 			context.getInteractions().add(interaction);
 		sessionRepository.save(context);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("endRequest chat:{} request:{} asked at {}, answered at {}: last interaction of the chat",
+					context.getCode(), request.getId(), interaction.getRequestDateTime(), answered);
+		}
 		this.cache.remove(request.getId());
 		// a chat title asked for while this request was answered can now be written
 		synchronized (INTERACTION_SAVED) {
@@ -1061,6 +1077,7 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 		branch.setUsername(securityService.getCurrentUser().getUsername());
 		branch.setDescription((source.getDescription() != null ? source.getDescription() : "Chat") + " (branch)");
 		branch.setChatCreationDateTime(new Date());
+		branch.setLastInteractionDateTime(branch.getChatCreationDateTime());
 		branch.setContextCode(source.getContextCode());
 		branch.setChatProfileCode(source.getChatProfileCode());
 		branch.setModelReference(source.getModelReference());
@@ -1437,6 +1454,7 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 						: " chat bot");
 		userContext.setDescription(description);
 		userContext.setUsername(user.getUsername());
+		userContext.setLastInteractionDateTime(new Date());
 		userContext = persistenceManager.insert(userContext);
 		ChatFullSessionState data = new ChatFullSessionState();
 		data.setUserChatContextCode(userContext.getCode());
@@ -1499,6 +1517,7 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 			userContext.setContextCode(contextCode != null && !contextCode.isBlank() ? contextCode : null);
 			userContext.setDescription(profile.getDescription());
 			userContext.setUsername(user.getUsername());
+			userContext.setLastInteractionDateTime(new Date());
 			userContext = persistenceManager.insert(userContext);
 			ChatFullSessionState data = new ChatFullSessionState();
 			data.setUserChatContextCode(userContext.getCode());

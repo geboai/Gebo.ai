@@ -87,7 +87,8 @@ public class ConfigMonsterController {
 	/** The config monster conversations of the current administrator, whatever their pipeline. */
 	@GetMapping(value = "getMyConfigMonsterChats", produces = MediaType.APPLICATION_JSON_VALUE)
 	public List<GUserChatInfo> getMyConfigMonsterChats() {
-		return sessionRepository.findByUsernameAndContextCodeAndTransientRunNot(
+		// the last used first
+		return sessionRepository.findByUsernameAndContextCodeAndTransientRunNotOrderByLastInteractionDateTimeDescDateCreatedDesc(
 				securityService.getCurrentUser().getUsername(), ConfigMonsterConstants.CONFIG_MONSTER_CONTEXT, Boolean.TRUE);
 	}
 }
