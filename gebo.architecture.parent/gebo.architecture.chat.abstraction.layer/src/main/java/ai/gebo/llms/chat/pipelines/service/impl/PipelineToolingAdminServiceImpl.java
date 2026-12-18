@@ -30,6 +30,7 @@ import ai.gebo.llms.chat.pipelines.service.IChatPipelineStepService;
 import ai.gebo.llms.chat.pipelines.service.IChatPipelineStepServiceRepositoryPattern;
 import ai.gebo.llms.chat.pipelines.service.IPipelineToolingAdminService;
 import ai.gebo.llms.chat.pipelines.service.IRoutingChatPipelineStepService;
+import ai.gebo.model.base.IGHiddenEntity;
 import lombok.AllArgsConstructor;
 
 @Service
@@ -43,7 +44,7 @@ public class PipelineToolingAdminServiceImpl implements IPipelineToolingAdminSer
 	@Override
 	public List<PipelineToolingInfo> getPipelinesTooling() {
 		final List<PipelineToolingInfo> out = new ArrayList<>();
-		for (ChatPipelineConfiguration pipeline : pipelinesConfiguration.getPipelines()) {
+		for (ChatPipelineConfiguration pipeline : IGHiddenEntity.visible(pipelinesConfiguration.getPipelines())) {
 			final List<PipelineStepToolingInfo> infos = new ArrayList<>();
 			for (IChatPipelineStepService step : stepsOf(pipeline)) {
 				infos.add(infoOf(pipeline.getCode(), step));

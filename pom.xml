@@ -86,6 +86,7 @@
 		<module>gebo.buildsystems.parent</module>
 		<module>gebo.api.clients</module>
 		<module>gebo.microservices.architecture.parent</module>
+		<module>config.architect.oss</module>
 	</modules>
 	<dependencies>
 		<dependency>

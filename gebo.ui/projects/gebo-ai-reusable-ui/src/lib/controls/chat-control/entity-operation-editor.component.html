@@ -27,9 +27,15 @@
       </div>
       <div id="OperationSkipped" gebo-ai-text>Send the answer to let the agents go on without it, or open the form again</div>
     }
+    @if (drafted) {
+      <div id="DraftedEntity" gebo-ai-text>The form opens filled with what the agent proposes: check it before saving</div>
+    }
     @if (noForm) {
       <div class="gebo-ai-entity-operation__no-form" role="alert">
         <span id="NoForm" gebo-ai-text>There is no form for this entity here: you can only skip it</span>
+        @if (entityDescription) {
+          <span> ({{entityDescription}})</span>
+        }
       </div>
     }
     <div class="gebo-ai-entity-operation__buttons">

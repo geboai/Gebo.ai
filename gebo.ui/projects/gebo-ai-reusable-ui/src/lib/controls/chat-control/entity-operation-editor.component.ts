@@ -56,12 +56,22 @@ export class GeboAIEntityOperationEditorComponent implements GeboAIChatCondition
         return this.condition?.attributes?.["operation"];
     }
 
+    /** How the entity is called for the user; its alias, which opens the form, is for the code only. */
+    get entityDescription(): string | undefined {
+        return this.condition?.attributes?.["entityDescription"];
+    }
+
     get stepTitle(): string | undefined {
         return this.condition?.attributes?.["stepTitle"];
     }
 
     get stepDetailedIndications(): string | undefined {
         return this.condition?.attributes?.["stepDetailedIndications"];
+    }
+
+    /** Whether the agent drafted the entity to insert: the form opens filled with it. */
+    get drafted(): boolean {
+        return this.operation === "INSERT" && !!this.condition?.attributes?.["draft"];
     }
 
     /** Whether the user did what was asked: the form is not opened again, an insert would be done twice. */
@@ -85,15 +95,24 @@ export class GeboAIEntityOperationEditorComponent implements GeboAIChatCondition
             contextType: ENTITY_OPERATION_CONDITION_TYPE,
             context: { code: this.condition?.conditionId },
             actionType: attributes["uiAction"] === "NEW" ? GeboActionType.NEW : GeboActionType.OPEN,
-            targetType: attributes["entityName"],
-            target: attributes["code"] ? { code: attributes["code"] } : {},
+            targetType: attributes["entityAlias"],
+            target: this.drafted ? this.newEntityOf(attributes["draft"]) : attributes["code"] ? { code: attributes["code"] } : {},
+            ...(this.drafted ? { targetFormInputs: { draftedEntity: true } } : {}),
             stepTitle: this.stepTitle,
             stepDetailedIndications: this.stepDetailedIndications,
             onActionPerformed: event => this.performed(answer, operation, event)
         });
         if (this.noForm) {
-            console.warn("No form is registered for the entity an agent asks to work on: " + attributes["entityName"]);
+            console.warn("No form is registered for the entity an agent asks to work on: " + attributes["entityAlias"]);
         }
+    }
+
+    /**
+     * The new entity the form edits: a copy, so that opening the form again starts from
+     * the agent's draft, and with no code, which the platform writes when it is inserted.
+     */
+    private newEntityOf(draft: object): { code?: string, description?: string } {
+        return { ...structuredClone(draft), code: undefined };
     }
 
     /** The user does not do it: an answer, the agents go on told so. */

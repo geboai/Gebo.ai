@@ -44,6 +44,8 @@ export default class UserInfo {
         obj.roles = ApiClient.convertToType(data['roles'], ['String']);
       if (data.hasOwnProperty('email'))
         obj.email = ApiClient.convertToType(data['email'], 'String');
+      if (data.hasOwnProperty('langCode'))
+        obj.langCode = ApiClient.convertToType(data['langCode'], 'String');
     }
     return obj;
   }
@@ -63,4 +65,9 @@ UserInfo.prototype.roles = undefined;
  * @member {String} email
  */
 UserInfo.prototype.email = undefined;
+
+/**
+ * @member {String} langCode
+ */
+UserInfo.prototype.langCode = undefined;
 

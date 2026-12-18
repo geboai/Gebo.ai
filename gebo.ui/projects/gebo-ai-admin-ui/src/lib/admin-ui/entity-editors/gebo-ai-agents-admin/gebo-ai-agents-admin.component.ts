@@ -123,18 +123,7 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
                     tap(templates => this.promptTemplates = templates || []),
                     map(x => { return x?.map(y => { y.code = y.promptUse; y.description = y.description || y.promptUse; return y; }) }));
             }
-            // a network adapter service runs a whole network as one agent: the
-            // configuration says which network, and the agent type says so
-            const adapter = this.isNetworkAdapterService(agentServiceId);
-            const agentType = adapter ? "AGENTS_NETWORK" : "AGENT";
-            if (this.formGroup.controls["agentType"].value !== agentType) {
-                console.debug("[agents-admin] service " + agentServiceId + " makes the agent type " + agentType);
-                this.formGroup.controls["agentType"].setValue(agentType);
-            }
-            if (!adapter && (this.formGroup.controls["adaptedAgentNetworkCode"].value || this.formGroup.controls["agentNetworkServiceCode"].value)) {
-                this.formGroup.controls["adaptedAgentNetworkCode"].setValue(null);
-                this.formGroup.controls["agentNetworkServiceCode"].setValue(null);
-            }
+            this.followServiceKind(agentServiceId);
         });
         // the adapted network tells the network service (its factory) that runs it
         this.formGroup.controls["adaptedAgentNetworkCode"].valueChanges.subscribe(code => {
@@ -173,6 +162,26 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
                 this.setControlEnabled("chatModelReference", !this.isChooseChatModel);
             }
         );
+    }
+    /**
+     * A network adapter service runs a whole network as one agent: the configuration says
+     * which network, and the agent type says so. Not known until the services are loaded: a
+     * new agent opened with its values already there would lose the network it runs.
+     */
+    private followServiceKind(agentServiceId: string | null | undefined): void {
+        if (!this.serviceDescriptors.length) {
+            return;
+        }
+        const adapter = this.isNetworkAdapterService(agentServiceId);
+        const agentType = adapter ? "AGENTS_NETWORK" : "AGENT";
+        if (this.formGroup.controls["agentType"].value !== agentType) {
+            console.debug("[agents-admin] service " + agentServiceId + " makes the agent type " + agentType);
+            this.formGroup.controls["agentType"].setValue(agentType);
+        }
+        if (!adapter && (this.formGroup.controls["adaptedAgentNetworkCode"].value || this.formGroup.controls["agentNetworkServiceCode"].value)) {
+            this.formGroup.controls["adaptedAgentNetworkCode"].setValue(null);
+            this.formGroup.controls["agentNetworkServiceCode"].setValue(null);
+        }
     }
     protected override onLoadedPersistentData(actualValue: GAgentConfig): void {
         if (actualValue?.readOnly===true) {
@@ -274,6 +283,9 @@ export class GeboAIAgentsAdminComponent extends BaseEntityEditingComponent<GAgen
                 this.agentTypes = values[1];
                 this.roles = values[2] || [];
                 this.serviceDescriptors = values[3] || [];
+                if (this.formGroup.controls["agentServiceId"].value) {
+                    this.followServiceKind(this.formGroup.controls["agentServiceId"].value);
+                }
                 this.networks = values[4] || [];
                 this.toolSources = [...(values[5] || [])].sort((a, b) => (a.description || a.id || "").localeCompare(b.description || b.id || ""));
                 this.libraryTypes = [...(values[6] || [])].sort((a, b) => (a.description || a.id || "").localeCompare(b.description || b.id || ""));

@@ -187,6 +187,9 @@ Class | Method | HTTP request | Description
 *GeboAiClient.CompanySystemsControllerApi* | [**getProjectEndpoint**](docs/CompanySystemsControllerApi.md#getProjectEndpoint) | **GET** /api/admin/CompanySystemsController/getProjectEndpoint | 
 *GeboAiClient.CompanySystemsControllerApi* | [**getProjectEndpointByObjectRef**](docs/CompanySystemsControllerApi.md#getProjectEndpointByObjectRef) | **POST** /api/admin/CompanySystemsController/getProjectEndpointByObjectRef | 
 *GeboAiClient.CompanySystemsControllerApi* | [**getProjectEndpointSystemInfos**](docs/CompanySystemsControllerApi.md#getProjectEndpointSystemInfos) | **POST** /api/admin/CompanySystemsController/getProjectEndpointSystemInfos | 
+*GeboAiClient.ConfigMonsterControllerApi* | [**createConfigMonsterChat**](docs/ConfigMonsterControllerApi.md#createConfigMonsterChat) | **POST** /api/admin/ConfigMonsterController/createConfigMonsterChat | 
+*GeboAiClient.ConfigMonsterControllerApi* | [**getConfigMonsterPipelines**](docs/ConfigMonsterControllerApi.md#getConfigMonsterPipelines) | **GET** /api/admin/ConfigMonsterController/getConfigMonsterPipelines | 
+*GeboAiClient.ConfigMonsterControllerApi* | [**getMyConfigMonsterChats**](docs/ConfigMonsterControllerApi.md#getMyConfigMonsterChats) | **GET** /api/admin/ConfigMonsterController/getMyConfigMonsterChats | 
 *GeboAiClient.ConfluenceBrowsingControllerApi* | [**browseConfluencePath**](docs/ConfluenceBrowsingControllerApi.md#browseConfluencePath) | **POST** /api/admin/ConfluenceBrowsingController/browseConfluencePath | 
 *GeboAiClient.ConfluenceBrowsingControllerApi* | [**getConfluenceNavigationStatus**](docs/ConfluenceBrowsingControllerApi.md#getConfluenceNavigationStatus) | **POST** /api/admin/ConfluenceBrowsingController/getConfluenceNavigationStatus | 
 *GeboAiClient.ConfluenceBrowsingControllerApi* | [**getConfluenceRoots**](docs/ConfluenceBrowsingControllerApi.md#getConfluenceRoots) | **GET** /api/admin/ConfluenceBrowsingController/getConfluenceRoots | 
@@ -1118,6 +1121,7 @@ Class | Method | HTTP request | Description
 *GeboAiClient.UserControllerApi* | [**changePassword**](docs/UserControllerApi.md#changePassword) | **POST** /api/users/ActualUserController/changePassword | 
 *GeboAiClient.UserControllerApi* | [**getCurrentUser**](docs/UserControllerApi.md#getCurrentUser) | **GET** /api/users/ActualUserController/me | 
 *GeboAiClient.UserControllerApi* | [**getMyGroups**](docs/UserControllerApi.md#getMyGroups) | **GET** /api/users/ActualUserController/getMyGroups | 
+*GeboAiClient.UserControllerApi* | [**setMyLanguage**](docs/UserControllerApi.md#setMyLanguage) | **POST** /api/users/ActualUserController/setMyLanguage | 
 *GeboAiClient.UserKnowledgeBaseBrowsingControllerApi* | [**browseKnowledgeBasePath**](docs/UserKnowledgeBaseBrowsingControllerApi.md#browseKnowledgeBasePath) | **POST** /api/user/UserKnowledgeBaseBrowsingController/browseKnowledgeBasePath | 
 *GeboAiClient.UserKnowledgeBaseBrowsingControllerApi* | [**getAccessibleRootKnowledgeBases**](docs/UserKnowledgeBaseBrowsingControllerApi.md#getAccessibleRootKnowledgeBases) | **GET** /api/user/UserKnowledgeBaseBrowsingController/getAccessibleRootKnowledgeBases | 
 *GeboAiClient.UserKnowledgeBaseBrowsingControllerApi* | [**getKnowledgeBaseNavigationStatus**](docs/UserKnowledgeBaseBrowsingControllerApi.md#getKnowledgeBaseNavigationStatus) | **POST** /api/user/UserKnowledgeBaseBrowsingController/getKnowledgeBaseNavigationStatus | 
@@ -1297,6 +1301,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.ConditionEventView](docs/ConditionEventView.md)
  - [GeboAiClient.ConditionSource](docs/ConditionSource.md)
  - [GeboAiClient.ConditionTarget](docs/ConditionTarget.md)
+ - [GeboAiClient.ConfigMonsterPipelineInfo](docs/ConfigMonsterPipelineInfo.md)
  - [GeboAiClient.ConfigurationEntryGBaseChatModelConfig](docs/ConfigurationEntryGBaseChatModelConfig.md)
  - [GeboAiClient.ConfigurationEntryGBaseDecisionModelConfig](docs/ConfigurationEntryGBaseDecisionModelConfig.md)
  - [GeboAiClient.ConfigurationEntryGBaseEmbeddingModelConfig](docs/ConfigurationEntryGBaseEmbeddingModelConfig.md)
@@ -1686,6 +1691,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.ModelUseInfos](docs/ModelUseInfos.md)
  - [GeboAiClient.ModuleIntegrationAddress](docs/ModuleIntegrationAddress.md)
  - [GeboAiClient.MountedTool](docs/MountedTool.md)
+ - [GeboAiClient.MyLanguageParam](docs/MyLanguageParam.md)
  - [GeboAiClient.NestdaddySearchConfig](docs/NestdaddySearchConfig.md)
  - [GeboAiClient.NetworkOfAgentsSuspendedState](docs/NetworkOfAgentsSuspendedState.md)
  - [GeboAiClient.NetworkOfAgentsSuspendedStateReaction](docs/NetworkOfAgentsSuspendedStateReaction.md)

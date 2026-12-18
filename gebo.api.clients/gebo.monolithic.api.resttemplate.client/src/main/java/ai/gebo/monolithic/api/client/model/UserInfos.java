@@ -24,32 +24,35 @@ import java.util.List;
  * UserInfos
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-12T14:13:07.075674900+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-17T21:45:30.839759800+01:00[Europe/Rome]")
 
 public class UserInfos {
   @JsonProperty("name")
   private String name = null;
 
-  @JsonProperty("email")
-  private String email = null;
+  @JsonProperty("username")
+  private String username = null;
 
   @JsonProperty("disabled")
   private Boolean disabled = null;
 
+  @JsonProperty("email")
+  private String email = null;
+
   @JsonProperty("roles")
   private List<String> roles = null;
+
+  @JsonProperty("langCode")
+  private String langCode = null;
 
   @JsonProperty("sourname")
   private String sourname = null;
 
-  @JsonProperty("username")
-  private String username = null;
+  @JsonProperty("oauth2RegistrationId")
+  private String oauth2RegistrationId = null;
 
   @JsonProperty("oauth2Subject")
   private String oauth2Subject = null;
-
-  @JsonProperty("oauth2RegistrationId")
-  private String oauth2RegistrationId = null;
 
   public UserInfos name(String name) {
     this.name = name;
@@ -69,22 +72,22 @@ public class UserInfos {
     this.name = name;
   }
 
-  public UserInfos email(String email) {
-    this.email = email;
+  public UserInfos username(String username) {
+    this.username = username;
     return this;
   }
 
    /**
-   * Get email
-   * @return email
+   * Get username
+   * @return username
   **/
   @Schema(description = "")
-  public String getEmail() {
-    return email;
+  public String getUsername() {
+    return username;
   }
 
-  public void setEmail(String email) {
-    this.email = email;
+  public void setUsername(String username) {
+    this.username = username;
   }
 
   public UserInfos disabled(Boolean disabled) {
@@ -103,6 +106,24 @@ public class UserInfos {
 
   public void setDisabled(Boolean disabled) {
     this.disabled = disabled;
+  }
+
+  public UserInfos email(String email) {
+    this.email = email;
+    return this;
+  }
+
+   /**
+   * Get email
+   * @return email
+  **/
+  @Schema(description = "")
+  public String getEmail() {
+    return email;
+  }
+
+  public void setEmail(String email) {
+    this.email = email;
   }
 
   public UserInfos roles(List<String> roles) {
@@ -131,6 +152,24 @@ public class UserInfos {
     this.roles = roles;
   }
 
+  public UserInfos langCode(String langCode) {
+    this.langCode = langCode;
+    return this;
+  }
+
+   /**
+   * Get langCode
+   * @return langCode
+  **/
+  @Schema(description = "")
+  public String getLangCode() {
+    return langCode;
+  }
+
+  public void setLangCode(String langCode) {
+    this.langCode = langCode;
+  }
+
   public UserInfos sourname(String sourname) {
     this.sourname = sourname;
     return this;
@@ -147,42 +186,6 @@ public class UserInfos {
 
   public void setSourname(String sourname) {
     this.sourname = sourname;
-  }
-
-  public UserInfos username(String username) {
-    this.username = username;
-    return this;
-  }
-
-   /**
-   * Get username
-   * @return username
-  **/
-  @Schema(description = "")
-  public String getUsername() {
-    return username;
-  }
-
-  public void setUsername(String username) {
-    this.username = username;
-  }
-
-  public UserInfos oauth2Subject(String oauth2Subject) {
-    this.oauth2Subject = oauth2Subject;
-    return this;
-  }
-
-   /**
-   * Get oauth2Subject
-   * @return oauth2Subject
-  **/
-  @Schema(description = "")
-  public String getOauth2Subject() {
-    return oauth2Subject;
-  }
-
-  public void setOauth2Subject(String oauth2Subject) {
-    this.oauth2Subject = oauth2Subject;
   }
 
   public UserInfos oauth2RegistrationId(String oauth2RegistrationId) {
@@ -203,6 +206,24 @@ public class UserInfos {
     this.oauth2RegistrationId = oauth2RegistrationId;
   }
 
+  public UserInfos oauth2Subject(String oauth2Subject) {
+    this.oauth2Subject = oauth2Subject;
+    return this;
+  }
+
+   /**
+   * Get oauth2Subject
+   * @return oauth2Subject
+  **/
+  @Schema(description = "")
+  public String getOauth2Subject() {
+    return oauth2Subject;
+  }
+
+  public void setOauth2Subject(String oauth2Subject) {
+    this.oauth2Subject = oauth2Subject;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -214,18 +235,19 @@ public class UserInfos {
     }
     UserInfos userInfos = (UserInfos) o;
     return Objects.equals(this.name, userInfos.name) &&
-        Objects.equals(this.email, userInfos.email) &&
-        Objects.equals(this.disabled, userInfos.disabled) &&
-        Objects.equals(this.roles, userInfos.roles) &&
-        Objects.equals(this.sourname, userInfos.sourname) &&
         Objects.equals(this.username, userInfos.username) &&
-        Objects.equals(this.oauth2Subject, userInfos.oauth2Subject) &&
-        Objects.equals(this.oauth2RegistrationId, userInfos.oauth2RegistrationId);
+        Objects.equals(this.disabled, userInfos.disabled) &&
+        Objects.equals(this.email, userInfos.email) &&
+        Objects.equals(this.roles, userInfos.roles) &&
+        Objects.equals(this.langCode, userInfos.langCode) &&
+        Objects.equals(this.sourname, userInfos.sourname) &&
+        Objects.equals(this.oauth2RegistrationId, userInfos.oauth2RegistrationId) &&
+        Objects.equals(this.oauth2Subject, userInfos.oauth2Subject);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(name, email, disabled, roles, sourname, username, oauth2Subject, oauth2RegistrationId);
+    return Objects.hash(name, username, disabled, email, roles, langCode, sourname, oauth2RegistrationId, oauth2Subject);
   }
 
 
@@ -235,13 +257,14 @@ public class UserInfos {
     sb.append("class UserInfos {\n");
     
     sb.append("    name: ").append(toIndentedString(name)).append("\n");
-    sb.append("    email: ").append(toIndentedString(email)).append("\n");
-    sb.append("    disabled: ").append(toIndentedString(disabled)).append("\n");
-    sb.append("    roles: ").append(toIndentedString(roles)).append("\n");
-    sb.append("    sourname: ").append(toIndentedString(sourname)).append("\n");
     sb.append("    username: ").append(toIndentedString(username)).append("\n");
-    sb.append("    oauth2Subject: ").append(toIndentedString(oauth2Subject)).append("\n");
+    sb.append("    disabled: ").append(toIndentedString(disabled)).append("\n");
+    sb.append("    email: ").append(toIndentedString(email)).append("\n");
+    sb.append("    roles: ").append(toIndentedString(roles)).append("\n");
+    sb.append("    langCode: ").append(toIndentedString(langCode)).append("\n");
+    sb.append("    sourname: ").append(toIndentedString(sourname)).append("\n");
     sb.append("    oauth2RegistrationId: ").append(toIndentedString(oauth2RegistrationId)).append("\n");
+    sb.append("    oauth2Subject: ").append(toIndentedString(oauth2Subject)).append("\n");
     sb.append("}");
     return sb.toString();
   }

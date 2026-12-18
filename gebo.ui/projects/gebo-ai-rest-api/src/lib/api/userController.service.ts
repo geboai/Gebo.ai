@@ -18,9 +18,9 @@ import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 import { Observable }                                        from 'rxjs';
 
 import { ChangePasswordParam } from '../model/changePasswordParam';
-import { MyLanguageParam } from '../model/myLanguageParam';
 import { ChangePasswordResponse } from '../model/changePasswordResponse';
 import { GroupInfo } from '../model/groupInfo';
+import { MyLanguageParam } from '../model/myLanguageParam';
 import { UserInfo } from '../model/userInfo';
 
 import { BASE_PATH, COLLECTION_FORMATS }                     from '../variables';
@@ -179,7 +179,7 @@ export class UserControllerService {
     }
 
     /**
-     * Keeps on the account of the signed-in user the language they chose in the bar of the application.
+     * 
      * 
      * @param body 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.

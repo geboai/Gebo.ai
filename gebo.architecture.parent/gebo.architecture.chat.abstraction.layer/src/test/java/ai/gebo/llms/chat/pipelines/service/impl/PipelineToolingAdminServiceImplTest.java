@@ -100,6 +100,16 @@ class PipelineToolingAdminServiceImplTest {
 	}
 
 	@Test
+	void aHiddenPipelineIsNotListed() {
+		final ChatPipelineConfiguration hidden = pipeline("hidden", "router", null);
+		hidden.setHidden(true);
+		configuration.getPipelines().add(hidden);
+
+		assertEquals(List.of("first", "second"),
+				service.getPipelinesTooling().stream().map(PipelineToolingInfo::getPipelineCode).toList());
+	}
+
+	@Test
 	void aStepSharedByTwoPipelinesHasTheToolsOfEach() {
 		final GPipelineStepToolingConfig config = GPipelineStepToolingConfig.of("first", "answer");
 		config.setChatModelFunctions(List.of("searchWeb"));

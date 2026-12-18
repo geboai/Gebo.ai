@@ -25,6 +25,7 @@ import { ChatModelsControllerService } from './api/chatModelsController.service'
 import { ChatModelsLookupControllerService } from './api/chatModelsLookupController.service';
 import { ClientsTopologyProviderControllerService } from './api/clientsTopologyProviderController.service';
 import { CompanySystemsControllerService } from './api/companySystemsController.service';
+import { ConfigMonsterControllerService } from './api/configMonsterController.service';
 import { ConfluenceBrowsingControllerService } from './api/confluenceBrowsingController.service';
 import { ConfluenceSearchServiceControllerService } from './api/confluenceSearchServiceController.service';
 import { ConfluenceSystemsControllerService } from './api/confluenceSystemsController.service';
@@ -217,6 +218,7 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     ChatModelsLookupControllerService,
     ClientsTopologyProviderControllerService,
     CompanySystemsControllerService,
+    ConfigMonsterControllerService,
     ConfluenceBrowsingControllerService,
     ConfluenceSearchServiceControllerService,
     ConfluenceSystemsControllerService,

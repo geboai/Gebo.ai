@@ -74,6 +74,16 @@ export class GeboAiProjectAdminComponent extends BaseEntityEditingComponentAutoD
     @Input() editKnowledgebase: boolean = false;
 
     /**
+     * Whether the knowledge base can be chosen here: a new project opened under nothing, as
+     * when an agent asks for it, would otherwise be saved outside every knowledge base, and
+     * the one an agent drafted is a proposal
+     */
+    get knowledgeBaseChoosable(): boolean {
+        return this.editKnowledgebase === true
+            || (this.mode === "NEW" && (this.draftedEntity || (!this.entity?.rootKnowledgeBaseCode && !this.entity?.parentProjectCode)));
+    }
+
+    /**
      * Observable containing all knowledge bases available for selection
      */
     knowledgeBases: Observable<GKnowledgeBase[]> = this.knowledgeBaseControllerService.getKnowledgeBases();

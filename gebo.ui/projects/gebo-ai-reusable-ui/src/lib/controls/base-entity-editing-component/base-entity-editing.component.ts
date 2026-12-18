@@ -208,6 +208,13 @@ export abstract class BaseEntityEditingComponent<RecordType extends { code?: str
   /** The entity being edited */
   @Input() entity?: RecordType;
 
+  /**
+   * Whether the new entity is a draft somebody else proposes, as an agent does, and not
+   * given by where the form was opened: what a form does not let change because it comes
+   * from there can be changed in a draft
+   */
+  @Input() draftedEntity: boolean = false;
+
   /** Event emitted when a new entity is created */
   @Output() createdNew: EventEmitter<RecordType> = new EventEmitter();
 

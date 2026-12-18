@@ -74,6 +74,7 @@ export * from './conditionEventAck';
 export * from './conditionEventView';
 export * from './conditionSource';
 export * from './conditionTarget';
+export * from './configMonsterPipelineInfo';
 export * from './configurationEntryGBaseChatModelConfig';
 export * from './configurationEntryGBaseDecisionModelConfig';
 export * from './configurationEntryGBaseEmbeddingModelConfig';
