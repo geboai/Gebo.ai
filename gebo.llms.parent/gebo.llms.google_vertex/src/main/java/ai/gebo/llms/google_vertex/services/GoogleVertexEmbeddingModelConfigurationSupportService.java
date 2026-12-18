@@ -56,6 +56,7 @@ public class GoogleVertexEmbeddingModelConfigurationSupportService implements
 		type.setDescription("Google vertex embedding models");
 		type.setModelConfigurationClass(GGoogleVertexEmbeddingModelConfig.class.getName());
 		type.setProviderId("google-vertex");
+		type.setProviderName("Google Vertex AI");
 	}
 
 	/**

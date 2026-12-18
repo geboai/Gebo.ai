@@ -14,9 +14,11 @@
       <i class="pi pi-config-monster" aria-hidden="true"></i>
       <span id="ConfigMonsterTitle" gebo-ai-text>Config Monster</span>
     </h2>
-    <p class="mt-0">
-      <span id="ConfigMonsterIntro" gebo-ai-text>Choose an assistant to start a conversation: it helps you to configure the platform.</span>
-    </p>
+    @if (!pipelineId()) {
+      <p class="mt-0">
+        <span id="ConfigMonsterIntro" gebo-ai-text>Choose an assistant to start a conversation: it helps you to configure the platform.</span>
+      </p>
+    }
     @if (failed()) {
       <p-message severity="error" [closable]="false" styleClass="w-full">
         <span id="ConfigMonsterFailed" gebo-ai-text>The request could not be completed, try again later.</span>
@@ -27,20 +29,33 @@
         <span id="ConfigMonsterNone" gebo-ai-text>No configuration assistant is available in this installation.</span>
       </p-message>
     }
-    <ul class="gebo-ai-config-monster__list">
-      @for (pipeline of pipelines(); track pipeline.pipelineId) {
-        <li>
-          <p-button [label]="pipeline.title" icon="pi pi-pen-to-square" [text]="true" [disabled]="opening()"
-            [attr.data-pipeline]="pipeline.pipelineId" (onClick)="startChat(pipeline)"></p-button>
-        </li>
+    @if (pipelineId()) {
+      <!-- routed to one assistant: its description, a new conversation with it, its conversations -->
+      @if (routedPipeline(); as routed) {
+        <p class="gebo-ai-config-monster__assistant mt-0">{{routed.title}}</p>
+        <p-button id="ConfigMonsterNewChat" gebo-ai-label label="New conversation" icon="pi pi-plus" [text]="true"
+          [disabled]="opening()" [attr.data-pipeline]="routed.pipelineId" (onClick)="startChat(routed)"></p-button>
+      } @else if (pipelines()?.length) {
+        <p-message severity="warn" [closable]="false" styleClass="w-full">
+          <span id="ConfigMonsterUnknown" gebo-ai-text>This configuration assistant is not available in this installation.</span>
+        </p-message>
       }
-    </ul>
-    @if (chats().length) {
+    } @else {
+      <ul class="gebo-ai-config-monster__list">
+        @for (pipeline of pipelines(); track pipeline.pipelineId) {
+          <li>
+            <p-button [label]="pipeline.title" icon="pi pi-pen-to-square" [text]="true" [disabled]="opening()"
+              [attr.data-pipeline]="pipeline.pipelineId" (onClick)="startChat(pipeline)"></p-button>
+          </li>
+        }
+      </ul>
+    }
+    @if (shownChats().length) {
       <h3 class="gebo-ai-config-monster__subtitle">
         <span id="ConfigMonsterChats" gebo-ai-text>Your conversations</span>
       </h3>
       <ul class="gebo-ai-config-monster__list gebo-ai-config-monster__list--chats">
-        @for (chat of chats(); track chat.code) {
+        @for (chat of shownChats(); track chat.code) {
           <li>
             <button type="button" class="gebo-ai-config-monster__chat" [attr.data-chat]="chat.code"
               [class.gebo-ai-config-monster__chat--current]="chat.code === currentChat()?.code" (click)="openChat(chat)">

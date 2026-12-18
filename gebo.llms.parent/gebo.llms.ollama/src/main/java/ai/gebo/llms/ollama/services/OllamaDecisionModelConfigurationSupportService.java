@@ -66,6 +66,7 @@ public class OllamaDecisionModelConfigurationSupportService
 		type.setDescription("decision service hosted local Ollama server");
 		type.setModelConfigurationClass(GOllamaDecisionModelConfig.class.getName());
 		type.setProviderId("ollama");
+		type.setProviderName("Ollama");
 	}
 
 	final OllamaModelsLookupService modelsService;

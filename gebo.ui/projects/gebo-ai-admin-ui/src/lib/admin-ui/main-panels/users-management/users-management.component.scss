@@ -1,0 +1,19 @@
+/* the users filters: one line when the width allows it, wrapping otherwise; each field keeps
+   room for its placeholder in any language */
+.gebo-users-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gebo-space-2, 0.5rem);
+  margin-bottom: var(--gebo-space-3, 0.75rem);
+
+  > input,
+  > p-select {
+    flex: 1 1 12rem;
+    min-width: 12rem;
+  }
+
+  > p-button {
+    flex: 0 0 auto;
+  }
+}

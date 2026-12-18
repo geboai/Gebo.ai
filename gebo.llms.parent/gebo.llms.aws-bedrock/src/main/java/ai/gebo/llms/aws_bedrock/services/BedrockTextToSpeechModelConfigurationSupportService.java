@@ -60,6 +60,7 @@ public class BedrockTextToSpeechModelConfigurationSupportService implements
 		type.setDescription("Amazon Polly text to speech service");
 		type.setModelConfigurationClass(GBedrockTextToSpeechModelConfig.class.getName());
 		type.setProviderId("aws-bedrock");
+		type.setProviderName("Amazon Web Services");
 	}
 
 	final BedrockCredentialsResolver credentialsResolver;

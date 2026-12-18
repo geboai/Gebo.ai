@@ -62,6 +62,7 @@ public class BedrockChatModelConfigurationSupportService
 		type.setDescription("Chat models hosted on AWS Bedrock (Converse API)");
 		type.setModelConfigurationClass(GBedrockChatModelConfig.class.getName());
 		type.setProviderId("aws-bedrock");
+		type.setProviderName("Amazon Web Services");
 	}
 
 	final BedrockCredentialsResolver credentialsResolver;

@@ -14,8 +14,13 @@ import { GeboAIFieldTranslationContainerModule, GeboAIReusableChatModule } from 
 import { ButtonModule } from "@openng/optimus-ui/button";
 import { MessageModule } from "@openng/optimus-ui/message";
 import { GeboAIConfigMonsterComponent } from "./config-monster.component";
+import { GEBO_AI_CONFIG_MONSTER_PIPELINE_PARAM } from "./config-monster-menu";
 
-const routes: Routes = [{ path: "", component: GeboAIConfigMonsterComponent, pathMatch: "full" }];
+// the page of every assistant, and the page of one (ui/config-monster/<pipelineId>), the menu's
+const routes: Routes = [
+    { path: "", component: GeboAIConfigMonsterComponent, pathMatch: "full" },
+    { path: ":" + GEBO_AI_CONFIG_MONSTER_PIPELINE_PARAM, component: GeboAIConfigMonsterComponent }
+];
 
 /** The administrators' page of the config monster, to load as the children of a route. */
 @NgModule({

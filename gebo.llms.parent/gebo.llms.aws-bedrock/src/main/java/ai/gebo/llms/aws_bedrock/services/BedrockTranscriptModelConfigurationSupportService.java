@@ -62,6 +62,7 @@ public class BedrockTranscriptModelConfigurationSupportService implements
 		type.setDescription("Amazon Transcribe speech to text service");
 		type.setModelConfigurationClass(GBedrockTranscriptModelConfig.class.getName());
 		type.setProviderId("aws-bedrock");
+		type.setProviderName("Amazon Web Services");
 	}
 
 	static final int DEFAULT_SAMPLE_RATE = 16000;

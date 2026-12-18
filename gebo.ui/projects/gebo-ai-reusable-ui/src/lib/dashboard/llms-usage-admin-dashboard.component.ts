@@ -16,6 +16,7 @@ import {
 import { Observable } from "rxjs";
 import { GEBO_AI_FIELD_HOST, fieldHostComponentName, GEBO_AI_MODULE } from "../controls/field-host-component-iface/field-host-component-iface";
 import { BaseLLMSUsageDashboardComponent } from "./llms-usage-dashboard.component";
+import { GeboAIProviderNamesService } from "../services/gebo-ai-provider-names.service";
 
 @Component({
   selector: "gebo-ai-llms-usage-admin-dashboard",
@@ -29,8 +30,13 @@ import { BaseLLMSUsageDashboardComponent } from "./llms-usage-dashboard.componen
   standalone: false
 })
 export class GeboAILLMSUsageAdminDashboardComponent extends BaseLLMSUsageDashboardComponent {
-  constructor(private adminService: LlmsUsageAdminLevelControllerService) {
+  constructor(private adminService: LlmsUsageAdminLevelControllerService, private providerNamesService: GeboAIProviderNamesService) {
     super();
+  }
+
+  /** Administrators read the model types, so their filters show the provider names. */
+  protected override loadProviderNames(): Observable<Map<string, string>> {
+    return this.providerNamesService.providerNames();
   }
 
   executeDrillDown(filter: LLMUsageDrillDownLevel): Observable<LLMUsageDrillDownResult> {

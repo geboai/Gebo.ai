@@ -16,9 +16,10 @@ import {
   LLMUsageDrillDownResult,
   LLMUsageAggregationBucket
 } from "@Gebo.ai/gebo-ai-rest-api";
-import { Observable } from "rxjs";
+import { Observable, of } from "rxjs";
 import { GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../controls/field-host-component-iface/field-host-component-iface";
 import { GeboAITranslationService } from "../controls/field-translation-container/gebo-translation.service";
+import { GeboAIProviderNamesService } from "../services/gebo-ai-provider-names.service";
 
 /** One filter of the data shown, as the active filters bar presents it. */
 export interface LLMUsageActiveFilter {
@@ -148,7 +149,23 @@ export abstract class BaseLLMSUsageDashboardComponent implements OnInit {
     }
   };
 
+  /** The readable provider names by providerId; empty where they cannot be read, the ids showing then. */
+  protected providerNames: Map<string, string> = new Map<string, string>();
+
+  /**
+   * The provider names the filters show in place of the ids. None by default: the model
+   * types carrying them are served to administrators only, so the administration
+   * dashboard is the one reading them.
+   */
+  protected loadProviderNames(): Observable<Map<string, string>> {
+    return of(new Map<string, string>());
+  }
+
   ngOnInit(): void {
+    this.loadProviderNames().subscribe(names => {
+      this.providerNames = names;
+      this.refreshActiveFilters();
+    });
     this.translateTexts();
     this.loadData({});
   }
@@ -287,14 +304,14 @@ export abstract class BaseLLMSUsageDashboardComponent implements OnInit {
    * The options of a filter: "All" and the values the result still offers, plus the
    * selected one, which the result stops offering once the filter fixes it.
    */
-  getOptions(arr?: Array<any>, selected?: any): { label: string, value: any }[] {
+  getOptions(arr?: Array<any>, selected?: any, key?: keyof LLMUsageDrillDownLevel): { label: string, value: any }[] {
     const options: { label: string, value: any }[] = [{ label: this.texts["AllOption"], value: undefined }];
     const values = arr ? [...arr] : [];
     if (selected !== undefined && selected !== null && !values.includes(selected)) {
       values.unshift(selected);
     }
     values.forEach(val => {
-      options.push({ label: String(val), value: val });
+      options.push({ label: key === "providerId" ? GeboAIProviderNamesService.nameOf(this.providerNames, val) : String(val), value: val });
     });
     return options;
   }
@@ -310,6 +327,9 @@ export abstract class BaseLLMSUsageDashboardComponent implements OnInit {
     const value: any = this.appliedFilter[key];
     if (key === "modelType") {
       return this.modelTypeOptions.find(x => x.value === value)?.label ?? String(value);
+    }
+    if (key === "providerId") {
+      return GeboAIProviderNamesService.nameOf(this.providerNames, value);
     }
     if (key === "month" && typeof value === "number") {
       return new Date(2000, value - 1, 1).toLocaleString(GeboAITranslationService.currentLanguageCode, { month: "long" });

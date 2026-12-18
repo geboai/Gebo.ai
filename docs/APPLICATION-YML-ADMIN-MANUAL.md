@@ -301,6 +301,14 @@ registered generically as OpenAI-API-compatible endpoints (`GenericOpenAICompati
 sourced from a bundled provider catalog), and any further OpenAI-compatible server is added the same
 way through the admin UI, not `application.yml`.
 
+Every entry of the bundled catalog, whatever the model kind (`chatModelProviders`,
+`embeddingModelProviders`, `rankerModelProviders`, `imageModelProviders`, `textToSpeechModelProviders`,
+`transcriptModelProviders`, `decisionModelProviders`), names its provider twice: `providerId`, the
+stable key the prices, deals and usage records use (e.g. `regolo.ai`), and `providerName`, the name the
+screens show (e.g. `Regolo.ai`), the same for all the entries of one provider. A server added through
+the generic entry (`*-generic-openai`) is shown under that entry's name, "OpenAI-compatible API", with
+the url typed in its model editor.
+
 **Decision models.** Besides chat, embedding, ranker, image, text to speech and transcription
 models, a provider can serve *decision models* (Spring AI 2.1 `DecisionModel`): small, fast models
 that write no text and answer yes/no, multiple-choice and score questions about an input, with a
@@ -315,7 +323,7 @@ all configured from Setup › LLMs › "New decision model", not from `applicati
   for instance `d1-omni:600m` or `d1-omni:2b`.
 - **Any server exposing an OpenAI style Decisions API** (`decision-generic-openai`), declared in the
   bundled provider catalog under `ai.gebo.llms.generic.config.decisionModelProviders` (each entry:
-  `code`, `providerId`, `description`, `baseUrl`, `optionalAuthentication`, `modelsListProvider`,
+  `code`, `providerId`, `providerName`, `description`, `baseUrl`, `optionalAuthentication`, `modelsListProvider`,
   `defaultModel`); the url typed in the model's editor wins over the entry's `baseUrl`.
 - **Jinfer** (`decision-jinfer`), a decision model Gebo.ai runs itself (Liquid AI `d1`), see §8.1.
 

@@ -44,7 +44,7 @@ interface MandatoryUIEntry { config: SetupWizardItem, wizardComponent: Type<Base
  * Builds the translatable texts (label and description) of wizard items or groups,
  * using the entry id as componentId under the SetupWizardPanelComponent entity.
  */
-function labelTexts<T extends { label: string, description?: string }>(entries: T[], idOf: (entry: T) => string): UIExistingText[] {
+function labelTexts<T extends { label: string, description?: string, disabledReason?: string }>(entries: T[], idOf: (entry: T) => string): UIExistingText[] {
     const texts: UIExistingText[] = [];
     entries.forEach(entry => {
         const id = idOf(entry);
@@ -52,6 +52,9 @@ function labelTexts<T extends { label: string, description?: string }>(entries: 
             texts.push({ moduleId: moduleId, componentId: id, entityId: fieldHostId, fieldId: "label", key: "label", text: entry.label });
             if (entry.description) {
                 texts.push({ moduleId: moduleId, componentId: id, entityId: fieldHostId, fieldId: "description", key: "description", text: entry.description });
+            }
+            if (entry.disabledReason) {
+                texts.push({ moduleId: moduleId, componentId: id, entityId: fieldHostId, fieldId: "disabledReason", key: "disabledReason", text: entry.disabledReason });
             }
         }
     });
@@ -104,6 +107,14 @@ export class SetupWizardPanelComponent implements OnInit, OnChanges {
     @Input() public grouping: SetupWizardGrouping = "none";
     /** groupId of the selected tab when grouping is "Tab" */
     public selectedGroupTab?: string;
+    /**
+     * The one group this panel shows when it is routed to a group (ui/setup/<groupId>):
+     * its sections in a panel, no tabs nor accordion. Unset, the panel shows every group
+     * as the grouping input says.
+     */
+    @Input() groupId?: string;
+    /** The group of groupId, with its translated label and its sections' status. */
+    public selectedGroup?: SetupWizardGroupItem;
     /** groupIds of the opened panels when grouping is "Accordion" */
     public openedGroupPanels?: string[];
     /** List of mandatory unsatisfied wizard steps to display in a popup */
@@ -192,9 +203,11 @@ export class SetupWizardPanelComponent implements OnInit, OnChanges {
                     next: (translated) => {
                         this.wizardsEntries = translated.items;
                         this.wizardGroups = translated.groups;
+                        this.selectRoutedGroup();
                     }
                 });
                 this.initGroupsSelection();
+                this.selectRoutedGroup();
                 this.actualSetupStatus = this.setupWizardService.calculateSetupStatus(this.wizardsEntries);
                 this.mandatoryUnsatisfiedEntries = this.wizardsEntries.filter(x => x.mandatory === true && x.alreadyCompleted !== true)?.map(y => {
                     const m: MandatoryUIEntry = {
@@ -277,7 +290,30 @@ export class SetupWizardPanelComponent implements OnInit, OnChanges {
      * Angular lifecycle hook that responds to changes in @Input properties
      * @param changes Object containing the changed properties
      */
+    /** The group of groupId among the groups shown, none when groupId is unset or unknown. */
+    private selectRoutedGroup(): void {
+        if (!this.groupId) {
+            this.selectedGroup = undefined;
+            return;
+        }
+        this.selectedGroup = this.wizardGroups.find(g => g.groupId === this.groupId);
+        if (!this.selectedGroup && this.wizardGroups.length) {
+            console.warn("[setup-wizard-panel] unknown setup group " + this.groupId + ", known: " + this.wizardGroups.map(g => g.groupId).join(","));
+        } else if (this.selectedGroup) {
+            console.debug("[setup-wizard-panel] showing setup group " + this.groupId + " with " + this.selectedGroup.items.length + " sections");
+        }
+    }
+
     ngOnChanges(changes: SimpleChanges): void {
+        if (changes["groupId"] && !changes["groupId"].firstChange) {
+            // another group of the menu: back to its list of sections, with fresh statuses
+            console.debug("[setup-wizard-panel] setup group changed to " + this.groupId);
+            this.bcItems = [];
+            this.actualItem = undefined;
+            this.wizardComponent = undefined;
+            this.selectRoutedGroup();
+            this.reloadStatus();
+        }
         if (this.stepId && changes["stepId"]) {
             this.viewSelectedStep(this.stepId);
         }
@@ -329,7 +365,13 @@ export class SetupWizardPanelComponent implements OnInit, OnChanges {
         const check = this.preconditionsCheck(item);
         this.userMessages = check.messages;
         if (check.preconditionsOk === true) {
-            this.bcItems = [{
+            // routed to a group: the group leads back to its sections, there is no setup home
+            this.bcItems = this.groupId && this.selectedGroup ? [{
+                label: this.selectedGroup.label,
+                command: () => this.closeWizard()
+            }, {
+                label: item.label
+            }] : [{
                 label: item.label
             }];
             this.actualItem = item;

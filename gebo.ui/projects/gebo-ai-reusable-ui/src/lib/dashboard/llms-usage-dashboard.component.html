@@ -46,7 +46,7 @@
                 <div class="col-12 sm:col-6 md:col-3 lg:col-2"
                   >
                   <label id="ProviderIdFilterLabel" gebo-ai-text class="block text-700 font-semibold mb-2">Provider</label>
-                  <p-select gebo-ai-label appendTo="body" id="ProviderIdFilterSelect" [options]="getOptions($safeNavigationMigration(result?.monthlySubdimensions?.providerId), filterTab2.providerId)"
+                  <p-select gebo-ai-label appendTo="body" id="ProviderIdFilterSelect" [options]="getOptions($safeNavigationMigration(result?.monthlySubdimensions?.providerId), filterTab2.providerId, 'providerId')"
                   [(ngModel)]="filterTab2.providerId" placeholder="All" styleClass="w-full"></p-select>
                 </div>
               }
@@ -244,7 +244,7 @@
                 <div class="col-12 sm:col-6 md:col-3 lg:col-2"
                   >
                   <label id="ProviderIdFilterLabel" gebo-ai-text class="block text-700 font-semibold mb-2">Provider</label>
-                  <p-select gebo-ai-label appendTo="body" id="ProviderIdFilterSelect" [options]="getOptions($safeNavigationMigration(result?.currentMonthDailySubdimensions?.providerId), filterTab1.providerId)"
+                  <p-select gebo-ai-label appendTo="body" id="ProviderIdFilterSelect" [options]="getOptions($safeNavigationMigration(result?.currentMonthDailySubdimensions?.providerId), filterTab1.providerId, 'providerId')"
                   [(ngModel)]="filterTab1.providerId" placeholder="All" styleClass="w-full"></p-select>
                 </div>
               }

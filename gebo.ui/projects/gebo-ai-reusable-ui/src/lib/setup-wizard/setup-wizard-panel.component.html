@@ -12,8 +12,33 @@
 
 
 <gebo-ai-display-messages></gebo-ai-display-messages>
-<p-breadcrumb class="max-w-full" [model]="bcItems" [home]="home" />
-@if (!wizardComponent) {
+@if (!groupId) {
+  <p-breadcrumb class="max-w-full" [model]="bcItems" [home]="home" />
+} @else if (wizardComponent) {
+  <!-- routed to a group: no setup home, the group leads back to its sections -->
+  <p-breadcrumb class="max-w-full" [model]="bcItems" />
+}
+@if (!wizardComponent && groupId) {
+  <!-- routed to one group (ui/setup/<groupId>): its sections in a panel titled by the group;
+       the group label is translated with the other setup texts, by the group id -->
+  <p-panel id="SetupGroupPanel" #groupUI class="gebo-setup-group-page">
+    <ng-template #header>
+      @if (selectedGroup) {
+        <ng-container *ngTemplateOutlet="groupHeader; context: { $implicit: selectedGroup }"></ng-container>
+      }
+    </ng-template>
+    <p-blockUI [target]="groupUI" [blocked]="loading">
+      <i class="pi pi-lock" style="font-size: 3rem"></i>
+    </p-blockUI>
+    <gebo-ai-notifications [messages]="userMessages"></gebo-ai-notifications>
+    @if (selectedGroup) {
+      <ng-container *ngTemplateOutlet="groupContent; context: { $implicit: selectedGroup }"></ng-container>
+    } @else if (!loading) {
+      <span id="UnknownSetupGroup" gebo-ai-text>This setup group has no section to configure</span>
+    }
+  </p-panel>
+}
+@if (!wizardComponent && !groupId) {
   <p-panel id="WizardUi" gebo-ai-label #wizardUI header="Choose a setup section">
     <p-blockUI [target]="wizardUI" [blocked]="loading">
       <i class="pi pi-lock" style="font-size: 3rem"></i>
@@ -64,7 +89,11 @@
 @if (wizardComponent) {
   <div class="grid">
     <div class="col-12">
-      <p-button  id="WizardBackBtn" gebo-ai-label  [text]="true" icon="pi pi-arrow-left" (onClick)="closeWizard();" label="Back to setup home page"></p-button>
+      @if (groupId) {
+        <p-button  id="WizardBackToGroupBtn" gebo-ai-label  [text]="true" icon="pi pi-arrow-left" (onClick)="closeWizard();" label="Back to the sections of the group"></p-button>
+      } @else {
+        <p-button  id="WizardBackBtn" gebo-ai-label  [text]="true" icon="pi pi-arrow-left" (onClick)="closeWizard();" label="Back to setup home page"></p-button>
+      }
     </div>
     <div class="col-12">
       <ng-container   #ngOutletItem *ngComponentOutlet="wizardComponent;inputs: {}"  />
@@ -106,7 +135,7 @@
         <i class="pi pi-check-circle gebo-setup-group-status gebo-setup-group-status-full"></i>
       }
       @case ("complete") {
-        <i class="pi pi-circle gebo-setup-group-status gebo-setup-group-status-complete"></i>
+        <i class="pi pi-pen-to-square gebo-setup-group-status gebo-setup-group-status-complete"></i>
       }
       @case ("incomplete") {
         <i class="pi pi-exclamation-circle gebo-setup-group-status gebo-setup-group-status-incomplete"></i>
@@ -147,6 +176,17 @@
         <div class="gebo-setup-section-description" [class.gebo-setup-section-clickable]="entry.enabled!==false"
           (click)="entry.enabled!==false && openWizard(entry)">{{entry.description}} @if (entry.experimental===true) {
           <span class="gebo-setup-section-preview">(Preview feature)</span>
+        }
+        @if (entry.enabled===false) {
+          <!-- a disabled section says why: its own reason, or that the installation does not offer it -->
+          <div class="gebo-setup-section-disabled-reason">
+            <i class="pi pi-ban" aria-hidden="true"></i>
+            @if (entry.disabledReason) {
+              <span>{{entry.disabledReason}}</span>
+            } @else {
+              <span id="SetupSectionNotAvailable" gebo-ai-text>Not available in this installation</span>
+            }
+          </div>
         }</div>
       </div>
     }

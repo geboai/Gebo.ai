@@ -47,6 +47,7 @@ public class BedrockRankerModelConfigurationSupportService
 		type.setDescription("Reranking models hosted on AWS Bedrock (Amazon Rerank / Cohere Rerank)");
 		type.setModelConfigurationClass(GBedrockRankerModelConfig.class.getName());
 		type.setProviderId("aws-bedrock");
+		type.setProviderName("Amazon Web Services");
 	}
 
 	/** Known Bedrock reranking foundation models. */

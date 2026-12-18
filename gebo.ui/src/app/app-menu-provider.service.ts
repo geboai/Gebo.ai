@@ -8,12 +8,12 @@
  */
 
 import { Injectable } from '@angular/core';
-import { ApplicationMenuProviderService, SetupStatus } from '@Gebo.ai/reusable-ui';
-import { UserInfo, GeboMcpServerUserControllerService, GeneratedUserApiKeyControllerService } from '@Gebo.ai/gebo-ai-rest-api';
+import { ApplicationMenuProviderService, GEBO_AI_SETUP_HOME_PATH, GeboAISetupState, SetupStatus, SetupWizardService, geboAIApplySetupStateToMenuItem } from '@Gebo.ai/reusable-ui';
+import { UserInfo, GeboMcpServerUserControllerService, GeneratedUserApiKeyControllerService, ConfigMonsterControllerService, ConfigMonsterPipelineInfo } from '@Gebo.ai/gebo-ai-rest-api';
 import { MegaMenuItem, MenuItem } from '@openng/optimus-ui/api';
 import { Observable, BehaviorSubject, forkJoin, of } from 'rxjs';
 import { catchError, map, shareReplay } from 'rxjs/operators';
-import { GeboSetupWizardService } from '@Gebo.ai/gebo-ai-admin-ui';
+import { GEBO_AI_CONFIG_MONSTER_PATH, geboAIAdminSectionsMenuItems, geboAIConfigMonsterMenuItem } from '@Gebo.ai/gebo-ai-admin-ui';
 
 const editMyProfileMenuItemId: string = "editMyProfileMenuItem";
 const setupItemId: string = "setupMenuItem";
@@ -35,9 +35,9 @@ const menuItemsProtos: MegaMenuItem[] = [
   { icon: "pi pi-comments", label: "Chat", routerLink: 'ui/chat', id: "chatMenuItem" },
   { icon: "pi pi-user-edit", label: "Human in the loop", routerLink: "ui/human-in-the-loop", id: humanInTheLoopItemId },
   { icon: "pi pi-bell", label: "Notifications", routerLink: "ui/notifications", id: "notificationsMenuItem" },
-  { icon: "pi pi-wrench", label: "Setup", routerLink: "ui/admin-setup", id: setupItemId },
+  { icon: "pi pi-wrench", label: "Setup", routerLink: GEBO_AI_SETUP_HOME_PATH, id: setupItemId },
+  { icon: "pi pi-config-monster", label: "Config Monster", routerLink: GEBO_AI_CONFIG_MONSTER_PATH, id: configMonsterItemId },
   { icon: "pi pi-cog", label: "Admin", routerLink: 'ui/admin', id: adminItemId },
-  { icon: "pi pi-config-monster", label: "Config Monster", routerLink: "ui/config-monster", id: configMonsterItemId },
   { icon: "pi pi-user", label: "edit profile", routerLink: "ui/currentProfile", id: editMyProfileMenuItemId },
   { icon: "pi pi-sign-out", label: "logout", routerLink: 'ui/logout', id: "logoutMenuItem" }
 ];
@@ -53,12 +53,16 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
   private pollTimer?: ReturnType<typeof setTimeout>;
   private static readonly POLL_PERIOD_MS = 3 * 60 * 1000;
   private setupStatus?: SetupStatus;
+  private setupState?: GeboAISetupState;
   private integrationsAllowed$: Observable<boolean> | null = null;
+  // the config monster assistants, read once per administrator's login; undefined when unreadable
+  private configMonsterPipelines$: Observable<ConfigMonsterPipelineInfo[] | undefined> | null = null;
 
   constructor(
-    private geboWizardSetupService: GeboSetupWizardService,
+    private setupWizardService: SetupWizardService,
     private geboMcpServerUserControllerService: GeboMcpServerUserControllerService,
-    private generatedUserApiKeyControllerService: GeneratedUserApiKeyControllerService
+    private generatedUserApiKeyControllerService: GeneratedUserApiKeyControllerService,
+    private configMonsterControllerService: ConfigMonsterControllerService
   ) {
     super();
   }
@@ -76,9 +80,24 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
     return this.integrationsAllowed$;
   }
 
+  private readConfigMonsterPipelines(): Observable<ConfigMonsterPipelineInfo[] | undefined> {
+    if (!this.configMonsterPipelines$) {
+      this.configMonsterPipelines$ = this.configMonsterControllerService.getConfigMonsterPipelines().pipe(
+        map(pipelines => pipelines ?? []),
+        catchError(error => {
+          console.warn("[app-menu] the config monster assistants could not be read", error);
+          return of(undefined);
+        }),
+        shareReplay(1)
+      );
+    }
+    return this.configMonsterPipelines$;
+  }
+
   public getMenuItems(userInfo?: UserInfo): Observable<MegaMenuItem[]> {
     if (!userInfo) {
       this.integrationsAllowed$ = null;
+      this.configMonsterPipelines$ = null;
       this.stopSetupStatePolling();
       this.menuItemsSubject.next([]);
       return this.menuItemsSubject.asObservable();
@@ -86,7 +105,7 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
 
     const isAdmin: boolean = userInfo.roles && userInfo.roles.find(c => c === 'ADMIN') ? true : false;
 
-    this.checkIntegrationsAllowed().subscribe(allowed => {
+    forkJoin([this.checkIntegrationsAllowed(), isAdmin ? this.readConfigMonsterPipelines() : of(undefined)]).subscribe(([allowed, configMonsterPipelines]) => {
       const items: MegaMenuItem[] = [];
       const protos = [...menuItemsProtos];
 
@@ -107,8 +126,23 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
 
       if (isAdmin === true) {
         protos.forEach(entry => {
-          items.push(entry.id === humanInTheLoopItemId
-            ? { ...entry, routerLink: undefined, items: administratorsHumanInTheLoopItems() } : { ...entry });
+          if (entry.id === humanInTheLoopItemId) {
+            items.push({ ...entry, routerLink: undefined, items: administratorsHumanInTheLoopItems() });
+          } else if (entry.id === setupItemId) {
+            // the Setup entry opens a setup group, one route each (ui/setup/<groupId>): the
+            // registered groups until the first status read shows the ones holding sections
+            const setupItem: MegaMenuItem = { ...entry };
+            geboAIApplySetupStateToMenuItem(setupItem, this.setupWizardService, this.setupState);
+            items.push(setupItem);
+          } else if (entry.id === adminItemId) {
+            // the Admin entry opens a section of the administration area, one route each
+            items.push({ ...entry, routerLink: undefined, items: geboAIAdminSectionsMenuItems() });
+          } else if (entry.id === configMonsterItemId) {
+            // one entry per config monster assistant, by its description; disabled with none
+            items.push(geboAIConfigMonsterMenuItem(entry, configMonsterPipelines));
+          } else {
+            items.push({ ...entry });
+          }
         });
       } else {
         protos.forEach(entry => {
@@ -140,15 +174,8 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
     const currentItems = this.menuItemsSubject.getValue();
     const setupItem = currentItems.find(x => x.id === setupItemId);
     if (!setupItem) return;
-    if (this.setupStatus === 'incomplete') {
-      setupItem.styleClass = "gebo-ai-setup-incomplete";
-      setupItem.title = "Setup is incomplete, please consider press here and manage it";
-      setupItem.state = { incomplete: true };
-    } else {
-      setupItem.styleClass = undefined;
-      setupItem.title = undefined;
-      setupItem.state = undefined;
-    }
+    // the marker of the entry and the entries of its groups, each with its own status
+    geboAIApplySetupStateToMenuItem(setupItem, this.setupWizardService, this.setupState);
     console.debug("[app-menu] the Setup item shows the setup status " + this.setupStatus);
     this.menuItemsSubject.next([...currentItems]);
   }
@@ -159,8 +186,10 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
       clearTimeout(this.pollTimer);
       this.pollTimer = undefined;
     }
-    this.geboWizardSetupService.getGlobalSetupStatus().subscribe({
-      next: (status) => {
+    this.setupWizardService.getSetupState().subscribe({
+      next: (state) => {
+        const status = state.status;
+        this.setupState = state;
         if (status !== this.setupStatus) {
           console.info("[app-menu] setup status " + (this.setupStatus ?? "unknown") + " -> " + status);
         }
@@ -191,5 +220,6 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
       console.debug("[app-menu] setup status polling stopped");
     }
     this.setupStatus = undefined;
+    this.setupState = undefined;
   }
 }

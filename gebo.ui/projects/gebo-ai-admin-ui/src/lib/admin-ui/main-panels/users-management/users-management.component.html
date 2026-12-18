@@ -23,38 +23,26 @@
     </div>
     <div class="col-9"></div>
     <div class="col-12">
+      <!-- the filters, above the list: each keeps the room of its text in any language, wrapping when the width ends -->
+      <div class="gebo-users-filters">
+        <input pInputText id="searchUsernameInput" [(ngModel)]="searchUsername" gebo-ai-label
+          placeholder="Search username" class="p-inputtext-sm" />
+        <input pInputText id="searchEmailInput" [(ngModel)]="searchEmail" gebo-ai-label
+          placeholder="Search e-mail" class="p-inputtext-sm" />
+        <input pInputText id="searchNameInput" [(ngModel)]="searchName" placeholder="Search name"
+          gebo-ai-label class="p-inputtext-sm" />
+        <input pInputText id="searchSournameInput" [(ngModel)]="searchSourname"
+          placeholder="Search surname" gebo-ai-label class="p-inputtext-sm" />
+        <p-select id="searchRoleDropdown" [options]="rolesList" [(ngModel)]="searchRole"
+          [showClear]="true" gebo-ai-label placeholder="Select role"
+          styleClass="w-full p-inputtext-sm" appendTo="body"></p-select>
+        <p-button id="SearchUsersBtn" gebo-ai-label [outlined]="true" label="search"
+          (onClick)="searchUsers()" icon="pi pi-search" styleClass="p-button-sm"></p-button>
+      </div>
       @if (usersPaged) {
         <p-table [value]="usersPaged.content?usersPaged.content:[]"
           [tableStyle]="{ 'min-width': '50rem' }">
           <ng-template pTemplate="header">
-            <tr>
-              <th>
-                <input pInputText id="searchUsernameInput" [(ngModel)]="searchUsername" gebo-ai-label
-                  placeholder="Search username" class="w-full p-inputtext-sm" />
-                </th>
-                <th>
-                  <input pInputText id="searchEmailInput" [(ngModel)]="searchEmail" gebo-ai-label
-                    placeholder="Search e-mail" class="w-full p-inputtext-sm" />
-                </th>
-                <th>
-                  <input pInputText id="searchNameInput" [(ngModel)]="searchName" placeholder="Search name"
-                    gebo-ai-label class="w-full p-inputtext-sm" />
-                  </th>
-                  <th>
-                    <input pInputText id="searchSournameInput" [(ngModel)]="searchSourname"
-                      placeholder="Search surname" gebo-ai-label class="w-full p-inputtext-sm" />
-                    </th>
-                    <th>
-                      <p-select id="searchRoleDropdown" [options]="rolesList" [(ngModel)]="searchRole"
-                        [showClear]="true" gebo-ai-label placeholder="Select role"
-                      styleClass="w-full p-inputtext-sm" appendTo="body"></p-select>
-                    </th>
-                    <th></th>
-                    <th>
-                      <p-button id="SearchUsersBtn" gebo-ai-label [outlined]="true" label="search"
-                      (onClick)="searchUsers()" icon="pi pi-search" styleClass="p-button-sm"></p-button>
-                    </th>
-                  </tr>
                   <tr>
                     <th id="UsernameHeader" gebo-ai-text>username</th>
                     <th id="EmailHeader" gebo-ai-text>e-mail</th>

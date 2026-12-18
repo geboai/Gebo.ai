@@ -65,6 +65,7 @@ public class OpenAIEmbeddingModelConfigurationSupportService implements
 		type.setDescription("embedding service hosted on OpenAI");
 		type.setModelConfigurationClass(GOpenAIEmbeddingModelConfig.class.getName());
 		type.setProviderId("openai");
+		type.setProviderName("OpenAI");
 	}
 
 	/**

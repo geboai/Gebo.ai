@@ -14,14 +14,14 @@
  * AI generated comments
  * 
  * This file defines the GeboAiAdminComponent which serves as the main administrative interface for Gebo.ai.
- * It handles user authentication, setup status management, and interfaces with various admin panels.
+ * It handles user authentication, setup status management and the openEntity deep links, and
+ * shows the administration section of the route (one route per section, under the Admin menu entry).
  */
 
-import { Component, OnInit, ViewChild, ChangeDetectionStrategy } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { UserControllerService, UserInfo } from "@Gebo.ai/gebo-ai-rest-api";
 import { GeboUIActionRoutingService, GeboActionType, SetupWizardService, SetupStatus, GeboAIPluggableModulesConfigService, GeboAIEnabledModulesConfig, GEBO_AI_FIELD_HOST, fieldHostComponentName, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
-import { AncestorPanelComponent } from "./main-panels/ancestor-panel/ancestor-admin-panel.component";
 
 /**
  * Constant key used for storing setup status in local storage
@@ -55,20 +55,6 @@ interface LocalStorageSetupStatus {
 export class GeboAiAdminComponent implements OnInit {
   /** Indicates if the component is in a loading state */
   public loading: boolean = false;
-
-  /** References to the child ancestor panel components for controlling their behavior */
-  @ViewChild("child1") child1?: AncestorPanelComponent;
-  @ViewChild("child2") child2?: AncestorPanelComponent;
-  @ViewChild("child4") child4?: AncestorPanelComponent;
-  @ViewChild("child5") child5?: AncestorPanelComponent;
-  @ViewChild("child6") child6?: AncestorPanelComponent;
-  @ViewChild("child7") child7?: AncestorPanelComponent;
-  // Declared so activatedIndex() can re-read the compliance register when the tab
-  // is selected: it reports live configuration, so a cached first render would go
-  // stale as soon as an administrator changes an endpoint elsewhere in this UI.
-  @ViewChild("child9") child9?: AncestorPanelComponent;
-  // Prompt templates panel, activated by tab value 10 (see activatedIndex()).
-  @ViewChild("child10") child10?: AncestorPanelComponent;
 
   /** Current authenticated user information */
   user?: UserInfo;
@@ -157,6 +143,7 @@ export class GeboAiAdminComponent implements OnInit {
       const _entityName = p["openEntity"];
       const _mode = p["mode"];
       if (_entityName && _mode) {
+        console.debug("[gebo-ai-admin] deep link opens " + _entityName + " in mode " + _mode);
         this.actionServices.routeEvent({
           contextType: "admin",
           context: {},
@@ -200,25 +187,5 @@ export class GeboAiAdminComponent implements OnInit {
     this.setupWindowOpened = false;
     this.setupWindowAbandoned = true;
     this.storeStatus();
-  }
-
-  /**
-   * Called when a specific panel tab is activated
-   * Reloads data for the activated child panel component
-   * @param index The index of the activated panel
-   */
-  public activatedIndex(index: number|string|undefined) {
-    const child: AncestorPanelComponent = (this as any)["child" + index];
-    if (child) {
-      child.reloadViewedData();
-    }
-    /*this.setupWizardService.getSetupStatus().subscribe({
-      next:(statusValue)=>{
-         this.setupStatus=statusValue;
-      },
-      complete:()=>{
-
-      }
-    });*/
   }
 }

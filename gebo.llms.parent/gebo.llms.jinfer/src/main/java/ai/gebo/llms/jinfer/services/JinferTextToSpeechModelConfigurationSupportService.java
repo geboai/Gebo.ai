@@ -51,6 +51,7 @@ public class JinferTextToSpeechModelConfigurationSupportService implements
 		type.setDescription("Jinfer: speech models Gebo.ai runs itself (in-process, no external server)");
 		type.setModelConfigurationClass(GJinferTextToSpeechModelConfig.class.getName());
 		type.setProviderId(JinferModelSupport.PROVIDER_ID);
+		type.setProviderName(JinferModelSupport.PROVIDER_NAME);
 	}
 
 	record SpeechPipelineSettings(Double speed, Integer maxInputChars) {

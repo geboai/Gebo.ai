@@ -32,7 +32,7 @@
   }
 
   @for (group of groups; track group.providerId) {
-    <p-panel [header]="group.providerId">
+    <p-panel [header]="group.providerName">
       <ng-template pTemplate="icons">
         @if (group.currency) {
           <div class="flex align-items-center gap-2">

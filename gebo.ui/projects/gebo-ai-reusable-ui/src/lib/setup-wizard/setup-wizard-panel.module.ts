@@ -23,6 +23,7 @@ import { SetupWizardPanelComponent } from "./setup-wizard-panel.component";
 import { RouterModule, Routes } from "@angular/router";
 import { AlwaysTrueStatusService, WizardSectionWithNoUI } from "./setup-wizard-step";
 import { PanelModule } from "@openng/optimus-ui/panel";
+import { SetupWizardGroupPageComponent } from "./setup-wizard-group-page.component";
 import { BlockUIModule } from "@openng/optimus-ui/blockui";
 import { ButtonModule } from "@openng/optimus-ui/button";
 import { SetupWizardService } from "./setup-wizard.service";
@@ -59,8 +60,8 @@ const routes: Routes = [{ path: "setup-wizard", component: SetupWizardPanelCompo
  */
 @NgModule({
     imports: [CommonModule, ReactiveFormsModule, FormsModule, RouterModule.forChild(routes), PanelModule, BlockUIModule, ButtonModule, GeboAINotificationsModule, BreadcrumbModule, GeboAIFieldTranslationContainerModule, DialogModule, TabsModule, AccordionModule],
-    declarations: [SetupWizardPanelComponent, WizardSectionWithNoUI],
-    exports: [SetupWizardPanelComponent, WizardSectionWithNoUI],
+    declarations: [SetupWizardPanelComponent, SetupWizardGroupPageComponent, WizardSectionWithNoUI],
+    exports: [SetupWizardPanelComponent, SetupWizardGroupPageComponent, WizardSectionWithNoUI],
     providers: [AlwaysTrueStatusService, SetupWizardService]
 })
 export class SetupWizardPanelModule { }

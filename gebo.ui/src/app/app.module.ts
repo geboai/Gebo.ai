@@ -20,7 +20,7 @@ import { BASE_PATH, ApiModule as GeboAiChatApiModule } from '@Gebo.ai/gebo-ai-re
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ConfirmDialogModule } from "@openng/optimus-ui/confirmdialog";
 import { MegaMenuModule } from '@openng/optimus-ui/megamenu';
-import { AuthInterceptor, GeboAIFieldTranslationContainerModule, GeboAIModulesModule, GeboAINotificationsModule, GeboUIArchitectureModule, ApplicationMenuProviderService, GeboUIEntityFormsLauncherService, GeboUIEntityFormsLauncherByInjectionService, GeboUIActionRoutingService, adminRoleGuard } from "@Gebo.ai/reusable-ui";
+import { AuthInterceptor, GeboAIFieldTranslationContainerModule, GeboAIModulesModule, GeboAINotificationsModule, GeboUIArchitectureModule, ApplicationMenuProviderService, GeboUIEntityFormsLauncherService, GeboUIEntityFormsLauncherByInjectionService, GeboUIActionRoutingService, adminRoleGuard, geboAISetupHomeRedirect } from "@Gebo.ai/reusable-ui";
 import { LoginModule } from "@Gebo.ai/reusable-ui";
 import { FastSetupModule } from "@Gebo.ai/reusable-ui";
 import { GeboAIUserProfileModule, GeboAIUserIntegrationsModule } from "@Gebo.ai/reusable-ui";
@@ -54,16 +54,22 @@ export function getBaseUrl() {
   console.log("Setting basePath: " + localBasePath);
   return localBasePath;
 }
+// the administrators' routes check the role on entering and again on every move between their
+// pages (canActivateChild): a parent's canActivate alone does not run again between its children
 export const routes: Routes = [
   { path: 'ui', redirectTo: "ui/chat", pathMatch: "full" },
   { path: '', redirectTo: "ui/chat", pathMatch: "full" },
   { path: 'ui/chat', loadChildren: () => import('@Gebo.ai/gebo-ai-chat-ui').then(m => m.GeboAiChatRoutingModule) },
-  { path: 'ui/admin', canActivate: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAiAdminRoutingModule), pathMatch: 'full' },
-  { path: 'ui/admin-setup', canActivate: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAiSetupRoutingModule), pathMatch: 'full' },
-  { path: 'ui/config-monster', canActivate: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAIConfigMonsterModule) },
+  // ui/admin opens its sections (ui/admin/dashboard, ui/admin/llms, ...): no full path match
+  { path: 'ui/admin', canActivate: [adminRoleGuard], canActivateChild: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAiAdminRoutingModule) },
+  // the setup area: ui/setup/<groupId>, one route per setup group (ui/setup alone is the first
+  // start setup); ui/admin-setup, its entry, opens the first group
+  { path: 'ui/setup', canActivate: [adminRoleGuard], canActivateChild: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAiSetupRoutingModule) },
+  { path: 'ui/admin-setup', redirectTo: geboAISetupHomeRedirect, pathMatch: 'full' },
+  { path: 'ui/config-monster', canActivate: [adminRoleGuard], canActivateChild: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAIConfigMonsterModule) },
   { path: 'ui/human-in-the-loop', loadChildren: () => import('@Gebo.ai/reusable-ui').then(m => m.GeboAIHumanInTheLoopPersonalPageModule) },
   { path: 'ui/notifications', loadChildren: () => import('@Gebo.ai/reusable-ui').then(m => m.GeboAINotificationsPageModule) },
-  { path: 'ui/human-in-the-loop-admin', canActivate: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAIHumanInTheLoopAdminPageModule) },
+  { path: 'ui/human-in-the-loop-admin', canActivate: [adminRoleGuard], canActivateChild: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAIHumanInTheLoopAdminPageModule) },
   { path: 'ui/user-workflows', loadChildren: () => import('@Gebo.ai/reusable-ui').then(m => m.GeboAIUserWorkflowsModule) }
 ];
 const GeboAIPreset = definePreset(Aura, {

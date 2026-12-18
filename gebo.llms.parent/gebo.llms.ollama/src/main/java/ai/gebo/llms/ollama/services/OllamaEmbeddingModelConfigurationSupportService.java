@@ -60,6 +60,7 @@ public class OllamaEmbeddingModelConfigurationSupportService implements
 		type.setDescription("embedding service hosted local Ollama server");
 		type.setModelConfigurationClass(GOllamaEmbeddingModelConfig.class.getName());
 		type.setProviderId("ollama");
+		type.setProviderName("Ollama");
 	}
 
 	final OllamaModelsLookupService modelsService;

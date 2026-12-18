@@ -52,6 +52,7 @@ public class JinferRankerModelConfigurationSupportService
 		type.setDescription("Jinfer: reranking models Gebo.ai runs itself (in-process, no external server)");
 		type.setModelConfigurationClass(GJinferRankerModelConfig.class.getName());
 		type.setProviderId(JinferModelSupport.PROVIDER_ID);
+		type.setProviderName(JinferModelSupport.PROVIDER_NAME);
 	}
 
 	record RankerPipelineSettings(Integer contextCapacity, String instruction, Double minScore) {

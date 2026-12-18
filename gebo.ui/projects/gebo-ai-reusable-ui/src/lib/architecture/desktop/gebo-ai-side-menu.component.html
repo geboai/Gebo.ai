@@ -10,7 +10,13 @@
  -->
 <!-- one link of the menu: an entry, a link of a group, a link of the group beside the icons -->
 <ng-template #link let-item let-css="css" let-iconOnly="iconOnly">
-    @if (item.routerLink) {
+    @if (item.disabled) {
+        <!-- a disabled entry is shown, greyed, and leads nowhere: its title says why -->
+        <span [class]="css" [ngClass]="item.styleClass" class="gebo-side-menu-disabled" aria-disabled="true"
+            [attr.id]="item.id" [attr.title]="item.title || (iconOnly ? item.label : null)" [attr.aria-label]="iconOnly ? item.label : null">
+            <ng-container *ngTemplateOutlet="face; context: { $implicit: item, iconOnly: iconOnly }"></ng-container>
+        </span>
+    } @else if (item.routerLink) {
         <a [class]="css" [ngClass]="item.styleClass" [routerLink]="item.routerLink" [queryParams]="item.queryParams"
             [class.gebo-side-menu-active]="isActive(item)" [attr.aria-current]="isActive(item) ? 'page' : null"
             [attr.title]="item.title || (iconOnly ? item.label : null)" [attr.aria-label]="iconOnly ? item.label : null"
@@ -137,6 +143,12 @@
                 </li>
             }
         </ul>
+    }
+    @if (!collapsed || mobile) {
+        <!-- what the host puts at the foot of the menu (the version of the application) -->
+        <div class="gebo-side-menu-footer">
+            <ng-content select="[geboSideMenuFooter]"></ng-content>
+        </div>
     }
     @if (resizable) {
         <!-- the edge between the menu and the page: dragged, or moved with the arrow keys -->

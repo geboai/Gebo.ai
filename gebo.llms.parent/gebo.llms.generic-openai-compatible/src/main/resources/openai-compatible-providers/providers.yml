@@ -2,16 +2,19 @@ ai.gebo.llms.generic.config:
   chatModelProviders:
     - code: chatmodel-nvidia
       providerId: nvidia
+      providerName: NVIDIA
       description: NVidia Cloud chat model
       baseUrl: https://integrate.api.nvidia.com
 
     - code: chatmodel-groq
       providerId: groq
+      providerName: Groq
       description: Groq chat model
       baseUrl: https://api.groq.com/openai
 
     - code: chatmodel-regolo.ai
       providerId: regolo.ai
+      providerName: Regolo.ai
       defaultCurrencyCode: EUR
       description: Regolo.ai chat models
       baseUrl: https://api.regolo.ai/
@@ -19,6 +22,7 @@ ai.gebo.llms.generic.config:
 
     - code: chatmodel-openrouter.ai
       providerId: openrouter.ai
+      providerName: OpenRouter
       description: OpenRouter.ai chat models
       # The chat client appends the sole endpoint name to this url, so it has to carry
       # the api version: openrouter.ai answers the unversioned path with a 404. The
@@ -28,16 +32,19 @@ ai.gebo.llms.generic.config:
 
     - code: chatmodel-xai
       providerId: xai
+      providerName: xAI
       description: X.ai (Grok) chat model
       baseUrl: https://api.x.ai/
       modelsListProvider: XaiModelsList
 
     - code: chatmodel-generic-openai
       providerId: generic-openai
+      providerName: OpenAI-compatible API
       description: Generic OpenAI compatible chat model
       baseUrl:
     - code: chatmodel-vllm
       providerId: vllm
+      providerName: vLLM
       description: VLLM hosted chat model
       applyThinkingMarkupHandling: true
       baseUrl:
@@ -56,38 +63,45 @@ ai.gebo.llms.generic.config:
     # would produce /v1/v1/... (same convention as nvidia, x.ai and regolo above).
     - code: chatmodel-subconscious
       providerId: subconscious
+      providerName: Subconscious.dev
       description: Subconscious.dev chat model (US, flat subscription)
       baseUrl: https://api.subconscious.dev
 
     - code: chatmodel-awanllm
       providerId: awanllm
+      providerName: Awan LLM
       description: Awan LLM chat model (flat subscription)
       baseUrl: https://api.awanllm.com
 
     - code: chatmodel-llmax
       providerId: llmax
+      providerName: llmax.ai
       description: llmax.ai chat model (EU, flat subscription)
       # /v1/models lists the stable aliases - llmax-all-round / llmax-smart / llmax-best.
       baseUrl: https://run.llmax.ai
 
     - code: chatmodel-cheapestinference
       providerId: cheapestinference
+      providerName: CheapestInference
       description: CheapestInference chat model (US, flat subscription)
       baseUrl: https://api.cheapestinference.com
 
     - code: chatmodel-profundoai
       providerId: profundoai
+      providerName: Profundo AI
       description: Profundo AI chat model (flat subscription)
       baseUrl: https://api.profundoai.com
   embeddingModelProviders:
     #  Nvidia seems do not give embedding services
     - code: embedding-nvidia
       providerId: nvidia
+      providerName: NVIDIA
       description: NVidia Cloud embedding model
       baseUrl: https://integrate.api.nvidia.com
 
     - code: embedding-regolo.ai
       providerId: regolo.ai
+      providerName: Regolo.ai
       defaultCurrencyCode: EUR
       description: Regolo.ai embedding model
       baseUrl: https://api.regolo.ai/
@@ -95,6 +109,7 @@ ai.gebo.llms.generic.config:
 
     - code: embedding-openrouter.ai
       providerId: openrouter.ai
+      providerName: OpenRouter
       description: OpenRouter.ai embedding models
       # The embedding client appends the sole endpoint name to this url, so it has to
       # carry the api version: openrouter.ai answers the unversioned path with an html
@@ -108,22 +123,26 @@ ai.gebo.llms.generic.config:
 
     - code: embedding-xai
       providerId: xai
+      providerName: xAI
       description: X.ai (Grok) embedding model
       baseUrl: https://api.x.ai/
       modelsListProvider: XaiModelsList
 
     - code: embedding-generic-openai
       providerId: generic-openai
+      providerName: OpenAI-compatible API
       description: Generic OpenAI compatible embedding model
       baseUrl:
     - code: embedding-vllm
       providerId: vllm
+      providerName: vLLM
       description: VLLM hosted embedding model
       baseUrl:
 
   imageModelProviders:
     - code: images-regolo.ai
       providerId: regolo.ai
+      providerName: Regolo.ai
       defaultCurrencyCode: EUR
       description: Regolo.ai image generation model
       baseUrl: https://api.regolo.ai/
@@ -131,6 +150,7 @@ ai.gebo.llms.generic.config:
 
     - code: images-openrouter.ai
       providerId: openrouter.ai
+      providerName: OpenRouter
       description: OpenRouter.ai image generation models
       # Versioned for the same reason as the chat url: the client appends
       # images/generations.
@@ -141,6 +161,7 @@ ai.gebo.llms.generic.config:
   textToSpeechModelProviders:
     - code: tts-regolo.ai
       providerId: regolo.ai
+      providerName: Regolo.ai
       defaultCurrencyCode: EUR
       description: Regolo.ai text to speech model
       baseUrl: https://api.regolo.ai/
@@ -148,6 +169,7 @@ ai.gebo.llms.generic.config:
 
     - code: tts-openrouter.ai
       providerId: openrouter.ai
+      providerName: OpenRouter
       description: OpenRouter.ai text to speech models
       # Versioned for the same reason as the chat url: the client appends audio/speech.
       baseUrl: https://openrouter.ai/api/v1/
@@ -157,6 +179,7 @@ ai.gebo.llms.generic.config:
   transcriptModelProviders:
     - code: transcript-regolo.ai
       providerId: regolo.ai
+      providerName: Regolo.ai
       defaultCurrencyCode: EUR
       description: Regolo.ai transcript model
       baseUrl: https://api.regolo.ai/
@@ -164,6 +187,7 @@ ai.gebo.llms.generic.config:
 
     - code: transcript-openrouter.ai
       providerId: openrouter.ai
+      providerName: OpenRouter
       description: OpenRouter.ai transcript models
       # Versioned for the same reason as the chat url: the client appends
       # audio/transcriptions.
@@ -172,6 +196,7 @@ ai.gebo.llms.generic.config:
 
     - code: transcript-groq
       providerId: groq
+      providerName: Groq
       description: Groq transcript model
       # Versioned, unlike the groq chat url above: the chat client appends
       # v1/chat/completions itself, while the transcription one appends only
@@ -184,6 +209,7 @@ ai.gebo.llms.generic.config:
   rankerModelProviders:
     - code: ranker-regolo.ai
       providerId: regolo.ai
+      providerName: Regolo.ai
       defaultCurrencyCode: EUR
       description: Regolo.ai ranker model
       baseUrl: https://api.regolo.ai/
@@ -191,6 +217,7 @@ ai.gebo.llms.generic.config:
 
     - code: ranker-openrouter.ai
       providerId: openrouter.ai
+      providerName: OpenRouter
       description: OpenRouter.ai ranker models
       baseUrl: https://openrouter.ai/api/
       modelsListProvider: openrouter-ai-models-list
@@ -198,10 +225,12 @@ ai.gebo.llms.generic.config:
 
     - code: ranker-vllm
       providerId: vllm
+      providerName: vLLM
       description: VLLM hosted ranker model
       baseUrl:
     - code: ranker-generic-openai
       providerId: generic-openai
+      providerName: OpenAI-compatible API
       description: Standard ranking API ranking model
       baseUrl:
 
@@ -214,6 +243,7 @@ ai.gebo.llms.generic.config:
   decisionModelProviders:
     - code: decision-generic-openai
       providerId: generic-openai
+      providerName: OpenAI-compatible API
       description: Standard Decisions API decision model
       optionalAuthentication: true
       baseUrl:

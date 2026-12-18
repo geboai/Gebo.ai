@@ -74,6 +74,7 @@ public class OllamaChatModelConfigurationSupportService
 		type.setDescription("Chat models hosted on local Ollama server");
 		type.setModelConfigurationClass(GOllamaChatModelConfig.class.getName());
 		type.setProviderId("ollama");
+		type.setProviderName("Ollama");
 	}
 
 	/**

@@ -54,7 +54,10 @@
     <div class="gebo-app-body">
         @if (userLogged) {
             <gebo-ai-side-menu [items]="sideMenuItems" [collapsed]="menuCollapsed" [mobile]="mobile" [open]="drawerOpen"
-                (navigated)="onNavigated()"></gebo-ai-side-menu>
+                (navigated)="onNavigated()">
+                <!-- at the foot of the menu, never over the page -->
+                <span geboSideMenuFooter class="gebo-app-version">Gebo.ai &#x16B7; &#x16C9; &#x16D2; · {{version}}</span>
+            </gebo-ai-side-menu>
             @if (mobile && drawerOpen) {
                 <div class="gebo-app-scrim" aria-hidden="true" (click)="closeDrawer()"></div>
             }
@@ -66,6 +69,9 @@
     </div>
 </div>
 
-<div class="version-display">
-    Gebo.ai &#x16B7; &#x16C9; &#x16D2; · {{version}}
-</div>
+<!-- with no menu (the login page) the version stays in the corner -->
+@if (!userLogged) {
+    <div class="version-display">
+        Gebo.ai &#x16B7; &#x16C9; &#x16D2; · {{version}}
+    </div>
+}

@@ -49,6 +49,7 @@ public class JinferDecisionModelConfigurationSupportService
 		type.setDescription("Jinfer: decision models Gebo.ai runs itself (in-process, no external server)");
 		type.setModelConfigurationClass(GJinferDecisionModelConfig.class.getName());
 		type.setProviderId(JinferModelSupport.PROVIDER_ID);
+		type.setProviderName(JinferModelSupport.PROVIDER_NAME);
 	}
 
 	record DecisionPipelineSettings(Integer contextCapacity, Boolean independent) {

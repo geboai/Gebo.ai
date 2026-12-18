@@ -41,6 +41,7 @@ public class OpenAIImageModelConfigurationSupportService
 		type.setDescription("image generation service hosted on OpenAI");
 		type.setModelConfigurationClass(GOpenAIImageModelConfig.class.getName());
 		type.setProviderId("openai");
+		type.setProviderName("OpenAI");
 	}
 	final IGeboSecretsAccessService secretService;
 	final IGOpenAIApiUtil openaiApiUtil;

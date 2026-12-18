@@ -19,5 +19,6 @@ export interface GImageModelType {
     dateCreated?: Date;
     modelConfigurationClass?: string;
     providerId?: string;
+    providerName?: string;
     defaultCurrencyCode?: string;
 }

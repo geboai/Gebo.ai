@@ -176,9 +176,12 @@
       "LoginNameMatching": { "label": "Login name" }
     },
     "SetupWizardPanelComponent": {
+      "UnknownSetupGroup": { "label": "This setup group has no section to configure" },
+      "SetupSectionNotAvailable": { "label": "Not available in this installation" },
       "SETUP-OK": { "summary": "Gebo.ai setup OK!" },
       "SetupHomeBreadcrumb": { "label": "Setup home" },
       "WizardBackBtn": { "label": "Back to setup home page" },
+      "WizardBackToGroupBtn": { "label": "Back to the sections of the group" },
       "WizardUi": { "label": "Choose a setup section" },
       "ungroupedSetupSectionsGroup": { "label": "Other setups" },
       "platformSetupGroup": {
@@ -219,7 +222,8 @@
       },
       "oauth2SetupSection": {
         "label": "Single signon, oauth2 authentication",
-        "description": "Oauth2 single signon authentication and oauth2 clients configuration"
+        "description": "Oauth2 single signon authentication and oauth2 clients configuration",
+        "disabledReason": "Turned off in the installation's configuration: ai.gebo.security.oauth2LoginEnabled and ai.gebo.security.oauth2UISetupEnabled"
       },
       "adminLLMSSetupSection": {
         "label": "Large language models setup",
@@ -231,7 +235,8 @@
       },
       "sharedFileSystemSetupSection": {
         "label": "Shared filesystems paths setup",
-        "description": "Configure the company shared filesystems paths to be used as retrieve augmented generation documents area in various knowledge bases"
+        "description": "Configure the company shared filesystems paths to be used as retrieve augmented generation documents area in various knowledge bases",
+        "disabledReason": "Turned off in the installation's configuration: ai.gebo.filesystem.allowFilesystemSharesUI"
       },
       "atlassianConfluenceSystemSetupSection": {
         "label": "Atlassian confluence integration",
@@ -337,7 +342,8 @@
       },
       "generatedAdminApiKeySetupSection": {
         "label": "Configure Administrative API Keys",
-        "description": "Generate and manage API keys for system automation or MCP integrations."
+        "description": "Generate and manage API keys for system automation or MCP integrations.",
+        "disabledReason": "Turned off in the installation's configuration: ai.gebo.apikeygen.config.adminApiKeyGenEnabled"
       },
       "providerDealsSetupSection": {
         "label": "Provider deals and model prices",
@@ -345,7 +351,8 @@
       },
       "agenticChatNetworksSetupSection": {
         "label": "Agentic chat networks",
-        "description": "Choose the network of agents the chats with knowledge bases and the free chats are handed to."
+        "description": "Choose the network of agents the chats with knowledge bases and the free chats are handed to.",
+        "disabledReason": "The agents are turned off in the installation's configuration: ai.gebo.agents.enabled"
       },
       "agentsNetworksSetupSection": {
         "label": "Agents/Networks of agents",
@@ -1479,22 +1486,6 @@
       }
     }
   },
-  "GeboAiAdminPanelModule": {
-    "GeboAiAdminComponent": {
-      "DashboardTab": { "label": "Dashboard" },
-      "LLMSTab": { "label": "LLMs configurations" },
-      "RagChatConfigTab": { "label": "Rag chat profiles/Model prompts" },
-      "KnowledgeBaseTab": { "label": "Knowledge bases & projects" },
-      "UsersGroupTab": { "label": "Users and groups" },
-      "GeboModulesTab": { "label": "Gebo.ai modules config" },
-      "LogsTab": { "label": "Logs" },
-      "BuildPackageSystems": { "label": "Build/packaging systems" },
-      "RagChatProfilesTab": { "label": "Rag chat profiles" },
-      "PromptsTab": { "label": "Prompts" },
-      "AgentsNetworksTab": { "label": "Agents/Networks of agents" },
-      "ComplianceTab": { "label": "Compliance" }
-    }
-  },
   "SystemsPanelModule": {
     "SystemsComponent": {
       "CodeHeader": { "label": "Code" },
@@ -1540,12 +1531,6 @@
       "ApplyModelsMetadataInputsNote": { "label": "Some models are set to text only although their metadata say they accept more." },
       "ApplyModelsMetadataInputsBtn": { "label": "Use the models' metadata" },
       "RoleDefault": { "label": "Default model" },
-      "NewEmbeddingModelConfigurationBtn": {
-        "label": "New embedding model configuration"
-      },
-      "NewChatModelConfigurationBtn": {
-        "label": "New chat model configuration"
-      },
       "DescriptionHeader": { "label": "Description" },
       "CodeHeader": { "label": "Code" },
       "ModelHeader": { "label": "Model " },
@@ -1558,38 +1543,11 @@
       "ModelHeader2": { "label": "Model " },
       "ChatmodelsZone": { "label": "Configured chat models" },
       "EmneddingModelsZone": { "label": "Configured embedding models" },
-      "chat": {
-        "label": "New chat model",
-        "help": "Select the supplier to add a new chat model capable of chatting with user or executing automations",
-        "placeholder": "Select the chat model provider"
-      },
-      "embed": {
-        "label": "New embedding model",
-        "help": "Select the supplier to add a new embedding model capable of doing semantical indexing of contents",
-        "placeholder": "Select the embedding model provider"
-      },
-      "ranker": {
-        "label": "New rerank model",
-        "help": "Select the supplier to add a new reranker model",
-        "placeholder": "Select the reranker model provider"
-      },
-      "NewRerankerModelConfigurationBtn": {
-        "label": "New reranker model configuration"
-      },
       "CodeHeader3": { "label": "Code" },
       "DescriptionHeader3": { "label": "Description" },
       "ModelProviderHeader3": { "label": "Model provider" },
       "ModelHeader3": { "label": "Model " },
       "RerankerModelsZone": { "label": "Configured rerank models" },
-      "NewTextToSpeechModelConfigurationBtn": {
-        "label": "New text to speech model configuration"
-      },
-      "NewImageModelConfigurationBtn": {
-        "label": "New image model configuration"
-      },
-      "NewTranscriptModelConfigurationBtn": {
-        "label": "New transcript model configuration"
-      },
       "ConfigureBtn3": { "label": "configure" },
       "CodeHeader5": { "label": "Code" },
       "DescriptionHeader5": { "label": "Description" },
@@ -1603,35 +1561,12 @@
       "ModelProviderHeader6": { "label": "Model provider" },
       "ModelHeader6": { "label": "Model " },
       "ImageModelsZone": { "label": "Configured image models" },
-      "tts": {
-        "label": "New text to speech model",
-        "help": "Select the supplier to add a new text to speech model",
-        "placeholder": "Select the text to speech model provider"
-      },
-      "transcript": {
-        "label": "New transcript model",
-        "help": "Select the supplier to add a new transcript model",
-        "placeholder": "Select the transcript model provider"
-      },
-      "image": {
-        "label": "New image model",
-        "help": "Select the supplier to add a new image model",
-        "placeholder": "Select the image model provider"
-      },
       "ModelProviderHeader4": { "label": "Model provider" },
       "DescriptionHeader4": { "label": "Description" },
       "CodeHeader4": { "label": "Code" },
       "ModelHeader4": { "label": "Model " },
       "TextToSpeechModelsZone": { "label": "Configured text to speech models" },
       "ConfigureBtn4": { "label": "configure" },
-        "decision": {
-          "label": "New decision model",
-          "help": "Select the supplier to add a new decision model: a small model answering yes/no, choice and score questions, used to judge the relevance of the retrieved fragments",
-          "placeholder": "Select the decision model provider"
-        },
-        "NewDecisionModelConfigurationBtn": {
-          "label": "New decision model configuration"
-        },
         "DecisionModelsZone": {
           "label": "Configured decision models"
         },
@@ -1653,7 +1588,47 @@
         "ConfigureBtn7": {
           "label": "configure"
         },
-      "RoleArchitect": { "label": "System architect model" }
+      "RoleArchitect": { "label": "System architect model" },
+      "AddLargeLanguageModelBtn": { "label": "Add a large language model" },
+      "AddModelWizardDialog": { "label": "Add a large language model" },
+      "AddModelChooseKindText": { "label": "Choose the kind of model to add" },
+      "AddModelChooseProviderText": { "label": "Choose the provider of the model" },
+      "AddModelBackToKindsBtn": { "label": "Back" },
+      "AddModelCancelBtn": { "label": "Cancel" },
+      "AddModelKindStep": { "label": "Kind of model" },
+      "AddModelProviderStep": { "label": "Provider" },
+      "AddModelConfigurationStep": { "label": "Model configuration" },
+      "AddModelKindChat": {
+        "label": "Chat model",
+        "tooltip": "Chats with the users, runs the agents and the automations"
+      },
+      "AddModelKindEmbedding": {
+        "label": "Embedding model",
+        "tooltip": "Turns the contents into vectors for the semantic search of the knowledge bases"
+      },
+      "AddModelKindRerank": {
+        "label": "Rerank model",
+        "tooltip": "Orders the retrieved fragments by their relevance to the question"
+      },
+      "AddModelKindTextToSpeech": {
+        "label": "Text to speech model",
+        "tooltip": "Reads the answers aloud"
+      },
+      "AddModelKindTranscript": {
+        "label": "Transcript model",
+        "tooltip": "Turns speech and audio contents into text"
+      },
+      "AddModelKindImage": {
+        "label": "Image model",
+        "tooltip": "Generates images"
+      },
+      "AddModelKindDecision": {
+        "label": "Decision model",
+        "tooltip": "A small model answering yes/no, choice and score questions, used to judge the relevance of the retrieved fragments"
+      },
+      "AddModelNoProvider": { "label": "No provider available in this installation" },
+      "AddModelBackToProviders": { "label": "Back" },
+      "AddModelSave": { "label": "Save the model" }
     }
   },
   "GeboAiLargeLanguageModelsModule": {
@@ -4998,12 +4973,31 @@
       "humanInTheLoopAllMenuItem": {
         "label": "Of every user"
       },
-      "configMonsterMenuItem": { "label": "Config Monster" },
+      "configMonsterMenuItem": {
+        "label": "Config Monster",
+        "help": "No configuration assistant is available in this installation"
+      },
       "setupMenuItem": {
         "label": "Setup",
         "help": "Setup is incomplete, please consider press here and manage it"
       },
+      "platformSetupGroupMenuItem": { "label": "Platform" },
+      "aiModelsAgentsSetupGroupMenuItem": { "label": "AI Models, agents & interoperability" },
+      "securitySetupGroupMenuItem": { "label": "Security" },
+      "enterpriseIntegrationsSetupGroupMenuItem": { "label": "Enterprise integrations" },
+      "knowledgeChatSetupGroupMenuItem": { "label": "Knowledge & chat" },
+      "externalSearchSetupGroupMenuItem": { "label": "External search" },
+      "ungroupedSetupSectionsGroupMenuItem": { "label": "Other setups" },
       "adminMenuItem": { "label": "Admin" },
+      "adminDashboardMenuItem": { "label": "Dashboard" },
+      "adminLlmsMenuItem": { "label": "LLMs configurations" },
+      "adminUsersGroupsMenuItem": { "label": "Users and groups" },
+      "adminKnowledgeBasesMenuItem": { "label": "Knowledge bases & projects" },
+      "adminChatProfilesMenuItem": { "label": "Rag chat profiles" },
+      "adminPromptsMenuItem": { "label": "Prompts" },
+      "adminAgentsNetworksMenuItem": { "label": "Agents/Networks of agents" },
+      "adminLogsMenuItem": { "label": "Logs" },
+      "adminComplianceMenuItem": { "label": "Compliance" },
       "editMyProfileMenuItem": { "label": "edit profile" },
       "logoutMenuItem": { "label": "logout" },
       "userIntegrationsMenuItem": { "label": "Api Keys/MCP" }
@@ -8489,7 +8483,9 @@
       "ConfigMonsterIntro": { "label": "Choose an assistant to start a conversation: it helps you to configure the platform." },
       "ConfigMonsterFailed": { "label": "The request could not be completed, try again later." },
       "ConfigMonsterNone": { "label": "No configuration assistant is available in this installation." },
-      "ConfigMonsterChats": { "label": "Your conversations" }
+      "ConfigMonsterChats": { "label": "Your conversations" },
+      "ConfigMonsterNewChat": { "label": "New conversation" },
+      "ConfigMonsterUnknown": { "label": "This configuration assistant is not available in this installation." }
     }
   },
   "GeboUIArchitectureModule": {
@@ -8505,6 +8501,35 @@
   "GeboAINotificationsModule": {
     "GeboAISystemMessagesComponent": {
       "SystemMessagesTitle": { "label": "System messages" }
+    }
+  },
+  "GeboAIAdminSectionsModule": {
+    "GeboAIAdminDashboardPageComponent": {
+      "AdminDashboardPanel": { "label": "Dashboard" }
+    },
+    "GeboAIAdminLlmsPageComponent": {
+      "AdminLlmsPanel": { "label": "LLMs configurations" }
+    },
+    "GeboAIAdminUsersGroupsPageComponent": {
+      "AdminUsersGroupsPanel": { "label": "Users and groups" }
+    },
+    "GeboAIAdminKnowledgeBasesPageComponent": {
+      "AdminKnowledgeBasesPanel": { "label": "Knowledge bases & projects" }
+    },
+    "GeboAIAdminChatProfilesPageComponent": {
+      "AdminChatProfilesPanel": { "label": "Rag chat profiles" }
+    },
+    "GeboAIAdminPromptsPageComponent": {
+      "AdminPromptsPanel": { "label": "Prompts" }
+    },
+    "GeboAIAdminAgentsNetworksPageComponent": {
+      "AdminAgentsNetworksPanel": { "label": "Agents/Networks of agents" }
+    },
+    "GeboAIAdminLogsPageComponent": {
+      "AdminLogsPanel": { "label": "Logs" }
+    },
+    "GeboAIAdminCompliancePageComponent": {
+      "AdminCompliancePanel": { "label": "Compliance" }
     }
   }
 }

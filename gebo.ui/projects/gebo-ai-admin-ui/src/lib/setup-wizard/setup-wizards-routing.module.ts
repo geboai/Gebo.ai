@@ -17,31 +17,18 @@
  * that can be imported by the application.
  */
 
-import { Route, RouterModule, Routes } from "@angular/router";
+import { RouterModule, Routes } from "@angular/router";
+import { GEBO_AI_SETUP_ROUTES } from "@Gebo.ai/reusable-ui";
 
 import { NgModule } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { GeboSetupWizardsModule } from "./setup-wizards.module";
-import { SetupWizardsComponent } from "./setup-wizards.component";
 
 /**
- * Routes configuration for the setup wizard feature.
- * Defines two routes:
- * 1. Empty path that loads the SetupWizardsComponent
- * 2. A parameterized route with stepId parameter to navigate to specific wizard steps
+ * Routes configuration for the setup wizard feature: the same setup routes in every
+ * edition, one per setup group (GEBO_AI_SETUP_ROUTES of the reusable setup).
  */
-const routes:Routes=[
-    {
-        path:'',
-        component:SetupWizardsComponent,
-        pathMatch:'full'
-    },
-    {
-        path:'step/{stepId}',
-        component:SetupWizardsComponent,
-        pathMatch:'full'
-    }
-];
+const routes: Routes = GEBO_AI_SETUP_ROUTES;
 
 /**
  * NgModule that provides routing functionality for the GeboAi setup wizard feature.

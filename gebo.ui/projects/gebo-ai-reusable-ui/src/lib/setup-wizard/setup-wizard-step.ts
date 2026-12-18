@@ -98,6 +98,8 @@ export interface SetupWizardsSection {
     description: string;
     /** Service type that determines if this section is enabled */
     enabledService: Type<AbstractStatusService>;
+    /** Why the section is disabled when its enabledService says so, shown on its row (translated as its "disabledReason") */
+    disabledReason?: string;
     /** Instance of the enabled service after initialization */
     enabledServiceInstance?: AbstractStatusService;
     /** Service type that determines if setup for this section is completed */
@@ -135,6 +137,8 @@ export interface SetupWizardItem {
     description: string;
     /** Whether this section is currently enabled */
     enabled: boolean;
+    /** Why the section is disabled, from its configuration */
+    disabledReason?: string;
     /** Whether this section has already been completed */
     alreadyCompleted: boolean;
     /** Component to render for this wizard item */

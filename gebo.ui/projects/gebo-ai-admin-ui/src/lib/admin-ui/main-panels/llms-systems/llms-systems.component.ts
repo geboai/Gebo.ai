@@ -11,12 +11,52 @@
 
 
 import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
-import { FormControl, FormGroup } from "@angular/forms";
+import { MenuItem } from "@openng/optimus-ui/api";
 import { ChatModelInputs, ChatModelsControllerService, ConfigurationEntryGBaseChatModelConfig, ConfigurationEntryGBaseDecisionModelConfig, ConfigurationEntryGBaseEmbeddingModelConfig, ConfigurationEntryGBaseImageModelConfig, ConfigurationEntryGBaseRankerModelConfig, ConfigurationEntryGBaseTextToSpeachModelConfig, ConfigurationEntryGBaseTranscriptModelConfig, DecisionModelsControllerService, EmbeddingModelsControllersService, GBaseChatModelConfig, GChatModelType, GDecisionModelType, GEmbeddingModelType, GImageModelType, GRankerModelType, GTextToSpeechModelType, GTranscriptModelType, ImageModelsControllerService, RankerModelsControllerService, TextToSpeechModelsControllerService, TranscriptModelsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionPerformedEvent, GeboActionType, GeboUIActionRequest, GeboUIActionRoutingService } from "@Gebo.ai/reusable-ui";
-import { forkJoin } from "rxjs";
+import { BaseEntityEditingComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionPerformedEvent, GeboActionType, GeboAIEntitiesSettingWizardConfiguration, GeboAITranslationService, GeboUIActionRequest, GeboUIActionRoutingService } from "@Gebo.ai/reusable-ui";
+import { EMPTY, forkJoin, Observable } from "rxjs";
 import { ChatModelRole, chatModelRoleOf } from "../../entity-editors/controls/chat-model-role/chat-model-role.component";
 import { AncestorPanelComponent } from "../ancestor-panel/ancestor-admin-panel.component";
+
+/** The kinds of model the add wizard offers, in the order it shows them. */
+type LlmKind = "chat" | "embedding" | "rerank" | "textToSpeech" | "transcript" | "image" | "decision";
+/** A provider of one kind: the backend's model type, whose configuration class names the editor. */
+type LlmProviderType = { code?: string; description?: string; modelConfigurationClass?: string; providerId?: string; providerName?: string };
+/** One kind in the add wizard: the id names its translations, the tooltip is its description. */
+interface LlmKindChoice extends MenuItem {
+    id: string;
+    kind: LlmKind;
+    icon: string;
+    label: string;
+    tooltip: string;
+}
+/** The module and entity of the wizard's programmatic texts: the ones of this component. */
+const LLMS_PANEL_MODULE = "LlmsPanelModule";
+const LLMS_PANEL_ENTITY = "LlmsSystemsComponent";
+const LLM_KIND_CHOICES: readonly LlmKindChoice[] = [
+    { id: "AddModelKindChat", kind: "chat", icon: "pi pi-comments", label: "Chat model", tooltip: "Chats with the users, runs the agents and the automations" },
+    { id: "AddModelKindEmbedding", kind: "embedding", icon: "pi pi-database", label: "Embedding model", tooltip: "Turns the contents into vectors for the semantic search of the knowledge bases" },
+    { id: "AddModelKindRerank", kind: "rerank", icon: "pi pi-sort-amount-down", label: "Rerank model", tooltip: "Orders the retrieved fragments by their relevance to the question" },
+    { id: "AddModelKindTextToSpeech", kind: "textToSpeech", icon: "pi pi-volume-up", label: "Text to speech model", tooltip: "Reads the answers aloud" },
+    { id: "AddModelKindTranscript", kind: "transcript", icon: "pi pi-microphone", label: "Transcript model", tooltip: "Turns speech and audio contents into text" },
+    { id: "AddModelKindImage", kind: "image", icon: "pi pi-image", label: "Image model", tooltip: "Generates images" },
+    { id: "AddModelKindDecision", kind: "decision", icon: "pi pi-check-square", label: "Decision model", tooltip: "A small model answering yes/no, choice and score questions, used to judge the relevance of the retrieved fragments" }
+];
+/** The wizard's steps: the dialog shows the first two, the model editor the three of them. */
+const ADD_MODEL_KIND_STEP = "AddModelKindStep";
+const ADD_MODEL_PROVIDER_STEP = "AddModelProviderStep";
+const ADD_MODEL_CONFIGURATION_STEP = "AddModelConfigurationStep";
+const ADD_MODEL_WIZARD_STEPS: readonly MenuItem[] = [
+    { id: ADD_MODEL_KIND_STEP, label: "Kind of model" },
+    { id: ADD_MODEL_PROVIDER_STEP, label: "Provider" },
+    { id: ADD_MODEL_CONFIGURATION_STEP, label: "Model configuration" }
+];
+/** What a kind no installed provider offers shows in place of its description. */
+const ADD_MODEL_NO_PROVIDER: MenuItem = { id: "AddModelNoProvider", label: "No provider available in this installation" };
+/** The label of the model editor's button going back to the providers. */
+const ADD_MODEL_BACK_TO_PROVIDERS: MenuItem = { id: "AddModelBackToProviders", label: "Back" };
+/** The label of the model editor's button saving the new model: in wizard mode the editors hide their own Save. */
+const ADD_MODEL_SAVE: MenuItem = { id: "AddModelSave", label: "Save the model" };
 
 /**
  * AI generated comments
@@ -76,18 +116,19 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
     //chatModelsTypes: GChatModelType[] = [];
     //embeddingModelsTypes: GEmbeddingModelType[] = [];
 
-    /**
-     * Form group to manage the user's model type selections for chat and embedding models
-     */
-    createChoices: FormGroup = new FormGroup({
-        chat: new FormControl(),
-        embed: new FormControl(),
-        rerank: new FormControl(),
-        tts: new FormControl(),
-        transcript: new FormControl(),
-        image: new FormControl(),
-        decision: new FormControl()
-    });
+    /** The add wizard: whether it shows, its step (0 the kind, 1 the provider) and the chosen kind. */
+    protected addWizardVisible: boolean = false;
+    protected addWizardStep: number = 0;
+    protected addWizardKind?: LlmKindChoice;
+    /** The provider chosen, named in the model editor's steps. */
+    private addWizardProvider?: LlmProviderType;
+    /** The options of a step come in pages: the first option shown and how many a page holds. */
+    protected addWizardFirst: number = 0;
+    protected readonly addWizardPageSize: number = 9;
+    /** Its steps and kinds, translated in the actual language each time it opens. */
+    protected addWizardSteps: MenuItem[] = ADD_MODEL_WIZARD_STEPS.map(x => ({ ...x }));
+    protected addWizardKinds: LlmKindChoice[] = LLM_KIND_CHOICES.map(x => ({ ...x }));
+    protected addWizardNoProviderText: string = ADD_MODEL_NO_PROVIDER.label!;
 
     /**
      * Initializes the component with required services
@@ -103,80 +144,148 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
         private transcriptModelsControllerService: TranscriptModelsControllerService,
         private imageModelsControllerService: ImageModelsControllerService,
         private decisionModelsControllerService: DecisionModelsControllerService,
-        private geboUIActionRouter: GeboUIActionRoutingService) {
+        private geboUIActionRouter: GeboUIActionRoutingService,
+        private translationService: GeboAITranslationService) {
         super()
     }
 
-    /**
-     * Configures a new chat model based on the user's selection
-     * Creates a new model configuration and routes a NEW action request
-     */
-    protected configureChatModel() {
-        const formValue = this.createChoices.value;
-        const choosedType = this.chatModelsTypes.find(x => x.code === formValue.chat);
-        const chatModelConfig: GBaseChatModelConfig = {
-            modelTypeCode: choosedType?.code
-        };
-        if (choosedType) {
-            const entityName = choosedType.modelConfigurationClass;
-            const action: GeboUIActionRequest = {
-                actionType: GeboActionType.NEW,
-                context: {},
-                contextType: "LLMPage",
-                target: chatModelConfig,
-                targetType: entityName ? entityName : "",
-                onActionPerformed: (event: GeboActionPerformedEvent) => {
-                    this.loadData();
-                }
-            };
-            this.geboUIActionRouter.routeEvent(action);
+    /** The name a provider card shows: the provider's readable name, else its id, else the type code. */
+    protected providerNameOf(provider: LlmProviderType): string {
+        return provider.providerName || provider.providerId || provider.code || "";
+    }
+
+    /** The providers of one kind of model, as the backend lists them. */
+    protected providersOf(kind: LlmKind): LlmProviderType[] {
+        switch (kind) {
+            case "chat": return this.chatModelsTypes;
+            case "embedding": return this.embeddingModelsTypes;
+            case "rerank": return this.rerankerModelsTypes;
+            case "textToSpeech": return this.textToSpeechModelsTypes;
+            case "transcript": return this.transcriptModelsTypes;
+            case "image": return this.imageModelsTypes;
+            case "decision": return this.decisionModelsTypes;
         }
     }
 
     /**
-     * Configures a new embedding model based on the user's selection
-     * Creates a new model configuration and routes a NEW action request
+     * Opens the add wizard on its first step, the kind of model. Its texts are translated
+     * each time, so the wizard follows a language changed meanwhile.
      */
-    protected configureEmbeddingModel() {
-        const formValue = this.createChoices.value;
-        const choosedType = this.embeddingModelsTypes.find(x => x.code === formValue.embed);
-        const modelConfig: GBaseChatModelConfig = {
-            modelTypeCode: choosedType?.code
+    protected openAddModelWizard(): void {
+        console.debug("[llms-admin] add model wizard opened");
+        this.addWizardStep = 0;
+        this.addWizardFirst = 0;
+        this.addWizardKind = undefined;
+        this.translateAddWizardTexts();
+        this.addWizardVisible = true;
+    }
+
+    private translateAddWizardTexts(): void {
+        const steps = ADD_MODEL_WIZARD_STEPS.map(x => ({ ...x }));
+        const kinds = LLM_KIND_CHOICES.map(x => ({ ...x }));
+        const others = [{ ...ADD_MODEL_NO_PROVIDER }, { ...ADD_MODEL_BACK_TO_PROVIDERS }, { ...ADD_MODEL_SAVE }];
+        this.translationService.translateMenuItems(LLMS_PANEL_MODULE, LLMS_PANEL_ENTITY, [...steps, ...kinds, ...others]).subscribe({
+            next: () => {
+                this.addWizardSteps = steps;
+                this.addWizardKinds = kinds;
+                this.addWizardNoProviderText = others[0].label!;
+                this.addWizardBackToProvidersText = others[1].label!;
+                this.addWizardSaveText = others[2].label!;
+            },
+            error: (e) => console.debug("[llms-admin] add model wizard texts left untranslated", e)
+        });
+    }
+    private addWizardBackToProvidersText: string = ADD_MODEL_BACK_TO_PROVIDERS.label!;
+    private addWizardSaveText: string = ADD_MODEL_SAVE.label!;
+
+    /** The kind chosen: the wizard goes on to its providers. */
+    protected chooseModelKind(kind: LlmKindChoice): void {
+        console.debug("[llms-admin] add model wizard: kind " + kind.kind + " with " + this.providersOf(kind.kind).length + " provider(s)");
+        this.addWizardKind = kind;
+        this.addWizardStep = 1;
+        this.addWizardFirst = 0;
+    }
+
+    protected backToModelKinds(): void {
+        console.debug("[llms-admin] add model wizard: back to the kinds");
+        this.addWizardStep = 0;
+        this.addWizardFirst = 0;
+    }
+
+    /**
+     * The provider chosen: the wizard dialog closes and the editor of a new model of that
+     * provider opens, in wizard mode on the last step, so it shows the three steps and a
+     * button going back to the providers of the same kind.
+     */
+    protected chooseModelProvider(provider: LlmProviderType): void {
+        this.addWizardProvider = provider;
+        const kind = this.addWizardKind;
+        if (!kind || !provider.code) {
+            return;
+        }
+        const entityName = provider.modelConfigurationClass ? provider.modelConfigurationClass : "";
+        console.debug("[llms-admin] add model wizard: provider " + provider.code + " opens the editor " + entityName);
+        this.addWizardVisible = false;
+        // the new configuration knows only its provider: the editor fills in the rest
+        const newConfiguration: any = { modelTypeCode: provider.code };
+        const action: GeboUIActionRequest = {
+            actionType: GeboActionType.NEW,
+            context: {},
+            contextType: "LLMPage",
+            target: newConfiguration,
+            targetType: entityName,
+            targetFormInputs: {
+                wizardStepsConfigurations: this.modelEditorWizardSteps(kind),
+                actualWizardStepConfigrationId: ADD_MODEL_CONFIGURATION_STEP
+            },
+            onActionPerformed: (event: GeboActionPerformedEvent) => {
+                this.loadData();
+            }
         };
-        if (choosedType) {
-            const entityName = choosedType.modelConfigurationClass;
-            const action: GeboUIActionRequest = {
-                actionType: GeboActionType.NEW,
-                context: {},
-                contextType: "LLMPage",
-                target: modelConfig,
-                targetType: entityName ? entityName : "",
-                onActionPerformed: (event: GeboActionPerformedEvent) => {
-                    this.loadData();
-                }
-            };
-            this.geboUIActionRouter.routeEvent(action);
-        }
+        this.geboUIActionRouter.routeEvent(action);
     }
-   protected configureRerankerModel() {
-        const formValue = this.createChoices.value;
-        const choosedType = this.rerankerModelsTypes.find(x => x.code === formValue.rerank);
-        if (choosedType) {
-            const config: any = { modelTypeCode: choosedType.code };
-            const entityName = choosedType.modelConfigurationClass;
-            const action: GeboUIActionRequest = {
-                actionType: GeboActionType.NEW,
-                context: {},
-                contextType: "LLMPage",
-                target: config,
-                targetType: entityName ? entityName : "",
-                onActionPerformed: (event: GeboActionPerformedEvent) => {
-                    this.loadData();
-                }
-            };
-            this.geboUIActionRouter.routeEvent(action);
-        }
+
+    /**
+     * The steps the model editor shows. Going back closes the editor and reopens the
+     * wizard on the providers of the kind: the dialog is no entity editor, so the step
+     * reopens it itself and routes no action. Going on saves the model (the editor's
+     * "next" saves first, and closes itself once the insert succeeded) and routes nothing
+     * further: the NEW action's onActionPerformed reloads the lists.
+     */
+    private modelEditorWizardSteps(kind: LlmKindChoice): GeboAIEntitiesSettingWizardConfiguration[] {
+        const label = (id: string) => this.addWizardSteps.find(x => x.id === id)?.label ?? "";
+        // the steps already done say what was chosen: "Kind of model: Chat model", "Provider: OpenAI"
+        const provider = this.addWizardProvider ? this.providerNameOf(this.addWizardProvider) : "";
+        return [{
+            id: ADD_MODEL_KIND_STEP,
+            description: label(ADD_MODEL_KIND_STEP) + ": " + kind.label
+        }, {
+            id: ADD_MODEL_PROVIDER_STEP,
+            description: provider ? label(ADD_MODEL_PROVIDER_STEP) + ": " + provider : label(ADD_MODEL_PROVIDER_STEP)
+        }, {
+            id: ADD_MODEL_CONFIGURATION_STEP,
+            description: label(ADD_MODEL_CONFIGURATION_STEP),
+            nextStepLabel: this.addWizardSaveText,
+            nextStepIcon: "pi pi-save",
+            nextStepNavigation: (): Observable<GeboUIActionRequest> => {
+                console.debug("[llms-admin] add model wizard: new " + kind.kind + " model saved");
+                return EMPTY;
+            },
+            previusStepConfigurationId: ADD_MODEL_PROVIDER_STEP,
+            previusStepLabel: this.addWizardBackToProvidersText,
+            previusStepNavigation: (editor: BaseEntityEditingComponent<any>): Observable<GeboUIActionRequest> => {
+                console.debug("[llms-admin] add model wizard: back from the editor to the providers of " + kind.kind);
+                editor.cancelAction.emit(true);
+                // addWizardFirst is kept: the wizard shows again the page of the provider chosen
+                this.addWizardKind = kind;
+                this.addWizardStep = 1;
+                this.addWizardVisible = true;
+                return EMPTY;
+            }
+        }];
     }
+
+
     /**
      * Opens the edit interface for a chat model configuration
      * 
@@ -236,63 +345,6 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
             this.geboUIActionRouter.routeEvent(action);
         }
     }
-    protected configureTextToSpeechModel() {
-        const formValue = this.createChoices.value;
-        const choosedType = this.textToSpeechModelsTypes.find(x => x.code === formValue.tts);
-        if (choosedType) {
-            const config: any = { modelTypeCode: choosedType.code };
-            const entityName = choosedType.modelConfigurationClass;
-            const action: GeboUIActionRequest = {
-                actionType: GeboActionType.NEW,
-                context: {},
-                contextType: "LLMPage",
-                target: config,
-                targetType: entityName ? entityName : "",
-                onActionPerformed: (event: GeboActionPerformedEvent) => {
-                    this.loadData();
-                }
-            };
-            this.geboUIActionRouter.routeEvent(action);
-        }
-    }
-    protected configureTranscriptModel() {
-        const formValue = this.createChoices.value;
-        const choosedType = this.transcriptModelsTypes.find(x => x.code === formValue.transcript);
-        if (choosedType) {
-            const config: any = { modelTypeCode: choosedType.code };
-            const entityName = choosedType.modelConfigurationClass;
-            const action: GeboUIActionRequest = {
-                actionType: GeboActionType.NEW,
-                context: {},
-                contextType: "LLMPage",
-                target: config,
-                targetType: entityName ? entityName : "",
-                onActionPerformed: (event: GeboActionPerformedEvent) => {
-                    this.loadData();
-                }
-            };
-            this.geboUIActionRouter.routeEvent(action);
-        }
-    }
-    protected configureImageModel() {
-        const formValue = this.createChoices.value;
-        const choosedType = this.imageModelsTypes.find(x => x.code === formValue.image);
-        if (choosedType) {
-            const config: any = { modelTypeCode: choosedType.code };
-            const entityName = choosedType.modelConfigurationClass;
-            const action: GeboUIActionRequest = {
-                actionType: GeboActionType.NEW,
-                context: {},
-                contextType: "LLMPage",
-                target: config,
-                targetType: entityName ? entityName : "",
-                onActionPerformed: (event: GeboActionPerformedEvent) => {
-                    this.loadData();
-                }
-            };
-            this.geboUIActionRouter.routeEvent(action);
-        }
-    }
     protected editTextToSpeechModel(model: ConfigurationEntryGBaseTextToSpeachModelConfig) {
         if (model.configuration && model.objectReference) {
             const entityName = model.objectReference?.className;
@@ -317,26 +369,6 @@ export class LlmsSystemsComponent extends AncestorPanelComponent implements OnIn
                 context: {},
                 contextType: "LLMPage",
                 target: model.configuration,
-                targetType: entityName ? entityName : "",
-                onActionPerformed: (event: GeboActionPerformedEvent) => {
-                    this.loadData();
-                }
-            };
-            this.geboUIActionRouter.routeEvent(action);
-        }
-    }
-    /** A new decision model of the chosen provider: its editor opens on an empty configuration. */
-    protected configureDecisionModel() {
-        const formValue = this.createChoices.value;
-        const choosedType = this.decisionModelsTypes.find(x => x.code === formValue.decision);
-        if (choosedType) {
-            const config: any = { modelTypeCode: choosedType.code };
-            const entityName = choosedType.modelConfigurationClass;
-            const action: GeboUIActionRequest = {
-                actionType: GeboActionType.NEW,
-                context: {},
-                contextType: "LLMPage",
-                target: config,
                 targetType: entityName ? entityName : "",
                 onActionPerformed: (event: GeboActionPerformedEvent) => {
                     this.loadData();

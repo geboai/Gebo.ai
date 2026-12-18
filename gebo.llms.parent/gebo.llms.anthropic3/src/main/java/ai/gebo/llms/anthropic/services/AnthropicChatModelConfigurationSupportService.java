@@ -76,6 +76,7 @@ public class AnthropicChatModelConfigurationSupportService
 		type.setDescription("Chat models hosted on Anthropic");
 		type.setModelConfigurationClass(GAnthropicChatModelConfig.class.getName());
 		type.setProviderId("anthropic");
+		type.setProviderName("Anthropic");
 	}
 
 	/**

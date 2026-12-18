@@ -963,12 +963,6 @@
     },
     "LlmsPanelModule": {
         "LlmsSystemsComponent": {
-            "NewEmbeddingModelConfigurationBtn": {
-                "label": "新しい埋め込みモデル設定"
-            },
-            "NewChatModelConfigurationBtn": {
-                "label": "新しいチャットモデル設定"
-            },
             "DescriptionHeader": {
                 "label": "説明"
             },

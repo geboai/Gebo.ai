@@ -12,94 +12,66 @@
 <p-blockUI id="BlockUI"  [target]="llmSystems" [blocked]="loading">
   <i class="pi pi-lock" style="font-size: 3rem"></i>
 </p-blockUI>
-<p-panel id="MainPanel" gebo-ai-label #llmSystems styleClass="gebo-llms-admin">
+<p-panel id="MainPanel" gebo-ai-label #llmSystems styleClass="gebo-llms-admin" [showHeader]="false">
   <p-popover #codePopover>
     <div class="gebo-code-cell__full">{{ selectedCode }}</div>
   </p-popover>
 
+  <!-- Adding a model: its kind, then its provider; the model editor opened by the last
+  step carries the same steps and goes back to the providers -->
+  <p-dialog id="AddModelWizardDialog" gebo-ai-label header="Add a large language model"
+    [(visible)]="addWizardVisible" [modal]="true" [draggable]="false" appendTo="body"
+    [style]="{ width: '56rem' }" [breakpoints]="{ '960px': '95vw' }" [focusOnShow]="false">
+    <p-steps [model]="addWizardSteps" [readonly]="true" [activeIndex]="addWizardStep" />
+    <!-- the actions on top, under the steps, as the LLMs fast setup wizard shows them -->
+    <div class="geboButtonsBar gebo-llm-wizard__actions">
+      @if (addWizardStep === 1) {
+        <p-button id="AddModelBackToKindsBtn" gebo-ai-label [outlined]="true" label="Back" icon="pi pi-arrow-left"
+          iconPos="left" severity="secondary" (onClick)="backToModelKinds()"></p-button>
+      }
+      <p-button id="AddModelCancelBtn" gebo-ai-label [outlined]="true" label="Cancel" icon="pi pi-times"
+        severity="secondary" (onClick)="addWizardVisible = false"></p-button>
+    </div>
+    <h2 class="m-0 mb-1 font-semibold text-2xl">{{ addWizardSteps[addWizardStep]?.label }}</h2>
+    @if (addWizardStep === 0) {
+      <p id="AddModelChooseKindText" gebo-ai-text class="mt-0 text-muted-color">Choose the kind of model to add</p>
+      <div class="gebo-llm-wizard__choices" [class.gebo-llm-wizard__choices--paged]="addWizardKinds.length > addWizardPageSize">
+        @for (kind of addWizardKinds | slice:addWizardFirst:addWizardFirst + addWizardPageSize; track kind.id) {
+          <button type="button" class="gebo-llm-wizard__choice" [attr.id]="kind.id"
+            [disabled]="!providersOf(kind.kind).length" (click)="chooseModelKind(kind)">
+            <i [class]="kind.icon" aria-hidden="true"></i>
+            <span class="gebo-llm-wizard__choice-title">{{ kind.label }}</span>
+            <span class="gebo-llm-wizard__choice-detail">{{ providersOf(kind.kind).length ? kind.tooltip : addWizardNoProviderText }}</span>
+          </button>
+        }
+      </div>
+      @if (addWizardKinds.length > addWizardPageSize) {
+        <p-paginator id="AddModelKindsPaginator" styleClass="gebo-llm-wizard__paginator" [first]="addWizardFirst" [rows]="addWizardPageSize"
+          [totalRecords]="addWizardKinds.length" (onPageChange)="addWizardFirst = $event.first ?? 0"></p-paginator>
+      }
+    }
+    @if (addWizardStep === 1 && addWizardKind) {
+      <p id="AddModelChooseProviderText" gebo-ai-text class="mt-0 text-muted-color">Choose the provider of the model</p>
+      <div class="gebo-llm-wizard__choices" [class.gebo-llm-wizard__choices--paged]="providersOf(addWizardKind.kind).length > addWizardPageSize">
+        @for (provider of providersOf(addWizardKind.kind) | slice:addWizardFirst:addWizardFirst + addWizardPageSize; track provider.code) {
+          <button type="button" class="gebo-llm-wizard__choice" [attr.title]="provider.code" (click)="chooseModelProvider(provider)">
+            <i [class]="addWizardKind.icon" aria-hidden="true"></i>
+            <span class="gebo-llm-wizard__provider-name">{{ providerNameOf(provider) }}</span>
+            <span class="gebo-llm-wizard__choice-detail">{{ provider.description || provider.code }}</span>
+          </button>
+        }
+      </div>
+      @if (providersOf(addWizardKind.kind).length > addWizardPageSize) {
+        <p-paginator id="AddModelProvidersPaginator" styleClass="gebo-llm-wizard__paginator" [first]="addWizardFirst" [rows]="addWizardPageSize"
+          [totalRecords]="providersOf(addWizardKind.kind).length" (onPageChange)="addWizardFirst = $event.first ?? 0"></p-paginator>
+      }
+    }
+  </p-dialog>
+
   <div class="gebo-llms-admin__layout">
     <div class="gebo-llms-admin__create">
-      <div class="gebo-llms-admin__create-grid" [formGroup]="createChoices">
-        <div class="gebo-llms-admin__create-option">
-          <gebo-ai-field id="chat" label="New chat model"
-            help="Select the supplier to add a new chat model capable of chatting with user or executing automations"
-            placeholder="Select the chat model provider">
-            <geboai-editable-listbox-component formControlName="chat" [data]="chatModelsTypes"
-              gebo-ai-field-element>
-            </geboai-editable-listbox-component>
-          </gebo-ai-field>
-          <p-button id="NewChatModelConfigurationBtn" gebo-ai-label label="New chat model configuration"
-            [outlined]="true" icon="pi pi-microchip-ai"
-            [disabled]="createChoices.controls['chat'].value?false:true"
-          (onClick)="configureChatModel()"></p-button>
-        </div>
-        <div class="gebo-llms-admin__create-option">
-          <gebo-ai-field id="embed"  label="New embedding model" help="Select the supplier to add a new embedding model capable of doing semantical indexing of contents" placeholder="Select the embedding model provider">
-            <geboai-editable-listbox-component formControlName="embed"
-              [data]="embeddingModelsTypes" gebo-ai-field-element>
-            </geboai-editable-listbox-component>
-          </gebo-ai-field>
-          <p-button id="NewEmbeddingModelConfigurationBtn" gebo-ai-label
-            label="New embedding model configuration" [outlined]="true" icon="pi pi-microchip-ai"
-            [disabled]="createChoices.controls['embed'].value?false:true"
-          (onClick)="configureEmbeddingModel();"></p-button>
-        </div>
-        <div class="gebo-llms-admin__create-option">
-          <gebo-ai-field id="ranker"  label="New rerank model" help="Select the supplier to add a new reranker model" placeholder="Select the reranker model provider">
-            <geboai-editable-listbox-component formControlName="rerank"
-              [data]="rerankerModelsTypes" gebo-ai-field-element>
-            </geboai-editable-listbox-component>
-          </gebo-ai-field>
-          <p-button id="NewRerankerModelConfigurationBtn" gebo-ai-label
-            label="New reranker model configuration" [outlined]="true" icon="pi pi-microchip-ai"
-            [disabled]="createChoices.controls['rerank'].value?false:true"
-          (onClick)="configureRerankerModel();"></p-button>
-        </div>
-        <div class="gebo-llms-admin__create-option">
-          <gebo-ai-field id="tts"  label="New text to speech model" help="Select the supplier to add a new text to speech model" placeholder="Select the text to speech model provider">
-            <geboai-editable-listbox-component formControlName="tts"
-              [data]="textToSpeechModelsTypes" gebo-ai-field-element>
-            </geboai-editable-listbox-component>
-          </gebo-ai-field>
-          <p-button id="NewTextToSpeechModelConfigurationBtn" gebo-ai-label
-            label="New text to speech model configuration" [outlined]="true" icon="pi pi-microchip-ai"
-            [disabled]="createChoices.controls['tts'].value?false:true"
-          (onClick)="configureTextToSpeechModel();"></p-button>
-        </div>
-        <div class="gebo-llms-admin__create-option">
-          <gebo-ai-field id="transcript"  label="New transcript model" help="Select the supplier to add a new transcript model" placeholder="Select the transcript model provider">
-            <geboai-editable-listbox-component formControlName="transcript"
-              [data]="transcriptModelsTypes" gebo-ai-field-element>
-            </geboai-editable-listbox-component>
-          </gebo-ai-field>
-          <p-button id="NewTranscriptModelConfigurationBtn" gebo-ai-label
-            label="New transcript model configuration" [outlined]="true" icon="pi pi-microchip-ai"
-            [disabled]="createChoices.controls['transcript'].value?false:true"
-          (onClick)="configureTranscriptModel();"></p-button>
-        </div>
-        <div class="gebo-llms-admin__create-option">
-          <gebo-ai-field id="image"  label="New image model" help="Select the supplier to add a new image model" placeholder="Select the image model provider">
-            <geboai-editable-listbox-component formControlName="image"
-              [data]="imageModelsTypes" gebo-ai-field-element>
-            </geboai-editable-listbox-component>
-          </gebo-ai-field>
-          <p-button id="NewImageModelConfigurationBtn" gebo-ai-label
-            label="New image model configuration" [outlined]="true" icon="pi pi-microchip-ai"
-            [disabled]="createChoices.controls['image'].value?false:true"
-          (onClick)="configureImageModel();"></p-button>
-        </div>
-        <div class="gebo-llms-admin__create-option">
-          <gebo-ai-field id="decision"  label="New decision model" help="Select the supplier to add a new decision model: a small model answering yes/no, choice and score questions, used to judge the relevance of the retrieved fragments" placeholder="Select the decision model provider">
-            <geboai-editable-listbox-component formControlName="decision"
-              [data]="decisionModelsTypes" gebo-ai-field-element>
-            </geboai-editable-listbox-component>
-          </gebo-ai-field>
-          <p-button id="NewDecisionModelConfigurationBtn" gebo-ai-label
-            label="New decision model configuration" [outlined]="true" icon="pi pi-microchip-ai"
-            [disabled]="createChoices.controls['decision'].value?false:true"
-          (onClick)="configureDecisionModel();"></p-button>
-        </div>
-      </div>
+      <p-button id="AddLargeLanguageModelBtn" gebo-ai-label label="Add a large language model"
+        icon="pi pi-plus" [outlined]="true" (onClick)="openAddModelWizard()"></p-button>
     </div>
     <div class="gebo-llms-admin__section">
       @if (chatModels && chatModels.length) {

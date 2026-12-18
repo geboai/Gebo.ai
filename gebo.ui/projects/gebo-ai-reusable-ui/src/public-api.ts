@@ -110,6 +110,7 @@ export * from "./lib/services/gebo-ai-modules.service";
 export * from "./lib/services/pluggable-project-endpoint";
 export * from "./lib/services/auth-interceptor.service";
 export * from "./lib/services/gebo-backends-list.service";
+export * from "./lib/services/gebo-ai-provider-names.service";
 export * from "./lib/controls/gebo-oauth2-secret-component/gebo-oauth2-secret.module";
 
 export * from "./lib/controls/content-selection-filter-component/content-selection-filter.module";
@@ -138,6 +139,8 @@ export * from "./lib/controls/deep-search-control/deep-search-sources-choice.com
 export * from "./lib/directives/translable/translable.directive";
 export * from "./lib/directives/blockable-container/blockable-container.directive";
 export * from "./lib/setup-wizard/setup-wizard-panel.component";
+export * from "./lib/setup-wizard/setup-wizard-group-page.component";
+export * from "./lib/setup-wizard/setup-navigation";
 export * from "./lib/controls/add-project-endpoint-component/project-add-context-menu.component";
 export * from "./lib/controls/strings-list-table-control/string-list.component";
 export * from "./lib/controls/acl-settings-component/acl-settings.component";

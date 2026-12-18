@@ -64,6 +64,7 @@ public class OpenAITextToSpeechModelConfigurationSupportService implements
 		type.setDescription("OpenAI TTS Service");
 		type.setModelConfigurationClass(GOpenAITextToSpeechModelConfig.class.getName());
 		type.setProviderId("openai");
+		type.setProviderName("OpenAI");
 	}
 
 	/**

@@ -69,6 +69,7 @@ public class GoogleVertexChatModelConfigurationSupportService
 		type.setDescription("Google vertex (Gemini models)");
 		type.setModelConfigurationClass(GGoogleVertexChatModelConfig.class.getName());
 		type.setProviderId("google-vertex");
+		type.setProviderName("Google Vertex AI");
 	}
 
 	/**

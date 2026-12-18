@@ -12,7 +12,7 @@ import {
     GCurrency, GModelPricingConditions, GProviderApiKey, GProviderCurrency, GProviderDeal, GProviderModelPriceInfo,
     GUserMessage, ProviderDealsControllerService
 } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAITranslationService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAIProviderNamesService, GeboAITranslationService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
 import { Popover } from "@openng/optimus-ui/popover";
 import { forkJoin, Observable, of } from "rxjs";
 
@@ -49,6 +49,8 @@ interface DealsOperationStatus<T> {
 /** Everything shown for one provider: its deals, API keys, model prices and default currency. */
 interface ProviderGroup {
     providerId: string;
+    /** The provider's readable name, the id when no model type names it. */
+    providerName: string;
     deals: GProviderDeal[];
     apiKeys: GProviderApiKey[];
     modelPrices: GProviderModelPriceInfo[];
@@ -96,6 +98,9 @@ export class ProviderDealsWizardComponent extends BaseWizardSectionComponent {
 
     private moduleId = inject(GEBO_AI_MODULE, { optional: true });
     private fieldHost = inject(GEBO_AI_FIELD_HOST, { optional: true });
+    private providerNamesService = inject(GeboAIProviderNamesService);
+    /** The readable provider names by providerId, shown in place of the ids. */
+    private providerNames = new Map<string, string>();
     /** Texts built here rather than in the template, translated as the template's are; {name} is filled in. */
     protected texts: { [id: string]: string } = {
         UnusedKey: "unused",
@@ -169,13 +174,17 @@ export class ProviderDealsWizardComponent extends BaseWizardSectionComponent {
     public override reloadData(): void {
         this.loading = true;
         forkJoin([this.dealsService.getProviderDeals(), this.dealsService.getConfiguredProviderIds(),
-        this.dealsService.getCurrencies()]).subscribe({
-            next: ([deals, configured, currencies]) => {
-                this.configuredProviders = (configured ?? []).map(x => ({ label: x, value: x }));
+        this.dealsService.getCurrencies(), this.providerNamesService.providerNames()]).subscribe({
+            next: ([deals, configured, currencies, providerNames]) => {
+                this.providerNames = providerNames;
+                this.configuredProviders = (configured ?? [])
+                    .map(x => ({ label: GeboAIProviderNamesService.nameOf(providerNames, x), value: x }))
+                    .sort((a, b) => a.label.localeCompare(b.label));
                 this.currencyOptions = (currencies ?? []).map((x: GCurrency) => ({
                     label: x.code + " - " + x.name, value: x.code ?? ""
                 }));
-                const providerIds = [...new Set((deals ?? []).map(x => x.providerId ?? ""))].filter(x => x).sort();
+                const providerIds = [...new Set((deals ?? []).map(x => x.providerId ?? ""))].filter(x => x)
+                    .sort((a, b) => GeboAIProviderNamesService.nameOf(providerNames, a).localeCompare(GeboAIProviderNamesService.nameOf(providerNames, b)));
                 if (!providerIds.length) {
                     this.groups = [];
                     this.loading = false;
@@ -213,7 +222,7 @@ export class ProviderDealsWizardComponent extends BaseWizardSectionComponent {
                     this.showMessages([...this.messages, ...(keys.messages ?? []), ...(prices.messages ?? []),
                     ...(currency.messages ?? [])].filter(x => x.severity !== "success"));
                     subscriber.next({
-                        providerId, deals: deals.sort((a, b) => (a.description ?? "").localeCompare(b.description ?? "")),
+                        providerId, providerName: GeboAIProviderNamesService.nameOf(this.providerNames, providerId), deals: deals.sort((a, b) => (a.description ?? "").localeCompare(b.description ?? "")),
                         apiKeys: keys.result ?? [], modelPrices: prices.result ?? [], currency: currency.result,
                         usedKeys: this.usedKeys(prices.result ?? [])
                     });
