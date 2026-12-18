@@ -21,6 +21,7 @@ Method | HTTP request | Description
 [**getUIConfig**](GeboUserChatsControllerApi.md#getUIConfig) | **GET** /api/users/GeboUserChatsController/getUIConfig | 
 [**isMinimalLLMSSetupDone**](GeboUserChatsControllerApi.md#isMinimalLLMSSetupDone) | **GET** /api/users/GeboUserChatsController/isMinimalLLMSSetupDone | 
 [**removeAnswerFeedback**](GeboUserChatsControllerApi.md#removeAnswerFeedback) | **DELETE** /api/users/GeboUserChatsController/removeAnswerFeedback | 
+[**searchMyChats**](GeboUserChatsControllerApi.md#searchMyChats) | **GET** /api/users/GeboUserChatsController/searchMyChats | 
 [**setAnswerFeedback**](GeboUserChatsControllerApi.md#setAnswerFeedback) | **POST** /api/users/GeboUserChatsController/setAnswerFeedback | 
 [**suggestChatDescription**](GeboUserChatsControllerApi.md#suggestChatDescription) | **GET** /api/users/GeboUserChatsController/suggestChatDescription | 
 
@@ -755,6 +756,53 @@ No authorization required
 
  - **Content-Type**: Not defined
  - **Accept**: Not defined
+
+<a name="searchMyChats"></a>
+# **searchMyChats**
+> PageGUserChatInfo searchMyChats(page, pageSize, text)
+
+
+
+### Example
+```java
+// Import classes:
+//import gebo.microservices.api.client.brain.invoker.ApiException;
+//import gebo.microservices.api.client.brain.api.GeboUserChatsControllerApi;
+
+
+GeboUserChatsControllerApi apiInstance = new GeboUserChatsControllerApi();
+Integer page = 56; // Integer | 
+Integer pageSize = 56; // Integer | 
+String text = "text_example"; // String | 
+try {
+    PageGUserChatInfo result = apiInstance.searchMyChats(page, pageSize, text);
+    System.out.println(result);
+} catch (ApiException e) {
+    System.err.println("Exception when calling GeboUserChatsControllerApi#searchMyChats");
+    e.printStackTrace();
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **page** | **Integer**|  |
+ **pageSize** | **Integer**|  |
+ **text** | **String**|  | [optional]
+
+### Return type
+
+[**PageGUserChatInfo**](PageGUserChatInfo.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
 
 <a name="setAnswerFeedback"></a>
 # **setAnswerFeedback**
