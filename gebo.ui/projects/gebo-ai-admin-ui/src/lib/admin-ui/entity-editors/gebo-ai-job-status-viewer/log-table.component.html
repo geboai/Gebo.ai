@@ -51,10 +51,10 @@
                     <td><a (click)="showItem(data)"> {{ data.code }}</a></td>
                     <td><a (click)="showItem(data)">{{ data.description }}</a></td>
                     <td>
-                        {{ data.startDateTime | date:'short' }}
+                        <gebo-ai-date [value]="data.startDateTime" format="short"></gebo-ai-date>
                     </td>
                     <td>
-                        {{ data.endDateTime | date:'short' }}
+                        <gebo-ai-date [value]="data.endDateTime" format="short"></gebo-ai-date>
                     </td>
                     <td>
                         {{ data.processing===true?'YES':'NO' }}

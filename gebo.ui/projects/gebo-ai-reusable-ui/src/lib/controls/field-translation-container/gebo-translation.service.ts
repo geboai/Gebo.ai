@@ -81,6 +81,18 @@ export class GeboAITranslationService {
     public get actualLanguageCode(): string {
         return GeboAITranslationService.actualLanguage;
     }
+    /**
+     * The language the UI is currently showing, for what writes it without being injected the
+     * service (<gebo-ai-date> and geboDateText).
+     */
+    public static get currentLanguageCode(): string {
+        return GeboAITranslationService.actualLanguage;
+    }
+    private static readonly languageCodeSubject: Subject<string> = new Subject();
+    /** The code of each language chosen, as soon as it is chosen, before its texts are loaded. */
+    public static get languageCodeChanges(): Observable<string> {
+        return GeboAITranslationService.languageCodeSubject.asObservable();
+    }
     public async tryInit() {
         if (GeboAITranslationService.initialized !== true) {
             try {
@@ -338,6 +350,7 @@ export class GeboAITranslationService {
 
     public changeActualLanguage(language: string): void {
         GeboAITranslationService.actualLanguage = language;
+        GeboAITranslationService.languageCodeSubject.next(language);
         this.translateService.use(language).subscribe({
             next: (interpolationTranslateObject: InterpolatableTranslationObject) => {
 

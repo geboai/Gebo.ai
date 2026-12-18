@@ -11,7 +11,7 @@
 <p-popover #priceSourcePopover>
   @if (sourceRow) {
     <div class="gebo-provider-deals__source">
-      <div class="font-semibold" [class.text-red-600]="priceless(sourceRow)">{{ priceSource(sourceRow) }}@if (sourceRow.dealPricing && sourceRow.dealPricingDate) { ({{ sourceRow.dealPricingDate | date:'short' }})}</div>
+      <div class="font-semibold" [class.text-red-600]="priceless(sourceRow)">{{ priceSource(sourceRow) }}@if (sourceRow.dealPricing && sourceRow.dealPricingDate) { (<gebo-ai-date [value]="sourceRow.dealPricingDate" format="short"></gebo-ai-date>)}</div>
       @if (priceless(sourceRow)) {
         <div class="text-sm mt-2">{{ text('NoPriceDetail') }}</div>
       }
@@ -75,7 +75,7 @@
                           <span class="text-xs text-500">
                             {{ text(deal.spendingLimits.autoImported ? 'LimitsImported' : 'LimitsSetByAdmin') }}
                             @if (deal.spendingLimits.importDate) {
-                              {{ deal.spendingLimits.importDate | date:'short' }}
+                              <gebo-ai-date [value]="deal.spendingLimits.importDate" format="short"></gebo-ai-date>
                             }
                           </span>
                         }

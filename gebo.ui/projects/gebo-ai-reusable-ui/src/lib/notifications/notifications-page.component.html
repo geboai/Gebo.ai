@@ -37,7 +37,7 @@
           <div class="gebo-ai-notification__mail text-sm"><span id="NotificationNotEmailedText" gebo-ai-text>Not e-mailed:</span> {{ notification.emailFailure }}</div>
         }
       </div>
-      <span class="gebo-ai-notification__when text-sm text-color-secondary">{{ notification.updatedAt | date:'short' }}</span>
+      <span class="gebo-ai-notification__when text-sm text-color-secondary"><gebo-ai-date [value]="notification.updatedAt" format="short"></gebo-ai-date></span>
     </div>
   }
 </p-panel>

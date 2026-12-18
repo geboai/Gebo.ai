@@ -28,8 +28,8 @@
           <tr>
             <td>{{ item.impersonatedUser }}</td>
             <td>{{ item.description }}</td>
-            <td>{{ item.dateCreated | date:'short' }}</td>
-            <td>{{ item.expiration | date:'short' }}</td>
+            <td><gebo-ai-date [value]="item.dateCreated" format="short"></gebo-ai-date></td>
+            <td><gebo-ai-date [value]="item.expiration" format="short"></gebo-ai-date></td>
             <td>
               <p-button id="DeleteApiKeyBtn" gebo-ai-label label="Delete" title="Delete generated API key"
               icon="pi pi-trash" [outlined]="true" (onClick)="deleteApiKey(item)"></p-button>

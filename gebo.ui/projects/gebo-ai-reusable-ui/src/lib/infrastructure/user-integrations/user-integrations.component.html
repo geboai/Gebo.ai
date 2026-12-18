@@ -144,10 +144,10 @@
                     <div class="font-bold">{{key.description}}</div>
                     <small class="text-secondary">Code: {{key.code}}</small>
                   </td>
-                  <td>{{key.dateCreated | date:'medium'}}</td>
+                  <td><gebo-ai-date [value]="key.dateCreated" format="medium"></gebo-ai-date></td>
                   <td>
                     <span [class.text-red-500]="isExpired(key.expiration)">
-                      {{key.expiration | date:'medium'}}
+                      <gebo-ai-date [value]="key.expiration" format="medium"></gebo-ai-date>
                     </span>
                   </td>
                   <td class="text-center">

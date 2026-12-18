@@ -24,8 +24,9 @@ import {
 } from "./primeng-components-multilanguage-adapters.directive";
 import { PopoverModule } from '@openng/optimus-ui/popover';
 import { POldTabPanelLabelTarget } from "./primeng-components-obsolete-multilanguage-adapters.directive";
+import { GeboAIDateComponent } from "./gebo-ai-date.component";
 @NgModule({
-    imports: [CommonModule, ReactiveFormsModule,FormsModule, ButtonModule, SelectModule,PopoverModule],
+    imports: [CommonModule, ReactiveFormsModule,FormsModule, ButtonModule, SelectModule,PopoverModule, GeboAIDateComponent],
     declarations: [GeboAIFieldContainerComponent, GeboAIFieldContainerDirective, GeboAILabelDirective, GeboAITextDirective, GeboAILanguageResourcesDownloadComponent, GeboAILanguageChoiceComponent, GeboAIMainLanguageChoiceComponent, GeboAIMainMicroLanguageComponent, PButtonLabelTarget, PButtonDirectiveLabelTarget, PFieldSetLabelTarget, PPanelLabelTarget, PDialogLabelTarget, PSidebarLabelTarget,
         PCardLabelTarget, PTabPanelLabelTarget, PAccordionTabLabelTarget, PToolbarLabelTarget,
         PBadgeLabelTarget, PTagLabelTarget, PChipLabelTarget,
@@ -34,7 +35,7 @@ import { POldTabPanelLabelTarget } from "./primeng-components-obsolete-multilang
         PDropdownLabelTarget, PMultiSelectLabelTarget, PListboxLabelTarget,
         PCalendarLabelTarget, PSliderLabelTarget, PProgressBarLabelTarget,
         PStepsLabelTarget, PGalleriaLabelTarget, POldTabPanelLabelTarget],
-    exports: [GeboAIFieldContainerComponent, GeboAIFieldContainerDirective, GeboAILabelDirective, GeboAITextDirective, GeboAILanguageResourcesDownloadComponent, GeboAILanguageChoiceComponent, GeboAIMainLanguageChoiceComponent, GeboAIMainMicroLanguageComponent, PButtonLabelTarget, PButtonDirectiveLabelTarget, PFieldSetLabelTarget, PPanelLabelTarget, PDialogLabelTarget, PSidebarLabelTarget,
+    exports: [GeboAIDateComponent, GeboAIFieldContainerComponent, GeboAIFieldContainerDirective, GeboAILabelDirective, GeboAITextDirective, GeboAILanguageResourcesDownloadComponent, GeboAILanguageChoiceComponent, GeboAIMainLanguageChoiceComponent, GeboAIMainMicroLanguageComponent, PButtonLabelTarget, PButtonDirectiveLabelTarget, PFieldSetLabelTarget, PPanelLabelTarget, PDialogLabelTarget, PSidebarLabelTarget,
         PCardLabelTarget, PTabPanelLabelTarget, PAccordionTabLabelTarget, PToolbarLabelTarget,
         PBadgeLabelTarget, PTagLabelTarget, PChipLabelTarget,
         PCheckboxLabelTarget, PRadioLabelTarget, PToggleLabelTarget,
