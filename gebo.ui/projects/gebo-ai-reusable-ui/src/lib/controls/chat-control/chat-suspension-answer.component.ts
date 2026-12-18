@@ -87,6 +87,12 @@ export class GeboAIChatSuspensionAnswerComponent {
      * conversation, in the agents processes area, which has actions of its own.
      */
     @Input() conversationActions: boolean = true;
+    /**
+     * Whether what is asked is a request of a process (a choice left to a person, an
+     * action of a step to allow), answered among the notifications: the form speaks of
+     * the process, not of agents, which a step of a process may not have.
+     */
+    @Input() ofAProcess: boolean = false;
     @Output() answer: EventEmitter<SuspensionAnswer> = new EventEmitter<SuspensionAnswer>();
     @Output() skip: EventEmitter<void> = new EventEmitter<void>();
     /** The user abandons the run of the block whose id is given. */

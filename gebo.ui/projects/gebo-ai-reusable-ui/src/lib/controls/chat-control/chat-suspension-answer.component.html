@@ -5,6 +5,8 @@
       <span id="ActionWaitedForTitle" gebo-ai-text>What asked for this action waits for it: it is performed only if you allow it</span>
     } @else if (onlyActionRequests) {
       <span id="ActionRequestTitle" gebo-ai-text>Nothing waits for this action: it is performed only if you allow it</span>
+    } @else if (ofAProcess) {
+      <span id="ProcessSuspensionTitle" gebo-ai-text>The process needs your answer before going on</span>
     } @else {
       <span id="SuspensionTitle" gebo-ai-text>The agents need your answer before going on</span>
     }
