@@ -51,11 +51,6 @@
         </div>
     </header>
 
-    @if (userLogged) {
-        <!-- SYSTEM MESSAGES OF THE LOGGED-IN USER, ROUTED BY ROLE -->
-        <gebo-ai-system-messages></gebo-ai-system-messages>
-    }
-
     <div class="gebo-app-body">
         @if (userLogged) {
             <gebo-ai-side-menu [items]="sideMenuItems" [collapsed]="menuCollapsed" [mobile]="mobile" [open]="drawerOpen"
@@ -65,9 +60,15 @@
             }
         }
 
-        <main class="gebo-app-content">
-            <router-outlet />
-        </main>
+        <div class="gebo-app-column">
+            @if (userLogged) {
+                <!-- SYSTEM MESSAGES OF THE LOGGED-IN USER, ROUTED BY ROLE: under the top bar, beside the menu -->
+                <gebo-ai-system-messages></gebo-ai-system-messages>
+            }
+            <main class="gebo-app-content">
+                <router-outlet />
+            </main>
+        </div>
     </div>
 </div>
 

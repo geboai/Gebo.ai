@@ -26,7 +26,8 @@
     align-items: center;
     gap: 0.75rem;
     min-height: var(--gebo-shell-header-height, 4.5rem);
-    padding: 0 1.5rem 0 1rem;
+    /* 0.625rem on the left puts the burger right over the icons of the side menu */
+    padding: 0 1.5rem 0 0.625rem;
     border-bottom: 1px solid var(--gebo-border-subtle, #e5e7eb);
     background: var(--gebo-white, #fff);
 }
@@ -121,6 +122,14 @@
     background: rgba(17, 24, 39, 0.45);
 }
 
+/* The column beside the menu: the system messages on top, then the routed page */
+.gebo-app-column {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
 .gebo-app-content {
     display: flex;
     flex: 1 1 auto;
@@ -164,7 +173,7 @@
 
 @media (max-width: 64rem) {
     .gebo-app-header {
-        padding-inline: 0.75rem 1rem;
+        padding-inline: 0.625rem 1rem;
     }
 
     .gebo-app-brand img {
