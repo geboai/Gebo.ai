@@ -29,7 +29,8 @@ export class GeboAINotificationComponent implements OnChanges {
             if (this.messages.length===this.oldMessages.length) {
                 filteredMsgs=[];
                 this.messages.forEach(x=>{
-                    const hasCorresponding=this.oldMessages.filter(y=>x.id===y.id || (x.detail===y.detail && x.summary===y.summary));
+                    // a message without an id is the same as another only by its texts: two ids missing are no match
+                    const hasCorresponding=this.oldMessages.filter(y=>(x.id!==undefined && x.id!==null && x.id===y.id) || (x.detail===y.detail && x.summary===y.summary));
                     if (!hasCorresponding || hasCorresponding.length===0) {
                         filteredMsgs.push(x);
                     }
