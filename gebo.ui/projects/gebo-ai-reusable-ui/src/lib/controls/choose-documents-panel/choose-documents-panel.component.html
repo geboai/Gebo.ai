@@ -47,7 +47,7 @@
 }
 <p-dialog [maximizable]="true" [visible]="openedSearchDocumentsWindows" [modal]="true"
   styleClass="gebo-entity-dialog" [closable]="true" [showHeader]="true"
-  (visibleChange)="this.openedSearchDocumentsWindowsChange.emit(false)" [formGroup]="editingFormGroup">
+  (visibleChange)="this.openedSearchDocumentsWindowsChange.emit(false)" [formGroup]="editingFormGroup" appendTo="body">
   <gebo-ai-search-documents-component [knowledgeBaseCodes]="knowledgeBaseCodes" formControlName="documentsList"
     (confirmed)="acceptedValues()"
   (closeMe)="this.openedSearchDocumentsWindows=false;"></gebo-ai-search-documents-component>
@@ -56,7 +56,7 @@
 @if (displaySelectedList) {
 <p-dialog header="Selected Documents" id="FULL_DOCS_LIST_WINDOW" gebo-ai-label
   [(visible)]="openedFullListDocumentsWindow" [modal]="true" styleClass="gebo-entity-dialog" [maximizable]="true"
-  [draggable]="false" [resizable]="false">
+  [draggable]="false" [resizable]="false" appendTo="body">
   <div class="flex flex-column gap-2 mt-3">
     @for (doc of listedDocuments; track doc) {
       <div class="flex align-items-center justify-content-between mb-2">

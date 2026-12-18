@@ -88,9 +88,10 @@
         }
     } @else {
         <!-- OPEN: groups open in place -->
-        <ul class="gebo-side-menu-list gebo-side-menu-scroll">
+        <ul #menuScroll class="gebo-side-menu-list gebo-side-menu-scroll">
             @for (entry of entries; track entry.key) {
-                <li>
+                <li [class.gebo-side-menu-panel-open]="entry.panel && expanded.has(entry.key)"
+                    [class.gebo-side-menu-fill]="panelFill && entry.panel && expanded.has(entry.key)">
                     @if (entry.sections) {
                         <button type="button" class="gebo-side-menu-entry" [ngClass]="entry.item.styleClass"
                             [class.gebo-side-menu-holds-active]="groupActive(entry)" [attr.title]="entry.item.title"
