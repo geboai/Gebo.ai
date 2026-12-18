@@ -58,6 +58,8 @@
             <p-tag id="ActionWaitedForTag" gebo-ai-label value="action requested, waited for" severity="info" icon="pi pi-bolt"></p-tag>
           } @else if (isActionRequest(block)) {
             <p-tag id="ActionRequestTag" gebo-ai-label value="action requested, nothing waits for it" severity="info" icon="pi pi-bolt"></p-tag>
+          } @else if (block.mandatory && processRequests) {
+            <p-tag id="RunWaitsTag" gebo-ai-label value="the run waits for it" severity="info"></p-tag>
           } @else if (block.mandatory) {
             <p-tag id="MandatoryTag" gebo-ai-label value="holds the conversation" severity="info"></p-tag>
           } @else {
@@ -140,7 +142,7 @@
       @if (isAnswering(block) && answering) {
         <div class="gebo-ai-human-in-the-loop-monitoring__answer">
           @if ((answering.request.state?.conditions?.length ?? 0) > 0) {
-            <gebo-ai-chat-suspension-answer [state]="answering.request.state" [conversationActions]="false"
+            <gebo-ai-chat-suspension-answer [state]="answering.request.state" [conversationActions]="false" [ofAProcess]="processRequests"
               [disabled]="loading" (answer)="sendAnswer($event)"></gebo-ai-chat-suspension-answer>
           } @else {
             <p id="NothingForYou" class="gebo-ai-human-in-the-loop-monitoring__muted" gebo-ai-text>Nothing here waits for your answer.</p>
