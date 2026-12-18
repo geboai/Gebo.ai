@@ -8466,5 +8466,13 @@
       "ConfigMonsterNone": { "label": "No configuration assistant is available in this installation." },
       "ConfigMonsterChats": { "label": "Your conversations" }
     }
+  },
+  "GeboUIArchitectureModule": {
+    "GeboAIDesktopComponent": {
+      "geboSideMenuToggle": { "label": "Main menu" }
+    },
+    "GeboAISideMenuComponent": {
+      "geboSideMenuName": { "label": "Main menu" }
+    }
   }
 }
