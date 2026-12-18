@@ -50,7 +50,7 @@
             <span class="gebo-ai-human-in-the-loop-monitoring__owner"><i class="pi pi-user" aria-hidden="true"></i> {{block.owner}}</span>
           }
           <span class="gebo-ai-human-in-the-loop-monitoring__since">
-            <span id="SinceLabel" gebo-ai-text>since</span> <gebo-ai-date [value]="block.suspendedAt" format="medium"></gebo-ai-date>
+            <span id="SinceLabel" gebo-ai-text>since</span>&ngsp;<gebo-ai-date [value]="block.suspendedAt" format="medium"></gebo-ai-date>
           </span>
         </div>
         <div class="gebo-ai-human-in-the-loop-monitoring__flags">
@@ -121,7 +121,7 @@
                   } @else {
                     <span id="ExpiresAt" gebo-ai-text>expires at</span>
                   }
-                  <gebo-ai-date [value]="condition.expiresAt" format="medium"></gebo-ai-date>
+                  &ngsp;<gebo-ai-date [value]="condition.expiresAt" format="medium"></gebo-ai-date>
                 </span>
               }
               <gebo-ai-human-in-the-loop-slot slot="conditionDetails" [panel]="this" [administrator]="administrator" [templates]="templates" [block]="block"
