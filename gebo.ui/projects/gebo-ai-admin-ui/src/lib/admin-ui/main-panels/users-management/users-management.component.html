@@ -187,13 +187,13 @@
                 <tr>
                   <td>{{ session.username }}</td>
                   <td>{{ session.kind }}<br /><small class="text-secondary">{{ session.authProvider }}</small></td>
-                  <td>{{ session.firstSeen | date:'short' }}</td>
-                  <td>{{ session.lastSeen | date:'medium' }}</td>
+                  <td><gebo-ai-date [value]="session.firstSeen" format="short"></gebo-ai-date></td>
+                  <td><gebo-ai-date [value]="session.lastSeen" format="medium"></gebo-ai-date></td>
                   <td>{{ session.lastClientIp }}<br /><small class="text-secondary">{{ clientOf(session) }}</small></td>
-                  <td>{{ session.expiresAt | date:'short' }}</td>
+                  <td><gebo-ai-date [value]="session.expiresAt" format="short"></gebo-ai-date></td>
                   <td>
                     @if (session.revoked) {
-                      <span id="SessionRevokedState" gebo-ai-text class="text-red-500">revoked</span><br /><small class="text-secondary">{{ session.revokedBy }} {{ session.revokedAt | date:'short' }}</small>
+                      <span id="SessionRevokedState" gebo-ai-text class="text-red-500">revoked</span><br /><small class="text-secondary">{{ session.revokedBy }} <gebo-ai-date [value]="session.revokedAt" format="short"></gebo-ai-date></small>
                     } @else {
                       <span id="SessionLiveState" gebo-ai-text class="text-green-600">live</span>
                     }

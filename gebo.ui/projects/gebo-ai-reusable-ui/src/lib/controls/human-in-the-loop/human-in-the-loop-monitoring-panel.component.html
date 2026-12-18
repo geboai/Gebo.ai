@@ -50,7 +50,7 @@
             <span class="gebo-ai-human-in-the-loop-monitoring__owner"><i class="pi pi-user" aria-hidden="true"></i> {{block.owner}}</span>
           }
           <span class="gebo-ai-human-in-the-loop-monitoring__since">
-            <span id="SinceLabel" gebo-ai-text>since</span> {{block.suspendedAt | date:'medium'}}
+            <span id="SinceLabel" gebo-ai-text>since</span> <gebo-ai-date [value]="block.suspendedAt" format="medium"></gebo-ai-date>
           </span>
         </div>
         <div class="gebo-ai-human-in-the-loop-monitoring__flags">
@@ -69,7 +69,7 @@
           @if (block.expired) {
             <p-tag id="ExpiredTag" gebo-ai-label value="expired" severity="danger"></p-tag>
           } @else if (block.earliestExpiryAt) {
-            <p-tag id="ExpiresTag" gebo-ai-label severity="secondary" [value]="(block.earliestExpiryAt | date:'medium') ?? ''" icon="pi pi-clock"></p-tag>
+            <p-tag id="ExpiresTag" severity="secondary" styleClass="gebo-ai-date-tag"><span class="p-tag-icon pi pi-clock"></span><gebo-ai-date [value]="block.earliestExpiryAt" format="medium"></gebo-ai-date></p-tag>
           }
         </div>
       </div>
@@ -121,7 +121,7 @@
                   } @else {
                     <span id="ExpiresAt" gebo-ai-text>expires at</span>
                   }
-                  {{condition.expiresAt | date:'medium'}}
+                  <gebo-ai-date [value]="condition.expiresAt" format="medium"></gebo-ai-date>
                 </span>
               }
               <gebo-ai-human-in-the-loop-slot slot="conditionDetails" [panel]="this" [administrator]="administrator" [templates]="templates" [block]="block"

@@ -109,7 +109,7 @@
             </span>
           </td>
           <td class="text-sm">{{formatSize(node.size)}}</td>
-          <td class="text-sm">{{node.modificationTime | date:'short'}}</td>
+          <td class="text-sm"><gebo-ai-date [value]="node.modificationTime" format="short"></gebo-ai-date></td>
           <td>
             @if (node.folder) {
               @if (!node.filesCount) {

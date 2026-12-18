@@ -165,3 +165,8 @@
   margin: 0.5rem 0;
   font-size: 1.05rem;
 }
+// The tag of the earliest expiry draws its date itself (<gebo-ai-date>, in the language chosen):
+// the label the tag draws for a value stays empty and takes no room.
+:host ::ng-deep .gebo-ai-date-tag .p-tag-label:empty {
+  display: none;
+}

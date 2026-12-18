@@ -27,14 +27,14 @@
       <div class="col-2">
         <gebo-ai-field id="startDateTime" label="Start date/time"
           help="Start date and time of the content synchronization task">
-          <div gebo-ai-field-element>{{$safeNavigationMigration(entity?.startDateTime) | date:'short'}}</div>
+          <div gebo-ai-field-element><gebo-ai-date [value]="$safeNavigationMigration(entity?.startDateTime)" format="short"></gebo-ai-date></div>
         </gebo-ai-field>
 
       </div>
       <div class="col-2">
         <gebo-ai-field id="endDateTime" label="End date/time"
           help="End date and time of the content synchronization task">
-          <div gebo-ai-field-element>{{$safeNavigationMigration(entity?.endDateTime) | date:'short'}}</div>
+          <div gebo-ai-field-element><gebo-ai-date [value]="$safeNavigationMigration(entity?.endDateTime)" format="short"></gebo-ai-date></div>
         </gebo-ai-field>
 
       </div>

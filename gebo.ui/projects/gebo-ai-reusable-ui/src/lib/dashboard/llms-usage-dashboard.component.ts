@@ -312,7 +312,7 @@ export abstract class BaseLLMSUsageDashboardComponent implements OnInit {
       return this.modelTypeOptions.find(x => x.value === value)?.label ?? String(value);
     }
     if (key === "month" && typeof value === "number") {
-      return new Date(2000, value - 1, 1).toLocaleString(undefined, { month: "long" });
+      return new Date(2000, value - 1, 1).toLocaleString(GeboAITranslationService.currentLanguageCode, { month: "long" });
     }
     return String(value);
   }
