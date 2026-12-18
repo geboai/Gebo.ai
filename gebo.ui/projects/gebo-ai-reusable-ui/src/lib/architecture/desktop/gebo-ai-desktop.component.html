@@ -60,15 +60,9 @@
             }
         }
 
-        <div class="gebo-app-column">
-            @if (userLogged) {
-                <!-- SYSTEM MESSAGES OF THE LOGGED-IN USER, ROUTED BY ROLE: under the top bar, beside the menu -->
-                <gebo-ai-system-messages></gebo-ai-system-messages>
-            }
-            <main class="gebo-app-content">
-                <router-outlet />
-            </main>
-        </div>
+        <main class="gebo-app-content">
+            <router-outlet />
+        </main>
     </div>
 </div>
 

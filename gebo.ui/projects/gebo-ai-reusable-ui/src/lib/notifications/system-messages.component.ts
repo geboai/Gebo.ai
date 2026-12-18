@@ -9,26 +9,32 @@
 import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { GSystemMessage, SystemMessagesControllerService } from "@Gebo.ai/gebo-ai-rest-api";
 import { catchError, of, Subscription, switchMap, timer } from "rxjs";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../controls/field-host-component-iface/field-host-component-iface";
 
 /**
- * Banner with the system messages of the logged-in user, as routed by the backend
+ * Accordion with the system messages of the logged-in user, as routed by the backend
  * (administrators receive the administrators' and everybody's messages, the other
- * users the users' and everybody's). Place it once in an authenticated application
- * shell: it loads the messages at start and then every {@link refreshSeconds}
- * seconds, and lets the user hide the dismissible ones.
+ * users the users' and everybody's). It loads the messages at start and then every
+ * {@link refreshSeconds} seconds, and lets the user hide the dismissible ones.
+ * With no message it is hidden; when messages arrive it shows up opened, and the
+ * user can close it.
  */
 @Component({
     selector: "gebo-ai-system-messages",
     templateUrl: "system-messages.component.html",
     styleUrls: ["system-messages.component.scss"],
     changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+    standalone: false,
+    providers: [{ provide: GEBO_AI_MODULE, useValue: "GeboAINotificationsModule", multi: false }, { provide: GEBO_AI_FIELD_HOST, useValue: fieldHostComponentName("GeboAISystemMessagesComponent"), multi: false }]
 })
 export class GeboAISystemMessagesComponent implements OnInit, OnDestroy {
     /** How often the messages are reloaded. */
     @Input() refreshSeconds: number = 300;
     /** The messages currently shown, most severe first. */
     messages: GSystemMessage[] = [];
+    /** The opened accordion panel: {@link MESSAGES_PANEL} or none. */
+    openedPanel?: string;
+    readonly MESSAGES_PANEL = "systemMessages";
     private subscription?: Subscription;
 
     constructor(private systemMessagesService: SystemMessagesControllerService) {
@@ -42,6 +48,12 @@ export class GeboAISystemMessagesComponent implements OnInit, OnDestroy {
                 catchError(() => of(null))))
         ).subscribe(messages => {
             if (messages) {
+                // Messages appearing where there were none open the accordion; while
+                // some are already shown, the user's open or closed choice is kept.
+                if (messages.length && !this.messages.length) {
+                    this.openedPanel = this.MESSAGES_PANEL;
+                }
+                console.debug("[system-messages] loaded", messages.length, "messages, opened:", this.openedPanel === this.MESSAGES_PANEL);
                 this.messages = messages;
             }
         });
