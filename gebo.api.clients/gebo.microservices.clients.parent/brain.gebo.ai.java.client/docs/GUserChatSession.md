@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **dateModified** | [**Date**](Date.md) |  |  [optional]
 **dateCreated** | [**Date**](Date.md) |  |  [optional]
 **chatCreationDateTime** | [**Date**](Date.md) |  |  [optional]
+**lastInteractionDateTime** | [**Date**](Date.md) |  |  [optional]
 **username** | **String** |  |  [optional]
 **accessibleUsers** | **List&lt;String&gt;** |  |  [optional]
 **accessibleGroups** | **List&lt;String&gt;** |  |  [optional]

@@ -208,7 +208,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | Service | Port | Context-path | Controllers | Endpoints |
 |---|---|---|---|---|
 | gateway.gebo.ai | 13000 | `—` | 1 | 1 |
-| brain.gebo.ai | 13001 | `/brain` | 111 | 560 |
+| brain.gebo.ai | 13001 | `/brain` | 111 | 561 |
 | vectorizator.gebo.ai | 13002 | `/vectorizator` | 3 | 6 |
 | graphicator.gebo.ai | 13003 | `/graphicator` | 3 | 13 |
 | chunker.gebo.ai | 13004 | `/chunker` | 5 | 18 |
@@ -247,7 +247,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 
 ## brain.gebo.ai — port 13001 (`brain-gebo-ai`) — context-path `/brain`
 
-111 controller(s), 560 endpoint(s):
+111 controller(s), 561 endpoint(s):
 
 
 ### `a-2-a-client-config-controller`
@@ -738,6 +738,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | GET | `/brain/api/users/GeboUserChatsController/getUIConfig` | getUIConfig |
 | GET | `/brain/api/users/GeboUserChatsController/isMinimalLLMSSetupDone` | isMinimalLLMSSetupDone |
 | DELETE | `/brain/api/users/GeboUserChatsController/removeAnswerFeedback` | removeAnswerFeedback |
+| GET | `/brain/api/users/GeboUserChatsController/searchMyChats` | searchMyChats |
 | POST | `/brain/api/users/GeboUserChatsController/setAnswerFeedback` | setAnswerFeedback |
 | GET | `/brain/api/users/GeboUserChatsController/suggestChatDescription` | suggestChatDescription |
 

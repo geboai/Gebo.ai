@@ -20,6 +20,7 @@ export interface GUserChatSession {
     dateModified?: Date;
     dateCreated?: Date;
     chatCreationDateTime?: Date;
+    lastInteractionDateTime?: Date;
     username?: string;
     accessibleUsers?: Array<string>;
     accessibleGroups?: Array<string>;

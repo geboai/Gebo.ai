@@ -27,7 +27,7 @@ import java.util.List;
  * GUserChatSession
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:02:11.811339600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-18T12:06:35.648832600+01:00[Europe/Rome]")
 
 public class GUserChatSession {
   @JsonProperty("code")
@@ -50,6 +50,9 @@ public class GUserChatSession {
 
   @JsonProperty("chatCreationDateTime")
   private Date chatCreationDateTime = null;
+
+  @JsonProperty("lastInteractionDateTime")
+  private Date lastInteractionDateTime = null;
 
   @JsonProperty("username")
   private String username = null;
@@ -241,6 +244,24 @@ public class GUserChatSession {
 
   public void setChatCreationDateTime(Date chatCreationDateTime) {
     this.chatCreationDateTime = chatCreationDateTime;
+  }
+
+  public GUserChatSession lastInteractionDateTime(Date lastInteractionDateTime) {
+    this.lastInteractionDateTime = lastInteractionDateTime;
+    return this;
+  }
+
+   /**
+   * Get lastInteractionDateTime
+   * @return lastInteractionDateTime
+  **/
+  @Schema(description = "")
+  public Date getLastInteractionDateTime() {
+    return lastInteractionDateTime;
+  }
+
+  public void setLastInteractionDateTime(Date lastInteractionDateTime) {
+    this.lastInteractionDateTime = lastInteractionDateTime;
   }
 
   public GUserChatSession username(String username) {
@@ -696,6 +717,7 @@ public class GUserChatSession {
         Objects.equals(this.dateModified, guserChatSession.dateModified) &&
         Objects.equals(this.dateCreated, guserChatSession.dateCreated) &&
         Objects.equals(this.chatCreationDateTime, guserChatSession.chatCreationDateTime) &&
+        Objects.equals(this.lastInteractionDateTime, guserChatSession.lastInteractionDateTime) &&
         Objects.equals(this.username, guserChatSession.username) &&
         Objects.equals(this.accessibleUsers, guserChatSession.accessibleUsers) &&
         Objects.equals(this.accessibleGroups, guserChatSession.accessibleGroups) &&
@@ -722,7 +744,7 @@ public class GUserChatSession {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, chatCreationDateTime, username, accessibleUsers, accessibleGroups, accessibleToAll, aclAliases, aclInherited, contextCode, transientRun, runOrigin, externalSystem, externalSessionKey, chatProfileCode, modelReference, ragChat, pipelineCode, chatMemoryId, interactions, chatModelCode, choosedKnowledgeBases, userRequiredLanguage, chatLanguage, closed);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, chatCreationDateTime, lastInteractionDateTime, username, accessibleUsers, accessibleGroups, accessibleToAll, aclAliases, aclInherited, contextCode, transientRun, runOrigin, externalSystem, externalSessionKey, chatProfileCode, modelReference, ragChat, pipelineCode, chatMemoryId, interactions, chatModelCode, choosedKnowledgeBases, userRequiredLanguage, chatLanguage, closed);
   }
 
 
@@ -738,6 +760,7 @@ public class GUserChatSession {
     sb.append("    dateModified: ").append(toIndentedString(dateModified)).append("\n");
     sb.append("    dateCreated: ").append(toIndentedString(dateCreated)).append("\n");
     sb.append("    chatCreationDateTime: ").append(toIndentedString(chatCreationDateTime)).append("\n");
+    sb.append("    lastInteractionDateTime: ").append(toIndentedString(lastInteractionDateTime)).append("\n");
     sb.append("    username: ").append(toIndentedString(username)).append("\n");
     sb.append("    accessibleUsers: ").append(toIndentedString(accessibleUsers)).append("\n");
     sb.append("    accessibleGroups: ").append(toIndentedString(accessibleGroups)).append("\n");
