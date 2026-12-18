@@ -1,5 +1,7 @@
 package ai.gebo.llms.chat.abstraction.layer.session.model;
 
+import java.util.Date;
+
 import ai.gebo.architecture.ai.model.ITokensCountable;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboTemplatedChatResponse;
@@ -15,6 +17,10 @@ public class ChatInteractions implements ITokensCountable {
 	private Integer requestNTokens = null; // Number of tokens in the request
 	private GeboTemplatedChatResponse response = null; // Stores the chat response
 	private Integer responseNTokens = null; // Number of tokens in the response
+	/** When the request was asked; null in the interactions saved before it was kept. */
+	private Date requestDateTime = null;
+	/** When the answer was saved; null in the interactions saved before it was kept. */
+	private Date responseDateTime = null;
 
 	
 

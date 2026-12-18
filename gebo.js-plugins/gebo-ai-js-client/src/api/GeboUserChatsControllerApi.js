@@ -897,6 +897,65 @@ export default class GeboUserChatsControllerApi {
 
 
     /**
+     * @param {Number} page 
+     * @param {Number} pageSize 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.text 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/PagedModelGUserChatInfo} and HTTP response
+     */
+    searchMyChatsWithHttpInfo(page, pageSize, opts) {
+      opts = opts || {};
+      let postBody = null;
+      // verify the required parameter 'page' is set
+      if (page === undefined || page === null) {
+        throw new Error("Missing the required parameter 'page' when calling searchMyChats");
+      }
+      // verify the required parameter 'pageSize' is set
+      if (pageSize === undefined || pageSize === null) {
+        throw new Error("Missing the required parameter 'pageSize' when calling searchMyChats");
+      }
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'text': opts['text'],'page': page,'pageSize': pageSize
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = PagedModelGUserChatInfo;
+
+      return this.apiClient.callApi(
+        '/api/users/GeboUserChatsController/searchMyChats', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {<&vendorExtensions.x-jsdoc-type>} page 
+     * @param {<&vendorExtensions.x-jsdoc-type>} pageSize 
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.text 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/PagedModelGUserChatInfo}
+     */
+    searchMyChats(page, pageSize, opts) {
+      return this.searchMyChatsWithHttpInfo(page, pageSize, opts)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
      * @param {module:model/AnswerFeedbackRequest} body 
      * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/GChatAnswerFeedback} and HTTP response
      */

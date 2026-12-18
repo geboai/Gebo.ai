@@ -7,4 +7,6 @@ Name | Type | Description | Notes
 **requestNTokens** | **Integer** |  |  [optional]
 **response** | [**GeboTemplatedChatResponse**](GeboTemplatedChatResponse.md) |  |  [optional]
 **responseNTokens** | **Integer** |  |  [optional]
+**requestDateTime** | [**Date**](Date.md) |  |  [optional]
+**responseDateTime** | [**Date**](Date.md) |  |  [optional]
 **tokensSize** | **Integer** |  |  [optional]

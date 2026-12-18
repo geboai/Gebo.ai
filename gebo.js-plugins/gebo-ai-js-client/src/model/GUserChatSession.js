@@ -54,6 +54,8 @@ export default class GUserChatSession {
         obj.dateCreated = ApiClient.convertToType(data['dateCreated'], 'Date');
       if (data.hasOwnProperty('chatCreationDateTime'))
         obj.chatCreationDateTime = ApiClient.convertToType(data['chatCreationDateTime'], 'Date');
+      if (data.hasOwnProperty('lastInteractionDateTime'))
+        obj.lastInteractionDateTime = ApiClient.convertToType(data['lastInteractionDateTime'], 'Date');
       if (data.hasOwnProperty('username'))
         obj.username = ApiClient.convertToType(data['username'], 'String');
       if (data.hasOwnProperty('accessibleUsers'))
@@ -137,6 +139,11 @@ GUserChatSession.prototype.dateCreated = undefined;
  * @member {Date} chatCreationDateTime
  */
 GUserChatSession.prototype.chatCreationDateTime = undefined;
+
+/**
+ * @member {Date} lastInteractionDateTime
+ */
+GUserChatSession.prototype.lastInteractionDateTime = undefined;
 
 /**
  * @member {String} username

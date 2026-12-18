@@ -8,109 +8,33 @@
 * Copyright (c) 2025+ Gebo.ai
 */
 -->
-<p-drawer [(visible)]="chatsListAndOptionsVisible" (visibleChange)="chatsListAndOptionsVisible=$event;"
-  [dismissible]="false" [modal]="true" baseZIndex="10000" styleClass="gebo-ai-chat-section__drawer"
-  [showCloseIcon]="false">
-  <ng-template pTemplate="header">
-    <!-- A flex row rather than a col-11/col-1 grid: one twelfth of a phone-width
-         drawer is about 30px, which is narrower than the close button itself, so
-         the grid pushed it out of view exactly where it matters most. -->
-    <div class="gebo-ai-rag-chat-section__drawer-header">
-
-      <img class="gebo-ai-rag-chat-section__brand" src="assets/Gebo.png" alt="Gebo.ai">
-
-      <p-button id="TimesBtn" gebo-ai-label icon="pi pi-times" text="true" outlined="true"
-        ariaLabel="Close chat navigation"
-        (onClick)="chatsListAndOptionsVisible=false;"></p-button>
-
-    </div>
-  </ng-template>
-
-  <div class="grid  w-full" #chatOptionsPanel="geboBlockableContainer" geboBlockableContainer>
-    <p-blockUI id="BlockUIIcon" [target]="chatOptionsPanel" [blocked]="loading">
-      <i class="pi pi-lock" style="font-size: 3rem"></i>
-    </p-blockUI>
-    <div class="col-12">
-      @if (llmsSetupDone===false) {
-      <p-message id="LLMSNotConfiguredMessage" severity="warn" [closable]="false" styleClass="w-full">
-        <span id="LLMSNotConfiguredText" gebo-ai-text>Chatting is not available yet: the system administrator must finish setting up the large language models before you can start a chat.</span>
-      </p-message>
-      }
-      @if (llmsSetupDone!==false && chatProfilesData?.length) {
-      <p-button icon="pi pi-pen-to-square" id="NewRagChatMiniBtn" label="Chat with knowledge base"
-        title="Create a new RAG chat with company contents" gebo-ai-label [text]="true"
-        (onClick)="chatProfilesData.length>1? newRagChatDialog.toggle($event):routeNewRagChat()"></p-button>
-      }<br />
-      @if (llmsSetupDone!==false && chatUIOptions?.enablePureModelChat===true && chatUIOptions?.openChatAvailable===true) {
-      @if (chatModelsData?.length) {
-      <p-button icon="pi pi-pen-to-square" id="NewChatMiniBtn" label="Chat"
-        title="Chat freely with external web/systems search and your files, without company knowledge base retrieval"
-        gebo-ai-label [text]="true"
-        (onClick)="routeNewChat()"></p-button>
-      }
-      }<br />
-      <p-popover #newRagChatDialog>
-        <div class="grid">
-          <div class="col-12" [formGroup]="formGroup">
-            <gebo-ai-field id="chatProfileCode" label="Chat with knowledge bases"
-              help="Choose the company chat profile to interact with company (and your) documents and LLMs"
-              placeholder="Select a chat profile">
-              <geboai-editable-listbox-component formControlName="chatProfileCode" [data]="chatProfilesData"
-                [required]="true" gebo-ai-field-element>
-              </geboai-editable-listbox-component>
-            </gebo-ai-field>
-
-          </div>
-          <div class="col-6">
-            <p-button id="NewChatBtn" gebo-ai-label label="New chat" (onClick)="routeNewRagChat()"
-              [disabled]="formGroup.invalid" styleClass="w-full" severity="success" [outlined]="true"
-              icon="pi pi-microchip-ai"></p-button>
-          </div>
-        </div>
-      </p-popover>
-    </div>
-    <div class="col-12">
-      <p-tree [value]="chatsTree" (onNodeSelect)="openChatItem($event)" styleClass="h-full w-full"
-        (onNodeDoubleClick)="openChatItem($event)" [loading]="chatsPageLoading">
-        <ng-template let-node pTemplate="default">
-
-          <a class="gebo-ai-rag-chat-section__tree-link" (click)="node.data?routeToChat(node.data):false"
-            href="javascript:void(0)">{{node.label}}</a>
-
-        </ng-template>
-      </p-tree>
-    </div>
-  </div>
-
-</p-drawer>
 <div class="gebo-ai-rag-chat-section">
-  <div class="gebo-ai-rag-chat-section__menu">
-    <p-button id="ChevronLeftBtn" gebo-ai-label (onClick)="chatsListAndOptionsVisible=true;" [text]="true"
-      ariaLabel="Open chat navigation"
-      [outlined]="true" icon="pi pi-chevron-left" title="Open chat options section"></p-button>
-  </div>
 
   <div class="gebo-ai-rag-chat-section__content">
     @if (openRagChat===true) {
     <gebo-ai-reusable-chat-component [ragsystem]="true" [chatInfo]="currentChat"
       [disableFilesBrowsers]="disableFilesBrowsers"
       [chatWithExternalFiles]="chatUIOptions?.chatWithExternalFiles === true"
-      (deleteChatAction)="reloadChatsAndCloseChat()" (addedChatAction)="loadChatList()"
-      (updatedChatAction)="onUpdatedChat($event)" (branchedChatAction)="onBranchedChat($event)" [title]="$safeNavigationMigration(currentChat?.description)"></gebo-ai-reusable-chat-component>
+      (deleteChatAction)="onDeletedChat()" (branchedChatAction)="onBranchedChat($event)" [title]="$safeNavigationMigration(currentChat?.description)"></gebo-ai-reusable-chat-component>
     }
     @if (openChat===true) {
     <gebo-ai-reusable-chat-component [ragsystem]="false" [chatInfo]="currentChat"
       [disableFilesBrowsers]="disableFilesBrowsers"
       [chatWithExternalFiles]="chatUIOptions?.chatWithExternalFiles === true"
-      (deleteChatAction)="reloadChatsAndCloseChat()" (addedChatAction)="loadChatList()"
-      (updatedChatAction)="onUpdatedChat($event)" (branchedChatAction)="onBranchedChat($event)" [title]="$safeNavigationMigration(currentChat?.description)"></gebo-ai-reusable-chat-component>
+      (deleteChatAction)="onDeletedChat()" (branchedChatAction)="onBranchedChat($event)" [title]="$safeNavigationMigration(currentChat?.description)"></gebo-ai-reusable-chat-component>
     }
     @if (openOpenChat===true) {
     <gebo-ai-reusable-chat-component [ragsystem]="true" [pipelineId]="OPEN_CHAT_PIPELINE" [chatInfo]="currentChat"
       [disableFilesBrowsers]="disableFilesBrowsers"
       [chatWithExternalFiles]="chatUIOptions?.chatWithExternalFiles === true"
-      (deleteChatAction)="reloadChatsAndCloseChat()" (addedChatAction)="loadChatList()"
-      (updatedChatAction)="onUpdatedChat($event)" (branchedChatAction)="onBranchedChat($event)" [title]="$safeNavigationMigration(currentChat?.description)"></gebo-ai-reusable-chat-component>
+      (deleteChatAction)="onDeletedChat()" (branchedChatAction)="onBranchedChat($event)" [title]="$safeNavigationMigration(currentChat?.description)"></gebo-ai-reusable-chat-component>
+    }
+    @if (noChatOpen && !chatDataLoading) {
+    <section class="gebo-ai-rag-chat-section__start" aria-labelledby="StartChatTitle">
+      <h1 id="StartChatTitle" class="gebo-ai-rag-chat-section__start-title" gebo-ai-text>Start a chat</h1>
+      <p id="StartChatHint" class="gebo-ai-rag-chat-section__start-hint" gebo-ai-text>Your chats are listed under Chat in the menu, the last used first.</p>
+      <gebo-ai-chat-start></gebo-ai-chat-start>
+    </section>
     }
   </div>
 </div>

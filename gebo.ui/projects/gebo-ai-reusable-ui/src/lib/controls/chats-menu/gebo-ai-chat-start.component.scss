@@ -1,0 +1,124 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+
+:host {
+    display: block;
+}
+
+.gebo-chat-start {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: min(100%, 22rem);
+}
+
+.gebo-chat-start-compact {
+    gap: 0.25rem;
+    width: 100%;
+}
+
+.gebo-chat-start-button {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 2.5rem;
+    box-sizing: border-box;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--gebo-border-strong, #d1d5db);
+    border-radius: var(--gebo-radius-control, 0.375rem);
+    background: var(--gebo-white, #fff);
+    color: var(--gebo-text, #1f2937);
+    font: inherit;
+    font-size: var(--gebo-font-size-md, 0.875rem);
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+}
+
+.gebo-chat-start-button:hover:not(:disabled) {
+    background: var(--gebo-surface-hover, #f3f4f6);
+}
+
+.gebo-chat-start-primary {
+    border-color: var(--gebo-primary-600, #146084);
+    background: var(--gebo-primary-600, #146084);
+    color: var(--gebo-white, #fff);
+}
+
+.gebo-chat-start-primary:hover:not(:disabled) {
+    background: var(--gebo-primary-700, #0f4f6d);
+}
+
+.gebo-chat-start-button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.gebo-chat-start-button:focus-visible,
+.gebo-chat-start-profile:focus-visible {
+    outline: 2px solid var(--gebo-primary-400, #4e9eb8);
+    outline-offset: 2px;
+}
+
+.gebo-chat-start-label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.gebo-chat-start-chevron {
+    flex: none;
+    font-size: 0.75rem;
+}
+
+.gebo-chat-start-compact .gebo-chat-start-button {
+    min-height: 2.25rem;
+    padding: 0.375rem 0.625rem;
+}
+
+.gebo-chat-start-profiles {
+    padding: 0.25rem 0 0.25rem 0.5rem;
+    border-left: 2px solid var(--gebo-primary-200, #b9dde8);
+}
+
+.gebo-chat-start-profiles ul {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gebo-chat-start-caption {
+    display: block;
+    padding: 0.125rem 0.5rem 0.25rem;
+    color: var(--gebo-text-subtle, #6b7280);
+    font-size: var(--gebo-font-size-xs, 0.75rem);
+    font-weight: 600;
+}
+
+.gebo-chat-start-profile {
+    width: 100%;
+    min-height: 2.25rem;
+    padding: 0.375rem 0.5rem;
+    border: 0;
+    border-radius: var(--gebo-radius-control, 0.375rem);
+    background: transparent;
+    color: var(--gebo-text, #1f2937);
+    font: inherit;
+    font-size: var(--gebo-font-size-md, 0.875rem);
+    text-align: left;
+    cursor: pointer;
+}
+
+.gebo-chat-start-profile:hover:not(:disabled) {
+    background: var(--gebo-surface-hover, #f3f4f6);
+}

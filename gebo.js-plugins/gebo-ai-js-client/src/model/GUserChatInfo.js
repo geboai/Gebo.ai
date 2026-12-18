@@ -38,53 +38,32 @@ export default class GUserChatInfo {
   static constructFromObject(data, obj) {
     if (data) {
       obj = obj || new GUserChatInfo();
-      if (data.hasOwnProperty('chatModelCode'))
-        obj.chatModelCode = ApiClient.convertToType(data['chatModelCode'], 'String');
-      if (data.hasOwnProperty('pipelineCode'))
-        obj.pipelineCode = ApiClient.convertToType(data['pipelineCode'], 'String');
-      if (data.hasOwnProperty('chatProfileCode'))
-        obj.chatProfileCode = ApiClient.convertToType(data['chatProfileCode'], 'String');
-      if (data.hasOwnProperty('chatCreationDateTime'))
-        obj.chatCreationDateTime = ApiClient.convertToType(data['chatCreationDateTime'], 'Date');
-      if (data.hasOwnProperty('ragChat'))
-        obj.ragChat = ApiClient.convertToType(data['ragChat'], 'Boolean');
       if (data.hasOwnProperty('description'))
         obj.description = ApiClient.convertToType(data['description'], 'String');
       if (data.hasOwnProperty('username'))
         obj.username = ApiClient.convertToType(data['username'], 'String');
+      if (data.hasOwnProperty('dateCreated'))
+        obj.dateCreated = ApiClient.convertToType(data['dateCreated'], 'Date');
+      if (data.hasOwnProperty('pipelineCode'))
+        obj.pipelineCode = ApiClient.convertToType(data['pipelineCode'], 'String');
+      if (data.hasOwnProperty('chatProfileCode'))
+        obj.chatProfileCode = ApiClient.convertToType(data['chatProfileCode'], 'String');
+      if (data.hasOwnProperty('chatModelCode'))
+        obj.chatModelCode = ApiClient.convertToType(data['chatModelCode'], 'String');
+      if (data.hasOwnProperty('chatCreationDateTime'))
+        obj.chatCreationDateTime = ApiClient.convertToType(data['chatCreationDateTime'], 'Date');
       if (data.hasOwnProperty('code'))
         obj.code = ApiClient.convertToType(data['code'], 'String');
       if (data.hasOwnProperty('contextCode'))
         obj.contextCode = ApiClient.convertToType(data['contextCode'], 'String');
+      if (data.hasOwnProperty('lastInteractionDateTime'))
+        obj.lastInteractionDateTime = ApiClient.convertToType(data['lastInteractionDateTime'], 'Date');
+      if (data.hasOwnProperty('ragChat'))
+        obj.ragChat = ApiClient.convertToType(data['ragChat'], 'Boolean');
     }
     return obj;
   }
 }
-
-/**
- * @member {String} chatModelCode
- */
-GUserChatInfo.prototype.chatModelCode = undefined;
-
-/**
- * @member {String} pipelineCode
- */
-GUserChatInfo.prototype.pipelineCode = undefined;
-
-/**
- * @member {String} chatProfileCode
- */
-GUserChatInfo.prototype.chatProfileCode = undefined;
-
-/**
- * @member {Date} chatCreationDateTime
- */
-GUserChatInfo.prototype.chatCreationDateTime = undefined;
-
-/**
- * @member {Boolean} ragChat
- */
-GUserChatInfo.prototype.ragChat = undefined;
 
 /**
  * @member {String} description
@@ -97,6 +76,31 @@ GUserChatInfo.prototype.description = undefined;
 GUserChatInfo.prototype.username = undefined;
 
 /**
+ * @member {Date} dateCreated
+ */
+GUserChatInfo.prototype.dateCreated = undefined;
+
+/**
+ * @member {String} pipelineCode
+ */
+GUserChatInfo.prototype.pipelineCode = undefined;
+
+/**
+ * @member {String} chatProfileCode
+ */
+GUserChatInfo.prototype.chatProfileCode = undefined;
+
+/**
+ * @member {String} chatModelCode
+ */
+GUserChatInfo.prototype.chatModelCode = undefined;
+
+/**
+ * @member {Date} chatCreationDateTime
+ */
+GUserChatInfo.prototype.chatCreationDateTime = undefined;
+
+/**
  * @member {String} code
  */
 GUserChatInfo.prototype.code = undefined;
@@ -105,4 +109,14 @@ GUserChatInfo.prototype.code = undefined;
  * @member {String} contextCode
  */
 GUserChatInfo.prototype.contextCode = undefined;
+
+/**
+ * @member {Date} lastInteractionDateTime
+ */
+GUserChatInfo.prototype.lastInteractionDateTime = undefined;
+
+/**
+ * @member {Boolean} ragChat
+ */
+GUserChatInfo.prototype.ragChat = undefined;
 

@@ -880,6 +880,66 @@ export class GeboUserChatsControllerService {
     /**
      * 
      * 
+     * @param page 
+     * @param pageSize 
+     * @param text 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public searchMyChats(page: number, pageSize: number, text?: string, observe?: 'body', reportProgress?: boolean): Observable<PagedModelGUserChatInfo>;
+    public searchMyChats(page: number, pageSize: number, text?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<PagedModelGUserChatInfo>>;
+    public searchMyChats(page: number, pageSize: number, text?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<PagedModelGUserChatInfo>>;
+    public searchMyChats(page: number, pageSize: number, text?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+        if (page === null || page === undefined) {
+            throw new Error('Required parameter page was null or undefined when calling searchMyChats.');
+        }
+
+        if (pageSize === null || pageSize === undefined) {
+            throw new Error('Required parameter pageSize was null or undefined when calling searchMyChats.');
+        }
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (text !== undefined && text !== null) {
+            queryParameters = queryParameters.set('text', <any>text);
+        }
+        if (page !== undefined && page !== null) {
+            queryParameters = queryParameters.set('page', <any>page);
+        }
+        if (pageSize !== undefined && pageSize !== null) {
+            queryParameters = queryParameters.set('pageSize', <any>pageSize);
+        }
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+        ];
+
+        return this.httpClient.request<PagedModelGUserChatInfo>('get',`${this.basePath}/api/users/GeboUserChatsController/searchMyChats`,
+            {
+                params: queryParameters,
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * 
+     * 
      * @param body 
      * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
      * @param reportProgress flag to report request and response progress.

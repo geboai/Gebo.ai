@@ -3,12 +3,14 @@
 ## Properties
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**chatModelCode** | **String** |  | [optional] 
-**pipelineCode** | **String** |  | [optional] 
-**chatProfileCode** | **String** |  | [optional] 
-**chatCreationDateTime** | **Date** |  | [optional] 
-**ragChat** | **Boolean** |  | [optional] 
 **description** | **String** |  | [optional] 
 **username** | **String** |  | [optional] 
+**dateCreated** | **Date** |  | [optional] 
+**pipelineCode** | **String** |  | [optional] 
+**chatProfileCode** | **String** |  | [optional] 
+**chatModelCode** | **String** |  | [optional] 
+**chatCreationDateTime** | **Date** |  | [optional] 
 **code** | **String** |  | [optional] 
 **contextCode** | **String** |  | [optional] 
+**lastInteractionDateTime** | **Date** |  | [optional] 
+**ragChat** | **Boolean** |  | [optional] 

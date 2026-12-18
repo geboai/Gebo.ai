@@ -23,7 +23,8 @@ import { GeboUIEntityFormsLauncherComponent } from "./gebo-ui-entity-forms-launc
 import { GeboUIModalComponent } from "./gebo-ui-modal.component";
 import { GeboAINotificationsModule } from "../notifications/notifications.module";
 import { GeboAIDesktopComponent } from "./desktop/gebo-ai-desktop.component";
-import { GeboAISideMenuComponent } from "./desktop/gebo-ai-side-menu.component";
+import { GEBO_AI_SIDE_MENU_PANEL, GeboAISideMenuComponent } from "./desktop/gebo-ai-side-menu.component";
+import { GeboAIChatsMenuPanelComponent } from "../controls/chats-menu/gebo-ai-chats-menu-panel.component";
 import { MegaMenuModule } from "@openng/optimus-ui/megamenu";
 import { ConfirmDialogModule } from "@openng/optimus-ui/confirmdialog";
 import { RouterModule } from "@angular/router";
@@ -56,7 +57,11 @@ import { GeboAIFieldTranslationContainerModule } from "../controls/field-transla
  */
 @NgModule({
     imports:[CommonModule,ReactiveFormsModule,FormsModule,DialogModule,ButtonModule,StepsModule,GeboAINotificationsModule, MegaMenuModule, ConfirmDialogModule, RouterModule, GeboAIFieldTranslationContainerModule],
-    providers:[GeboFormGroupsService],
+    providers:[GeboFormGroupsService,
+        // the user's chats, the last used first, under the Chat entry of the side menu of every
+        // application built on this shell (its menu item id is chatMenuItem); an application can
+        // provide more panels with the same token
+        { provide: GEBO_AI_SIDE_MENU_PANEL, multi: true, useValue: { menuItemId: "chatMenuItem", component: GeboAIChatsMenuPanelComponent } }],
     declarations:[GeboUIModalOpenerComponent,GeboUIModalOpenerWrapperComponent,GeboUIEntityFormsLauncherComponent,GeboUIModalComponent, GeboAIDesktopComponent, GeboAISideMenuComponent],
     exports:[GeboUIModalOpenerComponent,GeboUIEntityFormsLauncherComponent,GeboUIModalComponent, GeboAIDesktopComponent, GeboAISideMenuComponent]
 

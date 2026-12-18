@@ -48,6 +48,10 @@ export default class ChatInteractions {
         obj.response = GeboTemplatedChatResponse.constructFromObject(data['response']);
       if (data.hasOwnProperty('responseNTokens'))
         obj.responseNTokens = ApiClient.convertToType(data['responseNTokens'], 'Number');
+      if (data.hasOwnProperty('requestDateTime'))
+        obj.requestDateTime = ApiClient.convertToType(data['requestDateTime'], 'Date');
+      if (data.hasOwnProperty('responseDateTime'))
+        obj.responseDateTime = ApiClient.convertToType(data['responseDateTime'], 'Date');
       if (data.hasOwnProperty('tokensSize'))
         obj.tokensSize = ApiClient.convertToType(data['tokensSize'], 'Number');
     }
@@ -74,6 +78,16 @@ ChatInteractions.prototype.response = undefined;
  * @member {Number} responseNTokens
  */
 ChatInteractions.prototype.responseNTokens = undefined;
+
+/**
+ * @member {Date} requestDateTime
+ */
+ChatInteractions.prototype.requestDateTime = undefined;
+
+/**
+ * @member {Date} responseDateTime
+ */
+ChatInteractions.prototype.responseDateTime = undefined;
 
 /**
  * @member {Number} tokensSize

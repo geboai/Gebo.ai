@@ -1,4 +1,26 @@
 {
+  "GeboAIChatsMenuModule": {
+    "GeboAIChatStartComponent": {
+      "LLMSNotConfiguredText": { "label": "Chatting is not available yet: the system administrator must finish setting up the large language models before you can start a chat." },
+      "NewRagChatBtn": { "help": "Start a chat over the documents of the company knowledge bases" },
+      "NewRagChatText": { "label": "Chat with knowledge base" },
+      "ChooseProfileText": { "label": "Choose the knowledge bases" },
+      "NewOpenChatBtn": { "help": "Chat freely with external web/systems search and your files, without company knowledge base retrieval" },
+      "NewOpenChatText": { "label": "Chat" }
+    },
+    "GeboAIChatsMenuPanelComponent": {
+      "SearchChatsInput": {
+        "placeholder": "Search chats",
+        "help": "Search the titles and the questions of your chats"
+      },
+      "ClearSearchText": { "label": "Clear the search" },
+      "ChatsFoundText": { "label": "Found" },
+      "LastUsedFirstText": { "label": "Last used first" },
+      "NoChatFoundText": { "label": "No chat holds this text." },
+      "NoChatsYetText": { "label": "No chats yet." },
+      "ShowMoreChatsText": { "label": "Show more" }
+    }
+  },
   "GeboAIWorkflowStatsDashboardModule": {
     "GeboAIWorkflowStatsAdminDashboardComponent": {
       "noWorkflowStatsLabel": { "label": "no workflow activity recorded yet" },
@@ -4772,6 +4794,8 @@
   },
   "GeboAiChatModule": {
     "GeboAiChatSectionComponent": {
+      "StartChatTitle": { "label": "Start a chat" },
+      "StartChatHint": { "label": "Your chats are listed under Chat in the menu, the last used first." },
       "LLMSNotConfiguredText": {
         "label": "Chatting is not available yet: the system administrator must finish setting up the large language models before you can start a chat."
       },
@@ -8469,6 +8493,8 @@
       "geboSideMenuToggle": { "label": "Main menu" }
     },
     "GeboAISideMenuComponent": {
+      "SideMenuResizeText": { "label": "Drag to change the width of the menu, double click to restore it" },
+      "ShowPanelText": { "label": "Show or hide its list" },
       "geboSideMenuName": { "label": "Main menu" }
     }
   },

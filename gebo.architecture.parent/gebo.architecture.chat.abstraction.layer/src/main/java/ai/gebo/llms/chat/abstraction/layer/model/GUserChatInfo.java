@@ -74,4 +74,10 @@ public interface GUserChatInfo {
 	 * @return a String representing the pipeline code, or {@code null}.
 	 */
 	public String getPipelineCode();
+
+	/** When the chat was created. */
+	public Date getDateCreated();
+
+	/** The last time the chat was used (null in the chats saved before it was kept). */
+	public Date getLastInteractionDateTime();
 }

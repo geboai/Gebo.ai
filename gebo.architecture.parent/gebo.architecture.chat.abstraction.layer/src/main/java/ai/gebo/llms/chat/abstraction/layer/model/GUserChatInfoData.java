@@ -8,7 +8,7 @@ import lombok.Data;
 @Data
 public class GUserChatInfoData implements GUserChatInfo {
 	private String code, username, description, contextCode, chatProfileCode, chatModelCode;
-	private Date chatCreationDateTime;
+	private Date chatCreationDateTime, dateCreated, lastInteractionDateTime;
 	private Boolean ragChat = null;
 	private String pipelineCode = null;
 
@@ -25,6 +25,8 @@ public class GUserChatInfoData implements GUserChatInfo {
 		this.chatCreationDateTime = info.getChatCreationDateTime();
 		this.ragChat = info.getRagChat();
 		this.pipelineCode = info.getPipelineCode();
+		this.dateCreated = info.getDateCreated();
+		this.lastInteractionDateTime = info.getLastInteractionDateTime();
 	}
 
 	public GUserChatInfoData(GUserChatSession info) {
@@ -37,6 +39,8 @@ public class GUserChatInfoData implements GUserChatInfo {
 		this.chatCreationDateTime = info.getChatCreationDateTime();
 		this.ragChat = info.getRagChat();
 		this.pipelineCode = info.getPipelineCode();
+		this.dateCreated = info.getDateCreated();
+		this.lastInteractionDateTime = info.getLastInteractionDateTime();
 	}
 
 }

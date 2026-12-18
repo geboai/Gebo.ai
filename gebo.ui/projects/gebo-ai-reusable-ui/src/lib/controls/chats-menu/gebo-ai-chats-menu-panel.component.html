@@ -1,0 +1,66 @@
+<!--
+/**
+* This Source Code is subject to the terms of the
+* Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+* If a copy of the LICENCE was not distributed with this file, You can obtain one at
+* https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+* and https://mozilla.org/MPL/2.0/.
+* Copyright (c) 2025+ Gebo.ai
+*/
+-->
+<div class="gebo-chats-menu">
+    <gebo-ai-chat-start [compact]="true"></gebo-ai-chat-start>
+
+    <div class="gebo-chats-menu-search" role="search">
+        <span class="pi pi-search gebo-chats-menu-search-icon" aria-hidden="true"></span>
+        <input #search type="search" id="SearchChatsInput" class="gebo-chats-menu-search-input" gebo-ai-label
+            placeholder="Search chats" title="Search the titles and the questions of your chats"
+            aria-controls="geboChatsMenuList" autocomplete="off" (input)="onSearch(search.value)"
+            (keydown.escape)="search.value ? clearSearch(search) : null" />
+        @if (text) {
+        <button type="button" class="gebo-chats-menu-clear" (click)="clearSearch(search)">
+            <span class="pi pi-times" aria-hidden="true"></span>
+            <span id="ClearSearchText" class="gebo-chats-menu-hidden" gebo-ai-text>Clear the search</span>
+        </button>
+        }
+    </div>
+
+    <div class="gebo-chats-menu-caption" aria-live="polite">
+        @if (text) {
+        <span id="ChatsFoundText" gebo-ai-text>Found</span>&nbsp;{{ total }}
+        } @else {
+        <span id="LastUsedFirstText" gebo-ai-text>Last used first</span>
+        }
+    </div>
+
+    <ul id="geboChatsMenuList" class="gebo-chats-menu-list" [attr.aria-busy]="loading">
+        @for (row of rows; track row.code) {
+        <li>
+            <a class="gebo-chats-menu-row" [routerLink]="['/ui/chat', row.code, 'load']"
+                [class.gebo-chats-menu-row-active]="row.code === activeCode"
+                [attr.aria-current]="row.code === activeCode ? 'page' : null" [attr.title]="row.title">
+                <span class="gebo-chats-menu-row-title">{{ row.title || row.code }}</span>
+                @if (row.shortTime) {
+                <time class="gebo-chats-menu-row-time" [attr.datetime]="row.lastUsed?.toISOString()"
+                    [attr.title]="row.fullTime">{{ row.shortTime }}</time>
+                }
+            </a>
+        </li>
+        }
+    </ul>
+
+    @if (!loading && !rows.length) {
+    <div class="gebo-chats-menu-empty">
+        @if (text) {
+        <span id="NoChatFoundText" gebo-ai-text>No chat holds this text.</span>
+        } @else {
+        <span id="NoChatsYetText" gebo-ai-text>No chats yet.</span>
+        }
+    </div>
+    }
+    @if (more) {
+    <button type="button" id="ShowMoreChatsBtn" class="gebo-chats-menu-more" [disabled]="loading" (click)="showMore()">
+        <span id="ShowMoreChatsText" gebo-ai-text>Show more</span>
+    </button>
+    }
+</div>
