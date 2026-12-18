@@ -88,10 +88,6 @@
         "label": "I accept the terms",
         "help": "By clicking here you accept the term & conditions in the licence"
       },
-      "3f4bb5d10e38f4cdec47a0106f05044bd3d97abdebfcf5be18e3ffd958802838": {
-        "summary": "Admin user created !",
-        "detail": "Admin user PAOLO.ZAVALLONI@GMAIL.COM created successfully"
-      },
       "PasswordTooShort": { "label": "must be at least 8 characters long" }
     }
   },
