@@ -8475,5 +8475,10 @@
     "GeboAISideMenuComponent": {
       "geboSideMenuName": { "label": "Main menu" }
     }
+  },
+  "GeboAINotificationsModule": {
+    "GeboAISystemMessagesComponent": {
+      "SystemMessagesTitle": { "label": "System messages" }
+    }
   }
 }
