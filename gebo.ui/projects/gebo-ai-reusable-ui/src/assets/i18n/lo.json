@@ -1290,31 +1290,6 @@
       }
     }
   },
-  "GeboAiAdminPanelModule": {
-    "GeboAiAdminComponent": {
-      "DashboardTab": {
-        "label": "ແຜງຄວບຄຸມ"
-      },
-      "LLMSTab": {
-        "label": "LLMs ສໍາລັບສົນທະນາ & ຝັງຕົວ"
-      },
-      "RagChatConfigTab": {
-        "label": "ໂປຣໄຟລ໌ Rag chat/ແບບແນະນໍາ Model"
-      },
-      "KnowledgeBaseTab": {
-        "label": "ຖານຄວາມຮູ້ & ໂຄງການ"
-      },
-      "UsersGroupTab": {
-        "label": "ຜູ້ໃຊ້ ແລະ ກຸ່ມ"
-      },
-      "GeboModulesTab": {
-        "label": "ການຕັ້ງຄ່າ Gebo.ai modules"
-      },
-      "LogsTab": {
-        "label": "ບັນທຶກ"
-      }
-    }
-  },
   "SystemsPanelModule": {
     "SystemsComponent": {
       "CodeHeader": {
@@ -1368,12 +1343,6 @@
   },
   "LlmsPanelModule": {
     "LlmsSystemsComponent": {
-      "NewEmbeddingModelConfigurationBtn": {
-        "label": "ການຕັ້ງຄ່າແບບຮູບ embedding ໃໝ່"
-      },
-      "NewChatModelConfigurationBtn": {
-        "label": "ການຕັ້ງຄ່າແບບຮູບ chat ໃໝ່"
-      },
       "DescriptionHeader": {
         "label": "ຄໍາບັນຍາຍ"
       },
@@ -1409,21 +1378,6 @@
       },
       "EmneddingModelsZone": {
         "label": "ແບບຮູບ embedding ທີ່ຖືກຕັ້ງຄ່າແລ້ວ"
-      },
-      "chat": {
-        "label": "ແບບຈຳລອງສົນທະນາໃໝ່",
-        "help": "ເລືອກຜູ້ສະໜອງເພື່ອເພີ່ມແບບຈຳລອງສົນທະນາໃໝ່ທີ່ສາມາດສົນທະນາກັບຜູ້ໃຊ້ ຫຼື ປະຕິບັດການອັດຕະໂນມັດໄດ້"
-      },
-      "embed": {
-        "label": "ແບບຈຳລອງ embedding ໃໝ່",
-        "help": "ເລືອກຜູ້ສະໜອງເພື່ອເພີ່ມແບບຈຳລອງ embedding ໃໝ່ທີ່ສາມາດດຳເນີນການຈັດດັບຄວາມໝາຍຂອງເນື້ອຫາໄດ້"
-      },
-      "ranker": {
-        "label": "ໂມເດວ rerank ໃໝ່",
-        "help": "ເລືອກຜູ້ສະໜອງເພື່ອເພີ່ມ reranker ໃໝ່"
-      },
-      "NewRerankerModelConfigurationBtn": {
-        "label": "ຕັ້ງຄ່າໂມເດວ reranker ໃໝ່"
       },
       "CodeHeader3": {
         "label": "ລະຫັດ"
@@ -3319,6 +3273,33 @@
       "adminMenuItem": {
         "label": "ຜູ້ດູແລ"
       },
+      "adminDashboardMenuItem": {
+        "label": "ແຜງຄວບຄຸມ"
+      },
+      "adminLlmsMenuItem": {
+        "label": "LLMs ສໍາລັບສົນທະນາ & ຝັງຕົວ"
+      },
+      "adminUsersGroupsMenuItem": {
+        "label": "ຜູ້ໃຊ້ ແລະ ກຸ່ມ"
+      },
+      "adminKnowledgeBasesMenuItem": {
+        "label": "ຖານຄວາມຮູ້ & ໂຄງການ"
+      },
+      "adminChatProfilesMenuItem": {
+        "label": "ໂປຣໄຟລ໌ Rag chat"
+      },
+      "adminPromptsMenuItem": {
+        "label": "ຄຳແນະນຳ"
+      },
+      "adminAgentsNetworksMenuItem": {
+        "label": "ຕົວແທນ/ເຄືອຂ່າຍຂອງຕົວແທນ"
+      },
+      "adminLogsMenuItem": {
+        "label": "ບັນທຶກ"
+      },
+      "adminComplianceMenuItem": {
+        "label": "ການປະຕິບັດຕາມ"
+      },
       "editMyProfileMenuItem": {
         "label": "ແກ້ໄຂໂປຣໄຟລ"
       },
@@ -4261,6 +4242,53 @@
       "wkfSuccess": {
         "summary": "ສຳເລັດ",
         "detail": "ປ່ຽນລະຫັດຜ່ານສຳເລັດແລ້ວ ທ່ານສາມາດເຂົ້າລະບົບໄດ້ໃນປັດຈຸບັນ."
+      }
+    }
+  },
+  "GeboAIAdminSectionsModule": {
+    "GeboAIAdminDashboardPageComponent": {
+      "AdminDashboardPanel": {
+        "label": "ແຜງຄວບຄຸມ"
+      }
+    },
+    "GeboAIAdminLlmsPageComponent": {
+      "AdminLlmsPanel": {
+        "label": "LLMs ສໍາລັບສົນທະນາ & ຝັງຕົວ"
+      }
+    },
+    "GeboAIAdminUsersGroupsPageComponent": {
+      "AdminUsersGroupsPanel": {
+        "label": "ຜູ້ໃຊ້ ແລະ ກຸ່ມ"
+      }
+    },
+    "GeboAIAdminKnowledgeBasesPageComponent": {
+      "AdminKnowledgeBasesPanel": {
+        "label": "ຖານຄວາມຮູ້ & ໂຄງການ"
+      }
+    },
+    "GeboAIAdminChatProfilesPageComponent": {
+      "AdminChatProfilesPanel": {
+        "label": "ໂປຣໄຟລ໌ Rag chat"
+      }
+    },
+    "GeboAIAdminPromptsPageComponent": {
+      "AdminPromptsPanel": {
+        "label": "ຄຳແນະນຳ"
+      }
+    },
+    "GeboAIAdminAgentsNetworksPageComponent": {
+      "AdminAgentsNetworksPanel": {
+        "label": "ຕົວແທນ/ເຄືອຂ່າຍຂອງຕົວແທນ"
+      }
+    },
+    "GeboAIAdminLogsPageComponent": {
+      "AdminLogsPanel": {
+        "label": "ບັນທຶກ"
+      }
+    },
+    "GeboAIAdminCompliancePageComponent": {
+      "AdminCompliancePanel": {
+        "label": "ການປະຕິບັດຕາມ"
       }
     }
   }

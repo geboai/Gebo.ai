@@ -14,7 +14,8 @@ import { ConfigMonsterControllerService, GUserChatInfo } from "@Gebo.ai/gebo-ai-
 import { GeboAIFieldTranslationContainerModule, GeboAITranslationService } from "@Gebo.ai/reusable-ui";
 import { ButtonModule } from "@openng/optimus-ui/button";
 import { MessageModule } from "@openng/optimus-ui/message";
-import { of, Subject, throwError } from "rxjs";
+import { ActivatedRoute, convertToParamMap, ParamMap } from "@angular/router";
+import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 import { GeboAIConfigMonsterComponent } from "./config-monster.component";
 
 /** Stands for the chat control, to read what the panel gives it. */
@@ -37,8 +38,10 @@ describe("the config monster panel", () => {
     const orphan: GUserChatInfo = { code: "chat-2", description: "Of one removed", pipelineCode: "gone" };
     let service: jasmine.SpyObj<ConfigMonsterControllerService>;
     let fixture: ComponentFixture<GeboAIConfigMonsterComponent>;
+    let params: BehaviorSubject<ParamMap>;
 
     beforeEach(() => {
+        params = new BehaviorSubject<ParamMap>(convertToParamMap({}));
         service = jasmine.createSpyObj("service", ["getConfigMonsterPipelines", "getMyConfigMonsterChats", "createConfigMonsterChat"]);
         service.getConfigMonsterPipelines.and.returnValue(of([{ pipelineId: "models", title: "Set up the models" }]) as any);
         service.getMyConfigMonsterChats.and.returnValue(of([held, orphan]) as any);
@@ -46,7 +49,7 @@ describe("the config monster panel", () => {
         TestBed.configureTestingModule({
             imports: [CommonModule, ButtonModule, MessageModule, GeboAIFieldTranslationContainerModule],
             declarations: [GeboAIConfigMonsterComponent, ChatControlStubComponent],
-            providers: [{ provide: ConfigMonsterControllerService, useValue: service }, {
+            providers: [{ provide: ConfigMonsterControllerService, useValue: service }, { provide: ActivatedRoute, useValue: { paramMap: params } }, {
                 provide: GeboAITranslationService, useValue: {
                     languageChanges: new Subject<undefined>(), tryInit: async () => undefined, translateOnActualLanguage: () => of(undefined)
                 }
@@ -62,6 +65,26 @@ describe("the config monster panel", () => {
         element().querySelector<HTMLElement>(selector)!.click();
         fixture.detectChanges();
     };
+
+    it("routed to an assistant, offers a new conversation with it and lists its conversations only", () => {
+        params.next(convertToParamMap({ pipelineId: "models" }));
+        fixture.detectChanges();
+        expect(element().textContent).toContain("Set up the models");
+        expect(element().querySelector("[data-chat='chat-1']")).not.toBeNull();
+        expect(element().querySelector("[data-chat='chat-2']")).withContext("held with another assistant").toBeNull();
+
+        click("[data-pipeline='models'] button");
+
+        expect(service.createConfigMonsterChat).toHaveBeenCalledOnceWith("models");
+        expect(chatControl()?.pipelineId).toBe("models");
+    });
+
+    it("routed to an assistant that is not there, says so", () => {
+        params.next(convertToParamMap({ pipelineId: "removed" }));
+        fixture.detectChanges();
+        expect(element().querySelector("#ConfigMonsterUnknown")).not.toBeNull();
+        expect(element().querySelector("[data-pipeline]")).toBeNull();
+    });
 
     it("offers the assistants by title and opens the chat locked to the one chosen", () => {
         fixture.detectChanges();

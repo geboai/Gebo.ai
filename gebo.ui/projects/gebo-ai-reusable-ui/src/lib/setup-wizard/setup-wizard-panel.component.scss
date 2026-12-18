@@ -51,6 +51,16 @@
   text-decoration: underline;
 }
 
+.gebo-setup-section-disabled-reason {
+  display: flex;
+  align-items: center;
+  gap: var(--gebo-space-2, 0.5rem);
+  margin-top: var(--gebo-space-1, 0.25rem);
+  color: var(--gebo-text-subtle, #6b7280);
+  font-size: var(--gebo-font-size-xs, 0.75rem);
+  font-style: italic;
+}
+
 .gebo-setup-section-preview {
   margin-left: var(--gebo-space-2, 0.5rem);
   color: var(--gebo-warning, #9a6700);

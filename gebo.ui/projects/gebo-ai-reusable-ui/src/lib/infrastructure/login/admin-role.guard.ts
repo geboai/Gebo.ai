@@ -24,7 +24,14 @@ export const ADMIN_ROLE = "ADMIN";
  * next navigation. The backend stays the enforcement: every administrative call
  * refuses a non-administrator whatever the browser shows.
  */
-export const adminRoleGuard: CanActivateFn = (): Observable<boolean | UrlTree> => {
+export const adminRoleGuard: CanActivateFn = (): Observable<boolean | UrlTree> => adminRoleCheck();
+
+/**
+ * The check of adminRoleGuard, for a redirect that must not run before it (a redirect
+ * route runs no guard): true for an administrator, else where to send the visitor.
+ * Call it in an injection context.
+ */
+export function adminRoleCheck(): Observable<boolean | UrlTree> {
     const router = inject(Router);
     const loginService = inject(LoginService);
     if (!getAuth()) {
@@ -38,4 +45,4 @@ export const adminRoleGuard: CanActivateFn = (): Observable<boolean | UrlTree> =
         // a failed profile call (an expired token, a backend down): the login page
         catchError(() => of(router.createUrlTree(["/", "ui", "login"])))
     );
-};
+}

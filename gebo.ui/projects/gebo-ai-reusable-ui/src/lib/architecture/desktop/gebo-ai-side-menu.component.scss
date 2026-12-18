@@ -102,6 +102,19 @@
     height: 100%;
 }
 
+.gebo-side-menu-footer {
+    flex: 0 0 auto;
+    padding: 0.5rem 0.75rem 0.75rem;
+    color: var(--gebo-text-subtle, #6b7280);
+    font-size: var(--gebo-font-size-2xs, 0.6875rem);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.gebo-side-menu-footer:empty {
+    display: none;
+}
+
 .gebo-side-menu-hidden {
     position: absolute;
     width: 1px;
@@ -164,6 +177,17 @@
 .gebo-side-menu-link:hover {
     background: var(--gebo-surface-hover, #f3f4f6);
     color: var(--gebo-text-strong, #111827);
+}
+
+.gebo-side-menu-entry.gebo-side-menu-disabled,
+.gebo-side-menu-link.gebo-side-menu-disabled,
+.gebo-side-menu-entry.gebo-side-menu-disabled:hover,
+.gebo-side-menu-link.gebo-side-menu-disabled:hover {
+    background: transparent;
+    color: var(--gebo-text-muted, #9ca3af);
+    /* the theme's muted text is close to the text: the opacity shows it leads nowhere */
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .gebo-side-menu-entry:focus-visible,
@@ -361,6 +385,23 @@
         background-color: transparent;
         color: #146084;
     }
+}
+
+/* a status shown by the icon of an entry: the same colours as the setup group headers */
+/* the status stays visible on the active entry too */
+.gebo-side-menu-icon.gebo-menu-icon-success,
+.gebo-side-menu-active .gebo-side-menu-icon.gebo-menu-icon-success {
+    color: green;
+}
+
+.gebo-side-menu-icon.gebo-menu-icon-warning,
+.gebo-side-menu-active .gebo-side-menu-icon.gebo-menu-icon-warning {
+    color: orange;
+}
+
+.gebo-side-menu-icon.gebo-menu-icon-danger,
+.gebo-side-menu-active .gebo-side-menu-icon.gebo-menu-icon-danger {
+    color: red;
 }
 
 .gebo-ai-setup-incomplete,

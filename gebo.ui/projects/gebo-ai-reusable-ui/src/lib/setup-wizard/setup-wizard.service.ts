@@ -41,6 +41,12 @@ function filterNotContained<T>(v1: T[], v2: T[]): T[] {
  */
 export type SetupStatus = "incomplete" | "complete" | "full";
 
+/** The setup state the menus show: the whole status and each group's, from one read of the sections. */
+export interface GeboAISetupState {
+    status: SetupStatus;
+    groups: SetupWizardGroupItem[];
+}
+
 /**
  * Interface representing a setup wizard item with its installation status.
  * Used internally to track both the item definition and whether it's installed.
@@ -222,6 +228,18 @@ export class SetupWizardService {
      * 
      * @returns Observable that emits the current setup status
      */
+    /**
+     * The whole setup status and the groups that hold sections, with their own status,
+     * from a single read of every section's status.
+     */
+    public getSetupState(): Observable<GeboAISetupState> {
+        return this.getActualStatus().pipe(map(items => {
+            const state: GeboAISetupState = { status: this.calculateSetupStatus(items), groups: this.groupItems(items) };
+            console.debug("[setup] status " + state.status + ", groups " + state.groups.map(g => g.groupId + ":" + g.status).join(","));
+            return state;
+        }));
+    }
+
     public getSetupStatus(): Observable<SetupStatus> {
         return this.getActualStatus().pipe(map(items => {
             return this.calculateSetupStatus(items);
@@ -252,7 +270,8 @@ export class SetupWizardService {
                         groupId: c.groupId,
                         mandatory: c.mandatory === true,
                         experimental: c.experimental===true,
-                        requredStepsIds: c.requredStepsIds
+                        requredStepsIds: c.requredStepsIds,
+                        disabledReason: c.disabledReason
                     };
                     item.enabled = enabledValue;
                     if (enabledValue === true && c.setupCompletedServiceInstance) {

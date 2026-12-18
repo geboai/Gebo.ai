@@ -422,7 +422,8 @@ textarea.p-inputtextarea:read-only {
 .gebo-full-height-tabs { min-height: var(--gebo-shell-content-height); }
 
 .gebo-full-height-tabs,
-.gebo-full-height-tabs > .p-tabpanels > .p-tabpanel:not([hidden]) > * > .p-tabs {
+.gebo-full-height-tabs > .p-tabpanels > .p-tabpanel:not([hidden]) > * > .p-tabs,
+p-panel.gebo-admin-section > .p-panel-content-container > .p-panel-content-wrapper > .p-panel-content > * > .p-tabs {
   display: flex;
   flex-direction: column;
 
@@ -477,6 +478,111 @@ textarea.p-inputtextarea:read-only {
        would hand the new height to the ROWS and space the form out. The slack
        belongs at the bottom instead. */
     > .p-tabpanel:not([hidden]) > * > .grid { align-content: flex-start; }
+  }
+}
+
+/* A section of the administration area (ui/admin/<section>): a p-panel titled like
+   the tab the section was, holding one panel component (llms-systems-component,
+   users-management-component, ...). The same chain as the full-height tabs above:
+   the section takes the height of the shell content and hands it down to the
+   component's own top-level surface, so a short section does not collapse and a
+   select overlay opened in it is not cut off. The dashboard's own p-tabs joins the
+   tabs chain above. Nothing here sets overflow: a taller section grows the page.
+
+   The p-panel DOM is content-container > content-wrapper > content, and the element
+   selector beats the theme's .p-panel { display: block }, which comes later. */
+@mixin gebo-admin-section-fill {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+p-panel.gebo-admin-section {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--gebo-shell-content-height);
+  margin-bottom: 0;
+
+  > .p-panel-content-container {
+    @include gebo-admin-section-fill;
+
+    > .p-panel-content-wrapper {
+      @include gebo-admin-section-fill;
+
+      > .p-panel-content {
+        @include gebo-admin-section-fill;
+
+        /* the section's component, inline until it is given a display */
+        > * {
+          @include gebo-admin-section-fill;
+
+          > :is(.p-panel, .grid, .p-tabs) {
+            flex: 1 1 auto;
+            min-height: 0;
+          }
+
+          > .p-panel {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 0;
+
+            > .p-panel-content-container {
+              @include gebo-admin-section-fill;
+
+              > .p-panel-content-wrapper {
+                @include gebo-admin-section-fill;
+
+                > .p-panel-content {
+                  flex: 1 1 auto;
+                  min-height: 0;
+                }
+              }
+            }
+          }
+
+          > .grid { align-content: flex-start; }
+        }
+      }
+    }
+  }
+}
+
+/* A section whose component frames itself in one titled panel: the section's panel is the
+   only frame and the only title (gebo-admin-section-flat on the section's p-panel). The inner
+   panel keeps its content, without its border, its padding and its repeated title. */
+p-panel.gebo-admin-section.gebo-admin-section-flat > .p-panel-content-container > .p-panel-content-wrapper > .p-panel-content > * > p-panel.p-panel {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+
+  > .p-panel-header {
+    display: none;
+  }
+
+  > .p-panel-content-container > .p-panel-content-wrapper > .p-panel-content {
+    padding: 0;
+  }
+}
+
+/* A setup group page fills the content height, as the administration sections do. */
+p-panel.gebo-setup-group-page {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--gebo-shell-content-height);
+  margin-bottom: 0;
+
+  > .p-panel-content-container {
+    @include gebo-admin-section-fill;
+
+    > .p-panel-content-wrapper {
+      @include gebo-admin-section-fill;
+
+      > .p-panel-content {
+        flex: 1 1 auto;
+      }
+    }
   }
 }
 
@@ -601,40 +707,115 @@ textarea.p-inputtextarea:read-only {
   min-width: 0;
 }
 
-.gebo-llms-admin__create-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: var(--gebo-space-2);
-}
-
-.gebo-llms-admin__create-option,
 .gebo-llms-admin__section {
   min-width: 0;
 }
 
-.gebo-llms-admin__create-option {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--gebo-space-1);
+/* Wizards' steps (fast setup, entity editors, add model): the current step stands out,
+   its number in a filled primary circle with a halo and its label bold in the same colour;
+   the other steps stay readable but quiet. */
+.p-steps .p-steps-item .p-steps-item-number {
+  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
-.gebo-llms-admin__create-option gebo-ai-field {
-  display: block;
-  width: 100%;
+.p-steps .p-steps-item.p-steps-item-active .p-steps-item-number {
+  background: var(--gebo-primary-600);
+  border-color: var(--gebo-primary-600);
+  color: var(--gebo-white);
+  font-weight: var(--gebo-font-weight-semibold);
+  box-shadow: 0 0 0 4px var(--gebo-primary-100);
 }
 
-.gebo-llms-admin__create-option gebo-ai-field > .flex {
-  gap: var(--gebo-space-1) !important;
+.p-steps .p-steps-item.p-steps-item-active .p-steps-item-label {
+  color: var(--gebo-primary-700);
+  font-weight: var(--gebo-font-weight-semibold);
 }
 
-.gebo-llms-admin__create-option small {
-  line-height: var(--gebo-line-height-tight);
+.p-steps .p-steps-item:not(.p-steps-item-active) .p-steps-item-label {
+  color: var(--gebo-text-subtle);
 }
 
-.gebo-llms-admin__create-option p-button {
-  display: inline-flex;
-  margin-top: auto;
+/* The wizard adding a model: the kind first, then its provider, then the model editor */
+.gebo-llm-wizard__choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--gebo-space-2);
+}
+
+.gebo-llm-wizard__choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--gebo-space-2);
+  row-gap: var(--gebo-space-1);
+  align-items: start;
+  align-content: start;
+  padding: var(--gebo-space-3);
+  border: 1px solid var(--gebo-border-subtle);
+  border-radius: var(--gebo-radius-panel);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gebo-llm-wizard__choice:hover:not(:disabled),
+.gebo-llm-wizard__choice:focus-visible {
+  border-color: var(--gebo-primary-400);
+  background: var(--gebo-surface-selected);
+}
+
+.gebo-llm-wizard__choice:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.gebo-llm-wizard__choice > i {
+  grid-row: span 2;
+  font-size: 1.5rem;
+  color: var(--gebo-primary-600);
+}
+
+/* the provider's name, highlighted as a tag at the top of its card */
+.gebo-llm-wizard__provider-name {
+  justify-self: start;
+  padding: 0.125rem var(--gebo-space-2);
+  border-radius: 999px;
+  background: var(--gebo-primary-50);
+  border: 1px solid var(--gebo-primary-200);
+  color: var(--gebo-primary-700);
+  font-weight: var(--gebo-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.gebo-llm-wizard__choice-title {
+  font-weight: 600;
+}
+
+.gebo-llm-wizard__choice-detail {
+  font-size: var(--gebo-font-size-sm);
+  color: var(--gebo-text-muted);
+  overflow-wrap: anywhere;
+}
+
+/* the pages of the options: a paged list keeps the height of a full page (three rows),
+   so the dialog does not shrink on a short last page; the paginator has no table frame */
+.gebo-llm-wizard__choices--paged {
+  grid-auto-rows: minmax(6.5rem, auto);
+  min-height: calc(3 * 6.5rem + 2 * var(--gebo-space-2));
+  align-content: start;
+}
+
+.p-paginator.gebo-llm-wizard__paginator {
+  margin-top: var(--gebo-space-2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* the wizard's actions: a .geboButtonsBar right under the steps, as in the LLMs fast setup */
+.gebo-llm-wizard__actions {
+  margin-top: var(--gebo-space-2);
 }
 
 .gebo-llms-admin__section .p-panel {
@@ -706,24 +887,6 @@ textarea.p-inputtextarea:read-only {
 
 .gebo-llms-admin__section .p-datatable-tbody > tr > td {
   padding: 0.375rem var(--gebo-space-2);
-}
-
-@media (max-width: 120rem) {
-  .gebo-llms-admin__create-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 96rem) {
-  .gebo-llms-admin__create-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 48rem) {
-  .gebo-llms-admin__create-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 .p-paginator {

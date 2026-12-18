@@ -36,6 +36,8 @@ export * from "./lib/setup-wizard/setup-wizards-routing.module";
 
 // Missing components exported to allow isolated partial compilation without NG3001/NG8001 errors
 export * from "./lib/admin-ui/gebo-ai-admin.component";
+export * from "./lib/admin-ui/admin-sections/admin-section-pages.component";
+export * from "./lib/admin-ui/admin-sections/admin-sections-menu";
 
 export * from "./lib/admin-ui/main-panels/users-management/users-management.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-atlassian-admin/gebo-ai-confluence-system-fast.component";
@@ -178,3 +180,4 @@ export * from "./lib/admin-ui/main-panels/human-in-the-loop/human-in-the-loop-ad
 export * from "./lib/admin-ui/main-panels/human-in-the-loop/human-in-the-loop-admin-page.module";
 export * from "./lib/admin-ui/main-panels/config-monster/config-monster.component";
 export * from "./lib/admin-ui/main-panels/config-monster/config-monster.module";
+export * from "./lib/admin-ui/main-panels/config-monster/config-monster-menu";

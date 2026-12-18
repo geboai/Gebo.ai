@@ -29,6 +29,7 @@ import { AncestorPanelComponent } from "../ancestor-panel/ancestor-admin-panel.c
 @Component({
     selector: "users-management-component",
     templateUrl: "users-management.component.html",
+    styleUrl: "users-management.component.scss",
     standalone: false,
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: GEBO_AI_MODULE, useValue: "GeboAIUsersGroupPanelModule", multi: false }, {
