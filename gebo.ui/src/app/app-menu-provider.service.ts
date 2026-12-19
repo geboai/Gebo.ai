@@ -12,7 +12,7 @@ import { ApplicationMenuProviderService, GEBO_AI_SETUP_HOME_PATH, GeboAISetupSta
 import { UserInfo, GeboMcpServerUserControllerService, GeneratedUserApiKeyControllerService, ConfigMonsterControllerService, ConfigMonsterPipelineInfo } from '@Gebo.ai/gebo-ai-rest-api';
 import { MegaMenuItem, MenuItem } from '@openng/optimus-ui/api';
 import { Observable, BehaviorSubject, forkJoin, of } from 'rxjs';
-import { catchError, map, shareReplay } from 'rxjs/operators';
+import { catchError, defaultIfEmpty, map, shareReplay } from 'rxjs/operators';
 import { GEBO_AI_CONFIG_MONSTER_PATH, geboAIAdminSectionsMenuItems, geboAIConfigMonsterMenuItem } from '@Gebo.ai/gebo-ai-admin-ui';
 
 const editMyProfileMenuItemId: string = "editMyProfileMenuItem";
@@ -21,6 +21,9 @@ const adminItemId: string = "adminMenuItem";
 const configMonsterItemId: string = "configMonsterMenuItem";
 const humanInTheLoopItemId: string = "humanInTheLoopMenuItem";
 const privilegedMenuIds: string[] = [setupItemId, adminItemId, configMonsterItemId];
+// The interceptor of the platform hands a failed request on as a value, which the
+// generated client drops: the request then ends with nothing and no error. The menu
+// waits for every request it reads, so one that ends with nothing is read as failed.
 /**
  * What an administrator finds under the "Human in the loop" entry: their own requests
  * and every user's. A user has their own ones only, opened by the entry itself.
@@ -70,8 +73,8 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
   private checkIntegrationsAllowed(): Observable<boolean> {
     if (!this.integrationsAllowed$) {
       this.integrationsAllowed$ = forkJoin([
-        this.geboMcpServerUserControllerService.getUsersCanAccessMcpServersList().pipe(catchError(() => of(false))),
-        this.generatedUserApiKeyControllerService.isUserGeneratedApiKeyGenerationAllowed().pipe(catchError(() => of(false)))
+        this.geboMcpServerUserControllerService.getUsersCanAccessMcpServersList().pipe(catchError(() => of(false)), defaultIfEmpty(false)),
+        this.generatedUserApiKeyControllerService.isUserGeneratedApiKeyGenerationAllowed().pipe(catchError(() => of(false)), defaultIfEmpty(false))
       ]).pipe(
         map(([mcpAllowed, apiKeyAllowed]) => mcpAllowed && apiKeyAllowed),
         shareReplay(1)
@@ -88,6 +91,7 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
           console.warn("[app-menu] the config monster assistants could not be read", error);
           return of(undefined);
         }),
+        defaultIfEmpty(undefined),
         shareReplay(1)
       );
     }
