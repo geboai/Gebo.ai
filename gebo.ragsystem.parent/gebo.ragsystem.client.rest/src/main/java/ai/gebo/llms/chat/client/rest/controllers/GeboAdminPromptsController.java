@@ -358,17 +358,21 @@ public class GeboAdminPromptsController {
 	 *
 	 * @param agentId The agent service id (the {@code agentServiceId} of an agent
 	 *                configuration)
-	 * @return The agent prompt templates whose {@code agentId} matches
+	 * @return The agent prompt templates whose {@code agentId} matches, but the hidden
+	 *         ones ({@link IGHiddenEntity}), which are found by their use only
 	 */
 	@GetMapping(value = "findPromptConfigByAgentId", produces = MediaType.APPLICATION_JSON_VALUE)
 	public List<GPromptTemplateConfig> findPromptConfigByAgentId(@RequestParam("agentId") String agentId) {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Begin findPromptConfigByAgentId(...) agentId:" + agentId);
 		}
-		List<GPromptTemplateConfig> prompts = promptConfigDao.findByAgentId(agentId);
+		final List<GPromptTemplateConfig> found = promptConfigDao.findByAgentId(agentId);
+		// the hidden ones are not offered: the agents declaring them find them by their use
+		final List<GPromptTemplateConfig> prompts = IGHiddenEntity.visible(found);
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("End findPromptConfigByAgentId(...) agentId:" + agentId + " returned "
-					+ (prompts != null ? prompts.size() : 0) + " prompt template(s)");
+			LOGGER.debug("End findPromptConfigByAgentId(...) agentId:" + agentId + " returned " + prompts.size()
+					+ " prompt template(s), " + ((found != null ? found.size() : 0) - prompts.size())
+					+ " hidden left out");
 		}
 		if (LOGGER.isTraceEnabled()) {
 			LOGGER.trace("<AGENT_PROMPT_TEMPLATES agentId=" + agentId + ">");

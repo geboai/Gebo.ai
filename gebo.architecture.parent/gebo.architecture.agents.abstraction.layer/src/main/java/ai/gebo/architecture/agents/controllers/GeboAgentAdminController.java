@@ -30,6 +30,7 @@ import ai.gebo.architecture.patterns.IGRuntimeBinder;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.base.IGHiddenEntity;
 import ai.gebo.security.services.ConfigurationAuditSupport;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityAuditLoggerService.SecurityEvent;
@@ -59,11 +60,14 @@ public class GeboAgentAdminController {
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("REST getPromptTemplatesByAgentId agentId:" + agentId);
 		}
-		List<GPromptTemplateConfig> prompts = promptsDao.findListByPredicate(x -> x.getAgentPrompt() != null
+		final List<GPromptTemplateConfig> found = promptsDao.findListByPredicate(x -> x.getAgentPrompt() != null
 				&& x.getAgentPrompt() && x.getAgentId() != null && x.getAgentId().equals(agentId));
+		// the hidden ones are not offered: the agents declaring them find them by their use
+		final List<GPromptTemplateConfig> prompts = IGHiddenEntity.visible(found);
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("REST getPromptTemplatesByAgentId agentId:" + agentId + " returned "
-					+ (prompts != null ? prompts.size() : 0) + " prompt template(s)");
+			LOGGER.debug("REST getPromptTemplatesByAgentId agentId:" + agentId + " returned " + prompts.size()
+					+ " prompt template(s), " + ((found != null ? found.size() : 0) - prompts.size())
+					+ " hidden left out");
 		}
 		if (LOGGER.isTraceEnabled()) {
 			LOGGER.trace("<AGENT_PROMPT_TEMPLATES agentId=" + agentId + ">");
