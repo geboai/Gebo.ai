@@ -10,8 +10,10 @@ import ai.gebo.model.annotations.GObjectReference;
 import ai.gebo.model.base.GBaseObject;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
+@EntityDescription(description = "A deep search request: the user, the query, the conversation and the data sources to search")
 public class DeepSearchRequest extends GBaseObject {
 	@NotNull
 	private String username = null;

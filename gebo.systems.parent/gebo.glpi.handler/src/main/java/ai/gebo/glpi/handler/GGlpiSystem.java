@@ -15,6 +15,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * A GLPI installation. The GLPI high-level API v2 only accepts OAuth2 bearer
@@ -30,6 +31,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Document
+@EntityDescription(description = "A GLPI IT service management installation, called through its high-level API v2 with OAuth2", entityCategory = GContentManagementSystem.class)
 public class GGlpiSystem extends GContentManagementSystem {
 	/**
 	 * Secret (OAUTH2_STANDARD) holding the client id and the client secret of the

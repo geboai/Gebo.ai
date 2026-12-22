@@ -15,6 +15,7 @@ package ai.gebo.llms.openai_compat.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Represents a configuration for chat models that are compatible with the OpenAI API format.
@@ -22,6 +23,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
  * AI generated comments
  */
 @Document
+@EntityDescription(description = "A chat model configuration for an OpenAI compatible provider", entityCategory = GBaseChatModelConfig.class)
 public class GenericOpenAIAPIChatModelConfig extends GBaseChatModelConfig<GenericOpenAIAPIChatModelChoice>{
 	
 	/**

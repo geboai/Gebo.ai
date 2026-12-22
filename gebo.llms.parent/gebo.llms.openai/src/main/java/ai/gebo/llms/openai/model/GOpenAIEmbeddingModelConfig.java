@@ -15,6 +15,7 @@ package ai.gebo.llms.openai.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -24,6 +25,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
  * for OpenAI-specific embedding model choices.
  */
 @Document
+@EntityDescription(description = "An embedding model configuration for OpenAI", entityCategory = GBaseEmbeddingModelConfig.class)
 public class GOpenAIEmbeddingModelConfig extends GBaseEmbeddingModelConfig<GOpenAIEmbeddingModelChoice> {
 	
 	/**

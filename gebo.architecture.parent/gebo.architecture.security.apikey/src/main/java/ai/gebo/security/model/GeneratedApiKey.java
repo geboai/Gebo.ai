@@ -11,9 +11,11 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import ai.gebo.model.base.GBaseObject;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
 @Document
+@EntityDescription(description = "A generated API key of the platform")
 public class GeneratedApiKey extends GBaseObject {
 	@NotNull
 	private String apiKey = null;

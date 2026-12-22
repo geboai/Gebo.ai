@@ -15,6 +15,7 @@ package ai.gebo.git.content.handler;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -24,6 +25,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * to Git repositories such as public access settings and default identity code.
  */
 @Document
+@EntityDescription(description = "A Git server (any Git hosting, such as GitLab, Bitbucket, Gitea or a plain Git server) with its access identity", entityCategory = GContentManagementSystem.class)
 public class GGitContentManagementSystem extends GContentManagementSystem {
 	/** Flag indicating if the Git repository allows public access */
 	private Boolean publicAccess=null;

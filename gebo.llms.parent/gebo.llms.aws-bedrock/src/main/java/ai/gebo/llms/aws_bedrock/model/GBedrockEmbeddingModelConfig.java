@@ -12,11 +12,13 @@ package ai.gebo.llms.aws_bedrock.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Configuration for AWS Bedrock embedding models (Amazon Titan / Cohere).
  */
 @Document
+@EntityDescription(description = "An embedding model configuration for Amazon Bedrock", entityCategory = GBaseEmbeddingModelConfig.class)
 public class GBedrockEmbeddingModelConfig extends GBaseEmbeddingModelConfig<GBedrockEmbeddingModelChoice> {
 
 	public GBedrockEmbeddingModelConfig() {

@@ -10,11 +10,13 @@
 package ai.gebo.llms.aws_bedrock.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Represents an embedding model choice specific to the AWS Bedrock
  * implementation (Amazon Titan / Cohere embeddings).
  */
+@EntityDescription(description = "An embedding model offered by Amazon Bedrock", entityCategory = GBaseEmbeddingModelChoice.class)
 public class GBedrockEmbeddingModelChoice extends GBaseEmbeddingModelChoice {
 
 	public GBedrockEmbeddingModelChoice() {

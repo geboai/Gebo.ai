@@ -12,6 +12,8 @@
 
 package ai.gebo.llms.abstraction.layer.model;
 
+import ai.gebo.model.annotations.EntityDescription;
+
 /**
  * Gebo.ai comment agent
  * 
@@ -25,6 +27,7 @@ package ai.gebo.llms.abstraction.layer.model;
  *                          that is allowed, which must extend 
  *                          GBaseTranscriptModelChoice.
  */
+@EntityDescription(description = "A transcription (speech-to-text) model configuration", entityCategory = GBaseModelConfig.class)
 public class GBaseTranscriptModelConfig<ModelChoiceType extends GBaseTranscriptModelChoice>
 		extends GBaseModelConfig<ModelChoiceType> {
 

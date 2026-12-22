@@ -11,6 +11,7 @@ import ai.gebo.model.base.GBaseObject;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * A published A2A server: exposes selected Gebo agents / networks as one A2A
@@ -30,6 +31,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Document
+@EntityDescription(description = "A published A2A (Agent2Agent) server exposing selected agents and networks of agents to external A2A clients")
 public class A2AServerConfig extends GBaseObject implements IGObjectWithSecurity, IAclInheritingResource {
 
 	/**

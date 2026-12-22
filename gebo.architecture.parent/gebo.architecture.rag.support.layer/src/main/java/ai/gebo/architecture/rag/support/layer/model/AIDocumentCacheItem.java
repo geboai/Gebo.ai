@@ -21,6 +21,7 @@ import ai.gebo.document.model.GeboDocument;
 import ai.gebo.model.DocumentMetaInfos;
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * RagDocumentCacheItem class represents a cache item for a document in a
@@ -30,6 +31,7 @@ import lombok.Data;
  */
 @org.springframework.data.mongodb.core.mapping.Document
 @Data
+@EntityDescription(description = "A cached document text of the retrieval augmented generation, with its token and byte size")
 public class AIDocumentCacheItem extends GBaseObject {
 
 	/**

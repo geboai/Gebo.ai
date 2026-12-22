@@ -10,6 +10,7 @@
 package ai.gebo.llms.abstraction.layer.model;
 
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The configuration of a decision model: the provider's model type, the chosen model,
@@ -19,6 +20,7 @@ import lombok.Data;
  * @param <ModelChoiceType> the provider's model choice
  */
 @Data
+@EntityDescription(description = "A decision model configuration", entityCategory = GBaseModelConfig.class)
 public class GBaseDecisionModelConfig<ModelChoiceType extends GBaseDecisionModelChoice>
 		extends GBaseModelConfig<ModelChoiceType> {
 

@@ -13,6 +13,7 @@
 package ai.gebo.knlowledgebase.model.contents;
 
 import org.springframework.data.mongodb.core.mapping.Document;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Represents a software artifact in the knowledge base system.
@@ -20,6 +21,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
  * AI generated comments
  */
 @Document
+@EntityDescription(description = "A software artifact read from a data source", entityCategory = GAbstractVirtualFilesystemObject.class)
 public class GSoftwareArtifact extends GAbstractVirtualFilesystemObject {
 	/**
 	 * Serial version UID for serialization compatibility.

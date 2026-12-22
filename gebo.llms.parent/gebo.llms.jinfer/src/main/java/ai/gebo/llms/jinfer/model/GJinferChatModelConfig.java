@@ -17,6 +17,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
 import lombok.Getter;
 import lombok.Setter;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The configuration of a chat model Gebo.ai runs itself through jinfer. The chosen model's code is
@@ -27,6 +28,7 @@ import lombok.Setter;
 @Document
 @Getter
 @Setter
+@EntityDescription(description = "A chat model configuration for jinfer (models run locally by Gebo.ai)", entityCategory = GBaseChatModelConfig.class)
 public class GJinferChatModelConfig extends GBaseChatModelConfig<GJinferChatModelChoice> implements IGJinferModelConfig {
 	/** the companion files, by capability: media (a multimodal projector), speculation (a draft head) */
 	private Map<String, String> companions = new HashMap<>();

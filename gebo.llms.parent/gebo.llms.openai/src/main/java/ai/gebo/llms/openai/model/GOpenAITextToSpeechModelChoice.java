@@ -13,6 +13,7 @@
 package ai.gebo.llms.openai.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseTextToSpeachModelChice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -23,6 +24,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseTextToSpeachModelChice;
  * Currently, this implementation is a skeleton that will likely be expanded
  * to include OpenAI-specific functionality.
  */
+@EntityDescription(description = "A text-to-speech model offered by OpenAI", entityCategory = GBaseTextToSpeachModelChice.class)
 public class GOpenAITextToSpeechModelChoice extends GBaseTextToSpeachModelChice {
 
     /**

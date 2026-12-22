@@ -43,6 +43,7 @@ import ai.gebo.model.GUserMessage;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.restintegration.abstraction.layer.RestTemplateWrapperService;
 import lombok.AllArgsConstructor;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Component
 @AllArgsConstructor
@@ -56,6 +57,7 @@ public class GoogleSearchServiceImpl extends AbstractWebSearchServiceImpl<WebSea
 	private static final GBaseObject SYSTEMTYPE = new GBaseObject();
 	private static final GBaseObject SYSTEM = new GBaseObject();
 
+	@EntityDescription(description = "Google Custom Search JSON API as a searchable web search system", entityCategory = SearchableSystemMetaData.class)
 	private static final class GoogleSearchSystem extends SearchableSystemMetaData<GBaseObject, GBaseObject> {
 
 	}

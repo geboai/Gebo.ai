@@ -15,12 +15,14 @@ package ai.gebo.knlowledgebase.model.projects;
 import java.util.List;
 
 import ai.gebo.model.virtualfs.VFilesystemReference;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
  * The GVirtualFilesystemProjectEndpoint class represents a specific type of project endpoint 
  * that deals with virtual filesystem references. It extends the base class GProjectEndpoint.
  */
+@EntityDescription(description = "A data source reading the paths selected on the virtual filesystem of a content management system", entityCategory = GProjectEndpoint.class)
 public class GVirtualFilesystemProjectEndpoint extends GProjectEndpoint {
 	// A list of virtual filesystem paths associated with this project endpoint.
 	List<VFilesystemReference> paths = null;

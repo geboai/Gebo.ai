@@ -15,6 +15,7 @@ package ai.gebo.llms.deepseek.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -25,6 +26,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
  * the type parameter for model choices.
  */
 @Document
+@EntityDescription(description = "A chat model configuration for DeepSeek", entityCategory = GBaseChatModelConfig.class)
 public class GDeepseekChatModelConfig extends GBaseChatModelConfig<GDeepseekChatModelChoice> {
 	
 	/**

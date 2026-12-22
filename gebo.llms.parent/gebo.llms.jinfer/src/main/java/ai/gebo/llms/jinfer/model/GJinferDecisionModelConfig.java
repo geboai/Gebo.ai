@@ -17,6 +17,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import ai.gebo.llms.abstraction.layer.model.GBaseDecisionModelConfig;
 import lombok.Getter;
 import lombok.Setter;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The configuration of a decision model Gebo.ai runs itself through jinfer. The chosen model's code is
@@ -27,6 +28,7 @@ import lombok.Setter;
 @Document
 @Getter
 @Setter
+@EntityDescription(description = "A decision model configuration for jinfer (models run locally by Gebo.ai)", entityCategory = GBaseDecisionModelConfig.class)
 public class GJinferDecisionModelConfig extends GBaseDecisionModelConfig<GJinferDecisionModelChoice> implements IGJinferModelConfig {
 	/** the companion files, by capability: media (a projector for images, audio and video) */
 	private Map<String, String> companions = new HashMap<>();

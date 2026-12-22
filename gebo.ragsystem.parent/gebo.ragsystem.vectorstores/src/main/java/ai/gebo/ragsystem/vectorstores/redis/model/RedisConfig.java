@@ -13,6 +13,7 @@
 package ai.gebo.ragsystem.vectorstores.redis.model;
 
 import ai.gebo.llms.abstraction.layer.vectorstores.model.GBaseVectorStoreConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -21,6 +22,7 @@ import ai.gebo.llms.abstraction.layer.vectorstores.model.GBaseVectorStoreConfig;
  * This class extends the base vector store configuration and adds
  * Redis-specific connection properties such as host, port, username, and password.
  */
+@EntityDescription(description = "A Redis (Redis Stack / RediSearch) vector store", entityCategory = GBaseVectorStoreConfig.class)
 public class RedisConfig extends GBaseVectorStoreConfig {
 	// Default Redis connection properties
 	private String host = null;

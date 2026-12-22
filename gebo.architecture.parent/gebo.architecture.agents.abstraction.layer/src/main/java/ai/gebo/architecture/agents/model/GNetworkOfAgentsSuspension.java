@@ -29,6 +29,7 @@ import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The cut of a suspended run of a network of agents, as the suspension handler
@@ -59,6 +60,7 @@ import lombok.NoArgsConstructor;
 @Document
 @Data
 @EqualsAndHashCode(callSuper = true)
+@EntityDescription(description = "A suspended run of a network of agents, kept so that it can be respawned")
 public class GNetworkOfAgentsSuspension extends GBaseObject {
 	private static final Logger LOGGER = LoggerFactory.getLogger(GNetworkOfAgentsSuspension.class);
 	/** The code of the network that was run. */

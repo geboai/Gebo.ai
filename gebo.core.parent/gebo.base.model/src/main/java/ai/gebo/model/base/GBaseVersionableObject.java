@@ -13,6 +13,7 @@
 package ai.gebo.model.base;
 
 import java.util.Date;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -20,6 +21,7 @@ import java.util.Date;
  * functionality for handling versioning and timestamps related to the creation and
  * modification of objects.
  */
+@EntityDescription(description = "A platform object carrying its version and its creation and modification dates")
 public abstract class GBaseVersionableObject extends GBaseObject {
 	
 	/**

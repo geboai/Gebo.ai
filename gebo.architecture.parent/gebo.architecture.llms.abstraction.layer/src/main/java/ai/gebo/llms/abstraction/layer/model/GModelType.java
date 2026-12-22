@@ -13,6 +13,7 @@
 package ai.gebo.llms.abstraction.layer.model;
 
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Gebo.ai comment agent
@@ -20,6 +21,7 @@ import ai.gebo.model.base.GBaseObject;
  * Represents a model type with a specific configuration class.
  * This class extends the functionalities of GBaseObject.
  */
+@EntityDescription(description = "A model provider type: the configuration class of the models it offers")
 public class GModelType extends GBaseObject {
     
     // Stores the name of the class used for model configuration

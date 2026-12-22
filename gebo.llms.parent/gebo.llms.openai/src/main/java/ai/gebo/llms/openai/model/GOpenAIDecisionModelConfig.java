@@ -12,9 +12,11 @@ package ai.gebo.llms.openai.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseDecisionModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /** The configuration of an OpenAI decision model: the token and the chosen model. */
 @Document
+@EntityDescription(description = "A decision model configuration for OpenAI", entityCategory = GBaseDecisionModelConfig.class)
 public class GOpenAIDecisionModelConfig extends GBaseDecisionModelConfig<GOpenAIDecisionModelChoice> {
 
 	public GOpenAIDecisionModelConfig() {

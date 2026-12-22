@@ -56,6 +56,7 @@ import ai.gebo.model.base.GLookupEntry;
 import ai.gebo.security.services.IGSecurityService;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -197,6 +198,7 @@ public class GeboUserChatsController {
 	 * Data transfer object for chat history information. Contains only the
 	 * necessary information to be sent to the client.
 	 */
+	@EntityDescription(description = "The short information of a user's chat sent to the client to list the chat history")
 	public static class UserChatHistory extends GBaseObject {
 		private List<ChatInteractions> interactions = null;
 		/** True for a closed chat: it is read, and nothing more is written in it. */

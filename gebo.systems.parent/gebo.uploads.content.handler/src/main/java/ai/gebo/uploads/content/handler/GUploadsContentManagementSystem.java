@@ -13,6 +13,7 @@
 package ai.gebo.uploads.content.handler;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -21,6 +22,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * This class extends the base GContentManagementSystem to provide specialized
  * functionality for managing uploaded content.
  */
+@EntityDescription(description = "The uploads system (no third-party product): documents uploaded by users into knowledge bases", entityCategory = GContentManagementSystem.class)
 public class GUploadsContentManagementSystem extends GContentManagementSystem {
 
     /**

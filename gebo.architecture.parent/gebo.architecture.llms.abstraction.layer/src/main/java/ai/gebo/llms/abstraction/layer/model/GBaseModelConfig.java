@@ -12,6 +12,7 @@ package ai.gebo.llms.abstraction.layer.model;
 import ai.gebo.model.annotations.GObjectReference;
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments Represents a base configuration for a model, storing
@@ -21,6 +22,7 @@ import lombok.Data;
  *                          that this configuration can handle.
  */
 @Data
+@EntityDescription(description = "A model configuration: the provider's model type, the chosen model and its credentials")
 public class GBaseModelConfig<ModelChoiceType extends GBaseModelChoice> extends GBaseObject {
 	/**
 	 * The code representing the model type. Annotated to reference GModelType.

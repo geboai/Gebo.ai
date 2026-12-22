@@ -20,6 +20,7 @@ import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.AgentSuspendedWaiti
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The event kept for a condition of a session: one per session and condition,
@@ -31,6 +32,7 @@ import lombok.EqualsAndHashCode;
 @Document
 @Data
 @EqualsAndHashCode(callSuper = true)
+@EntityDescription(description = "The event kept for one condition of a chat session")
 public class GConditionEvent extends GBaseObject {
 	private static final long serialVersionUID = 1L;
 	private String sessionCode = null;

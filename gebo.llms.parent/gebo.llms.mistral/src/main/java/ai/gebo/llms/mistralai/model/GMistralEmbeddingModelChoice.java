@@ -14,6 +14,7 @@ package ai.gebo.llms.mistralai.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelChoice;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -24,6 +25,7 @@ import lombok.Data;
  * embedding model offerings.
  */
 @Data
+@EntityDescription(description = "An embedding model offered by Mistral AI", entityCategory = GBaseEmbeddingModelChoice.class)
 public class GMistralEmbeddingModelChoice extends GBaseEmbeddingModelChoice {
 
 	private MistralBaseModelCard modelCard = null;

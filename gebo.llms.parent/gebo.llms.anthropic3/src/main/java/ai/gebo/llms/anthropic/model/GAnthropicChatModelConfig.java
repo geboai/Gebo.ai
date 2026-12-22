@@ -15,6 +15,7 @@ package ai.gebo.llms.anthropic.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -25,6 +26,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
  * It uses GAnthropicChatModelChoice as its choice type parameter.
  */
 @Document
+@EntityDescription(description = "A chat model configuration for Anthropic", entityCategory = GBaseChatModelConfig.class)
 public class GAnthropicChatModelConfig extends GBaseChatModelConfig<GAnthropicChatModelChoice> {
 	
 	/**

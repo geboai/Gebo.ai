@@ -12,12 +12,15 @@
 
 package ai.gebo.llms.abstraction.layer.model;
 
+import ai.gebo.model.annotations.EntityDescription;
+
 /**
  * The GEmbeddingModelType class is a subclass of GModelType.
  * It represents a specific type of model configuration for embeddings.
  * 
  * Gebo.ai comment agent
  */
+@EntityDescription(description = "An embedding model provider type", entityCategory = GModelType.class)
 public class GEmbeddingModelType extends GModelType {
 
     /**

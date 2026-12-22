@@ -37,6 +37,7 @@ import ai.gebo.serpapisearch.handler.model.SerpapiApiResponse.SerpapiOrganicResu
 import ai.gebo.serpapisearch.handler.model.SerpapiNativeSearchQuery;
 import ai.gebo.serpapisearch.handler.repository.GSerpapiSearchApiCredentialsRepository;
 import lombok.AllArgsConstructor;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Service
 @AllArgsConstructor
@@ -48,6 +49,7 @@ public class SerpapiSearchServiceImpl extends AbstractWebSearchServiceImpl<Serpa
 	private static final GBaseObject SYSTEMTYPE = new GBaseObject();
 	private static final GBaseObject SYSTEM = new GBaseObject();
 
+	@EntityDescription(description = "SerpApi as a searchable web search system", entityCategory = SearchableSystemMetaData.class)
 	private static final class SerpapiSearchSystem extends SearchableSystemMetaData<GBaseObject, GBaseObject> {
 	}
 

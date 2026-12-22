@@ -15,10 +15,12 @@ import java.util.Map;
 import ai.gebo.llms.abstraction.layer.model.GBaseRankerModelChoice;
 import lombok.Getter;
 import lombok.Setter;
+import ai.gebo.model.annotations.EntityDescription;
 
 /** A ranker model Gebo.ai can run itself through jinfer: its code is the model reference. */
 @Getter
 @Setter
+@EntityDescription(description = "A ranker model offered by jinfer (models run locally by Gebo.ai)", entityCategory = GBaseRankerModelChoice.class)
 public class GJinferRankerModelChoice extends GBaseRankerModelChoice implements IGJinferModelChoice {
 	private Boolean cached = null;
 	private Long sizeBytes = null;

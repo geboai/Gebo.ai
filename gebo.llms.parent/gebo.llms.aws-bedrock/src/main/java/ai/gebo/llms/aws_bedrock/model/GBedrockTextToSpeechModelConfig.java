@@ -12,6 +12,7 @@ package ai.gebo.llms.aws_bedrock.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseTextToSpeachModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Configuration for the AWS (Amazon Polly) text-to-speech provider. The chosen
@@ -19,6 +20,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseTextToSpeachModelConfig;
  * / long-form / generative synthesis engine.
  */
 @Document
+@EntityDescription(description = "A text-to-speech model configuration for Amazon Polly", entityCategory = GBaseTextToSpeachModelConfig.class)
 public class GBedrockTextToSpeechModelConfig extends GBaseTextToSpeachModelConfig<GBedrockTextToSpeechModelChoice> {
 
 	/** Polly voice id (e.g. {@code Joanna}). When null the chosen model code is used. */

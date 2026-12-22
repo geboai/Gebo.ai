@@ -17,6 +17,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.virtualfs.VFilesystemReference;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -26,6 +27,7 @@ import jakarta.validation.constraints.NotNull;
  * manage a virtual filesystem reference along with its MongoDB configuration status.
  */
 @Document
+@EntityDescription(description = "A shared folder of the server's filesystem that file system data sources can read")
 public class GFileSystemShareReference extends GBaseObject {
 	/** Flag indicating whether MongoDB is configured for this reference */
 	private Boolean mongoConfigured = false;

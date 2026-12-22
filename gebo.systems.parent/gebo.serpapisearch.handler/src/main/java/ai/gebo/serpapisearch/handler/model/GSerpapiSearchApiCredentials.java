@@ -14,10 +14,12 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import ai.gebo.model.base.GBaseObject;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /** Persisted SerpApi credentials; the api key is kept in the secrets store. */
 @Document
 @Data
+@EntityDescription(description = "The credentials of the SerpApi web search provider")
 public class GSerpapiSearchApiCredentials extends GBaseObject {
 	@NotNull
 	private String secretCode = null;

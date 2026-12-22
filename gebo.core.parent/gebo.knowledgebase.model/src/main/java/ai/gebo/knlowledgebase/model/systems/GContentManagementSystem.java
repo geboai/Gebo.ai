@@ -16,6 +16,7 @@ import ai.gebo.acl.GAclEntry;
 import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.model.base.GBaseVersionableObject;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments Represents a content management system within the
@@ -23,6 +24,7 @@ import lombok.Data;
  * functionality.
  */
 @Data
+@EntityDescription(description = "A content management system: a third-party system documents are read from into knowledge bases")
 public class GContentManagementSystem extends GBaseVersionableObject implements IAclGrantedResource {
 
 	/**

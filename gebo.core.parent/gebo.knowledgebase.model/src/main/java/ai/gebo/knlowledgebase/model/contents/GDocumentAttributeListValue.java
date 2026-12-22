@@ -9,9 +9,11 @@ import org.springframework.data.mongodb.core.index.HashIndexed;
 
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
 @Document
+@EntityDescription(description = "A value of a documents attribute that takes its values from a list")
 public class GDocumentAttributeListValue extends GBaseObject {
 	@HashIndexed
 	private String documentAttributeTypeCode = null;

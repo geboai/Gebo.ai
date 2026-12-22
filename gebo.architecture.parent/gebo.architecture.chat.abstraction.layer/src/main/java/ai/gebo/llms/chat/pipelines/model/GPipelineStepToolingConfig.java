@@ -18,6 +18,7 @@ import ai.gebo.llms.chat.pipelines.config.ChatPipelinesConfiguration;
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The tools the two models of a chat pipeline step can call, as the admin set them.
@@ -29,6 +30,7 @@ import lombok.EqualsAndHashCode;
 @Document
 @Data
 @EqualsAndHashCode(callSuper = true)
+@EntityDescription(description = "The tools the models of one chat pipeline step can call, as the administrator set them")
 public class GPipelineStepToolingConfig extends GBaseObject {
 	private static final String KEY_SEPARATOR = "::";
 

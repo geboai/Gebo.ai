@@ -13,6 +13,7 @@
 package ai.gebo.ragsystem.vectorstores.local.model;
 
 import ai.gebo.llms.abstraction.layer.vectorstores.model.GBaseVectorStoreConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Configuration of the embedded (server-less) vector store.
@@ -26,6 +27,7 @@ import ai.gebo.llms.abstraction.layer.vectorstores.model.GBaseVectorStoreConfig;
  *
  * gets a usable store whose data file lives under {@code $GEBO_WORK_DIRECTORY}.
  */
+@EntityDescription(description = "The embedded, server-less vector store of Gebo.ai", entityCategory = GBaseVectorStoreConfig.class)
 public class LocalConfig extends GBaseVectorStoreConfig {
 
 	/**

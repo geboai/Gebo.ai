@@ -22,8 +22,10 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Document
+@EntityDescription(description = "A Microsoft SharePoint / OneDrive system (SharePoint Online through Microsoft Graph, or SharePoint Server 2019)", entityCategory = GContentManagementSystem.class)
 public class GSharepointContentManagementSystem extends GContentManagementSystem {
 	/**
 	 * Secret code required for authentication with the Sharepoint system.

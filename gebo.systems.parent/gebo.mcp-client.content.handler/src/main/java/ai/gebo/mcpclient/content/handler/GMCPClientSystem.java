@@ -10,6 +10,7 @@
 package ai.gebo.mcpclient.content.handler;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The MCP client content management system.
@@ -22,6 +23,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * here — each {@link MCPClientProjectEndpoint} (virtual drive) references its own
  * {@link ai.gebo.architecture.mcpclients.model.MCPClientConfig} by code.
  */
+@EntityDescription(description = "The MCP client subsystem: remote MCP (Model Context Protocol) servers whose resources are read as documents", entityCategory = GContentManagementSystem.class)
 public class GMCPClientSystem extends GContentManagementSystem {
 
 	public GMCPClientSystem() {

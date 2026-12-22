@@ -21,9 +21,11 @@ import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GObjectRef;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
 @Document
+@EntityDescription(description = "An agent configuration: its role, its agent service, its prompts, its chat model and its tools")
 public class GAgentConfig extends GBaseObject
 		implements IGObjectWithSecurity, IAclInheritingResource, IJsonClonable<GAgentConfig>, IGCopiedEntity {
 	public static enum AgentType {

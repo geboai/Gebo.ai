@@ -12,8 +12,11 @@ package ai.gebo.awss3.content.handler;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.knlowledgebase.model.projects.GVirtualFilesystemProjectEndpoint;
+import ai.gebo.model.annotations.EntityDescription;
+import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 
 @Document
+@EntityDescription(description = "Amazon S3 / S3 compatible storage documents source", entityCategory = GProjectEndpoint.class)
 public class GAwsS3ProjectEndpoint extends GVirtualFilesystemProjectEndpoint {
 
 	private String s3SystemCode;

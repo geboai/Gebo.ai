@@ -10,12 +10,14 @@
 package ai.gebo.llms.aws_bedrock.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseTranscriptModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Represents a speech-to-text model (Amazon Transcribe) choice. Bedrock does not
  * host transcription; on AWS this capability is provided by Amazon Transcribe,
  * exposed here under the same AWS Bedrock provider module for coherence.
  */
+@EntityDescription(description = "A transcription (speech-to-text) model offered by Amazon Transcribe", entityCategory = GBaseTranscriptModelChoice.class)
 public class GBedrockTranscriptModelChoice extends GBaseTranscriptModelChoice {
 
 	public GBedrockTranscriptModelChoice() {

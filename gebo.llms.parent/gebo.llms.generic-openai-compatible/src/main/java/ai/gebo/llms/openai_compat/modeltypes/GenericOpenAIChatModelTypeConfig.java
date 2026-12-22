@@ -12,6 +12,7 @@ package ai.gebo.llms.openai_compat.modeltypes;
 import ai.gebo.llms.abstraction.layer.model.GChatModelType;
 import ai.gebo.llms.openai_compat.model.GenericOpenAIAPIChatModelConfig;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -22,6 +23,7 @@ import lombok.Data;
  * and models list provider.
  */
 @Data
+@EntityDescription(description = "A chat model provider with an OpenAI compatible API (base url and models list)", entityCategory = GChatModelType.class)
 public class GenericOpenAIChatModelTypeConfig extends GChatModelType {
 	/** The base URL of the OpenAI-compatible API */
 	private String baseUrl = null;

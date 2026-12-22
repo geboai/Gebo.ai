@@ -13,6 +13,7 @@
 package ai.gebo.knlowledgebase.model.contents;
 
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Represents a type of software artifact within the knowledge base system.
@@ -31,6 +32,7 @@ import ai.gebo.model.base.GBaseObject;
  * 
  * AI generated comments
  */
+@EntityDescription(description = "A type of software artifact")
 public class GSoftwareArtifactType extends GBaseObject {
 
 }

@@ -13,6 +13,7 @@
 package ai.gebo.filesystem.content.handler;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -20,6 +21,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * This class extends the base GContentManagementSystem to provide
  * file system specific content management functionality.
  */
+@EntityDescription(description = "The server's own filesystem (no third-party product): the shared folders Gebo.ai reads documents from", entityCategory = GContentManagementSystem.class)
 public class GFilesystemContentManagementSystem extends GContentManagementSystem {
 
 	/**

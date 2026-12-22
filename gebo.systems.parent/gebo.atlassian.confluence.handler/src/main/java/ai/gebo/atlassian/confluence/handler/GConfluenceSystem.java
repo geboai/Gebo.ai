@@ -15,6 +15,7 @@ package ai.gebo.atlassian.confluence.handler;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -22,6 +23,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * This class extends the generic content management system to provide Confluence-specific functionality.
  */
 @Document
+@EntityDescription(description = "An Atlassian Confluence site (Confluence Cloud or Confluence Server/Data Center 7.x) with its access credentials", entityCategory = GContentManagementSystem.class)
 public class GConfluenceSystem extends GContentManagementSystem {
 	/** The version of the Confluence instance */
 	private ConfluenceVersion confluenceVersion=null;

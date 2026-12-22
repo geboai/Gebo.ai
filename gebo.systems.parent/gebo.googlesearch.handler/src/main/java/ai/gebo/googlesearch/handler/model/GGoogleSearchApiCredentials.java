@@ -16,6 +16,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.model.base.GBaseObject;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -25,6 +26,7 @@ import jakarta.validation.constraints.NotNull;
  * Contains the necessary information to authenticate and use Google's Custom Search API.
  */
 @Document
+@EntityDescription(description = "The credentials of the Google Custom Search JSON API web search provider")
 public class GGoogleSearchApiCredentials extends GBaseObject {
 	/**
 	 * The API key/secret code required for authentication with Google Search API.

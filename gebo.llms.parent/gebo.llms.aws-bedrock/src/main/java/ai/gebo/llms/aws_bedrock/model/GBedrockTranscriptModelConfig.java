@@ -12,12 +12,14 @@ package ai.gebo.llms.aws_bedrock.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseTranscriptModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Configuration for the AWS (Amazon Transcribe streaming) speech-to-text
  * provider.
  */
 @Document
+@EntityDescription(description = "A transcription (speech-to-text) model configuration for Amazon Transcribe", entityCategory = GBaseTranscriptModelConfig.class)
 public class GBedrockTranscriptModelConfig extends GBaseTranscriptModelConfig<GBedrockTranscriptModelChoice> {
 
 	/** BCP-47 language code for the audio (e.g. {@code en-US}). */

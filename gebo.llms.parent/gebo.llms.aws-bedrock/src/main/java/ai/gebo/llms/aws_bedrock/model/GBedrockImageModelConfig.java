@@ -12,6 +12,7 @@ package ai.gebo.llms.aws_bedrock.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseImageModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Configuration for AWS Bedrock image generation models. Image generation on
@@ -20,6 +21,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseImageModelConfig;
  * live here.
  */
 @Document
+@EntityDescription(description = "An image generation model configuration for Amazon Bedrock", entityCategory = GBaseImageModelConfig.class)
 public class GBedrockImageModelConfig extends GBaseImageModelConfig<GBedrockImageModelChoice> {
 
 	/** Generated image height in pixels. */

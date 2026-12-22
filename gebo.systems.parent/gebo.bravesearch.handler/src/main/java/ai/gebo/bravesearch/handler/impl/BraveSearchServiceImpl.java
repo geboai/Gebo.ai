@@ -37,6 +37,7 @@ import ai.gebo.secrets.model.AbstractGeboSecretContent;
 import ai.gebo.secrets.model.GeboTokenContent;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import lombok.AllArgsConstructor;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Service
 @AllArgsConstructor
@@ -48,6 +49,7 @@ public class BraveSearchServiceImpl extends AbstractWebSearchServiceImpl<BraveNa
 	private static final GBaseObject SYSTEMTYPE = new GBaseObject();
 	private static final GBaseObject SYSTEM = new GBaseObject();
 
+	@EntityDescription(description = "Brave Search API as a searchable web search system", entityCategory = SearchableSystemMetaData.class)
 	private static final class BraveSearchSystem extends SearchableSystemMetaData<GBaseObject, GBaseObject> {
 	}
 

@@ -15,6 +15,7 @@ package ai.gebo.llms.google_vertex.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -24,6 +25,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
  * chat model choice type as its generic parameter.
  */
 @Document
+@EntityDescription(description = "A chat model configuration for Google Vertex AI", entityCategory = GBaseChatModelConfig.class)
 public class GGoogleVertexChatModelConfig extends GBaseChatModelConfig<GGoogleVertexChatModelChoice>{
 	
 	/**

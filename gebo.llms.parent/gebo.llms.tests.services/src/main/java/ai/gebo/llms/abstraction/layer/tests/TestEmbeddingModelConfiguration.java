@@ -13,6 +13,7 @@
 package ai.gebo.llms.abstraction.layer.tests;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -21,6 +22,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
  * It extends GBaseEmbeddingModelConfig to provide a concrete implementation
  * that can be used in test scenarios without complex initialization.
  */
+@EntityDescription(description = "A test embedding model, for tests only (no provider)", entityCategory = GBaseEmbeddingModelConfig.class)
 public class TestEmbeddingModelConfiguration extends GBaseEmbeddingModelConfig {
 
 	/**

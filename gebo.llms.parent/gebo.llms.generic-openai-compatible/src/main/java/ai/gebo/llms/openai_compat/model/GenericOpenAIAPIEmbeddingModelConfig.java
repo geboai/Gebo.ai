@@ -15,6 +15,7 @@ package ai.gebo.llms.openai_compat.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -23,6 +24,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
  * type as GenericOpenAIAPIEmbeddingModelChoice.
  */
 @Document
+@EntityDescription(description = "An embedding model configuration for an OpenAI compatible provider", entityCategory = GBaseEmbeddingModelConfig.class)
 public class GenericOpenAIAPIEmbeddingModelConfig extends GBaseEmbeddingModelConfig<GenericOpenAIAPIEmbeddingModelChoice> {
 	
     /**

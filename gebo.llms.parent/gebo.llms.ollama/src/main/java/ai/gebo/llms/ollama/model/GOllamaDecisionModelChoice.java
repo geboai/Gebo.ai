@@ -13,11 +13,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseDecisionModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * A decision model an Ollama server serves (a model with the "decision" capability,
  * such as the d1-omni family), with the details the server shows for it.
  */
+@EntityDescription(description = "A decision model offered by Ollama", entityCategory = GBaseDecisionModelChoice.class)
 public class GOllamaDecisionModelChoice extends GBaseDecisionModelChoice {
 
 	private Map<String, Object> modelDetails = new HashMap<String, Object>();

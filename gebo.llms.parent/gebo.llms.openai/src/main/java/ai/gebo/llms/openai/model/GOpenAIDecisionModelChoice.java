@@ -10,8 +10,10 @@
 package ai.gebo.llms.openai.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseDecisionModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /** A decision model OpenAI serves through its Decisions API. */
+@EntityDescription(description = "A decision model offered by OpenAI", entityCategory = GBaseDecisionModelChoice.class)
 public class GOpenAIDecisionModelChoice extends GBaseDecisionModelChoice {
 
 	public GOpenAIDecisionModelChoice() {

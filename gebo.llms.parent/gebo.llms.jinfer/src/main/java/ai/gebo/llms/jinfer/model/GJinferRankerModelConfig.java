@@ -17,6 +17,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import ai.gebo.llms.abstraction.layer.model.GBaseRankerModelConfig;
 import lombok.Getter;
 import lombok.Setter;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The configuration of a ranker model Gebo.ai runs itself through jinfer. The chosen model's code is
@@ -27,6 +28,7 @@ import lombok.Setter;
 @Document
 @Getter
 @Setter
+@EntityDescription(description = "A ranker model configuration for jinfer (models run locally by Gebo.ai)", entityCategory = GBaseRankerModelConfig.class)
 public class GJinferRankerModelConfig extends GBaseRankerModelConfig<GJinferRankerModelChoice> implements IGJinferModelConfig {
 	/** unused by the rerankers jinfer runs; kept for the shared contract */
 	private Map<String, String> companions = new HashMap<>();

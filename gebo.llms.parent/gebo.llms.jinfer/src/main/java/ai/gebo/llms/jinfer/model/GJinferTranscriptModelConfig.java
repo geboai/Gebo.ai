@@ -17,6 +17,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import ai.gebo.llms.abstraction.layer.model.GBaseTranscriptModelConfig;
 import lombok.Getter;
 import lombok.Setter;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The configuration of a transcription model Gebo.ai runs itself through jinfer. The chosen model's code is
@@ -27,6 +28,7 @@ import lombok.Setter;
 @Document
 @Getter
 @Setter
+@EntityDescription(description = "A transcription (speech-to-text) model configuration for jinfer (models run locally by Gebo.ai)", entityCategory = GBaseTranscriptModelConfig.class)
 public class GJinferTranscriptModelConfig extends GBaseTranscriptModelConfig<GJinferTranscriptModelChoice> implements IGJinferModelConfig {
 	/** unused by the transcription models jinfer runs; kept for the shared contract */
 	private Map<String, String> companions = new HashMap<>();

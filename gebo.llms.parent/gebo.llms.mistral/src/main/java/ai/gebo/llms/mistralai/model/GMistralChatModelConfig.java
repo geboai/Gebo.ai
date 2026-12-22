@@ -15,6 +15,7 @@ package ai.gebo.llms.mistralai.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -25,6 +26,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
  * allowing for future extensions with Mistral-specific configuration options.
  */
 @Document
+@EntityDescription(description = "A chat model configuration for Mistral AI", entityCategory = GBaseChatModelConfig.class)
 public class GMistralChatModelConfig extends GBaseChatModelConfig<GMistralChatModelChoice>{
 	
 	

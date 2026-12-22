@@ -16,6 +16,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.model.base.GBaseObject;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -25,6 +26,7 @@ import jakarta.validation.constraints.NotNull;
  * Gebo system objects such as ID management and persistence.
  */
 @Document
+@EntityDescription(description = "A file of a user's personal space")
 public class GUserspaceFile extends GBaseObject {
 	/**
 	 * The name of the file in the userspace. Cannot be null.

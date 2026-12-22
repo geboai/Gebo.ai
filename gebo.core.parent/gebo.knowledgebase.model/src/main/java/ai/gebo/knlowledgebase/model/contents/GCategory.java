@@ -10,9 +10,11 @@ import org.springframework.data.mongodb.core.index.Indexed;
 import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
 @Document
+@EntityDescription(description = "A documents category, with its translated descriptions and its child categories")
 public class GCategory extends GBaseObject implements IAclGrantedResource {
 
 	private TranslatedAttribute multilanguageDescription = null;

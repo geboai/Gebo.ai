@@ -10,11 +10,13 @@
 package ai.gebo.llms.aws_bedrock.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseImageModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Represents an image generation model choice specific to the AWS Bedrock
  * implementation (Amazon Nova Canvas / Titan Image / Stability).
  */
+@EntityDescription(description = "An image generation model offered by Amazon Bedrock", entityCategory = GBaseImageModelChoice.class)
 public class GBedrockImageModelChoice extends GBaseImageModelChoice {
 
 	public GBedrockImageModelChoice() {

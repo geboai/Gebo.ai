@@ -15,6 +15,7 @@ package ai.gebo.llms.ollama.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -26,6 +27,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
  * behavior when generating responses.
  */
 @Document
+@EntityDescription(description = "A chat model configuration for Ollama", entityCategory = GBaseChatModelConfig.class)
 public class GOllamaChatModelConfig extends GBaseChatModelConfig<GOllamaChatModelChoice> {
 	
 	/**

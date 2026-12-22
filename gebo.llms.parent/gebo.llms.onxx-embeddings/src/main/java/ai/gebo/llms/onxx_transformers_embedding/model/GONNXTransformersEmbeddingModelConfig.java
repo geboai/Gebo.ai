@@ -15,6 +15,7 @@ package ai.gebo.llms.onxx_transformers_embedding.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -25,6 +26,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
  * specifies GONNXTransformersEmbeddingModelChoice as its model choice type.
  */
 @Document
+@EntityDescription(description = "An embedding model configuration for ONNX Runtime transformers (embeddings computed locally)", entityCategory = GBaseEmbeddingModelConfig.class)
 public class GONNXTransformersEmbeddingModelConfig extends GBaseEmbeddingModelConfig<GONNXTransformersEmbeddingModelChoice> {
 	
     /**

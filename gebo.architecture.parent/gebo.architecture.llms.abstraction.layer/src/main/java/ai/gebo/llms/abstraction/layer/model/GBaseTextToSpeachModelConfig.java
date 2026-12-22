@@ -12,6 +12,8 @@
 
 package ai.gebo.llms.abstraction.layer.model;
 
+import ai.gebo.model.annotations.EntityDescription;
+
 /**
  * Gebo.ai comment agent
  *
@@ -21,6 +23,7 @@ package ai.gebo.llms.abstraction.layer.model;
  * @param <ModelChoice> The type of model choice used for text-to-speech model configuration,
  *                      which should extend GBaseTextToSpeachModelChice.
  */
+@EntityDescription(description = "A text-to-speech model configuration", entityCategory = GBaseModelConfig.class)
 public class GBaseTextToSpeachModelConfig<ModelChoice extends GBaseTextToSpeachModelChice> extends GBaseModelConfig<ModelChoice> {
 
     /**

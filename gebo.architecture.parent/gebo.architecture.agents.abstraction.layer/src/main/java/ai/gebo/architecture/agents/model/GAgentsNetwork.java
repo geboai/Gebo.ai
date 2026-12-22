@@ -17,9 +17,11 @@ import ai.gebo.model.base.IGHiddenEntity;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
 @Document
+@EntityDescription(description = "A network of agents: its participants, how they communicate, its controller and its loop limits")
 public class GAgentsNetwork extends GBaseObject
 		implements IJsonClonable<GAgentsNetwork>, IGObjectWithSecurity, IAclInheritingResource, IGCopiedEntity,
 		IGHiddenEntity {

@@ -16,6 +16,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -26,6 +27,7 @@ import lombok.Data;
  */
 @Data
 @Document
+@EntityDescription(description = "An Atlassian Jira site with its access credentials", entityCategory = GContentManagementSystem.class)
 public class GJiraSystem extends GContentManagementSystem {
 	/**
 	 * A secret code used for authentication or identification purposes within the Jira system.

@@ -10,12 +10,14 @@
 package ai.gebo.llms.aws_bedrock.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Represents a chat model choice specific to the AWS Bedrock implementation.
  * Extends the base chat model choice from the abstraction layer while keeping
  * full compatibility with the platform chat model interface.
  */
+@EntityDescription(description = "A chat model offered by Amazon Bedrock", entityCategory = GBaseChatModelChoice.class)
 public class GBedrockChatModelChoice extends GBaseChatModelChoice {
 
 	public GBedrockChatModelChoice() {

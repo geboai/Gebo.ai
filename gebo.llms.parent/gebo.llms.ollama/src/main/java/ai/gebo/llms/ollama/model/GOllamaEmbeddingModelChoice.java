@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -24,6 +25,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelChoice;
  * This class extends the base embedding model choice and adds
  * additional model-specific details that can be stored in a map.
  */
+@EntityDescription(description = "An embedding model offered by Ollama", entityCategory = GBaseEmbeddingModelChoice.class)
 public class GOllamaEmbeddingModelChoice extends GBaseEmbeddingModelChoice {
 	/** Map to store additional details about the Ollama embedding model */
 	public Map<String, Object> modelDetails=new HashMap<String, Object>();

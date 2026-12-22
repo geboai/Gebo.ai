@@ -13,12 +13,14 @@
 package ai.gebo.llms.chat.abstraction.layer.model;
 
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * This class represents a short model information entity, which extends the GBaseObject.
  * It includes details about the model type and model code.
  * Gebo.ai comment agent
  */
+@EntityDescription(description = "A short reference to a model: its model type and code")
 public class GShortModelInfo extends GBaseObject {
 	
 	// The type of the model

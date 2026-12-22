@@ -14,6 +14,7 @@ import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments The GBaseChatModelConfig class represents the
@@ -25,6 +26,7 @@ import lombok.Getter;
  * @param <ModelChoice> A type parameter that extends GBaseChatModelChoice.
  */
 @Data
+@EntityDescription(description = "A chat model configuration", entityCategory = GBaseModelConfig.class)
 public class GBaseChatModelConfig<ModelChoice extends GBaseChatModelChoice> extends GBaseModelConfig<ModelChoice> {
 	@AllArgsConstructor
 	@Getter

@@ -12,6 +12,7 @@ package ai.gebo.llms.aws_bedrock.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Configuration for AWS Bedrock chat models, served through the unified Bedrock
@@ -20,6 +21,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
  * referenced {@code AWS_CONNECTION} secret, so no region is stored here.
  */
 @Document
+@EntityDescription(description = "A chat model configuration for Amazon Bedrock", entityCategory = GBaseChatModelConfig.class)
 public class GBedrockChatModelConfig extends GBaseChatModelConfig<GBedrockChatModelChoice> {
 
 	public GBedrockChatModelConfig() {

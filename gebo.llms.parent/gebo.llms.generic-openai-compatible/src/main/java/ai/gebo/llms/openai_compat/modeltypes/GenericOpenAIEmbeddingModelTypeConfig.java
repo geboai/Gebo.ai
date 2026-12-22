@@ -14,6 +14,7 @@ package ai.gebo.llms.openai_compat.modeltypes;
 
 import ai.gebo.llms.abstraction.layer.model.GEmbeddingModelType;
 import ai.gebo.llms.openai_compat.model.GenericOpenAIAPIEmbeddingModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -22,6 +23,7 @@ import ai.gebo.llms.openai_compat.model.GenericOpenAIAPIEmbeddingModelConfig;
  * This class extends GEmbeddingModelType to provide configuration parameters
  * for connecting to OpenAI-compatible embedding services with customizable endpoints.
  */
+@EntityDescription(description = "An embedding model provider with an OpenAI compatible API", entityCategory = GEmbeddingModelType.class)
 public class GenericOpenAIEmbeddingModelTypeConfig extends GEmbeddingModelType {
 	/** Base URL for the OpenAI-compatible API endpoint */
 	private String baseUrl = null;

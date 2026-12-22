@@ -16,12 +16,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
  * Represents a content management system type with associated capabilities.
  * Extends the base functionality provided by GBaseObject.
  */
+@EntityDescription(description = "A type of content management system, with its capabilities")
 public class GContentManagementSystemType extends GBaseObject {
 
 	// Unique identifier for serialization purposes.

@@ -15,6 +15,7 @@ import java.util.List;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * A GitHub server: github.com (base URI https://api.github.com) or a GitHub
@@ -45,6 +46,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * </p>
  */
 @Document
+@EntityDescription(description = "A GitHub server (github.com or GitHub Enterprise Server) with the stored secret its REST, GraphQL and git APIs are called with", entityCategory = GContentManagementSystem.class)
 public class GGitHubSystem extends GContentManagementSystem {
 	/** Code of the secret holding the credentials, never the credentials. */
 	private String secretCode = null;

@@ -13,6 +13,7 @@
 package ai.gebo.llms.openai.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -21,6 +22,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelChoice;
  * It extends the base embedding model choice class from the abstraction layer.
  * This class will be used to define and configure OpenAI-specific embedding model options.
  */
+@EntityDescription(description = "An embedding model offered by OpenAI", entityCategory = GBaseEmbeddingModelChoice.class)
 public class GOpenAIEmbeddingModelChoice extends GBaseEmbeddingModelChoice {
 
 	/**

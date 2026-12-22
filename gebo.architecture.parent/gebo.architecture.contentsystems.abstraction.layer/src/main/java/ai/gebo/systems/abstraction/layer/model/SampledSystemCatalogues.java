@@ -10,6 +10,7 @@ import ai.gebo.model.base.GBaseObject;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Persisted, periodically refreshed snapshot of the catalogues sampled from a
@@ -20,6 +21,7 @@ import lombok.Data;
  */
 @Data
 @Document
+@EntityDescription(description = "The periodically refreshed snapshot of the catalogues sampled from one searchable system")
 public class SampledSystemCatalogues extends GBaseObject {
 	private static final String SEPARATOR = "-|-";
 	@NotNull

@@ -10,6 +10,7 @@
 package ai.gebo.llms.abstraction.layer.model;
 
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * This class represents a model choice for embeddings which extends the base
@@ -18,6 +19,7 @@ import lombok.Data;
  * Gebo.ai comment agent
  */
 @Data
+@EntityDescription(description = "An embedding model a provider offers", entityCategory = GBaseModelChoice.class)
 public class GBaseEmbeddingModelChoice extends GBaseModelChoice {
 
 	// Holds the optimal tokenization parameter for the embedding model.

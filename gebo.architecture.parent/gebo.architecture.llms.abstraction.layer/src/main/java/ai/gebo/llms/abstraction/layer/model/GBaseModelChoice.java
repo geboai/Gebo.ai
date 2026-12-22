@@ -17,6 +17,7 @@ import org.springframework.ai.model.ModelDescription;
 import ai.gebo.llms.models.metainfos.ModelMetaInfo;
 import ai.gebo.model.base.GBaseVersionableObject;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments Represents a choice in the GBaseModel hierarchy,
@@ -24,6 +25,7 @@ import lombok.Data;
  * and context length. Extends GBaseVersionableObject to support versioning.
  */
 @Data
+@EntityDescription(description = "A model a provider offers, as its models lookup lists it")
 public class GBaseModelChoice extends GBaseVersionableObject {
 
 	/** Stores meta information about the model */

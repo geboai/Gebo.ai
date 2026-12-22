@@ -12,11 +12,14 @@
 
 package ai.gebo.llms.abstraction.layer.model;
 
+import ai.gebo.model.annotations.EntityDescription;
+
 /**
  * Gebo.ai comment agent
  * This class represents a choice model specific to chat functionalities.
  * It extends from GBaseModelChoice and includes additional chat-specific features.
  */
+@EntityDescription(description = "A chat model a provider offers", entityCategory = GBaseModelChoice.class)
 public class GBaseChatModelChoice extends GBaseModelChoice {
     // Indicates if the model supports structured output.
 	private Boolean supportsStructuredOutput = null;

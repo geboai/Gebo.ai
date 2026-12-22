@@ -12,8 +12,10 @@ package ai.gebo.awss3.content.handler;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Document
+@EntityDescription(description = "An Amazon S3 storage service, or an S3 compatible one at a custom endpoint, with its access credentials", entityCategory = GContentManagementSystem.class)
 public class GAwsS3System extends GContentManagementSystem {
 
 	private String awsEndpoint;

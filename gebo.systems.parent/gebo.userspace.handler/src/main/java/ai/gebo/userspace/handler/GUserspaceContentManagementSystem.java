@@ -13,6 +13,7 @@
 package ai.gebo.userspace.handler;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -21,6 +22,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * It extends the base GContentManagementSystem to provide user-specific content
  * management functionality.
  */
+@EntityDescription(description = "The user space system (no third-party product): the personal files of each user", entityCategory = GContentManagementSystem.class)
 public class GUserspaceContentManagementSystem extends GContentManagementSystem {
 
 	/**

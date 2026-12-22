@@ -12,11 +12,13 @@ import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Document
+@EntityDescription(description = "A deep search configuration: the search type, the retrieval options and thresholds and who may use it")
 public class DeepSearchConfig extends GBaseObject implements IGObjectWithSecurity {
 	@Data
 	@NoArgsConstructor

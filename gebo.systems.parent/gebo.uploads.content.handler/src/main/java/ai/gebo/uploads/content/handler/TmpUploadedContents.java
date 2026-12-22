@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -27,6 +28,7 @@ import ai.gebo.model.base.GBaseObject;
  * a list of uploaded content identifiers as strings.
  */
 @Document
+@EntityDescription(description = "A temporary list of uploaded contents waiting to be ingested")
 public class TmpUploadedContents extends GBaseObject {
 	/**
 	 * 

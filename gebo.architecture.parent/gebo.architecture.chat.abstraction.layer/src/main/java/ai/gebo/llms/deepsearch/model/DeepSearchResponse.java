@@ -8,8 +8,10 @@ import com.drew.lang.annotations.NotNull;
 
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
+@EntityDescription(description = "The progress and outcome of a deep search")
 public class DeepSearchResponse extends GBaseObject {
 	private static final String DEEP_SEARCH_AGGREGATOR = "Deep search aggregator";
 	@NotNull
