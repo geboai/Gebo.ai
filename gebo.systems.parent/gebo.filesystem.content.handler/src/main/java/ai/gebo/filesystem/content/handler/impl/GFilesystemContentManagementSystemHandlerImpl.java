@@ -23,7 +23,6 @@ import org.springframework.boot.devtools.filewatch.ChangedFiles;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
@@ -34,7 +33,6 @@ import ai.gebo.filesystem.content.handler.GFilesystemProjectEndpoint;
 import ai.gebo.filesystem.content.handler.IGFilesystemContentManagementSystemHandler;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
-import ai.gebo.knlowledgebase.model.systems.GBuildSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystemType;
 import ai.gebo.knlowledgebase.model.systems.GSystemRole;
 import ai.gebo.model.base.GObjectRef;
@@ -63,7 +61,6 @@ public class GFilesystemContentManagementSystemHandlerImpl extends
 	/**
 	 * Constructor for the filesystem content management system handler.
 	 * 
-	 * @param buildSystemHandlerRepository Repository for build system handlers
 	 * @param contentHandler               Factory for document references
 	 * @param configurationsDao            DAO for content management system
 	 *                                     configurations
@@ -74,7 +71,6 @@ public class GFilesystemContentManagementSystemHandlerImpl extends
 	 * @param ingestionHandler             Handler for document reference ingestion
 	 */
 	public GFilesystemContentManagementSystemHandlerImpl(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler,
 
 			IGContentManagementSystemConfigurationDao<GFilesystemContentManagementSystem> configurationsDao,
@@ -82,7 +78,7 @@ public class GFilesystemContentManagementSystemHandlerImpl extends
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, configurationsDao, endpointsDao,
+		super(contentHandler, configurationsDao, endpointsDao,
 				localFolderDiscoveryService, persistentObjectManager, messageBroker, ingestionHandler);
 
 	}
@@ -115,7 +111,6 @@ public class GFilesystemContentManagementSystemHandlerImpl extends
 	 * a root item and processes all files in the specified path.
 	 * 
 	 * @param contentManagementConfig The filesystem CMS configuration
-	 * @param buildSystems            List of build systems
 	 * @param endpoint                The filesystem project endpoint
 	 * @param consumer                The content consumer
 	 * @param messagesConsumer        The messages consumer
@@ -125,7 +120,7 @@ public class GFilesystemContentManagementSystemHandlerImpl extends
 	 */
 	@Override
 	protected void consumeImplementation(GFilesystemContentManagementSystem contentManagementConfig,
-			List<GBuildSystem> buildSystems, GFilesystemProjectEndpoint endpoint,
+			GFilesystemProjectEndpoint endpoint,
 			RemoteVirtualFileSystemContentConsumingSessionParam param, IGContentConsumer consumer,
 			IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer)
 			throws GeboContentHandlerSystemException {
@@ -145,7 +140,7 @@ public class GFilesystemContentManagementSystemHandlerImpl extends
 				}
 			};
 			if (Files.exists(file)) {
-				this.consume(rootItem, contentManagementConfig, buildSystems, endpoint, file, predicate, consumer,
+				this.consume(rootItem, contentManagementConfig, endpoint, file, predicate, consumer,
 						messagesConsumer, errorConsumer);
 			} else {
 				// a selected folder that is gone is told and counted as an error, and the

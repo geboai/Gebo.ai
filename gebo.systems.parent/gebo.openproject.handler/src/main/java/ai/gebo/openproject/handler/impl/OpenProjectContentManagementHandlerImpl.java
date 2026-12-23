@@ -11,7 +11,6 @@ package ai.gebo.openproject.handler.impl;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -39,14 +38,13 @@ public class OpenProjectContentManagementHandlerImpl extends
 		systemType.setDescription("OpenProject project management");
 	}
 
-	public OpenProjectContentManagementHandlerImpl(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler, OpenProjectSystemsConfigurationDao systemsDao,
+	public OpenProjectContentManagementHandlerImpl(IGDocumentReferenceFactory contentHandler, OpenProjectSystemsConfigurationDao systemsDao,
 			OpenProjectProjectEndpointConfigurationDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGOpenProjectVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, systemsDao, endpointsDao, localFolderDiscoveryService,
+		super(contentHandler, systemsDao, endpointsDao, localFolderDiscoveryService,
 				persistentObjectManager, messageBroker, consumingService, ingestionHandler);
 	}
 

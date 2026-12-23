@@ -11,7 +11,6 @@ package ai.gebo.redmine.handler.impl;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -39,14 +38,13 @@ public class RedmineContentManagementHandlerImpl extends
 		systemType.setDescription("Redmine project management");
 	}
 
-	public RedmineContentManagementHandlerImpl(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler, RedmineSystemsConfigurationDao systemsDao,
+	public RedmineContentManagementHandlerImpl(IGDocumentReferenceFactory contentHandler, RedmineSystemsConfigurationDao systemsDao,
 			RedmineProjectEndpointConfigurationDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGRedmineVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, systemsDao, endpointsDao, localFolderDiscoveryService,
+		super(contentHandler, systemsDao, endpointsDao, localFolderDiscoveryService,
 				persistentObjectManager, messageBroker, consumingService, ingestionHandler);
 	}
 

@@ -20,7 +20,6 @@ import java.util.Map;
 import org.springframework.stereotype.Service;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
@@ -30,7 +29,6 @@ import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
-import ai.gebo.knlowledgebase.model.systems.GBuildSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystemType;
 import ai.gebo.model.GUserMessage;
 import ai.gebo.model.base.TypedInputStream;
@@ -75,7 +73,6 @@ public class TestContentSystemHandlerImpl extends
 	/**
 	 * Constructor for the test content system handler
 	 * 
-	 * @param buildSystemHandlerRepository Repository for build system handlers
 	 * @param contentHandler               Factory for document references
 	 * @param localFolderDiscoveryService  Service for discovering local folders
 	 * @param persistentObjectManager      Manager for persistent objects
@@ -83,12 +80,11 @@ public class TestContentSystemHandlerImpl extends
 	 * @param endpointRepo                 Repository for test project endpoints
 	 * @param ingestionHandler             Handler for document reference ingestion
 	 */
-	public TestContentSystemHandlerImpl(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler,
+	public TestContentSystemHandlerImpl(IGDocumentReferenceFactory contentHandler,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			TestProjectEndpointRepository endpointRepo, IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, IGContentManagementSystemConfigurationDao.of(singleSystem),
+		super(contentHandler, IGContentManagementSystemConfigurationDao.of(singleSystem),
 				IGProjectEndpointRuntimeConfigurationDao.of(endpointRepo), localFolderDiscoveryService,
 				persistentObjectManager, messageBroker, ingestionHandler);
 
@@ -162,7 +158,6 @@ public class TestContentSystemHandlerImpl extends
 	 * endpoint
 	 * 
 	 * @param contentManagementConfig The content management configuration
-	 * @param buildSystems            The build systems
 	 * @param endpoint                The test project endpoint
 	 * @param consumer                The content consumer
 	 * @param messagesConsumer        The user messages consumer
@@ -171,7 +166,7 @@ public class TestContentSystemHandlerImpl extends
 	 */
 	@Override
 	protected void consumeImplementation(TestContentManagementSystem contentManagementConfig,
-			List<GBuildSystem> buildSystems, TestProjectEndpoint endpoint, NoContentConsumingSessionParam sessionParam,
+			TestProjectEndpoint endpoint, NoContentConsumingSessionParam sessionParam,
 			IGContentConsumer consumer, IGUserMessagesConsumer messagesConsumer,
 			IGContentsAccessErrorConsumer errorConsumer) throws GeboContentHandlerSystemException {
 		if (endpoint.getTestType() == null)
@@ -197,7 +192,7 @@ public class TestContentSystemHandlerImpl extends
 			for (String path : endpoint.getTestFilesystemPaths()) {
 				Path _path = Path.of(path);
 				if (Files.isDirectory(_path))
-					super.consume(root, contentManagementConfig, buildSystems, endpoint, Path.of(path), (x) -> true,
+					super.consume(root, contentManagementConfig, endpoint, Path.of(path), (x) -> true,
 							consumer, messagesConsumer, errorConsumer);
 				else
 					super.consumeDocument(endpoint, root, _path, consumer, messagesConsumer, errorConsumer);

@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.sharepoint.handler.IGMicrosoftGraphVirtualFilesystemConsumingService;
@@ -31,7 +30,6 @@ public class GSharepointDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGSharepointContentManagementSystemHandler.class)
 	public IGSharepointContentManagementSystemHandler sharepointContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, SharepointSystemsConfiguratoinDao configurationsDao,
 			SharepointProjectEndpointConfiguratoinDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
@@ -39,7 +37,7 @@ public class GSharepointDefaultBeansConfig {
 			GMicrosoftGraphVirtualFilesystemBrowsingServiceImpl msGraphVirtualService, IGMessageBroker messageBroker,
 			IGMicrosoftGraphVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new GSharepointContentManagementSystemHandlerImpl(buildSystemHandlerRepository, contentHandler,
+		return new GSharepointContentManagementSystemHandlerImpl(contentHandler,
 				configurationsDao, endpointsDao, localFolderDiscoveryService, persistentObjectManager,
 				msGraphVirtualService, messageBroker, consumingService, ingestionHandler);
 	}

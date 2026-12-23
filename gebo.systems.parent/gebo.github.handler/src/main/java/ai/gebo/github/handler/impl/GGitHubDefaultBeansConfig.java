@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.github.handler.IGGitHubAccessTokenProvider;
@@ -52,14 +51,13 @@ public class GGitHubDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGGitHubContentManagementSystemHandler.class)
 	public IGGitHubContentManagementSystemHandler githubContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, GitHubSystemsConfigurationDao systemsDao,
 			GitHubProjectEndpointConfigurationDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGGitHubVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new GitHubContentManagementHandlerImpl(buildSystemHandlerRepository, contentHandler, systemsDao,
+		return new GitHubContentManagementHandlerImpl(contentHandler, systemsDao,
 				endpointsDao, localFolderDiscoveryService, persistentObjectManager, messageBroker, consumingService,
 				ingestionHandler);
 	}

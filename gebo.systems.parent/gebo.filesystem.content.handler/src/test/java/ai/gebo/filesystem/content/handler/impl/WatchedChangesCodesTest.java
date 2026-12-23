@@ -26,7 +26,6 @@ import org.springframework.boot.devtools.filewatch.ChangedFile;
 import org.springframework.boot.devtools.filewatch.ChangedFiles;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGUserMessagesConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.impl.GDocumentReferenceFactoryImpl;
@@ -54,7 +53,7 @@ class WatchedChangesCodesTest {
 	@SuppressWarnings("unchecked")
 	static class Handler extends GFilesystemContentManagementSystemHandlerImpl {
 		Handler() {
-			super(mock(IGBuildSystemHandlerRepositoryPattern.class), new GDocumentReferenceFactoryImpl(),
+			super(new GDocumentReferenceFactoryImpl(),
 					mock(IGContentManagementSystemConfigurationDao.class),
 					mock(IGProjectEndpointRuntimeConfigurationDao.class),
 					mock(IGLocalPersistentFolderDiscoveryService.class), mock(IGPersistentObjectManager.class),
@@ -131,7 +130,7 @@ class WatchedChangesCodesTest {
 		final GFilesystemProjectEndpoint endpoint = endpoint(folder);
 
 		final Collected published = new Collected();
-		handler.consumeImplementation(null, List.of(), endpoint, null, published, mock(IGUserMessagesConsumer.class),
+		handler.consumeImplementation(null, endpoint, null, published, mock(IGUserMessagesConsumer.class),
 				mock(IGContentsAccessErrorConsumer.class));
 		assertEquals(Set.of(ROOT_CODE + "/ferry.png", ROOT_CODE + "/reports/2026/heron.docx"),
 				published.documentCodes());

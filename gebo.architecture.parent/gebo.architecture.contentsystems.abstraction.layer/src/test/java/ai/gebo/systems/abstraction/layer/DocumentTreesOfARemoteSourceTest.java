@@ -42,7 +42,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
@@ -430,7 +429,7 @@ class DocumentTreesOfARemoteSourceTest {
 				});
 		tracker = new Tracker(documents);
 		handler = mock(GAbstractRemoteVirtualFilesystemContentManagementSystemHandler.class,
-				withSettings().useConstructor(mock(IGBuildSystemHandlerRepositoryPattern.class), documents,
+				withSettings().useConstructor(documents,
 						mock(IGContentManagementSystemConfigurationDao.class),
 						mock(IGProjectEndpointRuntimeConfigurationDao.class),
 						mock(IGLocalPersistentFolderDiscoveryService.class), mock(IGPersistentObjectManager.class),

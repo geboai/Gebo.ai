@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler;
@@ -36,14 +35,13 @@ public class GUploadsDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGUploadsContentManagementSystemHandler.class)
 	public IGUploadsContentManagementSystemHandler uploadsContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler,
 			IGContentManagementSystemConfigurationDao<GUploadsContentManagementSystem> configurationsDao,
 			IGProjectEndpointRuntimeConfigurationDao<GUploadsProjectEndpoint> endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new GUploadsContentManagementSystemHandlerImpl(buildSystemHandlerRepository, contentHandler,
+		return new GUploadsContentManagementSystemHandlerImpl(contentHandler,
 				configurationsDao, endpointsDao, localFolderDiscoveryService, persistentObjectManager, messageBroker,
 				ingestionHandler);
 	}

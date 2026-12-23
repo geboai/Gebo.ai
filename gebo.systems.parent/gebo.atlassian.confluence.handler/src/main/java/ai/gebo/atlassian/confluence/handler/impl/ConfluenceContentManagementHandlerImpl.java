@@ -18,7 +18,6 @@ package ai.gebo.atlassian.confluence.handler.impl;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -63,7 +62,6 @@ public class ConfluenceContentManagementHandlerImpl extends
 	 * Constructor for ConfluenceContentManagementHandlerImpl. Initializes the
 	 * handler with necessary dependencies for managing Confluence content.
 	 *
-	 * @param buildSystemHandlerRepository Repository for build system handlers
 	 * @param contentHandler               Factory for document references
 	 * @param systemsDao                   Declared and stored Confluence systems
 	 * @param endpointRepo                 Repository for Confluence project
@@ -76,14 +74,13 @@ public class ConfluenceContentManagementHandlerImpl extends
 	 *                                     filesystem
 	 * @param ingestionHandler             Handler for document reference ingestion
 	 */
-	public ConfluenceContentManagementHandlerImpl(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler, ConfluenceSystemsConfigurationDao systemsDao,
+	public ConfluenceContentManagementHandlerImpl(IGDocumentReferenceFactory contentHandler, ConfluenceSystemsConfigurationDao systemsDao,
 			ConfluenceProjectEndpointRepository endpointRepo,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGeboSecretsAccessService secretsService, IGConfluenceVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, systemsDao,
+		super(contentHandler, systemsDao,
 				IGProjectEndpointRuntimeConfigurationDao.of(endpointRepo), localFolderDiscoveryService,
 				persistentObjectManager, messageBroker, consumingService, ingestionHandler);
 		this.secretsService = secretsService;

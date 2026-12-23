@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.atlassian.confluence.handler.IGConfluenceContentManagementHandler;
@@ -42,14 +41,13 @@ public class GConfluenceDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGConfluenceContentManagementHandler.class)
 	public IGConfluenceContentManagementHandler confluenceContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, ConfluenceSystemsConfigurationDao systemsDao,
 			ConfluenceProjectEndpointRepository endpointRepo,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGeboSecretsAccessService secretsService, IGConfluenceVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new ConfluenceContentManagementHandlerImpl(buildSystemHandlerRepository, contentHandler, systemsDao,
+		return new ConfluenceContentManagementHandlerImpl(contentHandler, systemsDao,
 				endpointRepo, localFolderDiscoveryService, persistentObjectManager, messageBroker, secretsService,
 				consumingService, ingestionHandler);
 	}

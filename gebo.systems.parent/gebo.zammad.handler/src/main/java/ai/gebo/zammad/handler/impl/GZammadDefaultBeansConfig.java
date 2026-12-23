@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.zammad.handler.IGZammadContentManagementSystemHandler;
@@ -38,14 +37,13 @@ public class GZammadDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGZammadContentManagementSystemHandler.class)
 	public IGZammadContentManagementSystemHandler zammadContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, ZammadSystemsConfigurationDao systemsDao,
 			ZammadProjectEndpointConfigurationDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGZammadVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new ZammadContentManagementHandlerImpl(buildSystemHandlerRepository, contentHandler, systemsDao,
+		return new ZammadContentManagementHandlerImpl(contentHandler, systemsDao,
 				endpointsDao, localFolderDiscoveryService, persistentObjectManager, messageBroker, consumingService,
 				ingestionHandler);
 	}

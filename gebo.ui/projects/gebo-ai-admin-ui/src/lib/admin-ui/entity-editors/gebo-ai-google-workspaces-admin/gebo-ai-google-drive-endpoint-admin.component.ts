@@ -59,7 +59,6 @@ export class GeboAiGoogleDriveProjectEndpointAdminComponent extends BaseEntityEd
     published: new FormControl(),
     catalogingCriteria: new FormControl(),
     synchPeriodically: new FormControl(),
-    buildSystemsRefs: new FormControl(),
     synchroStrategy: new FormControl(),
     driveSystemCode: new FormControl(),
     vectorizeOnlyExtensions: new FormControl(),

@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.mcpclients.service.McpClientManagementService;
 import ai.gebo.architecture.mcpclients.service.impl.McpClientPool;
@@ -45,14 +44,13 @@ public class GMCPClientDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGMCPClientContentManagementHandler.class)
 	public IGMCPClientContentManagementHandler mcpClientContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, GMCPClientConfigurationDao configurationsDao,
 			MCPClientProjectEndpointRepository endpointRepo,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGMCPClientVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new GMCPClientContentManagementHandlerImpl(buildSystemHandlerRepository, contentHandler,
+		return new GMCPClientContentManagementHandlerImpl(contentHandler,
 				configurationsDao, endpointRepo, localFolderDiscoveryService, persistentObjectManager, messageBroker,
 				consumingService, ingestionHandler);
 	}

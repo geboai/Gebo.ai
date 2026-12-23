@@ -18,7 +18,6 @@ import java.util.stream.Stream;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
@@ -27,7 +26,6 @@ import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
-import ai.gebo.knlowledgebase.model.systems.GBuildSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystemType;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
 import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler;
@@ -92,7 +90,6 @@ public class GUserspaceContentManagementSystemHandlerImpl extends
 	/**
 	 * Constructor for the userspace content management system handler.
 	 * 
-	 * @param buildSystemHandlerRepository Repository for build system handlers
 	 * @param contentHandler               Factory for creating document references
 	 * @param endpointsRepository          Repository for userspace project
 	 *                                     endpoints
@@ -104,13 +101,12 @@ public class GUserspaceContentManagementSystemHandlerImpl extends
 	 * @param ingestionHandler             Handler for document reference ingestion
 	 */
 	public GUserspaceContentManagementSystemHandlerImpl(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, UserspaceProjectEndpointRepository endpointsRepository,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			UserspaceFileRepository filesRepository, DocumentReferenceRepository documentRepository,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, IGContentManagementSystemConfigurationDao.of(system),
+		super(contentHandler, IGContentManagementSystemConfigurationDao.of(system),
 				IGProjectEndpointRuntimeConfigurationDao.of(endpointsRepository), localFolderDiscoveryService,
 				persistentObjectManager, messageBroker, ingestionHandler);
 
@@ -185,7 +181,6 @@ public class GUserspaceContentManagementSystemHandlerImpl extends
 	 * folders if needed and processing deleted files.
 	 * 
 	 * @param contentManagementConfig The content management configuration
-	 * @param buildSystems            The list of build systems
 	 * @param endpoint                The userspace project endpoint
 	 * @param consumer                The content consumer
 	 * @param messagesConsumer        The user messages consumer
@@ -195,7 +190,7 @@ public class GUserspaceContentManagementSystemHandlerImpl extends
 	 */
 	@Override
 	protected void consumeImplementation(GUserspaceContentManagementSystem contentManagementConfig,
-			List<GBuildSystem> buildSystems, GUserspaceProjectEndpoint endpoint, NoContentConsumingSessionParam param,
+			GUserspaceProjectEndpoint endpoint, NoContentConsumingSessionParam param,
 			IGContentConsumer consumer, IGUserMessagesConsumer messagesConsumer,
 			IGContentsAccessErrorConsumer errorConsumer) throws GeboContentHandlerSystemException {
 		String folder = localFolderDiscoveryService.getLocalPersistentFolder(contentManagementConfig, endpoint);
@@ -223,7 +218,7 @@ public class GUserspaceContentManagementSystemHandlerImpl extends
 				}).forEach(consumer);
 			}
 		}
-		consume(root, contentManagementConfig, buildSystems, endpoint, rootPath, (t) -> true, consumer,
+		consume(root, contentManagementConfig, endpoint, rootPath, (t) -> true, consumer,
 				messagesConsumer, errorConsumer);
 	}
 

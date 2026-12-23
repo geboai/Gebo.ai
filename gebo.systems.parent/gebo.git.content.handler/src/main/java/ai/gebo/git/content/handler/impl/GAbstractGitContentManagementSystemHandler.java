@@ -20,7 +20,6 @@ import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.lib.Repository;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
@@ -32,7 +31,6 @@ import ai.gebo.git.content.handler.IGBaseGitContentManagementSystemHandler;
 import ai.gebo.git.support.GitRepositorySync;
 import ai.gebo.git.support.GitSyncResult;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
-import ai.gebo.knlowledgebase.model.systems.GBuildSystem;
 import ai.gebo.model.GUserMessage;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler;
@@ -65,8 +63,6 @@ public abstract class GAbstractGitContentManagementSystemHandler<SystemIntegrati
 	/**
 	 * Constructor for the Git content management system handler.
 	 * 
-	 * @param buildSystemHandlerRepository          Repository pattern for build
-	 *                                              system handlers
 	 * @param contentHandler                        Factory for document references
 	 * @param configurationsDao                     DAO for content management
 	 *                                              system configurations
@@ -81,7 +77,6 @@ public abstract class GAbstractGitContentManagementSystemHandler<SystemIntegrati
 	 *                                              ingestion
 	 */
 	public GAbstractGitContentManagementSystemHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler,
 			IGContentManagementSystemConfigurationDao<SystemIntegrationConfigType> configurationsDao,
 			IGProjectEndpointRuntimeConfigurationDao<EndpointConfigType> endpointsDao,
@@ -89,7 +84,7 @@ public abstract class GAbstractGitContentManagementSystemHandler<SystemIntegrati
 			IGLocalPersistentFolderDiscoveryService localPersistentFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, configurationsDao, endpointsDao,
+		super(contentHandler, configurationsDao, endpointsDao,
 				localPersistentFolderDiscoveryService, persistentObjectManager, messageBroker, ingestionHandler);
 		this.secretsAccessService = secretsAccessService;
 
@@ -104,7 +99,6 @@ public abstract class GAbstractGitContentManagementSystemHandler<SystemIntegrati
 	 * 
 	 * @param contentManagementConfig Configuration for the content management
 	 *                                system
-	 * @param buildSystems            List of build systems
 	 * @param endpoint                Endpoint configuration for the Git repository
 	 * @param consumer                Consumer for the repository content
 	 * @param messagesConsumer        Consumer for user messages
@@ -114,11 +108,11 @@ public abstract class GAbstractGitContentManagementSystemHandler<SystemIntegrati
 	 */
 	@Override
 	protected void consumeImplementation(SystemIntegrationConfigType contentManagementConfig,
-			List<GBuildSystem> buildSystems, EndpointConfigType endpoint,NoContentConsumingSessionParam param, IGContentConsumer consumer,
+			EndpointConfigType endpoint,NoContentConsumingSessionParam param, IGContentConsumer consumer,
 			IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer)
 			throws GeboContentHandlerSystemException {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Begin extract(rootItem,contentManagementConfig,buildSystems,endpoint)");
+			LOGGER.debug("Begin extract(rootItem,contentManagementConfig,endpoint)");
 		}
 		try {
 			GVirtualFolder rootItem = createRootItem(contentManagementConfig, endpoint);
@@ -161,13 +155,13 @@ public abstract class GAbstractGitContentManagementSystemHandler<SystemIntegrati
 				try (Git git = Git.open(folder2analyze)) {
 					consumeGitMetaInformations(git, consumer);
 				}
-				super.consume(rootItem, contentManagementConfig, buildSystems, endpoint,
+				super.consume(rootItem, contentManagementConfig, endpoint,
 						Path.of(folder2analyze.getAbsolutePath()), (Path) -> {
 							return !(Files.exists(Path, LinkOption.NOFOLLOW_LINKS)
 									&& Path.getFileName().toString().equalsIgnoreCase(".git"));
 						}, consumer, messagesConsumer, errorConsumer);
 				if (LOGGER.isDebugEnabled()) {
-					LOGGER.debug("End extract(rootItem,contentManagementConfig,buildSystems,endpoint)");
+					LOGGER.debug("End extract(rootItem,contentManagementConfig,endpoint)");
 				}
 			} else {
 				throw new GeboContentHandlerSystemException(

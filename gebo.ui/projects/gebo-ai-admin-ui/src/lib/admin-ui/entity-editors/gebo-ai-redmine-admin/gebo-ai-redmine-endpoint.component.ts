@@ -46,7 +46,6 @@ export class GeboAIRedmineEndpointComponent extends BaseEntityEditingComponent<G
         published: new FormControl(),
         synchPeriodically: new FormControl(),
         vectorizeOnlyExtensions: new FormControl(),
-        buildSystemsRefs: new FormControl(),
         catalogingCriteria: new FormControl(),
         programmedTables: new FormControl(),
         synchroStrategy: new FormControl(),

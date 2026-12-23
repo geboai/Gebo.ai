@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.integration.content.handler.IGIntegrationSystemContentHandler;
@@ -24,12 +23,11 @@ public class GIntegrationDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGIntegrationSystemContentHandler.class)
 	public IGIntegrationSystemContentHandler integrationSystemContentHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, IntegrationProjectEndpointRepository endpointRepository,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new GIntegrationSystemContentHandlerImpl(buildSystemHandlerRepository, contentHandler,
+		return new GIntegrationSystemContentHandlerImpl(contentHandler,
 				endpointRepository, localFolderDiscoveryService, persistentObjectManager, messageBroker,
 				ingestionHandler);
 	}

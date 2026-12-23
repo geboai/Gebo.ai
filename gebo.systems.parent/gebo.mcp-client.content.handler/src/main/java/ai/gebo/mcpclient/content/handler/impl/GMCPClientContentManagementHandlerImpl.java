@@ -13,7 +13,6 @@ import java.util.List;
 
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -52,7 +51,6 @@ public class GMCPClientContentManagementHandlerImpl extends
 	}
 
 	/**
-	 * @param buildSystemHandlerRepository build system handler repository
 	 * @param contentHandler               document reference factory
 	 * @param configurationsDao            singleton MCP system configuration DAO
 	 * @param endpointRepo                 repository of MCP project endpoints
@@ -62,14 +60,13 @@ public class GMCPClientContentManagementHandlerImpl extends
 	 * @param consumingService             MCP virtual filesystem consuming service
 	 * @param ingestionHandler             document ingestion handler
 	 */
-	public GMCPClientContentManagementHandlerImpl(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler, GMCPClientConfigurationDao configurationsDao,
+	public GMCPClientContentManagementHandlerImpl(IGDocumentReferenceFactory contentHandler, GMCPClientConfigurationDao configurationsDao,
 			MCPClientProjectEndpointRepository endpointRepo,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGMCPClientVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, configurationsDao,
+		super(contentHandler, configurationsDao,
 				IGProjectEndpointRuntimeConfigurationDao.of(endpointRepo), localFolderDiscoveryService,
 				persistentObjectManager, messageBroker, consumingService, ingestionHandler);
 	}

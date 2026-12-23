@@ -24,7 +24,6 @@ import java.util.List;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -74,7 +73,6 @@ public class GSharepointContentManagementSystemHandlerImpl extends
 	/**
 	 * Constructor for SharePoint Content Management System Handler.
 	 * 
-	 * @param buildSystemHandlerRepository Repository for build system handlers
 	 * @param contentHandler Factory for document references
 	 * @param configurationsDao DAO for SharePoint system configurations
 	 * @param endpointsDao DAO for SharePoint endpoint configurations
@@ -86,14 +84,13 @@ public class GSharepointContentManagementSystemHandlerImpl extends
 	 * @param ingestionHandler Handler for document reference ingestion
 	 */
 	public GSharepointContentManagementSystemHandlerImpl(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, SharepointSystemsConfiguratoinDao configurationsDao,
 			SharepointProjectEndpointConfiguratoinDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager,
 			GMicrosoftGraphVirtualFilesystemBrowsingServiceImpl msGraphVirtualService, IGMessageBroker messageBroker,
 			IGMicrosoftGraphVirtualFilesystemConsumingService consumingService, IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, configurationsDao, endpointsDao,
+		super(contentHandler, configurationsDao, endpointsDao,
 				localFolderDiscoveryService, persistentObjectManager, messageBroker, consumingService, ingestionHandler);
 		this.msGraphVirtualService = msGraphVirtualService;
 	}

@@ -17,7 +17,6 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
@@ -31,7 +30,6 @@ import ai.gebo.knlowledgebase.model.contents.GDocumentTreeRoot;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.knlowledgebase.model.projects.GVirtualFilesystemProjectEndpoint;
-import ai.gebo.knlowledgebase.model.systems.GBuildSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 import ai.gebo.model.GUserMessage;
 import ai.gebo.model.base.GBaseVersionableObject;
@@ -65,8 +63,6 @@ public abstract class GAbstractRemoteVirtualFilesystemContentManagementSystemHan
 	/**
 	 * Constructor initializing handler with required services and resources.
 	 *
-	 * @param buildSystemHandlerRepository Repository pattern for build system
-	 *                                     handlers.
 	 * @param contentHandler               Factory for document reference creation.
 	 * @param configurationsDao            Data Access Object for system
 	 *                                     configuration.
@@ -81,7 +77,6 @@ public abstract class GAbstractRemoteVirtualFilesystemContentManagementSystemHan
 	 * @param ingestionHandler             Handler for document reference ingestion.
 	 */
 	public GAbstractRemoteVirtualFilesystemContentManagementSystemHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler,
 			IGContentManagementSystemConfigurationDao<SystemIntegrationType> configurationsDao,
 			IGProjectEndpointRuntimeConfigurationDao<ProjectEndpointType> endpointsDao,
@@ -89,7 +84,7 @@ public abstract class GAbstractRemoteVirtualFilesystemContentManagementSystemHan
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 
 			ConsumingServiceType consumingService, IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, configurationsDao, endpointsDao,
+		super(contentHandler, configurationsDao, endpointsDao,
 				localFolderDiscoveryService, persistentObjectManager, messageBroker, ingestionHandler);
 
 		this.consumingService = consumingService;
@@ -101,7 +96,6 @@ public abstract class GAbstractRemoteVirtualFilesystemContentManagementSystemHan
 	 *
 	 * @param contentManagementConfig Configuration for the content management
 	 *                                system.
-	 * @param buildSystems            List of build systems involved.
 	 * @param endpoint                Project endpoint to be used.
 	 * @param consumer                Consumer for the content.
 	 * @param messagesConsumer        Consumer for any user messages.
@@ -109,8 +103,7 @@ public abstract class GAbstractRemoteVirtualFilesystemContentManagementSystemHan
 	 * @throws GeboContentHandlerSystemException In case of system handling issues.
 	 */
 	@Override
-	protected void consumeImplementation(SystemIntegrationType contentManagementConfig, List<GBuildSystem> buildSystems,
-			ProjectEndpointType endpoint, RemoteVirtualFileSystemContentConsumingSessionParam sessionParam,
+	protected void consumeImplementation(SystemIntegrationType contentManagementConfig, ProjectEndpointType endpoint, RemoteVirtualFileSystemContentConsumingSessionParam sessionParam,
 			IGContentConsumer consumer, IGUserMessagesConsumer messagesConsumer,
 			IGContentsAccessErrorConsumer errorConsumer) throws GeboContentHandlerSystemException {
 

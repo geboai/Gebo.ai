@@ -65,7 +65,6 @@ export class GeboAiGitEndpointAdminComponent extends BaseEntityEditingComponent<
     publicAccess: new FormControl(),
     identityCode: new FormControl(),
     localRepository: new FormControl(),
-    buildSystemsRefs: new FormControl(),
     published: new FormControl(),
     openZips: new FormControl(),
     vectorizeOnlyExtensions: new FormControl(),

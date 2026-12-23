@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.awss3.content.handler.IGAwsS3SystemContentHandler;
@@ -40,14 +39,13 @@ public class GAwsS3DefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGAwsS3SystemContentHandler.class)
 	public IGAwsS3SystemContentHandler awsS3SystemContentHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, AwsS3SystemsDao configurationsDao,
 			AwsS3ProjectEndpointDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGAwsS3VirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new GAwsS3SystemContentHandlerImpl(buildSystemHandlerRepository, contentHandler, configurationsDao,
+		return new GAwsS3SystemContentHandlerImpl(contentHandler, configurationsDao,
 				endpointsDao, localFolderDiscoveryService, persistentObjectManager, messageBroker, consumingService,
 				ingestionHandler);
 	}

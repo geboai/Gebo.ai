@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.atlassian.jira.handler.IGJiraContentManagementHandler;
@@ -45,14 +44,13 @@ public class GJiraDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGJiraContentManagementHandler.class)
 	public IGJiraContentManagementHandler jiraContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, JiraSystemsConfigurationDao systemsDao,
 			JiraProjectEndpointRepository endpointRepo,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGeboSecretsAccessService secretsService, IGJiraVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new JiraContentManagementHandlerImpl(buildSystemHandlerRepository, contentHandler, systemsDao,
+		return new JiraContentManagementHandlerImpl(contentHandler, systemsDao,
 				endpointRepo, localFolderDiscoveryService, persistentObjectManager, messageBroker, secretsService,
 				consumingService, ingestionHandler);
 	}
