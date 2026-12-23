@@ -17,6 +17,5 @@
 		<module>gebo.core.messages</module>
 		<module>gebo.knowledgebase.repositories</module>
 		<module>gebo.knowledgebase.model</module>
-		<module>gebo.core.analisys</module>
 	</modules>
 </project>
