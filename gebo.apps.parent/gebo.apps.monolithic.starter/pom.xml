@@ -72,11 +72,6 @@
 			<artifactId>gebo.contentsystems.starter</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<dependency>
-			<groupId>ai.gebo.buildsystems</groupId>
-			<artifactId>gebo.buildsystems.starter</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 
 		<dependency>
 			<groupId>ai.gebo.ragsystem</groupId>
