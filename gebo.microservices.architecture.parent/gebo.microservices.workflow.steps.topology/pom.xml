@@ -41,7 +41,7 @@
 		answer, so per-message isEnabled() is a local map hit rather than a REST
 		call. Selection between the two is by spring.application.name.
 
-		The monolith counterpart is gebo.architecture.workflow.steps (config-driven).
+		The monolith counterpart is gebo.architecture.monolithic (config-driven).
 		Exactly one of the two is present per distribution.
 	-->
 	<dependencies>

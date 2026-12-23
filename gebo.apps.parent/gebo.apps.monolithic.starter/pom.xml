@@ -108,7 +108,7 @@
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.environment.monolithic</artifactId>
+			<artifactId>gebo.architecture.monolithic</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
@@ -210,14 +210,6 @@
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.agents.protocols</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- Config-driven standard-workflow step enablement (monolith variant
-		of the
-		     enablement policy extracted from the perform-modules). -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.workflow.steps</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

@@ -51,11 +51,9 @@
   	<module>gebo.architecture.rag.support.layer</module>
   	<module>gebo.architecture.redis</module>
   	<module>gebo.architecture.open-chat-pipeline</module>
-  	<module>gebo.architecture.environment.monolithic</module>
   	<module>gebo.architecture.documents.cache.impl</module>
   	<module>gebo.architecture.documents.access</module>
   	<module>gebo.architecture.compute.workflow</module>
-  	<module>gebo.architecture.workflow.steps</module>
   	<module>gebo.architecture.replicator</module>
 
   	<module>gebo.secrets.impl</module>
@@ -69,5 +67,6 @@
   	<module>gebo.architecture.agents.protocols</module>
   	<module>gebo.architecture.graphrag</module>
   	<module>gebo.architecture.security.server</module>
+  	<module>gebo.architecture.monolithic</module>
   </modules>
 </project>
