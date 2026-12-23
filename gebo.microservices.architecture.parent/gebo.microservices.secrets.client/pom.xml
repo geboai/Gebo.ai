@@ -28,7 +28,7 @@
 	<!--
 		WebClient-based client that implements IGeboSecretsAccessService by calling
 		the SecretsClusterController of the security microservice (heimdall.gebo.ai,
-		see gebo.microservices.secrets.controller). The target address is NOT
+		see gebo.microservices.acl.secrets.controller). The target address is NOT
 		configured here: it is resolved through the GeboMicroserviceUrlResolver from
 		the microservices topology, so the call automatically follows the deployment's
 		addressing strategy (load balancer / gateway / direct).
@@ -39,7 +39,7 @@
 		heimdall itself - which owns the real GeboSecretsAccessServiceImpl - keeps its
 		local, in-process implementation.
 
-		Deliberately does NOT depend on gebo.microservices.secrets.controller: that
+		Deliberately does NOT depend on gebo.microservices.acl.secrets.controller: that
 		would drag the server-side endpoints onto every consumer.
 	-->
 	<dependencies>

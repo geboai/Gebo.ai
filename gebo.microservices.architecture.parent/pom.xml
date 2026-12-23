@@ -25,11 +25,9 @@
 		<module>gebo.microservices.starter</module>
 		<module>gebo.microservices.content-handler.starter</module>
 		<module>gebo.microservices.cluster.commons</module>
-		<module>gebo.microservices.secrets.controller</module>
 		<module>gebo.microservices.secrets.client</module>
 		<module>gebo.microservices.security.controller</module>
 		<module>gebo.microservices.security.client</module>
-		<module>gebo.microservices.acl.controller</module>
 		<module>gebo.microservices.acl.client</module>
 		<module>gebo.microservices.knowledgebase.client</module>
 		<module>gebo.microservices.internal-topology.controllers</module>
@@ -38,5 +36,6 @@
 		<module>gebo.microservices.searchservices.clients</module>
 		<module>gebo.microservices.workflow.steps.topology</module>
 		<module>gebo.microservices.datasource_to_component_resolver</module>
+		<module>gebo.microservices.acl.secrets.controller</module>
 	</modules>
 </project>

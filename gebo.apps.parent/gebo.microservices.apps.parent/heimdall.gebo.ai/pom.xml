@@ -51,7 +51,7 @@
 		     gebo.microservices.secrets.client instead. -->
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
-			<artifactId>gebo.microservices.secrets.controller</artifactId>
+			<artifactId>gebo.microservices.acl.secrets.controller</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!--
@@ -77,14 +77,6 @@
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
 			<artifactId>gebo.microservices.security.controller</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- heimdall OWNS the ACL alias store (it allocates the alias integers from the
-		     Mongo sequence - a second allocator would collide) and SERVES it to the
-		     cluster. The controller module brings gebo.architecture.security.server with it. -->
-		<dependency>
-			<groupId>ai.gebo.microservices.architecture</groupId>
-			<artifactId>gebo.microservices.acl.controller</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- The 10 auth controllers: JWT login (AuthController), token renewal, the
