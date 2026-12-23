@@ -117,12 +117,6 @@
 			<artifactId>gebo.architecture.architect.agents.layer</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<!-- The config monster assistant for knowledge bases, chats and agents. -->
-		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>config.architect.oss</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<!-- The subscriptions to the changes of the documents of a data source. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
