@@ -153,32 +153,7 @@
 		     so added here directly rather than via a content microservice). -->
 		<dependency>
 			<groupId>ai.gebo.systems</groupId>
-			<artifactId>gebo.googlesearch.handler</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.systems</groupId>
-			<artifactId>gebo.tavilysearch.handler</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.systems</groupId>
-			<artifactId>gebo.bravesearch.handler</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.systems</groupId>
-			<artifactId>gebo.searxngsearch.handler</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.systems</groupId>
-			<artifactId>gebo.serpapisearch.handler</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.systems</groupId>
-			<artifactId>gebo.nestdaddysearch.handler</artifactId>
+			<artifactId>gebo.websearch.handlers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- MCP integration: brain acts as MCP client (to call external MCP
