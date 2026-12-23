@@ -23,9 +23,6 @@
 			gebo.architecture.documents.cache.microservice.client
 		</module>
 		<module>gebo.microservices.starter</module>
-		<module>
-			gebo.architecture.microservices.documents.access
-		</module>
 		<module>gebo.microservices.content-handler.starter</module>
 		<module>gebo.microservices.cluster.commons</module>
 		<module>gebo.microservices.config.services</module>
