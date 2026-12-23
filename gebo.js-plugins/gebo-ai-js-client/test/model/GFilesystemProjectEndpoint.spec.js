@@ -105,12 +105,6 @@
         // expect(instance.openZips).to.be(expectedValueLiteral);
       });
 
-      it('should have the property buildSystemsRefs (base name: "buildSystemsRefs")', function() {
-        // TODO: update the code to test the property buildSystemsRefs
-        expect(instance).to.have.property('buildSystemsRefs');
-        // expect(instance.buildSystemsRefs).to.be(expectedValueLiteral);
-      });
-
       it('should have the property catalogingCriteria (base name: "catalogingCriteria")', function() {
         // TODO: update the code to test the property catalogingCriteria
         expect(instance).to.have.property('catalogingCriteria');

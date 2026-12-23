@@ -13,7 +13,6 @@
  *
  */
 import ApiClient from '../ApiClient';
-import BuildSystemRef from './BuildSystemRef';
 import ReindexingProgrammedTable from './ReindexingProgrammedTable';
 
 /**
@@ -64,8 +63,6 @@ export default class GUserspaceProjectEndpoint {
         obj.synchPeriodically = ApiClient.convertToType(data['synchPeriodically'], 'Boolean');
       if (data.hasOwnProperty('openZips'))
         obj.openZips = ApiClient.convertToType(data['openZips'], 'Boolean');
-      if (data.hasOwnProperty('buildSystemsRefs'))
-        obj.buildSystemsRefs = ApiClient.convertToType(data['buildSystemsRefs'], [BuildSystemRef]);
       if (data.hasOwnProperty('catalogingCriteria'))
         obj.catalogingCriteria = ApiClient.convertToType(data['catalogingCriteria'], 'String');
       if (data.hasOwnProperty('programmedTables'))
@@ -143,11 +140,6 @@ GUserspaceProjectEndpoint.prototype.synchPeriodically = undefined;
  * @member {Boolean} openZips
  */
 GUserspaceProjectEndpoint.prototype.openZips = undefined;
-
-/**
- * @member {Array.<module:model/BuildSystemRef>} buildSystemsRefs
- */
-GUserspaceProjectEndpoint.prototype.buildSystemsRefs = undefined;
 
 /**
  * @member {String} catalogingCriteria

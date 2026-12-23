@@ -166,8 +166,6 @@ Class | Method | HTTP request | Description
 *GeboAiClient.BraveSearchConfigurationControllerApi* | [**insertGBraveSearchApiCredentials**](docs/BraveSearchConfigurationControllerApi.md#insertGBraveSearchApiCredentials) | **POST** /api/admin/BraveSearchConfigurationController/insertGBraveSearchApiCredentials | 
 *GeboAiClient.BraveSearchConfigurationControllerApi* | [**searchGBraveSearchApiCredentialsByCode**](docs/BraveSearchConfigurationControllerApi.md#searchGBraveSearchApiCredentialsByCode) | **GET** /api/admin/BraveSearchConfigurationController/searchGBraveSearchApiCredentialsByCode | 
 *GeboAiClient.BraveSearchConfigurationControllerApi* | [**updateGBraveSearchApiCredentials**](docs/BraveSearchConfigurationControllerApi.md#updateGBraveSearchApiCredentials) | **POST** /api/admin/BraveSearchConfigurationController/updateGBraveSearchApiCredentials | 
-*GeboAiClient.BuildSystemsControllerApi* | [**getBuildSystemConfigs**](docs/BuildSystemsControllerApi.md#getBuildSystemConfigs) | **GET** /api/admin/BuildSystemsController/getBuildSystemConfigs | 
-*GeboAiClient.BuildSystemsControllerApi* | [**getBuildSystemTypes**](docs/BuildSystemsControllerApi.md#getBuildSystemTypes) | **GET** /api/admin/BuildSystemsController/getBuildSystemTypes | 
 *GeboAiClient.ChatModelsControllerApi* | [**applyModelsMetadataInputModalities**](docs/ChatModelsControllerApi.md#applyModelsMetadataInputModalities) | **POST** /api/admin/ChatModelsController/applyModelsMetadataInputModalities | 
 *GeboAiClient.ChatModelsControllerApi* | [**getCarriedMediaTypes**](docs/ChatModelsControllerApi.md#getCarriedMediaTypes) | **GET** /api/admin/ChatModelsController/getCarriedMediaTypes | 
 *GeboAiClient.ChatModelsControllerApi* | [**getChatModelParametersSupport**](docs/ChatModelsControllerApi.md#getChatModelParametersSupport) | **POST** /api/admin/ChatModelsController/getChatModelParametersSupport | What a chat model takes of temperature, top_p and thinking, as its integration sends them
@@ -459,6 +457,7 @@ Class | Method | HTTP request | Description
 *GeboAiClient.GeboUserChatsControllerApi* | [**getUIConfig**](docs/GeboUserChatsControllerApi.md#getUIConfig) | **GET** /api/users/GeboUserChatsController/getUIConfig | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**isMinimalLLMSSetupDone**](docs/GeboUserChatsControllerApi.md#isMinimalLLMSSetupDone) | **GET** /api/users/GeboUserChatsController/isMinimalLLMSSetupDone | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**removeAnswerFeedback**](docs/GeboUserChatsControllerApi.md#removeAnswerFeedback) | **DELETE** /api/users/GeboUserChatsController/removeAnswerFeedback | 
+*GeboAiClient.GeboUserChatsControllerApi* | [**searchMyChats**](docs/GeboUserChatsControllerApi.md#searchMyChats) | **GET** /api/users/GeboUserChatsController/searchMyChats | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**setAnswerFeedback**](docs/GeboUserChatsControllerApi.md#setAnswerFeedback) | **POST** /api/users/GeboUserChatsController/setAnswerFeedback | 
 *GeboAiClient.GeboUserChatsControllerApi* | [**suggestChatDescription**](docs/GeboUserChatsControllerApi.md#suggestChatDescription) | **GET** /api/users/GeboUserChatsController/suggestChatDescription | 
 *GeboAiClient.GeboUserKnowledgeBaseSemanticSearchControllerApi* | [**semanticSearch**](docs/GeboUserKnowledgeBaseSemanticSearchControllerApi.md#semanticSearch) | **POST** /api/users/GeboUserKnowledgeBaseSemanticSearchController/semanticSearch | 
@@ -1267,7 +1266,6 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.AutotuneVectorStoreInfo](docs/AutotuneVectorStoreInfo.md)
  - [GeboAiClient.BraveSearchConfig](docs/BraveSearchConfig.md)
  - [GeboAiClient.BrowseParam](docs/BrowseParam.md)
- - [GeboAiClient.BuildSystemRef](docs/BuildSystemRef.md)
  - [GeboAiClient.CalledFunction](docs/CalledFunction.md)
  - [GeboAiClient.CatalogingLabel](docs/CatalogingLabel.md)
  - [GeboAiClient.CatalogueSample](docs/CatalogueSample.md)
@@ -1355,7 +1353,6 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.FindUsersGroupParam](docs/FindUsersGroupParam.md)
  - [GeboAiClient.FormControl](docs/FormControl.md)
  - [GeboAiClient.FormGroupMetaInfo](docs/FormGroupMetaInfo.md)
- - [GeboAiClient.GAbstractBuildSystemConfig](docs/GAbstractBuildSystemConfig.md)
  - [GeboAiClient.GAgentConfig](docs/GAgentConfig.md)
  - [GeboAiClient.GAgentRole](docs/GAgentRole.md)
  - [GeboAiClient.GAgentsNetwork](docs/GAgentsNetwork.md)
@@ -1393,8 +1390,6 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GBedrockTranscriptModelChoice](docs/GBedrockTranscriptModelChoice.md)
  - [GeboAiClient.GBedrockTranscriptModelConfig](docs/GBedrockTranscriptModelConfig.md)
  - [GeboAiClient.GBraveSearchApiCredentials](docs/GBraveSearchApiCredentials.md)
- - [GeboAiClient.GBuildSystem](docs/GBuildSystem.md)
- - [GeboAiClient.GBuildSystemType](docs/GBuildSystemType.md)
  - [GeboAiClient.GCentralizedProjectEndpoint](docs/GCentralizedProjectEndpoint.md)
  - [GeboAiClient.GChatAnswerFeedback](docs/GChatAnswerFeedback.md)
  - [GeboAiClient.GChatModelParametersSupport](docs/GChatModelParametersSupport.md)

@@ -55,7 +55,6 @@ import AuthResponse from './model/AuthResponse';
 import AutotuneVectorStoreInfo from './model/AutotuneVectorStoreInfo';
 import BraveSearchConfig from './model/BraveSearchConfig';
 import BrowseParam from './model/BrowseParam';
-import BuildSystemRef from './model/BuildSystemRef';
 import CalledFunction from './model/CalledFunction';
 import CatalogingLabel from './model/CatalogingLabel';
 import CatalogueSample from './model/CatalogueSample';
@@ -143,7 +142,6 @@ import FindUserByQbeParam from './model/FindUserByQbeParam';
 import FindUsersGroupParam from './model/FindUsersGroupParam';
 import FormControl from './model/FormControl';
 import FormGroupMetaInfo from './model/FormGroupMetaInfo';
-import GAbstractBuildSystemConfig from './model/GAbstractBuildSystemConfig';
 import GAgentConfig from './model/GAgentConfig';
 import GAgentRole from './model/GAgentRole';
 import GAgentsNetwork from './model/GAgentsNetwork';
@@ -181,8 +179,6 @@ import GBedrockTextToSpeechModelConfig from './model/GBedrockTextToSpeechModelCo
 import GBedrockTranscriptModelChoice from './model/GBedrockTranscriptModelChoice';
 import GBedrockTranscriptModelConfig from './model/GBedrockTranscriptModelConfig';
 import GBraveSearchApiCredentials from './model/GBraveSearchApiCredentials';
-import GBuildSystem from './model/GBuildSystem';
-import GBuildSystemType from './model/GBuildSystemType';
 import GCentralizedProjectEndpoint from './model/GCentralizedProjectEndpoint';
 import GChatAnswerFeedback from './model/GChatAnswerFeedback';
 import GChatModelParametersSupport from './model/GChatModelParametersSupport';
@@ -776,7 +772,6 @@ import BedrockRankerModelsConfigurationControllerApi from './api/BedrockRankerMo
 import BedrockTextToSpeechModelsConfigurationControllerApi from './api/BedrockTextToSpeechModelsConfigurationControllerApi';
 import BedrockTranscriptModelsConfigurationControllerApi from './api/BedrockTranscriptModelsConfigurationControllerApi';
 import BraveSearchConfigurationControllerApi from './api/BraveSearchConfigurationControllerApi';
-import BuildSystemsControllerApi from './api/BuildSystemsControllerApi';
 import ChatModelsControllerApi from './api/ChatModelsControllerApi';
 import ChatModelsLookupControllerApi from './api/ChatModelsLookupControllerApi';
 import ClientsTopologyProviderControllerApi from './api/ClientsTopologyProviderControllerApi';
@@ -1236,12 +1231,6 @@ export {
      * @property {module:model/BrowseParam}
      */
     BrowseParam,
-
-    /**
-     * The BuildSystemRef model constructor.
-     * @property {module:model/BuildSystemRef}
-     */
-    BuildSystemRef,
 
     /**
      * The CalledFunction model constructor.
@@ -1766,12 +1755,6 @@ export {
     FormGroupMetaInfo,
 
     /**
-     * The GAbstractBuildSystemConfig model constructor.
-     * @property {module:model/GAbstractBuildSystemConfig}
-     */
-    GAbstractBuildSystemConfig,
-
-    /**
      * The GAgentConfig model constructor.
      * @property {module:model/GAgentConfig}
      */
@@ -1992,18 +1975,6 @@ export {
      * @property {module:model/GBraveSearchApiCredentials}
      */
     GBraveSearchApiCredentials,
-
-    /**
-     * The GBuildSystem model constructor.
-     * @property {module:model/GBuildSystem}
-     */
-    GBuildSystem,
-
-    /**
-     * The GBuildSystemType model constructor.
-     * @property {module:model/GBuildSystemType}
-     */
-    GBuildSystemType,
 
     /**
      * The GCentralizedProjectEndpoint model constructor.
@@ -5562,12 +5533,6 @@ export {
     * @property {module:api/BraveSearchConfigurationControllerApi}
     */
     BraveSearchConfigurationControllerApi,
-
-    /**
-    * The BuildSystemsControllerApi service constructor.
-    * @property {module:api/BuildSystemsControllerApi}
-    */
-    BuildSystemsControllerApi,
 
     /**
     * The ChatModelsControllerApi service constructor.
