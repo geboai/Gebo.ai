@@ -25,8 +25,6 @@
 
 	</dependencies>
 	<modules>
-		<module>gebo.node.buildsystem.handler</module>
-		<module>gebo.maven.buildsystem.handler</module>
 		<module>gebo.buildsystems.starter</module>
 	</modules>
 </project>

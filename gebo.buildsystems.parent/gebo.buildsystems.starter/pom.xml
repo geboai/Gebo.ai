@@ -10,15 +10,5 @@
 	<artifactId>gebo.buildsystems.starter</artifactId>
 	<packaging>jar</packaging>
 	<dependencies>
-		<dependency>
-			<groupId>ai.gebo.buildsystems</groupId>
-			<artifactId>gebo.maven.buildsystem.handler</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.buildsystems</groupId>
-			<artifactId>gebo.node.buildsystem.handler</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 	</dependencies>
 </project>

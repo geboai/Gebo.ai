@@ -90,30 +90,12 @@ ai.gebo.config:
 ai.gebo.filesystem:
   allowFilesystemSharesUI: true
 
-ai.gebo.node.buildsystems:
-  systems:
-    - code: NODE-ANGULAR
-      buildSystemTypeCode: NODE.BUILD.SYSTEM
-      description: Angular project with npm/node build & packaging system
-    - code: NODE
-      buildSystemTypeCode: NODE.BUILD.SYSTEM
-      description: Node project with Npm/node build & packaging system
 ai.gebo.git.config:
   systems:
     - code: DEFAULT_GIT
       contentManagementSystemType: DEFAULT.GIT.CONTENT.HANDLER
       description: Git/Bitbucket/GitHub contents handler
 
-ai.gebo.maven.buildsystems:
-  systems:
-    - code: DEFAULT_MAVEN
-      buildSystemTypeCode: MAVEN.BUILD.SYSTEM
-      description: Maven build system 3.X
-      config:
-        # Taken from the runner's environment; unused by this suite, but a
-        # hardcoded developer-machine path would be wrong everywhere else.
-        mavenHome: ${MAVEN_HOME:}
-        javaHome: ${JAVA_HOME:}
 ai.gebo.vectorizator.config:
   maximumMessagesCumulatedBytesThreshold: 2097152
   disposerConfig:
