@@ -6,6 +6,26 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 23 December 2026, every service, from `develop` at `f1cfcbd67`, before the
+aggregation of the Maven modules. The 26 images were built with `swagger-on` and the stack was
+brought up in two halves beside the infrastructure, the registry and `heimdall`; every section
+and every row of the summary were written by the generator from the live spec of its service.
+
+- **Nothing changed.** The generated map is the same, line by line, as the one written by the
+  earlier passes: 24 services with controllers, the gateway with its one controller, the
+  registry with none. The passes of one or two services at a time had left no section behind.
+- The paths under `/api/cluster/**` are the calls between the services and are left out of the
+  specs on purpose, so they are not in this map. Read from the class files of each service, they
+  are 46 endpoints in 7 controllers on `heimdall` (users and directory, sign-in providers,
+  sessions, tokens, access lists, secrets) and 1 endpoint on `brain` (the uses of a sign-in
+  configuration).
+- The image build needs the main class named for each service
+  (`-Djib.container.mainClass=<class>`): without it the image plugin reads the class files to
+  find it and stops on the first service, because it does not know the class file format of
+  Java 25.
+
+Earlier rounds follow.
+
 Regenerated on 17 December 2026, `brain` and `heimdall` only, for the config monster. Each service
 was built with `swagger-on` and run alone as a Java process; its section and its row of the
 summary were written by the generator from its live spec, every other section is as it was.
