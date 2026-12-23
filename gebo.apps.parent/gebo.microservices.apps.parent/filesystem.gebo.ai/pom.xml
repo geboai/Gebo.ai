@@ -31,7 +31,7 @@
 			<version>${project.version}</version>
 		</dependency>
 		<!-- The Spring Security filter chain + LOCAL_JWT provider. Deliberately WITHOUT
-		     gebo.security.directory.mongo: gebo.microservices.security.client (already
+		     gebo.architecture.security.server: gebo.microservices.security.client (already
 		     on this classpath transitively via the content-handler starter) supplies the
 		     IGSecurityDirectory bean via a REST call to heimdall instead. -->
 		<dependency>

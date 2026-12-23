@@ -17,15 +17,15 @@
 		from a Mongo sequence, so allocation MUST happen in one place - a second
 		allocator would hand out colliding integers. Consumers therefore do not write
 		locally and reconcile; they ask the owner to allocate, and the owner is the
-		only holder of gebo.acl.mongo.
+		only holder of gebo.architecture.security.server.
 
-		Depends on gebo.acl.mongo: you may only SERVE the ACL store if you OWN it.
+		Depends on gebo.architecture.security.server: you may only SERVE the ACL store if you OWN it.
 		Reachable only from microservices currently registered in service discovery.
 	-->
 	<dependencies>
 		<dependency>
-			<groupId>ai.gebo.core</groupId>
-			<artifactId>gebo.acl.mongo</artifactId>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.security.server</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

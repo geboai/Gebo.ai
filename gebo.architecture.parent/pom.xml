@@ -20,11 +20,8 @@
   	<module>gebo.application.messaging</module>
   	
   	<module>gebo.secrets.services</module>
-  	<module>gebo.architecture.security.controllers</module>
   	<module>gebo.architecture.system.messages</module>
   	<module>gebo.architecture.notifications</module>
-  	<module>gebo.architecture.notifications.controllers</module>
-  	<module>gebo.architecture.system.messages.controllers</module>  	
   	
   	<module>gebo.architecture.multithreading</module>
   	<module>gebo.architecture.scheduling</module>
@@ -66,12 +63,8 @@
   	<module>gebo.architecture.replicator</module>
 
   	<module>gebo.secrets.impl</module>
-  	<module>gebo.security.directory.mongo</module>
-   	<module>gebo.architecture.security.apikey</module>
-   	<module>gebo.architecture.security.sessions</module>
    	<module>gebo.architecture.fastsetup</module>
    	<module>gebo.architecture.fastsetup.rag</module>
-   	<module>gebo.architecture.fastsetup.system</module>
    	<module>gebo.architecture.topology-provider-controller</module>
    	<module>gebo.architecture.content-changes-notification</module>
    	<module>
@@ -80,5 +73,6 @@
   	<module>gebo.architecture.chat.agents.layer</module>
   	<module>gebo.architecture.agents.protocols</module>
   	<module>gebo.architecture.graphrag</module>
+  	<module>gebo.architecture.security.server</module>
   </modules>
 </project>

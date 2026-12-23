@@ -38,7 +38,7 @@
 		The authorization DECISION never crosses the network either way: AclAccessCheck
 		runs locally, over the caller's own objects. Only the alias data is remote.
 
-		A service depends on this OR on gebo.acl.mongo, never both.
+		A service depends on this OR on gebo.architecture.security.server, never both.
 	-->
 	<dependencies>
 		<dependency>

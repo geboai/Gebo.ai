@@ -37,7 +37,7 @@
 		</dependency>
 		<!-- The Spring Security filter chain + LOCAL_JWT provider (GeboAISecurityConfig,
 		     LocalJwtTokenProvider, GSecurityServiceImpl, AclGrantedAccessorServiceImpl).
-		     Deliberately WITHOUT gebo.security.directory.mongo: the
+		     Deliberately WITHOUT gebo.architecture.security.server: the
 		     gebo.microservices.security.client already on this classpath (transitively,
 		     via gebo.microservices.llms.starter) supplies the IGSecurityDirectory bean
 		     via a REST call to heimdall instead, so no local Mongo-backed user store is

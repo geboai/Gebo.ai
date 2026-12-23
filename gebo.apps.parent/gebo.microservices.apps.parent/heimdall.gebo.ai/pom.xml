@@ -81,7 +81,7 @@
 		</dependency>
 		<!-- heimdall OWNS the ACL alias store (it allocates the alias integers from the
 		     Mongo sequence - a second allocator would collide) and SERVES it to the
-		     cluster. The controller module brings gebo.acl.mongo with it. -->
+		     cluster. The controller module brings gebo.architecture.security.server with it. -->
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
 			<artifactId>gebo.microservices.acl.controller</artifactId>
@@ -96,37 +96,7 @@
 		     and must not grow one. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- System messages shown to the logged-in users, routed by role. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.system.messages.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.notifications.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- Generated API keys (model + repository + service + the two controllers).
-		     Owner-only: a key IS a LOCAL_JWT, so nothing on the request path needs the
-		     key store - only minting, listing and revoking do, and those are admin acts. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security.apikey</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- The sessions store: live tokens and their revocation; owner-only like the keys. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security.sessions</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.fastsetup.system</artifactId>
+			<artifactId>gebo.architecture.security.server</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- Environment, RabbitMQ messaging bridge, topology and springdoc. -->

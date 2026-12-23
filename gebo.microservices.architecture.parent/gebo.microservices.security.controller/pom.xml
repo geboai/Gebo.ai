@@ -37,7 +37,7 @@
 		     MongoSecurityDirectory, so heimdall needs no separate declaration. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.security.directory.mongo</artifactId>
+			<artifactId>gebo.architecture.security.server</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- The cluster participants guard, shared with every cluster-internal controller. -->

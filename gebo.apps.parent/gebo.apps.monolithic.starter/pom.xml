@@ -15,31 +15,7 @@
 		     key store - only minting, listing and revoking do, and those are admin acts. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security.apikey</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- The sessions store: live tokens and their revocation; owner-only like the keys. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security.sessions</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- The monolith OWNS the ACL store: it reads AND allocates aliases in
-		Mongo.
-		     (A microservice that does not own it takes gebo.microservices.acl.client
-		     instead - a service depends on exactly one of the two.) -->
-		<dependency>
-			<groupId>ai.gebo.core</groupId>
-			<artifactId>gebo.acl.mongo</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- The monolith OWNS the user store: it reads the directory from Mongo
-		directly.
-		     (A microservice that does not own it takes gebo.microservices.security.client
-		     instead - a service depends on exactly one of the two.) -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.security.directory.mongo</artifactId>
+			<artifactId>gebo.architecture.security.server</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- The monolith OWNS the GProject/GKnowledgeBase store: it reads it
@@ -163,29 +139,8 @@
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.fastsetup.system</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
 			<groupId>ai.gebo</groupId>
 			<artifactId>gebo.config.services</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- System messages shown to the logged-in users, routed by role. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.system.messages.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.notifications.controllers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 
