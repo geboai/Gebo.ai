@@ -25,7 +25,7 @@
 		<!--
 		  Modules configuration, the two halves. gebo.architecture.compute.workflow ships
 		  GeboModulesConfigController (api/users/GeboModulesConfigController) and the static,
-		  configuration-driven holder - the monolith's answer. gebo.microservices.config.services
+		  configuration-driven holder - the monolith's answer. gebo.microservices.global-internal-topology
 		  contributes a @Primary holder that recomputes enablement from the cluster topology
 		  plus live service discovery, so the controller reports the modules this cluster is
 		  actually serving. tyr hosts the pair because it is the cluster's scheduler/aggregate.
@@ -37,7 +37,7 @@
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
-			<artifactId>gebo.microservices.config.services</artifactId>
+			<artifactId>gebo.microservices.global-internal-topology</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!--
@@ -92,16 +92,6 @@
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
 			<artifactId>gebo.microservices.acl.client</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!--
-		  Global internal-topology coordinator: polls every microservice's
-		  InternalMessagingTopologyController on a schedule and exposes the
-		  network-wide messaging topology. tyr is the topology/jobs authority.
-		-->
-		<dependency>
-			<groupId>ai.gebo.microservices.architecture</groupId>
-			<artifactId>gebo.microservices.global-internal-topology</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 	</dependencies>
