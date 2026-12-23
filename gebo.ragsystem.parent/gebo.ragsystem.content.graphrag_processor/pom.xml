@@ -11,7 +11,7 @@
 	<dependencies>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.graphrag.extraction</artifactId>
+			<artifactId>gebo.architecture.graphrag</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
@@ -22,11 +22,6 @@
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.documents.cache</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.graphrag.persistence</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		

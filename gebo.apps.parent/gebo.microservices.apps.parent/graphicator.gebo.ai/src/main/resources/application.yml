@@ -76,8 +76,7 @@ ai.gebo.mongodb:
 
 # ---------------------------------------------------------------------------
 # GraphRAG / Neo4j master switch. 27 beans across
-# gebo.architecture.neo4j, gebo.architecture.graphrag.persistence,
-# gebo.architecture.graphrag.extraction and
+# gebo.architecture.graphrag and
 # gebo.ragsystem.content.graphrag_processor are gated on this single property
 # (@ConditionalOnProperty ai.gebo.neo4j.enabled) - GeboNeojConfig, the graph
 # DAOs and repositories, Neo4jDdlRunner, KnowledgeGraphPersistenceServiceImpl,

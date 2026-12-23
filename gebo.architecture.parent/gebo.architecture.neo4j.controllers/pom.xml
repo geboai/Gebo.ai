@@ -19,7 +19,7 @@
 	<dependencies>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.neo4j</artifactId>
+			<artifactId>gebo.architecture.graphrag</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 	</dependencies>
