@@ -20,8 +20,8 @@
 			<artifactId>micrometer-observation</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.contenthandling.interfaces</artifactId>
+			<groupId>ai.gebo</groupId>
+			<artifactId>gebo.system.ingestion</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
@@ -73,11 +73,6 @@
 		<dependency>
 			<groupId>ai.gebo.core</groupId>
 			<artifactId>gebo.core.messages</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>gebo.system.ingestion</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
