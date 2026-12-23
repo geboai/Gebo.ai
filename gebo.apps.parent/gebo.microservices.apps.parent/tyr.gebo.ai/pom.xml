@@ -14,7 +14,7 @@
 	  admin/reporting controllers that live under the JOBS_MASTER messaging
 	  module (see gebo.architecture.workflows-concentrator), plus the central
 	  publish scheduler (scheduler-module.scheduler-component, see
-	  gebo.architecture.scheduling's ClusteredCentralSchedulingService below -
+	  gebo.architecture.compute.workflow's ClusteredCentralSchedulingService below -
 	  every content-handler's own async-publishing-job-component is what it
 	  dispatches PublishProjectEndpointMessagePayload back to). Deliberately
 	  built on the bare gebo.microservices.starter (environment + RabbitMQ
@@ -23,7 +23,7 @@
 	-->
 	<dependencies>
 		<!--
-		  Modules configuration, the two halves. gebo.config.services ships
+		  Modules configuration, the two halves. gebo.architecture.compute.workflow ships
 		  GeboModulesConfigController (api/users/GeboModulesConfigController) and the static,
 		  configuration-driven holder - the monolith's answer. gebo.microservices.config.services
 		  contributes a @Primary holder that recomputes enablement from the cluster topology
@@ -31,8 +31,8 @@
 		  actually serving. tyr hosts the pair because it is the cluster's scheduler/aggregate.
 		-->
 		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>gebo.config.services</artifactId>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.compute.workflow</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
@@ -57,11 +57,6 @@
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
 			<artifactId>gebo.microservices.starter</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.compute.workflow</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!--
@@ -107,18 +102,6 @@
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
 			<artifactId>gebo.microservices.global-internal-topology</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!--
-		  The central publish scheduler (scheduler-module.scheduler-component,
-		  see GeboStandardMicroservices' tyr_gebo_ai entry): every content-handler
-		  sends its reschedule requests here instead of running its own local
-		  scheduler. @ConditionalOnMicroservices picks the leader-lease-gated
-		  ClusteredCentralSchedulingService over the monolith's variant.
-		-->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.scheduling</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 	</dependencies>

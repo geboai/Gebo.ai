@@ -73,5 +73,22 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- from gebo.architecture.scheduling -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.multithreading</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.environment</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.config.services -->
+		<dependency>
+			<groupId>ai.gebo</groupId>
+			<artifactId>gebo.config</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 	</dependencies>
 </project>

@@ -23,7 +23,6 @@
   	<module>gebo.architecture.notifications</module>
   	
   	<module>gebo.architecture.multithreading</module>
-  	<module>gebo.architecture.scheduling</module>
   	<module>gebo.multilanguage.support</module>
   	<module>gebo.architecture.llms.abstraction.layer</module>
   	<module>gebo.architecture.llms.abstraction.layer.controllers</module>

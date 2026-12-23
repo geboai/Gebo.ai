@@ -12,7 +12,7 @@
 	<!--
 		The cluster-aware answer to "which modules are enabled?".
 
-		gebo.config.services answers it from static configuration: GeboConfig's
+		gebo.architecture.compute.workflow answers it from static configuration: GeboConfig's
 		modulesConfig plus the standard/community defaults. That is the right answer for
 		the monolith, where a module is enabled if it was configured to be - every module
 		runs in the one JVM.
@@ -22,18 +22,18 @@
 		(microserviceId -> messagingModuleId), service discovery says who is currently
 		alive. This module contributes a @Primary IGeboModulesConfigurationHolder that
 		answers from those two sources instead, so GeboModulesConfigController - shipped
-		unchanged by gebo.config.services - reports the modules the cluster is really
+		unchanged by gebo.architecture.compute.workflow - reports the modules the cluster is really
 		serving right now.
 
 		Ship BOTH modules on a microservice that must answer this question (today: tyr).
-		The monolith ships only gebo.config.services and is untouched.
+		The monolith ships only gebo.architecture.compute.workflow and is untouched.
 	-->
 	<dependencies>
 		<!-- IGeboModulesConfigurationHolder + the static holder this one overrides and
 		     delegates to for the module catalogue, and GeboModulesConfigController itself. -->
 		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>gebo.config.services</artifactId>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.compute.workflow</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- GeboMicroservicesTopology: messagingModuleId -> microserviceId, the "who hosts

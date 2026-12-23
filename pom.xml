@@ -77,7 +77,6 @@
 		<module>gebo.ui</module>
 		<module>gebo.js-plugins</module>
 		<module>gebo.config</module>
-		<module>gebo.config.services</module>
 		<module>gebo.core.parent</module>
 		<module>gebo.apps.parent</module>
 		<module>gebo.modules.pocs</module>
