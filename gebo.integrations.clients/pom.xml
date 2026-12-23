@@ -32,7 +32,6 @@
 		<module>gebo.openai.integration.client</module>
 		<module>gebo.microsoft.sharepoint.client</module>
 		<module>gebo.atlassian.jira.cloud.client</module>
-		<module>gebo.ranker.api</module>
 		<module>gebo.openrouter.ai.client</module>
 		<module>gebo.openproject.client</module>
 		<module>gebo.glpi.client</module>

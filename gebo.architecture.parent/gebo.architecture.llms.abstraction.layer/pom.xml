@@ -65,11 +65,6 @@
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>ai.gebo.integrations.clients</groupId>
-			<artifactId>gebo.ranker.api</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.application.messaging</artifactId>
 			<version>${project.version}</version>
@@ -100,6 +95,18 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
+		</dependency>
+		<!-- from gebo.ranker.api -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-commons</artifactId>
+			<version>${spring.ai.version}</version>
+		</dependency>
+		<!-- from gebo.integrations.clients.parent -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.restintegration.abstraction.layer</artifactId>
+			<version>${project.version}</version>
 		</dependency>
 	</dependencies>
 </project>
