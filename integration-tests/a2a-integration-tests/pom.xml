@@ -33,7 +33,7 @@
          served Agent Card and drive the mock A2A peer. -->
     <dependency>
       <groupId>ai.gebo.architecture</groupId>
-      <artifactId>gebo.architecture.a2a-server</artifactId>
+      <artifactId>gebo.architecture.agents.protocols</artifactId>
       <version>${project.version}</version>
       <scope>test</scope>
     </dependency>

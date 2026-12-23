@@ -49,9 +49,6 @@
   	<module>gebo.architecture.mcp-clients.controllers</module>
   	<module>gebo.system.ingestion</module>
   	<module>gebo.system.ingestion.controllers</module>
-  	<module>gebo.architecture.mcp-server</module>
-  	<module>gebo.architecture.a2a-clients</module>
-  	<module>gebo.architecture.a2a-server</module>
   	<module>gebo.architecture.graphrag.extraction</module>
   	<module>gebo.architecture.graphrag.extraction.controllers</module>
   	<module>gebo.architecture.graphrag.persistence</module>
@@ -87,5 +84,6 @@
    		gebo.architecture.datasource_to_component_resolver
    	</module>
   	<module>gebo.architecture.chat.agents.layer</module>
+  	<module>gebo.architecture.agents.protocols</module>
   </modules>
 </project>
