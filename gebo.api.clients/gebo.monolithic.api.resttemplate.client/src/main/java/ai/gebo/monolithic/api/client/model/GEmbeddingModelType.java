@@ -23,7 +23,7 @@ import java.util.Date;
  * GEmbeddingModelType
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-23T21:18:29.356853707+01:00[Europe/Rome]")
 
 public class GEmbeddingModelType {
   @JsonProperty("code")
@@ -49,6 +49,9 @@ public class GEmbeddingModelType {
 
   @JsonProperty("providerId")
   private String providerId = null;
+
+  @JsonProperty("providerName")
+  private String providerName = null;
 
   @JsonProperty("defaultCurrencyCode")
   private String defaultCurrencyCode = null;
@@ -197,6 +200,24 @@ public class GEmbeddingModelType {
     this.providerId = providerId;
   }
 
+  public GEmbeddingModelType providerName(String providerName) {
+    this.providerName = providerName;
+    return this;
+  }
+
+   /**
+   * Get providerName
+   * @return providerName
+  **/
+  @Schema(description = "")
+  public String getProviderName() {
+    return providerName;
+  }
+
+  public void setProviderName(String providerName) {
+    this.providerName = providerName;
+  }
+
   public GEmbeddingModelType defaultCurrencyCode(String defaultCurrencyCode) {
     this.defaultCurrencyCode = defaultCurrencyCode;
     return this;
@@ -233,12 +254,13 @@ public class GEmbeddingModelType {
         Objects.equals(this.dateCreated, gembeddingModelType.dateCreated) &&
         Objects.equals(this.modelConfigurationClass, gembeddingModelType.modelConfigurationClass) &&
         Objects.equals(this.providerId, gembeddingModelType.providerId) &&
+        Objects.equals(this.providerName, gembeddingModelType.providerName) &&
         Objects.equals(this.defaultCurrencyCode, gembeddingModelType.defaultCurrencyCode);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelConfigurationClass, providerId, defaultCurrencyCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelConfigurationClass, providerId, providerName, defaultCurrencyCode);
   }
 
 
@@ -255,6 +277,7 @@ public class GEmbeddingModelType {
     sb.append("    dateCreated: ").append(toIndentedString(dateCreated)).append("\n");
     sb.append("    modelConfigurationClass: ").append(toIndentedString(modelConfigurationClass)).append("\n");
     sb.append("    providerId: ").append(toIndentedString(providerId)).append("\n");
+    sb.append("    providerName: ").append(toIndentedString(providerName)).append("\n");
     sb.append("    defaultCurrencyCode: ").append(toIndentedString(defaultCurrencyCode)).append("\n");
     sb.append("}");
     return sb.toString();

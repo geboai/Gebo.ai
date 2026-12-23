@@ -20,7 +20,6 @@ import { BedrockRankerModelsConfigurationControllerService } from './api/bedrock
 import { BedrockTextToSpeechModelsConfigurationControllerService } from './api/bedrockTextToSpeechModelsConfigurationController.service';
 import { BedrockTranscriptModelsConfigurationControllerService } from './api/bedrockTranscriptModelsConfigurationController.service';
 import { BraveSearchConfigurationControllerService } from './api/braveSearchConfigurationController.service';
-import { BuildSystemsControllerService } from './api/buildSystemsController.service';
 import { ChatModelsControllerService } from './api/chatModelsController.service';
 import { ChatModelsLookupControllerService } from './api/chatModelsLookupController.service';
 import { ClientsTopologyProviderControllerService } from './api/clientsTopologyProviderController.service';
@@ -134,6 +133,8 @@ import { MistralAiChatModelsConfigurationControllerService } from './api/mistral
 import { MistralAiEmbeddingModelsConfigurationControllerService } from './api/mistralAiEmbeddingModelsConfigurationController.service';
 import { NestdaddySearchConfigurationControllerService } from './api/nestdaddySearchConfigurationController.service';
 import { NetworkOfAgentsConditionEventsControllerService } from './api/networkOfAgentsConditionEventsController.service';
+import { NotificationsAdminControllerService } from './api/notificationsAdminController.service';
+import { NotificationsControllerService } from './api/notificationsController.service';
 import { OAuth2AdminControllerService } from './api/oAuth2AdminController.service';
 import { Oauth2ModuleStatusControllerService } from './api/oauth2ModuleStatusController.service';
 import { OllamaChatModelsConfigurationControllerService } from './api/ollamaChatModelsConfigurationController.service';
@@ -167,8 +168,6 @@ import { SharePointSearchServiceControllerService } from './api/sharePointSearch
 import { SharepointBrowsingControllerService } from './api/sharepointBrowsingController.service';
 import { SharepointSystemsControllerService } from './api/sharepointSystemsController.service';
 import { SystemMessagesAdminControllerService } from './api/systemMessagesAdminController.service';
-import { NotificationsAdminControllerService } from './api/notificationsAdminController.service';
-import { NotificationsControllerService } from './api/notificationsController.service';
 import { SystemMessagesControllerService } from './api/systemMessagesController.service';
 import { TavilySearchConfigurationControllerService } from './api/tavilySearchConfigurationController.service';
 import { TextToSpeechModelsControllerService } from './api/textToSpeechModelsController.service';
@@ -213,7 +212,6 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     BedrockTextToSpeechModelsConfigurationControllerService,
     BedrockTranscriptModelsConfigurationControllerService,
     BraveSearchConfigurationControllerService,
-    BuildSystemsControllerService,
     ChatModelsControllerService,
     ChatModelsLookupControllerService,
     ClientsTopologyProviderControllerService,
@@ -327,6 +325,8 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     MistralAiEmbeddingModelsConfigurationControllerService,
     NestdaddySearchConfigurationControllerService,
     NetworkOfAgentsConditionEventsControllerService,
+    NotificationsAdminControllerService,
+    NotificationsControllerService,
     OAuth2AdminControllerService,
     Oauth2ModuleStatusControllerService,
     OllamaChatModelsConfigurationControllerService,
@@ -361,8 +361,6 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     SharepointSystemsControllerService,
     SystemMessagesAdminControllerService,
     SystemMessagesControllerService,
-    NotificationsControllerService,
-    NotificationsAdminControllerService,
     TavilySearchConfigurationControllerService,
     TextToSpeechModelsControllerService,
     TokenRenewControllerService,
