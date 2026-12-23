@@ -145,4 +145,16 @@ public class GAclSupportImpl implements IGAclSupport {
 		}
 		return new AclDescription(everyone, new ArrayList<>(users), new ArrayList<>(groups), nobody);
 	}
+
+	@Override
+	public List<AclGrantDescription> grantsFor(IAclGrantedResource resource) {
+		List<AclGrantDescription> descs = new ArrayList<IGAclSupport.AclGrantDescription>();
+		for (AclGrantType grant : AclGrantType.values()) {
+			AclDescription description = describe(resource, grant);
+			if (!description.isEmpty()) {
+				descs.add(new AclGrantDescription(description, grant));
+			}
+		}
+		return descs;
+	}
 }

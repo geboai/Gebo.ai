@@ -17,18 +17,25 @@ import ai.gebo.acl.IAclGrantedResource;
 
 /**
  * What the code that writes and reads ACLs needs beside the checks of
- * {@link IGSecurityService}: the alias numbers of the people a resource is given
- * to, the check for a user who is not the current one, and who an ACL names, for
- * a reader.
+ * {@link IGSecurityService}: the alias numbers of the people a resource is
+ * given to, the check for a user who is not the current one, and who an ACL
+ * names, for a reader.
  */
 public interface IGAclSupport {
 
-	/** Who an ACL names, read for a person or a log; alias numbers that stand for nothing are left out. */
+	/**
+	 * Who an ACL names, read for a person or a log; alias numbers that stand for
+	 * nothing are left out.
+	 */
 	public record AclDescription(boolean everyone, List<String> users, List<String> groups, boolean nobody) {
 		/** Whether the ACL names no one at all. */
 		public boolean isEmpty() {
 			return !everyone && users.isEmpty() && groups.isEmpty() && !nobody;
 		}
+	}
+
+	public record AclGrantDescription(AclDescription aclDescription, AclGrantType grant) {
+
 	}
 
 	/**
@@ -68,4 +75,6 @@ public interface IGAclSupport {
 
 	/** Who the alias numbers name for the grant; null grant: for any. */
 	public AclDescription describe(List<Integer> aliases, AclGrantType grant);
+
+	public List<AclGrantDescription> grantsFor(IAclGrantedResource resource);
 }
