@@ -168,7 +168,7 @@ Two directions matter:
    - Do not store large bodies unless re-reading them is impossible: Jira stores the comment text because a comment has no cheap direct fetch.
 7. **`isFolder() || isResourceWithChilds()` must match `PathInfo.folder`** for the same item, or `consumeAll` throws. In `browse`, set `PathInfo.folder` and a `metaType` (`PathInfoMetaType`: `FOLDER`, `FILE`, `WEB_PAGE`, `DEVICE`…), because the tree selector uses them for icons and selection rules.
 
-### Browsing contract (`IGVirtualFilesystemBrowsingService`, module `gebo.architecture.virtual-browsing`)
+### Browsing contract (`IGVirtualFilesystemBrowsingService`, module `gebo.architecture.contentsystems.abstraction.layer`)
 
 - `getRoots(ctx)` → every root, paged to the end. `browse({root, path:null})` → the root's children. `browse({root, path})` → the children of `path`.
   - **Children only**, never the node itself.
@@ -693,7 +693,7 @@ Every visible string needs an `id` and a gebo-ai directive. The Jira `<p-tab>` t
 | Contents dispatcher | `.../GIOCModuleContentsDispatcher.java` (`SingletonBuilder`) |
 | Deletion check consumer | `.../GIOCContentConsumer.java` |
 | Job bases | `.../ai/gebo/jobs/services/impl/Abstract{JobLaunchManager,JobStatusEmitter,JobStatusReplicatorService}.java` |
-| Browsing interface | `gebo.architecture.parent/gebo.architecture.virtual-browsing/.../IGVirtualFilesystemBrowsingService.java` |
+| Browsing interface | `gebo.architecture.parent/gebo.architecture.contentsystems.abstraction.layer/.../IGVirtualFilesystemBrowsingService.java` |
 | Search contracts | `gebo.architecture.parent/gebo.architecture.search.abstraction.layer/.../service/{ISearchService,INativeSearchService,INativeQueryObject}.java`, `controller/Base{,Native}SearchController.java` |
 | UI editor base | `gebo.ui/projects/gebo-ai-reusable-ui/src/lib/controls/base-entity-editing-component/base-entity-editing.component.ts` |
 | UI pluggable KB module | `gebo.ui/projects/gebo-ai-reusable-ui/src/lib/services/pluggable-project-endpoint.ts` |

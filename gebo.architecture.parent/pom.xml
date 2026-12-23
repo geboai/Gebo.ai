@@ -14,7 +14,6 @@
   	<module>gebo.architecture.utils</module>
   	<module>gebo.webconfig</module>
   	<module>gebo.architecture.angular.persistence.support</module>
-  	<module>gebo.async.config</module>
   	<module>gebo.architecture.security</module>
   	<module>gebo.architecture.ai</module>
   	<module>gebo.application.messaging</module>
@@ -28,9 +27,7 @@
   	<module>gebo.multilanguage.support</module>
   	<module>gebo.architecture.llms.abstraction.layer</module>
   	<module>gebo.architecture.llms.abstraction.layer.controllers</module>
-  	<module>gebo.architecture.virtual-browsing</module>
   	<module>gebo.architecture.contentsystems.abstraction.layer</module>
-  	<module>gebo.architecture.buildsystems.abstraction.layer</module>
   	<module>gebo.restintegration.abstraction.layer</module>
   	<module>gebo.architecture.crypting</module>
   	<module>gebo.architecture.environment</module>

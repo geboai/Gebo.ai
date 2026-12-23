@@ -18,6 +18,5 @@
 		<module>gebo.knowledgebase.repositories</module>
 		<module>gebo.knowledgebase.model</module>
 		<module>gebo.core.analisys</module>
-		<module>gebo.core.contents.security</module>
 	</modules>
 </project>
