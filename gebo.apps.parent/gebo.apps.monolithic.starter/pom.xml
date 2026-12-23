@@ -185,8 +185,8 @@
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.graphrag.extraction.controllers</artifactId>
+			<groupId>ai.gebo.ragsystem</groupId>
+			<artifactId>gebo.ragsystem.content.graphrag_processor</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

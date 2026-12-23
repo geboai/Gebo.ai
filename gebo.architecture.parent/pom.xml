@@ -40,7 +40,6 @@
   	<module>gebo.architecture.mcp-clients.controllers</module>
   	<module>gebo.system.ingestion</module>
   	<module>gebo.system.ingestion.controllers</module>
-  	<module>gebo.architecture.graphrag.extraction.controllers</module>
   	<module>gebo.architecture.documents.cache</module>
   	<module>gebo.architecture.neo4j.controllers</module>
   	<module>gebo.architecture.setup</module>

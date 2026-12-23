@@ -37,11 +37,6 @@
 			<artifactId>gebo.ragsystem.content.graphrag_processor</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.graphrag.extraction.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<!-- GraphicatorContextTest boots graphicator against a live Neo4j: it is the
 		     service that WRITES the graph brain reads, so there is no meaningful
 		     topology for it with GraphRAG off, and with it on Neo4jDdlRunner executes
