@@ -59,7 +59,6 @@
   	<module>gebo.architecture.replicator</module>
 
   	<module>gebo.secrets.impl</module>
-   	<module>gebo.architecture.fastsetup</module>
    	<module>gebo.architecture.fastsetup.rag</module>
    	<module>gebo.architecture.topology-provider-controller</module>
    	<module>gebo.architecture.content-changes-notification</module>

@@ -12,7 +12,7 @@
 	<dependencies>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.fastsetup</artifactId>
+			<artifactId>gebo.architecture.setup</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
