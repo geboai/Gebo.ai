@@ -19,7 +19,8 @@
 		endpoints (api/admin/ProjectsController, api/admin/KnowledgeBaseController),
 		so this client calls those directly.
 
-		A service depends on this OR on gebo.knowledgebase.hierarchy.local, never both.
+		A service depends on this OR on gebo.core (which holds the local lookup of the
+		hierarchy), never both.
 	-->
 	<properties>
 		<spring-cloud.version>2026.0.0</spring-cloud.version>

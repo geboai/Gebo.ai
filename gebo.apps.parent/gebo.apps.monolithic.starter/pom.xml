@@ -48,8 +48,8 @@
 		     takes gebo.microservices.knowledgebase.client instead - a service depends
 		     on exactly one of the two.) -->
 		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.knowledgebase.hierarchy.local</artifactId>
+			<groupId>ai.gebo.core</groupId>
+			<artifactId>gebo.core</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
@@ -113,11 +113,6 @@
 		<dependency>
 			<groupId>ai.gebo.llms</groupId>
 			<artifactId>gebo.llms.setup</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.core</groupId>
-			<artifactId>gebo.core</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
