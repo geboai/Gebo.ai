@@ -33,8 +33,8 @@ import org.springframework.data.mongodb.core.query.Update;
 import com.mongodb.client.result.UpdateResult;
 
 import ai.gebo.architecture.persistence.IGMongoSequenceService;
+import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
-import ai.gebo.knlowledgebase.model.contents.GSoftwareArtifact;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 
 /**
@@ -97,12 +97,13 @@ class VirtualFilesystemUniqueIdsTest {
 	void aKnownUniqueIdAndOtherKindsAreLeftAsTheyAre() {
 		GDocumentReference document = document("doc");
 		document.setUniqueId(5L);
-		GSoftwareArtifact artifact = new GSoftwareArtifact();
-		artifact.setCode("artifact");
+		GAbstractVirtualFilesystemObject other = new GAbstractVirtualFilesystemObject() {
+		};
+		other.setCode("other");
 
 		assertEquals(5L, uniqueIds.ensureUniqueId(document));
-		assertNull(uniqueIds.ensureUniqueId(artifact));
-		assertNull(artifact.getUniqueId());
+		assertNull(uniqueIds.ensureUniqueId(other));
+		assertNull(other.getUniqueId());
 		verify(mongo, never()).findOne(any(Query.class), any());
 		verify(sequence, never()).nextSequence(any());
 	}

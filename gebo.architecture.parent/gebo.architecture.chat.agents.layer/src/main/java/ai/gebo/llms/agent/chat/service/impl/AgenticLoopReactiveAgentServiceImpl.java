@@ -451,7 +451,7 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			InternalKnowledgeBaseSearchToolSource.INTERNAL_KNOWLEDGE_BASE_SEARCH_TOOL_SOURCE,
 			KnowledgeBaseBrowsingToolSource.KNOWLEDGE_BASE_BROWSING_TOOL_SOURCE,
 			WebSearchToolSource.WEB_SEARCH_TOOL_SOURCE, StandardSearchesToolsImpl.STANDARD_SEARCHES_TOOLS_SOURCE,
-			DeepSearchToolSource.DEEP_SEARCH_TOOL_SOURCE, "GArtifactInformationsSearchFunctionsFactory");
+			DeepSearchToolSource.DEEP_SEARCH_TOOL_SOURCE);
 
 	/**
 	 * The tools whose call is the evidence the answer must rest on, among the ones the
