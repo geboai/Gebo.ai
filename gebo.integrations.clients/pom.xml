@@ -27,8 +27,6 @@
 		</dependency>
 	</dependencies>
 	<modules>
-		<module>gebo.atlassian.confluence.cloud.client</module>
-		<module>gebo.atlassian.confluence.onpremise.client</module>
 		<module>gebo.openai.integration.client</module>
 		<module>gebo.microsoft.sharepoint.client</module>
 		<module>gebo.atlassian.jira.cloud.client</module>

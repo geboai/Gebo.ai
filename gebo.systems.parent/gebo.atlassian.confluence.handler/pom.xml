@@ -48,17 +48,7 @@ https://developer.atlassian.com/cloud/jira/service-desk/swagger.v3.json
 			<artifactId>gebo.atlassian.confluence.search.api</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<dependency>
-			<groupId>ai.gebo.integrations.clients</groupId>
-			<artifactId>gebo.atlassian.confluence.cloud.client</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 
-		<dependency>
-			<groupId>ai.gebo.integrations.clients</groupId>
-			<artifactId>gebo.atlassian.confluence.onpremise.client</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		
 		<!--
 			The <content handler>.systems declarations are bound into a @Validated
@@ -76,6 +66,18 @@ https://developer.atlassian.com/cloud/jira/service-desk/swagger.v3.json
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
+		</dependency>
+		<!-- from gebo.atlassian.confluence.cloud.client -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.utils</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.integrations.clients.parent -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.restintegration.abstraction.layer</artifactId>
+			<version>${project.version}</version>
 		</dependency>
 	</dependencies>
 </project>
