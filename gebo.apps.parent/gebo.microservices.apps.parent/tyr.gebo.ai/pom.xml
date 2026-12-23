@@ -89,11 +89,6 @@
 			<artifactId>gebo.microservices.security.client</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<dependency>
-			<groupId>ai.gebo.microservices.architecture</groupId>
-			<artifactId>gebo.microservices.acl.client</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 	</dependencies>
 
 	<profiles>

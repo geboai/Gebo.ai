@@ -22,6 +22,7 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
+		
 		</dependencies>
 	</dependencyManagement>
 
@@ -90,6 +91,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
+		</dependency>
+		<!-- from gebo.microservices.acl.client -->
+		<dependency>
+			<groupId>ai.gebo.core</groupId>
+			<artifactId>gebo.acl.services</artifactId>
+			<version>${project.version}</version>
 		</dependency>
 	</dependencies>
 </project>
