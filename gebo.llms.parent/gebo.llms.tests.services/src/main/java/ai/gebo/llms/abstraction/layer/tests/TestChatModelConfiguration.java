@@ -19,6 +19,7 @@ import java.util.function.Function;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -27,6 +28,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
  * This class allows configuring test response logic to simulate chat model behavior
  * in test environments without connecting to actual LLM services.
  */
+@EntityDescription(description = "A test chat model answering with scripted responses, for tests only (no provider)", entityCategory = GBaseChatModelConfig.class)
 public class TestChatModelConfiguration extends GBaseChatModelConfig {
 	/** Function that defines how test responses are generated from input strings */
 	Function<String, String> testResponseLogic = (s) -> s;

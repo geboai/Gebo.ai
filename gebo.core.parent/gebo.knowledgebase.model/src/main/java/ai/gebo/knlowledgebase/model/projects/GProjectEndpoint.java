@@ -21,12 +21,14 @@ import ai.gebo.knlowledgebase.model.systems.BuildSystemRef;
 import ai.gebo.model.annotations.GObjectReference;
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * GProjectEndpoint represents the endpoint configuration for a specific project
  * within the knowledge base system. AI generated comments
  */
 @Data
+@EntityDescription(description = "A data source: what a knowledge base project reads from one content management system")
 public class GProjectEndpoint extends GBaseObject implements IContentAclResource, IAclInheritingResource {
 
 	/**

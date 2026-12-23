@@ -13,6 +13,7 @@
 package ai.gebo.llms.google_vertex.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -22,6 +23,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
  * GBaseChatModelChoice to specifically handle choices returned by Google Vertex AI
  * language models.
  */
+@EntityDescription(description = "A chat model offered by Google Vertex AI", entityCategory = GBaseChatModelChoice.class)
 public class GGoogleVertexChatModelChoice extends GBaseChatModelChoice {
 
 	/**

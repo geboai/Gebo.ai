@@ -12,12 +12,14 @@ package ai.gebo.llms.openai_compat.modeltypes;
 import ai.gebo.llms.abstraction.layer.model.GDecisionModelType;
 import ai.gebo.llms.openai_compat.model.GenericOpenAIAPIDecisionModelConfig;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * A decision model provider declared in providers.yml (decisionModelProviders): an
  * OpenAI compatible server exposing a Decisions API at its base url.
  */
 @Data
+@EntityDescription(description = "A decision model provider with an OpenAI compatible Decisions API", entityCategory = GDecisionModelType.class)
 public class GenericOpenAIDecisionModelTypeConfig extends GDecisionModelType {
 	private String baseUrl = null;
 	private String modelsListProvider = null;

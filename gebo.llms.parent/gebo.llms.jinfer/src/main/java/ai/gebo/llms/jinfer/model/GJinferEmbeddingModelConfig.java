@@ -17,6 +17,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
 import lombok.Getter;
 import lombok.Setter;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The configuration of a embedding model Gebo.ai runs itself through jinfer. The chosen model's code is
@@ -27,6 +28,7 @@ import lombok.Setter;
 @Document
 @Getter
 @Setter
+@EntityDescription(description = "An embedding model configuration for jinfer (models run locally by Gebo.ai)", entityCategory = GBaseEmbeddingModelConfig.class)
 public class GJinferEmbeddingModelConfig extends GBaseEmbeddingModelConfig<GJinferEmbeddingModelChoice> implements IGJinferModelConfig {
 	/** the companion files, by capability */
 	private Map<String, String> companions = new HashMap<>();

@@ -38,6 +38,7 @@ import ai.gebo.secrets.model.AbstractGeboSecretContent;
 import ai.gebo.secrets.model.GeboTokenContent;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import lombok.AllArgsConstructor;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Service
 @AllArgsConstructor
@@ -49,6 +50,7 @@ public class SearxngSearchServiceImpl extends AbstractWebSearchServiceImpl<Searx
 	private static final GBaseObject SYSTEMTYPE = new GBaseObject();
 	private static final GBaseObject SYSTEM = new GBaseObject();
 
+	@EntityDescription(description = "A SearXNG metasearch engine instance as a searchable web search system", entityCategory = SearchableSystemMetaData.class)
 	private static final class SearxngSearchSystem extends SearchableSystemMetaData<GBaseObject, GBaseObject> {
 	}
 

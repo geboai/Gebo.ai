@@ -15,6 +15,7 @@ import java.util.function.Function;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelConfig;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -24,6 +25,7 @@ import lombok.Data;
  * in test environments without connecting to actual LLM services.
  */
 @Data
+@EntityDescription(description = "A test chat model for the knowledge graph extraction, answering with scripted responses, for tests only (no provider)", entityCategory = GBaseChatModelConfig.class)
 public class TestKnowledgeExtractionModelConfiguration extends GBaseChatModelConfig {
 
 	Function<String, String> testResponseLogic = (s) -> s;

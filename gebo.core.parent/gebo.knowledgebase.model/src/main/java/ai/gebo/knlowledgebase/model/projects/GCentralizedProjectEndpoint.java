@@ -16,6 +16,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.model.base.GObjectRef;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -23,6 +24,7 @@ import lombok.Data;
  */
 @Data
 @Document
+@EntityDescription(description = "Documents source of a remote Gebo.ai installation", entityCategory = GProjectEndpoint.class)
 public class GCentralizedProjectEndpoint extends GProjectEndpoint {
     // Reference to a remote project endpoint
     private GObjectRef<GProjectEndpoint> remoteProjectReference = null;

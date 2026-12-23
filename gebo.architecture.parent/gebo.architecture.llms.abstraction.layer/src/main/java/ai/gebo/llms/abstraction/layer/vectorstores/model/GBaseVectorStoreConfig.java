@@ -13,6 +13,7 @@
 package ai.gebo.llms.abstraction.layer.vectorstores.model;
 
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Gebo.ai comment agent
@@ -23,6 +24,7 @@ import ai.gebo.model.base.GBaseObject;
  * Currently, it does not add any additional functionality or fields
  * to its superclass, GBaseObject, but can be extended in the future.
  */
+@EntityDescription(description = "A vector store configuration")
 public class GBaseVectorStoreConfig extends GBaseObject {
 
 } 

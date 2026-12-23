@@ -6,6 +6,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * A chunking session: the chunks a procedure (an ingestion job, a tool call, a search)
@@ -13,6 +14,7 @@ import lombok.Data;
  */
 @Document
 @Data
+@EntityDescription(description = "A chunking session: the chunks one procedure (an ingestion job, a tool call, a search) makes and reads")
 public class ChunkingSession extends GBaseObject {
 	// its unique index is the one ChunkCacheIndexes creates
 	String chunkingReference = null;

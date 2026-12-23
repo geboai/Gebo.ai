@@ -10,12 +10,14 @@
 package ai.gebo.llms.aws_bedrock.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseTextToSpeachModelChice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Represents a text-to-speech model (Amazon Polly engine) choice. Bedrock does
  * not host speech synthesis; on AWS this capability is provided by Amazon Polly,
  * exposed here under the same AWS Bedrock provider module for coherence.
  */
+@EntityDescription(description = "A text-to-speech model offered by Amazon Polly", entityCategory = GBaseTextToSpeachModelChice.class)
 public class GBedrockTextToSpeechModelChoice extends GBaseTextToSpeachModelChice {
 
 	public GBedrockTextToSpeechModelChoice() {

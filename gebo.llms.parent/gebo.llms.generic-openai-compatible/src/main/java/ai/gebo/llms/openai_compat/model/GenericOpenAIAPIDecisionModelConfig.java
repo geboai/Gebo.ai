@@ -12,6 +12,7 @@ package ai.gebo.llms.openai_compat.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseDecisionModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The configuration of a decision model of an OpenAI compatible provider: the
@@ -19,6 +20,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseDecisionModelConfig;
  * chosen model.
  */
 @Document
+@EntityDescription(description = "A decision model configuration for an OpenAI compatible provider", entityCategory = GBaseDecisionModelConfig.class)
 public class GenericOpenAIAPIDecisionModelConfig extends GBaseDecisionModelConfig<GenericOpenAIAPIDecisionModelChoice> {
 
 }

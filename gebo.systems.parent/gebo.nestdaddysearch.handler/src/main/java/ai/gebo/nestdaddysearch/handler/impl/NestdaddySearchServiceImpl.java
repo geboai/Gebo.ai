@@ -27,6 +27,7 @@ import ai.gebo.model.base.GBaseObject;
 import ai.gebo.nestdaddysearch.handler.config.NestdaddySearchHandlerConfig;
 import ai.gebo.nestdaddysearch.handler.model.NestdaddyNativeSearchQuery;
 import ai.gebo.restintegration.abstraction.layer.GeboRestIntegrationException;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * NestDaddy as the web search provider ({@code /api/v1/search}): shown to the
@@ -42,6 +43,7 @@ public class NestdaddySearchServiceImpl extends AbstractWebSearchServiceImpl<Nes
 	private static final GBaseObject SYSTEMTYPE = new GBaseObject();
 	private static final GBaseObject SYSTEM = new GBaseObject();
 
+	@EntityDescription(description = "NestDaddy as a searchable web search system", entityCategory = SearchableSystemMetaData.class)
 	private static final class NestdaddySearchSystem extends SearchableSystemMetaData<GBaseObject, GBaseObject> {
 	}
 

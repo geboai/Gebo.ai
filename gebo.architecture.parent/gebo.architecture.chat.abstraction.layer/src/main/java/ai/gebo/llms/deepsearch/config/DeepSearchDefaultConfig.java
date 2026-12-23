@@ -16,10 +16,12 @@ import ai.gebo.llms.deepsearch.model.DeepSearchConfig;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Configuration
 @ConfigurationProperties(value = "ai.gebo.deepsearch")
 @Data
+@EntityDescription(description = "The default deep search configuration, read from the application properties", entityCategory = DeepSearchConfig.class)
 public class DeepSearchDefaultConfig extends DeepSearchConfig {
 
 	private int maxExternalSourcesSearchResults = 20;

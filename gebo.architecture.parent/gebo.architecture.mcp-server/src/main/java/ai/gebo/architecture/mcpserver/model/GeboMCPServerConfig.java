@@ -12,9 +12,11 @@ import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GObjectRef;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
 @Document
+@EntityDescription(description = "A published MCP (Model Context Protocol) server exposing selected tools and knowledge bases to external MCP clients")
 public class GeboMCPServerConfig extends GBaseObject implements IGObjectWithSecurity, IAclInheritingResource {
 	@NotNull
 	private String exportedUniqueRelativeUrl = null;

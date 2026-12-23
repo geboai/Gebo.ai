@@ -15,6 +15,7 @@ package ai.gebo.knlowledgebase.model.contents;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -24,6 +25,7 @@ import ai.gebo.model.base.GBaseObject;
  * in the GeBo AI working directory.
  */
 @Document
+@EntityDescription(description = "The local mirror of a data source in the Gebo.ai working directory")
 public class GLocalEndpointMirror extends GBaseObject {
 
     // The system code associated with the endpoint mirror.

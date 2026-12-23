@@ -13,11 +13,14 @@
 // Gebo.ai comment agent
 package ai.gebo.llms.abstraction.layer.model;
 
+import ai.gebo.model.annotations.EntityDescription;
+
 /**
  * Represents a model type specifically for handling transcripts.
  * This class extends the generic GModelType class to specialize its functionality
  * for transcription-based models.
  */
+@EntityDescription(description = "A transcription (speech-to-text) model provider type", entityCategory = GModelType.class)
 public class GTranscriptModelType extends GModelType {
 
     /**

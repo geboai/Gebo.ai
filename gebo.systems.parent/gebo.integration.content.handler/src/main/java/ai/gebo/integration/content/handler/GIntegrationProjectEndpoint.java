@@ -7,9 +7,11 @@ import java.util.List;
 
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
 @Document
+@EntityDescription(description = "Documents pushed by external applications through the integration API", entityCategory = GProjectEndpoint.class)
 public class GIntegrationProjectEndpoint extends GProjectEndpoint {
 
 	public GIntegrationProjectEndpoint() {

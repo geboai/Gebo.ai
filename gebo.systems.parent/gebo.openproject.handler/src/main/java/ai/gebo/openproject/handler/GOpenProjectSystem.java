@@ -12,6 +12,7 @@ package ai.gebo.openproject.handler;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * An OpenProject server: its base URI (inherited, without /api/v3) and the stored
@@ -19,6 +20,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * secret, sent as the basic authentication of the user "apikey").
  */
 @Document
+@EntityDescription(description = "An OpenProject server, called through its API v3 with an API key", entityCategory = GContentManagementSystem.class)
 public class GOpenProjectSystem extends GContentManagementSystem {
 	/** Code of the secret holding the credentials, never the credentials. */
 	private String secretCode = null;

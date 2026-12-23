@@ -13,6 +13,7 @@
 package ai.gebo.llms.google_vertex.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -20,6 +21,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelChoice;
  * This class extends the base embedding model choice to provide specific functionality
  * for Google Vertex AI embedding models.
  */
+@EntityDescription(description = "An embedding model offered by Google Vertex AI", entityCategory = GBaseEmbeddingModelChoice.class)
 public class GGoogleVertexEmbeddingModelChoice extends GBaseEmbeddingModelChoice {
 
 	/**

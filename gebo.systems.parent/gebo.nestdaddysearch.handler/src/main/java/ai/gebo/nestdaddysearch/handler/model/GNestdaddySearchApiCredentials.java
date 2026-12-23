@@ -14,10 +14,12 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import ai.gebo.model.base.GBaseObject;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /** Persisted NestDaddy credentials; the api key is kept in the secrets store. */
 @Document
 @Data
+@EntityDescription(description = "The credentials of the NestDaddy web and news search provider")
 public class GNestdaddySearchApiCredentials extends GBaseObject {
 	@NotNull
 	private String secretCode = null;

@@ -20,6 +20,7 @@ import ai.gebo.model.annotations.GObjectReference;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GObjectRef;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments Represents the configuration for a chat profile,
@@ -28,6 +29,7 @@ import lombok.Data;
  */
 @Document
 @Data
+@EntityDescription(description = "A chat profile: the chat model, prompt, knowledge bases and tools a chat uses, and who may use it")
 public class GChatProfileConfiguration extends GBaseObject implements IGObjectWithSecurity {
 
 	/**

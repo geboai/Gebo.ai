@@ -16,6 +16,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Represents a project endpoint in the user space context.
@@ -23,6 +24,7 @@ import jakarta.validation.constraints.NotNull;
  * AI generated comments
  */
 @Document
+@EntityDescription(description = "Users' personal space documents", entityCategory = GProjectEndpoint.class)
 public class GUserspaceProjectEndpoint extends GProjectEndpoint {
 	/**
 	 * The username associated with this project endpoint.

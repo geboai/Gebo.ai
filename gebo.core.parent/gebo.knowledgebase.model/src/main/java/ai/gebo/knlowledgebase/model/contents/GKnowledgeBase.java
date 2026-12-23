@@ -21,6 +21,7 @@ import ai.gebo.model.IGObjectWithSecurity;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GObjectRef;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * GKnowledgeBase class represents a knowledge base document in a MongoDB
@@ -29,6 +30,7 @@ import lombok.Data;
  */
 @Document
 @Data
+@EntityDescription(description = "A knowledge base: the projects and data sources it holds and who may access it")
 public class GKnowledgeBase extends GBaseObject implements IGObjectWithSecurity, IContentAclResource, IAclInheritingResource {
 
 	/** Serial version UID for serialization. */

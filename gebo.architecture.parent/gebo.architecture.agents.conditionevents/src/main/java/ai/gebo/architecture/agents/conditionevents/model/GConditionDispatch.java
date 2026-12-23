@@ -17,6 +17,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The respawn of a block by the events that solved it: its code is the block's,
@@ -28,6 +29,7 @@ import lombok.EqualsAndHashCode;
 @Document
 @Data
 @EqualsAndHashCode(callSuper = true)
+@EntityDescription(description = "The respawn of a blocked run of a network of agents by the events that solved its conditions")
 public class GConditionDispatch extends GBaseObject {
 	private static final long serialVersionUID = 1L;
 

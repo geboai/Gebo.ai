@@ -15,6 +15,7 @@ package ai.gebo.llms.ollama.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -25,6 +26,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
  * No additional configuration parameters are required beyond what the base class provides.
  */
 @Document
+@EntityDescription(description = "An embedding model configuration for Ollama", entityCategory = GBaseEmbeddingModelConfig.class)
 public class GOllamaEmbeddingModelConfig extends GBaseEmbeddingModelConfig<GOllamaEmbeddingModelChoice> {
 	
     /**

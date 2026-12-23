@@ -13,6 +13,7 @@
 package ai.gebo.knlowledgebase.model.contents;
 
 import java.util.List;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Represents a tree structure of software artifact dependencies.
@@ -21,6 +22,7 @@ import java.util.List;
  * <br>
  * <b>AI generated comments</b>
  */
+@EntityDescription(description = "The dependency tree of a software artifact", entityCategory = GAbstractVirtualFilesystemObject.class)
 public class GDependencyTree extends GSoftwareArtifact {
     // Constant identifier for the Gebo artifact archetype
     public static final String GEBO_ARTIFACT_ARCHETYPE_ID = "GEBO_ARTIFACT_DESC";

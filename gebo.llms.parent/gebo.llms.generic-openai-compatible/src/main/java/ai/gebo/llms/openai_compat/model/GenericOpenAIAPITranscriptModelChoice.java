@@ -13,6 +13,7 @@
 package ai.gebo.llms.openai_compat.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseTranscriptModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -21,6 +22,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseTranscriptModelChoice;
  * specifically for OpenAI implementation.
  * It provides a container for OpenAI-specific transcript choice data.
  */
+@EntityDescription(description = "A transcription (speech-to-text) model offered by an OpenAI compatible provider", entityCategory = GBaseTranscriptModelChoice.class)
 public class GenericOpenAIAPITranscriptModelChoice extends GBaseTranscriptModelChoice {
 
 	/**

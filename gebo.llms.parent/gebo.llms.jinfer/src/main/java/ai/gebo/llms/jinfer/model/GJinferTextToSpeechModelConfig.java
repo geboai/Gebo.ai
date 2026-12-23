@@ -17,6 +17,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import ai.gebo.llms.abstraction.layer.model.GBaseTextToSpeachModelConfig;
 import lombok.Getter;
 import lombok.Setter;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * The configuration of a text-to-speech model Gebo.ai runs itself through jinfer. The chosen model's code is
@@ -27,6 +28,7 @@ import lombok.Setter;
 @Document
 @Getter
 @Setter
+@EntityDescription(description = "A text-to-speech model configuration for jinfer (models run locally by Gebo.ai)", entityCategory = GBaseTextToSpeachModelConfig.class)
 public class GJinferTextToSpeechModelConfig extends GBaseTextToSpeachModelConfig<GJinferTextToSpeechModelChoice> implements IGJinferModelConfig {
 	/** the companion files, by capability: lexicon (Inflect), voice (Kokoro) */
 	private Map<String, String> companions = new HashMap<>();

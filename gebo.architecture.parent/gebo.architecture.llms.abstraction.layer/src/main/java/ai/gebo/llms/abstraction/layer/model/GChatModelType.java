@@ -12,12 +12,15 @@
 
 package ai.gebo.llms.abstraction.layer.model;
 
+import ai.gebo.model.annotations.EntityDescription;
+
 /**
  * Represents a specific type of chat model configuration.
  * Extends the general model type functionality provided by {@link GModelType}.
  * 
  * Gebo.ai comment agent
  */
+@EntityDescription(description = "A chat model provider type", entityCategory = GModelType.class)
 public class GChatModelType extends GModelType {
 
     /**

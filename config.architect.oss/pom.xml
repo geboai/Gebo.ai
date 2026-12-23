@@ -10,8 +10,9 @@
 	<!--
 	  The agents that help the administrators to configure the platform, offered by the
 	  config monster panel: the hidden networks of agents and their pipelines
-	  (IConfigurationMonsterPipeline). Empty for now: it is the place they go to, already
-	  in the monolithic starter and in the brain microservice.
+	  (IConfigurationMonsterPipeline), in the monolithic starter and in the brain
+	  microservice. The main one is the configuration architect, a single agent in a loop
+	  over its hidden network (OssConfigurationArchitectConfiguration).
 	-->
 	<artifactId>config.architect.oss</artifactId>
 	<dependencies>

@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -23,6 +24,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelChoice;
  * It extends the base embedding model choice class and provides additional 
  * functionality to store model-specific details.
  */
+@EntityDescription(description = "An embedding model offered by ONNX Runtime transformers (embeddings computed locally)", entityCategory = GBaseEmbeddingModelChoice.class)
 public class GONNXTransformersEmbeddingModelChoice extends GBaseEmbeddingModelChoice {
 	/**
 	 * Map to store additional model details and configuration parameters

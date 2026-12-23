@@ -15,6 +15,7 @@ package ai.gebo.googledrive.handlers;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -22,6 +23,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * It provides functionality to handle Google Drive specific attributes and operations.
  */
 @Document
+@EntityDescription(description = "A Google Drive / Google Workspace account with its access secret", entityCategory = GContentManagementSystem.class)
 public class GGoogleDriveSystem extends GContentManagementSystem {
 	/** The access secret used for authenticating with Google Drive API */
 	private String driveAccessSecret=null;

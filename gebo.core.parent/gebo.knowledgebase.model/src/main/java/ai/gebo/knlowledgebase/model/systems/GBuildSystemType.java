@@ -18,6 +18,7 @@
 package ai.gebo.knlowledgebase.model.systems;
 
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Class representing the type of system used in GBuild architecture.
@@ -25,6 +26,7 @@ import ai.gebo.model.base.GBaseObject;
  * inherited from {@link GBaseObject}, but it serves as a placeholder for
  * future enhancements specific to GBuild system types.
  */
+@EntityDescription(description = "A type of build system")
 public class GBuildSystemType extends GBaseObject {
 
 }

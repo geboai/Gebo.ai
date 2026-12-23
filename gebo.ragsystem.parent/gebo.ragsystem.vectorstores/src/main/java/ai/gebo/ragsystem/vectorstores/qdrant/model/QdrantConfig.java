@@ -13,12 +13,14 @@
 package ai.gebo.ragsystem.vectorstores.qdrant.model;
 
 import ai.gebo.llms.abstraction.layer.vectorstores.model.GBaseVectorStoreConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
  * Configuration class for Qdrant vector store connection.
  * Extends the base vector store configuration with Qdrant-specific connection parameters.
  */
+@EntityDescription(description = "A Qdrant vector store", entityCategory = GBaseVectorStoreConfig.class)
 public class QdrantConfig extends GBaseVectorStoreConfig {
 	/** The hostname or IP address of the Qdrant server */
 	private String host = null;

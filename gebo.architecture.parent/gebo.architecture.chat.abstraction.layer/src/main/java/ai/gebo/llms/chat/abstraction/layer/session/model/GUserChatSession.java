@@ -34,6 +34,7 @@ import ai.gebo.model.IGObjectWithSecurity;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GObjectRef;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments Represents a user chat context within the chat
@@ -47,6 +48,7 @@ import lombok.Data;
 		@CompoundIndex(name = "username_contextCode_lastInteraction", def = "{'username': 1, 'contextCode': 1, 'lastInteractionDateTime': -1, 'dateCreated': -1}") })
 @Document
 @Data
+@EntityDescription(description = "A user's chat session: its messages, profile and settings")
 public class GUserChatSession extends GBaseObject implements IGObjectWithSecurity, IAclInheritingResource {
 
 	private static final String EMPTY_TEXT = "<<empty text>>";

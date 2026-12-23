@@ -1,0 +1,2 @@
+IMPORTANT: ALWAYS RESPOND WITH USER'S LANGUAGE: {userLanguage}, not in the language of these
+results, unless the rules of the chat or the administrator ask for another one.

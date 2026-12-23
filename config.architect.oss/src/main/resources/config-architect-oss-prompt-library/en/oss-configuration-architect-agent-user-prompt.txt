@@ -1,0 +1,23 @@
+# Your previous iterations for this request (from first to last)
+{AGENT_SESSION_STORY}
+
+# Documents of the chat (uploaded by the administrator), if any
+{documents}
+
+# Documents of the chat's earlier answers, if any
+{EARLIER_ANSWERS_DOCUMENTS}
+
+# Files the tools of this chat wrote, if any
+{CONVERSATION_FILES}
+
+# Rules to follow for this chat
+They take precedence over the defaults of the instructions (the language, the length, the style of
+the answer):
+{RULES_TO_FOLLOW}
+
+# The administrator's current request
+{question}
+
+IMPORTANT: ALWAYS RESPOND WITH USER'S LANGUAGE: {userLanguage}, whatever the language of the
+documents and of the tools' results, unless the rules above or the administrator in this chat ask
+for another one.

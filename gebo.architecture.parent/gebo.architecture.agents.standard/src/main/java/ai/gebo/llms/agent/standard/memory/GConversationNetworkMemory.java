@@ -15,6 +15,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * What a network of agents remembers of a conversation between two of its
@@ -25,6 +26,7 @@ import lombok.Data;
  */
 @Document
 @Data
+@EntityDescription(description = "What a network of agents remembers of a conversation between two of its runs")
 public class GConversationNetworkMemory extends GBaseObject {
 	@HashIndexed
 	private String conversationCode = null;

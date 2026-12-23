@@ -12,6 +12,7 @@ package ai.gebo.llms.aws_bedrock.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseRankerModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Configuration for AWS Bedrock reranking models (Amazon Rerank / Cohere
@@ -19,6 +20,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseRankerModelConfig;
  * Agent Runtime {@code Rerank} operation via the AWS SDK.
  */
 @Document
+@EntityDescription(description = "A ranker model configuration for Amazon Bedrock", entityCategory = GBaseRankerModelConfig.class)
 public class GBedrockRankerModelConfig extends GBaseRankerModelConfig<GBedrockRankerModelChoice> {
 
 	public GBedrockRankerModelConfig() {

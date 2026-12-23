@@ -13,12 +13,14 @@
 package ai.gebo.core.analisys.model;
 
 import ai.gebo.model.base.GBaseObject;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
  * The {@code GeboInstallation} class represents a specific installation instance of Gebo.ai.
  * It extends from {@code GBaseObject}, inheriting base object properties.
  */
+@EntityDescription(description = "An installation of Gebo.ai")
 public final class GeboInstallation extends GBaseObject {
 
     /**

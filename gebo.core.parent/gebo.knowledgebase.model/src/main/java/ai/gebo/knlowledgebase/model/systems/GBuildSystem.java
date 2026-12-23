@@ -13,6 +13,7 @@
 package ai.gebo.knlowledgebase.model.systems;
 
 import ai.gebo.model.base.GBaseVersionableObject;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -20,6 +21,7 @@ import ai.gebo.model.base.GBaseVersionableObject;
  * 
  * @param <ConfigType> The type of configuration used by the build system.
  */
+@EntityDescription(description = "A build system configuration")
 public class GBuildSystem<ConfigType extends GAbstractBuildSystemConfig> extends GBaseVersionableObject {
 
 	/**

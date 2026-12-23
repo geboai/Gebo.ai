@@ -15,6 +15,7 @@ package ai.gebo.llms.mistralai.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -25,6 +26,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
  * It provides a way to configure and parameterize Mistral AI embedding operations.
  */
 @Document
+@EntityDescription(description = "An embedding model configuration for Mistral AI", entityCategory = GBaseEmbeddingModelConfig.class)
 public class GMistralEmbeddingModelConfig extends GBaseEmbeddingModelConfig<GMistralEmbeddingModelChoice> {
 	
     /**

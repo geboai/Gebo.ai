@@ -15,6 +15,7 @@ import java.util.Date;
 
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * A token, or a chain of tokens, in use: what an administrator sees as a live
@@ -32,6 +33,7 @@ import lombok.Data;
  */
 @Data
 @Document
+@EntityDescription(description = "A live session: a token or a chain of tokens in use, which an administrator can see and revoke")
 public class GUserSession extends GBaseObject {
 
 	/** What opened the session. */

@@ -22,6 +22,7 @@ import ai.gebo.model.base.GeboComponentInfo;
 import ai.gebo.model.base.IGComponentOriginatedDocument;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments Represents a document reference within the virtual
@@ -33,6 +34,7 @@ import lombok.Data;
 		@CompoundIndex(name = "endpoint_parent_name", def = "{'projectEndpointReference.code': 1, 'projectEndpointReference.className': 1, 'parentVirtualFolderCode': 1, 'name': 1}") })
 @Document
 @Data
+@EntityDescription(description = "A document read from a data source into a knowledge base: its path, extension, content type and size", entityCategory = GAbstractVirtualFilesystemObject.class)
 public class GDocumentReference extends GAbstractVirtualFilesystemObject implements IGComponentOriginatedDocument {
 
 	/**

@@ -12,9 +12,11 @@ package ai.gebo.llms.ollama.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseDecisionModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /** The configuration of an Ollama decision model: the server address and the model. */
 @Document
+@EntityDescription(description = "A decision model configuration for Ollama", entityCategory = GBaseDecisionModelConfig.class)
 public class GOllamaDecisionModelConfig extends GBaseDecisionModelConfig<GOllamaDecisionModelChoice> {
 
 	public GOllamaDecisionModelConfig() {

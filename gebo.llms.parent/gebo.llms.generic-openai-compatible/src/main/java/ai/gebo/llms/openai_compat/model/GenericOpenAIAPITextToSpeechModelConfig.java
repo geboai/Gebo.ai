@@ -15,6 +15,7 @@ package ai.gebo.llms.openai_compat.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseTextToSpeachModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -24,6 +25,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseTextToSpeachModelConfig;
  * handling OpenAI's specific configuration options through the GOpenAITextToSpeechModelChoice type.
  */
 @Document
+@EntityDescription(description = "A text-to-speech model configuration for an OpenAI compatible provider", entityCategory = GBaseTextToSpeachModelConfig.class)
 public class GenericOpenAIAPITextToSpeechModelConfig extends GBaseTextToSpeachModelConfig<GenericOpenAIAPITextToSpeechModelChoice> {
 
 	/**

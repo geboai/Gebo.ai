@@ -13,6 +13,7 @@
 package ai.gebo.ragsystem.vectorstores.mongoatlas.model;
 
 import ai.gebo.llms.abstraction.layer.vectorstores.model.GBaseVectorStoreConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -22,6 +23,7 @@ import ai.gebo.llms.abstraction.layer.vectorstores.model.GBaseVectorStoreConfig;
  * Currently, it inherits all functionality from the parent class
  * without adding additional properties or methods.
  */
+@EntityDescription(description = "A MongoDB Atlas Vector Search vector store", entityCategory = GBaseVectorStoreConfig.class)
 public class MongoConfig extends GBaseVectorStoreConfig {
 
 }

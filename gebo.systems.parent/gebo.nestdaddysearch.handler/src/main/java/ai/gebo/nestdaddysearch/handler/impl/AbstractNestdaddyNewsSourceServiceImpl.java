@@ -25,6 +25,7 @@ import ai.gebo.architecture.search.service.INativeQueryObject;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.nestdaddysearch.handler.model.NestdaddyApiResponse;
 import ai.gebo.restintegration.abstraction.layer.GeboRestIntegrationException;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Base of the NestDaddy news searchers (the news search, the news feeds). They are
@@ -39,6 +40,7 @@ public abstract class AbstractNestdaddyNewsSourceServiceImpl<N extends INativeQu
 	public static final String NESTDADDY_MODULE = "nestdaddy-module";
 
 	/** A one-system searcher's system */
+	@EntityDescription(description = "A NestDaddy news search or news feed as a searchable system", entityCategory = SearchableSystemMetaData.class)
 	private static final class NestdaddyNewsSystem extends SearchableSystemMetaData<GBaseObject, GBaseObject> {
 	}
 

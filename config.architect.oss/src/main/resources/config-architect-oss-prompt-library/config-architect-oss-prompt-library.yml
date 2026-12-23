@@ -1,0 +1,39 @@
+ai.gebo.config.architect.oss.prompts.library:
+  - promptUse: oss-configuration-architect-agent-prompt
+    langCode: en
+    agentId: AgenticLoopPureChatNetworkAgentService
+    agentPrompt: true
+    hidden: true
+    systemReference: /config-architect-oss-prompt-library/en/oss-configuration-architect-agent-system-prompt.txt
+    userReference: /config-architect-oss-prompt-library/en/oss-configuration-architect-agent-user-prompt.txt
+    toolsResultsReference: /config-architect-oss-prompt-library/en/oss-configuration-architect-agent-tools-results-prompt.txt
+    chatHistory: REQUIRED
+    contextDocuments: REQUIRED
+    description: Main loop prompt of the configuration architect agent, helping the administrator to configure the platform
+ai.gebo.config.architect.oss.prompts.uses:
+  - code: oss-configuration-architect-agent-prompt
+    description: Main loop prompt of the single agent of the main configuration architect (AgenticLoopPureChatNetworkAgentService on the hidden network OSS_CONFIGURATION_ARCHITECT_NETWORK), driving its iterate-until-done control loop while it helps the administrator to configure the platform.
+    module: config-architect-oss
+    placeholders:
+      - placeholder: AGENT_CONTROL_CONTINUE_PROMPT_PARAM
+        description: The control token the agent must emit to signal it needs another loop iteration.
+      - placeholder: AGENT_CONTROL_FINISHED_PROMPT_PARAM
+        description: The control token the agent must emit to signal its work is complete.
+      - placeholder: CURRENT_ITERATION
+        description: The current iteration number of the agent's control loop.
+      - placeholder: MAX_ITERATIONS
+        description: The maximum number of iterations allowed for the agent's control loop.
+      - placeholder: AGENT_SESSION_STORY
+        description: Narrative reconstruction of the agent session's turns so far.
+      - placeholder: question
+        description: The administrator's current request text.
+      - placeholder: RULES_TO_FOLLOW
+        description: The rules set for the answers of this chat, one per line, or none.
+      - placeholder: userLanguage
+        description: The language the answer is written in, named in English (e.g. English, Italian) as detected on the administrator's message; "the language of the user's current request" when it could not be detected.
+      - placeholder: documents
+        description: The documents of the chat request (uploaded by the administrator), between BEGIN_CONTEXT and END_CONTEXT; empty when there are none.
+      - placeholder: EARLIER_ANSWERS_DOCUMENTS
+        description: For each earlier answer of the chat that had some, the request it answered and the documents it rested on; "none" when no answer had any.
+      - placeholder: CONVERSATION_FILES
+        description: The files the tools of the chat wrote, the latest first, each with its location, path, the request that wrote it and an outline of it; "none" when there are none.

@@ -21,6 +21,7 @@ import ai.gebo.architecture.ai.model.ToolCallAttribute;
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * An action the agents asked for and did not perform: the call to a tool as the model
@@ -30,6 +31,7 @@ import lombok.EqualsAndHashCode;
 @Document
 @Data
 @EqualsAndHashCode(callSuper = true)
+@EntityDescription(description = "An action the agents asked for and did not perform themselves, waiting for or holding a person's decision")
 public class GActionRequest extends GBaseObject {
 	private static final long serialVersionUID = 1L;
 

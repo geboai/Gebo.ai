@@ -12,6 +12,7 @@ package ai.gebo.redmine.handler;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * A Redmine server: its base URI (inherited) and the stored secret used to call
@@ -20,6 +21,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * authentication). The REST web service must be enabled in Redmine.
  */
 @Document
+@EntityDescription(description = "A Redmine server, called through its REST API with an API key or a username and password", entityCategory = GContentManagementSystem.class)
 public class GRedmineSystem extends GContentManagementSystem {
 	/** Code of the secret holding the credentials, never the credentials. */
 	private String secretCode = null;

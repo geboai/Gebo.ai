@@ -10,11 +10,13 @@
 package ai.gebo.llms.aws_bedrock.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseRankerModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Represents a reranking model choice specific to AWS Bedrock (Amazon Rerank /
  * Cohere Rerank), served through the Bedrock Agent Runtime {@code Rerank} API.
  */
+@EntityDescription(description = "A ranker model offered by Amazon Bedrock", entityCategory = GBaseRankerModelChoice.class)
 public class GBedrockRankerModelChoice extends GBaseRankerModelChoice {
 
 	public GBedrockRankerModelChoice() {

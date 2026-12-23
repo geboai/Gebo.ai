@@ -14,12 +14,14 @@ package ai.gebo.model.base;
 
 import java.util.ArrayList;
 import java.util.List;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Represents a lookup entry derived from {@code GBaseObject}.
  * It provides utility functions to instantiate and convert objects of type {@code GBaseObject} into {@code GLookupEntry}.
  * <p>AI generated comments</p>
  */
+@EntityDescription(description = "A lookup entry: the code and description of a platform object")
 public class GLookupEntry extends GBaseObject {
 
     /**

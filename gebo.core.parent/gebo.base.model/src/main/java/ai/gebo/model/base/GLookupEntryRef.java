@@ -12,12 +12,15 @@
 
 package ai.gebo.model.base;
 
+import ai.gebo.model.annotations.EntityDescription;
+
 /**
  * AI generated comments
  * A reference class extending GLookupEntry which holds a reference to an object of type GBaseObject or its subclass.
  *
  * @param <Type> The type of object this class will reference, extending GBaseObject.
  */
+@EntityDescription(description = "A lookup entry holding a reference to the platform object it describes", entityCategory = GLookupEntry.class)
 public class GLookupEntryRef<Type extends GBaseObject> extends GLookupEntry {
 
     // Holds a reference to a GObjectRef of type defined by Type.

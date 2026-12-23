@@ -27,6 +27,7 @@ import ai.gebo.model.annotations.GObjectReference;
 import ai.gebo.model.base.GBaseVersionableObject;
 import ai.gebo.model.base.GObjectRef;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Abstract class representing a virtual filesystem object. This class provides
@@ -35,6 +36,7 @@ import lombok.Data;
  * comments
  */
 @Data
+@EntityDescription(description = "An object of the virtual filesystem of a data source: a document, a folder or a software artifact")
 public abstract class GAbstractVirtualFilesystemObject extends GBaseVersionableObject implements IContentAclResource {
 
 	/**

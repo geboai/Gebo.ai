@@ -9,9 +9,12 @@
 
 package ai.gebo.llms.abstraction.layer.model;
 
+import ai.gebo.model.annotations.EntityDescription;
+
 /**
  * A decision model a provider offers, as its models lookup lists it.
  */
+@EntityDescription(description = "A decision model a provider offers", entityCategory = GBaseModelChoice.class)
 public class GBaseDecisionModelChoice extends GBaseModelChoice {
 
 }

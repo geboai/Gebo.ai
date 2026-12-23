@@ -13,10 +13,12 @@ import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GObjectRef;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Document
 @Data
 
+@EntityDescription(description = "A knowledge graph extraction configuration: the sources, the prompt, the custom types and the chat model used")
 public class GraphRagExtractionConfig extends GBaseObject implements Cloneable{
 	public GraphRagExtractionConfig() {
 	}

@@ -11,6 +11,7 @@ package ai.gebo.llms.mistralai.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments Represents a chat model choice specific to Mistral AI
@@ -19,6 +20,7 @@ import lombok.Data;
  * across different LLM providers.
  */
 @Data
+@EntityDescription(description = "A chat model offered by Mistral AI", entityCategory = GBaseChatModelChoice.class)
 public class GMistralChatModelChoice extends GBaseChatModelChoice {
 
 	private MistralBaseModelCard modelCard = null;

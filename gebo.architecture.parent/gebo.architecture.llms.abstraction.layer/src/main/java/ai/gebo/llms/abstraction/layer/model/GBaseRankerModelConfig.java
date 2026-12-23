@@ -6,8 +6,10 @@ import ai.gebo.llms.abstraction.layer.services.IGConfigurableRankerModel;
 import ai.gebo.llms.abstraction.layer.services.IGRankerModelConfigurationSupportService;
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
+@EntityDescription(description = "A ranker model configuration", entityCategory = GBaseModelConfig.class)
 public class GBaseRankerModelConfig<ModelChoiceType extends GBaseRankerModelChoice>
 		extends GBaseModelConfig<ModelChoiceType> {
 	private Integer maxDocumentsPerRequest = null;

@@ -15,10 +15,12 @@ import java.util.Map;
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelChoice;
 import lombok.Getter;
 import lombok.Setter;
+import ai.gebo.model.annotations.EntityDescription;
 
 /** A embedding model Gebo.ai can run itself through jinfer: its code is the model reference. */
 @Getter
 @Setter
+@EntityDescription(description = "An embedding model offered by jinfer (models run locally by Gebo.ai)", entityCategory = GBaseEmbeddingModelChoice.class)
 public class GJinferEmbeddingModelChoice extends GBaseEmbeddingModelChoice implements IGJinferModelChoice {
 	private Boolean cached = null;
 	private Long sizeBytes = null;

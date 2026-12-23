@@ -12,12 +12,15 @@
 
 package ai.gebo.llms.abstraction.layer.model;
 
+import ai.gebo.model.annotations.EntityDescription;
+
 /**
  * Gebo.ai comment agent
  * This class represents a specific choice model associated with transcripts
  * in a broader framework of base model choices.
  * It extends the functionality of the GBaseModelChoice class.
  */
+@EntityDescription(description = "A transcription (speech-to-text) model a provider offers", entityCategory = GBaseModelChoice.class)
 public class GBaseTranscriptModelChoice extends GBaseModelChoice {
 
     /**

@@ -14,6 +14,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import ai.gebo.model.base.GBaseObject;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Persisted Tavily web-search credentials. The API key itself is never stored
@@ -21,6 +22,7 @@ import lombok.Data;
  */
 @Document
 @Data
+@EntityDescription(description = "The credentials of the Tavily web search provider")
 public class GTavilySearchApiCredentials extends GBaseObject {
 	@NotNull
 	private String secretCode = null;

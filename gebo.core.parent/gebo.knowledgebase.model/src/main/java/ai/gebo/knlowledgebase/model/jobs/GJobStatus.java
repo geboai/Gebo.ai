@@ -24,6 +24,7 @@ import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GObjectRef;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments Represents the status of a job process within the
@@ -33,6 +34,7 @@ import lombok.Data;
 @CompoundIndex(name = "endpoint_jobType_start", def = "{'projectEndpointReference.code': 1, 'projectEndpointReference.className': 1, 'jobType': 1, 'startDateTime': -1}")
 @Document
 @Data
+@EntityDescription(description = "The status of a data source ingestion job: its processing and vectorization stages")
 public class GJobStatus extends GBaseObject {
 
 	/**

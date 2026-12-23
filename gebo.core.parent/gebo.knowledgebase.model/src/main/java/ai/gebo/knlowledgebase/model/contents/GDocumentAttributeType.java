@@ -6,9 +6,11 @@ import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GObjectRef;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
 @Document
+@EntityDescription(description = "A type of documents attribute: its cardinality, value type and scope")
 public class GDocumentAttributeType extends GBaseObject {
 	public static enum Cardinality {
 		ONE, MANY

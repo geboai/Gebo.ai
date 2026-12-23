@@ -12,12 +12,15 @@
 
 package ai.gebo.llms.abstraction.layer.model;
 
+import ai.gebo.model.annotations.EntityDescription;
+
 /**
  * Gebo.ai comment agent
  * 
  * The GBaseTextToSpeachModelChice class represents a choice for a text-to-speech model.
  * This class extends from GBaseModelChoice, inheriting its properties and functionalities.
  */
+@EntityDescription(description = "A text-to-speech model a provider offers", entityCategory = GBaseModelChoice.class)
 public class GBaseTextToSpeachModelChice extends GBaseModelChoice {
 
     /**

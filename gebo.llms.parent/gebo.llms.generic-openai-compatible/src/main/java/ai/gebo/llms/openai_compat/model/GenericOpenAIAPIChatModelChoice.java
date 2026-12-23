@@ -13,6 +13,7 @@
 package ai.gebo.llms.openai_compat.model;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -21,6 +22,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
  * It extends the base chat model choice class from the abstraction layer to provide
  * compatibility with the OpenAI API format for chat model choices.
  */
+@EntityDescription(description = "A chat model offered by an OpenAI compatible provider", entityCategory = GBaseChatModelChoice.class)
 public class GenericOpenAIAPIChatModelChoice extends GBaseChatModelChoice {
 
     /**

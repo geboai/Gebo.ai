@@ -12,9 +12,11 @@ import org.springframework.core.annotation.Order;
 
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
 @Document
+@EntityDescription(description = "The result of a similarity thresholds autotune run on a vector store and embedding model")
 public class ThreasholdAutotuneProcessResult extends GBaseObject {
 	public static class ListOfJsonObjects extends ArrayList<LinkedHashMap<String, Object>> {
 

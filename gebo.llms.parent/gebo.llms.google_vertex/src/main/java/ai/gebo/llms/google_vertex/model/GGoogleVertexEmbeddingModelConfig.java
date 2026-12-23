@@ -15,6 +15,7 @@ package ai.gebo.llms.google_vertex.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -24,6 +25,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
  * for Google Vertex AI embeddings.
  */
 @Document
+@EntityDescription(description = "An embedding model configuration for Google Vertex AI", entityCategory = GBaseEmbeddingModelConfig.class)
 public class GGoogleVertexEmbeddingModelConfig extends GBaseEmbeddingModelConfig<GGoogleVertexEmbeddingModelChoice> {
 
 	/**

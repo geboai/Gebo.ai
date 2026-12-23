@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -23,6 +24,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
  * This class represents a chat model choice specific to the Deepseek LLM implementation.
  * It extends the base chat model choice class and adds Deepseek-specific model details.
  */
+@EntityDescription(description = "A chat model offered by DeepSeek", entityCategory = GBaseChatModelChoice.class)
 public class GDeepseekChatModelChoice extends GBaseChatModelChoice {
 	/**
 	 * Map to store Deepseek-specific model details and metadata.

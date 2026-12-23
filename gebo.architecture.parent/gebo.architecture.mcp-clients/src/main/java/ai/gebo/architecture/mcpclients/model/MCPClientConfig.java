@@ -12,9 +12,11 @@ import ai.gebo.model.base.GBaseObject;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Data
 @Document
+@EntityDescription(description = "A remote MCP (Model Context Protocol) server Gebo.ai connects to as a client, over HTTP, SSE or stdio")
 public class MCPClientConfig extends GBaseObject implements IAclInheritingResource, IGObjectWithSecurity {
 	// Base MCP Server url for example http://localhost:8081 .
 	// Required for the HTTP based transports (STREAMABLE_HTTP / SSE_LEGACY); it is

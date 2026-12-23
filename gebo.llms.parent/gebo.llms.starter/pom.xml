@@ -68,7 +68,11 @@
 			<artifactId>gebo.llms.aws-bedrock</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-
+<dependency>
+			<groupId>ai.gebo.llms</groupId>
+			<artifactId>gebo.llms.jinfer</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<!-- gebo.llms.setup is deliberately NOT here: it carries
 		     GeboFastLLMSSetupController (a concrete @RestController, not split
 		     into its own .controllers module), and this starter is consumed by

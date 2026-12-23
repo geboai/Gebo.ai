@@ -37,6 +37,7 @@ import ai.gebo.tavilysearch.handler.model.TavilyApiResponse.TavilyApiResult;
 import ai.gebo.tavilysearch.handler.model.TavilyNativeSearchQuery;
 import ai.gebo.tavilysearch.handler.repository.GTavilySearchApiCredentialsRepository;
 import lombok.AllArgsConstructor;
+import ai.gebo.model.annotations.EntityDescription;
 
 @Service
 @AllArgsConstructor
@@ -48,6 +49,7 @@ public class TavilySearchServiceImpl extends AbstractWebSearchServiceImpl<Tavily
 	private static final GBaseObject SYSTEMTYPE = new GBaseObject();
 	private static final GBaseObject SYSTEM = new GBaseObject();
 
+	@EntityDescription(description = "Tavily as a searchable web search system", entityCategory = SearchableSystemMetaData.class)
 	private static final class TavilySearchSystem extends SearchableSystemMetaData<GBaseObject, GBaseObject> {
 	}
 

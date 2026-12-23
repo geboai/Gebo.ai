@@ -15,6 +15,7 @@ package ai.gebo.llms.openai.model;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseTranscriptModelConfig;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -24,6 +25,7 @@ import ai.gebo.llms.abstraction.layer.model.GBaseTranscriptModelConfig;
  * for OpenAI-specific transcript model choices.
  */
 @Document
+@EntityDescription(description = "A transcription (speech-to-text) model configuration for OpenAI", entityCategory = GBaseTranscriptModelConfig.class)
 public class GOpenAITranscriptModelConfig extends GBaseTranscriptModelConfig<GOpenAITranscriptModelChoice> {
 
 	/**

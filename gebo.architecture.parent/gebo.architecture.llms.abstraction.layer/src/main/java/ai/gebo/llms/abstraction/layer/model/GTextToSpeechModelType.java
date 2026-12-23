@@ -12,6 +12,8 @@
 
 package ai.gebo.llms.abstraction.layer.model;
 
+import ai.gebo.model.annotations.EntityDescription;
+
 /**
  * Gebo.ai comment agent
  * 
@@ -19,6 +21,7 @@ package ai.gebo.llms.abstraction.layer.model;
  * text-to-speech models within the application. It extends the
  * {@link GModelType} class to inherit common model type functionalities.
  */
+@EntityDescription(description = "A text-to-speech model provider type", entityCategory = GModelType.class)
 public class GTextToSpeechModelType extends GModelType {
 
     /**

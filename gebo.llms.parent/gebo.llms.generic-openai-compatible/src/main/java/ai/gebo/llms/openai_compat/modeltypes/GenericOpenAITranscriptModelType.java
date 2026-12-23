@@ -3,7 +3,9 @@ package ai.gebo.llms.openai_compat.modeltypes;
 import ai.gebo.llms.abstraction.layer.model.GTranscriptModelType;
 import ai.gebo.llms.openai_compat.model.GenericOpenAIAPITranscriptModelConfig;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 @Data
+@EntityDescription(description = "A transcription model provider with an OpenAI compatible API", entityCategory = GTranscriptModelType.class)
 public class GenericOpenAITranscriptModelType extends GTranscriptModelType {
 
 	/** Base URL for the OpenAI-compatible API endpoint */

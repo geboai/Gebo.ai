@@ -14,6 +14,7 @@ import org.springframework.data.mongodb.core.index.CompoundIndexes;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
@@ -27,6 +28,7 @@ import lombok.Data;
 		@CompoundIndex(name = "endpoint_parent_name", def = "{'projectEndpointReference.code': 1, 'projectEndpointReference.className': 1, 'parentVirtualFolderCode': 1, 'name': 1}") })
 @Document
 @Data
+@EntityDescription(description = "A folder of the virtual filesystem of a data source", entityCategory = GAbstractVirtualFilesystemObject.class)
 public class GVirtualFolder extends GAbstractVirtualFilesystemObject {
 
 	/**

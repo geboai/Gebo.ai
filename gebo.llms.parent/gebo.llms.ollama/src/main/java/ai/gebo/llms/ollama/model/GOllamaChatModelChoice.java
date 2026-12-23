@@ -16,12 +16,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseChatModelChoice;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * AI generated comments
  * A class that represents a choice from an Ollama chat model response.
  * This extends the base chat model choice with additional Ollama-specific model details.
  */
+@EntityDescription(description = "A chat model offered by Ollama", entityCategory = GBaseChatModelChoice.class)
 public class GOllamaChatModelChoice extends GBaseChatModelChoice {
 	/** Map containing additional details specific to the Ollama model response */
 	public Map<String, Object> modelDetails=new HashMap<String, Object>();

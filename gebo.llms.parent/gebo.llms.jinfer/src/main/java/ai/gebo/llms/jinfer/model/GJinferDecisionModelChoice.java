@@ -15,10 +15,12 @@ import java.util.Map;
 import ai.gebo.llms.abstraction.layer.model.GBaseDecisionModelChoice;
 import lombok.Getter;
 import lombok.Setter;
+import ai.gebo.model.annotations.EntityDescription;
 
 /** A decision model Gebo.ai can run itself through jinfer: its code is the model reference. */
 @Getter
 @Setter
+@EntityDescription(description = "A decision model offered by jinfer (models run locally by Gebo.ai)", entityCategory = GBaseDecisionModelChoice.class)
 public class GJinferDecisionModelChoice extends GBaseDecisionModelChoice implements IGJinferModelChoice {
 	private Boolean cached = null;
 	private Long sizeBytes = null;

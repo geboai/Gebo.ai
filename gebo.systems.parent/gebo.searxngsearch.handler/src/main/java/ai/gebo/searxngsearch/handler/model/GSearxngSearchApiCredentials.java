@@ -14,6 +14,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import ai.gebo.model.base.GBaseObject;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * Persisted SearXNG connection. Self-hosted SearXNG usually needs no key, so
@@ -22,6 +23,7 @@ import lombok.Data;
  */
 @Document
 @Data
+@EntityDescription(description = "The connection to a SearXNG metasearch engine instance")
 public class GSearxngSearchApiCredentials extends GBaseObject {
 	@NotNull
 	private String baseUrl = null;

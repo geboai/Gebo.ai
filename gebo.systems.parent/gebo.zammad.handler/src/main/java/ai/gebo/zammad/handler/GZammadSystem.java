@@ -12,6 +12,7 @@ package ai.gebo.zammad.handler;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * A Zammad server: its base URI (inherited, without /api/v1) and the stored
@@ -20,6 +21,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
  * token=...}) or a USERNAME_PASSWORD secret (basic authentication).
  */
 @Document
+@EntityDescription(description = "A Zammad helpdesk server, called through its REST API with an access token or a username and password", entityCategory = GContentManagementSystem.class)
 public class GZammadSystem extends GContentManagementSystem {
 	/** Code of the secret holding the credentials, never the credentials. */
 	private String secretCode = null;

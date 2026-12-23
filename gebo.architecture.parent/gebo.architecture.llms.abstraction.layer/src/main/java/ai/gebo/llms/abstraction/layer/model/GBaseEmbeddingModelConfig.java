@@ -12,6 +12,8 @@
 
 package ai.gebo.llms.abstraction.layer.model;
 
+import ai.gebo.model.annotations.EntityDescription;
+
 /**
  * Gebo.ai comment agent
  * 
@@ -21,6 +23,7 @@ package ai.gebo.llms.abstraction.layer.model;
  * 
  * @param <ModelChoice> the type parameter indicating the model choice type
  */
+@EntityDescription(description = "An embedding model configuration", entityCategory = GBaseModelConfig.class)
 public class GBaseEmbeddingModelConfig<ModelChoice extends GBaseEmbeddingModelChoice> extends GBaseModelConfig<ModelChoice> {
     
     /**

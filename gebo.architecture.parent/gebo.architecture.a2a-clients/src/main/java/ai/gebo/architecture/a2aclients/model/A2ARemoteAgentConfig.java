@@ -11,6 +11,7 @@ import ai.gebo.model.base.GBaseObject;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import ai.gebo.model.annotations.EntityDescription;
 
 /**
  * A registered external A2A agent that Gebo can call. Persisted in MongoDB and
@@ -30,6 +31,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Document
+@EntityDescription(description = "A remote agent reached through the A2A (Agent2Agent) protocol, with its endpoint, transport, authentication and skills")
 public class A2ARemoteAgentConfig extends GBaseObject implements IAclInheritingResource, IGObjectWithSecurity {
 
 	/**
