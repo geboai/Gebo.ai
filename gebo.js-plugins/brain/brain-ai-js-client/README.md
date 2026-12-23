@@ -144,8 +144,6 @@ Class | Method | HTTP request | Description
 *BrainClient.BraveSearchConfigurationControllerApi* | [**insertGBraveSearchApiCredentials**](docs/BraveSearchConfigurationControllerApi.md#insertGBraveSearchApiCredentials) | **POST** /api/admin/BraveSearchConfigurationController/insertGBraveSearchApiCredentials | 
 *BrainClient.BraveSearchConfigurationControllerApi* | [**searchGBraveSearchApiCredentialsByCode**](docs/BraveSearchConfigurationControllerApi.md#searchGBraveSearchApiCredentialsByCode) | **GET** /api/admin/BraveSearchConfigurationController/searchGBraveSearchApiCredentialsByCode | 
 *BrainClient.BraveSearchConfigurationControllerApi* | [**updateGBraveSearchApiCredentials**](docs/BraveSearchConfigurationControllerApi.md#updateGBraveSearchApiCredentials) | **POST** /api/admin/BraveSearchConfigurationController/updateGBraveSearchApiCredentials | 
-*BrainClient.BuildSystemsControllerApi* | [**getBuildSystemConfigs**](docs/BuildSystemsControllerApi.md#getBuildSystemConfigs) | **GET** /api/admin/BuildSystemsController/getBuildSystemConfigs | 
-*BrainClient.BuildSystemsControllerApi* | [**getBuildSystemTypes**](docs/BuildSystemsControllerApi.md#getBuildSystemTypes) | **GET** /api/admin/BuildSystemsController/getBuildSystemTypes | 
 *BrainClient.ChatModelsControllerApi* | [**applyModelsMetadataInputModalities**](docs/ChatModelsControllerApi.md#applyModelsMetadataInputModalities) | **POST** /api/admin/ChatModelsController/applyModelsMetadataInputModalities | 
 *BrainClient.ChatModelsControllerApi* | [**getCarriedMediaTypes**](docs/ChatModelsControllerApi.md#getCarriedMediaTypes) | **GET** /api/admin/ChatModelsController/getCarriedMediaTypes | 
 *BrainClient.ChatModelsControllerApi* | [**getChatModelParametersSupport**](docs/ChatModelsControllerApi.md#getChatModelParametersSupport) | **POST** /api/admin/ChatModelsController/getChatModelParametersSupport | What a chat model takes of temperature, top_p and thinking, as its integration sends them
@@ -356,6 +354,7 @@ Class | Method | HTTP request | Description
 *BrainClient.GeboUserChatsControllerApi* | [**getUIConfig**](docs/GeboUserChatsControllerApi.md#getUIConfig) | **GET** /api/users/GeboUserChatsController/getUIConfig | 
 *BrainClient.GeboUserChatsControllerApi* | [**isMinimalLLMSSetupDone**](docs/GeboUserChatsControllerApi.md#isMinimalLLMSSetupDone) | **GET** /api/users/GeboUserChatsController/isMinimalLLMSSetupDone | 
 *BrainClient.GeboUserChatsControllerApi* | [**removeAnswerFeedback**](docs/GeboUserChatsControllerApi.md#removeAnswerFeedback) | **DELETE** /api/users/GeboUserChatsController/removeAnswerFeedback | 
+*BrainClient.GeboUserChatsControllerApi* | [**searchMyChats**](docs/GeboUserChatsControllerApi.md#searchMyChats) | **GET** /api/users/GeboUserChatsController/searchMyChats | 
 *BrainClient.GeboUserChatsControllerApi* | [**setAnswerFeedback**](docs/GeboUserChatsControllerApi.md#setAnswerFeedback) | **POST** /api/users/GeboUserChatsController/setAnswerFeedback | 
 *BrainClient.GeboUserChatsControllerApi* | [**suggestChatDescription**](docs/GeboUserChatsControllerApi.md#suggestChatDescription) | **GET** /api/users/GeboUserChatsController/suggestChatDescription | 
 *BrainClient.GeboUserKnowledgeBaseSemanticSearchControllerApi* | [**semanticSearch**](docs/GeboUserKnowledgeBaseSemanticSearchControllerApi.md#semanticSearch) | **POST** /api/users/GeboUserKnowledgeBaseSemanticSearchController/semanticSearch | 
@@ -679,7 +678,6 @@ Class | Method | HTTP request | Description
  - [BrainClient.AutotuneVectorStoreInfo](docs/AutotuneVectorStoreInfo.md)
  - [BrainClient.BraveSearchConfig](docs/BraveSearchConfig.md)
  - [BrainClient.BrowseParam](docs/BrowseParam.md)
- - [BrainClient.BuildSystemRef](docs/BuildSystemRef.md)
  - [BrainClient.CalledFunction](docs/CalledFunction.md)
  - [BrainClient.ChatInfosByQbeParam](docs/ChatInfosByQbeParam.md)
  - [BrainClient.ChatInteractions](docs/ChatInteractions.md)
@@ -735,7 +733,6 @@ Class | Method | HTTP request | Description
  - [BrainClient.FindByMCPClientConfigQbeParam](docs/FindByMCPClientConfigQbeParam.md)
  - [BrainClient.FormControl](docs/FormControl.md)
  - [BrainClient.FormGroupMetaInfo](docs/FormGroupMetaInfo.md)
- - [BrainClient.GAbstractBuildSystemConfig](docs/GAbstractBuildSystemConfig.md)
  - [BrainClient.GAgentConfig](docs/GAgentConfig.md)
  - [BrainClient.GAgentRole](docs/GAgentRole.md)
  - [BrainClient.GAgentsNetwork](docs/GAgentsNetwork.md)
@@ -771,8 +768,6 @@ Class | Method | HTTP request | Description
  - [BrainClient.GBedrockTranscriptModelChoice](docs/GBedrockTranscriptModelChoice.md)
  - [BrainClient.GBedrockTranscriptModelConfig](docs/GBedrockTranscriptModelConfig.md)
  - [BrainClient.GBraveSearchApiCredentials](docs/GBraveSearchApiCredentials.md)
- - [BrainClient.GBuildSystem](docs/GBuildSystem.md)
- - [BrainClient.GBuildSystemType](docs/GBuildSystemType.md)
  - [BrainClient.GCentralizedProjectEndpoint](docs/GCentralizedProjectEndpoint.md)
  - [BrainClient.GChatAnswerFeedback](docs/GChatAnswerFeedback.md)
  - [BrainClient.GChatModelParametersSupport](docs/GChatModelParametersSupport.md)

@@ -54,6 +54,8 @@ export default class GenericOpenAIImageModelTypeConfig {
         obj.modelConfigurationClass = ApiClient.convertToType(data['modelConfigurationClass'], 'String');
       if (data.hasOwnProperty('providerId'))
         obj.providerId = ApiClient.convertToType(data['providerId'], 'String');
+      if (data.hasOwnProperty('providerName'))
+        obj.providerName = ApiClient.convertToType(data['providerName'], 'String');
       if (data.hasOwnProperty('defaultCurrencyCode'))
         obj.defaultCurrencyCode = ApiClient.convertToType(data['defaultCurrencyCode'], 'String');
       if (data.hasOwnProperty('baseUrl'))
@@ -106,6 +108,11 @@ GenericOpenAIImageModelTypeConfig.prototype.modelConfigurationClass = undefined;
  * @member {String} providerId
  */
 GenericOpenAIImageModelTypeConfig.prototype.providerId = undefined;
+
+/**
+ * @member {String} providerName
+ */
+GenericOpenAIImageModelTypeConfig.prototype.providerName = undefined;
 
 /**
  * @member {String} defaultCurrencyCode

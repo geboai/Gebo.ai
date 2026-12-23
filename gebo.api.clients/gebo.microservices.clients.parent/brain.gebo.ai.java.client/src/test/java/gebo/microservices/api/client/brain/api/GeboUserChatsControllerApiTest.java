@@ -305,6 +305,23 @@ public class GeboUserChatsControllerApiTest {
      *          if the Api call fails
      */
     @Test
+    public void searchMyChatsTest() {
+        Integer page = null;
+        Integer pageSize = null;
+        String text = null;
+        PageGUserChatInfo response = api.searchMyChats(page, pageSize, text);
+
+        // TODO: test validations
+    }
+    /**
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
     public void setAnswerFeedbackTest() {
         AnswerFeedbackRequest body = null;
         GChatAnswerFeedback response = api.setAnswerFeedback(body);

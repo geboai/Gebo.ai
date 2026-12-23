@@ -16,8 +16,10 @@ import gebo.microservices.api.client.github.model.FastGitHubSystemInsertRequest;
 import gebo.microservices.api.client.github.model.GContentManagementSystemType;
 import gebo.microservices.api.client.github.model.GGitHubProjectEndpoint;
 import gebo.microservices.api.client.github.model.GGitHubSystem;
+import gebo.microservices.api.client.github.model.GitHubAddressCheckRequest;
 import gebo.microservices.api.client.github.model.OperationStatusGGitHubSystem;
 import gebo.microservices.api.client.github.model.OperationStatusGJobStatus;
+import gebo.microservices.api.client.github.model.OperationStatusGitHubAddressCheck;
 import org.junit.Test;
 import org.junit.Ignore;
 
@@ -34,6 +36,21 @@ public class GitHubSystemsControllerApiTest {
 
     private final GitHubSystemsControllerApi api = new GitHubSystemsControllerApi();
 
+    /**
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void checkGitHubAddressTest() {
+        GitHubAddressCheckRequest body = null;
+        OperationStatusGitHubAddressCheck response = api.checkGitHubAddress(body);
+
+        // TODO: test validations
+    }
     /**
      * 
      *

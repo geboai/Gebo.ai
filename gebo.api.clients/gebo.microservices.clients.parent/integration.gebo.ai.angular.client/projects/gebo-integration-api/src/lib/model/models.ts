@@ -1,5 +1,4 @@
 export * from './aclEntry';
-export * from './buildSystemRef';
 export * from './catalogingLabel';
 export * from './componentMetaInfo';
 export * from './dataEndpoint';

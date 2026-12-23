@@ -24,7 +24,7 @@ read the real implementation next to this guide.
 | `AgentInlineTools` | `gebo.architecture.agents.abstraction.layer` (`ai.gebo.architecture.agents.model`) | The tools the code declaring an agent gives to that agent alone, in no tool source (section 10). |
 
 A tool module only needs to depend on **`gebo.architecture.ai`**: that is all the
-existing tool modules depend on (standard functions, build systems, MCP clients…).
+existing tool modules depend on (standard functions, MCP clients…).
 
 ---
 

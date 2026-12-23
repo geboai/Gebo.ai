@@ -6,6 +6,27 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 23 December 2026, every service, on `feature/repackaging` (2.0.0.0-SNAPSHOT),
+after the build systems and the software artifacts were removed. The 26 images were built with
+`swagger-on` and the stack was brought up in two halves beside the infrastructure, the registry
+and `heimdall`; every section and every row of the summary were written by the generator from
+the live spec of its service.
+
+- **`brain`: 111 → 110 controllers, 561 → 559 endpoints.** Gone: `build-systems-controller`
+  with its two operations.
+- **Schemas.** `brain` and the 17 content handler services (`aws-s3`, `confluence`, `filesystem`,
+  `git`, `github`, `glpi`, `googledrive`, `integration`, `jira`, `mcpclient`, `openproject`,
+  `redmine`, `sharepoint`, `uploads`, `userspace`, `webdav`, `zammad`) no longer carry
+  `BuildSystemRef` and the `buildSystemsRefs` property of the data sources; `brain` also lost
+  `GBuildSystem`, `GBuildSystemType` and `GAbstractBuildSystemConfig`. No other path, schema or
+  operation changed on any service.
+- The aggregations of Maven modules made before this pass (the ranker API into the LLM
+  abstraction layer, the chat and agents layers, the agent protocols) left every service as it
+  was.
+
+Every microservice client (Java and Angular) and the brain JavaScript client were regenerated
+from the same specs.
+
 Regenerated on 17 December 2026, `brain` and `heimdall` only, for the config monster. Each service
 was built with `swagger-on` and run alone as a Java process; its section and its row of the
 summary were written by the generator from its live spec, every other section is as it was.
@@ -208,7 +229,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | Service | Port | Context-path | Controllers | Endpoints |
 |---|---|---|---|---|
 | gateway.gebo.ai | 13000 | `—` | 1 | 1 |
-| brain.gebo.ai | 13001 | `/brain` | 111 | 561 |
+| brain.gebo.ai | 13001 | `/brain` | 110 | 559 |
 | vectorizator.gebo.ai | 13002 | `/vectorizator` | 3 | 6 |
 | graphicator.gebo.ai | 13003 | `/graphicator` | 3 | 13 |
 | chunker.gebo.ai | 13004 | `/chunker` | 5 | 18 |
@@ -247,7 +268,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 
 ## brain.gebo.ai — port 13001 (`brain-gebo-ai`) — context-path `/brain`
 
-111 controller(s), 561 endpoint(s):
+110 controller(s), 559 endpoint(s):
 
 
 ### `a-2-a-client-config-controller`
@@ -354,12 +375,6 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | POST | `/brain/api/admin/BraveSearchConfigurationController/insertGBraveSearchApiCredentials` | insertGBraveSearchApiCredentials |
 | GET | `/brain/api/admin/BraveSearchConfigurationController/searchGBraveSearchApiCredentialsByCode` | searchGBraveSearchApiCredentialsByCode |
 | POST | `/brain/api/admin/BraveSearchConfigurationController/updateGBraveSearchApiCredentials` | updateGBraveSearchApiCredentials |
-
-### `build-systems-controller`
-| Method | Path | Operation |
-|---|---|---|
-| GET | `/brain/api/admin/BuildSystemsController/getBuildSystemConfigs` | getBuildSystemConfigs |
-| GET | `/brain/api/admin/BuildSystemsController/getBuildSystemTypes` | getBuildSystemTypes |
 
 ### `chat-models-controller`
 | Method | Path | Operation |

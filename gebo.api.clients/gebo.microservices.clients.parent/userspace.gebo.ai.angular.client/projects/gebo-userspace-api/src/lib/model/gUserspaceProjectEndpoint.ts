@@ -9,7 +9,6 @@
  * https://github.com/swagger-api/swagger-codegen.git
  * Do not edit the class manually.
  */
-import { BuildSystemRef } from './buildSystemRef';
 import { ReindexingProgrammedTable } from './reindexingProgrammedTable';
 
 export interface GUserspaceProjectEndpoint { 
@@ -24,7 +23,6 @@ export interface GUserspaceProjectEndpoint {
     published?: boolean;
     synchPeriodically?: boolean;
     openZips?: boolean;
-    buildSystemsRefs?: Array<BuildSystemRef>;
     catalogingCriteria?: string;
     programmedTables?: Array<ReindexingProgrammedTable>;
     vectorizeOnlyExtensions?: Array<string>;

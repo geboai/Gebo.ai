@@ -54,6 +54,8 @@ export default class GenericOpenAIEmbeddingModelTypeConfig {
         obj.modelConfigurationClass = ApiClient.convertToType(data['modelConfigurationClass'], 'String');
       if (data.hasOwnProperty('providerId'))
         obj.providerId = ApiClient.convertToType(data['providerId'], 'String');
+      if (data.hasOwnProperty('providerName'))
+        obj.providerName = ApiClient.convertToType(data['providerName'], 'String');
       if (data.hasOwnProperty('defaultCurrencyCode'))
         obj.defaultCurrencyCode = ApiClient.convertToType(data['defaultCurrencyCode'], 'String');
       if (data.hasOwnProperty('baseUrl'))
@@ -106,6 +108,11 @@ GenericOpenAIEmbeddingModelTypeConfig.prototype.modelConfigurationClass = undefi
  * @member {String} providerId
  */
 GenericOpenAIEmbeddingModelTypeConfig.prototype.providerId = undefined;
+
+/**
+ * @member {String} providerName
+ */
+GenericOpenAIEmbeddingModelTypeConfig.prototype.providerName = undefined;
 
 /**
  * @member {String} defaultCurrencyCode

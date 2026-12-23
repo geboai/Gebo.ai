@@ -15,12 +15,14 @@ package gebo.microservices.api.client.heimdall.api;
 import gebo.microservices.api.client.heimdall.model.SecretInfo;
 import gebo.microservices.api.client.heimdall.model.SecretWrapperGeboAwsConnectionCredentials;
 import gebo.microservices.api.client.heimdall.model.SecretWrapperGeboCustomSecretContent;
+import gebo.microservices.api.client.heimdall.model.SecretWrapperGeboGitHubAppContent;
 import gebo.microservices.api.client.heimdall.model.SecretWrapperGeboGoogleJsonSecretContent;
 import gebo.microservices.api.client.heimdall.model.SecretWrapperGeboGoogleOauth2SecretContent;
 import gebo.microservices.api.client.heimdall.model.SecretWrapperGeboOauth2SecretContent;
 import gebo.microservices.api.client.heimdall.model.SecretWrapperGeboSshKeySecretContent;
 import gebo.microservices.api.client.heimdall.model.SecretWrapperGeboTokenContent;
 import gebo.microservices.api.client.heimdall.model.SecretWrapperGeboUsernamePasswordContent;
+import gebo.microservices.api.client.heimdall.model.SecretWrapperGeboX509CertificateContent;
 import org.junit.Test;
 import org.junit.Ignore;
 
@@ -64,6 +66,21 @@ public class SecretsControllerApiTest {
     public void createCustomSecretTest() {
         SecretWrapperGeboCustomSecretContent body = null;
         SecretInfo response = api.createCustomSecret(body);
+
+        // TODO: test validations
+    }
+    /**
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void createGitHubAppSecretTest() {
+        SecretWrapperGeboGitHubAppContent body = null;
+        SecretInfo response = api.createGitHubAppSecret(body);
 
         // TODO: test validations
     }
@@ -154,6 +171,21 @@ public class SecretsControllerApiTest {
     public void createUsernamePasswordSecretTest() {
         SecretWrapperGeboUsernamePasswordContent body = null;
         SecretInfo response = api.createUsernamePasswordSecret(body);
+
+        // TODO: test validations
+    }
+    /**
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void createX509CertificateSecretTest() {
+        SecretWrapperGeboX509CertificateContent body = null;
+        SecretInfo response = api.createX509CertificateSecret(body);
 
         // TODO: test validations
     }

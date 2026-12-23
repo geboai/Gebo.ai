@@ -54,6 +54,8 @@ export default class GRankerModelType {
         obj.modelConfigurationClass = ApiClient.convertToType(data['modelConfigurationClass'], 'String');
       if (data.hasOwnProperty('providerId'))
         obj.providerId = ApiClient.convertToType(data['providerId'], 'String');
+      if (data.hasOwnProperty('providerName'))
+        obj.providerName = ApiClient.convertToType(data['providerName'], 'String');
       if (data.hasOwnProperty('defaultCurrencyCode'))
         obj.defaultCurrencyCode = ApiClient.convertToType(data['defaultCurrencyCode'], 'String');
     }
@@ -100,6 +102,11 @@ GRankerModelType.prototype.modelConfigurationClass = undefined;
  * @member {String} providerId
  */
 GRankerModelType.prototype.providerId = undefined;
+
+/**
+ * @member {String} providerName
+ */
+GRankerModelType.prototype.providerName = undefined;
 
 /**
  * @member {String} defaultCurrencyCode

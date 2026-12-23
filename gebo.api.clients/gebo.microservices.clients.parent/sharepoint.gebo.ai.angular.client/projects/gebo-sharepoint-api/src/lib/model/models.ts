@@ -1,7 +1,6 @@
 export * from './aclEntry';
 export * from './aggregateRequestBodyMicrosoftResultsExtractionData';
 export * from './browseParam';
-export * from './buildSystemRef';
 export * from './catalogueSample';
 export * from './componentMetaInfo';
 export * from './customTemplateParamsRequestBody';
