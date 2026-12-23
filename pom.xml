@@ -258,7 +258,7 @@
 			     come from tika-parsers-standard-package, which names them at its own
 			     version. In 4.x tika-parsers-standard-package is pom-packaged (Spring AI
 			     declares it so); markdown2office, which asks for it as a jar, excludes it in
-			     gebo.architecture.chat.abstraction.layer. -->
+			     gebo.architecture.chat.agents.layer. -->
 			<dependency>
 				<groupId>org.apache.tika</groupId>
 				<artifactId>tika-core</artifactId>

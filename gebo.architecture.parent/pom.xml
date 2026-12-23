@@ -31,7 +31,6 @@
   	<module>gebo.multilanguage.support</module>
   	<module>gebo.architecture.llms.abstraction.layer</module>
   	<module>gebo.architecture.llms.abstraction.layer.controllers</module>
-  	<module>gebo.architecture.chat.abstraction.layer</module>
   	<module>gebo.architecture.contenthandling.interfaces</module>
   	<module>gebo.architecture.virtual-browsing</module>
   	<module>gebo.architecture.contentsystems.abstraction.layer</module>
@@ -62,15 +61,10 @@
   	<module>gebo.architecture.setup</module>
   	<module>gebo.architecture.hazelcast</module>
   	<module>gebo.architecture.search.abstraction.layer</module>
-  	<module>gebo.architecture.rag-threasholds-autotune</module>
   	<module>gebo.architecture.opensearch</module>
   	<module>gebo.architecture.fulltext</module>
   	<module>gebo.architecture.rag.support.layer</module>
   	<module>gebo.architecture.redis</module>
-  	<module>gebo.architecture.agents.abstraction.layer</module>
-  	<module>gebo.architecture.agents.standard</module>
-  	<module>gebo.architecture.agents.conditionevents</module>
-  	<module>gebo.architecture.agents.conditionevents.controllers</module>
   	<module>gebo.architecture.open-chat-pipeline</module>
   	<module>gebo.architecture.environment.monolithic</module>
   	<module>gebo.architecture.documents.cache.impl</module>
@@ -92,6 +86,6 @@
    	<module>
    		gebo.architecture.datasource_to_component_resolver
    	</module>
-   	<module>gebo.architecture.architect.agents.layer</module>
+  	<module>gebo.architecture.chat.agents.layer</module>
   </modules>
 </project>

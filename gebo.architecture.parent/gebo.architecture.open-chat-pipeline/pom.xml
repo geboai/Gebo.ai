@@ -12,7 +12,7 @@
 	<dependencies>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.standard</artifactId>
+			<artifactId>gebo.architecture.chat.agents.layer</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

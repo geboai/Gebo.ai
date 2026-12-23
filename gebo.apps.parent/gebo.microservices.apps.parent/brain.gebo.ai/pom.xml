@@ -97,43 +97,13 @@
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.chat.abstraction.layer</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.abstraction.layer</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.standard</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- The tools asking the user to insert, update or delete an entity on the UI,
-		     with the translator of their condition. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.architect.agents.layer</artifactId>
+			<artifactId>gebo.architecture.chat.agents.layer</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- The subscriptions to the changes of the documents of a data source. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.content-changes-notification</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- The events solving the conditions of suspended networks of agents:
-		     brain runs the chat pipelines that respawn them, so it takes the events
-		     and serves their REST entry. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.conditionevents</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.conditionevents.controllers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
