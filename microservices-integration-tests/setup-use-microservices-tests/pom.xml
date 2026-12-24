@@ -46,6 +46,8 @@
 	<properties>
 		<!-- Failsafe pattern: only *IT.java are integration tests. -->
 		<it.includes>**/*IT.java</it.includes>
+		<!-- Needs a brain without the network of agents: see the profile "pipeline". -->
+		<it.excludes>**/*PipelineIT.java</it.excludes>
 		<!-- The path inherited from the parent is relative to the parent's own folder. -->
 		<gebo.microservices.compose.file>${project.basedir}/../../dockers/gebo.microservices/docker-compose.yml</gebo.microservices.compose.file>
 	</properties>
@@ -118,4 +120,27 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!--
+		  The chat pipeline's router chooses the routes only when brain runs without
+		  the network of agents, which the other tests need: a run of its own.
+
+		      mvn -f microservices-integration-tests/pom.xml verify -Ppipeline
+
+		  On a cluster already running, recreate brain first, and again without the
+		  variable afterwards:
+
+		      GEBO_AGENTS_STANDARD_ENABLED=false docker compose up -d brain
+		      mvn -f microservices-integration-tests/pom.xml verify -Ppipeline -Dskip-cluster=true
+		-->
+		<profile>
+			<id>pipeline</id>
+			<properties>
+				<it.includes>**/*PipelineIT.java</it.includes>
+				<it.excludes>none</it.excludes>
+				<gebo.agents.standard.enabled>false</gebo.agents.standard.enabled>
+			</properties>
+		</profile>
+	</profiles>
 </project>

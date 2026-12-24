@@ -84,6 +84,9 @@
 		<gebo.cluster.gateway.url>http://localhost:13000</gebo.cluster.gateway.url>
 		<!-- Failsafe: include/exclude patterns for *IT.java. -->
 		<it.includes>**/*IT.java</it.includes>
+		<it.excludes>none</it.excludes>
+		<!-- Whether brain answers with the network of agents (see the compose file). -->
+		<gebo.agents.standard.enabled>true</gebo.agents.standard.enabled>
 		<!-- Docker compose CLI. exec-maven-plugin's <executable> must be a single
 		     program path - it is never tokenized - so the v2 plugin form ("docker"
 		     + "compose" subcommand) is split into two properties instead of one
@@ -133,6 +136,9 @@
 						<includes>
 							<include>${it.includes}</include>
 						</includes>
+						<excludes>
+							<exclude>${it.excludes}</exclude>
+						</excludes>
 						<systemPropertyVariables>
 							<gebo.cluster.gateway.url>${gebo.cluster.gateway.url}</gebo.cluster.gateway.url>
 							<!-- Per-service direct ports (see dockers/gebo.microservices/docker-compose.yml).
@@ -200,6 +206,9 @@
 								<configuration>
 									<executable>${docker.compose.executable}</executable>
 									<commandlineArgs>${docker.compose.subcommand} -f ${gebo.microservices.compose.file} -p ${gebo.microservices.compose.project} up -d --wait</commandlineArgs>
+									<environmentVariables>
+										<GEBO_AGENTS_STANDARD_ENABLED>${gebo.agents.standard.enabled}</GEBO_AGENTS_STANDARD_ENABLED>
+									</environmentVariables>
 								</configuration>
 							</execution>
 							<!-- post-integration-test: docker compose down -v (removes

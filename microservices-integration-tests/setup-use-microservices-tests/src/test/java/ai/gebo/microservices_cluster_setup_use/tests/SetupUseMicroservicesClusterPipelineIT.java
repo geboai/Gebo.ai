@@ -1,6 +1,11 @@
 package ai.gebo.microservices_cluster_setup_use.tests;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
 import org.junit.jupiter.api.Test;
+
+import ai.gebo.microservices_cluster_setup_use.tests.model.RegisteredInteractionTestModel;
+import gebo.microservices.api.client.brain.model.GeboChatResponse;
 
 /**
  * Microservices-cluster setup-and-use integration test exercising the
@@ -21,7 +26,9 @@ import org.junit.jupiter.api.Test;
  * With the standard agents network turned off, the default pipeline router
  * takes the routing decisions and dispatches the request to the matching worker
  * (RAG / deep-search / tools / pure-llm), so the registered session asserts the
- * decisions actually taken.
+ * decisions actually taken. That needs a brain started with
+ * {@code ai.gebo.agents.standard.enabled=false}: the test runs with the maven
+ * profile {@code pipeline} of this module, not with the others.
  *
  * @see SetupUseMicroservicesClusterAgenticChatIT for the network-of-agents
  *      counterpart
@@ -32,5 +39,12 @@ public class SetupUseMicroservicesClusterPipelineIT extends AbstractMicroservice
 	@Test
 	public void setupCreateKnowledgeBaseAndRunPipelineTest() throws Exception {
 		runFullSetupAndChatSession(registeredSession);
+	}
+
+	@Override
+	protected void verifyRoutingDecision(RegisteredInteractionTestModel model, GeboChatResponse response) {
+		assertNotEquals("DELEGATED_AGENT", String.valueOf(response.getPipelineRouterDecisionCode()),
+				"brain must run with ai.gebo.agents.standard.enabled=false, or the router is not tested");
+		super.verifyRoutingDecision(model, response);
 	}
 }

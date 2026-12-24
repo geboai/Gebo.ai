@@ -366,6 +366,8 @@ services:
     environment:
       <<: *microservice-env
       SPRING_NEO4J_URI: bolt://neo4j:7687
+      # false: the chat pipeline's router answers instead of the network of agents
+      AI_GEBO_AGENTS_STANDARD_ENABLED: ${GEBO_AGENTS_STANDARD_ENABLED:-true}
     # opensearch joins neo4j/qdrant here because brain now READS the shared
     # full-text index (gebo.architecture.opensearch, enabled cluster-wide by the
     # config overlay): with it enabled the index-bootstrap and health-check

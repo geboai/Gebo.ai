@@ -79,6 +79,9 @@ ai:
 ai.gebo.mongodb:
   databaseName: brain-gebo
 
+# The network of agents answers the default chat; when false the chat pipeline's
+# router chooses the route of each request (AI_GEBO_AGENTS_STANDARD_ENABLED).
+ai.gebo.agents.standard.enabled: true
 
 # ---------------------------------------------------------------------------
 # GraphRAG / Neo4j master switch. 27 beans across
