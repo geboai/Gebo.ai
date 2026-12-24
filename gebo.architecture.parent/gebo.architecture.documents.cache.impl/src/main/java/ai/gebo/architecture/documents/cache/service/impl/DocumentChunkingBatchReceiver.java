@@ -109,7 +109,9 @@ public class DocumentChunkingBatchReceiver implements IGBatchMessagesReceiver {
 					}
 				}
 			} catch (Throwable e) {
-				LOGGER.error("Fail to prepare & deliver chunks =>" + processed, e);
+				LOGGER.error("Cannot prepare the chunks of document "
+						+ (payload.getDocumentReference() != null ? payload.getDocumentReference().getCode() : null)
+						+ " of job " + payload.getJobId() + " and send them to the next steps", e);
 				data.setBatchDocumentsProcessingErrors(1);
 			} finally {
 				sendStatus(data);

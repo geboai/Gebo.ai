@@ -943,6 +943,12 @@ public class RagThreasholdAutotuneServiceImpl extends BaseLLMSInvokingAndProvidi
 					: callLLMWithDocuments(defaultChatModel, ratingPrompt, IChatRequestContext.of(question.text),
 							new HashMap<String, Object>(), toCalculate);
 			List<AutoTuneMatchRate> matches = readCSVLines(csvExtracted, 2, this::readMatchRate).toList();
+			final long unreadable = matches.stream().filter(match -> !match.readable).count();
+			if (unreadable > 0) {
+				LOGGER.warn("The model rating the documents found for an autotune question gave " + unreadable
+						+ " line(s) of " + matches.size()
+						+ " not in the form asked (document id and rating): they count as rated 0");
+			}
 			List<AutoTuneMatchWithRate> rated = new ArrayList<AutoTuneMatchWithRate>(alreadyMatched);
 			for (AutoTuneMatchRate match : matches) {
 				String key = question.id + "<-->" + match.documentId;
@@ -995,8 +1001,11 @@ public class RagThreasholdAutotuneServiceImpl extends BaseLLMSInvokingAndProvidi
 				} catch (Throwable th) {
 				}
 			}
+			rate.readable = true;
 		} catch (Throwable error) {
-			LOGGER.error("Promblem in received:" + csvExtracted);
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Autotune rating line not in the form asked, " + csvExtracted.length() + " character(s)");
+			}
 		}
 		return rate;
 	}

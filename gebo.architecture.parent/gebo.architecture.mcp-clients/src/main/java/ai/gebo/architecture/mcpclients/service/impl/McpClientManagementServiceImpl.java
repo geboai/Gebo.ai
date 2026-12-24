@@ -349,12 +349,26 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 		target.setAclInherited(Boolean.TRUE);
 	}
 
+	/**
+	 * A server that does not declare a capability is not in error when it refuses the
+	 * list of it: only a refusal of one it declares is logged with its cause.
+	 */
+	private void logNotReturned(McpSyncClient client, String what,
+			Function<McpSchema.ServerCapabilities, Object> capability, Throwable t) {
+		final McpSchema.ServerCapabilities declared = client.getServerCapabilities();
+		if (declared != null && capability.apply(declared) == null) {
+			LOGGER.info("The MCP server does not offer {}: {}", what, t.getMessage());
+		} else {
+			LOGGER.warn("MCP server did not return " + what, t);
+		}
+	}
+
 	private List<McpSchema.Tool> listToolsSafe(McpSyncClient client, List<GUserMessage> messages) {
 		try {
 			McpSchema.ListToolsResult result = client.listTools();
 			return result != null && result.tools() != null ? result.tools() : List.of();
 		} catch (Throwable t) {
-			LOGGER.warn("MCP server did not return tools", t);
+			logNotReturned(client, "tools", McpSchema.ServerCapabilities::tools, t);
 			messages.add(GUserMessage.warnMessage("No tools", "The MCP server did not expose tools: " + t.getMessage()));
 			return List.of();
 		}
@@ -365,7 +379,7 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 			McpSchema.ListResourcesResult result = client.listResources();
 			return result != null && result.resources() != null ? result.resources() : List.of();
 		} catch (Throwable t) {
-			LOGGER.warn("MCP server did not return resources", t);
+			logNotReturned(client, "resources", McpSchema.ServerCapabilities::resources, t);
 			messages.add(GUserMessage.warnMessage("No resources",
 					"The MCP server did not expose resources: " + t.getMessage()));
 			return List.of();
@@ -377,7 +391,7 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 			McpSchema.ListPromptsResult result = client.listPrompts();
 			return result != null && result.prompts() != null ? result.prompts() : List.of();
 		} catch (Throwable t) {
-			LOGGER.warn("MCP server did not return prompts", t);
+			logNotReturned(client, "prompts", McpSchema.ServerCapabilities::prompts, t);
 			messages.add(GUserMessage.warnMessage("No prompts",
 					"The MCP server did not expose prompts: " + t.getMessage()));
 			return List.of();
