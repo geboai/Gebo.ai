@@ -79,7 +79,7 @@
 		     makes brain the first one to. -->
 		<dependency>
 			<groupId>ai.gebo.llms</groupId>
-			<artifactId>gebo.llms.controllers.starter</artifactId>
+			<artifactId>gebo.llms.vendors.controllers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

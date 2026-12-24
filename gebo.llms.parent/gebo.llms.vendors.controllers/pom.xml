@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>ai.gebo.llms</groupId>
+		<artifactId>gebo.llms.parent</artifactId>
+		<version>2.0.0.0-SNAPSHOT</version>
+	</parent>
+	<groupId>ai.gebo.llms</groupId>
+	<artifactId>gebo.llms.vendors.controllers</artifactId>
+	<packaging>jar</packaging>
+	<dependencies>
+		<!-- from gebo.llms.anthropic3.controllers -->
+		<dependency>
+			<groupId>ai.gebo.llms</groupId>
+			<artifactId>gebo.llms.anthropic3</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.llms.aws-bedrock.controllers -->
+		<dependency>
+			<groupId>ai.gebo.llms</groupId>
+			<artifactId>gebo.llms.aws-bedrock</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.llms.deepseek.controllers -->
+		<dependency>
+			<groupId>ai.gebo.llms</groupId>
+			<artifactId>gebo.llms.deepseek</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.llms.generic-openai-compatible.controllers -->
+		<dependency>
+			<groupId>ai.gebo.llms</groupId>
+			<artifactId>gebo.llms.generic-openai-compatible</artifactId>
+			<version>${project.version}</version>
+			<exclusions>
+				<!-- com.openai:openai-java-core (through spring-ai-openai) brings the
+				     non-jakarta io.swagger.core.v3:swagger-annotations, which shadows
+				     swagger-annotations-jakarta and breaks springdoc: same exclusion
+				     as the one of gebo.llms.openai on spring-ai-openai. This module
+				     reaches spring-ai-openai through this dependency first. -->
+				<exclusion>
+					<groupId>io.swagger.core.v3</groupId>
+					<artifactId>swagger-annotations</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<!-- from gebo.llms.google_vertex.controllers -->
+		<dependency>
+			<groupId>ai.gebo.llms</groupId>
+			<artifactId>gebo.llms.google_vertex</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.llms.jinfer.controllers -->
+		<dependency>
+			<groupId>ai.gebo.llms</groupId>
+			<artifactId>gebo.llms.jinfer</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.llms.mistral.controllers -->
+		<dependency>
+			<groupId>ai.gebo.llms</groupId>
+			<artifactId>gebo.llms.mistral</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.llms.ollama.controllers -->
+		<dependency>
+			<groupId>ai.gebo.llms</groupId>
+			<artifactId>gebo.llms.ollama</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.llms.onxx-embeddings.controllers -->
+		<dependency>
+			<groupId>ai.gebo.llms</groupId>
+			<artifactId>gebo.llms.onxx-embeddings</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.llms.openai.controllers -->
+		<dependency>
+			<groupId>ai.gebo.llms</groupId>
+			<artifactId>gebo.llms.openai</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+	</dependencies>
+</project>

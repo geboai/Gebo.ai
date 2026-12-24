@@ -27,7 +27,7 @@
 	      the model/model-choice classes and support-service implementations,
 	      NOT the drivers' admin controllers (those are the sibling
 	      gebo.llms.<provider>.controllers modules, aggregated by
-	      gebo.llms.controllers.starter and added directly on brain.gebo.ai's
+	      gebo.llms.vendors.controllers and added directly on brain.gebo.ai's
 	      own pom, same split as the abstraction layer above). Needed here,
 	      not just on brain: the Hazelcast models-replication cache carries
 	      provider-specific config/choice objects (e.g. GOpenAIChatModelConfig)
