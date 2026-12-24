@@ -21,6 +21,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Service;
@@ -88,6 +89,7 @@ public class ConditionEventDispatcher {
 	private final NetworkOfAgentsSuspensionTransport transport;
 	private final ConditionEventTexts texts;
 	private final IChatPipelineService pipelines;
+	// through the security directory: only the service owning the users stores them
 	private final ObjectProvider<UserDetailsService> accounts;
 	private final ConditionEventsConfig config;
 	private final Clock clock;
@@ -96,7 +98,8 @@ public class ConditionEventDispatcher {
 	public ConditionEventDispatcher(IConditionEventsStore store, ConditionEventMatcher matcher,
 			GNetworkOfAgentsSuspensionRepository blocks, GUserChatSessionRepository sessions,
 			NetworkOfAgentsSuspensionTransport transport, ConditionEventTexts texts, IChatPipelineService pipelines,
-			ObjectProvider<UserDetailsService> accounts, ConditionEventsConfig config) {
+			@Qualifier("directoryBackedUserDetailsService") ObjectProvider<UserDetailsService> accounts,
+			ConditionEventsConfig config) {
 		this(store, matcher, blocks, sessions, transport, texts, pipelines, accounts, config, Clock.systemUTC());
 	}
 

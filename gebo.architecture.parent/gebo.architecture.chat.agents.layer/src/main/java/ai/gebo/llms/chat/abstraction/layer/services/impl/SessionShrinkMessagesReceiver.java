@@ -8,6 +8,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Scope;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -33,7 +34,8 @@ public class SessionShrinkMessagesReceiver extends GAbstractTimedOutMessageRecei
 	private static final Logger LOGGER = LoggerFactory.getLogger(SessionShrinkMessagesReceiver.class);
 	private final IGChatSessionStateShrinkerService shrinker;
 	private final GeboChatSessionLifeCycleConfig config;
-	// resolves the user a chat's job runs as (the user's principal and authorities)
+	// resolves the user a chat's job runs as (the user's principal and authorities),
+	// through the security directory: only the service owning the users stores them
 	private final ObjectProvider<UserDetailsService> users;
 
 	class BatchSessionShrinkMessagesReceiver extends GNestedBatchAggregatorMessageReceiver {
@@ -131,7 +133,8 @@ public class SessionShrinkMessagesReceiver extends GAbstractTimedOutMessageRecei
 	}
 
 	public SessionShrinkMessagesReceiver(GeboChatSessionLifeCycleConfig config,
-			IGChatSessionStateShrinkerService shrinker, ObjectProvider<UserDetailsService> users) {
+			IGChatSessionStateShrinkerService shrinker,
+			@Qualifier("directoryBackedUserDetailsService") ObjectProvider<UserDetailsService> users) {
 		super(config.getSessionShrinkerReceiverConfig());
 		this.shrinker = shrinker;
 		this.config = config;

@@ -18,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.stereotype.Component;
@@ -62,13 +63,15 @@ public class ActionRequestPerformer {
 	}
 
 	private final ObjectProvider<IGToolCallbackSourceRepositoryPattern> tools;
+	// through the security directory: only the service owning the users stores them
 	private final ObjectProvider<UserDetailsService> accounts;
 	private final GUserChatSessionRepository sessions;
 	private final ObjectProvider<IAgentsNetworkDao> networks;
 	private final ObjectProvider<IAgentConfigDao> agentConfigs;
 
 	public ActionRequestPerformer(ObjectProvider<IGToolCallbackSourceRepositoryPattern> tools,
-			ObjectProvider<UserDetailsService> accounts, GUserChatSessionRepository sessions,
+			@Qualifier("directoryBackedUserDetailsService") ObjectProvider<UserDetailsService> accounts,
+			GUserChatSessionRepository sessions,
 			ObjectProvider<IAgentsNetworkDao> networks, ObjectProvider<IAgentConfigDao> agentConfigs) {
 		this.tools = tools;
 		this.accounts = accounts;
