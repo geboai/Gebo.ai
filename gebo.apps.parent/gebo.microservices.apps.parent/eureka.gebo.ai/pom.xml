@@ -60,6 +60,16 @@
 					<groupId>ai.gebo.architecture</groupId>
 					<artifactId>gebo.architecture.swagger</artifactId>
 					<version>${project.version}</version>
+					<exclusions>
+						<!-- The platform brings Spring Security. The registry defines no
+						     security filter chain, so with it on the classpath Spring Boot
+						     protects every path with its default login and each service that
+						     registers gets a 401. The registry needs only springdoc here. -->
+						<exclusion>
+							<groupId>ai.gebo.architecture</groupId>
+							<artifactId>gebo.architecture.platform</artifactId>
+						</exclusion>
+					</exclusions>
 				</dependency>
 			</dependencies>
 		</profile>
