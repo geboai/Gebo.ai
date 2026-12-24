@@ -18,6 +18,12 @@
 			<artifactId>gebo.architecture.security.server</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- The initial setup: the first administrator of an empty system and the work folder. -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.fastsetup.system</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<!-- The monolith OWNS the GProject/GKnowledgeBase store: it reads it
 		via
 		     IGPersistentObjectManager directly. (A microservice that does not own it

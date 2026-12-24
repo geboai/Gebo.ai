@@ -29,6 +29,7 @@
   	<module>gebo.system.ingestion</module>
   	<module>gebo.architecture.documents.cache</module>
   	<module>gebo.architecture.setup</module>
+  	<module>gebo.architecture.fastsetup.system</module>
   	<module>gebo.architecture.hazelcast</module>
   	<module>gebo.architecture.search.abstraction.layer</module>
   	<module>gebo.architecture.opensearch</module>

@@ -91,6 +91,12 @@
 			<artifactId>gebo.architecture.security.server</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- The initial setup: the first administrator of an empty system and the work folder. -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.fastsetup.system</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<!-- Environment, RabbitMQ messaging bridge, topology and springdoc. -->
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
