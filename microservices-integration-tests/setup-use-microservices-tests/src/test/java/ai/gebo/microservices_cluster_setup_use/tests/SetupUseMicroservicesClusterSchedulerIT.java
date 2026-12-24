@@ -58,7 +58,7 @@ public class SetupUseMicroservicesClusterSchedulerIT extends AbstractMicroservic
 			SecurityHeaderData header = executeSystemSetupBySecret();
 			renew(header);
 
-			folder = Files.createTempDirectory("gebo-microservices-scheduler-tests");
+			folder = createSharedFolder("gebo-microservices-scheduler-tests");
 			LOGGER.info("New shared folder: {}", folder);
 
 			gebo.microservices.api.client.filesystem.invoker.ApiClient fs = filesystemClient(header);

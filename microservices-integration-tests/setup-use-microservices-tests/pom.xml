@@ -46,6 +46,8 @@
 	<properties>
 		<!-- Failsafe pattern: only *IT.java are integration tests. -->
 		<it.includes>**/*IT.java</it.includes>
+		<!-- The path inherited from the parent is relative to the parent's own folder. -->
+		<gebo.microservices.compose.file>${project.basedir}/../../dockers/gebo.microservices/docker-compose.yml</gebo.microservices.compose.file>
 	</properties>
 
 	<dependencies>
