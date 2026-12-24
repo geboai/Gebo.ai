@@ -16,7 +16,7 @@
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.application.messaging</artifactId>
+			<artifactId>gebo.architecture.kernel</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
@@ -69,13 +69,6 @@
 			<groupId>org.springframework.ai</groupId>
 			<artifactId>spring-ai-mongodb-atlas-store</artifactId>
 			<version>${spring.ai.version}</version>
-		</dependency>
-		<!-- EnvironmentHolder: resolves GEBO_WORK_DIRECTORY, the default parent of
-		     the embedded store file. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.environment</artifactId>
-			<version>${project.version}</version>
 		</dependency>
 
 		<dependency>

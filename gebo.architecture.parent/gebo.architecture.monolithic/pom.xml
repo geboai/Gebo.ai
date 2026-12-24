@@ -15,15 +15,10 @@
 		<!-- from gebo.architecture.environment.monolithic -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.environment</artifactId>
+			<artifactId>gebo.architecture.kernel</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- from gebo.architecture.workflow.steps -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.application.messaging</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.opensearch</artifactId>

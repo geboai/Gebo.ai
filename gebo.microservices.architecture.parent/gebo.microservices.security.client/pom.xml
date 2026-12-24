@@ -94,8 +94,8 @@
 		</dependency>
 		<!-- from gebo.microservices.acl.client -->
 		<dependency>
-			<groupId>ai.gebo.core</groupId>
-			<artifactId>gebo.acl.services</artifactId>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.kernel</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 	</dependencies>

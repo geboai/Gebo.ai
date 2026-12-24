@@ -11,12 +11,7 @@
 	<dependencies>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.environment</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.application.messaging</artifactId>
+			<artifactId>gebo.architecture.kernel</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

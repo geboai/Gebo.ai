@@ -14,8 +14,8 @@
 	to go by.</description>
 	<dependencies>
 		<dependency>
-			<groupId>ai.gebo.core</groupId>
-			<artifactId>gebo.base.model</artifactId>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.kernel</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- the users' addresses and the platform's mail settings -->
@@ -28,11 +28,6 @@
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.system.messages</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.multithreading</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

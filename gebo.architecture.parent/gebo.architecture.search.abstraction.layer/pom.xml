@@ -13,8 +13,8 @@
 	</properties>
 	<dependencies>
 		<dependency>
-			<groupId>ai.gebo.core</groupId>
-			<artifactId>gebo.base.model</artifactId>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.kernel</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- the search calls run as the calling user on their own threads -->
@@ -33,12 +33,6 @@
 			
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.ai</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.patterns</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- the searchers of the open network that cannot be searched, told to the administrators -->

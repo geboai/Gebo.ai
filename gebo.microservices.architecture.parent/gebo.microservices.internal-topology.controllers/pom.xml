@@ -21,7 +21,7 @@
 		<!-- IGMessageBroker + GModuleMetaInfo/ComponentMetaInfo. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.application.messaging</artifactId>
+			<artifactId>gebo.architecture.kernel</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- @RequestMapping/@ResponseBody (servlet server provided by the host app). -->

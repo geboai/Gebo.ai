@@ -21,7 +21,7 @@
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.application.messaging</artifactId>
+			<artifactId>gebo.architecture.kernel</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
@@ -35,7 +35,7 @@
 			<version>${project.version}</version>
 		</dependency>
 		<!-- GAbstractReplicatorReceiverService, for GJobStatusReplicatorReceiverService.
-		     Brings gebo.architecture.environment (GeboApplicationArchitecture)
+		     Brings gebo.architecture.kernel (GeboApplicationArchitecture)
 		     transitively. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
@@ -74,16 +74,6 @@
 			<scope>test</scope>
 		</dependency>
 		<!-- from gebo.architecture.scheduling -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.multithreading</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.environment</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<!-- from gebo.config.services -->
 		<dependency>
 			<groupId>ai.gebo</groupId>

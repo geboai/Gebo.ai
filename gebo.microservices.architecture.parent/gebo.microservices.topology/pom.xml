@@ -32,7 +32,7 @@
 		     keeping a single source of truth for messaging module ids. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.application.messaging</artifactId>
+			<artifactId>gebo.architecture.kernel</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- Spring Boot auto-configuration + @ConfigurationProperties binding of
