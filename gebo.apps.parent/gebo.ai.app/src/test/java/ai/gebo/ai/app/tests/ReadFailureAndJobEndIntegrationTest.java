@@ -40,6 +40,7 @@ import ai.gebo.model.GUserMessage;
 import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.workflows.compute.model.JobSummary;
 import ai.gebo.workflows.compute.service.impl.GWorkflowJobCloser;
+import ai.gebo.workflows.compute.service.impl.GWorkflowStatusDeamonServiceImpl;
 
 /**
  * What a reading session could not read is told and counted, and a job is
@@ -55,6 +56,8 @@ import ai.gebo.workflows.compute.service.impl.GWorkflowJobCloser;
  * receiver, through an update that only matches a job still processing: the
  * status daemon, which used to close it on its next round and broadcast its end
  * a second time, finds it closed.</li>
+ * <li>A job that finds nothing is closed by the status daemon, and its data source
+ * is published again as any other. It used to stay processing for two hours.</li>
  * </ul>
  */
 public class ReadFailureAndJobEndIntegrationTest extends AbstractBaseTestLLmsIntegrationTests {
@@ -65,6 +68,8 @@ public class ReadFailureAndJobEndIntegrationTest extends AbstractBaseTestLLmsInt
 	UserMessageRepository userMessageRepository;
 	@Autowired
 	GWorkflowJobCloser jobCloser;
+	@Autowired
+	GWorkflowStatusDeamonServiceImpl workflowStatusDeamon;
 
 	@Test
 	public void aDataSourceThatCannotBeReadIsToldAndCountedAsAnError() throws Exception {
@@ -173,6 +178,47 @@ public class ReadFailureAndJobEndIntegrationTest extends AbstractBaseTestLLmsInt
 			assertNotNull(closed.getEndDateTime(), "with its end date");
 			assertFalse(jobCloser.closeAndBroadcastEnded(job.getCode()),
 					"a job already closed is not closed, nor its end broadcast, again");
+		} finally {
+			cleanPersistent(endpoint);
+		}
+	}
+
+	@Test
+	public void anEmptyDataSourceIsClosedAndPublishedAgain() throws Exception {
+		GFilesystemProjectEndpoint endpoint = createAndPersist("empty data source", GFilesystemProjectEndpoint.class);
+		GFilesystemContentManagementSystem system = filesystemHandler.getSystem(endpoint);
+		Path folder = Path.of(localFolderDiscoveryService.getLocalPersistentFolder(system, endpoint));
+		Files.createDirectories(folder);
+		endpoint.setPath(List.of(VFilesystemReference.from(folder)));
+		endpoint = persistentObjectManager.update(endpoint);
+		try {
+			final String emptyJob = ingestionJobService.executeSyncJob(endpoint, null, GWorkflowType.STANDARD.name(),
+					GStandardWorkflow.INGESTION.name(), null).getCode();
+			JobSummary empty = awaitFinished(emptyJob);
+			assertEquals(0, empty.getWorkflowStatus().getRootStatus().getBatchDocumentsInput(), "nothing was read");
+			assertFalse(empty.getWorkflowStatus().isHasErrors(), "an empty folder is no error");
+
+			GJobStatus closed = null;
+			final long limit = System.currentTimeMillis()
+					+ 2 * GWorkflowStatusDeamonServiceImpl.EMPTY_JOB_SETTLING_TIME;
+			do {
+				Thread.sleep(5000);
+				// a round of the daemon, without waiting for its two minutes
+				workflowStatusDeamon.checkJobsStatus();
+				closed = persistentObjectManager.findById(GJobStatus.class, emptyJob);
+			} while (Boolean.TRUE.equals(closed.getProcessing()) && System.currentTimeMillis() < limit);
+			assertEquals(Boolean.FALSE, closed.getProcessing(), "the job that found nothing is closed");
+			assertEquals(Boolean.TRUE, closed.getFinished(), "and finished");
+			assertNotNull(closed.getEndDateTime(), "with its end date");
+
+			Files.copy(extractResource(TEST_001_DOCX_FILE, ".docx"), folder.resolve("no-longer-empty.docx"),
+					StandardCopyOption.REPLACE_EXISTING);
+			JobSummary second = awaitFinished(ingestionJobService.executeSyncJob(endpoint, null,
+					GWorkflowType.STANDARD.name(), GStandardWorkflow.INGESTION.name(), null).getCode());
+			assertEquals(1, second.getWorkflowStatus().getRootStatus().getBatchDocumentsInput(), "the new file is read");
+			assertFalse(second.getWorkflowStatus().isHasErrors(), "without errors");
+			assertFalse(awaitVectors(documentNamed(endpoint, "no-longer-empty.docx").getCode()).isEmpty(),
+					"and indexed");
 		} finally {
 			cleanPersistent(endpoint);
 		}

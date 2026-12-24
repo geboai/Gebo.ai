@@ -125,7 +125,8 @@ class DeletedJobWorkflowStatusTest {
 		when(handler.computeWorkflowStatus("finished-job", WORKFLOW_TYPE, WORKFLOW_ID)).thenReturn(done);
 		when(jobs.findByProcessingTrue()).thenReturn(Stream.of(deleted, finished));
 
-		new GWorkflowStatusDeamonServiceImpl(jobs, closer, handlers).checkJobsStatus();
+		new GWorkflowStatusDeamonServiceImpl(jobs, closer, handlers,
+				mock(ContentsBatchProcessedRepository.class)).checkJobsStatus();
 
 		verify(closer).closeAndBroadcastEnded("finished-job");
 		verify(closer, never()).closeAndBroadcastEnded("deleted-job");
