@@ -18,7 +18,7 @@
 	  implements the same IGeboSecretsAccessService interface over REST.
 
 	  Today it hosts the secrets responsibility; the AuthN/AuthZ + OAuth2 stack
-	  (gebo.architecture.security) is what it grows into next - hence the topology
+	  (gebo.architecture.platform) is what it grows into next - hence the topology
 	  entry "heimdall_gebo_ai: AuthN/AuthZ, OAuth2 integration. Owns no messaging
 	  module (REST-only edge)".
 	-->
@@ -68,7 +68,7 @@
 		-->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- heimdall's server-proxy for the security DIRECTORY (users, groups, password

@@ -20,13 +20,7 @@
 		<!-- the search calls run as the calling user on their own threads -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- the errors the search providers answer with, and their HTTP clients -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.restintegration.abstraction.layer</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

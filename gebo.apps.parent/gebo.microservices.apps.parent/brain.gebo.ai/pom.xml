@@ -44,7 +44,7 @@
 		     created here - only the filter chain that validates tokens heimdall issued. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- Full LLMs microservice stack: LLM abstraction layer, microservices

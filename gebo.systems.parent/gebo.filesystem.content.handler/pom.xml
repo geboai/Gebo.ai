@@ -17,7 +17,7 @@
 		
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.persistence</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

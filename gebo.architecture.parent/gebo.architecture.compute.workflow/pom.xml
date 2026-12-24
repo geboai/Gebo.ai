@@ -31,7 +31,7 @@
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.persistence</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- GAbstractReplicatorReceiverService, for GJobStatusReplicatorReceiverService.
@@ -50,17 +50,6 @@
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-core</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- DataPage, for the JobStatusController by-endpoint query filter. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.utils</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<!-- The LLM usage export as an Excel workbook. -->
 		<dependency>
 			<groupId>org.apache.poi</groupId>
@@ -75,10 +64,5 @@
 		</dependency>
 		<!-- from gebo.architecture.scheduling -->
 		<!-- from gebo.config.services -->
-		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>gebo.config</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 	</dependencies>
 </project>

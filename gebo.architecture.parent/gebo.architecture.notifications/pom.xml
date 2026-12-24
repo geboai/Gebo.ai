@@ -21,7 +21,7 @@
 		<!-- the users' addresses and the platform's mail settings -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- what the administrators are told when notifications cannot be e-mailed -->

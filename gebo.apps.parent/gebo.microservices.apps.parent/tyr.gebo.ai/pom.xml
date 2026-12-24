@@ -72,7 +72,7 @@
 		</dependency>
 		<!--
 		  The LLMSUsageUserLevelController moved here (from brain, via
-		  gebo.architecture.compute.workflow) pulled in gebo.architecture.security's
+		  gebo.architecture.compute.workflow) pulled in gebo.architecture.platform's
 		  full GeboAISecurityConfig, which needs IGeboSecretsAccessService - not
 		  satisfied by the bare gebo.microservices.starter tyr is built on (heimdall
 		  is also built on that starter and must not get these remote-client impls

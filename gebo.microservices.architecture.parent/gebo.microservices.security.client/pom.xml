@@ -31,7 +31,7 @@
 
 		It is deliberately small: a RestSecurityDirectory, and nothing else. The
 		authorization services (GSecurityServiceImpl, AclGrantedAccessorServiceImpl)
-		are NOT reimplemented here - they ship unchanged from gebo.architecture.security
+		are NOT reimplemented here - they ship unchanged from gebo.architecture.platform
 		and keep running their algorithm locally, over the caller's own objects and a
 		locally replicated IAclAliasesDao. Only the DIRECTORY (who the users are, their
 		groups, password checks) is remote.
@@ -49,7 +49,7 @@
 		     model + the authorization services that consume the directory. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- GeboMicroserviceUrlResolver: resolves heimdall's base url from the topology. -->

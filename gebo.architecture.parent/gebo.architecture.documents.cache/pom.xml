@@ -36,8 +36,8 @@
 			<version>${spring.ai.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>gebo.config</artifactId>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

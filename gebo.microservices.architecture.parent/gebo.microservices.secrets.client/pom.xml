@@ -45,10 +45,10 @@
 	<dependencies>
 		<!-- IGeboSecretsAccessService (the interface this module implements), the
 		     secret model and the wire types shared with the controller module, plus
-		     GeboCryptSecretException transitively from gebo.architecture.crypting. -->
+		     GeboCryptSecretException transitively from gebo.architecture.platform. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.secrets.services</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- GeboMicroserviceUrlResolver + its autoconfigured bean: resolves the base

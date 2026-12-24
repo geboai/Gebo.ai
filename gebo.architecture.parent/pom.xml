@@ -9,14 +9,10 @@
   <artifactId>gebo.architecture.parent</artifactId>
   <packaging>pom</packaging>
   <modules>
-  	<module>gebo.architecture.persistence</module>
-  	<module>gebo.architecture.utils</module>
   	<module>gebo.webconfig</module>
   	<module>gebo.architecture.angular.persistence.support</module>
-  	<module>gebo.architecture.security</module>
   	<module>gebo.architecture.ai</module>
   	
-  	<module>gebo.secrets.services</module>
   	<module>gebo.architecture.system.messages</module>
   	<module>gebo.architecture.notifications</module>
   	
@@ -24,8 +20,6 @@
   	<module>gebo.architecture.llms.abstraction.layer</module>
   	<module>gebo.architecture.llms.abstraction.layer.controllers</module>
   	<module>gebo.architecture.contentsystems.abstraction.layer</module>
-  	<module>gebo.restintegration.abstraction.layer</module>
-  	<module>gebo.architecture.crypting</module>
   	<module>gebo.architecture.telemetry</module>
   	<module>gebo.architecture.testing</module>
   	<module>gebo.architecture.integration.tests.preconditions</module>
@@ -64,5 +58,6 @@
   	<module>gebo.architecture.security.server</module>
   	<module>gebo.architecture.monolithic</module>
   	<module>gebo.architecture.kernel</module>
+  	<module>gebo.architecture.platform</module>
   </modules>
 </project>

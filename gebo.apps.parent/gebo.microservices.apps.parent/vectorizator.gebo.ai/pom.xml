@@ -38,7 +38,7 @@
 			<artifactId>gebo.ragsystem.content.vectorizator</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<!-- gebo.architecture.security's ACL accessor service requires an IAclAliasesDao;
+		<!-- gebo.architecture.platform's ACL accessor service requires an IAclAliasesDao;
 		     the only implementation (AclAliasesDaoImpl) lives here. -->
 		<dependency>
 			<groupId>ai.gebo.core</groupId>

@@ -70,14 +70,9 @@ https://developer.atlassian.com/cloud/jira/service-desk/swagger.v3.json
 		<!-- from gebo.atlassian.confluence.cloud.client -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.utils</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- from gebo.integrations.clients.parent -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.restintegration.abstraction.layer</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 	</dependencies>
 </project>

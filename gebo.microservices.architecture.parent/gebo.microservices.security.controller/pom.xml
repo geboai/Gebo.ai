@@ -28,7 +28,7 @@
 		<!-- IGSecurityDirectory + the user/group model. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- The LOCAL directory. Depending on it is what makes "you may only serve the

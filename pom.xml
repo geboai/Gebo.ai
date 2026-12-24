@@ -76,7 +76,6 @@
 		<module>gebo.architecture.parent</module>
 		<module>gebo.ui</module>
 		<module>gebo.js-plugins</module>
-		<module>gebo.config</module>
 		<module>gebo.core.parent</module>
 		<module>gebo.apps.parent</module>
 		<module>gebo.modules.pocs</module>
@@ -335,7 +334,7 @@
 					</exclusion>
 				</exclusions>
 			</dependency>
-			<!-- gebo.architecture.crypting, gebo.secrets.services and gebo.secrets.impl
+			<!-- gebo.architecture.platform, gebo.architecture.platform and gebo.secrets.impl
 			     each hardcoded their own bcprov/bcpkix version (1.84 vs 1.78.1), so
 			     nearest-wins mediation put bcprov 1.78.1 on the assembled app's runtime
 			     classpath next to bcpkix 1.81.1 and bcpg 1.84 — an unsupported mix, and
@@ -427,7 +426,7 @@
 				<artifactId>guava</artifactId>
 				<version>33.7.2-jre</version>
 			</dependency>
-			<!-- commons-io had no managed version: gebo.architecture.crypting and
+			<!-- commons-io had no managed version: gebo.architecture.platform and
 			     gebo.system.ingestion hardcoded 2.18.0 and 2.19.0, and nearest-wins
 			     mediation left 2.11.0 in the build-system handler (via maven-invoker
 			     3.3.0) and 2.13.0 behind milton 4.0.x, both affected by CVE-2024-47554
