@@ -44,7 +44,7 @@ The jar is repackaged from `.m2` artifacts. If backend modules changed in this s
 install them first so the spec reflects the changes, e.g. for a single module:
 
 ```
-mvn -o install -DskipTests   (run in the changed module dir, e.g. gebo.llms.parent/gebo.llms.setup)
+mvn -o install -DskipTests   (run in the changed module dir, e.g. gebo.llms.parent/gebo.architecture.brain.controllers)
 ```
 
 ## 2. Build the bootable+swagger jar

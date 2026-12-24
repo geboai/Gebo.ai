@@ -68,7 +68,7 @@
 		     stay in the abstraction layer itself and are pulled in transitively. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.llms.abstraction.layer.controllers</artifactId>
+			<artifactId>gebo.architecture.brain.controllers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- Every LLM provider driver's admin controllers
@@ -80,17 +80,6 @@
 			<version>${project.version}</version>
 		</dependency>
 
-		<!-- LLM fast-setup: NOT part of gebo.llms.vendors (it carries a
-		concrete
-		     @RestController, GeboFastLLMSSetupController, and gebo.llms.vendors
-		     is also consumed by every LLM-hosting microservice via
-		     gebo.microservices.llms.starter) - wired directly here instead,
-		     same as on brain.gebo.ai. -->
-		<dependency>
-			<groupId>ai.gebo.llms</groupId>
-			<artifactId>gebo.llms.setup</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.platform</artifactId>
@@ -123,11 +112,6 @@
 			<version>${project.version}</version>
 		</dependency>
 
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.fastsetup.rag</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.compute.workflow</artifactId>
@@ -170,11 +154,6 @@
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.neo4j.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
 			<groupId>ai.gebo.ragsystem</groupId>
 			<artifactId>gebo.ragsystem.content.graphrag_processor</artifactId>
 			<version>${project.version}</version>
@@ -182,19 +161,6 @@
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.mcp-clients</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- McpClientConfigController was split out of the base mcp-clients module
-		     (which the mcpclient content-handler microservice also pulls); the
-		     monolith serves everything, so it keeps the controller here. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.mcp-clients.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>gebo.system.ingestion.controllers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

@@ -17,7 +17,7 @@
 	    - gebo.architecture.llms.abstraction.layer : the LLM runtime model DAOs +
 	      the models-replication cluster synchronizer. NOT the concrete admin
 	      controllers (ChatModelsController, EmbeddingModelsControllers, ...) -
-	      those live in the sibling gebo.architecture.llms.abstraction.layer.controllers
+	      those live in the sibling gebo.architecture.brain.controllers
 	      module and are added directly on brain.gebo.ai's own pom, not here, so
 	      the other consumers of this starter (vectorizator, graphicator) do not
 	      pick them up.
@@ -35,7 +35,7 @@
 	      actually has on its classpath - without this, a model brain creates
 	      would fail to replicate onto vectorizator/graphicator, not just fail
 	      to be administrable there. gebo.llms.vendors deliberately does NOT
-	      include gebo.llms.setup (fast-setup owns a concrete @RestController,
+	      include gebo.architecture.brain.controllers (fast-setup owns a concrete @RestController,
 	      GeboFastLLMSSetupController) - that stays a direct dependency of
 	      brain.gebo.ai and gebo.apps.monolithic.starter only, so it is not
 	      pulled onto every consumer of this starter.

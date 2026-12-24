@@ -24,7 +24,6 @@
 	</dependencies>
 	<modules>
 		<module>gebo.llms.tests.services</module>
-		<module>gebo.llms.setup</module>
 		<module>gebo.llms.vendors.controllers</module>
 		<module>gebo.llms.vendors</module>
 	</modules>

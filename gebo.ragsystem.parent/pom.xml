@@ -13,7 +13,6 @@
 	<modules>
 		
 		<module>gebo.ragsystem.content.vectorizator</module>
-		<module>gebo.ragsystem.client.rest</module>
 		<module>gebo.ragsystem.vectorstores</module>
 		<module>gebo.ragsystem.starter</module>
 

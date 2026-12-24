@@ -25,7 +25,7 @@ provider, and it is read at run time by `GModelsLibraryDaoImpl`
 - `parameterRules` decide what a request carries (temperature, top_p, reasoning effort,
   the OpenAI api) and what the chat model and agent editors offer
   (`ChatModelsController.getChatModelParametersSupport`);
-- the fast setup presets (`gebo.llms.setup/src/main/resources/llms-fast-setup-library/library.yml`)
+- the fast setup presets (`gebo.architecture.brain.controllers/src/main/resources/llms-fast-setup-library/library.yml`)
   name models that must still be served.
 
 A wrong value is either a failed request (a parameter the provider refuses) or a silent

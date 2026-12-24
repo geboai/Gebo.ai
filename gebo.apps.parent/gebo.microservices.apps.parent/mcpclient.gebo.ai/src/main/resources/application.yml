@@ -55,7 +55,7 @@ ai:
 # graphicator), it does NOT own a private database. The MCP client-connection
 # registry (MCPClientConfig, via McpClientConfigRepository in
 # gebo.architecture.mcp-clients) is shared state: brain owns the writes through
-# McpClientConfigController (gebo.architecture.mcp-clients.controllers), and this
+# McpClientConfigController (gebo.architecture.brain.controllers), and this
 # content-handler microservice READS the same registry to open its ingestion
 # connections. Sharing the database is what makes those configs visible to both.
 # ---------------------------------------------------------------------------

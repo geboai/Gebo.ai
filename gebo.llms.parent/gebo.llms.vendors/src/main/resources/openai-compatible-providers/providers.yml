@@ -50,7 +50,7 @@ ai.gebo.llms.generic.config:
       baseUrl:
 
     # The providers below are chat/reasoning-only OpenAI-compatible gateways added as
-    # bare model types (no fast-setup preset in gebo.llms.setup). Each exposes a plain
+    # bare model types (no fast-setup preset in gebo.architecture.brain.controllers). Each exposes a plain
     # GET /v1/models, so the generic lookup (no modelsListProvider) already populates the
     # model dropdown - none needs a custom IGModelsListProvider. That endpoint returns
     # only model ids though (no context_length), so the context window stays a per-model

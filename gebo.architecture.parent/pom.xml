@@ -18,7 +18,6 @@
   	
   	<module>gebo.multilanguage.support</module>
   	<module>gebo.architecture.llms.abstraction.layer</module>
-  	<module>gebo.architecture.llms.abstraction.layer.controllers</module>
   	<module>gebo.architecture.contentsystems.abstraction.layer</module>
   	<module>gebo.architecture.telemetry</module>
   	<module>gebo.architecture.testing</module>
@@ -27,11 +26,8 @@
 
   	<module>gebo.architecture.swagger</module>
   	<module>gebo.architecture.mcp-clients</module>
-  	<module>gebo.architecture.mcp-clients.controllers</module>
   	<module>gebo.system.ingestion</module>
-  	<module>gebo.system.ingestion.controllers</module>
   	<module>gebo.architecture.documents.cache</module>
-  	<module>gebo.architecture.neo4j.controllers</module>
   	<module>gebo.architecture.setup</module>
   	<module>gebo.architecture.hazelcast</module>
   	<module>gebo.architecture.search.abstraction.layer</module>
@@ -46,7 +42,6 @@
   	<module>gebo.architecture.replicator</module>
 
   	<module>gebo.secrets.impl</module>
-   	<module>gebo.architecture.fastsetup.rag</module>
    	<module>gebo.architecture.topology-provider-controller</module>
    	<module>gebo.architecture.content-changes-notification</module>
    	<module>
@@ -59,5 +54,6 @@
   	<module>gebo.architecture.monolithic</module>
   	<module>gebo.architecture.kernel</module>
   	<module>gebo.architecture.platform</module>
+  	<module>gebo.architecture.brain.controllers</module>
   </modules>
 </project>
