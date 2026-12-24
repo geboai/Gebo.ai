@@ -6,6 +6,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -46,7 +48,7 @@ public class TokenRenewController {
 	 */
 	@GetMapping(value = "renew", produces = MediaType.APPLICATION_JSON_VALUE)
 	public SecurityHeaderData renew(HttpServletRequest request) {
-		SecurityHeaderData data = SecurityHeaderUtil.getSecurityHeaderData(request);
+		SecurityHeaderData data = withRecognizedType(SecurityHeaderUtil.getSecurityHeaderData(request));
 		SecurityHeaderData renewed;
 		try {
 			// A token minted here is renewed here. A token of an identity provider, handed
@@ -66,6 +68,22 @@ public class TokenRenewController {
 		LOGGER.debug("Token renewal: a new token was minted, recording it");
 		audit(SecurityAuditTaxonomy.Outcome.SUCCESS);
 		return renewed;
+	}
+
+	/**
+	 * A token sent without its type is a local one when the request was authenticated
+	 * as such: the local token is then the credentials of its authentication (see
+	 * LocalJwtAuthenticationManager), which a token of a provider never is.
+	 */
+	private static SecurityHeaderData withRecognizedType(SecurityHeaderData data) {
+		if (data.getAuthType() == XAuthType.AUTO
+				&& SecurityContextHolder.getContext()
+						.getAuthentication() instanceof UsernamePasswordAuthenticationToken authentication
+				&& data.getToken() != null && data.getToken().equals(authentication.getCredentials())) {
+			return new SecurityHeaderData(data.getToken(), XAuthType.LOCAL_JWT, data.getAuthProviderId(),
+					data.getAuthTenantId(), false);
+		}
+		return data;
 	}
 
 	private void audit(String outcome) {

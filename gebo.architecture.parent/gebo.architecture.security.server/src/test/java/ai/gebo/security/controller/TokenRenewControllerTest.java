@@ -20,11 +20,16 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Date;
+import java.util.List;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.BearerTokenAuthenticationToken;
 
 import ai.gebo.security.config.GeboSecurityConfig;
 import ai.gebo.security.model.AuthProvider;
@@ -68,6 +73,11 @@ class TokenRenewControllerTest {
 		oauth2TokenSessions = mock(GOauth2TokenSessionService.class);
 		when(oauth2TokenSessions.renew(any())).thenAnswer(call -> call.getArgument(0));
 		controller = new TokenRenewController(tokens, oauth2TokenSessions, audit);
+	}
+
+	@AfterEach
+	void noIdentityLeft() {
+		SecurityContextHolder.clearContext();
 	}
 
 	/** The request a browser sends to renew the provider's token a single sign-on login gave it. */
@@ -117,6 +127,46 @@ class TokenRenewControllerTest {
 		assertEquals(SecurityAuditTaxonomy.EventType.SESSION_MANAGEMENT, recorded.getValue().getEventType());
 		assertEquals(SecurityAuditTaxonomy.Category.SESSION_MANAGEMENT, recorded.getValue().getCategory());
 		assertEquals(SecurityAuditTaxonomy.Outcome.SUCCESS, recorded.getValue().getOutcome());
+	}
+
+	/** A client that does not send the type of its token: the request is authenticated all the same. */
+	private MockHttpServletRequest renewalWithoutTypeOf(String token) {
+		MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/users/TokenRenewController/renew");
+		request.addHeader(SecurityHeaderUtil.AUTHORIZATION, "Bearer " + token);
+		return request;
+	}
+
+	@Test
+	void aLocalTokenSentWithoutItsTypeIsRenewedToo() {
+		String token = sessionTokenExpiringIn(60_000L);
+		SecurityContextHolder.getContext()
+				.setAuthentication(new UsernamePasswordAuthenticationToken(USER, token, List.of()));
+
+		SecurityHeaderData answer = controller.renew(renewalWithoutTypeOf(token));
+
+		assertNotEquals(token, answer.getToken(), "a new token");
+		assertEquals(XAuthType.LOCAL_JWT, answer.getAuthType());
+		verify(oauth2TokenSessions, never()).renew(any());
+	}
+
+	@Test
+	void anApiKeySentWithoutItsTypeIsNeverRenewed() {
+		String key = tokens.createApiKeyToken(USER, new Date(System.currentTimeMillis() + 60_000L), "a-key-record",
+				LocalJwtTokenProvider.API_KEY_KIND_USER);
+		SecurityContextHolder.getContext()
+				.setAuthentication(new UsernamePasswordAuthenticationToken(USER, key, List.of()));
+
+		assertEquals(key, controller.renew(renewalWithoutTypeOf(key)).getToken());
+		verify(audit, never()).log(any());
+	}
+
+	@Test
+	void aProviderTokenSentWithoutItsTypeStaysWithItsProvider() {
+		SecurityContextHolder.getContext()
+				.setAuthentication(new BearerTokenAuthenticationToken("the-providers-token"));
+
+		assertEquals("the-providers-token", controller.renew(renewalWithoutTypeOf("the-providers-token")).getToken());
+		verify(oauth2TokenSessions, times(1)).renew(any());
 	}
 
 	@Test
