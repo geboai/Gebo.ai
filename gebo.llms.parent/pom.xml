@@ -23,21 +23,9 @@
 		</dependency>
 	</dependencies>
 	<modules>
-		<module>gebo.llms.openai</module>
-		<module>gebo.llms.mistral</module>
-		<module>gebo.llms.generic-openai-compatible</module>
-		<module>gebo.llms.ollama</module>
-		<module>gebo.llms.jinfer</module>
-		<module>gebo.llms.onxx-embeddings</module>
-		<module>gebo.llms.anthropic3</module>
-		<module>gebo.llms.openai.api.utils</module>
-		<module>gebo.llms.google_vertex</module>
-		<module>gebo.llms.standard.functions</module>
-		<module>gebo.llms.starter</module>
 		<module>gebo.llms.tests.services</module>
-		<module>gebo.llms.deepseek</module>
-		<module>gebo.llms.aws-bedrock</module>
 		<module>gebo.llms.setup</module>
 		<module>gebo.llms.vendors.controllers</module>
+		<module>gebo.llms.vendors</module>
 	</modules>
 </project>

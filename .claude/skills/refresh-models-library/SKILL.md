@@ -36,15 +36,15 @@ from a page read in this run, quoted, with its URL and date; never from memory.*
 
 | Provider id | File (under `gebo.llms.parent/`) |
 |---|---|
-| openai | `gebo.llms.openai/src/main/resources/bundle-models/openai.yml` |
-| anthropic | `gebo.llms.anthropic3/.../bundle-models/anthropic.yml` |
-| google-vertex | `gebo.llms.google_vertex/.../bundle-models/google-vertex.yml` |
-| mistralai | `gebo.llms.mistral/.../bundle-models/mistralai.yml` |
-| deepseek | `gebo.llms.deepseek/.../bundle-models/deepseek.yml` |
-| ollama | `gebo.llms.ollama/.../bundle-models/ollama.yml` (rules only) |
-| aws-bedrock | `gebo.llms.aws-bedrock/.../bundle-models/aws-bedrock.yml` |
-| onnx-transformers | `gebo.llms.onxx-embeddings/.../bundle-models/onnx-transformers.yml` |
-| groq, xai, nvidia, openrouter.ai, regolo.ai, llmax, profundoai, awanllm, cheapestinference, subconscious, vllm, generic-openai | `gebo.llms.generic-openai-compatible/.../bundle-models/<id>.yml` |
+| openai | `gebo.llms.vendors/src/main/resources/bundle-models/openai.yml` |
+| anthropic | `gebo.llms.vendors/.../bundle-models/anthropic.yml` |
+| google-vertex | `gebo.llms.vendors/.../bundle-models/google-vertex.yml` |
+| mistralai | `gebo.llms.vendors/.../bundle-models/mistralai.yml` |
+| deepseek | `gebo.llms.vendors/.../bundle-models/deepseek.yml` |
+| ollama | `gebo.llms.vendors/.../bundle-models/ollama.yml` (rules only) |
+| aws-bedrock | `gebo.llms.vendors/.../bundle-models/aws-bedrock.yml` |
+| onnx-transformers | `gebo.llms.vendors/.../bundle-models/onnx-transformers.yml` |
+| groq, xai, nvidia, openrouter.ai, regolo.ai, llmax, profundoai, awanllm, cheapestinference, subconscious, vllm, generic-openai | `gebo.llms.vendors/.../bundle-models/<id>.yml` |
 
 Every entry and rule already carries an `informativeUrl` or a `source:` naming the page it
 was read on: start from those. An installation can add or override entries and rules in

@@ -75,7 +75,7 @@
 		     provider's controller extends its Base*Controller parameterized with
 		     that provider's own model/service types, so the two cannot be
 		     separated) - previously NO microservice carried the provider drivers
-		     at all (only the monolith, via gebo.llms.starter); this is what
+		     at all (only the monolith, via gebo.llms.vendors); this is what
 		     makes brain the first one to. -->
 		<dependency>
 			<groupId>ai.gebo.llms</groupId>

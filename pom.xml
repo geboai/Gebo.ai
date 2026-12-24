@@ -383,7 +383,7 @@
 				<version>${bouncycastle.version}</version>
 			</dependency>
 			<!-- Three modules each hardcoded their own jsoup - 1.18.1 in
-			     gebo.architecture.search.abstraction.layer and gebo.llms.standard.functions,
+			     gebo.architecture.search.abstraction.layer and gebo.llms.vendors,
 			     1.20.1 in gebo.system.ingestion - so nearest-wins mediation put the oldest,
 			     1.18.1, on the assembled app's runtime classpath. Those direct declarations
 			     also overrode the 1.22.2 Tika asked for, so the
@@ -404,7 +404,7 @@
 			     swagger-annotations 2.2.42. Both jars carry the same
 			     io.swagger.v3.oas.annotations classes, and the copy loaded first wins:
 			     2.2.38 lacks SecurityRequirementEntry, the kind of skew that ended in
-			     NoSuchMethodError before (see gebo.llms.openai). 2.2.56, the last of
+			     NoSuchMethodError before (see gebo.llms.vendors). 2.2.56, the last of
 			     the -jakarta line, has the same classes and members as 3.0.0 (checked
 			     with javap): with both managed here either copy serves. -->
 			<dependency>
