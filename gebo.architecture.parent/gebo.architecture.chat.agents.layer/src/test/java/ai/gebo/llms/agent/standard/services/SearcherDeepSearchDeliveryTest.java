@@ -30,6 +30,7 @@ import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
 import ai.gebo.architecture.agents.model.SearchAgentCommand;
 import ai.gebo.architecture.agents.services.INotificationSink;
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
+import ai.gebo.core.contents.security.services.IGKnowledgebaseVisibilityService;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
@@ -84,7 +85,7 @@ class SearcherDeepSearchDeliveryTest {
 		when(support.maxAnalysisTokens()).thenReturn(16000);
 		when(support.searchTopK()).thenReturn(30);
 		return new InternalKnowledgeBaseSearchNetworkAgentService(null, null, null, null, null, binder, null, ranker,
-				null, null);
+				null, mock(IGKnowledgebaseVisibilityService.class));
 	}
 
 	private void analysisAnswers(String text, String... unreadFragmentIds) {

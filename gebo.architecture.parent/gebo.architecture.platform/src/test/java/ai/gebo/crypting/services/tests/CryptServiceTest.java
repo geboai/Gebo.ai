@@ -36,7 +36,8 @@ import ai.gebo.crypting.services.impl.GeboCryptingServiceImpl;
  * to verify the functionality of crypting services such as encryption,
  * decryption, key generation, and signing.
  */
-@SpringBootTest(classes = Main.class)
+// the module carries the persistence too: this test needs no database, so no Mongo client is made
+@SpringBootTest(classes = Main.class, properties = "spring.autoconfigure.exclude=org.springframework.boot.mongodb.autoconfigure.MongoAutoConfiguration,org.springframework.boot.data.mongodb.autoconfigure.DataMongoAutoConfiguration")
 public class CryptServiceTest {
 
     // Logger instance for logging test information

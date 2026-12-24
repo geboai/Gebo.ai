@@ -12,6 +12,7 @@ import static ai.gebo.llms.abstraction.layer.model.GModelInputModality.AUDIO;
 import static ai.gebo.llms.abstraction.layer.model.GModelInputModality.IMAGE;
 import static ai.gebo.llms.abstraction.layer.model.GModelInputModality.TEXT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -87,8 +88,9 @@ class ChatModelSetupInputModalitiesTest {
 			return config;
 		});
 		when(support.insertAndConfigure(any())).thenAnswer(call -> {
-			inserted.add(call.getArgument(0));
-			return OperationStatus.of(call.getArgument(0));
+			final GBaseChatModelConfig<GBaseChatModelChoice> config = call.getArgument(0);
+			inserted.add(config);
+			return OperationStatus.of(config);
 		});
 		when(((IGChatModelConfigurationSupportServiceRepositoryPattern) mocks
 				.get(IGChatModelConfigurationSupportServiceRepositoryPattern.class)).findByCode(HANDLER))
@@ -123,7 +125,7 @@ class ChatModelSetupInputModalitiesTest {
 		request.setDoModelsLookup(false);
 		request.setUses(List.of(ChatModelsUses.CHAT));
 		inserted.clear();
-		service.createLLMS(List.of(request));
+		assertFalse(service.createLLMS(List.of(request)).isHasErrorMessages(), modelCode + " is created");
 		assertEquals(1, inserted.size(), modelCode);
 		return inserted.get(0).getInputModalities();
 	}

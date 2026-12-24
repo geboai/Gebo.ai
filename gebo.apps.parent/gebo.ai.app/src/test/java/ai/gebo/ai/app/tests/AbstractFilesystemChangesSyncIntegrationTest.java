@@ -18,14 +18,18 @@ import java.util.stream.Stream;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 
+import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.filesystem.content.handler.GFilesystemChangesQueueEntry;
 import ai.gebo.filesystem.content.handler.GFilesystemContentManagementSystem;
 import ai.gebo.filesystem.content.handler.GFilesystemProjectEndpoint;
 import ai.gebo.filesystem.content.handler.IGFilesystemContentManagementSystemHandler;
 import ai.gebo.filesystem.content.handler.repositories.FilesystemChangesQueueRepository;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
+import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatus.JobType;
+import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.model.virtualfs.VFilesystemReference;
+import ai.gebo.workflows.compute.model.JobSummary;
 
 /**
  * What the tests of the changes of the files of the filesystem data sources share: a
@@ -77,6 +81,37 @@ public abstract class AbstractFilesystemChangesSyncIntegrationTest extends Abstr
 		return statusRepo.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCodeAndJobType(
 				endpoint.getClass().getName(), endpoint.getCode(), JobType.CONTENTS_READING_VECTORIZING,
 				PageRequest.of(0, 1)).getTotalElements();
+	}
+
+	/**
+	 * The sessions still working on the data source are waited for before it is removed:
+	 * the steps after the reading take their documents in batches, some seconds later.
+	 */
+	@Override
+	protected <T extends GProjectEndpoint> void cleanPersistent(T endpoint) throws GeboPersistenceException {
+		try {
+			if (!within(150, () -> sessionsEnded(endpoint))) {
+				LOGGER.warn("The sessions of " + endpoint.getCode() + " did not end in time");
+			}
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		}
+		super.cleanPersistent(endpoint);
+	}
+
+	private boolean sessionsEnded(GProjectEndpoint endpoint) {
+		try (Stream<GJobStatus> sessions = statusRepo
+				.findByProjectEndpointReferenceClassNameAndProjectEndpointReferenceCode(endpoint.getClass().getName(),
+						endpoint.getCode())) {
+			return sessions.toList().stream().allMatch(session -> {
+				try {
+					final JobSummary summary = workflowStatsService.getJobSummary(session.getCode());
+					return summary.getWorkflowStatus() != null && summary.getWorkflowStatus().isFinished();
+				} catch (GeboPersistenceException e) {
+					return false;
+				}
+			});
+		}
 	}
 
 	/** Waits until the condition holds; whether it did within the time. */
