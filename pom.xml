@@ -66,6 +66,13 @@
 		<bouncycastle.version>1.87</bouncycastle.version>
 		<bouncycastle.prov.version>1.87</bouncycastle.prov.version>
 		<okhttp.version>5.5.1</okhttp.version>
+		<!-- One AWS SDK v2 release in every application: the one the Bedrock modules
+		     of Spring AI ${spring.ai.version} are built on. Its artifacts share
+		     sdk-core and the HTTP client, and mixed releases on one classpath break at
+		     run time, not at build time. The BOM is imported below, so no module
+		     writes a version on a software.amazon.awssdk artifact. Move it with every
+		     spring.ai.version bump. -->
+		<aws.sdk.version>2.55.14</aws.sdk.version>
 		<tika.version>4.2.0</tika.version>
 		<maven.compiler.release></maven.compiler.release>
 	</properties>
@@ -208,6 +215,15 @@
 				<groupId>io.modelcontextprotocol.sdk</groupId>
 				<artifactId>mcp-bom</artifactId>
 				<version>2.2.0</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<!-- One AWS SDK v2 release for every module and application: see
+			     aws.sdk.version. -->
+			<dependency>
+				<groupId>software.amazon.awssdk</groupId>
+				<artifactId>bom</artifactId>
+				<version>${aws.sdk.version}</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>

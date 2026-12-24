@@ -31,7 +31,6 @@
 		<dependency>
 			<groupId>software.amazon.awssdk</groupId>
 			<artifactId>s3</artifactId>
-			<version>2.47.1</version>
 		</dependency>
 		<!--
 			The <content handler>.systems declarations are bound into a @Validated

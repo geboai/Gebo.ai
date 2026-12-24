@@ -9,22 +9,6 @@
 	</parent>
 	<artifactId>gebo.llms.aws-bedrock</artifactId>
 
-	<properties>
-		<aws.sdk.version>2.44.9</aws.sdk.version>
-	</properties>
-
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>software.amazon.awssdk</groupId>
-				<artifactId>bom</artifactId>
-				<version>${aws.sdk.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
-
 	<dependencies>
 		<!-- Spring AI - Amazon Bedrock Converse (unified chat/text API for all
 		     Bedrock chat models: Anthropic, Amazon Nova, Meta Llama, Mistral,
