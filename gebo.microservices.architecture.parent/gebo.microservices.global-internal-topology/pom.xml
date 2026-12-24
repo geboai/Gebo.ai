@@ -39,7 +39,7 @@
 		<!-- GModuleMetaInfo + MicroserviceMetaInfo. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.kernel</artifactId>
+			<artifactId>gebo.architecture.common</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- Declared microservices to poll + per-id base url resolution. -->

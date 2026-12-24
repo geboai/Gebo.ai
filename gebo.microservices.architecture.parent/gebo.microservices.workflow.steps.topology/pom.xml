@@ -48,7 +48,7 @@
 		<!-- IWorkflowStepEnabledHandler base + GStandardWorkflowStep + WorkflowContext. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.kernel</artifactId>
+			<artifactId>gebo.architecture.common</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- GeboMicroservicesTopology (module -> microservice presence), the URL

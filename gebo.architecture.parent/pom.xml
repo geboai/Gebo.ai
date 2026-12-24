@@ -51,7 +51,7 @@
   	<module>gebo.architecture.graphrag</module>
   	<module>gebo.architecture.security.server</module>
   	<module>gebo.architecture.monolithic</module>
-  	<module>gebo.architecture.kernel</module>
+  	<module>gebo.architecture.common</module>
   	<module>gebo.architecture.platform</module>
   	<module>gebo.architecture.brain.controllers</module>
   </modules>

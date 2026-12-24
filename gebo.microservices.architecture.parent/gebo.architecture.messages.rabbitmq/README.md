@@ -1,6 +1,6 @@
 # gebo.architecture.messages.rabbitmq
 
-RabbitMQ implementation of the external-bridge SPIs of `gebo.architecture.kernel` (package `ai.gebo.application.messaging`)
+RabbitMQ implementation of the external-bridge SPIs of `gebo.architecture.common` (package `ai.gebo.application.messaging`)
 (`IGExternalMessageEmitterProviderSource` / `IGExternalMessageReceiverProviderSource`),
 letting a microservice's in-memory messaging system and broker exchange messages
 with the other microservices of the architecture over a RabbitMQ broker.
@@ -34,7 +34,7 @@ carried by the envelope's own `payloadType` field.
 
 ## How it plugs into the memory broker
 
-The existing `MessageBrokeringAssembler` (in `gebo.architecture.kernel`) collects,
+The existing `MessageBrokeringAssembler` (in `gebo.architecture.common`) collects,
 on context refresh, every `IGExternalMessageEmitterProviderSource` and
 `IGExternalMessageReceiverProviderSource` bean and registers the emitters/receivers
 they provide into the in-memory `IGMessageBroker`. This module contributes one

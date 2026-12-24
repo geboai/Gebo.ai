@@ -9,7 +9,7 @@
 		<version>2.0.0.0-SNAPSHOT</version>
 	</parent>
 	<groupId>ai.gebo.architecture</groupId>
-	<artifactId>gebo.architecture.kernel</artifactId>
+	<artifactId>gebo.architecture.common</artifactId>
 	<packaging>jar</packaging>
 	<dependencies>
 		<!-- from gebo.architecture.multithreading -->

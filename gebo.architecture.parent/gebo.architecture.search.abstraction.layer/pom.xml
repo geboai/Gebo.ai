@@ -14,7 +14,7 @@
 	<dependencies>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.kernel</artifactId>
+			<artifactId>gebo.architecture.common</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- the search calls run as the calling user on their own threads -->

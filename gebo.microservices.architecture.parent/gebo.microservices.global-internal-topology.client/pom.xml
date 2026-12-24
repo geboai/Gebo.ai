@@ -35,7 +35,7 @@
 		<!-- MicroserviceMetaInfo + GModuleMetaInfo/ComponentMetaInfo. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.kernel</artifactId>
+			<artifactId>gebo.architecture.common</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

@@ -27,8 +27,8 @@ the live spec of its service.
   aggregations of Maven modules were each checked on the built applications: the classes, the
   request mappings and the Spring registrations packed in every service were read and compared
   with the ones before the aggregation, and no mapping changed on any service. `brain` then
-  gained `gebo.architecture.open-chat-pipeline` (the open chat pipeline and its prompts, no
-  controller): its request mappings are the same, and `getUIConfig` of
+  gained the open chat pipeline and its prompts (no controller), now part of
+  `gebo.architecture.chat.agents.layer`: its request mappings are the same, and `getUIConfig` of
   `gebo-user-chats-controller` can now answer that open chat is available there.
 
 Every microservice client (Java and Angular) and the brain JavaScript client were regenerated

@@ -278,7 +278,7 @@ adding it to the `doDecideRoute(..)` guard** — see invariant 1.
 
 ## 10. The `open-chat` pipeline — pure chat, no internal-KB RAG
 
-Module `gebo.architecture.parent/gebo.architecture.open-chat-pipeline`, gated by
+Module `gebo.architecture.parent/gebo.architecture.chat.agents.layer`, gated by
 `ai.gebo.openchat.enabled` (default `true`, `matchIfMissing`), selected with
 `pipelineCode=open-chat`. It is a second pipeline built on the office precedent, for a
 "pure chat" experience that **never retrieves the internal knowledge base**: no RAG,

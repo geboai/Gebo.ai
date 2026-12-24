@@ -93,7 +93,7 @@ Naming used below: `<X>` = the product in class names (`Redmine`), `<x>` = lower
    `verifyRemoteObjectExistence` / `checkUpdatedOrDeleted` are no longer called (checked 2026-11-30): keep the method, returning `null`.
 
 **The navigation encoding (the part you design)**
-- The UI tree and `endpoint.paths` speak `VFilesystemReference { GVirtualFilesystemRoot root; PathInfo path; }` (`gebo.core.parent/gebo.architecture.kernel/.../virtualfs/`).
+- The UI tree and `endpoint.paths` speak `VFilesystemReference { GVirtualFilesystemRoot root; PathInfo path; }` (`gebo.core.parent/gebo.architecture.common/.../virtualfs/`).
 - `root.code`/`root.absolutePath` and `path.absolutePath` are **your** encoded strings. Jira uses `PROJECT-KEY:<key>` for roots and `ISSUE-KEY:<k1>|ISSUE-KEY:<k2>` for paths (`JiraNavigationUtil`).
 - Put the encoding in one `<X>NavigationUtil` class, used by browsing, consuming and search alike.
 - Native side: `<X>NativePositionObject extends AbstractNativePositionObject`. It must answer:
@@ -107,7 +107,7 @@ Naming used below: `<X>` = the product in class names (`Redmine`), `<x>` = lower
 - Metadata maps are inherited down the path (`childrenMapsEnrich`): a child sees its parents' keys unless it overrides them.
 
 **Module id and system type**
-- `<MODULE>` is a messaging module id. Add it to `GStandardModulesConstraints` (`gebo.architecture.parent/gebo.architecture.kernel/.../model/GStandardModulesConstraints.java`) **and** to its `ALL_MODULES` and `COMMUNITY_MODULES` lists.
+- `<MODULE>` is a messaging module id. Add it to `GStandardModulesConstraints` (`gebo.architecture.parent/gebo.architecture.common/.../model/GStandardModulesConstraints.java`) **and** to its `ALL_MODULES` and `COMMUNITY_MODULES` lists.
 - `GeboModulesConfigurationHolderImpl` enables only listed modules. The UI hides every entry whose module is not enabled.
 - The same string is used in:
   - the job trio, the controller emitter, the handler's and consuming service's `getMessagingModuleId()`
