@@ -23,7 +23,9 @@ import ai.gebo.security.services.IdentityUtil;
  * Ensures the default chat profile exists on every service that carries the
  * actual chat/RAG stack (monolith, brain), instead of being created inline by
  * the fast-installation flow. {@link IGChatProfileManagementService#getOrCreateDefaultChatProfile()}
- * is already get-or-create, so this is a no-op once the profile exists.
+ * is already get-or-create, so this is a no-op once the profile exists. It is
+ * repeated until it succeeds once: on a cluster just started the service that owns
+ * the users may still refuse this one's calls.
  *
  * Previously this call lived in
  * {@code ai.gebo.architecture.fastsetup.system.services.GeboFastInstallationSetupService},
@@ -41,6 +43,7 @@ public class DefaultChatProfileInitializationService {
 
 	private final IGChatProfileManagementService chatProfileManagementService;
 	private final IGeboSystemUserService systemUserService;
+	private volatile boolean profileEnsured = false;
 
 	public DefaultChatProfileInitializationService(IGChatProfileManagementService chatProfileManagementService,
 			IGeboSystemUserService systemUserService) {
@@ -48,8 +51,11 @@ public class DefaultChatProfileInitializationService {
 		this.systemUserService = systemUserService;
 	}
 
-	@Scheduled(initialDelay = 20000)
+	@Scheduled(initialDelay = 20000, fixedDelay = 20000)
 	public void onTick() {
+		if (profileEnsured) {
+			return;
+		}
 		try {
 			// This scheduler thread carries no caller identity, but
 			// getOrCreateDefaultChatProfile() transitively reaches security checks (e.g.
@@ -58,6 +64,7 @@ public class DefaultChatProfileInitializationService {
 			// duration of the call instead of forwarding a (nonexistent) caller token.
 			IdentityUtil.create(systemUserService.getUsername(), systemUserService.getRoles())
 					.doAsWithException(chatProfileManagementService::getOrCreateDefaultChatProfile);
+			profileEnsured = true;
 		} catch (Throwable th) {
 			LOGGER.error("Error ensuring the default chat profile exists", th);
 		}
