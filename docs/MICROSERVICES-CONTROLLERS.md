@@ -23,6 +23,13 @@ the live spec of its service.
 - The aggregations of Maven modules made before this pass (the ranker API into the LLM
   abstraction layer, the chat and agents layers, the agent protocols) left every service as it
   was.
+- **After this pass (24 December 2026), not a new pass over live specs.** The other
+  aggregations of Maven modules were each checked on the built applications: the classes, the
+  request mappings and the Spring registrations packed in every service were read and compared
+  with the ones before the aggregation, and no mapping changed on any service. `brain` then
+  gained `gebo.architecture.open-chat-pipeline` (the open chat pipeline and its prompts, no
+  controller): its request mappings are the same, and `getUIConfig` of
+  `gebo-user-chats-controller` can now answer that open chat is available there.
 
 Every microservice client (Java and Angular) and the brain JavaScript client were regenerated
 from the same specs.
