@@ -136,17 +136,6 @@
 			<artifactId>gebo.architecture.agents.protocols</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<!-- The open chat pipeline (pipelineCode=open-chat): the chat on external
-		     search and on the files of the conversation, run by a network of agents.
-		     Chats and their pipelines run on brain, and GeboUserChatsController tells
-		     the UI that open chat is available only when this pipeline and its
-		     streaming step are registered here. The module needs only
-		     gebo.architecture.chat.agents.layer, which brain already carries. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.open-chat-pipeline</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<!-- OpenSearch: the SHARED full-text store, written by fulltextor and READ
 		     here. brain already carried gebo.architecture.fulltext (the abstraction)
 		     but not this implementation, and that silently disabled its lexical leg:
