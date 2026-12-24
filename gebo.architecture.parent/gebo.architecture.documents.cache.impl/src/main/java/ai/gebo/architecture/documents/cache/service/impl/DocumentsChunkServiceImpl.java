@@ -55,6 +55,7 @@ import ai.gebo.architecture.documents.cache.service.IDocumentsCacheService;
 import ai.gebo.architecture.documents.cache.service.IDocumentsChunkService;
 import ai.gebo.architecture.documents.cache.service.impl.model.ChunkingSession;
 import ai.gebo.architecture.documents.cache.service.impl.model.DocumentChunkOperation;
+import ai.gebo.architecture.documents.cache.service.impl.model.DocumentHeaderContext;
 import ai.gebo.architecture.multithreading.IGeboThreadManager;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -97,38 +98,41 @@ public class DocumentsChunkServiceImpl
 	private static final String CHUNKS_CACHE_DIRECTORY_NAME = ".CHCACHE";
 	/**
 	 * The metadata header of a document's chunks - knowledge base, project, data source,
-	 * category - or null when its context cannot be resolved: enrichment is best effort
-	 * and never aborts the batch.
+	 * category. A document being ingested brings the first three with its message
+	 * ({@code context}), read once when its publishing started: nothing is looked up.
+	 * Otherwise they are looked up here, and the one that cannot be found is missing in
+	 * the header: enrichment is best effort and never aborts the batch.
 	 */
-	private MetaDataHeaderInfos metaDataHeaderOf(Document doc, GDocumentReference dr) {
-		try {
-			GProject project = dr.getParentProjectCode() != null
-					? persistentObjectManager.findById(GProject.class,
-							dr.getParentProjectCode())
-					: null;
-			GKnowledgeBase knowledgeBase = dr.getRootKnowledgebaseCode() != null
-					? persistentObjectManager.findById(GKnowledgeBase.class,
-							dr.getRootKnowledgebaseCode())
-					: null;
-			GProjectEndpoint endpoint = dr.getProjectEndpointReference() != null
-					? persistentObjectManager.findByReference(dr.getProjectEndpointReference(),
-							GProjectEndpoint.class)
-					: null;
-
-			return this.metaDataEnricher.createMetaDataHeader(List.of(doc), dr,
-					knowledgeBase, project, endpoint);
-		} catch (GeboPersistenceException e) {
-			// Metadata enrichment is best-effort flavor on top of the chunk (its own text
-			// content is already resolved by this point) - a failure here, e.g. resolving
-			// a content-handler-specific GProjectEndpoint subtype's class on a
-			// content-handler-agnostic service like chunker (which does not and should
-			// not carry every content-handler's model classes on its classpath), must not
-			// abort the whole batch. metaDataHeader stays null, which the caller already
-			// treats as "nothing to enrich with".
-			LOGGER.warn("Could not resolve metadata enrichment context for document "
-					+ dr.getCode() + "; proceeding without it", e);
+	private MetaDataHeaderInfos metaDataHeaderOf(Document doc, GDocumentReference dr, DocumentHeaderContext context) {
+		if (context != null) {
+			return this.metaDataEnricher.createMetaDataHeader(List.of(doc), dr, context.toKnowledgeBase(),
+					context.toProject(), context.toEndpoint());
 		}
-		return null;
+		final GProject project = dr.getParentProjectCode() == null ? null
+				: lookup(dr, "project",
+						() -> persistentObjectManager.findById(GProject.class, dr.getParentProjectCode()));
+		final GKnowledgeBase knowledgeBase = dr.getRootKnowledgebaseCode() == null ? null
+				: lookup(dr, "knowledge base",
+						() -> persistentObjectManager.findById(GKnowledgeBase.class, dr.getRootKnowledgebaseCode()));
+		final GProjectEndpoint endpoint = dr.getProjectEndpointReference() == null ? null
+				: lookup(dr, "data source", () -> persistentObjectManager
+						.findByReference(dr.getProjectEndpointReference(), GProjectEndpoint.class));
+		return this.metaDataEnricher.createMetaDataHeader(List.of(doc), dr, knowledgeBase, project, endpoint);
+	}
+
+	private interface Lookup<T> {
+		T find() throws GeboPersistenceException;
+	}
+
+	/** What is found, or null: the class of a data source is only in its own service. */
+	private static <T> T lookup(GDocumentReference dr, String what, Lookup<T> lookup) {
+		try {
+			return lookup.find();
+		} catch (GeboPersistenceException e) {
+			LOGGER.warn("Could not resolve the " + what + " of document " + dr.getCode()
+					+ ": its chunks' metadata header goes without it", e);
+			return null;
+		}
 	}
 
 	/** The bytes of media a chunk set holds before it is written and another begun. */
@@ -244,6 +248,12 @@ public class DocumentsChunkServiceImpl
 	@Override
 	public DocumentChunkingResponse getChunkSet(IGComponentOriginatedDocument document, ChunkingParams params,
 			String chunkSessionId) throws DocumentCacheAccessException, IOException {
+		return getChunkSet(document, params, chunkSessionId, null);
+	}
+
+	private DocumentChunkingResponse getChunkSet(IGComponentOriginatedDocument document, ChunkingParams params,
+			String chunkSessionId, DocumentHeaderContext headerContext)
+			throws DocumentCacheAccessException, IOException {
 		checkExistence(chunkSessionId);
 		if (params.getChunkingPolicy() != null
 				&& params.getChunkingPolicy() == ChunkingPolicy.MATCHING_CHUNKS_AFTER_THREASHOLD
@@ -278,7 +288,7 @@ public class DocumentsChunkServiceImpl
 		}
 		// the chunks already made of this document version with the same parameters, by any
 		// session, whose files are here: reused, the session recording its own record
-		final DocumentChunkingResponse reused = reuse(document, params, chunkSessionId);
+		final DocumentChunkingResponse reused = reuse(document, params, chunkSessionId, headerContext);
 		if (reused != null) {
 			return reused;
 		}
@@ -326,6 +336,7 @@ public class DocumentsChunkServiceImpl
 					final DocumentChunkOperation chunkOperation = new DocumentChunkOperation();
 					final List<DocumentChunksSet> chunkSets = new ArrayList<DocumentChunksSet>();
 					chunkOperation.setEnrichWithMetaData(enrichWithMetaData);
+					chunkOperation.setHeaderContext(headerContext);
 					chunkOperation.setChunkingSpecs(chunkingSpecs);
 					// what makes the chunks reusable by another session, and producible again
 					chunkOperation.setChunkingParams(params);
@@ -373,7 +384,7 @@ public class DocumentsChunkServiceImpl
 								// the header the text chunks open with, for whoever writes the media as text
 								if (enrichWithMetaData && document instanceof GDocumentReference dr) {
 									try {
-										final MetaDataHeaderInfos header = metaDataHeaderOf(doc, dr);
+										final MetaDataHeaderInfos header = metaDataHeaderOf(doc, dr, headerContext);
 										if (header != null && header.metaDataHeader != null
 												&& !header.metaDataHeader.isBlank()) {
 											chunk.getMetaData().put(DocumentMetaInfos.GEBO_EMBEDDING_METADATA,
@@ -435,7 +446,7 @@ public class DocumentsChunkServiceImpl
 							// same metadata for all other chunks)
 							if (enrichWithMetaData && metaDataHeader == null && doc.isText()
 									&& document instanceof GDocumentReference dr) {
-								metaDataHeader = metaDataHeaderOf(doc, dr);
+								metaDataHeader = metaDataHeaderOf(doc, dr, headerContext);
 							}
 							// discard zero length contents
 							if (usedSplitter != null && doc.isText() && doc.getText() != null
@@ -907,13 +918,16 @@ public class DocumentsChunkServiceImpl
 	 * there are none. Another session's chunks are recorded for this session too (its own
 	 * record, naming the same files): sessions never share a record, and the files stay
 	 * while a record of a living session names them (see OrphanedCacheEntriesCleaner).
+	 * Chunks opened by another header than the one asked are not reused either.
 	 */
 	private DocumentChunkingResponse reuse(IGComponentOriginatedDocument document, ChunkingParams params,
-			String chunkSessionId) throws DocumentCacheAccessException, IOException {
+			String chunkSessionId, DocumentHeaderContext headerContext) throws DocumentCacheAccessException, IOException {
 		final List<DocumentChunkOperation> records = repository.findByOriginalDocumentCode(document.getCode());
 		final List<DocumentChunkOperation> sameVersion = records.stream()
 				.filter(op -> sameChunking(op.getChunkingParams(), params)
-						&& Objects.equals(op.getDocumentModificationDate(), document.getModificationDate()))
+						&& Objects.equals(op.getDocumentModificationDate(), document.getModificationDate())
+						&& (headerContext == null || !params.isEnrichWithMetaData()
+								|| headerContext.equals(op.getHeaderContext())))
 				.toList();
 		final Optional<DocumentChunkOperation> same = sameVersion.stream().filter(op -> sameAcl(op, document))
 				.sorted(NEWEST_FIRST).filter(this::hasChunkFiles).findFirst();
@@ -952,6 +966,7 @@ public class DocumentsChunkServiceImpl
 		own.setDocumentModificationDate(source.getDocumentModificationDate());
 		own.setAclAliases(source.getAclAliases());
 		own.setEnrichWithMetaData(source.isEnrichWithMetaData());
+		own.setHeaderContext(source.getHeaderContext());
 		own.setTotalBytesSize(source.getTotalBytesSize());
 		own.setTotalTokensSize(source.getTotalTokensSize());
 		own.setTotalChunks(source.getTotalChunks());
@@ -991,7 +1006,8 @@ public class DocumentsChunkServiceImpl
 					+ stale.getId() + " of session " + stale.getChunkingSessionId() + ", files gone) for session "
 					+ chunkSessionId + ", from its current content");
 		}
-		final DocumentChunkingResponse produced = getChunkSet(document, stale.getChunkingParams(), chunkSessionId);
+		final DocumentChunkingResponse produced = getChunkSet(document, stale.getChunkingParams(), chunkSessionId,
+				stale.getHeaderContext());
 		final Optional<DocumentChunkOperation> again = produced != null && produced.getId() != null
 				? repository.findById(produced.getId())
 				: Optional.empty();
@@ -1059,6 +1075,19 @@ public class DocumentsChunkServiceImpl
 	@Override
 	public DocumentChunkingResponse prepareChunks(IGComponentOriginatedDocument document, ChunkingParams chunkingSpecs,
 			String chunkingSessionId) throws DocumentCacheAccessException, IOException {
+		return prepareChunks(document, chunkingSpecs, chunkingSessionId, null);
+	}
+
+	@Override
+	public DocumentChunkingResponse prepareIngestedChunks(GDocumentReferencePayload ingested,
+			ChunkingParams chunkingSpecs, String chunkingSessionId) throws DocumentCacheAccessException, IOException {
+		return prepareChunks(ingested.getDocumentReference(), chunkingSpecs, chunkingSessionId,
+				DocumentHeaderContext.of(ingested));
+	}
+
+	private DocumentChunkingResponse prepareChunks(IGComponentOriginatedDocument document, ChunkingParams chunkingSpecs,
+			String chunkingSessionId, DocumentHeaderContext headerContext)
+			throws DocumentCacheAccessException, IOException {
 		checkExistence(chunkingSessionId);
 
 		if (LOGGER.isDebugEnabled()) {
@@ -1066,7 +1095,7 @@ public class DocumentsChunkServiceImpl
 		}
 		DocumentChunkingResponse firstChunk;
 
-		firstChunk = getChunkSet(document, chunkingSpecs, chunkingSessionId);
+		firstChunk = getChunkSet(document, chunkingSpecs, chunkingSessionId, headerContext);
 
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("End prepareChunks(" + document.getCode() + "..)");

@@ -45,6 +45,12 @@ public class DocumentChunkOperation extends AbstractCachedEntry {
 	 */
 	private List<Integer> aclAliases = null;
 	private boolean enrichWithMetaData = false;
+	/**
+	 * What the header of the chunks was written with, when the document came with its
+	 * ingestion message: chunks with another header are not reused, and the ones produced
+	 * again have the same. Null otherwise, or for a record written before it was recorded.
+	 */
+	private DocumentHeaderContext headerContext = null;
 	private long totalBytesSize = 0l, totalTokensSize = 0l;
 	private int totalChunks = 0;
 	/**

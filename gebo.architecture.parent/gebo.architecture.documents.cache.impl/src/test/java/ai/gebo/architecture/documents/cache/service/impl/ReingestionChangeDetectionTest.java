@@ -38,7 +38,6 @@ import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.knlowledgebase.model.projects.GCentralizedProjectEndpoint;
 import ai.gebo.knlowledgebase.model.projects.GProject;
-import ai.gebo.model.base.IGComponentOriginatedDocument;
 
 /**
  * Pins the chunker's part of the re-ingestion change detection: a document whose
@@ -102,7 +101,7 @@ class ReingestionChangeDetectionTest {
 		response.setEmpty(false);
 		response.setTotalChunksNumber(3);
 		response.setContentHash(hash);
-		when(chunkingService.prepareChunks(any(IGComponentOriginatedDocument.class), any(), anyString()))
+		when(chunkingService.prepareIngestedChunks(any(GDocumentReferencePayload.class), any(), anyString()))
 				.thenReturn(response);
 	}
 
@@ -128,7 +127,7 @@ class ReingestionChangeDetectionTest {
 		assertEquals(1, status.getBatchDocumentsInput());
 		assertEquals(1, status.getBatchDiscardedInput());
 		assertEquals(0, status.getBatchSentToNextStep());
-		verify(chunkingService, never()).prepareChunks(any(IGComponentOriginatedDocument.class), any(), anyString());
+		verify(chunkingService, never()).prepareIngestedChunks(any(GDocumentReferencePayload.class), any(), anyString());
 		verify(workflowRouter, never()).routeToNextSteps(any(), any(), any(), any(), any());
 	}
 
@@ -140,7 +139,7 @@ class ReingestionChangeDetectionTest {
 
 		final GContentsProcessingStatusUpdatePayload status = receiver.acceptSingleMessage(envelope(payload));
 
-		verify(chunkingService, times(1)).prepareChunks(any(IGComponentOriginatedDocument.class), any(), anyString());
+		verify(chunkingService, times(1)).prepareIngestedChunks(any(GDocumentReferencePayload.class), any(), anyString());
 		assertEquals(1, status.getBatchDiscardedInput());
 		assertEquals(0, status.getBatchSentToNextStep());
 		verify(workflowRouter, never()).routeToNextSteps(any(), any(), any(), any(), any());
@@ -166,7 +165,7 @@ class ReingestionChangeDetectionTest {
 
 		final GContentsProcessingStatusUpdatePayload status = receiver.acceptSingleMessage(envelope(payload));
 
-		verify(chunkingService, times(1)).prepareChunks(any(IGComponentOriginatedDocument.class), any(), anyString());
+		verify(chunkingService, times(1)).prepareIngestedChunks(any(GDocumentReferencePayload.class), any(), anyString());
 		assertEquals(1, status.getBatchDiscardedInput(), "the same text: discarded");
 	}
 
@@ -179,7 +178,7 @@ class ReingestionChangeDetectionTest {
 		final GContentsProcessingStatusUpdatePayload status = receiver.acceptSingleMessage(envelope(payload));
 
 		assertEquals(1, status.getBatchDiscardedInput());
-		verify(chunkingService, never()).prepareChunks(any(IGComponentOriginatedDocument.class), any(), anyString());
+		verify(chunkingService, never()).prepareIngestedChunks(any(GDocumentReferencePayload.class), any(), anyString());
 	}
 
 	@Test
@@ -191,7 +190,7 @@ class ReingestionChangeDetectionTest {
 
 		assertEquals(1, receiver.acceptSingleMessage(envelope(sizeNow)).getBatchSentToNextStep());
 		assertEquals(1, receiver.acceptSingleMessage(envelope(sizeBefore)).getBatchSentToNextStep());
-		verify(chunkingService, times(2)).prepareChunks(any(IGComponentOriginatedDocument.class), any(), anyString());
+		verify(chunkingService, times(2)).prepareIngestedChunks(any(GDocumentReferencePayload.class), any(), anyString());
 	}
 
 	@Test
@@ -241,7 +240,7 @@ class ReingestionChangeDetectionTest {
 		final GContentsProcessingStatusUpdatePayload status = receiver.acceptSingleMessage(envelope(payload));
 
 		assertEquals(1, status.getBatchDiscardedInput());
-		verify(chunkingService, never()).prepareChunks(any(IGComponentOriginatedDocument.class), any(), anyString());
+		verify(chunkingService, never()).prepareIngestedChunks(any(GDocumentReferencePayload.class), any(), anyString());
 	}
 
 	@Test
@@ -267,7 +266,7 @@ class ReingestionChangeDetectionTest {
 
 		assertEquals(1, receiver.acceptSingleMessage(envelope(changed)).getBatchDiscardedInput());
 		assertEquals(1, receiver.acceptSingleMessage(envelope(unknown)).getBatchDiscardedInput());
-		verify(chunkingService, never()).prepareChunks(any(IGComponentOriginatedDocument.class), any(), anyString());
+		verify(chunkingService, never()).prepareIngestedChunks(any(GDocumentReferencePayload.class), any(), anyString());
 	}
 
 	@Test

@@ -83,8 +83,7 @@ public class DocumentChunkingBatchReceiver implements IGBatchMessagesReceiver {
 				}
 
 				ChunkingParams params = parameterProvider.provideChunkingParams(payload.getDocumentReference());
-				processed = chunkingService.prepareChunks(payload.getDocumentReference(), params,
-						chunkingSessionId);
+				processed = chunkingService.prepareIngestedChunks(payload, params, chunkingSessionId);
 
 				data.setTokensProcessed(processed.getTotalTokensSize());
 				data.setChunksProcessed(processed.getTotalChunksNumber());
