@@ -10,7 +10,7 @@
 # (build-multiplatform.sh + publish-multiplatform.sh).
 #
 # Prerequisites:
-#   mvn -f gebo.apps.parent/gebo.ai.app/pom.xml -P bootables package -DskipTests
+#   mvn -pl gebo.apps.parent/gebo.ai.app -am -P bootables,angular-ui clean package -DskipTests
 #
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -21,7 +21,7 @@ SBOM="$REPO_ROOT/gebo.apps.parent/gebo.ai.app/target/classes/META-INF/sbom/appli
 
 if [ ! -f "$JAR" ]; then
   echo "ERROR: Bootable jar not found at $JAR"
-  echo "Build it first:  mvn -f gebo.apps.parent/gebo.ai.app/pom.xml -P bootables package -DskipTests"
+  echo "Build it first:  mvn -pl gebo.apps.parent/gebo.ai.app -am -P bootables,angular-ui clean package -DskipTests"
   exit 1
 fi
 if [ ! -f "$SBOM" ]; then

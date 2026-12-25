@@ -15,29 +15,17 @@ REM   build-sbom-images.bat gebo.ai             (build only geboai/gebo.ai)
 REM   build-sbom-images.bat easyinstall         (build only geboai/easyinstall.gebo.ai)
 REM
 REM Prerequisites:
-REM   mvn -f gebo.apps.parent\gebo.ai.app\pom.xml -P bootables package -DskipTests
+REM   mvn -pl gebo.apps.parent/gebo.ai.app -am -P bootables,angular-ui clean package -DskipTests
 REM --------------------------------------------------------------------------
 
-setlocal enabledelayedexpansion
+setlocal
 
 set "REPO_ROOT=%~dp0.."
-REM Read the project's own <version> from the root pom.xml, taking the first
-REM <version> and stopping at <parent> so we don't pick up spring-boot-starter-
-REM parent's version instead. Mirrors lib-multiplatform-images.sh / build-sbom-
-REM images.sh — keeps this aligned with whatever the actual build produces
-REM instead of a hardcoded literal that goes stale as the version moves on.
+REM The project's own <version> is the first one in the root pom.xml, before the one of
+REM <parent>. findstr reads it: echoing a pom line into a pipe makes cmd take its < and >
+REM as redirections, and the version stays empty.
 set "VERSION="
-for /f "usebackq delims=" %%L in ("%REPO_ROOT%\pom.xml") do (
-  if not defined VERSION (
-    set "LINE=%%L"
-    echo(!LINE! | findstr /c:"<parent>" >nul && goto :version_done
-    echo(!LINE! | findstr /c:"<version>" >nul && (
-      set "VERSION=!LINE:*<version>=!"
-      set "VERSION=!VERSION:</version>=!"
-    )
-  )
-)
-:version_done
+for /f "tokens=3 delims=<>" %%V in ('findstr /c:"<version>" "%REPO_ROOT%\pom.xml"') do if not defined VERSION set "VERSION=%%V"
 if not defined VERSION (
   echo ERROR: Could not read project version from %REPO_ROOT%\pom.xml
   exit /b 1
@@ -51,13 +39,14 @@ if "%TARGET%"=="" set "TARGET=all"
 if /i "%TARGET%"=="platform" goto :build_platform
 if /i "%TARGET%"=="gebo.ai" goto :build_gebo_ai
 if /i "%TARGET%"=="easyinstall" goto :build_easyinstall
-if /i "%TARGET%"=="all" goto :build_all
+if /i "%TARGET%"=="all" goto :build_platform
 echo Unknown target: %TARGET% ^(use: platform, gebo.ai, easyinstall, or all^)
 exit /b 1
 
 :build_platform
 echo === Building geboai/platform:3.1 (local) ===
 docker buildx build --network=host --platform linux/amd64 --load -t geboai/platform:3.1 "%REPO_ROOT%\dockers\gebo.ai.platform"
+if errorlevel 1 exit /b 1
 if /i "%TARGET%"=="platform" goto :done
 goto :build_gebo_ai
 
@@ -66,8 +55,11 @@ if not exist "%JAR%" goto :err_jar
 if not exist "%SBOM%" goto :err_sbom
 echo === Building geboai/gebo.ai (local) ===
 copy /Y "%JAR%" "%REPO_ROOT%\dockers\gebo.ai\"
+if errorlevel 1 exit /b 1
 copy /Y "%SBOM%" "%REPO_ROOT%\dockers\gebo.ai\"
+if errorlevel 1 exit /b 1
 docker buildx build --network=host --platform linux/amd64 --load -t geboai/gebo.ai -t geboai/gebo.ai:%VERSION% "%REPO_ROOT%\dockers\gebo.ai"
+if errorlevel 1 exit /b 1
 if /i "%TARGET%"=="gebo.ai" goto :done
 goto :build_easyinstall
 
@@ -76,11 +68,11 @@ if not exist "%JAR%" goto :err_jar
 if not exist "%SBOM%" goto :err_sbom
 echo === Building geboai/easyinstall.gebo.ai (local) ===
 copy /Y "%JAR%" "%REPO_ROOT%\dockers\easyinstall.gebo.ai\"
+if errorlevel 1 exit /b 1
 copy /Y "%SBOM%" "%REPO_ROOT%\dockers\easyinstall.gebo.ai\"
+if errorlevel 1 exit /b 1
 docker buildx build --network=host --platform linux/amd64 --load -t geboai/easyinstall.gebo.ai -t geboai/easyinstall.gebo.ai:%VERSION% "%REPO_ROOT%\dockers\easyinstall.gebo.ai"
-if /i "%TARGET%"=="easyinstall" goto :done
-
-:build_all
+if errorlevel 1 exit /b 1
 goto :done
 
 :err_jar

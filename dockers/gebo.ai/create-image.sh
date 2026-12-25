@@ -10,7 +10,7 @@
 # exporter cannot load manifest-list attestations.
 #
 # Prerequisites:
-#   mvn -f gebo.apps.parent/gebo.ai.app/pom.xml -P bootables,angular-ui package -DskipTests
+#   mvn -pl gebo.apps.parent/gebo.ai.app -am -P bootables,angular-ui clean package -DskipTests
 #
 # angular-ui MUST be listed explicitly even though it is activeByDefault=true:
 # naming ANY -P profile deactivates all activeByDefault profiles, so `-P bootables`
@@ -26,7 +26,7 @@ SBOM="$REPO_ROOT/gebo.apps.parent/gebo.ai.app/target/classes/META-INF/sbom/appli
 
 if [ ! -f "$JAR" ]; then
   echo "ERROR: Bootable jar not found at $JAR"
-  echo "Build it first:  mvn -f gebo.apps.parent/gebo.ai.app/pom.xml -P bootables,angular-ui package -DskipTests"
+  echo "Build it first:  mvn -pl gebo.apps.parent/gebo.ai.app -am -P bootables,angular-ui clean package -DskipTests"
   exit 1
 fi
 if [ ! -f "$SBOM" ]; then
