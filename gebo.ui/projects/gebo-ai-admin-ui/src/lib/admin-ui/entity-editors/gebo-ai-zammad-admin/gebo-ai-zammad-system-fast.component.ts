@@ -9,9 +9,9 @@
 
 import { Component, EventEmitter, Output, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { FastZammadSystemInsertRequest, GZammadSystem, ZammadSystemsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { FastZammadSystemInsertRequest, GZammadSystem, ZammadSystemsControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { ToastMessageOptions } from "@openng/optimus-ui/api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 
 /**
  * Fast setup of a Zammad system: server, description and an access token,

@@ -12,7 +12,7 @@
 
 import { Injectable } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
-import { FormControl as FormControlMetaInfo, FormGroupMetaInfo, GeboAngularFormGroupMetaInfoControllerService } from '@Gebo.ai/gebo-ai-rest-api';
+import { FormControl as FormControlMetaInfo, FormGroupMetaInfo, GeboAngularFormGroupMetaInfoControllerService } from '@gebo.ai/gebo-ai-rest-api';
 import { map, Observable, of } from 'rxjs';
 /**
  * AI generated comments

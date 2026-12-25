@@ -8,7 +8,7 @@
  */
 
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy, Type, inject } from "@angular/core";
-import { AgentSuspendedWaitingConditionDto, AgentSuspendedWaitingConditionReactionDto, NetworkOfAgentsSuspendedState, NetworkOfAgentsSuspendedStateReaction } from "@Gebo.ai/gebo-ai-rest-api";
+import { AgentSuspendedWaitingConditionDto, AgentSuspendedWaitingConditionReactionDto, NetworkOfAgentsSuspendedState, NetworkOfAgentsSuspendedStateReaction } from "@gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
 import { GeboAIChatConditionEditor, GeboAIChatConditionEditorAnswer, GeboAIChatConditionEditorsRegistry } from "./chat-condition-editor";
 import { ENTITY_OPERATION_CONDITION_TYPE, GeboAIEntityOperationEditorComponent } from "./entity-operation-editor.component";

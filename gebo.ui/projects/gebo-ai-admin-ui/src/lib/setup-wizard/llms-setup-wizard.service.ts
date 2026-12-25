@@ -11,8 +11,8 @@
  
 
 import { Injectable } from "@angular/core";
-import { ComponentLLMSStatus, GeboFastLlmsSetupControllerService, LLMSSetupConfigurationData } from "@Gebo.ai/gebo-ai-rest-api";
-import { AbstractStatusService } from "@Gebo.ai/reusable-ui";
+import { ComponentLLMSStatus, GeboFastLlmsSetupControllerService, LLMSSetupConfigurationData } from "@gebo.ai/gebo-ai-rest-api";
+import { AbstractStatusService } from "@gebo.ai/reusable-ui";
 import { map, Observable } from "rxjs";
 
 /**

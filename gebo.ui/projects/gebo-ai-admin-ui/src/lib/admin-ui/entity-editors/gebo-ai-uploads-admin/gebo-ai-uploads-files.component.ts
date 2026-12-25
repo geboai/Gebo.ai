@@ -9,8 +9,8 @@
 
 import { AfterViewInit, Component, ElementRef, EventEmitter, Inject, Input, NgZone, OnChanges, OnDestroy, Optional, Output, SimpleChanges, ViewChild, ChangeDetectionStrategy } from "@angular/core";
 import { HttpClient, HttpEventType } from "@angular/common/http";
-import { BASE_PATH, FileUploadsControllerService, UploadedFileNode } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAIRootNotificationService } from "@Gebo.ai/reusable-ui";
+import { BASE_PATH, FileUploadsControllerService, UploadedFileNode } from "@gebo.ai/gebo-ai-rest-api";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAIRootNotificationService } from "@gebo.ai/reusable-ui";
 import { ConfirmationService, ConfirmEventType, ToastMessageOptions, TreeNode } from "@openng/optimus-ui/api";
 import { FileUpload, FileUploadHandlerEvent } from "@openng/optimus-ui/fileupload";
 import { lastValueFrom } from "rxjs";

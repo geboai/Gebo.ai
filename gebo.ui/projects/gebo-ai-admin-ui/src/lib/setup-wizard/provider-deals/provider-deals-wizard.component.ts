@@ -11,8 +11,8 @@ import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import {
     GCurrency, GModelPricingConditions, GProviderApiKey, GProviderCurrency, GProviderDeal, GProviderModelPriceInfo,
     GUserMessage, ProviderDealsControllerService
-} from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAIProviderNamesService, GeboAITranslationService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+} from "@gebo.ai/gebo-ai-rest-api";
+import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAIProviderNamesService, GeboAITranslationService, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { Popover } from "@openng/optimus-ui/popover";
 import { forkJoin, Observable, of } from "rxjs";
 

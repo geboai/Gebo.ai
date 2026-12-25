@@ -19,9 +19,9 @@
  */
 import { Component, EventEmitter, OnInit, Output, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { AwsS3SystemsControllerService, FastAwsS3SystemInsertRequest, GAwsS3System, GeboAwsConnectionCredentials } from "@Gebo.ai/gebo-ai-rest-api";
+import { AwsS3SystemsControllerService, FastAwsS3SystemInsertRequest, GAwsS3System, GeboAwsConnectionCredentials } from "@gebo.ai/gebo-ai-rest-api";
 import { ToastMessageOptions } from "@openng/optimus-ui/api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 
 /**
  * Component for rapid creation of AWS S3 system connections in the Gebo.ai platform.

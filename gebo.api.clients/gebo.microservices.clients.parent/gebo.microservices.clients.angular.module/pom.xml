@@ -26,7 +26,7 @@
 
 		  These jars carry no Java - an angular.client module packages nothing the
 		  classpath cares about. They are declared for their REACTOR EDGE: the
-		  library imports @Gebo.ai/<name> and resolves it, via the tsconfig paths,
+		  library imports @gebo.ai/<name> and resolves it, via the tsconfig paths,
 		  against each client's ng-packagr output under
 		  ../<name>.gebo.ai.angular.client/dist/, which their own angular-ui profile
 		  produces during THIS build (dist/ is gitignored, so it does not exist in a

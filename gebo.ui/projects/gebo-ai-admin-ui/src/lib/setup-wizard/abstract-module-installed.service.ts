@@ -10,8 +10,8 @@
  
  
 
-import { GeboModulesConfigControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { AbstractInstalledModuleService } from "@Gebo.ai/reusable-ui";
+import { GeboModulesConfigControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { AbstractInstalledModuleService } from "@gebo.ai/reusable-ui";
 import { map, Observable } from "rxjs";
 // AI generated comments
 /**

@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
-import { AIResource, AIToolsAndResourcesLibraryInstance, ChatWrittenFile, GeboChatLibrariesControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { AIResource, AIToolsAndResourcesLibraryInstance, ChatWrittenFile, GeboChatLibrariesControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
 import { GeboAIChatLibraryDownloadService } from "./chat-library-download.service";
 

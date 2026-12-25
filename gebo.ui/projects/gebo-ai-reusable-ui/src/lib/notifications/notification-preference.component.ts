@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 import { ChangeDetectionStrategy, Component, OnInit } from "@angular/core";
-import { NotificationPreferenceView, NotificationsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { NotificationPreferenceView, NotificationsControllerService } from "@gebo.ai/gebo-ai-rest-api";
 
 /** What the user chooses on their page: how they are notified, besides the notifications panel. */
 export type GeboAINotificationChoice = "DEFAULT" | "USER_EMAIL" | "PLATFORM";

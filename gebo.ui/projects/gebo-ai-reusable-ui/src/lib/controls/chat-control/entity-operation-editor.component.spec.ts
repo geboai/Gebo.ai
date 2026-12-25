@@ -10,7 +10,7 @@
 import { Component, EventEmitter, inject, Input } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideNoopAnimations } from "@angular/platform-browser/animations";
-import { AgentSuspendedWaitingConditionDto } from "@Gebo.ai/gebo-ai-rest-api";
+import { AgentSuspendedWaitingConditionDto } from "@gebo.ai/gebo-ai-rest-api";
 import { Subject } from "rxjs";
 import { GeboUIArchitectureModule } from "../../architecture/gebo-ui-architecture.module";
 import { GeboUIModalOpenerComponent } from "../../architecture/gebo-ui-modal-opener.component";

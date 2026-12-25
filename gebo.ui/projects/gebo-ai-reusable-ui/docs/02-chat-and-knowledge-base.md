@@ -9,7 +9,7 @@ The full RAG/plain chat UI: send/stream messages, chat history, rename/delete, T
 speech-to-text, export to PDF/DOCX, agentic pipeline routing.
 
 ```ts
-import { GeboAIReusableChatModule } from "@Gebo.ai/reusable-ui";
+import { GeboAIReusableChatModule } from "@gebo.ai/reusable-ui";
 @NgModule({ imports: [GeboAIReusableChatModule] })
 export class MyChatFeatureModule {}
 ```

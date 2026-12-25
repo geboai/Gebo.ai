@@ -1,7 +1,7 @@
 import { Component, Injectable, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { GGoogleSearchApiCredentials, GoogleSearchConfig, GoogleSearchConfigurationControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { GGoogleSearchApiCredentials, GoogleSearchConfig, GoogleSearchConfigurationControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { ToastMessageOptions } from "@openng/optimus-ui/api";
 import { map, Observable } from "rxjs";
 

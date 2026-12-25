@@ -13,8 +13,8 @@ import { PopoverModule } from "@openng/optimus-ui/popover";
 import { TooltipModule } from "@openng/optimus-ui/tooltip";
 import { SimpleNode, NgDiagramNodeTemplate, NgDiagramNodeSelectedDirective, NgDiagramPortComponent } from "ng-diagram";
 import { GeboAIAgentsNetworkAdminComponent } from "./gebo-ai-agents-network-admin.component";
-import { AgentMountedTools, AgentNetworkParticipant, AgentServiceDescriptor, MountedTool } from "@Gebo.ai/gebo-ai-rest-api";
-import { GeboAIFieldTranslationContainerModule } from "@Gebo.ai/reusable-ui";
+import { AgentMountedTools, AgentNetworkParticipant, AgentServiceDescriptor, MountedTool } from "@gebo.ai/gebo-ai-rest-api";
+import { GeboAIFieldTranslationContainerModule } from "@gebo.ai/reusable-ui";
 
 /**
  * A participant of the network on the graph: its name, the service it runs with

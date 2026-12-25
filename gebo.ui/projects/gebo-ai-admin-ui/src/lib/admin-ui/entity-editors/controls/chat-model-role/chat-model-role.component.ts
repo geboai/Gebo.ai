@@ -9,8 +9,8 @@
 
 import { Component, Input, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import { AbstractControl, FormGroup, ValidationErrors, ValidatorFn } from "@angular/forms";
-import { ChatModelsControllerService, GBaseChatModelConfig } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { ChatModelsControllerService, GBaseChatModelConfig } from "@gebo.ai/gebo-ai-rest-api";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 import { Subscription } from "rxjs";
 
 /**

@@ -8,7 +8,7 @@
  */
 
 import { ChangeDetectionStrategy, Component, inject, Input } from "@angular/core";
-import { AgentSuspendedWaitingConditionDto } from "@Gebo.ai/gebo-ai-rest-api";
+import { AgentSuspendedWaitingConditionDto } from "@gebo.ai/gebo-ai-rest-api";
 import { GeboActionPerformedEvent, GeboActionPerformedType, GeboActionType } from "../../architecture/actions.model";
 import { GeboUIActionRoutingService } from "../../architecture/gebo-ui-action-routing.service";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";

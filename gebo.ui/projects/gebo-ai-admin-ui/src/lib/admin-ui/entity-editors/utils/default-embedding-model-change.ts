@@ -7,8 +7,8 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 import { Injector } from "@angular/core";
-import { GeboFastLlmsSetupControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { ExtendedConfirmation, GeboAITranslationService } from "@Gebo.ai/reusable-ui";
+import { GeboFastLlmsSetupControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { ExtendedConfirmation, GeboAITranslationService } from "@gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { take } from "rxjs";
 

@@ -18,32 +18,32 @@ import {
   provideAppInitializer,
 } from '@angular/core';
 
-import { ApiModule as GatewayApiModule, BASE_PATH as GATEWAY_BASE_PATH } from '@Gebo.ai/gateway';
-import { ApiModule as EurekaApiModule, BASE_PATH as EUREKA_BASE_PATH } from '@Gebo.ai/eureka';
-import { ApiModule as HeimdallApiModule, BASE_PATH as HEIMDALL_BASE_PATH } from '@Gebo.ai/heimdall';
-import { ApiModule as BrainApiModule, BASE_PATH as BRAIN_BASE_PATH } from '@Gebo.ai/brain';
-import { ApiModule as VectorizatorApiModule, BASE_PATH as VECTORIZATOR_BASE_PATH } from '@Gebo.ai/vectorizator';
-import { ApiModule as GraphicatorApiModule, BASE_PATH as GRAPHICATOR_BASE_PATH } from '@Gebo.ai/graphicator';
-import { ApiModule as ChunkerApiModule, BASE_PATH as CHUNKER_BASE_PATH } from '@Gebo.ai/chunker';
-import { ApiModule as GitApiModule, BASE_PATH as GIT_BASE_PATH } from '@Gebo.ai/git';
-import { ApiModule as FilesystemApiModule, BASE_PATH as FILESYSTEM_BASE_PATH } from '@Gebo.ai/filesystem';
-import { ApiModule as UploadsApiModule, BASE_PATH as UPLOADS_BASE_PATH } from '@Gebo.ai/uploads';
-import { ApiModule as UserspaceApiModule, BASE_PATH as USERSPACE_BASE_PATH } from '@Gebo.ai/userspace';
-import { ApiModule as SharepointApiModule, BASE_PATH as SHAREPOINT_BASE_PATH } from '@Gebo.ai/sharepoint';
-import { ApiModule as ConfluenceApiModule, BASE_PATH as CONFLUENCE_BASE_PATH } from '@Gebo.ai/confluence';
-import { ApiModule as JiraApiModule, BASE_PATH as JIRA_BASE_PATH } from '@Gebo.ai/jira';
-import { ApiModule as AwsS3ApiModule, BASE_PATH as AWS_S3_BASE_PATH } from '@Gebo.ai/awss3';
-import { ApiModule as GoogledriveApiModule, BASE_PATH as GOOGLEDRIVE_BASE_PATH } from '@Gebo.ai/googledrive';
-import { ApiModule as McpclientApiModule, BASE_PATH as MCPCLIENT_BASE_PATH } from '@Gebo.ai/mcpclient';
-import { ApiModule as WebdavApiModule, BASE_PATH as WEBDAV_BASE_PATH } from '@Gebo.ai/webdav';
-import { ApiModule as IntegrationApiModule, BASE_PATH as INTEGRATION_BASE_PATH } from '@Gebo.ai/integration';
-import { ApiModule as FulltextorApiModule, BASE_PATH as FULLTEXTOR_BASE_PATH } from '@Gebo.ai/fulltextor';
-import { ApiModule as TyrApiModule, BASE_PATH as TYR_BASE_PATH } from '@Gebo.ai/tyr';
-import { ApiModule as RedmineApiModule, BASE_PATH as REDMINE_BASE_PATH } from '@Gebo.ai/redmine';
-import { ApiModule as GlpiApiModule, BASE_PATH as GLPI_BASE_PATH } from '@Gebo.ai/glpi';
-import { ApiModule as OpenprojectApiModule, BASE_PATH as OPENPROJECT_BASE_PATH } from '@Gebo.ai/openproject';
-import { ApiModule as ZammadApiModule, BASE_PATH as ZAMMAD_BASE_PATH } from '@Gebo.ai/zammad';
-import { ApiModule as GithubApiModule, BASE_PATH as GITHUB_BASE_PATH } from '@Gebo.ai/github';
+import { ApiModule as GatewayApiModule, BASE_PATH as GATEWAY_BASE_PATH } from '@gebo.ai/gateway';
+import { ApiModule as EurekaApiModule, BASE_PATH as EUREKA_BASE_PATH } from '@gebo.ai/eureka';
+import { ApiModule as HeimdallApiModule, BASE_PATH as HEIMDALL_BASE_PATH } from '@gebo.ai/heimdall';
+import { ApiModule as BrainApiModule, BASE_PATH as BRAIN_BASE_PATH } from '@gebo.ai/brain';
+import { ApiModule as VectorizatorApiModule, BASE_PATH as VECTORIZATOR_BASE_PATH } from '@gebo.ai/vectorizator';
+import { ApiModule as GraphicatorApiModule, BASE_PATH as GRAPHICATOR_BASE_PATH } from '@gebo.ai/graphicator';
+import { ApiModule as ChunkerApiModule, BASE_PATH as CHUNKER_BASE_PATH } from '@gebo.ai/chunker';
+import { ApiModule as GitApiModule, BASE_PATH as GIT_BASE_PATH } from '@gebo.ai/git';
+import { ApiModule as FilesystemApiModule, BASE_PATH as FILESYSTEM_BASE_PATH } from '@gebo.ai/filesystem';
+import { ApiModule as UploadsApiModule, BASE_PATH as UPLOADS_BASE_PATH } from '@gebo.ai/uploads';
+import { ApiModule as UserspaceApiModule, BASE_PATH as USERSPACE_BASE_PATH } from '@gebo.ai/userspace';
+import { ApiModule as SharepointApiModule, BASE_PATH as SHAREPOINT_BASE_PATH } from '@gebo.ai/sharepoint';
+import { ApiModule as ConfluenceApiModule, BASE_PATH as CONFLUENCE_BASE_PATH } from '@gebo.ai/confluence';
+import { ApiModule as JiraApiModule, BASE_PATH as JIRA_BASE_PATH } from '@gebo.ai/jira';
+import { ApiModule as AwsS3ApiModule, BASE_PATH as AWS_S3_BASE_PATH } from '@gebo.ai/awss3';
+import { ApiModule as GoogledriveApiModule, BASE_PATH as GOOGLEDRIVE_BASE_PATH } from '@gebo.ai/googledrive';
+import { ApiModule as McpclientApiModule, BASE_PATH as MCPCLIENT_BASE_PATH } from '@gebo.ai/mcpclient';
+import { ApiModule as WebdavApiModule, BASE_PATH as WEBDAV_BASE_PATH } from '@gebo.ai/webdav';
+import { ApiModule as IntegrationApiModule, BASE_PATH as INTEGRATION_BASE_PATH } from '@gebo.ai/integration';
+import { ApiModule as FulltextorApiModule, BASE_PATH as FULLTEXTOR_BASE_PATH } from '@gebo.ai/fulltextor';
+import { ApiModule as TyrApiModule, BASE_PATH as TYR_BASE_PATH } from '@gebo.ai/tyr';
+import { ApiModule as RedmineApiModule, BASE_PATH as REDMINE_BASE_PATH } from '@gebo.ai/redmine';
+import { ApiModule as GlpiApiModule, BASE_PATH as GLPI_BASE_PATH } from '@gebo.ai/glpi';
+import { ApiModule as OpenprojectApiModule, BASE_PATH as OPENPROJECT_BASE_PATH } from '@gebo.ai/openproject';
+import { ApiModule as ZammadApiModule, BASE_PATH as ZAMMAD_BASE_PATH } from '@gebo.ai/zammad';
+import { ApiModule as GithubApiModule, BASE_PATH as GITHUB_BASE_PATH } from '@gebo.ai/github';
 
 import { GeboMicroservices, GeboMicroservicesClientsOptions } from './gebo-clients-topology.model';
 import { GEBO_MICROSERVICES_CLIENTS_OPTIONS, GeboClientsTopologyService } from './gebo-clients-topology.service';
@@ -105,7 +105,7 @@ const GEBO_CLIENT_BASE_PATH_TOKENS: ReadonlyArray<readonly [InjectionToken<strin
  * right address:
  *
  * ```ts
- * constructor(private chatModels: ChatModelsControllerService) {}   // @Gebo.ai/brain
+ * constructor(private chatModels: ChatModelsControllerService) {}   // @gebo.ai/brain
  * ```
  *
  * ## What it does
@@ -130,7 +130,7 @@ const GEBO_CLIENT_BASE_PATH_TOKENS: ReadonlyArray<readonly [InjectionToken<strin
  *   builds the first client. A client injected from an initializer registered
  *   BEFORE this module's is the one case that can miss it — it falls back to the
  *   bare base url and warns.
- * - The 25 `@Gebo.ai/*` client packages are peer dependencies: the consuming app
+ * - The 25 `@gebo.ai/*` client packages are peer dependencies: the consuming app
  *   installs them, this library only wires them.
  */
 @NgModule({

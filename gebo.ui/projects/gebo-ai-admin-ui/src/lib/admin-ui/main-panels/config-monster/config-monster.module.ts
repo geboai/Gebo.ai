@@ -10,7 +10,7 @@
 import { CommonModule } from "@angular/common";
 import { NgModule } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
-import { GeboAIFieldTranslationContainerModule, GeboAIReusableChatModule } from "@Gebo.ai/reusable-ui";
+import { GeboAIFieldTranslationContainerModule, GeboAIReusableChatModule } from "@gebo.ai/reusable-ui";
 import { ButtonModule } from "@openng/optimus-ui/button";
 import { MessageModule } from "@openng/optimus-ui/message";
 import { GeboAIConfigMonsterComponent } from "./config-monster.component";

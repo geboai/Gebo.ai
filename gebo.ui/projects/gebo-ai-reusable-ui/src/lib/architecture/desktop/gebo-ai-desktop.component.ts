@@ -10,7 +10,7 @@
 import { Component, HostListener, Input, OnDestroy, OnInit, Optional, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { UserInfo } from '@Gebo.ai/gebo-ai-rest-api';
+import { UserInfo } from '@gebo.ai/gebo-ai-rest-api';
 import { MegaMenuItem } from '@openng/optimus-ui/api';
 import { LoginService } from '../../infrastructure/login/login.service';
 import { Optimus } from '@openng/optimus-ui/config';

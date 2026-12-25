@@ -1,5 +1,5 @@
 {
-  "name": "@Gebo.ai/reusable-ui",
+  "name": "@gebo.ai/reusable-ui",
   "version": "2.0.0.0-SNAPSHOT",
   "peerDependencies": {
     "@angular/common": "^22.2.6",

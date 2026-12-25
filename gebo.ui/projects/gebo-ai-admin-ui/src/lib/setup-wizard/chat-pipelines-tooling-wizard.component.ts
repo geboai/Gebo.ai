@@ -9,8 +9,8 @@
 
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { GeboAdminChatPipelinesToolingControllerService, PipelineStepToolingInfo, PipelineToolingInfo } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { GeboAdminChatPipelinesToolingControllerService, PipelineStepToolingInfo, PipelineToolingInfo } from "@gebo.ai/gebo-ai-rest-api";
+import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { TreeNode } from "@openng/optimus-ui/api";
 
 /** A step in the tree: the pipeline running it matters, a shared step has tools under each. */

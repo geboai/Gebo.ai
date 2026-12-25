@@ -1,6 +1,6 @@
 import { Component, Injectable, ChangeDetectionStrategy } from "@angular/core";
-import { AuthProvidersControllerService, OAuth2AdminControllerService, Oauth2ClientAuthorizativeInfo, Oauth2LoginConfigurationInfo, Oauth2ModuleStatusControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRoutingService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { AuthProvidersControllerService, OAuth2AdminControllerService, Oauth2ClientAuthorizativeInfo, Oauth2LoginConfigurationInfo, Oauth2ModuleStatusControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRoutingService, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { map, Observable } from "rxjs";
 @Injectable({ providedIn: "root" })
 export class Oauth2SetupWizardService extends AbstractStatusService {

@@ -8,7 +8,7 @@
  */
 
 import { Inject, Injectable, InjectionToken, Optional, Type } from "@angular/core";
-import { AgentSuspendedWaitingConditionDto } from "@Gebo.ai/gebo-ai-rest-api";
+import { AgentSuspendedWaitingConditionDto } from "@gebo.ai/gebo-ai-rest-api";
 
 /**
  * The answer to a condition while its editor writes it: the editor fills it, and the

@@ -1,6 +1,6 @@
 import { Component, Injectable, ChangeDetectionStrategy } from "@angular/core";
-import { GeboNeo4jModuleSetupControllerService, GraphRagConfigurationControllerService, GraphRagExtractionConfig } from "@Gebo.ai/gebo-ai-rest-api";
-import { AbstractInstalledModuleService, AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRoutingService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { GeboNeo4jModuleSetupControllerService, GraphRagConfigurationControllerService, GraphRagExtractionConfig } from "@gebo.ai/gebo-ai-rest-api";
+import { AbstractInstalledModuleService, AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRoutingService, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { concatMap, map, Observable, of } from "rxjs";
 @Injectable()
 export class Neo4jModuleEnabledService extends AbstractInstalledModuleService {

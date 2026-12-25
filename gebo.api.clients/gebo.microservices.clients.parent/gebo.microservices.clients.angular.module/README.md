@@ -1,4 +1,4 @@
-# @Gebo.ai/microservices-clients
+# @gebo.ai/microservices-clients
 
 The one Angular import that connects an app to a Gebo.ai installation, whether it
 is a **monolith** or a **microservices** deployment behind the gateway.
@@ -18,8 +18,8 @@ From there every generated service is injectable and already based:
 
 ```ts
 constructor(
-  private chatModels: ChatModelsControllerService,   // @Gebo.ai/brain
-  private users: UsersAdminControllerService,        // @Gebo.ai/heimdall
+  private chatModels: ChatModelsControllerService,   // @gebo.ai/brain
+  private users: UsersAdminControllerService,        // @gebo.ai/heimdall
 ) {}
 ```
 
@@ -44,7 +44,7 @@ The app is configured with ONE url and nothing else changes between targets.
 
 - `HttpClient` provided (`HttpClientModule` or `provideHttpClient()`), which the
   generated `ApiModule`s already require.
-- The 25 `@Gebo.ai/*` client packages installed: they are **peer dependencies**,
+- The 25 `@gebo.ai/*` client packages installed: they are **peer dependencies**,
   this library only wires them.
 - Imported once, in the root module.
 

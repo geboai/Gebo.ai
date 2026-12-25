@@ -1,7 +1,7 @@
 import { Component, forwardRef, Injector, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { GBaseObject, GChatProfileConfiguration, GeboAdminChatProfilesConfigurationControllerService, GeboAgentsNetworkAdminControllerService, GeboMcpServerAdminControllerService, GeboMCPAgentsNetworkTool, GeboMCPAgentTool, GeboMCPServerConfig, GObjectRefGProjectEndpoint } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAIPluggableKnowledgeAdminBaseTreeSearchService, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
+import { GBaseObject, GChatProfileConfiguration, GeboAdminChatProfilesConfigurationControllerService, GeboAgentsNetworkAdminControllerService, GeboMcpServerAdminControllerService, GeboMCPAgentsNetworkTool, GeboMCPAgentTool, GeboMCPServerConfig, GObjectRefGProjectEndpoint } from "@gebo.ai/gebo-ai-rest-api";
+import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAIPluggableKnowledgeAdminBaseTreeSearchService, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@gebo.ai/reusable-ui";
 import { ConfirmationService, TreeNode } from "@openng/optimus-ui/api";
 import { TreeNodeExpandEvent } from "@openng/optimus-ui/tree";
 import { map, Observable, of } from "rxjs";

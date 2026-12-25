@@ -98,7 +98,7 @@ available.
 `/ui/human-in-the-loop` is the page of every user ("Human in the loop" in the menu), and
 `/ui/human-in-the-loop-admin` the one of the administrators, with every user's requests. Both
 are the same component, `<gebo-ai-human-in-the-loop-monitoring-panel>`
-(`GeboAIHumanInTheLoopMonitoringPanelModule` of `@Gebo.ai/reusable-ui`).
+(`GeboAIHumanInTheLoopMonitoringPanelModule` of `@gebo.ai/reusable-ui`).
 
 A network of agents and a group a request is waited from are said by name. Who may answer is
 told by the codes: `ConditionTarget.groupNames` is there to be read only, and is never kept

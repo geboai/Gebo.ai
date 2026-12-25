@@ -10,7 +10,7 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from "@angular/core";
 import { NavigationEnd, Router, RouterModule } from "@angular/router";
-import { GeboUserChatsControllerService, GUserChatInfo } from "@Gebo.ai/gebo-ai-rest-api";
+import { GeboUserChatsControllerService, GUserChatInfo } from "@gebo.ai/gebo-ai-rest-api";
 import { Subject, Subscription, debounceTime, filter, map, switchMap } from "rxjs";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
 import { GeboAIFieldTranslationContainerModule } from "../field-translation-container/field-container.module";

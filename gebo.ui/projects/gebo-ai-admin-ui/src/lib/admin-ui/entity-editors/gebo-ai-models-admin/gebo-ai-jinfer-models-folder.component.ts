@@ -23,8 +23,8 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetect
 import {
     GUserMessage, JinferCachedModel, JinferCatalogModel, JinferDownloadStatus, JinferModelsHubControllerService, JinferRemoteFile,
     JinferRuntimeInfo
-} from "@Gebo.ai/gebo-ai-rest-api";
-import { ExtendedConfirmation, fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAITranslationService } from "@Gebo.ai/reusable-ui";
+} from "@gebo.ai/gebo-ai-rest-api";
+import { ExtendedConfirmation, fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAITranslationService } from "@gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { concat, forkJoin, Subscription, take, timer } from "rxjs";
 import { formatJinferBytes } from "./gebo-ai-jinfer-bytes";

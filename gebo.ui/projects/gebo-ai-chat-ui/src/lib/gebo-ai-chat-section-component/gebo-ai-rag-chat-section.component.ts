@@ -11,15 +11,15 @@
 
 
 import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, Optional, ChangeDetectionStrategy } from "@angular/core";
-import { ChatUIOptions, GeboUserChatsControllerService, GUserChatInfo } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GEBO_AI_OPEN_CHAT_PIPELINE, UI_COMPANY_FILES_NOT_SELECTABLE } from "@Gebo.ai/reusable-ui";
+import { ChatUIOptions, GeboUserChatsControllerService, GUserChatInfo } from "@gebo.ai/gebo-ai-rest-api";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GEBO_AI_OPEN_CHAT_PIPELINE, UI_COMPANY_FILES_NOT_SELECTABLE } from "@gebo.ai/reusable-ui";
 import { ActivatedRoute, Router } from "@angular/router";
 import { Subscription } from "rxjs";
 
 /**
- * Re-exported from @Gebo.ai/reusable-ui, where the token now lives so that the office
+ * Re-exported from @gebo.ai/reusable-ui, where the token now lives so that the office
  * assistant (used by the office plugins, which never load this library) can read it
- * too. Kept exported here for the hosts that already import it from @Gebo.ai/chat-ui.
+ * too. Kept exported here for the hosts that already import it from @gebo.ai/chat-ui.
  */
 export { UI_COMPANY_FILES_NOT_SELECTABLE };
 

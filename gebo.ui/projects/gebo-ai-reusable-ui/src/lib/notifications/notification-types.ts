@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 import { Inject, Injectable, InjectionToken, Injector, Optional, Type } from "@angular/core";
-import { GNotification } from "@Gebo.ai/gebo-ai-rest-api";
+import { GNotification } from "@gebo.ai/gebo-ai-rest-api";
 
 /**
  * A component that shows a notification of a type in the notifications panel, in place

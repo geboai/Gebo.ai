@@ -17,8 +17,8 @@
  */
 
 import { Component, Injectable, ChangeDetectionStrategy } from "@angular/core";
-import { ConfluenceSystemsControllerService, GConfluenceSystem, GeboModulesConfigControllerService, GJiraSystem, JiraSystemsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { AbstractStatusService, BaseWizardSectionComponent, CONFLUENCE_MODULE, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRequest, GeboUIActionRoutingService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { ConfluenceSystemsControllerService, GConfluenceSystem, GeboModulesConfigControllerService, GJiraSystem, JiraSystemsControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { AbstractStatusService, BaseWizardSectionComponent, CONFLUENCE_MODULE, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRequest, GeboUIActionRoutingService, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { map, Observable } from "rxjs";
 import { GeboRootInstalledModuleService } from "./abstract-module-installed.service";
 

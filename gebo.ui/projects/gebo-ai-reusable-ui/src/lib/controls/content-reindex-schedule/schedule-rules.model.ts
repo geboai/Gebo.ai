@@ -10,7 +10,7 @@
 
 
 
-import { ReindexingProgrammedTable, ReindexingTime } from "@Gebo.ai/gebo-ai-rest-api";
+import { ReindexingProgrammedTable, ReindexingTime } from "@gebo.ai/gebo-ai-rest-api";
 
 /**
  * The scheduling rules the UI can express. The backend ReindexingFrequency enum also carries

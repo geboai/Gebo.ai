@@ -17,8 +17,8 @@
  */
 
 import { Component, ChangeDetectionStrategy } from "@angular/core";
-import { LLMSSetupConfiguration, LLMSSetupConfigurationData, UserControllerService, UserInfo } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { LLMSSetupConfiguration, LLMSSetupConfigurationData, UserControllerService, UserInfo } from "@gebo.ai/gebo-ai-rest-api";
+import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { LLMSetupWizardService } from "./llms-setup-wizard.service";
 import { forkJoin, Observable } from "rxjs";
 import { ToastMessageOptions } from "@openng/optimus-ui/api";

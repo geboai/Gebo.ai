@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { GUserMessage } from "@Gebo.ai/gebo-ai-rest-api";
+import { GUserMessage } from "@gebo.ai/gebo-ai-rest-api";
 
 import { MessageService, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { forkJoin, map, Subscription, take } from "rxjs";

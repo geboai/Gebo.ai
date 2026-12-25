@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { ConfigMonsterPipelineInfo } from "@Gebo.ai/gebo-ai-rest-api";
+import { ConfigMonsterPipelineInfo } from "@gebo.ai/gebo-ai-rest-api";
 import { MegaMenuItem, MenuItem } from "@openng/optimus-ui/api";
 
 /** The path of the config monster: ui/config-monster/<pipelineId>, one route per assistant. */

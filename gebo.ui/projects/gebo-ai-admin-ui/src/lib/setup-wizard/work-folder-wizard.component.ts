@@ -19,8 +19,8 @@
 
 import { Component, Injectable, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { BrowseParam, ComponentEnabledStatus, FastWorkDirectorySetupData, FileSystemSharesSettingControllerService, GeboFastWorkFolderSetupControllerService, WorkFolderSetupStatus } from "@Gebo.ai/gebo-ai-rest-api";
-import { AbstractStatusService, BaseWizardSectionComponent, browsePathObservableCallback, fieldHostComponentName, GEBO_AI_FIELD_HOST, loadRootsObservableCallback, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { BrowseParam, ComponentEnabledStatus, FastWorkDirectorySetupData, FileSystemSharesSettingControllerService, GeboFastWorkFolderSetupControllerService, WorkFolderSetupStatus } from "@gebo.ai/gebo-ai-rest-api";
+import { AbstractStatusService, BaseWizardSectionComponent, browsePathObservableCallback, fieldHostComponentName, GEBO_AI_FIELD_HOST, loadRootsObservableCallback, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { ToastMessageOptions } from "@openng/optimus-ui/api";
 import { forkJoin, map, Observable, of } from "rxjs";
 

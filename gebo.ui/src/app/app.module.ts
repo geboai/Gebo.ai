@@ -16,24 +16,24 @@ import { RouterModule, Routes } from "@angular/router";
 import { AppComponent } from "./app.component";
 import { BrowserModule } from "@angular/platform-browser";
 import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi, withXhr } from "@angular/common/http";
-import { BASE_PATH, ApiModule as GeboAiChatApiModule } from '@Gebo.ai/gebo-ai-rest-api';
+import { BASE_PATH, ApiModule as GeboAiChatApiModule } from '@gebo.ai/gebo-ai-rest-api';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { ConfirmDialogModule } from "@openng/optimus-ui/confirmdialog";
 import { MegaMenuModule } from '@openng/optimus-ui/megamenu';
-import { AuthInterceptor, GeboAIFieldTranslationContainerModule, GeboAIModulesModule, GeboAINotificationsModule, GeboUIArchitectureModule, ApplicationMenuProviderService, GeboUIEntityFormsLauncherService, GeboUIEntityFormsLauncherByInjectionService, GeboUIActionRoutingService, adminRoleGuard, geboAISetupHomeRedirect } from "@Gebo.ai/reusable-ui";
-import { LoginModule } from "@Gebo.ai/reusable-ui";
-import { FastSetupModule } from "@Gebo.ai/reusable-ui";
-import { GeboAIUserProfileModule, GeboAIUserIntegrationsModule } from "@Gebo.ai/reusable-ui";
+import { AuthInterceptor, GeboAIFieldTranslationContainerModule, GeboAIModulesModule, GeboAINotificationsModule, GeboUIArchitectureModule, ApplicationMenuProviderService, GeboUIEntityFormsLauncherService, GeboUIEntityFormsLauncherByInjectionService, GeboUIActionRoutingService, adminRoleGuard, geboAISetupHomeRedirect } from "@gebo.ai/reusable-ui";
+import { LoginModule } from "@gebo.ai/reusable-ui";
+import { FastSetupModule } from "@gebo.ai/reusable-ui";
+import { GeboAIUserProfileModule, GeboAIUserIntegrationsModule } from "@gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { MonacoEditorModule } from 'ngx-monaco-editor-v2';
-import { GeboAiAdminModule, GeboAICommonModulesInjectionsModule, GeboSetupWizardsModule } from "@Gebo.ai/gebo-ai-admin-ui";
+import { GeboAiAdminModule, GeboAICommonModulesInjectionsModule, GeboSetupWizardsModule } from "@gebo.ai/admin-ui";
 import { provideAnimationsAsync } from "@angular/platform-browser/animations/async";
 import { provideOptimus } from "@openng/optimus-ui/config";
 import Aura from '@openng/optimus-ui-themes/aura';
 import { definePreset } from "@openng/optimus-ui-themes";
 
 import { OAuthModule } from 'angular-oauth2-oidc';
-import { GeboBackendListService } from "@Gebo.ai/reusable-ui";
+import { GeboBackendListService } from "@gebo.ai/reusable-ui";
 import { CookieService } from 'ngx-cookie-service';
 import { AppMenuProviderService } from './app-menu-provider.service';
 import { TranslateLoader, provideTranslateService } from "@ngx-translate/core";
@@ -59,18 +59,18 @@ export function getBaseUrl() {
 export const routes: Routes = [
   { path: 'ui', redirectTo: "ui/chat", pathMatch: "full" },
   { path: '', redirectTo: "ui/chat", pathMatch: "full" },
-  { path: 'ui/chat', loadChildren: () => import('@Gebo.ai/gebo-ai-chat-ui').then(m => m.GeboAiChatRoutingModule) },
+  { path: 'ui/chat', loadChildren: () => import('@gebo.ai/chat-ui').then(m => m.GeboAiChatRoutingModule) },
   // ui/admin opens its sections (ui/admin/dashboard, ui/admin/llms, ...): no full path match
-  { path: 'ui/admin', canActivate: [adminRoleGuard], canActivateChild: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAiAdminRoutingModule) },
+  { path: 'ui/admin', canActivate: [adminRoleGuard], canActivateChild: [adminRoleGuard], loadChildren: () => import('@gebo.ai/admin-ui').then(m => m.GeboAiAdminRoutingModule) },
   // the setup area: ui/setup/<groupId>, one route per setup group (ui/setup alone is the first
   // start setup); ui/admin-setup, its entry, opens the first group
-  { path: 'ui/setup', canActivate: [adminRoleGuard], canActivateChild: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAiSetupRoutingModule) },
+  { path: 'ui/setup', canActivate: [adminRoleGuard], canActivateChild: [adminRoleGuard], loadChildren: () => import('@gebo.ai/admin-ui').then(m => m.GeboAiSetupRoutingModule) },
   { path: 'ui/admin-setup', redirectTo: geboAISetupHomeRedirect, pathMatch: 'full' },
-  { path: 'ui/config-monster', canActivate: [adminRoleGuard], canActivateChild: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAIConfigMonsterModule) },
-  { path: 'ui/human-in-the-loop', loadChildren: () => import('@Gebo.ai/reusable-ui').then(m => m.GeboAIHumanInTheLoopPersonalPageModule) },
-  { path: 'ui/notifications', loadChildren: () => import('@Gebo.ai/reusable-ui').then(m => m.GeboAINotificationsPageModule) },
-  { path: 'ui/human-in-the-loop-admin', canActivate: [adminRoleGuard], canActivateChild: [adminRoleGuard], loadChildren: () => import('@Gebo.ai/gebo-ai-admin-ui').then(m => m.GeboAIHumanInTheLoopAdminPageModule) },
-  { path: 'ui/user-workflows', loadChildren: () => import('@Gebo.ai/reusable-ui').then(m => m.GeboAIUserWorkflowsModule) }
+  { path: 'ui/config-monster', canActivate: [adminRoleGuard], canActivateChild: [adminRoleGuard], loadChildren: () => import('@gebo.ai/admin-ui').then(m => m.GeboAIConfigMonsterModule) },
+  { path: 'ui/human-in-the-loop', loadChildren: () => import('@gebo.ai/reusable-ui').then(m => m.GeboAIHumanInTheLoopPersonalPageModule) },
+  { path: 'ui/notifications', loadChildren: () => import('@gebo.ai/reusable-ui').then(m => m.GeboAINotificationsPageModule) },
+  { path: 'ui/human-in-the-loop-admin', canActivate: [adminRoleGuard], canActivateChild: [adminRoleGuard], loadChildren: () => import('@gebo.ai/admin-ui').then(m => m.GeboAIHumanInTheLoopAdminPageModule) },
+  { path: 'ui/user-workflows', loadChildren: () => import('@gebo.ai/reusable-ui').then(m => m.GeboAIUserWorkflowsModule) }
 ];
 const GeboAIPreset = definePreset(Aura, {
   primitive: {

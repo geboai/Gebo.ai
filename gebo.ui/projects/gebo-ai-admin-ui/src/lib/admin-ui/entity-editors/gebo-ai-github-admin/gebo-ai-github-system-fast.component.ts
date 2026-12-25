@@ -9,9 +9,9 @@
 
 import { Component, EventEmitter, Output, ChangeDetectionStrategy, inject } from "@angular/core";
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, Validators } from "@angular/forms";
-import { FastGitHubSystemInsertRequest, GGitHubSystem, GitHubAddressCheck, GitHubAddressCheckRequest, GitHubSystemsControllerService, GUserMessage, SecretInfo, SecretsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { FastGitHubSystemInsertRequest, GGitHubSystem, GitHubAddressCheck, GitHubAddressCheckRequest, GitHubSystemsControllerService, GUserMessage, SecretInfo, SecretsControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { ToastMessageOptions } from "@openng/optimus-ui/api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 import { Observable } from "rxjs";
 import { GEBO_AI_GITHUB_SECRET_TYPES, githubSecretTypes, GITHUB_SYSTEM_TYPE } from "./gebo-ai-github-system-admin.component";
 import { newSecretActionRequest } from "../utils/gebo-ai-create-secret-action-request-factory";

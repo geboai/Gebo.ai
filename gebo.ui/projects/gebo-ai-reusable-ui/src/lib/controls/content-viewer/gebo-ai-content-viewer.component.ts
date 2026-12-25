@@ -18,7 +18,7 @@
  */
 import { HttpClient } from "@angular/common/http";
 import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, Inject, Output, EventEmitter, ChangeDetectionStrategy } from "@angular/core";
-import { BASE_PATH, ContentMetaInfo, ContentMetaInfosControllerService, ContentObject, IngestionFileType, IngestionFileTypesLibraryControllerService, UserUploadedContent } from "@Gebo.ai/gebo-ai-rest-api";
+import { BASE_PATH, ContentMetaInfo, ContentMetaInfosControllerService, ContentObject, IngestionFileType, IngestionFileTypesLibraryControllerService, UserUploadedContent } from "@gebo.ai/gebo-ai-rest-api";
 import { Subscription } from "rxjs";
 import { EnrichedLLMGeneratedResource, EnrichedUserUploadedContentView } from "./enriched-document-reference-view.service";
 import { getAuthHeader } from "../../infrastructure/gebo-credentials";

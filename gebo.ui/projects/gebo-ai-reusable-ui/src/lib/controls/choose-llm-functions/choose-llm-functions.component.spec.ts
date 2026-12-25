@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { FunctionsLookupControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { FunctionsLookupControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { of } from "rxjs";
 import { GeboAITranslationService } from "../field-translation-container/gebo-translation.service";
 import { textOf, untranslated } from "../human-in-the-loop/human-in-the-loop-testing";

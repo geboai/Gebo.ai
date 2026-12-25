@@ -1,5 +1,5 @@
 import { Component, Inject, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
-import { BASE_PATH, LLMGeneratedResource } from "@Gebo.ai/gebo-ai-rest-api";
+import { BASE_PATH, LLMGeneratedResource } from "@gebo.ai/gebo-ai-rest-api";
 import { getAuthHeader } from "../../infrastructure/gebo-credentials";
 import { EnrichedDocumentReferenceViewRetrieveService, EnrichedLLMGeneratedResource } from "../content-viewer/enriched-document-reference-view.service";
 

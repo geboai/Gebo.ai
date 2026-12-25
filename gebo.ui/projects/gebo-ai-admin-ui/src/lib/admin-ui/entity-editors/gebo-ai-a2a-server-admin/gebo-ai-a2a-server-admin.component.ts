@@ -9,8 +9,8 @@
 
 import { Component, forwardRef, Injector, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { A2AExportedAgent, A2AServerConfig, GBaseObject, GChatProfileConfiguration, GeboA2AServerAdminControllerService, GeboAdminChatProfilesConfigurationControllerService, GeboAgentsNetworkAdminControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseEntityEditingComponent, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { A2AExportedAgent, A2AServerConfig, GBaseObject, GChatProfileConfiguration, GeboA2AServerAdminControllerService, GeboAdminChatProfilesConfigurationControllerService, GeboAgentsNetworkAdminControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { BaseEntityEditingComponent, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { map, Observable, of } from "rxjs";
 

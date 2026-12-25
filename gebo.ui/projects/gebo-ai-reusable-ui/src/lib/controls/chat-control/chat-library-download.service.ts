@@ -8,7 +8,7 @@
  */
 import { HttpClient } from "@angular/common/http";
 import { Inject, Injectable } from "@angular/core";
-import { BASE_PATH } from "@Gebo.ai/gebo-ai-rest-api";
+import { BASE_PATH } from "@gebo.ai/gebo-ai-rest-api";
 import { Observable } from "rxjs";
 
 /**

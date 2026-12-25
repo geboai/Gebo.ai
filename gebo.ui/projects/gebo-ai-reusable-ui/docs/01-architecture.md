@@ -31,7 +31,7 @@ you never place `<gebo-ui-modal-opener>` manually.
 ## 2. Registering an entity editor
 
 ```ts
-import { GEBO_UI_ENTITY_FORM_TOKEN, GeboUIEntityFormConfig } from "@Gebo.ai/reusable-ui";
+import { GEBO_UI_ENTITY_FORM_TOKEN, GeboUIEntityFormConfig } from "@gebo.ai/reusable-ui";
 
 @NgModule({
   providers: [
@@ -73,7 +73,7 @@ import { FormControl, FormGroup } from "@angular/forms";
 import {
   BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE,
   GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService,
-} from "@Gebo.ai/reusable-ui";
+} from "@gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { Observable, of, map } from "rxjs";
 
@@ -144,7 +144,7 @@ Notes:
 From anywhere with `GeboUIActionRoutingService` injected:
 
 ```ts
-import { GeboActionType, GeboUIActionRequest } from "@Gebo.ai/reusable-ui";
+import { GeboActionType, GeboUIActionRequest } from "@gebo.ai/reusable-ui";
 
 const request: GeboUIActionRequest = {
   contextType: "GProject",
@@ -183,7 +183,7 @@ Used for the guided post-install configuration flow (LLM setup, integrations, et
 sections via the `WIZARD_SECTION` multi-provider token:
 
 ```ts
-import { WIZARD_SECTION, SetupWizardsSection, AlwaysTrueStatusService } from "@Gebo.ai/reusable-ui";
+import { WIZARD_SECTION, SetupWizardsSection, AlwaysTrueStatusService } from "@gebo.ai/reusable-ui";
 
 const mySection: SetupWizardsSection = {
   orderEntry: 10,
@@ -221,7 +221,7 @@ to return to the section list.
 ## 7. Base URL validator
 
 ```ts
-import { GeboAIValidators } from "@Gebo.ai/reusable-ui";
+import { GeboAIValidators } from "@gebo.ai/reusable-ui";
 new FormControl('', GeboAIValidators.baseUrl(/* required */ true));
 ```
 

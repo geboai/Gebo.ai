@@ -17,8 +17,8 @@
  * the chat-profiles panel so prompts have their own admin tab.
  */
 import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
-import { GeboAdminPromptsControllerService, GPromptTemplateLightView } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionType, GeboUIActionRoutingService } from "@Gebo.ai/reusable-ui";
+import { GeboAdminPromptsControllerService, GPromptTemplateLightView } from "@gebo.ai/gebo-ai-rest-api";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionType, GeboUIActionRoutingService } from "@gebo.ai/reusable-ui";
 import { PaginatorState } from "@openng/optimus-ui/paginator";
 import { AncestorPanelComponent } from "../ancestor-panel/ancestor-admin-panel.component";
 

@@ -9,7 +9,7 @@
 
 import { ComponentFixture, fakeAsync, TestBed, tick } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
-import { ActionRequestsAdminControllerService, ActionRequestsControllerService, ActionRequestView } from "@Gebo.ai/gebo-ai-rest-api";
+import { ActionRequestsAdminControllerService, ActionRequestsControllerService, ActionRequestView } from "@gebo.ai/gebo-ai-rest-api";
 import { of } from "rxjs";
 import { GeboAITranslationService } from "../field-translation-container/gebo-translation.service";
 import { GeboAIActionRequestsComponent } from "./action-requests.component";

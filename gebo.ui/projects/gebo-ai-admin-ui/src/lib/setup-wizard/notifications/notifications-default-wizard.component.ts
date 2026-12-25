@@ -7,8 +7,8 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 import { ChangeDetectionStrategy, Component } from "@angular/core";
-import { NotificationsAdminControllerService, NotificationsDefaultView } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { NotificationsAdminControllerService, NotificationsDefaultView } from "@gebo.ai/gebo-ai-rest-api";
+import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { Observable } from "rxjs";
 
 type Channel = NotificationsDefaultView.EffectiveEnum;

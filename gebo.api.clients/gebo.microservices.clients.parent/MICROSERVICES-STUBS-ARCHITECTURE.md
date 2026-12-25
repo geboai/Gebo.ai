@@ -26,7 +26,7 @@ Alongside them sit **two hand-written aggregators** — not generated, no
 
 ```
 gebo.microservices.clients.java.factory     -> gebo.microservices.api.client.factory
-gebo.microservices.clients.angular.module   -> projects/gebo-microservices-clients  (@Gebo.ai/microservices-clients)
+gebo.microservices.clients.angular.module   -> projects/gebo-microservices-clients  (@gebo.ai/microservices-clients)
 ```
 
 Both answer the same question, one per language: **a consumer knows ONE url —
@@ -47,7 +47,7 @@ hosted by the monolith and by `gateway.gebo.ai`) — and apply the answer:
   and correctly based.
 
 See each module's `README.md`. Two build notes specific to the Angular one: it
-takes the 21 `@Gebo.ai/*` packages as **peerDependencies** (the consuming app
+takes the 21 `@gebo.ai/*` packages as **peerDependencies** (the consuming app
 installs them) and resolves them at build time through `tsconfig.json` `paths`
 pointing at each sibling's gitignored `dist/`, which their own `angular-ui`
 profile produces earlier in the same reactor — hence the 21 `provided`-scope
@@ -308,16 +308,12 @@ Each angular client already produces a packed tarball
 `npm pack`). Publishing it per-library can be added as a Maven **profile** that
 runs `npm publish` in each module.
 
-### 7.1 Two blockers to fix first ⚠️
+### 7.1 One blocker to fix first ⚠️
 
-These currently work for local `npm pack`/file-refs but **will break a real
-`npm publish` / registry install**:
+The package names are ready: every library is `@gebo.ai/<name>`, all lowercase as npm
+requires, and packs to `gebo.ai-<name>-...tgz`. What still works for local
+`npm pack`/file-refs but **will break a real `npm publish` / registry install**:
 
-- **Package name is not a valid npm name.** `projects/gebo-<name>-api/package.json`
-  uses `"name": "@Gebo.ai/<name>"` — npm names must be **lowercase** and the scope
-  cannot contain a dot. Rename to e.g. `@geboai/<name>` (or `@gebo-ai/<name>`).
-  This also changes the packed filename to `geboai-<name>-...tgz` and the local
-  import path in the consuming Angular app.
 - **Version is not valid semver.** `"1.0.2.0-SNAPSHOT"` has four numeric segments;
   npm semver is `MAJOR.MINOR.PATCH[-prerelease]`. `npm pack` tolerates it but
   `npm publish` / `npm install` semver resolution will not. Map the Maven version
@@ -332,7 +328,7 @@ Add a project-level `.npmrc` (per module, or one at the clients parent consumed 
 `--userconfig`) pointing at Nexus and carrying the auth token from CI secrets:
 
 ```
-@geboai:registry=https://nexus.example.com/repository/npm-hosted/
+@gebo.ai:registry=https://nexus.example.com/repository/npm-hosted/
 //nexus.example.com/repository/npm-hosted/:_authToken=${NPM_TOKEN}
 ```
 

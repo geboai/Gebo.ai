@@ -31,7 +31,7 @@ import { ListboxModule } from '@openng/optimus-ui/listbox';
 import { ScrollerModule } from '@openng/optimus-ui/scroller';
 import { TreeModule } from '@openng/optimus-ui/tree';
 import { PaginatorModule } from '@openng/optimus-ui/paginator';
-import { EditableListboxModule, GEBO_AI_MODULE, GeboAIReusableChatModule, GeboAIFieldTranslationContainerModule, GeboAINotificationsModule, GeboBlockableContainerDirective, GeboAIChatStartComponent } from "@Gebo.ai/reusable-ui";
+import { EditableListboxModule, GEBO_AI_MODULE, GeboAIReusableChatModule, GeboAIFieldTranslationContainerModule, GeboAINotificationsModule, GeboBlockableContainerDirective, GeboAIChatStartComponent } from "@gebo.ai/reusable-ui";
 import { DrawerModule } from '@openng/optimus-ui/drawer';
 import { PanelModule } from "@openng/optimus-ui/panel";
 import { ScrollPanelModule } from "@openng/optimus-ui/scrollpanel";

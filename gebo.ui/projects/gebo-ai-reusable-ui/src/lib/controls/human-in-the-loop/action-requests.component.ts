@@ -8,7 +8,7 @@
  */
 
 import { ChangeDetectionStrategy, Component, inject, Input, OnChanges, OnDestroy } from "@angular/core";
-import { ActionRequestsAdminControllerService, ActionRequestsControllerService, ActionRequestView } from "@Gebo.ai/gebo-ai-rest-api";
+import { ActionRequestsAdminControllerService, ActionRequestsControllerService, ActionRequestView } from "@gebo.ai/gebo-ai-rest-api";
 import { Observable, Subscription } from "rxjs";
 import { ToolCallAttributeRow } from "../chat-control/chat-suspension-texts";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";

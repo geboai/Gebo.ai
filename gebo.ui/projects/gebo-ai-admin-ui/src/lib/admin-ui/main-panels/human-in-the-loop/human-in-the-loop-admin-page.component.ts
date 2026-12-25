@@ -8,7 +8,7 @@
  */
 
 import { ChangeDetectionStrategy, Component } from "@angular/core";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 
 /**
  * The administrators' page of the human in the loop requests: every user's, whatever

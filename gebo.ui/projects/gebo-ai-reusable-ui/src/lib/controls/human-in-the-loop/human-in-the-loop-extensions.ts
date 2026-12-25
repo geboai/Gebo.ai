@@ -8,7 +8,7 @@
  */
 
 import { Directive, inject, InjectionToken, Input, TemplateRef, Type } from "@angular/core";
-import { WaitingBlockView, WaitingConditionView } from "@Gebo.ai/gebo-ai-rest-api";
+import { WaitingBlockView, WaitingConditionView } from "@gebo.ai/gebo-ai-rest-api";
 
 /**
  * The places of the human in the loop panel where something else can be drawn.

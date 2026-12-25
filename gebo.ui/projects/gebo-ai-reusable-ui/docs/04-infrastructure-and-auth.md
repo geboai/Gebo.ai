@@ -12,7 +12,7 @@ Import once at the app root. Registers routes `ui/login`, `ui/oauth2-land`, `ui/
 direct use, the rest are internal route targets.
 
 ```ts
-import { LoginModule } from "@Gebo.ai/reusable-ui";
+import { LoginModule } from "@gebo.ai/reusable-ui";
 @NgModule({ imports: [LoginModule] })
 export class AppModule {}
 ```
@@ -31,7 +31,7 @@ Key methods: `login({username, password})`, `logout()`, `loadUserProfile()`, `ch
 ## Auth wiring (required for any authenticated backend call)
 
 ```ts
-import { AuthInterceptor, GeboBackendListService } from "@Gebo.ai/reusable-ui";
+import { AuthInterceptor, GeboBackendListService } from "@gebo.ai/reusable-ui";
 import { HTTP_INTERCEPTORS, provideHttpClient, withInterceptorsFromDi } from "@angular/common/http";
 
 providers: [
@@ -68,7 +68,7 @@ profile, includes a "change password" dialog internally. No inputs; loads via `L
 
 Lazy-load the whole module as a route (used exactly this way in this repo's `app.module.ts`):
 ```ts
-{ path: 'ui/user-workflows', loadChildren: () => import('@Gebo.ai/reusable-ui').then(m => m.GeboAIUserWorkflowsModule) }
+{ path: 'ui/user-workflows', loadChildren: () => import('@gebo.ai/reusable-ui').then(m => m.GeboAIUserWorkflowsModule) }
 ```
 Or use the two exported components directly:
 - `<gebo-ai-user-start-workflows>` — request form (email + type: `ACTIVATION` | `FORGOTPASSWORD`), gated by server config (`UserWorkflowsControllerService.getUserWorkflowsConfig()`).

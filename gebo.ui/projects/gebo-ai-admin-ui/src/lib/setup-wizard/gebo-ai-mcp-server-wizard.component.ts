@@ -8,8 +8,8 @@
  */
 
 import { Component, Injectable, ChangeDetectionStrategy } from "@angular/core";
-import { GeboMcpServerAdminControllerService, GeboMCPServerConfig } from "@Gebo.ai/gebo-ai-rest-api";
-import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRoutingService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { GeboMcpServerAdminControllerService, GeboMCPServerConfig } from "@gebo.ai/gebo-ai-rest-api";
+import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRoutingService, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { map, Observable } from "rxjs";
 
 /**

@@ -10,7 +10,7 @@
  
  
 
-import { BaseEntityEditingComponent } from "@Gebo.ai/reusable-ui";
+import { BaseEntityEditingComponent } from "@gebo.ai/reusable-ui";
 /**
  * AI generated comments
  * 

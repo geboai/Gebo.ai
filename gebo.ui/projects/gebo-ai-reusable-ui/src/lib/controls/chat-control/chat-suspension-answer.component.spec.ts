@@ -8,7 +8,7 @@
  */
 
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { AgentSuspendedWaitingConditionDto } from "@Gebo.ai/gebo-ai-rest-api";
+import { AgentSuspendedWaitingConditionDto } from "@gebo.ai/gebo-ai-rest-api";
 import { GeboAITranslationService } from "../field-translation-container/gebo-translation.service";
 import { textOf, untranslated } from "../human-in-the-loop/human-in-the-loop-testing";
 import { GeboAIChatSuspensionAnswerComponent, SuspensionAnswer } from "./chat-suspension-answer.component";

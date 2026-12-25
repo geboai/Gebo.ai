@@ -19,7 +19,7 @@
 
 import { Component, Injector, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { UserspaceControllerService, UserspaceFolderDto, UserspaceKnowledgebaseDto } from "@Gebo.ai/gebo-ai-rest-api";
+import { UserspaceControllerService, UserspaceFolderDto, UserspaceKnowledgebaseDto } from "@gebo.ai/gebo-ai-rest-api";
 
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { Observable, of } from "rxjs";

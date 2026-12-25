@@ -1,11 +1,11 @@
 import { Component, forwardRef, Injector, Input, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { BrowseParam, GProject, JobLauncherControllerService, ProjectsControllerService, GWebdavContentManagementSystem, SecretInfo, SecretsControllerService, GWebdavProjectEndpoint, WebdavBrowsingControllerService, WebdavSystemsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionPerformedEvent, GeboActionType, GeboFormGroupsService, GeboUIActionRequest, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
+import { BrowseParam, GProject, JobLauncherControllerService, ProjectsControllerService, GWebdavContentManagementSystem, SecretInfo, SecretsControllerService, GWebdavProjectEndpoint, WebdavBrowsingControllerService, WebdavSystemsControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionPerformedEvent, GeboActionType, GeboFormGroupsService, GeboUIActionRequest, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@gebo.ai/reusable-ui";
 import { ConfirmationService, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { forkJoin, map, Observable, of } from "rxjs";
 import { doSaveAndPublishCall } from '../utils/save-publish-callback';
-import { loadRootsObservableCallback, browsePathObservableCallback } from "@Gebo.ai/reusable-ui";
+import { loadRootsObservableCallback, browsePathObservableCallback } from "@gebo.ai/reusable-ui";
 
 // the WebDAV system type code: the backend types the WebDAV systems with it and the
 // fast setup stores their secrets under it, so the identities are looked for there

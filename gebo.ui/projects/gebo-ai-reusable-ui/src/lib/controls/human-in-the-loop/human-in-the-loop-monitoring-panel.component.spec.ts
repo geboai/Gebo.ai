@@ -10,7 +10,7 @@
 import { ChangeDetectionStrategy, Component, Input, NgModule } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
-import { ActionRequestsAdminControllerService, ActionRequestsControllerService, HumanInTheLoopRequestsControllerService, HumanInTheLoopRequestView, UserControllerService, WaitingBlockView, WaitingConditionsAdminControllerService, WaitingConditionsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { ActionRequestsAdminControllerService, ActionRequestsControllerService, HumanInTheLoopRequestsControllerService, HumanInTheLoopRequestView, UserControllerService, WaitingBlockView, WaitingConditionsAdminControllerService, WaitingConditionsControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { of } from "rxjs";
 import { GeboAITranslationService } from "../field-translation-container/gebo-translation.service";

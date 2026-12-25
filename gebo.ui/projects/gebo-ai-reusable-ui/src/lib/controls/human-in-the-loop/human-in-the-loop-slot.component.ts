@@ -8,7 +8,7 @@
  */
 
 import { ChangeDetectionStrategy, Component, inject, Input, OnChanges } from "@angular/core";
-import { WaitingBlockView, WaitingConditionView } from "@Gebo.ai/gebo-ai-rest-api";
+import { WaitingBlockView, WaitingConditionView } from "@gebo.ai/gebo-ai-rest-api";
 import { GEBO_AI_HUMAN_IN_THE_LOOP_EXTENSION, GeboAIHumanInTheLoopContext, GeboAIHumanInTheLoopExtension, GeboAIHumanInTheLoopPanel, GeboAIHumanInTheLoopSlot, GeboAIHumanInTheLoopTemplateDirective, humanInTheLoopExtensionsOf } from "./human-in-the-loop-extensions";
 
 /**

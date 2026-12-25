@@ -10,8 +10,8 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { ActivatedRoute } from "@angular/router";
-import { ConfigMonsterControllerService, ConfigMonsterPipelineInfo, GUserChatInfo } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { ConfigMonsterControllerService, ConfigMonsterPipelineInfo, GUserChatInfo } from "@gebo.ai/gebo-ai-rest-api";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 import { finalize } from "rxjs";
 import { GEBO_AI_CONFIG_MONSTER_PIPELINE_PARAM } from "./config-monster-menu";
 

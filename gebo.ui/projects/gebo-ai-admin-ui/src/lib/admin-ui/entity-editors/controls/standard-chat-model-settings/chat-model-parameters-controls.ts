@@ -10,7 +10,7 @@
 import { FormGroup } from "@angular/forms";
 import { Observable, of, Subject, Subscription } from "rxjs";
 import { catchError, switchMap } from "rxjs/operators";
-import { ChatModelsControllerService, GBaseChatModelConfig, GChatModelParametersSupport, GChatModelParametersSupportRequest, GSamplingParameterSupport } from "@Gebo.ai/gebo-ai-rest-api";
+import { ChatModelsControllerService, GBaseChatModelConfig, GChatModelParametersSupport, GChatModelParametersSupportRequest, GSamplingParameterSupport } from "@gebo.ai/gebo-ai-rest-api";
 
 /** A thinking choice of the editors' list. */
 export type ThinkingOptionItem = { code: GBaseChatModelConfig.ThinkingEnum, description: string };

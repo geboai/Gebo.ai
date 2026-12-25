@@ -13,8 +13,8 @@
  * default and the provider that owns it, or that it is not configured yet). Read only.
  */
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
-import { ComponentLLMSStatus, LLMSSetupConfigurationData } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { ComponentLLMSStatus, LLMSSetupConfigurationData } from "@gebo.ai/gebo-ai-rest-api";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 import { CLASS_TEXT, MODEL_CLASSES, ModelClassDescriptor, presetOffersClass } from "./model-classes";
 
 interface ClassRow {

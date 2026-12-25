@@ -18,7 +18,7 @@
  */
 
 import { RouterModule, Routes } from "@angular/router";
-import { GEBO_AI_SETUP_ROUTES } from "@Gebo.ai/reusable-ui";
+import { GEBO_AI_SETUP_ROUTES } from "@gebo.ai/reusable-ui";
 
 import { NgModule } from "@angular/core";
 import { CommonModule } from "@angular/common";

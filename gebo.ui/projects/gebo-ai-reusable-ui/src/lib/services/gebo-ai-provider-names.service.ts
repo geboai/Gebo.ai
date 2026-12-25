@@ -16,7 +16,7 @@ import {
     RankerModelsControllerService,
     TextToSpeechModelsControllerService,
     TranscriptModelsControllerService
-} from "@Gebo.ai/gebo-ai-rest-api";
+} from "@gebo.ai/gebo-ai-rest-api";
 import { catchError, forkJoin, map, Observable, of, shareReplay, tap } from "rxjs";
 
 /** A model type as far as its provider goes. */

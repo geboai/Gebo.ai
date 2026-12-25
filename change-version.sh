@@ -39,7 +39,7 @@ if ! grep -q "<version>$OLD_RE</version>" pom.xml; then
 fi
 
 # package-lock.json files: the root version and the root's tarball references follow
-# package.json, and the locked @Gebo.ai/* libraries still at the old version are dropped -
+# package.json, and the locked @gebo.ai/* libraries still at the old version are dropped -
 # npm cannot compare their four-part versions with the new ones (it fails with "Invalid
 # Version") and adds them back from the new tarballs on the next npm install.
 update_locks() {
@@ -54,7 +54,7 @@ for (const file of files) {
 	for (const [name, spec] of Object.entries(root.dependencies || {}))
 		root.dependencies[name] = spec.split(oldV).join(newV);
 	for (const [path, entry] of Object.entries(lock.packages))
-		if (path.startsWith("node_modules/@Gebo.ai/") && entry.version === oldV) delete lock.packages[path];
+		if (path.startsWith("node_modules/@gebo.ai/") && entry.version === oldV) delete lock.packages[path];
 	fs.writeFileSync(file, JSON.stringify(lock, null, 2) + "\n");
 }
 EOF

@@ -1,6 +1,6 @@
 import { Component, Injectable, OnChanges, OnInit, ChangeDetectionStrategy } from "@angular/core";
-import { AutotuneVectorStoreInfo, GeboAdminRagAutotuneControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { AbstractStatusService, BaseWizardSectionComponent, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { AutotuneVectorStoreInfo, GeboAdminRagAutotuneControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { AbstractStatusService, BaseWizardSectionComponent, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { map, Observable, of } from "rxjs";
 @Injectable({ providedIn: "root" })
 export class RagAutotuneStatusService extends AbstractStatusService {

@@ -1,7 +1,7 @@
 import { Injectable, Optional } from "@angular/core";
 import { DEFAULT_LANGUAGE, GEBO_AI_LOCAL_STORAGE_LANG, UIExistingText, UILanguageResources } from "./text-language-resources";
 import { Observable, of, Subject, concat, filter, map, timeout } from "rxjs";
-import { UiTextResourcesControllerService, UIExistingText as LibraryUIExistingText, GUserMessage } from "@Gebo.ai/gebo-ai-rest-api";
+import { UiTextResourcesControllerService, UIExistingText as LibraryUIExistingText, GUserMessage } from "@gebo.ai/gebo-ai-rest-api";
 import { InterpolatableTranslationObject, Language, TranslateService } from "@ngx-translate/core";
 import { Confirmation, MegaMenuItem, MenuItem, ToastMessageOptions, Translation } from "@openng/optimus-ui/api";
 import { Optimus } from "@openng/optimus-ui/config";

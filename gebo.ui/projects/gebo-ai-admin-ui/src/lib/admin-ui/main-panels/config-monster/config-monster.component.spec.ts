@@ -10,8 +10,8 @@
 import { CommonModule } from "@angular/common";
 import { Component, EventEmitter, Input, Output } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { ConfigMonsterControllerService, GUserChatInfo } from "@Gebo.ai/gebo-ai-rest-api";
-import { GeboAIFieldTranslationContainerModule, GeboAITranslationService } from "@Gebo.ai/reusable-ui";
+import { ConfigMonsterControllerService, GUserChatInfo } from "@gebo.ai/gebo-ai-rest-api";
+import { GeboAIFieldTranslationContainerModule, GeboAITranslationService } from "@gebo.ai/reusable-ui";
 import { ButtonModule } from "@openng/optimus-ui/button";
 import { MessageModule } from "@openng/optimus-ui/message";
 import { ActivatedRoute, convertToParamMap, ParamMap } from "@angular/router";

@@ -21,8 +21,8 @@
  */
 import { Component, Input, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import { FormGroup } from "@angular/forms";
-import { GJobStatusItem, GObjectRefGProjectEndpoint, JobsEntriesFilter, LogViewControllerService, PagedModelGJobStatusItem } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionType, GeboUIActionRequest, GeboUIActionRoutingService } from "@Gebo.ai/reusable-ui";
+import { GJobStatusItem, GObjectRefGProjectEndpoint, JobsEntriesFilter, LogViewControllerService, PagedModelGJobStatusItem } from "@gebo.ai/gebo-ai-rest-api";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionType, GeboUIActionRequest, GeboUIActionRoutingService } from "@gebo.ai/reusable-ui";
 import { TableLazyLoadEvent } from "@openng/optimus-ui/table";
 import { Subject, Subscription } from "rxjs";
 import { debounceTime } from "rxjs/operators";

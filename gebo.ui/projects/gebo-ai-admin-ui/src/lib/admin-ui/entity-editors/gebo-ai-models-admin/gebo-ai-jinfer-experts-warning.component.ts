@@ -12,7 +12,7 @@
  * inside the Gebo.ai process, on its memory and processors, so they are an expert's choice.
  */
 import { Component, ChangeDetectionStrategy } from "@angular/core";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 
 @Component({
     selector: "gebo-ai-jinfer-experts-warning",

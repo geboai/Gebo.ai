@@ -8,8 +8,8 @@
  */
 
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
-import { GitHubAddressCheck, GUserMessage } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { GitHubAddressCheck, GUserMessage } from "@gebo.ai/gebo-ai-rest-api";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 
 /**
  * What a GitHub address stands for, as the backend recognized and checked it:

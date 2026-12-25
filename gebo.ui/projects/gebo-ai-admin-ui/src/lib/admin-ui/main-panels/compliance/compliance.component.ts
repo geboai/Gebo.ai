@@ -8,8 +8,8 @@
  */
 
 import { afterNextRender, Component, ElementRef, Injector, OnInit, runInInjectionContext, ViewChild, ChangeDetectionStrategy } from "@angular/core";
-import { DataEndpointAccess, DataFlowMetaInfoControllerService, GDataFlowReport } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { DataEndpointAccess, DataFlowMetaInfoControllerService, GDataFlowReport } from "@gebo.ai/gebo-ai-rest-api";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 import { initializeModel, NgDiagramNodeTemplateMap, NgDiagramConfig, provideNgDiagram, NgDiagramViewportService } from "ng-diagram";
 import { AncestorPanelComponent } from "../ancestor-panel/ancestor-admin-panel.component";
 import { DataEndpointNodeComponent } from "./data-endpoint-node.component";

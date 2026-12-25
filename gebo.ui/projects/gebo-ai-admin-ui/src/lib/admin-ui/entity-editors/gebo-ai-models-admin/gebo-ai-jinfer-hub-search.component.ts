@@ -18,8 +18,8 @@
  * models folder.
  */
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from "@angular/core";
-import { GUserMessage, JinferHubModel, JinferHubSearchPage, JinferModelsHubControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { GUserMessage, JinferHubModel, JinferHubSearchPage, JinferModelsHubControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 import { TableLazyLoadEvent } from "@openng/optimus-ui/table";
 import { debounceTime, distinctUntilChanged, Subject, Subscription } from "rxjs";
 

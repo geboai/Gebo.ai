@@ -17,8 +17,8 @@
  * pagination. Prompt templates live in their own admin panel (PromptsPanelComponent).
  */
 import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
-import { DataPage, GChatProfileConfiguration, GeboAdminChatProfilesConfigurationControllerService, PagedModelGChatProfileConfiguration } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionType, GeboUIActionRoutingService } from "@Gebo.ai/reusable-ui";
+import { DataPage, GChatProfileConfiguration, GeboAdminChatProfilesConfigurationControllerService, PagedModelGChatProfileConfiguration } from "@gebo.ai/gebo-ai-rest-api";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionType, GeboUIActionRoutingService } from "@gebo.ai/reusable-ui";
 import { PaginatorState } from "@openng/optimus-ui/paginator";
 import { AncestorPanelComponent } from "../ancestor-panel/ancestor-admin-panel.component";
 
