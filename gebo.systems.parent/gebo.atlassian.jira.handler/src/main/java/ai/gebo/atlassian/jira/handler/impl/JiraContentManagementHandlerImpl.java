@@ -25,7 +25,6 @@ import java.util.Map;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -70,7 +69,6 @@ public class JiraContentManagementHandlerImpl extends
 	/**
 	 * Constructor for JiraContentManagementHandlerImpl.
 	 * 
-	 * @param buildSystemHandlerRepository Repository for build system handler
 	 * @param contentHandler Factory for document references
 	 * @param systemsDao Declared and stored Jira systems
 	 * @param endpointRepo Repository for Jira project endpoints
@@ -81,14 +79,13 @@ public class JiraContentManagementHandlerImpl extends
 	 * @param consumingService Service for consuming the Jira virtual filesystem
 	 * @param ingestionHandler Handler for document reference ingestion
 	 */
-	public JiraContentManagementHandlerImpl(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler, JiraSystemsConfigurationDao systemsDao,
+	public JiraContentManagementHandlerImpl(IGDocumentReferenceFactory contentHandler, JiraSystemsConfigurationDao systemsDao,
 			JiraProjectEndpointRepository endpointRepo,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGeboSecretsAccessService secretsService, IGJiraVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, systemsDao,
+		super(contentHandler, systemsDao,
 				IGProjectEndpointRuntimeConfigurationDao.of(endpointRepo), localFolderDiscoveryService,
 				persistentObjectManager, messageBroker, consumingService, ingestionHandler);
 		this.secretsService = secretsService;

@@ -93,7 +93,7 @@ Naming used below: `<X>` = the product in class names (`Redmine`), `<x>` = lower
    `verifyRemoteObjectExistence` / `checkUpdatedOrDeleted` are no longer called (checked 2026-11-30): keep the method, returning `null`.
 
 **The navigation encoding (the part you design)**
-- The UI tree and `endpoint.paths` speak `VFilesystemReference { GVirtualFilesystemRoot root; PathInfo path; }` (`gebo.core.parent/gebo.base.model/.../virtualfs/`).
+- The UI tree and `endpoint.paths` speak `VFilesystemReference { GVirtualFilesystemRoot root; PathInfo path; }` (`gebo.core.parent/gebo.architecture.common/.../virtualfs/`).
 - `root.code`/`root.absolutePath` and `path.absolutePath` are **your** encoded strings. Jira uses `PROJECT-KEY:<key>` for roots and `ISSUE-KEY:<k1>|ISSUE-KEY:<k2>` for paths (`JiraNavigationUtil`).
 - Put the encoding in one `<X>NavigationUtil` class, used by browsing, consuming and search alike.
 - Native side: `<X>NativePositionObject extends AbstractNativePositionObject`. It must answer:
@@ -107,7 +107,7 @@ Naming used below: `<X>` = the product in class names (`Redmine`), `<x>` = lower
 - Metadata maps are inherited down the path (`childrenMapsEnrich`): a child sees its parents' keys unless it overrides them.
 
 **Module id and system type**
-- `<MODULE>` is a messaging module id. Add it to `GStandardModulesConstraints` (`gebo.architecture.parent/gebo.application.messaging/.../model/GStandardModulesConstraints.java`) **and** to its `ALL_MODULES` and `COMMUNITY_MODULES` lists.
+- `<MODULE>` is a messaging module id. Add it to `GStandardModulesConstraints` (`gebo.architecture.parent/gebo.architecture.common/.../model/GStandardModulesConstraints.java`) **and** to its `ALL_MODULES` and `COMMUNITY_MODULES` lists.
 - `GeboModulesConfigurationHolderImpl` enables only listed modules. The UI hides every entry whose module is not enabled.
 - The same string is used in:
   - the job trio, the controller emitter, the handler's and consuming service's `getMessagingModuleId()`
@@ -168,7 +168,7 @@ Two directions matter:
    - Do not store large bodies unless re-reading them is impossible: Jira stores the comment text because a comment has no cheap direct fetch.
 7. **`isFolder() || isResourceWithChilds()` must match `PathInfo.folder`** for the same item, or `consumeAll` throws. In `browse`, set `PathInfo.folder` and a `metaType` (`PathInfoMetaType`: `FOLDER`, `FILE`, `WEB_PAGE`, `DEVICE`…), because the tree selector uses them for icons and selection rules.
 
-### Browsing contract (`IGVirtualFilesystemBrowsingService`, module `gebo.architecture.virtual-browsing`)
+### Browsing contract (`IGVirtualFilesystemBrowsingService`, module `gebo.architecture.contentsystems.abstraction.layer`)
 
 - `getRoots(ctx)` → every root, paged to the end. `browse({root, path:null})` → the root's children. `browse({root, path})` → the children of `path`.
   - **Children only**, never the node itself.
@@ -693,7 +693,7 @@ Every visible string needs an `id` and a gebo-ai directive. The Jira `<p-tab>` t
 | Contents dispatcher | `.../GIOCModuleContentsDispatcher.java` (`SingletonBuilder`) |
 | Deletion check consumer | `.../GIOCContentConsumer.java` |
 | Job bases | `.../ai/gebo/jobs/services/impl/Abstract{JobLaunchManager,JobStatusEmitter,JobStatusReplicatorService}.java` |
-| Browsing interface | `gebo.architecture.parent/gebo.architecture.virtual-browsing/.../IGVirtualFilesystemBrowsingService.java` |
+| Browsing interface | `gebo.architecture.parent/gebo.architecture.contentsystems.abstraction.layer/.../IGVirtualFilesystemBrowsingService.java` |
 | Search contracts | `gebo.architecture.parent/gebo.architecture.search.abstraction.layer/.../service/{ISearchService,INativeSearchService,INativeQueryObject}.java`, `controller/Base{,Native}SearchController.java` |
 | UI editor base | `gebo.ui/projects/gebo-ai-reusable-ui/src/lib/controls/base-entity-editing-component/base-entity-editing.component.ts` |
 | UI pluggable KB module | `gebo.ui/projects/gebo-ai-reusable-ui/src/lib/services/pluggable-project-endpoint.ts` |

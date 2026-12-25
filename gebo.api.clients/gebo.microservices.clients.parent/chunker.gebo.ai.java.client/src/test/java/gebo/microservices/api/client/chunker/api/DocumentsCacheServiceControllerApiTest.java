@@ -12,6 +12,7 @@
 
 package gebo.microservices.api.client.chunker.api;
 
+import gebo.microservices.api.client.chunker.model.CachedDocumentResponse;
 import java.io.File;
 import gebo.microservices.api.client.chunker.model.StreamDocumentRequest;
 import org.junit.Test;
@@ -30,6 +31,21 @@ public class DocumentsCacheServiceControllerApiTest {
 
     private final DocumentsCacheServiceControllerApi api = new DocumentsCacheServiceControllerApi();
 
+    /**
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void cacheDocumentTest() {
+        StreamDocumentRequest body = null;
+        CachedDocumentResponse response = api.cacheDocument(body);
+
+        // TODO: test validations
+    }
     /**
      * 
      *

@@ -14,7 +14,6 @@ Name | Type | Description | Notes
 **published** | **Boolean** |  |  [optional]
 **synchPeriodically** | **Boolean** |  |  [optional]
 **openZips** | **Boolean** |  |  [optional]
-**buildSystemsRefs** | [**List&lt;BuildSystemRef&gt;**](BuildSystemRef.md) |  |  [optional]
 **catalogingCriteria** | **String** |  |  [optional]
 **programmedTables** | [**List&lt;ReindexingProgrammedTable&gt;**](ReindexingProgrammedTable.md) |  |  [optional]
 **vectorizeOnlyExtensions** | **List&lt;String&gt;** |  |  [optional]

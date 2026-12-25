@@ -1,6 +1,6 @@
 ---
 name: refresh-llms-setup-presets
-description: Refresh the fast setup presets of every LLM vendor (gebo.llms.setup llms-fast-setup-library/library.yml) from the providers' online documentation - replace preset models their provider deprecates or retires within six months, add the provider's new current models, and keep each preset's thinking and context window to the platform rules. Use when asked to update/refresh/check the setup presets, the fast setup / autoconfigure models, the default models of a vendor, or the presets' obsolescence.
+description: Refresh the fast setup presets of every LLM vendor (gebo.architecture.brain.controllers llms-fast-setup-library/library.yml) from the providers' online documentation - replace preset models their provider deprecates or retires within six months, add the provider's new current models, and keep each preset's thinking and context window to the platform rules. Use when asked to update/refresh/check the setup presets, the fast setup / autoconfigure models, the default models of a vendor, or the presets' obsolescence.
 user-invocable: true
 allowed-tools:
   - Read
@@ -16,7 +16,7 @@ allowed-tools:
 
 # Refresh the LLM setup presets from the providers' docs
 
-The fast setup (module `gebo.llms.parent/gebo.llms.setup`) creates a working platform
+The fast setup (module `gebo.llms.parent/gebo.architecture.brain.controllers`) creates a working platform
 from a vendor key with no choice left to the user: for each vendor of
 `src/main/resources/llms-fast-setup-library/library.yml` it creates the preset models of
 each kind (CHAT, EMBEDDING, RANKING, IMAGESGEN, TTS, TRANSCRIPT, DECISION), the
@@ -128,9 +128,9 @@ quoted with its URL and date; never from memory.**
    the page with its date, apply rules 3-6 to every touched chat preset. Validate the YAML.
    If a preset model has no models library entry and its library should carry it (context,
    retirement date), run the `refresh-models-library` skill for that provider.
-5. **Tests:** update `gebo.llms.setup/src/test/java/ai/gebo/llms/setup/config/PresetChoiceDefaultsTest.java`
+5. **Tests:** update `gebo.architecture.brain.controllers/src/test/java/ai/gebo/llms/setup/config/PresetChoiceDefaultsTest.java`
    where it pins a changed preset (it also checks rules 3 and 4 over every preset), run
-   `mvn -o install -pl gebo.llms.parent/gebo.llms.setup`, and the check script again
+   `mvn -o install -pl gebo.llms.parent/gebo.architecture.brain.controllers`, and the check script again
    (0 warnings).
 6. **Integration fallbacks:** grep the provider modules for hard-coded default codes of
    retired models (e.g. a handler's fallback model when none is chosen) and report them.

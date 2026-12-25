@@ -18,11 +18,15 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import ai.gebo.application.messaging.workflow.GStandardWorkflow;
+import ai.gebo.application.messaging.workflow.GStandardWorkflowStep;
 import ai.gebo.application.messaging.workflow.GWorkflowType;
 import ai.gebo.application.messaging.workflow.IWorkflowStatusHandler;
 import ai.gebo.application.messaging.workflow.IWorkflowStatusHandlerRepositoryPattern;
 import ai.gebo.application.messaging.workflow.model.ComputedWorkflowResult;
+import ai.gebo.knlowledgebase.model.jobs.ContentsBatchProcessedSummary;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatusItem;
+import ai.gebo.knowledgebase.repositories.ContentsBatchProcessedRepository;
 import ai.gebo.knowledgebase.repositories.JobStatusRepository;
 import lombok.AllArgsConstructor;
 
@@ -45,8 +49,11 @@ public class GWorkflowStatusDeamonServiceImpl {
 	// end of workflow receiver gets to it first
 	private final GWorkflowJobCloser jobCloser;
 	private final IWorkflowStatusHandlerRepositoryPattern workflowStatusRepoPattern;
+	private final ContentsBatchProcessedRepository contentsBatchRepository;
 	public static final int CHECK_JOB_STATUS_PERIOD = 1000 * 60 * 2;
 	public static final int EXECUTION_TIMEOUT = 1000 * 60 * 120;
+	/** How long a job that found nothing stays silent before it is closed. */
+	public static final int EMPTY_JOB_SETTLING_TIME = 1000 * 60;
 
 	@Scheduled(initialDelay = 10000, fixedRate = CHECK_JOB_STATUS_PERIOD)
 	public void checkJobsStatus() {
@@ -79,7 +86,8 @@ public class GWorkflowStatusDeamonServiceImpl {
 						// a job that found only deleted documents has no input and did its work too
 						boolean batchFinished = (measures.isFinished()
 								&& (measures.getRootStatus().getBatchDocumentsInput() > 0
-										|| handlers.get(0).deletedDocuments(measures) > 0));
+										|| handlers.get(0).deletedDocuments(measures) > 0
+										|| endedWithNoContents(status, now)));
 						boolean timeoutPassed = (status.getStartDateTime().getTime() + EXECUTION_TIMEOUT) <= now;
 						if (batchFinished || timeoutPassed) {
 							jobCloser.closeAndBroadcastEnded(status.getCode());
@@ -88,5 +96,27 @@ public class GWorkflowStatusDeamonServiceImpl {
 				}
 			});
 		}
+	}
+
+	/**
+	 * Whether a finished job that found neither documents nor deletions (an empty data
+	 * source, one that could not be read) has really ended. Its counters alone do not
+	 * tell: they are the same while the count of a batch is still on its way, and while
+	 * an ingestion is still deleting what it did not meet. So the registration, the
+	 * last to speak in an ingestion that finds nothing, must have told its end, and
+	 * nothing must have been told for {@link #EMPTY_JOB_SETTLING_TIME}.
+	 */
+	private boolean endedWithNoContents(GJobStatusItem job, long now) {
+		final List<ContentsBatchProcessedSummary> steps = contentsBatchRepository.aggregateByJobId(job.getCode());
+		final boolean registrationEnded = !GStandardWorkflow.INGESTION.name().equals(job.getWorkflowId())
+				|| steps.stream().anyMatch(step -> step.isLastMessage()
+						&& GStandardWorkflowStep.REGISTRATION.name().equalsIgnoreCase(step.getWorkflowStepId()));
+		final boolean settled = !steps.isEmpty() && steps.stream().allMatch(step -> step.getTimestampMax() != null
+				&& step.getTimestampMax().getTime() + EMPTY_JOB_SETTLING_TIME <= now);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Job " + job.getCode() + " found no contents, registration ended: " + registrationEnded
+					+ " settled: " + settled);
+		}
+		return registrationEnded && settled;
 	}
 }

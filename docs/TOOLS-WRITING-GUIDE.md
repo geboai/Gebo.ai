@@ -24,7 +24,7 @@ read the real implementation next to this guide.
 | `AgentInlineTools` | `gebo.architecture.agents.abstraction.layer` (`ai.gebo.architecture.agents.model`) | The tools the code declaring an agent gives to that agent alone, in no tool source (section 10). |
 
 A tool module only needs to depend on **`gebo.architecture.ai`**: that is all the
-existing tool modules depend on (standard functions, build systems, MCP clients…).
+existing tool modules depend on (standard functions, MCP clients…).
 
 ---
 
@@ -313,7 +313,7 @@ List<Item> kept = ToolsTokenBudget.fitItems(found, budget.left(), JsonParser::to
 
 `fitItems` keeps the first items, in order, whose renderings fit together, and
 logs a WARN with how many were left out. Put the most relevant items first.
-(`GArtifactInformationsSearchFunctionsFactory`, `UsersFunctions`.)
+(`UsersFunctions`.)
 
 ### Structured results with contents inside (search results)
 
@@ -374,8 +374,6 @@ description that the result can be large, so the model asks for less.
 | `searchWeb`, `<productId>Search`, `<productId>NativeSearch` | `WebSearchToolSource`, `StandardSearchesToolsImpl` → `SearchToolContentPipeline` | `min(maxTokens, room left)`, the whole JSON result fitted, no search under 500 tokens. |
 | `deepSearchKnowledgeBase`, `deepSearchWeb`, `deepSearch<Product>` | `DeepSearchToolSource` → `AbstractDeepSearchTool` | No analysis under 500 tokens (and no deep search counted); the length asked fits the room; the analysis fitted with its sources. |
 | `readUrl` | `CrawlFunctionCallbackWrapperSource` | No read under 500 tokens; the page fitted to the room as JSON; 4 KB without a room. |
-| `searchSoftwareArtifact`, `getAllSoftwareArtifactsList`, `getSoftwareArtifactsDependingFrom` | `GArtifactInformationsSearchFunctionsFactory` | Whole artifacts that fit the room. |
-| `getSoftwareArtifactFullDependenciesInfos` | same | A tree: the wrapper's safety net. |
 | `searchCurrentUsersTeamsColleagues` | `UsersFunctions` | Whole users that fit the room. |
 | `getActualUser`, the date tools, `notifyUser` | `UsersFunctions`, `ActualDateFunctions`, agents | Small results: nothing to do. |
 | MCP client tools | `MCPToolsExporter` | Opaque: the wrapper's safety net. |

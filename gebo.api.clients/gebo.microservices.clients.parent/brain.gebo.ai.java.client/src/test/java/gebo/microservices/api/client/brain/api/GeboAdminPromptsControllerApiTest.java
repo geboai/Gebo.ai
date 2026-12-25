@@ -17,6 +17,7 @@ import gebo.microservices.api.client.brain.model.GPromptTemplateConfig;
 import gebo.microservices.api.client.brain.model.GPromptTemplateLightView;
 import gebo.microservices.api.client.brain.model.GPromptUseInfo;
 import gebo.microservices.api.client.brain.model.KnownPromptPlaceholders;
+import gebo.microservices.api.client.brain.model.OperationStatusGPromptTemplateConfig;
 import gebo.microservices.api.client.brain.model.PromptFilter;
 import org.junit.Test;
 import org.junit.Ignore;
@@ -34,6 +35,22 @@ public class GeboAdminPromptsControllerApiTest {
 
     private final GeboAdminPromptsControllerApi api = new GeboAdminPromptsControllerApi();
 
+    /**
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void copyPromptConfigTest() {
+        String code = null;
+        String promptUse = null;
+        OperationStatusGPromptTemplateConfig response = api.copyPromptConfig(code, promptUse);
+
+        // TODO: test validations
+    }
     /**
      * 
      *

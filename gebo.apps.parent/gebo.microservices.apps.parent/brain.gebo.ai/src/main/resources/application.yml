@@ -56,7 +56,7 @@ eureka:
     secure-virtual-host-name: brain-gebo-ai
     prefer-ip-address: true
 
-# gebo.architecture.security's WebMvcConfig is on every microservice's classpath
+# gebo.architecture.platform's WebMvcConfig is on every microservice's classpath
 # (pulled in transitively for IGeboSystemUserService/crypting), so this property
 # must resolve even though this service has no AuthController of its own. In the
 # docker stack the shared config overlay supplies the real value; this is the
@@ -79,11 +79,13 @@ ai:
 ai.gebo.mongodb:
   databaseName: brain-gebo
 
+# The network of agents answers the default chat; when false the chat pipeline's
+# router chooses the route of each request (AI_GEBO_AGENTS_STANDARD_ENABLED).
+ai.gebo.agents.standard.enabled: true
 
 # ---------------------------------------------------------------------------
 # GraphRAG / Neo4j master switch. 27 beans across
-# gebo.architecture.neo4j, gebo.architecture.graphrag.persistence,
-# gebo.architecture.graphrag.extraction and
+# gebo.architecture.graphrag and
 # gebo.ragsystem.content.graphrag_processor are gated on this single property
 # (@ConditionalOnProperty ai.gebo.neo4j.enabled) - GeboNeojConfig, the graph
 # DAOs and repositories, Neo4jDdlRunner, KnowledgeGraphPersistenceServiceImpl,

@@ -14,7 +14,6 @@ package ai.gebo.monolithic.api.client.model;
 
 import java.util.Objects;
 import java.util.Arrays;
-import ai.gebo.monolithic.api.client.model.BuildSystemRef;
 import ai.gebo.monolithic.api.client.model.ReindexingProgrammedTable;
 import ai.gebo.monolithic.api.client.model.VFilesystemReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -28,7 +27,7 @@ import java.util.List;
  * GGlpiProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-23T21:18:29.356853707+01:00[Europe/Rome]")
 
 public class GGlpiProjectEndpoint {
   @JsonProperty("code")
@@ -63,9 +62,6 @@ public class GGlpiProjectEndpoint {
 
   @JsonProperty("openZips")
   private Boolean openZips = null;
-
-  @JsonProperty("buildSystemsRefs")
-  private List<BuildSystemRef> buildSystemsRefs = null;
 
   @JsonProperty("catalogingCriteria")
   private String catalogingCriteria = null;
@@ -357,32 +353,6 @@ public class GGlpiProjectEndpoint {
     this.openZips = openZips;
   }
 
-  public GGlpiProjectEndpoint buildSystemsRefs(List<BuildSystemRef> buildSystemsRefs) {
-    this.buildSystemsRefs = buildSystemsRefs;
-    return this;
-  }
-
-  public GGlpiProjectEndpoint addBuildSystemsRefsItem(BuildSystemRef buildSystemsRefsItem) {
-    if (this.buildSystemsRefs == null) {
-      this.buildSystemsRefs = new ArrayList<>();
-    }
-    this.buildSystemsRefs.add(buildSystemsRefsItem);
-    return this;
-  }
-
-   /**
-   * Get buildSystemsRefs
-   * @return buildSystemsRefs
-  **/
-  @Schema(description = "")
-  public List<BuildSystemRef> getBuildSystemsRefs() {
-    return buildSystemsRefs;
-  }
-
-  public void setBuildSystemsRefs(List<BuildSystemRef> buildSystemsRefs) {
-    this.buildSystemsRefs = buildSystemsRefs;
-  }
-
   public GGlpiProjectEndpoint catalogingCriteria(String catalogingCriteria) {
     this.catalogingCriteria = catalogingCriteria;
     return this;
@@ -616,7 +586,6 @@ public class GGlpiProjectEndpoint {
         Objects.equals(this.published, gglpiProjectEndpoint.published) &&
         Objects.equals(this.synchPeriodically, gglpiProjectEndpoint.synchPeriodically) &&
         Objects.equals(this.openZips, gglpiProjectEndpoint.openZips) &&
-        Objects.equals(this.buildSystemsRefs, gglpiProjectEndpoint.buildSystemsRefs) &&
         Objects.equals(this.catalogingCriteria, gglpiProjectEndpoint.catalogingCriteria) &&
         Objects.equals(this.programmedTables, gglpiProjectEndpoint.programmedTables) &&
         Objects.equals(this.vectorizeOnlyExtensions, gglpiProjectEndpoint.vectorizeOnlyExtensions) &&
@@ -631,7 +600,7 @@ public class GGlpiProjectEndpoint {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, paths, glpiSystemCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, paths, glpiSystemCode);
   }
 
 
@@ -651,7 +620,6 @@ public class GGlpiProjectEndpoint {
     sb.append("    published: ").append(toIndentedString(published)).append("\n");
     sb.append("    synchPeriodically: ").append(toIndentedString(synchPeriodically)).append("\n");
     sb.append("    openZips: ").append(toIndentedString(openZips)).append("\n");
-    sb.append("    buildSystemsRefs: ").append(toIndentedString(buildSystemsRefs)).append("\n");
     sb.append("    catalogingCriteria: ").append(toIndentedString(catalogingCriteria)).append("\n");
     sb.append("    programmedTables: ").append(toIndentedString(programmedTables)).append("\n");
     sb.append("    vectorizeOnlyExtensions: ").append(toIndentedString(vectorizeOnlyExtensions)).append("\n");

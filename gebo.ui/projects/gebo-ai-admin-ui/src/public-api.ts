@@ -56,7 +56,6 @@ export * from "./lib/admin-ui/entity-editors/gebo-ai-models-admin/gebo-ai-generi
 export * from "./lib/admin-ui/entity-editors/gebo-ai-models-admin/gebo-ai-openai-image-model-admin.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-models-admin/gebo-ai-generic-openai-api-image-model-admin.component";
 export * from "./lib/admin-ui/gebo-ai-standard-modules-injections.module";
-export * from "./lib/admin-ui/main-panels/build-packaging-systems/build-packaging-systems.component";
 export * from "./lib/admin-ui/main-panels/chat-profiles/chat-profiles.component";
 export * from "./lib/admin-ui/main-panels/prompts-panel/prompts-panel.component";
 export * from "./lib/admin-ui/main-panels/knowledge-bases/knowledge-bases.component";
@@ -70,7 +69,6 @@ export * from "./lib/admin-ui/entity-editors/gebo-ai-knowledgebase-admin/gebo-ai
 export * from "./lib/admin-ui/entity-editors/gebo-ai-secrets-admin/gebo-ai-secrets-admin-list.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-secrets-admin/gebo-ai-secrets-admin-edit.component";
 export * from "./lib/admin-ui/entity-editors/utils/gebo-ai-create-secret-action-request-factory";
-export * from "./lib/admin-ui/entity-editors/controls/build-systems-chooser/build-systems-chooser.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-job-status-viewer/gebo-ai-job-status-viewer.component";
 export * from "./lib/admin-ui/main-panels/logs-view/logs-view.component";
 export * from "./lib/admin-ui/entity-editors/gebo-ai-job-status-viewer/log-table.component";

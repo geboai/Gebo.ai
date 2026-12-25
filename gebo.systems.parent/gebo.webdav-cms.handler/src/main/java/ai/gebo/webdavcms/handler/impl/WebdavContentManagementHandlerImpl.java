@@ -3,7 +3,6 @@ package ai.gebo.webdavcms.handler.impl;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -34,14 +33,13 @@ public class WebdavContentManagementHandlerImpl extends
 
 	protected IGeboSecretsAccessService secretsService = null;
 
-	public WebdavContentManagementHandlerImpl(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler, WebdavSystemsConfigurationDao systemsDao,
+	public WebdavContentManagementHandlerImpl(IGDocumentReferenceFactory contentHandler, WebdavSystemsConfigurationDao systemsDao,
 			WebdavProjectEndpointConfigurationDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGeboSecretsAccessService secretsService, IGWebdavVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler,
+		super(contentHandler,
 				systemsDao,
 				endpointsDao, localFolderDiscoveryService,
 				persistentObjectManager, messageBroker, consumingService, ingestionHandler);

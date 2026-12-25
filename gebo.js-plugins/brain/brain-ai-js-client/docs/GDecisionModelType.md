@@ -11,4 +11,5 @@ Name | Type | Description | Notes
 **dateCreated** | **Date** |  | [optional] 
 **modelConfigurationClass** | **String** |  | [optional] 
 **providerId** | **String** |  | [optional] 
+**providerName** | **String** |  | [optional] 
 **defaultCurrencyCode** | **String** |  | [optional] 

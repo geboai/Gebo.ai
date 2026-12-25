@@ -4281,10 +4281,6 @@
       "LogsTab": { "label": "Logs" },
       "MainPanel": { "label": "Editing uploaded content" },
       "SettingsTab": { "label": "Settings" },
-      "buildSystemsRefs": {
-        "label": "Configure build systems",
-        "help": "List of build/packaging systems to inspect for meta informations and additional artifacts infos (leave empty if no software code is contained)"
-      },
       "RefreshContentsBtn": { "label": "Refresh" },
       "contents": {
         "label": "Files of this data source",
@@ -4451,10 +4447,6 @@
         "label": "Folders organization criteria",
         "help": "Please explain here how the folders organization criteria has been done in the file system area you are sharing with Gebo.ai"
       },
-      "buildSystemsRefs": {
-        "label": "Configure build systems",
-        "help": "List of build/packaging systems to inspect for meta informations and additional artifacts infos (leave empty if no software code is contained)"
-      },
       "syncOnFilesModifications": {
         "label": "Sync on files modifications",
         "help": "When checked, the files written, changed and removed in the selected folders are synchronized shortly after they change, between one publication and the next, once the data source is published. Unchecked, the contents are refreshed by the publications, launched by hand or by the schedule above."
@@ -4548,10 +4540,6 @@
       "programmedTables": {
         "label": "Contents updates checks schedule",
         "help": "Configure the scheduling of changed contents to mantain the retrieve augmented generation system updated"
-      },
-      "buildSystemsRefs": {
-        "label": "Configure build systems",
-        "help": "List of build/packaging systems to inspect for meta informations and additional artifacts infos"
       },
       "personalData": {
         "label": "Contains personal data",
@@ -8397,12 +8385,6 @@
       "RoleArchitectHelp": { "label": "Will be used by the platform configuration wizards and checks, it takes a frontier model with a context of about a million tokens" },
       "RoleArchitectNotFit": { "label": "The chosen model cannot be the system architect model: the models library does not flag it as fit for this role. Choose another model or another role" },
       "RoleArchitectNotOffered": { "label": "Not available for the chosen model: only the models the models library flags as fit for this role can take it" }
-    }
-  },
-  "BuildPackagingSystemsPanelModule": {
-    "BuildPackagingSystemsComponent": {
-      "CodeHeader": { "label": "Code" },
-      "DescriptionHeader": { "label": "Description" }
     }
   },
   "GeboAIChooseLLMFunctionsModule": {

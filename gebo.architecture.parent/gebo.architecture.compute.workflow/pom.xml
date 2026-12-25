@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.architecture</groupId>
 		<artifactId>gebo.architecture.parent</artifactId>
-		<version>1.0.8.0-SNAPSHOT</version>
+		<version>2.0.0.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>gebo.architecture.compute.workflow</artifactId>
 	<dependencies>
@@ -21,7 +21,7 @@
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.application.messaging</artifactId>
+			<artifactId>gebo.architecture.common</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
@@ -31,11 +31,11 @@
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.persistence</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- GAbstractReplicatorReceiverService, for GJobStatusReplicatorReceiverService.
-		     Brings gebo.architecture.environment (GeboApplicationArchitecture)
+		     Brings gebo.architecture.common (GeboApplicationArchitecture)
 		     transitively. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
@@ -50,17 +50,6 @@
 			<groupId>org.springframework.security</groupId>
 			<artifactId>spring-security-core</artifactId>
 		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- DataPage, for the JobStatusController by-endpoint query filter. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.utils</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<!-- The LLM usage export as an Excel workbook. -->
 		<dependency>
 			<groupId>org.apache.poi</groupId>
@@ -73,5 +62,7 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- from gebo.architecture.scheduling -->
+		<!-- from gebo.config.services -->
 	</dependencies>
 </project>

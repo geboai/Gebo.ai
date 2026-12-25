@@ -21,16 +21,12 @@ import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumerFactory;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
-import ai.gebo.knlowledgebase.model.contents.GDependencyTree;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
-import ai.gebo.knlowledgebase.model.contents.GSoftwareArtifact;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
-import ai.gebo.knowledgebase.repositories.DependencyTreeRepository;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
-import ai.gebo.knowledgebase.repositories.SoftwareArtifactsRepository;
 import ai.gebo.knowledgebase.repositories.VirtualFolderRepository;
 import ai.gebo.model.base.GBaseVersionableObject;
 import ai.gebo.systems.abstraction.layer.IGKnowledgeBaseHierarchyLookupService;
@@ -51,10 +47,6 @@ public class GContentConsumerFactoryImpl implements IGContentConsumerFactory {
 	DocumentReferenceRepository documentRepository;
 	@Autowired
 	VirtualFolderRepository folderRepository;
-	@Autowired
-	SoftwareArtifactsRepository deliverableRepository;
-	@Autowired
-	DependencyTreeRepository dependencyTreeRepository;
 	@Autowired
 	IGKnowledgeBaseHierarchyLookupService knowledgeBaseHierarchyLookupService;
 
@@ -81,11 +73,6 @@ public class GContentConsumerFactoryImpl implements IGContentConsumerFactory {
 			}
 			if (t instanceof GVirtualFolder) {
 				folderRepository.save((GVirtualFolder) t);
-			}
-			if (t instanceof GDependencyTree) {
-				dependencyTreeRepository.save((GDependencyTree) t);
-			} else if (t instanceof GSoftwareArtifact) {
-				deliverableRepository.save((GSoftwareArtifact) t);
 			}
 		}
 

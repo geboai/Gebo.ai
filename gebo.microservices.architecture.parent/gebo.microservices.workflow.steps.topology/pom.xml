@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.microservices.architecture</groupId>
 		<artifactId>gebo.microservices.architecture.parent</artifactId>
-		<version>1.0.8.0-SNAPSHOT</version>
+		<version>2.0.0.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>gebo.microservices.workflow.steps.topology</artifactId>
 
@@ -41,14 +41,14 @@
 		answer, so per-message isEnabled() is a local map hit rather than a REST
 		call. Selection between the two is by spring.application.name.
 
-		The monolith counterpart is gebo.architecture.workflow.steps (config-driven).
+		The monolith counterpart is gebo.architecture.monolithic (config-driven).
 		Exactly one of the two is present per distribution.
 	-->
 	<dependencies>
 		<!-- IWorkflowStepEnabledHandler base + GStandardWorkflowStep + WorkflowContext. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.application.messaging</artifactId>
+			<artifactId>gebo.architecture.common</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- GeboMicroservicesTopology (module -> microservice presence), the URL

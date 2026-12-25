@@ -14,7 +14,6 @@ package ai.gebo.ai.app.virtualremotefs.tests.architecture;
 
 import org.springframework.stereotype.Service;
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -57,7 +56,6 @@ public class TestVirtualFilesystemContentHandlerImpl extends
 	/**
 	 * Constructs the TestVirtualFilesystemContentHandlerImpl with the required dependencies.
 	 *
-	 * @param buildSystemHandlerRepository Manages build system handlers
 	 * @param contentHandler Factory for document reference creation
 	 * @param endpointsRepo Repository for project endpoints
 	 * @param localFolderDiscoveryService Discovers local persistent folders
@@ -66,13 +64,12 @@ public class TestVirtualFilesystemContentHandlerImpl extends
 	 * @param consumingService Service for remote consumer operations
 	 * @param ingestionHandler Handles document reference ingestion
 	 */
-	public TestVirtualFilesystemContentHandlerImpl(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler, TestVirtualFilesystemProjectEndpointRepository endpointsRepo,
+	public TestVirtualFilesystemContentHandlerImpl(IGDocumentReferenceFactory contentHandler, TestVirtualFilesystemProjectEndpointRepository endpointsRepo,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGTestVirtualFilesystemRemoteConsumerService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, IGContentManagementSystemConfigurationDao.of(system),
+		super(contentHandler, IGContentManagementSystemConfigurationDao.of(system),
 				IGProjectEndpointRuntimeConfigurationDao.of(endpointsRepo), localFolderDiscoveryService,
 				persistentObjectManager, messageBroker, consumingService, ingestionHandler);
 	}

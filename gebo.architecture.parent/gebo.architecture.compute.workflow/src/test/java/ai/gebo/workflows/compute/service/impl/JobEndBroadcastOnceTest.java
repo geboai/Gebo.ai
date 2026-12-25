@@ -39,6 +39,7 @@ import ai.gebo.core.messages.ComputeWorkflowEndPayload;
 import ai.gebo.core.messages.GChangesCheckEndedPayload;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatus;
 import ai.gebo.knlowledgebase.model.jobs.GJobStatusItem;
+import ai.gebo.knowledgebase.repositories.ContentsBatchProcessedRepository;
 import ai.gebo.knowledgebase.repositories.JobStatusRepository;
 import ai.gebo.model.base.GObjectRef;
 
@@ -109,7 +110,8 @@ class JobEndBroadcastOnceTest {
 
 		new GComputeEndOfWorkflowReceiverFactory(binder, mock(IMessageEnvelopeFactory.class)).create()
 				.accept(endOfWorkflow());
-		new GWorkflowStatusDeamonServiceImpl(jobs, closer, handlers).checkJobsStatus();
+		new GWorkflowStatusDeamonServiceImpl(jobs, closer, handlers,
+				mock(ContentsBatchProcessedRepository.class)).checkJobsStatus();
 
 		verify(emitter, times(1)).broadcastEnded(any(GJobStatus.class));
 	}
@@ -136,7 +138,8 @@ class JobEndBroadcastOnceTest {
 		when(late.getWorkflowType()).thenReturn(WORKFLOW_TYPE);
 		when(late.getWorkflowId()).thenReturn(WORKFLOW_ID);
 		when(jobs.findByProcessingTrue()).thenReturn(Stream.of(late), Stream.of(late));
-		GWorkflowStatusDeamonServiceImpl daemon = new GWorkflowStatusDeamonServiceImpl(jobs, closer, handlers);
+		GWorkflowStatusDeamonServiceImpl daemon = new GWorkflowStatusDeamonServiceImpl(jobs, closer, handlers,
+				mock(ContentsBatchProcessedRepository.class));
 
 		daemon.checkJobsStatus();
 		daemon.checkJobsStatus();

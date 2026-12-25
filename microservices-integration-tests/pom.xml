@@ -56,7 +56,7 @@
 
 	<groupId>ai.gebo.microservices-integration-tests</groupId>
 	<artifactId>microservices-integration-tests.parent</artifactId>
-	<version>1.0.8.0-SNAPSHOT</version>
+	<version>2.0.0.0-SNAPSHOT</version>
 	<packaging>pom</packaging>
 
 	<properties>
@@ -67,7 +67,7 @@
 		<!-- Gebo version the cluster is expected to be running. Matches the
 		     SNAPSHOT checked in under dockers/gebo.microservices/.env as
 		     GEBO_VERSION. -->
-		<gebo.version>1.0.8.0-SNAPSHOT</gebo.version>
+		<gebo.version>2.0.0.0-SNAPSHOT</gebo.version>
 		<!-- Path to the canonical microservices docker-compose, relative to the
 		     reactor basedir (this directory). Overridable from the command line
 		     with -Dgebo.microservices.compose.file=/abs/path/to/docker-compose.yml -->
@@ -84,6 +84,9 @@
 		<gebo.cluster.gateway.url>http://localhost:13000</gebo.cluster.gateway.url>
 		<!-- Failsafe: include/exclude patterns for *IT.java. -->
 		<it.includes>**/*IT.java</it.includes>
+		<it.excludes>none</it.excludes>
+		<!-- Whether brain answers with the network of agents (see the compose file). -->
+		<gebo.agents.standard.enabled>true</gebo.agents.standard.enabled>
 		<!-- Docker compose CLI. exec-maven-plugin's <executable> must be a single
 		     program path - it is never tokenized - so the v2 plugin form ("docker"
 		     + "compose" subcommand) is split into two properties instead of one
@@ -133,6 +136,9 @@
 						<includes>
 							<include>${it.includes}</include>
 						</includes>
+						<excludes>
+							<exclude>${it.excludes}</exclude>
+						</excludes>
 						<systemPropertyVariables>
 							<gebo.cluster.gateway.url>${gebo.cluster.gateway.url}</gebo.cluster.gateway.url>
 							<!-- Per-service direct ports (see dockers/gebo.microservices/docker-compose.yml).
@@ -200,6 +206,9 @@
 								<configuration>
 									<executable>${docker.compose.executable}</executable>
 									<commandlineArgs>${docker.compose.subcommand} -f ${gebo.microservices.compose.file} -p ${gebo.microservices.compose.project} up -d --wait</commandlineArgs>
+									<environmentVariables>
+										<GEBO_AGENTS_STANDARD_ENABLED>${gebo.agents.standard.enabled}</GEBO_AGENTS_STANDARD_ENABLED>
+									</environmentVariables>
 								</configuration>
 							</execution>
 							<!-- post-integration-test: docker compose down -v (removes

@@ -48,6 +48,9 @@ import gebo.microservices.api.client.tyr.model.PageGJobStatusItem;
  * {@code GJobStatusReplicatorService}/{@code job-status-replication-receiver}
  * mechanism; brain has no such replication, so a job launched on filesystem
  * would never become visible there.
+ * <p>
+ * The folder is empty: the job it launches finds nothing, and tyr's status daemon
+ * has to close it on one of its next rounds, not at the two hours timeout.
  */
 public class SetupUseMicroservicesClusterSchedulerIT extends AbstractMicroservicesClusterSetupUseChatTest {
 
@@ -58,7 +61,7 @@ public class SetupUseMicroservicesClusterSchedulerIT extends AbstractMicroservic
 			SecurityHeaderData header = executeSystemSetupBySecret();
 			renew(header);
 
-			folder = Files.createTempDirectory("gebo-microservices-scheduler-tests");
+			folder = createSharedFolder("gebo-microservices-scheduler-tests");
 			LOGGER.info("New shared folder: {}", folder);
 
 			gebo.microservices.api.client.filesystem.invoker.ApiClient fs = filesystemClient(header);
@@ -121,8 +124,12 @@ public class SetupUseMicroservicesClusterSchedulerIT extends AbstractMicroservic
 			Thread.sleep(Duration.ofSeconds(90).toMillis());
 
 			boolean launched = false;
+			boolean finished = false;
 			int nCycles = 0;
 			int NMAXCYCLES = 10;
+			// from the launch: the settling time of an empty job (1 minute), then a round of
+			// the status daemon (every 2 minutes), and as much again
+			int NMAXCYCLES_TO_FINISH = 18;
 			do {
 				JobsEntriesForProjectEndpointFilter filter = new JobsEntriesForProjectEndpointFilter();
 				filter.setEndpointRef(ref);
@@ -146,8 +153,14 @@ public class SetupUseMicroservicesClusterSchedulerIT extends AbstractMicroservic
 						objectMapper.getTypeFactory().constructCollectionType(List.class, Map.class));
 				LOGGER.info("On cycle=>" + nCycles + " jobs launched for endpoint so far:"
 						+ (content == null ? 0 : content.size()));
-				launched = content != null && !content.isEmpty();
-				if (launched) {
+				if (!launched && content != null && !content.isEmpty()) {
+					launched = true;
+					nCycles = 0;
+					NMAXCYCLES = NMAXCYCLES_TO_FINISH;
+				}
+				finished = launched && content.stream().allMatch(job -> Boolean.TRUE.equals(job.get("finished"))
+						&& !Boolean.TRUE.equals(job.get("processing")));
+				if (finished) {
 					break;
 				}
 				Thread.sleep(Duration.ofSeconds(20).toMillis());
@@ -157,6 +170,7 @@ public class SetupUseMicroservicesClusterSchedulerIT extends AbstractMicroservic
 
 			assertTrue(launched,
 					"tyr's central scheduler must have dispatched a publish for the scheduled endpoint by now");
+			assertTrue(finished, "the job of the empty folder must have been closed by tyr's status daemon by now");
 		} finally {
 			if (folder != null) {
 				try {

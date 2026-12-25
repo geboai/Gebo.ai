@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>ai.gebo.llms</groupId>
+		<artifactId>gebo.llms.parent</artifactId>
+		<version>2.0.0.0-SNAPSHOT</version>
+	</parent>
+	<groupId>ai.gebo.llms</groupId>
+	<artifactId>gebo.llms.vendors.controllers</artifactId>
+	<packaging>jar</packaging>
+	<dependencies>
+		<!-- from gebo.llms.anthropic3.controllers -->
+		<dependency>
+			<groupId>ai.gebo.llms</groupId>
+			<artifactId>gebo.llms.vendors</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.llms.aws-bedrock.controllers -->
+		<!-- from gebo.llms.deepseek.controllers -->
+		<!-- from gebo.llms.generic-openai-compatible.controllers -->
+		<!-- from gebo.llms.google_vertex.controllers -->
+		<!-- from gebo.llms.jinfer.controllers -->
+		<!-- from gebo.llms.mistral.controllers -->
+		<!-- from gebo.llms.ollama.controllers -->
+		<!-- from gebo.llms.onxx-embeddings.controllers -->
+		<!-- from gebo.llms.openai.controllers -->
+	</dependencies>
+</project>

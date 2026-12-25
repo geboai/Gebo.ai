@@ -5,7 +5,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
@@ -32,14 +31,13 @@ public class GWebdavDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGWebdavContentManagementSystemHandler.class)
 	public IGWebdavContentManagementSystemHandler webdavContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, WebdavSystemsConfigurationDao systemsDao,
 			WebdavProjectEndpointConfigurationDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGeboSecretsAccessService secretsService, IGWebdavVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new WebdavContentManagementHandlerImpl(buildSystemHandlerRepository, contentHandler, systemsDao,
+		return new WebdavContentManagementHandlerImpl(contentHandler, systemsDao,
 				endpointsDao, localFolderDiscoveryService, persistentObjectManager, messageBroker, secretsService,
 				consumingService, ingestionHandler);
 	}

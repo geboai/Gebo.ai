@@ -9,7 +9,6 @@
  * https://github.com/swagger-api/swagger-codegen.git
  * Do not edit the class manually.
  */
-import { BuildSystemRef } from './buildSystemRef';
 import { ReindexingProgrammedTable } from './reindexingProgrammedTable';
 import { VFilesystemReference } from './vFilesystemReference';
 
@@ -25,7 +24,6 @@ export interface GZammadProjectEndpoint {
     published?: boolean;
     synchPeriodically?: boolean;
     openZips?: boolean;
-    buildSystemsRefs?: Array<BuildSystemRef>;
     catalogingCriteria?: string;
     programmedTables?: Array<ReindexingProgrammedTable>;
     vectorizeOnlyExtensions?: Array<string>;

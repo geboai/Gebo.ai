@@ -13,7 +13,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.glpi.handler.IGGlpiContentManagementSystemHandler;
@@ -34,14 +33,13 @@ public class GGlpiDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGGlpiContentManagementSystemHandler.class)
 	public IGGlpiContentManagementSystemHandler glpiContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, GlpiSystemsConfigurationDao systemsDao,
 			GlpiProjectEndpointConfigurationDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGGlpiVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new GlpiContentManagementHandlerImpl(buildSystemHandlerRepository, contentHandler, systemsDao,
+		return new GlpiContentManagementHandlerImpl(contentHandler, systemsDao,
 				endpointsDao, localFolderDiscoveryService, persistentObjectManager, messageBroker, consumingService,
 				ingestionHandler);
 	}

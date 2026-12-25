@@ -15,7 +15,7 @@ from gebo import Session
 DEFAULT_LIB = os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.dirname(os.path.abspath(__file__)))))),
-    "gebo.llms.parent", "gebo.llms.setup", "src", "main", "resources",
+    "gebo.llms.parent", "gebo.architecture.brain.controllers", "src", "main", "resources",
     "llms-fast-setup-library", "library.yml")
 CTRL = "/api/admin/GeboFastLLMSSetupController"
 FIELD = {"EMBEDDING": "embeddingModel", "RANKING": "rankerModel",

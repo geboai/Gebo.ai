@@ -16,6 +16,8 @@ import gebo.microservices.api.client.brain.model.ChatModelInputs;
 import gebo.microservices.api.client.brain.model.ConfigurationEntryGBaseChatModelConfig;
 import gebo.microservices.api.client.brain.model.GChatModelParametersSupport;
 import gebo.microservices.api.client.brain.model.GChatModelParametersSupportRequest;
+import gebo.microservices.api.client.brain.model.GChatModelRolesSupport;
+import gebo.microservices.api.client.brain.model.GChatModelRolesSupportRequest;
 import gebo.microservices.api.client.brain.model.GChatModelType;
 import gebo.microservices.api.client.brain.model.GModelCarriedMediaTypes;
 import gebo.microservices.api.client.brain.model.OperationStatusListChatModelInputs;
@@ -77,6 +79,21 @@ public class ChatModelsControllerApiTest {
     public void getChatModelParametersSupportTest() {
         GChatModelParametersSupportRequest body = null;
         GChatModelParametersSupport response = api.getChatModelParametersSupport(body);
+
+        // TODO: test validations
+    }
+    /**
+     * The system roles some chat models may hold, as the models library tells
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void getChatModelRolesSupportTest() {
+        GChatModelRolesSupportRequest body = null;
+        GChatModelRolesSupport response = api.getChatModelRolesSupport(body);
 
         // TODO: test validations
     }

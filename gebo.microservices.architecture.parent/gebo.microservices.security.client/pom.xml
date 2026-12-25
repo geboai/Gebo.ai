@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.microservices.architecture</groupId>
 		<artifactId>gebo.microservices.architecture.parent</artifactId>
-		<version>1.0.8.0-SNAPSHOT</version>
+		<version>2.0.0.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>gebo.microservices.security.client</artifactId>
 
@@ -22,6 +22,7 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
+		
 		</dependencies>
 	</dependencyManagement>
 
@@ -30,7 +31,7 @@
 
 		It is deliberately small: a RestSecurityDirectory, and nothing else. The
 		authorization services (GSecurityServiceImpl, AclGrantedAccessorServiceImpl)
-		are NOT reimplemented here - they ship unchanged from gebo.architecture.security
+		are NOT reimplemented here - they ship unchanged from gebo.architecture.platform
 		and keep running their algorithm locally, over the caller's own objects and a
 		locally replicated IAclAliasesDao. Only the DIRECTORY (who the users are, their
 		groups, password checks) is remote.
@@ -48,7 +49,7 @@
 		     model + the authorization services that consume the directory. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- GeboMicroserviceUrlResolver: resolves heimdall's base url from the topology. -->
@@ -90,6 +91,12 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
+		</dependency>
+		<!-- from gebo.microservices.acl.client -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.common</artifactId>
+			<version>${project.version}</version>
 		</dependency>
 	</dependencies>
 </project>

@@ -85,7 +85,7 @@ ai:
       #        token: ${SOME_API_KEY}
       #        user: gebo
     security:
-      # heimdall hosts AuthController (see WebMvcConfig in gebo.architecture.security),
+      # heimdall hosts AuthController (see WebMvcConfig in gebo.architecture.platform),
       # so it needs this like any other browser-facing service. No cluster-internal
       # endpoint is covered by this CORS mapping - those are guarded by
       # GeboClusterParticipants instead, on caller address, not by origin.

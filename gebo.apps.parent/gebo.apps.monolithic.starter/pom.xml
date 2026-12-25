@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.apps</groupId>
 		<artifactId>gebo.apps.parent</artifactId>
-		<version>1.0.8.0-SNAPSHOT</version>
+		<version>2.0.0.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>gebo.apps.monolithic.starter</artifactId>
 	<dependencies>
@@ -15,31 +15,13 @@
 		     key store - only minting, listing and revoking do, and those are admin acts. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security.apikey</artifactId>
+			<artifactId>gebo.architecture.security.server</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<!-- The sessions store: live tokens and their revocation; owner-only like the keys. -->
+		<!-- The initial setup: the first administrator of an empty system and the work folder. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security.sessions</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- The monolith OWNS the ACL store: it reads AND allocates aliases in
-		Mongo.
-		     (A microservice that does not own it takes gebo.microservices.acl.client
-		     instead - a service depends on exactly one of the two.) -->
-		<dependency>
-			<groupId>ai.gebo.core</groupId>
-			<artifactId>gebo.acl.mongo</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- The monolith OWNS the user store: it reads the directory from Mongo
-		directly.
-		     (A microservice that does not own it takes gebo.microservices.security.client
-		     instead - a service depends on exactly one of the two.) -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.security.directory.mongo</artifactId>
+			<artifactId>gebo.architecture.fastsetup.system</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- The monolith OWNS the GProject/GKnowledgeBase store: it reads it
@@ -48,8 +30,8 @@
 		     takes gebo.microservices.knowledgebase.client instead - a service depends
 		     on exactly one of the two.) -->
 		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.knowledgebase.hierarchy.local</artifactId>
+			<groupId>ai.gebo.core</groupId>
+			<artifactId>gebo.core</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
@@ -72,11 +54,6 @@
 			<artifactId>gebo.contentsystems.starter</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<dependency>
-			<groupId>ai.gebo.buildsystems</groupId>
-			<artifactId>gebo.buildsystems.starter</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 
 		<dependency>
 			<groupId>ai.gebo.ragsystem</groupId>
@@ -85,7 +62,7 @@
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.llms</groupId>
-			<artifactId>gebo.llms.starter</artifactId>
+			<artifactId>gebo.llms.vendors</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- The concrete, mapped admin controllers split out of
@@ -97,7 +74,7 @@
 		     stay in the abstraction layer itself and are pulled in transitively. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.llms.abstraction.layer.controllers</artifactId>
+			<artifactId>gebo.architecture.brain.controllers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- Every LLM provider driver's admin controllers
@@ -105,34 +82,13 @@
 		     ...), split out of each gebo.llms.<provider> module the same way. -->
 		<dependency>
 			<groupId>ai.gebo.llms</groupId>
-			<artifactId>gebo.llms.controllers.starter</artifactId>
+			<artifactId>gebo.llms.vendors.controllers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 
-		<!-- LLM fast-setup: NOT part of gebo.llms.starter (it carries a
-		concrete
-		     @RestController, GeboFastLLMSSetupController, and gebo.llms.starter
-		     is also consumed by every LLM-hosting microservice via
-		     gebo.microservices.llms.starter) - wired directly here instead,
-		     same as on brain.gebo.ai. -->
-		<dependency>
-			<groupId>ai.gebo.llms</groupId>
-			<artifactId>gebo.llms.setup</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.core</groupId>
-			<artifactId>gebo.core</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>gebo.config</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.secrets.services</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
@@ -142,7 +98,7 @@
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.environment.monolithic</artifactId>
+			<artifactId>gebo.architecture.monolithic</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
@@ -161,41 +117,10 @@
 			<artifactId>gebo.architecture.content-changes-notification</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.fastsetup.rag</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.fastsetup.system</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>gebo.config.services</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- System messages shown to the logged-in users, routed by role. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.system.messages.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.notifications.controllers</artifactId>
+			<artifactId>gebo.architecture.compute.workflow</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 
@@ -211,57 +136,25 @@
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.abstraction.layer</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.standard</artifactId>
+			<artifactId>gebo.architecture.chat.agents.layer</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- The tools asking the user to insert, update or delete an entity on the UI,
 		     with the translator of their condition. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.architect.agents.layer</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<!-- The config monster assistant for knowledge bases, chats and agents. -->
 		<dependency>
 			<groupId>ai.gebo</groupId>
 			<artifactId>config.architect.oss</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<!-- The events solving the conditions of suspended networks of agents, from
-		     any source (REST, the message broker), and their REST entry. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.conditionevents</artifactId>
+			<artifactId>gebo.architecture.graphrag</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.conditionevents.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.open-chat-pipeline</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.neo4j</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.neo4j.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.graphrag.extraction.controllers</artifactId>
+			<groupId>ai.gebo.ragsystem</groupId>
+			<artifactId>gebo.ragsystem.content.graphrag_processor</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
@@ -269,66 +162,9 @@
 			<artifactId>gebo.architecture.mcp-clients</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<!-- McpClientConfigController was split out of the base mcp-clients module
-		     (which the mcpclient content-handler microservice also pulls); the
-		     monolith serves everything, so it keeps the controller here. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.mcp-clients.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>gebo.system.ingestion.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.mcp-server</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- Agent2Agent (A2A) protocol: integrate external A2A agents as
-		network
-		     participants (a2a-clients) and export gebo agents/networks as opaque A2A
-		     agents (a2a-server). -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.a2a-clients</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.a2a-server</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- user-messages-concentrator-component, externalized out of gebo.core
-		onto
-		     its own jobs-master-module - see GWorkflowsConcentratorMessagesReceiverFactory.
-		     gebo.core no longer carries it, so this is required, not optional, for
-		     content-processing status/workflow-completion to keep working at all. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.compute.workflow</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- MonolithicCentralSchedulingService/MonolithicJobLaunchManager/etc.
-		-
-		     gebo.core only ever carried this transitively for
-		ReindexingFrequencyOptionsController,
-		     which has since moved into this module itself (tyr is its sole owner
-		     under microservices), so the monolith needs it as a direct, explicit
-		     dependency for the scheduler engine to keep running here. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.scheduling</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- Config-driven standard-workflow step enablement (monolith variant
-		of the
-		     enablement policy extracted from the perform-modules). -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.workflow.steps</artifactId>
+			<artifactId>gebo.architecture.agents.protocols</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

@@ -17,7 +17,6 @@ import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.acl.IContentAclResource;
 import ai.gebo.knlowledgebase.model.contents.ObjectSpaceType;
 import ai.gebo.knlowledgebase.model.scheduling.ReindexingProgrammedTable;
-import ai.gebo.knlowledgebase.model.systems.BuildSystemRef;
 import ai.gebo.model.annotations.GObjectReference;
 import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
@@ -49,7 +48,6 @@ public class GProjectEndpoint extends GBaseObject implements IContentAclResource
 	private Boolean published = null; // Flag indicating if the project is published
 	private Boolean synchPeriodically = null; // Flag for periodic synchronization
 	private Boolean openZips = null; // Flag for opening zip files
-	private List<BuildSystemRef> buildSystemsRefs = null; // List of build system references
 	private String catalogingCriteria = null; // Criteria for cataloging the project
 	private List<ReindexingProgrammedTable> programmedTables = null; // Scheduled tables for reindexing
 	private List<String> vectorizeOnlyExtensions = null; // File extensions to vectorize
@@ -77,7 +75,6 @@ public class GProjectEndpoint extends GBaseObject implements IContentAclResource
 	 */
 	public GProjectEndpoint clone() {
 		GProjectEndpoint e = new GProjectEndpoint();
-		e.buildSystemsRefs = buildSystemsRefs;
 		e.parentProjectCode = parentProjectCode;
 		e.published = published;
 		e.synchPeriodically = synchPeriodically;

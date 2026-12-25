@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.apps.microservices</groupId>
 		<artifactId>gebo.microservices.apps.parent</artifactId>
-		<version>1.0.8.0-SNAPSHOT</version>
+		<version>2.0.0.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>heimdall.gebo.ai</artifactId>
 
@@ -18,7 +18,7 @@
 	  implements the same IGeboSecretsAccessService interface over REST.
 
 	  Today it hosts the secrets responsibility; the AuthN/AuthZ + OAuth2 stack
-	  (gebo.architecture.security) is what it grows into next - hence the topology
+	  (gebo.architecture.platform) is what it grows into next - hence the topology
 	  entry "heimdall_gebo_ai: AuthN/AuthZ, OAuth2 integration. Owns no messaging
 	  module (REST-only edge)".
 	-->
@@ -51,7 +51,7 @@
 		     gebo.microservices.secrets.client instead. -->
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
-			<artifactId>gebo.microservices.secrets.controller</artifactId>
+			<artifactId>gebo.microservices.acl.secrets.controller</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!--
@@ -68,7 +68,7 @@
 		-->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- heimdall's server-proxy for the security DIRECTORY (users, groups, password
@@ -77,14 +77,6 @@
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
 			<artifactId>gebo.microservices.security.controller</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- heimdall OWNS the ACL alias store (it allocates the alias integers from the
-		     Mongo sequence - a second allocator would collide) and SERVES it to the
-		     cluster. The controller module brings gebo.acl.mongo with it. -->
-		<dependency>
-			<groupId>ai.gebo.microservices.architecture</groupId>
-			<artifactId>gebo.microservices.acl.controller</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- The 10 auth controllers: JWT login (AuthController), token renewal, the
@@ -96,34 +88,10 @@
 		     and must not grow one. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security.controllers</artifactId>
+			<artifactId>gebo.architecture.security.server</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<!-- System messages shown to the logged-in users, routed by role. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.system.messages.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.notifications.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- Generated API keys (model + repository + service + the two controllers).
-		     Owner-only: a key IS a LOCAL_JWT, so nothing on the request path needs the
-		     key store - only minting, listing and revoking do, and those are admin acts. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security.apikey</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- The sessions store: live tokens and their revocation; owner-only like the keys. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security.sessions</artifactId>
-			<version>${project.version}</version>
-		</dependency>
+		<!-- The initial setup: the first administrator of an empty system and the work folder. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.fastsetup.system</artifactId>

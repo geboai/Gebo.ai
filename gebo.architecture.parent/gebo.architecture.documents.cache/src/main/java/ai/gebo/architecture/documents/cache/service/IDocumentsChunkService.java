@@ -7,6 +7,7 @@ import ai.gebo.architecture.documents.cache.model.ChunkingParams;
 import ai.gebo.architecture.documents.cache.model.DocumentChunkingResponse;
 import ai.gebo.architecture.documents.cache.model.IDocumentChunkWithRef;
 import ai.gebo.architecture.search.model.SearchServiceException;
+import ai.gebo.core.messages.GDocumentReferencePayload;
 import ai.gebo.model.base.IGComponentOriginatedDocument;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.ParallelFlux;
@@ -14,6 +15,17 @@ import reactor.core.publisher.ParallelFlux;
 public interface IDocumentsChunkService {
 	DocumentChunkingResponse prepareChunks(IGComponentOriginatedDocument document, ChunkingParams chunkingSpecs,
 			String chunkingSessionId) throws DocumentCacheAccessException, IOException, SearchServiceException;
+
+	/**
+	 * Prepares the chunks of a document from its ingestion message, which also carries
+	 * its knowledge base, project and data source, read once when its publishing started:
+	 * the header of the chunks is written with them, nothing is looked up.
+	 */
+	default DocumentChunkingResponse prepareIngestedChunks(GDocumentReferencePayload ingested,
+			ChunkingParams chunkingSpecs, String chunkingSessionId)
+			throws DocumentCacheAccessException, IOException, SearchServiceException {
+		return prepareChunks(ingested.getDocumentReference(), chunkingSpecs, chunkingSessionId);
+	}
 
 	DocumentChunkingResponse getCachedChunkSet(IGComponentOriginatedDocument document, String chunkSessionId)
 			throws DocumentCacheAccessException, IOException;

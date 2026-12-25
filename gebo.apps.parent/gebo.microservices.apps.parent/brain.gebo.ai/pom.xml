@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.apps.microservices</groupId>
 		<artifactId>gebo.microservices.apps.parent</artifactId>
-		<version>1.0.8.0-SNAPSHOT</version>
+		<version>2.0.0.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>brain.gebo.ai</artifactId>
 
@@ -37,14 +37,14 @@
 		</dependency>
 		<!-- The Spring Security filter chain + LOCAL_JWT provider (GeboAISecurityConfig,
 		     LocalJwtTokenProvider, GSecurityServiceImpl, AclGrantedAccessorServiceImpl).
-		     Deliberately WITHOUT gebo.security.directory.mongo: the
+		     Deliberately WITHOUT gebo.architecture.security.server: the
 		     gebo.microservices.security.client already on this classpath (transitively,
 		     via gebo.microservices.llms.starter) supplies the IGSecurityDirectory bean
 		     via a REST call to heimdall instead, so no local Mongo-backed user store is
 		     created here - only the filter chain that validates tokens heimdall issued. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- Full LLMs microservice stack: LLM abstraction layer, microservices
@@ -66,7 +66,7 @@
 		     do not need it on their classpath. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.llms.abstraction.layer.controllers</artifactId>
+			<artifactId>gebo.architecture.brain.controllers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- Every LLM provider driver's admin controllers
@@ -75,81 +75,22 @@
 		     provider's controller extends its Base*Controller parameterized with
 		     that provider's own model/service types, so the two cannot be
 		     separated) - previously NO microservice carried the provider drivers
-		     at all (only the monolith, via gebo.llms.starter); this is what
+		     at all (only the monolith, via gebo.llms.vendors); this is what
 		     makes brain the first one to. -->
 		<dependency>
 			<groupId>ai.gebo.llms</groupId>
-			<artifactId>gebo.llms.controllers.starter</artifactId>
+			<artifactId>gebo.llms.vendors.controllers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.neo4j.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- LLM fast-setup owner: brain hosts the setup controller/service and the
-		     config-driven bootstrap; created models propagate to the other LLM
-		     microservices via the shared Mongo + Hazelcast models-replication cache. -->
-		<dependency>
-			<groupId>ai.gebo.llms</groupId>
-			<artifactId>gebo.llms.setup</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.chat.abstraction.layer</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.abstraction.layer</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.standard</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- The tools asking the user to insert, update or delete an entity on the UI,
-		     with the translator of their condition. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.architect.agents.layer</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- The config monster assistant for knowledge bases, chats and agents. -->
-		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>config.architect.oss</artifactId>
+			<artifactId>gebo.architecture.chat.agents.layer</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- The subscriptions to the changes of the documents of a data source. -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.content-changes-notification</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- The events solving the conditions of suspended networks of agents:
-		     brain runs the chat pipelines that respawn them, so it takes the events
-		     and serves their REST entry. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.conditionevents</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.agents.conditionevents.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.ragsystem</groupId>
-			<artifactId>gebo.ragsystem.client.rest</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.fastsetup.rag</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- Knowledge-base + project CRUD (KnowledgeBaseController,
@@ -166,17 +107,6 @@
 			<artifactId>gebo.core</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<!-- brain OWNS the GProject/GKnowledgeBase store (gebo.core, above, brings
-		     GeboIngestionManager and friends onto this classpath transitively via
-		     gebo.architecture.contentsystems.abstraction.layer), so it needs the
-		     LOCAL, Mongo-backed IGKnowledgeBaseHierarchyLookupService, not the REST
-		     client every other content-handler microservice takes - it would be
-		     asking itself over the network for data it already has. -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.knowledgebase.hierarchy.local</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<!-- Topology-aware REST clients for the per-connector search services
 		     (jira/confluence/sharepoint/googledrive), so brain's deep-search reaches
 		     them on their own microservices. -->
@@ -189,32 +119,7 @@
 		     so added here directly rather than via a content microservice). -->
 		<dependency>
 			<groupId>ai.gebo.systems</groupId>
-			<artifactId>gebo.googlesearch.handler</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.systems</groupId>
-			<artifactId>gebo.tavilysearch.handler</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.systems</groupId>
-			<artifactId>gebo.bravesearch.handler</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.systems</groupId>
-			<artifactId>gebo.searxngsearch.handler</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.systems</groupId>
-			<artifactId>gebo.serpapisearch.handler</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.systems</groupId>
-			<artifactId>gebo.nestdaddysearch.handler</artifactId>
+			<artifactId>gebo.websearch.handlers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- MCP integration: brain acts as MCP client (to call external MCP
@@ -226,35 +131,9 @@
 			<artifactId>gebo.architecture.mcp-clients</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<!-- McpClientConfigController lives here, not in the base mcp-clients
-		     module, so the config admin endpoint is served by brain but NOT by the
-		     mcpclient content-handler microservice (which shares the same Mongo and
-		     still reads the configs through the base module). -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.mcp-clients.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>gebo.system.ingestion.controllers</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.mcp-server</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- Agent2Agent (A2A) protocol: integrate external A2A agents (a2a-clients)
-		     and export gebo agents/networks over A2A (a2a-server). -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.a2a-clients</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.a2a-server</artifactId>
+			<artifactId>gebo.architecture.agents.protocols</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- OpenSearch: the SHARED full-text store, written by fulltextor and READ

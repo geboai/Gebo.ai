@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.microservices.architecture</groupId>
 		<artifactId>gebo.microservices.architecture.parent</artifactId>
-		<version>1.0.8.0-SNAPSHOT</version>
+		<version>2.0.0.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>gebo.microservices.llms.starter</artifactId>
 
@@ -17,25 +17,25 @@
 	    - gebo.architecture.llms.abstraction.layer : the LLM runtime model DAOs +
 	      the models-replication cluster synchronizer. NOT the concrete admin
 	      controllers (ChatModelsController, EmbeddingModelsControllers, ...) -
-	      those live in the sibling gebo.architecture.llms.abstraction.layer.controllers
+	      those live in the sibling gebo.architecture.brain.controllers
 	      module and are added directly on brain.gebo.ai's own pom, not here, so
 	      the other consumers of this starter (vectorizator, graphicator) do not
 	      pick them up.
-	    - gebo.llms.starter : every LLM provider driver (openai, mistral,
+	    - gebo.llms.vendors : every LLM provider driver (openai, mistral,
 	      ollama, anthropic3, google_vertex, deepseek, aws-bedrock,
 	      generic-openai-compatible, onxx-embeddings, standard.functions) -
 	      the model/model-choice classes and support-service implementations,
 	      NOT the drivers' admin controllers (those are the sibling
 	      gebo.llms.<provider>.controllers modules, aggregated by
-	      gebo.llms.controllers.starter and added directly on brain.gebo.ai's
+	      gebo.llms.vendors.controllers and added directly on brain.gebo.ai's
 	      own pom, same split as the abstraction layer above). Needed here,
 	      not just on brain: the Hazelcast models-replication cache carries
 	      provider-specific config/choice objects (e.g. GOpenAIChatModelConfig)
 	      end to end, and Hazelcast can only deserialize a class a member
 	      actually has on its classpath - without this, a model brain creates
 	      would fail to replicate onto vectorizator/graphicator, not just fail
-	      to be administrable there. gebo.llms.starter deliberately does NOT
-	      include gebo.llms.setup (fast-setup owns a concrete @RestController,
+	      to be administrable there. gebo.llms.vendors deliberately does NOT
+	      include gebo.architecture.brain.controllers (fast-setup owns a concrete @RestController,
 	      GeboFastLLMSSetupController) - that stays a direct dependency of
 	      brain.gebo.ai and gebo.apps.monolithic.starter only, so it is not
 	      pulled onto every consumer of this starter.
@@ -52,7 +52,7 @@
 	<dependencies>
 		<dependency>
 			<groupId>ai.gebo.llms</groupId>
-			<artifactId>gebo.llms.starter</artifactId>
+			<artifactId>gebo.llms.vendors</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!--
@@ -73,11 +73,6 @@
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
 			<artifactId>gebo.microservices.security.client</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.microservices.architecture</groupId>
-			<artifactId>gebo.microservices.acl.client</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>

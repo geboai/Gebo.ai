@@ -14,7 +14,6 @@ package ai.gebo.monolithic.api.client.model;
 
 import java.util.Objects;
 import java.util.Arrays;
-import ai.gebo.monolithic.api.client.model.BuildSystemRef;
 import ai.gebo.monolithic.api.client.model.ReindexingProgrammedTable;
 import ai.gebo.monolithic.api.client.model.VFilesystemReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -28,7 +27,7 @@ import java.util.List;
  * GSharepointProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-23T21:18:29.356853707+01:00[Europe/Rome]")
 
 public class GSharepointProjectEndpoint {
   @JsonProperty("code")
@@ -63,9 +62,6 @@ public class GSharepointProjectEndpoint {
 
   @JsonProperty("openZips")
   private Boolean openZips = null;
-
-  @JsonProperty("buildSystemsRefs")
-  private List<BuildSystemRef> buildSystemsRefs = null;
 
   @JsonProperty("catalogingCriteria")
   private String catalogingCriteria = null;
@@ -357,32 +353,6 @@ public class GSharepointProjectEndpoint {
     this.openZips = openZips;
   }
 
-  public GSharepointProjectEndpoint buildSystemsRefs(List<BuildSystemRef> buildSystemsRefs) {
-    this.buildSystemsRefs = buildSystemsRefs;
-    return this;
-  }
-
-  public GSharepointProjectEndpoint addBuildSystemsRefsItem(BuildSystemRef buildSystemsRefsItem) {
-    if (this.buildSystemsRefs == null) {
-      this.buildSystemsRefs = new ArrayList<>();
-    }
-    this.buildSystemsRefs.add(buildSystemsRefsItem);
-    return this;
-  }
-
-   /**
-   * Get buildSystemsRefs
-   * @return buildSystemsRefs
-  **/
-  @Schema(description = "")
-  public List<BuildSystemRef> getBuildSystemsRefs() {
-    return buildSystemsRefs;
-  }
-
-  public void setBuildSystemsRefs(List<BuildSystemRef> buildSystemsRefs) {
-    this.buildSystemsRefs = buildSystemsRefs;
-  }
-
   public GSharepointProjectEndpoint catalogingCriteria(String catalogingCriteria) {
     this.catalogingCriteria = catalogingCriteria;
     return this;
@@ -616,7 +586,6 @@ public class GSharepointProjectEndpoint {
         Objects.equals(this.published, gsharepointProjectEndpoint.published) &&
         Objects.equals(this.synchPeriodically, gsharepointProjectEndpoint.synchPeriodically) &&
         Objects.equals(this.openZips, gsharepointProjectEndpoint.openZips) &&
-        Objects.equals(this.buildSystemsRefs, gsharepointProjectEndpoint.buildSystemsRefs) &&
         Objects.equals(this.catalogingCriteria, gsharepointProjectEndpoint.catalogingCriteria) &&
         Objects.equals(this.programmedTables, gsharepointProjectEndpoint.programmedTables) &&
         Objects.equals(this.vectorizeOnlyExtensions, gsharepointProjectEndpoint.vectorizeOnlyExtensions) &&
@@ -631,7 +600,7 @@ public class GSharepointProjectEndpoint {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, paths, sharePointSystemCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, paths, sharePointSystemCode);
   }
 
 
@@ -651,7 +620,6 @@ public class GSharepointProjectEndpoint {
     sb.append("    published: ").append(toIndentedString(published)).append("\n");
     sb.append("    synchPeriodically: ").append(toIndentedString(synchPeriodically)).append("\n");
     sb.append("    openZips: ").append(toIndentedString(openZips)).append("\n");
-    sb.append("    buildSystemsRefs: ").append(toIndentedString(buildSystemsRefs)).append("\n");
     sb.append("    catalogingCriteria: ").append(toIndentedString(catalogingCriteria)).append("\n");
     sb.append("    programmedTables: ").append(toIndentedString(programmedTables)).append("\n");
     sb.append("    vectorizeOnlyExtensions: ").append(toIndentedString(vectorizeOnlyExtensions)).append("\n");

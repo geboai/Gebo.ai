@@ -1,1 +1,2 @@
 ai.gebo.microservices.security.client.config.GeboSecurityMicroserviceClientAutoConfiguration
+ai.gebo.microservices.acl.client.config.GeboAclMicroserviceClientAutoConfiguration

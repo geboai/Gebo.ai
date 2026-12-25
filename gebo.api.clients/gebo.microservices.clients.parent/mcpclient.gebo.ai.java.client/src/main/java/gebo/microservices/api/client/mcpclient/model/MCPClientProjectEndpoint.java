@@ -17,7 +17,6 @@ import java.util.Arrays;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
-import gebo.microservices.api.client.mcpclient.model.BuildSystemRef;
 import gebo.microservices.api.client.mcpclient.model.ReindexingProgrammedTable;
 import gebo.microservices.api.client.mcpclient.model.VFilesystemReference;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -28,7 +27,7 @@ import java.util.List;
  * MCPClientProjectEndpoint
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T13:04:12.672242300+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-23T21:59:25.396875453+01:00[Europe/Rome]")
 
 public class MCPClientProjectEndpoint {
   @JsonProperty("code")
@@ -63,9 +62,6 @@ public class MCPClientProjectEndpoint {
 
   @JsonProperty("openZips")
   private Boolean openZips = null;
-
-  @JsonProperty("buildSystemsRefs")
-  private List<BuildSystemRef> buildSystemsRefs = null;
 
   @JsonProperty("catalogingCriteria")
   private String catalogingCriteria = null;
@@ -357,32 +353,6 @@ public class MCPClientProjectEndpoint {
     this.openZips = openZips;
   }
 
-  public MCPClientProjectEndpoint buildSystemsRefs(List<BuildSystemRef> buildSystemsRefs) {
-    this.buildSystemsRefs = buildSystemsRefs;
-    return this;
-  }
-
-  public MCPClientProjectEndpoint addBuildSystemsRefsItem(BuildSystemRef buildSystemsRefsItem) {
-    if (this.buildSystemsRefs == null) {
-      this.buildSystemsRefs = new ArrayList<>();
-    }
-    this.buildSystemsRefs.add(buildSystemsRefsItem);
-    return this;
-  }
-
-   /**
-   * Get buildSystemsRefs
-   * @return buildSystemsRefs
-  **/
-  @Schema(description = "")
-  public List<BuildSystemRef> getBuildSystemsRefs() {
-    return buildSystemsRefs;
-  }
-
-  public void setBuildSystemsRefs(List<BuildSystemRef> buildSystemsRefs) {
-    this.buildSystemsRefs = buildSystemsRefs;
-  }
-
   public MCPClientProjectEndpoint catalogingCriteria(String catalogingCriteria) {
     this.catalogingCriteria = catalogingCriteria;
     return this;
@@ -616,7 +586,6 @@ public class MCPClientProjectEndpoint {
         Objects.equals(this.published, mcPClientProjectEndpoint.published) &&
         Objects.equals(this.synchPeriodically, mcPClientProjectEndpoint.synchPeriodically) &&
         Objects.equals(this.openZips, mcPClientProjectEndpoint.openZips) &&
-        Objects.equals(this.buildSystemsRefs, mcPClientProjectEndpoint.buildSystemsRefs) &&
         Objects.equals(this.catalogingCriteria, mcPClientProjectEndpoint.catalogingCriteria) &&
         Objects.equals(this.programmedTables, mcPClientProjectEndpoint.programmedTables) &&
         Objects.equals(this.vectorizeOnlyExtensions, mcPClientProjectEndpoint.vectorizeOnlyExtensions) &&
@@ -631,7 +600,7 @@ public class MCPClientProjectEndpoint {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, buildSystemsRefs, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, paths, mcpClientConfigCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, parentProjectCode, readonly, published, synchPeriodically, openZips, catalogingCriteria, programmedTables, vectorizeOnlyExtensions, synchroStrategy, objectSpaceType, aclAliases, aclInherited, personalData, paths, mcpClientConfigCode);
   }
 
 
@@ -651,7 +620,6 @@ public class MCPClientProjectEndpoint {
     sb.append("    published: ").append(toIndentedString(published)).append("\n");
     sb.append("    synchPeriodically: ").append(toIndentedString(synchPeriodically)).append("\n");
     sb.append("    openZips: ").append(toIndentedString(openZips)).append("\n");
-    sb.append("    buildSystemsRefs: ").append(toIndentedString(buildSystemsRefs)).append("\n");
     sb.append("    catalogingCriteria: ").append(toIndentedString(catalogingCriteria)).append("\n");
     sb.append("    programmedTables: ").append(toIndentedString(programmedTables)).append("\n");
     sb.append("    vectorizeOnlyExtensions: ").append(toIndentedString(vectorizeOnlyExtensions)).append("\n");

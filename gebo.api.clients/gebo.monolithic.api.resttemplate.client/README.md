@@ -213,8 +213,6 @@ Class | Method | HTTP request | Description
 *AzureOpenAiEmbeddingModelsConfigurationControllerApi* | [**getAzureOpenAIEmbeddingModels**](docs/AzureOpenAiEmbeddingModelsConfigurationControllerApi.md#getAzureOpenAIEmbeddingModels) | **POST** /api/admin/AzureOpenAIEmbeddingModelsConfigurationController/getAzureOpenAIEmbeddingModels | 
 *AzureOpenAiEmbeddingModelsConfigurationControllerApi* | [**insertAzureOpenAIEmbeddingModelConfig**](docs/AzureOpenAiEmbeddingModelsConfigurationControllerApi.md#insertAzureOpenAIEmbeddingModelConfig) | **POST** /api/admin/AzureOpenAIEmbeddingModelsConfigurationController/insertAzureOpenAIEmbeddingModelConfig | 
 *AzureOpenAiEmbeddingModelsConfigurationControllerApi* | [**updateAzureOpenAIEmbeddingModelConfig**](docs/AzureOpenAiEmbeddingModelsConfigurationControllerApi.md#updateAzureOpenAIEmbeddingModelConfig) | **POST** /api/admin/AzureOpenAIEmbeddingModelsConfigurationController/updateAzureOpenAIEmbeddingModelConfig | 
-*BuildSystemsControllerApi* | [**getBuildSystemConfigs**](docs/BuildSystemsControllerApi.md#getBuildSystemConfigs) | **GET** /api/admin/BuildSystemsController/getBuildSystemConfigs | 
-*BuildSystemsControllerApi* | [**getBuildSystemTypes**](docs/BuildSystemsControllerApi.md#getBuildSystemTypes) | **GET** /api/admin/BuildSystemsController/getBuildSystemTypes | 
 *ChatModelsControllerApi* | [**getChatModelTypes**](docs/ChatModelsControllerApi.md#getChatModelTypes) | **GET** /api/admin/ChatModelsController/getChatModelTypes | 
 *ChatModelsControllerApi* | [**getRuntimeConfiguredChatModels**](docs/ChatModelsControllerApi.md#getRuntimeConfiguredChatModels) | **GET** /api/admin/ChatModelsController/getRuntimeConfiguredChatModels | 
 *ChatModelsLookupControllerApi* | [**getChatModelTypesLookup**](docs/ChatModelsLookupControllerApi.md#getChatModelTypesLookup) | **GET** /api/users/ChatModelsLookupController/getChatModelTypesLookup | 
@@ -649,7 +647,6 @@ Class | Method | HTTP request | Description
  - [AuthResponse](docs/AuthResponse.md)
  - [AutotuneVectorStoreInfo](docs/AutotuneVectorStoreInfo.md)
  - [BrowseParam](docs/BrowseParam.md)
- - [BuildSystemRef](docs/BuildSystemRef.md)
  - [CalledFunction](docs/CalledFunction.md)
  - [CatalogingLabel](docs/CatalogingLabel.md)
  - [ChangePasswordParam](docs/ChangePasswordParam.md)
@@ -697,7 +694,6 @@ Class | Method | HTTP request | Description
  - [FindUsersGroupParam](docs/FindUsersGroupParam.md)
  - [FormControl](docs/FormControl.md)
  - [FormGroupMetaInfo](docs/FormGroupMetaInfo.md)
- - [GAbstractBuildSystemConfig](docs/GAbstractBuildSystemConfig.md)
  - [GAnthropicChatModelChoice](docs/GAnthropicChatModelChoice.md)
  - [GAnthropicChatModelConfig](docs/GAnthropicChatModelConfig.md)
  - [GAzureOpenAIChatModelChoice](docs/GAzureOpenAIChatModelChoice.md)
@@ -709,8 +705,6 @@ Class | Method | HTTP request | Description
  - [GBaseModelChoice](docs/GBaseModelChoice.md)
  - [GBaseModelConfig](docs/GBaseModelConfig.md)
  - [GBaseObject](docs/GBaseObject.md)
- - [GBuildSystem](docs/GBuildSystem.md)
- - [GBuildSystemType](docs/GBuildSystemType.md)
  - [GChatModelType](docs/GChatModelType.md)
  - [GChatProfileConfiguration](docs/GChatProfileConfiguration.md)
  - [GConfluenceProjectEndpoint](docs/GConfluenceProjectEndpoint.md)

@@ -57,7 +57,6 @@ export class GeboAIFileSystemEndpointComponent extends BaseEntityEditingComponen
         readonly: new FormControl(),
         published: new FormControl(),
         synchPeriodically: new FormControl(),
-        buildSystemsRefs: new FormControl(),
         path: new FormControl(),
         catalogingCriteria: new FormControl(),
         contentManagementSystem: new FormControl(),

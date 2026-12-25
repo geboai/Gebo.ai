@@ -294,7 +294,6 @@ file (a multi-microservice file). Paths are relative to each project’s
 |---|---|
 | `admin-ui/entity-editors/controls/access-control-group/access-control-group.component.ts` | heimdall[UsersAdminControllerService] |
 | `admin-ui/entity-editors/controls/advanced-settings-chatmodel-group/advanced-settings-chatmodel-group.component.ts` | brain[FunctionsLookupControllerService,PromptTemplatesControllerService] |
-| `admin-ui/entity-editors/controls/build-systems-chooser/build-systems-chooser.component.ts` | brain[BuildSystemsControllerService] |
 | `admin-ui/entity-editors/controls/graphrag-config/graphrag-config.component.ts` | brain[GeboNeo4jModuleSetupControllerService]<br>graphicator[GraphRagConfigurationControllerService] |
 | `admin-ui/entity-editors/controls/prompt-wizard/prompt-wizard.component.ts` | brain[ChatModelsLookupControllerService] |
 | `admin-ui/entity-editors/gebo-ai-a2a-client-admin/gebo-ai-a2a-client-admin.component.ts` | brain[A2AClientConfigControllerService]<br>heimdall[SecretsControllerService,UsersAdminControllerService] |
@@ -373,7 +372,6 @@ file (a multi-microservice file). Paths are relative to each project’s
 | `admin-ui/gebo-ai-admin.component.ts` | heimdall[UserControllerService] |
 | `admin-ui/gebo-ai-standard-modules-injections.module.ts` | aws-s3[AwsS3SystemsControllerService]<br>confluence[ConfluenceSystemsControllerService]<br>filesystem[FileSystemsControllerService]<br>git[GitSystemsControllerService]<br>googledrive[GoogleDriveSystemsControllerService]<br>jira[JiraSystemsControllerService]<br>mcpclient[McpClientSystemsControllerService]<br>sharepoint[SharepointSystemsControllerService]<br>uploads[FileUploadsControllerService]<br>webdav[WebdavSystemsControllerService] |
 | `admin-ui/main-panels/agent-networks/agent-networks.component.ts` | brain[GeboAgentsNetworkAdminControllerService] |
-| `admin-ui/main-panels/build-packaging-systems/build-packaging-systems.component.ts` | brain[BuildSystemsControllerService] |
 | `admin-ui/main-panels/chat-profiles/chat-profiles.component.ts` | brain[GeboAdminChatProfilesConfigurationControllerService] |
 | `admin-ui/main-panels/company-systems/systems.component.ts` | brain[CompanySystemsControllerService]<br>filesystem[FileSystemSharesSettingControllerService] |
 | `admin-ui/main-panels/compliance/compliance.component.ts` | brain[DataFlowMetaInfoControllerService] |

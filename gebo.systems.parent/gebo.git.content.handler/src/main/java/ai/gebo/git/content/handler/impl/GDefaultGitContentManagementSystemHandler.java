@@ -17,7 +17,6 @@ import java.util.List;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -46,7 +45,6 @@ public class GDefaultGitContentManagementSystemHandler
 	/**
 	 * Constructor for the default Git content management system handler.
 	 * 
-	 * @param buildSystemHandlerRepository repository for build system handlers
 	 * @param contentHandler factory for document references
 	 * @param configurationsDao DAO for accessing Git content management system configurations
 	 * @param endpointDao DAO for accessing Git project endpoint configurations
@@ -56,15 +54,14 @@ public class GDefaultGitContentManagementSystemHandler
 	 * @param messageBroker broker for message passing
 	 * @param ingestionHandler handler for document reference ingestion
 	 */
-	public GDefaultGitContentManagementSystemHandler(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler,
+	public GDefaultGitContentManagementSystemHandler(IGDocumentReferenceFactory contentHandler,
 			IGContentManagementSystemConfigurationDao<GGitContentManagementSystem> configurationsDao,
 			IGProjectEndpointRuntimeConfigurationDao<GGitProjectEndpoint> endpointDao,
 			IGeboSecretsAccessService secretsAccessService,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, configurationsDao, endpointDao, secretsAccessService,
+		super(contentHandler, configurationsDao, endpointDao, secretsAccessService,
 				localFolderDiscoveryService, persistentObjectManager, messageBroker, ingestionHandler);
 
 	}

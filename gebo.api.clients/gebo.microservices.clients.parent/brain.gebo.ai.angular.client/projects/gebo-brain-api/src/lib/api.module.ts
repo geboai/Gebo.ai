@@ -15,7 +15,6 @@ import { BedrockRankerModelsConfigurationControllerService } from './api/bedrock
 import { BedrockTextToSpeechModelsConfigurationControllerService } from './api/bedrockTextToSpeechModelsConfigurationController.service';
 import { BedrockTranscriptModelsConfigurationControllerService } from './api/bedrockTranscriptModelsConfigurationController.service';
 import { BraveSearchConfigurationControllerService } from './api/braveSearchConfigurationController.service';
-import { BuildSystemsControllerService } from './api/buildSystemsController.service';
 import { ChatModelsControllerService } from './api/chatModelsController.service';
 import { ChatModelsLookupControllerService } from './api/chatModelsLookupController.service';
 import { CompanySystemsControllerService } from './api/companySystemsController.service';
@@ -132,7 +131,6 @@ import { WaitingConditionsControllerService } from './api/waitingConditionsContr
     BedrockTextToSpeechModelsConfigurationControllerService,
     BedrockTranscriptModelsConfigurationControllerService,
     BraveSearchConfigurationControllerService,
-    BuildSystemsControllerService,
     ChatModelsControllerService,
     ChatModelsLookupControllerService,
     CompanySystemsControllerService,

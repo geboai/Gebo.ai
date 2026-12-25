@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.filesystem.content.handler.GFilesystemContentManagementSystem;
@@ -36,14 +35,13 @@ public class GFilesystemDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGFilesystemContentManagementSystemHandler.class)
 	public IGFilesystemContentManagementSystemHandler filesystemContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler,
 			IGContentManagementSystemConfigurationDao<GFilesystemContentManagementSystem> configurationsDao,
 			IGProjectEndpointRuntimeConfigurationDao<GFilesystemProjectEndpoint> endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new GFilesystemContentManagementSystemHandlerImpl(buildSystemHandlerRepository, contentHandler,
+		return new GFilesystemContentManagementSystemHandlerImpl(contentHandler,
 				configurationsDao, endpointsDao, localFolderDiscoveryService, persistentObjectManager, messageBroker,
 				ingestionHandler);
 	}

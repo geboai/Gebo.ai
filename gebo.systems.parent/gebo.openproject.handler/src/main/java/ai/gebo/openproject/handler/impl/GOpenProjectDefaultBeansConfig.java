@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.openproject.handler.IGOpenProjectContentManagementSystemHandler;
@@ -38,14 +37,13 @@ public class GOpenProjectDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGOpenProjectContentManagementSystemHandler.class)
 	public IGOpenProjectContentManagementSystemHandler openprojectContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, OpenProjectSystemsConfigurationDao systemsDao,
 			OpenProjectProjectEndpointConfigurationDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGOpenProjectVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new OpenProjectContentManagementHandlerImpl(buildSystemHandlerRepository, contentHandler, systemsDao,
+		return new OpenProjectContentManagementHandlerImpl(contentHandler, systemsDao,
 				endpointsDao, localFolderDiscoveryService, persistentObjectManager, messageBroker, consumingService,
 				ingestionHandler);
 	}

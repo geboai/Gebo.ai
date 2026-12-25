@@ -13,7 +13,6 @@
  *
  */
 import ApiClient from '../ApiClient';
-import BuildSystemRef from './BuildSystemRef';
 import ReindexingProgrammedTable from './ReindexingProgrammedTable';
 import VFilesystemReference from './VFilesystemReference';
 
@@ -63,8 +62,6 @@ export default class GConfluenceProjectEndpoint {
         obj.synchPeriodically = ApiClient.convertToType(data['synchPeriodically'], 'Boolean');
       if (data.hasOwnProperty('openZips'))
         obj.openZips = ApiClient.convertToType(data['openZips'], 'Boolean');
-      if (data.hasOwnProperty('buildSystemsRefs'))
-        obj.buildSystemsRefs = ApiClient.convertToType(data['buildSystemsRefs'], [BuildSystemRef]);
       if (data.hasOwnProperty('catalogingCriteria'))
         obj.catalogingCriteria = ApiClient.convertToType(data['catalogingCriteria'], 'String');
       if (data.hasOwnProperty('programmedTables'))
@@ -150,11 +147,6 @@ GConfluenceProjectEndpoint.prototype.synchPeriodically = undefined;
  * @member {Boolean} openZips
  */
 GConfluenceProjectEndpoint.prototype.openZips = undefined;
-
-/**
- * @member {Array.<module:model/BuildSystemRef>} buildSystemsRefs
- */
-GConfluenceProjectEndpoint.prototype.buildSystemsRefs = undefined;
 
 /**
  * @member {String} catalogingCriteria

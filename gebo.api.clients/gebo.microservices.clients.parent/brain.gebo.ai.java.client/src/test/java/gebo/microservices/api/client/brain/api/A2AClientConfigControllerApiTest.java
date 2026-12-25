@@ -102,6 +102,21 @@ public class A2AClientConfigControllerApiTest {
      *          if the Api call fails
      */
     @Test
+    public void refreshAgentCardA2AClientConfigTest() {
+        A2ARemoteAgentConfig body = null;
+        OperationStatusA2ARemoteAgentConfig response = api.refreshAgentCardA2AClientConfig(body);
+
+        // TODO: test validations
+    }
+    /**
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
     public void testAndDiscoveryA2AClientConfigTest() {
         A2ARemoteAgentConfig body = null;
         OperationStatusA2ARemoteAgentConfig response = api.testAndDiscoveryA2AClientConfig(body);

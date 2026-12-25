@@ -12,7 +12,6 @@ package ai.gebo.awss3.content.handler.impl;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -39,14 +38,13 @@ public class GAwsS3SystemContentHandlerImpl extends
 		systemType.setDescription("AWS S3 content handler");
 	}
 
-	public GAwsS3SystemContentHandlerImpl(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler, AwsS3SystemsDao configurationsDao,
+	public GAwsS3SystemContentHandlerImpl(IGDocumentReferenceFactory contentHandler, AwsS3SystemsDao configurationsDao,
 			AwsS3ProjectEndpointDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGAwsS3VirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, configurationsDao, endpointsDao,
+		super(contentHandler, configurationsDao, endpointsDao,
 				localFolderDiscoveryService, persistentObjectManager, messageBroker, consumingService, ingestionHandler);
 	}
 

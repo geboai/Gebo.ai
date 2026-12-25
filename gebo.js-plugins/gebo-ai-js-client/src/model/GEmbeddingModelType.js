@@ -54,6 +54,8 @@ export default class GEmbeddingModelType {
         obj.modelConfigurationClass = ApiClient.convertToType(data['modelConfigurationClass'], 'String');
       if (data.hasOwnProperty('providerId'))
         obj.providerId = ApiClient.convertToType(data['providerId'], 'String');
+      if (data.hasOwnProperty('providerName'))
+        obj.providerName = ApiClient.convertToType(data['providerName'], 'String');
       if (data.hasOwnProperty('defaultCurrencyCode'))
         obj.defaultCurrencyCode = ApiClient.convertToType(data['defaultCurrencyCode'], 'String');
     }
@@ -100,6 +102,11 @@ GEmbeddingModelType.prototype.modelConfigurationClass = undefined;
  * @member {String} providerId
  */
 GEmbeddingModelType.prototype.providerId = undefined;
+
+/**
+ * @member {String} providerName
+ */
+GEmbeddingModelType.prototype.providerName = undefined;
 
 /**
  * @member {String} defaultCurrencyCode

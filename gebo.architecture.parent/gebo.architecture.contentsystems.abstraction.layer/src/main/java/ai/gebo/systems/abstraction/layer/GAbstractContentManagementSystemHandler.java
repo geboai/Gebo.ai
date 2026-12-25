@@ -63,8 +63,6 @@ import ai.gebo.application.messaging.workflow.IWorkflowStatusHandlerRepositoryPa
 import ai.gebo.application.messaging.workflow.model.ComputedWorkflowItem;
 import ai.gebo.application.messaging.workflow.model.ComputedWorkflowStructure;
 import ai.gebo.application.messaging.workflow.model.WorkflowContext;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandler;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
@@ -78,16 +76,12 @@ import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.document.model.GeboDocument;
 import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
-import ai.gebo.knlowledgebase.model.contents.GDependencyTree;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
-import ai.gebo.knlowledgebase.model.contents.GSoftwareArtifact;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.projects.AbstractContentConsumingSessionParam;
 import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
-import ai.gebo.knlowledgebase.model.systems.BuildSystemRef;
-import ai.gebo.knlowledgebase.model.systems.GBuildSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystemType;
 import ai.gebo.model.GUserMessage;
@@ -113,7 +107,6 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 	protected final Logger LOGGER = LoggerFactory.getLogger(getClass());
 
 	// Repository for build system handlers
-	protected IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository = null;
 
 	// Factory for creating document references
 	protected IGDocumentReferenceFactory contentHandler = null;
@@ -177,8 +170,6 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 	/**
 	 * Constructor for initializing the content management system handler.
 	 * 
-	 * @param buildSystemHandlerRepository The repository pattern for build system
-	 *                                     handlers.
 	 * @param contentHandler               The factory for content handling.
 	 * @param configurationsDao            The DAO for configurations.
 	 * @param endpointsDao                 The DAO for endpoint configurations.
@@ -188,14 +179,12 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 	 * @param ingestionHandler             The ingestion handler for document
 	 *                                     references.
 	 */
-	public GAbstractContentManagementSystemHandler(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler,
+	public GAbstractContentManagementSystemHandler(IGDocumentReferenceFactory contentHandler,
 			IGContentManagementSystemConfigurationDao<SystemIntegrationType> configurationsDao,
 			IGProjectEndpointRuntimeConfigurationDao<ProjectEndpointType> endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		this.buildSystemHandlerRepository = buildSystemHandlerRepository;
 		this.contentHandler = contentHandler;
 		this.configurationsDao = configurationsDao;
 		this.endpointsDao = endpointsDao;
@@ -555,21 +544,7 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 			IGContentsAccessErrorConsumer errorConsumer) throws GeboContentHandlerSystemException {
 
 		SystemIntegrationType contentManagementSystem = getSystem(endpoint);
-		List<GBuildSystem> buildSystems = new ArrayList<GBuildSystem>();
-		if (endpoint.getBuildSystemsRefs() != null) {
-			for (BuildSystemRef buildSystemConfig : endpoint.getBuildSystemsRefs()) {
-				IGBuildSystemHandler handler = buildSystemHandlerRepository
-						.findByCode(buildSystemConfig.getBuildSystemTypeCode());
-				if (handler == null)
-					throw new GeboContentHandlerSystemException(
-							"Unknown build system type:" + buildSystemConfig.getBuildSystemTypeCode());
-				GBuildSystem buildSystem = handler
-						.findConfigurationByCode(buildSystemConfig.getBuildSystemConfigCode());
-				buildSystems.add(buildSystem);
-			}
-		}
-
-		consumeImplementation(contentManagementSystem, buildSystems, endpoint, sessionParam, consumer, messagesConsumer,
+		consumeImplementation(contentManagementSystem, endpoint, sessionParam, consumer, messagesConsumer,
 				errorConsumer);
 	}
 
@@ -577,7 +552,6 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 	 * Abstract method to implement the actual content consumption logic.
 	 *
 	 * @param contentManagementConfig The content management configuration.
-	 * @param buildSystems            The list of build systems.
 	 * @param endpoint                The project endpoint.
 	 * @param sessionParam            TODO
 	 * @param consumer                The content consumer.
@@ -587,7 +561,7 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 	 *                                           implementation.
 	 */
 	abstract protected void consumeImplementation(SystemIntegrationType contentManagementConfig,
-			List<GBuildSystem> buildSystems, ProjectEndpointType endpoint,
+			ProjectEndpointType endpoint,
 			ContentConsumingSessionParamType sessionParam, IGContentConsumer consumer,
 			IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer)
 			throws GeboContentHandlerSystemException;
@@ -690,7 +664,6 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 	 *
 	 * @param actualItem               The current folder item.
 	 * @param contentManagementSystem  The content management system.
-	 * @param buildSystems             The list of build systems.
 	 * @param endpoint                 The project endpoint.
 	 * @param file                     The file path.
 	 * @param handleFileCheckPredicate Predicate to check files.
@@ -701,7 +674,7 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 	 *                                           consumption.
 	 */
 	protected void consume(GVirtualFolder actualItem, SystemIntegrationType contentManagementSystem,
-			List<GBuildSystem> buildSystems, ProjectEndpointType endpoint, Path file,
+			ProjectEndpointType endpoint, Path file,
 			Predicate<Path> handleFileCheckPredicate, IGContentConsumer consumer,
 			IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer)
 			throws GeboContentHandlerSystemException {
@@ -712,19 +685,6 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 		if (Files.isDirectory(file)) {
 			messagesConsumer.accept(GUserMessage.infoMessage("Analizyng folder:" + file.toString(),
 					"Analizyng folder:" + file.toString() + " code:" + actualItem.getCode()));
-			for (GBuildSystem gBuildSystem : buildSystems) {
-				IGBuildSystemHandler buildSystem = buildSystemHandlerRepository
-						.findByCode(gBuildSystem.getBuildSystemTypeCode());
-				List<GDependencyTree> trees = buildSystem.extractDeliverablesMetaInfos(gBuildSystem, actualItem, file);
-				if (trees != null) {
-					trees.forEach(consumer);
-					for (GDependencyTree t : trees) {
-						GSoftwareArtifact artifact = new GSoftwareArtifact(t);
-						consumer.accept(artifact);
-					}
-				}
-				buildSystem.consumeCustomAdditionalMetaInformations(gBuildSystem, actualItem, file, consumer);
-			}
 			final List<Path> folders = new ArrayList<Path>();
 			final List<Path> files = new ArrayList<Path>();
 			// closed once listed: an open stream holds a file handle, one per folder read
@@ -759,7 +719,7 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 				} catch (Throwable t) {
 				}
 				consumer.accept(folderlItem);
-				consume(folderlItem, contentManagementSystem, buildSystems, endpoint, folder, handleFileCheckPredicate,
+				consume(folderlItem, contentManagementSystem, endpoint, folder, handleFileCheckPredicate,
 						consumer, messagesConsumer, errorConsumer);
 			}
 		} else if (Files.exists(file)) {

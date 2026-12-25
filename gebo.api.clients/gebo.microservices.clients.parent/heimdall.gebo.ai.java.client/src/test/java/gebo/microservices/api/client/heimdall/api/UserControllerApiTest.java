@@ -15,6 +15,7 @@ package gebo.microservices.api.client.heimdall.api;
 import gebo.microservices.api.client.heimdall.model.ChangePasswordParam;
 import gebo.microservices.api.client.heimdall.model.ChangePasswordResponse;
 import gebo.microservices.api.client.heimdall.model.GroupInfo;
+import gebo.microservices.api.client.heimdall.model.MyLanguageParam;
 import gebo.microservices.api.client.heimdall.model.UserInfo;
 import org.junit.Test;
 import org.junit.Ignore;
@@ -72,6 +73,21 @@ public class UserControllerApiTest {
     @Test
     public void getMyGroupsTest() {
         List<GroupInfo> response = api.getMyGroups();
+
+        // TODO: test validations
+    }
+    /**
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void setMyLanguageTest() {
+        MyLanguageParam body = null;
+        UserInfo response = api.setMyLanguage(body);
 
         // TODO: test validations
     }

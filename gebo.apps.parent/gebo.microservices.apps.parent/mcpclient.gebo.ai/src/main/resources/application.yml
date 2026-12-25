@@ -35,7 +35,7 @@ eureka:
     secure-virtual-host-name: mcpclient-gebo-ai
     prefer-ip-address: true
 
-# gebo.architecture.security's WebMvcConfig is on every microservice's classpath
+# gebo.architecture.platform's WebMvcConfig is on every microservice's classpath
 # (pulled in transitively for IGeboSystemUserService/crypting), so this property
 # must resolve even though this service has no AuthController of its own. In the
 # docker stack the shared config overlay supplies the real value; this is the
@@ -55,7 +55,7 @@ ai:
 # graphicator), it does NOT own a private database. The MCP client-connection
 # registry (MCPClientConfig, via McpClientConfigRepository in
 # gebo.architecture.mcp-clients) is shared state: brain owns the writes through
-# McpClientConfigController (gebo.architecture.mcp-clients.controllers), and this
+# McpClientConfigController (gebo.architecture.brain.controllers), and this
 # content-handler microservice READS the same registry to open its ingestion
 # connections. Sharing the database is what makes those configs visible to both.
 # ---------------------------------------------------------------------------

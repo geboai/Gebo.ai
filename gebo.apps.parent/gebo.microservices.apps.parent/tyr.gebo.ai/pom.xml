@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.apps.microservices</groupId>
 		<artifactId>gebo.microservices.apps.parent</artifactId>
-		<version>1.0.8.0-SNAPSHOT</version>
+		<version>2.0.0.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>tyr.gebo.ai</artifactId>
 
@@ -14,7 +14,7 @@
 	  admin/reporting controllers that live under the JOBS_MASTER messaging
 	  module (see gebo.architecture.workflows-concentrator), plus the central
 	  publish scheduler (scheduler-module.scheduler-component, see
-	  gebo.architecture.scheduling's ClusteredCentralSchedulingService below -
+	  gebo.architecture.compute.workflow's ClusteredCentralSchedulingService below -
 	  every content-handler's own async-publishing-job-component is what it
 	  dispatches PublishProjectEndpointMessagePayload back to). Deliberately
 	  built on the bare gebo.microservices.starter (environment + RabbitMQ
@@ -23,21 +23,21 @@
 	-->
 	<dependencies>
 		<!--
-		  Modules configuration, the two halves. gebo.config.services ships
+		  Modules configuration, the two halves. gebo.architecture.compute.workflow ships
 		  GeboModulesConfigController (api/users/GeboModulesConfigController) and the static,
-		  configuration-driven holder - the monolith's answer. gebo.microservices.config.services
+		  configuration-driven holder - the monolith's answer. gebo.microservices.global-internal-topology
 		  contributes a @Primary holder that recomputes enablement from the cluster topology
 		  plus live service discovery, so the controller reports the modules this cluster is
 		  actually serving. tyr hosts the pair because it is the cluster's scheduler/aggregate.
 		-->
 		<dependency>
-			<groupId>ai.gebo</groupId>
-			<artifactId>gebo.config.services</artifactId>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.compute.workflow</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
-			<artifactId>gebo.microservices.config.services</artifactId>
+			<artifactId>gebo.microservices.global-internal-topology</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!--
@@ -59,11 +59,6 @@
 			<artifactId>gebo.microservices.starter</artifactId>
 			<version>${project.version}</version>
 		</dependency>
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.compute.workflow</artifactId>
-			<version>${project.version}</version>
-		</dependency>
 		<!--
 		  Topology-driven standard-workflow step enablement. tyr is the authority:
 		  it resolves which optional steps (embedding/graph/fulltext) are enabled
@@ -77,7 +72,7 @@
 		</dependency>
 		<!--
 		  The LLMSUsageUserLevelController moved here (from brain, via
-		  gebo.architecture.compute.workflow) pulled in gebo.architecture.security's
+		  gebo.architecture.compute.workflow) pulled in gebo.architecture.platform's
 		  full GeboAISecurityConfig, which needs IGeboSecretsAccessService - not
 		  satisfied by the bare gebo.microservices.starter tyr is built on (heimdall
 		  is also built on that starter and must not get these remote-client impls
@@ -92,33 +87,6 @@
 		<dependency>
 			<groupId>ai.gebo.microservices.architecture</groupId>
 			<artifactId>gebo.microservices.security.client</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>ai.gebo.microservices.architecture</groupId>
-			<artifactId>gebo.microservices.acl.client</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!--
-		  Global internal-topology coordinator: polls every microservice's
-		  InternalMessagingTopologyController on a schedule and exposes the
-		  network-wide messaging topology. tyr is the topology/jobs authority.
-		-->
-		<dependency>
-			<groupId>ai.gebo.microservices.architecture</groupId>
-			<artifactId>gebo.microservices.global-internal-topology</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!--
-		  The central publish scheduler (scheduler-module.scheduler-component,
-		  see GeboStandardMicroservices' tyr_gebo_ai entry): every content-handler
-		  sends its reschedule requests here instead of running its own local
-		  scheduler. @ConditionalOnMicroservices picks the leader-lease-gated
-		  ClusteredCentralSchedulingService over the monolith's variant.
-		-->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.scheduling</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 	</dependencies>

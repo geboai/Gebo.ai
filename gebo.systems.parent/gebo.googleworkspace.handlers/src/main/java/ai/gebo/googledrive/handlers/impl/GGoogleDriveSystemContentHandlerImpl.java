@@ -20,7 +20,6 @@ package ai.gebo.googledrive.handlers.impl;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -55,7 +54,6 @@ public class GGoogleDriveSystemContentHandlerImpl extends
 	/**
 	 * Constructor for Google Drive system content handler implementation.
 	 * 
-	 * @param buildSystemHandlerRepository Repository for build system handlers
 	 * @param contentHandler Factory for document references
 	 * @param configurationsDao Data access object for Google Drive systems
 	 * @param endpointsDao Data access object for Google Drive project endpoints
@@ -65,13 +63,12 @@ public class GGoogleDriveSystemContentHandlerImpl extends
 	 * @param consumingService Service for consuming Google Drive virtual filesystem
 	 * @param ingestionHandler Handler for document reference ingestion
 	 */
-	public GGoogleDriveSystemContentHandlerImpl(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler, GoogleDriveSystemsDao configurationsDao,
+	public GGoogleDriveSystemContentHandlerImpl(IGDocumentReferenceFactory contentHandler, GoogleDriveSystemsDao configurationsDao,
 			GoogleDriveProjectEndpointDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGGoogleDriveVirtualFilesystemConsumingService consumingService, IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, configurationsDao, endpointsDao,
+		super(contentHandler, configurationsDao, endpointsDao,
 				localFolderDiscoveryService, persistentObjectManager, messageBroker, consumingService, ingestionHandler);
 
 	}

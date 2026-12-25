@@ -23,7 +23,7 @@ import java.util.Date;
  * GenericOpenAIImageModelTypeConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-23T21:18:29.356853707+01:00[Europe/Rome]")
 
 public class GenericOpenAIImageModelTypeConfig {
   @JsonProperty("code")
@@ -49,6 +49,9 @@ public class GenericOpenAIImageModelTypeConfig {
 
   @JsonProperty("providerId")
   private String providerId = null;
+
+  @JsonProperty("providerName")
+  private String providerName = null;
 
   @JsonProperty("defaultCurrencyCode")
   private String defaultCurrencyCode = null;
@@ -206,6 +209,24 @@ public class GenericOpenAIImageModelTypeConfig {
     this.providerId = providerId;
   }
 
+  public GenericOpenAIImageModelTypeConfig providerName(String providerName) {
+    this.providerName = providerName;
+    return this;
+  }
+
+   /**
+   * Get providerName
+   * @return providerName
+  **/
+  @Schema(description = "")
+  public String getProviderName() {
+    return providerName;
+  }
+
+  public void setProviderName(String providerName) {
+    this.providerName = providerName;
+  }
+
   public GenericOpenAIImageModelTypeConfig defaultCurrencyCode(String defaultCurrencyCode) {
     this.defaultCurrencyCode = defaultCurrencyCode;
     return this;
@@ -296,6 +317,7 @@ public class GenericOpenAIImageModelTypeConfig {
         Objects.equals(this.dateCreated, genericOpenAIImageModelTypeConfig.dateCreated) &&
         Objects.equals(this.modelConfigurationClass, genericOpenAIImageModelTypeConfig.modelConfigurationClass) &&
         Objects.equals(this.providerId, genericOpenAIImageModelTypeConfig.providerId) &&
+        Objects.equals(this.providerName, genericOpenAIImageModelTypeConfig.providerName) &&
         Objects.equals(this.defaultCurrencyCode, genericOpenAIImageModelTypeConfig.defaultCurrencyCode) &&
         Objects.equals(this.baseUrl, genericOpenAIImageModelTypeConfig.baseUrl) &&
         Objects.equals(this.modelsListProvider, genericOpenAIImageModelTypeConfig.modelsListProvider) &&
@@ -304,7 +326,7 @@ public class GenericOpenAIImageModelTypeConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelConfigurationClass, providerId, defaultCurrencyCode, baseUrl, modelsListProvider, optionalAuthentication);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelConfigurationClass, providerId, providerName, defaultCurrencyCode, baseUrl, modelsListProvider, optionalAuthentication);
   }
 
 
@@ -321,6 +343,7 @@ public class GenericOpenAIImageModelTypeConfig {
     sb.append("    dateCreated: ").append(toIndentedString(dateCreated)).append("\n");
     sb.append("    modelConfigurationClass: ").append(toIndentedString(modelConfigurationClass)).append("\n");
     sb.append("    providerId: ").append(toIndentedString(providerId)).append("\n");
+    sb.append("    providerName: ").append(toIndentedString(providerName)).append("\n");
     sb.append("    defaultCurrencyCode: ").append(toIndentedString(defaultCurrencyCode)).append("\n");
     sb.append("    baseUrl: ").append(toIndentedString(baseUrl)).append("\n");
     sb.append("    modelsListProvider: ").append(toIndentedString(modelsListProvider)).append("\n");

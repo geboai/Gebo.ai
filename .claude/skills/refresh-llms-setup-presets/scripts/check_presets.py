@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Checks the fast setup presets (gebo.llms.setup/src/main/resources/llms-fast-setup-library/library.yml)
+Checks the fast setup presets (gebo.architecture.brain.controllers/src/main/resources/llms-fast-setup-library/library.yml)
 against the models libraries (bundle-models/<provider>.yml of every gebo.llms.* module) and
 the platform's preset rules:
 
@@ -23,7 +23,7 @@ import sys
 
 import yaml
 
-PRESETS = "gebo.llms.parent/gebo.llms.setup/src/main/resources/llms-fast-setup-library/library.yml"
+PRESETS = "gebo.llms.parent/gebo.architecture.brain.controllers/src/main/resources/llms-fast-setup-library/library.yml"
 LIBRARIES = "gebo.llms.parent/*/src/main/resources/bundle-models/*.yml"
 # setup vendor id -> models library provider id, where they differ
 PROVIDER = {"mistral.ai": "mistralai"}

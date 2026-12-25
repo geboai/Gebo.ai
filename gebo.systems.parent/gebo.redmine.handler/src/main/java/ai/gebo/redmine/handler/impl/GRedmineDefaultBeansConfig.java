@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.redmine.handler.IGRedmineContentManagementSystemHandler;
@@ -38,14 +37,13 @@ public class GRedmineDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGRedmineContentManagementSystemHandler.class)
 	public IGRedmineContentManagementSystemHandler redmineContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler, RedmineSystemsConfigurationDao systemsDao,
 			RedmineProjectEndpointConfigurationDao endpointsDao,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGRedmineVirtualFilesystemConsumingService consumingService,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new RedmineContentManagementHandlerImpl(buildSystemHandlerRepository, contentHandler, systemsDao,
+		return new RedmineContentManagementHandlerImpl(contentHandler, systemsDao,
 				endpointsDao, localFolderDiscoveryService, persistentObjectManager, messageBroker, consumingService,
 				ingestionHandler);
 	}

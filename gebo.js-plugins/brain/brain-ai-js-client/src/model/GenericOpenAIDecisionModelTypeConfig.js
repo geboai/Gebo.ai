@@ -54,6 +54,8 @@ export default class GenericOpenAIDecisionModelTypeConfig {
         obj.modelConfigurationClass = ApiClient.convertToType(data['modelConfigurationClass'], 'String');
       if (data.hasOwnProperty('providerId'))
         obj.providerId = ApiClient.convertToType(data['providerId'], 'String');
+      if (data.hasOwnProperty('providerName'))
+        obj.providerName = ApiClient.convertToType(data['providerName'], 'String');
       if (data.hasOwnProperty('defaultCurrencyCode'))
         obj.defaultCurrencyCode = ApiClient.convertToType(data['defaultCurrencyCode'], 'String');
       if (data.hasOwnProperty('baseUrl'))
@@ -108,6 +110,11 @@ GenericOpenAIDecisionModelTypeConfig.prototype.modelConfigurationClass = undefin
  * @member {String} providerId
  */
 GenericOpenAIDecisionModelTypeConfig.prototype.providerId = undefined;
+
+/**
+ * @member {String} providerName
+ */
+GenericOpenAIDecisionModelTypeConfig.prototype.providerName = undefined;
 
 /**
  * @member {String} defaultCurrencyCode

@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>ai.gebo</groupId>
 	<artifactId>ai.gebo.parent</artifactId>
-	<version>1.0.8.0-SNAPSHOT</version>
+	<version>2.0.0.0-SNAPSHOT</version>
 	<packaging>pom</packaging>
 
 	<parent>
@@ -66,6 +66,13 @@
 		<bouncycastle.version>1.87</bouncycastle.version>
 		<bouncycastle.prov.version>1.87</bouncycastle.prov.version>
 		<okhttp.version>5.5.1</okhttp.version>
+		<!-- One AWS SDK v2 release in every application: the one the Bedrock modules
+		     of Spring AI ${spring.ai.version} are built on. Its artifacts share
+		     sdk-core and the HTTP client, and mixed releases on one classpath break at
+		     run time, not at build time. The BOM is imported below, so no module
+		     writes a version on a software.amazon.awssdk artifact. Move it with every
+		     spring.ai.version bump. -->
+		<aws.sdk.version>2.55.14</aws.sdk.version>
 		<tika.version>4.2.0</tika.version>
 		<maven.compiler.release></maven.compiler.release>
 	</properties>
@@ -76,14 +83,11 @@
 		<module>gebo.architecture.parent</module>
 		<module>gebo.ui</module>
 		<module>gebo.js-plugins</module>
-		<module>gebo.config</module>
-		<module>gebo.config.services</module>
 		<module>gebo.core.parent</module>
 		<module>gebo.apps.parent</module>
 		<module>gebo.modules.pocs</module>
 		<module>gebo.integrations.clients</module>
 		<module>gebo.llms.parent</module>
-		<module>gebo.buildsystems.parent</module>
 		<module>gebo.api.clients</module>
 		<module>gebo.microservices.architecture.parent</module>
 		<module>config.architect.oss</module>
@@ -214,6 +218,15 @@
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
+			<!-- One AWS SDK v2 release for every module and application: see
+			     aws.sdk.version. -->
+			<dependency>
+				<groupId>software.amazon.awssdk</groupId>
+				<artifactId>bom</artifactId>
+				<version>${aws.sdk.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
 			<!-- One OkHttp, 5.x. Everything that ships OkHttp asks for 4.12.0 (Spring AI's
 			     OpenAI and Anthropic modules, google-genai, Microsoft Graph and kiota, the
 			     OpenSandbox SDK, the vault clients, the Kubernetes client) while the
@@ -259,7 +272,7 @@
 			     come from tika-parsers-standard-package, which names them at its own
 			     version. In 4.x tika-parsers-standard-package is pom-packaged (Spring AI
 			     declares it so); markdown2office, which asks for it as a jar, excludes it in
-			     gebo.architecture.chat.abstraction.layer. -->
+			     gebo.architecture.chat.agents.layer. -->
 			<dependency>
 				<groupId>org.apache.tika</groupId>
 				<artifactId>tika-core</artifactId>
@@ -337,7 +350,7 @@
 					</exclusion>
 				</exclusions>
 			</dependency>
-			<!-- gebo.architecture.crypting, gebo.secrets.services and gebo.secrets.impl
+			<!-- gebo.architecture.platform, gebo.architecture.platform and gebo.secrets.impl
 			     each hardcoded their own bcprov/bcpkix version (1.84 vs 1.78.1), so
 			     nearest-wins mediation put bcprov 1.78.1 on the assembled app's runtime
 			     classpath next to bcpkix 1.81.1 and bcpg 1.84 — an unsupported mix, and
@@ -370,7 +383,7 @@
 				<version>${bouncycastle.version}</version>
 			</dependency>
 			<!-- Three modules each hardcoded their own jsoup - 1.18.1 in
-			     gebo.architecture.search.abstraction.layer and gebo.llms.standard.functions,
+			     gebo.architecture.search.abstraction.layer and gebo.llms.vendors,
 			     1.20.1 in gebo.system.ingestion - so nearest-wins mediation put the oldest,
 			     1.18.1, on the assembled app's runtime classpath. Those direct declarations
 			     also overrode the 1.22.2 Tika asked for, so the
@@ -391,7 +404,7 @@
 			     swagger-annotations 2.2.42. Both jars carry the same
 			     io.swagger.v3.oas.annotations classes, and the copy loaded first wins:
 			     2.2.38 lacks SecurityRequirementEntry, the kind of skew that ended in
-			     NoSuchMethodError before (see gebo.llms.openai). 2.2.56, the last of
+			     NoSuchMethodError before (see gebo.llms.vendors). 2.2.56, the last of
 			     the -jakarta line, has the same classes and members as 3.0.0 (checked
 			     with javap): with both managed here either copy serves. -->
 			<dependency>
@@ -429,7 +442,7 @@
 				<artifactId>guava</artifactId>
 				<version>33.7.2-jre</version>
 			</dependency>
-			<!-- commons-io had no managed version: gebo.architecture.crypting and
+			<!-- commons-io had no managed version: gebo.architecture.platform and
 			     gebo.system.ingestion hardcoded 2.18.0 and 2.19.0, and nearest-wins
 			     mediation left 2.11.0 in the build-system handler (via maven-invoker
 			     3.3.0) and 2.13.0 behind milton 4.0.x, both affected by CVE-2024-47554

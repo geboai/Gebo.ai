@@ -40,7 +40,6 @@ public class GCentralizedProjectEndpoint extends GProjectEndpoint {
     public static GCentralizedProjectEndpoint of(GProjectEndpoint endpoint) {
         GCentralizedProjectEndpoint out = new GCentralizedProjectEndpoint();
         // Copying build system references from the given endpoint
-        out.setBuildSystemsRefs(endpoint.getBuildSystemsRefs());
         // Copying programmed tables from the given endpoint
         out.setProgrammedTables(endpoint.getProgrammedTables());
         // Copying cataloging criteria from the given endpoint

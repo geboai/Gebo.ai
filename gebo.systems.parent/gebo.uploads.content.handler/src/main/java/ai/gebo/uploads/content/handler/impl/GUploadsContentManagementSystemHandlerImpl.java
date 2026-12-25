@@ -20,7 +20,6 @@ import org.springframework.stereotype.Service;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
@@ -30,7 +29,6 @@ import ai.gebo.architecture.patterns.IGDynamicConfigurationSource;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
-import ai.gebo.knlowledgebase.model.systems.GBuildSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystemType;
 import ai.gebo.knlowledgebase.model.systems.GSystemRole;
 import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler;
@@ -59,7 +57,6 @@ public class GUploadsContentManagementSystemHandlerImpl extends
 	/**
 	 * Constructor for the uploads content management system handler.
 	 * 
-	 * @param buildSystemHandlerRepository Repository for build system handlers
 	 * @param contentHandler               Factory for document references
 	 * @param configurationsDao            Data access object for content management
 	 *                                     system configurations
@@ -70,7 +67,6 @@ public class GUploadsContentManagementSystemHandlerImpl extends
 	 * @param ingestionHandler             Handler for document reference ingestion
 	 */
 	public GUploadsContentManagementSystemHandlerImpl(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler,
 
 			IGContentManagementSystemConfigurationDao<GUploadsContentManagementSystem> configurationsDao,
@@ -78,7 +74,7 @@ public class GUploadsContentManagementSystemHandlerImpl extends
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, configurationsDao, endpointsDao,
+		super(contentHandler, configurationsDao, endpointsDao,
 				localFolderDiscoveryService, persistentObjectManager, messageBroker, ingestionHandler);
 
 	}
@@ -139,7 +135,6 @@ public class GUploadsContentManagementSystemHandlerImpl extends
 	 * content from the specified endpoint and passes it to the consumer.
 	 * 
 	 * @param contentManagementConfig Configuration of the content management system
-	 * @param buildSystems            List of build systems
 	 * @param endpoint                The project endpoint to consume content from
 	 * @param consumer                Consumer that will receive content
 	 * @param messagesConsumer        Consumer for user messages
@@ -149,7 +144,7 @@ public class GUploadsContentManagementSystemHandlerImpl extends
 	 */
 	@Override
 	protected void consumeImplementation(GUploadsContentManagementSystem contentManagementConfig,
-			List<GBuildSystem> buildSystems, GUploadsProjectEndpoint endpoint,
+			GUploadsProjectEndpoint endpoint,
 			RemoteVirtualFileSystemContentConsumingSessionParam param, IGContentConsumer consumer,
 			IGUserMessagesConsumer messagesConsumer, IGContentsAccessErrorConsumer errorConsumer)
 			throws GeboContentHandlerSystemException {
@@ -172,7 +167,7 @@ public class GUploadsContentManagementSystemHandlerImpl extends
 
 		// Verify the path exists before consuming
 		if (Files.exists(file, LinkOption.NOFOLLOW_LINKS)) {
-			this.consume(rootItem, contentManagementConfig, buildSystems, endpoint, file, predicate, consumer,
+			this.consume(rootItem, contentManagementConfig, endpoint, file, predicate, consumer,
 					messagesConsumer, errorConsumer);
 		} else
 			throw new GeboContentHandlerSystemException("The configured endpoint must lead to an existent directory");

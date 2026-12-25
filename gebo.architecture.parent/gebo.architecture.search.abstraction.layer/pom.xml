@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.architecture</groupId>
 		<artifactId>gebo.architecture.parent</artifactId>
-		<version>1.0.8.0-SNAPSHOT</version>
+		<version>2.0.0.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>gebo.architecture.search.abstraction.layer</artifactId>
 	<properties>
@@ -13,32 +13,20 @@
 	</properties>
 	<dependencies>
 		<dependency>
-			<groupId>ai.gebo.core</groupId>
-			<artifactId>gebo.base.model</artifactId>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.common</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- the search calls run as the calling user on their own threads -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.security</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<!-- the errors the search providers answer with, and their HTTP clients -->
-		<dependency>
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.restintegration.abstraction.layer</artifactId>
+			<artifactId>gebo.architecture.platform</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
 			
 			<groupId>ai.gebo.architecture</groupId>
 			<artifactId>gebo.architecture.ai</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			
-			<groupId>ai.gebo.architecture</groupId>
-			<artifactId>gebo.architecture.patterns</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<!-- the searchers of the open network that cannot be searched, told to the administrators -->

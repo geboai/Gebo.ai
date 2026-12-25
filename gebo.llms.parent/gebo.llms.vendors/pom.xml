@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>ai.gebo.llms</groupId>
+		<artifactId>gebo.llms.parent</artifactId>
+		<version>2.0.0.0-SNAPSHOT</version>
+	</parent>
+	<groupId>ai.gebo.llms</groupId>
+	<artifactId>gebo.llms.vendors</artifactId>
+	<packaging>jar</packaging>
+	<properties>
+		<jinfer.version>0.4.0</jinfer.version>
+	</properties>
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>com.qxotic</groupId>
+				<artifactId>jinfer-bom</artifactId>
+				<version>${jinfer.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		
+		</dependencies>
+	</dependencyManagement>
+	<dependencies>
+		<!-- from gebo.llms.anthropic3 -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-anthropic</artifactId>
+			<version>${spring.ai.version}</version>
+			<exclusions>
+				<!-- com.anthropic:anthropic-java-core pulls the pre-jakarta
+				     io.swagger.core.v3:swagger-annotations, which defines the
+				     same io.swagger.v3.oas.annotations.* classes as
+				     swagger-annotations-jakarta (brought by spring-ai-client-chat,
+				     via gebo.architecture.llms.abstraction.layer) but is missing
+				     newer methods (e.g. Schema.$dynamicRef()) springdoc calls at
+				     runtime - a NoSuchMethodError, not a compile error. Same fix
+				     as gebo.llms.vendors's spring-ai-openai exclusion. -->
+				<exclusion>
+					<groupId>io.swagger.core.v3</groupId>
+					<artifactId>swagger-annotations</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<!-- from gebo.llms.aws-bedrock -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-bedrock-converse</artifactId>
+			<version>${spring.ai.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-bedrock</artifactId>
+			<version>${spring.ai.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>bedrock</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>bedrockruntime</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>bedrockagentruntime</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>polly</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>software.amazon.awssdk</groupId>
+			<artifactId>transcribestreaming</artifactId>
+		</dependency>
+		<!-- from gebo.llms.deepseek -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-deepseek</artifactId>
+			<version>${spring.ai.version}</version>
+		</dependency>
+		<!-- from gebo.llms.generic-openai-compatible -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-openai</artifactId>
+			<version>${spring.ai.version}</version>
+			<exclusions>
+				<!-- com.openai:openai-java-core pulls the pre-jakarta
+				     io.swagger.core.v3:swagger-annotations, which defines the
+				     same io.swagger.v3.oas.annotations.* classes as
+				     swagger-annotations-jakarta (brought by spring-ai-client-chat,
+				     via gebo.architecture.llms.abstraction.layer) but is missing
+				     newer methods (e.g. Schema.$dynamicRef()) springdoc calls at
+				     runtime - a NoSuchMethodError, not a compile error, and only
+				     on whichever classpath ordering happens to load the old jar's
+				     class first. Exclude it; nothing here needs the non-jakarta
+				     swagger annotations directly. -->
+				<exclusion>
+					<groupId>io.swagger.core.v3</groupId>
+					<artifactId>swagger-annotations</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+		<!-- from gebo.llms.google_vertex -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-google-genai</artifactId>
+			<version>${spring.ai.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-vertex-ai-embedding</artifactId>
+			<version>${spring.ai.version}</version>
+		</dependency>
+		<!-- from gebo.llms.jinfer -->
+		<dependency>
+			<groupId>com.qxotic</groupId>
+			<artifactId>jinfer-spring-ai</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.qxotic</groupId>
+			<artifactId>jinfer-hub</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.qxotic</groupId>
+			<artifactId>jinfer-models-all</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.qxotic</groupId>
+			<artifactId>jam-native</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.qxotic</groupId>
+			<artifactId>jam-vector</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-rag</artifactId>
+			<version>${spring.ai.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.common</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.llms.mistral -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-mistral-ai</artifactId>
+			<version>${spring.ai.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.platform</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.llms.ollama -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-ollama</artifactId>
+			<version>${spring.ai.version}</version>
+		</dependency>
+		<!-- from gebo.llms.onxx-embeddings -->
+		<dependency>
+			<groupId>org.springframework.ai</groupId>
+			<artifactId>spring-ai-transformers</artifactId>
+			<version>${spring.ai.version}</version>
+		</dependency>
+		<!-- from gebo.llms.standard.functions -->
+		<dependency>
+			<groupId>org.jsoup</groupId>
+			<artifactId>jsoup</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.httpcomponents</groupId>
+			<artifactId>httpclient</artifactId>
+			<version>4.5.14</version>
+		</dependency>
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.ai</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.openai.integration.client -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.llms.abstraction.layer</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- from gebo.openrouter.ai.client -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-json</artifactId>
+
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+	</dependencies>
+</project>

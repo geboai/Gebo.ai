@@ -135,6 +135,21 @@ public class ProjectsControllerApiTest {
      *          if the Api call fails
      */
     @Test
+    public void getChildDocumentsOfDocumentTest() {
+        String documentCode = null;
+        List<VDocumentInfo> response = api.getChildDocumentsOfDocument(documentCode);
+
+        // TODO: test validations
+    }
+    /**
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
     public void getChildFoldersTest() {
         ChildVirtualFSParam body = null;
         List<VFolderInfo> response = api.getChildFolders(body);

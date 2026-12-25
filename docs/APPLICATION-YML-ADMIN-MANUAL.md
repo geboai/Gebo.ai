@@ -584,8 +584,6 @@ Bound by `GeboAiFilesystemsConfig` (`ai.gebo.filesystem`).
 
 | Property (list) | Fields | Description |
 |---|---|---|
-| `ai.gebo.node.buildsystems.systems` (`NodesBuildSystemsConfiguration`) | `code`, `buildSystemTypeCode`, `description` | Registers Node/npm-based build pipelines. Implemented type code: `NODE.BUILD.SYSTEM`. |
-| `ai.gebo.maven.buildsystems.systems` (`MavenBuildSystemsConfiguration`) | `code`, `buildSystemTypeCode`, `description`, `config.mavenHome`, `config.javaHome` | Registers Maven build pipelines. Implemented type code: `MAVEN.BUILD.SYSTEM`. `mavenHome`/`javaHome` must point to valid local install paths on the host running the build. |
 | `ai.gebo.git.config.systems` (`GitSystemsConfig`) | `code`, `contentManagementSystemType`, `description`, `publicAccess`, `defaultIdentityCode` | Registers Git/GitHub/Bitbucket content handlers. Implemented type: `DEFAULT.GIT.CONTENT.HANDLER`. |
 
 These are advanced/integration features (source-code repository ingestion & CI build awareness),

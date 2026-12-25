@@ -31,7 +31,6 @@ import ai.gebo.application.messaging.model.DataEndpointAccess;
 import ai.gebo.application.messaging.model.DataTransformationInfo;
 import ai.gebo.application.messaging.model.GDataFlowMetaInfos;
 import ai.gebo.application.messaging.model.GStandardDataFlowEndpoints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.architecture.search.model.SearchableSystemMetaData;
@@ -79,8 +78,7 @@ class GAbstractContentManagementSystemHandlerDataFlowTest {
 	void setUp() throws Exception {
 		endpoints = mock(IGProjectEndpointRuntimeConfigurationDao.class);
 		handler = mock(GAbstractContentManagementSystemHandler.class,
-				withSettings().useConstructor(mock(IGBuildSystemHandlerRepositoryPattern.class),
-						mock(IGDocumentReferenceFactory.class), mock(IGContentManagementSystemConfigurationDao.class),
+				withSettings().useConstructor(mock(IGDocumentReferenceFactory.class), mock(IGContentManagementSystemConfigurationDao.class),
 						endpoints, mock(IGLocalPersistentFolderDiscoveryService.class),
 						mock(IGPersistentObjectManager.class), mock(IGMessageBroker.class),
 						mock(IGDocumentReferenceIngestionHandler.class)).defaultAnswer(CALLS_REAL_METHODS));

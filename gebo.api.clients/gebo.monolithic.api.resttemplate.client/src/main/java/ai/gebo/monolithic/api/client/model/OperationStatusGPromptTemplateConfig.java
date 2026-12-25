@@ -26,7 +26,7 @@ import java.util.List;
  * OperationStatusGPromptTemplateConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-13T21:49:43.084322600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-23T21:18:29.356853707+01:00[Europe/Rome]")
 
 public class OperationStatusGPromptTemplateConfig {
   @JsonProperty("result")
@@ -35,11 +35,11 @@ public class OperationStatusGPromptTemplateConfig {
   @JsonProperty("messages")
   private List<GUserMessage> messages = null;
 
-  @JsonProperty("hasErrorMessages")
-  private Boolean hasErrorMessages = null;
-
   @JsonProperty("hasWarnMessages")
   private Boolean hasWarnMessages = null;
+
+  @JsonProperty("hasErrorMessages")
+  private Boolean hasErrorMessages = null;
 
   public OperationStatusGPromptTemplateConfig result(GPromptTemplateConfig result) {
     this.result = result;
@@ -85,24 +85,6 @@ public class OperationStatusGPromptTemplateConfig {
     this.messages = messages;
   }
 
-  public OperationStatusGPromptTemplateConfig hasErrorMessages(Boolean hasErrorMessages) {
-    this.hasErrorMessages = hasErrorMessages;
-    return this;
-  }
-
-   /**
-   * Get hasErrorMessages
-   * @return hasErrorMessages
-  **/
-  @Schema(description = "")
-  public Boolean isHasErrorMessages() {
-    return hasErrorMessages;
-  }
-
-  public void setHasErrorMessages(Boolean hasErrorMessages) {
-    this.hasErrorMessages = hasErrorMessages;
-  }
-
   public OperationStatusGPromptTemplateConfig hasWarnMessages(Boolean hasWarnMessages) {
     this.hasWarnMessages = hasWarnMessages;
     return this;
@@ -121,6 +103,24 @@ public class OperationStatusGPromptTemplateConfig {
     this.hasWarnMessages = hasWarnMessages;
   }
 
+  public OperationStatusGPromptTemplateConfig hasErrorMessages(Boolean hasErrorMessages) {
+    this.hasErrorMessages = hasErrorMessages;
+    return this;
+  }
+
+   /**
+   * Get hasErrorMessages
+   * @return hasErrorMessages
+  **/
+  @Schema(description = "")
+  public Boolean isHasErrorMessages() {
+    return hasErrorMessages;
+  }
+
+  public void setHasErrorMessages(Boolean hasErrorMessages) {
+    this.hasErrorMessages = hasErrorMessages;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -133,13 +133,13 @@ public class OperationStatusGPromptTemplateConfig {
     OperationStatusGPromptTemplateConfig operationStatusGPromptTemplateConfig = (OperationStatusGPromptTemplateConfig) o;
     return Objects.equals(this.result, operationStatusGPromptTemplateConfig.result) &&
         Objects.equals(this.messages, operationStatusGPromptTemplateConfig.messages) &&
-        Objects.equals(this.hasErrorMessages, operationStatusGPromptTemplateConfig.hasErrorMessages) &&
-        Objects.equals(this.hasWarnMessages, operationStatusGPromptTemplateConfig.hasWarnMessages);
+        Objects.equals(this.hasWarnMessages, operationStatusGPromptTemplateConfig.hasWarnMessages) &&
+        Objects.equals(this.hasErrorMessages, operationStatusGPromptTemplateConfig.hasErrorMessages);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(result, messages, hasErrorMessages, hasWarnMessages);
+    return Objects.hash(result, messages, hasWarnMessages, hasErrorMessages);
   }
 
 
@@ -150,8 +150,8 @@ public class OperationStatusGPromptTemplateConfig {
     
     sb.append("    result: ").append(toIndentedString(result)).append("\n");
     sb.append("    messages: ").append(toIndentedString(messages)).append("\n");
-    sb.append("    hasErrorMessages: ").append(toIndentedString(hasErrorMessages)).append("\n");
     sb.append("    hasWarnMessages: ").append(toIndentedString(hasWarnMessages)).append("\n");
+    sb.append("    hasErrorMessages: ").append(toIndentedString(hasErrorMessages)).append("\n");
     sb.append("}");
     return sb.toString();
   }

@@ -23,7 +23,7 @@ import java.util.Date;
  * GChatModelType
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-28T08:23:41.358449505+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-23T21:57:48.976501532+01:00[Europe/Rome]")
 
 public class GChatModelType {
   @JsonProperty("code")
@@ -49,6 +49,9 @@ public class GChatModelType {
 
   @JsonProperty("providerId")
   private String providerId = null;
+
+  @JsonProperty("providerName")
+  private String providerName = null;
 
   @JsonProperty("defaultCurrencyCode")
   private String defaultCurrencyCode = null;
@@ -197,6 +200,24 @@ public class GChatModelType {
     this.providerId = providerId;
   }
 
+  public GChatModelType providerName(String providerName) {
+    this.providerName = providerName;
+    return this;
+  }
+
+   /**
+   * Get providerName
+   * @return providerName
+  **/
+  @Schema(description = "")
+  public String getProviderName() {
+    return providerName;
+  }
+
+  public void setProviderName(String providerName) {
+    this.providerName = providerName;
+  }
+
   public GChatModelType defaultCurrencyCode(String defaultCurrencyCode) {
     this.defaultCurrencyCode = defaultCurrencyCode;
     return this;
@@ -233,12 +254,13 @@ public class GChatModelType {
         Objects.equals(this.dateCreated, gchatModelType.dateCreated) &&
         Objects.equals(this.modelConfigurationClass, gchatModelType.modelConfigurationClass) &&
         Objects.equals(this.providerId, gchatModelType.providerId) &&
+        Objects.equals(this.providerName, gchatModelType.providerName) &&
         Objects.equals(this.defaultCurrencyCode, gchatModelType.defaultCurrencyCode);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelConfigurationClass, providerId, defaultCurrencyCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, modelConfigurationClass, providerId, providerName, defaultCurrencyCode);
   }
 
 
@@ -255,6 +277,7 @@ public class GChatModelType {
     sb.append("    dateCreated: ").append(toIndentedString(dateCreated)).append("\n");
     sb.append("    modelConfigurationClass: ").append(toIndentedString(modelConfigurationClass)).append("\n");
     sb.append("    providerId: ").append(toIndentedString(providerId)).append("\n");
+    sb.append("    providerName: ").append(toIndentedString(providerName)).append("\n");
     sb.append("    defaultCurrencyCode: ").append(toIndentedString(defaultCurrencyCode)).append("\n");
     sb.append("}");
     return sb.toString();

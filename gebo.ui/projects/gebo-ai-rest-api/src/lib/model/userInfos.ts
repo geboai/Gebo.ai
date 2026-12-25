@@ -12,12 +12,12 @@
 
 export interface UserInfos { 
     name?: string;
+    langCode?: string;
     username?: string;
+    roles?: Array<string>;
     disabled?: boolean;
     email?: string;
-    roles?: Array<string>;
-    langCode?: string;
     sourname?: string;
-    oauth2RegistrationId?: string;
     oauth2Subject?: string;
+    oauth2RegistrationId?: string;
 }

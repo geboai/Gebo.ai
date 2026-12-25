@@ -77,7 +77,6 @@ export class GeboAIUploadsEndpointComponent extends BaseEntityEditingComponent<G
         readonly: new FormControl(),
         published: new FormControl(),
         synchPeriodically: new FormControl(),
-        buildSystemsRefs: new FormControl(),
         vectorizeOnlyExtensions: new FormControl(),
         openZips: new FormControl(),
         uploadHandshakeCode: new FormControl(),

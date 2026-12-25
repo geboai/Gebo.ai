@@ -31,6 +31,7 @@ import ai.gebo.knlowledgebase.model.scheduling.ReindexingFrequency;
 import ai.gebo.knlowledgebase.model.scheduling.ReindexingProgrammedTable;
 import ai.gebo.knlowledgebase.model.scheduling.ReindexingTime;
 import ai.gebo.model.virtualfs.VFilesystemReference;
+import ai.gebo.workflows.compute.model.JobSummary;
 
 /**
  * End-to-end proof that the centralized publish scheduler
@@ -109,6 +110,18 @@ public class SchedulerIntegrationTests extends AbstractBaseTestLLmsIntegrationTe
 
 		assertTrue(!launched.isEmpty(),
 				"The central scheduler must have dispatched a publish for the scheduled endpoint by now");
+
+		// the steps after the reading take the document in batches, some seconds later
+		final String jobCode = launched.get(0).getCode();
+		final long until = System.currentTimeMillis() + Duration.ofMinutes(3).toMillis();
+		JobSummary summary = workflowStatsService.getJobSummary(jobCode);
+		while (!(summary.getWorkflowStatus() != null && summary.getWorkflowStatus().isFinished())
+				&& System.currentTimeMillis() < until) {
+			Thread.sleep(1000);
+			summary = workflowStatsService.getJobSummary(jobCode);
+		}
+		assertTrue(summary.getWorkflowStatus() != null && summary.getWorkflowStatus().isFinished(),
+				"The publish the scheduler launched must come to its end");
 
 		cleanPersistent(endpoint);
 		LOGGER.info("End scheduled publish test");

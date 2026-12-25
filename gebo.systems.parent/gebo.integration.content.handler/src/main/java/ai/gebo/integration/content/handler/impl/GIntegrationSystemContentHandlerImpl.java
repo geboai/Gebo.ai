@@ -5,7 +5,6 @@ import java.util.List;
 
 import ai.gebo.application.messaging.IGMessageBroker;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.contenthandling.interfaces.IGContentConsumer;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
@@ -16,7 +15,6 @@ import ai.gebo.integration.content.handler.GIntegrationProjectEndpoint;
 import ai.gebo.integration.content.handler.IGIntegrationSystemContentHandler;
 import ai.gebo.integration.content.handler.repositories.IntegrationProjectEndpointRepository;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
-import ai.gebo.knlowledgebase.model.systems.GBuildSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystemType;
 import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler;
 import ai.gebo.systems.abstraction.layer.GAbstractContentManagementSystemHandler;
@@ -39,12 +37,11 @@ public class GIntegrationSystemContentHandlerImpl extends
 		system.setDescription("3rd party integration system");
 	}
 
-	public GIntegrationSystemContentHandlerImpl(IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
-			IGDocumentReferenceFactory contentHandler, IntegrationProjectEndpointRepository endpointRepository,
+	public GIntegrationSystemContentHandlerImpl(IGDocumentReferenceFactory contentHandler, IntegrationProjectEndpointRepository endpointRepository,
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		super(buildSystemHandlerRepository, contentHandler, IGContentManagementSystemConfigurationDao.of(system),
+		super(contentHandler, IGContentManagementSystemConfigurationDao.of(system),
 				IGProjectEndpointRuntimeConfigurationDao.of(endpointRepository), localFolderDiscoveryService,
 				persistentObjectManager, messageBroker, ingestionHandler);
 
@@ -84,7 +81,7 @@ public class GIntegrationSystemContentHandlerImpl extends
 
 	@Override
 	protected void consumeImplementation(GIntegrationContentSystem contentManagementConfig,
-			List<GBuildSystem> buildSystems, GIntegrationProjectEndpoint endpoint, NoContentConsumingSessionParam param,
+			GIntegrationProjectEndpoint endpoint, NoContentConsumingSessionParam param,
 			IGContentConsumer consumer, IGUserMessagesConsumer messagesConsumer,
 			IGContentsAccessErrorConsumer errorConsumer) throws GeboContentHandlerSystemException {
 

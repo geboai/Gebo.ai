@@ -14,7 +14,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ai.gebo.application.messaging.IGMessageBroker;
-import ai.gebo.architecture.buildsystems.abstraction.layer.IGBuildSystemHandlerRepositoryPattern;
 import ai.gebo.architecture.contenthandling.interfaces.IGDocumentReferenceFactory;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.git.content.handler.GGitContentManagementSystem;
@@ -37,7 +36,6 @@ public class GGitDefaultBeansConfig {
 	@Bean
 	@ConditionalOnMissingBean(IGBaseGitContentManagementSystemHandler.class)
 	public IGBaseGitContentManagementSystemHandler gitContentManagementHandler(
-			IGBuildSystemHandlerRepositoryPattern buildSystemHandlerRepository,
 			IGDocumentReferenceFactory contentHandler,
 			IGContentManagementSystemConfigurationDao<GGitContentManagementSystem> configurationsDao,
 			IGProjectEndpointRuntimeConfigurationDao<GGitProjectEndpoint> endpointDao,
@@ -45,7 +43,7 @@ public class GGitDefaultBeansConfig {
 			IGLocalPersistentFolderDiscoveryService localFolderDiscoveryService,
 			IGPersistentObjectManager persistentObjectManager, IGMessageBroker messageBroker,
 			IGDocumentReferenceIngestionHandler ingestionHandler) {
-		return new GDefaultGitContentManagementSystemHandler(buildSystemHandlerRepository, contentHandler,
+		return new GDefaultGitContentManagementSystemHandler(contentHandler,
 				configurationsDao, endpointDao, secretsAccessService, localFolderDiscoveryService,
 				persistentObjectManager, messageBroker, ingestionHandler);
 	}
