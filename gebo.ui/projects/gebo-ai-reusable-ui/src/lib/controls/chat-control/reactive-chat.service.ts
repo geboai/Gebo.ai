@@ -18,7 +18,7 @@
  */
 
 import { Inject, Injectable } from "@angular/core";
-import { BASE_PATH, GeboChatRequest } from "@Gebo.ai/gebo-ai-rest-api";
+import { BASE_PATH, GeboChatRequest } from "@gebo.ai/gebo-ai-rest-api";
 import { GeboAIBaseStreamingService } from "../../services/base-streaming.service";
 import { IGeboChatMessage } from "../../services/gebo-chat-message";
 

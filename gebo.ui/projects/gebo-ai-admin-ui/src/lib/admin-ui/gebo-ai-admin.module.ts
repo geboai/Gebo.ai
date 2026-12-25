@@ -25,7 +25,7 @@
  * The module imports numerous Angular and Optimus UI modules for UI components and
  * declares all the admin components needed for the Gebo.ai administrative interface.
  */
-import { BrowseContentModule, EditableListboxModule, GeboAIDataSourceAclModule, GeboAIContentReindexModule, GeboAIFileTypesModule, GeboAiRelationListModule, GeboAIReusableChatModule, GeboOauth2SecretModule, GeboUIArchitectureModule, ProjectAddContextMenuModule, GeboAIContentSelectionFilterModule, GeboAIFieldTranslationContainerModule, GEBO_AI_MODULE, GeboAINotificationsModule, GeboAIChatModelUseModule, GEBO_UI_ENTITY_FORM_TOKEN, GeboUIEntityFormConfig, GeboAILLMSUsageDashboardModule, GeboAIWorkflowStatsDashboardModule, GeboBlockableContainerDirective, GeboAIChooseDataSourceTypeComponent, GeboAIAclSettingsModule } from "@Gebo.ai/reusable-ui";
+import { BrowseContentModule, EditableListboxModule, GeboAIDataSourceAclModule, GeboAIContentReindexModule, GeboAIFileTypesModule, GeboAiRelationListModule, GeboAIReusableChatModule, GeboOauth2SecretModule, GeboUIArchitectureModule, ProjectAddContextMenuModule, GeboAIContentSelectionFilterModule, GeboAIFieldTranslationContainerModule, GEBO_AI_MODULE, GeboAINotificationsModule, GeboAIChatModelUseModule, GEBO_UI_ENTITY_FORM_TOKEN, GeboUIEntityFormConfig, GeboAILLMSUsageDashboardModule, GeboAIWorkflowStatsDashboardModule, GeboBlockableContainerDirective, GeboAIChooseDataSourceTypeComponent, GeboAIAclSettingsModule } from "@gebo.ai/reusable-ui";
 import { CommonModule } from "@angular/common";
 import { NgModule, ModuleWithProviders } from "@angular/core";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
@@ -70,7 +70,7 @@ import { OrganizationChartModule } from '@openng/optimus-ui/organizationchart';
 import { GeboAiKnowledgeBaseTreeComponent } from "./entity-editors/gebo-ai-knowledgebase-admin/gebo-ai-knowledgebase-tree.component";
 import { GeboAiProjectAdminComponent } from "./entity-editors/gebo-ai-knowledgebase-admin/gebo-ai-project-admin.component";
 
-import { GeboAIPluggableKnowledgeAdminBaseTreeSearchService } from "@Gebo.ai/reusable-ui";
+import { GeboAIPluggableKnowledgeAdminBaseTreeSearchService } from "@gebo.ai/reusable-ui";
 
 
 import { GeboAIChatProfileAdminComponent } from "./entity-editors/gebo-ai-chat-profile-admin/gebo-ai-chat-profile-admin.component";
@@ -100,9 +100,9 @@ import { GeboAiSecretsAdminListComponent } from "./entity-editors/gebo-ai-secret
 
 import { GeboAiLogsViewComponent } from "./main-panels/logs-view/logs-view.component";
 
-import { GeboAIContentViewerModule } from "@Gebo.ai/reusable-ui";
-import { PromptEditingModule } from "@Gebo.ai/reusable-ui";
-import { GeboAIChooseLLMFunctionsModule } from "@Gebo.ai/reusable-ui";
+import { GeboAIContentViewerModule } from "@gebo.ai/reusable-ui";
+import { PromptEditingModule } from "@gebo.ai/reusable-ui";
+import { GeboAIChooseLLMFunctionsModule } from "@gebo.ai/reusable-ui";
 import { GeboAIPromptWizardComponent } from "./entity-editors/controls/prompt-wizard/prompt-wizard.component";
 import { GeboAIGoogleSearchAccountComponent } from "./entity-editors/gebo-ai-google-search-admin/gebo-ai-google-search-account.component";
 import { GeboAIAnthropicChatModelAdminComponent } from "./entity-editors/gebo-ai-models-admin/gebo-ai-anthropic-chatmodel-admin.component";
@@ -118,7 +118,7 @@ import { AncestorPanelComponent } from "./main-panels/ancestor-panel/ancestor-ad
 import { GeboAIDashboardComponent } from "./main-panels/gebo-dashboard/gebo-dashboard.component";
 import { GeboAIUsersManagementComponent } from "./main-panels/users-management/users-management.component";
 
-import { TranslableModule, VFilesystemSelectorModule } from "@Gebo.ai/reusable-ui";
+import { TranslableModule, VFilesystemSelectorModule } from "@gebo.ai/reusable-ui";
 import { ChartModule } from '@openng/optimus-ui/chart';
 import { RadioButtonModule } from '@openng/optimus-ui/radiobutton';
 import { GeboAIStandardChatModelSettings } from "./entity-editors/controls/standard-chat-model-settings/standard-chat-model-settings.component";

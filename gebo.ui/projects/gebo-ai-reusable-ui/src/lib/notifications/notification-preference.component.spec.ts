@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { NotificationPreferenceChoice, NotificationPreferenceView, NotificationsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { NotificationPreferenceChoice, NotificationPreferenceView, NotificationsControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { of } from "rxjs";
 import { GeboAINotificationPreferenceComponent } from "./notification-preference.component";
 import { GeboAINotificationsModule } from "./notifications.module";

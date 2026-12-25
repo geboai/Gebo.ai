@@ -19,8 +19,8 @@
  */
 
 import { Component, ChangeDetectionStrategy } from "@angular/core";
-import { UserInfos, UsersAdminControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRequest, GeboUIActionRoutingService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { UserInfos, UsersAdminControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRequest, GeboUIActionRoutingService, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 
 /**
  * Component responsible for managing users within the setup wizard.

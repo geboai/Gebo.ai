@@ -1,4 +1,4 @@
-# @Gebo.ai/reusable-ui — Overview
+# @gebo.ai/reusable-ui — Overview
 
 Angular 22 library of components/services powering the Gebo.ai web app (chat, knowledge-base
 browsing/ingestion, admin entity forms, login/setup, usage dashboards). It is consumed by three
@@ -24,7 +24,7 @@ usage of the library — not idealized examples.
 ## Install
 
 ```bash
-npm install @Gebo.ai/reusable-ui
+npm install @gebo.ai/reusable-ui
 ```
 
 Peer dependencies (must already be present in the consuming app — see `package.json`):
@@ -49,18 +49,18 @@ alone does not pull in login, chat, dashboards, etc.
 ## Minimal app wiring
 
 This is the real `AppModule` wiring from this repo (`gebo.ui/src/app/app.module.ts`), trimmed to
-the parts that come from `@Gebo.ai/reusable-ui`:
+the parts that come from `@gebo.ai/reusable-ui`:
 
 ```ts
 import { HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptorsFromDi } from "@angular/common/http";
-import { BASE_PATH } from '@Gebo.ai/gebo-ai-rest-api';
+import { BASE_PATH } from '@gebo.ai/gebo-ai-rest-api';
 import {
   AuthInterceptor, GeboAIFieldTranslationContainerModule, GeboAIModulesModule,
   GeboAINotificationsModule, GeboUIArchitectureModule, ApplicationMenuProviderService,
   GeboUIEntityFormsLauncherService, GeboUIEntityFormsLauncherByInjectionService,
   GeboUIActionRoutingService, LoginModule, FastSetupModule,
   GeboAIUserProfileModule, GeboAIUserIntegrationsModule, GeboBackendListService
-} from "@Gebo.ai/reusable-ui";
+} from "@gebo.ai/reusable-ui";
 
 @NgModule({
   imports: [

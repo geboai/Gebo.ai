@@ -20,8 +20,8 @@
 
 import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
-import { UserControllerService, UserInfo } from "@Gebo.ai/gebo-ai-rest-api";
-import { GeboUIActionRoutingService, GeboActionType, SetupWizardService, SetupStatus, GeboAIPluggableModulesConfigService, GeboAIEnabledModulesConfig, GEBO_AI_FIELD_HOST, fieldHostComponentName, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { UserControllerService, UserInfo } from "@gebo.ai/gebo-ai-rest-api";
+import { GeboUIActionRoutingService, GeboActionType, SetupWizardService, SetupStatus, GeboAIPluggableModulesConfigService, GeboAIEnabledModulesConfig, GEBO_AI_FIELD_HOST, fieldHostComponentName, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 
 /**
  * Constant key used for storing setup status in local storage

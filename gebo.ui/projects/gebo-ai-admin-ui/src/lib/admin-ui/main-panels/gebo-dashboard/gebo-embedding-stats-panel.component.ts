@@ -18,7 +18,7 @@
  * to drill down into categories for more detailed information.
  */
 import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
-import { GeboCoreAnalisysControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { GeboCoreAnalisysControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { TotalHistogramBar, transformData } from "./graphics-data";
 
 @Component({

@@ -10,7 +10,7 @@
 /*
  * Public API Surface of gebo-microservices-clients
  *
- * Deliberately narrow: this library WIRES the generated @Gebo.ai/* clients, it
+ * Deliberately narrow: this library WIRES the generated @gebo.ai/* clients, it
  * does not re-export them. Every one of the 21 ships its own ApiModule,
  * Configuration and BASE_PATH under those same names, so re-exporting would
  * collide 21 ways over; keep importing services from their own package.

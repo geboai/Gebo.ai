@@ -16,8 +16,8 @@ import {
     SearxngSearchConfigurationControllerService,
     SerpapiSearchConfigurationControllerService,
     TavilySearchConfigurationControllerService
-} from "@Gebo.ai/gebo-ai-rest-api";
-import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+} from "@gebo.ai/gebo-ai-rest-api";
+import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { ToastMessageOptions } from "@openng/optimus-ui/api";
 import { forkJoin, map, Observable, of, switchMap } from "rxjs";
 

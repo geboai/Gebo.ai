@@ -3,7 +3,7 @@ import { FormControl, FormGroup } from "@angular/forms";
 import { GeboAITranslationService } from "./gebo-translation.service";
 
 import { MegaMenuItem } from "@openng/optimus-ui/api";
-import { UserControllerService, UserInfo } from "@Gebo.ai/gebo-ai-rest-api";
+import { UserControllerService, UserInfo } from "@gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
 import { GEBO_AI_LOCAL_STORAGE_LANG } from "./text-language-resources";
 interface LanguageSetting {

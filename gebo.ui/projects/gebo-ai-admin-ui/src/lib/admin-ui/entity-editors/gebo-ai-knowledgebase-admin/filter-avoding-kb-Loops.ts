@@ -10,7 +10,7 @@
  
  
 
-import { GKnowledgeBase } from "@Gebo.ai/gebo-ai-rest-api";
+import { GKnowledgeBase } from "@gebo.ai/gebo-ai-rest-api";
 
 /***
  * AI generated comments

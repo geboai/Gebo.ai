@@ -8,12 +8,12 @@
  */
 
 import { Injectable } from '@angular/core';
-import { ApplicationMenuProviderService, GEBO_AI_SETUP_HOME_PATH, GeboAISetupState, SetupStatus, SetupWizardService, geboAIApplySetupStateToMenuItem } from '@Gebo.ai/reusable-ui';
-import { UserInfo, GeboMcpServerUserControllerService, GeneratedUserApiKeyControllerService, ConfigMonsterControllerService, ConfigMonsterPipelineInfo } from '@Gebo.ai/gebo-ai-rest-api';
+import { ApplicationMenuProviderService, GEBO_AI_SETUP_HOME_PATH, GeboAISetupState, SetupStatus, SetupWizardService, geboAIApplySetupStateToMenuItem } from '@gebo.ai/reusable-ui';
+import { UserInfo, GeboMcpServerUserControllerService, GeneratedUserApiKeyControllerService, ConfigMonsterControllerService, ConfigMonsterPipelineInfo } from '@gebo.ai/gebo-ai-rest-api';
 import { MegaMenuItem, MenuItem } from '@openng/optimus-ui/api';
 import { Observable, BehaviorSubject, forkJoin, of } from 'rxjs';
 import { catchError, defaultIfEmpty, map, shareReplay } from 'rxjs/operators';
-import { GEBO_AI_CONFIG_MONSTER_PATH, geboAIAdminSectionsMenuItems, geboAIConfigMonsterMenuItem } from '@Gebo.ai/gebo-ai-admin-ui';
+import { GEBO_AI_CONFIG_MONSTER_PATH, geboAIAdminSectionsMenuItems, geboAIConfigMonsterMenuItem } from '@gebo.ai/admin-ui';
 
 const editMyProfileMenuItemId: string = "editMyProfileMenuItem";
 const setupItemId: string = "setupMenuItem";

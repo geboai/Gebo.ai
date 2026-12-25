@@ -9,8 +9,8 @@
 import { Component, Injectable, ChangeDetectionStrategy } from "@angular/core";
 import {
     AgenticChatDefaultNetworkInfo, AgenticChatDefaultNetworksAdminControllerService, GAgentsNetwork, GUserMessage
-} from "@Gebo.ai/gebo-ai-rest-api";
-import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAITranslationService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+} from "@gebo.ai/gebo-ai-rest-api";
+import { AbstractStatusService, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAITranslationService, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { forkJoin, map, Observable } from "rxjs";
 
 type PipelineType = AgenticChatDefaultNetworkInfo.PipelineTypeEnum;

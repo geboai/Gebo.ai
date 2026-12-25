@@ -16,7 +16,7 @@ import { InjectionToken } from "@angular/core";
  * disableFilesBrowsers=true, so neither the choose-documents panel nor the userspace
  * files browser can be opened. Missing or false leaves the browsers enabled.
  *
- * It lives here, in the lowest layer, because both the chat section (@Gebo.ai/chat-ui)
+ * It lives here, in the lowest layer, because both the chat section (@gebo.ai/chat-ui)
  * and the office assistant (built on top of this library, used by the office plugins)
  * must read it.
  */

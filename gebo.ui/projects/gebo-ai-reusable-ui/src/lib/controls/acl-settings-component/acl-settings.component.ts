@@ -9,7 +9,7 @@
 
 import { ChangeDetectionStrategy, Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { AclEntriesControllerService, AclEntriesView, AclEntryView, UserInfos, UsersAdminControllerService, UsersGroup } from "@Gebo.ai/gebo-ai-rest-api";
+import { AclEntriesControllerService, AclEntriesView, AclEntryView, UserInfos, UsersAdminControllerService, UsersGroup } from "@gebo.ai/gebo-ai-rest-api";
 import { forkJoin, Subscription } from "rxjs";
 import { GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
 import { fieldHostComponentName } from "../field-host-component-iface/field-host-component-iface";

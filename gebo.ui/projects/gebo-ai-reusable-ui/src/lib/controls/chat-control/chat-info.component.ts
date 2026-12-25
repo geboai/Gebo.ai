@@ -18,7 +18,7 @@
  * the user information display should be closed/dismissed.
  */
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from "@angular/core";
-import { GeboChatUserInfo } from "@Gebo.ai/gebo-ai-rest-api";
+import { GeboChatUserInfo } from "@gebo.ai/gebo-ai-rest-api";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
 
 /**

@@ -10,8 +10,8 @@
 
 
 
-import { AuthProviderDto, GeboTokenContent, SecretInfo } from "@Gebo.ai/gebo-ai-rest-api";
-import { GeboActionType, GeboUIActionRequest } from "@Gebo.ai/reusable-ui";
+import { AuthProviderDto, GeboTokenContent, SecretInfo } from "@gebo.ai/gebo-ai-rest-api";
+import { GeboActionType, GeboUIActionRequest } from "@gebo.ai/reusable-ui";
 import { SecretWrapper } from "../gebo-ai-secrets-admin/gebo-ai-secrets-admin-edit.component";
 
 /**

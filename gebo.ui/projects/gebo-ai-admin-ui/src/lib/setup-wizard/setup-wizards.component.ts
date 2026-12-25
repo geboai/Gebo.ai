@@ -18,7 +18,7 @@
  * visibility and completion state.
  */
 import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from "@angular/core";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, SetupStatus } from "@Gebo.ai/reusable-ui";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, SetupStatus } from "@gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { ActivatedRoute } from "@angular/router";
 

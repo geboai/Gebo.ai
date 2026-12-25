@@ -14,8 +14,8 @@
  */
 import { Component, forwardRef, Injector, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { GJinferEmbeddingModelConfig, GJinferEmbeddingModelChoice, JinferEmbeddingModelsConfigurationControllerService, SecretsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseEntityEditingComponentAutoDeleteCheck, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
+import { GJinferEmbeddingModelConfig, GJinferEmbeddingModelChoice, JinferEmbeddingModelsConfigurationControllerService, SecretsControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { BaseEntityEditingComponentAutoDeleteCheck, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@gebo.ai/reusable-ui";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { map, Observable } from "rxjs";
 import { alignChoosedModel } from "../utils/choosed-model-alignment";

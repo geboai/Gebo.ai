@@ -11,7 +11,7 @@
  * Setup wizard section groups, registered with the WIZARD_SECTION_GROUP token.
  * Sections join a group by setting groupId to one of the exported ids.
  */
-import { SetupWizardsSectionGroup } from "@Gebo.ai/reusable-ui";
+import { SetupWizardsSectionGroup } from "@gebo.ai/reusable-ui";
 
 export const PLATFORM_SETUP_GROUP_ID: string = "platformSetupGroup";
 export const AI_MODELS_AGENTS_SETUP_GROUP_ID: string = "aiModelsAgentsSetupGroup";

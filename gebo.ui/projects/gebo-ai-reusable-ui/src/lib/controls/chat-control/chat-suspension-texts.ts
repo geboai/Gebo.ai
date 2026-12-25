@@ -10,7 +10,7 @@
 import { Injectable, inject } from "@angular/core";
 import { MenuItem } from "@openng/optimus-ui/api";
 import { take } from "rxjs";
-import { AgentSuspendedWaitingConditionDto, NetworkOfAgentsSuspendedState } from "@Gebo.ai/gebo-ai-rest-api";
+import { AgentSuspendedWaitingConditionDto, NetworkOfAgentsSuspendedState } from "@gebo.ai/gebo-ai-rest-api";
 import { GeboAITranslationService } from "../field-translation-container/gebo-translation.service";
 
 /** Where the texts of the questions of the agents live in the language resources. */

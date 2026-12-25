@@ -15,7 +15,7 @@
  * through the tokens of the root injector: nothing here provides them.
  */
 import { ChangeDetectionStrategy, Component } from "@angular/core";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 
 /** The multilanguage module id of the administration sections. */
 export const GEBO_AI_ADMIN_SECTIONS_MODULE = "GeboAIAdminSectionsModule";

@@ -18,7 +18,7 @@
  * holds, so the switches and combos here feed straight into its createLLMS call.
  */
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 import { CLASS_TEXT, ModelChoiceOption, ModelClassDecision } from "./model-classes";
 
 @Component({

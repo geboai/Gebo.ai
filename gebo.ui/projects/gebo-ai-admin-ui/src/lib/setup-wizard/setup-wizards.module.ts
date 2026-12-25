@@ -23,7 +23,7 @@ import { NgModule } from "@angular/core";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 
 import { LLMSetupWizardComponent } from "./llms-setup-wizard.component";
-import { AlwaysTrueStatusService, EditableListboxModule, GEBO_AI_MODULE, GeboAIFieldTranslationContainerModule, ProjectAddContextMenuModule, SetupWizardPanelModule, SetupWizardsSection, VFilesystemSelectorModule, WIZARD_SECTION, WIZARD_SECTION_GROUP, TranslableModule, GeboAIApiKeyModule, GeboAINotificationsModule } from "@Gebo.ai/reusable-ui";
+import { AlwaysTrueStatusService, EditableListboxModule, GEBO_AI_MODULE, GeboAIFieldTranslationContainerModule, ProjectAddContextMenuModule, SetupWizardPanelModule, SetupWizardsSection, VFilesystemSelectorModule, WIZARD_SECTION, WIZARD_SECTION_GROUP, TranslableModule, GeboAIApiKeyModule, GeboAINotificationsModule } from "@gebo.ai/reusable-ui";
 import { LLMSetupWizardService } from "./llms-setup-wizard.service";
 import { SetupWizardsComponent } from "./setup-wizards.component";
 import { DialogModule } from "@openng/optimus-ui/dialog";
@@ -79,7 +79,7 @@ import { GeboAIDeepSearchWizardComponent } from "./deep-search-wizard.component"
 import { GeboAIRagAutotuneWizardComponent, RagAutotuneStatusService } from "./rag-autotune-wizard.component";
 import { GeboAIChatPipelinesToolingWizardComponent } from "./chat-pipelines-tooling-wizard.component";
 import { TreeModule } from "@openng/optimus-ui/tree";
-import { GeboAIChooseLLMFunctionsModule } from "@Gebo.ai/reusable-ui";
+import { GeboAIChooseLLMFunctionsModule } from "@gebo.ai/reusable-ui";
 import { GeboAIEasyVendorConfigurationComponent } from "./llms-setup-components/easy-vendor-configuration.component";
 import { AgentsNetworksSetupWizardComponent, AgentsNetworksStatusService } from "./agents-networks-setup-wizard.component";
 import { McpServerWizardComponent, McpServerWizardStatusService } from "./mcp-server-wizard.component";

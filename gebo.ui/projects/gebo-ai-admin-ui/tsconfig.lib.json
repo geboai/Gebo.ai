@@ -9,10 +9,10 @@
     "sourceMap": true,
     "types": [],
     "paths": {
-      "@Gebo.ai/gebo-ai-rest-api": ["../../dist/gebo-ai-rest-api"],
-      "@Gebo.ai/gebo-ai-chat-ui": ["../../dist/gebo-ai-chat-ui"],
-      "@Gebo.ai/gebo-ai-admin-ui": ["../../dist/gebo-ai-admin-ui"],
-      "@Gebo.ai/reusable-ui": ["../../dist/gebo-ai-reusable-ui"]
+      "@gebo.ai/gebo-ai-rest-api": ["../../dist/gebo-ai-rest-api"],
+      "@gebo.ai/chat-ui": ["../../dist/gebo-ai-chat-ui"],
+      "@gebo.ai/admin-ui": ["../../dist/gebo-ai-admin-ui"],
+      "@gebo.ai/reusable-ui": ["../../dist/gebo-ai-reusable-ui"]
     }
   },
   "exclude": [

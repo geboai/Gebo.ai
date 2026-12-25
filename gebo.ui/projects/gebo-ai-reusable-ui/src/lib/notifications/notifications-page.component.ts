@@ -8,7 +8,7 @@
  */
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, Type } from "@angular/core";
 import { Router } from "@angular/router";
-import { GNotification, NotificationsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { GNotification, NotificationsControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { catchError, of, Subscription, switchMap, timer } from "rxjs";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../controls/field-host-component-iface/field-host-component-iface";
 import { GeboAINotificationTypesService, GeboAINotificationView } from "./notification-types";

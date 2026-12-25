@@ -20,7 +20,7 @@ import { HttpClient } from "@angular/common/http";
 import { Component, Inject, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import { Subscription } from "rxjs";
 import { getAuth, getHttpHeaders } from "../../infrastructure/gebo-credentials";
-import { BASE_PATH } from "@Gebo.ai/gebo-ai-rest-api";
+import { BASE_PATH } from "@gebo.ai/gebo-ai-rest-api";
 import { pdfDefaultOptions } from 'ngx-extended-pdf-viewer';
 
 /**

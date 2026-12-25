@@ -5,11 +5,11 @@
 ## 0. What this document is
 
 A file-by-file plan to move the Gebo.ai Angular UI off the single monolithic
-REST stub (`@Gebo.ai/gebo-ai-rest-api`) and onto the 21 generated
+REST stub (`@gebo.ai/gebo-ai-rest-api`) and onto the 21 generated
 per-microservice client libraries under
 `gebo.api.clients/gebo.microservices.clients.parent`, wired through
 `gebo.api.clients/gebo.microservices.clients.parent/gebo.microservices.clients.angular.module`
-(`@Gebo.ai/microservices-clients`) in the host `AppModule`.
+(`@gebo.ai/microservices-clients`) in the host `AppModule`.
 
 Every mapping is **grounded in the current Angular and client code**: the reverse
 index is computed from the `*.service.ts` files actually present in each client
@@ -23,7 +23,7 @@ that several services expose), the rule used is stated.
 |---|---|
 | Monolithic stub services (`gebo-ai-rest-api/src/lib/api/*.service.ts`) | 138 |
 | Target microservice client libraries | 21 |
-| UI `.ts` files importing `@Gebo.ai/gebo-ai-rest-api` | 216 |
+| UI `.ts` files importing `@gebo.ai/gebo-ai-rest-api` | 216 |
 | …importing ≥1 **service** class (need retargeting) | 165 |
 | …importing **only models / infra** (no service) | 51 |
 | Distinct service references across the UI | 330 |
@@ -42,7 +42,7 @@ injection token to override it — 21 distinct tokens that merely share a
 description string, which is exactly what lets them coexist in one injector.
 
 `MicroservicesClientsModule.forRoot({ baseUrl })`
-(`@Gebo.ai/microservices-clients`) imports all 21 `ApiModule`s, then provides
+(`@gebo.ai/microservices-clients`) imports all 21 `ApiModule`s, then provides
 all 21 `BASE_PATH` tokens from a single source: an app initializer reads
 `GET <baseUrl>/public/ClientsTopologyProviderController` and hands each library
 the web-context that installation publishes for it (`/brain`, `/heimdall`, … on
@@ -54,13 +54,13 @@ Consequences that shape this migration:
 
 - **Services keep their class name.** `ChatModelsControllerService` is still
   `ChatModelsControllerService`; only the package it is imported from changes
-  (`@Gebo.ai/gebo-ai-rest-api` → `@Gebo.ai/brain`). Most edits are a one-line
+  (`@gebo.ai/gebo-ai-rest-api` → `@gebo.ai/brain`). Most edits are a one-line
   import-source change; the constructor injection is untouched.
 - **The single `BASE_PATH` token is gone.** Files that inject the monolith’s
   `BASE_PATH` (URL builders, the auth interceptor) must move to
   `GeboClientsTopologyService.baseUrl` — see §5.
-- **Models are per-library and nominally distinct.** `@Gebo.ai/brain` and
-  `@Gebo.ai/heimdall` each ship their own copy of a shared model
+- **Models are per-library and nominally distinct.** `@gebo.ai/brain` and
+  `@gebo.ai/heimdall` each ship their own copy of a shared model
   (`MCPClientConfig`, `SecretInfo`, …). Structurally identical, but a different
   TypeScript type — see §6.
 
@@ -71,7 +71,7 @@ Consequences that shape this migration:
 `gebo.ui/src/app/app.module.ts` today:
 
 ```ts
-import { BASE_PATH, ApiModule as GeboAiChatApiModule } from '@Gebo.ai/gebo-ai-rest-api';
+import { BASE_PATH, ApiModule as GeboAiChatApiModule } from '@gebo.ai/gebo-ai-rest-api';
 // ...
 imports: [ /* ... */ GeboAiChatApiModule, /* ... */ ],
 providers: [ /* ... */ { provide: BASE_PATH, useFactory: getBaseUrl }, /* ... */ ],
@@ -80,7 +80,7 @@ providers: [ /* ... */ { provide: BASE_PATH, useFactory: getBaseUrl }, /* ... */
 After:
 
 ```ts
-import { MicroservicesClientsModule } from '@Gebo.ai/microservices-clients';
+import { MicroservicesClientsModule } from '@gebo.ai/microservices-clients';
 // ...
 imports: [ /* ... */ MicroservicesClientsModule.forRoot({ baseUrl: getBaseUrl() }), /* ... */ ],
 // remove the GeboAiChatApiModule import and the { provide: BASE_PATH, useFactory: getBaseUrl } provider
@@ -94,9 +94,9 @@ Notes grounded in `app.module.ts`:
   (`HTTP_INTERCEPTORS`, `multi:true`) stay — HttpClient interceptors are
   client-wide, so auth keeps covering all 21 clients unchanged. Only the
   interceptor’s `@Inject(BASE_PATH)` needs a new source (§5).
-- The 21 `@Gebo.ai/*` client packages and `@Gebo.ai/microservices-clients` must
+- The 21 `@gebo.ai/*` client packages and `@gebo.ai/microservices-clients` must
   be added as dependencies / tsconfig `paths`, the same way
-  `@Gebo.ai/gebo-ai-rest-api` is resolved today.
+  `@gebo.ai/gebo-ai-rest-api` is resolved today.
 
 ---
 
@@ -112,22 +112,22 @@ Distribution of the **references actually made by the UI**:
 
 | target library | service references |
 |---|---|
-| `@Gebo.ai/brain` | 151 |
-| `@Gebo.ai/heimdall` | 79 |
-| `@Gebo.ai/filesystem` | 8 |
-| `@Gebo.ai/confluence` | 7 |
-| `@Gebo.ai/googledrive` | 7 |
-| `@Gebo.ai/aws-s3` | 6 |
-| `@Gebo.ai/webdav` | 6 |
-| `@Gebo.ai/jira` | 6 |
-| `@Gebo.ai/sharepoint` | 6 |
-| `@Gebo.ai/tyr` | 5 |
-| `@Gebo.ai/userspace` | 5 |
-| `@Gebo.ai/uploads` | 4 |
-| `@Gebo.ai/mcpclient` | 3 |
-| `@Gebo.ai/git` | 3 |
-| `@Gebo.ai/graphicator` | 3 |
-| `@Gebo.ai/vectorizator` | 2 |
+| `@gebo.ai/brain` | 151 |
+| `@gebo.ai/heimdall` | 79 |
+| `@gebo.ai/filesystem` | 8 |
+| `@gebo.ai/confluence` | 7 |
+| `@gebo.ai/googledrive` | 7 |
+| `@gebo.ai/aws-s3` | 6 |
+| `@gebo.ai/webdav` | 6 |
+| `@gebo.ai/jira` | 6 |
+| `@gebo.ai/sharepoint` | 6 |
+| `@gebo.ai/tyr` | 5 |
+| `@gebo.ai/userspace` | 5 |
+| `@gebo.ai/uploads` | 4 |
+| `@gebo.ai/mcpclient` | 3 |
+| `@gebo.ai/git` | 3 |
+| `@gebo.ai/graphicator` | 3 |
+| `@gebo.ai/vectorizator` | 2 |
 
 `brain` and `heimdall` carry the overwhelming majority — the LLM/agent/model/
 knowledge-base admin surface (`brain`) and the auth/user/secret/setup surface
@@ -162,7 +162,7 @@ SharePoint endpoint. So:
 > knowledge-base-level, or the endpoint type is only known at runtime
 > (`…/gebo-ai-knowledgebase-admin/…`, `setup-wizard/knowledge-base-wizard`,
 > `setup-wizard/wizards-navigation`, `logs-view`), these resolve to
-> **`@Gebo.ai/brain`**, which also carries the shared starter and owns the
+> **`@gebo.ai/brain`**, which also carries the shared starter and owns the
 > project/KB aggregate. Confirmed by `gebo-ai-project-admin.component.ts` and
 > `gebo-ai-knowledgebase-admin.component.ts` calling
 > `ContentsResetControllerService.resetContentsIngestion({...})` at project
@@ -170,7 +170,7 @@ SharePoint endpoint. So:
 
 **Job launch vs. job status — a real split to preserve.** `JobLauncher…`
 (`createJob`, `getHasRunningJobs`) is per-handler (Rule H/A). Job **status** is
-`JobStatusControllerService`, which exists **only** in `@Gebo.ai/tyr` — the
+`JobStatusControllerService`, which exists **only** in `@gebo.ai/tyr` — the
 central scheduler that every handler replicates `GJobStatus` to. So a screen
 that both launches and polls (e.g. the job-status viewer) legitimately talks to
 a handler (or brain) **and** tyr. This is grounded, not accidental:
@@ -227,11 +227,11 @@ switch to the topology service the clients module already provides:
 
 ```ts
 // before
-import { BASE_PATH } from '@Gebo.ai/gebo-ai-rest-api';
+import { BASE_PATH } from '@gebo.ai/gebo-ai-rest-api';
 constructor(@Optional() @Inject(BASE_PATH) private basePath: string) {}
 
 // after
-import { GeboClientsTopologyService } from '@Gebo.ai/microservices-clients';
+import { GeboClientsTopologyService } from '@gebo.ai/microservices-clients';
 constructor(private topology: GeboClientsTopologyService) {}
 // use this.topology.baseUrl  (installation origin), or
 //     this.topology.basePathFor(serviceId)  for a specific service’s context
@@ -256,8 +256,8 @@ dropped (each library has its own; the module wires them).
 ## 6. Models — nominal type identity (do not skip)
 
 Each client library ships **only** the models its own controllers reference, as
-its own generated copies (`@Gebo.ai/brain` the largest, `@Gebo.ai/heimdall`,
-`@Gebo.ai/tyr`, …; the monolith’s set is the superset). Two copies of
+its own generated copies (`@gebo.ai/brain` the largest, `@gebo.ai/heimdall`,
+`@gebo.ai/tyr`, …; the monolith’s set is the superset). Two copies of
 `MCPClientConfig` (brain and mcpclient) are structurally identical but are
 **distinct TypeScript types**.
 
@@ -265,11 +265,11 @@ Rules for the 51 model-only files and for model imports inside service files:
 
 1. **Import a model from the same package as the service that produces/consumes
    it.** A `GProject` handed to `ProjectsControllerService` comes from
-   `@Gebo.ai/brain`; a `SecretInfo` handed to `SecretsControllerService` comes
-   from `@Gebo.ai/heimdall`.
+   `@gebo.ai/brain`; a `SecretInfo` handed to `SecretsControllerService` comes
+   from `@gebo.ai/heimdall`.
 2. **Model-only files** (no service) import from **whichever package owns the
-   flow the model belongs to** — chat models from `@Gebo.ai/brain`, job/usage
-   models from `@Gebo.ai/tyr`, credential models from `@Gebo.ai/heimdall`. These
+   flow the model belongs to** — chat models from `@gebo.ai/brain`, job/usage
+   models from `@gebo.ai/tyr`, credential models from `@gebo.ai/heimdall`. These
    51 files carry no HTTP call, so the only risk is a type mismatch at a
    boundary (rule 3).
 3. **Boundary friction:** where one component passes a shared model between two
@@ -290,7 +290,7 @@ file (a multi-microservice file). Paths are relative to each project’s
 
 #### gebo-ai-admin-ui — admin-ui
 
-| File | Target `@Gebo.ai/<lib>` [ services ] |
+| File | Target `@gebo.ai/<lib>` [ services ] |
 |---|---|
 | `admin-ui/entity-editors/controls/access-control-group/access-control-group.component.ts` | heimdall[UsersAdminControllerService] |
 | `admin-ui/entity-editors/controls/advanced-settings-chatmodel-group/advanced-settings-chatmodel-group.component.ts` | brain[FunctionsLookupControllerService,PromptTemplatesControllerService] |
@@ -385,7 +385,7 @@ file (a multi-microservice file). Paths are relative to each project’s
 
 #### gebo-ai-admin-ui — setup-wizard
 
-| File | Target `@Gebo.ai/<lib>` [ services ] |
+| File | Target `@gebo.ai/<lib>` [ services ] |
 |---|---|
 | `setup-wizard/a2a-export-wizard.component.ts` | brain[GeboA2AServerAdminControllerService] |
 | `setup-wizard/a2a-import-wizard.component.ts` | brain[A2AClientConfigControllerService] |
@@ -422,19 +422,19 @@ file (a multi-microservice file). Paths are relative to each project’s
 
 #### gebo-ai-chat-ui — gebo-ai-chat-section-component
 
-| File | Target `@Gebo.ai/<lib>` [ services ] |
+| File | Target `@gebo.ai/<lib>` [ services ] |
 |---|---|
 | `gebo-ai-chat-section-component/gebo-ai-rag-chat-section.component.ts` | brain[ChatModelsLookupControllerService,GeboRagChatControllerService,GeboUserChatsControllerService] |
 
 #### gebo-ai-reusable-ui — architecture
 
-| File | Target `@Gebo.ai/<lib>` [ services ] |
+| File | Target `@gebo.ai/<lib>` [ services ] |
 |---|---|
 | `architecture/gebo-form-groups.service.ts` | ORPHAN[GeboAngularFormGroupMetaInfoControllerService] |
 
 #### gebo-ai-reusable-ui — controls
 
-| File | Target `@Gebo.ai/<lib>` [ services ] |
+| File | Target `@gebo.ai/<lib>` [ services ] |
 |---|---|
 | `controls/add-project-endpoint-component/choose-data-source-type.component.ts` | brain[ProjectsControllerService] |
 | `controls/add-project-endpoint-component/project-add-context-menu.component.ts` | ORPHAN[GeboModulesConfigControllerService] |
@@ -462,7 +462,7 @@ file (a multi-microservice file). Paths are relative to each project’s
 
 #### gebo-ai-reusable-ui — dashboard
 
-| File | Target `@Gebo.ai/<lib>` [ services ] |
+| File | Target `@gebo.ai/<lib>` [ services ] |
 |---|---|
 | `dashboard/llms-usage-admin-dashboard.component.ts` | tyr[LlmsUsageAdminLevelControllerService] |
 | `dashboard/llms-usage-user-dashboard.component.ts` | tyr[LlmsUsageUserLevelControllerService] |
@@ -470,7 +470,7 @@ file (a multi-microservice file). Paths are relative to each project’s
 
 #### gebo-ai-reusable-ui — infrastructure
 
-| File | Target `@Gebo.ai/<lib>` [ services ] |
+| File | Target `@gebo.ai/<lib>` [ services ] |
 |---|---|
 | `infrastructure/fast-setup/fast-setup.component.ts` | heimdall[GeboFastInstallationSetupControllerService] |
 | `infrastructure/login/login.component.ts` | heimdall[GeboFastInstallationSetupControllerService,UserWorkflowsControllerService] |
@@ -483,7 +483,7 @@ file (a multi-microservice file). Paths are relative to each project’s
 
 #### gebo-ai-reusable-ui — services
 
-| File | Target `@Gebo.ai/<lib>` [ services ] |
+| File | Target `@gebo.ai/<lib>` [ services ] |
 |---|---|
 | `services/filetypes.service.ts` | brain[IngestionFileTypesLibraryControllerService] |
 | `services/gebo-ai-modules.service.ts` | ORPHAN[GeboModulesConfigControllerService] |
@@ -492,7 +492,7 @@ file (a multi-microservice file). Paths are relative to each project’s
 
 #### HOST
 
-| File | Target `@Gebo.ai/<lib>` [ services ] |
+| File | Target `@gebo.ai/<lib>` [ services ] |
 |---|---|
 | `HOST/src/app/app-menu-provider.service.ts` | brain[GeboMcpServerUserControllerService]<br>heimdall[GeneratedUserApiKeyControllerService] |
 
@@ -565,7 +565,7 @@ is missed:
 
 1. **Prerequisites (blocking).** Resolve the 3 UI-referenced orphans (§3.3):
    assign an owner and expose the controller on that client, or add a gateway
-   route. Add `@Gebo.ai/microservices-clients` + the 21 `@Gebo.ai/*` packages to
+   route. Add `@gebo.ai/microservices-clients` + the 21 `@gebo.ai/*` packages to
    the UI’s dependencies and tsconfig `paths`.
 2. **Root wiring (§2).** Swap `ApiModule`+`BASE_PATH` for
    `MicroservicesClientsModule.forRoot({ baseUrl: getBaseUrl() })` in
@@ -582,11 +582,11 @@ is missed:
 6. **Multi-microservice files (§4) and models (§6).** Split imports by target;
    let `tsc` flag the model-identity seams and fix them one at a time.
 7. **Delete the monolith dependency.** When no UI `.ts` imports
-   `@Gebo.ai/gebo-ai-rest-api`, remove it from `package.json` / tsconfig paths.
+   `@gebo.ai/gebo-ai-rest-api`, remove it from `package.json` / tsconfig paths.
 
 ## 10. Verification
 
-- **Grep gate:** `grep -rl "@Gebo.ai/gebo-ai-rest-api" gebo.ui/projects gebo.ui/src`
+- **Grep gate:** `grep -rl "@gebo.ai/gebo-ai-rest-api" gebo.ui/projects gebo.ui/src`
   returns nothing (per project, as a burn-down).
 - **Build gate:** `ng build` each library + the host app; the TypeScript
   compiler is the model-identity checklist (§6).
@@ -600,27 +600,27 @@ is missed:
 
 | library dir | package | service id (`GeboMicroservices.*`) |
 |---|---|---|
-| `gebo-brain-api` | `@Gebo.ai/brain` | `brain_gebo_ai` |
-| `gebo-heimdall-api` | `@Gebo.ai/heimdall` | `heimdall_gebo_ai` |
-| `gebo-tyr-api` | `@Gebo.ai/tyr` | `tyr_gebo_ai` |
-| `gebo-vectorizator-api` | `@Gebo.ai/vectorizator` | `vectorizator_gebo_ai` |
-| `gebo-graphicator-api` | `@Gebo.ai/graphicator` | `graphicator_gebo_ai` |
-| `gebo-chunker-api` | `@Gebo.ai/chunker` | `chunker_gebo_ai` |
-| `gebo-filesystem-api` | `@Gebo.ai/filesystem` | `filesystem_gebo_ai` |
-| `gebo-git-api` | `@Gebo.ai/git` | `git_gebo_ai` |
-| `gebo-uploads-api` | `@Gebo.ai/uploads` | `uploads_gebo_ai` |
-| `gebo-userspace-api` | `@Gebo.ai/userspace` | `userspace_gebo_ai` |
-| `gebo-sharepoint-api` | `@Gebo.ai/sharepoint` | `sharepoint_gebo_ai` |
-| `gebo-confluence-api` | `@Gebo.ai/confluence` | `confluence_gebo_ai` |
-| `gebo-jira-api` | `@Gebo.ai/jira` | `jira_gebo_ai` |
-| `gebo-aws-s3-api` | `@Gebo.ai/awss3` | `aws_s3_gebo_ai` |
-| `gebo-googledrive-api` | `@Gebo.ai/googledrive` | `googledrive_gebo_ai` |
-| `gebo-mcpclient-api` | `@Gebo.ai/mcpclient` | `mcpclient_gebo_ai` |
-| `gebo-webdav-api` | `@Gebo.ai/webdav` | `webdav_gebo_ai` |
-| `gebo-integration-api` | `@Gebo.ai/integration` | `integration_gebo_ai` |
-| `gebo-fulltextor-api` | `@Gebo.ai/fulltextor` | `fulltextor_gebo_ai` |
-| `gebo-gateway-api` | `@Gebo.ai/gateway` | `gateway_gebo_ai` |
-| `gebo-eureka-api` | `@Gebo.ai/eureka` | `eureka_gebo_ai` |
+| `gebo-brain-api` | `@gebo.ai/brain` | `brain_gebo_ai` |
+| `gebo-heimdall-api` | `@gebo.ai/heimdall` | `heimdall_gebo_ai` |
+| `gebo-tyr-api` | `@gebo.ai/tyr` | `tyr_gebo_ai` |
+| `gebo-vectorizator-api` | `@gebo.ai/vectorizator` | `vectorizator_gebo_ai` |
+| `gebo-graphicator-api` | `@gebo.ai/graphicator` | `graphicator_gebo_ai` |
+| `gebo-chunker-api` | `@gebo.ai/chunker` | `chunker_gebo_ai` |
+| `gebo-filesystem-api` | `@gebo.ai/filesystem` | `filesystem_gebo_ai` |
+| `gebo-git-api` | `@gebo.ai/git` | `git_gebo_ai` |
+| `gebo-uploads-api` | `@gebo.ai/uploads` | `uploads_gebo_ai` |
+| `gebo-userspace-api` | `@gebo.ai/userspace` | `userspace_gebo_ai` |
+| `gebo-sharepoint-api` | `@gebo.ai/sharepoint` | `sharepoint_gebo_ai` |
+| `gebo-confluence-api` | `@gebo.ai/confluence` | `confluence_gebo_ai` |
+| `gebo-jira-api` | `@gebo.ai/jira` | `jira_gebo_ai` |
+| `gebo-aws-s3-api` | `@gebo.ai/awss3` | `aws_s3_gebo_ai` |
+| `gebo-googledrive-api` | `@gebo.ai/googledrive` | `googledrive_gebo_ai` |
+| `gebo-mcpclient-api` | `@gebo.ai/mcpclient` | `mcpclient_gebo_ai` |
+| `gebo-webdav-api` | `@gebo.ai/webdav` | `webdav_gebo_ai` |
+| `gebo-integration-api` | `@gebo.ai/integration` | `integration_gebo_ai` |
+| `gebo-fulltextor-api` | `@gebo.ai/fulltextor` | `fulltextor_gebo_ai` |
+| `gebo-gateway-api` | `@gebo.ai/gateway` | `gateway_gebo_ai` |
+| `gebo-eureka-api` | `@gebo.ai/eureka` | `eureka_gebo_ai` |
 
 > Note: the aws-s3 library dir is `gebo-aws-s3-api` but its package is
-> `@Gebo.ai/awss3` (no hyphen) — import from `@Gebo.ai/awss3`.
+> `@gebo.ai/awss3` (no hyphen) — import from `@gebo.ai/awss3`.

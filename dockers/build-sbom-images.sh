@@ -17,7 +17,7 @@
 #
 # Prerequisites:
 #   - The monolith bootable jar built:
-#       mvn -f gebo.apps.parent/gebo.ai.app/pom.xml -P bootables package -DskipTests
+#       mvn -pl gebo.apps.parent/gebo.ai.app -am -P bootables,angular-ui clean package -DskipTests
 #
 set -euo pipefail
 
@@ -39,7 +39,7 @@ TARGET="${1:-all}"
 check_artifacts() {
   if [ ! -f "$JAR" ]; then
     echo "ERROR: Bootable jar not found at $JAR"
-    echo "Build it first:  mvn -f gebo.apps.parent/gebo.ai.app/pom.xml -P bootables package -DskipTests"
+    echo "Build it first:  mvn -pl gebo.apps.parent/gebo.ai.app -am -P bootables,angular-ui clean package -DskipTests"
     exit 1
   fi
   if [ ! -f "$SBOM" ]; then

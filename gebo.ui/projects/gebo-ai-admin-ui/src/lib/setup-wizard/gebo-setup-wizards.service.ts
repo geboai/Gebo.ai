@@ -16,7 +16,7 @@
  */
 
 import { Injectable } from "@angular/core";
-import { SetupStatus, SetupWizardService } from "@Gebo.ai/reusable-ui";
+import { SetupStatus, SetupWizardService } from "@gebo.ai/reusable-ui";
 import { Observable } from "rxjs";
 
 /**

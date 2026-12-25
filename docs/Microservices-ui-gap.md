@@ -16,7 +16,7 @@ Status legend: **FIXED** (merged), **DONE-UNMERGED** (committed, not merged),
 ## 0. The one mechanism everything depends on
 
 `gebo.api.clients/gebo.microservices.clients.parent/gebo.microservices.clients.angular.module`
-(`@Gebo.ai/microservices-clients`) is what makes a single UI build serve both
+(`@gebo.ai/microservices-clients`) is what makes a single UI build serve both
 deployment shapes. `MicroservicesClientsModule.forRoot({baseUrl})` imports all 21
 generated `ApiModule`s and an app initializer reads
 `GET <baseUrl>/public/ClientsTopologyProviderController`, handing each library the
@@ -62,7 +62,7 @@ Six service classes are replicated:
 
 The method signatures are identical across copies (verified by hashing the
 public method sets), so *which* copy you inject is semantically meaningful and
-cannot be deduped: `ContentsResetControllerService` from `@Gebo.ai/jira` resets
+cannot be deduped: `ContentsResetControllerService` from `@gebo.ai/jira` resets
 Jira contents.
 
 ### 1.1 `GeboAngularFormGroupMetaInfoController` — three different problems
@@ -164,8 +164,8 @@ projects. After `chore(stubs): regenerate all microservices client stubs`
 did not, so the build failed with:
 
 ```
-Module '"@Gebo.ai/tyr"' has no exported member 'GeboModulesConfigControllerService'
-Module '"@Gebo.ai/brain"' has no exported member 'UiTextResourcesControllerService'
+Module '"@gebo.ai/tyr"' has no exported member 'GeboModulesConfigControllerService'
+Module '"@gebo.ai/brain"' has no exported member 'UiTextResourcesControllerService'
 ```
 
 This is a standing hazard: **regenerating stub sources is not enough**, you must
@@ -411,7 +411,7 @@ have caught 5.2 in minutes), with the full suite post-merge or nightly.
 
 ## 6. Naming and packaging traps
 
-- **`@Gebo.ai/awss3`** has no hyphen, though the directory is
+- **`@gebo.ai/awss3`** has no hyphen, though the directory is
   `aws-s3.gebo.ai.angular.client` and the project is `gebo-aws-s3-api`.
 - **Never `export *` from two stubs into one barrel.** All 21 export `ApiModule`,
   `Configuration`, `ConfigurationParameters`, `BASE_PATH`, `COLLECTION_FORMATS`,

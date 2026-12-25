@@ -12,7 +12,7 @@ import {
   WorkflowStatsDrillDownLevel,
   WorkflowStatsDrillDownResult,
   WorkflowStatsAggregationBucket
-} from "@Gebo.ai/gebo-ai-rest-api";
+} from "@gebo.ai/gebo-ai-rest-api";
 import { Observable } from "rxjs";
 import { GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../controls/field-host-component-iface/field-host-component-iface";
 import { GeboAITranslationService } from "../controls/field-translation-container/gebo-translation.service";

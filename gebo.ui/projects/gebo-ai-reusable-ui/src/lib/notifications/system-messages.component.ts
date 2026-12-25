@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 import { Component, Input, OnDestroy, OnInit, ChangeDetectionStrategy } from "@angular/core";
-import { GSystemMessage, SystemMessagesControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { GSystemMessage, SystemMessagesControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { catchError, of, Subscription, switchMap, timer } from "rxjs";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../controls/field-host-component-iface/field-host-component-iface";
 

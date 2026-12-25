@@ -17,7 +17,7 @@
  * The component integrates with the Gebo.ai framework for handling actions and routing events.
  */
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
-import { GProject, GeboModulesConfigControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { GProject, GeboModulesConfigControllerService } from "@gebo.ai/gebo-ai-rest-api";
 
 import { MenuItem } from "@openng/optimus-ui/api";
 import { GeboAIEntitiesSettingWizardConfiguration } from "../base-entity-editing-component/entities-modification-wizard";

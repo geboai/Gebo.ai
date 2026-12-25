@@ -18,7 +18,7 @@
 #   - docker buildx enabled (docker buildx create --use --name multiarch if needed)
 #   - Logged in to Docker Hub:  docker login
 #   - The monolith bootable jar built:
-#       mvn -f gebo.apps.parent/gebo.ai.app/pom.xml -P bootables package -DskipTests
+#       mvn -pl gebo.apps.parent/gebo.ai.app -am -P bootables,angular-ui clean package -DskipTests
 #
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"

@@ -15,7 +15,7 @@
  * report -> module -> component -> flow nesting on every change detection pass.
  */
 
-import { DataEndpointAccess } from "@Gebo.ai/gebo-ai-rest-api";
+import { DataEndpointAccess } from "@gebo.ai/gebo-ai-rest-api";
 
 /** How far data travels to reach an endpoint - mirrors the backend enum. */
 export type DataFlowLocality = "LOCAL_DEPLOYMENT" | "SAME_NETWORK" | "EXTERNAL_PROVIDER";

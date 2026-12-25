@@ -1,4 +1,4 @@
-import { SecurityHeaderData, Oauth2ClientConfig, BASE_PATH, AuthControllerService, GUserMessage } from "@Gebo.ai/gebo-ai-rest-api";
+import { SecurityHeaderData, Oauth2ClientConfig, BASE_PATH, AuthControllerService, GUserMessage } from "@gebo.ai/gebo-ai-rest-api";
 import { Subject, Subscription } from "rxjs";
 import { getAuth, resetAuth } from "../../gebo-credentials";
 import { OAuthService, AuthConfig, OAuthEvent } from 'angular-oauth2-oidc';

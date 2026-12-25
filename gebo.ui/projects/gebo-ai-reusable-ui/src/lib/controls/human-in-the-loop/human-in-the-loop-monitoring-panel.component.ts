@@ -8,7 +8,7 @@
  */
 
 import { AfterContentInit, ChangeDetectionStrategy, Component, ContentChildren, ElementRef, inject, Input, OnDestroy, OnInit, QueryList, ViewChild } from "@angular/core";
-import { HumanInTheLoopAnswerAck, HumanInTheLoopRequestsControllerService, HumanInTheLoopRequestView, UserControllerService, WaitingBlockView, WaitingConditionsActionAck, WaitingConditionsAdminControllerService, WaitingConditionsControllerService, WaitingConditionView } from "@Gebo.ai/gebo-ai-rest-api";
+import { HumanInTheLoopAnswerAck, HumanInTheLoopRequestsControllerService, HumanInTheLoopRequestView, UserControllerService, WaitingBlockView, WaitingConditionsActionAck, WaitingConditionsAdminControllerService, WaitingConditionsControllerService, WaitingConditionView } from "@gebo.ai/gebo-ai-rest-api";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { catchError, Observable, of, Subscription, switchMap, timer } from "rxjs";
 import { v4 as uuidv4 } from "uuid";

@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ai.gebo.systems</groupId>
 		<artifactId>gebo.systems.parent</artifactId>
-		<version>2.0.0.0-SNAPSHOT</version>
+		<version>2.0.0-SNAPSHOT</version>
 	</parent>
 	<artifactId>gebo.github.handler</artifactId>
 	<description>GitHub content handler (github.com and GitHub Enterprise Server): the sources (a local git copy), issues, pull requests, discussions, releases, Actions logs and Projects of the repositories of users and organizations as knowledge base data sources.</description>

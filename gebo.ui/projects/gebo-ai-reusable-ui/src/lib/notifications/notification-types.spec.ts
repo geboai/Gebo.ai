@@ -8,7 +8,7 @@
  */
 import { Component, Injector } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { GNotification } from "@Gebo.ai/gebo-ai-rest-api";
+import { GNotification } from "@gebo.ai/gebo-ai-rest-api";
 import { GEBO_AI_NOTIFICATION_TYPE, geboAIInternalLink, GeboAINotificationTypesService, GeboAINotificationView } from "./notification-types";
 
 @Component({ selector: "test-run-notification", template: "run", standalone: true })

@@ -9,9 +9,9 @@
 
 import { Component, EventEmitter, Output, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
-import { FastGlpiSystemInsertRequest, GGlpiSystem, GlpiSystemsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { FastGlpiSystemInsertRequest, GGlpiSystem, GlpiSystemsControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { ToastMessageOptions } from "@openng/optimus-ui/api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 
 /**
  * Fast setup of a GLPI system: the GLPI address, the OAuth client registered in

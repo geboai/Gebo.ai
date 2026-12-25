@@ -12,7 +12,7 @@
 
 import { Component, Injector, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { GroupInfo, UserControllerService, UserspaceControllerService, UserspaceKnowledgebaseDto } from "@Gebo.ai/gebo-ai-rest-api";
+import { GroupInfo, UserControllerService, UserspaceControllerService, UserspaceKnowledgebaseDto } from "@gebo.ai/gebo-ai-rest-api";
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { Observable, of } from "rxjs";
 import { BaseEntityEditingComponent } from "../base-entity-editing-component/base-entity-editing.component";

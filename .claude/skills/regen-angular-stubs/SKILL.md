@@ -116,7 +116,7 @@ files for models no longer in the spec — that's why a complete spec in step 4 
 ## 7. Verify the build
 
 The libs resolve each other from `dist` (each `tsconfig.lib.json` overrides
-`@Gebo.ai/*` → `../../dist/*`). So:
+`@gebo.ai/*` → `../../dist/*`). So:
 
 ```bash
 cd gebo.ui && node_modules/.bin/ng build gebo-ai-rest-api      # refresh dist

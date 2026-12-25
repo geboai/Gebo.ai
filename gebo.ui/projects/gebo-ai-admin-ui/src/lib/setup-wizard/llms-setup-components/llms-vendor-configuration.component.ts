@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
-import { GBaseModelConfig, GeboFastLlmsSetupControllerService, LLMExistingConfiguration, LLMSSetupConfiguration } from "@Gebo.ai/gebo-ai-rest-api";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionType, GeboUIActionRoutingService } from "@Gebo.ai/reusable-ui";
+import { GBaseModelConfig, GeboFastLlmsSetupControllerService, LLMExistingConfiguration, LLMSSetupConfiguration } from "@gebo.ai/gebo-ai-rest-api";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionType, GeboUIActionRoutingService } from "@gebo.ai/reusable-ui";
 @Component({
     selector: "gebo-ai-llms-vendor-configuration",
     templateUrl: "llms-vendor-configuration.component.html",

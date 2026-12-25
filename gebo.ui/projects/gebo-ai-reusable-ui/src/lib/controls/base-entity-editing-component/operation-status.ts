@@ -10,7 +10,7 @@
  
  
 
-import { GUserMessage } from "@Gebo.ai/gebo-ai-rest-api";
+import { GUserMessage } from "@gebo.ai/gebo-ai-rest-api";
 /**
  * @fileoverview Provides utilities for handling operation status and error checking
  * AI generated comments

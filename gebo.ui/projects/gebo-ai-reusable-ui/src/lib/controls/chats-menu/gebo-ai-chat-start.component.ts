@@ -10,7 +10,7 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
-import { ChatUIOptions, GChatProfileConfiguration, GeboRagChatControllerService, GeboUserChatsControllerService, GUserChatInfo } from "@Gebo.ai/gebo-ai-rest-api";
+import { ChatUIOptions, GChatProfileConfiguration, GeboRagChatControllerService, GeboUserChatsControllerService, GUserChatInfo } from "@gebo.ai/gebo-ai-rest-api";
 import { MessageModule } from "@openng/optimus-ui/message";
 import { Observable } from "rxjs";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";

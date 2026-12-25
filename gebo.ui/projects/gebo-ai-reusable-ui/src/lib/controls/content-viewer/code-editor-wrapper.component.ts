@@ -18,7 +18,7 @@
  */
 import { Component, Input, OnChanges, SimpleChanges, ViewChild, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { ContentObject } from "@Gebo.ai/gebo-ai-rest-api";
+import { ContentObject } from "@gebo.ai/gebo-ai-rest-api";
 import { EditorComponent, NgxEditorModel } from "ngx-monaco-editor-v2";
 
 /**

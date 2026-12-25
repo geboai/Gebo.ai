@@ -1,6 +1,6 @@
 import { Component, forwardRef, Input, ChangeDetectionStrategy } from "@angular/core";
 import { FormGroup } from "@angular/forms";
-import { GContentSelectionFilterCriteria, IngestionFileType } from "@Gebo.ai/gebo-ai-rest-api";
+import { GContentSelectionFilterCriteria, IngestionFileType } from "@gebo.ai/gebo-ai-rest-api";
 import { GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboAIFieldHost } from "../field-host-component-iface/field-host-component-iface";
 const entityName: string = "SelectionFilterCriteria";
 @Component({

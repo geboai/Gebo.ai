@@ -1,7 +1,7 @@
 import { Component, Input, OnChanges, OnInit, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
-import { ComputedWorkflowStatus } from "@Gebo.ai/gebo-ai-rest-api";
+import { ComputedWorkflowStatus } from "@gebo.ai/gebo-ai-rest-api";
 import { NGPieChart, renderData, StatusRendering } from "./graphic-rendering";
-import { findMatchingTranlations, GeboAITranslationService, UIExistingText } from "@Gebo.ai/reusable-ui";
+import { findMatchingTranlations, GeboAITranslationService, UIExistingText } from "@gebo.ai/reusable-ui";
 import { map, Observable, of, Subscription } from "rxjs";
 const moduleId: string = "GeboAIJobStatsVisualizerModule";
 const entityId: string = "GeboAIJobGraphicVisualizerComponent";

@@ -12,7 +12,7 @@ import {
   LlmsUsageAdminLevelControllerService, 
   LLMUsageDrillDownLevel, 
   LLMUsageDrillDownResult 
-} from "@Gebo.ai/gebo-ai-rest-api";
+} from "@gebo.ai/gebo-ai-rest-api";
 import { Observable } from "rxjs";
 import { GEBO_AI_FIELD_HOST, fieldHostComponentName, GEBO_AI_MODULE } from "../controls/field-host-component-iface/field-host-component-iface";
 import { BaseLLMSUsageDashboardComponent } from "./llms-usage-dashboard.component";

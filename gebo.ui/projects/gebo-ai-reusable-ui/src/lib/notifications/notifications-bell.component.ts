@@ -8,7 +8,7 @@
  */
 import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit } from "@angular/core";
 import { Router } from "@angular/router";
-import { NotificationsControllerService, WaitingConditionsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { NotificationsControllerService, WaitingConditionsControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { catchError, forkJoin, map, of, Subscription, switchMap, timer } from "rxjs";
 
 /**

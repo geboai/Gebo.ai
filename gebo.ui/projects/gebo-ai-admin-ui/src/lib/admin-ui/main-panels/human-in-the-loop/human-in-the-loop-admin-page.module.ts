@@ -10,7 +10,7 @@
 import { CommonModule } from "@angular/common";
 import { NgModule } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
-import { GeboAIFieldTranslationContainerModule, GeboAIHumanInTheLoopMonitoringPanelModule } from "@Gebo.ai/reusable-ui";
+import { GeboAIFieldTranslationContainerModule, GeboAIHumanInTheLoopMonitoringPanelModule } from "@gebo.ai/reusable-ui";
 import { PanelModule } from "@openng/optimus-ui/panel";
 import { GeboAIHumanInTheLoopAdminPageComponent } from "./human-in-the-loop-admin-page.component";
 

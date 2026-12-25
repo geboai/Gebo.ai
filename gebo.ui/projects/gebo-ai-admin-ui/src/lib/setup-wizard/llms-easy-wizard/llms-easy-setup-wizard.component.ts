@@ -25,8 +25,8 @@ import { Component, ChangeDetectionStrategy, Injector } from "@angular/core";
 import {
     ChatModelsControllerService, ComponentLLMSStatus, GBaseModelChoice, GeboFastLlmsSetupControllerService, GUserMessage,
     LLMCreateModelData, LLMSSetupConfiguration, LLMSSetupConfigurationData
-} from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboAITranslationService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+} from "@gebo.ai/gebo-ai-rest-api";
+import { BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboAITranslationService, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { MenuItem, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { forkJoin, Observable } from "rxjs";
 import { MODEL_CLASSES, ModelChoiceOption, ModelClassDecision, ModelClassDescriptor, presetOffersClass } from "./model-classes";

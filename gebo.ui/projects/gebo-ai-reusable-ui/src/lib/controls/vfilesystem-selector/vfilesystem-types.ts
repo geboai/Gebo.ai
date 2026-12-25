@@ -10,7 +10,7 @@
  
  
 
-import { GVirtualFilesystemRoot, PathInfo, BrowseParam, GUserMessage, VirtualFilesystemNavigationTreeStatus } from "@Gebo.ai/gebo-ai-rest-api";
+import { GVirtualFilesystemRoot, PathInfo, BrowseParam, GUserMessage, VirtualFilesystemNavigationTreeStatus } from "@gebo.ai/gebo-ai-rest-api";
 
 import { Observable } from "rxjs";
 import { IOperationStatus } from "../base-entity-editing-component/operation-status";

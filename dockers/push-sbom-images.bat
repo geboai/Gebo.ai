@@ -17,30 +17,17 @@ REM Prerequisites:
 REM   - docker buildx enabled:  docker buildx create --use --name sbom-builder
 REM   - Logged in to Docker Hub:  docker login
 REM   - The monolith bootable+swagger jar built:
-REM       mvn -f gebo.apps.parent\gebo.ai.app\pom.xml -P bootables package -DskipTests
+REM       mvn -pl gebo.apps.parent/gebo.ai.app -am -P bootables,angular-ui clean package -DskipTests
 REM --------------------------------------------------------------------------
 
-setlocal enabledelayedexpansion
+setlocal
 
 set "REPO_ROOT=%~dp0.."
-REM Read the project's own <version> from the root pom.xml, taking the first
-REM <version> and stopping at <parent> so we don't pick up spring-boot-starter-
-REM parent's version instead. Mirrors lib-multiplatform-images.sh — keeps this
-REM aligned with whatever the actual build produces instead of a hardcoded
-REM literal that goes stale. This script pushes, so a stale tag here would
-REM publish under the wrong version, not just fail locally.
+REM The project's own <version> is the first one in the root pom.xml, before the one of
+REM <parent>. findstr reads it: echoing a pom line into a pipe makes cmd take its < and >
+REM as redirections, and the version stays empty.
 set "VERSION="
-for /f "usebackq delims=" %%L in ("%REPO_ROOT%\pom.xml") do (
-  if not defined VERSION (
-    set "LINE=%%L"
-    echo(!LINE! | findstr /c:"<parent>" >nul && goto :version_done
-    echo(!LINE! | findstr /c:"<version>" >nul && (
-      set "VERSION=!LINE:*<version>=!"
-      set "VERSION=!VERSION:</version>=!"
-    )
-  )
-)
-:version_done
+for /f "tokens=3 delims=<>" %%V in ('findstr /c:"<version>" "%REPO_ROOT%\pom.xml"') do if not defined VERSION set "VERSION=%%V"
 if not defined VERSION (
   echo ERROR: Could not read project version from %REPO_ROOT%\pom.xml
   exit /b 1
@@ -55,13 +42,14 @@ if "%TARGET%"=="" set "TARGET=all"
 if /i "%TARGET%"=="platform" goto :push_platform
 if /i "%TARGET%"=="gebo.ai" goto :push_gebo_ai
 if /i "%TARGET%"=="easyinstall" goto :push_easyinstall
-if /i "%TARGET%"=="all" goto :push_all
+if /i "%TARGET%"=="all" goto :push_platform
 echo Unknown target: %TARGET% ^(use: platform, gebo.ai, easyinstall, or all^)
 exit /b 1
 
 :push_platform
 echo === Pushing geboai/platform:3.1 with SBOM (%PLATFORMS%) ===
 docker buildx build --platform %PLATFORMS% --sbom=true --push -t geboai/platform:3.1 "%REPO_ROOT%\dockers\gebo.ai.platform"
+if errorlevel 1 exit /b 1
 if /i "%TARGET%"=="platform" goto :done
 goto :push_gebo_ai
 
@@ -70,8 +58,11 @@ if not exist "%JAR%" goto :err_jar
 if not exist "%SBOM%" goto :err_sbom
 echo === Pushing geboai/gebo.ai with SBOM (%PLATFORMS%) ===
 copy /Y "%JAR%" "%REPO_ROOT%\dockers\gebo.ai\"
+if errorlevel 1 exit /b 1
 copy /Y "%SBOM%" "%REPO_ROOT%\dockers\gebo.ai\"
+if errorlevel 1 exit /b 1
 docker buildx build --platform %PLATFORMS% --sbom=true --push -t geboai/gebo.ai -t geboai/gebo.ai:%VERSION% "%REPO_ROOT%\dockers\gebo.ai"
+if errorlevel 1 exit /b 1
 if /i "%TARGET%"=="gebo.ai" goto :done
 goto :push_easyinstall
 
@@ -80,11 +71,11 @@ if not exist "%JAR%" goto :err_jar
 if not exist "%SBOM%" goto :err_sbom
 echo === Pushing geboai/easyinstall.gebo.ai with SBOM (%PLATFORMS%) ===
 copy /Y "%JAR%" "%REPO_ROOT%\dockers\easyinstall.gebo.ai\"
+if errorlevel 1 exit /b 1
 copy /Y "%SBOM%" "%REPO_ROOT%\dockers\easyinstall.gebo.ai\"
+if errorlevel 1 exit /b 1
 docker buildx build --platform %PLATFORMS% --sbom=true --push -t geboai/easyinstall.gebo.ai -t geboai/easyinstall.gebo.ai:%VERSION% "%REPO_ROOT%\dockers\easyinstall.gebo.ai"
-if /i "%TARGET%"=="easyinstall" goto :done
-
-:push_all
+if errorlevel 1 exit /b 1
 goto :done
 
 :err_jar

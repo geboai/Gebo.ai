@@ -18,8 +18,8 @@
  */
 
 import { Injector } from "@angular/core";
-import { GJobStatus, GKnowledgeBase, GObjectRef, GObjectRefGProjectEndpoint, GProject, GProjectEndpoint, JobLauncherControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseEntityEditingComponent, ChooseDataSourceType, GeboActionType, GeboAIEntitiesSettingWizardConfiguration, GeboUIActionRequest } from "@Gebo.ai/reusable-ui";
+import { GJobStatus, GKnowledgeBase, GObjectRef, GObjectRefGProjectEndpoint, GProject, GProjectEndpoint, JobLauncherControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { BaseEntityEditingComponent, ChooseDataSourceType, GeboActionType, GeboAIEntitiesSettingWizardConfiguration, GeboUIActionRequest } from "@gebo.ai/reusable-ui";
 import { map, Observable, of } from "rxjs";
 
 /**

@@ -15,7 +15,7 @@ import {
     GeneratedUserApiKeyControllerService, 
     UserAccessibleMcpServerView, 
     GeneratedApiKeyInfo 
-} from "@Gebo.ai/gebo-ai-rest-api";
+} from "@gebo.ai/gebo-ai-rest-api";
 import { ConfirmationService, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { forkJoin, of } from "rxjs";
 import { catchError, finalize } from "rxjs/operators";

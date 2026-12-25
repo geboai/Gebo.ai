@@ -12,7 +12,7 @@
 
 import { Component, forwardRef, OnDestroy, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from "@angular/forms";
-import { ReindexingProgrammedTable } from "@Gebo.ai/gebo-ai-rest-api";
+import { ReindexingProgrammedTable } from "@gebo.ai/gebo-ai-rest-api";
 import { Subscription } from "rxjs";
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../field-host-component-iface/field-host-component-iface";
 import { GeboAITranslationService } from "../field-translation-container/gebo-translation.service";

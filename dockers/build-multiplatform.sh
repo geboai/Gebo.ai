@@ -20,7 +20,7 @@
 # Prerequisites:
 #   - docker buildx enabled (docker buildx create --use --name multiarch if needed)
 #   - The monolith bootable jar built:
-#       mvn -f gebo.apps.parent/gebo.ai.app/pom.xml -P bootables package -DskipTests
+#       mvn -pl gebo.apps.parent/gebo.ai.app -am -P bootables,angular-ui clean package -DskipTests
 #
 # To publish what this just built, run (same builder so its cache is reused —
 # publish will only push, not rebuild):

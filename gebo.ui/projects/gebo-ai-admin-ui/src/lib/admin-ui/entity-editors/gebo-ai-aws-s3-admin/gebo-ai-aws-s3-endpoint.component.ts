@@ -21,12 +21,12 @@
 
 import { Component, forwardRef, Injector, Input, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
-import { AwsS3BrowsingControllerService, AwsS3SystemsControllerService, BrowseParam, GAwsS3ProjectEndpoint, GAwsS3System, GProject, JobLauncherControllerService, ProjectsControllerService, SecretInfo, SecretsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionPerformedEvent, GeboActionType, GeboFormGroupsService, GeboUIActionRequest, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@Gebo.ai/reusable-ui";
+import { AwsS3BrowsingControllerService, AwsS3SystemsControllerService, BrowseParam, GAwsS3ProjectEndpoint, GAwsS3System, GProject, JobLauncherControllerService, ProjectsControllerService, SecretInfo, SecretsControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { BaseEntityEditingComponent, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE, GeboActionPerformedEvent, GeboActionType, GeboFormGroupsService, GeboUIActionRequest, GeboUIActionRoutingService, GeboUIOutputForwardingService } from "@gebo.ai/reusable-ui";
 import { ConfirmationService, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { forkJoin, map, Observable, of } from "rxjs";
 import { doSaveAndPublishCall } from '../utils/save-publish-callback';
-import { loadRootsObservableCallback, browsePathObservableCallback } from "@Gebo.ai/reusable-ui";
+import { loadRootsObservableCallback, browsePathObservableCallback } from "@gebo.ai/reusable-ui";
 
 /**
  * Constant defining the AWS S3 content handler code identifier used throughout the component

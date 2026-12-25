@@ -14,7 +14,7 @@
  * - and, for a missing class, a highlighted list of the providers that support that model kind.
  */
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
-import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@Gebo.ai/reusable-ui";
+import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 
 @Component({
     selector: "gebo-ai-llms-easy-class-status",

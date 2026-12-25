@@ -8,7 +8,7 @@
  */
 import { ComponentFixture, fakeAsync, TestBed, tick, discardPeriodicTasks } from "@angular/core/testing";
 import { provideRouter, Router } from "@angular/router";
-import { NotificationsControllerService, WaitingConditionsControllerService } from "@Gebo.ai/gebo-ai-rest-api";
+import { NotificationsControllerService, WaitingConditionsControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { of } from "rxjs";
 import { GeboAINotificationsBellComponent } from "./notifications-bell.component";
 import { GeboAINotificationsModule } from "./notifications.module";

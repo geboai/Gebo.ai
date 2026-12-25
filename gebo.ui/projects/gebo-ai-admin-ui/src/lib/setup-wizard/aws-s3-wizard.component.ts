@@ -18,8 +18,8 @@
  */
 
 import { Component, Injectable, ChangeDetectionStrategy } from "@angular/core";
-import { AwsS3SystemsControllerService, GAwsS3System, GeboModulesConfigControllerService } from "@Gebo.ai/gebo-ai-rest-api";
-import { AbstractStatusService, AWS_S3_MODULE, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRequest, GeboUIActionRoutingService, SetupWizardComunicationService } from "@Gebo.ai/reusable-ui";
+import { AwsS3SystemsControllerService, GAwsS3System, GeboModulesConfigControllerService } from "@gebo.ai/gebo-ai-rest-api";
+import { AbstractStatusService, AWS_S3_MODULE, BaseWizardSectionComponent, fieldHostComponentName, GEBO_AI_FIELD_HOST, GeboActionType, GeboUIActionRequest, GeboUIActionRoutingService, SetupWizardComunicationService } from "@gebo.ai/reusable-ui";
 import { map, Observable } from "rxjs";
 import { GeboRootInstalledModuleService } from "./abstract-module-installed.service";
 

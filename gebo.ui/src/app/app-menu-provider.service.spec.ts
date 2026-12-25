@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai 
  */
 
-import { ConfigMonsterPipelineInfo, UserInfo } from '@Gebo.ai/gebo-ai-rest-api';
+import { ConfigMonsterPipelineInfo, UserInfo } from '@gebo.ai/gebo-ai-rest-api';
 import { MegaMenuItem } from '@openng/optimus-ui/api';
 import { EMPTY, NEVER, Observable, of } from 'rxjs';
 import { AppMenuProviderService } from './app-menu-provider.service';
