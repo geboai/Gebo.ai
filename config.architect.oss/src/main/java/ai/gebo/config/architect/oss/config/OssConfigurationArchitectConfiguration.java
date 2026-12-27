@@ -15,18 +15,23 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import ai.gebo.architecture.agents.model.AgentInlineTools;
 import ai.gebo.architecture.agents.model.GAgentConfig;
 import ai.gebo.architecture.agents.model.GAgentsNetwork;
 import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
 import ai.gebo.architecture.agents.services.IDynamicAgentsNetworkDataSource;
 import ai.gebo.architecture.agents.services.IGDynamicAgentConfigDataSource;
 import ai.gebo.architecture.architect.agents.configmonster.services.IConfigurationMonsterPipeline;
+import ai.gebo.architecture.architect.agents.services.IEntityOperationAccessService;
+import ai.gebo.architecture.architect.agents.tools.AskUserEntityOperationsToolFactory;
 import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.llms.agent.chat.service.impl.GReactiveChatAgentsNetworkServiceFactoryImpl;
 import ai.gebo.llms.agent.standard.services.ChatRuntimeDataQueryAdapterAgentService;
 import ai.gebo.llms.agent.standardlibraries.UserQuestionsLibrarySource;
+import ai.gebo.security.model.EditableUser;
+import ai.gebo.security.model.UsersGroup;
 
 /**
  * The main configuration architect of the community version: its admin-level
@@ -49,8 +54,11 @@ import ai.gebo.llms.agent.standardlibraries.UserQuestionsLibrarySource;
  * <p>
  * The agent's main loop prompt is its own, hidden
  * ({@link OssConfigurationArchitectPromptsLibraryConfig#OSS_CONFIGURATION_ARCHITECT_AGENT_PROMPT}).
- * Skeleton: no inline tool is declared yet; the agent can only ask the administrator
- * questions (user questions library).
+ * <p>
+ * Its tools: the questions to the administrator (user questions library) and, inline,
+ * the ones asking the administrator to insert a users group ({@link #USERS_GROUP_ENTITY})
+ * and a user ({@link #USER_ENTITY}), which the agent drafts. They open the form the
+ * angular UI registers by that name.
  */
 @Configuration
 public class OssConfigurationArchitectConfiguration {
@@ -61,6 +69,12 @@ public class OssConfigurationArchitectConfiguration {
 	public static final String OSS_CONFIGURATION_ARCHITECT_AGENT_CONFIG = "ossConfigurationArchitectAgent";
 	/** The loop runs inside the agent: the limit is its cycles, as in the standard agentic loop. */
 	public static final int MAX_LOOP_ITERATION = 5;
+	/** The users group as the angular UI names its form: the tool is askUserInsertUsersGroup. */
+	public static final String USERS_GROUP_ENTITY = "UsersGroup";
+	/** The user as the angular UI names its form: the tool is askUserInsertEditableUser. */
+	public static final String USER_ENTITY = "EditableUser";
+	private static final String USERS_GROUP_DESCRIPTION = "users group";
+	private static final String USER_DESCRIPTION = "user";
 	private static final String AGENT_ROLE = "CONFIGURATION_ARCHITECT_AGENT";
 	private static final String AGENT_DESCRIPTION = "Single agent helping the administrator to configure the platform";
 	private static final String NETWORK_DESCRIPTION = "Main configuration architect of the platform";
@@ -68,8 +82,9 @@ public class OssConfigurationArchitectConfiguration {
 			+ " it operates the available tools as many times as needed and decides by itself when the work is done.";
 
 	@Bean
-	public IGDynamicAgentConfigDataSource ossConfigurationArchitectAgentConfigDataSource() {
-		return IGDynamicAgentConfigDataSource.of(createAgentConfig());
+	public IGDynamicAgentConfigDataSource ossConfigurationArchitectAgentConfigDataSource(
+			IEntityOperationAccessService access) {
+		return IGDynamicAgentConfigDataSource.of(createAgentConfig(access));
 	}
 
 	@Bean
@@ -84,7 +99,7 @@ public class OssConfigurationArchitectConfiguration {
 	}
 
 	/** The single agent of the network, working in a loop on the configuration architect's own service. */
-	static GAgentConfig createAgentConfig() {
+	static GAgentConfig createAgentConfig(IEntityOperationAccessService access) {
 		final GAgentConfig config = new GAgentConfig();
 		config.setCode(OSS_CONFIGURATION_ARCHITECT_AGENT_CONFIG);
 		config.setDescription(AGENT_DESCRIPTION);
@@ -98,10 +113,19 @@ public class OssConfigurationArchitectConfiguration {
 		// the agent may ask the administrator a question the work waits for: the tools
 		// are mounted only on the agents naming their library
 		config.setLibraryTypeIds(List.of(UserQuestionsLibrarySource.TYPE_ID));
+		// the configuration tools, of this agent only: each asks the administrator to insert
+		// the entry the agent drafted, and the conversation is not held by it
+		config.setInlineTools(AgentInlineTools.builder()
+				.add(AskUserEntityOperationsToolFactory.declareAskUserInsertTool(UsersGroup.class,
+						USERS_GROUP_ENTITY, USERS_GROUP_DESCRIPTION, access, false))
+				.add(AskUserEntityOperationsToolFactory.declareAskUserInsertTool(EditableUser.class, USER_ENTITY,
+						USER_DESCRIPTION, access, false))
+				.build());
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Declaring the configuration architect agent config code:" + config.getCode() + " service:"
 					+ config.getAgentServiceId() + " on prompt use:" + config.getMainLoopPromptUseCode()
-					+ " model use:" + config.getUseChatModelWithUse() + " libraries:" + config.getLibraryTypeIds());
+					+ " model use:" + config.getUseChatModelWithUse() + " libraries:" + config.getLibraryTypeIds()
+					+ " inline tools:" + config.getInlineTools().getToolNames());
 		}
 		return config;
 	}

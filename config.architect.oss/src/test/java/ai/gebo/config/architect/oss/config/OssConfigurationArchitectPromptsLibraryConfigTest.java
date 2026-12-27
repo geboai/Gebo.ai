@@ -74,7 +74,7 @@ public class OssConfigurationArchitectPromptsLibraryConfigTest {
 		final GPromptTemplateConfig prompt = prompts.get(0);
 		assertEquals(OssConfigurationArchitectPromptsLibraryConfig.OSS_CONFIGURATION_ARCHITECT_AGENT_PROMPT,
 				prompt.getPromptUse());
-		assertEquals(OssConfigurationArchitectConfiguration.createAgentConfig().getMainLoopPromptUseCode(),
+		assertEquals(OssConfigurationArchitectConfiguration.createAgentConfig((type, code) -> false).getMainLoopPromptUseCode(),
 				prompt.getPromptUse(), "the agent's main loop prompt");
 		assertEquals(OssConfigurationArchitectAgentService.OSS_CONFIGURATION_ARCHITECT_AGENT_SERVICE,
 				prompt.getAgentId());

@@ -20,6 +20,7 @@ import ai.gebo.architecture.agents.model.GAgentConfig;
 import ai.gebo.architecture.agents.model.GAgentsNetwork;
 import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
 import ai.gebo.architecture.architect.agents.configmonster.services.IConfigurationMonsterPipeline;
+import ai.gebo.architecture.architect.agents.services.IEntityOperationAccessService;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
@@ -30,6 +31,8 @@ import ai.gebo.llms.agent.standard.services.ChatRuntimeDataQueryAdapterAgentServ
  * shaped as the standard agentic loop: the chat input adapter feeding one agent.
  */
 public class OssConfigurationArchitectConfigurationTest {
+	/** A users group and a user name no other entry by its code: nothing is asked. */
+	private static final IEntityOperationAccessService NOTHING_ELSE_NAMED = (type, code) -> false;
 	private final OssConfigurationArchitectConfiguration configuration = new OssConfigurationArchitectConfiguration();
 
 	@Test
@@ -50,7 +53,7 @@ public class OssConfigurationArchitectConfigurationTest {
 	@Test
 	public void theNetworkIsTheInputAdapterFeedingASingleLoopAgent() {
 		final GAgentsNetwork network = OssConfigurationArchitectConfiguration.createNetwork();
-		final GAgentConfig agentConfig = OssConfigurationArchitectConfiguration.createAgentConfig();
+		final GAgentConfig agentConfig = OssConfigurationArchitectConfiguration.createAgentConfig(NOTHING_ELSE_NAMED);
 
 		assertEquals(2, network.getAgents().size());
 		final AgentNetworkParticipant input = network.getAgents().get(0);
@@ -67,5 +70,20 @@ public class OssConfigurationArchitectConfigurationTest {
 		assertEquals(OssConfigurationArchitectAgentService.OSS_CONFIGURATION_ARCHITECT_AGENT_SERVICE,
 				agentConfig.getAgentServiceId());
 		assertEquals(ChatModelsUses.ARCHITECT, agentConfig.getUseChatModelWithUse());
+	}
+
+	@Test
+	public void theAgentAsksTheAdministratorToInsertAUsersGroupAndAUser() {
+		final GAgentConfig agentConfig = OssConfigurationArchitectConfiguration.createAgentConfig(NOTHING_ELSE_NAMED);
+
+		assertEquals(List.of("askUserInsertUsersGroup", "askUserInsertEditableUser"),
+				agentConfig.getInlineTools().getToolNames());
+		final String group = agentConfig.getInlineTools().find("askUserInsertUsersGroup").getToolDefinition()
+				.inputSchema();
+		assertTrue(group.contains("\"description\"") && group.contains("\"userIds\""), group);
+		final String user = agentConfig.getInlineTools().find("askUserInsertEditableUser").getToolDefinition()
+				.inputSchema();
+		assertTrue(user.contains("\"username\"") && user.contains("\"roles\"") && user.contains("\"email\""), user);
+		assertFalse(user.contains("assword"), "the password is written by the administrator in the form");
 	}
 }

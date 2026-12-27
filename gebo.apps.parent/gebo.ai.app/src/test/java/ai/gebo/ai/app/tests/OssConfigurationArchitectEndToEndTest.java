@@ -30,6 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ai.gebo.architecture.agents.model.GAgentConfig;
 import ai.gebo.architecture.agents.tools.AskUserSingleChoiceQuestionTool;
 import ai.gebo.architecture.architect.agents.configmonster.controllers.ConfigMonsterController;
+import ai.gebo.architecture.architect.agents.model.WaitedEntityOperation;
 import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
 import ai.gebo.config.architect.oss.config.OssConfigurationArchitectConfiguration;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
@@ -46,6 +47,10 @@ import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatResponse;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.NetworkOfAgentsSuspendedState;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.NetworkOfAgentsSuspendedStateReaction;
 import ai.gebo.llms.chat.pipelines.service.IChatPipelineService;
+import ai.gebo.security.model.AuthProvider;
+import ai.gebo.security.model.EditableUser;
+import ai.gebo.security.model.UsersGroup;
+import ai.gebo.security.services.IGUsersAdminService;
 
 /**
  * The configuration architect of the community version is told the configuration of
@@ -56,6 +61,10 @@ import ai.gebo.llms.chat.pipelines.service.IChatPipelineService;
  * <p>
  * Its agent runs on the model the administrator gave the system architect role to,
  * and on the default one while no model has it.
+ * <p>
+ * It asks the administrator to insert a users group and a user it drafted: each form
+ * is asked for with the draft, and the iteration that follows the insert reads the new
+ * entry in the configuration.
  */
 @TestPropertySource(properties = { "ai.gebo.agents.standard.enabled=true" })
 public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsIntegrationTests {
@@ -63,6 +72,14 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	private static final String ASKING_QUESTION = "GEBO_TEST_OSS_ARCHITECT_ASKING: ask me the provider first.";
 	private static final String ANSWER = "GEBO_TEST_OSS_ARCHITECT_ANSWER";
 	private static final String TOLD_THE_CHOICE = " chose: Ollama";
+	private static final String INSERTING = "GEBO_TEST_OSS_ARCHITECT_INSERTING: a group for the sales, and Ada in it.";
+	private static final String INSERTED = "GEBO_TEST_OSS_ARCHITECT_INSERTED";
+	private static final String INSERT_GROUP_TOOL = "askUserInsertUsersGroup";
+	private static final String INSERT_USER_TOOL = "askUserInsertEditableUser";
+	private static final String NEW_GROUP = "ARCHITECT_TEST_SALES";
+	private static final String NEW_USER = "architect-test-ada@gebo.ai";
+	private static final String GROUP_LINE = "- group code: " + NEW_GROUP;
+	private static final String USER_LINE = "- user username: " + NEW_USER;
 	private static final String KNOWLEDGE_BASE_LINE = "- knowledge base code: ";
 	private static final String NOT_READABLE = "(this part of the configuration cannot be read now)";
 	private static final Duration TIMEOUT = Duration.ofSeconds(120);
@@ -72,6 +89,8 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	private ConfigMonsterController configMonster;
 	@Autowired
 	private OssConfigurationArchitectAgentService architectAgent;
+	@Autowired
+	private IGUsersAdminService usersAdmin;
 	private final ObjectMapper objectMapper = new ObjectMapper();
 	/** What the model was asked, call after call. */
 	private final List<String> prompts = new CopyOnWriteArrayList<>();
@@ -80,6 +99,16 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	protected void beforeEachCallback() throws Exception {
 		TestChatModel.setGlobalToolCallLogic(prompt -> {
 			prompts.add(String.valueOf(prompt));
+			if (prompt != null && prompt.contains(INSERTING)) {
+				// the group first, then, once it is in the configuration, the user
+				if (!prompt.contains(GROUP_LINE)) {
+					return List.of(new AssistantMessage.ToolCall("call-oss-architect-group", "function",
+							INSERT_GROUP_TOOL, groupDraftArguments()));
+				}
+				return prompt.contains(USER_LINE) ? null
+						: List.of(new AssistantMessage.ToolCall("call-oss-architect-user", "function",
+								INSERT_USER_TOOL, userDraftArguments()));
+			}
 			return prompt != null && prompt.contains(ASKING_QUESTION) && !prompt.contains(TOLD_THE_CHOICE)
 					? List.of(new AssistantMessage.ToolCall("call-oss-architect-1", "function",
 							AskUserSingleChoiceQuestionTool.TOOL_NAME, questionArguments()))
@@ -87,6 +116,9 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		});
 		TestChatModel.setGlobalResponseLogic(prompt -> {
 			prompts.add(String.valueOf(prompt));
+			if (prompt != null && prompt.contains(INSERTING)) {
+				return prompt.contains(GROUP_LINE) && prompt.contains(USER_LINE) ? INSERTED : "";
+			}
 			return prompt != null && prompt.contains(TOLD_THE_CHOICE) ? ANSWER : "";
 		});
 	}
@@ -106,6 +138,56 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		} catch (Exception e) {
 			throw new IllegalStateException(e);
 		}
+	}
+
+	private String groupDraftArguments() {
+		try {
+			return objectMapper.writeValueAsString(Map.of("dialog",
+					Map.of("stepTitle", "The sales group", "stepDetailedIndications", "Write its code and check who is in it"),
+					"draft", Map.of("code", "made-up", "description", "Sales", "userIds", List.of(DEFAULT_ALL_ROLES_USER)),
+					"whyNeeded", "The sales people are given their contents through it"));
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private String userDraftArguments() {
+		try {
+			return objectMapper.writeValueAsString(Map.of("dialog",
+					Map.of("stepTitle", "Ada", "stepDetailedIndications", "Write her password"), "draft",
+					Map.of("username", NEW_USER, "name", "Ada", "sourname", "Lovelace", "email", NEW_USER, "roles",
+							List.of("USER"), "authProvider", "local"),
+					"whyNeeded", "She is in the sales"));
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	/** The administrator did what the form of the waited condition asked: the run goes on, told so. */
+	private List<GeboChatMessageEnvelope> inserted(String chat, NetworkOfAgentsSuspendedState state, String code,
+			String description) throws Exception {
+		final AgentSuspendedWaitingConditionReactionDto done = new AgentSuspendedWaitingConditionReactionDto();
+		done.setConditionId(state.getConditions().get(0).getConditionId());
+		done.setConditionType(WaitedEntityOperation.CONDITION_TYPE);
+		done.setAttributes(
+				new LinkedHashMap<>(Map.of("feedbackAction", "INSERTED", "code", code, "description", description)));
+		final NetworkOfAgentsSuspendedStateReaction reaction = new NetworkOfAgentsSuspendedStateReaction();
+		reaction.setNetworkOfAgentsBlockId(state.getNetworkOfAgentsBlockId());
+		reaction.setReactions(List.of(done));
+		final GeboChatRequest respawn = request(chat, "Done");
+		respawn.setNetworkOfAgentsSuspendedStateReaction(reaction);
+		return chatPipelineService.streamingRespawnAgenticChat(PIPELINE, respawn, new LinkedHashMap<>()).collectList()
+				.block(TIMEOUT);
+	}
+
+	/** The form the agent asked to open, with its draft. */
+	private Map<String, Object> askedForm(NetworkOfAgentsSuspendedState state, String entity) {
+		assertEquals(1, state.getConditions().size(), "one operation at a time");
+		assertEquals(WaitedEntityOperation.CONDITION_TYPE, state.getConditions().get(0).getConditionType());
+		final Map<String, Object> asked = state.getConditions().get(0).getAttributes();
+		assertEquals(entity, asked.get("entityAlias"), "the form the UI registers by this name");
+		assertEquals("NEW", asked.get("uiAction"));
+		return asked;
 	}
 
 	private GKnowledgeBase aKnowledgeBase(String description) throws Exception {
@@ -199,5 +281,68 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 
 		assertEquals(architectModel.getCode(), architectAgent.resolveAgentChatModel(agentConfig).getCode(),
 				"the model given the system architect role");
+	}
+
+	@Test
+	public void itAsksToInsertAUsersGroupAndThenAUser() throws Exception {
+		final String chat = configMonster.createConfigMonsterChat(PIPELINE).getCode();
+
+		// the first iteration drafts the group: the run waits for the administrator
+		chatPipelineService.streamingChat(PIPELINE, request(chat, INSERTING), new LinkedHashMap<>()).collectList()
+				.block(TIMEOUT);
+		NetworkOfAgentsSuspendedState state = chatPipelineService.pendingNetworkOfAgentsSuspension(chat)
+				.orElseThrow(() -> new AssertionError("the agent waits for the group to be inserted"));
+		Map<String, Object> asked = askedForm(state, OssConfigurationArchitectConfiguration.USERS_GROUP_ENTITY);
+		assertEquals("users group", asked.get("entityDescription"));
+		assertEquals("The sales group", asked.get("stepTitle"));
+		Map<?, ?> draft = (Map<?, ?>) asked.get("draft");
+		assertEquals("Sales", draft.get("description"));
+		assertEquals(List.of(DEFAULT_ALL_ROLES_USER), draft.get("userIds"));
+		assertFalse(draft.containsKey("code"), "the administrator writes the code of the group in the form");
+
+		// the administrator saves the form, which inserts the group as its REST service does
+		final UsersGroup group = new UsersGroup();
+		group.setCode(NEW_GROUP);
+		group.setDescription("Sales");
+		group.setUserIds(List.of(DEFAULT_ALL_ROLES_USER));
+		usersAdmin.insertGroup(group);
+		prompts.clear();
+		inserted(chat, state, NEW_GROUP, "Sales");
+
+		// the iteration that follows reads the group in the configuration and drafts the user
+		assertTrue(prompts.stream().anyMatch(x -> x.contains(INSERTING) && x.contains(GROUP_LINE)
+				&& x.contains("inserted the users group with code: " + NEW_GROUP)), String.valueOf(prompts));
+		state = chatPipelineService.pendingNetworkOfAgentsSuspension(chat)
+				.orElseThrow(() -> new AssertionError("the agent waits for the user to be inserted"));
+		asked = askedForm(state, OssConfigurationArchitectConfiguration.USER_ENTITY);
+		assertEquals("user", asked.get("entityDescription"));
+		draft = (Map<?, ?>) asked.get("draft");
+		assertEquals(NEW_USER, draft.get("username"));
+		assertEquals("Ada", draft.get("name"));
+		assertEquals("Lovelace", draft.get("sourname"));
+		assertEquals(List.of("USER"), draft.get("roles"));
+		assertEquals("local", draft.get("authProvider"));
+		assertFalse(draft.keySet().stream().anyMatch(x -> String.valueOf(x).toLowerCase().contains("password")),
+				"the password is the administrator's to write");
+
+		final EditableUser user = new EditableUser();
+		user.setUsername(NEW_USER);
+		user.setName("Ada");
+		user.setSourname("Lovelace");
+		user.setEmail(NEW_USER);
+		user.setRoles(List.of("USER"));
+		user.setAuthProvider(AuthProvider.local);
+		usersAdmin.insertUser(user, "A-password-of-the-test-1");
+		prompts.clear();
+		final List<GeboChatMessageEnvelope> streamed = inserted(chat, state, NEW_USER, "Ada Lovelace");
+
+		final GeboChatResponse answer = streamed.stream()
+				.filter(x -> x.isLastMessage() && x.getContent() instanceof GeboChatResponse)
+				.map(x -> (GeboChatResponse) x.getContent()).reduce((a, b) -> b).orElse(null);
+		assertNotNull(answer, "the agent goes on once the user is inserted");
+		assertTrue(String.valueOf(answer.getQueryResponse()).contains(INSERTED), answer.getQueryResponse());
+		assertTrue(prompts.stream().anyMatch(x -> x.contains(USER_LINE) && x.contains(GROUP_LINE)
+				&& x.contains("inserted the user with code: " + NEW_USER)), String.valueOf(prompts));
+		assertTrue(chatPipelineService.pendingNetworkOfAgentsSuspension(chat).isEmpty(), "nothing else is waited");
 	}
 }
