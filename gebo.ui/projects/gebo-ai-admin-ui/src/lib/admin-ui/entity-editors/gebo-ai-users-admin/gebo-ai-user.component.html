@@ -9,8 +9,16 @@
 */
 -->
 
-<p-dialog id="Dialog" gebo-ai-label [maximizable]="true" [visible]="true" [modal]="true"
-  styleClass="gebo-entity-dialog" [closable]="false" [showHeader]="false">
+@if (embedded) {
+  <!-- the dialog of whoever hosts the form -->
+  <ng-container *ngTemplateOutlet="userForm"></ng-container>
+} @else {
+  <p-dialog id="Dialog" gebo-ai-label [maximizable]="true" [visible]="true" [modal]="true"
+    styleClass="gebo-entity-dialog" [closable]="false" [showHeader]="false">
+    <ng-container *ngTemplateOutlet="userForm"></ng-container>
+  </p-dialog>
+}
+<ng-template #userForm>
 
   <p-blockUI id="BlockUI"  [target]="userUI" [blocked]="loading">
     <i class="pi pi-lock" style="font-size: 3rem"></i>
@@ -147,7 +155,7 @@
               </div>
             </div>
           </p-panel>
-        </p-dialog>
+        </ng-template>
         <gebo-ai-change-user-password-component [openWindow]="openChangePasswordWindow" [username]="formGroup.controls['username'].value" (openWindowChange)="openChangePasswordWindow=$event;"></gebo-ai-change-user-password-component>
         <!-- Treated By refactory robot GeboAIHtmlMultilanguageBot -->
         <!-- Treated By refactory robot ROBOT-REFACTORY-PRIMENG-COMPONENTS-HTML-NODES-GEBOAI -->
