@@ -49,6 +49,11 @@ const PLATFORM_EDITORS: { [conditionType: string]: Type<GeboAIChatConditionEdito
     [ENTITY_OPERATION_CONDITION_TYPE]: GeboAIEntityOperationEditorComponent
 };
 /** The line shown in the chat for a condition the user goes on without. */
+/**
+ * The editors that are the whole answer of their conditions: when nothing else is asked,
+ * the form shows them alone and sends what they write as they write it.
+ */
+const EDITORS_ANSWERING_ALONE: ReadonlySet<Type<GeboAIChatConditionEditor>> = new Set<Type<GeboAIChatConditionEditor>>([GeboAIEntityOperationEditorComponent]);
 const GONE_ON_WITHOUT_TEXT = "(no answer: go on without it)";
 
 /**
@@ -162,11 +167,47 @@ export class GeboAIChatSuspensionAnswerComponent {
             answer.edited = { attributes: {}, complete: false };
         }
         const inputs = this.editorInputs[id];
+        const alone = this.answersAlone(condition);
+        const answersAlone = alone ? this.answeredByTheEditorsAlone : undefined;
         if (!inputs || inputs["condition"] !== condition || inputs["answer"] !== answer.edited
-            || inputs["disabled"] !== this.disabled) {
-            this.editorInputs[id] = { condition: condition, answer: answer.edited, disabled: this.disabled };
+            || inputs["disabled"] !== this.disabled || inputs["answersAlone"] !== answersAlone) {
+            this.editorInputs[id] = {
+                condition: condition, answer: answer.edited, disabled: this.disabled,
+                // only the editors that take them: an input a component has not is an error
+                ...(alone ? { answersAlone: answersAlone, answered: () => this.sendWhatTheEditorsAnswered() } : {})
+            };
         }
         return this.editorInputs[id];
+    }
+
+    private answersAlone(condition: AgentSuspendedWaitingConditionDto): boolean {
+        const editor = this.editorOf(condition);
+        return !!editor && EDITORS_ANSWERING_ALONE.has(editor);
+    }
+
+    /**
+     * Whether every open condition is answered by its editor alone (an operation on an
+     * entity: open its form, or skip it): the choices of the form and its buttons would
+     * only repeat the editor's, so they are not shown, and the answer is sent as the
+     * editor writes it.
+     */
+    get answeredByTheEditorsAlone(): boolean {
+        const open = this.openConditions;
+        return open.length > 0 && open.every(c => this.answersAlone(c));
+    }
+
+    /**
+     * Whether the editors wrote every answer and it was not sent, as when nothing could
+     * be sent then: the button that sends it is shown.
+     */
+    get editorsAnswerUnsent(): boolean {
+        return this.answeredByTheEditorsAlone && this.openConditions.every(c => this.isAnswered(c));
+    }
+
+    private sendWhatTheEditorsAnswered(): void {
+        if (this.editorsAnswerUnsent) {
+            this.send();
+        }
     }
 
     isMandatory(condition: AgentSuspendedWaitingConditionDto): boolean {

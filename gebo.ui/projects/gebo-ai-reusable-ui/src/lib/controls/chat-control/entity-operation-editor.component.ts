@@ -49,6 +49,14 @@ export class GeboAIEntityOperationEditorComponent implements GeboAIChatCondition
     @Input() condition?: AgentSuspendedWaitingConditionDto;
     @Input() answer?: GeboAIChatConditionEditorAnswer;
     @Input() disabled: boolean = false;
+    /**
+     * Whether the operations on entities are all the user is asked: opening the form
+     * and skipping are then the only choices shown, and what is done is sent as it is
+     * done. A form closed with nothing done leaves the choice open.
+     */
+    @Input() answersAlone: boolean = false;
+    /** Told when the answer is written, so that whoever hosts the editor sends it. */
+    @Input() answered?: () => void;
     /** Whether this application has no form for the entity: the user can only skip. */
     noForm: boolean = false;
 
@@ -119,6 +127,7 @@ export class GeboAIEntityOperationEditorComponent implements GeboAIChatCondition
     skip(): void {
         if (!this.disabled && !this.done) {
             this.write(this.answer, SKIPPED);
+            this.answered?.();
         }
     }
 
@@ -132,7 +141,8 @@ export class GeboAIEntityOperationEditorComponent implements GeboAIChatCondition
         const expected = operation ? DONE_WHEN[operation] : undefined;
         if (action === expected) {
             this.write(answer, action, event.target);
-        } else if (action === SKIPPED && answer?.attributes["feedbackAction"] !== expected) {
+            this.answered?.();
+        } else if (action === SKIPPED && answer?.attributes["feedbackAction"] !== expected && !this.answersAlone) {
             this.write(answer, SKIPPED);
         }
     }

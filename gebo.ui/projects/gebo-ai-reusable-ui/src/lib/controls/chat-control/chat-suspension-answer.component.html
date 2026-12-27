@@ -101,7 +101,7 @@
           [disabled]="disabled || goesOnWithout(condition)" [(ngModel)]="answerOf(condition).value"
           id="ValueInput" placeholder="Your answer" gebo-ai-label></textarea>
       }
-      @if (conversationActions) {
+      @if (conversationActions && !answeredByTheEditorsAlone) {
         <div class="gebo-ai-reusable-chat__suspension-option gebo-ai-reusable-chat__suspension-go-on-without">
           <p-checkbox [binary]="true" [inputId]="condition.conditionId + '-go-on-without'" [disabled]="disabled"
             [ngModel]="goesOnWithout(condition)" (ngModelChange)="toggleGoOnWithout(condition, $event)"></p-checkbox>
@@ -113,12 +113,14 @@
       }
     </div>
   }
+  <!-- operations on entities alone: their editor's two choices are the whole answer, sent as it is given -->
+  @if (!answeredByTheEditorsAlone || editorsAnswerUnsent) {
   <div class="gebo-ai-reusable-chat__suspension-buttons">
-    @if (!mandatory && conversationActions) {
+    @if (!mandatory && conversationActions && !answeredByTheEditorsAlone) {
       <p-button id="skipSuspensionBtn" gebo-ai-label label="Skip and go on" severity="secondary" [text]="true"
         [disabled]="disabled" (onClick)="doSkip()"></p-button>
     }
-    @if (hasOpenConditions && conversationActions) {
+    @if (hasOpenConditions && conversationActions && !answeredByTheEditorsAlone) {
       <p-button id="abandonSuspensionBtn" gebo-ai-label label="Abandon the run" severity="danger" [text]="true"
         icon="pi pi-times" [disabled]="disabled" (onClick)="doAbandon()"></p-button>
       <p-button id="goOnWithoutSuspensionBtn" gebo-ai-label label="Go on without the missing answers" severity="secondary"
@@ -127,4 +129,5 @@
     <p-button id="answerSuspensionBtn" gebo-ai-label label="Answer" icon="pi pi-send"
       [disabled]="!canSend()" (onClick)="send()"></p-button>
   </div>
+  }
 </div>
