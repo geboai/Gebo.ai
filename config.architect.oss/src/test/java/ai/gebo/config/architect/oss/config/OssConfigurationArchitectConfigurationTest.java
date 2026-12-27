@@ -21,6 +21,8 @@ import ai.gebo.architecture.agents.model.GAgentsNetwork;
 import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
 import ai.gebo.architecture.architect.agents.configmonster.services.IConfigurationMonsterPipeline;
 import ai.gebo.architecture.architect.agents.services.IEntityOperationAccessService;
+import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides;
+import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides.Guide;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
@@ -77,7 +79,7 @@ public class OssConfigurationArchitectConfigurationTest {
 		final GAgentConfig agentConfig = OssConfigurationArchitectConfiguration.createAgentConfig(NOTHING_ELSE_NAMED);
 
 		assertEquals(List.of("askUserInsertUsersGroup", "askUserInsertEditableUser"),
-				agentConfig.getInlineTools().getToolNames());
+				agentConfig.getInlineTools().getToolNames().subList(0, 2));
 		final String group = agentConfig.getInlineTools().find("askUserInsertUsersGroup").getToolDefinition()
 				.inputSchema();
 		assertTrue(group.contains("\"description\"") && group.contains("\"userIds\""), group);
@@ -85,5 +87,17 @@ public class OssConfigurationArchitectConfigurationTest {
 				.inputSchema();
 		assertTrue(user.contains("\"username\"") && user.contains("\"roles\"") && user.contains("\"email\""), user);
 		assertFalse(user.contains("assword"), "the password is written by the administrator in the form");
+	}
+
+	@Test
+	public void theAgentReadsTheGuidesEachWithItsTool() {
+		final List<String> tools = OssConfigurationArchitectConfiguration.createAgentConfig(NOTHING_ELSE_NAMED)
+				.getInlineTools().getToolNames();
+
+		assertEquals(OssConfigurationArchitectGuides.guides().stream().map(Guide::toolName).toList(),
+				tools.subList(2, tools.size()), "after the tools that configure, in the order of the guides");
+		assertTrue(tools.contains("readSoftwareCapabilitiesGuide"), tools.toString());
+		assertTrue(tools.containsAll(List.of("readAdminGuideSharePointConnector", "readAdminGuideGlpiConnector",
+				"readAdminGuideKeycloakSingleSignOn", "readAdminGuideMicrosoftSingleSignOn")), tools.toString());
 	}
 }

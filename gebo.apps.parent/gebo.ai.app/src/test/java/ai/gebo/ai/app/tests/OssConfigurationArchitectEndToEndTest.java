@@ -22,6 +22,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 
@@ -33,6 +34,7 @@ import ai.gebo.architecture.architect.agents.configmonster.controllers.ConfigMon
 import ai.gebo.architecture.architect.agents.model.WaitedEntityOperation;
 import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
 import ai.gebo.config.architect.oss.config.OssConfigurationArchitectConfiguration;
+import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
@@ -92,13 +94,32 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	@Autowired
 	private IGUsersAdminService usersAdmin;
 	private final ObjectMapper objectMapper = new ObjectMapper();
+	private static final String READING_GUIDE = "Guide me to connect our GLPI helpdesk (architect test)";
+	private static final String GUIDE_TOOL = "readAdminGuideGlpiConnector";
+	/** An address of GLPI only its guide gives. */
+	private static final String GUIDE_ADDRESS = "https://<your-glpi>/front/oauthclient.php";
+	/** What the tool reading the guide returned to the model, call after call. */
+	private final List<String> guideRead = new CopyOnWriteArrayList<>();
+	private static final String GUIDED = "In GLPI open Setup > OAuth clients (architect test answer)";
 	/** What the model was asked, call after call. */
 	private final List<String> prompts = new CopyOnWriteArrayList<>();
 
 	@Override
 	protected void beforeEachCallback() throws Exception {
+		guideRead.clear();
+		// what the tools returned to the model: the contents of a prompt do not carry it
+		TestChatModel.setGlobalPromptObserver(prompt -> prompt.getInstructions().stream()
+				.filter(ToolResponseMessage.class::isInstance).map(ToolResponseMessage.class::cast)
+				.flatMap(x -> x.getResponses().stream()).filter(x -> GUIDE_TOOL.equals(x.name()))
+				.forEach(x -> guideRead.add(x.responseData())));
 		TestChatModel.setGlobalToolCallLogic(prompt -> {
 			prompts.add(String.valueOf(prompt));
+			if (prompt != null && prompt.contains(READING_GUIDE)) {
+				// the guide of the system is read once, then the answer is written from it
+				return guideRead.isEmpty()
+						? List.of(new AssistantMessage.ToolCall("call-oss-architect-guide", "function", GUIDE_TOOL, "{}"))
+						: null;
+			}
 			if (prompt != null && prompt.contains(INSERTING)) {
 				// the group first, then, once it is in the configuration, the user
 				if (!prompt.contains(GROUP_LINE)) {
@@ -116,6 +137,9 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		});
 		TestChatModel.setGlobalResponseLogic(prompt -> {
 			prompts.add(String.valueOf(prompt));
+			if (prompt != null && prompt.contains(READING_GUIDE)) {
+				return guideRead.isEmpty() ? "" : GUIDED;
+			}
 			if (prompt != null && prompt.contains(INSERTING)) {
 				return prompt.contains(GROUP_LINE) && prompt.contains(USER_LINE) ? INSERTED : "";
 			}
@@ -127,6 +151,7 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	protected void afterEachCallback() throws Exception {
 		TestChatModel.clearGlobalToolCallLogic();
 		TestChatModel.clearGlobalResponseLogic();
+		TestChatModel.clearGlobalPromptObserver();
 	}
 
 	private String questionArguments() {
@@ -278,9 +303,13 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		architectModel.setCode("oss-architect-test-model");
 		architectModel.setForUses(List.of(ChatModelsUses.ARCHITECT));
 		chatModelRuntimeDao.addRuntimeByConfig(architectModel);
-
-		assertEquals(architectModel.getCode(), architectAgent.resolveAgentChatModel(agentConfig).getCode(),
-				"the model given the system architect role");
+		try {
+			assertEquals(architectModel.getCode(), architectAgent.resolveAgentChatModel(agentConfig).getCode(),
+					"the model given the system architect role");
+		} finally {
+			// the other tests run on the default model, or give the role to a model of their own
+			chatModelRuntimeDao.deleteByCode(architectModel.getCode());
+		}
 	}
 
 	@Test
@@ -347,5 +376,56 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		assertTrue(prompts.stream().anyMatch(x -> x.contains(USER_LINE + " | name: Ada Lovelace | e-mail: " + NEW_USER
 				+ " | authentication provider: local")), String.valueOf(prompts));
 		assertTrue(chatPipelineService.pendingNetworkOfAgentsSuspension(chat).isEmpty(), "nothing else is waited");
+	}
+
+	@Test
+	public void itReadsTheGuideOfASystemAndAnswersFromIt() throws Exception {
+		// a model with the context of the ones in use: the guide fits the room left to the tools
+		final TestChatModelConfiguration wideModel = new TestChatModelConfiguration();
+		wideModel.setModelTypeCode(TestChatModelSupportServiceImpl.TEST_CONFIGURABLE_CHAT_MODEL_SERVICE);
+		wideModel.setChoosedModel(new GBaseModelChoice());
+		wideModel.getChoosedModel().setCode(TestChatModelSupportServiceImpl.TEST_MODEL_001);
+		wideModel.setDefaultModel(false);
+		wideModel.setCode("oss-architect-wide-test-model");
+		wideModel.setContextLength(128000);
+		wideModel.setForUses(List.of(ChatModelsUses.ARCHITECT));
+		chatModelRuntimeDao.addRuntimeByConfig(wideModel);
+		try {
+			final GAgentConfig agentConfig = architectAgent.getAccessibleConfigurations().stream()
+					.filter(x -> OssConfigurationArchitectConfiguration.OSS_CONFIGURATION_ARCHITECT_AGENT_CONFIG
+							.equals(x.getCode()))
+					.findFirst().orElseThrow(() -> new AssertionError("the agent of the architect is declared"));
+			assertEquals(wideModel.getCode(), architectAgent.resolveAgentChatModel(agentConfig).getCode());
+			assertTrue(architectAgent.resolveAgentChatModel(agentConfig).getContextLength() > 100000,
+					"context: " + architectAgent.resolveAgentChatModel(agentConfig).getContextLength());
+			final String chat = configMonster.createConfigMonsterChat(PIPELINE).getCode();
+
+			final List<GeboChatMessageEnvelope> streamed = chatPipelineService
+					.streamingChat(PIPELINE, request(chat, READING_GUIDE), new LinkedHashMap<>()).collectList()
+					.block(TIMEOUT);
+
+			assertTrue(chatPipelineService.pendingNetworkOfAgentsSuspension(chat).isEmpty(),
+					"reading a guide does not wait for the administrator");
+			assertFalse(guideRead.isEmpty(), "the model is given what the tool of the guide returned");
+			final String withTheGuide = guideRead.get(0);
+			assertTrue(withTheGuide.startsWith("# Gebo.ai: GLPI connection guide"), "the guide from its beginning");
+			// the full text with one call; the platform writes the agent's reminder after a tool's result
+			assertTrue(withTheGuide.startsWith(OssConfigurationArchitectGuides.read(OssConfigurationArchitectGuides
+					.guides().stream().filter(x -> GUIDE_TOOL.equals(x.toolName())).findFirst().orElseThrow())),
+					"the full text of the guide");
+			assertTrue(withTheGuide.contains(GUIDE_ADDRESS), "with the addresses of the pages of GLPI");
+			assertTrue(withTheGuide.contains("## Part A. In GLPI") && withTheGuide.contains("## Part B. In Gebo.ai")
+					&& withTheGuide.contains("## URL references"), "the part in GLPI, the one in Gebo.ai, the addresses");
+			assertTrue(withTheGuide.contains("**Setup** > **OAuth clients**"), "with the menu paths of GLPI");
+			assertTrue(withTheGuide.contains("```\n# open a shell in the Gebo.ai container (local Docker installation)\ndocker exec"),
+					"as Markdown, not quoted as a JSON string");
+			final GeboChatResponse answer = streamed.stream()
+					.filter(x -> x.isLastMessage() && x.getContent() instanceof GeboChatResponse)
+					.map(x -> (GeboChatResponse) x.getContent()).reduce((a, b) -> b).orElse(null);
+			assertNotNull(answer, "the request ends with its response");
+			assertTrue(String.valueOf(answer.getQueryResponse()).contains(GUIDED), answer.getQueryResponse());
+		} finally {
+			chatModelRuntimeDao.deleteByCode(wideModel.getCode());
+		}
 	}
 }

@@ -1,0 +1,165 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+package ai.gebo.config.architect.oss.guides;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.definition.ToolDefinition;
+import org.springframework.ai.tool.function.FunctionToolCallback;
+import org.springframework.ai.tool.metadata.ToolMetadata;
+import org.springframework.ai.util.json.schema.JsonSchemaGenerator;
+
+
+/**
+ * The guides the configuration architect reads through its tools: the capabilities of
+ * the software, and the administrator's guides of the content systems that can be
+ * connected and of the single sign-on providers. Each guide is a Markdown text of the
+ * classpath and has a tool of its own, with no parameter, which returns its full text.
+ * <p>
+ * The administrator's guides are the Word guides of docs/connection-guides and
+ * docs/single-sign-on-guides, written as Markdown by
+ * src/main/scripts/admin-guides-to-markdown.py: run it again when a guide changes.
+ */
+public final class OssConfigurationArchitectGuides {
+	private static final Logger LOGGER = LoggerFactory.getLogger(OssConfigurationArchitectGuides.class);
+
+	/** The classpath folder of the guides. */
+	public static final String RESOURCES = "config-architect-oss-admin-guides/";
+
+	/** The tool reading what the software can do. */
+	public static final String SOFTWARE_CAPABILITIES_TOOL = "readSoftwareCapabilitiesGuide";
+
+	/** What the names of the tools reading an administrator's guide start with. */
+	public static final String ADMIN_GUIDE_TOOL_PREFIX = "readAdminGuide";
+
+	/** What the name of the tool reading the guide of a content system ends with. */
+	public static final String CONNECTOR_TOOL_SUFFIX = "Connector";
+
+	/** What the name of the tool reading the guide of a single sign-on provider ends with. */
+	public static final String SINGLE_SIGN_ON_TOOL_SUFFIX = "SingleSignOn";
+
+	private static final String CAPABILITIES_DESCRIPTION = "Reads the software capabilities guide: what this Gebo.ai "
+			+ "installation offers (language models, enterprise systems that can be connected, knowledge bases, "
+			+ "chats, deep search, agents, single sign-on, usage, costs and compliance), in which menu and page the "
+			+ "administrator configures each capability, and practical examples of use cases to recognize the "
+			+ "ones near to the organization, each with its configuration steps. Read it before explaining the "
+			+ "platform or proposing use cases.";
+
+	/** A guide: the tool that reads it, its text in the classpath, what the model is told of it. */
+	public record Guide(String toolName, String resource, String description) {
+	}
+
+	/** The tools reading a guide take nothing: the guide is the one of the tool. */
+	public record NoParameters() {
+	}
+
+	private static final List<Guide> GUIDES = List.of(
+			new Guide(SOFTWARE_CAPABILITIES_TOOL, RESOURCES + "software-capabilities.md", CAPABILITIES_DESCRIPTION),
+			connector("SharePoint", "sharepoint", "Microsoft SharePoint Online"),
+			connector("OneDrive", "onedrive", "Microsoft OneDrive for Business"),
+			connector("Jira", "jira", "Atlassian Jira Cloud"),
+			connector("Confluence", "confluence", "Atlassian Confluence (Cloud and Data Center)"),
+			connector("GoogleDrive", "google-drive", "Google Drive (Workspace shared drives)"),
+			connector("AwsS3", "aws-s3", "Amazon S3 and S3-compatible buckets"),
+			connector("WebDav", "webdav",
+					"a WebDAV server (Nextcloud, ownCloud, OpenCloud, Pydio Cells, Seafile, ONLYOFFICE Workspace, Synology...)"),
+			connector("GitHub", "github", "GitHub and GitHub Enterprise Server"),
+			connector("GitRepositories", "git-repositories",
+					"Git repositories (GitLab, Bitbucket, Azure DevOps, Gitea/Forgejo and other Git servers)"),
+			connector("Redmine", "redmine", "Redmine"), connector("OpenProject", "openproject", "OpenProject"),
+			connector("Glpi", "glpi", "GLPI"), connector("Zammad", "zammad", "Zammad"),
+			singleSignOn("Keycloak", "keycloak", "Keycloak"), singleSignOn("Google", "google", "Google"),
+			singleSignOn("Microsoft", "microsoft",
+					"Microsoft Entra ID (Microsoft accounts and Microsoft Entra ID multitenant)"),
+			singleSignOn("AwsCognito", "aws-cognito", "Amazon Cognito"),
+			singleSignOn("AwsIamIdentityCenter", "aws-iam-identity-center",
+					"AWS IAM Identity Center (through Amazon Cognito)"),
+			singleSignOn("GenericOidc", "generic-oidc",
+					"any standard OAuth2 / OpenID Connect provider through the generic one (for example Okta, Auth0)"));
+
+	private static final Map<String, String> TEXTS = new ConcurrentHashMap<>();
+
+	private OssConfigurationArchitectGuides() {
+	}
+
+	private static Guide connector(String product, String file, String system) {
+		return new Guide(ADMIN_GUIDE_TOOL_PREFIX + product + CONNECTOR_TOOL_SUFFIX,
+				RESOURCES + "connection/" + file + ".md",
+				"Reads the administrator's guide to connect " + system + " to Gebo.ai, step by step: what to do in the "
+						+ "external system (the exact addresses and menu paths, the account, the key, token or "
+						+ "secret Gebo.ai needs), adding the system in the Setup of Gebo.ai with the connection test, "
+						+ "adding a data source to a knowledge base and publishing it, troubleshooting, and the list "
+						+ "of every address of the external system. Read it before guiding the administrator to "
+						+ "connect this system or to solve a problem with it.");
+	}
+
+	private static Guide singleSignOn(String provider, String file, String system) {
+		return new Guide(ADMIN_GUIDE_TOOL_PREFIX + provider + SINGLE_SIGN_ON_TOOL_SUFFIX,
+				RESOURCES + "single-sign-on/" + file + ".md",
+				"Reads the administrator's guide to configure the single sign-on of Gebo.ai with " + system
+						+ ", step by step: creating the client at the provider (the exact console addresses, every "
+						+ "setting, the client secret), the login configuration in Gebo.ai field by field, "
+						+ "registering the redirect address, inviting the users and testing the login, "
+						+ "troubleshooting, and the list of every address of the provider. Read it before guiding "
+						+ "the administrator to configure this single sign-on or to solve a problem with it.");
+	}
+
+	/** The guides, the software capabilities first. */
+	public static List<Guide> guides() {
+		return GUIDES;
+	}
+
+	/** The tools reading the guides, one each, in the order of {@link #guides()}. */
+	public static List<ToolCallback> declareTools() {
+		final List<ToolCallback> tools = new ArrayList<>();
+		for (Guide guide : GUIDES) {
+			final ToolDefinition definition = ToolDefinition.builder().name(guide.toolName())
+					.description(guide.description()).inputSchema(JsonSchemaGenerator.generateForType(NoParameters.class))
+					.build();
+			// the full text, as Markdown: the default conversion would quote it as a JSON string
+			tools.add(new FunctionToolCallback<NoParameters, String>(definition, ToolMetadata.builder().build(),
+					NoParameters.class, (none, context) -> read(guide),
+					(result, type) -> result != null ? result.toString() : ""));
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Declared " + tools.size() + " tool(s) reading the guides of the configuration architect");
+		}
+		return tools;
+	}
+
+	/** The full text of a guide, read once from the classpath. */
+	public static String read(Guide guide) {
+		final String text = TEXTS.computeIfAbsent(guide.resource(), OssConfigurationArchitectGuides::load);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("The tool " + guide.toolName() + " returns the guide " + guide.resource() + ": "
+					+ text.length() + " char(s)");
+		}
+		return text;
+	}
+
+	private static String load(String resource) {
+		try (InputStream stream = OssConfigurationArchitectGuides.class.getClassLoader().getResourceAsStream(resource)) {
+			if (stream == null) {
+				throw new IllegalStateException("The guide is not in the classpath: " + resource);
+			}
+			return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+		} catch (IOException e) {
+			throw new IllegalStateException("The guide cannot be read: " + resource, e);
+		}
+	}
+}

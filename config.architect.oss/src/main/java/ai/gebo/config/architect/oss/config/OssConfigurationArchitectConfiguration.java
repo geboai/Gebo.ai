@@ -12,6 +12,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -25,6 +26,7 @@ import ai.gebo.architecture.architect.agents.configmonster.services.IConfigurati
 import ai.gebo.architecture.architect.agents.services.IEntityOperationAccessService;
 import ai.gebo.architecture.architect.agents.tools.AskUserEntityOperationsToolFactory;
 import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
+import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.llms.agent.chat.service.impl.GReactiveChatAgentsNetworkServiceFactoryImpl;
@@ -115,12 +117,17 @@ public class OssConfigurationArchitectConfiguration {
 		config.setLibraryTypeIds(List.of(UserQuestionsLibrarySource.TYPE_ID));
 		// the configuration tools, of this agent only: each asks the administrator to insert
 		// the entry the agent drafted, and the conversation is not held by it
-		config.setInlineTools(AgentInlineTools.builder()
+		final AgentInlineTools.Builder tools = AgentInlineTools.builder()
 				.add(AskUserEntityOperationsToolFactory.declareAskUserInsertTool(UsersGroup.class,
 						USERS_GROUP_ENTITY, USERS_GROUP_DESCRIPTION, access, false))
 				.add(AskUserEntityOperationsToolFactory.declareAskUserInsertTool(EditableUser.class, USER_ENTITY,
-						USER_DESCRIPTION, access, false))
-				.build());
+						USER_DESCRIPTION, access, false));
+		// the guides the agent reads: what the software can do, and the administrator's guides
+		// of the content systems and of the single sign-on providers, a tool each
+		for (ToolCallback guide : OssConfigurationArchitectGuides.declareTools()) {
+			tools.add(guide);
+		}
+		config.setInlineTools(tools.build());
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Declaring the configuration architect agent config code:" + config.getCode() + " service:"
 					+ config.getAgentServiceId() + " on prompt use:" + config.getMainLoopPromptUseCode()
