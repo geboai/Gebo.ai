@@ -91,14 +91,21 @@ public abstract class GAbstractReactiveAgentService<RequestType, ResponseType,  
 
 	/**
 	 * The model a reactive agent's configuration names: the default one when it asks
-	 * for it, else the model referenced; null when it names none. A use given in the
-	 * configuration ({@code useChatModelWithUse}) is not read here.
+	 * for it, else the model referenced, else the one configured for the use given
+	 * ({@code useChatModelWithUse}), which is the default one when no model has that
+	 * use; null when it names none.
 	 */
 	private IGConfigurableChatModel reactiveConfiguredChatModel(GAgentConfig agentConfig) {
 		if (agentConfig.getUseDefaultChatModel() != null && agentConfig.getUseDefaultChatModel()) {
 			return chatModelsDao.defaultHandler();
 		}
-		return chatModelsDao.findByModelReference(agentConfig.getChatModelReference());
+		if (agentConfig.getChatModelReference() != null) {
+			return chatModelsDao.findByModelReference(agentConfig.getChatModelReference());
+		}
+		if (agentConfig.getUseChatModelWithUse() != null) {
+			return chatModelsDao.findByUsesOrGetDefault(agentConfig.getUseChatModelWithUse());
+		}
+		return null;
 	}
 
 	/** The model {@link #execute} runs: the one the configuration names, else the default one. */
