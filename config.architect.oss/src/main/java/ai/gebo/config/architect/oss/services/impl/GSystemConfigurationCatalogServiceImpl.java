@@ -39,6 +39,7 @@ import ai.gebo.llms.chat.abstraction.layer.model.GChatProfileConfiguration;
 import ai.gebo.llms.chat.abstraction.layer.services.IGChatProfileManagementService;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GObjectRef;
+import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.model.UsersGroup;
 import ai.gebo.security.services.IGAclSupport.AclDescription;
@@ -184,6 +185,8 @@ public class GSystemConfigurationCatalogServiceImpl implements IGSystemConfigura
 		for (UserInfos user : sortedUsers) {
 			final Line line = new Line(0, "user").text("username", user.getUsername()).text("name",
 					join(" ", user.getName(), user.getSourname()));
+			line.text("e-mail", user.getEmail());
+			line.text("authentication provider", authenticationProviderOf(user.getUsername()));
 			line.list("roles", user.getRoles());
 			line.flag("disabled", user.getDisabled());
 			final Collection<String> itsGroups = administrator ? groupsOfUser.get(user.getUsername())
@@ -196,6 +199,24 @@ public class GSystemConfigurationCatalogServiceImpl implements IGSystemConfigura
 					+ " user(s), whole directory:" + administrator);
 		}
 		return out.toString();
+	}
+
+	/**
+	 * The provider a user signs in through, by its name in the user's form; null when it
+	 * cannot be read, the line of the user then going without it. The directory lists the
+	 * users without it, so each user is read.
+	 */
+	private String authenticationProviderOf(String username) {
+		if (username == null) {
+			return null;
+		}
+		try {
+			final EditableUser user = usersAdmin.findUserByUsername(username);
+			return user != null && user.getAuthProvider() != null ? user.getAuthProvider().name() : null;
+		} catch (RuntimeException e) {
+			LOGGER.warn("The authentication provider of user:" + username + " cannot be read", e);
+			return null;
+		}
 	}
 
 	/**

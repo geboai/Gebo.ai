@@ -343,6 +343,9 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		assertTrue(String.valueOf(answer.getQueryResponse()).contains(INSERTED), answer.getQueryResponse());
 		assertTrue(prompts.stream().anyMatch(x -> x.contains(USER_LINE) && x.contains(GROUP_LINE)
 				&& x.contains("inserted the user with code: " + NEW_USER)), String.valueOf(prompts));
+		// what the agent drafted can be verified in the configuration: the e-mail and the provider too
+		assertTrue(prompts.stream().anyMatch(x -> x.contains(USER_LINE + " | name: Ada Lovelace | e-mail: " + NEW_USER
+				+ " | authentication provider: local")), String.valueOf(prompts));
 		assertTrue(chatPipelineService.pendingNetworkOfAgentsSuspension(chat).isEmpty(), "nothing else is waited");
 	}
 }

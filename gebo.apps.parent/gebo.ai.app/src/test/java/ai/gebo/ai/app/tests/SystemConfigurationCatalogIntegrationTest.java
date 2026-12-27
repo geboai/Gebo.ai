@@ -98,6 +98,8 @@ public class SystemConfigurationCatalogIntegrationTest extends AbstractBaseInteg
 		assertTrue(directory.contains("- user username: " + DEFAULT_ALL_ROLES_USER), directory);
 		assertTrue(directory.contains("- user username: " + STRANGER), directory);
 		assertTrue(lineOf(directory, "- user username: " + READER).contains("groups: " + readers), directory);
+		assertTrue(lineOf(directory, "- user username: " + READER).contains("authentication provider: local"),
+				directory);
 
 		final String knowledge = catalog.getKnowledgeBasesCatalog();
 		final String sharedLine = lineOf(knowledge, "- knowledge base code: " + shared.getCode());
