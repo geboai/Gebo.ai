@@ -94,13 +94,17 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	@Autowired
 	private IGUsersAdminService usersAdmin;
 	private final ObjectMapper objectMapper = new ObjectMapper();
-	private static final String READING_GUIDE = "Guide me to connect our GLPI helpdesk (architect test)";
+	private static final String READING_GUIDE = "Guide me to connect our GLPI helpdesk glpi.architect.test (architect test)";
 	private static final String GUIDE_TOOL = "readAdminGuideGlpiConnector";
 	/** An address of GLPI only its guide gives. */
 	private static final String GUIDE_ADDRESS = "https://<your-glpi>/front/oauthclient.php";
 	/** What the tool reading the guide returned to the model, call after call. */
 	private final List<String> guideRead = new CopyOnWriteArrayList<>();
-	private static final String GUIDED = "In GLPI open Setup > OAuth clients (architect test answer)";
+	/** The page of the guide on the host the administrator gave, and a page no guide writes. */
+	private static final String GUIDED_ADDRESS = "https://glpi.architect.test/front/oauthclient.php";
+	private static final String MADE_UP_ADDRESS = "https://glpi.architect.test/front/architect-made-up.php";
+	private static final String GUIDED = "In GLPI open Setup > OAuth clients (architect test answer) at "
+			+ GUIDED_ADDRESS + " and not at " + MADE_UP_ADDRESS + " .";
 	/** What the model was asked, call after call. */
 	private final List<String> prompts = new CopyOnWriteArrayList<>();
 
@@ -423,7 +427,11 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 					.filter(x -> x.isLastMessage() && x.getContent() instanceof GeboChatResponse)
 					.map(x -> (GeboChatResponse) x.getContent()).reduce((a, b) -> b).orElse(null);
 			assertNotNull(answer, "the request ends with its response");
-			assertTrue(String.valueOf(answer.getQueryResponse()).contains(GUIDED), answer.getQueryResponse());
+			final String guided = String.valueOf(answer.getQueryResponse());
+			assertTrue(guided.contains("In GLPI open Setup > OAuth clients (architect test answer)"), guided);
+			assertTrue(guided.contains(GUIDED_ADDRESS),
+					"the address of the guide on the host the administrator gave reaches the administrator: " + guided);
+			assertFalse(guided.contains(MADE_UP_ADDRESS), "an address no guide writes is removed: " + guided);
 		} finally {
 			chatModelRuntimeDao.deleteByCode(wideModel.getCode());
 		}

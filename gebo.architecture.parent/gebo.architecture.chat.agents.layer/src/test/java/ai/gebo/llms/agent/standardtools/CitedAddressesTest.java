@@ -114,4 +114,36 @@ class CitedAddressesTest {
 		assertTrue(removed.isEmpty(), "removed: " + removed);
 		assertEquals(Set.of("https://github.com/apache/maven/releases"), CitedAddresses.addressesIn(text));
 	}
+
+	@Test
+	void anAddressAToolWroteWithPlaceholdersIsKnownOnAHostThatWasGiven() {
+		String guide = "| OAuth clients | `https://<your-glpi>/front/oauthclient.php` | Setup > OAuth clients |\n"
+				+ "| Realm | https://<keycloak>/admin/master/console/#/<realm>/clients |<br>"
+				+ "Sites: **https://<tenant>.sharepoint.com/sites/<site name>**. Token: "
+				+ "https://login.microsoftonline.com/<tenant-id>/oauth2/v2.0/token and https://plain.example/page";
+		java.util.Collection<CitedAddresses.PlaceholderAddress> written = CitedAddresses
+				.placeholderAddressesIn(guide, new java.util.LinkedHashMap<>()).values();
+		assertEquals(4, written.size(), "the address without placeholders is not one of them");
+		String request = "Our helpdesk is glpi.packline.test. The tenant is Contoso, the login at https://sso.packline.test.";
+		java.util.function.Predicate<String> given = host -> CitedAddresses.writes(request, host);
+
+		assertTrue(CitedAddresses.isKnown("https://glpi.packline.test/front/oauthclient.php", written, given));
+		assertTrue(CitedAddresses.isKnown("https://GLPI.packline.test/front/oauthclient.php?id=3.", written, given),
+				"compared normalized");
+		assertFalse(CitedAddresses.isKnown("https://glpi.packline.test/front/madeup.php", written, given),
+				"the path is the one the tool wrote");
+		assertFalse(CitedAddresses.isKnown("https://glpi.other.test/front/oauthclient.php", written, given),
+				"on a host no one gave");
+		assertFalse(CitedAddresses.isKnown("https://line.test/front/oauthclient.php", written, given),
+				"a piece of a given host is not a given host");
+		assertTrue(CitedAddresses.isKnown("https://sso.packline.test/admin/master/console/#/company/clients", written,
+				given), "the fragment is not compared");
+		assertTrue(CitedAddresses.isKnown("https://contoso.sharepoint.com/sites/Quality", written, given),
+				"a placeholder that is a part of the host, one of the path");
+		assertFalse(CitedAddresses.isKnown("https://fabrikam.sharepoint.com/sites/Quality", written, given));
+		assertTrue(CitedAddresses.isKnown("https://login.microsoftonline.com/1234-abcd/oauth2/v2.0/token", written,
+				given), "the host written by the tool needs no one to give it");
+		assertFalse(CitedAddresses.isKnown("https://login.microsoftonline.com/1234/abcd/oauth2/v2.0/token", written,
+				given), "a placeholder of the path stands for one piece of it");
+	}
 }

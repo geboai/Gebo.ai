@@ -13,8 +13,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
@@ -1202,6 +1204,9 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		private final ToolsFoundDocuments toolDocuments;
 		private int callsSeen = -1;
 		private Set<String> known = Set.of();
+		// the addresses the tools returned with placeholders, and the hosts of the known ones
+		private Collection<CitedAddresses.PlaceholderAddress> withPlaceholders = List.of();
+		private Set<String> knownHosts = Set.of();
 
 		KnownAddresses(IChatRequestContext context, ToolCallsListener listener, ToolsFoundDocuments toolDocuments) {
 			this.context = context;
@@ -1214,8 +1219,33 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			if (calls != callsSeen) {
 				callsSeen = calls;
 				known = addresses();
+				withPlaceholders = addressesWithPlaceholders();
+				knownHosts = new LinkedHashSet<>();
+				for (String one : known) {
+					knownHosts.add(CitedAddresses.hostOf(one));
+				}
 			}
-			return CitedAddresses.isKnown(address, known);
+			return CitedAddresses.isKnown(address, known)
+					|| CitedAddresses.isKnown(address, withPlaceholders, this::given);
+		}
+
+		/** The addresses the tools returned with placeholders, a guide's for a system of the user. */
+		private Collection<CitedAddresses.PlaceholderAddress> addressesWithPlaceholders() {
+			final Map<String, CitedAddresses.PlaceholderAddress> written = new LinkedHashMap<>();
+			if (listener != null) {
+				for (ToolCallExecuted call : new ArrayList<>(listener.getCalls())) {
+					CitedAddresses.placeholderAddressesIn(CitedAddresses.withoutDocumentsNotRead(call.getResult()),
+							written);
+				}
+			}
+			return written.values();
+		}
+
+		/** Whether a host, or a part of one, is the host of a known address or was written by the user or in the chat. */
+		private boolean given(String host) {
+			return knownHosts.contains(host.toLowerCase(Locale.ROOT)) || context != null
+					&& (CitedAddresses.writes(context.getActualUserRequest(), host)
+							|| CitedAddresses.writes(context.getConsolidatedHistory(), host));
 		}
 
 		private Set<String> addresses() {
