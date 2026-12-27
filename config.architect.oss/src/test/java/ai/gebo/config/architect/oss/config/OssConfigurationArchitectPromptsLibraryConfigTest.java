@@ -32,7 +32,7 @@ import ai.gebo.architecture.agents.services.AgentPromptTemplateParams;
 import ai.gebo.architecture.ai.model.GPromptTemplateConfig;
 import ai.gebo.architecture.ai.model.GPromptUseInfo;
 import ai.gebo.architecture.ai.service.PromptTemplateProvidersImplementation;
-import ai.gebo.llms.agent.chat.service.impl.AgenticLoopPureChatReactiveAgentServiceImpl;
+import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
 
 /**
  * The prompt library of the configuration architect, bound from its yml as the
@@ -76,7 +76,7 @@ public class OssConfigurationArchitectPromptsLibraryConfigTest {
 				prompt.getPromptUse());
 		assertEquals(OssConfigurationArchitectConfiguration.createAgentConfig().getMainLoopPromptUseCode(),
 				prompt.getPromptUse(), "the agent's main loop prompt");
-		assertEquals(AgenticLoopPureChatReactiveAgentServiceImpl.AGENTIC_LOOP_PURE_CHAT_NETWORK_AGENT_SERVICE,
+		assertEquals(OssConfigurationArchitectAgentService.OSS_CONFIGURATION_ARCHITECT_AGENT_SERVICE,
 				prompt.getAgentId());
 		assertTrue(prompt.getHidden(), "left out of the prompts lists, as the network");
 		assertFalse(prompt.getSystemPromptTemplate().isBlank());

@@ -1,7 +1,7 @@
 ai.gebo.config.architect.oss.prompts.library:
   - promptUse: oss-configuration-architect-agent-prompt
     langCode: en
-    agentId: AgenticLoopPureChatNetworkAgentService
+    agentId: OssConfigurationArchitectAgentService
     agentPrompt: true
     hidden: true
     systemReference: /config-architect-oss-prompt-library/en/oss-configuration-architect-agent-system-prompt.txt
@@ -12,7 +12,7 @@ ai.gebo.config.architect.oss.prompts.library:
     description: Main loop prompt of the configuration architect agent, helping the administrator to configure the platform
 ai.gebo.config.architect.oss.prompts.uses:
   - code: oss-configuration-architect-agent-prompt
-    description: Main loop prompt of the single agent of the main configuration architect (AgenticLoopPureChatNetworkAgentService on the hidden network OSS_CONFIGURATION_ARCHITECT_NETWORK), driving its iterate-until-done control loop while it helps the administrator to configure the platform.
+    description: Main loop prompt of the single agent of the main configuration architect (OssConfigurationArchitectAgentService on the hidden network OSS_CONFIGURATION_ARCHITECT_NETWORK), driving its iterate-until-done control loop while it helps the administrator to configure the platform, told the configuration of the platform as it is at each iteration.
     module: config-architect-oss
     placeholders:
       - placeholder: AGENT_CONTROL_CONTINUE_PROMPT_PARAM
@@ -35,5 +35,13 @@ ai.gebo.config.architect.oss.prompts.uses:
         description: The documents of the chat request (uploaded by the administrator), between BEGIN_CONTEXT and END_CONTEXT; empty when there are none.
       - placeholder: EARLIER_ANSWERS_DOCUMENTS
         description: For each earlier answer of the chat that had some, the request it answered and the documents it rested on; "none" when no answer had any.
+      - placeholder: SYSTEMS_CATALOG
+        description: The content systems as they are at this iteration, each type of system (content handler) with the systems configured for it, an entry a line with its code and who its ACL gives it to; read as the administrator asking.
+      - placeholder: USERS_GROUPS_CATALOG
+        description: The users and their groups as they are at this iteration, the groups with their members and the users with their roles and groups; read as the administrator asking.
+      - placeholder: KNOWLEDGE_BASES_CATALOG
+        description: The knowledge bases as they are at this iteration, each with its child knowledge bases, its projects and the data sources of each project, every entry with its code and who its ACL gives it to; read as the administrator asking.
+      - placeholder: CHAT_PROFILES_CATALOG
+        description: The chat profiles as they are at this iteration, each with its models, its knowledge bases and who its ACL gives it to; read as the administrator asking.
       - placeholder: CONVERSATION_FILES
         description: The files the tools of the chat wrote, the latest first, each with its location, path, the request that wrote it and an outline of it; "none" when there are none.

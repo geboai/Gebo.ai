@@ -21,9 +21,9 @@ import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
 import ai.gebo.architecture.agents.services.IDynamicAgentsNetworkDataSource;
 import ai.gebo.architecture.agents.services.IGDynamicAgentConfigDataSource;
 import ai.gebo.architecture.architect.agents.configmonster.services.IConfigurationMonsterPipeline;
+import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
-import ai.gebo.llms.agent.chat.service.impl.AgenticLoopPureChatReactiveAgentServiceImpl;
 import ai.gebo.llms.agent.chat.service.impl.GReactiveChatAgentsNetworkServiceFactoryImpl;
 import ai.gebo.llms.agent.standard.services.ChatRuntimeDataQueryAdapterAgentService;
 import ai.gebo.llms.agent.standardlibraries.UserQuestionsLibrarySource;
@@ -37,9 +37,10 @@ import ai.gebo.llms.agent.standardlibraries.UserQuestionsLibrarySource;
  * The network has the shape of the standard agentic loop
  * ({@link ai.gebo.llms.agent.standard.config.AgenticLoopAgentsInitialization}): the
  * chat input adapter feeding a single agent that works in a loop with its tools,
- * controller and output node of the network. The agent runs the pure chat agentic
- * loop service, the config monster conversations having no chat profile and so no
- * knowledge base.
+ * controller and output node of the network. The agent runs its own service
+ * ({@link OssConfigurationArchitectAgentService}), the pure chat agentic loop (the
+ * config monster conversations having no chat profile and so no knowledge base)
+ * that is told, at each iteration, the configuration of the platform as it is then.
  * <p>
  * As every config monster assistant, the agent runs on the system architect model
  * ({@link ChatModelsUses#ARCHITECT}) and its configuration tools are written inline in
@@ -82,13 +83,13 @@ public class OssConfigurationArchitectConfiguration {
 		return new OssConfigurationArchitectPipeline();
 	}
 
-	/** The single agent of the network, working in a loop on the pure chat agentic loop service. */
+	/** The single agent of the network, working in a loop on the configuration architect's own service. */
 	static GAgentConfig createAgentConfig() {
 		final GAgentConfig config = new GAgentConfig();
 		config.setCode(OSS_CONFIGURATION_ARCHITECT_AGENT_CONFIG);
 		config.setDescription(AGENT_DESCRIPTION);
 		config.setAgentServiceId(
-				AgenticLoopPureChatReactiveAgentServiceImpl.AGENTIC_LOOP_PURE_CHAT_NETWORK_AGENT_SERVICE);
+				OssConfigurationArchitectAgentService.OSS_CONFIGURATION_ARCHITECT_AGENT_SERVICE);
 		config.setMainLoopPromptUseCode(OssConfigurationArchitectPromptsLibraryConfig.OSS_CONFIGURATION_ARCHITECT_AGENT_PROMPT);
 		config.setAgentRoleCode(AGENT_ROLE);
 		config.setAccessibleToAll(true);

@@ -1861,13 +1861,18 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		return Flux.defer(() -> {
 			iterationStarts(number, maxIterations, toolCalling);
 			final Map<String, Object> params = new HashMap<>(deliverableParams);
+			// what an agent of its own kind adds to the prompt, read as it is at this iteration
+			final Map<String, Object> ownParams = iterationTemplateParamsAs(runAs, agentPrompt);
+			params.putAll(ownParams);
 			final String conversationFiles = params.remove(CONVERSATION_FILES_MEMO_PARAM) instanceof ConversationFilesMemo memo
 					? memo.text()
 					: null;
-			// what the files take is not left to the story of the iterations
-			final int storyBudget = conversationFiles != null
-					? Math.max(0, budget - ITokensCountable.stringsTokensSize(conversationFiles))
-					: budget;
+			// what the files and the agent's own parameters take is not left to the story of the iterations
+			int taken = conversationFiles != null ? ITokensCountable.stringsTokensSize(conversationFiles) : 0;
+			for (Object own : ownParams.values()) {
+				taken += own != null ? ITokensCountable.stringsTokensSize(String.valueOf(own)) : 0;
+			}
+			final int storyBudget = taken > 0 ? Math.max(0, budget - taken) : budget;
 			params.put(AgentPromptTemplateParams.CONVERSATION_FILES_TEMPLATE_PARAM,
 					conversationFiles != null ? conversationFiles : "none");
 			params.put(CURRENT_ITERATION_PROMPT_PARAM, number);
@@ -2306,6 +2311,34 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			}
 		}
 		return text.length() > 0 ? text.toString() : "none";
+	}
+
+	/**
+	 * What a loop agent of its own kind adds to the prompt parameters of an iteration:
+	 * nothing here. It is asked when each iteration starts, as the user, so that what it
+	 * reads is as it is then; what its values take is not left to the story of the
+	 * iterations.
+	 *
+	 * @param agentPrompt the prompt of the loop, which says the placeholders it names
+	 * @return the parameters by their placeholder, never null
+	 */
+	protected Map<String, Object> iterationTemplateParams(GPromptTemplateConfig agentPrompt) {
+		return Map.of();
+	}
+
+	/**
+	 * The same, asked as the user ({@code runAs}, null to keep the thread's identity):
+	 * an iteration may start on a thread that carries none.
+	 */
+	private Map<String, Object> iterationTemplateParamsAs(ReactiveIdentityUtil runAs, GPromptTemplateConfig agentPrompt) {
+		final Map<String, Object> own = runAs != null
+				? runAs.doRunAsWithReturn(() -> iterationTemplateParams(agentPrompt))
+				: iterationTemplateParams(agentPrompt);
+		if (LOGGER.isDebugEnabled() && own != null && !own.isEmpty()) {
+			LOGGER.debug("Agentic loop agent id:" + getId() + " adds its own prompt parameters to the iteration: "
+					+ own.keySet());
+		}
+		return own != null ? own : Map.of();
 	}
 
 	/** The iteration subscribed as the user, when the identity is known. */

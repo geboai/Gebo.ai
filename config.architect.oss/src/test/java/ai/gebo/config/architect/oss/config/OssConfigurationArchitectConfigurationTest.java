@@ -22,7 +22,7 @@ import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
 import ai.gebo.architecture.architect.agents.configmonster.services.IConfigurationMonsterPipeline;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
-import ai.gebo.llms.agent.chat.service.impl.AgenticLoopPureChatReactiveAgentServiceImpl;
+import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
 import ai.gebo.llms.agent.standard.services.ChatRuntimeDataQueryAdapterAgentService;
 
 /**
@@ -64,7 +64,7 @@ public class OssConfigurationArchitectConfigurationTest {
 		assertTrue(agent.isOutputNode());
 		assertTrue(agent.isController());
 		assertTrue(agent.getCommunicationList().isEmpty());
-		assertEquals(AgenticLoopPureChatReactiveAgentServiceImpl.AGENTIC_LOOP_PURE_CHAT_NETWORK_AGENT_SERVICE,
+		assertEquals(OssConfigurationArchitectAgentService.OSS_CONFIGURATION_ARCHITECT_AGENT_SERVICE,
 				agentConfig.getAgentServiceId());
 		assertEquals(ChatModelsUses.ARCHITECT, agentConfig.getUseChatModelWithUse());
 	}
