@@ -38,6 +38,7 @@ import { GeboAIRootNotificationService } from "../../notifications/root-notifica
 import { ExtendedConfirmation, GeboAITranslationService } from "../field-translation-container/gebo-translation.service";
 import { GeboAIChatInputShellComponent } from "./chat-input-shell.component";
 import { GeboAIChatStreamEventsDisplayComponent } from "./chat-stream-events-display.component";
+import { ConversationOpeningChoice, englishLanguageName } from "./conversation-opening.component";
 import { PipelineRoutingOption } from "./pipeline-routing-option";
 const loading_vocal_answer: ToastMessageOptions = { id: "LOADING_VOCAL_ANSWER", severity: "info", summary: "Loading vocal answer" };
 const loading_vocal_answer_received: ToastMessageOptions = { id: "LOADING_VOCAL_ANSWER_RECEIVED", severity: "info", summary: "Vocal answer received" };
@@ -2036,6 +2037,10 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         const uuid: string = uuidv4();
         qry.id = uuid;
         qry.streamResponse = true;
+        if (this.firstMessageLanguage) {
+            // a suggestion of the opening: taken as written in the language of the interface
+            qry.userLanguage = this.firstMessageLanguage;
+        }
         // this.loadingSearchResult = true;
         this.formGroup.controls["query"].setValue(null);
         this.formGroup.controls["userUploadedContents"].setValue([]);
@@ -2054,6 +2059,27 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                 this.dispatchMessage(qry, doSpeach);
             }
         });
+    }
+
+    /**
+     * The language of the interface, named in English, while a suggested first
+     * question is being sent: the answer comes in it whatever the detection of the
+     * language of a short question would tell.
+     */
+    private firstMessageLanguage?: string;
+
+    /** A first question the opening of the conversation suggested is sent as the person's own message. */
+    onConversationOpeningChoice(choice: ConversationOpeningChoice): void {
+        if (this.loading || this.chatStreaming || this.nothingToWrite || !choice?.question) {
+            return;
+        }
+        this.formGroup.controls["query"].setValue(choice.question);
+        this.firstMessageLanguage = englishLanguageName(choice.languageCode);
+        try {
+            this.sendMessage();
+        } finally {
+            this.firstMessageLanguage = undefined;
+        }
     }
 
     private dispatchMessage(qry: GeboChatRequest, doSpeach: boolean): void {

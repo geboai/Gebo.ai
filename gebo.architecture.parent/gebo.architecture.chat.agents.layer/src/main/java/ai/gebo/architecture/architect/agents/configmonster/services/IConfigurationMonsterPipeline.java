@@ -11,8 +11,10 @@ package ai.gebo.architecture.architect.agents.configmonster.services;
 import java.util.ArrayList;
 import java.util.List;
 
+import ai.gebo.llms.chat.pipelines.model.ConversationOpeningMode;
 import ai.gebo.llms.chat.pipelines.model.ui.PipelineChatMenu;
 import ai.gebo.llms.chat.pipelines.model.ui.PipelineChatMenuItem;
+import ai.gebo.llms.chat.pipelines.service.IPipelineConversationOpeningProviderService;
 import ai.gebo.llms.chat.pipelines.service.IPipelineUserMenuProviderService;
 
 /**
@@ -42,6 +44,15 @@ public interface IConfigurationMonsterPipeline extends IPipelineUserMenuProvider
 
 	/** The code of the network of agents every request of the pipeline is handed to. */
 	String getAgentsNetworkCode();
+
+	/**
+	 * How the pipeline opens a conversation nobody wrote in yet, put in the
+	 * configuration it is registered with; null for nothing. The texts are told by the
+	 * pipeline's {@link IPipelineConversationOpeningProviderService} bean.
+	 */
+	default ConversationOpeningMode getConversationOpeningMode() {
+		return null;
+	}
 
 	@Override
 	default List<PipelineChatMenu> getUIMenu(String chatProfileCode) {

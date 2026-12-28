@@ -64,6 +64,7 @@ import { ChipModule } from "@openng/optimus-ui/chip";
 import { RadioButtonModule } from "@openng/optimus-ui/radiobutton";
 import { CheckboxModule } from "@openng/optimus-ui/checkbox";
 import { GeboAIChatSuspensionAnswerModule } from "./chat-suspension-answer.module";
+import { GeboAIConversationOpeningComponent } from "./conversation-opening.component";
 import { GeboAIActionRequestsModule } from "../human-in-the-loop/action-requests.module";
 @NgModule({
   imports: [CommonModule,
@@ -111,7 +112,7 @@ import { GeboAIActionRequestsModule } from "../human-in-the-loop/action-requests
       }
     }
   }), ReactiveRagChatService],
-  declarations: [GeboAIChatLibrariesPanelComponent, GeboAIChatWrittenFilesComponent, ChangeDescriptionComponent, DocumentRefComponent, GeboAISelectedChatDocumentsComponent, GeboChatUserInfoComponent, GeboAIUploadedDocumentRefComponent, GeboAIChatInputShellComponent, GeboAIGeneratedDocumentRefComponent, GeboAIReusableChatComponent,GeboAIExtensiblePipelineRouteDisplayComponent,GeboAIChatStreamEventsDisplayComponent],
+  declarations: [GeboAIChatLibrariesPanelComponent, GeboAIChatWrittenFilesComponent, ChangeDescriptionComponent, DocumentRefComponent, GeboAISelectedChatDocumentsComponent, GeboChatUserInfoComponent, GeboAIUploadedDocumentRefComponent, GeboAIChatInputShellComponent, GeboAIGeneratedDocumentRefComponent, GeboAIReusableChatComponent,GeboAIExtensiblePipelineRouteDisplayComponent,GeboAIChatStreamEventsDisplayComponent, GeboAIConversationOpeningComponent],
   exports: [GeboAIChatLibrariesPanelComponent, GeboAIChatWrittenFilesComponent, GeboAIReusableChatComponent]
 })
 export class GeboAIReusableChatModule { }

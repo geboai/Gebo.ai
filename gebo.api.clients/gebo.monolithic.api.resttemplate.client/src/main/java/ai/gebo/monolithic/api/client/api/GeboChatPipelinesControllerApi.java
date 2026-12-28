@@ -2,6 +2,7 @@ package ai.gebo.monolithic.api.client.api;
 
 import ai.gebo.monolithic.api.client.invoker.ApiClient;
 
+import ai.gebo.monolithic.api.client.model.ConversationOpening;
 import ai.gebo.monolithic.api.client.model.GeboChatMessageEnvelope;
 import ai.gebo.monolithic.api.client.model.GeboChatResponse;
 import ai.gebo.monolithic.api.client.model.NetworkOfAgentsSuspendedState;
@@ -26,7 +27,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-28T14:45:52.503680488+01:00[Europe/Rome]")
 
 public class GeboChatPipelinesControllerApi {
     private ApiClient apiClient;
@@ -235,6 +236,97 @@ public class GeboChatPipelinesControllerApi {
 
         ParameterizedTypeReference<GeboChatResponse> returnType = new ParameterizedTypeReference<GeboChatResponse>() {};
         return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
+    }
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param chatProfileCode  (optional)
+     * @param pipelineCode  (optional)
+     * @param languageCode  (optional)
+     * @return ConversationOpening
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ConversationOpening generateConversationOpening(String chatProfileCode, String pipelineCode, String languageCode) throws RestClientException {
+        return generateConversationOpeningWithHttpInfo(chatProfileCode, pipelineCode, languageCode).getBody();
+    }
+
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param chatProfileCode  (optional)
+     * @param pipelineCode  (optional)
+     * @param languageCode  (optional)
+     * @return ResponseEntity&lt;ConversationOpening&gt;
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ResponseEntity<ConversationOpening> generateConversationOpeningWithHttpInfo(String chatProfileCode, String pipelineCode, String languageCode) throws RestClientException {
+        Object postBody = null;
+        String localVarPath = UriComponentsBuilder.fromPath("/api/users/GeboChatPipelinesController/generateConversationOpening").build().toUriString();
+        
+        final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+        final HttpHeaders headerParams = new HttpHeaders();
+        final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+        queryParams.putAll(apiClient.parameterToMultiValueMap(null, "chatProfileCode", chatProfileCode));
+        queryParams.putAll(apiClient.parameterToMultiValueMap(null, "pipelineCode", pipelineCode));
+        queryParams.putAll(apiClient.parameterToMultiValueMap(null, "languageCode", languageCode));
+
+        final String[] accepts = { 
+            "application/json"
+         };
+        final List<MediaType> accept = apiClient.selectHeaderAccept(accepts);
+        final String[] contentTypes = {  };
+        final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
+
+        String[] authNames = new String[] {  };
+
+        ParameterizedTypeReference<ConversationOpening> returnType = new ParameterizedTypeReference<ConversationOpening>() {};
+        return apiClient.invokeAPI(localVarPath, HttpMethod.POST, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
+    }
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param chatProfileCode  (optional)
+     * @param pipelineCode  (optional)
+     * @return ConversationOpening
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ConversationOpening getConversationOpening(String chatProfileCode, String pipelineCode) throws RestClientException {
+        return getConversationOpeningWithHttpInfo(chatProfileCode, pipelineCode).getBody();
+    }
+
+    /**
+     * 
+     * 
+     * <p><b>200</b> - OK
+     * @param chatProfileCode  (optional)
+     * @param pipelineCode  (optional)
+     * @return ResponseEntity&lt;ConversationOpening&gt;
+     * @throws RestClientException if an error occurs while attempting to invoke the API
+     */
+    public ResponseEntity<ConversationOpening> getConversationOpeningWithHttpInfo(String chatProfileCode, String pipelineCode) throws RestClientException {
+        Object postBody = null;
+        String localVarPath = UriComponentsBuilder.fromPath("/api/users/GeboChatPipelinesController/conversationOpening").build().toUriString();
+        
+        final MultiValueMap<String, String> queryParams = new LinkedMultiValueMap<String, String>();
+        final HttpHeaders headerParams = new HttpHeaders();
+        final MultiValueMap<String, Object> formParams = new LinkedMultiValueMap<String, Object>();
+        queryParams.putAll(apiClient.parameterToMultiValueMap(null, "chatProfileCode", chatProfileCode));
+        queryParams.putAll(apiClient.parameterToMultiValueMap(null, "pipelineCode", pipelineCode));
+
+        final String[] accepts = { 
+            "application/json"
+         };
+        final List<MediaType> accept = apiClient.selectHeaderAccept(accepts);
+        final String[] contentTypes = {  };
+        final MediaType contentType = apiClient.selectHeaderContentType(contentTypes);
+
+        String[] authNames = new String[] {  };
+
+        ParameterizedTypeReference<ConversationOpening> returnType = new ParameterizedTypeReference<ConversationOpening>() {};
+        return apiClient.invokeAPI(localVarPath, HttpMethod.GET, queryParams, postBody, headerParams, formParams, accept, contentType, authNames, returnType);
     }
     /**
      * 

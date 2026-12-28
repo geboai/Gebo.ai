@@ -88,6 +88,8 @@ export * from './confluencePeopleFilter';
 export * from './confluenceResultsExtractionData';
 export * from './contentMetaInfo';
 export * from './contentObject';
+export * from './conversationOpening';
+export * from './conversationOpeningSuggestion';
 export * from './createProviderDealRequest';
 export * from './customTemplateParamsRequestBody';
 export * from './dataEndpoint';

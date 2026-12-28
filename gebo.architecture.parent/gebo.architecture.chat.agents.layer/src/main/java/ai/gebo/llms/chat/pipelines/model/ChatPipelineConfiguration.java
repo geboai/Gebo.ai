@@ -23,4 +23,11 @@ public class ChatPipelineConfiguration implements IGHiddenEntity {
 	 * configures the pipelines. It runs as any other one, found by its code.
 	 */
 	private Boolean hidden = null;
+	/**
+	 * How the pipeline opens a conversation nobody wrote in yet, with what its opening
+	 * provider tells
+	 * ({@link ai.gebo.llms.chat.pipelines.service.IPipelineConversationOpeningProviderService}):
+	 * null, as {@link ConversationOpeningMode#NONE}, for nothing.
+	 */
+	private ConversationOpeningMode conversationOpening = null;
 }

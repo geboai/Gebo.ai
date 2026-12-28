@@ -361,3 +361,32 @@ under the alias given to the tool (`GEBO_UI_ENTITY_FORM_TOKEN`). `AskUserInsertE
 
 A prompt that tells the user what to write in a form should list the fields the form has:
 a model not told them makes some up.
+
+## 12. The opening of a conversation — introduction and suggested first questions
+
+A conversation nobody wrote in yet can open with a short introduction and a few suggested
+first questions. Nothing of it is stored in the conversation: the suggestion the person
+chooses is sent as their own first message, so the history, the title and every prompt see
+an ordinary request.
+
+The mode is in the configuration of the pipeline, the texts come from a bean of the pipeline:
+
+| Key | Value |
+| --- | --- |
+| Mode | `ChatPipelineConfiguration.conversationOpening` (`ConversationOpeningMode`): `NONE` (also for null) shows nothing, `FIXED` shows what the provider chooses by its own code, `GENERATED` has a model write it |
+| Provider | an `IPipelineConversationOpeningProviderService` bean for the pipeline's code: `getFixedOpening(...)` gives the introduction and the suggestions in English with their ids, `getGenerationBrief(...)` what the model is told (who answers, how things stand, what the questions lead to). Both run as the person opening the conversation |
+| Service | `IConversationOpeningService` (`ConversationOpeningServiceImpl`): reads the mode, asks the provider and, for `GENERATED`, calls the internal services model with the prompt `conversation-opening-prompt`. Whatever fails leaves the fixed opening, or nothing: an opening never stops a conversation from opening |
+| REST | `GeboChatPipelinesController`: `GET conversationOpening` (at once, no model call) and `POST generateConversationOpening` (the model's one, with the code of the language of the interface) |
+| UI | `gebo-ai-conversation-opening`, inside the reusable chat control, in place of the text of an empty conversation. In `GENERATED` it shows the fixed introduction while the model writes, then the model's texts, or the fixed suggestions when the model gives none |
+| Language | the language of the interface. Fixed texts are translated by the keys `GeboAIChatControlModule` / `ConversationOpening` / `<pipeline>.<openingId>[.<suggestionId>]` (fields `introduction`, `label`, `question`); generated texts are written in that language. The chosen suggestion is sent with `userLanguage` set to it, so the answer comes in it |
+
+A pipeline declared in the configuration files sets the mode in its entry of
+`ai.gebo.chatpipes.pipelines`. A config monster pipeline gives it with
+`IConfigurationMonsterPipeline.getConversationOpeningMode()`, which `ConfigMonsterPipelines`
+puts in the configuration it registers.
+
+The configuration architect of the community version (`config.architect.oss`) chooses its
+mode with `ai.gebo.config.architect.oss.conversation-opening` (default `FIXED`). Its provider,
+`OssConfigurationArchitectOpeningProvider`, answers administrators only and chooses by how
+far the configuration is: no knowledge base (it says briefly what Gebo.ai is for and starts
+from the company), knowledge bases without a chat profile, both present.

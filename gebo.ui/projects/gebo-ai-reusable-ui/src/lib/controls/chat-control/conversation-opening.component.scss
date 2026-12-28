@@ -1,0 +1,64 @@
+.gebo-ai-conversation-opening {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  max-width: 52rem;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+.gebo-ai-conversation-opening__introduction {
+  margin: 0;
+  text-align: center;
+  line-height: 1.5;
+  color: var(--p-text-color, inherit);
+}
+
+.gebo-ai-conversation-opening__writing {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--p-text-muted-color, #6b7280);
+}
+
+.gebo-ai-conversation-opening__suggestions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.gebo-ai-conversation-opening__suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font: inherit;
+  color: var(--p-text-color, inherit);
+  background: var(--p-content-background, transparent);
+  border: 1px solid var(--p-content-border-color, #d1d5db);
+  border-radius: var(--p-border-radius-md, 6px);
+  cursor: pointer;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    border-color: var(--p-primary-color, #3b82f6);
+    background: var(--p-content-hover-background, rgba(0, 0, 0, 0.04));
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.gebo-ai-conversation-opening__suggestion-label {
+  font-weight: 600;
+}
+
+.gebo-ai-conversation-opening__suggestion-question {
+  font-size: 0.9em;
+  color: var(--p-text-muted-color, #6b7280);
+}

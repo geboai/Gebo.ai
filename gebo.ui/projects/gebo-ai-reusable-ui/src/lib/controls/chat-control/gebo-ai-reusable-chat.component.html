@@ -65,9 +65,14 @@
     <!-- CHAT BODY -->
     <div #chatBody class="gebo-ai-reusable-chat__interaction">
       @if(!interactions.length) {
-        <div id="NoInteractionsYet" class="gebo-ai-reusable-chat__interaction-empty" gebo-ai-text>
-          No interactions yet. Start the conversation!
-        </div>
+        <!-- What the pipeline of the conversation opens it with: an introduction and suggested first questions, chosen to be sent -->
+        <gebo-ai-conversation-opening [pipelineId]="pipelineId" [chatProfileCode]="chatInfo?.chatProfileCode"
+          [enabled]="!nothingToWrite && !loading" [disabled]="loading || chatStreaming"
+          (choose)="onConversationOpeningChoice($event)">
+          <div id="NoInteractionsYet" class="gebo-ai-reusable-chat__interaction-empty" gebo-ai-text>
+            No interactions yet. Start the conversation!
+          </div>
+        </gebo-ai-conversation-opening>
       }
       @if(loadingSearchResult) {
         <div class="gebo-ai-reusable-chat__interaction-spinner">

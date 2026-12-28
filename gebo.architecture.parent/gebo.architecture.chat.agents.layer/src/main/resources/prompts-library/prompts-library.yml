@@ -31,6 +31,12 @@ ai.gebo.prompts:
       userReference: /prompts-library/en/chat-rule-conflict-prompt-user-prompt.txt
       chatHistory: NOT_REQUIRED
       contextDocuments: NOT_REQUIRED
+    - promptUse: conversation-opening-prompt
+      langCode: en
+      systemReference: /prompts-library/en/conversation-opening-prompt-system-prompt.txt
+      userReference: /prompts-library/en/conversation-opening-prompt-user-prompt.txt
+      chatHistory: NOT_REQUIRED
+      contextDocuments: NOT_REQUIRED
     - promptUse: history-consolidation-prompt
       langCode: en
       systemReference: /prompts-library/en/history-consolidation-prompt-system-prompt.txt
@@ -195,6 +201,22 @@ ai.gebo.prompts:
           description: The numbered rules it would apply together with.
         - placeholder: userLanguage
           description: The language the advice is written in, named in English (e.g. English, Italian), as detected on the new rule; "the language of the user's current request" when it could not be detected.
+    - code: conversation-opening-prompt
+      description: Writes what a pipeline configured with a generated opening shows in a conversation nobody wrote in yet, a short introduction and the first questions the person can choose, from what the pipeline's opening provider tells.
+      module: chat
+      placeholders:
+        - placeholder: assistant
+          description: Who the person talks to in the conversation and what it is for, as the pipeline's opening provider tells it.
+        - placeholder: situation
+          description: How things stand now, as the pipeline's opening provider tells it; the suggestions are fitted to it.
+        - placeholder: guidance
+          description: What the introduction says and what the suggested questions lead to, as the pipeline's opening provider tells it.
+        - placeholder: maxSuggestions
+          description: The most questions the opening suggests.
+        - placeholder: question
+          description: The fixed request to write the opening.
+        - placeholder: userLanguage
+          description: The language the opening is written in, named in English (e.g. English, Italian), the language of the interface of the person.
     - code: history-consolidation-prompt
       description: Compresses the chat history (and any prior consolidated summary) down to a target size while preserving the relevant context.
       module: chat
