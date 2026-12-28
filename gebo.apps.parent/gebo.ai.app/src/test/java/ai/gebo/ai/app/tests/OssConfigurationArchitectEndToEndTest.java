@@ -35,6 +35,7 @@ import ai.gebo.architecture.architect.agents.model.WaitedEntityOperation;
 import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
 import ai.gebo.config.architect.oss.config.OssConfigurationArchitectConfiguration;
 import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides;
+import ai.gebo.config.architect.oss.opening.OssConfigurationArchitectOpeningProvider;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
@@ -48,6 +49,11 @@ import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatResponse;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.NetworkOfAgentsSuspendedState;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.NetworkOfAgentsSuspendedStateReaction;
+import ai.gebo.llms.chat.client.rest.controllers.GeboChatPipelinesController;
+import ai.gebo.llms.chat.pipelines.config.ChatPipelinesConfiguration;
+import ai.gebo.llms.chat.pipelines.model.ChatPipelineConfiguration;
+import ai.gebo.llms.chat.pipelines.model.ConversationOpeningMode;
+import ai.gebo.llms.chat.pipelines.model.ui.ConversationOpening;
 import ai.gebo.llms.chat.pipelines.service.IChatPipelineService;
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.EditableUser;
@@ -107,6 +113,15 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 			+ GUIDED_ADDRESS + " and not at " + MADE_UP_ADDRESS + " .";
 	/** What the model was asked, call after call. */
 	private final List<String> prompts = new CopyOnWriteArrayList<>();
+	/** What the model writing the opening of a conversation is asked. */
+	private static final String OPENING_REQUEST = "Write the opening of this conversation.";
+	private static final String GENERATED_OPENING = "INTRODUCTION: Qui configuri Gebo.ai (architect test opening).\n"
+			+ "SUGGESTION: Parti dalla mia azienda || Spiegami il sistema e chiedimi della mia azienda.\n"
+			+ "SUGGESTION: Collega i documenti || Quali sorgenti posso collegare?\n";
+	@Autowired
+	private GeboChatPipelinesController pipelinesController;
+	@Autowired
+	private ChatPipelinesConfiguration chatPipelinesConfiguration;
 
 	@Override
 	protected void beforeEachCallback() throws Exception {
@@ -141,6 +156,9 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		});
 		TestChatModel.setGlobalResponseLogic(prompt -> {
 			prompts.add(String.valueOf(prompt));
+			if (prompt != null && prompt.contains(OPENING_REQUEST)) {
+				return GENERATED_OPENING;
+			}
 			if (prompt != null && prompt.contains(READING_GUIDE)) {
 				return guideRead.isEmpty() ? "" : GUIDED;
 			}
@@ -434,6 +452,68 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 			assertFalse(guided.contains(MADE_UP_ADDRESS), "an address no guide writes is removed: " + guided);
 		} finally {
 			chatModelRuntimeDao.deleteByCode(wideModel.getCode());
+		}
+	}
+
+	/**
+	 * A conversation with the architect opens with an introduction and suggested first
+	 * questions, as the configuration of its pipeline says: the ones chosen by the state
+	 * of the configuration, with no model call, unless it is configured for the ones a
+	 * model writes, in the language of the interface of the administrator.
+	 */
+	@Test
+	public void theConversationOpensAsTheConfigurationOfThePipelineSays() throws Exception {
+		final ChatPipelineConfiguration pipeline = chatPipelinesConfiguration.getPipelines().stream()
+				.filter(x -> PIPELINE.equals(x.getCode())).findFirst()
+				.orElseThrow(() -> new AssertionError("the pipeline of the architect is registered"));
+		assertEquals(ConversationOpeningMode.FIXED, pipeline.getConversationOpening(),
+				"the mode of the architect is in the configuration of its pipeline");
+		prompts.clear();
+
+		final ConversationOpening fixed = pipelinesController.getConversationOpening(null, PIPELINE);
+
+		assertEquals(ConversationOpeningMode.FIXED, fixed.getMode());
+		assertEquals(PIPELINE, fixed.getPipelineId());
+		assertFalse(fixed.isGenerated());
+		assertTrue(List.of(OssConfigurationArchitectOpeningProvider.NOTHING_CONFIGURED,
+				OssConfigurationArchitectOpeningProvider.NO_CHAT_PROFILE,
+				OssConfigurationArchitectOpeningProvider.CONFIGURED).contains(fixed.getOpeningId()),
+				"chosen by the state of the configuration: " + fixed.getOpeningId());
+		assertNotNull(fixed.getIntroduction());
+		assertEquals(4, fixed.getSuggestions().size());
+		// asked to generate, a pipeline configured as fixed gives the same without a model
+		assertFalse(pipelinesController.generateConversationOpening(null, PIPELINE, "it").isGenerated());
+		assertTrue(prompts.isEmpty(), "no model is called for a fixed opening");
+		// the chats of the users, on the default pipeline, open as they always did
+		assertEquals(ConversationOpeningMode.NONE, pipelinesController.getConversationOpening(null, null).getMode());
+
+		pipeline.setConversationOpening(ConversationOpeningMode.GENERATED);
+		try {
+			final ConversationOpening atOnce = pipelinesController.getConversationOpening(null, PIPELINE);
+			assertEquals(ConversationOpeningMode.GENERATED, atOnce.getMode());
+			assertFalse(atOnce.isGenerated(), "the fixed opening is shown while the model writes");
+			assertEquals(fixed.getOpeningId(), atOnce.getOpeningId());
+			assertTrue(prompts.isEmpty());
+
+			final ConversationOpening generated = pipelinesController.generateConversationOpening(null, PIPELINE,
+					"it");
+
+			assertTrue(generated.isGenerated());
+			assertEquals(ConversationOpeningMode.GENERATED, generated.getMode());
+			assertEquals("Qui configuri Gebo.ai (architect test opening).", generated.getIntroduction());
+			assertEquals(2, generated.getSuggestions().size());
+			assertEquals("Parti dalla mia azienda", generated.getSuggestions().get(0).getLabel());
+			assertEquals("Spiegami il sistema e chiedimi della mia azienda.",
+					generated.getSuggestions().get(0).getQuestion());
+			final String asked = prompts.stream().filter(x -> x.contains(OPENING_REQUEST)).findFirst()
+					.orElseThrow(() -> new AssertionError("the model is asked to write the opening"));
+			assertTrue(asked.contains("Write everything in Italian"), "in the language of the interface: " + asked);
+			assertTrue(asked.contains("The configuration architect of Gebo.ai"), asked);
+			assertTrue(asked.contains("# Content systems") && asked.contains("# Knowledge bases")
+					&& asked.contains("# Chat profiles"), "told the configuration as it is: " + asked);
+			assertFalse(asked.contains("# Users"), "an opening names no person: " + asked);
+		} finally {
+			pipeline.setConversationOpening(ConversationOpeningMode.FIXED);
 		}
 	}
 }

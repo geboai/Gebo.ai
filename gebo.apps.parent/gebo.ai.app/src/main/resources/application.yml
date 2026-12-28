@@ -504,6 +504,12 @@ ai.gebo.agents.standard.deep-search-tools.coverage.barely-read-share: 0.5
 # searcher/tool agents and controller/writer services with free-response prompts).
 ai.gebo.openchat.enabled: true
 ai.gebo.chatpipes.defaultPipelineStepIsChatAgent: true
+# How a conversation with the configuration architect opens before the administrator
+# writes, put in the configuration of its pipeline: FIXED shows an introduction and
+# suggested first questions chosen by the state of the configuration, GENERATED has
+# them written by the internal services model from the configuration as it is, NONE
+# shows nothing.
+ai.gebo.config.architect.oss.conversation-opening: FIXED
 # Secrets declared by the configuration instead of created through the admin UI:
 # one list per secret type, each entry with the code the rest of the configuration
 # references plus the content under `secret`. They are resolved BEFORE the vault

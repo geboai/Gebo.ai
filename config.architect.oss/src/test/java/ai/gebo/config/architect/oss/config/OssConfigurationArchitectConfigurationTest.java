@@ -25,6 +25,7 @@ import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides;
 import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides.Guide;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
+import ai.gebo.llms.chat.pipelines.model.ConversationOpeningMode;
 import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
 import ai.gebo.llms.agent.standard.services.ChatRuntimeDataQueryAdapterAgentService;
 
@@ -50,6 +51,10 @@ public class OssConfigurationArchitectConfigurationTest {
 		assertEquals(pipeline.getAgentsNetworkCode(), network.getCode());
 		assertTrue(network.getHidden(), "neither listed nor copied in the administration screens");
 		assertEquals(1, pipeline.getUIMenu(null).size(), "the agentic chat alone");
+		assertEquals(ConversationOpeningMode.FIXED, pipeline.getConversationOpeningMode(),
+				"the suggestions chosen by the state of the configuration, unless the installation says otherwise");
+		assertEquals(ConversationOpeningMode.GENERATED,
+				new OssConfigurationArchitectPipeline(ConversationOpeningMode.GENERATED).getConversationOpeningMode());
 	}
 
 	@Test

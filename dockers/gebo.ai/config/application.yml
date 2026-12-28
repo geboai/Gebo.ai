@@ -246,6 +246,12 @@ ai.gebo.ingestion.pdf.column-aware-extraction: true
 # keywords' nor the chunk's language is detected with confidence (it,en when not set)
 ai.gebo.search.keyword-stop-words.fallback-languages: it,en
 ai.gebo.chatpipes.defaultPipelineStepIsChatAgent: true
+# How a conversation with the configuration architect opens before the administrator
+# writes, put in the configuration of its pipeline: FIXED shows an introduction and
+# suggested first questions chosen by the state of the configuration, GENERATED has
+# them written by the internal services model from the configuration as it is, NONE
+# shows nothing.
+ai.gebo.config.architect.oss.conversation-opening: FIXED
 #Google search api for LLM search web function
 #ai.gebo.googlesearch:
 #                  enabled: true

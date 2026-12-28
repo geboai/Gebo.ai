@@ -13,6 +13,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -32,6 +33,7 @@ import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.llms.agent.chat.service.impl.GReactiveChatAgentsNetworkServiceFactoryImpl;
 import ai.gebo.llms.agent.standard.services.ChatRuntimeDataQueryAdapterAgentService;
 import ai.gebo.llms.agent.standardlibraries.UserQuestionsLibrarySource;
+import ai.gebo.llms.chat.pipelines.model.ConversationOpeningMode;
 import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.UsersGroup;
 
@@ -61,6 +63,11 @@ import ai.gebo.security.model.UsersGroup;
  * the ones asking the administrator to insert a users group ({@link #USERS_GROUP_ENTITY})
  * and a user ({@link #USER_ENTITY}), which the agent drafts. They open the form the
  * angular UI registers by that name.
+ * <p>
+ * Its conversations open with an introduction and suggested first questions
+ * ({@link ai.gebo.config.architect.oss.opening.OssConfigurationArchitectOpeningProvider}),
+ * in the mode the property {@link #CONVERSATION_OPENING_PROPERTY} puts in the
+ * configuration of the pipeline.
  */
 @Configuration
 public class OssConfigurationArchitectConfiguration {
@@ -82,6 +89,16 @@ public class OssConfigurationArchitectConfiguration {
 	private static final String NETWORK_DESCRIPTION = "Main configuration architect of the platform";
 	private static final String NETWORK_SCENARIO = "A single agent helps the administrator to configure the platform:"
 			+ " it operates the available tools as many times as needed and decides by itself when the work is done.";
+	/** The property choosing how the conversations of the architect open: NONE, FIXED or GENERATED. */
+	public static final String CONVERSATION_OPENING_PROPERTY = "ai.gebo.config.architect.oss.conversation-opening";
+	/**
+	 * How a conversation with the architect opens before the administrator writes, put in
+	 * the configuration of its pipeline: the suggestions chosen by the state of the
+	 * configuration ({@link ConversationOpeningMode#FIXED}) unless the installation chooses
+	 * the ones a model writes ({@link ConversationOpeningMode#GENERATED}) or none.
+	 */
+	@Value("${" + CONVERSATION_OPENING_PROPERTY + ":FIXED}")
+	private ConversationOpeningMode conversationOpening = ConversationOpeningMode.FIXED;
 
 	@Bean
 	public IGDynamicAgentConfigDataSource ossConfigurationArchitectAgentConfigDataSource(
@@ -97,7 +114,7 @@ public class OssConfigurationArchitectConfiguration {
 
 	@Bean
 	public IConfigurationMonsterPipeline ossConfigurationArchitectPipeline() {
-		return new OssConfigurationArchitectPipeline();
+		return new OssConfigurationArchitectPipeline(conversationOpening);
 	}
 
 	/** The single agent of the network, working in a loop on the configuration architect's own service. */
