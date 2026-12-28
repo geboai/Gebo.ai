@@ -102,4 +102,22 @@ public class OssConfigurationArchitectPromptsLibraryConfigTest {
 		assertTrue(declared.containsAll(used), "undeclared placeholders: "
 				+ used.stream().filter(x -> !declared.contains(x)).toList());
 	}
+
+	@Test
+	public void thePromptDescribesWhatTheSoftwareOffersAndHowToSpeakOfIt() throws Exception {
+		final OssConfigurationArchitectPromptsLibraryConfig config = bound();
+		final String prompt = new PromptTemplateProvidersImplementation(config, config.getLibrary(), List.of(),
+				config.getUses()).promptsList().get(0).getSystemPromptTemplate();
+
+		// what the software offers is read at every call, with no tool
+		final String offers = prompt.substring(prompt.indexOf("# What this installation of Gebo.ai offers"),
+				prompt.indexOf("# How your tools configure the platform"));
+		assertTrue(offers.contains("## What Gebo.ai is") && offers.contains("## Where the administrator works")
+				&& offers.contains("## How a use case is configured") && offers.contains("Enterprise integrations"),
+				offers);
+		assertFalse(offers.contains("### 1."), "the practical use cases are read with their tool");
+		assertTrue(prompt.contains("# How you speak of the platform and of each step"));
+		assertTrue(prompt.contains("Say what a step does and what comes after it, never what it does not do."));
+		assertTrue(prompt.contains("Never advise to disable"));
+	}
 }

@@ -26,9 +26,10 @@ import org.springframework.ai.util.json.schema.JsonSchemaGenerator;
 
 
 /**
- * The guides the configuration architect reads through its tools: the capabilities of
- * the software, and the administrator's guides of the content systems that can be
- * connected and of the single sign-on providers. Each guide is a Markdown text of the
+ * The guides the configuration architect reads through its tools: the practical examples
+ * of use cases, and the administrator's guides of the content systems that can be
+ * connected and of the single sign-on providers. What the software offers is no guide:
+ * it is written in the prompt of the agent. Each guide is a Markdown text of the
  * classpath and has a tool of its own, with no parameter, which returns its full text.
  * <p>
  * The administrator's guides are the Word guides of docs/connection-guides and
@@ -41,8 +42,8 @@ public final class OssConfigurationArchitectGuides {
 	/** The classpath folder of the guides. */
 	public static final String RESOURCES = "config-architect-oss-admin-guides/";
 
-	/** The tool reading what the software can do. */
-	public static final String SOFTWARE_CAPABILITIES_TOOL = "readSoftwareCapabilitiesGuide";
+	/** The tool reading the practical examples of use cases. */
+	public static final String USE_CASE_EXAMPLES_TOOL = "readUseCaseExamplesGuide";
 
 	/** What the names of the tools reading an administrator's guide start with. */
 	public static final String ADMIN_GUIDE_TOOL_PREFIX = "readAdminGuide";
@@ -53,12 +54,11 @@ public final class OssConfigurationArchitectGuides {
 	/** What the name of the tool reading the guide of a single sign-on provider ends with. */
 	public static final String SINGLE_SIGN_ON_TOOL_SUFFIX = "SingleSignOn";
 
-	private static final String CAPABILITIES_DESCRIPTION = "Reads the software capabilities guide: what this Gebo.ai "
-			+ "installation offers (language models, enterprise systems that can be connected, knowledge bases, "
-			+ "chats, deep search, agents, single sign-on, usage, costs and compliance), in which menu and page the "
-			+ "administrator configures each capability, and practical examples of use cases to recognize the "
-			+ "ones near to the organization, each with its configuration steps. Read it before explaining the "
-			+ "platform or proposing use cases.";
+	private static final String USE_CASE_EXAMPLES_DESCRIPTION = "Reads the practical examples of use cases of Gebo.ai: "
+			+ "situations of an organization to recognize (service technicians, customer support, IT help desk, "
+			+ "onboarding, engineering, software development, quality, sales, projects, research, human resources, "
+			+ "production, private AI chat, agents), each with who it serves, what to ask about it, its "
+			+ "configuration steps in order and what people then ask. Read it before proposing use cases.";
 
 	/** A guide: the tool that reads it, its text in the classpath, what the model is told of it. */
 	public record Guide(String toolName, String resource, String description) {
@@ -69,7 +69,7 @@ public final class OssConfigurationArchitectGuides {
 	}
 
 	private static final List<Guide> GUIDES = List.of(
-			new Guide(SOFTWARE_CAPABILITIES_TOOL, RESOURCES + "software-capabilities.md", CAPABILITIES_DESCRIPTION),
+			new Guide(USE_CASE_EXAMPLES_TOOL, RESOURCES + "use-case-examples.md", USE_CASE_EXAMPLES_DESCRIPTION),
 			connector("SharePoint", "sharepoint", "Microsoft SharePoint Online"),
 			connector("OneDrive", "onedrive", "Microsoft OneDrive for Business"),
 			connector("Jira", "jira", "Atlassian Jira Cloud"),

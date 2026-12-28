@@ -33,7 +33,7 @@ public class OssConfigurationArchitectGuidesTest {
 
 		assertEquals(1 + CONNECTORS.size() + SINGLE_SIGN_ONS.size(), guides.size());
 		assertEquals(guides.size(), new HashSet<>(names).size(), "a tool each");
-		assertEquals("readSoftwareCapabilitiesGuide", names.get(0));
+		assertEquals("readUseCaseExamplesGuide", names.get(0));
 		for (String product : CONNECTORS) {
 			assertTrue(names.contains("readAdminGuide" + product + "Connector"), product);
 		}
@@ -75,13 +75,10 @@ public class OssConfigurationArchitectGuidesTest {
 	}
 
 	@Test
-	public void theSoftwareCapabilitiesGiveThePracticalUseCasesWithTheirConfiguration() {
-		final Guide capabilities = guideOf("readSoftwareCapabilitiesGuide");
-		final String text = OssConfigurationArchitectGuides.read(capabilities);
+	public void theUseCaseExamplesGiveThePracticalUseCasesWithTheirConfiguration() {
+		final String useCases = OssConfigurationArchitectGuides.read(guideOf("readUseCaseExamplesGuide"));
 
-		assertTrue(text.startsWith("# Gebo.ai software capabilities"), text.substring(0, 80));
-		assertTrue(text.contains("Enterprise integrations") && text.contains("GLPI connection guide"));
-		final String useCases = text.substring(text.indexOf("## Use cases: practical examples"));
+		assertTrue(useCases.startsWith("# Gebo.ai use cases: practical examples"), useCases.substring(0, 80));
 		final long examples = useCases.lines().filter(x -> x.matches("### \\d+\\. .+")).count();
 		assertTrue(examples >= 10, "at least ten practical use cases: " + examples);
 		assertEquals(examples, useCases.lines().filter(x -> x.startsWith("- Situation:")).count());
@@ -89,7 +86,7 @@ public class OssConfigurationArchitectGuidesTest {
 		assertEquals(examples, useCases.lines().filter(x -> x.startsWith("- Configuration, in order:")).count(),
 				"each with how it is configured");
 		assertEquals(examples, useCases.lines().filter(x -> x.startsWith("- People ask:")).count());
-		assertTrue(text.contains("## How a use case is configured") && text.contains("**publish** each data source"));
+		assertFalse(useCases.contains("## What Gebo.ai is"), "what the software offers is in the prompt of the agent");
 	}
 
 	private static Guide guideOf(String toolName) {

@@ -146,7 +146,7 @@ public class OssConfigurationArchitectConfigurationTest {
 
 		assertEquals(OssConfigurationArchitectGuides.guides().stream().map(Guide::toolName).toList(),
 				tools.subList(8, tools.size()), "after the tools that configure, in the order of the guides");
-		assertTrue(tools.contains("readSoftwareCapabilitiesGuide"), tools.toString());
+		assertTrue(tools.contains("readUseCaseExamplesGuide"), tools.toString());
 		assertTrue(tools.containsAll(List.of("readAdminGuideSharePointConnector", "readAdminGuideGlpiConnector",
 				"readAdminGuideKeycloakSingleSignOn", "readAdminGuideMicrosoftSingleSignOn")), tools.toString());
 	}
