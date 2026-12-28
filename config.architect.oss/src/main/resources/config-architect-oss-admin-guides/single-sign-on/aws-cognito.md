@@ -6,7 +6,7 @@ The guide writes http://localhost:12999 as the address of Gebo.ai, the one of a 
 
 ## How to use this guide
 
-Single sign-on needs two passes at the provider, because the sign-in (redirect) address of Gebo.ai contains a code that Gebo.ai creates only when the configuration is first saved. Follow the parts in order:
+Single sign-on needs two passes at the provider, because the sign-in (redirect) address of Gebo.ai contains a code that Gebo.ai creates when the configuration is first saved. Follow the parts in order:
 
 | Part | Where | Who | Result |
 | --- | --- | --- | --- |
@@ -31,15 +31,15 @@ Amazon Cognito is the AWS service that keeps a directory of users (a **user pool
 | Values Gebo.ai needs | Client ID, client secret, the domain **prefix**, the **User pool ID** and the **Region**. Gebo.ai builds every Cognito address from the last three. |
 | What it gives | People sign in to Gebo.ai with the button **Company AWS Cognito** on the Gebo.ai login page, using their account at the provider (password, multi-factor authentication and policies of the provider). Password and API key logins keep working. |
 | Protocol | OpenID Connect (OAuth 2.0 authorization code flow) with a **confidential client**: Gebo.ai's server exchanges the code with a **client secret** and sends PKCE (`S256`). There is no "public client" option. |
-| Scopes Gebo.ai asks for | `openid profile email`. They are fixed: the Gebo.ai form has no scope field. |
+| Scopes Gebo.ai asks for | `openid profile email`. Gebo.ai asks for these scopes by itself. |
 | Redirect address to register | `<Gebo.ai address>/login/oauth2/code/<Code>`, for example `http://localhost:12999/login/oauth2/code/keycloak-a514baf2-...`. Only this one is needed (B.4). |
 | Who may sign in | By default only people a Gebo.ai administrator has **invited** (created as users bound to this configuration, D.1). Others see *Access refused*. Automatic creation of every signed-in person is an `application.yml` option (D.3). |
-| What Gebo.ai receives | The identity (permanent id), the e-mail address or the login name, first and last name. Groups and roles are **not** taken from the provider: give roles and groups in Gebo.ai. |
+| What Gebo.ai receives | The identity (permanent id), the e-mail address or the login name, first and last name. Roles and groups are given in Gebo.ai, where the administrator decides what each person reaches. |
 
-> **Important:** Create the app client as **Traditional web application**. AWS: "You can't change whether an app client has a client secret after you create the app client" (app clients (https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-client-apps.html)). A *Single-page application* client has no secret and cannot be used by Gebo.ai: you would have to create a new client.
+> **Important:** Create the app client as **Traditional web application**. AWS: "You can't change whether an app client has a client secret after you create the app client" (app clients (https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-client-apps.html)). Gebo.ai signs in with the client secret, which a Traditional web application client has.
 > Switch **off** **Store secret in AWS Secrets Manager - recommended** for this client (A.3). With it on, Cognito rotates the secret every 7 days and the Gebo.ai login stops working with `invalid_client` after the first rotation.
 
-> **Warning:** In the field **cognitoDomain** Gebo.ai wants only the **prefix** of the domain (`your-company`), not the full address `https://your-company.auth.eu-west-1.amazoncognito.com`: Gebo.ai adds `.auth.<region>.amazoncognito.com` by itself.
+> **Warning:** In the field **cognitoDomain** type the prefix of the domain (`your-company`): Gebo.ai adds `.auth.<region>.amazoncognito.com` by itself.
 
 **How the sign-in works.** Gebo.ai is the **Application** column of this AWS diagram: it sends the browser to the Cognito authorize endpoint, receives the authorization code on its redirect address, exchanges it at the token endpoint with the client secret, and renews the tokens with the refresh token while the session lasts.
 
@@ -79,7 +79,7 @@ Source: AWS, Create a new application in the Amazon Cognito console (https://doc
 2. **Define your application** > **Application type**: choose **Traditional web application** ("An application hosted on a webserver..."). Gebo.ai signs people in on its server and must hold a client secret. Do **not** choose *Single-page application (SPA)*: the AWS picture below shows SPA selected only as AWS's own example.
 3. **Name your application**: for example `Gebo.ai`.
 4. **Configure options** > **Options for sign-in identifiers**: tick **Email** (recommended) and, if you want, **Username**. These choices and the required attributes "can't be changed after the app has been created" (warning on the page).
-5. **Required attributes for sign-up**: include **email**. Gebo.ai matches people by e-mail by default; a person without an e-mail cannot be matched.
+5. **Required attributes for sign-up**: include **email**. Gebo.ai matches people by e-mail by default: give every person one.
 6. **Add a return URL - optional**: Gebo.ai's real address is known only after Part B. Enter the temporary address `http://localhost:12999/login/oauth2/code/pending` (Cognito accepts `http://` only for `localhost`), or leave the field empty; you replace it in Part C.
 7. Click **Create** (AWS documentation: **Create your application**). Cognito creates the user pool and the app client and shows a confirmation with **View login page** and a quick setup guide. The guide's example code shows the **issuer** (`authority`, `https://cognito-idp.<region>.amazonaws.com/<pool id>`) and the `client_id` of the new client: both are useful to check your values.
 8. Scroll down and click **Go to overview**.
@@ -90,7 +90,7 @@ Source: AWS, Create a new application in the Amazon Cognito console (https://doc
 
 ### A.3 Keep the client secret fixed (no Secrets Manager rotation)
 
-AWS: "In the Amazon Cognito console, the **Store secret in AWS Secrets Manager - recommended** option is turned on by default when you create an app client with a generated client secret." With it on, "Amazon Cognito rotates a managed client secret every 7 days" and the console shows only the secret's ARN (app clients (https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-client-apps.html)). Gebo.ai stores one fixed secret and cannot read Secrets Manager: after the rotation the token request fails with `invalid_client` and nobody can sign in.
+AWS: "In the Amazon Cognito console, the **Store secret in AWS Secrets Manager - recommended** option is turned on by default when you create an app client with a generated client secret." With it on, "Amazon Cognito rotates a managed client secret every 7 days" and the console shows only the secret's ARN (app clients (https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-settings-client-apps.html)). Gebo.ai signs in with the secret you paste in its Secret key field: keep that secret fixed.
 
 1. When the console offers **Store secret in AWS Secrets Manager - recommended** while you create the client, **turn it off**.
 2. After the creation, open the client (**App clients** > the client): **App client information** must show a **Client secret** you can reveal. If it shows a secret ARN instead, managed secrets are on. Then either create a new app client with the option off, or have an AWS administrator turn managed secrets off with the API (UpdateUserPoolClient (https://docs.aws.amazon.com/cognito-user-identity-pools/latest/APIReference/API_UpdateUserPoolClient.html), `PublishSecretsInAWSSecretsManager=false`), which returns the plain secret again.
@@ -107,7 +107,7 @@ The authorize, token, user info and revoke endpoints Gebo.ai calls exist only wh
 
 > **Note:** If the pool uses a **custom domain** (for example `auth.your-company.com`, custom domain (https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-add-custom-domain.html)), you may keep a prefix domain next to it (AWS: "You can have a custom domain and a prefix domain") and give Gebo.ai the prefix; or use the Generic custom OAUTH2 provider with the custom domain, as explained in the chapter *Custom domain or updated issuer*.
 
-Optional: **Branding** > **Managed login** lets you style the sign-in pages (logo, colours). Gebo.ai does not need it.
+Optional: **Branding** > **Managed login** lets you style the sign-in pages (logo, colours). Gebo.ai works with any look.
 
 ### A.5 Copy the User pool ID and the Region
 
@@ -135,10 +135,10 @@ Client authentication at the token endpoint: Cognito "supports client_secret_bas
 
 1. In the app client open the tab **Login pages** and click **Edit** (managed login pages configuration).
 2. **Allowed callback URLs**: keep (or enter) the temporary `http://localhost:12999/login/oauth2/code/pending`. The real address replaces it in Part C.
-3. **Allowed sign-out URLs**: optional, for example `http://localhost:12999/ui/login`. Gebo.ai does not call the Cognito logout endpoint.
+3. **Allowed sign-out URLs**: optional, for example `http://localhost:12999/ui/login`.
 4. **Identity providers**: **Cognito user pool** (the pool's own users), plus any SAML, OpenID Connect or social provider you federate. "You must assign at least one".
 5. **OAuth 2.0 grant types**: **Authorization code grant** only. Implicit grant is not needed.
-6. **OpenID Connect scopes**: **OpenID**, **Email**, **Profile**. Gebo.ai asks for `openid profile email`; "The email scope grants access to the email and email_verified claims". *Phone* and `aws.cognito.signin.user.admin` are not needed; no custom scopes.
+6. **OpenID Connect scopes**: **OpenID**, **Email**, **Profile**. Gebo.ai asks for `openid profile email`; "The email scope grants access to the email and email_verified claims". Leave Phone, aws.cognito.signin.user.admin and custom scopes out.
 7. Click **Save changes**.
 
 > **Note:** Cognito returns a refresh token "whenever the grant_type is authorization_code": it "doesn't implement the OpenID Connect offline_access scope model" (token endpoint (https://docs.aws.amazon.com/cognito/latest/developerguide/token-endpoint.html)). So Gebo.ai sessions renew without any extra scope. Gebo.ai also sends PKCE (`S256`), which Cognito accepts.
@@ -146,7 +146,7 @@ Client authentication at the token endpoint: Cognito "supports client_secret_bas
 ### A.8 Users
 
 - People of the pool: user pool > **User management** > **Users** > **Create user** (with an e-mail), or self sign-up if you enabled it.
-- Federated people (SAML, OpenID Connect, social providers enabled on the app client) appear in the pool at their first sign-in. Map the provider's e-mail to the user pool attribute **email** in that provider's attribute mapping, otherwise Gebo.ai cannot match them by e-mail (SAML identity providers (https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managing-saml-idp.html)). With a corporate provider enabled, the Cognito page shows a box for it next to the user name and password:
+- Federated people (SAML, OpenID Connect, social providers enabled on the app client) appear in the pool at their first sign-in. Map the provider's e-mail to the user pool attribute **email** in that provider's attribute mapping, so that Gebo.ai matches them by e-mail (SAML identity providers (https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managing-saml-idp.html)). With a corporate provider enabled, the Cognito page shows a box for it next to the user name and password:
 
 > **Tip:** Prefer **Match users by: E-mail** in Gebo.ai. With *Login name*, Gebo.ai reads the Cognito username (`cognito:username`), which is a generated identifier when the pool signs people in by e-mail, and `<ProviderName>_<id>` for federated people: hard to know in advance when you invite someone.
 
@@ -166,8 +166,8 @@ Client authentication at the token endpoint: Cognito "supports client_secret_bas
 | --- | --- | --- |
 | **Description** | The text of the **button on the login page**: write what people recognise. Up to 120 characters. | `Company AWS Cognito` |
 | **Code** | Read-only. Empty now; Gebo.ai creates it at **Save** as `<provider>-<random id>`. It is part of the redirect address. | `aws_cognito-a514baf2-...` |
-| **Provider** | Chosen in B.1; cannot be changed after the first save. | AWS Cognito Oauth2 provider |
-| **Configuration purpose** | **Authentication** (people sign in to Gebo.ai). *Integration client* is for connections of Gebo.ai to other systems and never appears on the login page. | **Authentication** |
+| **Provider** | Chosen in B.1 and fixed at the first save. | AWS Cognito Oauth2 provider |
+| **Configuration purpose** | **Authentication** (people sign in to Gebo.ai). *Integration client* is for connections of Gebo.ai to other systems and is kept off the login page. | **Authentication** |
 | **Match users by** | **E-mail** (recommended): the `email` Cognito sends becomes the Gebo.ai username. **Login name**: the Cognito username (`cognito:username`), often a generated identifier (A.8). | **E-mail** |
 | **Accepted audiences** | Leave **empty**: Gebo.ai then accepts only tokens issued to the Client ID below. Fill it only to also accept other applications of the same provider (for example the office plugins): enter **their client ids together with this Client ID**, separated by commas. | empty |
 | **Client ID** * | The **Client ID** of the app client (A.6). | `1example23abc4def5ghi6jkl7m` |
@@ -200,7 +200,7 @@ From these three values Gebo.ai builds every Cognito address. They are the ones 
 2. Copy the line that ends with `/login/oauth2/code/<Code>`, for example `http://localhost:12999/login/oauth2/code/aws_cognito-a514baf2-d4b0-457b-8165-bf02b4d54a8e`. **This is the only address the provider needs.**
 3. Click **Cancel**.
 
-> **Important:** The other lines (`/ui/oauth2-land`, `/ui/chat`, `/` and the two referer URLs) are pages of Gebo.ai itself: the sign-in never sends them to the provider. Registering them does no harm, but it is not needed, and some providers refuse them.
+> **Important:** The other lines (`/ui/oauth2-land`, `/ui/chat`, `/` and the two referer URLs) are pages of Gebo.ai itself: the sign-in uses them inside Gebo.ai. The provider needs the /login/oauth2/code/ line alone, and some providers refuse the others.
 > The addresses are built from the address **you** used to open Gebo.ai. Open the dialog from the address the users use (the public HTTPS name), or replace the host by hand. If Gebo.ai runs on the standard port (no `:port` in the address), the dialog may show a stray colon, `https://gebo.your-company.com:/login/...`: remove the `:` before `/login`.
 > The Code changes if the configuration is deleted and created again: then the provider needs the new address.
 
@@ -217,13 +217,13 @@ From these three values Gebo.ai builds every Cognito address. They are the ones 
 | Exact match: "Other hosts require an exact match to a registered callback URL" | Scheme, host, port, path and trailing slash must be identical to what Gebo.ai sends (check `redirect_uri` in the browser address bar when Cognito shows an error). |
 | A callback address must not contain a fragment (`#`) | Gebo.ai's address has none. |
 
-Only the `/login/oauth2/code/<Code>` address is needed. The Gebo.ai pages also listed in B.4 (`/ui/oauth2-land`, `/ui/chat`, `/`) may be added but are never sent to Cognito.
+The /login/oauth2/code/<Code> address is the one Cognito needs. The Gebo.ai pages also listed in B.4 (/ui/oauth2-land, /ui/chat, /) stay in Gebo.ai.
 
 ## Part D. Invite the users and test the login
 
 ### D.1 Invite a person (create the Gebo.ai user)
 
-With the default login policy, a person can sign in only if a Gebo.ai user bound to this configuration already exists. The administrator creates it once; the first login completes it.
+With the default login policy, a person signs in once a Gebo.ai user bound to this configuration exists. The administrator creates it once; the first login completes it.
 
 1. Side menu **Admin** (`http://localhost:12999/ui/admin`) > tab **Users and groups** > **new user**.
 2. **Authentication provider**: choose **AWS Cognito Oauth2 provider**. The field **Login configuration** appears: choose the configuration of Part B (its description and Code).
@@ -231,7 +231,7 @@ With the default login policy, a person can sign in only if a Gebo.ai user bound
 4. **First name** and **Surname** (required), **E-mail** (optional: the sign-in writes the provider's one), **User roles**: at least **USER**; add **ADMIN** for administrators. No password is asked for single sign-on users.
 5. Click **Insert**.
 
-> **Tip:** Usernames are stored in lower case and cannot be changed later. Groups and roles are not read from the provider: add the person to Gebo.ai groups (Admin > Users and groups > groups) to give access to knowledge bases.
+> **Tip:** Usernames are stored in lower case and stay as created. Access is given in Gebo.ai: add the person to Gebo.ai groups (Admin > Users and groups > groups) to give access to knowledge bases.
 
 ### D.2 Test the login
 
@@ -242,7 +242,7 @@ With the default login policy, a person can sign in only if a Gebo.ai user bound
 
 ### D.3 A person who was not invited
 
-A person the provider accepts but Gebo.ai does not know comes back to the login page with this notice:
+A person the provider accepts and who has no Gebo.ai user yet comes back to the login page with this notice:
 
 | Notice | Meaning |
 | --- | --- |
@@ -257,7 +257,7 @@ To let everybody the provider accepts in without inviting them, an operator sets
 
 - After the sign-in the browser holds the **provider's token**; Gebo.ai renews it with the provider's refresh token shortly before it expires. So the session lasts as long as the provider allows: access and ID tokens last 1 hour by default and are renewed; the session ends when the **refresh token** expires (default 30 days, A.6), when the user is disabled in Cognito (AWS: disabling a user "revokes refresh and access tokens"), or at logout.
 - A person disabled at the provider, or whose provider session ended, loses the Gebo.ai session at the next renewal (within minutes).
-- **Logout** in Gebo.ai ends the Gebo.ai session only. The person stays signed in at the provider: the next click on the button may sign them in without asking the password again. With Cognito, Gebo.ai also **revokes the session's refresh token** at Cognito (token revocation, A.6). The Cognito sign-in cookie stays: "users can sign in again with the same authentication method for one hour" (managed login (https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managed-login.html)).
+- Logout in Gebo.ai ends the Gebo.ai session. The person stays signed in at the provider: the next click on the button may sign them in without asking the password again. With Cognito, Gebo.ai also **revokes the session's refresh token** at Cognito (token revocation, A.6). The Cognito sign-in cookie stays: "users can sign in again with the same authentication method for one hour" (managed login (https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managed-login.html)).
 - Several devices or browsers are separate sessions. An administrator can revoke sessions in Admin > Users and groups.
 
 ## Custom domain or updated issuer: use the generic provider
@@ -334,7 +334,7 @@ Cognito reports authorize errors on its own error page or back to Gebo.ai as `er
 
 #### Provider with an internal certificate authority
 
-Gebo.ai's server calls the provider directly (token, keys, user info). If the provider's certificate is signed by an internal CA, give Gebo.ai a trust store containing the standard CAs plus yours, with the Java options `-Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=<password>`. In the Docker image the Java options are in `JAVA_TOOL_OPTIONS`: setting it replaces the whole value, so repeat the options already there. The image has no shell or keytool: build the trust store on another machine and mount it.
+Gebo.ai's server calls the provider directly (token, keys, user info). If the provider's certificate is signed by an internal CA, give Gebo.ai a trust store containing the standard CAs plus yours, with the Java options `-Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=<password>`. In the Docker image the Java options are in `JAVA_TOOL_OPTIONS`: setting it replaces the whole value, so repeat the options already there. Build the trust store on another machine and mount it in the container.
 
 #### Clock
 
@@ -344,7 +344,7 @@ Token times are checked with 60 seconds of tolerance: keep Gebo.ai and the provi
 
 - Application log: Docker `docker logs --tail 300 gebo-monolith-gebo.ai-1`; jar installation `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder. A failed sign-in writes `WARN ... OAuth2 login failure` with the exception.
 - Security audit log `logs/security-log.jsonl` (Gebo.ai home folder): one event per refused sign-in with a `reason`: `unknownIdentity` (not invited), `noUsernameClaim` (no e-mail or login name from the provider), `userDisabled`, `authProviderMismatch`, `otherLoginConfiguration`, `permanentIdMismatch`, `ambiguousPermanentId`, `notALoginConfiguration`.
-- More detail: raise `logging.level.ai.gebo.security` and `logging.level.org.springframework.security` to DEBUG (environment variables `LOGGING_LEVEL_AI_GEBO_SECURITY=DEBUG`, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=DEBUG`). Secrets are not written to the logs; tokens may be, at TRACE: never share TRACE logs.
+- More detail: raise `logging.level.ai.gebo.security` and `logging.level.org.springframework.security` to DEBUG (environment variables `LOGGING_LEVEL_AI_GEBO_SECURITY=DEBUG`, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=DEBUG`). Secrets are kept out of the logs; tokens may appear at TRACE, so keep TRACE logs to yourself.
 
 On the Cognito side, the error and its description are in the address the browser shows (`error`, `error_description`). The pool's users list (**User management** > **Users**) shows whether a person, or a federated identity, exists and is enabled.
 

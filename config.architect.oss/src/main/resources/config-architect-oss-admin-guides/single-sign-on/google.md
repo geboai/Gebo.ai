@@ -6,7 +6,7 @@ The guide writes http://localhost:12999 as the address of Gebo.ai, the one of a 
 
 ## How to use this guide
 
-Single sign-on needs two passes at the provider, because the sign-in (redirect) address of Gebo.ai contains a code that Gebo.ai creates only when the configuration is first saved. Follow the parts in order:
+Single sign-on needs two passes at the provider, because the sign-in (redirect) address of Gebo.ai contains a code that Gebo.ai creates when the configuration is first saved. Follow the parts in order:
 
 | Part | Where | Who | Result |
 | --- | --- | --- | --- |
@@ -31,15 +31,15 @@ Gebo.ai uses **Sign in with Google**: a person clicks the Google button on the G
 | Who does Part A | A person who can create and edit OAuth clients in the project (Project **Owner** or **Editor**). The optional Workspace app access control (A.9) needs the Workspace **Service Settings** administrator privilege. |
 | What it gives | People sign in to Gebo.ai with the button **Company Google accounts** on the Gebo.ai login page, using their account at the provider (password, multi-factor authentication and policies of the provider). Password and API key logins keep working. |
 | Protocol | OpenID Connect (OAuth 2.0 authorization code flow) with a **confidential client**: Gebo.ai's server exchanges the code with a **client secret** and sends PKCE (`S256`). There is no "public client" option. |
-| Scopes Gebo.ai asks for | `openid profile email`. They are fixed: the Gebo.ai form has no scope field. |
+| Scopes Gebo.ai asks for | `openid profile email`. Gebo.ai asks for these scopes by itself. |
 | Redirect address to register | `<Gebo.ai address>/login/oauth2/code/<Code>`, for example `http://localhost:12999/login/oauth2/code/google-a514baf2-...`. Only this one is needed (B.4). |
 | Who may sign in | By default only people a Gebo.ai administrator has **invited** (created as users bound to this configuration, D.1). Others see *Access refused*. Automatic creation of every signed-in person is an `application.yml` option (D.3). |
-| What Gebo.ai receives | The identity (permanent id), the e-mail address or the login name, first and last name. Groups and roles are **not** taken from the provider: give roles and groups in Gebo.ai. |
+| What Gebo.ai receives | The identity (permanent id), the e-mail address or the login name, first and last name. Roles and groups are given in Gebo.ai, where the administrator decides what each person reaches. |
 | Extra parameter for Google | Gebo.ai also sends `access_type=offline`, to ask Google for a refresh token (see D.4 for what Google really returns). |
 | Match users by | **E-mail** only: Google has no separate login name. |
 
 > **Important:** Google refuses redirect addresses on raw IP addresses and on host names without a public top-level domain (`.local`, `.lan`...), and accepts `http://` only for `localhost`. A production Gebo.ai must be reachable on a public DNS name over **HTTPS** (the browser must reach it; Google itself never calls Gebo.ai).
-> Gebo.ai does not check which Google domain an account belongs to. To keep outsiders out, use the audience **Internal** (A.4) and keep the Gebo.ai default of inviting each person (D.1).
+> To keep the sign-in to your organization, use the audience **Internal** (A.4) and keep the Gebo.ai default of inviting each person (D.1).
 
 > **Note:** Google's help pages for the Google Auth Platform contain no pictures of the console. This guide describes each console screen in words, with its exact labels and its direct address; the pictures come from Google's documentation and show what the person signing in sees.
 
@@ -82,7 +82,7 @@ Source: Create a Google Cloud project (https://developers.google.com/workspace/g
 1. Open `https://console.cloud.google.com/projectcreate` (or the project picker in the top bar > **New project**).
 2. **Project name**: for example `gebo-sso`. **Organization**: choose your Google Workspace or Cloud Identity organization if you want the audience **Internal**. A project with "No organization" can only use the audience External.
 3. Click **Create**, then check that the new project is selected in the top bar. The list of your projects is at `https://console.cloud.google.com/cloud-resource-manager`.
-4. No API needs to be enabled for Sign in with Google: Gebo.ai only signs people in and calls no Google API.
+4. No API needs to be enabled for Sign in with Google: signing people in is all Gebo.ai asks of Google.
 
 > **Tip:** A dedicated project for the login keeps it apart from other uses (for example the Google Drive integration of Gebo.ai, whose sensitive scopes would make the consent screen need verification).
 
@@ -182,8 +182,8 @@ Source: OpenID Connect (https://developers.google.com/identity/openid-connect/op
 
 - `iss` = `https://accounts.google.com`; `aud` = your Client ID.
 - `sub`: the permanent, never reused id of the Google account. Gebo.ai stores it at the first login and recognises the person by it afterwards (the **Permanent id at the provider**, D.2).
-- `email` and `email_verified`: the account address. Google warns that an e-mail "may not be unique ... and could change over time": that is why Gebo.ai uses it only at the first login.
-- `hd`: the Workspace domain of the account. Gebo.ai does not check it: restrict with the audience Internal (A.4).
+- `email` and `email_verified`: the account address. Google warns that an e-mail "may not be unique ... and could change over time": that is why Gebo.ai uses it at the first login, and the permanent id afterwards.
+- `hd`: the Workspace domain of the account. To keep the sign-in to your domain use the audience Internal (A.4).
 
 ## Part B. In Gebo.ai: add the login configuration
 
@@ -201,8 +201,8 @@ Source: OpenID Connect (https://developers.google.com/identity/openid-connect/op
 | --- | --- | --- |
 | **Description** | The text of the **button on the login page**: write what people recognise. Up to 120 characters. | `Company Google accounts` |
 | **Code** | Read-only. Empty now; Gebo.ai creates it at **Save** as `<provider>-<random id>`. It is part of the redirect address. | `google-a514baf2-...` |
-| **Provider** | Chosen in B.1; cannot be changed after the first save. | Google auth provider |
-| **Configuration purpose** | **Authentication** (people sign in to Gebo.ai). *Integration client* is for connections of Gebo.ai to other systems and never appears on the login page. | **Authentication** |
+| **Provider** | Chosen in B.1 and fixed at the first save. | Google auth provider |
+| **Configuration purpose** | **Authentication** (people sign in to Gebo.ai). *Integration client* is for connections of Gebo.ai to other systems and is kept off the login page. | **Authentication** |
 | **Match users by** | **E-mail**, the only choice offered for Google: Google has no separate login name. The address of the Google account (for example `jane.doe@your-company.com`) becomes the Gebo.ai username. | **E-mail** |
 | **Accepted audiences** | Leave **empty**: Gebo.ai then accepts only tokens issued to the Client ID below. Fill it only to also accept other applications of the same provider (for example the office plugins): enter **their client ids together with this Client ID**, separated by commas. | empty |
 | **Client ID** * | The **Client ID** of the OAuth client created in A.7. It ends in `.apps.googleusercontent.com`. Copy it whole. | `123456789012-abc...xyz.apps.googleusercontent.com` |
@@ -221,7 +221,7 @@ Source: OpenID Connect (https://developers.google.com/identity/openid-connect/op
 2. Copy the line that ends with `/login/oauth2/code/<Code>`, for example `http://localhost:12999/login/oauth2/code/google-a514baf2-d4b0-457b-8165-bf02b4d54a8e`. **This is the only address the provider needs.**
 3. Click **Cancel**.
 
-> **Important:** The other lines (`/ui/oauth2-land`, `/ui/chat`, `/` and the two referer URLs) are pages of Gebo.ai itself: the sign-in never sends them to the provider. Registering them does no harm, but it is not needed, and some providers refuse them.
+> **Important:** The other lines (`/ui/oauth2-land`, `/ui/chat`, `/` and the two referer URLs) are pages of Gebo.ai itself: the sign-in uses them inside Gebo.ai. The provider needs the /login/oauth2/code/ line alone, and some providers refuse the others.
 > The addresses are built from the address **you** used to open Gebo.ai. Open the dialog from the address the users use (the public HTTPS name), or replace the host by hand. If Gebo.ai runs on the standard port (no `:port` in the address), the dialog may show a stray colon, `https://gebo.your-company.com:/login/...`: remove the `:` before `/login`.
 > The Code changes if the configuration is deleted and created again: then the provider needs the new address.
 
@@ -248,7 +248,7 @@ Now that Gebo.ai has a Code, give Google the exact address it must send people b
 
 ### D.1 Invite a person (create the Gebo.ai user)
 
-With the default login policy, a person can sign in only if a Gebo.ai user bound to this configuration already exists. The administrator creates it once; the first login completes it.
+With the default login policy, a person signs in once a Gebo.ai user bound to this configuration exists. The administrator creates it once; the first login completes it.
 
 1. Side menu **Admin** (`http://localhost:12999/ui/admin`) > tab **Users and groups** > **new user**.
 2. **Authentication provider**: choose **Google auth provider**. The field **Login configuration** appears: choose the configuration of Part B (its description and Code).
@@ -256,7 +256,7 @@ With the default login policy, a person can sign in only if a Gebo.ai user bound
 4. **First name** and **Surname** (required), **E-mail** (optional: the sign-in writes the provider's one), **User roles**: at least **USER**; add **ADMIN** for administrators. No password is asked for single sign-on users.
 5. Click **Insert**.
 
-> **Tip:** Usernames are stored in lower case and cannot be changed later. Groups and roles are not read from the provider: add the person to Gebo.ai groups (Admin > Users and groups > groups) to give access to knowledge bases.
+> **Tip:** Usernames are stored in lower case and stay as created. Access is given in Gebo.ai: add the person to Gebo.ai groups (Admin > Users and groups > groups) to give access to knowledge bases.
 
 ### D.2 Test the login
 
@@ -267,7 +267,7 @@ With the default login policy, a person can sign in only if a Gebo.ai user bound
 
 ### D.3 A person who was not invited
 
-A person the provider accepts but Gebo.ai does not know comes back to the login page with this notice:
+A person the provider accepts and who has no Gebo.ai user yet comes back to the login page with this notice:
 
 | Notice | Meaning |
 | --- | --- |
@@ -282,7 +282,7 @@ To let everybody the provider accepts in without inviting them, an operator sets
 
 - After the sign-in the browser holds the **provider's token**; Gebo.ai renews it with the provider's refresh token shortly before it expires. So the session lasts as long as the provider allows: Gebo.ai asks Google for offline access (`access_type=offline`), but Google returns a refresh token **only at the first consent** of a person. So the first session is renewed, while later sessions of the same person last as long as the Google ID token, about **one hour**; then the person clicks the button again (usually without typing the password, being still signed in at Google). This is expected.
 - A person disabled at the provider, or whose provider session ended, loses the Gebo.ai session at the next renewal (within minutes).
-- **Logout** in Gebo.ai ends the Gebo.ai session only. The person stays signed in at the provider: the next click on the button may sign them in without asking the password again. Google offers no sign-out that Gebo.ai calls: to end the Google session too, the person signs out of Google.
+- Logout in Gebo.ai ends the Gebo.ai session. The person stays signed in at the provider: the next click on the button may sign them in without asking the password again. To end the Google session too, the person signs out of Google.
 - Several devices or browsers are separate sessions. An administrator can revoke sessions in Admin > Users and groups.
 
 ## Part E. Troubleshooting
@@ -295,7 +295,7 @@ Google shows its errors on its own page ("Access blocked: ... Error 400: <code>"
 | --- | --- | --- |
 | Google page *Error 400: redirect_uri_mismatch* | The `redirect_uri` Gebo.ai sent is not exactly in **Authorized redirect URIs**: other Code, `http` vs `https`, port, host alias, trailing slash; or the change is not active yet. (Errors (https://developers.google.com/identity/protocols/oauth2/web-server)) | Click **error details** on Google's page to see the address sent; add exactly that address (Part C); wait up to a few hours. If it starts with `http://` while users use `https://`, fix the reverse proxy (E.2). |
 | The console refuses the redirect URI (must end with a public top-level domain, must use https, cannot contain a raw IP) | The host is an IP address, a `.local` or `.lan` name, or `http` on a host other than `localhost`. (Manage OAuth Clients (https://support.google.com/cloud/answer/15549257)) | Publish Gebo.ai on a DNS name with a public top-level domain and HTTPS; keep `http://localhost` for tests only. |
-| The console refuses a JavaScript origin (no path, no trailing `/`) | A Gebo.ai redirect URL was pasted into **Authorized JavaScript origins**. | Leave the origins empty: Gebo.ai does not need them. |
+| The console refuses a JavaScript origin (no path, no trailing `/`) | A Gebo.ai redirect URL was pasted into **Authorized JavaScript origins**. | Leave the origins empty: the sign-in works by redirection. |
 | *Error 403: org_internal* | Audience **Internal**, and the person uses an account outside your organization (for example gmail.com). (Manage App Audience (https://support.google.com/cloud/answer/15549945)) | Use an account of the organization, or switch the audience to External (A.4). |
 | *Error 403: access_denied*, "has not completed the Google verification process" | Audience External in **Testing**, and the person is not a test user; or the person clicked **Cancel** on the consent screen. | Add the person to **Test users**, or **Publish app**; retry and accept. |
 | *Error 401: invalid_client*, "The OAuth client was not found" | Wrong Client ID or secret in Gebo.ai, or the secret was disabled or deleted. (Errors (https://developers.google.com/identity/protocols/oauth2/web-server)) | Copy the Client ID again; add a new secret (A.8) and save it in Gebo.ai. |
@@ -337,7 +337,7 @@ The two screens below are what Google shows when an app asks for sensitive data 
 
 #### Provider with an internal certificate authority
 
-Gebo.ai's server calls the provider directly (token, keys, user info). If the provider's certificate is signed by an internal CA, give Gebo.ai a trust store containing the standard CAs plus yours, with the Java options `-Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=<password>`. In the Docker image the Java options are in `JAVA_TOOL_OPTIONS`: setting it replaces the whole value, so repeat the options already there. The image has no shell or keytool: build the trust store on another machine and mount it.
+Gebo.ai's server calls the provider directly (token, keys, user info). If the provider's certificate is signed by an internal CA, give Gebo.ai a trust store containing the standard CAs plus yours, with the Java options `-Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=<password>`. In the Docker image the Java options are in `JAVA_TOOL_OPTIONS`: setting it replaces the whole value, so repeat the options already there. Build the trust store on another machine and mount it in the container.
 
 #### Clock
 
@@ -347,7 +347,7 @@ Token times are checked with 60 seconds of tolerance: keep Gebo.ai and the provi
 
 - Application log: Docker `docker logs --tail 300 gebo-monolith-gebo.ai-1`; jar installation `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder. A failed sign-in writes `WARN ... OAuth2 login failure` with the exception.
 - Security audit log `logs/security-log.jsonl` (Gebo.ai home folder): one event per refused sign-in with a `reason`: `unknownIdentity` (not invited), `noUsernameClaim` (no e-mail or login name from the provider), `userDisabled`, `authProviderMismatch`, `otherLoginConfiguration`, `permanentIdMismatch`, `ambiguousPermanentId`, `notALoginConfiguration`.
-- More detail: raise `logging.level.ai.gebo.security` and `logging.level.org.springframework.security` to DEBUG (environment variables `LOGGING_LEVEL_AI_GEBO_SECURITY=DEBUG`, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=DEBUG`). Secrets are not written to the logs; tokens may be, at TRACE: never share TRACE logs.
+- More detail: raise `logging.level.ai.gebo.security` and `logging.level.org.springframework.security` to DEBUG (environment variables `LOGGING_LEVEL_AI_GEBO_SECURITY=DEBUG`, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=DEBUG`). Secrets are kept out of the logs; tokens may appear at TRACE, so keep TRACE logs to yourself.
 
 ### E.4 Alternative: declare the configuration in application.yml
 
@@ -396,7 +396,7 @@ Every address of Google used in this guide, written out in full. Values between 
 | Token endpoint | https://oauth2.googleapis.com/token | built into Gebo.ai |
 | User info endpoint | https://openidconnect.googleapis.com/v1/userinfo | built into Gebo.ai |
 | Signing keys (JWKS) | https://www.googleapis.com/oauth2/v3/certs | built into Gebo.ai |
-| Token revocation endpoint | https://oauth2.googleapis.com/revoke<br>not called by Gebo.ai; Google has no logout endpoint in its discovery document | from the discovery document |
+| Token revocation endpoint | https://oauth2.googleapis.com/revoke<br>the revocation address of Google | from the discovery document |
 | Gebo.ai redirect URL to register | `https://<gebo.ai address>/login/oauth2/code/<Code>` | Gebo.ai Setup > Security > Single signon > **Modify** (B.4) |
 
 ### Documentation pages

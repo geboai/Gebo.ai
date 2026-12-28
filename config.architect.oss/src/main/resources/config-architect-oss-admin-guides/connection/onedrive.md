@@ -21,20 +21,18 @@ Conventions: **bold** marks the exact labels of buttons, menus and fields as the
 
 Gebo.ai reads OneDrive through Microsoft Graph, the Microsoft 365 API, and turns the folders and files you choose into documents of a Gebo.ai knowledge base. Once published, the chat answers questions with those contents and cites them.
 
-OneDrive has no Gebo.ai integration of its own: the **SharePoint/OneDrive** integration reads it (Setup section **Microsoft Sharepoint integration**, data source entry **+sharePoint/oneDrive**), and one system per tenant reads both. The *SharePoint connection guide* covers SharePoint.
+The SharePoint/OneDrive integration reads OneDrive (Setup section **Microsoft Sharepoint integration**, data source entry **+sharePoint/oneDrive**), and one system per tenant reads both. The *SharePoint connection guide* covers SharePoint.
 
 | Item | Details |
 | --- | --- |
-| Which OneDrive | **OneDrive for work or school** (OneDrive for Business, part of Microsoft 365) only. A **personal** OneDrive (outlook.com or live.com accounts) cannot be reached: the application permissions Gebo.ai uses exist only for work or school accounts. |
-| How a OneDrive appears | Gebo.ai does not look up a OneDrive by user name. It shows the drives returned by the tenant's **drives listing** (as *OneDrive: <name>*) and the sites returned by the **sites listing**; a user's OneDrive appears only if one of them includes it. Check your tenant with A.8; C.9 declares a missing one by drive ID. |
-| What Gebo.ai reads | Folders and files, recursively from what you select (PDF, Office files, text, images...). Not read: sharing links, versions, comments, the *Shared with me* view, permissions. |
+| Which OneDrive | **OneDrive for work or school** (OneDrive for Business, part of Microsoft 365): the application permissions Gebo.ai uses are those of work or school accounts. |
+| How a OneDrive appears | Gebo.ai shows the drives returned by the tenant's **drives listing** (as *OneDrive: <name>*) and the sites returned by the **sites listing**; a user's OneDrive appears when one of them includes it. Check your tenant with A.8; C.9 declares any other one by drive ID. |
+| What Gebo.ai reads | Folders and files, recursively from what you select (PDF, Office files, text, images...). |
 | Credential | A Microsoft Entra **application registration** with a **client secret**, and the Microsoft Graph **application** permissions **Files.Read.All** and **Sites.Read.All** with **admin consent**. |
-| Not supported | Certificates, federated credentials and user sign-in (delegated access); the *Selected* permissions (A.4); personal OneDrive; national clouds. |
-| Large folders | Folders with more than about 200 items, or tenants with many users, may be listed and indexed only partially (Gebo.ai reads the first page of each Microsoft listing). Select sub-folders in that case. |
-| Live search in the chat | Not available for this source: the chat answers from the published contents. |
+| Large folders | Gebo.ai reads the first page of each Microsoft listing, about 200 items: for bigger folders select their sub-folders, so that each selection stays within that size. |
 
 > **Security:** Files.Read.All as an application permission reads **the OneDrive of every employee** and every SharePoint site of the tenant: Microsoft describes it as "Allows the app to read all files in all site collections without a signed in user".
-> OneDrive permissions are not copied into Gebo.ai: the access list of the data source (C.5) decides who reads the files in the chat. Index a person's OneDrive only with the owner's and your data protection officer's agreement, and tick **Contains personal data** (A.6).
+> In Gebo.ai the access list of the data source (C.5) decides who reads the files in the chat. Index a person's OneDrive only with the owner's and your data protection officer's agreement, and tick **Contains personal data** (A.6).
 
 #### Before you start
 
@@ -46,7 +44,7 @@ OneDrive has no Gebo.ai integration of its own: the **SharePoint/OneDrive** inte
 
 ## Part A. In Microsoft Entra ID: register the Gebo.ai application
 
-Gebo.ai signs in to Microsoft 365 as an **application**, not as a user: you register an application in Microsoft Entra ID (the identity service of Microsoft 365), give it a **client secret** and the read-only Microsoft Graph **application permissions**, and an administrator grants **admin consent**. The result is three values for Gebo.ai: the tenant ID, the client ID and the secret value.
+Gebo.ai signs in to Microsoft 365 as an application: you register an application in Microsoft Entra ID (the identity service of Microsoft 365), give it a **client secret** and the read-only Microsoft Graph **application permissions**, and an administrator grants **admin consent**. The result is three values for Gebo.ai: the tenant ID, the client ID and the secret value.
 
 ### A.1 Who does what
 
@@ -66,8 +64,8 @@ All the pages are in the **Microsoft Entra admin center** at `https://entra.micr
 2. If you have access to several tenants, use the **Settings** icon (gear) in the top menu to switch to the tenant that owns the OneDrive accounts you want to index.
 3. Browse to **Entra ID** > **App registrations** and select **New registration**.
 4. **Name**: a meaningful name, for example `Gebo.ai OneDrive connector`. Microsoft: "App users can see this name, and you can change it at any time".
-5. **Supported account types**: choose the single-tenant option, labelled **Single tenant only - <your tenant>** in the current admin center and *Accounts in this organizational directory only* in older versions. Gebo.ai always signs in to one tenant. Do not choose an option with personal Microsoft accounts: the application permissions Gebo.ai uses exist only for work or school accounts.
-6. **Redirect URI**: leave it empty. Gebo.ai signs in without a browser and never uses a redirect.
+5. **Supported account types**: choose the single-tenant option, labelled **Single tenant only - <your tenant>** in the current admin center and *Accounts in this organizational directory only* in older versions. Gebo.ai always signs in to one tenant. The application permissions Gebo.ai uses belong to work or school accounts, so leave the options with personal Microsoft accounts aside.
+6. **Redirect URI**: leave it empty. Gebo.ai signs in from its server, with the client credentials.
 7. Select **Register**.
 8. The **Overview** page of the application opens. Copy two values: **Application (client) ID**, for the Gebo.ai field **Client ID**, and **Directory (tenant) ID**, for the Gebo.ai field **Tenant ID**. Both are GUIDs such as `aaaabbbb-0000-cccc-1111-dddd2222eeee`.
 
@@ -84,7 +82,7 @@ The client secret is the password of the application. Source: Add credentials (h
 5. Copy the secret **Value** at once: "This secret value is never displayed again after you leave this page." Copy the column **Value**, **not** the column *Secret ID*: the Secret ID is only the identifier of the secret, and Microsoft refuses it with `AADSTS7000215: Invalid client secret is provided`.
 6. Write the expiry date in your operations calendar: when the secret expires Gebo.ai stops reading (see A.7).
 
-> **Important:** Gebo.ai supports **only the client secret**. Certificates, federated credentials, managed identities and user sign-in (delegated access) cannot be used with this integration.
+> **Important:** Gebo.ai signs in with the client secret of the application: this is the credential to create.
 > Microsoft recommends certificates or federated credentials for production (Add credentials (https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-credentials)): with a client secret, keep the expiry short, rotate the secret and consider a Conditional Access location policy (all in A.7).
 
 ### A.4 Add the Microsoft Graph application permissions
@@ -93,7 +91,7 @@ Source: Configure an application to access a web API (https://learn.microsoft.co
 
 1. Sign in as at least a Cloud Application Administrator. In **Entra ID** > **App registrations** select the application.
 2. Select **API permissions** > **Add a permission** > **Microsoft Graph**.
-3. Choose **Application permissions** ("Your application runs as a background service or daemon without a signed-in user"). **Not** *Delegated permissions*: Gebo.ai has no signed-in user, so delegated permissions are never used.
+3. Choose **Application permissions** ("Your application runs as a background service or daemon without a signed-in user"). Gebo.ai works as an application, with the application permissions.
 4. In **Select permissions** type `Sites`, expand **Sites** and tick **Sites.Read.All** ("Read items in all site collections").
 5. Type `Files`, expand **Files** and tick **Files.Read.All** ("Read files in all site collections").
 6. Select **Add permissions**.
@@ -101,12 +99,12 @@ Source: Configure an application to access a web API (https://learn.microsoft.co
 
 | Permission (Application) | Needed | Why Gebo.ai needs it |
 | --- | --- | --- |
-| **Sites.Read.All** | yes, always | Listing the sites of the tenant is allowed **only** with this permission (List sites (https://learn.microsoft.com/en-us/graph/api/site-list?view=graph-rest-1.0)), and Gebo.ai lists them in the connection test of every save: without it the system cannot be saved, even if you index only OneDrive. It also reads the site pages. |
+| **Sites.Read.All** | yes, always | This permission allows listing the sites of the tenant (List sites (https://learn.microsoft.com/en-us/graph/api/site-list?view=graph-rest-1.0)), which Gebo.ai does in the connection test of every save, also when you index OneDrive alone. It also reads the site pages. |
 | **Files.Read.All** | yes (recommended) | The least-privileged permission for drives, folders and file downloads (every OneDrive and document libraries) (List children (https://learn.microsoft.com/en-us/graph/api/driveitem-list-children?view=graph-rest-1.0), Download a file (https://learn.microsoft.com/en-us/graph/api/driveitem-get-content?view=graph-rest-1.0)). |
-| *User.Read* (Delegated) | no | Added by default to every new registration. Not used: it can stay or be removed. |
-| any write permission | no | Never add them: Gebo.ai only reads. |
+| *User.Read* (Delegated) | no | Added by default to every new registration: it can stay or be removed. |
+| any write permission | no | Leave them out: Gebo.ai has read-only access. |
 
-> **Warning: Sites.Selected cannot be used.** Microsoft's *Selected* permissions (Sites.Selected, Files.SelectedOperations.Selected) would limit the application to chosen sites, but the Gebo.ai connection test lists all the sites of the tenant, which Microsoft allows only with Sites.Read.All. With Sites.Selected alone the system cannot be saved, or the tree stays empty (Selected permissions overview (https://learn.microsoft.com/en-us/graph/permissions-selected-overview)).
+> **Warning: Use Sites.Read.All.** The Gebo.ai connection test lists the sites of the tenant, which Microsoft allows with Sites.Read.All. What is shared, and with whom, is chosen in Gebo.ai on each data source. Microsoft describes its Selected permissions (Sites.Selected, Files.SelectedOperations.Selected) here (Selected permissions overview (https://learn.microsoft.com/en-us/graph/permissions-selected-overview)).
 > So the application can read **every** user's OneDrive and every site of the tenant. What Gebo.ai users can then read is decided in Gebo.ai by the data source (Part C).
 
 ### A.5 Grant admin consent (mandatory)
@@ -232,7 +230,7 @@ $h = @{ Authorization = "Bearer $($t.access_token)" }
 
 ### B.1 Open Gebo.ai and the Setup area
 
-Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). A normal user does not see the Setup and Admin entries of the side menu.
+Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). The Setup and Admin entries of the side menu are shown to administrators.
 
 1. Open a browser on a computer that can reach the Gebo.ai server and go to `http://localhost:12999` (the local installation; on a server use its address, for example `https://gebo.your-company.com`).
 2. Sign in with the administrator account. The home page is the chat; the side menu on the left lists **Chat**, **Human in the loop**, **Notifications**, **Setup**, **Admin** and **Api Keys/MCP**. If the side menu is collapsed, open it with the menu button (three lines) at the top left.
@@ -240,11 +238,11 @@ Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **ad
 4. Open the tab **Enterprise integrations** ("Filesystems and enterprise systems whose contents can be indexed"). A green tick marks the sections that already have at least one system configured; the pencil icon marks those still to do.
 5. Click the section **Microsoft Sharepoint integration** ("Configure Gebo.ai to access your Microsoft Sharepoint cloud or on premise installations"). The page shows the breadcrumb *Setup home > Microsoft Sharepoint integration*, the link **Back to setup home page** and the panel **Setup company Microsoft Sharepoint systems** with the button **+ Sharepoint system** and the table of the systems already configured.
 
-> **Note:** If the section **Microsoft Sharepoint integration** is missing from the tab, the module of this integration is not installed in your Gebo.ai edition or deployment: ask whoever installed Gebo.ai.
+> **Note:** The section **Microsoft Sharepoint integration** is shown when the module of this integration is part of your Gebo.ai installation: when you do not see it, ask whoever installed Gebo.ai.
 
 The table of the systems has the columns **Config code**, **Description** and **System type** (`CLOUD_VERSION` for a Microsoft 365 system) and an **Edit system** button on each row. The section shows the green tick once at least one system exists.
 
-> **Note:** The section description still mentions "on premise installations", but only SharePoint Online (Microsoft 365) can be connected: SharePoint Server 2019 and Subscription Edition installed on your own servers are not supported.
+> **Note:** This integration connects SharePoint Online (Microsoft 365), whatever the section description says about on premise installations.
 
 ### B.2 Create the system
 
@@ -253,7 +251,7 @@ Click **+ Sharepoint system**. The dialog **Create SharePoint/OneDrive system co
 | Field | Required | What to enter |
 | --- | --- | --- |
 | **Description** | no | A name for this system, for example `Company Microsoft 365 (SharePoint and OneDrive)` (prefilled "Sharepoint/OneDrive system", max 120 characters). Help: "Enter the description of the SharePoint/OneDrive system." |
-| **Sharepoint version** | yes | **Cloud version**, the only choice, already selected. No address is asked: Gebo.ai reaches Microsoft 365 through Microsoft Graph. |
+| **Sharepoint version** | yes | Cloud version, already selected. Gebo.ai reaches Microsoft 365 through Microsoft Graph, at Microsoft's own address. |
 | **Tenant ID** | yes | The **Directory (tenant) ID** GUID (A.2). Help, as shown: "Oauth2 tenant identifier for you organization microsoft "entra" product (to be retrieved in microsoft cloud admin console)". |
 | **Client ID** | yes | The **Application (client) ID** GUID (A.2). |
 | **Secret key** | yes | The client secret **Value** (A.3), not the Secret ID. The box has two lines: paste the value without spaces or line breaks before or after it. |
@@ -261,18 +259,18 @@ Click **+ Sharepoint system**. The dialog **Create SharePoint/OneDrive system co
 The three credential fields are grouped under **Microsoft oauth2 app registration infos for Gebo.ai**, with the text "Please go to your organization Microsoft Azure Administrative section or Microsoft Entra Administrative section, add a new app for this Gebo.ai installation, note the client-id, tenant-id, and client-secret and report them here". Part A is exactly that procedure.
 
 > **Important:** The calls are made **by the Gebo.ai server**, not by your browser. The server needs outgoing HTTPS (port 443) to `login.microsoftonline.com` (token), `graph.microsoft.com` (Microsoft Graph) and the hosts Microsoft redirects file downloads to, normally `<tenant>.sharepoint.com` and `<tenant>-my.sharepoint.com`. Microsoft keeps the full list in Microsoft 365 URLs and IP address ranges (https://learn.microsoft.com/en-us/microsoft-365/enterprise/urls-and-ip-address-ranges); do not allow fixed IP addresses, they change.
-> Gebo.ai uses the global Microsoft 365 endpoints: national clouds (GCC High, DoD, 21Vianet) cannot be configured.
+> Gebo.ai uses the global Microsoft 365 endpoints.
 
 ### B.3 Click Create: the connection test
 
 When you click **Create**, Gebo.ai stores the credential as an encrypted **identity** (a secret: only its code is written on the system record), then **tests the connection** to Microsoft 365: it asks Microsoft Entra ID for a token with the tenant ID, client ID and secret, then lists the drives and the sites of the tenant through Microsoft Graph. If the test fails the dialog stays open, shows the error and nothing is saved; fix the values and click **Create** again. If the test passes the dialog closes and the system appears in the table with its generated **Config code**.
 
-> **Tip:** Every later **Save** of the system re-runs the same connectivity test. When a save is refused, read the message: the system is not saved precisely because the credential or the address does not work any more.
+> **Tip:** Every later **Save** of the system re-runs the same connectivity test. Gebo.ai saves the system when the test passes. When a save is refused, read the message: it tells whether the credential or the address stopped working.
 
 Two details of this integration:
 
 - The identity is stored **before** the test. When the test fails the system is not created, but the identity stays: each failed attempt leaves an unused identity behind. It is harmless and no system uses it.
-- The two listings (drives and sites) are one test: if Microsoft refuses either of them, the system cannot be saved.
+- The two listings (drives and sites) are one test: the system is saved when Microsoft answers both.
 
 Errors are shown under the form as **Exception during operation:** followed by the message of Microsoft. The most common:
 
@@ -288,7 +286,7 @@ Errors are shown under the form as **Exception during operation:** followed by t
 
 ### B.4 Edit the system later
 
-In the systems table **Edit system** opens **Editing sharepoint system**, tab **General settings**, with the buttons **Save**, **Cancel** and **Delete** and the fields **Description**, **Unique Code** (read-only), **Sharepoint version** (read-only) and **Identity used** (the stored Microsoft identities, with a **+** to create a new one). There is no separate test button: every **Save** runs the connection test, so an expired secret or a removed consent blocks even a change of the description until the identity is fixed (see *Rotate the secret* below).
+In the systems table **Edit system** opens **Editing sharepoint system**, tab **General settings**, with the buttons **Save**, **Cancel** and **Delete** and the fields **Description**, **Unique Code** (read-only), **Sharepoint version** (read-only) and **Identity used** (the stored Microsoft identities, with a **+** to create a new one). Every Save runs the connection test: with an expired secret or a removed consent, fix the identity first (see Rotate the secret below), then save.
 
 #### Rotate the secret
 
@@ -345,7 +343,7 @@ In Gebo.ai the contents are organized as **knowledge bases**, which contain **pr
 2. In the menu choose **+sharePoint/oneDrive**. The menu lists one entry per kind of source installed (upload files, file systems, the enterprise systems, MCP servers...).
 3. The editor **Sharing SharePoint/OneDrive contents** opens with the project already filled in.
 
-> **Note:** In the menu the entry **+sharePoint/oneDrive** has the tooltip "add a Microsoft SharePoint/OneDrive data source". If it is missing, the integration is not installed in your Gebo.ai edition or deployment.
+> **Note:** In the menu the entry **+sharePoint/oneDrive** has the tooltip "add a Microsoft SharePoint/OneDrive data source". It is shown when the integration is part of your Gebo.ai installation.
 
 ### C.3 Fill in the data source
 
@@ -356,8 +354,8 @@ The editor has the buttons **Save**, **Publish!**, **Cancel** and **Delete**, an
 | **Description** | yes | A name for the data source, shown in the knowledge base tree and in the citations (max 120 characters). |
 | **Unique Code** | read-only | Generated when you save. |
 | **Project** | yes | Already filled with the project whose +Add data source you clicked. |
-| **sharepoint system** | yes | The system created in Part B ("Select a sharepoint server"; help "Already configured SharePoint/OneDrive system reference."). It cannot be changed after the first save. |
-| **Selected Sharepoint sites/pages/subpages or OneDrive drives/folder/files** | yes | What to share, chosen in the tree selector below (help "Shared sharepoint/OneDrive contents"). It cannot be changed after the first save. |
+| **sharepoint system** | yes | The system created in Part B ("Select a sharepoint server"; help "Already configured SharePoint/OneDrive system reference."). It is fixed at the first save. |
+| **Selected Sharepoint sites/pages/subpages or OneDrive drives/folder/files** | yes | What to share, chosen in the tree selector below (help "Shared sharepoint/OneDrive contents"). It is fixed at the first save. |
 | **Spaces, pages and subpages organization criterias** | no | A few sentences telling the AI how these contents are organized (what a folder, project or space means, naming conventions). The model reads it when it searches: good criteria give better answers. |
 | **Contents updates checks schedule** | no | When Gebo.ai re-reads the source to pick up new, changed and deleted contents. Default: "Not scheduled: this source is re-read only when it is published by hand". See C.4. |
 | **Open zip files** | no | Tick it to read the documents inside zip archives: each file of the archive becomes a document under the archive. Damaged archives, or archives over 4 GB, stay one document. |
@@ -371,7 +369,7 @@ Click the edit icon (pencil) of **Selected Sharepoint sites/pages/subpages or On
 
 - **Refresh** reloads the tree from the remote system.
 - **Selected elements** lists what you ticked so far; the x on an element removes it.
-- **Filter the loaded elements** filters the nodes already loaded (it does not search the remote system: expand the branches first).
+- **Filter the loaded elements** filters the nodes already loaded: expand the branches first to filter inside them.
 - Expand a node with its arrow and tick the elements to share. Ticking a container (a folder, a space, a project) shares everything inside it, including what will be added later.
 - Click **OK** to copy the selection into the form, **Cancel** to discard it.
 
@@ -392,17 +390,17 @@ Sharepoint site: <user name> https://<tenant>-my.sharepoint.com/personal/<user_f
 - Ticking a drive or a folder shares everything below it, including what is added later; ticking files shares only those. You can tick several elements.
 - Big folders: if a folder shows fewer items than in OneDrive (more than about 200), tick its sub-folders one by one.
 - If the OneDrive you need is in neither form, see C.9.
-- After the first save the selection is read-only: you can only mark elements for deletion (*Sign this element for deletion*, area **To be deleted**). To share other contents create another data source.
+- After the first save the selection is kept: you can mark elements for deletion (*Sign this element for deletion*, area **To be deleted**). To share other contents create another data source.
 
 #### What becomes a document
 
-- One document per **file**, read by the Gebo.ai document readers (PDF, Word, Excel, PowerPoint, text, images...). Zip archives are opened only with **Open zip files**.
-- OneNote notebooks have not been verified with this integration: check the publication log if you index folders that contain them.
+- One document per **file**, read by the Gebo.ai document readers (PDF, Word, Excel, PowerPoint, text, images...). Zip archives are opened when Open zip files is ticked.
+- For folders that contain OneNote notebooks, check the publication log after the first publication.
 - At each new publication unchanged files are skipped, changed ones are read again and files deleted in OneDrive are removed from the knowledge base.
 
 ### C.4 Keep the contents up to date (schedule)
 
-By default a data source is read only when you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
+By default a data source is read each time you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
 
 - Hourly, daily and weekly times are resolved in the **time zone of the Gebo.ai server**, shown under the week view (for example *Europe/Rome*).
 - A scheduled check reads only what changed: unchanged contents are skipped, changed ones are re-indexed, contents deleted at the source are removed from the knowledge base.
@@ -416,7 +414,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 - **Own list**: choose **Group**, **User** or **Everyone** in *Add*, pick the *Name* and click **Add to the list**; tick **Read** for each entry. With an empty list only the administrators reach the data source.
 - The list is applied to the folders and documents **when the source is published**; a later change reaches the documents already indexed at the next publication.
 
-> **Security:** OneDrive permissions and sharing links are **not** copied into Gebo.ai: Gebo.ai reads everything the application can read (every OneDrive of the tenant), and this list is the only thing that decides who reads those documents in Gebo.ai. For a personal OneDrive keep the list as small as possible.
+> **Security:** In Gebo.ai the administrator decides who reads these documents, on the knowledge base, on each project and on each data source: a list follows its parent or is set on its own. Gebo.ai reads everything the application can read (every OneDrive of the tenant): give Read in this list to the people and groups who may see it. For a personal OneDrive keep the list as small as possible.
 
 ### C.6 Save and publish
 
@@ -434,17 +432,17 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 2. Ask a question whose answer is only in the OneDrive contents you published, for example: "Which discount did we offer to customer Example Ltd in the 2026 offer?".
 3. The answer quotes the contents and cites them. Under the answer, **Found docs** lists the documents used (open them with their link) and **AI Called functions** lists the search tools the AI used.
 
-> **Note:** A live search of OneDrive from the chat is not available for this source: with the application credential Gebo.ai uses it returns no results. The chat answers from the published contents, so publish (and schedule) the data sources you need.
+> **Note:** The chat answers from the published contents: publish (and schedule) the data sources you need.
 
 ### C.8 Change or remove the data source
 
 - Open the data source from the tree to change its description, criteria, schedule or access list, then **Save** (and **Publish!** to apply an access-list change to the documents already indexed).
-- The system and the selected contents cannot be changed after the first save: to share different contents create another data source.
-- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system are never touched: Gebo.ai only reads.
+- The system and the selected contents are fixed at the first save: to share different contents create another data source.
+- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system stay as they are: Gebo.ai has read-only access.
 
 ### C.9 Advanced: a OneDrive missing from the tree
 
-When a user's OneDrive is in neither listing, whoever installs Gebo.ai can declare the data source in `application.yml` by **drive ID**: Gebo.ai then opens the drive directly. Only drives can be declared this way, not SharePoint sites. Check the result in your tenant: this path depends on the Microsoft Graph answers of your tenant.
+When a user's OneDrive is in neither listing, whoever installs Gebo.ai can declare the data source in `application.yml` by **drive ID**: Gebo.ai then opens the drive directly. This way is for drives; SharePoint sites are added in the admin UI. Check the result in your tenant: this path depends on the Microsoft Graph answers of your tenant.
 
 1. Find the drive ID with the calls marked `# 3` in A.8: the personal site of the user by its address, then its default library (`/sites/<site-id>/drive`). The `id` of the answer is the drive ID (it looks like `b!t18F8ybsHUq1z3...`). For a single folder, take the `id` of the folder from the call marked `# 4` (or from `/drives/<drive-id>/root:/Projects/2026`).
 2. Declare the data source:
@@ -482,25 +480,24 @@ Use drive IDs, not OneDrive addresses: the address changes when the user princip
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| A user's OneDrive is not in the tree | Gebo.ai shows only what the tenant's drives and sites listings return (their first page); it does not look up a OneDrive by user. | Check with the calls of A.8; declare the drive by ID (C.9). |
+| A user's OneDrive is not in the tree | Gebo.ai shows what the tenant's drives and sites listings return (their first page). | Check with the calls of A.8; declare the drive by ID (C.9). |
 | `404 itemNotFound` for a user's drive | The OneDrive was never provisioned: the user never opened it. | Ask the user to open OneDrive once, or pre-provision it. |
-| A personal OneDrive (outlook.com, live.com) cannot be connected | Application permissions do not exist for personal Microsoft accounts. | Only OneDrive for work or school is supported. |
+| The contents are in a personal OneDrive (outlook.com, live.com) | Application permissions do not exist for personal Microsoft accounts. | Move or copy them to a OneDrive for work or school. |
 | A declared OneDrive source stops reading after a rename of the user | The OneDrive address changes with the user principal name. | Declare drives by ID, not by address (C.9). |
 | The OneDrive of a person who left disappears | The tenant's OneDrive retention policy deleted it after the account was removed. | Move the files to index to a SharePoint site before the offboarding. |
-| Only part of a big OneDrive folder is indexed | Microsoft returns about 200 items per listing and Gebo.ai reads the first one. | Tick the sub-folders one by one. |
-| The chat never returns live OneDrive search results | The live search is not available with the application credential. | Publish the contents: the chat answers from the knowledge base. |
-| Users read in the chat files of a colleague's OneDrive | OneDrive permissions are not imported. | Restrict the **Security access settings** of the data source (C.5). |
+| Only part of a big OneDrive folder is indexed | Gebo.ai reads the first page of each Microsoft listing, about 200 items. | Tick the sub-folders one by one. |
+| Users read in the chat files of a colleague's OneDrive | Who reads is decided in Gebo.ai, by the access lists. | Restrict the **Security access settings** of the data source (C.5). |
 | `AADSTS7000215: Invalid client secret is provided.` | The Secret ID was pasted instead of the Value; the value is truncated or has a line break; the secret belongs to another application. | Create a new secret, copy the **Value** column and paste it cleanly in **Secret key** (B.2, or B.4 for an existing system). |
 | `AADSTS7000222: InvalidClientSecretExpiredKeysProvided` | The secret expired. | Rotate it (A.7, B.4). |
 | `AADSTS700016: UnauthorizedClient_DoesNotMatchRequest` | Wrong Client ID, or Tenant ID of another tenant. | Copy both again from the application **Overview** (A.2). |
-| `AADSTS90002: InvalidTenantName` | Tenant ID mistyped, or a tenant of a national cloud. | Copy the **Directory (tenant) ID** GUID again. Only the global Microsoft 365 cloud is supported. |
+| `AADSTS90002: InvalidTenantName` | Tenant ID mistyped, or a tenant of a national cloud. | Copy the **Directory (tenant) ID** GUID again. Gebo.ai works with the global Microsoft 365 cloud. |
 | `AADSTS7000112: UnauthorizedClientApplicationDisabled` | The application is disabled in Enterprise apps. | **Entra ID** > **Enterprise apps** > the application > **Properties**: enable the sign-in. |
 | `AADSTS53003: BlockedByConditionalAccess` | A Conditional Access policy for workload identities blocks the IP address of the Gebo.ai server. | Add the server's outgoing IP address to the allowed named location, or exclude the application from the policy (A.7). |
 | 401 or 403: "Either scp or roles claim need to be present in the token." | Permissions added as **Delegated**, or admin consent not granted. | Add the **Application** permissions (A.4), **Grant admin consent** (A.5), check the `roles` claim of the token (A.8). |
 | 403 Forbidden `accessDenied` on sites or pages | Only Files.Read.All consented, or only Sites.Selected. | Add and consent **Sites.Read.All** (A.4, A.5). |
 | 403 just after granting the consent | Microsoft has not propagated the consent yet. | Wait a few minutes and try again: Gebo.ai asks a new token at each operation. |
 | **Grant admin consent** is disabled (grey) | You are not an administrator allowed to consent, or no permission is configured. | Sign in as Privileged Role Administrator or Global Administrator (A.1). |
-| The save is refused with an error about the drives, while the token works | The connection test lists the drives and the sites together; if Microsoft refuses the drives listing the system cannot be saved. | Run the `/v1.0/drives` call of A.8 from the server and send its answer to whoever supports your Gebo.ai installation. |
+| The save is refused with an error about the drives, while the token works | The connection test lists the drives and the sites together; the system is saved when Microsoft answers both. | Run the `/v1.0/drives` call of A.8 from the server and send its answer to whoever supports your Gebo.ai installation. |
 | **Cannot access Sharepoint** | An unexpected error during the test. | Read the Gebo.ai log (D.5): the full error is there. |
 | Publication fails at the start, log "Connectivity with Sharepoint system gone wrong" | The secret expired or was deleted, or the consent was removed after the setup. | Fix the credential (A.7, B.4) and publish again. Documents already indexed are kept. |
 | **429 Too Many Requests** (with a `Retry-After` header) | Microsoft Graph throttling: big publications, hourly schedules. | Gebo.ai waits and retries as Microsoft asks. Check less often (nightly), split very big data sources (throttling (https://learn.microsoft.com/en-us/graph/throttling)). |
@@ -518,7 +515,7 @@ Use drive IDs, not OneDrive addresses: the address changes when the user princip
 | TLS error: "PKIX path building failed" / "unable to find valid certification path" | Microsoft 365 uses a self-signed certificate or one signed by an internal certificate authority that the Java runtime of Gebo.ai does not trust. | Import the CA certificate into a truststore and start Gebo.ai with `-Djavax.net.ssl.trustStore=/certs/truststore.p12 -Djavax.net.ssl.trustStorePassword=...` (see D.4). Never disable certificate checks. |
 | TLS error: "No subject alternative names matching ..." | The certificate does not contain the host name typed in Gebo.ai. | Use the host name written in the certificate, or have the certificate reissued with that name. |
 | The save of the system is refused although nothing changed | Every save re-tests the connection: the credential expired or was revoked, or the remote system is unreachable now. | Read the message, renew the credential (Part A), update the identity, save again. |
-| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed are not deleted by a read failure. |
+| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed stay in the knowledge base when a read fails. |
 | The chat does not find the contents | The source was saved but not published; the publication is still running; the chat profile does not include the knowledge base; the user is not in the access list. | Check the Publishing log status, the chat profile (Admin > Rag chat profiles) and the Security access settings of the data source (C.5). |
 
 ### D.3 Test from the Gebo.ai server
@@ -578,7 +575,7 @@ services:
 
 - Docker: `docker logs --tail 300 gebo-monolith-gebo.ai-1`.
 - Installation from the jar: the file `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder (`GEBO_HOME`).
-- More detail: raise the log level of the `ai.gebo.sharepoint` package to DEBUG (Spring Boot property `logging.level.ai.gebo.sharepoint=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_SHAREPOINT=DEBUG`). Credentials are never written to the logs.
+- More detail: raise the log level of the `ai.gebo.sharepoint` package to DEBUG (Spring Boot property `logging.level.ai.gebo.sharepoint=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_SHAREPOINT=DEBUG`). Credentials are kept out of the logs.
 - The tab **Logs** of the data source and the **Publication log** of each publication keep the per-content messages.
 
 ## URL references
@@ -635,13 +632,12 @@ The vendor documentation this guide is based on, and the source of every vendor 
 | Grant tenant-wide admin consent to an application | https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/grant-admin-consent | who can consent, the admin consent address (A.1, A.5) |
 | How to find your tenant ID | https://learn.microsoft.com/en-us/entra/fundamentals/how-to-find-tenant | the tenant ID (A.2); picture of the Properties page with the Tenant ID |
 | Microsoft Graph permissions reference | https://learn.microsoft.com/en-us/graph/permissions-reference | Sites.Read.All, Files.Read.All (A.4, A.7) |
-| Overview of Selected permissions | https://learn.microsoft.com/en-us/graph/permissions-selected-overview | why Sites.Selected cannot be used (A.4) |
-| List sites | https://learn.microsoft.com/en-us/graph/api/site-list?view=graph-rest-1.0 | the sites listing, Sites.Read.All only (A.4) |
-| List drives | https://learn.microsoft.com/en-us/graph/api/drive-list?view=graph-rest-1.0 | the drives listing; work or school accounts only |
+| Overview of Selected permissions | https://learn.microsoft.com/en-us/graph/permissions-selected-overview | why Sites.Read.All (A.4) |
+| List sites | https://learn.microsoft.com/en-us/graph/api/site-list?view=graph-rest-1.0 | the sites listing, with Sites.Read.All (A.4) |
+| List drives | https://learn.microsoft.com/en-us/graph/api/drive-list?view=graph-rest-1.0 | the drives listing of work or school accounts |
 | Get drive | https://learn.microsoft.com/en-us/graph/api/drive-get?view=graph-rest-1.0 | the default library of a site, the OneDrive of a user |
 | List children of a driveItem | https://learn.microsoft.com/en-us/graph/api/driveitem-list-children?view=graph-rest-1.0 | folder listing, about 200 items per page |
 | Download driveItem content | https://learn.microsoft.com/en-us/graph/api/driveitem-get-content?view=graph-rest-1.0 | file downloads and their redirect |
-| Use the Microsoft Search API to query data (search-query) | https://learn.microsoft.com/en-us/graph/api/search-query?view=graph-rest-1.0 | live search: not available with the application credential |
 | searchRequest resource type | https://learn.microsoft.com/en-us/graph/api/resources/searchrequest?view=graph-rest-1.0 | live search: region required with application permissions |
 | Search with application permissions (searchAll concept) | https://learn.microsoft.com/en-us/graph/search-concept-searchall | live search with application permissions |
 | OAuth 2.0 client credentials flow | https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow | the token request (A.8, D.3) |

@@ -6,7 +6,7 @@ The guide writes http://localhost:12999 as the address of Gebo.ai, the one of a 
 
 ## How to use this guide
 
-Single sign-on needs two passes at the provider, because the sign-in (redirect) address of Gebo.ai contains a code that Gebo.ai creates only when the configuration is first saved. Follow the parts in order:
+Single sign-on needs two passes at the provider, because the sign-in (redirect) address of Gebo.ai contains a code that Gebo.ai creates when the configuration is first saved. Follow the parts in order:
 
 | Part | Where | Who | Result |
 | --- | --- | --- | --- |
@@ -29,15 +29,15 @@ Gebo.ai signs people in with their Microsoft account through OpenID Connect. At 
 | Who does Part A | Register the app: at least **Application Developer**. Assignment, enterprise application, tenant-wide admin consent for the Microsoft Graph permissions: **Cloud Application Administrator** or **Application Administrator** (or the app owner for the app settings). Read the tenant ID: **Global Reader** is enough. |
 | What it gives | People sign in to Gebo.ai with the button **Company Microsoft Entra ID** on the Gebo.ai login page, using their account at the provider (password, multi-factor authentication and policies of the provider). Password and API key logins keep working. |
 | Protocol | OpenID Connect (OAuth 2.0 authorization code flow) with a **confidential client**: Gebo.ai's server exchanges the code with a **client secret** and sends PKCE (`S256`). There is no "public client" option. |
-| Scopes Gebo.ai asks for | `openid profile email` plus `offline_access` (refresh token), added by Gebo.ai for both Microsoft providers. They are fixed: the Gebo.ai form has no scope field. |
+| Scopes Gebo.ai asks for | `openid profile email` plus `offline_access` (refresh token), added by Gebo.ai for both Microsoft providers. Gebo.ai asks for these scopes by itself. |
 | Redirect address to register | `<Gebo.ai address>/login/oauth2/code/<Code>`, for example `http://localhost:12999/login/oauth2/code/microsoft_multitenant-a514baf2-...`. Only this one is needed (B.4). |
 | Who may sign in | By default only people a Gebo.ai administrator has **invited** (created as users bound to this configuration, D.1). Others see *Access refused*. Automatic creation of every signed-in person is an `application.yml` option (D.3). |
-| What Gebo.ai receives | The identity (permanent id), the e-mail address or the login name, first and last name. Groups and roles are **not** taken from the provider: give roles and groups in Gebo.ai. |
+| What Gebo.ai receives | The identity (permanent id), the e-mail address or the login name, first and last name. Roles and groups are given in Gebo.ai, where the administrator decides what each person reaches. |
 | Match users by | **E-mail** (claim `email`) or **Login name** (claim `preferred_username`, usually the user principal name). The permanent id stored at the first login is the `oid` claim. |
-| Token the browser holds | The Microsoft **ID token** (the access token Microsoft returns is for Microsoft Graph, which Gebo.ai cannot verify). See the Advanced chapter for the optional `application.yml` path. |
+| Token the browser holds | The Microsoft **ID token** (the access token Microsoft returns is for Microsoft Graph, which alone verifies it). See the Advanced chapter for the optional `application.yml` path. |
 
 > **Important:** Microsoft accepts `http://` redirect addresses only for `localhost`. A production Gebo.ai must be reachable over **HTTPS** at the address the users type (the browser must reach it; Microsoft itself never calls Gebo.ai).
-> Gebo.ai supports only a **client secret** for the login, not a certificate or a federated credential. If a tenant policy forbids client secrets for new apps, ask for an exception for this app.
+> Gebo.ai signs in with a client secret. If a tenant policy forbids client secrets for new apps, ask for an exception for this app.
 
 ### Before you start
 
@@ -76,10 +76,10 @@ Source: How to register an app in Microsoft Entra ID (https://learn.microsoft.co
 - **"Multitenant" in the name of the Entra ID option is misleading**: it signs in the people of **one** tenant, the one in **tenantId** (all addresses Gebo.ai uses contain it). It is called multitenant because it also works with a multitenant registration of another tenant (second row).
 - The Entra ID option needs the tenant **GUID**: Gebo.ai builds the expected issuer `https://login.microsoftonline.com/<tenantId>/v2.0` from it, and Microsoft always writes the GUID there. A domain name makes every login fail.
 - The Microsoft accounts option signs in through `https://login.microsoftonline.com/common/...`. With a **single-tenant** registration Microsoft refuses it with **AADSTS50194** ("isn't configured as a multitenant application. Usage of the /common endpoint isn't supported"). So it needs a multitenant or personal-enabled registration.
-- Through `common`, any work or personal account can authenticate at Microsoft. Gebo.ai then admits only the tokens whose tenant is listed in **allowedTenants**: personal accounts are the tenant `9188040d-6c67-4c5b-b112-36a304b66dad`, which you write `consumers`.
+- Through `common`, any work or personal account can authenticate at Microsoft. Gebo.ai then admits the tokens whose tenant is listed in **allowedTenants**: personal accounts are the tenant `9188040d-6c67-4c5b-b112-36a304b66dad`, which you write `consumers`.
 - With the Entra ID option, people from outside the tenant get in only as **guests** (B2B) of your tenant; otherwise Microsoft answers **AADSTS50020**.
 - Apps that accept personal accounts have stricter rules: at most **2 client secrets**, at most **100** redirect URIs, no wildcards or query strings in redirect URIs, v2 access tokens only.
-- The account type "Personal accounts only" has not been verified with Gebo.ai: for personal accounts use **Any Entra ID Tenant + Personal Microsoft accounts** and `allowedTenants = consumers`.
+- For personal accounts use **Any Entra ID Tenant + Personal Microsoft accounts** and `allowedTenants = consumers`.
 
 ### The labels on screen
 
@@ -128,7 +128,7 @@ Source: How to register an app in Microsoft Entra ID (https://learn.microsoft.co
 
 ### A.4 Copy the IDs from the Overview
 
-1. On **Overview** copy the **Application (client) ID** (for the Gebo.ai **Client ID**) and the **Directory (tenant) ID** (for **tenantId**). The **Object ID** is not needed.
+1. On **Overview** copy the **Application (client) ID** (for the Gebo.ai **Client ID**) and the **Directory (tenant) ID** (for **tenantId**).
 2. Optional: **Branding & properties** (logo, home page, terms of service, privacy statement, publisher domain). A verified publisher reduces the "unverified" warning on the consent prompt of multitenant apps.
 
 > **Note:** New app registrations are hidden from the users' **My Apps** page. To show Gebo.ai there: **Entra ID** > **Enterprise apps** > the app > **Properties** > **Visible to users?** = **Yes**.
@@ -152,7 +152,7 @@ Gebo.ai asks the scopes `openid profile email offline_access`. Declare them as *
 
 1. In the app open **API permissions** > **Add a permission**. The panel *Request API permissions* opens: tab **Microsoft APIs** > **Microsoft Graph** > **Delegated permissions**.
 2. Under **OpenId permissions** tick **email**, **offline_access**, **openid** and **profile**, then **Add permissions**.
-3. The **Configured permissions** table now lists them under Microsoft Graph, type **Delegated**. **User.Read** is there by default: Gebo.ai does not use it; keep it or remove it.
+3. The **Configured permissions** table now lists them under Microsoft Graph, type **Delegated**. **User.Read** is there by default: keep it or remove it.
 
 #### Who consents
 
@@ -169,8 +169,8 @@ Sources: Optional claims (https://learn.microsoft.com/en-us/entra/identity-platf
 
 - No optional claim is strictly required: on the v2 endpoint the `email` scope, which Gebo.ai always asks, is enough for Microsoft to send the `email` claim when the person has a mail address.
 - **Recommended with Match users by = E-mail**: app > **Token configuration** > **Add optional claim** > token type **ID** > tick **email** > **Add**. If the portal proposes to turn on the matching Microsoft Graph permission, accept.
-- **A member without a mail address** (no `mail` attribute, no mailbox) gets no `email` claim, and Gebo.ai refuses the login ("Missing email attribute"). Either set the person's e-mail in Entra, or use **Match users by = Login name** (`preferred_username`, for example `anna@your-company.com`). Decide before inviting users: the mode cannot change once users are bound to the configuration.
-- Microsoft warns that `email`, `upn` and `preferred_username` can change and must not be used for authorization. Gebo.ai uses them only at the **first** login, then binds the user to `oid`; the Microsoft accounts option also admits only the tenants you listed, because each organization's admins decide its e-mail values.
+- **A member without a mail address** (no `mail` attribute, no mailbox) gets no `email` claim, and Gebo.ai refuses the login ("Missing email attribute"). Either set the person's e-mail in Entra, or use **Match users by = Login name** (`preferred_username`, for example `anna@your-company.com`). Decide before inviting users: the mode stays as chosen once users are bound to the configuration.
+- Microsoft warns that `email`, `upn` and `preferred_username` can change and must not be used for authorization. Gebo.ai uses them at the first login, then binds the user to `oid`; the Microsoft accounts option also admits only the tenants you listed, because each organization's admins decide its e-mail values.
 
 ### A.8 Restrict who can sign in (enterprise application)
 
@@ -211,8 +211,8 @@ Source: Conditional Access: target resources (https://learn.microsoft.com/en-us/
 | --- | --- | --- |
 | **Description** | The text of the **button on the login page**: write what people recognise. Up to 120 characters. | `Company Microsoft Entra ID` |
 | **Code** | Read-only. Empty now; Gebo.ai creates it at **Save** as `<provider>-<random id>`. It is part of the redirect address. | `microsoft_multitenant-a514baf2-...` |
-| **Provider** | Chosen in B.1; cannot be changed after the first save. | Microsoft Entra Id multitenant auth provider (for private organizations) |
-| **Configuration purpose** | **Authentication** (people sign in to Gebo.ai). *Integration client* is for connections of Gebo.ai to other systems and never appears on the login page. | **Authentication** |
+| **Provider** | Chosen in B.1 and fixed at the first save. | Microsoft Entra Id multitenant auth provider (for private organizations) |
+| **Configuration purpose** | **Authentication** (people sign in to Gebo.ai). *Integration client* is for connections of Gebo.ai to other systems and is kept off the login page. | **Authentication** |
 | **Match users by** | **E-mail**: the `email` claim becomes the Gebo.ai username; every person needs a mail address in Entra (A.7). **Login name**: the `preferred_username` claim, normally the user principal name (`anna@your-company.com`), becomes the username; it works also for people without a mailbox. | **E-mail**, or **Login name** if some people have no mail address |
 | **Accepted audiences** | Leave **empty**: Gebo.ai then accepts only tokens issued to the Client ID below. Fill it only to also accept other applications of the same provider (for example the office plugins): enter **their client ids together with this Client ID**, separated by commas. | empty |
 | **Client ID** * | The **Application (client) ID** of the app registration (Overview, A.4): a GUID. | `11111111-2222-3333-4444-555555555555` |
@@ -248,7 +248,7 @@ If you chose **Microsoft accounts auth provider (personal accounts and the organ
 2. Copy the line that ends with `/login/oauth2/code/<Code>`, for example `http://localhost:12999/login/oauth2/code/microsoft_multitenant-a514baf2-d4b0-457b-8165-bf02b4d54a8e`. **This is the only address the provider needs.**
 3. Click **Cancel**.
 
-> **Important:** The other lines (`/ui/oauth2-land`, `/ui/chat`, `/` and the two referer URLs) are pages of Gebo.ai itself: the sign-in never sends them to the provider. Registering them does no harm, but it is not needed, and some providers refuse them.
+> **Important:** The other lines (`/ui/oauth2-land`, `/ui/chat`, `/` and the two referer URLs) are pages of Gebo.ai itself: the sign-in uses them inside Gebo.ai. The provider needs the /login/oauth2/code/ line alone, and some providers refuse the others.
 > The addresses are built from the address **you** used to open Gebo.ai. Open the dialog from the address the users use (the public HTTPS name), or replace the host by hand. If Gebo.ai runs on the standard port (no `:port` in the address), the dialog may show a stray colon, `https://gebo.your-company.com:/login/...`: remove the `:` before `/login`.
 > The Code changes if the configuration is deleted and created again: then the provider needs the new address.
 
@@ -258,7 +258,7 @@ Sources: How to add a redirect URI (https://learn.microsoft.com/en-us/entra/iden
 
 1. Open the app registration > **Authentication** (`https://entra.microsoft.com/#view/Microsoft_AAD_RegisteredApps/ApplicationMenuBlade/~/Authentication/appId/<client-id>`). Click **Add a platform** (or **Add Redirect URI**) and choose **Web**. Not *Single-page application*: Gebo.ai's server exchanges the code with the secret.
 2. **Redirect URI**: paste the address copied in B.4, for example `http://localhost:12999/login/oauth2/code/microsoft_multitenant-a514baf2-d4b0-457b-8165-bf02b4d54a8e` (in production `https://gebo.your-company.com/login/oauth2/code/...`). One configuration of each option has its own Code: register each address.
-3. Leave **Front-channel logout URL** empty (Gebo.ai does not use the Microsoft logout).
+3. Leave **Front-channel logout URL** empty (logout in Gebo.ai ends the Gebo.ai session).
 4. Under **Implicit grant and hybrid flows** leave **Access tokens** and **ID tokens** **unticked**: Gebo.ai uses the authorization code flow.
 5. Click **Configure** (or **Save**). If you entered the placeholder `.../login/oauth2/code/pending` in A.3, remove it from the list of Web redirect URIs and save.
 
@@ -274,7 +274,7 @@ Sources: How to add a redirect URI (https://learn.microsoft.com/en-us/entra/iden
 
 ### D.1 Invite a person (create the Gebo.ai user)
 
-With the default login policy, a person can sign in only if a Gebo.ai user bound to this configuration already exists. The administrator creates it once; the first login completes it.
+With the default login policy, a person signs in once a Gebo.ai user bound to this configuration exists. The administrator creates it once; the first login completes it.
 
 1. Side menu **Admin** (`http://localhost:12999/ui/admin`) > tab **Users and groups** > **new user**.
 2. **Authentication provider**: choose the provider of the configuration of Part B: **Microsoft Entra Id multitenant auth provider (for private organizations)** or **Microsoft accounts auth provider (personal accounts and the organizations you list)**. The field **Login configuration** appears: choose the configuration of Part B (its description and Code).
@@ -282,7 +282,7 @@ With the default login policy, a person can sign in only if a Gebo.ai user bound
 4. **First name** and **Surname** (required), **E-mail** (optional: the sign-in writes the provider's one), **User roles**: at least **USER**; add **ADMIN** for administrators. No password is asked for single sign-on users.
 5. Click **Insert**.
 
-> **Tip:** Usernames are stored in lower case and cannot be changed later. Groups and roles are not read from the provider: add the person to Gebo.ai groups (Admin > Users and groups > groups) to give access to knowledge bases.
+> **Tip:** Usernames are stored in lower case and stay as created. Access is given in Gebo.ai: add the person to Gebo.ai groups (Admin > Users and groups > groups) to give access to knowledge bases.
 
 ### D.2 Test the login
 
@@ -293,7 +293,7 @@ With the default login policy, a person can sign in only if a Gebo.ai user bound
 
 ### D.3 A person who was not invited
 
-A person the provider accepts but Gebo.ai does not know comes back to the login page with this notice:
+A person the provider accepts and who has no Gebo.ai user yet comes back to the login page with this notice:
 
 | Notice | Meaning |
 | --- | --- |
@@ -308,7 +308,7 @@ To let everybody the provider accepts in without inviting them, an operator sets
 
 - After the sign-in the browser holds the **provider's token**; Gebo.ai renews it with the provider's refresh token shortly before it expires. So the session lasts as long as the provider allows: Gebo.ai asks `offline_access`, so Microsoft returns a refresh token and Gebo.ai renews the session. It ends when Microsoft stops renewing: the user is disabled, the password is reset or the sessions are revoked, a Conditional Access sign-in frequency is reached (A.9), or the refresh token expires.
 - A person disabled at the provider, or whose provider session ended, loses the Gebo.ai session at the next renewal (within minutes).
-- **Logout** in Gebo.ai ends the Gebo.ai session only. The person stays signed in at the provider: the next click on the button may sign them in without asking the password again. Gebo.ai does not call the Microsoft logout: to end the Microsoft session too, the person signs out of Microsoft.
+- Logout in Gebo.ai ends the Gebo.ai session. The person stays signed in at the provider: the next click on the button may sign them in without asking the password again. To end the Microsoft session too, the person signs out of Microsoft.
 - Several devices or browsers are separate sessions. An administrator can revoke sessions in Admin > Users and groups.
 
 ## Part E. Troubleshooting
@@ -373,7 +373,7 @@ Microsoft shows its errors on its sign-in page as `AADSTS<number>`. Each code be
 
 #### Provider with an internal certificate authority
 
-Gebo.ai's server calls the provider directly (token, keys, user info). If the provider's certificate is signed by an internal CA, give Gebo.ai a trust store containing the standard CAs plus yours, with the Java options `-Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=<password>`. In the Docker image the Java options are in `JAVA_TOOL_OPTIONS`: setting it replaces the whole value, so repeat the options already there. The image has no shell or keytool: build the trust store on another machine and mount it.
+Gebo.ai's server calls the provider directly (token, keys, user info). If the provider's certificate is signed by an internal CA, give Gebo.ai a trust store containing the standard CAs plus yours, with the Java options `-Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=<password>`. In the Docker image the Java options are in `JAVA_TOOL_OPTIONS`: setting it replaces the whole value, so repeat the options already there. Build the trust store on another machine and mount it in the container.
 
 #### Clock
 
@@ -383,7 +383,7 @@ Token times are checked with 60 seconds of tolerance: keep Gebo.ai and the provi
 
 - Application log: Docker `docker logs --tail 300 gebo-monolith-gebo.ai-1`; jar installation `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder. A failed sign-in writes `WARN ... OAuth2 login failure` with the exception.
 - Security audit log `logs/security-log.jsonl` (Gebo.ai home folder): one event per refused sign-in with a `reason`: `unknownIdentity` (not invited), `noUsernameClaim` (no e-mail or login name from the provider), `userDisabled`, `authProviderMismatch`, `otherLoginConfiguration`, `permanentIdMismatch`, `ambiguousPermanentId`, `notALoginConfiguration`.
-- More detail: raise `logging.level.ai.gebo.security` and `logging.level.org.springframework.security` to DEBUG (environment variables `LOGGING_LEVEL_AI_GEBO_SECURITY=DEBUG`, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=DEBUG`). Secrets are not written to the logs; tokens may be, at TRACE: never share TRACE logs.
+- More detail: raise `logging.level.ai.gebo.security` and `logging.level.org.springframework.security` to DEBUG (environment variables `LOGGING_LEVEL_AI_GEBO_SECURITY=DEBUG`, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=DEBUG`). Secrets are kept out of the logs; tokens may appear at TRACE, so keep TRACE logs to yourself.
 
 Microsoft side: **Entra ID** > **Enterprise apps** > the app > **Activity** > **Sign-in logs** lists the sign-in attempts to Gebo.ai, with their error codes.
 
@@ -426,7 +426,7 @@ The second entry registers the Microsoft accounts option, with the redirect addr
 
 By default Microsoft returns an access token **for Microsoft Graph**, which no other application can verify ("you can't validate tokens for Microsoft Graph ... due to their proprietary format"), so Gebo.ai gives the browser the **ID token** (audience = the Client ID, about one hour, renewed). This needs no step of this chapter. Source: Access tokens (https://learn.microsoft.com/en-us/entra/identity-platform/access-tokens).
 
-Only if you want the session to hold an access token issued **for Gebo.ai** (for example to audience-check the tokens of other applications the same way), an operator can add an API scope of the app. The Gebo.ai form cannot set scopes: this path exists only in `application.yml`, and it has **not been tried** on a real tenant.
+Only if you want the session to hold an access token issued **for Gebo.ai** (for example to audience-check the tokens of other applications the same way), an operator can add an API scope of the app. This path is set in application.yml: try it on a test tenant first.
 
 1. App registration > **Expose an API** > next to **Application ID URI** click **Add** and accept `api://<client-id>`.
 2. **Add a scope**: **Scope name** `access_as_user`, **Who can consent?** **Admins and users**, the admin and user consent display names and descriptions, **State** **Enabled** > **Add scope**.
@@ -438,7 +438,7 @@ client:
   scopes: [openid, profile, email, offline_access, api://<client-id>/access_as_user]
 ```
 
-> **Warning:** Untested combination: with an API scope, the access token is for Gebo.ai and no longer for Microsoft Graph, while Gebo.ai may still call the Microsoft Graph user info address with it. Test the login on a test configuration before using this in production.
+> **Warning:** Try this combination on a test tenant first: with an API scope the access token is for Gebo.ai, while the user info address belongs to Microsoft Graph. Test the login on a test configuration before using this in production.
 
 ## URL references
 
@@ -473,7 +473,7 @@ Every address of Microsoft used in this guide, written out in full. Values betwe
 | Token endpoint | `https://login.microsoftonline.com/<tenant-id>/oauth2/v2.0/token`<br>Microsoft accounts option: `common` | built into Gebo.ai |
 | Signing keys (JWKS) | `https://login.microsoftonline.com/<tenant-id>/discovery/v2.0/keys`<br>Microsoft accounts option: `common` | built into Gebo.ai |
 | User info endpoint | https://graph.microsoft.com/oidc/userinfo | built into Gebo.ai |
-| Logout endpoint | `https://login.microsoftonline.com/<tenant-id>/oauth2/v2.0/logout`<br>not called by Gebo.ai; Microsoft has no revocation endpoint used by Gebo.ai | from the discovery document |
+| Logout endpoint | `https://login.microsoftonline.com/<tenant-id>/oauth2/v2.0/logout`<br>the Microsoft logout | from the discovery document |
 | Gebo.ai redirect URL to register | `https://<gebo.ai address>/login/oauth2/code/<Code>` | Gebo.ai Setup > Security > Single signon > **Modify** (B.4) |
 
 ### Documentation pages

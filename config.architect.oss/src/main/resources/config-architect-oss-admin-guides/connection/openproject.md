@@ -25,8 +25,7 @@ The OpenProject integration reads OpenProject projects through the OpenProject A
 | --- | --- |
 | What Gebo.ai reads | Projects: work packages (fields, description, activity with comments and changes, relations, attachments, child work packages), internal comments (each one a document of its own), documents, meetings with their agenda items, news, and the attachments of all of them. |
 | Credential | One OpenProject **API token** of one OpenProject user (Gebo.ai calls it **API key**). Gebo.ai sends it with HTTP Basic authentication, with the fixed user name `apikey` and the token as the password, as the OpenProject API documentation describes. |
-| Not supported | User name and password, OAuth applications, single sign-on tokens. Any credential other than a token is refused. |
-| Access | Read only: Gebo.ai only reads from the API and never changes anything in OpenProject. |
+| Access | Read only: Gebo.ai reads from the API and OpenProject stays as it is. |
 | OpenProject version | Current OpenProject releases, on the OpenProject cloud or on your own servers. Tested with OpenProject 17.9. Several API tokens per user exist since OpenProject 14.3. |
 | OpenProject prerequisite | An administrator must allow API tokens: **Enable API tokens** (A.3). |
 | What Gebo.ai sees | Exactly what the OpenProject account sees: **internal comments included** when the account may see them. Use a dedicated account limited to the projects you want to share. |
@@ -69,8 +68,8 @@ The OpenProject integration reads OpenProject projects through the OpenProject A
 1. Sign in to OpenProject as an administrator.
 2. Click your avatar in the top right corner and choose **Administration**, then **API and webhooks** > **API**.
 3. Tick **Enable API tokens** ("Decide whether users can create personal API tokens in their account settings. These tokens can be used to access the different APIs of OpenProject, such as APIv3 and MCP.").
-4. Leave **Maximum API page size** as it is. Gebo.ai reads 100 items per call and keeps reading until it has the whole list, so a smaller maximum only means more calls, never missing items.
-5. **Write access to read-only attributes**, **Enable docs page** and **Enable CORS** are not needed: Gebo.ai calls the API from its server, never from a browser, and never writes.
+4. Leave **Maximum API page size** as it is. Gebo.ai reads 100 items per call and keeps reading until it has the whole list, so with a smaller maximum it makes more calls and still gets every item.
+5. **Write access to read-only attributes**, **Enable docs page** and **Enable CORS** can stay as they are: Gebo.ai calls the API from its server, with read-only access.
 6. Click **Save**.
 7. OpenProject on your own servers only: Gebo.ai signs in with HTTP Basic authentication, so Basic authentication on the API must stay enabled. It is enabled by default; the setting `apiv3_enable_basic_auth` (environment variable `OPENPROJECT_APIV3__ENABLE__BASIC__AUTH`) must not be `false` (OpenProject configuration (https://www.openproject.org/docs/installation-and-operations/configuration/)).
 
@@ -99,7 +98,7 @@ Permissions come from the **roles** the account has in each project (Roles and p
 | News | **News** | membership of the project |
 | Names of authors and assignees | - | none needed: users the account cannot see are written as `user #<id>` |
 
-- Do **not** grant any edit or create permission: Gebo.ai never writes.
+- View permissions are enough: Gebo.ai has read-only access.
 - Check each project's modules in **Project settings** > **Modules**: OpenProject ignores the permissions of a module that is disabled in the project (permissions guide (https://www.openproject.org/docs/system-admin-guide/users-permissions/permissions-guide/)).
 - Internal comments are an OpenProject Enterprise add-on (16.0 and later), enabled per project in **Project settings** > **Work packages** > **Internal comments** (work package settings (https://www.openproject.org/docs/user-guide/projects/project-settings/work-packages/)). Grant **View internal comments** only if you want them in Gebo.ai: there they are readable by whoever may read the data source.
 
@@ -110,7 +109,7 @@ Permissions come from the **roles** the account has in each project (Roles and p
 1. Sign in to OpenProject **as the Gebo.ai account** (the token always belongs to the user who creates it).
 2. Click the avatar in the top right corner and choose **Account settings** (called *My account* in older releases).
 3. In the left menu click **Access tokens**. Stay on the tab **Provider tokens** (tokens issued by OpenProject for other applications).
-4. Find the section **API** ("API tokens allow third-party applications to communicate with this OpenProject instance via REST APIs."). The list is empty the first time. If the section or its button is missing, API tokens are disabled: go back to A.3.
+4. Find the section **API** ("API tokens allow third-party applications to communicate with this OpenProject instance via REST APIs."). The list is empty the first time. The section or its button is missing, API tokens are disabled: go back to A.3.
 5. Click **+ API token**. In the dialog **Create new API token** type a **Token name** (for example `Gebo.ai knowledge base`) and choose the **Expiration**: 7, 30, 60 or 90 days (default 30 days), **Custom date**, or **No expiration**. Click **Create**.
 6. The dialog **The API token has been generated** shows the **Access token** with a copy button and the warning "This is the only time you will see this token. Make sure to copy it now." Click the copy icon and paste the token straight into Gebo.ai (B.2) or into a password manager. Copy the whole string as shown.
 7. The token is now in the list with its **Created on** and **Expires** dates.
@@ -160,7 +159,7 @@ curl -sS -o /dev/null -w '%{http_code}\n' -u "apikey:<API_TOKEN>" \
 
 ### B.1 Open Gebo.ai and the Setup area
 
-Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). A normal user does not see the Setup and Admin entries of the side menu.
+Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). The Setup and Admin entries of the side menu are shown to administrators.
 
 1. Open a browser on a computer that can reach the Gebo.ai server and go to `http://localhost:12999` (the local installation; on a server use its address, for example `https://gebo.your-company.com`).
 2. Sign in with the administrator account. The home page is the chat; the side menu on the left lists **Chat**, **Human in the loop**, **Notifications**, **Setup**, **Admin** and **Api Keys/MCP**. If the side menu is collapsed, open it with the menu button (three lines) at the top left.
@@ -168,7 +167,7 @@ Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **ad
 4. Open the tab **Enterprise integrations** ("Filesystems and enterprise systems whose contents can be indexed"). A green tick marks the sections that already have at least one system configured; the pencil icon marks those still to do.
 5. Click the section **OpenProject integration** ("OpenProject projects: work packages with their activity, relations and attachments, documents, meetings and news"). The page shows the breadcrumb *Setup home > OpenProject integration*, the link **Back to setup home page** and the panel **Setup company OpenProject systems** with the button **+ OpenProject system** and the table of the systems already configured.
 
-> **Note:** If the section **OpenProject integration** is missing from the tab, the module of this integration is not installed in your Gebo.ai edition or deployment: ask whoever installed Gebo.ai.
+> **Note:** The section **OpenProject integration** is shown when the module of this integration is part of your Gebo.ai installation: when you do not see it, ask whoever installed Gebo.ai.
 
 ### B.2 Create the OpenProject system
 
@@ -189,7 +188,7 @@ Under the fields the dialog reminds: "Gebo.ai reads what this account can see in
 
 When you click **Create**, Gebo.ai stores the credential as an encrypted **identity** (a secret: only its code is written on the system record), then **tests the connection** to OpenProject with `GET <address>/api/v3/users/me`. If the test fails the dialog stays open, shows the error and nothing is saved; fix the values and click **Create** again. If the test passes the dialog closes and the system appears in the table with its generated **Config code**.
 
-> **Tip:** Every later **Save** of the system re-runs the same connectivity test. When a save is refused, read the message: the system is not saved precisely because the credential or the address does not work any more.
+> **Tip:** Every later **Save** of the system re-runs the same connectivity test. Gebo.ai saves the system when the test passes. When a save is refused, read the message: it tells whether the credential or the address stopped working.
 
 The identity is stored with the description *OpenProject system <Description> account*. On success Gebo.ai reports **OpenProject connected** — "Connected to <address> as <login>". The errors the test can show:
 
@@ -209,9 +208,9 @@ The identity is stored with the description *OpenProject system <Description> ac
 
 ### B.4 Edit the system later
 
-In the systems table **Edit system** opens **Editing OpenProject system** with the buttons **Save**, **Test connection**, **Cancel** and **Delete**, and the fields **Description**, **Unique Code** (read-only), **Base internet address** and **Identity used** ("The API key (token) of the OpenProject account Gebo.ai reads with. Gebo.ai sees what this account sees, internal comments included."). The list of **Identity used** has an action to create a new identity, of type *Token* only. **Test connection** runs the test without saving; **Save** runs it before saving.
+In the systems table **Edit system** opens **Editing OpenProject system** with the buttons **Save**, **Test connection**, **Cancel** and **Delete**, and the fields **Description**, **Unique Code** (read-only), **Base internet address** and **Identity used** ("The API key (token) of the OpenProject account Gebo.ai reads with. Gebo.ai sees what this account sees, internal comments included."). The list of **Identity used** has an action to create a new identity, of type Token. **Test connection** runs the test without saving; **Save** runs it before saving.
 
-> **Note:** Before you **Delete** a system, delete the data sources that use it (Part C): they cannot read anything without their system.
+> **Note:** Before you **Delete** a system, delete the data sources that use it (Part C): a data source reads through its system.
 
 ### B.5 Rotate the token
 
@@ -249,8 +248,8 @@ The editor has the buttons **Save**, **Publish!**, **Cancel** and **Delete**, an
 | **Description** | yes | A name for the data source, shown in the knowledge base tree and in the citations (max 120 characters). |
 | **Unique Code** | read-only | Generated when you save. |
 | **Project** | yes | Already filled with the project whose +Add data source you clicked. |
-| **OpenProject system** | yes | The system created in Part B ("Select an OpenProject server"). It cannot be changed after the first save. |
-| **Selected OpenProject contents** | yes | What to share, chosen in the tree selector below: "Projects, or their work packages, documents, meetings and news sections, single work packages (with their activity, attachments and children), documents, meetings and news". It cannot be changed after the first save. |
+| **OpenProject system** | yes | The system created in Part B ("Select an OpenProject server"). It is fixed at the first save. |
+| **Selected OpenProject contents** | yes | What to share, chosen in the tree selector below: "Projects, or their work packages, documents, meetings and news sections, single work packages (with their activity, attachments and children), documents, meetings and news". It is fixed at the first save. |
 | **Contents organization criteria** | no | A few sentences telling the AI how these contents are organized (what a folder, project or space means, naming conventions). The model reads it when it searches: good criteria give better answers. |
 | **Contents updates checks schedule** | no | When Gebo.ai re-reads the source to pick up new, changed and deleted contents. Default: "Not scheduled: this source is re-read only when it is published by hand". See C.4. |
 | **Open zip attachments** | no | Tick it to read the documents inside zip archives: each file of the archive becomes a document under the archive. Damaged archives, or archives over 4 GB, stay one document. |
@@ -264,7 +263,7 @@ Click the edit icon (pencil) of **Selected OpenProject contents**. The dialog **
 
 - **Refresh** reloads the tree from the remote system.
 - **Selected elements** lists what you ticked so far; the x on an element removes it.
-- **Filter the loaded elements** filters the nodes already loaded (it does not search the remote system: expand the branches first).
+- **Filter the loaded elements** filters the nodes already loaded: expand the branches first to filter inside them.
 - Expand a node with its arrow and tick the elements to share. Ticking a container (a folder, a space, a project) shares everything inside it, including what will be added later.
 - Click **OK** to copy the selection into the form, **Cancel** to discard it.
 
@@ -284,21 +283,21 @@ Click the edit icon (pencil) of **Selected OpenProject contents**. The dialog **
 ```
 
 - You can tick a whole project, one section (Documents, Meetings, News, Work packages), a single work package, document, meeting or news item, an attachment or an internal comment.
-- A project does **not** include its subprojects: tick them separately.
+- Subprojects are ticked separately from their parent project.
 - Under *Work packages* Gebo.ai lists the top-level work packages of the project; child work packages are read under their parent.
 - A section of a module that is disabled, or that the account may not view, is shown empty, without an error (A.4).
 
 #### What becomes a document
 
 - One document per work package, titled *#<id> <subject>*, with its fields, description, activity (comments and changes) and relations. Its attachments, internal comments and child work packages are documents of their own in the same folder.
-- One document per **internal comment** (OpenProject Enterprise), flagged internal; internal comments are never part of the work package text.
+- One document per **internal comment** (OpenProject Enterprise), flagged internal; internal comments are kept apart from the work package text.
 - One document per attachment (PDF, Office files, images... read by the document readers).
 - One document per OpenProject document, per meeting (with its agenda items) and per news item.
-- At each new publication only the changed items are read again; an item OpenProject no longer finds is removed, and an internal comment that is no longer internal is removed; a read failure never deletes documents already indexed.
+- At each new publication only the changed items are read again; an item OpenProject no longer finds is removed, and an internal comment that is no longer internal is removed; documents already indexed stay when a read fails.
 
 ### C.4 Keep the contents up to date (schedule)
 
-By default a data source is read only when you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
+By default a data source is read each time you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
 
 - Hourly, daily and weekly times are resolved in the **time zone of the Gebo.ai server**, shown under the week view (for example *Europe/Rome*).
 - A scheduled check reads only what changed: unchanged contents are skipped, changed ones are re-indexed, contents deleted at the source are removed from the knowledge base.
@@ -312,7 +311,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 - **Own list**: choose **Group**, **User** or **Everyone** in *Add*, pick the *Name* and click **Add to the list**; tick **Read** for each entry. With an empty list only the administrators reach the data source.
 - The list is applied to the folders and documents **when the source is published**; a later change reaches the documents already indexed at the next publication.
 
-> **Security:** OpenProject permissions are **not** copied into Gebo.ai: Gebo.ai reads everything the OpenProject account sees (internal comments included, according to A.4), and this list is the only thing that decides who reads those documents in Gebo.ai.
+> **Security:** In Gebo.ai the administrator decides who reads these documents, on the knowledge base, on each project and on each data source: a list follows its parent or is set on its own. Gebo.ai reads everything the OpenProject account sees (internal comments included, according to A.4): give Read in this list to the people and groups who may see it.
 
 ### C.6 Save and publish
 
@@ -335,8 +334,8 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 ### C.8 Change or remove the data source
 
 - Open the data source from the tree to change its description, criteria, schedule or access list, then **Save** (and **Publish!** to apply an access-list change to the documents already indexed).
-- The system and the selected contents cannot be changed after the first save: to share different contents create another data source.
-- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system are never touched: Gebo.ai only reads.
+- The system and the selected contents are fixed at the first save: to share different contents create another data source.
+- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system stay as they are: Gebo.ai has read-only access.
 
 ## Part D. Troubleshooting
 
@@ -345,14 +344,14 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | "OpenProject refused the credentials (401): check the API key of the OpenProject system, it may have been revoked or its user locked" | Token mistyped or cut, expired, deleted; user locked. | Run the test of A.7. Check *Account settings > Access tokens* (the *Expires* column, "Expired on"), check that the user is not locked (*Administration > Users*) and that **Enable API tokens** is ticked (A.3). Create a new token and rotate it (B.5). |
-| 401 in Gebo.ai although `curl -H "Authorization: Bearer ..."` works | Basic authentication on the API is disabled on the server (setting `apiv3_enable_basic_auth` set to `false`); Gebo.ai uses Basic authentication only. | Set the setting back to `true`, the default (A.3, last step). |
+| 401 in Gebo.ai although `curl -H "Authorization: Bearer ..."` works | Basic authentication on the API is disabled on the server (setting `apiv3_enable_basic_auth` set to `false`); Gebo.ai signs in with Basic authentication. | Set the setting back to `true`, the default (A.3, last step). |
 | 401 only through a reverse proxy, the call works on the direct address | The proxy asks for its own Basic authentication, or replaces or strips the `Authorization` header. | Exempt `/api/v3` from the proxy authentication and forward `Authorization` unchanged; or let Gebo.ai call OpenProject on an internal address that bypasses the proxy. |
 | The test works with curl from your PC but not from Gebo.ai; or "OpenProject answered 400 ..." or another unexpected answer | Host name check (OpenProject 14.3 and later): the host name Gebo.ai uses (for example a Docker service name) is not the configured host name. The exact answer OpenProject gives in this case is not documented. | Add that name to the additional host names of OpenProject, or let Gebo.ai use the official host name (A.2). Behind a reverse proxy, keep the original host name (Apache: *ProxyPreserveHost On*; nginx: *proxy_set_header Host $host*). |
 | "No OpenProject API v3 at this address (404): check the base URI, without /api/v3" | The address ends with `/api/v3` (Gebo.ai adds it again), the sub-path is wrong, or the address is not OpenProject. | Type only the root address, with the sub-path if OpenProject has one (A.2). |
 | The tree shows no projects | The account is a member of no project, or the projects are archived. | Add the account to the projects with a role (A.4). |
 | A project is listed but Work packages, Documents, Meetings or News are empty, without errors | The module is disabled in the project, or the role lacks **View work packages**, **View documents** or **View meetings**: OpenProject refuses and Gebo.ai shows the section empty. | Enable the module (*Project settings > Modules*) and the view permission of the role (A.4). |
 | Internal comments are missing | OpenProject without the Enterprise add-on, internal comments not enabled in the project, or the role lacks **View internal comments**. | Enable them in *Project settings > Work packages > Internal comments* and grant **View internal comments**, only if you want them in Gebo.ai. |
-| Subproject contents are missing | Subprojects are separate roots: selecting the parent does not include them. | Tick each subproject too, in the same or another data source. |
+| Subproject contents are missing | Subprojects are separate roots: tick them together with the parent. | Tick each subproject too, in the same or another data source. |
 | Authors or assignees appear as `user #12` | The account cannot see that user. | Optional: let the account see the project members. The contents are indexed anyway. |
 | Publication log: "Not found on OpenProject (404): it may have been deleted, or the account may not see it" | Item deleted, moved to a project the account cannot see, or permission removed. | Normal for deleted items (they are removed from the knowledge base); otherwise restore the access. |
 | Publication log: "OpenProject answered 403 downloading the attachment <id>", or attachments missing | OpenProject keeps attachments on an external storage (for example S3) and hands out download links to a storage host the Gebo.ai server cannot reach. Check in your installation. | Allow the storage host on the network and the proxy of the Gebo.ai server. |
@@ -371,7 +370,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | TLS error: "PKIX path building failed" / "unable to find valid certification path" | OpenProject uses a self-signed certificate or one signed by an internal certificate authority that the Java runtime of Gebo.ai does not trust. | Import the CA certificate into a truststore and start Gebo.ai with `-Djavax.net.ssl.trustStore=/certs/truststore.p12 -Djavax.net.ssl.trustStorePassword=...` (see D.4). Never disable certificate checks. |
 | TLS error: "No subject alternative names matching ..." | The certificate does not contain the host name typed in Gebo.ai. | Use the host name written in the certificate, or have the certificate reissued with that name. |
 | The save of the system is refused although nothing changed | Every save re-tests the connection: the credential expired or was revoked, or the remote system is unreachable now. | Read the message, renew the credential (Part A), update the identity, save again. |
-| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed are not deleted by a read failure. |
+| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed stay in the knowledge base when a read fails. |
 | The chat does not find the contents | The source was saved but not published; the publication is still running; the chat profile does not include the knowledge base; the user is not in the access list. | Check the Publishing log status, the chat profile (Admin > Rag chat profiles) and the Security access settings of the data source (C.5). |
 
 ### D.3 Test from the Gebo.ai server
@@ -422,10 +421,10 @@ services:
 
 - Docker: `docker logs --tail 300 gebo-monolith-gebo.ai-1`.
 - Installation from the jar: the file `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder (`GEBO_HOME`).
-- More detail: raise the log level of the `ai.gebo.openproject` package to DEBUG (Spring Boot property `logging.level.ai.gebo.openproject=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_OPENPROJECT=DEBUG`). Credentials are never written to the logs.
+- More detail: raise the log level of the `ai.gebo.openproject` package to DEBUG (Spring Boot property `logging.level.ai.gebo.openproject=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_OPENPROJECT=DEBUG`). Credentials are kept out of the logs.
 - The tab **Logs** of the data source and the **Publication log** of each publication keep the per-content messages.
 
-Reading the result: **200** means credentials and network are fine, look at the projects, modules and roles (A.4); **401** the token, the user or Basic authentication; **404** the address; an unexpected **400** the host name check (A.2); no HTTP answer means DNS, port or certificate. If the Gebo.ai container has no shell for `docker exec`, use the `docker run` command of D.3.
+Reading the result: **200** means credentials and network are fine, look at the projects, modules and roles (A.4); **401** the token, the user or Basic authentication; **404** the address; an unexpected **400** the host name check (A.2); no HTTP answer means DNS, port or certificate. From outside the Gebo.ai container, use the docker run command of D.3.
 
 ## URL references
 

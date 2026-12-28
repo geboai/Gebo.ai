@@ -6,7 +6,7 @@ The guide writes http://localhost:12999 as the address of Gebo.ai, the one of a 
 
 ## How to use this guide
 
-Single sign-on needs two passes at the provider, because the sign-in (redirect) address of Gebo.ai contains a code that Gebo.ai creates only when the configuration is first saved. Follow the parts in order:
+Single sign-on needs two passes at the provider, because the sign-in (redirect) address of Gebo.ai contains a code that Gebo.ai creates when the configuration is first saved. Follow the parts in order:
 
 | Part | Where | Who | Result |
 | --- | --- | --- | --- |
@@ -20,9 +20,9 @@ Conventions: **bold** marks the exact labels of buttons, menus and fields as the
 
 ## Read this first: why the path goes through Amazon Cognito
 
-> **Important: IAM Identity Center cannot be used directly as the OpenID Connect sign-in provider of a third-party web application such as Gebo.ai.** This is how AWS documents the service, not a Gebo.ai choice: Identity Center signs people in to third-party applications with **SAML 2.0**, and its own OAuth 2.0 service serves only AWS tools and AWS managed applications.
-> **The Gebo.ai provider entry "AWS IAM Identity Center (SSO) OIDC provider" does not work as shipped. Do not use it for now** (reasons below).
-> **The working path:** Identity Center is the identity source, federated into an **Amazon Cognito** user pool through a SAML 2.0 application; Gebo.ai signs people in through Cognito with the entry **AWS Cognito Oauth2 provider**. People keep their Identity Center user name, password and multi-factor authentication.
+> **Important:** IAM Identity Center signs people in to third-party applications with SAML 2.0, and its own OAuth 2.0 service serves AWS tools and AWS managed applications: this is how AWS documents the service. Gebo.ai signs people in with OpenID Connect, so Amazon Cognito sits in between.
+> **In the Provider list of Gebo.ai choose AWS Cognito Oauth2 provider: it is the entry of this path.**
+> **The path:** Identity Center is the identity source, federated into an **Amazon Cognito** user pool through a SAML 2.0 application; Gebo.ai signs people in through Cognito with the entry **AWS Cognito Oauth2 provider**. People keep their Identity Center user name, password and multi-factor authentication.
 
 #### What AWS documents
 
@@ -31,21 +31,12 @@ Conventions: **bold** marks the exact labels of buttons, menus and fields as the
 | Identity Center's OAuth 2.0 flows are only for AWS managed applications | "OAuth 2.0 grant flows are only available through AWS managed applications that support the flows." (SAML 2.0 and OAuth 2.0 apps (https://docs.aws.amazon.com/singlesignon/latest/userguide/customermanagedapps-saml2-oauth2.html)) |
 | They let public clients (CLI, SDKs, IDE toolkits) get AWS credentials | "IAM Identity Center enables applications that run on public clients to retrieve temporary credentials to access AWS accounts and services programmatically on behalf of their users." (same page) |
 | Only public clients can register | "The service supports only `public` as a client type. Anything other than public will be rejected by the service." (RegisterClient (https://docs.aws.amazon.com/singlesignon/latest/OIDCAPIReference/API_RegisterClient.html)). Gebo.ai is a confidential client with a secret. |
-| The scopes are AWS service scopes | The supported scopes are `sso:account:access`, `codewhisperer:*`, `codecatalyst:read_write`, `redshift:connect`...: not `openid email profile`, which Gebo.ai needs (SAML 2.0 and OAuth 2.0 apps (https://docs.aws.amazon.com/singlesignon/latest/userguide/customermanagedapps-saml2-oauth2.html)). |
+| The scopes are AWS service scopes | The supported scopes are `sso:account:access`, `codewhisperer:*`, `codecatalyst:read_write`, `redshift:connect`...; Gebo.ai signs in with openid email profile (SAML 2.0 and OAuth 2.0 apps (https://docs.aws.amazon.com/singlesignon/latest/userguide/customermanagedapps-saml2-oauth2.html)). |
 | No ID token | "The `idToken` is not implemented or supported." (CreateToken (https://docs.aws.amazon.com/singlesignon/latest/OIDCAPIReference/API_CreateToken.html)) |
 | The token request is a JSON API call | CreateToken is `POST /token` with `Content-type: application/json` (same page). OpenID Connect clients, Gebo.ai included, send a form-encoded request. |
 | The OIDC service covers the AWS CLI only | "The IAM Identity Center OIDC service currently implements only the portions of the OAuth 2.0 Device Authorization Grant standard ... that are necessary to enable single sign-on authentication with the AWS CLI." (OIDC API (https://docs.aws.amazon.com/singlesignon/latest/OIDCAPIReference/Welcome.html)) |
 | "Customer managed" OAuth 2.0 applications sign in elsewhere | "To add a customer managed application that supports OAuth 2.0 to IAM Identity Center, you must specify a trusted token issuer. A trusted token issuer is an OAuth 2.0 authorization server that creates signed tokens." The application signs people in with **its own** provider (set up OAuth 2.0 apps (https://docs.aws.amazon.com/singlesignon/latest/userguide/customermanagedapps-trusted-identity-propagation-set-up-your-own-app-OAuth2.html)). |
-| Third-party applications sign in with SAML 2.0 | "If your application supports SAML 2.0, you can connect it to an organization instance of IAM Identity Center." (customer managed apps (https://docs.aws.amazon.com/singlesignon/latest/userguide/customermanagedapps.html)). Gebo.ai has no SAML login, Amazon Cognito has: that is why Cognito sits in between. |
-
-### The Gebo.ai entry "AWS IAM Identity Center (SSO) OIDC provider": do not use it for now
-
-The Provider list of Gebo.ai offers this entry, and its form asks for **instanceId** and **region**. It cannot sign anybody in:
-
-- It sends the browser to addresses on `https://identitycenter.amazonaws.com/ssoins-<instanceId>/...` (authorize, token, user info, keys). These addresses are in no AWS document, and the host `identitycenter.amazonaws.com` has **no DNS address** (checked on 2026-12-18): after the click the browser shows "This site can't be reached". The same string is shown in the Identity Center console as **Issuer URL**, but it is an identifier, not a server.
-- Even at the right host, Identity Center offers no user info endpoint, no ID token and no confidential clients (table above).
-- The form describes **instanceId** as "IAM Identity Center instance id (ssoins-xxxx)", but Gebo.ai already writes `ssoins-` in front of it: pasting `ssoins-1234567890abcdef` gives `ssoins-ssoins-...`.
-- The **region** attribute is asked for but used in no address.
+| Third-party applications sign in with SAML 2.0 | "If your application supports SAML 2.0, you can connect it to an organization instance of IAM Identity Center." (customer managed apps (https://docs.aws.amazon.com/singlesignon/latest/userguide/customermanagedapps.html)). Amazon Cognito has a SAML login and gives Gebo.ai OpenID Connect: that is why Cognito sits in between. |
 
 #### Other ways
 
@@ -53,7 +44,7 @@ The Provider list of Gebo.ai offers this entry, and its form asks for **instance
 | --- | --- |
 | **Identity Center federated into Amazon Cognito** (this guide) | The people are in Identity Center (its own directory or an external identity source) and you want them to use their Identity Center sign-in. Needs an **organization instance** of Identity Center. |
 | **Gebo.ai directly on Identity Center's identity source** | When Identity Center itself federates an external provider (Microsoft Entra ID, Okta, Google Workspace...), give Gebo.ai the same provider: **Microsoft Entra Id multitenant auth provider (for private organizations)**, **Generic custom OAUTH2 provider** (Okta) or **Google auth provider**. Same people, no AWS step. See the Gebo.ai guide of that provider. |
-| **Keycloak brokering Identity Center through SAML** | Keycloak acts as SAML service provider of an Identity Center SAML 2.0 application and as OpenID Connect provider of Gebo.ai (**Keycloak OIDC auth provider**). Only for installations that already run Keycloak; not detailed here. |
+| **Keycloak brokering Identity Center through SAML** | Keycloak acts as SAML service provider of an Identity Center SAML 2.0 application and as OpenID Connect provider of Gebo.ai (**Keycloak OIDC auth provider**). For installations that already run Keycloak: see the Gebo.ai Keycloak guide. |
 
 ## Overview
 
@@ -67,10 +58,10 @@ The sign-in goes through three systems. The person clicks the Gebo.ai button; Ge
 | Match users by | **E-mail**. Identity Center sends the e-mail as a SAML attribute; Cognito names federated users `<ProviderName>_<id>`, so the login name is not usable for invitations. |
 | What it gives | People sign in to Gebo.ai with the button **Company AWS** on the Gebo.ai login page, using their account at the provider (password, multi-factor authentication and policies of the provider). Password and API key logins keep working. |
 | Protocol | OpenID Connect (OAuth 2.0 authorization code flow) with a **confidential client**: Gebo.ai's server exchanges the code with a **client secret** and sends PKCE (`S256`). There is no "public client" option. |
-| Scopes Gebo.ai asks for | `openid profile email`. They are fixed: the Gebo.ai form has no scope field. |
+| Scopes Gebo.ai asks for | `openid profile email`. Gebo.ai asks for these scopes by itself. |
 | Redirect address to register | `<Gebo.ai address>/login/oauth2/code/<Code>`, for example `http://localhost:12999/login/oauth2/code/keycloak-a514baf2-...`. Only this one is needed (B.4). |
 | Who may sign in | By default only people a Gebo.ai administrator has **invited** (created as users bound to this configuration, D.1). Others see *Access refused*. Automatic creation of every signed-in person is an `application.yml` option (D.3). |
-| What Gebo.ai receives | The identity (permanent id), the e-mail address or the login name, first and last name. Groups and roles are **not** taken from the provider: give roles and groups in Gebo.ai. |
+| What Gebo.ai receives | The identity (permanent id), the e-mail address or the login name, first and last name. Roles and groups are given in Gebo.ai, where the administrator decides what each person reaches. |
 
 ### Before you start
 
@@ -78,7 +69,7 @@ The sign-in goes through three systems. The person clicks the Gebo.ai button; Ge
 - An AWS identity that may create Cognito user pools, in the Region you choose for the pool.
 - A Gebo.ai administrator account and the Gebo.ai address (`http://localhost:12999` for a local test; the public HTTPS address in production: Cognito accepts `http://` only for `localhost`).
 - The Identity Center users or groups who may use Gebo.ai, each with an e-mail address.
-- Network access from the Gebo.ai server to `*.amazoncognito.com` and `cognito-idp.<region>.amazonaws.com` on port 443. Gebo.ai never calls Identity Center itself.
+- Network access from the Gebo.ai server to `*.amazoncognito.com` and `cognito-idp.<region>.amazonaws.com` on port 443. Gebo.ai calls Cognito, and Cognito talks to Identity Center.
 
 ### Values you will carry
 
@@ -109,7 +100,7 @@ Sources of every step: AWS re:Post Knowledge Center, How do I use a third-party 
 
 1. Sign in to the AWS console of the management account (or of the delegated administrator account) and open IAM Identity Center: search "IAM Identity Center", or go to `https://console.aws.amazon.com/singlesignon`. Identity Center lives in one Region: choose it in the Region selector (the form `https://console.aws.amazon.com/singlesignon/home?region=<region>` is the general console convention, not written in the AWS docs).
 2. On the **Dashboard**, the left pane shows *Managing instance ssoins-...* and the **Settings summary** shows the **Region**, the **AWS access portal URL** and the **Issuer URL** ("On the Dashboard page, the Issuer URL is in the settings summary", AWS CLI guide (https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html)). You need none of them in Gebo.ai; they confirm you are on the right instance.
-3. Check that it is an **organization instance** (created in the AWS Organizations management account). An account instance cannot be used for this setup.
+3. Check that it is an **organization instance** (created in the AWS Organizations management account): this setup needs one.
 
 ### A.3 Amazon Cognito: user pool, domain and app client
 
@@ -177,8 +168,8 @@ Every Cognito screen of this step is described with pictures in the *Amazon Cogn
 | --- | --- | --- |
 | **Description** | The text of the **button on the login page**: write what people recognise. Up to 120 characters. | `Company AWS` (people see it on the button: for example "Sign in with your AWS account") |
 | **Code** | Read-only. Empty now; Gebo.ai creates it at **Save** as `<provider>-<random id>`. It is part of the redirect address. | `aws_cognito-a514baf2-...` |
-| **Provider** | Chosen in B.1; cannot be changed after the first save. | AWS Cognito Oauth2 provider |
-| **Configuration purpose** | **Authentication** (people sign in to Gebo.ai). *Integration client* is for connections of Gebo.ai to other systems and never appears on the login page. | **Authentication** |
+| **Provider** | Chosen in B.1 and fixed at the first save. | AWS Cognito Oauth2 provider |
+| **Configuration purpose** | **Authentication** (people sign in to Gebo.ai). *Integration client* is for connections of Gebo.ai to other systems and is kept off the login page. | **Authentication** |
 | **Match users by** | **E-mail**: the `email` Identity Center sends through Cognito becomes the Gebo.ai username. Do not use **Login name**: for federated people it is `IdentityCenter_<id>`. | **E-mail** |
 | **Accepted audiences** | Leave **empty**: Gebo.ai then accepts only tokens issued to the Client ID below. Fill it only to also accept other applications of the same provider (for example the office plugins): enter **their client ids together with this Client ID**, separated by commas. | empty |
 | **Client ID** * | The **Client ID** of the Cognito app client (A.3). | `1example23abc4def5ghi6jkl7m` |
@@ -187,7 +178,7 @@ Every Cognito screen of this step is described with pictures in the *Amazon Cogn
 | **userPoolId** (help text "AWS Cognito uer pool", typo on screen) | The Cognito **User pool ID**. | `eu-west-1_AbCdEfGhI` |
 | **region** | The Region of the Cognito pool (the part of the pool id before `_`), not the Region of Identity Center. | `eu-west-1` |
 
-> **Important:** Choose **AWS Cognito Oauth2 provider** in **Provider**, not *AWS IAM Identity Center (SSO) OIDC provider*. Gebo.ai talks only to Cognito: Identity Center is behind it.
+> **Important:** Choose *AWS Cognito Oauth2 provider* in Provider. Gebo.ai talks to Cognito: Identity Center is behind it.
 
 > **Note:** Under **Oauth2 provider custom attributes** each field is labelled with its technical name (for example `realm`, `serverUrl`, `tenantId`); the line under it explains it. Every custom attribute is required.
 
@@ -202,7 +193,7 @@ Every Cognito screen of this step is described with pictures in the *Amazon Cogn
 2. Copy the line that ends with `/login/oauth2/code/<Code>`, for example `http://localhost:12999/login/oauth2/code/aws_cognito-a514baf2-d4b0-457b-8165-bf02b4d54a8e`. **This is the only address the provider needs.**
 3. Click **Cancel**.
 
-> **Important:** The other lines (`/ui/oauth2-land`, `/ui/chat`, `/` and the two referer URLs) are pages of Gebo.ai itself: the sign-in never sends them to the provider. Registering them does no harm, but it is not needed, and some providers refuse them.
+> **Important:** The other lines (`/ui/oauth2-land`, `/ui/chat`, `/` and the two referer URLs) are pages of Gebo.ai itself: the sign-in uses them inside Gebo.ai. The provider needs the /login/oauth2/code/ line alone, and some providers refuse the others.
 > The addresses are built from the address **you** used to open Gebo.ai. Open the dialog from the address the users use (the public HTTPS name), or replace the host by hand. If Gebo.ai runs on the standard port (no `:port` in the address), the dialog may show a stray colon, `https://gebo.your-company.com:/login/...`: remove the `:` before `/login`.
 > The Code changes if the configuration is deleted and created again: then the provider needs the new address.
 
@@ -220,7 +211,7 @@ Every Cognito screen of this step is described with pictures in the *Amazon Cogn
 
 ### D.1 Invite a person (create the Gebo.ai user)
 
-With the default login policy, a person can sign in only if a Gebo.ai user bound to this configuration already exists. The administrator creates it once; the first login completes it.
+With the default login policy, a person signs in once a Gebo.ai user bound to this configuration exists. The administrator creates it once; the first login completes it.
 
 1. Side menu **Admin** (`http://localhost:12999/ui/admin`) > tab **Users and groups** > **new user**.
 2. **Authentication provider**: choose **AWS Cognito Oauth2 provider**. The field **Login configuration** appears: choose the configuration of Part B (its description and Code).
@@ -228,7 +219,7 @@ With the default login policy, a person can sign in only if a Gebo.ai user bound
 4. **First name** and **Surname** (required), **E-mail** (optional: the sign-in writes the provider's one), **User roles**: at least **USER**; add **ADMIN** for administrators. No password is asked for single sign-on users.
 5. Click **Insert**.
 
-> **Tip:** Usernames are stored in lower case and cannot be changed later. Groups and roles are not read from the provider: add the person to Gebo.ai groups (Admin > Users and groups > groups) to give access to knowledge bases.
+> **Tip:** Usernames are stored in lower case and stay as created. Access is given in Gebo.ai: add the person to Gebo.ai groups (Admin > Users and groups > groups) to give access to knowledge bases.
 
 ### D.2 Test the login
 
@@ -239,7 +230,7 @@ With the default login policy, a person can sign in only if a Gebo.ai user bound
 
 ### D.3 A person who was not invited
 
-A person the provider accepts but Gebo.ai does not know comes back to the login page with this notice:
+A person the provider accepts and who has no Gebo.ai user yet comes back to the login page with this notice:
 
 | Notice | Meaning |
 | --- | --- |
@@ -254,7 +245,7 @@ To let everybody the provider accepts in without inviting them, an operator sets
 
 - After the sign-in the browser holds the **provider's token**; Gebo.ai renews it with the provider's refresh token shortly before it expires. So the session lasts as long as the provider allows: the Cognito refresh token (default 30 days, app client token expiration); access and ID tokens last 1 hour and are renewed. A person removed from the Identity Center application can still renew until the Cognito refresh token expires or is revoked: to cut access at once, also disable the user in Gebo.ai.
 - A person disabled at the provider, or whose provider session ended, loses the Gebo.ai session at the next renewal (within minutes).
-- **Logout** in Gebo.ai ends the Gebo.ai session only. The person stays signed in at the provider: the next click on the button may sign them in without asking the password again. Gebo.ai also revokes the session's refresh token at Cognito. The sessions at Cognito and at Identity Center stay open.
+- Logout in Gebo.ai ends the Gebo.ai session. The person stays signed in at the provider: the next click on the button may sign them in without asking the password again. Gebo.ai also revokes the session's refresh token at Cognito. The sessions at Cognito and at Identity Center stay open.
 - Several devices or browsers are separate sessions. An administrator can revoke sessions in Admin > Users and groups.
 
 ## Part E. Troubleshooting
@@ -265,8 +256,7 @@ Cognito reports errors on its own error page or back to Gebo.ai as `error=...` a
 
 | Symptom or message | Cause | Fix |
 | --- | --- | --- |
-| After the Gebo.ai button: "This site can't be reached", the address is on `identitycenter.amazonaws.com` | The configuration uses the entry *AWS IAM Identity Center (SSO) OIDC provider*, whose addresses do not resolve. | Create a configuration with **AWS Cognito Oauth2 provider** (Part B) and delete the other one. |
-| Same, with `ssoins-ssoins-` in the address | The instance id was entered with its `ssoins-` prefix in that entry. | Do not use that entry (see *Read this first*). |
+| After the Gebo.ai button: "This site can't be reached", the address is on `identitycenter.amazonaws.com` | The configuration was created with the entry *AWS IAM Identity Center (SSO) OIDC provider*. | Create a configuration with AWS Cognito Oauth2 provider (Part B), the entry of this path, and delete the other one. |
 | Cognito error after the Identity Center sign-in; `error_description` mentions the audience or the SAML response | **Application SAML audience** is not exactly `urn:amazon:cognito:sp:<userPoolId>`, or the ACS URL is wrong. | Fix both in the Identity Center application (A.4). Cognito "requires an audience restriction value that matches this URN in the SAML response" (SAML identity providers (https://docs.aws.amazon.com/cognito/latest/developerguide/cognito-user-pools-managing-saml-idp.html)). |
 | Identity Center says the person cannot access the application | The person or their group is not assigned to the application. | **Assigned users and groups** > **Assign users and groups** (A.4 step 9). |
 | Every login creates a new user in the Cognito pool | The SAML Subject is not stable. | Keep `Subject` = `${user:subject}`, **Persistent** (A.4 step 7). |
@@ -306,7 +296,7 @@ Cognito reports errors on its own error page or back to Gebo.ai as `error=...` a
 
 #### Provider with an internal certificate authority
 
-Gebo.ai's server calls the provider directly (token, keys, user info). If the provider's certificate is signed by an internal CA, give Gebo.ai a trust store containing the standard CAs plus yours, with the Java options `-Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=<password>`. In the Docker image the Java options are in `JAVA_TOOL_OPTIONS`: setting it replaces the whole value, so repeat the options already there. The image has no shell or keytool: build the trust store on another machine and mount it.
+Gebo.ai's server calls the provider directly (token, keys, user info). If the provider's certificate is signed by an internal CA, give Gebo.ai a trust store containing the standard CAs plus yours, with the Java options `-Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=<password>`. In the Docker image the Java options are in `JAVA_TOOL_OPTIONS`: setting it replaces the whole value, so repeat the options already there. Build the trust store on another machine and mount it in the container.
 
 #### Clock
 
@@ -316,7 +306,7 @@ Token times are checked with 60 seconds of tolerance: keep Gebo.ai and the provi
 
 - Application log: Docker `docker logs --tail 300 gebo-monolith-gebo.ai-1`; jar installation `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder. A failed sign-in writes `WARN ... OAuth2 login failure` with the exception.
 - Security audit log `logs/security-log.jsonl` (Gebo.ai home folder): one event per refused sign-in with a `reason`: `unknownIdentity` (not invited), `noUsernameClaim` (no e-mail or login name from the provider), `userDisabled`, `authProviderMismatch`, `otherLoginConfiguration`, `permanentIdMismatch`, `ambiguousPermanentId`, `notALoginConfiguration`.
-- More detail: raise `logging.level.ai.gebo.security` and `logging.level.org.springframework.security` to DEBUG (environment variables `LOGGING_LEVEL_AI_GEBO_SECURITY=DEBUG`, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=DEBUG`). Secrets are not written to the logs; tokens may be, at TRACE: never share TRACE logs.
+- More detail: raise `logging.level.ai.gebo.security` and `logging.level.org.springframework.security` to DEBUG (environment variables `LOGGING_LEVEL_AI_GEBO_SECURITY=DEBUG`, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=DEBUG`). Secrets are kept out of the logs; tokens may appear at TRACE, so keep TRACE logs to yourself.
 
 Cognito: the federated users appear in the pool (**User management** > **Users**) as `IdentityCenter_<id>` after their first sign-in, with the mapped e-mail: check that the e-mail is there. Identity Center: the application's assignments show who may sign in.
 

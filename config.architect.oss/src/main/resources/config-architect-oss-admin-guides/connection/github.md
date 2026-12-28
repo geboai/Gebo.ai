@@ -19,14 +19,14 @@ Conventions: **bold** marks the exact labels of buttons, menus and fields as the
 
 ## Overview
 
-The GitHub integration reads the repositories of a GitHub user or organization and turns them into documents of a Gebo.ai knowledge base: the source files, but also issues, pull requests, discussions, releases, the logs of GitHub Actions and the Projects of the owner. Once published, the chat answers questions with these contents and cites them with a link back to GitHub. Gebo.ai only reads: nothing is ever written to GitHub.
+The GitHub integration reads the repositories of a GitHub user or organization and turns them into documents of a Gebo.ai knowledge base: the source files, but also issues, pull requests, discussions, releases, the logs of GitHub Actions and the Projects of the owner. Once published, the chat answers questions with these contents and cites them with a link back to GitHub. Gebo.ai has read-only access: GitHub stays as it is.
 
 | Item | Details |
 | --- | --- |
 | GitHub servers | **github.com**; **GitHub Enterprise Cloud with data residency** (addresses like `https://your-company.ghe.com`); **GitHub Enterprise Server** (your own host, for example `https://github.your-company.com`). |
 | What Gebo.ai reads | Per repository: **Sources** (the files of the default branch), **Issues**, **Pull requests**, **Discussions**, **Releases** (notes and assets), **Actions logs** (workflow runs and job logs). Per owner: **Projects**. |
 | Credential | A GitHub **personal access token**, fine-grained (recommended) or classic, of an account that can read the repositories. A read-only token is enough; the account does not have to be the owner. |
-| Public access | Without a token Gebo.ai reads only public repositories, without Discussions and Actions job logs, and github.com allows only **60 requests an hour** from one address. Use it only to try the integration. |
+| Public access | Without a token Gebo.ai reads the public repositories, within the 60 requests an hour that github.com gives to one address: a way to try the integration. Discussions and Actions job logs come with a token. |
 | One system, one owner | Each GitHub system in Gebo.ai reads **one** user or organization: the one in its address. For several organizations create one system for each. |
 | What Gebo.ai sees | What the token's account can read, **private repositories included**. The knowledge base access then decides who sees it in Gebo.ai. |
 | Live search in the chat | Besides the indexed contents, the AI can search GitHub live: code, issues and pull requests, discussions (C.7). |
@@ -49,7 +49,7 @@ The GitHub integration reads the repositories of a GitHub user or organization a
 | --- | --- | --- |
 | **Fine-grained** (prefix `github_pat_`) — recommended | The repositories belong to one owner (your account or one organization). You want read-only access limited to chosen repositories. | One token reaches **one** resource owner. It cannot read the Projects of a **user** account. The organization may have to approve it. GitHub Enterprise Server 3.10 to 3.16: beta; 3.17 and later: generally available; older servers: classic only. |
 | **Classic** (prefix `ghp_`) | One token must read several organizations; you need the Projects of a user account; your server has no fine-grained tokens; you are an outside collaborator of the organization. | No read-only scope exists for private repositories: the `repo` scope also grants write access. "Your personal access token (classic) can access every repository that you can access." |
-| **No token** (public access) | A quick test on public repositories. | Public repositories only, no Discussions, no job logs, no code search in the chat, 60 requests an hour on github.com. |
+| **No token** (public access) | A quick test on public repositories. | Public repositories, 60 requests an hour on github.com; Discussions, job logs and the code search of the chat come with a token. |
 
 Source: Managing your personal access tokens (https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens), section "Fine-grained personal access tokens limitations".
 
@@ -97,7 +97,7 @@ A fine-grained token is "limited to access resources owned by a single user or o
 - You can add a missing permission later by editing the token: no new token is needed, but the organization may have to approve it again.
 - Source: Permissions required for fine-grained personal access tokens (https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens).
 
-> **Important:** A missing **Projects** permission produces no error: Gebo.ai simply does not show the **Projects** branch of the owner. If you want the Projects and do not see them, check this permission first (D.1).
+> **Important:** The Projects permission makes Gebo.ai show the Projects branch of the owner. If you want the Projects and do not see them, check this permission first (D.1).
 
 > **Tip:** GitHub also documents a creation link pre-filled with URL parameters (`name`, `target_name` for the organization, `expires_in`, and one parameter per permission such as `contents=read`, `organization_projects=read`): see the section "Pre-filling fine-grained personal access token details using URL parameters" of Managing your personal access tokens (https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens). Repository access must still be chosen in the form.
 
@@ -151,7 +151,7 @@ When an organization uses SAML single sign-on, a classic token must be authorize
 - Fine-grained tokens on GitHub Enterprise Server: public beta from 3.10, generally available from 3.17. On older servers use a classic token.
 - Enterprise owners can require approval for fine-grained tokens that reach the enterprise's organizations (A.4).
 - Rate limits on an Enterprise Server are those set by its site administrator.
-- An Enterprise Server in **private mode** refuses every anonymous call: public access does not work there, use a token.
+- An Enterprise Server in **private mode** refuses every anonymous call: use a token there.
 - A new Enterprise Server uses a self-signed certificate until a trusted one is installed: Gebo.ai refuses it until you trust its certificate authority (D.4).
 
 ### A.8 Expiry, rotation, revocation and policies
@@ -217,7 +217,7 @@ curl -s -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/rate_limit
 
 ### B.1 Open Gebo.ai and the Setup area
 
-Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). A normal user does not see the Setup and Admin entries of the side menu.
+Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). The Setup and Admin entries of the side menu are shown to administrators.
 
 1. Open a browser on a computer that can reach the Gebo.ai server and go to `http://localhost:12999` (the local installation; on a server use its address, for example `https://gebo.your-company.com`).
 2. Sign in with the administrator account. The home page is the chat; the side menu on the left lists **Chat**, **Human in the loop**, **Notifications**, **Setup**, **Admin** and **Api Keys/MCP**. If the side menu is collapsed, open it with the menu button (three lines) at the top left.
@@ -225,7 +225,7 @@ Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **ad
 4. Open the tab **Enterprise integrations** ("Filesystems and enterprise systems whose contents can be indexed"). A green tick marks the sections that already have at least one system configured; the pencil icon marks those still to do.
 5. Click the section **GitHub integration** ("GitHub and GitHub Enterprise Server: the sources, issues, pull requests, discussions, releases, action logs and projects of the chosen owners and repositories"). The page shows the breadcrumb *Setup home > GitHub integration*, the link **Back to setup home page** and the panel **Setup company GitHub systems** with the button **+ GitHub system** and the table of the systems already configured.
 
-> **Note:** If the section **GitHub integration** is missing from the tab, the module of this integration is not installed in your Gebo.ai edition or deployment: ask whoever installed Gebo.ai.
+> **Note:** The section **GitHub integration** is shown when the module of this integration is part of your Gebo.ai installation: when you do not see it, ask whoever installed Gebo.ai.
 
 The table of the systems has the columns **Config code**, **Description** and **Server address** (the address of the GitHub API the system calls), and an **Edit system** button on each row.
 
@@ -265,7 +265,7 @@ With public access the dialog says: "Only public repositories are read, without 
 
 When you click **Create**, Gebo.ai stores the credential as an encrypted **identity** (a secret: only its code is written on the system record), then **tests the connection** to GitHub (the same check as the address check above). If the test fails the dialog stays open, shows the error and nothing is saved; fix the values and click **Create** again. If the test passes the dialog closes and the system appears in the table with its generated **Config code**.
 
-> **Tip:** Every later **Save** of the system re-runs the same connectivity test. When a save is refused, read the message: the system is not saved precisely because the credential or the address does not work any more.
+> **Tip:** Every later **Save** of the system re-runs the same connectivity test. Gebo.ai saves the system when the test passes. When a save is refused, read the message: it tells whether the credential or the address stopped working.
 
 A typed token is stored as a **Token** identity with the description *GitHub system <Description> account*; if the test fails, this identity is removed again. Without a token or identity, and without public access, Create answers "No credentials" — "Give a personal access token or an identity, or choose public access". The test results that keep the dialog open are the errors of D.1 (unknown owner, refused token, network or certificate problems); warnings and information messages do not prevent the creation.
 
@@ -281,7 +281,7 @@ In the systems table **Edit system** opens **Editing GitHub system** with the bu
 | **Unique Code** | Read-only, generated. |
 | **Address of the user or organization** | As in B.2; the address check panel is shown under it. "Leave it empty to give the API address and several owners instead." |
 | **API address** | Shown only when the address is empty. "Leave empty for github.com. For a GitHub Enterprise Server, the address of its REST API, for example https://github.example.com/api/v3." |
-| **Public access, without credentials** | Reads only public repositories with no token; ticking it clears the identity. |
+| **Public access, without credentials** | Reads the public repositories with no token; ticking it clears the identity. |
 | **Identity used** | Required with credentials: "The personal access token (classic or fine-grained) of the GitHub account Gebo.ai reads with." **Create new....** stores a new token (B.5). |
 | **Owners** / **Other owners** | Shown only without an address: logins, one per line. With public access the owners whose public repositories are read; with a token the owners read besides the token's own account and its organizations. |
 
@@ -297,9 +297,9 @@ A system with an address (what the setup dialog creates, and the recommended way
 
 #### Store a token as an identity
 
-The entry **Create new....** of **Or a stored identity** (setup dialog) or of **Identity used** (system editor) opens **Creating identity**. Fill **Description** (for example `GitHub your-company token`), keep **Identity type** = **Token**, type in **User** the GitHub login of the token's account (the field is required; Gebo.ai uses only the token to call GitHub) and paste the token in **Token**. Click **Insert**.
+The entry **Create new....** of **Or a stored identity** (setup dialog) or of **Identity used** (system editor) opens **Creating identity**. Fill **Description** (for example `GitHub your-company token`), keep **Identity type** = **Token**, type in **User** the GitHub login of the token's account (the field is required; Gebo.ai calls GitHub with the token) and paste the token in **Token**. Click **Insert**.
 
-> **Note:** GitHub systems accept only **Token** identities. An identity of another type (user name and password, SSH key) is refused with "GitHub accepts a personal access token (token credentials), not <type> credentials".
+> **Note:** GitHub systems take Token identities. For an identity of another type (user name and password, SSH key) Gebo.ai answers "GitHub accepts a personal access token (token credentials), not <type> credentials".
 
 ## Part C. Add a data source to a knowledge base
 
@@ -332,9 +332,9 @@ The editor has the buttons **Save**, **Publish!**, **Cancel** and **Delete**, an
 | **Description** | yes | A name for the data source, shown in the knowledge base tree and in the citations (max 120 characters). |
 | **Unique Code** | read-only | Generated when you save. |
 | **Project** | yes | Already filled with the project whose +Add data source you clicked. |
-| **GitHub system** | yes | The system created in Part B ("Select a GitHub server"). **Create new....** creates a new one from here. It cannot be changed after the first save. |
+| **GitHub system** | yes | The system created in Part B ("Select a GitHub server"). **Create new....** creates a new one from here. It is fixed at the first save. |
 | **Add a repository from its address** | no | Only for a new data source. Paste a repository address as in the browser (`https://github.com/your-company/app`) and click **Add** (or press Enter): "the GitHub system reading its owner is chosen and the repository is added to the selected contents. An owner address only chooses the system." |
-| **Selected GitHub contents** | yes | What to share, chosen in the tree selector below: "Owners (all their repositories and projects), single repositories, or one part of a repository: its sources (or a folder or file of them), issues, pull requests, discussions, releases or action logs, down to a single item". It cannot be changed after the first save. |
+| **Selected GitHub contents** | yes | What to share, chosen in the tree selector below: "Owners (all their repositories and projects), single repositories, or one part of a repository: its sources (or a folder or file of them), issues, pull requests, discussions, releases or action logs, down to a single item". It is fixed at the first save. |
 | **Contents organization criteria** | no | A few sentences telling the AI how these contents are organized (what a folder, project or space means, naming conventions). The model reads it when it searches: good criteria give better answers. |
 | **Contents updates checks schedule** | no | When Gebo.ai re-reads the source to pick up new, changed and deleted contents. Default: "Not scheduled: this source is re-read only when it is published by hand". See C.4. |
 | **Open zip attachments** | no | Tick it to read the documents inside zip archives: each file of the archive becomes a document under the archive. Damaged archives, or archives over 4 GB, stay one document. |
@@ -350,7 +350,7 @@ Click the edit icon (pencil) of **Selected GitHub contents**. The dialog **Choos
 
 - **Refresh** reloads the tree from the remote system.
 - **Selected elements** lists what you ticked so far; the x on an element removes it.
-- **Filter the loaded elements** filters the nodes already loaded (it does not search the remote system: expand the branches first).
+- **Filter the loaded elements** filters the nodes already loaded: expand the branches first to filter inside them.
 - Expand a node with its arrow and tick the elements to share. Ticking a container (a folder, a space, a project) shares everything inside it, including what will be added later.
 - Click **OK** to copy the selection into the form, **Cancel** to discard it.
 
@@ -385,15 +385,15 @@ Click the edit icon (pencil) of **Selected GitHub contents**. The dialog **Choos
 
 #### How the sources are read
 
-- The first publication downloads the repository with a **shallow clone** (only the last commit) of its **default branch**; later publications fetch only the changes. The copy is kept on the Gebo.ai server.
-- Only the files of that commit are indexed: **no commit history**, no other branches, no tags. To index another branch use a generic Git data source (*+git repo*, see the Git repositories connection guide).
-- **Git LFS** files are not downloaded: Gebo.ai indexes the small text pointer files that Git LFS leaves in the repository instead of the real contents.
-- **Submodules** are not downloaded: their folders stay empty. Add each submodule repository to the data source separately.
-- Actions logs older than the retention period (90 days by default) are gone from GitHub and cannot be read.
+- The first publication downloads the repository with a shallow clone (the last commit) of its default branch; later publications fetch the changes. The copy is kept on the Gebo.ai server.
+- The files of that commit are indexed. To index another branch use a generic Git data source (*+git repo*, see the Git repositories connection guide).
+- For Git LFS files Gebo.ai indexes the small text pointer files that Git LFS leaves in the repository.
+- A submodule is a repository of its own: add each submodule repository to the data source separately.
+- Actions logs are read within the retention period of GitHub (90 days by default).
 
 ### C.4 Keep the contents up to date (schedule)
 
-By default a data source is read only when you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
+By default a data source is read each time you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
 
 - Hourly, daily and weekly times are resolved in the **time zone of the Gebo.ai server**, shown under the week view (for example *Europe/Rome*).
 - A scheduled check reads only what changed: unchanged contents are skipped, changed ones are re-indexed, contents deleted at the source are removed from the knowledge base.
@@ -407,7 +407,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 - **Own list**: choose **Group**, **User** or **Everyone** in *Add*, pick the *Name* and click **Add to the list**; tick **Read** for each entry. With an empty list only the administrators reach the data source.
 - The list is applied to the folders and documents **when the source is published**; a later change reaches the documents already indexed at the next publication.
 
-> **Security:** GitHub permissions are **not** copied into Gebo.ai: Gebo.ai reads everything the token can read (private repositories included), and this list is the only thing that decides who reads those documents in Gebo.ai.
+> **Security:** In Gebo.ai the administrator decides who reads these documents, on the knowledge base, on each project and on each data source: a list follows its parent or is set on its own. Gebo.ai reads everything the token can read (private repositories included): give Read in this list to the people and groups who may see it.
 
 ### C.6 Save and publish
 
@@ -425,13 +425,13 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 2. Ask a question whose answer is only in the GitHub contents you published, for example: "Which open issues of the platform repository mention the login page?" or "What changed in the last release?".
 3. The answer quotes the contents and cites them. Under the answer, **Found docs** lists the documents used (open them with their link) and **AI Called functions** lists the search tools the AI used.
 
-> **Note:** Live search: as soon as one GitHub system exists, the AI can also search GitHub directly: **GitHub Code Search** (code of the default branch, files under 384 KB; not available with public access), **GitHub Issues and Pull Requests Search** (by words, number, state, labels, author, assignee, dates) and **GitHub Discussions Search** (not available with public access). Each search stays within the owner of its system and runs with the system's token, independently of the knowledge bases: who may use external search tools is set in the external search access settings. "Assigned to me" means assigned to the token's GitHub account, not to the person chatting.
+> **Note:** Live search: as soon as one GitHub system exists, the AI can also search GitHub directly: **GitHub Code Search** (code of the default branch, files under 384 KB; with a token), **GitHub Issues and Pull Requests Search** (by words, number, state, labels, author, assignee, dates) and **GitHub Discussions Search** (with a token). Each search stays within the owner of its system and runs with the system's token, independently of the knowledge bases: who may use external search tools is set in the external search access settings. "Assigned to me" means assigned to the token's GitHub account, not to the person chatting.
 
 ### C.8 Change or remove the data source
 
 - Open the data source from the tree to change its description, criteria, schedule or access list, then **Save** (and **Publish!** to apply an access-list change to the documents already indexed).
-- The system and the selected contents cannot be changed after the first save: to share different contents create another data source.
-- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system are never touched: Gebo.ai only reads.
+- The system and the selected contents are fixed at the first save: to share different contents create another data source.
+- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system stay as they are: Gebo.ai has read-only access.
 
 ## Part D. Troubleshooting
 
@@ -467,7 +467,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | 403 on every call right after several 401 | GitHub temporarily blocks an account after repeated bad credentials. | Wait, then use the correct token. |
 | Calls refused for one organization only, the token works elsewhere | Organization policy: maximum lifetime, classic tokens restricted, approval required. | Create a token that complies with the policy (A.8). |
 | The publication of the sources is slow or fills the disk | Big repository: the sources are downloaded to the Gebo.ai server. | Select only the sections or folders you need; check the free disk space. |
-| Files contain `version https://git-lfs.github.com/spec/v1` instead of their contents | Git LFS files are not downloaded. | Expected: Gebo.ai indexes the pointer files. |
+| Files contain `version https://git-lfs.github.com/spec/v1` instead of their contents | Git LFS keeps the contents on its own storage. | Expected: Gebo.ai indexes the pointer files. |
 
 Every GitHub system message can also appear in the **Publication log** of a publication, next to the content that could not be read.
 
@@ -480,7 +480,7 @@ Every GitHub system message can also appear in the **Publication log** of a publ
 | TLS error: "PKIX path building failed" / "unable to find valid certification path" | GitHub uses a self-signed certificate or one signed by an internal certificate authority that the Java runtime of Gebo.ai does not trust. | Import the CA certificate into a truststore and start Gebo.ai with `-Djavax.net.ssl.trustStore=/certs/truststore.p12 -Djavax.net.ssl.trustStorePassword=...` (see D.4). Never disable certificate checks. |
 | TLS error: "No subject alternative names matching ..." | The certificate does not contain the host name typed in Gebo.ai. | Use the host name written in the certificate, or have the certificate reissued with that name. |
 | The save of the system is refused although nothing changed | Every save re-tests the connection: the credential expired or was revoked, or the remote system is unreachable now. | Read the message, renew the credential (Part A), update the identity, save again. |
-| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed are not deleted by a read failure. |
+| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed stay in the knowledge base when a read fails. |
 | The chat does not find the contents | The source was saved but not published; the publication is still running; the chat profile does not include the knowledge base; the user is not in the access list. | Check the Publishing log status, the chat profile (Admin > Rag chat profiles) and the Security access settings of the data source (C.5). |
 | Only some calls fail behind a proxy | Besides `github.com` and `api.github.com`, downloads (release assets, logs, archives) are redirected to other GitHub hosts. | Allow outbound HTTPS to the GitHub hosts listed at `https://api.github.com/meta`, or test a release asset download through the proxy. |
 
@@ -532,7 +532,7 @@ services:
 
 - Docker: `docker logs --tail 300 gebo-monolith-gebo.ai-1`.
 - Installation from the jar: the file `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder (`GEBO_HOME`).
-- More detail: raise the log level of the `ai.gebo.github` package to DEBUG (Spring Boot property `logging.level.ai.gebo.github=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_GITHUB=DEBUG`). Credentials are never written to the logs.
+- More detail: raise the log level of the `ai.gebo.github` package to DEBUG (Spring Boot property `logging.level.ai.gebo.github=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_GITHUB=DEBUG`). Credentials are kept out of the logs.
 - The tab **Logs** of the data source and the **Publication log** of each publication keep the per-content messages.
 
 Reading the result of the D.3 test: **200** with your login means token and network are fine, look at the permissions (A.3, A.9); without a token the answer is **401** "Requires authentication", which still proves that network and TLS work; with a token, **401** means the token; **403** permissions, policies, single sign-on or rate limit (read the message); **404** on an Enterprise Server the address (use `https://<host>/api/v3/user`); no HTTP answer means DNS, port, proxy or certificate.
@@ -574,7 +574,7 @@ Every address of GitHub used in this guide, written out in full so that it can b
 | REST: rate limit status | https://api.github.com/rate_limit | curl test 7 of A.9 |
 | GitHub hosts and IP ranges | https://api.github.com/meta | D.2: hosts to allow behind a proxy |
 | Clone address of a repository (Sources) | `https://github.com/<owner>/<repo>.git` | test 6 of A.9: Gebo.ai downloads the sources with the user `x-access-token` and the token |
-| Git LFS pointer files (not downloaded) | https://git-lfs.github.com/spec/v1 | the text you find in LFS pointer files (D.1) |
+| Git LFS pointer files | https://git-lfs.github.com/spec/v1 | the text you find in LFS pointer files (D.1) |
 | GitHub status | https://www.githubstatus.com | check before retrying on 5xx |
 
 ### Documentation pages
@@ -628,10 +628,10 @@ The vendor documentation this guide is based on, and the source of every vendor 
 | Managing allowed IP addresses for your organization | https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization | IP allow list (D.1) |
 | Changelog: source IP removed from IP allow list errors | https://github.blog/changelog/2023-08-07-removal-of-source-ip-addresses-from-api-error-messages-related-to-ip-allow-lists | the 403 IP allow list message (D.1) |
 | Troubleshooting cloning errors | https://docs.github.com/en/repositories/creating-and-managing-repositories/troubleshooting-cloning-errors | Git errors on the download of the sources |
-| Registering a GitHub App | https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app | GitHub Apps (alternative not used by Gebo.ai) |
-| Installing your own GitHub App | https://docs.github.com/en/apps/using-github-apps/installing-your-own-github-app | GitHub Apps (alternative not used by Gebo.ai) |
-| Generating an installation access token for a GitHub App | https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app | GitHub Apps (alternative not used by Gebo.ai) |
-| List repositories accessible to the app installation | https://docs.github.com/en/rest/apps/installations#list-repositories-accessible-to-the-app-installation (https://docs.github.com/en/rest/apps/installations) | GitHub Apps (alternative not used by Gebo.ai) |
+| Registering a GitHub App | https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app | GitHub Apps (another way GitHub offers; Gebo.ai works with tokens) |
+| Installing your own GitHub App | https://docs.github.com/en/apps/using-github-apps/installing-your-own-github-app | GitHub Apps (another way GitHub offers; Gebo.ai works with tokens) |
+| Generating an installation access token for a GitHub App | https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/generating-an-installation-access-token-for-a-github-app | GitHub Apps (another way GitHub offers; Gebo.ai works with tokens) |
+| List repositories accessible to the app installation | https://docs.github.com/en/rest/apps/installations#list-repositories-accessible-to-the-app-installation (https://docs.github.com/en/rest/apps/installations) | GitHub Apps (another way GitHub offers; Gebo.ai works with tokens) |
 | Community discussion 56320 | https://github.com/orgs/community/discussions/56320 | 403 "Resource not accessible by personal access token" |
 | Community discussion 164432 | https://github.com/orgs/community/discussions/164432 | 403 "Resource not accessible by personal access token" |
 | Community discussion 160497 | https://github.com/orgs/community/discussions/160497 | Git 403 "Write access to repository not granted" |

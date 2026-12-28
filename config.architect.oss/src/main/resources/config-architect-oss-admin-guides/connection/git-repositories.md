@@ -21,16 +21,15 @@ In this guide Part B is a little different from the other connection guides: Git
 
 ## Overview
 
-A Git repository data source downloads one branch of one Git repository to the Gebo.ai server and indexes its files in a knowledge base: documentation in Markdown, PDF or Office files, source code, configuration. Once published, the chat answers questions with these files and cites them. Gebo.ai only reads: it never pushes anything to the repository.
+A Git repository data source downloads one branch of one Git repository to the Gebo.ai server and indexes its files in a knowledge base: documentation in Markdown, PDF or Office files, source code, configuration. Once published, the chat answers questions with these files and cites them. Gebo.ai has read-only access: the repository stays as it is.
 
 | Item | Details |
 | --- | --- |
 | Git hosting services | GitLab (gitlab.com and self-managed), Bitbucket Cloud and Bitbucket Data Center, Azure DevOps Services and Server, Gitea, Forgejo, and any Git server reachable over HTTPS (smart HTTP) or SSH. GitHub repositories work too (A.7). |
 | What Gebo.ai reads | Every file of **one branch** of **one repository**, as it is in the **last commit** of that branch (everything except the `.git` folder). |
-| What it does not read | Commit history, other branches, tags; issues, merge or pull requests, wikis and pipelines of the hosting service; the contents of **Git LFS** files (pointer files are indexed instead); **submodules** (their folders stay empty). |
 | Credential | One of: a **token** sent over HTTPS (recommended), an **SSH key** (for example a read-only deploy key), a **user name and password**, or none for a **public** repository. |
-| Where it is configured | Only in the data source (Part C). There is no Git section in the Setup area: Gebo.ai comes with a ready Git system, **Git/Bitbucket/GitHub contents handler**. |
-| Live search in the chat | None: the chat uses the indexed files only. |
+| Where it is configured | In the data source (Part C): Gebo.ai comes with a ready Git system, **Git/Bitbucket/GitHub contents handler**. |
+| Live search in the chat | The chat answers from the indexed files. |
 
 > **Tip:** For GitHub repositories prefer the dedicated GitHub integration (Setup > GitHub integration, data source **+github**): it also reads issues, pull requests, discussions, releases, Actions logs and Projects, and offers live search. Use a Git repository data source for GitHub only when you need the files of a branch other than the default one.
 
@@ -171,7 +170,7 @@ SSH: a user key in **Settings** > **SSH / GPG Keys**, or a deploy key in the rep
 
 #### Other Git servers and GitHub
 
-- Any Git server works if it speaks **smart HTTP** or SSH. A server that only publishes the repository as static files ("dumb" HTTP) cannot be used: Gebo.ai downloads only the last commit, which such servers do not support.
+- Any Git server works if it speaks **smart HTTP** or SSH. Gebo.ai downloads the last commit of the branch, which smart HTTP and SSH servers provide.
 - GitHub repository with a token: create a fine-grained token with **Contents: Read-only** on the repository (see the GitHub connection guide), use the user name `x-access-token` and the address `https://github.com/<owner>/<repo>.git`.
 - GitHub over SSH: the address `git@github.com:<owner>/<repo>.git`; if port 22 is blocked, `ssh://git@ssh.github.com:443/<owner>/<repo>.git`.
 
@@ -189,13 +188,13 @@ ssh-keygen -t rsa -b 4096 -C "gebo-readonly" -f gebo_deploy_rsa
 
 - Register the **public** key (`.pub`) in the hosting service as a read-only deploy or access key (A.3 to A.7).
 - Paste the **private** key and the passphrase only in Gebo.ai (B.3); then delete the private key file from the computer if nobody else needs it.
-- Keys in OpenSSH format (`-----BEGIN OPENSSH PRIVATE KEY-----`) and in PEM format are accepted. PuTTY `.ppk` keys are not: in PuTTYgen use **Conversions** > **Export OpenSSH key**.
+- Keys in OpenSSH format (`-----BEGIN OPENSSH PRIVATE KEY-----`) and in PEM format are accepted. Convert PuTTY .ppk keys first: in PuTTYgen use **Conversions** > **Export OpenSSH key**.
 
-> **Security:** Gebo.ai does not check the SSH **host key** of the server (there is no known_hosts list to maintain). This is convenient, but it means the identity of the server is not pinned. Where that matters, prefer HTTPS with a token, whose server certificate is always checked.
+> **Security:** With HTTPS and a token Gebo.ai always checks the certificate of the server: prefer it where the identity of the server matters. SSH works with no known_hosts list to maintain.
 
 ### A.9 Test the credential before using it
 
-Run these commands from the Gebo.ai server or from a machine on the same network (see D.3). They read only the list of branches: nothing is downloaded.
+Run these commands from the Gebo.ai server or from a machine on the same network (see D.3). They read the list of branches.
 
 ```
 # HTTPS: git asks for the password, paste the token (user name from A.2)
@@ -204,7 +203,7 @@ git -c credential.helper= ls-remote --heads "$URL"
 # the default branch of the repository
 git -c credential.helper= ls-remote --symref "$URL" HEAD
  
-# what Gebo.ai does: only the last commit of one branch
+# what Gebo.ai does: the last commit of one branch
 git clone --depth 1 --branch main --single-branch <address> test-clone
  
 # SSH with the key you will give Gebo.ai
@@ -222,11 +221,11 @@ ssh -i gebo_deploy_rsa -T git@ssh.dev.azure.com   # "Shell access is not support
 
 ### B.1 Nothing to create in the Setup area
 
-Unlike the other integrations, Git repositories have **no section** in Setup > Enterprise integrations. Gebo.ai comes with a ready Git system, **Git/Bitbucket/GitHub contents handler**, which every Git repository data source uses. It is defined in the configuration of the installation and cannot be changed from the web interface (a change attempt answers "The content management system 'DEFAULT_GIT' is declared in this deployment's configuration and cannot be changed from the UI: edit it in application.yml instead").
+Gebo.ai comes with a ready Git system, **Git/Bitbucket/GitHub contents handler**, which every Git repository data source uses. It is defined in the configuration of the installation, application.yml, where whoever installed Gebo.ai maintains it.
 
-The credential is not stored on the system either: each data source chooses its own **identity**, or the **public** flag. This part explains how to create that identity; you do it from the data source editor, while filling Part C.
+Each data source chooses its own **identity**, or the **public** flag. This part explains how to create that identity; you do it from the data source editor, while filling Part C.
 
-> **Note:** If the **+git repo** entry is missing from the *+Add data source* menu (C.2), the Git module is not installed in your Gebo.ai edition or deployment: ask whoever installed Gebo.ai.
+> **Note:** The +git repo entry of the +Add data source menu (C.2) is shown when the Git module is part of your Gebo.ai installation: when you do not see it, ask whoever installed Gebo.ai.
 
 ### B.2 Open the Creating identity dialog
 
@@ -234,8 +233,8 @@ The credential is not stored on the system either: each data source chooses its 
 2. Leave **public** unticked. Open the list **Identity used** ("Select the identity to do clone/checkout on the system") and click its first entry, **Create new....**
 3. The dialog **Creating identity** opens, with the fields **Description**, **Unique Code** (generated), **Identity type** ("Select the identity type to create for the remote system") and the button **Insert**. **Identity type** offers **Token**, **User name & password** and **SSh key**; the fields below change with the type and all of them are required.
 4. Fill the fields as in B.3 and click **Insert**. The identity is stored encrypted and selected in **Identity used**.
-- Type a **Description** that says what the identity is for, for example `GitLab docs repository - deploy token`: afterwards Gebo.ai lists identities by description only, the secret is never shown again.
-- The list **Identity used** shows only the identities created for Git data sources. An identity created for another integration (for example the GitHub integration) is not offered.
+- Type a **Description** that says what the identity is for, for example `GitLab docs repository - deploy token`: afterwards Gebo.ai lists identities by their description, and keeps the secret encrypted.
+- The list Identity used shows the identities created for Git data sources.
 - When only one identity exists it is selected automatically.
 
 ### B.3 Fill in the identity
@@ -246,7 +245,7 @@ The credential is not stored on the system either: each data source chooses its 
 | --- | --- |
 | **Identity type** | **Token** |
 | **User** | "Enter the user indicated by the token." The **HTTPS user name** of table A.2 for your service: for example `oauth2` (GitLab tokens), `gitlab+deploy-token-12` (GitLab deploy token), `x-token-auth` (Bitbucket access tokens), your user name (Bitbucket API token, Gitea, Forgejo), `gebo` (Azure DevOps), `x-access-token` (GitHub). The field is required. |
-| **Token** | "Enter the token." Paste the token. This field has no length limit: use the **Token** type for every token, even long ones. |
+| **Token** | "Enter the token." Paste the token. This field takes tokens of any length: use the Token type for every token. |
 
 Use the address `https://...` in the data source.
 
@@ -258,7 +257,7 @@ Use the address `https://...` in the data source.
 | **User name** | The account's user name on the Git server. |
 | **Password** | Its password (masked, at most **80 characters**). |
 
-> **Warning:** Use this type only with servers that accept a password over HTTPS. Do not paste tokens here: some tokens are longer than 80 characters and would be cut. Accounts with two-factor authentication need a token.
+> **Warning:** Use this type only with servers that accept a password over HTTPS. Tokens go in the Token type, which takes any length. Accounts with two-factor authentication need a token.
 
 #### SSh key (SSH)
 
@@ -337,7 +336,7 @@ The editor has the buttons **Save**, **Publish!**, **Cancel** and **Delete** (di
 | **Description** | yes | A name for the data source, shown in the knowledge base tree and in the citations, for example `Product documentation (GitLab)` (max 120 characters). |
 | **Unique Code** | read-only | Generated when you save. |
 | **Project** | yes | Already filled with the project whose +Add data source you clicked. |
-| **Git system** | yes | Keep **Git/Bitbucket/GitHub contents handler** ("Select a git server setting"). It cannot be changed after the first save. |
+| **Git system** | yes | Keep **Git/Bitbucket/GitHub contents handler** ("Select a git server setting"). It is fixed at the first save. |
 | **Repository url/address** | yes | "Complete address of the git remote repository (usually starts with http: or https: or ssh:)". Paste the clone address copied in Part A. |
 | **Branch** | yes | "Branch name to checkout (normally master, main or develop)". Choose it in the list, which Gebo.ai reads from the repository (see below). |
 | **public** | no | "If true the repository access does not require authentication". Tick it for public repositories: **Identity used** is then disabled and not required. |
@@ -357,7 +356,7 @@ The editor has the buttons **Save**, **Publish!**, **Cancel** and **Delete** (di
 
 #### If the Branch list stays empty
 
-The list is read from the repository only when both the address and the credential (an identity, or **public**) are set, and it is refreshed when you leave the address field or the **public** checkbox, or choose an identity. It can take a few seconds. If it stays empty:
+The list is read from the repository when both the address and the credential (an identity, or **public**) are set, and it is refreshed when you leave the address field or the **public** checkbox, or choose an identity. It can take a few seconds. If it stays empty:
 
 - Click in **Repository url/address**, then press **Tab** to leave it again: this asks for the branches once more.
 - Read the message in the notification area of the editor: an error of the branch listing (for example "Problems comunicating with the git server, review the configuration" followed by the Git error) tells what is wrong; see D.1.
@@ -378,16 +377,16 @@ Every **Save** (and **Publish!**, which saves first) lists the branches of the r
 
 #### How the repository is read
 
-- The first publication downloads a **shallow clone** of the branch (only its last commit) into a folder of the data source on the Gebo.ai server. The **Publication log** shows "Try to clone in local git repo with remote address:<address>", then "Cloned git repo with success ... branch <branch> at commit <commit>".
-- Later publications download only the new commit and replace the files ("Try to bring the local git repo up to date with the remote address:<address>", "Updated local git repo with success"). Changed files are re-indexed, deleted files are removed from the knowledge base.
+- The first publication downloads a shallow clone of the branch (its last commit) into a folder of the data source on the Gebo.ai server. The **Publication log** shows "Try to clone in local git repo with remote address:<address>", then "Cloned git repo with success ... branch <branch> at commit <commit>".
+- Later publications download the new commit and replace the files ("Try to bring the local git repo up to date with the remote address:<address>", "Updated local git repo with success"). Changed files are re-indexed, deleted files are removed from the knowledge base.
 - If the address of the data source changes, the local copy is deleted and the repository is cloned again.
 - If the server cannot be reached during an update, the local copy is kept and the publication fails: the documents already indexed stay until the next successful run.
-- Every file of the branch becomes a document, read by the document readers (Markdown, text, code, PDF, Office files...). The `.git` folder is never indexed.
-- Not read: commit history and messages, other branches and tags, **Git LFS** contents (the pointer files are indexed instead: they contain `version https://git-lfs.github.com/spec/v1`), **submodules** (their folders stay empty: add each submodule repository as a data source of its own).
+- Every file of the branch becomes a document, read by the document readers (Markdown, text, code, PDF, Office files...).
+- A data source reads one branch: add another data source for another branch. For Git LFS contents the pointer files are indexed (they contain `version https://git-lfs.github.com/spec/v1`). Add each submodule repository as a data source of its own.
 
 ### C.4 Keep the contents up to date (schedule)
 
-By default a data source is read only when you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
+By default a data source is read each time you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
 
 - Hourly, daily and weekly times are resolved in the **time zone of the Gebo.ai server**, shown under the week view (for example *Europe/Rome*).
 - A scheduled check reads only what changed: unchanged contents are skipped, changed ones are re-indexed, contents deleted at the source are removed from the knowledge base.
@@ -401,7 +400,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 - **Own list**: choose **Group**, **User** or **Everyone** in *Add*, pick the *Name* and click **Add to the list**; tick **Read** for each entry. With an empty list only the administrators reach the data source.
 - The list is applied to the folders and documents **when the source is published**; a later change reaches the documents already indexed at the next publication.
 
-> **Security:** The permissions of the Git hosting service are **not** copied into Gebo.ai: Gebo.ai reads every file of the branch, and this list is the only thing that decides who reads those documents in Gebo.ai.
+> **Security:** In Gebo.ai the administrator decides who reads these documents, on the knowledge base, on each project and on each data source: a list follows its parent or is set on its own. Gebo.ai reads every file of the branch: give Read in this list to the people and groups who may see it.
 
 ### C.6 Save and publish
 
@@ -422,9 +421,9 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 ### C.8 Change or remove the data source
 
 - Open the data source from the tree to change its description, criteria, schedule or access list, then **Save** (and **Publish!** to apply an access-list change to the documents already indexed).
-- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system are never touched: Gebo.ai only reads.
+- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system stay as they are: Gebo.ai has read-only access.
 
-> **Note:** The **Git system** cannot be changed after the first save. The chat has no live search for Git repositories: it answers from the published files only, so schedule regular checks (C.4) to keep them current.
+> **Note:** The **Git system** is fixed at the first save. The chat answers from the published files: schedule regular checks (C.4) to keep them current.
 
 ## Part D. Troubleshooting
 
@@ -454,7 +453,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | "The server does not support shallow" | The server publishes the repository as static files ("dumb" HTTP). | Use the smart HTTP or SSH address of a real Git server. |
 | Timeouts or "Read timed out" on big repositories; GitLab "unable to handle this request due to load" | Slow link, very large repository, server under load. | Retry at quiet hours; schedule checks at night. |
 | Files contain `version https://git-lfs.github.com/spec/v1`, `oid sha256:...` | Git LFS files: Gebo.ai indexes the pointer files. | Expected. Keep the documents to index outside LFS, or share them from another source. |
-| Submodule folders are empty | Submodules are not downloaded. | Add each submodule repository as its own data source. |
+| Submodule folders are empty | A submodule is a repository of its own. | Add each submodule repository as its own data source. |
 | Scheduled publication fails after "Try to bring the local git repo up to date" | Server unreachable or credential revoked: the local copy is kept. | Fix the network or the credential (B.4), then **Publish!** again. |
 | "The content management system 'DEFAULT_GIT' is declared in this deployment's configuration and cannot be changed from the UI" | The built-in Git system is defined in the configuration. | Expected; operators change it in `application.yml` (B.5). |
 | "Technical problems in secure credentials subsystems" | The stored identity cannot be read any more. | Create the identity again and select it. |
@@ -468,7 +467,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | TLS error: "PKIX path building failed" / "unable to find valid certification path" | Git server uses a self-signed certificate or one signed by an internal certificate authority that the Java runtime of Gebo.ai does not trust. | Import the CA certificate into a truststore and start Gebo.ai with `-Djavax.net.ssl.trustStore=/certs/truststore.p12 -Djavax.net.ssl.trustStorePassword=...` (see D.4). Never disable certificate checks. |
 | TLS error: "No subject alternative names matching ..." | The certificate does not contain the host name typed in Gebo.ai. | Use the host name written in the certificate, or have the certificate reissued with that name. |
 | The save of the system is refused although nothing changed | Every save re-tests the connection: the credential expired or was revoked, or the remote system is unreachable now. | Read the message, renew the credential (Part A), update the identity, save again. |
-| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed are not deleted by a read failure. |
+| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed stay in the knowledge base when a read fails. |
 | The chat does not find the contents | The source was saved but not published; the publication is still running; the chat profile does not include the knowledge base; the user is not in the access list. | Check the Publishing log status, the chat profile (Admin > Rag chat profiles) and the Security access settings of the data source (C.5). |
 | TLS error: "Secure connection to <address> could not be established because of SSL problems" | Self-managed Git server with a private or self-signed certificate, or a TLS-inspecting proxy. | Trust the certificate authority in the Java runtime of Gebo.ai (D.4). Never disable certificate checks. |
 | "Unable to tunnel through proxy ... 407 Proxy Authentication Required" | The corporate proxy requires authentication. | Ask for a proxy exception for the Git server, or configure the proxy credentials for the Java runtime. SSH does not go through HTTP proxies: use HTTPS behind a proxy. |
@@ -521,7 +520,7 @@ services:
 
 - Docker: `docker logs --tail 300 gebo-monolith-gebo.ai-1`.
 - Installation from the jar: the file `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder (`GEBO_HOME`).
-- More detail: raise the log level of the `ai.gebo.git` package to DEBUG (Spring Boot property `logging.level.ai.gebo.git=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_GIT=DEBUG`). Credentials are never written to the logs.
+- More detail: raise the log level of the `ai.gebo.git` package to DEBUG (Spring Boot property `logging.level.ai.gebo.git=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_GIT=DEBUG`). Credentials are kept out of the logs.
 - The tab **Logs** of the data source and the **Publication log** of each publication keep the per-content messages.
 
 Reading the result: **200** for a public repository, or **401** for a private one, means network, certificate and smart HTTP work: the problem is the credential (A.2). **404** means a wrong address. No HTTP answer means DNS, port, proxy or certificate. To test the credential exactly as Gebo.ai uses it, list the branches from a container on the same network:
@@ -570,7 +569,7 @@ Every address of the Git hosting services used in this guide, written out in ful
 | GitHub: fine-grained tokens | https://github.com/settings/personal-access-tokens | profile picture > **Settings** > **Developer settings** > **Personal access tokens** (A.7) |
 | GitHub: clone addresses | `https://github.com/<owner>/<repo>.git` | user `x-access-token`; SSH `git@github.com:<owner>/<repo>.git`, port 443 `ssh://git@ssh.github.com:443/<owner>/<repo>.git` (A.7) |
 | Smart HTTP probe of any Git server | `https://<your-git-server>/<group>/<repo>.git/info/refs?service=git-upload-pack` | curl test of D.3: 200 public, 401 private, 404 wrong address |
-| Git LFS pointer files (not downloaded) | https://git-lfs.github.com/spec/v1 | the text you find in LFS pointer files (C.3, D.1) |
+| Git LFS pointer files | https://git-lfs.github.com/spec/v1 | the text you find in LFS pointer files (C.3, D.1) |
 
 ### Documentation pages
 
@@ -657,7 +656,7 @@ The vendor documentation this guide is based on, and the source of every vendor 
 | git ls-remote | https://git-scm.com/docs/git-ls-remote | tests of A.9 |
 | git clone | https://git-scm.com/docs/git-clone | shallow clone (A.9) |
 | gitcredentials | https://git-scm.com/docs/gitcredentials | credential helpers, tokens in URLs (A.9) |
-| Git HTTP protocol (smart and dumb) | https://git-scm.com/docs/gitprotocol-http | dumb HTTP servers cannot be used (A.7, D.1) |
+| Git HTTP protocol (smart and dumb) | https://git-scm.com/docs/gitprotocol-http | smart HTTP and SSH servers (A.7, D.1) |
 | Git mailing list: dumb HTTP and shallow | https://lore.kernel.org/all/20150617165909.GB22689@peff.net/T/ | The server does not support shallow (D.1) |
 | BusyBox mailing list: shallow over dumb HTTP | https://lists.busybox.net/pipermail/busybox/2020-May/087963.html | The server does not support shallow (D.1) |
 | Git LFS | https://git-lfs.com/ | LFS files (C.3) |

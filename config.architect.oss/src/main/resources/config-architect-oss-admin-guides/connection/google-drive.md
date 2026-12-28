@@ -23,15 +23,14 @@ The Google Drive integration reads the **shared drives** of a Google Workspace o
 
 | Item | Details |
 | --- | --- |
-| What Gebo.ai reads | The folders and files of the Google Workspace **shared drives** (formerly "Team drives") you select: whole shared drives, folders or single files. Trashed files are skipped. Access is read-only: Gebo.ai never changes anything in Google Drive. |
+| What Gebo.ai reads | The folders and files of the Google Workspace **shared drives** (formerly "Team drives") you select: whole shared drives, folders or single files. Access is read-only: Google Drive stays as it is. |
 | Credential | The **JSON key of a Google Cloud service account**, the whole content of the downloaded `.json` file. |
 | How it signs in | The service account uses **domain-wide delegation** to act as one Workspace user, the **user to impersonate**. Gebo.ai asks Google for exactly two read-only permissions (OAuth scopes): `drive.readonly` and `drive.metadata.readonly`. |
 | What Gebo.ai sees | Exactly the shared drives the impersonated user is a **member** of, and what that user can open inside them. |
-| Requirements | A **Google Workspace** organization (business or education) with shared drives, and a Workspace **super administrator** to authorize the delegation. A personal `@gmail.com` account cannot be used: "Shared drives are only available for work or school accounts". |
-| Not supported | **My Drive** (the personal drive of a user) is not offered: only shared drives are listed. Signing in with a user account and password, or with an OAuth client file (`client_secret_...json`), is not supported. |
-| Live search in the chat | None: the chat uses only the published (indexed) contents of Google Drive. |
+| Requirements | A **Google Workspace** organization (business or education) with shared drives, and a Workspace **super administrator** to authorize the delegation. Google explains: "Shared drives are only available for work or school accounts". |
+| Live search in the chat | The chat answers from the published (indexed) contents of Google Drive. |
 
-> **Important:** Only **shared drives** appear in Gebo.ai. Files kept in a user's **My Drive**, or only "shared with me", are not listed: move or copy them into a shared drive the impersonated user is a member of.
+> **Important:** Gebo.ai shows the shared drives. For files kept in a user's My Drive, or "shared with me": move or copy them into a shared drive the impersonated user is a member of.
 > Native **Google Docs, Sheets and Slides** files may not be ingested: Gebo.ai downloads the stored file content, and these Google formats have none to download. Check them after the first publication (C.6); if they do not appear, store Office or PDF versions of these documents in the shared drive (for example downloaded with *File > Download* in the Google editor) and publish again.
 
 > **Security:** Gebo.ai reads what the impersonated user can see in the shared drives. Use a dedicated Workspace user that is a member, with the **Viewer** role, only of the shared drives you want to share. Never impersonate an administrator or a person's own account.
@@ -162,7 +161,7 @@ The service account acts as one Workspace user. Gebo.ai sees exactly the shared 
 3. Click **Manage members** (the drive name menu, or the people icon). Type the user's e-mail, choose the role **Viewer** (read-only is enough), tick or untick **Notify people**, and click **Send**.
 4. Repeat for every shared drive to share. To create a new shared drive: **Shared drives** > **New**, type a name, **Create**. Reference: Create a shared drive (https://support.google.com/a/users/answer/9310249?hl=en).
 
-> **Note:** Shared drives can restrict downloads for *Viewers* and *Commenters*. If the drive settings prevent viewers from downloading files, Gebo.ai cannot read their content: lift the restriction for the drive, or give the user a higher role (for example *Contributor*). Check this in your tenant with a first publication.
+> **Note:** Shared drives can restrict downloads for *Viewers* and *Commenters*. Gebo.ai reads the content by downloading the files: when the drive settings restrict downloads for viewers, lift the restriction for the drive, or give the user a higher role (for example *Contributor*). Check this in your tenant with a first publication.
 
 ### A.8 Test the key before using it
 
@@ -201,7 +200,7 @@ EOF
 
 ### B.1 Open Gebo.ai and the Setup area
 
-Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). A normal user does not see the Setup and Admin entries of the side menu.
+Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). The Setup and Admin entries of the side menu are shown to administrators.
 
 1. Open a browser on a computer that can reach the Gebo.ai server and go to `http://localhost:12999` (the local installation; on a server use its address, for example `https://gebo.your-company.com`).
 2. Sign in with the administrator account. The home page is the chat; the side menu on the left lists **Chat**, **Human in the loop**, **Notifications**, **Setup**, **Admin** and **Api Keys/MCP**. If the side menu is collapsed, open it with the menu button (three lines) at the top left.
@@ -209,7 +208,7 @@ Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **ad
 4. Open the tab **Enterprise integrations** ("Filesystems and enterprise systems whose contents can be indexed"). A green tick marks the sections that already have at least one system configured; the pencil icon marks those still to do.
 5. Click the section **Google Drive/Workspaces integration** ("Configure Gebo.ai to access your Google cloud Drive/Workspaces team data"). The page shows the breadcrumb *Setup home > Google Drive/Workspaces integration*, the link **Back to setup home page** and the panel **Setup company Google Drive/Workspaces systems** with the button **+ Google Drive** and the table of the systems already configured.
 
-> **Note:** If the section **Google Drive/Workspaces integration** is missing from the tab, the module of this integration is not installed in your Gebo.ai edition or deployment: ask whoever installed Gebo.ai.
+> **Note:** The section **Google Drive/Workspaces integration** is shown when the module of this integration is part of your Gebo.ai installation: when you do not see it, ask whoever installed Gebo.ai.
 
 ### B.2 Create the Google Drive system
 
@@ -227,7 +226,7 @@ Click **+ Google Drive**. The dialog **Create Google Drive/Workspace connection*
 
 When you click **Create**, Gebo.ai stores the credential as an encrypted **identity** (a secret: only its code is written on the system record), then **tests the connection** to Google: Gebo.ai obtains a token for the impersonated user and lists the user's shared drives. If the test fails the dialog stays open, shows the error and nothing is saved; fix the values and click **Create** again. If the test passes the dialog closes and the system appears in the table with its generated **Config code**.
 
-> **Tip:** Every later **Save** of the system re-runs the same connectivity test. When a save is refused, read the message: the system is not saved precisely because the credential or the address does not work any more.
+> **Tip:** Every later **Save** of the system re-runs the same connectivity test. Gebo.ai saves the system when the test passes. When a save is refused, read the message: it tells whether the credential or the address stopped working.
 
 The identity is stored with the description *Google drive account*. The errors the test can show (the message also contains the Google error text, see D.1):
 
@@ -281,8 +280,8 @@ The editor has the buttons **Save**, **Publish!**, **Cancel** and **Delete**, an
 | **Description** | yes | A name for the data source, shown in the knowledge base tree and in the citations (max 120 characters). |
 | **Unique Code** | read-only | Generated when you save. |
 | **Project** | yes | Already filled with the project whose +Add data source you clicked. |
-| **Google drive configuration** | yes | The system created in Part B ("Select a google drive configuration"; help "Already configured google drive system reference."). It cannot be changed after the first save. |
-| **Selected file or folder** | yes | What to share, chosen in the tree selector below: whole shared drives, folders or single files (help "Shared google drive spaces and pages contents"). It cannot be changed after the first save. |
+| **Google drive configuration** | yes | The system created in Part B ("Select a google drive configuration"; help "Already configured google drive system reference."). It is fixed at the first save. |
+| **Selected file or folder** | yes | What to share, chosen in the tree selector below: whole shared drives, folders or single files (help "Shared google drive spaces and pages contents"). It is fixed at the first save. |
 | **Folders and subfolders organization criteria** | no | A few sentences telling the AI how these contents are organized (what a folder, project or space means, naming conventions). The model reads it when it searches: good criteria give better answers. |
 | **Contents updates checks schedule** | no | When Gebo.ai re-reads the source to pick up new, changed and deleted contents. Default: "Not scheduled: this source is re-read only when it is published by hand". See C.4. |
 | **Open zip files** | no | Tick it to read the documents inside zip archives: each file of the archive becomes a document under the archive. Damaged archives, or archives over 4 GB, stay one document. |
@@ -296,7 +295,7 @@ Click the edit icon (pencil) of **Selected file or folder**. The dialog **Choose
 
 - **Refresh** reloads the tree from the remote system.
 - **Selected elements** lists what you ticked so far; the x on an element removes it.
-- **Filter the loaded elements** filters the nodes already loaded (it does not search the remote system: expand the branches first).
+- **Filter the loaded elements** filters the nodes already loaded: expand the branches first to filter inside them.
 - Expand a node with its arrow and tick the elements to share. Ticking a container (a folder, a space, a project) shares everything inside it, including what will be added later.
 - Click **OK** to copy the selection into the form, **Cancel** to discard it.
 
@@ -308,20 +307,20 @@ Click the edit icon (pencil) of **Selected file or folder**. The dialog **Choose
  +-- <file.docx>
 ```
 
-- The roots are the shared drives of the impersonated user. **My Drive** is never listed.
+- The roots are the shared drives of the impersonated user.
 - If the tree has no roots, the user is a member of no shared drive (A.7), or the contents are in My Drive.
 - Ticking a shared drive or a folder shares everything inside it, sub-folders included, and the files added later.
 
 #### What becomes a document
 
-- One document per file of the selected drives and folders (PDF, Word, Excel, PowerPoint, text, images... read by the document readers); zip files are opened only when **Open zip files** is ticked.
-- Files in the Drive trash are skipped.
+- One document per file of the selected drives and folders (PDF, Word, Excel, PowerPoint, text, images... read by the document readers); zip files are opened when Open zip files is ticked.
+- Gebo.ai indexes the files that are outside the Drive trash.
 - Native Google Docs, Sheets and Slides may be missing (see the Overview): check them after the first publication.
 - At each new publication only the changed files are read again; a file deleted in Google Drive is removed from the knowledge base.
 
 ### C.4 Keep the contents up to date (schedule)
 
-By default a data source is read only when you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
+By default a data source is read each time you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
 
 - Hourly, daily and weekly times are resolved in the **time zone of the Gebo.ai server**, shown under the week view (for example *Europe/Rome*).
 - A scheduled check reads only what changed: unchanged contents are skipped, changed ones are re-indexed, contents deleted at the source are removed from the knowledge base.
@@ -335,7 +334,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 - **Own list**: choose **Group**, **User** or **Everyone** in *Add*, pick the *Name* and click **Add to the list**; tick **Read** for each entry. With an empty list only the administrators reach the data source.
 - The list is applied to the folders and documents **when the source is published**; a later change reaches the documents already indexed at the next publication.
 
-> **Security:** Google Drive sharing permissions are **not** copied into Gebo.ai: Gebo.ai reads everything the impersonated user can open in the selected shared drives, and this list is the only thing that decides who reads those documents in Gebo.ai.
+> **Security:** In Gebo.ai the administrator decides who reads these documents, on the knowledge base, on each project and on each data source: a list follows its parent or is set on its own. Gebo.ai reads everything the impersonated user can open in the selected shared drives: give Read in this list to the people and groups who may see it.
 
 ### C.6 Save and publish
 
@@ -353,13 +352,13 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 2. Ask a question whose answer is only in the Google Drive contents you published, for example: "What does the travel policy say about hotel costs?" for a policy document stored in the HR shared drive.
 3. The answer quotes the contents and cites them. Under the answer, **Found docs** lists the documents used (open them with their link) and **AI Called functions** lists the search tools the AI used.
 
-> **Note:** Google Drive has no live search in the chat: the AI uses only the contents published in the knowledge bases. A file added to the shared drive becomes available after the next publication, by hand or scheduled (C.4).
+> **Note:** The AI answers from the contents published in the knowledge bases. A file added to the shared drive becomes available after the next publication, by hand or scheduled (C.4).
 
 ### C.8 Change or remove the data source
 
 - Open the data source from the tree to change its description, criteria, schedule or access list, then **Save** (and **Publish!** to apply an access-list change to the documents already indexed).
-- The system and the selected contents cannot be changed after the first save: to share different contents create another data source.
-- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system are never touched: Gebo.ai only reads.
+- The system and the selected contents are fixed at the first save: to share different contents create another data source.
+- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system stay as they are: Gebo.ai has read-only access.
 
 ## Part D. Troubleshooting
 
@@ -422,10 +421,10 @@ These errors come from the Drive API once the token is obtained (Resolve errors 
 | TLS error: "PKIX path building failed" / "unable to find valid certification path" | Google uses a self-signed certificate or one signed by an internal certificate authority that the Java runtime of Gebo.ai does not trust. | Import the CA certificate into a truststore and start Gebo.ai with `-Djavax.net.ssl.trustStore=/certs/truststore.p12 -Djavax.net.ssl.trustStorePassword=...` (see D.4). Never disable certificate checks. |
 | TLS error: "No subject alternative names matching ..." | The certificate does not contain the host name typed in Gebo.ai. | Use the host name written in the certificate, or have the certificate reissued with that name. |
 | The save of the system is refused although nothing changed | Every save re-tests the connection: the credential expired or was revoked, or the remote system is unreachable now. | Read the message, renew the credential (Part A), update the identity, save again. |
-| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed are not deleted by a read failure. |
+| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed stay in the knowledge base when a read fails. |
 | The chat does not find the contents | The source was saved but not published; the publication is still running; the chat profile does not include the knowledge base; the user is not in the access list. | Check the Publishing log status, the chat profile (Admin > Rag chat profiles) and the Security access settings of the data source (C.5). |
 
-> **Note:** Gebo.ai calls only `https://oauth2.googleapis.com` and `https://www.googleapis.com` for Google Drive. A corporate proxy that inspects TLS must have its certificate authority trusted by Gebo.ai (D.4).
+> **Note:** Gebo.ai calls `https://oauth2.googleapis.com` and `https://www.googleapis.com` for Google Drive. A corporate proxy that inspects TLS must have its certificate authority trusted by Gebo.ai (D.4).
 
 ### D.3 Test from the Gebo.ai server
 
@@ -477,7 +476,7 @@ services:
 
 - Docker: `docker logs --tail 300 gebo-monolith-gebo.ai-1`.
 - Installation from the jar: the file `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder (`GEBO_HOME`).
-- More detail: raise the log level of the `ai.gebo.googledrive` package to DEBUG (Spring Boot property `logging.level.ai.gebo.googledrive=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_GOOGLEDRIVE=DEBUG`). Credentials are never written to the logs.
+- More detail: raise the log level of the `ai.gebo.googledrive` package to DEBUG (Spring Boot property `logging.level.ai.gebo.googledrive=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_GOOGLEDRIVE=DEBUG`). Credentials are kept out of the logs.
 - The tab **Logs** of the data source and the **Publication log** of each publication keep the per-content messages.
 
 ## URL references
@@ -508,7 +507,7 @@ Every address of Google used in this guide, written out in full so that it can b
 | OAuth scope typed in A.6: drive.readonly | https://www.googleapis.com/auth/drive.readonly | a scope name, not a page |
 | OAuth scope typed in A.6: drive.metadata.readonly | https://www.googleapis.com/auth/drive.metadata.readonly | a scope name, not a page |
 | Token endpoint (used by Gebo.ai) | https://oauth2.googleapis.com/token | `token_uri` of the JSON key; outbound HTTPS needed |
-| Authorization endpoint in the JSON key | https://accounts.google.com/o/oauth2/auth<br>not called by Gebo.ai | `auth_uri` of the JSON key |
+| Authorization endpoint in the JSON key | https://accounts.google.com/o/oauth2/auth<br>written in the key file | `auth_uri` of the JSON key |
 | Drive API: list the shared drives (A.8, D.3; Gebo.ai test and tree roots) | https://www.googleapis.com/drive/v3/drives?pageSize=100 | test script of A.8; curl of D.3 without `?pageSize=100` |
 | Drive API: list the files of a shared drive (Gebo.ai tree and publication) | `https://www.googleapis.com/drive/v3/files?corpora=drive&driveId=<drive-id>&includeItemsFromAllDrives=true&supportsAllDrives=true&q='<drive-id>'+in+parents+and+trashed=false` | called by Gebo.ai; parameters as in *Implement shared drive support* |
 | Drive API: download a file (Gebo.ai publication) | `https://www.googleapis.com/drive/v3/files/<file-id>?alt=media` | called by Gebo.ai |

@@ -6,7 +6,7 @@ The guide writes http://localhost:12999 as the address of Gebo.ai, the one of a 
 
 ## How to use this guide
 
-Single sign-on needs two passes at the provider, because the sign-in (redirect) address of Gebo.ai contains a code that Gebo.ai creates only when the configuration is first saved. Follow the parts in order:
+Single sign-on needs two passes at the provider, because the sign-in (redirect) address of Gebo.ai contains a code that Gebo.ai creates when the configuration is first saved. Follow the parts in order:
 
 | Part | Where | Who | Result |
 | --- | --- | --- | --- |
@@ -20,7 +20,7 @@ Conventions: **bold** marks the exact labels of buttons, menus and fields as the
 
 ## Overview
 
-Use the entry **Generic custom OAUTH2 provider** for a provider that is not in the Gebo.ai list but speaks OpenID Connect: Okta, Auth0, Authentik, Zitadel, PingOne, OneLogin, an Amazon Cognito pool on a custom domain, and others. Gebo.ai does not read the provider's discovery document by itself: you copy its addresses into seven fields. This guide shows how, with Okta and Auth0 as worked examples.
+Use the entry **Generic custom OAUTH2 provider** for a provider that is not in the Gebo.ai list but speaks OpenID Connect: Okta, Auth0, Authentik, Zitadel, PingOne, OneLogin, an Amazon Cognito pool on a custom domain, and others. You copy the addresses of the provider's discovery document into seven fields. This guide shows how, with Okta and Auth0 as worked examples.
 
 | Item | Details |
 | --- | --- |
@@ -30,12 +30,12 @@ Use the entry **Generic custom OAUTH2 provider** for a provider that is not in t
 | Fields to fill in Gebo.ai | The fieldset **OAUTH2 provider URLS**: **Issuer Uri**, **Authorization URL**, **Token URL**, **User info URL**, **Jwk Set Uri** (required) and **Introspection Uri**, **Revocation URL** (optional); plus **Client ID** and **Secret key**. |
 | What it gives | People sign in to Gebo.ai with the button **Company identity provider (OIDC)** on the Gebo.ai login page, using their account at the provider (password, multi-factor authentication and policies of the provider). Password and API key logins keep working. |
 | Protocol | OpenID Connect (OAuth 2.0 authorization code flow) with a **confidential client**: Gebo.ai's server exchanges the code with a **client secret** and sends PKCE (`S256`). There is no "public client" option. |
-| Scopes Gebo.ai asks for | `openid profile email`. They are fixed: the Gebo.ai form has no scope field. |
+| Scopes Gebo.ai asks for | `openid profile email`. Gebo.ai asks for these scopes by itself. |
 | Redirect address to register | `<Gebo.ai address>/login/oauth2/code/<Code>`, for example `http://localhost:12999/login/oauth2/code/keycloak-a514baf2-...`. Only this one is needed (B.4). |
 | Who may sign in | By default only people a Gebo.ai administrator has **invited** (created as users bound to this configuration, D.1). Others see *Access refused*. Automatic creation of every signed-in person is an `application.yml` option (D.3). |
-| What Gebo.ai receives | The identity (permanent id), the e-mail address or the login name, first and last name. Groups and roles are **not** taken from the provider: give roles and groups in Gebo.ai. |
+| What Gebo.ai receives | The identity (permanent id), the e-mail address or the login name, first and last name. Roles and groups are given in Gebo.ai, where the administrator decides what each person reaches. |
 
-> **Important: Sessions last one ID token unless you add `offline_access`.** The Setup form always asks for `openid profile email`. Providers that follow the OpenID Connect refresh model (Okta, Auth0 and most others) issue a refresh token only when `offline_access` is also asked for. So a configuration made in the Setup screen gets **no refresh token**, and the Gebo.ai session **ends when the first ID token expires**: after 60 minutes with Okta, after the application's ID token lifetime with Auth0. Then the person clicks the button again (the provider usually lets them in without a password while its own session lasts).
+> **Important: Sessions last one ID token unless you add `offline_access`.** The Setup form always asks for `openid profile email`. Providers that follow the OpenID Connect refresh model (Okta, Auth0 and most others) issue a refresh token when offline_access is also asked for. A configuration made in the Setup screen has sessions as long as one ID token: 60 minutes with Okta, the application's ID token lifetime with Auth0. Then the person clicks the button again (the provider usually lets them in without a password while its own session lasts).
 > For long sessions, declare the configuration in `application.yml` with `client.scopes: [openid, profile, email, offline_access]` and allow the refresh token grant at the provider (E.4).
 
 > **Warning:** Copy the **issuer** character for character: Gebo.ai compares it with the `iss` claim of every token. Auth0's issuer ends with a slash (`https://your-company.eu.auth0.com/`), Okta's does not (`https://your-company.okta.com`). A missing or extra slash gives *Access refused*.
@@ -87,11 +87,11 @@ The Gebo.ai help text: "Enter it only if the provider revokes just the token it 
 | Keycloak | Leave empty: its revocation ends every session of the person with the client. |
 | Others | Check the provider's documentation of RFC 7009 revocation (RFC 7009 (https://www.rfc-editor.org/rfc/rfc7009)); when in doubt, leave it empty. |
 
-Without `offline_access` there is no refresh token, so the Revocation URL is never called: it matters only with the yml configuration of E.4.
+The Revocation URL is called for the refresh token: it matters with the yml configuration of E.4 (offline_access).
 
 ### Signature algorithm
 
-The member `id_token_signing_alg_values_supported` must list `RS256` (or another public-key algorithm), and the application must use it. Tokens signed with HS256 use the client secret as key and cannot be checked against the key set: Gebo.ai refuses them (Auth0: A.2 step 6).
+The member `id_token_signing_alg_values_supported` must list `RS256` (or another public-key algorithm), and the application must use it. Gebo.ai checks the tokens against the provider's key set (Auth0: A.2 step 6).
 
 ## Part A. In the provider: register Gebo.ai
 
@@ -131,7 +131,7 @@ Okta publishes no screenshots of its Admin Console ("Screenshots are discouraged
   - **App integration name**: `Gebo.ai`.
   - **Grant type**: **Authorization Code** (always on). Tick **Refresh Token** only if you will use `offline_access` (E.4); otherwise it has no effect.
   - **Sign-in redirect URIs**: `http://localhost:12999/login/oauth2/code/pending` for now (Part C replaces it). Okta wants absolute addresses and matches them exactly (Okta support (https://support.okta.com/help/s/article/The-redirect-uri-parameter-must-be-an-absolute-URI)).
-  - **Sign-out redirect URIs**: optional; Gebo.ai does not call the Okta logout.
+  - Sign-out redirect URIs: optional.
   - **Trusted Origins**: none needed: the sign-in runs on the Gebo.ai server.
 5. **Assignments** > **Controlled access**: choose **Limit access to selected groups** and pick a group such as `Gebo.ai users` (recommended), or allow everyone in the org, or **Skip group assignment for now** and assign later in the app's tab **Assignments** (**Assign** > **Assign to People** / **Assign to Groups**).
 6. Click **Save**. The application page opens.
@@ -160,7 +160,7 @@ For the custom server `default` every path is under `/oauth2/default/v1/...` and
 #### Session length with Okta
 
 - Okta issues a refresh token only if **Refresh Token** is a grant type of the app **and** the sign-in asks for `offline_access`: "The `offline_access` scope must be requested as part of the code request to the /authorize endpoint" (refresh tokens (https://developer.okta.com/docs/guides/refresh-tokens/main/)).
-- From the Setup form: no refresh token, the Gebo.ai session ends after **60 minutes** (org server ID token).
+- From the Setup form the Gebo.ai session lasts 60 minutes (org server ID token); with offline_access (E.4) it is renewed.
 - With the yml configuration of E.4: Okta web apps use persistent refresh tokens; "The refresh token lifetime does expire every seven days if it hasn't been used."
 - Secret rotation: when you generate a new client secret in **Client Credentials**, update the Gebo.ai **Secret key** (Modify > Save) at the same time; sign-ins fail with `invalid_client` while Gebo.ai holds a secret Okta no longer accepts.
 
@@ -173,7 +173,7 @@ Sources: Register Regular Web Applications (https://auth0.com/docs/get-started/a
 3. Tab **Settings** > **Basic Information**: copy **Domain** (your tenant, for example `your-company.eu.auth0.com`), **Client ID** and **Client Secret** (eye icon to show it, copy icon to copy it).
 4. **Application URIs**: **Allowed Callback URLs** `http://localhost:12999/login/oauth2/code/pending` for now (Part C replaces it). **Allowed Logout URLs**: optional. **Allowed Web Origins**: empty.
 5. **Advanced Settings** > tab **OAuth**: **JSON Web Token (JWT) Signature Algorithm** = **RS256**; **OIDC Conformant** on. (The toggle **Non-Verifiable Callback URI End-User Confirmation** "Ask the user to confirm login for callback URIs that cannot be verified, such as custom schemes or localhost": a local test on `http://localhost` may show such a confirmation.)
-6. **Advanced Settings** > tab **Grant Types**: **Authorization Code** ticked; **Refresh Token** too only if you will use `offline_access` (E.4). *Implicit*, *Client Credentials* and *Password* are not needed by Gebo.ai (the picture shows Auth0's own example).
+6. **Advanced Settings** > tab **Grant Types**: **Authorization Code** ticked; **Refresh Token** too only if you will use `offline_access` (E.4). Leave Implicit, Client Credentials and Password unticked (the picture shows Auth0's own example).
 7. Click **Save Changes** at the bottom of the Settings tab.
 8. Tab **Credentials** > **Authentication Method**: **Client Secret (Basic)** (Gebo.ai's default) or **Client Secret (Post)**. Not *Private Key JWT*, not *mTLS*, not *None*. Save.
 9. Tab **Connections**: enable only the user sources (database, enterprise or social connections) whose people may sign in to Gebo.ai.
@@ -225,8 +225,8 @@ The same steps apply: create a confidential web application with the authorizati
 | --- | --- | --- |
 | **Description** | The text of the **button on the login page**: write what people recognise. Up to 120 characters. | `Company identity provider (OIDC)`, `Okta`, `Auth0` |
 | **Code** | Read-only. Empty now; Gebo.ai creates it at **Save** as `<provider>-<random id>`. It is part of the redirect address. | `oauth2_generic-a514baf2-...` |
-| **Provider** | Chosen in B.1; cannot be changed after the first save. | Generic custom OAUTH2 provider |
-| **Configuration purpose** | **Authentication** (people sign in to Gebo.ai). *Integration client* is for connections of Gebo.ai to other systems and never appears on the login page. | **Authentication** |
+| **Provider** | Chosen in B.1 and fixed at the first save. | Generic custom OAUTH2 provider |
+| **Configuration purpose** | **Authentication** (people sign in to Gebo.ai). *Integration client* is for connections of Gebo.ai to other systems and is kept off the login page. | **Authentication** |
 | **Match users by** | **E-mail** (recommended): the `email` claim becomes the Gebo.ai username. **Login name**: the `preferred_username` claim (Okta sends the Okta username; Auth0 sends it only for some connections). | **E-mail** |
 | **Accepted audiences** | Leave **empty**: Gebo.ai then accepts only tokens issued to the Client ID below. Fill it only to also accept other applications of the same provider (for example the office plugins): enter **their client ids together with this Client ID**, separated by commas. | empty |
 | **Issuer Uri** | Discovery `issuer`, exactly (required). | `https://your-company.okta.com` |
@@ -252,7 +252,7 @@ The same steps apply: create a confidential web application with the authorizati
 2. Copy the line that ends with `/login/oauth2/code/<Code>`, for example `http://localhost:12999/login/oauth2/code/oauth2_generic-a514baf2-d4b0-457b-8165-bf02b4d54a8e`. **This is the only address the provider needs.**
 3. Click **Cancel**.
 
-> **Important:** The other lines (`/ui/oauth2-land`, `/ui/chat`, `/` and the two referer URLs) are pages of Gebo.ai itself: the sign-in never sends them to the provider. Registering them does no harm, but it is not needed, and some providers refuse them.
+> **Important:** The other lines (`/ui/oauth2-land`, `/ui/chat`, `/` and the two referer URLs) are pages of Gebo.ai itself: the sign-in uses them inside Gebo.ai. The provider needs the /login/oauth2/code/ line alone, and some providers refuse the others.
 > The addresses are built from the address **you** used to open Gebo.ai. Open the dialog from the address the users use (the public HTTPS name), or replace the host by hand. If Gebo.ai runs on the standard port (no `:port` in the address), the dialog may show a stray colon, `https://gebo.your-company.com:/login/...`: remove the `:` before `/login`.
 > The Code changes if the configuration is deleted and created again: then the provider needs the new address.
 
@@ -282,7 +282,7 @@ Add the address to the redirect (callback) URIs of the application. Most provide
 
 ### D.1 Invite a person (create the Gebo.ai user)
 
-With the default login policy, a person can sign in only if a Gebo.ai user bound to this configuration already exists. The administrator creates it once; the first login completes it.
+With the default login policy, a person signs in once a Gebo.ai user bound to this configuration exists. The administrator creates it once; the first login completes it.
 
 1. Side menu **Admin** (`http://localhost:12999/ui/admin`) > tab **Users and groups** > **new user**.
 2. **Authentication provider**: choose **Generic custom OAUTH2 provider**. The field **Login configuration** appears: choose the configuration of Part B (its description and Code).
@@ -290,7 +290,7 @@ With the default login policy, a person can sign in only if a Gebo.ai user bound
 4. **First name** and **Surname** (required), **E-mail** (optional: the sign-in writes the provider's one), **User roles**: at least **USER**; add **ADMIN** for administrators. No password is asked for single sign-on users.
 5. Click **Insert**.
 
-> **Tip:** Usernames are stored in lower case and cannot be changed later. Groups and roles are not read from the provider: add the person to Gebo.ai groups (Admin > Users and groups > groups) to give access to knowledge bases.
+> **Tip:** Usernames are stored in lower case and stay as created. Access is given in Gebo.ai: add the person to Gebo.ai groups (Admin > Users and groups > groups) to give access to knowledge bases.
 
 ### D.2 Test the login
 
@@ -301,7 +301,7 @@ With the default login policy, a person can sign in only if a Gebo.ai user bound
 
 ### D.3 A person who was not invited
 
-A person the provider accepts but Gebo.ai does not know comes back to the login page with this notice:
+A person the provider accepts and who has no Gebo.ai user yet comes back to the login page with this notice:
 
 | Notice | Meaning |
 | --- | --- |
@@ -314,9 +314,9 @@ To let everybody the provider accepts in without inviting them, an operator sets
 
 ### D.4 Sessions and logout
 
-- After the sign-in the browser holds the **provider's token**; Gebo.ai renews it with the provider's refresh token shortly before it expires. So the session lasts as long as the provider allows: **from the Setup form the provider gives no refresh token, so the session ends with the first ID token** (Okta org server: 60 minutes; Auth0: the application's ID token lifetime). With the yml configuration of E.4 (`offline_access`) the provider's refresh token lifetime applies.
+- After the sign-in the browser holds the **provider's token**; Gebo.ai renews it with the provider's refresh token shortly before it expires. So the session lasts as long as the provider allows: from the Setup form the session lasts one ID token (Okta org server: 60 minutes; Auth0: the application's ID token lifetime). With the yml configuration of E.4 (`offline_access`) the provider's refresh token lifetime applies.
 - A person disabled at the provider, or whose provider session ended, loses the Gebo.ai session at the next renewal (within minutes).
-- **Logout** in Gebo.ai ends the Gebo.ai session only. The person stays signed in at the provider: the next click on the button may sign them in without asking the password again. If a **Revocation URL** is set and a refresh token exists (E.4), Gebo.ai also revokes it at the provider.
+- Logout in Gebo.ai ends the Gebo.ai session. The person stays signed in at the provider: the next click on the button may sign them in without asking the password again. If a **Revocation URL** is set and a refresh token exists (E.4), Gebo.ai also revokes it at the provider.
 - Several devices or browsers are separate sessions. An administrator can revoke sessions in Admin > Users and groups.
 
 ## Part E. Troubleshooting
@@ -333,7 +333,7 @@ Okta: the **System Log** of the Admin Console records failed sign-ins (for examp
 | Auth0 page "Callback URL mismatch. The provided redirect_uri is not in the list of allowed callback URLs." | The Gebo.ai address is missing in **Allowed Callback URLs**. | Add it (C.2). (Wording from the Auth0 community (https://community.auth0.com/t/callback-url-mismatch-the-provided-redirect-uri-is-not-in-the-list-of-allowed-callback-urls/133179).) |
 | Login fails after the provider page; Gebo.ai log: token endpoint `invalid_client` / `unauthorized_client` | Wrong secret; Auth0 application not on Client Secret (Basic/Post); Okta app on key-pair or mTLS client authentication. | Copy the secret again; set the client secret authentication method (A.1 step 7, A.2 step 8). |
 | *Access refused* right after the provider page | **Issuer Uri** not identical to the token's `iss` (Auth0 trailing slash); wrong **Jwk Set Uri**; HS256 signature (Auth0); no `email` claim with E-mail matching; person not invited. | Copy the discovery values exactly; RS256; invite the person (D.1); read the reason in `security-log.jsonl` (E.3). |
-| The session ends after about an hour (Okta) or after the ID token lifetime | No refresh token: `offline_access` is not asked for by a Setup-made configuration. | Expected; for long sessions use E.4 (`offline_access` and the Refresh Token grant). |
+| The session ends after about an hour (Okta) or after the ID token lifetime | A Setup-made configuration has sessions of one ID token. | Expected; for long sessions use E.4 (`offline_access` and the Refresh Token grant). |
 | **Save** stays disabled for the new configuration | One of the five required addresses (Issuer, Authorization, Token, User info, Jwk Set), the Client ID or the Secret key is empty. | Fill them; Introspection Uri and Revocation URL may stay empty. |
 | A logout on one device ends the person's other Gebo.ai sessions | Revocation URL of a provider that revokes the whole grant (Auth0 with "Refresh Token Revocation Deletes Grant", Keycloak). | Clear the Revocation URL. |
 
@@ -365,7 +365,7 @@ Okta: the **System Log** of the Admin Console records failed sign-ins (for examp
 
 #### Provider with an internal certificate authority
 
-Gebo.ai's server calls the provider directly (token, keys, user info). If the provider's certificate is signed by an internal CA, give Gebo.ai a trust store containing the standard CAs plus yours, with the Java options `-Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=<password>`. In the Docker image the Java options are in `JAVA_TOOL_OPTIONS`: setting it replaces the whole value, so repeat the options already there. The image has no shell or keytool: build the trust store on another machine and mount it.
+Gebo.ai's server calls the provider directly (token, keys, user info). If the provider's certificate is signed by an internal CA, give Gebo.ai a trust store containing the standard CAs plus yours, with the Java options `-Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=<password>`. In the Docker image the Java options are in `JAVA_TOOL_OPTIONS`: setting it replaces the whole value, so repeat the options already there. Build the trust store on another machine and mount it in the container.
 
 #### Clock
 
@@ -375,7 +375,7 @@ Token times are checked with 60 seconds of tolerance: keep Gebo.ai and the provi
 
 - Application log: Docker `docker logs --tail 300 gebo-monolith-gebo.ai-1`; jar installation `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder. A failed sign-in writes `WARN ... OAuth2 login failure` with the exception.
 - Security audit log `logs/security-log.jsonl` (Gebo.ai home folder): one event per refused sign-in with a `reason`: `unknownIdentity` (not invited), `noUsernameClaim` (no e-mail or login name from the provider), `userDisabled`, `authProviderMismatch`, `otherLoginConfiguration`, `permanentIdMismatch`, `ambiguousPermanentId`, `notALoginConfiguration`.
-- More detail: raise `logging.level.ai.gebo.security` and `logging.level.org.springframework.security` to DEBUG (environment variables `LOGGING_LEVEL_AI_GEBO_SECURITY=DEBUG`, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=DEBUG`). Secrets are not written to the logs; tokens may be, at TRACE: never share TRACE logs.
+- More detail: raise `logging.level.ai.gebo.security` and `logging.level.org.springframework.security` to DEBUG (environment variables `LOGGING_LEVEL_AI_GEBO_SECURITY=DEBUG`, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=DEBUG`). Secrets are kept out of the logs; tokens may appear at TRACE, so keep TRACE logs to yourself.
 
 Test the discovery document from the Gebo.ai server (Docker: `docker exec -it gebo-monolith-gebo.ai-1 sh`, then `curl -s https://your-company.okta.com/.well-known/openid-configuration`): an answer means DNS, proxy and certificates are fine.
 
@@ -410,7 +410,7 @@ ai:
 
 Redirect address to register at the provider for this example: `https://<gebo.ai address>/login/oauth2/code/okta-company`.
 
-This is the only way to get a refresh token from Okta, Auth0 and the other providers that follow the `offline_access` model. Also tick the **Refresh Token** grant of the application (Okta A.1 step 4, Auth0 A.2 step 6). Omit `introspectionUri` and `revocationUri` when the provider has none.
+This is the way to get a refresh token from Okta, Auth0 and the other providers that follow the `offline_access` model. Also tick the **Refresh Token** grant of the application (Okta A.1 step 4, Auth0 A.2 step 6). Omit `introspectionUri` and `revocationUri` when the provider has none.
 
 ## URL references
 

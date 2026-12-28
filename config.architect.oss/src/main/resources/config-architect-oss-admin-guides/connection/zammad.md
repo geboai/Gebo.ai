@@ -25,7 +25,7 @@ The Zammad integration reads the Zammad helpdesk through the Zammad REST API and
 | --- | --- |
 | What Gebo.ai reads | The tickets of the groups you choose (fields and the conversation of the public articles), internal notes (each one a document of its own), ticket attachments, and the knowledge base answers (published and internal ones) with their attachments. |
 | Credential | A **personal access token** of a dedicated Zammad agent account (recommended), with the permissions **ticket.agent** and **knowledge_base.reader**, sent in the HTTP header `Authorization: Token token=...`. Alternative, from the system editor only: **user name and password** (HTTP Basic authentication). |
-| Access | Read only: Gebo.ai never creates or changes tickets or answers. |
+| Access | Read only: tickets and answers stay as they are in Zammad. |
 | Zammad version | Zammad hosted by Zammad or on your own servers. Tested with Zammad 7.3. On Zammad **older than 6.5** listing the groups needs an extra permission, **admin.group** (A.4). |
 | Zammad prerequisite | **Token Access** enabled in *System > API* (it is on by default, A.3). Elasticsearch is not required. |
 | What Gebo.ai sees | Exactly what the Zammad account sees: **internal notes and internal answers included**. Use a dedicated agent limited to the groups you want to share. |
@@ -63,10 +63,10 @@ The Zammad integration reads the Zammad helpdesk through the Zammad REST API and
 1. Sign in to Zammad as an administrator and open the admin settings (the gear icon in the left navigation bar).
 2. Go to **System** > **API**. The first tab is **Token access**.
 3. Make sure the **Token Access** toggle is on. Zammad: "The Token Access toggle enables personal access tokens (HTTP token authentication). It is active by default."
-4. Leave the other toggles as they are: the **MCP server** toggle is not needed by Gebo.ai. **Password Access** (HTTP Basic authentication) matters only if you choose user name and password in Gebo.ai (B.4).
+4. Leave the other toggles as they are: Gebo.ai works through the REST API, whatever the MCP server toggle says. **Password Access** (HTTP Basic authentication) matters only if you choose user name and password in Gebo.ai (B.4).
 
 > **Warning:** If someone switches **Token Access** off, every personal access token stops working at once and the *Token Access* entry disappears from the user profiles, so nobody can create new tokens.
-> Gebo.ai then reports only "The Zammad account cannot see this content (403)": the message does **not** name the real cause. When you see a 403 on the connection test, check this toggle first.
+> Gebo.ai then reports "The Zammad account cannot see this content (403)": when you see a 403 on the connection test, check this toggle first.
 
 > **Note:** The Gebo.ai help texts call this page "Settings, System, API"; the current Zammad documentation calls it **System > API**. It is the same page.
 
@@ -77,7 +77,7 @@ The Zammad integration reads the Zammad helpdesk through the Zammad REST API and
 3. The standard **Agent** role already grants **ticket.agent**, **knowledge_base.reader** and the user preferences, including **user_preferences.access_token**, needed to create a token. If your organization changed the Agent role, check these three permissions in **Manage** > **Roles** (permissions (https://admin-docs.zammad.org/en/latest/manage/roles/permissions.html)).
 4. In the table **Group Permissions** choose, in the last row, each group whose tickets you want in Gebo.ai, tick **Read** ("Read: View, search for and find tickets.") and click **+ Add**. Click **+ Add** also after the last group, otherwise Zammad does not save it (group permissions (https://admin-docs.zammad.org/en/latest/manage/groups/group-permissions.html)).
 5. Click **Submit**.
-- Groups the account has no access to are invisible to it, so their tickets never reach Gebo.ai: this is the main way to limit what is shared.
+- Gebo.ai receives the tickets of the groups the account has access to: this is the main way to choose what is shared.
 - The table **Group Permissions** appears only if the selected role has **ticket.agent** and the system has more than one active group.
 - Alternative: put the group permissions on a dedicated role (**Manage** > **Roles** > **New Role**) and give that role to the account. Zammad recommends using either user-based or role-based group permissions, not both.
 
@@ -85,7 +85,7 @@ The Zammad integration reads the Zammad helpdesk through the Zammad REST API and
 
 - With **knowledge_base.reader** the account reads the published **and the internal** answers. Zammad warns: "Keep in mind that this may be dangerous, as reader permission provides access to internal answers!" Public answers are visible to everyone anyway.
 - Reader access can be narrowed per category with role permissions (knowledge base permissions (https://admin-docs.zammad.org/en/latest/manage/knowledge-base.html)).
-- **knowledge_base.editor** is not needed: Gebo.ai never reads drafts or archived answers.
+- knowledge_base.reader is enough: Gebo.ai indexes the published and the internal answers.
 
 > **Warning:** Without knowledge base access the knowledge bases are **silently left out**: no error, they simply do not appear in the Gebo.ai tree. If you expect them, check **knowledge_base.reader** on the account **and** on its token.
 
@@ -116,7 +116,7 @@ The Zammad integration reads the Zammad helpdesk through the Zammad REST API and
 | Rotation | Create a new token (A.5), put it in Gebo.ai (B.5), then delete the old one. Both work in between, so there is no interruption. |
 | Revocation | Deleting the token (*Profile > Token Access > Delete*), deactivating the user or switching **Token Access** off stops Gebo.ai at once. |
 | Permission change | Changing the account's roles does not change an existing token: create a new token after adding permissions. |
-| Security | Zammad: "The token works like your password". In Gebo.ai it is stored only as an encrypted secret. |
+| Security | Zammad: "The token works like your password". In Gebo.ai it is stored as an encrypted secret. |
 
 ### A.7 Test the token before using it
 
@@ -154,7 +154,7 @@ curl -sS -i -X POST -H "Authorization: Token token=<TOKEN>" \
 
 ### B.1 Open Gebo.ai and the Setup area
 
-Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). A normal user does not see the Setup and Admin entries of the side menu.
+Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). The Setup and Admin entries of the side menu are shown to administrators.
 
 1. Open a browser on a computer that can reach the Gebo.ai server and go to `http://localhost:12999` (the local installation; on a server use its address, for example `https://gebo.your-company.com`).
 2. Sign in with the administrator account. The home page is the chat; the side menu on the left lists **Chat**, **Human in the loop**, **Notifications**, **Setup**, **Admin** and **Api Keys/MCP**. If the side menu is collapsed, open it with the menu button (three lines) at the top left.
@@ -162,7 +162,7 @@ Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **ad
 4. Open the tab **Enterprise integrations** ("Filesystems and enterprise systems whose contents can be indexed"). A green tick marks the sections that already have at least one system configured; the pencil icon marks those still to do.
 5. Click the section **Zammad integration** ("Zammad helpdesk: the tickets of the chosen groups with their conversations and attachments, and the knowledge base answers"). The page shows the breadcrumb *Setup home > Zammad integration*, the link **Back to setup home page** and the panel **Setup company Zammad systems** with the button **+ Zammad system** and the table of the systems already configured.
 
-> **Note:** If the section **Zammad integration** is missing from the tab, the module of this integration is not installed in your Gebo.ai edition or deployment: ask whoever installed Gebo.ai.
+> **Note:** The section **Zammad integration** is shown when the module of this integration is part of your Gebo.ai installation: when you do not see it, ask whoever installed Gebo.ai.
 
 ### B.2 Create the Zammad system
 
@@ -174,7 +174,7 @@ Click **+ Zammad system**. The dialog **Create Zammad system configuration** ope
 | **Base internet address** | yes | The Zammad address as the Gebo.ai server reaches it (A.2): `https://helpdesk.your-company.com`. No `/api/v1`. A final `/` is removed. Help: "Address of the Zammad server, without /api/v1 (e.g. https://helpdesk.example.com)". |
 | **Access token** | yes | The token copied in A.5 (the field is masked). Help: "Access token of the Zammad account Gebo.ai reads with (Profile, Token Access), with the ticket.agent and knowledge_base.reader permissions. Token access must be enabled in Settings, System, API." |
 
-Under the fields the dialog reminds: "Gebo.ai reads what this account can see in Zammad, internal notes and internal answers included: use an agent limited to the groups you want to share." This dialog accepts the access token only; user name and password can be set in the system editor (B.4).
+Under the fields the dialog reminds: "Gebo.ai reads what this account can see in Zammad, internal notes and internal answers included: use an agent limited to the groups you want to share." This dialog takes the access token; user name and password are set in the system editor (B.4).
 
 > **Important:** The address you type is used **by the Gebo.ai server**, not by your browser. When Gebo.ai runs in Docker, `localhost` means the Gebo.ai container itself: to reach a Zammad on your own computer use `host.docker.internal` (Docker Desktop), and on the same Docker network use the container name.
 > Names that exist only in your PC's hosts file, or that resolve only through a VPN running on your PC, are not known to the Gebo.ai server.
@@ -183,14 +183,14 @@ Under the fields the dialog reminds: "Gebo.ai reads what this account can see in
 
 When you click **Create**, Gebo.ai stores the credential as an encrypted **identity** (a secret: only its code is written on the system record), then **tests the connection** to Zammad with `GET <address>/api/v1/users/me`. If the test fails the dialog stays open, shows the error and nothing is saved; fix the values and click **Create** again. If the test passes the dialog closes and the system appears in the table with its generated **Config code**.
 
-> **Tip:** Every later **Save** of the system re-runs the same connectivity test. When a save is refused, read the message: the system is not saved precisely because the credential or the address does not work any more.
+> **Tip:** Every later **Save** of the system re-runs the same connectivity test. Gebo.ai saves the system when the test passes. When a save is refused, read the message: it tells whether the credential or the address stopped working.
 
 The identity is stored with the description *Zammad system <Description> account*. On success Gebo.ai reports **Zammad connected** — "Connected to <address> as <login>". The errors the test can show:
 
 | Title | Detail | Usual cause |
 | --- | --- | --- |
 | Cannot connect to Zammad | Zammad refused the credentials (401): check the access token or the password of the Zammad system, the token may have been revoked or expired, or its user deactivated | unknown, deleted or expired token, inactive user, wrong password, password with two-factor authentication |
-| Cannot connect to Zammad | The Zammad account cannot see this content (403) | on this test almost never a permission: **Token Access** switched off (A.3), **Password Access** off with user name and password, or Zammad in maintenance mode. The message does not name the cause: run A.7, the JSON body does |
+| Cannot connect to Zammad | The Zammad account cannot see this content (403) | on this test almost never a permission: **Token Access** switched off (A.3), **Password Access** off with user name and password, or Zammad in maintenance mode. Run A.7: the JSON body names the cause |
 | Cannot connect to Zammad | No Zammad REST API at this address (404): check the base URI, without /api/v1 | `/api/v1` typed in the address, wrong sub-path, another web application answers |
 | Cannot connect to Zammad | Zammad answered <code> <status> | any other HTTP status, for example 502/503 from a proxy |
 | Cannot reach Zammad | Unknown host <host>: check the base URI of the Zammad system | DNS: see the note on addresses above |
@@ -206,7 +206,7 @@ The identity is stored with the description *Zammad system <Description> account
 In the systems table **Edit system** opens **Editing Zammad system** with the buttons **Save**, **Test connection**, **Cancel** and **Delete**, and the fields **Description**, **Unique Code** (read-only), **Base internet address** and **Identity used** ("The access token (or the username and password) of the Zammad account Gebo.ai reads with. Gebo.ai sees what this account sees, internal notes and internal answers included."). The list of **Identity used** has an action to create a new identity of type *Token* or *Username/password*. **Test connection** runs the test without saving; **Save** runs it before saving.
 
 - User name and password are sent with HTTP Basic authentication. They fail when **Password Access** is off in *System > API*, or when the account uses two-factor authentication ("Two-factor authentication is not supported with HTTP BasicAuth."). Prefer the token.
-- A Zammad system declared in the Gebo.ai configuration files by whoever installed Gebo.ai cannot be changed from this editor.
+- A Zammad system declared in the Gebo.ai configuration files is managed there, by whoever installed Gebo.ai.
 - Before you **Delete** a system, delete the data sources that use it (Part C).
 
 ### B.5 Rotate the token
@@ -245,8 +245,8 @@ The editor has the buttons **Save**, **Publish!**, **Cancel** and **Delete**, an
 | **Description** | yes | A name for the data source, shown in the knowledge base tree and in the citations (max 120 characters). |
 | **Unique Code** | read-only | Generated when you save. |
 | **Project** | yes | Already filled with the project whose +Add data source you clicked. |
-| **Zammad system** | yes | The system created in Part B ("Select a Zammad server"). It cannot be changed after the first save. |
-| **Selected Zammad contents** | yes | What to share, chosen in the tree selector below: "Groups (all their tickets, each with its conversation and attachments) or single tickets; knowledge bases, their categories or single answers (published and internal ones, with their attachments)". It cannot be changed after the first save. |
+| **Zammad system** | yes | The system created in Part B ("Select a Zammad server"). It is fixed at the first save. |
+| **Selected Zammad contents** | yes | What to share, chosen in the tree selector below: "Groups (all their tickets, each with its conversation and attachments) or single tickets; knowledge bases, their categories or single answers (published and internal ones, with their attachments)". It is fixed at the first save. |
 | **Contents organization criteria** | no | A few sentences telling the AI how these contents are organized (what a folder, project or space means, naming conventions). The model reads it when it searches: good criteria give better answers. |
 | **Contents updates checks schedule** | no | When Gebo.ai re-reads the source to pick up new, changed and deleted contents. Default: "Not scheduled: this source is re-read only when it is published by hand". See C.4. |
 | **Open zip attachments** | no | Tick it to read the documents inside zip archives: each file of the archive becomes a document under the archive. Damaged archives, or archives over 4 GB, stay one document. |
@@ -260,7 +260,7 @@ Click the edit icon (pencil) of **Selected Zammad contents**. The dialog **Choos
 
 - **Refresh** reloads the tree from the remote system.
 - **Selected elements** lists what you ticked so far; the x on an element removes it.
-- **Filter the loaded elements** filters the nodes already loaded (it does not search the remote system: expand the branches first).
+- **Filter the loaded elements** filters the nodes already loaded: expand the branches first to filter inside them.
 - Expand a node with its arrow and tick the elements to share. Ticking a container (a folder, a space, a project) shares everything inside it, including what will be added later.
 - Click **OK** to copy the selection into the form, **Cancel** to discard it.
 
@@ -277,20 +277,20 @@ Tickets of <group name>          one root per active group the account can list
 ```
 
 - You can tick a whole group (all its tickets, including the tickets added later, at each re-read), a single ticket, an internal note or an attachment, a whole knowledge base, a category or a single answer.
-- Inactive groups are not listed.
-- If no knowledge base root appears, the account has no knowledge base access or Zammad has no knowledge base: no error is shown (A.4).
+- The tree lists the active groups.
+- The knowledge base root appears when the account has knowledge base access and Zammad has a knowledge base (A.4).
 
 #### What becomes a document
 
 - One document per ticket with its title, the fields Ticket (number), Group, State, Priority, Owner, Customer, Organization, Created, Updated, Closed, then the conversation of its **public** articles. The HTML of emails is cleaned (no scripts).
 - One document per **internal note**, with Ticket, Ticket title, Group, Visibility "internal", Author, Created and Updated, flagged internal.
 - One document per article attachment (PDF, Office files, images... read by the document readers); the attachments of internal articles are flagged internal too.
-- One document per knowledge base answer (published or internal) with Knowledge base, Category, Visibility and Updated, and its attachments as documents of their own. Drafts and archived answers are never indexed.
-- At each new publication only the changed items are read again; an item is removed when Zammad reports it gone (ticket moved to another group, attachment removed, note no longer internal, answer deleted, archived or back to draft); a read failure never deletes documents already indexed.
+- One document per knowledge base answer (published or internal) with Knowledge base, Category, Visibility and Updated, and its attachments as documents of their own.
+- At each new publication only the changed items are read again; an item is removed when Zammad reports it gone (ticket moved to another group, attachment removed, note no longer internal, answer deleted, archived or back to draft); documents already indexed stay when a read fails.
 
 ### C.4 Keep the contents up to date (schedule)
 
-By default a data source is read only when you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
+By default a data source is read each time you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
 
 - Hourly, daily and weekly times are resolved in the **time zone of the Gebo.ai server**, shown under the week view (for example *Europe/Rome*).
 - A scheduled check reads only what changed: unchanged contents are skipped, changed ones are re-indexed, contents deleted at the source are removed from the knowledge base.
@@ -304,7 +304,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 - **Own list**: choose **Group**, **User** or **Everyone** in *Add*, pick the *Name* and click **Add to the list**; tick **Read** for each entry. With an empty list only the administrators reach the data source.
 - The list is applied to the folders and documents **when the source is published**; a later change reaches the documents already indexed at the next publication.
 
-> **Security:** Zammad permissions are **not** copied into Gebo.ai: Gebo.ai reads everything the Zammad account sees (internal notes and internal answers included, according to A.4), and this list is the only thing that decides who reads those documents in Gebo.ai. Restrict it, for example to the support team.
+> **Security:** In Gebo.ai the administrator decides who reads these documents, on the knowledge base, on each project and on each data source: a list follows its parent or is set on its own. Gebo.ai reads everything the Zammad account sees (internal notes and internal answers included, according to A.4): give Read in this list to the people and groups who may see it. Restrict it, for example to the support team.
 
 ### C.6 Save and publish
 
@@ -327,8 +327,8 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 ### C.8 Change or remove the data source
 
 - Open the data source from the tree to change its description, criteria, schedule or access list, then **Save** (and **Publish!** to apply an access-list change to the documents already indexed).
-- The system and the selected contents cannot be changed after the first save: to share different contents create another data source.
-- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system are never touched: Gebo.ai only reads.
+- The system and the selected contents are fixed at the first save: to share different contents create another data source.
+- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system stay as they are: Gebo.ai has read-only access.
 
 ## Part D. Troubleshooting
 
@@ -337,15 +337,15 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | "Zammad refused the credentials (401) ..." on Create or Test connection | Unknown or deleted token, expired token, inactive user; with user and password: wrong password or two-factor authentication. | Run A.7: the JSON body names the reason. Create a new token (A.5), reactivate the user, or use a token instead of the password. |
-| "The Zammad account cannot see this content (403)" on Create or Test connection | Not a permission problem: **Token Access** is switched off, **Password Access** is off (user and password), or Zammad is in maintenance mode. The Gebo.ai message does not say which. | Switch **Token Access** on (A.3); end the maintenance mode. `curl -i` (A.7) shows the real reason, for example "API token access disabled!". |
+| "The Zammad account cannot see this content (403)" on Create or Test connection | Not a permission problem: **Token Access** is switched off, **Password Access** is off (user and password), or Zammad is in maintenance mode. Run A.7 to see which. | Switch **Token Access** on (A.3); end the maintenance mode. `curl -i` (A.7) shows the real reason, for example "API token access disabled!". |
 | "No Zammad REST API at this address (404) ..." | The address ends with `/api/v1`, a wrong sub-path, or another web application answers. | Type only the root address; include the sub-path if Zammad is published under one. |
 | "Cannot connect to <address> ..." with a Docker installation | `localhost` inside the Gebo.ai container, or the wrong port. | Use the address the Gebo.ai server reaches, for example the Zammad container name and port (A.2). |
 | Choose elements shows an error ending with (403) as soon as it opens | Zammad older than 6.5: listing the groups needs **admin.group**. | Upgrade Zammad, or give **admin.group** to the account and create a new token with it. |
 | A group is listed but shows no tickets, or a known ticket is missing | The account has no **Read** group permission on that group. | Add the group with **Read** (A.4) and publish again. |
 | A group is missing from the tree | The group is inactive. | Reactivate it in Zammad. |
-| No knowledge base root in the tree | The account or the token lacks **knowledge_base.reader**, category permissions hide it, or Zammad has no knowledge base. Gebo.ai leaves the knowledge bases out without an error. | Grant **knowledge_base.reader** to the account **and** create a new token with it (tokens never gain permissions later). |
+| No knowledge base root in the tree | The account or the token lacks **knowledge_base.reader**, category permissions hide it, or Zammad has no knowledge base. Gebo.ai then shows the groups alone. | Grant **knowledge_base.reader** to the account **and** create a new token with it (tokens never gain permissions later). |
 | Internal answers missing | No **knowledge_base.reader** (public answers are always visible). | As above. |
-| Drafts or archived answers are not indexed | By design. | Publish the answer in Zammad. |
+| Drafts or archived answers are not indexed | Gebo.ai indexes the published answers. | Publish the answer in Zammad. |
 | Publication log: "Zammad refused the credentials (401) ..." for every selected item | Token revoked or expired after the setup. Documents already indexed are kept. | Rotate the token (B.5) and publish again. |
 | Publication log: "Zammad answered <status> downloading the attachment ..." | Attachment download refused or attachment removed. | Check the account's access to the ticket; publish again. |
 | Publication log: "Not found on Zammad (404): it may have been deleted, or the account may not see it" | Item deleted or access removed. | Expected for deleted items: they are removed from the knowledge base. |
@@ -363,7 +363,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | TLS error: "PKIX path building failed" / "unable to find valid certification path" | Zammad uses a self-signed certificate or one signed by an internal certificate authority that the Java runtime of Gebo.ai does not trust. | Import the CA certificate into a truststore and start Gebo.ai with `-Djavax.net.ssl.trustStore=/certs/truststore.p12 -Djavax.net.ssl.trustStorePassword=...` (see D.4). Never disable certificate checks. |
 | TLS error: "No subject alternative names matching ..." | The certificate does not contain the host name typed in Gebo.ai. | Use the host name written in the certificate, or have the certificate reissued with that name. |
 | The save of the system is refused although nothing changed | Every save re-tests the connection: the credential expired or was revoked, or the remote system is unreachable now. | Read the message, renew the credential (Part A), update the identity, save again. |
-| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed are not deleted by a read failure. |
+| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed stay in the knowledge base when a read fails. |
 | The chat does not find the contents | The source was saved but not published; the publication is still running; the chat profile does not include the knowledge base; the user is not in the access list. | Check the Publishing log status, the chat profile (Admin > Rag chat profiles) and the Security access settings of the data source (C.5). |
 
 ### D.3 Test from the Gebo.ai server
@@ -416,10 +416,10 @@ services:
 
 - Docker: `docker logs --tail 300 gebo-monolith-gebo.ai-1`.
 - Installation from the jar: the file `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder (`GEBO_HOME`).
-- More detail: raise the log level of the `ai.gebo.zammad` package to DEBUG (Spring Boot property `logging.level.ai.gebo.zammad=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_ZAMMAD=DEBUG`). Credentials are never written to the logs.
+- More detail: raise the log level of the `ai.gebo.zammad` package to DEBUG (Spring Boot property `logging.level.ai.gebo.zammad=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_ZAMMAD=DEBUG`). Credentials are kept out of the logs.
 - The tab **Logs** of the data source and the **Publication log** of each publication keep the per-content messages.
 
-Reading the result: **200** means credentials and network are fine, look at the group permissions and the knowledge base access (A.4); **401** the token or the user (the body says which); **403** token access off or maintenance mode; **404** the address; no HTTP answer means DNS, port or certificate. If the Gebo.ai container has no shell for `docker exec`, use the `docker run` command of D.3.
+Reading the result: **200** means credentials and network are fine, look at the group permissions and the knowledge base access (A.4); **401** the token or the user (the body says which); **403** token access off or maintenance mode; **404** the address; no HTTP answer means DNS, port or certificate. From outside the Gebo.ai container, use the docker run command of D.3.
 
 ## URL references
 

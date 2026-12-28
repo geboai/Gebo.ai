@@ -76,7 +76,7 @@ Systems that can be connected, each with a section in **Setup > Enterprise integ
 | Amazon S3 (and S3-compatible) | buckets, folders (key prefixes) or single files | AWS S3 connection guide |
 | WebDAV servers (Nextcloud, ownCloud, OpenCloud, Pydio Cells, Seafile, ONLYOFFICE Workspace, Synology...) | folders and files | WebDAV connection guide |
 | GitHub and GitHub Enterprise Server | sources, issues, pull requests, discussions, releases, action logs, projects | GitHub connection guide |
-| Git repositories (GitLab, Bitbucket, Azure DevOps, Gitea/Forgejo...) | the files of a branch of a repository (no system in Setup: the data source uses a stored identity) | Git repositories connection guide |
+| Git repositories (GitLab, Bitbucket, Azure DevOps, Gitea/Forgejo...) | the files of a branch of a repository (on the ready Git system: the data source uses a stored identity) | Git repositories connection guide |
 | Redmine | issues with notes and attachments, wiki pages, files | Redmine connection guide |
 | OpenProject | work packages with activity, relations and attachments, documents, meetings, news | OpenProject connection guide |
 | GLPI | helpdesk tickets with follow-ups, tasks, solutions and documents, knowledge base articles | GLPI connection guide |
@@ -180,7 +180,7 @@ setup**.
 The order the entries depend on each other, the same for every use case below:
 
 1. **Language models**: at least a chat model and an embedding model (Setup > AI Models, agents &
-   interoperability > Large language models setup). Without them nothing is indexed or answered.
+   interoperability > Large language models setup). They index the contents and answer in the chat.
 2. **People**: the users, and a group for each team that reads the same contents (Admin > Users
    and groups); or the single sign-on of the company (Setup > Security > Single signon, oauth2
    authentication), so that people sign in with their company accounts.

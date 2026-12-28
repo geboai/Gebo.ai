@@ -6,7 +6,7 @@ The guide writes http://localhost:12999 as the address of Gebo.ai, the one of a 
 
 ## How to use this guide
 
-Single sign-on needs two passes at the provider, because the sign-in (redirect) address of Gebo.ai contains a code that Gebo.ai creates only when the configuration is first saved. Follow the parts in order:
+Single sign-on needs two passes at the provider, because the sign-in (redirect) address of Gebo.ai contains a code that Gebo.ai creates when the configuration is first saved. Follow the parts in order:
 
 | Part | Where | Who | Result |
 | --- | --- | --- | --- |
@@ -32,18 +32,18 @@ Keycloak is an open source identity and access management server. Gebo.ai has a 
 | Values typed in Gebo.ai | Client ID, Client Secret, the realm name (`realm`) and the Keycloak base address (`serverUrl`). |
 | What it gives | People sign in to Gebo.ai with the button **Company Keycloak** on the Gebo.ai login page, using their account at the provider (password, multi-factor authentication and policies of the provider). Password and API key logins keep working. |
 | Protocol | OpenID Connect (OAuth 2.0 authorization code flow) with a **confidential client**: Gebo.ai's server exchanges the code with a **client secret** and sends PKCE (`S256`). There is no "public client" option. |
-| Scopes Gebo.ai asks for | `openid profile email`. They are fixed: the Gebo.ai form has no scope field. |
+| Scopes Gebo.ai asks for | `openid profile email`. Gebo.ai asks for these scopes by itself. |
 | Redirect address to register | `<Gebo.ai address>/login/oauth2/code/<Code>`, for example `http://localhost:12999/login/oauth2/code/keycloak-a514baf2-...`. Only this one is needed (B.4). |
 | Who may sign in | By default only people a Gebo.ai administrator has **invited** (created as users bound to this configuration, D.1). Others see *Access refused*. Automatic creation of every signed-in person is an `application.yml` option (D.3). |
-| What Gebo.ai receives | The identity (permanent id), the e-mail address or the login name, first and last name. Groups and roles are **not** taken from the provider: give roles and groups in Gebo.ai. |
+| What Gebo.ai receives | The identity (permanent id), the e-mail address or the login name, first and last name. Roles and groups are given in Gebo.ai, where the administrator decides what each person reaches. |
 | What Keycloak sends | With the default client scopes `profile` and `email`, Keycloak puts `email`, `preferred_username`, `given_name`, `family_name` and `sub` (the permanent id) into the tokens. Nothing to add in Keycloak. |
 | Token held by the browser | Keycloak's **access token**. It names the client in `azp`, so it passes the default **Accepted audiences** check without an audience mapper. |
 
 > **Important: The most common failure is the issuer.** Every Keycloak token names its issuer, `<Keycloak public address>/realms/<realm>`. Gebo.ai expects exactly `<serverUrl>/realms/<realm>`. So **serverUrl** must be the issuer of the realm without `/realms/<realm>`, letter by letter, and that address must be reachable **both** from the users' browsers and from the Gebo.ai server (A.7).
 
-> **Note: Every Keycloak user who signs in to Gebo.ai needs an e-mail address**, whichever **Match users by** you choose. A Keycloak user without one cannot sign in.
-> Keycloak groups and roles are **not** copied to Gebo.ai: give roles and groups in Gebo.ai (Part D).
-> Logout in Gebo.ai does not sign the person out of Keycloak (D.4).
+> **Note: Every Keycloak user who signs in to Gebo.ai needs an e-mail address**, whichever **Match users by** you choose.
+> Roles and groups are given in Gebo.ai (Part D), where the administrator decides what each person reaches.
+> Logout in Gebo.ai ends the Gebo.ai session; the Keycloak session is ended in Keycloak (D.4).
 
 > **Security:** In **E-mail** mode Gebo.ai trusts the e-mail address Keycloak sends: whoever has that address in Keycloak gets the invited Gebo.ai account. Let only verified or administrator-managed addresses exist in the realm (**Email verified**, realm setting **Verify email**, A.8), or use **Login name** mode.
 
@@ -124,10 +124,10 @@ A client is the registration of an application in the realm. Menu **Clients** (`
 | Setting | Value | Why |
 | --- | --- | --- |
 | **Client authentication** | **On** | Makes the client *confidential*: Keycloak gives it a secret and the Gebo.ai server proves its identity with it. Gebo.ai always sends a secret: there is no public-client option. Off would leave the client without a **Credentials** tab and the login fails with `invalid_client` (Confidential clients (https://www.keycloak.org/docs/latest/server_admin/index.html)). |
-| **Authorization** | Off | Keycloak's fine-grained authorization services: not used by Gebo.ai. |
-| **Standard flow** | **ticked** | The authorization code flow: the only flow Gebo.ai uses for the sign-in. |
-| **Direct access grants** | unticked | Lets an application send the user's password directly to Keycloak. Gebo.ai never does it; Keycloak ticks it by default, so untick it. |
-| **Implicit flow**, **Service accounts roles**, **OAuth 2.0 Device Authorization Grant**, **OIDC CIBA Grant** | unticked | Not used by Gebo.ai. |
+| **Authorization** | Off | Keycloak's fine-grained authorization services, for other kinds of applications. |
+| **Standard flow** | **ticked** | The authorization code flow: the one Gebo.ai uses for the sign-in. |
+| **Direct access grants** | unticked | Lets an application send the user's password directly to Keycloak. Gebo.ai sends people to the Keycloak login page; Keycloak ticks this by default, so untick it. |
+| **Implicit flow**, **Service accounts roles**, **OAuth 2.0 Device Authorization Grant**, **OIDC CIBA Grant** | unticked | For other kinds of applications. |
 
 4. Set the options as in the table and click **Next**.
 
@@ -135,11 +135,11 @@ A client is the registration of an application in the realm. Menu **Clients** (`
 
 | Setting | Recommended value | Why |
 | --- | --- | --- |
-| **Root URL** | empty (optional: the Gebo.ai address) | Only used to resolve relative addresses. If you fill it, Keycloak also copies it into **Admin URL**; Gebo.ai has no use for that one and you can clear it. |
+| **Root URL** | empty (optional: the Gebo.ai address) | Only used to resolve relative addresses. If you fill it, Keycloak also copies it into **Admin URL**; you can clear that one. |
 | **Home URL** | optional, `<Gebo.ai address>/ui/chat` | The link Keycloak shows for the application (for example in the account console). |
 | **Valid redirect URIs** | only `<Gebo.ai address>/login/oauth2/code/<Code>` | The address Keycloak may send the browser back to. You know the Code only after Part B: see below. |
-| **Valid post logout redirect URIs** | empty | Gebo.ai does not use Keycloak's logout endpoint. (Console help: "A value of '+' or an empty field will use the list of valid redirect uris.") |
-| **Web origins** | empty | The browser never calls Keycloak from a script in this flow. The "Referer urls" shown by Gebo.ai are not needed anywhere. |
+| **Valid post logout redirect URIs** | empty | Logout in Gebo.ai ends the Gebo.ai session (D.4). (Console help: "A value of '+' or an empty field will use the list of valid redirect uris.") |
+| **Web origins** | empty | In this flow the browser reaches Keycloak by redirection. The "Referer urls" shown by Gebo.ai stay in Gebo.ai. |
 
 5. **Valid redirect URIs**, first pass: you do not know the Gebo.ai Code yet. Leave the field empty, or enter the placeholder `http://localhost:12999/login/oauth2/code/pending`; you will replace it with the real address in Part C. If you already did Part B, enter the exact address now (as in the screenshot) and Part C is only a check.
 6. Click **Save**. Keycloak opens the new client on its **Settings** tab.
@@ -164,7 +164,7 @@ The client page has the tabs **Settings**, **Keys**, **Credentials**, **Roles**,
 
 > **Warning: Regenerate** creates a new secret and the old one stops working **at once** (message *Client secret regenerated*): every sign-in fails until Gebo.ai has the new one. Regenerate only when you are ready to paste it in Gebo.ai > the configuration > **Modify** > **Secret key** > **Save** straight after.
 > Keycloak secrets do not expire on their own, unless a client policy with secret rotation is configured (Realm settings > **Client policies**). Reference: Confidential client credentials (https://www.keycloak.org/docs/latest/server_admin/index.html).
-> The **Registration access token** on the same tab is not used by Gebo.ai.
+> Leave the Registration access token of the same tab as it is.
 
 ### A.7 Find the issuer: the value of serverUrl
 
@@ -200,7 +200,7 @@ Skip this step for people who already exist in the realm (or come from LDAP / Ac
 1. Menu **Users** (`https://<keycloak>/admin/master/console/#/company/users`) > **Add user** (**Create new user** on an empty realm; address `https://<keycloak>/admin/master/console/#/company/users/add-user`).
 2. **Username**: the login name, for example `jane.doe`. With **Match users by: Login name** it becomes the Gebo.ai username (in lower case).
 3. **Email**: for example `jane.doe@example.com`. **Required for Gebo.ai in every mode.** With **Match users by: E-mail** it becomes the Gebo.ai username.
-4. **Email verified**: On when you know the address is right (an administrator-managed address). Gebo.ai does not check this flag itself, but it trusts the e-mail: see the security note below.
+4. **Email verified**: On when you know the address is right (an administrator-managed address). Gebo.ai trusts the e-mail that Keycloak sends: see the security note below.
 5. **First name** and **Last name**: Gebo.ai shows them. **Required user actions**: as your policy wants (for example *Update Password*). Click **Create**.
 6. Tab **Credentials** of the user > **Set password**. Enter **Password** and **Password confirmation**. **Temporary**: On makes the person choose a new password at the first sign-in (recommended for real people); Off keeps it (as in the test).
 7. Click **Save**, then confirm *Set password?* with **Save password**.
@@ -208,7 +208,7 @@ Skip this step for people who already exist in the realm (or come from LDAP / Ac
 
 Reference: Creating users (https://www.keycloak.org/docs/latest/server_admin/index.html).
 
-> **Security: Give every user an e-mail address.** Gebo.ai identifies Keycloak people by their `email` claim; a person without one cannot sign in, even with **Match users by: Login name**.
+> **Security: Give every user an e-mail address.** Gebo.ai identifies Keycloak people by their `email` claim, also with **Match users by: Login name**.
 > Realm settings > **Login** (`https://<keycloak>/admin/master/console/#/company/realm-settings/login`): turn **Verify email** On if users can change their own e-mail address, so that a new address must be confirmed before it is used (Verifying e-mail (https://www.keycloak.org/docs/latest/server_admin/index.html)). Gebo.ai matches invited people by the e-mail Keycloak sends.
 > With **Login name** mode, consider **Edit username** Off on the same tab: Gebo.ai still recognises a renamed person by their permanent id, but the Gebo.ai username keeps the old name.
 
@@ -222,7 +222,7 @@ Gebo.ai keeps the person signed in as long as Keycloak renews the tokens, so **t
 | Keycloak setting | Default | Effect in Gebo.ai |
 | --- | --- | --- |
 | **Access Token Lifespan** (Tokens) | 5 min | Gebo.ai asks Keycloak for a new token at about half its life while a Gebo.ai page is open (it checks every minute). Short values only mean more renewals. |
-| **SSO Session Idle** (Sessions) | 30 min | How long the refresh token lives unused. While a Gebo.ai tab is open the session never goes idle; if every Gebo.ai tab stays closed longer than this, the person signs in again. |
+| **SSO Session Idle** (Sessions) | 30 min | How long the refresh token lives unused. While a Gebo.ai tab is open the session stays active; if every Gebo.ai tab stays closed longer than this, the person signs in again. |
 | **SSO Session Max** (Sessions) | 10 h | Hard end of the Gebo.ai session. The Keycloak session ends at the same moment, so Keycloak asks for the password again. |
 | **Client Session Idle** / **Client Session Max** | empty (follow the SSO values) | Can shorten the above for the `gebo-ai` client only (client > **Advanced** > Advanced settings). |
 | User disabled, or sessions ended (Users > the user > **Sessions**, or menu **Sessions**) | - | The next renewal fails and the Gebo.ai session ends, within about one access-token life. |
@@ -233,7 +233,7 @@ Reference: Session and token timeouts (https://www.keycloak.org/docs/latest/serv
 
 1. Tab **Client scopes** of the client (`https://<keycloak>/admin/master/console/#/company/clients/<client-uuid>/clientScopes`), sub-tab **Setup**. A new client already has the scopes Gebo.ai needs: `email` and `profile` with **Assigned type** **Default**, plus `acr` and `basic` (Default) and `address`, `microprofile-jwt`, `offline_access`, `organization`, `phone` (Optional).
 2. Keep `email` and `profile` as **Default**: without the `email` scope Keycloak sends no e-mail and nobody can sign in. Nothing else to add.
-3. The first line, `gebo-ai-dedicated` (*Dedicated scope and mappers for this client*), is where the optional **audience mapper** goes: see "Office plugins, Accepted audiences and the audience mapper". The web login does not need it.
+3. The first line, `gebo-ai-dedicated` (*Dedicated scope and mappers for this client*), is where the optional **audience mapper** goes: see "Office plugins, Accepted audiences and the audience mapper". The web login works as it is.
 
 References: Client scopes (https://www.keycloak.org/docs/latest/server_admin/index.html), Protocol mappers (https://www.keycloak.org/docs/latest/server_admin/index.html).
 
@@ -258,8 +258,8 @@ References: Client scopes (https://www.keycloak.org/docs/latest/server_admin/ind
 | --- | --- | --- |
 | **Description** | The text of the **button on the login page**: write what people recognise. Up to 120 characters. | `Company Keycloak` |
 | **Code** | Read-only. Empty now; Gebo.ai creates it at **Save** as `<provider>-<random id>`. It is part of the redirect address. | `keycloak-a514baf2-...` |
-| **Provider** | Chosen in B.1; cannot be changed after the first save. | Keycloak OIDC auth provider |
-| **Configuration purpose** | **Authentication** (people sign in to Gebo.ai). *Integration client* is for connections of Gebo.ai to other systems and never appears on the login page. | **Authentication** |
+| **Provider** | Chosen in B.1 and fixed at the first save. | Keycloak OIDC auth provider |
+| **Configuration purpose** | **Authentication** (people sign in to Gebo.ai). *Integration client* is for connections of Gebo.ai to other systems and is kept off the login page. | **Authentication** |
 | **Match users by** | **E-mail**: the Keycloak user's **Email** becomes the Gebo.ai username. **Login name**: the Keycloak **Username** (`preferred_username`) becomes the Gebo.ai username. In both modes every Keycloak user needs an e-mail address. | **E-mail** |
 | **Accepted audiences** | Leave **empty**: Gebo.ai then accepts only tokens issued to the Client ID below. Fill it only to also accept other applications of the same provider (for example the office plugins): enter **their client ids together with this Client ID**, separated by commas. | empty |
 | **Client ID** * | The **Client ID** of the Keycloak client (A.4), exactly, case included. | `gebo-ai` |
@@ -293,7 +293,7 @@ They are the same addresses the discovery document lists (A.7). Gebo.ai configur
 2. Copy the line that ends with `/login/oauth2/code/<Code>`, for example `http://localhost:12999/login/oauth2/code/keycloak-a514baf2-d4b0-457b-8165-bf02b4d54a8e`. **This is the only address the provider needs.**
 3. Click **Cancel**.
 
-> **Important:** The other lines (`/ui/oauth2-land`, `/ui/chat`, `/` and the two referer URLs) are pages of Gebo.ai itself: the sign-in never sends them to the provider. Registering them does no harm, but it is not needed, and some providers refuse them.
+> **Important:** The other lines (`/ui/oauth2-land`, `/ui/chat`, `/` and the two referer URLs) are pages of Gebo.ai itself: the sign-in uses them inside Gebo.ai. The provider needs the /login/oauth2/code/ line alone, and some providers refuse the others.
 > The addresses are built from the address **you** used to open Gebo.ai. Open the dialog from the address the users use (the public HTTPS name), or replace the host by hand. If Gebo.ai runs on the standard port (no `:port` in the address), the dialog may show a stray colon, `https://gebo.your-company.com:/login/...`: remove the `:` before `/login`.
 > The Code changes if the configuration is deleted and created again: then the provider needs the new address.
 
@@ -318,7 +318,7 @@ Gebo.ai now has a Code, so the redirect address is known (B.4), for example `htt
 
 ### D.1 Invite a person (create the Gebo.ai user)
 
-With the default login policy, a person can sign in only if a Gebo.ai user bound to this configuration already exists. The administrator creates it once; the first login completes it.
+With the default login policy, a person signs in once a Gebo.ai user bound to this configuration exists. The administrator creates it once; the first login completes it.
 
 1. Side menu **Admin** (`http://localhost:12999/ui/admin`) > tab **Users and groups** > **new user**.
 2. **Authentication provider**: choose **Keycloak OIDC auth provider**. The field **Login configuration** appears: choose the configuration of Part B (its description and Code).
@@ -326,7 +326,7 @@ With the default login policy, a person can sign in only if a Gebo.ai user bound
 4. **First name** and **Surname** (required), **E-mail** (optional: the sign-in writes the provider's one), **User roles**: at least **USER**; add **ADMIN** for administrators. No password is asked for single sign-on users.
 5. Click **Insert**.
 
-> **Tip:** Usernames are stored in lower case and cannot be changed later. Groups and roles are not read from the provider: add the person to Gebo.ai groups (Admin > Users and groups > groups) to give access to knowledge bases.
+> **Tip:** Usernames are stored in lower case and stay as created. Access is given in Gebo.ai: add the person to Gebo.ai groups (Admin > Users and groups > groups) to give access to knowledge bases.
 
 ### D.2 Test the login
 
@@ -337,7 +337,7 @@ With the default login policy, a person can sign in only if a Gebo.ai user bound
 
 ### D.3 A person who was not invited
 
-A person the provider accepts but Gebo.ai does not know comes back to the login page with this notice:
+A person the provider accepts and who has no Gebo.ai user yet comes back to the login page with this notice:
 
 | Notice | Meaning |
 | --- | --- |
@@ -352,7 +352,7 @@ To let everybody the provider accepts in without inviting them, an operator sets
 
 - After the sign-in the browser holds the **provider's token**; Gebo.ai renews it with the provider's refresh token shortly before it expires. So the session lasts as long as the provider allows: with the Keycloak defaults, a closed Gebo.ai tab keeps the session for 30 minutes (**SSO Session Idle**) and every session ends after 10 hours (**SSO Session Max**) (A.9).
 - A person disabled at the provider, or whose provider session ended, loses the Gebo.ai session at the next renewal (within minutes).
-- **Logout** in Gebo.ai ends the Gebo.ai session only. The person stays signed in at the provider: the next click on the button may sign them in without asking the password again. Gebo.ai does not call Keycloak's logout or revocation. To end the Keycloak session too, the person signs out in the Keycloak account console (`https://<keycloak>/realms/<realm>/account`), or an administrator ends it in Keycloak (Users > the user > **Sessions**).
+- Logout in Gebo.ai ends the Gebo.ai session. The person stays signed in at the provider: the next click on the button may sign them in without asking the password again. To end the Keycloak session too, the person signs out in the Keycloak account console (`https://<keycloak>/realms/<realm>/account`), or an administrator ends it in Keycloak (Users > the user > **Sessions**).
 - Several devices or browsers are separate sessions. An administrator can revoke sessions in Admin > Users and groups.
 
 ### D.5 The first login seen from Keycloak
@@ -415,7 +415,7 @@ Keycloak shows its errors on its own page (*We are sorry...* followed by the mes
 
 #### Provider with an internal certificate authority
 
-Gebo.ai's server calls the provider directly (token, keys, user info). If the provider's certificate is signed by an internal CA, give Gebo.ai a trust store containing the standard CAs plus yours, with the Java options `-Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=<password>`. In the Docker image the Java options are in `JAVA_TOOL_OPTIONS`: setting it replaces the whole value, so repeat the options already there. The image has no shell or keytool: build the trust store on another machine and mount it.
+Gebo.ai's server calls the provider directly (token, keys, user info). If the provider's certificate is signed by an internal CA, give Gebo.ai a trust store containing the standard CAs plus yours, with the Java options `-Djavax.net.ssl.trustStore=<file> -Djavax.net.ssl.trustStorePassword=<password>`. In the Docker image the Java options are in `JAVA_TOOL_OPTIONS`: setting it replaces the whole value, so repeat the options already there. Build the trust store on another machine and mount it in the container.
 
 #### Clock
 
@@ -425,7 +425,7 @@ Token times are checked with 60 seconds of tolerance: keep Gebo.ai and the provi
 
 - Application log: Docker `docker logs --tail 300 gebo-monolith-gebo.ai-1`; jar installation `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder. A failed sign-in writes `WARN ... OAuth2 login failure` with the exception.
 - Security audit log `logs/security-log.jsonl` (Gebo.ai home folder): one event per refused sign-in with a `reason`: `unknownIdentity` (not invited), `noUsernameClaim` (no e-mail or login name from the provider), `userDisabled`, `authProviderMismatch`, `otherLoginConfiguration`, `permanentIdMismatch`, `ambiguousPermanentId`, `notALoginConfiguration`.
-- More detail: raise `logging.level.ai.gebo.security` and `logging.level.org.springframework.security` to DEBUG (environment variables `LOGGING_LEVEL_AI_GEBO_SECURITY=DEBUG`, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=DEBUG`). Secrets are not written to the logs; tokens may be, at TRACE: never share TRACE logs.
+- More detail: raise `logging.level.ai.gebo.security` and `logging.level.org.springframework.security` to DEBUG (environment variables `LOGGING_LEVEL_AI_GEBO_SECURITY=DEBUG`, `LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY=DEBUG`). Secrets are kept out of the logs; tokens may appear at TRACE, so keep TRACE logs to yourself.
 
 Keycloak: its server log, and menu **Events** once **Save events** is on (Realm settings > **Events**): failed logins with their code, e.g. `error=invalid_redirect_uri`.
 
@@ -527,7 +527,7 @@ Keycloak can read its users from a directory: **User federation** (`https://<key
 
 ### Identity brokering
 
-Keycloak can delegate the sign-in to another provider: **Identity providers** (`https://<keycloak>/admin/master/console/#/company/identity-providers`), for example Google, Microsoft, another OpenID Connect provider or SAML. Gebo.ai still talks only to Keycloak:
+Keycloak can delegate the sign-in to another provider: **Identity providers** (`https://<keycloak>/admin/master/console/#/company/identity-providers`), for example Google, Microsoft, another OpenID Connect provider or SAML. Gebo.ai keeps talking to Keycloak:
 
 - The permanent id Gebo.ai records is the id of the **Keycloak** user, created at the first broker login; the e-mail is the one Keycloak imported from the upstream provider.
 - It is a way to put a SAML-only provider, or several upstream providers, behind one Gebo.ai configuration.
@@ -573,8 +573,8 @@ Every Keycloak address used in this guide, written out in full. `https://<keyclo
 | User info endpoint | `https://<keycloak>/realms/<realm>/protocol/openid-connect/userinfo` | called by the Gebo.ai server |
 | Keys (JWKS) | `https://<keycloak>/realms/<realm>/protocol/openid-connect/certs` | called by the Gebo.ai server |
 | Introspection endpoint | `https://<keycloak>/realms/<realm>/protocol/openid-connect/token/introspect` | derived by Gebo.ai |
-| Logout endpoint | `https://<keycloak>/realms/<realm>/protocol/openid-connect/logout`<br>not called by Gebo.ai | discovery `end_session_endpoint` |
-| Revocation endpoint | `https://<keycloak>/realms/<realm>/protocol/openid-connect/revoke`<br>not called by Gebo.ai (it would end every session of the person) | discovery `revocation_endpoint` |
+| Logout endpoint | `https://<keycloak>/realms/<realm>/protocol/openid-connect/logout`<br>the Keycloak logout (D.4) | discovery `end_session_endpoint` |
+| Revocation endpoint | `https://<keycloak>/realms/<realm>/protocol/openid-connect/revoke`<br>ends every session of the person at Keycloak | discovery `revocation_endpoint` |
 | Account console (end users) | `https://<keycloak>/realms/<realm>/account`<br>profile, e-mail, sessions, sign out of Keycloak | - |
 
 ### Documentation pages

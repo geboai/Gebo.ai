@@ -24,15 +24,14 @@ The WebDAV integration reads folders and files from any server that speaks WebDA
 | Item | Details |
 | --- | --- |
 | What Gebo.ai reads | The folders and files under the WebDAV address you configure (the **Base internet address**). Every file you share becomes a document of the knowledge base (PDF, Office files, text and the other formats Gebo.ai reads). |
-| How it reads | Standard WebDAV requests over HTTP or HTTPS: `PROPFIND` with `Depth: 0` to test the address, `PROPFIND` with `Depth: 1` to list a folder, `GET` to download a file. Gebo.ai **only reads**: it never creates, changes or deletes files. |
+| How it reads | Standard WebDAV requests over HTTP or HTTPS: `PROPFIND` with `Depth: 0` to test the address, `PROPFIND` with `Depth: 1` to list a folder, `GET` to download a file. Gebo.ai has read-only access: the files stay as they are. |
 | Servers covered by this guide | Nextcloud, ownCloud 10, OpenCloud (and ownCloud Infinite Scale), Pydio Cells, Seafile (SeafDAV), ONLYOFFICE Workspace, Synology DSM WebDAV Server, and other WebDAV servers (Apache, IIS...). |
 | Credential | A user name and a password. For every product of this guide use the method **Basic (username + password)** with an **app password**, **app token** or **personal access token** as the password where the product offers one (Part A). |
-| Not supported | ONLYOFFICE DocSpace (it has no WebDAV server). Servers that accept **only** `Authorization: Bearer` tokens (single sign-on access tokens): see "Choose the authentication method" below. There is no option to open zip archives in WebDAV data sources. |
 | What Gebo.ai sees | Exactly what the account can read under the base address. Use a dedicated account that can read only the folders to share. |
-| Live search in the chat | None. The chat uses the WebDAV contents only after they are published in a knowledge base (Part C). |
+| Live search in the chat | The chat answers from the WebDAV contents published in a knowledge base (Part C). |
 
 > **Security:** Gebo.ai reads everything the account can read under the base address. Create a **dedicated account** (for example `gebo-reader`), give it read access only to the folders to share, and use an **app password or token** instead of the account password: you can revoke it at any time without touching the account.
-> Gebo.ai only reads, but the credential itself may allow writing. Where the server allows it, grant read-only permissions (for example a read-only shared folder permission on Synology).
+> Gebo.ai has read-only access, whatever the credential allows. Where the server allows it, grant read-only permissions (for example a read-only shared folder permission on Synology).
 
 ### Choose the authentication method
 
@@ -42,11 +41,11 @@ The dialog of Part B offers five authentication methods. What Gebo.ai really sen
 | --- | --- | --- |
 | **Basic (username + password)** | The user name and password on every request, from the first one (HTTP Basic authentication). | **Recommended for every product of this guide**, with the app password, app token or personal access token as the password. Always over HTTPS. |
 | **Digest** | The user name and password as Basic on the first request too, then Digest if the server asks for it. The password therefore also travels Basic-encoded. | Only servers that require Digest. Use HTTPS. Never for Seafile, which refuses Digest. |
-| **NTLM (Windows)** | Basic on the first request too, then NTLM if the server asks for it. The NTLM credentials are sent **without a Windows domain**. | Windows servers with Windows-integrated authentication (IIS). Whether `DOMAIN\user` in **User name** works is not verified: test it. Use Basic over HTTPS when the server allows it. |
-| **Bearer token** | Not an `Authorization: Bearer` header. The token is sent as the **password** of the **User**, and only after the server answers *401* asking for Basic or Digest authentication. If **User** is empty, nothing is sent. | Not recommended. It works only on servers that ask for Basic or Digest and accept the token as a password, and there **Basic** works too. |
+| **NTLM (Windows)** | Basic on the first request too, then NTLM if the server asks for it. The NTLM credentials are sent **without a Windows domain**. | Windows servers with Windows-integrated authentication (IIS). Test the DOMAIN\user form of User name on your server. Use Basic over HTTPS when the server allows it. |
+| **Bearer token** | The token is sent as the password of the User, when the server answers 401 asking for Basic or Digest authentication: fill User too. | It works on servers that ask for Basic or Digest and accept the token as a password: on them prefer Basic. |
 | **No authentication** | No credentials. | Public or anonymous WebDAV shares. |
 
-> **Important:** The on-screen **Authentication type legenda** lists *OpenCloud / ownCloud Infinite Scale (oCIS)* under **Bearer token**. Do not follow it: with its default settings OpenCloud asks only for a Bearer token, so the Bearer token mode of Gebo.ai never sends the token and the connection test fails with *401*. Single sign-on access tokens also expire within minutes and Gebo.ai does not renew them.
+> **Important:** The on-screen **Authentication type legenda** lists *OpenCloud / ownCloud Infinite Scale (oCIS)* under **Bearer token**. For them use Basic with an app token (A.5): with its default settings OpenCloud asks for a Bearer token, while Gebo.ai sends the token as a password to servers that ask for Basic or Digest. An app token also lasts, where single sign-on access tokens expire within minutes.
 > For OpenCloud and oCIS use **Basic** with the user name and an **App Token** as the password (A.5). For Nextcloud or ownCloud with single sign-on, use **Basic** with an app password (A.3, A.4).
 
 ### Before you start
@@ -70,14 +69,13 @@ Find your product, follow its sub-chapter, and note the two things you need in P
 | **Pydio Cells** (A.6) | `https://<host>/dav/` or `https://<host>/dav/<workspace-slug>/` | login + **Personal Access Token** (or password) | **Basic** |
 | **Seafile** (A.7) | `https://<host>/seafdav/` | email or login ID + account password, or **WebDAV password** (required with 2FA) | **Basic** (never Digest) |
 | **ONLYOFFICE Workspace** (A.8) | `https://<portal>/webdav/` | portal login + password | **Basic** |
-| ONLYOFFICE DocSpace | no WebDAV server | not supported | - |
 | **Synology DSM** (A.9) | `https://<nas>:5006/` or `https://<nas>:5006/<shared-folder>/` | DSM account + password (no app passwords) | **Basic**, over HTTPS |
 | **Other servers** (A.10) | the URL of the WebDAV folder | as the server requires | **Basic** over HTTPS; NTLM only for Windows authentication |
 
 ### A.2 Rules valid for every server
 
 - **Base internet address** is the full URL of a WebDAV **folder** the account can read, with `https://`, the port if not standard and a final `/`. It is not the home page of the web interface: Gebo.ai tests it with a `PROPFIND` request, which must answer *207 Multi-Status*.
-- In the Gebo.ai tree this address is the single root, and you can share only what is below it. To limit what Gebo.ai administrators can pick, point it deeper, for example `.../files/gebo-reader/Company/`.
+- In the Gebo.ai tree this address is the root, and you share what is below it. To limit what Gebo.ai administrators can pick, point it deeper, for example `.../files/gebo-reader/Company/`.
 - Type the final address. If the server redirects (for example from `http://` to `https://`, or to add the final `/`), the credentials may not be sent again after the redirect.
 - One Gebo.ai system per base address. Several data sources can use the same system; to read another space, server or account, create another system.
 - Prefer an **app password or token** over the account password: it is often required (two-factor authentication, single sign-on) and you can revoke it alone.
@@ -108,7 +106,7 @@ WebDAV is part of Nextcloud: no administrator switch is needed. Do these steps s
 - App passwords of the current Nextcloud releases have no expiry date.
 - **Brute-force protection**: after failed logins Nextcloud slows down the answers (up to 25 seconds) and then answers *429 Too Many Requests*; the throttling can last up to 24 hours. An administrator can add the Gebo.ai server to **Administration settings > Security > Brute-force IP whitelist** (app *Brute-force settings*) and check it with `occ security:bruteforce:attempts <IP>`. Behind a reverse proxy, set `trusted_proxies` and `forwarded_for_headers`, otherwise every client shares the proxy's address.
 - Behind a proxy that terminates HTTPS, set `overwriteprotocol` to `https` (and `overwritehost` / `overwritewebroot` if needed) in `config.php`, so that the addresses Nextcloud returns are correct.
-- **Public share links** (`https://<host>/public.php/dav/files/<share-token>`) require a request header that Gebo.ai does not send, so they may be refused with *401*. Use an account with an app password instead.
+- **Public share links** (`https://<host>/public.php/dav/files/<share-token>`): read their contents with an account and an app password.
 
 ### A.4 ownCloud 10 (ownCloud Server classic)
 
@@ -131,7 +129,7 @@ WebDAV is built in. For ownCloud Infinite Scale (oCIS) follow A.5 instead.
 
 - With two-factor authentication, sign in to ownCloud in a browser first and create the app passcode there.
 - If the administrator set `'token_auth_enforced' => true`, "all access requests using the user's password are blocked": use an app passcode.
-- The OAuth2 app gives Bearer tokens that Gebo.ai cannot use: use an app passcode with **Basic**.
+- Use an app passcode with Basic (the OAuth2 app gives Bearer tokens, another way of signing in).
 - If the optional **Brute-Force Protection** app is installed, too many failures ban the IP address for a while; the administrator changes it in **Settings > Admin > Security**.
 - Behind a proxy that terminates HTTPS, set `overwriteprotocol` and `trusted_proxies`.
 
@@ -157,7 +155,7 @@ OpenCloud is a fork of ownCloud Infinite Scale and uses the same app tokens (on 
 
 Administrators can also create a token from the command line: `opencloud auth-app create --user-name=gebo-reader --expiration=720h` (units `h`, `m`, `s`; the default is `72h`).
 
-> **Warning:** Use **Basic (username + password)** in Gebo.ai, with the App Token as the password, even though the on-screen legend suggests **Bearer token** for OpenCloud and oCIS. With the default settings OpenCloud asks only for a Bearer token, so the Bearer token mode never sends the token and fails with *401*.
+> **Warning:** Use **Basic (username + password)** in Gebo.ai, with the App Token as the password, even though the on-screen legend suggests **Bearer token** for OpenCloud and oCIS. With the default settings OpenCloud asks for a Bearer token, while the Bearer token mode of Gebo.ai answers servers that ask for Basic or Digest.
 
 #### Administrator settings
 
@@ -180,7 +178,7 @@ Personal Access Tokens "can also be used as the password (in conjunction with us
 1. Cells Enterprise, in the web console: **Cells Console** > **People** > edit the user > tab **Personal Access Tokens**, then click **+**.
 2. In **Create a Personal Access Token** fill **Setup a label for this token** (for example `Gebo.ai`), choose the **Expiration model** and **Expires in... (in days)**, then click **CREATE NEW TOKEN**. Copy the token you receive and keep it like a password.
 3. **Hard Limit** expires after the set time: create a new token and update Gebo.ai (B.5) before then. **Auto Refresh** extends the expiry each time the token is used before the set time.
-4. Cells Home (and Enterprise) from the command line: `./cells admin user token -u gebo-reader -e 30d`. The option `-s node:<NODE_UUID>:r` limits the token to one folder, read-only; whether WebDAV honours such a scope is not verified, so test it.
+4. Cells Home (and Enterprise) from the command line: `./cells admin user token -u gebo-reader -e 30d`. The option `-s node:<NODE_UUID>:r` limits the token to one folder, read-only; test on your server that WebDAV honours such a scope.
 5. To revoke a token, use its trash icon in the list.
 - Behind a reverse proxy, forward all the WebDAV request headers (for example `Depth`): "you must forward webdav related headers along with the forwarded requests".
 - Cells Enterprise has **IP Ban** on by default: more than 10 failed attempts within 5 seconds ban the IP address for 10 minutes. The administrator unbans or allow-lists it in **IPBan Service** of the console.
@@ -223,7 +221,7 @@ Accounts with **two-factor authentication** cannot use WebDAV at all unless the 
 - SeafDAV accepts **Basic only**: Digest is refused ("Seafile cannot support digest auth, since plain text password is needed."). Always use HTTPS.
 - Login protection: after 3 failed logins Seafile asks for a captcha (`LOGIN_ATTEMPT_LIMIT`), and with `FREEZE_USER_ON_LOGIN_FAILED` it freezes the account. Test the credential with curl first (A.11).
 
-### A.8 ONLYOFFICE Workspace (DocSpace not supported)
+### A.8 ONLYOFFICE Workspace
 
 #### ONLYOFFICE Workspace
 
@@ -235,7 +233,7 @@ Accounts with **two-factor authentication** cannot use WebDAV at all unless the 
 
 #### ONLYOFFICE DocSpace
 
-> **Note:** ONLYOFFICE DocSpace has **no WebDAV server** ("Unfortunately, at the moment, ONLYOFFICE DocSpace does not include a WebDAV server.", ONLYOFFICE staff, April 2024; the DocSpace changelog up to version 4.0.0 mentions none). DocSpace can **connect to** WebDAV storage as a third-party storage, which is the opposite direction. DocSpace cannot be read with the Gebo.ai WebDAV integration.
+> **Note:** ONLYOFFICE DocSpace has **no WebDAV server** ("Unfortunately, at the moment, ONLYOFFICE DocSpace does not include a WebDAV server.", ONLYOFFICE staff, April 2024; the DocSpace changelog up to version 4.0.0 mentions none). DocSpace can **connect to** WebDAV storage as a third-party storage, which is the opposite direction.
 
 ### A.9 Synology DSM (WebDAV Server package)
 
@@ -246,8 +244,8 @@ Synology serves WebDAV through the **WebDAV Server** package. Synology has **no 
 1. Sign in to DSM with an account of the administrators group.
 2. **Package Center**: install **WebDAV Server**.
 3. Open **WebDAV Server** > **Settings** > **HTTP/HTTPS**: tick **Enable HTTPS** (default port **5006**; **Enable HTTP** uses 5005). Click **Apply**. Synology recommends HTTPS.
-4. Optional, under **Settings** > **Advanced Settings**: **Enable WebDAV log** (messages in Log Center) and **Customize maximum concurrent HTTP connections** (default 150). Gebo.ai does not need **Enable DavDepthInfinity**.
-5. Create a dedicated DSM user (for example `gebo-reader`). In **Control Panel** > **Application Privileges** select the WebDAV entry > **Edit** and **Allow** the user (the exact name of the entry is not verified; the privilege can also be limited **By IP**).
+4. Optional, under **Settings** > **Advanced Settings**: **Enable WebDAV log** (messages in Log Center) and **Customize maximum concurrent HTTP connections** (default 150). Leave **Enable DavDepthInfinity** off: Gebo.ai lists one folder at a time.
+5. Create a dedicated DSM user (for example `gebo-reader`). In **Control Panel** > **Application Privileges** select the WebDAV entry > **Edit** and **Allow** the user (the name of the entry may differ on your DSM; the privilege can also be limited **By IP**).
 6. Give the user **read-only** permission on the shared folders to share (**Control Panel** > **Shared Folder** > **Edit** > **Permissions**).
 7. Certificate: **Control Panel** > **Security** > **Certificate**: add one, or **Get a certificate from Let's Encrypt**. With the default self-signed certificate, Gebo.ai refuses the connection until you trust it (D.4).
 8. For access from outside your network, forward the port on your router.
@@ -268,7 +266,7 @@ Synology serves WebDAV through the **WebDAV Server** package. Synology has **no 
 - Gebo.ai needs a server that answers `PROPFIND` (with `Depth: 0` and `Depth: 1`) and `GET` for the account. Test both with curl (A.11).
 - **nginx** with its built-in WebDAV module does **not** implement `PROPFIND` ("WebDAV clients that require additional WebDAV methods to operate will not work with this module"): Gebo.ai gets *405*. Proxy the path to a complete WebDAV server instead.
 - **Apache** `mod_dav`: use **Basic** over HTTPS (or **Digest** if the server requires it).
-- **IIS WebDAV Publishing** with Windows authentication: **NTLM (Windows)**. Gebo.ai sends NTLM without a domain; whether `DOMAIN\user` in **User name** works is not verified. Where IIS allows Basic authentication over HTTPS, prefer it.
+- **IIS WebDAV Publishing** with Windows authentication: **NTLM (Windows)**. Gebo.ai sends NTLM with the user name as typed: test the DOMAIN\user form on your server. Where IIS allows Basic authentication over HTTPS, prefer it.
 - **Anonymous shares**: **No authentication**.
 - A web application firewall (for example ModSecurity with the OWASP Core Rule Set) may refuse `PROPFIND` with *403* or *405*: allow the WebDAV methods for the WebDAV path (D.2).
 
@@ -316,14 +314,14 @@ curl -i -u 'gebo-reader:<PASSWORD>' -X PROPFIND -H "Depth: 1" \
 
 - **207 Multi-Status**: address and credential are right.
 - **401**: wrong user name or password, normal password where an app password is required, token expired or revoked, IP address blocked by the server.
-- Test 1 shows only `WWW-Authenticate: Bearer`: the server wants single sign-on tokens; the Bearer token mode of Gebo.ai cannot work there. Use **Basic** with an app token (OpenCloud), or an app password.
+- Test 1 shows only `WWW-Authenticate: Bearer`: the server wants single sign-on tokens; use Basic with an app token (OpenCloud), or an app password.
 - **403**: the account may not use WebDAV or read that folder, or a firewall blocks `PROPFIND`. **404**: the address is not a WebDAV folder. **405**: the address is not served by WebDAV. **301/302**: type the final address shown in the `Location` header.
 
 ## Part B. In Gebo.ai: add the WebDAV system
 
 ### B.1 Open Gebo.ai and the Setup area
 
-Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). A normal user does not see the Setup and Admin entries of the side menu.
+Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). The Setup and Admin entries of the side menu are shown to administrators.
 
 1. Open a browser on a computer that can reach the Gebo.ai server and go to `http://localhost:12999` (the local installation; on a server use its address, for example `https://gebo.your-company.com`).
 2. Sign in with the administrator account. The home page is the chat; the side menu on the left lists **Chat**, **Human in the loop**, **Notifications**, **Setup**, **Admin** and **Api Keys/MCP**. If the side menu is collapsed, open it with the menu button (three lines) at the top left.
@@ -331,7 +329,7 @@ Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **ad
 4. Open the tab **Enterprise integrations** ("Filesystems and enterprise systems whose contents can be indexed"). A green tick marks the sections that already have at least one system configured; the pencil icon marks those still to do.
 5. Click the section **WebDAV integration** ("WebDAV compatible servers: Nextcloud, ownCloud, OpenCloud, Pydio Cells, Seafile/SeafDAV, ONLYOFFICE Workspace, Synology DSM WebDAV Server ..."). The page shows the breadcrumb *Setup home > WebDAV integration*, the link **Back to setup home page** and the panel **Setup company WebDAV systems** with the button **+ WebDAV system** and the table of the systems already configured.
 
-> **Note:** If the section **WebDAV integration** is missing from the tab, the module of this integration is not installed in your Gebo.ai edition or deployment: ask whoever installed Gebo.ai.
+> **Note:** The section **WebDAV integration** is shown when the module of this integration is part of your Gebo.ai installation: when you do not see it, ask whoever installed Gebo.ai.
 
 The systems table has the columns **Config code**, **Description** and **Auth type**, and an **Edit system** action on each row.
 
@@ -343,14 +341,14 @@ Click **+ WebDAV system**. The dialog **Create WebDAV system configuration** ope
 | --- | --- | --- |
 | **Description** | yes | A name for this server, for example `Company Nextcloud` (prefilled "WebDAV system", max 120 characters). It is also the label of the root of the tree in Part C. |
 | **Authentication method** | yes | **No authentication**, **Basic (username + password)** (default), **Digest**, **NTLM (Windows)** or **Bearer token**. Choose **Basic (username + password)** for every product of Part A. The fields below change with it. Help: "Select the authentication method used by the WebDAV server. See known compatible systems below." |
-| **Authentication type legenda** | - | Read-only list of known compatible systems for each method. Its **Bearer token** line is not right for OpenCloud and oCIS: see the warning below. |
+| **Authentication type legenda** | - | Read-only list of known compatible systems for each method. For OpenCloud and oCIS see the note below. |
 | **Base internet address** | yes | The WebDAV folder address of Part A, with `https://` and a final `/`, as the Gebo.ai server reaches it. Help: "Base URL for the WebDAV server (e.g. https://webdav.example.com/remote.php/dav/)". For Nextcloud and ownCloud that example is the WebDAV root, not your files: add `files/<user-id>/`. |
 | **User name** (Basic, Digest, NTLM) | yes | The account login: for Nextcloud the **Login** shown with the app password, for OpenCloud the user name (or UUID), for Seafile the email or login ID. |
 | **Password** (Basic, Digest, NTLM) | yes | The app password, app token or personal access token (A.3 to A.6), otherwise the account password. The field is masked. |
 | **User** (Bearer token) | not marked, but fill it | The account login. If it is empty, Gebo.ai sends no credentials at all. |
 | **Bearer token** (Bearer token) | yes | The token (masked). See "Choose the authentication method" in the Overview before using this method. |
 
-> **Warning:** The legend suggests **Bearer token** for *OpenCloud / ownCloud Infinite Scale (oCIS)* and for Nextcloud or ownCloud with the *user_oidc* app. In practice the Bearer token mode sends the token only as a password after the server asks for Basic or Digest authentication, which these servers do not do by default. Use **Basic (username + password)** with an app token or app password instead (A.3 to A.5).
+> **Warning:** The legend suggests **Bearer token** for *OpenCloud / ownCloud Infinite Scale (oCIS)* and for Nextcloud or ownCloud with the *user_oidc* app. The Bearer token mode sends the token as a password when the server asks for Basic or Digest authentication. For these servers use Basic (username + password) with an app token or app password (A.3 to A.5).
 
 > **Important:** The address you type is used **by the Gebo.ai server**, not by your browser. When Gebo.ai runs in Docker, `localhost` means the Gebo.ai container itself: to reach a WebDAV server on your own computer use `host.docker.internal` (Docker Desktop), and on the same Docker network use the container name.
 > Names that exist only in your PC's hosts file, or that resolve only through a VPN running on your PC, are not known to the Gebo.ai server.
@@ -359,7 +357,7 @@ Click **+ WebDAV system**. The dialog **Create WebDAV system configuration** ope
 
 When you click **Create**, Gebo.ai stores the credential as an encrypted **identity** (a secret: only its code is written on the system record), then **tests the connection** to the WebDAV server: a `PROPFIND` request with `Depth: 0` on the **Base internet address**, which must answer *207 Multi-Status*. If the test fails the dialog stays open, shows the error and nothing is saved; fix the values and click **Create** again. If the test passes the dialog closes and the system appears in the table with its generated **Config code**.
 
-> **Tip:** Every later **Save** of the system re-runs the same connectivity test. When a save is refused, read the message: the system is not saved precisely because the credential or the address does not work any more.
+> **Tip:** Every later **Save** of the system re-runs the same connectivity test. Gebo.ai saves the system when the test passes. When a save is refused, read the message: it tells whether the credential or the address stopped working.
 
 With **No authentication** no identity is stored. The errors the test can show:
 
@@ -379,7 +377,7 @@ With **No authentication** no identity is stored. The errors the test can show:
 
 ### B.4 Edit the system later
 
-In the systems table **Edit system** opens **Editing WebDAV system** with the buttons **Save**, **Cancel** and **Delete**, the tabs **General settings** and **Security settings**, and the fields **Description**, **Unique Code** (read-only), **Base internet address**, **Authentication method** and **Identity used**. **Save** re-runs the connection test and refuses to save if it fails.
+In the systems table **Edit system** opens **Editing WebDAV system** with the buttons **Save**, **Cancel** and **Delete**, the tabs **General settings** and **Security settings**, and the fields **Description**, **Unique Code** (read-only), **Base internet address**, **Authentication method** and **Identity used**. Save re-runs the connection test and saves when it passes.
 
 - **Identity used** lists the stored WebDAV credentials (required unless *No authentication*). The action to create a new one opens the identity editor with the right type: **User name** and **Password** for Basic, Digest and NTLM; **User** and **Token** for Bearer token.
 - If you change **Authentication method**, choose an identity of the matching type, otherwise the save fails with *Wrong credential format*.
@@ -422,13 +420,13 @@ The editor has the buttons **Save**, **Publish!**, **Cancel** and **Delete**, an
 | **Description** | yes | A name for the data source, shown in the knowledge base tree and in the citations (max 120 characters). |
 | **Unique Code** | read-only | Generated when you save. |
 | **Project** | yes | Already filled with the project whose +Add data source you clicked. |
-| **WebDAV system** | yes | The system created in Part B ("Select a WebDAV server"). It cannot be changed after the first save. |
-| **Selected WebDAV folders/files** | yes | The folders and files to share ("Shared WebDAV contents"), chosen in the tree selector below. It cannot be changed after the first save. |
+| **WebDAV system** | yes | The system created in Part B ("Select a WebDAV server"). It is fixed at the first save. |
+| **Selected WebDAV folders/files** | yes | The folders and files to share ("Shared WebDAV contents"), chosen in the tree selector below. It is fixed at the first save. |
 | **Folders and files organization criteria** | no | A few sentences telling the AI how these contents are organized (what a folder, project or space means, naming conventions). The model reads it when it searches: good criteria give better answers. |
 | **Contents updates checks schedule** | no | When Gebo.ai re-reads the source to pick up new, changed and deleted contents. Default: "Not scheduled: this source is re-read only when it is published by hand". See C.4. |
 | **Contains personal data** | no | Tick it when the contents hold personal data (GDPR/NIS2). Data flows starting from this source are then marked as carrying personal data in the compliance register (Admin > Compliance). |
 
-There is no option to open zip archives in this data source. Example of organization criteria: "Policies holds the approved company policies, one folder per department; Projects has one folder per customer; files ending in -draft are not approved yet."
+Example of organization criteria: "Policies holds the approved company policies, one folder per department; Projects has one folder per customer; files ending in -draft are not approved yet."
 
 #### Choose the folders and files in the tree
 
@@ -436,7 +434,7 @@ Click the edit icon (pencil) of **Selected WebDAV folders/files**. The dialog **
 
 - **Refresh** reloads the tree from the remote system.
 - **Selected elements** lists what you ticked so far; the x on an element removes it.
-- **Filter the loaded elements** filters the nodes already loaded (it does not search the remote system: expand the branches first).
+- **Filter the loaded elements** filters the nodes already loaded: expand the branches first to filter inside them.
 - Expand a node with its arrow and tick the elements to share. Ticking a container (a folder, a space, a project) shares everything inside it, including what will be added later.
 - Click **OK** to copy the selection into the form, **Cancel** to discard it.
 
@@ -449,7 +447,7 @@ Click the edit icon (pencil) of **Selected WebDAV folders/files**. The dialog **
  +-- <file>
 ```
 
-- The tree has one root, named after the **Description** of the system: the **Base internet address**. You can only share what is below it.
+- The tree has one root, named after the **Description** of the system: the **Base internet address**. You share what is below it.
 - Ticking a folder shares its files and sub-folders, including those added later.
 - If a folder cannot be listed (permission, deleted, proxy problem), the tree shows the warning *WebDAV path with no object found*. Test that folder with curl (A.11, test 3).
 - If the base address no longer exists, the root is still shown but cannot be expanded: fix the address in the system (B.4).
@@ -463,7 +461,7 @@ Click the edit icon (pencil) of **Selected WebDAV folders/files**. The dialog **
 
 ### C.4 Keep the contents up to date (schedule)
 
-By default a data source is read only when you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
+By default a data source is read each time you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
 
 - Hourly, daily and weekly times are resolved in the **time zone of the Gebo.ai server**, shown under the week view (for example *Europe/Rome*).
 - A scheduled check reads only what changed: unchanged contents are skipped, changed ones are re-indexed, contents deleted at the source are removed from the knowledge base.
@@ -477,7 +475,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 - **Own list**: choose **Group**, **User** or **Everyone** in *Add*, pick the *Name* and click **Add to the list**; tick **Read** for each entry. With an empty list only the administrators reach the data source.
 - The list is applied to the folders and documents **when the source is published**; a later change reaches the documents already indexed at the next publication.
 
-> **Security:** The permissions and shares of the WebDAV server are **not** copied into Gebo.ai: Gebo.ai reads everything the account can read under the base address, and this list is the only thing that decides who reads those documents in Gebo.ai.
+> **Security:** In Gebo.ai the administrator decides who reads these documents, on the knowledge base, on each project and on each data source: a list follows its parent or is set on its own. Gebo.ai reads everything the account can read under the base address: give Read in this list to the people and groups who may see it.
 
 ### C.6 Save and publish
 
@@ -495,13 +493,13 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 2. Ask a question whose answer is only in the the WebDAV server contents you published, for example: "What does the travel expenses policy say about hotel costs?" or "Summarize the latest project status report in the Projects folder".
 3. The answer quotes the contents and cites them. Under the answer, **Found docs** lists the documents used (open them with their link) and **AI Called functions** lists the search tools the AI used.
 
-> **Note:** There is no live search for WebDAV: the AI cannot browse the WebDAV server from the chat. New or changed files reach the chat after the next publication or scheduled check.
+> **Note:** New or changed files reach the chat after the next publication or scheduled check.
 
 ### C.8 Change or remove the data source
 
 - Open the data source from the tree to change its description, criteria, schedule or access list, then **Save** (and **Publish!** to apply an access-list change to the documents already indexed).
-- The system and the selected contents cannot be changed after the first save: to share different contents create another data source.
-- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system are never touched: Gebo.ai only reads.
+- The system and the selected contents are fixed at the first save: to share different contents create another data source.
+- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system stay as they are: Gebo.ai has read-only access.
 
 ## Part D. Troubleshooting
 
@@ -512,8 +510,8 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | "Cannot connect to WebDAV server" with *401 Unauthorized* on Create or Save | Wrong user name or password; normal password where the server requires an app password (two-factor authentication, token-only settings); **User** empty in Bearer token mode; server that asks only for Bearer tokens; IP address throttled or blocked. | Use **Basic** with an app password or token and the login the server shows with it (Part A). Run the curl tests of A.11. See the product tables below. |
-| *401* only with **Bearer token**, while **Basic** with the same token works | The Bearer token mode sends the token only after the server asks for Basic or Digest authentication. | Use **Basic (username + password)**, token as the password. |
-| Bearer token mode stops working after a few minutes | Single sign-on access tokens are short-lived and Gebo.ai does not renew them. | Use **Basic** with an app password or app token. |
+| *401* only with **Bearer token**, while **Basic** with the same token works | The Bearer token mode sends the token when the server asks for Basic or Digest authentication. | Use **Basic (username + password)**, token as the password. |
+| Bearer token mode stops working after a few minutes | Single sign-on access tokens are short-lived. | Use **Basic** with an app password or app token. |
 | *403 Forbidden* | The account may not use WebDAV or read the folder; a web application firewall refuses `PROPFIND`. | Give the permission (Synology: A.9); allow the WebDAV methods (D.2). |
 | *404 Not Found* | The address is not a WebDAV folder: user ID instead of login name (Nextcloud), web root missing, wrong space ID (OpenCloud), wrong `/seafdav` path (Seafile), wrong workspace slug (Pydio Cells). | Copy the address from the server (Part A); test it with curl. |
 | *405 Method Not Allowed* | The address is not served by WebDAV, or a proxy or static web server does not accept `PROPFIND`. | Use the WebDAV address; proxy it to the real WebDAV server; allow `PROPFIND` (D.2). |
@@ -522,7 +520,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | Tree warning *WebDAV path with no object found* | Listing that folder failed: permission, folder deleted or renamed, proxy problem. | Test the folder with curl, `PROPFIND` with `Depth: 1` (A.11). |
 | The root of the tree cannot be expanded | The base address no longer exists, or the credential was revoked. | Edit the system (B.4): fix the address or rotate the credential (B.5). |
 | **Digest** or **NTLM (Windows)** chosen, but the server log shows Basic logins | Gebo.ai also sends Basic authentication on the first request with these methods. | Always use HTTPS. Prefer **Basic**. |
-| **NTLM (Windows)** refused | Gebo.ai sends NTLM without a Windows domain. | Try the user name forms your server accepts (not verified), or enable Basic authentication over HTTPS on the server. |
+| **NTLM (Windows)** refused | Gebo.ai sends NTLM without a Windows domain. | Try the user name forms your server accepts, or enable Basic authentication over HTTPS on the server. |
 | The publication used to work, now every file fails | App password or token revoked or expired; account disabled; IP address blocked after failures. | Test with curl (A.11); rotate the credential (B.5); unblock the Gebo.ai server (product tables below). |
 
 #### Nextcloud
@@ -533,7 +531,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | *401* with an app password | Wrong user name (use the **Login** shown in the *New app password* dialog), or the app password was revoked. | Create a new one; use the Login and the address copied from Nextcloud. |
 | *429 Too Many Requests*, or answers slow down after failed attempts | Brute-force protection: up to 25 seconds of delay, then *429*; throttling up to 24 hours. | Wait, or have the administrator add the Gebo.ai server to **Brute-force IP whitelist**; check with `occ security:bruteforce:attempts <IP>`. Behind a proxy set `trusted_proxies` and `forwarded_for_headers`. |
 | *404* | User ID differs from the login name, web root (`/nextcloud`) missing, typo. | Copy the address from **Files settings** > **WebDAV**. |
-| *401* on a public share link | Public share links need a request header that Gebo.ai does not send. | Use an account with an app password instead of a public link. |
+| *401* on a public share link | The address is a public share link. | Use an account with an app password instead of a public link. |
 | Large files stop at 1 GB behind nginx | `proxy_buffering` / `proxy_max_temp_file_size` of the front proxy. | Disable `proxy_buffering` or raise `proxy_max_temp_file_size`. |
 | *504* timeouts | nginx `fastcgi_read_timeout`, PHP `max_execution_time`. | Raise them. |
 | Addresses in the answers have the wrong scheme or host behind a proxy | `overwriteprotocol`, `overwritehost`, `overwritewebroot` not set. | Set them in `config.php`. |
@@ -552,7 +550,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | Symptom | Cause | Fix |
 | --- | --- | --- |
 | *401* with the account password | Passwords are not accepted over WebDAV by default. | Create an App Token and use it as the password (A.5). Do not enable `PROXY_ENABLE_BASIC_AUTH` in production. |
-| *401* with a token in **Bearer token** mode | The server asks only for a Bearer token, so Gebo.ai never sends it. | Switch to **Basic (username + password)** with the token as the password. |
+| *401* with a token in **Bearer token** mode | The server asks for a Bearer token; Gebo.ai sends the token to servers that ask for Basic or Digest. | Switch to **Basic (username + password)** with the token as the password. |
 | *401* with a token in **Basic** mode | Token expired or deleted; wrong user name (the UUID is needed with autoprovisioning). | Check *Status* in **App Tokens**; create a new token; use the UUID from **Preferences**. |
 | *401* for every token login | `auth-app` service not running, or `PROXY_ENABLE_APP_AUTH=false`. | Start `auth-app`; set the variable on the proxy service. |
 | *404* | Wrong space ID, typo in a legacy path, `$` not written as `%24`. | Copy **WebDAV URL** from the details panel of the Space. |
@@ -585,7 +583,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | --- | --- | --- |
 | A browser opening `/webdav` gets *405* | WebDAV answers WebDAV requests, not a browser page. | Normal: test with curl `PROPFIND` (A.11). |
 | Login refused, or *500* "insufficient rights" on the root | Reported with LDAP-synchronized users (unresolved community report); accounts with two-factor authentication or single sign-on only. | Test with a portal-local user with a password; update Workspace. |
-| DocSpace address refused | DocSpace has no WebDAV server. | Not supported (A.8). |
+| DocSpace address refused | DocSpace has no WebDAV server. | Connect ONLYOFFICE Workspace, or another WebDAV server (A.8). |
 
 #### Synology DSM
 
@@ -606,7 +604,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | TLS error: "PKIX path building failed" / "unable to find valid certification path" | the WebDAV server uses a self-signed certificate or one signed by an internal certificate authority that the Java runtime of Gebo.ai does not trust. | Import the CA certificate into a truststore and start Gebo.ai with `-Djavax.net.ssl.trustStore=/certs/truststore.p12 -Djavax.net.ssl.trustStorePassword=...` (see D.4). Never disable certificate checks. |
 | TLS error: "No subject alternative names matching ..." | The certificate does not contain the host name typed in Gebo.ai. | Use the host name written in the certificate, or have the certificate reissued with that name. |
 | The save of the system is refused although nothing changed | Every save re-tests the connection: the credential expired or was revoked, or the remote system is unreachable now. | Read the message, renew the credential (Part A), update the identity, save again. |
-| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed are not deleted by a read failure. |
+| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed stay in the knowledge base when a read fails. |
 | The chat does not find the contents | The source was saved but not published; the publication is still running; the chat profile does not include the knowledge base; the user is not in the access list. | Check the Publishing log status, the chat profile (Admin > Rag chat profiles) and the Security access settings of the data source (C.5). |
 | *405* on `PROPFIND` through nginx | nginx serves the path itself (static files or its built-in WebDAV module, which has no `PROPFIND`). | Proxy the path to the real WebDAV server with `proxy_pass`. |
 | *403* (sometimes *405*) on `PROPFIND`, ModSecurity rule 911100 "Method is not allowed by policy" | The OWASP Core Rule Set allows only `GET HEAD POST OPTIONS` by default. | Add the WebDAV methods (`PROPFIND`...) to `tx.allowed_methods` (rule 900200 in `crs-setup.conf`) for the WebDAV path. |
@@ -665,7 +663,7 @@ services:
 
 - Docker: `docker logs --tail 300 gebo-monolith-gebo.ai-1`.
 - Installation from the jar: the file `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder (`GEBO_HOME`).
-- More detail: raise the log level of the `ai.gebo.webdavcms` package to DEBUG (Spring Boot property `logging.level.ai.gebo.webdavcms=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_WEBDAVCMS=DEBUG`). Credentials are never written to the logs.
+- More detail: raise the log level of the `ai.gebo.webdavcms` package to DEBUG (Spring Boot property `logging.level.ai.gebo.webdavcms=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_WEBDAVCMS=DEBUG`). Credentials are kept out of the logs.
 - The tab **Logs** of the data source and the **Publication log** of each publication keep the per-content messages.
 
 Reading the result: **207** means address, credential and network are fine, look at the folder permissions; **401** the credential or the method (look at the `WWW-Authenticate` header); **403** the permissions or a firewall; **404** the address; **405** not a WebDAV address; no HTTP answer means DNS, port or certificate. To see the certificate the server sends: `openssl s_client -connect cloud.your-company.com:443 -servername cloud.your-company.com -showcerts </dev/null`.
@@ -705,7 +703,7 @@ Every address of the WebDAV servers used in this guide, written out in full so t
 | Synology DSM: Sign in (desktop) | `https://<nas>:5001/`<br>default DSM HTTPS port; the DSM pages below have no address of their own | the DSM address in a browser |
 | Synology DSM: Package Center (WebDAV Server) | `https://<nas>:5001/`<br>reached from the DSM desktop | DSM main menu > **Package Center** |
 | Synology DSM: WebDAV Server > Settings (HTTP/HTTPS, Advanced Settings) | `https://<nas>:5001/`<br>reached from the DSM desktop | DSM main menu > **WebDAV Server** > **Settings** |
-| Synology DSM: Application Privileges (WebDAV) | `https://<nas>:5001/`<br>reached from the DSM desktop; the name of the WebDAV entry is not verified | **Control Panel** > **Application Privileges** > the WebDAV entry > **Edit** |
+| Synology DSM: Application Privileges (WebDAV) | `https://<nas>:5001/`<br>reached from the DSM desktop; the name of the WebDAV entry may differ | **Control Panel** > **Application Privileges** > the WebDAV entry > **Edit** |
 | Synology DSM: Shared Folder permissions | `https://<nas>:5001/`<br>reached from the DSM desktop | **Control Panel** > **Shared Folder** > **Edit** > **Permissions** |
 | Synology DSM: Certificate | `https://<nas>:5001/`<br>reached from the DSM desktop | **Control Panel** > **Security** > **Certificate** |
 | Synology DSM: Auto Block allow list | `https://<nas>:5001/`<br>reached from the DSM desktop | **Control Panel** > **Security** > **Protection** > **Auto Block** > **Allow/Block List** |

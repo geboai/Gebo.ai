@@ -24,8 +24,7 @@ The Redmine integration reads Redmine projects through the Redmine REST API and 
 | Item | Details |
 | --- | --- |
 | What Gebo.ai reads | Projects: issues (fields, description, public notes, related issues, sub-issues), private notes (each one a document of its own), issue attachments, wiki pages and their attachments, project files. |
-| Credential | **API access key** of a Redmine account (recommended), sent in the HTTP header `X-Redmine-API-Key`; or **user name and password** (HTTP Basic authentication). The key is never put in the URL. |
-| Not supported | Redmine OAuth applications, the `?key=` URL parameter, user impersonation (`X-Redmine-Switch-User`). |
+| Credential | **API access key** of a Redmine account (recommended), sent in the HTTP header `X-Redmine-API-Key`; or **user name and password** (HTTP Basic authentication). |
 | Redmine version | Redmine **4.1 or later** (the connection test calls `GET /my/account.json`, available since 4.1). Tested with Redmine 6. |
 | Redmine prerequisite | An administrator must enable the REST web service (A.2). |
 | What Gebo.ai sees | Exactly what the Redmine account sees: **private issues and private notes included**. Use a dedicated account limited to the projects you want to share. |
@@ -58,7 +57,7 @@ The Redmine integration reads Redmine projects through the Redmine REST API and 
 1. Sign in to Redmine as an administrator (`https://<your-redmine>/login`).
 2. Top menu **Administration** (`https://<your-redmine>/admin`), then **Settings** (`https://<your-redmine>/settings`).
 3. Open the tab **API** (`https://<your-redmine>/settings?tab=api`). In Redmine 7.0 the same settings are in the tab **Integrations** (`https://<your-redmine>/settings?tab=integrations`). Old forum posts that mention an "Authentication" tab refer to versions before 3.2.
-4. Tick **Enable REST web service**. Leave **Enable JSONP support** unticked: Gebo.ai does not use it.
+4. Tick **Enable REST web service**. Leave **Enable JSONP support** unticked: Gebo.ai reads the plain JSON of the REST web service.
 5. Click **Save**. Redmine confirms with *Successful update.*
 6. Check: the *My account* page of any user now shows the section **API access key** in its right sidebar. If only *Atom access key* is shown, the REST API is still disabled.
 
@@ -91,7 +90,7 @@ Redmine grants permissions through **roles** on project **memberships** (Redmine
 3. Example of the role with the permissions ticked:
 4. Set the role's **Issues visibility**: **All issues** lets Gebo.ai read private issues; the default **All non private issues** shows the non-private issues plus the private ones the user created or is assigned to; **Issues created by or assigned to the user** shows almost nothing for a service account. This choice silently changes what is indexed.
 5. Add the account to each project to share: open the project > **Settings** > **Members** > **New member**, search the user, tick it and the role, click **Add**.
-6. Check each project's modules: Gebo.ai shows the *Issues*, *Wiki* and *Files* sections of a project only when the modules **Issue tracking**, **Wiki** and **Files** are enabled. In Redmine 6.1 they are in the **Modules** box at the bottom of project > **Settings** > **Project**; older versions have a separate **Modules** tab.
+6. Check each project's modules: Gebo.ai shows the *Issues*, *Wiki* and *Files* sections of a project when the modules **Issue tracking**, **Wiki** and **Files** are enabled. In Redmine 6.1 they are in the **Modules** box at the bottom of project > **Settings** > **Project**; older versions have a separate **Modules** tab.
 7. Public projects: a signed-in non-member gets the permissions of the built-in **Non member** role on public projects. If *Non member* has *View Issues*, Gebo.ai also sees every public project: untick it, or take it into account.
 
 ### A.5 Read the API access key
@@ -148,7 +147,7 @@ curl -sS -H "X-Redmine-API-Key: <API_KEY>" https://redmine.your-company.com/proj
 
 ### B.1 Open Gebo.ai and the Setup area
 
-Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). A normal user does not see the Setup and Admin entries of the side menu.
+Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). The Setup and Admin entries of the side menu are shown to administrators.
 
 1. Open a browser on a computer that can reach the Gebo.ai server and go to `http://localhost:12999` (the local installation; on a server use its address, for example `https://gebo.your-company.com`).
 2. Sign in with the administrator account. The home page is the chat; the side menu on the left lists **Chat**, **Human in the loop**, **Notifications**, **Setup**, **Admin** and **Api Keys/MCP**. If the side menu is collapsed, open it with the menu button (three lines) at the top left.
@@ -156,7 +155,7 @@ Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **ad
 4. Open the tab **Enterprise integrations** ("Filesystems and enterprise systems whose contents can be indexed"). A green tick marks the sections that already have at least one system configured; the pencil icon marks those still to do.
 5. Click the section **Redmine integration** ("Redmine projects: issues with their notes and attachments, wiki pages and files"). The page shows the breadcrumb *Setup home > Redmine integration*, the link **Back to setup home page** and the panel **Setup company Redmine systems** with the button **+ Redmine system** and the table of the systems already configured.
 
-> **Note:** If the section **Redmine integration** is missing from the tab, the module of this integration is not installed in your Gebo.ai edition or deployment: ask whoever installed Gebo.ai.
+> **Note:** The section **Redmine integration** is shown when the module of this integration is part of your Gebo.ai installation: when you do not see it, ask whoever installed Gebo.ai.
 
 ### B.2 Create the Redmine system
 
@@ -167,7 +166,7 @@ Click **+ Redmine system**. The dialog **Create Redmine system configuration** o
 | **Description** | yes | A name for this Redmine, for example `Company Redmine` (prefilled "Redmine system", max 120 characters). |
 | **Authentication method** | yes | **API key (My account, API access key)** (default, recommended) or **Username and password**. The fields below change with it. Help: "How Gebo.ai signs in to Redmine. The API key is in My account, API access key, once the REST web service is enabled in Administration, Settings, API." |
 | **Base internet address** | yes | The Redmine root address as the Gebo.ai server reaches it: `https://redmine.your-company.com`, or `https://www.your-company.com/redmine` with a sub-path. No `/api`, no `/projects`, no `.json`. A final `/` is removed. |
-| **Account** (API key method) | no | The login of the account the key belongs to, for example `gebo-reader`. For reference only: it is never sent to Redmine. |
+| **Account** (API key method) | no | The login of the account the key belongs to, for example `gebo-reader`. Kept for reference: Redmine receives the key. |
 | **API key** (API key method) | yes | The key copied in A.5 (the field is masked). |
 | **User name** / **Password** (user and password method) | yes | The Redmine login and its password. Not usable for accounts with two-factor authentication. |
 
@@ -180,7 +179,7 @@ Under the fields the dialog reminds: "Gebo.ai reads what this account can see in
 
 When you click **Create**, Gebo.ai stores the credential as an encrypted **identity** (a secret: only its code is written on the system record), then **tests the connection** to Redmine with `GET <address>/my/account.json`. If the test fails the dialog stays open, shows the error and nothing is saved; fix the values and click **Create** again. If the test passes the dialog closes and the system appears in the table with its generated **Config code**.
 
-> **Tip:** Every later **Save** of the system re-runs the same connectivity test. When a save is refused, read the message: the system is not saved precisely because the credential or the address does not work any more.
+> **Tip:** Every later **Save** of the system re-runs the same connectivity test. Gebo.ai saves the system when the test passes. When a save is refused, read the message: it tells whether the credential or the address stopped working.
 
 The identity is stored with the description *Redmine system <Description> account*. On success Gebo.ai reports **Redmine connected** — "Connected to <address> as <login>". The errors the test can show:
 
@@ -235,8 +234,8 @@ The editor has the buttons **Save**, **Publish!**, **Cancel** and **Delete**, an
 | **Description** | yes | A name for the data source, shown in the knowledge base tree and in the citations (max 120 characters). |
 | **Unique Code** | read-only | Generated when you save. |
 | **Project** | yes | Already filled with the project whose +Add data source you clicked. |
-| **Redmine system** | yes | The system created in Part B ("Select a Redmine server"). It cannot be changed after the first save. |
-| **Selected Redmine contents** | yes | What to share, chosen in the tree selector below: "Projects, or their issues, wiki and files sections, single issues (with their notes, attachments and sub-issues), wiki pages (with their child pages) and files". It cannot be changed after the first save. |
+| **Redmine system** | yes | The system created in Part B ("Select a Redmine server"). It is fixed at the first save. |
+| **Selected Redmine contents** | yes | What to share, chosen in the tree selector below: "Projects, or their issues, wiki and files sections, single issues (with their notes, attachments and sub-issues), wiki pages (with their child pages) and files". It is fixed at the first save. |
 | **Contents organization criteria** | no | A few sentences telling the AI how these contents are organized (what a folder, project or space means, naming conventions). The model reads it when it searches: good criteria give better answers. |
 | **Contents updates checks schedule** | no | When Gebo.ai re-reads the source to pick up new, changed and deleted contents. Default: "Not scheduled: this source is re-read only when it is published by hand". See C.4. |
 | **Open zip attachments** | no | Tick it to read the documents inside zip archives: each file of the archive becomes a document under the archive. Damaged archives, or archives over 4 GB, stay one document. |
@@ -250,7 +249,7 @@ Click the edit icon (pencil) of **Selected Redmine contents**. The dialog **Choo
 
 - **Refresh** reloads the tree from the remote system.
 - **Selected elements** lists what you ticked so far; the x on an element removes it.
-- **Filter the loaded elements** filters the nodes already loaded (it does not search the remote system: expand the branches first).
+- **Filter the loaded elements** filters the nodes already loaded: expand the branches first to filter inside them.
 - Expand a node with its arrow and tick the elements to share. Ticking a container (a folder, a space, a project) shares everything inside it, including what will be added later.
 - Click **OK** to copy the selection into the form, **Cancel** to discard it.
 
@@ -265,7 +264,7 @@ Click the edit icon (pencil) of **Selected Redmine contents**. The dialog **Choo
 ```
 
 - You can tick a whole project, one section (Issues, Wiki, Files), a single issue, a wiki page, a file or an attachment.
-- A project does **not** include its subprojects: tick them separately.
+- Subprojects are ticked separately from their parent project.
 - Under a project Gebo.ai reads its open **and closed** top-level issues; sub-issues are read under their parent.
 
 #### What becomes a document
@@ -274,11 +273,11 @@ Click the edit icon (pencil) of **Selected Redmine contents**. The dialog **Choo
 - One document per **private note** ("Private note on <Tracker> #<id>: ..."), flagged private with its author.
 - One document per issue attachment (PDF, Office files, images... read by the document readers).
 - One document per wiki page (with its attachment list) and one per wiki attachment; one per project file.
-- At each new publication only the changed items are read again; an item deleted in Redmine (or a private note made public) is removed; a read failure never deletes documents already indexed.
+- At each new publication only the changed items are read again; an item deleted in Redmine (or a private note made public) is removed; documents already indexed stay when a read fails.
 
 ### C.4 Keep the contents up to date (schedule)
 
-By default a data source is read only when you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
+By default a data source is read each time you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
 
 - Hourly, daily and weekly times are resolved in the **time zone of the Gebo.ai server**, shown under the week view (for example *Europe/Rome*).
 - A scheduled check reads only what changed: unchanged contents are skipped, changed ones are re-indexed, contents deleted at the source are removed from the knowledge base.
@@ -292,7 +291,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 - **Own list**: choose **Group**, **User** or **Everyone** in *Add*, pick the *Name* and click **Add to the list**; tick **Read** for each entry. With an empty list only the administrators reach the data source.
 - The list is applied to the folders and documents **when the source is published**; a later change reaches the documents already indexed at the next publication.
 
-> **Security:** Redmine permissions are **not** copied into Gebo.ai: Gebo.ai reads everything the Redmine account sees (private issues and notes included, according to A.4), and this list is the only thing that decides who reads those documents in Gebo.ai.
+> **Security:** In Gebo.ai the administrator decides who reads these documents, on the knowledge base, on each project and on each data source: a list follows its parent or is set on its own. Gebo.ai reads everything the Redmine account sees (private issues and notes included, according to A.4): give Read in this list to the people and groups who may see it.
 
 ### C.6 Save and publish
 
@@ -315,8 +314,8 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 ### C.8 Change or remove the data source
 
 - Open the data source from the tree to change its description, criteria, schedule or access list, then **Save** (and **Publish!** to apply an access-list change to the documents already indexed).
-- The system and the selected contents cannot be changed after the first save: to share different contents create another data source.
-- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system are never touched: Gebo.ai only reads.
+- The system and the selected contents are fixed at the first save: to share different contents create another data source.
+- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system stay as they are: Gebo.ai has read-only access.
 
 ## Part D. Troubleshooting
 
@@ -337,7 +336,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | Private notes are not indexed | The role lacks **View private notes**. | Add the permission, only if wanted. |
 | Publication log: "The Redmine account cannot see this content (403)" | Membership or permission removed after the data source was saved. | Restore the access, or share the contents with a new data source. |
 | Publication log: "Not found on Redmine (404): it may have been deleted or the REST web service is not enabled" | Item deleted, project identifier changed, REST disabled later. | Select the contents again in a new data source; enable REST again. |
-| The whole publication fails with "Redmine refused the credentials (401): check the API key or the password of the Redmine system" | Key reset or user locked after the setup. Gebo.ai checks the identity before reading, so it never deletes documents because of a revoked key. | Rotate the key in Gebo.ai (B.5). |
+| The whole publication fails with "Redmine refused the credentials (401): check the API key or the password of the Redmine system" | Key reset or user locked after the setup. Gebo.ai checks the identity before reading, so the documents already indexed stay when a key is revoked. | Rotate the key in Gebo.ai (B.5). |
 | 429 or 503 during big publications | Rate limiting by a proxy in front of Redmine (Redmine itself has no API rate limit). | Raise the proxy limit for the Gebo.ai server, or schedule the checks at night. |
 | The browser shows a login prompt when you open an API address with a wrong key | Redmine up to 6.x sends a Basic authentication challenge also for key failures. | Harmless for Gebo.ai; changed in Redmine 7.0. |
 | Answers show raw Textile or Markdown | Gebo.ai keeps the Redmine text as written. | Expected. |
@@ -351,7 +350,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | TLS error: "PKIX path building failed" / "unable to find valid certification path" | Redmine uses a self-signed certificate or one signed by an internal certificate authority that the Java runtime of Gebo.ai does not trust. | Import the CA certificate into a truststore and start Gebo.ai with `-Djavax.net.ssl.trustStore=/certs/truststore.p12 -Djavax.net.ssl.trustStorePassword=...` (see D.4). Never disable certificate checks. |
 | TLS error: "No subject alternative names matching ..." | The certificate does not contain the host name typed in Gebo.ai. | Use the host name written in the certificate, or have the certificate reissued with that name. |
 | The save of the system is refused although nothing changed | Every save re-tests the connection: the credential expired or was revoked, or the remote system is unreachable now. | Read the message, renew the credential (Part A), update the identity, save again. |
-| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed are not deleted by a read failure. |
+| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed stay in the knowledge base when a read fails. |
 | The chat does not find the contents | The source was saved but not published; the publication is still running; the chat profile does not include the knowledge base; the user is not in the access list. | Check the Publishing log status, the chat profile (Admin > Rag chat profiles) and the Security access settings of the data source (C.5). |
 
 ### D.3 Test from the Gebo.ai server
@@ -402,7 +401,7 @@ services:
 
 - Docker: `docker logs --tail 300 gebo-monolith-gebo.ai-1`.
 - Installation from the jar: the file `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder (`GEBO_HOME`).
-- More detail: raise the log level of the `ai.gebo.redmine` package to DEBUG (Spring Boot property `logging.level.ai.gebo.redmine=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_REDMINE=DEBUG`). Credentials are never written to the logs.
+- More detail: raise the log level of the `ai.gebo.redmine` package to DEBUG (Spring Boot property `logging.level.ai.gebo.redmine=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_REDMINE=DEBUG`). Credentials are kept out of the logs.
 - The tab **Logs** of the data source and the **Publication log** of each publication keep the per-content messages.
 
 Reading the result: **200** means credentials and network are fine, look at the permissions (A.4); **403** means REST disabled or password to change; **401** the key or the user; **404** the address; no HTTP answer means DNS, port or certificate.

@@ -19,19 +19,18 @@ Conventions: **bold** marks the exact labels of buttons, menus and fields as the
 
 ## Overview
 
-The Confluence integration reads Confluence spaces through the Confluence REST API and turns their pages and attachments into documents of a Gebo.ai knowledge base. Once published, the chat answers questions with these pages and cites them. Gebo.ai only reads: nothing is ever written to Confluence.
+The Confluence integration reads Confluence spaces through the Confluence REST API and turns their pages and attachments into documents of a Gebo.ai knowledge base. Once published, the chat answers questions with these pages and cites them. Gebo.ai has read-only access: Confluence stays as it is.
 
 | Item | Details |
 | --- | --- |
 | Confluence editions | **Confluence Cloud** (sites like `https://your-company.atlassian.net`), option **Cloud version**; **Confluence Data Center / Server** installed on your servers, option **On premise 6.X/7.X versions**. |
-| What Gebo.ai reads | The pages you select, with their attachments; for a page selected with its subpages, the whole page tree below it. Page comments are not indexed. |
+| What Gebo.ai reads | The pages you select, with their attachments; for a page selected with its subpages, the whole page tree below it. |
 | Credential (Cloud) | The **e-mail address** of an Atlassian account and a **classic API token** of that account (button **Create API token**). |
 | Credential (Data Center) | The **user name and password** of a Confluence account, with HTTP Basic authentication allowed on the server. |
-| Not supported | Cloud: scoped API tokens, Atlassian service accounts, OAuth 2.0 apps. Data Center: **personal access tokens** (A.6). |
 | What Gebo.ai sees | Exactly what the Confluence account can view, restricted pages included if the account is allowed. Use a dedicated account limited to the spaces you want to share. |
 | Live search in the chat | Besides the indexed contents, the AI can search Confluence live with the same account (C.7). |
 
-> **Important: Confluence Cloud: run the compatibility check of A.4 before configuring Gebo.ai.** Atlassian is retiring an older version of the Confluence Cloud interface that this release of Gebo.ai uses to list spaces and read pages. Where it has been retired already, Gebo.ai cannot read the site. The check takes one command and tells you at once.
+> **Important: Confluence Cloud: run the compatibility check of A.4 before configuring Gebo.ai.** Atlassian is retiring an older version of the Confluence Cloud interface that this release of Gebo.ai uses to list spaces and read pages. The check takes one command and tells at once whether your site still answers it.
 
 > **Security:** Gebo.ai reads everything the Confluence account can view, and the chat's live Confluence search uses the same account. Never use an administrator or your personal account: use a dedicated account with view permission only on the spaces to share.
 
@@ -60,7 +59,7 @@ The Confluence integration reads Confluence spaces through the Confluence REST A
 #### Choose the account
 
 1. Use a **dedicated, licensed, normal user account**, for example `gebo-reader@your-company.com`. The token carries the permissions of the account that creates it (Manage API tokens (https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/)).
-2. Do **not** use an Atlassian **service account**: "service accounts can only create and use scoped API tokens", which do not work with Gebo.ai (Atlassian KB (https://support.atlassian.com/atlassian-cloud/kb/401-unauthorized-error-when-service-account-accesses-jira-or-confluence-api/)).
+2. Do **not** use an Atlassian **service account**: "service accounts can only create and use scoped API tokens", while Gebo.ai takes the classic API token (Atlassian KB).
 3. Give the account **access to Confluence** on the site: Atlassian Administration (`https://admin.atlassian.com`) > **Directory** > **Users** > the user, or a group with Confluence access (Give users access to apps (https://support.atlassian.com/user-management/docs/give-users-access-to-products/)).
 
 #### Give it view permission on the spaces
@@ -82,7 +81,7 @@ Every step comes from Manage API tokens for your Atlassian account (https://supp
 
 1. Sign in to Atlassian **as the account of A.2** and open `https://id.atlassian.com/manage-profile/security/api-tokens` (also from the avatar: **Account settings** > **Security** > **Create and manage API tokens**).
 2. Accounts that sign in with a password or a third-party login first **verify their identity with a one-time passcode e-mailed** to them; single sign-on accounts skip it.
-3. Click **Create API token**. Do **not** click **Create API token with scopes**: scoped tokens work only through the Atlassian gateway `https://api.atlassian.com/ex/confluence/<cloudId>`, which Gebo.ai does not call, so they fail with 401.
+3. Click **Create API token**. Do **not** click **Create API token with scopes**: scoped tokens belong to the Atlassian gateway `https://api.atlassian.com/ex/confluence/<cloudId>`, while Gebo.ai calls the address of the site with the classic token.
 
 > **Warning:** If **Create API token** is greyed out, your organization blocks user API tokens: see A.5.
 
@@ -109,7 +108,7 @@ curl -s -D - -u "<EMAIL>:<API_TOKEN>" -H "Accept: application/json" \
 | Answer | Meaning | What to do |
 | --- | --- | --- |
 | `HTTP/2 200` (or `HTTP/1.1 200`) and text starting with `{"results":[` | Your site still answers: Gebo.ai can read it today. | Continue with A.5 and Part B. Repeat the check if Gebo.ai later reports errors. |
-| `410` and *This deprecated endpoint has been removed* | Atlassian has retired that interface on your site: **this release of Gebo.ai cannot read this Confluence Cloud site.** | Do not continue with Part B. Contact Gebo.ai support, or wait for a Gebo.ai update that supports it. Nothing you change in Confluence fixes it. |
+| `410` and *This deprecated endpoint has been removed* | **Atlassian has retired that interface on your site.** | Before going on with Part B, contact Gebo.ai support for the release that works with the current Confluence Cloud interface. |
 | `401` | The e-mail or the token is wrong, or the token is scoped. | Check A.2 and A.3 and run the check again. |
 | `403` | IP allowlist or blocked API tokens. | See A.5. |
 | `404` | Wrong site name. | Use the address you see in the browser. |
@@ -161,13 +160,13 @@ curl -s -o /dev/null -w "%{http_code}\n" -u "<EMAIL>:<API_TOKEN>" \
 
 1. Create a dedicated user, for example `gebo-reader`, with a strong password, in a directory that lets it sign in with a password (the internal directory). If people sign in through SAML single sign-on, keep this local account able to use the login form (bypass SAML (https://confluence.atlassian.com/confkb/enable-default-login-page-to-bypass-saml-in-confluence-data-center-957972845.html)).
 2. Give it **View** on each space to index: from **Confluence administration** > **Space permissions**, **Individual Spaces** > **Manage Permissions** of the space, or from the space itself (*Space tools > Permissions*) (Assign space permissions (https://confluence.atlassian.com/doc/assign-space-permissions-139460.html)).
-3. Click **Edit Permissions** and tick **View** (column *All*) for the user under **Individual Users**, or for a group it belongs to under **Groups**. Leave the other permissions unticked: Gebo.ai only reads.
+3. Click **Edit Permissions** and tick **View** (column *All*) for the user under **Individual Users**, or for a group it belongs to under **Groups**. Leave the other permissions unticked: View is all Gebo.ai uses.
 4. Check page restrictions: a restricted page is invisible to the account unless it is listed in the page **Restrictions** with **Can view** (Page restrictions (https://confluence.atlassian.com/doc/page-restrictions-139414.html)).
 5. The tab **Restricted Pages** of the space permissions lists every restricted page of the space.
 
-#### Personal access tokens cannot be used
+#### Personal access tokens and the account password
 
-Confluence Data Center 7.9 and later offers personal access tokens (avatar > **Settings** > **Personal Access Tokens** > **Create token**). They work only as a "Bearer" token, while Gebo.ai signs in with user name and password (Using personal access tokens (https://confluence.atlassian.com/enterprise/using-personal-access-tokens-1026032365.html)). **Do not paste a personal access token into Confluence password**: use the account password.
+Confluence Data Center 7.9 and later offers personal access tokens (avatar > **Settings** > **Personal Access Tokens** > **Create token**). They are "Bearer" tokens, while Gebo.ai signs in with user name and password (Using personal access tokens (https://confluence.atlassian.com/enterprise/using-personal-access-tokens-1026032365.html)). **In Confluence password type the account password.**
 
 ### A.7 Confluence Data Center: allow basic authentication and avoid lockouts
 
@@ -217,7 +216,7 @@ curl -s -u "gebo-reader:<PASSWORD>" \
 
 ### B.1 Open Gebo.ai and the Setup area
 
-Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). A normal user does not see the Setup and Admin entries of the side menu.
+Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). The Setup and Admin entries of the side menu are shown to administrators.
 
 1. Open a browser on a computer that can reach the Gebo.ai server and go to `http://localhost:12999` (the local installation; on a server use its address, for example `https://gebo.your-company.com`).
 2. Sign in with the administrator account. The home page is the chat; the side menu on the left lists **Chat**, **Human in the loop**, **Notifications**, **Setup**, **Admin** and **Api Keys/MCP**. If the side menu is collapsed, open it with the menu button (three lines) at the top left.
@@ -225,7 +224,7 @@ Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **ad
 4. Open the tab **Enterprise integrations** ("Filesystems and enterprise systems whose contents can be indexed"). A green tick marks the sections that already have at least one system configured; the pencil icon marks those still to do.
 5. Click the section **Atlassian confluence integration** ("Configure Gebo.ai to access your Atlassian Confluence cloud or on premise installations"). The page shows the breadcrumb *Setup home > Atlassian confluence integration*, the link **Back to setup home page** and the panel **Setup company Atlassian Confluence systems** with the button **+ Confluence system** and the table of the systems already configured.
 
-> **Note:** If the section **Atlassian confluence integration** is missing from the tab, the module of this integration is not installed in your Gebo.ai edition or deployment: ask whoever installed Gebo.ai.
+> **Note:** The section **Atlassian confluence integration** is shown when the module of this integration is part of your Gebo.ai installation: when you do not see it, ask whoever installed Gebo.ai.
 
 The systems table has the columns **Config code**, **Description** and **System type** (`CLOUD` or `ONPREMISE7X`), and an **Edit system** button on each row.
 
@@ -241,18 +240,18 @@ The systems table has the columns **Config code**, **Description** and **System 
 | **Confluence version** | yes | **Cloud version** or **On premise 6.X/7.X versions** (A.1). |
 | **Base internet address** | yes | Cloud: `https://your-company.atlassian.net`, **without** `/wiki` (Gebo.ai adds it). Data Center: `https://confluence.your-company.com`, with the context path if any. No final `/`. Help: "Url of the base confluence system address for onpremise installation or your organization base url for confluence cloud system". |
 | **Confluence username** | yes | Cloud: the account **e-mail**, for example `gebo-reader@your-company.com`. Data Center: the **user name**, for example `gebo-reader`. The field is **prefilled with your Gebo.ai user name: overwrite it.** |
-| **Confluence cloud api key** (Cloud) | yes | The classic API token of A.3. Help: "Confluence CLOUD apikey acquired in the confluence back office, here "API Token for your Atlassian Account" have to be inserted." The field is not masked. |
-| **Confluence password** (On premise) | yes | The password of the Confluence account (masked). Never a personal access token. |
+| **Confluence cloud api key** (Cloud) | yes | The classic API token of A.3. Help: "Confluence CLOUD apikey acquired in the confluence back office, here "API Token for your Atlassian Account" have to be inserted." The field shows what you type. |
+| **Confluence password** (On premise) | yes | The password of the Confluence account (masked). |
 
 > **Important:** The address you type is used **by the Gebo.ai server**, not by your browser. When Gebo.ai runs in Docker, `localhost` means the Gebo.ai container itself: to reach Confluence on your own computer use `host.docker.internal` (Docker Desktop), and on the same Docker network use the container name.
 > Names that exist only in your PC's hosts file, or that resolve only through a VPN running on your PC, are not known to the Gebo.ai server.
 
 ### B.3 Click Create: the connection test
 
-When you click **Create**, Gebo.ai first lists a few spaces of Confluence with the values you typed. Only if this works does it store the credential as an encrypted **identity**, test the connection again and save the system.
+When you click **Create**, Gebo.ai first lists a few spaces of Confluence with the values you typed. When this works, it stores the credential as an encrypted identity, tests the connection again and saves the system.
 
 - Test passed: the dialog closes and the system appears in the table with its **Config code** and its **System type**.
-- Test failed: the dialog stays open and shows only **Cannot access confluence**, without details, and nothing is saved. Run the tests of A.4 (Cloud) or A.8 (Data Center) from the Gebo.ai server, and read the Gebo.ai log (D.5): the line *Error trying inserting confluence system configuration* is followed by the real cause.
+- Test failed: the dialog stays open and shows **Cannot access confluence**, and nothing is saved. Run the tests of A.4 (Cloud) or A.8 (Data Center) from the Gebo.ai server, and read the Gebo.ai log (D.5): the line *Error trying inserting confluence system configuration* is followed by the real cause.
 
 When you save the system from the editor of B.4, the test gives more specific messages:
 
@@ -313,8 +312,8 @@ The editor has the buttons **Save**, **Publish!**, **Cancel** and **Delete**, an
 | **Description** | yes | A name for the data source, shown in the knowledge base tree and in the citations (max 120 characters). |
 | **Unique Code** | read-only | Generated when you save. |
 | **Project** | yes | Already filled with the project whose +Add data source you clicked. |
-| **Confluence system** | yes | The system created in Part B ("Select a confluence server"). The list can also create a new system. It cannot be changed after the first save. |
-| **Selected spaces or pages/subpages** | yes | What to share, chosen in the tree selector below (help: "Shared confluence spaces and pages contents"). It cannot be changed after the first save. |
+| **Confluence system** | yes | The system created in Part B ("Select a confluence server"). The list can also create a new system. It is fixed at the first save. |
+| **Selected spaces or pages/subpages** | yes | What to share, chosen in the tree selector below (help: "Shared confluence spaces and pages contents"). It is fixed at the first save. |
 | **Spaces, pages and subpages organization criterias** | no | A few sentences telling the AI how these contents are organized (what a folder, project or space means, naming conventions). The model reads it when it searches: good criteria give better answers. |
 | **Contents updates checks schedule** | no | When Gebo.ai re-reads the source to pick up new, changed and deleted contents. Default: "Not scheduled: this source is re-read only when it is published by hand". See C.4. |
 | **Open zip files** | no | Tick it to read the documents inside zip archives: each file of the archive becomes a document under the archive. Damaged archives, or archives over 4 GB, stay one document. |
@@ -328,7 +327,7 @@ Click the edit icon (pencil) of **Selected spaces or pages/subpages**. The dialo
 
 - **Refresh** reloads the tree from the remote system.
 - **Selected elements** lists what you ticked so far; the x on an element removes it.
-- **Filter the loaded elements** filters the nodes already loaded (it does not search the remote system: expand the branches first).
+- **Filter the loaded elements** filters the nodes already loaded: expand the branches first to filter inside them.
 - Expand a node with its arrow and tick the elements to share. Ticking a container (a folder, a space, a project) shares everything inside it, including what will be added later.
 - Click **OK** to copy the selection into the form, **Cancel** to discard it.
 
@@ -339,23 +338,23 @@ Click the edit icon (pencil) of **Selected spaces or pages/subpages**. The dialo
       +-- <Home page>
       +-- <Child page> (subpages)
       |    +-- ...
-      +-- <attachment>                listed on Cloud only
+      +-- <attachment>                listed on Cloud
 ```
 
 - Expanding a space shows its home page twice: as a page (*<Title>*) and as a folder *<Title> (subpages)*. If the space has no home page, its pages are listed as "(subpages)" folders.
 - Tick a page to share that page and its attachments; tick *(subpages)* to share the page and its whole sub-tree, including pages added later.
-- Confluence Cloud also lists the attachments of a page for selection. **Data Center does not list attachments** in the tree: they are read anyway with their page.
+- Confluence Cloud also lists the attachments of a page for selection. On Data Center the attachments are read together with their page.
 
 #### What becomes a document
 
 - Each selected page, with its content as Confluence displays it.
 - Each attachment of those pages (PDF, Office files, images... read by the document readers).
-- For a *(subpages)* selection, every page below it, with its attachments. Page comments are not indexed.
+- For a *(subpages)* selection, every page below it, with its attachments.
 - At each new publication unchanged pages are skipped.
 
 ### C.4 Keep the contents up to date (schedule)
 
-By default a data source is read only when you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
+By default a data source is read each time you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
 
 - Hourly, daily and weekly times are resolved in the **time zone of the Gebo.ai server**, shown under the week view (for example *Europe/Rome*).
 - A scheduled check reads only what changed: unchanged contents are skipped, changed ones are re-indexed, contents deleted at the source are removed from the knowledge base.
@@ -369,7 +368,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 - **Own list**: choose **Group**, **User** or **Everyone** in *Add*, pick the *Name* and click **Add to the list**; tick **Read** for each entry. With an empty list only the administrators reach the data source.
 - The list is applied to the folders and documents **when the source is published**; a later change reaches the documents already indexed at the next publication.
 
-> **Security:** Confluence space permissions and page restrictions are **not** copied into Gebo.ai: Gebo.ai reads everything the Confluence account can view, and this list is the only thing that decides who reads those documents in Gebo.ai.
+> **Security:** In Gebo.ai the administrator decides who reads these documents, on the knowledge base, on each project and on each data source: a list follows its parent or is set on its own. Gebo.ai reads everything the Confluence account can view: give Read in this list to the people and groups who may see it.
 
 ### C.6 Save and publish
 
@@ -392,8 +391,8 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 ### C.8 Change or remove the data source
 
 - Open the data source from the tree to change its description, criteria, schedule or access list, then **Save** (and **Publish!** to apply an access-list change to the documents already indexed).
-- The system and the selected contents cannot be changed after the first save: to share different contents create another data source.
-- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system are never touched: Gebo.ai only reads.
+- The system and the selected contents are fixed at the first save: to share different contents create another data source.
+- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system stay as they are: Gebo.ai has read-only access.
 
 ## Part D. Troubleshooting
 
@@ -409,13 +408,13 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | Wrong Confluence system configuration or remote system in an incoherent state | DNS, proxy, certificate, timeout; an HTML page (login, single sign-on, security check) instead of data; 410 on Cloud. | D.2 and D.3; for 410 see A.4. |
 | Some spaces are missing in the tree | The account has no **View** on them. | A.2 (Cloud) or A.6 (Data Center). |
 | Pages missing after the publication | Page restrictions, inherited from a parent page. | Give the account **Can view** on the top restricted page. |
-| No attachment to tick in the tree (Data Center) | Data Center attachments are not listed. | Tick the page: its attachments are read with it. |
+| No attachment to tick in the tree (Data Center) | On Data Center the attachments come with their page. | Tick the page: its attachments are read with it. |
 
 #### Answers from Confluence Cloud
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| **410 Gone** "This deprecated endpoint has been removed" | Atlassian has retired on your site the Confluence Cloud interface this release of Gebo.ai uses. | No fix on the Atlassian side: contact Gebo.ai support or wait for an update (A.4). |
+| **410 Gone** "This deprecated endpoint has been removed" | Atlassian has retired on your site the Confluence Cloud interface this release of Gebo.ai uses. | Contact Gebo.ai support for the release that works with the current interface (A.4). |
 | **401** | User name is not the e-mail; token mistyped or with spaces; account password instead of a token. | E-mail and a fresh classic token; test A.4 command 1. |
 | 401 with a token that works on `api.atlassian.com` | A scoped token or a service-account token. | Classic token of a normal account (A.3). |
 | 401 after months of working | Token expired, revoked, or (from March 1, 2027) unused for 90 days. | New token (B.4); a re-check schedule (C.4). |
@@ -447,7 +446,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 | TLS error: "PKIX path building failed" / "unable to find valid certification path" | Confluence uses a self-signed certificate or one signed by an internal certificate authority that the Java runtime of Gebo.ai does not trust. | Import the CA certificate into a truststore and start Gebo.ai with `-Djavax.net.ssl.trustStore=/certs/truststore.p12 -Djavax.net.ssl.trustStorePassword=...` (see D.4). Never disable certificate checks. |
 | TLS error: "No subject alternative names matching ..." | The certificate does not contain the host name typed in Gebo.ai. | Use the host name written in the certificate, or have the certificate reissued with that name. |
 | The save of the system is refused although nothing changed | Every save re-tests the connection: the credential expired or was revoked, or the remote system is unreachable now. | Read the message, renew the credential (Part A), update the identity, save again. |
-| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed are not deleted by a read failure. |
+| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed stay in the knowledge base when a read fails. |
 | The chat does not find the contents | The source was saved but not published; the publication is still running; the chat profile does not include the knowledge base; the user is not in the access list. | Check the Publishing log status, the chat profile (Admin > Rag chat profiles) and the Security access settings of the data source (C.5). |
 
 ### D.3 Test from the Gebo.ai server
@@ -498,7 +497,7 @@ services:
 
 - Docker: `docker logs --tail 300 gebo-monolith-gebo.ai-1`.
 - Installation from the jar: the file `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder (`GEBO_HOME`).
-- More detail: raise the log level of the `ai.gebo.atlassian.confluence` package to DEBUG (Spring Boot property `logging.level.ai.gebo.atlassian.confluence=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_ATLASSIAN_CONFLUENCE=DEBUG`). Credentials are never written to the logs.
+- More detail: raise the log level of the `ai.gebo.atlassian.confluence` package to DEBUG (Spring Boot property `logging.level.ai.gebo.atlassian.confluence=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_ATLASSIAN_CONFLUENCE=DEBUG`). Credentials are kept out of the logs.
 - The tab **Logs** of the data source and the **Publication log** of each publication keep the per-content messages.
 
 Reading the result of the D.3 test (Data Center: use the commands of A.8): **200** with spaces means credentials and network are fine, look at the permissions; **410** the retired Cloud interface (A.4); **401** the user name, the token or the password, or a CAPTCHA; **403** an IP allowlist or basic authentication disabled; **404** the address; no HTTP answer means DNS, port, proxy or certificate.
@@ -532,7 +531,7 @@ Every address of Atlassian (Confluence Cloud and Data Center) used in this guide
 | Attachment download | `https://<your-site>.atlassian.net/wiki/download/attachments/<page-id>/<file-name>`<br>Downloads are redirected to `api.media.atlassian.com`: allow it in the firewall. | called by Gebo.ai |
 | REST: CQL search (live search) | `https://<your-site>.atlassian.net/wiki/rest/api/search?cql=<query>` | called by the chat's Confluence Search (C.7) |
 | The common mistake: /wiki doubled | `https://<your-site>.atlassian.net/wiki/wiki/rest/api/space` | curl test 3 of A.4: answers 404 |
-| Atlassian API gateway (scoped tokens only, not used) | `https://api.atlassian.com/ex/confluence/<cloudId>` | A.3: the only address where scoped tokens work; Gebo.ai does not call it |
+| Atlassian API gateway (scoped tokens) | `https://api.atlassian.com/ex/confluence/<cloudId>` | A.3: the address of the scoped tokens; Gebo.ai calls the address of the site |
 | Cloud ID of the site (scoped-token tests only) | `https://<your-site>.atlassian.net/_edge/tenant_info`<br>Not a supported API (Atlassian Community). | answers `{"cloudId":"..."}` |
 | Atlassian Cloud status | https://status.atlassian.com/ | check before retrying on 5xx |
 | Atlassian Cloud IP ranges | https://ip-ranges.atlassian.com | D.1: firewall rules |
@@ -541,7 +540,7 @@ Every address of Atlassian (Confluence Cloud and Data Center) used in this guide
 | Data Center: Space permissions (Individual Spaces) | `https://<your-confluence>/admin/permissions/viewdefaultspacepermissions.action`<br>Deep link not confirmed by the vendor docs. | **Confluence administration** > **Space permissions** > **Individual Spaces** > **Manage Permissions** (A.6) |
 | Data Center: permissions of one space | `https://<your-confluence>/spaces/spacepermissions.action?key=<KEY>`<br>Deep link not confirmed by the vendor docs. | the space > **Space tools** > **Permissions** > **Edit Permissions** (A.6) |
 | Data Center: Restricted Pages of a space | `https://<your-confluence>/spaces/listrestrictedpages.action?key=<KEY>`<br>Deep link not confirmed by the vendor docs. | the space > **Space tools** > **Permissions** > tab **Restricted Pages** (A.6) |
-| Data Center: Personal Access Tokens of a user (not supported) | `https://<your-confluence>/plugins/personalaccesstokens/usertokens.action`<br>Deep link not confirmed by the vendor docs. | avatar > **Settings** > **Personal Access Tokens** (A.6) |
+| Data Center: Personal Access Tokens of a user (Gebo.ai signs in with the account password) | `https://<your-confluence>/plugins/personalaccesstokens/usertokens.action`<br>Deep link not confirmed by the vendor docs. | avatar > **Settings** > **Personal Access Tokens** (A.6) |
 | Data Center: Authentication methods (basic auth on API calls) | `https://<your-confluence>/plugins/servlet/authentication-config`<br>Deep link not confirmed by the vendor docs. | **General Configuration** > **Authentication methods** (*SSO 2.0* up to 7.15) (A.7) |
 | Data Center: basic authentication allowlist (REST) | `https://<your-confluence>/rest/basicauth/1.0/config` | PUT by an administrator (A.7) |
 | Data Center: Security Configuration (CAPTCHA) | `https://<your-confluence>/admin/viewsecurityconfig.action`<br>Deep link not confirmed by the vendor docs. | **General Configuration** > **Security Configuration** > **Edit** (A.7) |

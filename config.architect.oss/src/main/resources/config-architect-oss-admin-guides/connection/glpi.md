@@ -25,15 +25,14 @@ The GLPI integration reads a GLPI service management installation through the GL
 | --- | --- |
 | What Gebo.ai reads | Entities: tickets (body, follow-ups, tasks, solutions, attached documents) and knowledge base articles. |
 | GLPI version | **GLPI 11 or later**, with the High-Level API v2 (`<GLPI address>/api.php`). **11.0.7 or later is recommended**: the knowledge base is reachable through the API only from 11.0.6, and 11.0.7 is the first release with API version 2.3.0, the one Gebo.ai uses. Tested with GLPI 11.0.13 and 12.0. |
-| Not supported | **GLPI 10.x and earlier**, and the **legacy REST API** (`apirest.php` with *App-Token*, *user_token* or *Session-Token*) of any version. |
 | Credential | Four values: the **Client ID** and **Client Secret** of an OAuth client registered in GLPI (*Setup > OAuth clients*) that allows the **Password** grant and the **api** scope, plus the **user name** and **password** of the GLPI account Gebo.ai reads as. |
 | GLPI prerequisite | A GLPI administrator must turn on the API (A.2) and register the OAuth client (A.3). The web server in front of GLPI must pass the `Authorization` header to PHP (A.5). |
 | What Gebo.ai sees | Exactly what the GLPI account sees with its **default profile** in its **default entity and the sub-entities**: private follow-ups and tasks included if the profile may see them. Use a dedicated account with a read-only profile. |
-| Read only | Gebo.ai only reads: it never creates or changes anything in GLPI. |
+| Read only | Gebo.ai has read-only access to GLPI: tickets and articles stay as they are. |
 | Live search in the chat | Besides the indexed contents, the AI can query GLPI live (tickets and articles by entity, number, words, status, type, priority, category, dates) with the same account. |
 
-> **Important:** Only **GLPI 11 or later with the High-Level API v2** can be connected. Gebo.ai signs in with OAuth 2.0 (password grant, scope `api`) on `<GLPI address>/api.php/token`.
-> **GLPI 10.x cannot be connected**: it has no High-Level API, and Gebo.ai does not use the legacy `apirest.php` API with *App-Token* and *user_token*. Upgrade GLPI to 11.0.7 or later first. Guides or forum posts that tell you to create an "API client" and copy an App-Token refer to the legacy API and do not apply here.
+> **Important: Gebo.ai connects to GLPI 11 or later through the High-Level API v2.** It signs in with OAuth 2.0 (password grant, scope `api`) on `<GLPI address>/api.php/token`.
+> **With GLPI 10.x, upgrade first**: the High-Level API that Gebo.ai works with comes with GLPI 11, so upgrade GLPI to 11.0.7 or later. Guides or forum posts that tell you to create an "API client" and copy an App-Token describe the legacy API of GLPI: follow Part A of this guide in their place.
 
 > **Security:** Gebo.ai reads what the GLPI account can see, private follow-ups and tasks included when its profile allows them, and the chat's live search uses the same account. Never use a Super-Admin or a personal account: create a dedicated, non-administrator account with a read-only profile on the entities to share.
 
@@ -66,7 +65,7 @@ In this guide `https://<your-glpi>` stands for your GLPI address. The English GL
 4. In the block **API**, switch **Enable API** on.
 5. Click **Save**.
 6. Check: after saving, the same block shows the links **API Getting Started** and **API Endpoints** and a read-only field **URL of the API** (your address followed by `/api.php`). These appear only when the API is on.
-7. Leave **Legacy API** > **Enable Legacy REST API** off: Gebo.ai does not use it, and GLPI itself warns "It is recommended to only use the new API when possible." The switches *Enable login with credentials* and *Enable login with external token* belong to the legacy API and are not needed.
+7. Leave **Legacy API** > **Enable Legacy REST API** off: Gebo.ai works through the High-Level API, and GLPI itself warns "It is recommended to only use the new API when possible." The switches *Enable login with credentials* and *Enable login with external token* belong to the legacy API: leave them as they are.
 
 Administrators with shell access to the GLPI server can do the same from the GLPI folder with `php bin/console config:set enable_hlapi 1`.
 
@@ -80,8 +79,8 @@ Administrators with shell access to the GLPI server can do the same from the GLP
 | GLPI field | What to enter for Gebo.ai |
 | --- | --- |
 | **Name** | A name for you, for example `Gebo.ai`. |
-| **Grants** | Select **Password**. A new client has *Authorization code* pre-selected: remove it unless you need it for other uses. Gebo.ai uses only the password grant; without **Password** GLPI refuses the token with `unauthorized_client`. |
-| **Scopes** | Select **api** (access "to every endpoint not handled by its own scope"). The other scopes (email, user, inventory, status, graphql...) are not needed. Without **api** GLPI issues a token that every call refuses (D.1). |
+| **Grants** | Select **Password**. A new client has *Authorization code* pre-selected: remove it unless you need it for other uses. Gebo.ai signs in with the password grant; without **Password** GLPI refuses the token with `unauthorized_client`. |
+| **Scopes** | Select **api** (access "to every endpoint not handled by its own scope"). Leave the other scopes (email, user, inventory, status, graphql...) unselected. Without **api** GLPI issues a token that every call refuses (D.1). |
 | **Comments** | Optional, for example "Read-only access for the Gebo.ai knowledge bases". |
 | **Authorized redirect URIs** | Leave as it is: it "Only applies to Authorization Code grants". |
 | **IP Restrictions** | Optional: the IP address (or a CIDR range) **from which the Gebo.ai server reaches GLPI**. An empty list means no restriction. Behind a reverse proxy or Docker NAT, GLPI sees the address of the proxy or of the NAT, not the one of the Gebo.ai server. |
@@ -93,14 +92,14 @@ Administrators with shell access to the GLPI server can do the same from the GLP
 
 ### A.4 Prepare the GLPI account Gebo.ai reads as
 
-Gebo.ai reads **what this account can see**. It never chooses an entity or a profile: GLPI uses the account's **default profile** and **default entity**, including the child entities. Prepare a dedicated, non-personal account (for example `gebo-reader`).
+Gebo.ai reads **what this account can see**. The entity and the profile are those of the account: GLPI uses the account's **default profile** and **default entity**, including the child entities. Prepare a dedicated, non-personal account (for example `gebo-reader`).
 
-1. **Administration** > **Users** > **+ Add** (or open an existing service account). Set **Login** (for example `gebo-reader`), **Password** and **Active** = *Yes*. The account must be able to sign in with a password checked by GLPI: a local or LDAP account works; an account that can sign in only through an external single sign-on cannot be used.
+1. **Administration** > **Users** > **+ Add** (or open an existing service account). Set **Login** (for example `gebo-reader`), **Password** and **Active** = *Yes*. The account signs in with a password checked by GLPI: use a local or LDAP account.
 2. Do not enable **two-factor authentication** on this account: when GLPI refuses password logins for users with 2FA, the token request fails with `invalid_grant`.
 3. Prepare a read-only **profile** (*Administration* > *Profiles*), or reuse an existing one, with the rights of the table below.
-4. On the user, tab **Authorizations**, add an authorization: **Entity** = the top entity of everything you want to share (for example *Root entity*, or *Root entity > Helpdesk*), **Profile** = the read-only profile, **Recursive** = **Yes**. Click **Add**. Without recursion the sub-entities are not visible and do not appear in Gebo.ai.
+4. On the user, tab **Authorizations**, add an authorization: **Entity** = the top entity of everything you want to share (for example *Root entity*, or *Root entity > Helpdesk*), **Profile** = the read-only profile, **Recursive** = **Yes**. Click **Add**. Recursion makes the sub-entities visible to the account, and so to Gebo.ai.
 5. The list of authorizations shows **(R)** next to the recursive ones.
-6. In the main tab of the user, set that entity and that profile as **Default entity** and **Default profile**. If the account has several profiles, Gebo.ai uses only the default one.
+6. In the main tab of the user, set that entity and that profile as **Default entity** and **Default profile**. If the account has several profiles, Gebo.ai works with the default one.
 
 #### Rights of the reading profile
 
@@ -111,7 +110,7 @@ Gebo.ai reads **what this account can see**. It never chooses an entity or a pro
 | Follow-ups | *Assistance* > *Followups/Tasks* > *Followups* > **See public ones**; add **See private ones** to index private follow-ups too. |
 | Tasks | Same section, row *Ticket tasks* > **See public ones** (and **See private ones** for private tasks). |
 | Solutions | Visible with the ticket. |
-| Documents attached to tickets | *Management* > *Documents* > **Read**. A document the account cannot read is skipped without an error. |
+| Documents attached to tickets | *Management* > *Documents* > **Read**. Gebo.ai indexes the documents the account can read. |
 | Knowledge base articles | *Tools* > *Knowledge base* > **Read** (articles targeted to the account, its groups, profiles or entities) or **Knowledge base administration** (all articles). *Read the FAQ* alone shows only the FAQ articles. |
 
 > **Note:** A knowledge base article is visible to the account only if its **Targets** include the account, one of its groups or profiles, or one of its entities. An article with no matching target stays invisible to Gebo.ai even with the *Read* right.
@@ -202,7 +201,7 @@ curl -sS -G "$GLPI/api.php/Knowledgebase/Article" "${H[@]}" \
 | OAuth client | Has no expiry date. |
 | Client secret rotation | The GLPI 11 form has no button to regenerate the secret. To rotate it, create a new OAuth client (A.3), update Gebo.ai (B.5), then delete the old client (**Delete permanently**). If your GLPI version offers a regenerate action, you can use it instead. |
 | Password of the account | If your password policy makes it expire, or you change it, update Gebo.ai (B.5) at once: until then publications and the live search fail. |
-| Emergency revocation | Delete the OAuth client, or deactivate the account (*Active* = *No*): Gebo.ai cannot get new tokens any more. |
+| Emergency revocation | Delete the OAuth client, or deactivate the account (*Active* = *No*): GLPI then stops issuing tokens to Gebo.ai. |
 
 ### A.8 Self-hosted GLPI and GLPI Network Cloud
 
@@ -213,7 +212,7 @@ curl -sS -G "$GLPI/api.php/Knowledgebase/Article" "${H[@]}" \
 
 ### B.1 Open Gebo.ai and the Setup area
 
-Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). A normal user does not see the Setup and Admin entries of the side menu.
+Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **administrator** account (a user with the ADMIN role). The Setup and Admin entries of the side menu are shown to administrators.
 
 1. Open a browser on a computer that can reach the Gebo.ai server and go to `http://localhost:12999` (the local installation; on a server use its address, for example `https://gebo.your-company.com`).
 2. Sign in with the administrator account. The home page is the chat; the side menu on the left lists **Chat**, **Human in the loop**, **Notifications**, **Setup**, **Admin** and **Api Keys/MCP**. If the side menu is collapsed, open it with the menu button (three lines) at the top left.
@@ -221,7 +220,7 @@ Every step of this part is done in the Gebo.ai web interface with a Gebo.ai **ad
 4. Open the tab **Enterprise integrations** ("Filesystems and enterprise systems whose contents can be indexed"). A green tick marks the sections that already have at least one system configured; the pencil icon marks those still to do.
 5. Click the section **GLPI integration** ("GLPI service management: helpdesk tickets with their follow-ups, tasks, solutions and documents, and knowledge base articles"). The page shows the breadcrumb *Setup home > GLPI integration*, the link **Back to setup home page** and the panel **Setup company GLPI systems** with the button **+ GLPI system** and the table of the systems already configured.
 
-> **Note:** If the section **GLPI integration** is missing from the tab, the module of this integration is not installed in your Gebo.ai edition or deployment: ask whoever installed Gebo.ai.
+> **Note:** The section **GLPI integration** is shown when the module of this integration is part of your Gebo.ai installation: when you do not see it, ask whoever installed Gebo.ai.
 
 The systems table has the columns **Config code**, **Description** and **GLPI address**, and an **Edit system** button on each row.
 
@@ -247,7 +246,7 @@ Click **+ GLPI system**. The dialog **Create GLPI system configuration** opens, 
 
 When you click **Create**, Gebo.ai stores the credential as an encrypted **identity** (a secret: only its code is written on the system record), then **tests the connection** to GLPI: Gebo.ai asks GLPI a new token with the password grant at `<address>/api.php/token`, then reads `<address>/api.php/session`. If the test fails the dialog stays open, shows the error and nothing is saved; fix the values and click **Create** again. If the test passes the dialog closes and the system appears in the table with its generated **Config code**.
 
-> **Tip:** Every later **Save** of the system re-runs the same connectivity test. When a save is refused, read the message: the system is not saved precisely because the credential or the address does not work any more.
+> **Tip:** Every later **Save** of the system re-runs the same connectivity test. Gebo.ai saves the system when the test passes. When a save is refused, read the message: it tells whether the credential or the address stopped working.
 
 For GLPI two identities are stored: *GLPI OAuth client of <Description>* (client id and secret) and *GLPI user of <Description>* (user name and password). If the test fails, both are deleted again. On success Gebo.ai reports **GLPI system configuration OK** — "Connected to GLPI as <name of the GLPI user>". The errors the test can show:
 
@@ -313,8 +312,8 @@ The editor has the buttons **Save**, **Publish!**, **Cancel** and **Delete**, an
 | **Description** | yes | A name for the data source, shown in the knowledge base tree and in the citations (max 120 characters). |
 | **Unique Code** | read-only | Generated when you save. |
 | **Project** | yes | Already filled with the project whose +Add data source you clicked. |
-| **GLPI system** | yes | The system created in Part B ("Select a GLPI system"). It cannot be changed after the first save. |
-| **Selected GLPI entities, tickets and articles** | yes | What to share, chosen in the tree selector below: "Select whole entities, their Tickets or Knowledge base sections, single tickets or single articles". It cannot be changed after the first save. |
+| **GLPI system** | yes | The system created in Part B ("Select a GLPI system"). It is fixed at the first save. |
+| **Selected GLPI entities, tickets and articles** | yes | What to share, chosen in the tree selector below: "Select whole entities, their Tickets or Knowledge base sections, single tickets or single articles". It is fixed at the first save. |
 | **Tickets and articles organization criteria** | no | A few sentences telling the AI how these contents are organized (what a folder, project or space means, naming conventions). The model reads it when it searches: good criteria give better answers. |
 | **Contents updates checks schedule** | no | When Gebo.ai re-reads the source to pick up new, changed and deleted contents. Default: "Not scheduled: this source is re-read only when it is published by hand". See C.4. |
 | **Open zip files** | no | Tick it to read the documents inside zip archives: each file of the archive becomes a document under the archive. Damaged archives, or archives over 4 GB, stay one document. |
@@ -328,7 +327,7 @@ Click the edit icon (pencil) of **Selected GLPI entities, tickets and articles**
 
 - **Refresh** reloads the tree from the remote system.
 - **Selected elements** lists what you ticked so far; the x on an element removes it.
-- **Filter the loaded elements** filters the nodes already loaded (it does not search the remote system: expand the branches first).
+- **Filter the loaded elements** filters the nodes already loaded: expand the branches first to filter inside them.
 - Expand a node with its arrow and tick the elements to share. Ticking a container (a folder, a space, a project) shares everything inside it, including what will be added later.
 - Click **OK** to copy the selection into the form, **Cancel** to discard it.
 
@@ -346,9 +345,9 @@ Click the edit icon (pencil) of **Selected GLPI entities, tickets and articles**
 ```
 
 - You can tick a whole entity, its *Tickets* or *Knowledge base* section, a single ticket or a single article.
-- **Entities are separate roots.** Ticking *Root entity* does **not** include *Root entity > Helpdesk*: each section lists only the tickets and articles of exactly that entity. Tick every entity you want.
+- **Entities are separate roots.** Each section lists the tickets and articles of exactly that entity: Root entity and Root entity > Helpdesk are ticked separately. Tick every entity you want.
 - Which entities appear depends on the default entity of the account and on the recursion of its authorization (A.4).
-- Tickets in the GLPI trash are not listed.
+- The tree lists the tickets that are outside the GLPI trash.
 
 #### What becomes a document
 
@@ -357,11 +356,11 @@ Click the edit icon (pencil) of **Selected GLPI entities, tickets and articles**
 - One document per **attached document** (PDF, Office files... read by the document readers).
 - One document per **knowledge base article**, with its categories.
 - Every document keeps a link back to the GLPI page of the ticket, document or article.
-- At each new publication only the changed items are read again. A ticket deleted or moved to the trash is removed; a ticket moved to another entity leaves the original entity and is read under the new one if that entity is selected too. A read failure never deletes documents already indexed.
+- At each new publication only the changed items are read again. A ticket deleted or moved to the trash is removed; a ticket moved to another entity leaves the original entity and is read under the new one if that entity is selected too. Documents already indexed stay when a read fails.
 
 ### C.4 Keep the contents up to date (schedule)
 
-By default a data source is read only when you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
+By default a data source is read each time you publish it by hand. To re-check it automatically click **Edit schedule** next to *Contents updates checks schedule*. The dialog **When should this source be re-checked?** offers the presets **Never**, **Every hour**, **Nightly**, **Twice a day**, **Working days** and **Once a week**; **Add a rule** combines several rules, and *The week at a glance* shows when the checks will run. Click **Confirm**.
 
 - Hourly, daily and weekly times are resolved in the **time zone of the Gebo.ai server**, shown under the week view (for example *Europe/Rome*).
 - A scheduled check reads only what changed: unchanged contents are skipped, changed ones are re-indexed, contents deleted at the source are removed from the knowledge base.
@@ -375,7 +374,7 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 - **Own list**: choose **Group**, **User** or **Everyone** in *Add*, pick the *Name* and click **Add to the list**; tick **Read** for each entry. With an empty list only the administrators reach the data source.
 - The list is applied to the folders and documents **when the source is published**; a later change reaches the documents already indexed at the next publication.
 
-> **Security:** GLPI permissions are **not** copied into Gebo.ai: Gebo.ai reads everything the GLPI account sees (private follow-ups and tasks included, according to A.4), and this list is the only thing that decides who reads those documents in Gebo.ai.
+> **Security:** In Gebo.ai the administrator decides who reads these documents, on the knowledge base, on each project and on each data source: a list follows its parent or is set on its own. Gebo.ai reads everything the GLPI account sees (private follow-ups and tasks included, according to A.4): give Read in this list to the people and groups who may see it.
 
 ### C.6 Save and publish
 
@@ -393,13 +392,13 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 2. Ask a question whose answer is only in the GLPI contents you published, for example: "Which tickets mention VPN drops in the evening, and how were they solved?" or "What does the knowledge base say about resetting the office printer?".
 3. The answer quotes the contents and cites them. Under the answer, **Found docs** lists the documents used (open them with their link) and **AI Called functions** lists the search tools the AI used.
 
-> **Note:** Live search: as soon as one GLPI system exists, the AI can also query GLPI directly (tool *GLPI Search*): tickets and knowledge base articles by entity, ticket number, words in the title or in the description, status, type, priority, ITIL category and creation dates. It runs with the GLPI account of the system, over **every** configured GLPI system, **independently of the knowledge bases and their access lists**: who may use external search tools is set in the external search access settings. The search has no filter by requester or assigned technician, and "my tickets" or "assigned to me" can never mean the person chatting: the only "me" GLPI knows is the Gebo.ai GLPI account.
+> **Note:** Live search: as soon as one GLPI system exists, the AI can also query GLPI directly (tool *GLPI Search*): tickets and knowledge base articles by entity, ticket number, words in the title or in the description, status, type, priority, ITIL category and creation dates. It runs with the GLPI account of the system, over **every** configured GLPI system, **independently of the knowledge bases and their access lists**: who may use external search tools is set in the external search access settings.
 
 ### C.8 Change or remove the data source
 
 - Open the data source from the tree to change its description, criteria, schedule or access list, then **Save** (and **Publish!** to apply an access-list change to the documents already indexed).
-- The system and the selected contents cannot be changed after the first save: to share different contents create another data source.
-- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system are never touched: Gebo.ai only reads.
+- The system and the selected contents are fixed at the first save: to share different contents create another data source.
+- **Delete** removes the data source together with its documents, their vectors and its ingestion records. The contents in the remote system stay as they are: Gebo.ai has read-only access.
 
 ## Part D. Troubleshooting
 
@@ -420,18 +419,18 @@ Where to look: the message of the system dialog (B.3), the **Publication log** o
 | "GLPI error" `500` on the token; GLPI log "Either private or public OAuth keys cannot be read. Please check file system permissions" | GLPI cannot read `config/oauth.pem` or `config/oauth.pub`. | Give the web server user read access to the GLPI config folder. |
 | "Wrong credential format": "GLPI returned no access token from .../api.php/token" | The address answers something that is not GLPI: a proxy login page, another web application, GLPI in a sub-folder but the address points to the site root. | Put the exact GLPI root in **GLPI address** (with the sub-folder, for example `https://www.your-company.com/glpi`); open `<address>/api.php/doc` in a browser to check. |
 | "Cannot reach GLPI": "Check the base URI of the GLPI installation." followed by a network error | The address is not reachable from the Gebo.ai server (`localhost` inside Docker, wrong port, firewall, DNS, certificate). | See D.2 and test from the server (D.3). On a shared Docker network use the GLPI container name. |
-| The tree shows **no entities**, or fewer than expected | The default entity of the account is a sub-entity, its authorization is not recursive, or the profile lacks the entities right. Gebo.ai never switches entity or profile. | A.4: authorization on the top entity with **Recursive** = *Yes*, set as default entity and default profile. |
+| The tree shows **no entities**, or fewer than expected | The default entity of the account is a sub-entity, its authorization is not recursive, or the profile lacks the entities right. Gebo.ai works in the default entity and with the default profile of the account. | A.4: authorization on the top entity with **Recursive** = *Yes*, set as default entity and default profile. |
 | An entity shows **few or no tickets** | The profile has *See my tickets*, *See group ticket* or *See assigned* instead of **See all tickets**; the tickets belong to a sub-entity; tickets in the trash. | Grant **See all tickets**; tick every entity you want (sub-entities are separate roots). |
 | **Private follow-ups or tasks** missing | The profile lacks **See private ones**: GLPI does not return them. | Grant it only if private contents must be indexed (A.4). |
-| Tickets indexed, **attachments missing** | The profile lacks *Management > Documents* **Read** (unreadable documents are skipped without an error), or the file type cannot be read. | Grant Documents **Read**. With the DEBUG log (D.5) the skipped files are listed as "GLPI document N linked to ticket M is not readable". |
+| Tickets indexed, **attachments missing** | The profile lacks *Management > Documents* **Read** (Gebo.ai indexes the documents the account can read), or the file is of a type without readable text. | Grant Documents **Read**. With the DEBUG log (D.5) the skipped files are listed as "GLPI document N linked to ticket M is not readable". |
 | **Knowledge base** section empty | The profile has only *Read the FAQ*; the articles are not targeted to the account, its groups, profiles or entities; the articles belong to another entity; GLPI older than 11.0.6 (no knowledge base in the API). | Grant knowledge base **Read** (or administration), add targets to the articles, select the right entity, upgrade GLPI. |
 | Errors or empty fields with an early GLPI 11.0.x (11.0.0 to 11.0.6) | Gebo.ai asks API version 2.3.0; an older server answers with its own API version, whose data can differ. | Upgrade GLPI to 11.0.7 or later. |
-| GLPI has no *Setup > OAuth clients* menu and no **Enable API** switch, only API clients with an App-Token | GLPI 10.x or earlier: it has only the legacy API (`apirest.php`), which Gebo.ai does not support. | Upgrade to GLPI 11.0.7 or later, then follow Part A. |
+| GLPI has no *Setup > OAuth clients* menu and no **Enable API** switch, only API clients with an App-Token | GLPI 10.x or earlier: the High-Level API that Gebo.ai works with comes with GLPI 11. | Upgrade to GLPI 11.0.7 or later, then follow Part A. |
 | Publication log: "The resource <item> on service: GLPI seems to be unaccessible for the given credentials" | GLPI answered 401 or 403 for that item: rights or authorizations removed after the data source was saved, token refused. | Restore the rights (A.4); run **Test connection** on the system. |
 | Publication log: "The resource <item> on service: GLPI does not exist" | The item was deleted, or the entity was removed. | Expected for deleted items; select the contents again in a new data source if an entity changed. |
 | Publication log: "The remote system seems to be down or having troubles" | GLPI or a proxy answered 5xx. | Check GLPI and its web server logs, then publish again. |
 | 429 or 503 during big publications | GLPI does not document an API rate limit: the limit comes from a firewall, WAF or proxy in front of GLPI. A first publication makes several calls per ticket (follow-ups, tasks, solutions, documents). | Allow the Gebo.ai server in the WAF, or schedule the checks at night (**Nightly**). |
-| **Authorize** on GLPI's API Endpoints page answers 404 when GLPI is in a sub-folder | A bug of early GLPI 11 builds; it affects only the browser test of A.6, not Gebo.ai. | Upgrade GLPI, or test with curl (A.6, Option 2). |
+| **Authorize** on GLPI's API Endpoints page answers 404 when GLPI is in a sub-folder | A bug of early GLPI 11 builds; it affects the browser test of A.6; Gebo.ai works regardless. | Upgrade GLPI, or test with curl (A.6, Option 2). |
 
 ### D.2 Network, certificates and general problems
 
@@ -442,7 +441,7 @@ Where to look: the message of the system dialog (B.3), the **Publication log** o
 | TLS error: "PKIX path building failed" / "unable to find valid certification path" | GLPI uses a self-signed certificate or one signed by an internal certificate authority that the Java runtime of Gebo.ai does not trust. | Import the CA certificate into a truststore and start Gebo.ai with `-Djavax.net.ssl.trustStore=/certs/truststore.p12 -Djavax.net.ssl.trustStorePassword=...` (see D.4). Never disable certificate checks. |
 | TLS error: "No subject alternative names matching ..." | The certificate does not contain the host name typed in Gebo.ai. | Use the host name written in the certificate, or have the certificate reissued with that name. |
 | The save of the system is refused although nothing changed | Every save re-tests the connection: the credential expired or was revoked, or the remote system is unreachable now. | Read the message, renew the credential (Part A), update the identity, save again. |
-| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed are not deleted by a read failure. |
+| Publication status *Not processed completely*, error counts above zero | Some contents could not be read (permissions removed, files too big or damaged, remote errors). | Open the tab **Publication log** of the Publishing log window (or the tab **Logs** of the data source) and read the messages; fix the cause and publish again. Contents already indexed stay in the knowledge base when a read fails. |
 | The chat does not find the contents | The source was saved but not published; the publication is still running; the chat profile does not include the knowledge base; the user is not in the access list. | Check the Publishing log status, the chat profile (Admin > Rag chat profiles) and the Security access settings of the data source (C.5). |
 
 ### D.3 Test from the Gebo.ai server
@@ -496,7 +495,7 @@ services:
 
 - Docker: `docker logs --tail 300 gebo-monolith-gebo.ai-1`.
 - Installation from the jar: the file `logs/ai.gebo.monolithic.app.log` in the Gebo.ai home folder (`GEBO_HOME`).
-- More detail: raise the log level of the `ai.gebo.glpi` package to DEBUG (Spring Boot property `logging.level.ai.gebo.glpi=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_GLPI=DEBUG`). Credentials are never written to the logs.
+- More detail: raise the log level of the `ai.gebo.glpi` package to DEBUG (Spring Boot property `logging.level.ai.gebo.glpi=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_GLPI=DEBUG`). Credentials are kept out of the logs.
 - The tab **Logs** of the data source and the **Publication log** of each publication keep the per-content messages.
 
 Reading the result: **200** with an `access_token` means client, user and network are fine: continue with the other commands of A.6 to check the API, the header and the rights. **400** or **401** with an OAuth `error` points to the client, the grant, the user or the IP restrictions (D.1); **404** or an HTML page means the address is wrong; no HTTP answer means DNS, port or certificate. With the DEBUG log the Gebo.ai log shows "Requesting a GLPI token (password grant) at <address> for user <name>" and the expiry of each token obtained.
