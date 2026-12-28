@@ -22,7 +22,7 @@
  * and user messages, providing a consistent interface for entity management operations.
  */
 import { Component, EventEmitter, Injector, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
-import { FormControlStatus, FormGroup } from "@angular/forms";
+import { FormControl, FormControlStatus, FormGroup } from "@angular/forms";
 import { ToastMessageOptions } from "@openng/optimus-ui/api";
 import { Observable, of, Subject, Subscription } from "rxjs";
 import { GeboUIOutputForwardingService } from "../../architecture/gebo-ui-output-forwarding.service";
@@ -621,6 +621,12 @@ export abstract class BaseEntityEditingComponent<RecordType extends { code?: str
     }
     if (changes["entity"] || changes["mode"]) {
       if (this.entity) {
+        if (this.draftedEntity) {
+          // a draft may carry fields the form has no control for until one of its parts adds
+          // it, as the access list: they get their control now, or the draft would lose them
+          Object.keys(this.entity).filter(name => !this.formGroup.contains(name))
+            .forEach(name => this.formGroup.addControl(name, new FormControl()));
+        }
         this.formGroup.patchValue(this.entity);
         this.codeWhasNotPresent = this.entity.code ? false : true;
         this.canSave = true;
