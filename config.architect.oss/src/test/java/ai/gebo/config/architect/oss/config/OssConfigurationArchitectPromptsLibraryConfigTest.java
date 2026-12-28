@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
 import org.springframework.boot.env.YamlPropertySourceLoader;
@@ -28,6 +29,7 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.ClassPathResource;
 
+import ai.gebo.security.services.IGAclSupport;
 import ai.gebo.architecture.agents.services.AgentPromptTemplateParams;
 import ai.gebo.architecture.ai.model.GPromptTemplateConfig;
 import ai.gebo.architecture.ai.model.GPromptUseInfo;
@@ -74,7 +76,10 @@ public class OssConfigurationArchitectPromptsLibraryConfigTest {
 		final GPromptTemplateConfig prompt = prompts.get(0);
 		assertEquals(OssConfigurationArchitectPromptsLibraryConfig.OSS_CONFIGURATION_ARCHITECT_AGENT_PROMPT,
 				prompt.getPromptUse());
-		assertEquals(OssConfigurationArchitectConfiguration.createAgentConfig((type, code) -> false).getMainLoopPromptUseCode(),
+		assertEquals(OssConfigurationArchitectConfiguration
+				.createAgentConfig((type, code) -> false, Mockito.mock(IGAclSupport.class), List.of(), code -> false,
+						code -> false)
+				.getMainLoopPromptUseCode(),
 				prompt.getPromptUse(), "the agent's main loop prompt");
 		assertEquals(OssConfigurationArchitectAgentService.OSS_CONFIGURATION_ARCHITECT_AGENT_SERVICE,
 				prompt.getAgentId());

@@ -28,6 +28,7 @@ import org.springframework.test.context.TestPropertySource;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ai.gebo.acl.AclGrantType;
 import ai.gebo.architecture.agents.model.GAgentConfig;
 import ai.gebo.architecture.agents.tools.AskUserSingleChoiceQuestionTool;
 import ai.gebo.architecture.architect.agents.configmonster.controllers.ConfigMonsterController;
@@ -37,6 +38,7 @@ import ai.gebo.config.architect.oss.config.OssConfigurationArchitectConfiguratio
 import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides;
 import ai.gebo.config.architect.oss.opening.OssConfigurationArchitectOpeningProvider;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
+import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectContentTools;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.llms.abstraction.layer.model.GBaseModelChoice;
@@ -58,6 +60,7 @@ import ai.gebo.llms.chat.pipelines.service.IChatPipelineService;
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.UsersGroup;
+import ai.gebo.security.services.IGAclSupport;
 import ai.gebo.security.services.IGUsersAdminService;
 
 /**
@@ -73,6 +76,10 @@ import ai.gebo.security.services.IGUsersAdminService;
  * It asks the administrator to insert a users group and a user it drafted: each form
  * is asked for with the draft, and the iteration that follows the insert reads the new
  * entry in the configuration.
+ * <p>
+ * It asks the same for what the contents are made of: a knowledge base it gives in
+ * reading to the users group it is meant for, whose form is asked for with that access
+ * list, and a content system, by the fast setup form of its type.
  */
 @TestPropertySource(properties = { "ai.gebo.agents.standard.enabled=true" })
 public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsIntegrationTests {
@@ -82,6 +89,15 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	private static final String TOLD_THE_CHOICE = " chose: Ollama";
 	private static final String INSERTING = "GEBO_TEST_OSS_ARCHITECT_INSERTING: a group for the sales, and Ada in it.";
 	private static final String INSERTED = "GEBO_TEST_OSS_ARCHITECT_INSERTED";
+	private static final String BUILDING = "GEBO_TEST_OSS_ARCHITECT_BUILDING: a knowledge base for the readers group,"
+			+ " then our GLPI at https://glpi.architect.test .";
+	private static final String BUILT = "GEBO_TEST_OSS_ARCHITECT_BUILT";
+	private static final String INSERT_KNOWLEDGE_BASE_TOOL = "askUserInsertGKnowledgeBase";
+	private static final String INSERT_GLPI_SYSTEM_TOOL = "askUserInsertFastGGlpiSystem";
+	private static final String READERS_GROUP = "ARCHITECT_TEST_READERS";
+	/** The knowledge base the administrator saved, as the configuration of the iterations that follow lists it. */
+	private static final String READERS_KNOWLEDGE_BASE_LINE = "description: Architect test knowledge base of the readers";
+	private static final String TOLD_THE_SYSTEM = "inserted the system of type ";
 	private static final String INSERT_GROUP_TOOL = "askUserInsertUsersGroup";
 	private static final String INSERT_USER_TOOL = "askUserInsertEditableUser";
 	private static final String NEW_GROUP = "ARCHITECT_TEST_SALES";
@@ -99,6 +115,8 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	private OssConfigurationArchitectAgentService architectAgent;
 	@Autowired
 	private IGUsersAdminService usersAdmin;
+	@Autowired
+	private IGAclSupport acl;
 	private final ObjectMapper objectMapper = new ObjectMapper();
 	private static final String READING_GUIDE = "Guide me to connect our GLPI helpdesk glpi.architect.test (architect test)";
 	private static final String GUIDE_TOOL = "readAdminGuideGlpiConnector";
@@ -139,6 +157,16 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 						? List.of(new AssistantMessage.ToolCall("call-oss-architect-guide", "function", GUIDE_TOOL, "{}"))
 						: null;
 			}
+			if (prompt != null && prompt.contains(BUILDING)) {
+				// the knowledge base for its group first, then the system its contents come from
+				if (!prompt.contains(READERS_KNOWLEDGE_BASE_LINE)) {
+					return List.of(new AssistantMessage.ToolCall("call-oss-architect-kb", "function",
+							INSERT_KNOWLEDGE_BASE_TOOL, knowledgeBaseDraftArguments()));
+				}
+				return prompt.contains(TOLD_THE_SYSTEM) ? null
+						: List.of(new AssistantMessage.ToolCall("call-oss-architect-system", "function",
+								INSERT_GLPI_SYSTEM_TOOL, systemDraftArguments()));
+			}
 			if (prompt != null && prompt.contains(INSERTING)) {
 				// the group first, then, once it is in the configuration, the user
 				if (!prompt.contains(GROUP_LINE)) {
@@ -161,6 +189,9 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 			}
 			if (prompt != null && prompt.contains(READING_GUIDE)) {
 				return guideRead.isEmpty() ? "" : GUIDED;
+			}
+			if (prompt != null && prompt.contains(BUILDING)) {
+				return prompt.contains(READERS_KNOWLEDGE_BASE_LINE) && prompt.contains(TOLD_THE_SYSTEM) ? BUILT : "";
 			}
 			if (prompt != null && prompt.contains(INSERTING)) {
 				return prompt.contains(GROUP_LINE) && prompt.contains(USER_LINE) ? INSERTED : "";
@@ -193,6 +224,28 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 					Map.of("stepTitle", "The sales group", "stepDetailedIndications", "Write its code and check who is in it"),
 					"draft", Map.of("code", "made-up", "description", "Sales", "userIds", List.of(DEFAULT_ALL_ROLES_USER)),
 					"whyNeeded", "The sales people are given their contents through it"));
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private String knowledgeBaseDraftArguments() {
+		try {
+			return objectMapper.writeValueAsString(Map.of("dialog",
+					Map.of("stepTitle", "The knowledge base", "stepDetailedIndications", "Check who reads it"), "draft",
+					Map.of("description", "Architect test knowledge base of the readers", "aclAliases", List.of(987654)),
+					"readerGroupCodes", List.of(READERS_GROUP), "whyNeeded", "The readers find their documents in it"));
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private String systemDraftArguments() {
+		try {
+			return objectMapper.writeValueAsString(Map.of("dialog",
+					Map.of("stepTitle", "Our GLPI", "stepDetailedIndications", "Write the credentials"), "draft",
+					Map.of("description", "Architect test GLPI", "baseUri", "https://glpi.architect.test"),
+					"whyNeeded", "The tickets are read from it"));
 		} catch (Exception e) {
 			throw new IllegalStateException(e);
 		}
@@ -397,6 +450,82 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		// what the agent drafted can be verified in the configuration: the e-mail and the provider too
 		assertTrue(prompts.stream().anyMatch(x -> x.contains(USER_LINE + " | name: Ada Lovelace | e-mail: " + NEW_USER
 				+ " | authentication provider: local")), String.valueOf(prompts));
+		assertTrue(chatPipelineService.pendingNetworkOfAgentsSuspension(chat).isEmpty(), "nothing else is waited");
+	}
+
+	@Test
+	public void itAsksToInsertAKnowledgeBaseForItsGroupAndThenASystemByItsFastForm() throws Exception {
+		final List<String> tools = architectAgent.getAccessibleConfigurations().stream()
+				.filter(x -> OssConfigurationArchitectConfiguration.OSS_CONFIGURATION_ARCHITECT_AGENT_CONFIG
+						.equals(x.getCode()))
+				.findFirst().orElseThrow(() -> new AssertionError("the agent of the architect is declared"))
+				.getInlineTools().getToolNames();
+		// the types of the content handlers of the application, each with its tools
+		assertTrue(tools.containsAll(List.of(INSERT_KNOWLEDGE_BASE_TOOL, "askUserInsertGProject",
+				INSERT_GLPI_SYSTEM_TOOL, "askUserInsertGGlpiProjectEndpoint", "askUserInsertGFilesystemProjectEndpoint",
+				"askUserInsertGSharepointProjectEndpoint", "askUserInsertFastGSharepointContentManagementSystem")),
+				tools.toString());
+		assertFalse(tools.contains("askUserInsertGUserspaceProjectEndpoint"),
+				"the space of a user is written by the platform: " + tools);
+		// every entry can be put to the administrator to be changed: a system by its whole form
+		assertTrue(tools.containsAll(List.of("askUserUpdateUsersGroup", "askUserUpdateEditableUser",
+				"askUserUpdateGKnowledgeBase", "askUserUpdateGProject", "askUserUpdateGGlpiSystem",
+				"askUserUpdateGGitContentManagementSystem", "askUserUpdateGGlpiProjectEndpoint")), tools.toString());
+		final UsersGroup readers = new UsersGroup();
+		readers.setCode(READERS_GROUP);
+		readers.setDescription("Readers");
+		readers.setUserIds(List.of(DEFAULT_ALL_ROLES_USER));
+		usersAdmin.insertGroup(readers);
+		final String chat = configMonster.createConfigMonsterChat(PIPELINE).getCode();
+
+		// the first iteration drafts the knowledge base and says who reads it
+		chatPipelineService.streamingChat(PIPELINE, request(chat, BUILDING), new LinkedHashMap<>()).collectList()
+				.block(TIMEOUT);
+		NetworkOfAgentsSuspendedState state = chatPipelineService.pendingNetworkOfAgentsSuspension(chat)
+				.orElseThrow(() -> new AssertionError("the agent waits for the knowledge base to be inserted"));
+		Map<String, Object> asked = askedForm(state, OssConfigurationArchitectContentTools.KNOWLEDGE_BASE_ENTITY);
+		assertEquals("knowledge base", asked.get("entityDescription"));
+		Map<?, ?> draft = (Map<?, ?>) asked.get("draft");
+		assertEquals("Architect test knowledge base of the readers", draft.get("description"));
+		@SuppressWarnings("unchecked")
+		final List<Integer> drafted = (List<Integer>) draft.get("aclAliases");
+		assertNotNull(drafted, "the form opens with the access list of who the agent named: " + draft);
+		assertFalse(drafted.contains(987654), "written by the platform, not by the model: " + drafted);
+		assertEquals(List.of(READERS_GROUP), acl.describe(drafted, AclGrantType.READ).groups());
+		assertFalse(acl.describe(drafted, null).everyone(), "kept to the group it is meant for");
+		assertEquals(Boolean.FALSE, draft.get("aclInherited"), "its own list");
+
+		// the administrator saves the form as it opened
+		final GKnowledgeBase knowledgeBase = new GKnowledgeBase();
+		knowledgeBase.setDescription("Architect test knowledge base of the readers");
+		knowledgeBase.setAclAliases(drafted);
+		knowledgeBase.setAclInherited(false);
+		final String code = persistentObjectManager.insert(knowledgeBase).getCode();
+		prompts.clear();
+		inserted(chat, state, code, knowledgeBase.getDescription());
+
+		// the iteration that follows reads who the knowledge base is given to, and drafts the system
+		assertTrue(prompts.stream().anyMatch(x -> x.contains(KNOWLEDGE_BASE_LINE + code)
+				&& x.contains("access: READ to groups " + READERS_GROUP)), String.valueOf(prompts));
+		state = chatPipelineService.pendingNetworkOfAgentsSuspension(chat)
+				.orElseThrow(() -> new AssertionError("the agent waits for the system to be inserted"));
+		asked = askedForm(state,
+				OssConfigurationArchitectContentTools.FAST_SYSTEM_FORM_PREFIX + "GGlpiSystem");
+		assertTrue(String.valueOf(asked.get("entityDescription")).startsWith("system of type "),
+				String.valueOf(asked.get("entityDescription")));
+		assertEquals(Map.of("description", "Architect test GLPI", "baseUri", "https://glpi.architect.test"),
+				asked.get("draft"), "its name and its address: the credentials are the administrator's to write");
+
+		prompts.clear();
+		final List<GeboChatMessageEnvelope> streamed = inserted(chat, state, "architect-test-glpi",
+				"Architect test GLPI");
+		final GeboChatResponse answer = streamed.stream()
+				.filter(x -> x.isLastMessage() && x.getContent() instanceof GeboChatResponse)
+				.map(x -> (GeboChatResponse) x.getContent()).reduce((a, b) -> b).orElse(null);
+		assertNotNull(answer, "the agent goes on once the system is inserted");
+		assertTrue(String.valueOf(answer.getQueryResponse()).contains(BUILT), answer.getQueryResponse());
+		assertTrue(prompts.stream().anyMatch(x -> x.contains(TOLD_THE_SYSTEM) && x.contains("architect-test-glpi")),
+				String.valueOf(prompts));
 		assertTrue(chatPipelineService.pendingNetworkOfAgentsSuspension(chat).isEmpty(), "nothing else is waited");
 	}
 

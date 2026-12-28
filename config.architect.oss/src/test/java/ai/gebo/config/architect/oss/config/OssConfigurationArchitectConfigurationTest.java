@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import ai.gebo.architecture.agents.model.GAgentConfig;
 import ai.gebo.architecture.agents.model.GAgentsNetwork;
@@ -26,6 +27,8 @@ import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides.Guide
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.llms.chat.pipelines.model.ConversationOpeningMode;
+import ai.gebo.security.services.IGAclSupport;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
 import ai.gebo.llms.agent.standard.services.ChatRuntimeDataQueryAdapterAgentService;
 
@@ -36,6 +39,15 @@ import ai.gebo.llms.agent.standard.services.ChatRuntimeDataQueryAdapterAgentServ
 public class OssConfigurationArchitectConfigurationTest {
 	/** A users group and a user name no other entry by its code: nothing is asked. */
 	private static final IEntityOperationAccessService NOTHING_ELSE_NAMED = (type, code) -> false;
+	private static final IGAclSupport ACL = Mockito.mock(IGAclSupport.class);
+	/** An installation with no content handler: the tools of the systems and of the data sources are none. */
+	private static final List<IGContentManagementSystemHandler> NO_HANDLER = List.of();
+	/** The directory has the group sales and the user anna. */
+	private static GAgentConfig agentConfig() {
+		return OssConfigurationArchitectConfiguration.createAgentConfig(NOTHING_ELSE_NAMED, ACL, NO_HANDLER,
+				"sales"::equals, "anna"::equals);
+	}
+
 	private final OssConfigurationArchitectConfiguration configuration = new OssConfigurationArchitectConfiguration();
 
 	@Test
@@ -60,7 +72,7 @@ public class OssConfigurationArchitectConfigurationTest {
 	@Test
 	public void theNetworkIsTheInputAdapterFeedingASingleLoopAgent() {
 		final GAgentsNetwork network = OssConfigurationArchitectConfiguration.createNetwork();
-		final GAgentConfig agentConfig = OssConfigurationArchitectConfiguration.createAgentConfig(NOTHING_ELSE_NAMED);
+		final GAgentConfig agentConfig = agentConfig();
 
 		assertEquals(2, network.getAgents().size());
 		final AgentNetworkParticipant input = network.getAgents().get(0);
@@ -81,7 +93,7 @@ public class OssConfigurationArchitectConfigurationTest {
 
 	@Test
 	public void theAgentAsksTheAdministratorToInsertAUsersGroupAndAUser() {
-		final GAgentConfig agentConfig = OssConfigurationArchitectConfiguration.createAgentConfig(NOTHING_ELSE_NAMED);
+		final GAgentConfig agentConfig = agentConfig();
 
 		assertEquals(List.of("askUserInsertUsersGroup", "askUserInsertEditableUser"),
 				agentConfig.getInlineTools().getToolNames().subList(0, 2));
@@ -95,12 +107,45 @@ public class OssConfigurationArchitectConfigurationTest {
 	}
 
 	@Test
+	public void theAgentAsksTheAdministratorToInsertAKnowledgeBaseAndAProjectAndSaysWhoReadsThem() {
+		final GAgentConfig agentConfig = agentConfig();
+
+		assertEquals(List.of("askUserInsertGKnowledgeBase", "askUserInsertGProject"),
+				agentConfig.getInlineTools().getToolNames().subList(2, 4), "after the users group and the user");
+		for (String tool : List.of("askUserInsertGKnowledgeBase", "askUserInsertGProject")) {
+			final String schema = agentConfig.getInlineTools().find(tool).getToolDefinition().inputSchema();
+			assertTrue(schema.contains("\"readerGroupCodes\"") && schema.contains("\"readerUsernames\"")
+					&& schema.contains("\"readableByEveryone\""), schema);
+			assertFalse(schema.contains("aclAliases"), "the stored list is the platform's to write: " + schema);
+		}
+		assertTrue(agentConfig.getInlineTools().find("askUserInsertGProject").getToolDefinition().inputSchema()
+				.contains("\"rootKnowledgeBaseCode\""));
+	}
+
+	@Test
+	public void theAgentAsksTheAdministratorToChangeEveryEntryItAsksToInsert() {
+		final GAgentConfig agentConfig = agentConfig();
+
+		assertEquals(List.of("askUserUpdateUsersGroup", "askUserUpdateEditableUser", "askUserUpdateGKnowledgeBase",
+				"askUserUpdateGProject"), agentConfig.getInlineTools().getToolNames().subList(4, 8),
+				"after the tools that insert, in their order");
+		for (String tool : agentConfig.getInlineTools().getToolNames().subList(4, 8)) {
+			final String schema = agentConfig.getInlineTools().find(tool).getToolDefinition().inputSchema();
+			assertTrue(schema.contains("\"code\""), schema);
+			assertFalse(schema.contains("\"draft\""), "the administrator alone changes the data: " + schema);
+		}
+		// a users group and a user are found by the directory: nothing waits here, so only the answer tells
+		final String noSuchGroup = agentConfig.getInlineTools().find("askUserUpdateUsersGroup").call("{\"code\":\"\"}");
+		assertTrue(noSuchGroup.contains("The code is missing"), noSuchGroup);
+	}
+
+	@Test
 	public void theAgentReadsTheGuidesEachWithItsTool() {
-		final List<String> tools = OssConfigurationArchitectConfiguration.createAgentConfig(NOTHING_ELSE_NAMED)
+		final List<String> tools = agentConfig()
 				.getInlineTools().getToolNames();
 
 		assertEquals(OssConfigurationArchitectGuides.guides().stream().map(Guide::toolName).toList(),
-				tools.subList(2, tools.size()), "after the tools that configure, in the order of the guides");
+				tools.subList(8, tools.size()), "after the tools that configure, in the order of the guides");
 		assertTrue(tools.contains("readSoftwareCapabilitiesGuide"), tools.toString());
 		assertTrue(tools.containsAll(List.of("readAdminGuideSharePointConnector", "readAdminGuideGlpiConnector",
 				"readAdminGuideKeycloakSingleSignOn", "readAdminGuideMicrosoftSingleSignOn")), tools.toString());
