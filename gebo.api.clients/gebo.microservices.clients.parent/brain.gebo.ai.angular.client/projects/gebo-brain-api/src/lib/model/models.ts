@@ -62,6 +62,8 @@ export * from './configurationEntryGBaseTextToSpeachModelConfig';
 export * from './configurationEntryGBaseTranscriptModelConfig';
 export * from './contentMetaInfo';
 export * from './contentObject';
+export * from './conversationOpening';
+export * from './conversationOpeningSuggestion';
 export * from './createProviderDealRequest';
 export * from './dataEndpoint';
 export * from './dataEndpointAccess';

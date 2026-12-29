@@ -17,6 +17,7 @@ import { CustomHttpUrlEncodingCodec }                        from '../encoder';
 
 import { Observable }                                        from 'rxjs';
 
+import { ConversationOpening } from '../model/conversationOpening';
 import { GeboChatMessageEnvelope } from '../model/geboChatMessageEnvelope';
 import { GeboChatResponse } from '../model/geboChatResponse';
 import { NetworkOfAgentsSuspendedState } from '../model/networkOfAgentsSuspendedState';
@@ -254,6 +255,109 @@ export class GeboChatPipelinesControllerService {
         return this.httpClient.request<GeboChatResponse>('post',`${this.basePath}/api/users/GeboChatPipelinesController/executeRespawnAgenticChat`,
             {
                 body: body,
+                params: queryParameters,
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * 
+     * 
+     * @param chatProfileCode 
+     * @param pipelineCode 
+     * @param languageCode 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public generateConversationOpening(chatProfileCode?: string, pipelineCode?: string, languageCode?: string, observe?: 'body', reportProgress?: boolean): Observable<ConversationOpening>;
+    public generateConversationOpening(chatProfileCode?: string, pipelineCode?: string, languageCode?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<ConversationOpening>>;
+    public generateConversationOpening(chatProfileCode?: string, pipelineCode?: string, languageCode?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<ConversationOpening>>;
+    public generateConversationOpening(chatProfileCode?: string, pipelineCode?: string, languageCode?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (chatProfileCode !== undefined && chatProfileCode !== null) {
+            queryParameters = queryParameters.set('chatProfileCode', <any>chatProfileCode);
+        }
+        if (pipelineCode !== undefined && pipelineCode !== null) {
+            queryParameters = queryParameters.set('pipelineCode', <any>pipelineCode);
+        }
+        if (languageCode !== undefined && languageCode !== null) {
+            queryParameters = queryParameters.set('languageCode', <any>languageCode);
+        }
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+        ];
+
+        return this.httpClient.request<ConversationOpening>('post',`${this.basePath}/api/users/GeboChatPipelinesController/generateConversationOpening`,
+            {
+                params: queryParameters,
+                withCredentials: this.configuration.withCredentials,
+                headers: headers,
+                observe: observe,
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * 
+     * 
+     * @param chatProfileCode 
+     * @param pipelineCode 
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     */
+    public getConversationOpening(chatProfileCode?: string, pipelineCode?: string, observe?: 'body', reportProgress?: boolean): Observable<ConversationOpening>;
+    public getConversationOpening(chatProfileCode?: string, pipelineCode?: string, observe?: 'response', reportProgress?: boolean): Observable<HttpResponse<ConversationOpening>>;
+    public getConversationOpening(chatProfileCode?: string, pipelineCode?: string, observe?: 'events', reportProgress?: boolean): Observable<HttpEvent<ConversationOpening>>;
+    public getConversationOpening(chatProfileCode?: string, pipelineCode?: string, observe: any = 'body', reportProgress: boolean = false ): Observable<any> {
+
+
+
+        let queryParameters = new HttpParams({encoder: new CustomHttpUrlEncodingCodec()});
+        if (chatProfileCode !== undefined && chatProfileCode !== null) {
+            queryParameters = queryParameters.set('chatProfileCode', <any>chatProfileCode);
+        }
+        if (pipelineCode !== undefined && pipelineCode !== null) {
+            queryParameters = queryParameters.set('pipelineCode', <any>pipelineCode);
+        }
+
+        let headers = this.defaultHeaders;
+
+        // to determine the Accept header
+        let httpHeaderAccepts: string[] = [
+            'application/json'
+        ];
+        const httpHeaderAcceptSelected: string | undefined = this.configuration.selectHeaderAccept(httpHeaderAccepts);
+        if (httpHeaderAcceptSelected != undefined) {
+            headers = headers.set('Accept', httpHeaderAcceptSelected);
+        }
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+        ];
+
+        return this.httpClient.request<ConversationOpening>('get',`${this.basePath}/api/users/GeboChatPipelinesController/conversationOpening`,
+            {
                 params: queryParameters,
                 withCredentials: this.configuration.withCredentials,
                 headers: headers,

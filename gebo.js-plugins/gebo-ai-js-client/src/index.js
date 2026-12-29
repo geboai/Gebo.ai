@@ -103,6 +103,8 @@ import ConfluencePeopleFilter from './model/ConfluencePeopleFilter';
 import ConfluenceResultsExtractionData from './model/ConfluenceResultsExtractionData';
 import ContentMetaInfo from './model/ContentMetaInfo';
 import ContentObject from './model/ContentObject';
+import ConversationOpening from './model/ConversationOpening';
+import ConversationOpeningSuggestion from './model/ConversationOpeningSuggestion';
 import CreateProviderDealRequest from './model/CreateProviderDealRequest';
 import CustomTemplateParamsRequestBody from './model/CustomTemplateParamsRequestBody';
 import DataEndpoint from './model/DataEndpoint';
@@ -1519,6 +1521,18 @@ export {
      * @property {module:model/ContentObject}
      */
     ContentObject,
+
+    /**
+     * The ConversationOpening model constructor.
+     * @property {module:model/ConversationOpening}
+     */
+    ConversationOpening,
+
+    /**
+     * The ConversationOpeningSuggestion model constructor.
+     * @property {module:model/ConversationOpeningSuggestion}
+     */
+    ConversationOpeningSuggestion,
 
     /**
      * The CreateProviderDealRequest model constructor.

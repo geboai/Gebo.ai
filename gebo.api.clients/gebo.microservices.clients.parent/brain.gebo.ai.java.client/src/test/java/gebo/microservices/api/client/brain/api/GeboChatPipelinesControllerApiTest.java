@@ -12,6 +12,7 @@
 
 package gebo.microservices.api.client.brain.api;
 
+import gebo.microservices.api.client.brain.model.ConversationOpening;
 import gebo.microservices.api.client.brain.model.GeboChatMessageEnvelope;
 import gebo.microservices.api.client.brain.model.GeboChatResponse;
 import gebo.microservices.api.client.brain.model.NetworkOfAgentsSuspendedState;
@@ -92,6 +93,39 @@ public class GeboChatPipelinesControllerApiTest {
         PipelineRequestBody body = null;
         String pipelineCode = null;
         GeboChatResponse response = api.executeRespawnAgenticChat(body, pipelineCode);
+
+        // TODO: test validations
+    }
+    /**
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void generateConversationOpeningTest() {
+        String chatProfileCode = null;
+        String pipelineCode = null;
+        String languageCode = null;
+        ConversationOpening response = api.generateConversationOpening(chatProfileCode, pipelineCode, languageCode);
+
+        // TODO: test validations
+    }
+    /**
+     * 
+     *
+     * 
+     *
+     * @throws ApiException
+     *          if the Api call fails
+     */
+    @Test
+    public void getConversationOpeningTest() {
+        String chatProfileCode = null;
+        String pipelineCode = null;
+        ConversationOpening response = api.getConversationOpening(chatProfileCode, pipelineCode);
 
         // TODO: test validations
     }

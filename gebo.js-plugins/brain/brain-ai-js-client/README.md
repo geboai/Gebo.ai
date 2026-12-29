@@ -267,6 +267,8 @@ Class | Method | HTTP request | Description
 *BrainClient.GeboChatPipelinesControllerApi* | [**executeDefaultChatPipeline**](docs/GeboChatPipelinesControllerApi.md#executeDefaultChatPipeline) | **POST** /api/users/GeboChatPipelinesController/executeDefaultChatPipeline | 
 *BrainClient.GeboChatPipelinesControllerApi* | [**executeDefaultRespawnAgenticChat**](docs/GeboChatPipelinesControllerApi.md#executeDefaultRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeDefaultRespawnAgenticChat | 
 *BrainClient.GeboChatPipelinesControllerApi* | [**executeRespawnAgenticChat**](docs/GeboChatPipelinesControllerApi.md#executeRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeRespawnAgenticChat | 
+*BrainClient.GeboChatPipelinesControllerApi* | [**generateConversationOpening**](docs/GeboChatPipelinesControllerApi.md#generateConversationOpening) | **POST** /api/users/GeboChatPipelinesController/generateConversationOpening | 
+*BrainClient.GeboChatPipelinesControllerApi* | [**getConversationOpening**](docs/GeboChatPipelinesControllerApi.md#getConversationOpening) | **GET** /api/users/GeboChatPipelinesController/conversationOpening | 
 *BrainClient.GeboChatPipelinesControllerApi* | [**getDefaultPersonalPipelinesChatMenu**](docs/GeboChatPipelinesControllerApi.md#getDefaultPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/defaultPersonalPipelinesChatMenu | 
 *BrainClient.GeboChatPipelinesControllerApi* | [**getPersonalPipelinesChatMenu**](docs/GeboChatPipelinesControllerApi.md#getPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/personalPipelinesChatMenu | 
 *BrainClient.GeboChatPipelinesControllerApi* | [**pendingNetworkOfAgentsSuspension**](docs/GeboChatPipelinesControllerApi.md#pendingNetworkOfAgentsSuspension) | **GET** /api/users/GeboChatPipelinesController/pendingNetworkOfAgentsSuspension | 
@@ -713,6 +715,8 @@ Class | Method | HTTP request | Description
  - [BrainClient.ConfigurationEntryGBaseTranscriptModelConfig](docs/ConfigurationEntryGBaseTranscriptModelConfig.md)
  - [BrainClient.ContentMetaInfo](docs/ContentMetaInfo.md)
  - [BrainClient.ContentObject](docs/ContentObject.md)
+ - [BrainClient.ConversationOpening](docs/ConversationOpening.md)
+ - [BrainClient.ConversationOpeningSuggestion](docs/ConversationOpeningSuggestion.md)
  - [BrainClient.CreateProviderDealRequest](docs/CreateProviderDealRequest.md)
  - [BrainClient.DataEndpoint](docs/DataEndpoint.md)
  - [BrainClient.DataEndpointAccess](docs/DataEndpointAccess.md)

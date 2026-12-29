@@ -77,6 +77,8 @@ import ConfigurationEntryGBaseTextToSpeachModelConfig from './model/Configuratio
 import ConfigurationEntryGBaseTranscriptModelConfig from './model/ConfigurationEntryGBaseTranscriptModelConfig';
 import ContentMetaInfo from './model/ContentMetaInfo';
 import ContentObject from './model/ContentObject';
+import ConversationOpening from './model/ConversationOpening';
+import ConversationOpeningSuggestion from './model/ConversationOpeningSuggestion';
 import CreateProviderDealRequest from './model/CreateProviderDealRequest';
 import DataEndpoint from './model/DataEndpoint';
 import DataEndpointAccess from './model/DataEndpointAccess';
@@ -1048,6 +1050,18 @@ export {
      * @property {module:model/ContentObject}
      */
     ContentObject,
+
+    /**
+     * The ConversationOpening model constructor.
+     * @property {module:model/ConversationOpening}
+     */
+    ConversationOpening,
+
+    /**
+     * The ConversationOpeningSuggestion model constructor.
+     * @property {module:model/ConversationOpeningSuggestion}
+     */
+    ConversationOpeningSuggestion,
 
     /**
      * The CreateProviderDealRequest model constructor.
