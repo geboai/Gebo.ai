@@ -39,6 +39,11 @@ import reactor.core.publisher.Flux;
  * the address that fills them is known too, when what stands for a placeholder of the
  * host was given (see {@link #isKnown(String, Collection, Predicate)}). Its path is
  * still the one the tool returned.
+ * <p>
+ * The name a guide gives as an example ({@code https://your-company.atlassian.net}) is
+ * often written another way by the model ({@code your-site}): it is no one's address,
+ * and it is known when the rest is an address a tool returned with an example name in
+ * the same place (see {@link #isKnownExample(String, Collection, Collection)}).
  */
 public final class CitedAddresses {
 	/**
@@ -63,6 +68,14 @@ public final class CitedAddresses {
 			Pattern.CASE_INSENSITIVE);
 	/** An address between angle brackets (an autolink). */
 	static final Pattern AUTOLINK = Pattern.compile("<(https?://[^\\s<>]+)>", Pattern.CASE_INSENSITIVE);
+	/** A part of a host that says it is an example, to be replaced by the reader: {@code your-company}. */
+	private static final Pattern EXAMPLE_NAME = Pattern
+			.compile("your-[a-z0-9-]*[a-z0-9]|your(?:company|domain|site|org|organization|tenant)");
+	/** The names reserved for the examples (RFC 2606): {@code example.com}, {@code wiki.example}. */
+	private static final Pattern RESERVED_EXAMPLE = Pattern
+			.compile("(?:^|(?<=\\.))example(?=(?:\\.(?:com|net|org))?(?::\\d+)?$)");
+	/** What stands for any example name when two addresses are compared: never in a host. */
+	private static final String ANY_EXAMPLE = "<>";
 	/** Punctuation that ends a sentence, not the address it follows. */
 	private static final String TRAILING_PUNCTUATION = ".,;:!?*_'\"";
 	/** Longest markdown link text held back while the answer streams. */
@@ -187,6 +200,56 @@ public final class CitedAddresses {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Whether an address is an example, its host written with an example name
+	 * ({@code your-site}), of an address a tool returned: one of the known ones written
+	 * with an example name in the same place, or one written with placeholders, what
+	 * stands for each placeholder of the host being an example. The path is still the
+	 * one returned, and so is the rest of the host.
+	 */
+	public static boolean isKnownExample(String address, Collection<String> known,
+			Collection<PlaceholderAddress> written) {
+		if (address == null) {
+			return false;
+		}
+		final String value = normalized(trimmed(address.trim()));
+		if (!isExample(hostOf(value))) {
+			return false;
+		}
+		final String compared = withAnyExample(value);
+		if (known != null) {
+			for (String one : known) {
+				if (isExample(hostOf(one)) && compared.equals(withAnyExample(one))) {
+					return true;
+				}
+			}
+		}
+		return isKnown(value, written, CitedAddresses::isExample);
+	}
+
+	/** Whether a host, or a part of one, is written with an example name. */
+	static boolean isExample(String host) {
+		return !host.equals(withAnyExampleHost(host));
+	}
+
+	private static String withAnyExample(String normalized) {
+		final String host = hostOf(normalized);
+		final int hostStart = normalized.indexOf("://") + 3;
+		return host.isEmpty() ? normalized
+				: normalized.substring(0, hostStart) + withAnyExampleHost(host)
+						+ normalized.substring(hostStart + host.length());
+	}
+
+	private static String withAnyExampleHost(String host) {
+		final String[] names = RESERVED_EXAMPLE.matcher(host).replaceFirst(ANY_EXAMPLE).split("\\.", -1);
+		for (int i = 0; i < names.length; i++) {
+			if (EXAMPLE_NAME.matcher(names[i]).matches()) {
+				names[i] = ANY_EXAMPLE;
+			}
+		}
+		return String.join(".", names);
 	}
 
 	/** The host of a normalized address, with its port. */

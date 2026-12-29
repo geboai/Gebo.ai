@@ -1226,7 +1226,8 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 				}
 			}
 			return CitedAddresses.isKnown(address, known)
-					|| CitedAddresses.isKnown(address, withPlaceholders, this::given);
+					|| CitedAddresses.isKnown(address, withPlaceholders, this::given)
+					|| CitedAddresses.isKnownExample(address, known, withPlaceholders);
 		}
 
 		/** The addresses the tools returned with placeholders, a guide's for a system of the user. */

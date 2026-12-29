@@ -667,6 +667,23 @@ class AgenticLoopReactiveAgentServiceTest {
 	}
 
 	@Test
+	void anExampleAddressOfAGuideIsKnownWhateverItsExampleNameIs() {
+		ToolCallsListener listener = new ToolCallsListener();
+		AgenticLoopReactiveAgentServiceImpl.KnownAddresses known = new AgenticLoopReactiveAgentServiceImpl.KnownAddresses(
+				IChatRequestContext.builder().requestID("r1").actualUserRequest("Connect a Confluence system").build(),
+				listener, null);
+		assertFalse(known.isKnown("https://your-site.atlassian.net"), "no tool returned an example yet");
+
+		listener.addCall("readAdminGuideConfluenceConnector", "guide", "{}",
+				"Enter `https://your-company.atlassian.net`, checked with "
+						+ "\"https://your-company.atlassian.net/wiki/rest/api/space?limit=10\"");
+
+		assertTrue(known.isKnown("https://your-site.atlassian.net"));
+		assertTrue(known.isKnown("https://your-site.atlassian.net/wiki/rest/api/space?limit=10"));
+		assertFalse(known.isKnown("https://acme.atlassian.net"), "a real name no one gave");
+	}
+
+	@Test
 	void theAddressesAnAnswerMayGiveAreTheToolsTheUserAndTheChatOnes() {
 		ToolCallsListener listener = new ToolCallsListener();
 		AgenticLoopReactiveAgentServiceImpl.KnownAddresses known = new AgenticLoopReactiveAgentServiceImpl.KnownAddresses(
