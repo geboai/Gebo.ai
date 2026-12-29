@@ -43,6 +43,8 @@ import ai.gebo.architecture.replicator.service.IEntityReplicationService;
 import ai.gebo.systems.abstraction.layer.controllers.GAbstractSystemsArchitectureController;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.GAgentDraftable;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 
 @RestController
 @PreAuthorize("hasRole('ADMIN')")
@@ -161,7 +163,10 @@ public class AwsS3SystemsController
 	 */
 	public static class FastAwsS3SystemInsertRequest {
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_NAME)
 		public String description = null;
+		@GAgentDraftable(description = "The address of an S3-compatible server (MinIO, Ceph and similar), exactly as the "
+				+ "administrator gave it: never made up. Leave it out for AWS S3 itself")
 		public String awsEndpoint = null;
 		@NotNull
 		public GeboAwsConnectionCredentials awsConnectionCredentials = null;

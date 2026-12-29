@@ -59,6 +59,8 @@ import ai.gebo.architecture.replicator.service.IEntityReplicationService;
 import ai.gebo.systems.abstraction.layer.controllers.GAbstractSystemsArchitectureController;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.GAgentDraftable;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 
 @RestController
 @PreAuthorize("hasRole('ADMIN')")
@@ -312,8 +314,10 @@ public class SharepointSystemsController
 	 * Data transfer object for quickly setting up a SharePoint system with minimal required information.
 	 */
 	public static class FastSharepointSystemInsertRequest {
+		// not drafted: the fast setup form asks no address for the cloud version, the one it offers
 		public String baseUri = null;
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_NAME)
 		public String description = null;
 		@NotNull
 		public SharepointVersion sharepointVersion = null;

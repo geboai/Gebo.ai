@@ -22,6 +22,7 @@ import ai.gebo.architecture.architect.agents.services.IEntityOperationAccessServ
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystemType;
+import ai.gebo.model.annotations.GAgentDraftable;
 import ai.gebo.security.services.IGAclSupport;
 import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 import ai.gebo.systems.abstraction.layer.NoContentConsumingSessionParam;
@@ -47,6 +48,25 @@ public class OssConfigurationArchitectContentToolsTest {
 		public void setGlpiSystemCode(String glpiSystemCode) {
 			this.glpiSystemCode = glpiSystemCode;
 		}
+	}
+
+	/** How a GLPI is signed in to: a choice of the fast setup that is no credential. */
+	public enum GlpiSignIn {
+		OAUTH_PASSWORD, USER_TOKEN
+	}
+
+	/** The request of the fast setup of a GLPI, as the controller of the handler takes it. */
+	public static class FastGlpiSystemInsertRequest {
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_ADDRESS)
+		public String baseUri = null;
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_NAME)
+		public String description = null;
+		@GAgentDraftable(description = "How Gebo.ai signs in: OAUTH_PASSWORD or USER_TOKEN")
+		public GlpiSignIn signIn = null;
+		public String clientId = null;
+		public String clientSecret = null;
+		public String username = null;
+		public String password = null;
 	}
 
 	/** A type whose systems have no fast setup form. */
@@ -98,8 +118,15 @@ public class OssConfigurationArchitectContentToolsTest {
 
 	private static List<IGContentManagementSystemHandler<?, ?, ?>> handlers() {
 		return List.of(handler(UserspaceHandler.class, "userspace", "Userspace contents system"),
-				handler(GlpiHandler.class, "glpi", "GLPI service management"),
+				withFastSetup(handler(GlpiHandler.class, "glpi", "GLPI service management"),
+						FastGlpiSystemInsertRequest.class),
 				handler(FilesystemHandler.class, "filesystem", "Generical filesystem handler"));
+	}
+
+	/** The handler telling the request of its fast setup, as the ones with a fast setup form do. */
+	private static <T extends IGContentManagementSystemHandler<?, ?, ?>> T withFastSetup(T handler, Class<?> request) {
+		Mockito.doReturn(request).when(handler).getFastSetupRequestType();
+		return handler;
 	}
 
 	private static List<String> names(List<ToolCallback> tools) {
@@ -110,7 +137,7 @@ public class OssConfigurationArchitectContentToolsTest {
 	public void everyTypeOfAHandlerHasItsToolsAfterTheKnowledgeBaseAndTheProject() {
 		assertEquals(List.of("askUserInsertGKnowledgeBase", "askUserInsertGProject", "askUserInsertFastGGlpiSystem",
 				"askUserInsertGFilesystemProjectEndpoint", "askUserInsertGGlpiProjectEndpoint"), names(tools()),
-				"the systems that have a fast setup form, then the data sources an administrator inserts, by type");
+				"the systems whose handler tells a fast setup, then the data sources an administrator inserts, by type");
 		assertEquals(List.of("askUserInsertGKnowledgeBase", "askUserInsertGProject"),
 				names(OssConfigurationArchitectContentTools.declareInsertTools(NOTHING_NAMED, ACL, null)));
 	}
@@ -132,12 +159,17 @@ public class OssConfigurationArchitectContentToolsTest {
 	}
 
 	@Test
-	public void aSystemIsDraftedByItsNameAndItsAddressOnly() {
+	public void aSystemIsDraftedByTheFieldsTheRequestOfItsFastSetupMarks() {
 		final ToolCallback system = tools().get(2);
 		final String schema = system.getToolDefinition().inputSchema();
 
 		assertTrue(schema.contains("\"description\"") && schema.contains("\"baseUri\""), schema);
-		for (String secret : List.of("assword", "ecret", "oken", "apiKey", "username")) {
+		assertTrue(schema.contains("\"signIn\"") && schema.contains("\"OAUTH_PASSWORD\"")
+				&& schema.contains("\"USER_TOKEN\""), "a choice of the form with the values it takes: " + schema);
+		assertTrue(schema.contains(IGContentManagementSystemHandler.DRAFTED_SYSTEM_ADDRESS)
+				&& schema.contains("How Gebo.ai signs in: OAUTH_PASSWORD or USER_TOKEN"),
+				"the model is told what each field is: " + schema);
+		for (String secret : List.of("assword\"", "ecret", "oken\"", "apiKey", "username", "clientId")) {
 			assertFalse(schema.contains(secret), "the credentials are written by the administrator: " + schema);
 		}
 		assertFalse(schema.contains("readerGroupCodes"), schema);

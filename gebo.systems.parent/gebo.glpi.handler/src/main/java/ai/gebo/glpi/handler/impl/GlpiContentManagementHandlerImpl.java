@@ -23,6 +23,7 @@ import ai.gebo.knlowledgebase.model.systems.GContentManagementSystemType;
 import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler;
 import ai.gebo.systems.abstraction.layer.GAbstractRemoteVirtualFilesystemContentManagementSystemHandler;
 import ai.gebo.systems.abstraction.layer.IGLocalPersistentFolderDiscoveryService;
+import ai.gebo.glpi.handler.controllers.GlpiSystemsController;
 
 public class GlpiContentManagementHandlerImpl extends
 		GAbstractRemoteVirtualFilesystemContentManagementSystemHandler<GGlpiSystem, GGlpiProjectEndpoint, GlpiResourceReference, IGGlpiVirtualFilesystemConsumingService>
@@ -51,6 +52,12 @@ public class GlpiContentManagementHandlerImpl extends
 	@Override
 	public GContentManagementSystemType getHandledSystemType() {
 		return systemType;
+	}
+
+	/** The request of the fast setup of a system of this type: what an agent may propose of it is marked there. */
+	@Override
+	public Class<?> getFastSetupRequestType() {
+		return GlpiSystemsController.FastGlpiSystemInsertRequest.class;
 	}
 
 	@Override

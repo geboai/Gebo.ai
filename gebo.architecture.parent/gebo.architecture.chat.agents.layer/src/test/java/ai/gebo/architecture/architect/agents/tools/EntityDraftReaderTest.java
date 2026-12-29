@@ -29,6 +29,7 @@ import ai.gebo.architecture.architect.agents.tools.EntityDraftReader.DraftRefuse
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.llms.chat.abstraction.layer.model.GChatProfileConfiguration;
+import ai.gebo.model.annotations.GAgentDraftable;
 
 /** The entities of the platform an administrator configures, as a model drafts them. */
 class EntityDraftReaderTest {
@@ -36,6 +37,24 @@ class EntityDraftReaderTest {
 	private static final IEntityOperationAccessService ONLY_KB_1 = (type, code) -> type == GKnowledgeBase.class
 			&& "kb-1".equals(code);
 	private final ObjectMapper json = new ObjectMapper();
+
+	/** Which variant of a product a system is. */
+	public enum WikiVariant {
+		ONPREMISE, CLOUD
+	}
+
+	/** The request of the fast setup of a system as a controller takes it: what to connect with, credentials included. */
+	public static class FastWikiSystemInsertRequest {
+		@GAgentDraftable(description = "The name of the system")
+		public String description = null;
+		@GAgentDraftable
+		public String baseUri = null;
+		@GAgentDraftable(description = "CLOUD for the hosted product, ONPREMISE for a server of the company")
+		public WikiVariant variant = null;
+		public String username = null;
+		public String password = null;
+		public String token = null;
+	}
 
 	@Test
 	void theModelReadsTheFieldsOfEveryEntityButNotTheOnesOfThePlatform() throws Exception {
@@ -61,5 +80,41 @@ class EntityDraftReaderTest {
 		final DraftRefusedException refused = assertThrows(DraftRefusedException.class,
 				() -> projects.read(Map.of("description", "Contracts", "rootKnowledgeBaseCode", "kb-9")));
 		assertTrue(refused.getMessage().contains("rootKnowledgeBaseCode, code: kb-9"), refused.getMessage());
+	}
+
+	@Test
+	void aTypeMarkingItsFieldsIsOfferedThoseAloneEachWithWhatItIs() throws Exception {
+		final String schema = new EntityDraftReader(FastWikiSystemInsertRequest.class, ONLY_KB_1).parameterSchema();
+		final JsonNode fields = json.readTree(schema).path("properties").path("draft").path("properties");
+
+		final List<String> offered = new java.util.ArrayList<>();
+		fields.fieldNames().forEachRemaining(offered::add);
+		assertEquals(List.of("baseUri", "description", "variant"), offered.stream().sorted().toList(), schema);
+		assertEquals("The name of the system", fields.path("description").path("description").asText());
+		assertEquals("CLOUD for the hosted product, ONPREMISE for a server of the company",
+				fields.path("variant").path("description").asText());
+		assertTrue(schema.contains("\"ONPREMISE\"") && schema.contains("\"CLOUD\""),
+				"the model reads the values it may choose: " + schema);
+		assertFalse(fields.path("baseUri").has("description"), "nothing is told of a field marked with no words");
+		for (String credential : List.of("username", "password", "token")) {
+			assertFalse(schema.contains(credential), "the credentials are not the model's: " + schema);
+		}
+	}
+
+	@Test
+	void aDraftOfATypeMarkingItsFieldsKeepsThoseAndIsRefusedWithACredential() throws Exception {
+		final EntityDraftReader systems = new EntityDraftReader(FastWikiSystemInsertRequest.class, ONLY_KB_1);
+
+		assertEquals("{\"description\":\"Company wiki\",\"variant\":\"CLOUD\"}",
+				systems.read(Map.of("description", "Company wiki", "variant", "CLOUD", "baseUri", " ")));
+		final DraftRefusedException credential = assertThrows(DraftRefusedException.class,
+				() -> systems.read(Map.of("description", "Company wiki", "token", "abc")));
+		assertEquals(EntityDraftReader.NO_SUCH_FIELD + "token. The fields are: [baseUri, description, variant]",
+				credential.getMessage());
+		assertFalse(credential.getMessage().contains("abc"), "what the model wrote there goes nowhere");
+		final DraftRefusedException variant = assertThrows(DraftRefusedException.class,
+				() -> systems.read(Map.of("variant", "SAAS")));
+		assertTrue(variant.getMessage().startsWith(EntityDraftReader.NOT_READABLE)
+				&& variant.getMessage().contains("CLOUD"), variant.getMessage());
 	}
 }

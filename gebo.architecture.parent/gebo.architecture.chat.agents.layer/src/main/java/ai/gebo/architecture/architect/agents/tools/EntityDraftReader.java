@@ -35,6 +35,7 @@ import ai.gebo.acl.IAclInheritingResource;
 import ai.gebo.architecture.architect.agents.model.InsertEntityDraftParam;
 import ai.gebo.architecture.architect.agents.model.InsertEntityDraftWithReadersParam;
 import ai.gebo.architecture.architect.agents.services.IEntityOperationAccessService;
+import ai.gebo.model.annotations.GAgentDraftable;
 import ai.gebo.model.annotations.GObjectReference;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GBaseVersionableObject;
@@ -55,6 +56,11 @@ import ai.gebo.security.services.IGAclSupport.AclDescription;
  * of the groups and the usernames it read ({@link #withReaders}): the draft then
  * carries the access list as the platform stores it, and the form opens with it. The
  * list stays the user's choice, who checks it and changes it before saving.
+ * <p>
+ * A type that marks the fields a model may propose ({@link GAgentDraftable}), as the
+ * request of the fast setup of a content system, is drafted by those alone: its other
+ * fields, the credentials first, are neither offered nor taken, and the model is told
+ * what each marked field is by the description it carries.
  */
 final class EntityDraftReader {
 	static final String CODE = "code";
@@ -66,6 +72,7 @@ final class EntityDraftReader {
 	private static final String PROPERTIES = "properties";
 	private static final String REQUIRED = "required";
 	private static final String REFERENCE = "$ref";
+	private static final String DESCRIPTION = "description";
 	private static final String DEFINITIONS = "$defs";
 	static final String NOT_AN_OBJECT = "The draft is not an object: give the fields of the entry with their values.";
 	static final String NOT_READABLE = "The draft cannot be read, correct it and ask again: ";
@@ -82,6 +89,11 @@ final class EntityDraftReader {
 	private final Class<?> type;
 	private final IEntityOperationAccessService access;
 	private final Set<String> notDrafted;
+	/**
+	 * The fields the type marks as the model's to propose, with what the model is told
+	 * of each; empty when the type marks none and is drafted as a whole.
+	 */
+	private final Map<String, String> marked;
 	/** The fields holding the code of another entity, with the type of that one. */
 	private final Map<String, Class<? extends GBaseObject>> references;
 
@@ -93,6 +105,8 @@ final class EntityDraftReader {
 			excluded.addAll(VERSION_FIELDS);
 		}
 		this.notDrafted = Set.copyOf(excluded);
+		this.marked = markedOf(type);
+		this.marked.keySet().removeAll(excluded);
 		this.references = referencesOf(type);
 	}
 
@@ -130,6 +144,14 @@ final class EntityDraftReader {
 					: schema.path(DEFINITIONS).path(reference.substring(reference.lastIndexOf('/') + 1));
 			if (entity.path(PROPERTIES) instanceof ObjectNode fields) {
 				fields.remove(notDrafted);
+				if (!marked.isEmpty()) {
+					fields.retain(marked.keySet());
+					marked.forEach((name, told) -> {
+						if (!told.isBlank() && fields.get(name) instanceof ObjectNode field) {
+							field.put(DESCRIPTION, told);
+						}
+					});
+				}
 			}
 			requireNothing(draft);
 			requireNothing(schema.path(DEFINITIONS));
@@ -161,10 +183,25 @@ final class EntityDraftReader {
 			if (draft.isEmpty()) {
 				return null;
 			}
+			if (!marked.isEmpty()) {
+				// a field that is not the model's is told as one the entry does not have: the
+				// model is not left to believe it proposed it, and its value goes nowhere
+				final List<String> drafted = new ArrayList<>();
+				draft.fieldNames().forEachRemaining(drafted::add);
+				for (String name : drafted) {
+					if (!marked.containsKey(name)) {
+						throw new DraftRefusedException(
+								NO_SUCH_FIELD + name + ". The fields are: " + new TreeSet<>(marked.keySet()));
+					}
+				}
+			}
 			final Object entity = JSON.treeToValue(draft, type);
 			checkReferences(draft);
 			final ObjectNode written = JSON.valueToTree(entity);
 			written.remove(notDrafted);
+			if (!marked.isEmpty()) {
+				written.retain(marked.keySet());
+			}
 			return JSON.writeValueAsString(written);
 		} catch (UnrecognizedPropertyException e) {
 			final Set<String> known = new TreeSet<>();
@@ -256,6 +293,20 @@ final class EntityDraftReader {
 				// one of a family of types is not looked for: the code alone does not say which
 				if (reference != null && !reference.referencesExtensions() && field.getType() == String.class) {
 					found.put(field.getName(), reference.referencedType());
+				}
+			}
+		}
+		return found;
+	}
+
+	/** The fields of the type marked as the model's to propose, with what the model is told of each. */
+	private static Map<String, String> markedOf(Class<?> type) {
+		final Map<String, String> found = new LinkedHashMap<>();
+		for (Class<?> declaring = type; declaring != null; declaring = declaring.getSuperclass()) {
+			for (Field field : declaring.getDeclaredFields()) {
+				final GAgentDraftable draftable = field.getAnnotation(GAgentDraftable.class);
+				if (draftable != null) {
+					found.putIfAbsent(field.getName(), draftable.description());
 				}
 			}
 		}

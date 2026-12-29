@@ -43,6 +43,8 @@ import ai.gebo.webdavcms.handler.impl.WebdavSystemsTestService;
 import ai.gebo.webdavcms.handler.repositories.WebdavProjectEndpointRepository;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.GAgentDraftable;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 
 @RestController
 @PreAuthorize("hasRole('ADMIN')")
@@ -173,10 +175,16 @@ public class WebdavSystemsController
 
 	public static class FastWebdavSystemInsertRequest {
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_ADDRESS)
 		public String baseUri = null;
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_NAME)
 		public String description = null;
 		@NotNull
+		@GAgentDraftable(description = "How the WebDAV server asks to sign in, as the administrator told you or as the guide of "
+				+ "the connection says for the product: NONE for a share with no sign-in, BASIC, DIGEST or "
+				+ "NTLM with a username and a password, BEARER_TOKEN with a token. The form asks the "
+				+ "credentials of the one chosen, and opens on BASIC when you leave it out")
 		public WebdavVersion authType = null;
 		public String username = null;
 		public String password = null;
