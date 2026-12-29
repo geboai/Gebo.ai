@@ -601,4 +601,38 @@ public class ConditionEventRespawnEndToEndTest extends AbstractBaseTestLLmsInteg
 			}
 		}
 	}
+
+	@Test
+	public void removingTheChatDeletesItsSuspendedRunsAndKeepsItsConditionEvents() throws Exception {
+		Suspended answered = null;
+		Suspended waiting = null;
+		String correlationId = null;
+		try {
+			answered = aSuspendedChat();
+			waiting = aSuspendedChat();
+			final String uuid = ".+-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}";
+			assertTrue(answered.sessionCode().matches(uuid), "the code has a random part: " + answered.sessionCode());
+			assertTrue(waiting.sessionCode().matches(uuid), "the code has a random part: " + waiting.sessionCode());
+			correlationId = answered.correlationId();
+			publisher.publish(answer(answered, "France", null, "evt-removal-1"), DEFAULT_ALL_ROLES_USER);
+			verifyApplied(answered, "France");
+			assertEquals(1, blocks.findCodesByConversationCode(answered.sessionCode()).size());
+
+			lifeCycleService.removeChatSession(answered.sessionCode());
+
+			assertTrue(blocks.findById(answered.blockCode()).isEmpty(), "the respawned run goes with its chat");
+			assertTrue(events.findById(correlationId).isPresent(), "the answer given is kept");
+			assertTrue(blocks.findById(waiting.blockCode()).isPresent(), "the run of another chat is left");
+
+			lifeCycleService.removeChatSession(waiting.sessionCode());
+
+			assertTrue(blocks.findById(waiting.blockCode()).isEmpty(), "a run still waiting goes with its chat");
+		} finally {
+			for (Suspended one : new Suspended[] { answered, waiting }) {
+				if (one != null && sessionsRepo.existsById(one.sessionCode())) {
+					lifeCycleService.removeChatSession(one.sessionCode());
+				}
+			}
+		}
+	}
 }

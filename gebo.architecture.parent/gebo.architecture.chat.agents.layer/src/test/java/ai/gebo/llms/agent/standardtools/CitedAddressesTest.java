@@ -146,4 +146,41 @@ class CitedAddressesTest {
 		assertFalse(CitedAddresses.isKnown("https://login.microsoftonline.com/1234/abcd/oauth2/v2.0/token", written,
 				given), "a placeholder of the path stands for one piece of it");
 	}
+
+	/** The addresses of the guide to connect Confluence, and the ones a model wrote after it. */
+	@Test
+	void anExampleHostOfAGuideMayBeNamedAnotherWay() {
+		String guide = "curl \"https://your-company.atlassian.net/wiki/rest/api/space?limit=10\"\n"
+				+ "| Base internet address | `https://your-company.atlassian.net` | https://confluence.your-company.com |\n"
+				+ "| Pages | `https://<your-site>.atlassian.net/wiki/spaces/<KEY>/pages/<page-id>` | https://id.atlassian.com/manage |\n"
+				+ "| OAuth clients | `https://<your-glpi>/front/oauthclient.php` |";
+		java.util.Set<String> known = CitedAddresses.addressesIn(guide);
+		java.util.Collection<CitedAddresses.PlaceholderAddress> written = CitedAddresses
+				.placeholderAddressesIn(guide, new java.util.LinkedHashMap<>()).values();
+		java.util.function.Predicate<String> example = address -> CitedAddresses.isKnownExample(address, known, written);
+
+		assertTrue(example.test("https://your-site.atlassian.net/wiki/rest/api/space?limit=10"));
+		assertTrue(example.test("https://your-site.atlassian.net"));
+		assertTrue(example.test("https://yourcompany.atlassian.net/"));
+		assertTrue(example.test("https://confluence.example.com"), "a name reserved for the examples");
+		assertTrue(example.test("https://your-site.atlassian.net/wiki/spaces/DOCS/pages/123"), "of a placeholder");
+		assertTrue(example.test("https://glpi.your-company.com/front/oauthclient.php"));
+
+		assertFalse(example.test("https://your-site.atlassian.net/wiki/rest/api/madeup"), "a path no tool wrote");
+		assertFalse(example.test("https://your-site.madeup.net"), "the rest of the host is the one written");
+		assertFalse(example.test("https://acme.atlassian.net"), "a real name no one gave is not an example");
+		assertFalse(example.test("https://your-id.atlassian.com/manage"),
+				"an address the guide writes without an example has none");
+		assertFalse(example.test("https://example.madeup.com"), "not the reserved name");
+		assertFalse(CitedAddresses.isKnownExample("https://your-site.atlassian.net", java.util.Set.of(),
+				java.util.List.of()), "no tool wrote it");
+
+		java.util.List<String> removed = new java.util.ArrayList<>();
+		String answer = "curl -u 'reader@example.com' 'https://your-site.atlassian.net/wiki/rest/api/space?limit=10' "
+				+ "| `https://your-site.atlassian.net` | see https://acme.atlassian.net.";
+		assertEquals("curl -u 'reader@example.com' 'https://your-site.atlassian.net/wiki/rest/api/space?limit=10' "
+				+ "| `https://your-site.atlassian.net` | see .",
+				CitedAddresses.withoutUnknown(answer, example, removed::add));
+		assertEquals(java.util.List.of("https://acme.atlassian.net"), removed);
+	}
 }
