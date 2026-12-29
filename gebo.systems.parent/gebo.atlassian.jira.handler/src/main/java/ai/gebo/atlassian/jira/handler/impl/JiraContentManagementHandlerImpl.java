@@ -47,6 +47,7 @@ import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler;
 import ai.gebo.systems.abstraction.layer.GAbstractRemoteVirtualFilesystemContentManagementSystemHandler;
 import ai.gebo.systems.abstraction.layer.IGLocalPersistentFolderDiscoveryService;
 import ai.gebo.systems.abstraction.layer.IGProjectEndpointRuntimeConfigurationDao;
+import ai.gebo.atlassian.jira.handler.controller.JiraSystemsController;
 
 public class JiraContentManagementHandlerImpl extends
 		GAbstractRemoteVirtualFilesystemContentManagementSystemHandler<GJiraSystem, GJiraProjectEndpoint, JiraResourceReference, IGJiraVirtualFilesystemConsumingService>
@@ -100,6 +101,12 @@ public class JiraContentManagementHandlerImpl extends
 	@Override
 	public GContentManagementSystemType getHandledSystemType() {
 		return systemType;
+	}
+
+	/** The request of the fast setup of a system of this type: what an agent may propose of it is marked there. */
+	@Override
+	public Class<?> getFastSetupRequestType() {
+		return JiraSystemsController.FastJiraSystemInsertRequest.class;
 	}
 
 	/**

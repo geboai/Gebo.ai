@@ -65,6 +65,8 @@ import ai.gebo.architecture.replicator.service.IEntityReplicationService;
 import ai.gebo.systems.abstraction.layer.controllers.GAbstractSystemsArchitectureController;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.GAgentDraftable;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 
 @RestController
 @PreAuthorize("hasRole('ADMIN')")
@@ -308,14 +310,20 @@ public class ConfluenceSystemsController
 	 */
 	public static class FastConfluenceSystemInsertRequest {
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_ADDRESS)
 		public String baseUri = null;
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_NAME)
 		public String description = null;
 		@NotNull
 		public String username = null;
 		public String password = null;
 		public String token = null;
 		@NotNull
+		@GAgentDraftable(description = "Which Confluence it is: CLOUD for Confluence Cloud, whose address ends in "
+				+ ".atlassian.net; ONPREMISE7X for a Confluence Data Center or Server installed by the "
+				+ "company. The form asks an API token for CLOUD and a password for ONPREMISE7X, and opens "
+				+ "on ONPREMISE7X when you leave it out")
 		public ConfluenceVersion confluenceVersion = null;
 	}
 

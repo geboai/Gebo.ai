@@ -13,8 +13,13 @@ import { BaseEntityEditingComponent, GeboFormGroupsService, GeboUIActionRoutingS
 import { ConfirmationService } from "@openng/optimus-ui/api";
 import { Observable, of, throwError } from "rxjs";
 
-/** A content system as the entity forms name an entity, with the address a draft of it may carry. */
-export type FastSystemEntity = { code?: string, description?: string, baseUri?: string };
+/**
+ * A content system as the entity forms name an entity. A draft of it carries fields of
+ * the request of the fast setup of its type, by the names the controls of the fast
+ * setup form have: the ones the content handler marks as an agent's to propose, as the
+ * name of the system, its address and which variant of the product it is.
+ */
+export type FastSystemEntity = { code?: string, description?: string, [field: string]: any };
 
 /**
  * The fast setup form of a type of content system as an entity form: what opens the
@@ -23,8 +28,10 @@ export type FastSystemEntity = { code?: string, description?: string, baseUri?: 
  *
  * It hosts the fast setup form, which keeps inserting the system by itself with the
  * credentials the administrator writes in it, and tells what was done as an entity form
- * does: the system inserted, named by its code. A new system opens with the name and
- * the address of the entity given, its draft; every other field is the administrator's.
+ * does: the system inserted, named by its code. A new system opens with the fields of
+ * the entity given, its draft, written over what the form starts with: its name, its
+ * address, the choices of the form, as the Confluence being the cloud one. Every other
+ * field, the credentials, is the administrator's.
  *
  * Each type registers its own by the name of the class of its systems after "Fast", as
  * FastGGlpiSystem (see GEBO_AI_FAST_SYSTEM_ENTITY_FORMS).
@@ -38,8 +45,6 @@ export type FastSystemEntity = { code?: string, description?: string, baseUri?: 
 export abstract class GeboAIFastSystemEntityFormComponent extends BaseEntityEditingComponent<FastSystemEntity> implements AfterViewInit {
     /** The hosted fast setup form: its form group is the one the administrator fills. */
     @ViewChild("fastForm") protected fastForm?: { formGroup: FormGroup };
-    /** The control of the hosted form holding the address of the system; undefined when it asks for none. */
-    protected addressControl?: string = "baseUri";
 
     /** The form is the hosted one: this group only holds what names the entity. */
     override formGroup: FormGroup<any> = new FormGroup({
@@ -56,18 +61,24 @@ export abstract class GeboAIFastSystemEntityFormComponent extends BaseEntityEdit
         Promise.resolve().then(() => this.fillWithTheDraft());
     }
 
-    /** Writes the name and the address of the draft in the hosted form, where it has their controls. */
+    /**
+     * Writes each field of the draft in the control of the hosted form that has its
+     * name: the form then goes on as when the administrator chose that value, showing
+     * the fields the choice asks for.
+     */
     private fillWithTheDraft(): void {
         const controls = this.fastForm?.formGroup?.controls;
-        if (this.mode !== "NEW" || !this.entity || !controls) {
+        const draft = this.entity;
+        if (this.mode !== "NEW" || !draft || !controls) {
             return;
         }
-        if (this.entity.description && controls["description"]) {
-            controls["description"].setValue(this.entity.description);
-        }
-        if (this.entity.baseUri && this.addressControl && controls[this.addressControl]) {
-            controls[this.addressControl].setValue(this.entity.baseUri);
-        }
+        Object.keys(draft).forEach(field => {
+            const value = draft[field];
+            const control = controls[field];
+            if (field !== "code" && value !== undefined && value !== null && value !== "" && control instanceof FormControl) {
+                control.setValue(value);
+            }
+        });
     }
 
     /** The hosted form inserted the system: told as an entity form tells it, then the form closes. */
@@ -112,7 +123,6 @@ export abstract class GeboAIFastSystemEntityFormComponent extends BaseEntityEdit
 })
 export class GeboAIAwsS3SystemFastEntityFormComponent extends GeboAIFastSystemEntityFormComponent {
     protected override entityName: string = "FastGAwsS3System";
-    protected override addressControl?: string = "awsEndpoint";
 }
 
 @Component({
@@ -133,7 +143,6 @@ export class GeboAIConfluenceSystemFastEntityFormComponent extends GeboAIFastSys
 })
 export class GeboAIGitHubSystemFastEntityFormComponent extends GeboAIFastSystemEntityFormComponent {
     protected override entityName: string = "FastGGitHubSystem";
-    protected override addressControl?: string = "address";
 }
 
 @Component({
@@ -154,8 +163,6 @@ export class GeboAIGlpiSystemFastEntityFormComponent extends GeboAIFastSystemEnt
 })
 export class GeboAIGoogleDriveSystemFastEntityFormComponent extends GeboAIFastSystemEntityFormComponent {
     protected override entityName: string = "FastGGoogleDriveSystem";
-    /** This form asks for no address. */
-    protected override addressControl?: string = undefined;
 }
 
 @Component({

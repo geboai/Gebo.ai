@@ -48,6 +48,8 @@ import ai.gebo.security.services.IGSecurityService;
 import ai.gebo.systems.abstraction.layer.controllers.GAbstractSystemsArchitectureController;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.GAgentDraftable;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 
 @RestController
 @PreAuthorize("hasRole('ADMIN')")
@@ -178,8 +180,10 @@ public class GlpiSystemsController extends GAbstractSystemsArchitectureControlle
 	/** The data of the fast setup form: the GLPI url, the OAuth client and the GLPI user */
 	public static class FastGlpiSystemInsertRequest {
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_ADDRESS)
 		public String baseUri = null;
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_NAME)
 		public String description = null;
 		@NotNull
 		public String clientId = null;

@@ -38,6 +38,7 @@ import ai.gebo.sharepoint.handler.impl.model.MicrosoftGraphResourceReference;
 import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler;
 import ai.gebo.systems.abstraction.layer.GAbstractRemoteVirtualFilesystemContentManagementSystemHandler;
 import ai.gebo.systems.abstraction.layer.IGLocalPersistentFolderDiscoveryService;
+import ai.gebo.sharepoint.handler.controllers.SharepointSystemsController;
 
 public class GSharepointContentManagementSystemHandlerImpl extends
 		GAbstractRemoteVirtualFilesystemContentManagementSystemHandler<GSharepointContentManagementSystem, GSharepointProjectEndpoint,MicrosoftGraphResourceReference,IGMicrosoftGraphVirtualFilesystemConsumingService>
@@ -103,6 +104,12 @@ public class GSharepointContentManagementSystemHandlerImpl extends
 	@Override
 	public GContentManagementSystemType getHandledSystemType() {
 		return systemType;
+	}
+
+	/** The request of the fast setup of a system of this type: what an agent may propose of it is marked there. */
+	@Override
+	public Class<?> getFastSetupRequestType() {
+		return SharepointSystemsController.FastSharepointSystemInsertRequest.class;
 	}
 
 	/**

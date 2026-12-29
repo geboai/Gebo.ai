@@ -45,6 +45,8 @@ import ai.gebo.architecture.replicator.service.IEntityReplicationService;
 import ai.gebo.systems.abstraction.layer.controllers.GAbstractSystemsArchitectureController;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.GAgentDraftable;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 
 /**
  * REST controller for managing Google Drive systems and project endpoints.
@@ -285,6 +287,7 @@ public class GoogleDriveSystemsController
 	 */
 	public static class FastGoogleDriveSystemInsert {
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_NAME)
 		public String description = null;
 		@NotNull
 		public GeboGoogleJsonSecretContent googleJsonCredentials = null;

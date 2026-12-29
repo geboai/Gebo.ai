@@ -17,6 +17,7 @@ import ai.gebo.webdavcms.handler.GWebdavProjectEndpoint;
 import ai.gebo.webdavcms.handler.GWebdavResourceReference;
 import ai.gebo.webdavcms.handler.IGWebdavContentManagementSystemHandler;
 import ai.gebo.webdavcms.handler.IGWebdavVirtualFilesystemConsumingService;
+import ai.gebo.webdavcms.handler.controllers.WebdavSystemsController;
 
 public class WebdavContentManagementHandlerImpl extends
 		GAbstractRemoteVirtualFilesystemContentManagementSystemHandler<GWebdavContentManagementSystem, GWebdavProjectEndpoint, GWebdavResourceReference, IGWebdavVirtualFilesystemConsumingService>
@@ -49,6 +50,12 @@ public class WebdavContentManagementHandlerImpl extends
 	@Override
 	public GContentManagementSystemType getHandledSystemType() {
 		return systemType;
+	}
+
+	/** The request of the fast setup of a system of this type: what an agent may propose of it is marked there. */
+	@Override
+	public Class<?> getFastSetupRequestType() {
+		return WebdavSystemsController.FastWebdavSystemInsertRequest.class;
 	}
 
 	@Override

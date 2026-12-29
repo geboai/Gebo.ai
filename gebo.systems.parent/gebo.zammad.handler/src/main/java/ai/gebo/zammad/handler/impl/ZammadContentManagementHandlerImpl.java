@@ -24,6 +24,7 @@ import ai.gebo.zammad.handler.ZammadResourceReference;
 import ai.gebo.system.ingestion.IGDocumentReferenceIngestionHandler;
 import ai.gebo.systems.abstraction.layer.GAbstractRemoteVirtualFilesystemContentManagementSystemHandler;
 import ai.gebo.systems.abstraction.layer.IGLocalPersistentFolderDiscoveryService;
+import ai.gebo.zammad.handler.controllers.ZammadSystemsController;
 
 /**
  * The Zammad content handler.
@@ -51,6 +52,12 @@ public class ZammadContentManagementHandlerImpl extends
 	@Override
 	public GContentManagementSystemType getHandledSystemType() {
 		return systemType;
+	}
+
+	/** The request of the fast setup of a system of this type: what an agent may propose of it is marked there. */
+	@Override
+	public Class<?> getFastSetupRequestType() {
+		return ZammadSystemsController.FastZammadSystemInsertRequest.class;
 	}
 
 	@Override

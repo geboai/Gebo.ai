@@ -52,6 +52,8 @@ import ai.gebo.security.services.IGSecurityService;
 import ai.gebo.systems.abstraction.layer.controllers.GAbstractSystemsArchitectureController;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.GAgentDraftable;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 
 /**
  * Administration of the GitHub systems and data sources.
@@ -212,6 +214,7 @@ public class GitHubSystemsController
 	public static class FastGitHubSystemInsertRequest {
 		public String baseUri = null;
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_NAME)
 		public String description = null;
 		/** The personal access token; none with public access or with an identity. */
 		public String token = null;
@@ -222,9 +225,15 @@ public class GitHubSystemsController
 		 * https://git.acme.local/platform); it gives the base URI and the owner,
 		 * baseUri and owners are then not used.
 		 */
+		@GAgentDraftable(description = "The web address of the GitHub user or organization the system reads, exactly as the "
+				+ "administrator gave it: as https://github.com/acme, or the address on a GitHub Enterprise "
+				+ "server. Never made up: leave it out when you were not told it")
 		public String address = null;
 		public List<String> owners = null;
 		/** Read without credentials: the public repositories of the owners only. */
+		@GAgentDraftable(description = "true to read only the public repositories, with no credentials; false, as the form "
+				+ "opens, to read what the credentials the administrator writes can read, private "
+				+ "repositories included")
 		public Boolean publicAccess = null;
 	}
 

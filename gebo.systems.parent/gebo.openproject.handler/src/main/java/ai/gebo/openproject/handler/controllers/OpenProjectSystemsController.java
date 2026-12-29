@@ -49,6 +49,8 @@ import ai.gebo.security.services.IGSecurityService;
 import ai.gebo.systems.abstraction.layer.controllers.GAbstractSystemsArchitectureController;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.GAgentDraftable;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 
 /**
  * Administration of the OpenProject systems and data sources.
@@ -179,8 +181,10 @@ public class OpenProjectSystemsController
 	 */
 	public static class FastOpenProjectSystemInsertRequest {
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_ADDRESS)
 		public String baseUri = null;
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_NAME)
 		public String description = null;
 		@NotNull
 		public String apiKey = null;

@@ -45,8 +45,10 @@ import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
  * The types of system and of data source are the ones of the content handlers, read
  * from the classes each handler is declared for: a handler added to the installation
  * has its tools with no change here. A system is inserted by the fast setup form of
- * its type ({@link #FAST_SYSTEM_FORMS}), which asks only what is needed to connect: the
- * agent drafts its name and its address ({@link ContentSystemDraft}), the administrator
+ * its type, which asks only what is needed to connect: the handler tells the request of
+ * its fast setup ({@link IGContentManagementSystemHandler#getFastSetupRequestType()}),
+ * and the agent drafts the fields that request marks as its to propose, as the name of
+ * the system, its address and which variant of the product it is. The administrator
  * writes the credentials.
  * <p>
  * Every entry there is can also be put to the administrator to be changed
@@ -64,10 +66,6 @@ public final class OssConfigurationArchitectContentTools {
 	 * gives its fast setup form, as FastGGlpiSystem: the tool is askUserInsertFastGGlpiSystem.
 	 */
 	public static final String FAST_SYSTEM_FORM_PREFIX = "Fast";
-	/** The classes of the systems the angular UI has a fast setup form of, by their simple name. */
-	static final Set<String> FAST_SYSTEM_FORMS = Set.of("GAwsS3System", "GConfluenceSystem", "GGitHubSystem",
-			"GGlpiSystem", "GGoogleDriveSystem", "GJiraSystem", "GOpenProjectSystem", "GRedmineSystem",
-			"GSharepointContentManagementSystem", "GWebdavContentManagementSystem", "GZammadSystem");
 	/**
 	 * The classes of the systems the angular UI has a form of, by their simple name: the
 	 * ones with a fast setup form, and the Git servers.
@@ -108,8 +106,8 @@ public final class OssConfigurationArchitectContentTools {
 				PROJECT_DESCRIPTION, access, false, acl));
 		final List<HandledTypes> types = typesOf(handlers);
 		for (HandledTypes type : types) {
-			if (type.system() != null && FAST_SYSTEM_FORMS.contains(type.system().getSimpleName())) {
-				tools.add(AskUserEntityOperationsToolFactory.declareAskUserInsertTool(ContentSystemDraft.class,
+			if (type.system() != null && type.fastSetupRequest() != null) {
+				tools.add(AskUserEntityOperationsToolFactory.declareAskUserInsertTool(type.fastSetupRequest(),
 						FAST_SYSTEM_FORM_PREFIX + type.system().getSimpleName(), "system of type " + type.name(),
 						access, false));
 			}
@@ -166,9 +164,12 @@ public final class OssConfigurationArchitectContentTools {
 		return tools;
 	}
 
-	/** What a content handler is declared for: the type it handles, its systems and its data sources. */
+	/**
+	 * What a content handler is declared for: the type it handles, its systems, its data
+	 * sources and the request of the fast setup of a system, null when the type has none.
+	 */
 	private record HandledTypes(String code, String description, Class<? extends GContentManagementSystem> system,
-			Class<? extends GProjectEndpoint> dataSource) {
+			Class<? extends GProjectEndpoint> dataSource, Class<?> fastSetupRequest) {
 		/** How the type is called for the model, which reads its code in the catalog, and for the people. */
 		private String name() {
 			return description != null && !description.isBlank() ? code + " (" + description.strip() + ")" : code;
@@ -192,7 +193,9 @@ public final class OssConfigurationArchitectContentTools {
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("Content handler " + handler.getClass().getName() + " of type " + type.getCode()
 						+ ": systems " + (system != null ? system.getName() : null) + ", data sources "
-						+ (dataSource != null ? dataSource.getName() : null));
+						+ (dataSource != null ? dataSource.getName() : null) + ", fast setup request "
+						+ (handler.getFastSetupRequestType() != null ? handler.getFastSetupRequestType().getName()
+								: null));
 			}
 			types.add(new HandledTypes(type.getCode(), type.getDescription(),
 					system != null && GContentManagementSystem.class.isAssignableFrom(system)
@@ -200,7 +203,8 @@ public final class OssConfigurationArchitectContentTools {
 							: null,
 					dataSource != null && GProjectEndpoint.class.isAssignableFrom(dataSource)
 							? dataSource.asSubclass(GProjectEndpoint.class)
-							: null));
+							: null,
+					handler.getFastSetupRequestType()));
 		}
 		types.sort(Comparator.comparing(HandledTypes::code));
 		return types;

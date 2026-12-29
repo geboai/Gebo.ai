@@ -51,6 +51,8 @@ import ai.gebo.security.services.IGSecurityService;
 import ai.gebo.systems.abstraction.layer.controllers.GAbstractSystemsArchitectureController;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import ai.gebo.model.annotations.GAgentDraftable;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 
 /**
  * Administration of the Redmine systems and data sources.
@@ -180,10 +182,15 @@ public class RedmineSystemsController
 	 */
 	public static class FastRedmineSystemInsertRequest {
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_ADDRESS)
 		public String baseUri = null;
 		@NotNull
+		@GAgentDraftable(description = IGContentManagementSystemHandler.DRAFTED_SYSTEM_NAME)
 		public String description = null;
 		@NotNull
+		@GAgentDraftable(description = "How Gebo.ai signs in to Redmine: API_KEY with the API access key of a Redmine user, "
+				+ "USERNAME_PASSWORD with a username and its password. The form asks the credentials of the "
+				+ "one chosen, and opens on API_KEY when you leave it out")
 		public RedmineAuthType authType = null;
 		public String apiKey = null;
 		public String username = null;

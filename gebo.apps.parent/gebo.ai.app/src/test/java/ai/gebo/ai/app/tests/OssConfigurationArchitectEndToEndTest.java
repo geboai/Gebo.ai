@@ -64,6 +64,10 @@ import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.UsersGroup;
 import ai.gebo.security.services.IGAclSupport;
 import ai.gebo.security.services.IGUsersAdminService;
+import ai.gebo.architecture.architect.agents.services.IEntityOperationAccessService;
+import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandlerRepositoryPattern;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.ArrayList;
 
 /**
  * The configuration architect of the community version is told the configuration of
@@ -119,6 +123,10 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	private IGUsersAdminService usersAdmin;
 	@Autowired
 	private IGAclSupport acl;
+	@Autowired
+	private IEntityOperationAccessService entityAccess;
+	@Autowired
+	private IGContentManagementSystemHandlerRepositoryPattern contentHandlers;
 	private final ObjectMapper objectMapper = new ObjectMapper();
 	private static final String READING_GUIDE = "Guide me to connect our GLPI helpdesk glpi.architect.test (architect test)";
 	private static final String GUIDE_TOOL = "readAdminGuideGlpiConnector";
@@ -488,6 +496,29 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 				tools.toString());
 		assertFalse(tools.contains("askUserInsertGUserspaceProjectEndpoint"),
 				"the space of a user is written by the platform: " + tools);
+		// every handler telling the request of its fast setup has the tool of its fast form
+		assertTrue(tools.containsAll(List.of("askUserInsertFastGAwsS3System", "askUserInsertFastGConfluenceSystem",
+				"askUserInsertFastGGitHubSystem", "askUserInsertFastGGoogleDriveSystem",
+				"askUserInsertFastGJiraSystem", "askUserInsertFastGOpenProjectSystem",
+				"askUserInsertFastGRedmineSystem", "askUserInsertFastGWebdavContentManagementSystem",
+				"askUserInsertFastGZammadSystem")), tools.toString());
+		assertFalse(tools.contains("askUserInsertFastGGitContentManagementSystem"),
+				"a type with no fast setup has no such tool: " + tools);
+		// a system is drafted by what the request of its fast setup marks: for Confluence also
+		// which Confluence it is, so that the form opens on the cloud one when it is; never the credentials
+		final JsonNode confluence = objectMapper.readTree(OssConfigurationArchitectContentTools
+				.declareInsertTools(entityAccess, acl, contentHandlers.getImplementations()).stream()
+				.filter(x -> "askUserInsertFastGConfluenceSystem".equals(x.getToolDefinition().name())).findFirst()
+				.orElseThrow(() -> new AssertionError("the tool of the fast form of Confluence is declared"))
+				.getToolDefinition().inputSchema()).path("properties").path("draft").path("properties");
+		final List<String> drafted = new ArrayList<>();
+		confluence.fieldNames().forEachRemaining(drafted::add);
+		assertEquals(List.of("baseUri", "confluenceVersion", "description"), drafted.stream().sorted().toList(),
+				"the name, the address and the version, not the username, the password or the token");
+		assertEquals(List.of("ONPREMISE7X", "CLOUD"), objectMapper.convertValue(
+				confluence.path("confluenceVersion").path("enum"), List.class), confluence.toString());
+		assertTrue(confluence.path("confluenceVersion").path("description").asText().contains(".atlassian.net"),
+				"the model is told when it is the cloud one: " + confluence);
 		// every entry can be put to the administrator to be changed: a system by its whole form
 		assertTrue(tools.containsAll(List.of("askUserUpdateUsersGroup", "askUserUpdateEditableUser",
 				"askUserUpdateGKnowledgeBase", "askUserUpdateGProject", "askUserUpdateGGlpiSystem",
@@ -509,17 +540,17 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		Map<?, ?> draft = (Map<?, ?>) asked.get("draft");
 		assertEquals("Architect test knowledge base of the readers", draft.get("description"));
 		@SuppressWarnings("unchecked")
-		final List<Integer> drafted = (List<Integer>) draft.get("aclAliases");
-		assertNotNull(drafted, "the form opens with the access list of who the agent named: " + draft);
-		assertFalse(drafted.contains(987654), "written by the platform, not by the model: " + drafted);
-		assertEquals(List.of(READERS_GROUP), acl.describe(drafted, AclGrantType.READ).groups());
-		assertFalse(acl.describe(drafted, null).everyone(), "kept to the group it is meant for");
+		final List<Integer> draftedAcl = (List<Integer>) draft.get("aclAliases");
+		assertNotNull(draftedAcl, "the form opens with the access list of who the agent named: " + draft);
+		assertFalse(draftedAcl.contains(987654), "written by the platform, not by the model: " + draftedAcl);
+		assertEquals(List.of(READERS_GROUP), acl.describe(draftedAcl, AclGrantType.READ).groups());
+		assertFalse(acl.describe(draftedAcl, null).everyone(), "kept to the group it is meant for");
 		assertEquals(Boolean.FALSE, draft.get("aclInherited"), "its own list");
 
 		// the administrator saves the form as it opened
 		final GKnowledgeBase knowledgeBase = new GKnowledgeBase();
 		knowledgeBase.setDescription("Architect test knowledge base of the readers");
-		knowledgeBase.setAclAliases(drafted);
+		knowledgeBase.setAclAliases(draftedAcl);
 		knowledgeBase.setAclInherited(false);
 		final String code = persistentObjectManager.insert(knowledgeBase).getCode();
 		prompts.clear();

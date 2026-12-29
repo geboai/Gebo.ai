@@ -50,6 +50,25 @@ public interface IGContentManagementSystemHandler<SystemIntegrationType extends 
 	 */
 	public GContentManagementSystemType getHandledSystemType();
 
+	/** What an agent is told of the name of a system it drafts for the fast setup of a type. */
+	public static final String DRAFTED_SYSTEM_NAME = "The name the administrator gives the system, as it will be listed";
+	/** What an agent is told of the address of a system it drafts for the fast setup of a type. */
+	public static final String DRAFTED_SYSTEM_ADDRESS = "The address of the system, exactly as the administrator gave it:"
+			+ " never made up. Leave it out when you were not told it";
+
+	/**
+	 * The request of the fast setup of a system of this type, the one the operation
+	 * of its controller takes: the form asking only what is needed to connect. Its
+	 * fields marked {@link ai.gebo.model.annotations.GAgentDraftable} are what an agent
+	 * may propose when it asks the administrator to connect a system, the form opening
+	 * with them; its other fields, the credentials, are the administrator's alone.
+	 *
+	 * @return the class of the request, null when the type has no fast setup
+	 */
+	public default Class<?> getFastSetupRequestType() {
+		return null;
+	}
+
 	/**
 	 * Consumes content from the specified project endpoint using the given
 	 * consumers.
