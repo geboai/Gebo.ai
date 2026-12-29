@@ -12,7 +12,7 @@
 	<artifactId>gebo.microservices.acl.secrets.controller</artifactId>
 	<packaging>jar</packaging>
 	<properties>
-		<spring-cloud.version>2026.0.0</spring-cloud.version>
+		<spring-cloud.version>2026.0.1</spring-cloud.version>
 	</properties>
 	<dependencyManagement>
 		<dependencies>
