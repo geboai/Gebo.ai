@@ -13,11 +13,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -58,6 +60,9 @@ import ai.gebo.system.messages.services.IGSystemMessagesService;
  */
 public class WebSearchProvidersFailuresAreToldToTheAdministratorsIntegrationTest extends AbstractBaseIntegrationTest {
 	private static final String REVOKED_KEY = "gebo-test-revoked-key";
+	/** The provider's own outage: answered 5xx, or not reached; never a refused key */
+	private static final Pattern OUTAGE = Pattern.compile("GeboRemoteBackendErrorException: 5\\d\\d"
+			+ "|UnknownHostException|ConnectException|TimeoutException");
 	@Autowired
 	private NestdaddySearchConfigurationController nestdaddy;
 	@Autowired
@@ -116,7 +121,10 @@ public class WebSearchProvidersFailuresAreToldToTheAdministratorsIntegrationTest
 		return told.get(0);
 	}
 
-	/** NestDaddy refuses a key with 401: the access refused, an error for the administrators */
+	/**
+	 * NestDaddy refuses a key with 401: the access refused, an error for the
+	 * administrators. Skipped while its service is down: nothing is told of the key then.
+	 */
 	@Test
 	public void aNestdaddyKeyRefusedAtRuntimeIsToldToTheAdministrators() throws Exception {
 		when(nestdaddyTest.test(anyString(), any())).thenAnswer(invocation -> passed(invocation.getArgument(1)));
@@ -127,6 +135,7 @@ public class WebSearchProvidersFailuresAreToldToTheAdministratorsIntegrationTest
 
 		final SystemSearchOutcome outcome = searchWith(NestdaddySearchServiceImpl.NESTDADDY_SEARCH_SERVICE);
 
+		assumeFalse(OUTAGE.matcher(String.valueOf(outcome.detail())).find(), "NestDaddy is out of service: " + outcome);
 		assertEquals(Unavailability.ACCESS_REFUSED, outcome.unavailability(), outcome.toString());
 		final GSystemMessage told = toldFor(outcome.systemCode());
 		assertEquals(MsgServerity.error, told.getSeverity());
