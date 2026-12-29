@@ -161,7 +161,7 @@ class PresetChoiceDefaultsTest {
 		// OpenRouter.ai serve the flash variant of GLM 5.3 only, which is not a frontier model
 		assertEquals(java.util.Map.of("openai", "gpt-6.2-astra", "anthropic", "claude-fable-5-2", "aws-bedrock",
 				"global.anthropic.claude-opus-5-5", "google-vertex", "gemini-4-hydrogen", "mistral.ai", "zai-glm-5-3",
-				"regolo.ai", "glm5.2"), architects);
+				"regolo.ai", "glm5.3"), architects);
 	}
 
 	@Test

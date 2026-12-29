@@ -63,8 +63,8 @@ quoted with its URL and date; never from memory.**
    (alone, or next to `CHAT` when the same model is also a chat preset, never with
    `INTERNAL_SERVICES`), and only a model the models library flags as fit for the role
    (`architect: true` in a rule of the provider's `bundle-models/<provider>.yml`: a frontier
-   model with a context of about a million tokens; regolo.ai's `glm5.2` is flagged at the
-   96,000 tokens regolo.ai serves it with, the user's decision of 2026-12-29). Which model families are fit is the
+   model with a context of about a million tokens; regolo.ai's `glm5.3` is flagged at the
+   750,000 tokens regolo.ai serves it with, the user's decision of 2026-12-29). Which model families are fit is the
    user's decision, not a provider's statement: never add or remove the flag on your own,
    ask. When a vendor's architect preset is retired, replace it with the newest model of
    the same flagged family the provider serves; a vendor serving no flagged model presets

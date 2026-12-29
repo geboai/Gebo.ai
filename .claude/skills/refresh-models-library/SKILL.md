@@ -110,7 +110,7 @@ Regolo, the generic OpenAI compatible lookup (`context_window` or `max_model_len
   `architect` is a choice of the platform, not a provider's fact: the user decides which
   model families get it (frontier models with a context of about a million tokens; the
   flash variants of a family are not frontier models and are taken out; regolo.ai's
-  `glm5.2`, served at 96,000 tokens, is flagged by the user's decision of 2026-12-29), its
+  `glm5.3`, served at 750,000 tokens, is flagged by the user's decision of 2026-12-29), its
   `source:` names that decision and its date, and a refresh never adds or removes it on
   its own. When a refresh changes the `contextLength` of a flagged model to well under a
   million tokens, or a provider starts serving a model of a flagged family, report it and

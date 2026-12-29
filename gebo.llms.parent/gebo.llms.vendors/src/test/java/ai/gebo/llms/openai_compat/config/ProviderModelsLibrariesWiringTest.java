@@ -82,9 +82,9 @@ class ProviderModelsLibrariesWiringTest {
 					assertThat(library.isArchitectModel("cheapestinference", "qwen3.8-max")).isFalse();
 					assertThat(library.isArchitectModel("profundoai", "glm-5.3")).isFalse();
 					assertThat(library.isArchitectModel("profundoai", "gpt-6-astra")).isFalse();
-					// regolo.ai's glm5.2 is flagged at the context regolo.ai serves it with, its
+					// regolo.ai's glm5.3 is flagged at the context regolo.ai serves it with, its
 					// other models are not
-					assertThat(library.isArchitectModel("regolo.ai", "glm5.2")).isTrue();
+					assertThat(library.isArchitectModel("regolo.ai", "glm5.3")).isTrue();
 					assertThat(library.isArchitectModel("regolo.ai", "qwen3.5-122b")).isFalse();
 					assertThat(library.isArchitectModel("nvidia", "nvidia/nemotron-3.5-super-vl-120b-a12b")).isFalse();
 					assertThat(library.isArchitectModel("openrouter.ai", "openai/gpt-oss-120b")).isFalse();
