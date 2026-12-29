@@ -193,7 +193,7 @@ public class OssConfigurationArchitectConfiguration {
 		for (ToolCallback content : OssConfigurationArchitectContentTools.declareUpdateTools(access, contentHandlers)) {
 			tools.add(content);
 		}
-		// a page of the application, shown on the administrator's screen beside the conversation
+		// a page of the application, shown on the administrator's screen under the window of the conversation
 		tools.add(OssConfigurationArchitectPagesTool.declareTool());
 		// the guides the agent reads: what the software can do, and the administrator's guides
 		// of the content systems and of the single sign-on providers, a tool each

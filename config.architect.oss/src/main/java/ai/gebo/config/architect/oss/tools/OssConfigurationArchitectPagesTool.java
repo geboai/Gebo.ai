@@ -29,7 +29,7 @@ import ai.gebo.llms.agent.standardtools.UserInterfacePages;
 /**
  * The tool the configuration architect shows a page of the application with: an
  * administration page or a group of the setup, opened on the administrator's screen
- * beside the conversation. The page is sent in the stream of the conversation
+ * under the window of the conversation. The page is sent in the stream of the conversation
  * ({@link UserInterfacePages}) and the application moves to it; the call does not wait
  * for the administrator and the answer goes on.
  * <p>
@@ -90,8 +90,8 @@ public final class OssConfigurationArchitectPagesTool {
 			@JsonPropertyDescription("The page to show, one of the pages the description of the tool lists") Page page) {
 	}
 
-	private static final String DESCRIPTION = "Shows a page of the application on the administrator's screen, beside "
-			+ "this conversation, which stays open: use it when the administrator's next step is on that page, or "
+	private static final String DESCRIPTION = "Shows a page of the application on the administrator's screen, under "
+			+ "the window of this conversation, which stays open: use it when the administrator's next step is on that page, or "
 			+ "when they ask where something is. The call returns at once and you go on with the answer: say what the "
 			+ "administrator finds on the page and what to do there. The pages, each with the menu path that reaches "
 			+ "it: "
@@ -123,7 +123,7 @@ public final class OssConfigurationArchitectPagesTool {
 			LOGGER.debug("The configuration architect shows the page " + page + " route:" + page.route() + " sent:"
 					+ shown);
 		}
-		return shown ? "The page " + page.menuPath() + " is on the administrator's screen, beside this conversation."
+		return shown ? "The page " + page.menuPath() + " is on the administrator's screen, under the window of this conversation."
 				: "The administrator opens the page from the side menu: " + page.menuPath()
 						+ ". Give them this menu path as the next step.";
 	}

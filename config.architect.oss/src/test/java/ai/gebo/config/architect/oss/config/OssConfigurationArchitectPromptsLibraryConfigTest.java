@@ -117,7 +117,7 @@ public class OssConfigurationArchitectPromptsLibraryConfigTest {
 				offers);
 		assertFalse(offers.contains("### 1."), "the practical use cases are read with their tool");
 		assertTrue(prompt.contains("# How you speak of the platform and of each step"));
-		// the page of a step is shown beside the conversation
+		// the page of a step is shown under the window of the conversation
 		assertTrue(prompt.substring(prompt.indexOf("# How your tools configure the platform"),
 				prompt.indexOf("# Building the contents and who reads them")).contains("showAdministrationPage"));
 		assertTrue(prompt.contains("Say what a step does and what comes after it, never what it does not do."));

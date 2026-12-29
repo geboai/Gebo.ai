@@ -135,7 +135,7 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	private final List<String> prompts = new CopyOnWriteArrayList<>();
 	private static final String SHOWING_PAGE = "Where do I manage the users? (architect test page)";
 	private static final String SHOW_PAGE_TOOL = OssConfigurationArchitectPagesTool.SHOW_PAGE_TOOL;
-	private static final String PAGE_SHOWN = "The users and the groups are on the page now beside this chat (architect test answer).";
+	private static final String PAGE_SHOWN = "The users and the groups are on the page now open under this chat (architect test answer).";
 	/** What the tool showing a page returned to the model, call after call. */
 	private final List<String> pageShown = new CopyOnWriteArrayList<>();
 	/** What the model writing the opening of a conversation is asked. */
