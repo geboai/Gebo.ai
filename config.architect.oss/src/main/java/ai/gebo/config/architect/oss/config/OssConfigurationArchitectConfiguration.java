@@ -33,6 +33,7 @@ import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService
 import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectContentTools;
+import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectPagesTool;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.llms.agent.chat.service.impl.GReactiveChatAgentsNetworkServiceFactoryImpl;
 import ai.gebo.llms.agent.standard.services.ChatRuntimeDataQueryAdapterAgentService;
@@ -192,6 +193,8 @@ public class OssConfigurationArchitectConfiguration {
 		for (ToolCallback content : OssConfigurationArchitectContentTools.declareUpdateTools(access, contentHandlers)) {
 			tools.add(content);
 		}
+		// a page of the application, shown on the administrator's screen beside the conversation
+		tools.add(OssConfigurationArchitectPagesTool.declareTool());
 		// the guides the agent reads: what the software can do, and the administrator's guides
 		// of the content systems and of the single sign-on providers, a tool each
 		for (ToolCallback guide : OssConfigurationArchitectGuides.declareTools()) {

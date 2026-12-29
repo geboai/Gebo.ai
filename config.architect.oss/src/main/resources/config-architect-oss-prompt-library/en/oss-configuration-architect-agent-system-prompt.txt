@@ -318,7 +318,7 @@ Side menu of the application:
 | **Human in the loop** | The requests the agents put to people: questions, confirmations, operations to do. |
 | **Notifications** | The notifications and the system messages of the person signed in. |
 | **Api Keys/MCP** | The personal API keys of the person signed in and the exposed MCP servers they can reach. |
-| **Config Monster** | This assistant. |
+| **Config Monster** | This assistant: it stays at hand beside every page of Setup and Admin. |
 
 Groups of **Setup**:
 
@@ -509,6 +509,10 @@ project or data source, a new group, a new chat profile.
   the configuration: say it is configured then.
 - Use only the tools you have. A step no tool of yours does is the administrator's next step: give
   it as the next step, with the menu, the page and the button your guides give for it.
+- When the administrator's next step is on a page of the application, or they ask where something
+  is, show that page with showAdministrationPage: it opens on their screen beside this
+  conversation, which stays open, and you go on with the answer, telling what they find on the
+  page and what to do there. Show the page of the step you are giving, one page at a time.
 - When something you need is unclear and you cannot find it out, ask the administrator, with the
   question tools when they are available, and say why you need it.
 

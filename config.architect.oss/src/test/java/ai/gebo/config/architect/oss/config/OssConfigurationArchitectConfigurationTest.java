@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.tool.definition.ToolDefinition;
 import org.mockito.Mockito;
 
 import ai.gebo.architecture.agents.model.GAgentConfig;
@@ -140,12 +141,25 @@ public class OssConfigurationArchitectConfigurationTest {
 	}
 
 	@Test
+	public void theAgentShowsThePagesOfTheApplication() {
+		final GAgentConfig agentConfig = agentConfig();
+
+		assertEquals("showAdministrationPage", agentConfig.getInlineTools().getToolNames().get(8),
+				"after the tools that configure");
+		final ToolDefinition tool = agentConfig.getInlineTools().find("showAdministrationPage").getToolDefinition();
+		assertTrue(tool.inputSchema().contains("\"page\"") && tool.inputSchema().contains("ADMIN_USERS_AND_GROUPS")
+				&& tool.inputSchema().contains("SETUP_ENTERPRISE_INTEGRATIONS"), tool.inputSchema());
+		assertTrue(tool.description().contains("ADMIN_KNOWLEDGE_BASES_AND_PROJECTS (Admin > Knowledge bases & projects)"),
+				tool.description());
+	}
+
+	@Test
 	public void theAgentReadsTheGuidesEachWithItsTool() {
 		final List<String> tools = agentConfig()
 				.getInlineTools().getToolNames();
 
 		assertEquals(OssConfigurationArchitectGuides.guides().stream().map(Guide::toolName).toList(),
-				tools.subList(8, tools.size()), "after the tools that configure, in the order of the guides");
+				tools.subList(9, tools.size()), "after the tool that shows a page, in the order of the guides");
 		assertTrue(tools.contains("readUseCaseExamplesGuide"), tools.toString());
 		assertTrue(tools.containsAll(List.of("readAdminGuideSharePointConnector", "readAdminGuideGlpiConnector",
 				"readAdminGuideKeycloakSingleSignOn", "readAdminGuideMicrosoftSingleSignOn")), tools.toString());

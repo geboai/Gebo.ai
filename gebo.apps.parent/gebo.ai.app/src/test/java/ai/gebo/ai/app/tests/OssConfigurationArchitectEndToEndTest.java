@@ -39,6 +39,7 @@ import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides;
 import ai.gebo.config.architect.oss.opening.OssConfigurationArchitectOpeningProvider;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectContentTools;
+import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectPagesTool;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.llms.abstraction.layer.model.GBaseModelChoice;
@@ -46,6 +47,7 @@ import ai.gebo.llms.abstraction.layer.tests.TestChatModel;
 import ai.gebo.llms.abstraction.layer.tests.TestChatModelConfiguration;
 import ai.gebo.llms.abstraction.layer.tests.TestChatModelSupportServiceImpl;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.AgentSuspendedWaitingConditionReactionDto;
+import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GUserInterfaceNavigation;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatMessageEnvelope;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatResponse;
@@ -131,6 +133,11 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 			+ GUIDED_ADDRESS + " and not at " + MADE_UP_ADDRESS + " .";
 	/** What the model was asked, call after call. */
 	private final List<String> prompts = new CopyOnWriteArrayList<>();
+	private static final String SHOWING_PAGE = "Where do I manage the users? (architect test page)";
+	private static final String SHOW_PAGE_TOOL = OssConfigurationArchitectPagesTool.SHOW_PAGE_TOOL;
+	private static final String PAGE_SHOWN = "The users and the groups are on the page now beside this chat (architect test answer).";
+	/** What the tool showing a page returned to the model, call after call. */
+	private final List<String> pageShown = new CopyOnWriteArrayList<>();
 	/** What the model writing the opening of a conversation is asked. */
 	private static final String OPENING_REQUEST = "Write the opening of this conversation.";
 	private static final String GENERATED_OPENING = "INTRODUCTION: Qui configuri Gebo.ai (architect test opening).\n"
@@ -144,11 +151,17 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	@Override
 	protected void beforeEachCallback() throws Exception {
 		guideRead.clear();
+		pageShown.clear();
 		// what the tools returned to the model: the contents of a prompt do not carry it
 		TestChatModel.setGlobalPromptObserver(prompt -> prompt.getInstructions().stream()
 				.filter(ToolResponseMessage.class::isInstance).map(ToolResponseMessage.class::cast)
-				.flatMap(x -> x.getResponses().stream()).filter(x -> GUIDE_TOOL.equals(x.name()))
-				.forEach(x -> guideRead.add(x.responseData())));
+				.flatMap(x -> x.getResponses().stream()).forEach(x -> {
+					if (GUIDE_TOOL.equals(x.name())) {
+						guideRead.add(x.responseData());
+					} else if (SHOW_PAGE_TOOL.equals(x.name())) {
+						pageShown.add(x.responseData());
+					}
+				}));
 		TestChatModel.setGlobalToolCallLogic(prompt -> {
 			prompts.add(String.valueOf(prompt));
 			if (prompt != null && prompt.contains(READING_GUIDE)) {
@@ -156,6 +169,11 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 				return guideRead.isEmpty()
 						? List.of(new AssistantMessage.ToolCall("call-oss-architect-guide", "function", GUIDE_TOOL, "{}"))
 						: null;
+			}
+			if (prompt != null && prompt.contains(SHOWING_PAGE)) {
+				// the page is shown once, then the answer tells what is on it
+				return pageShown.isEmpty() ? List.of(new AssistantMessage.ToolCall("call-oss-architect-page", "function",
+						SHOW_PAGE_TOOL, "{\"page\":\"ADMIN_USERS_AND_GROUPS\"}")) : null;
 			}
 			if (prompt != null && prompt.contains(BUILDING)) {
 				// the knowledge base for its group first, then the system its contents come from
@@ -189,6 +207,9 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 			}
 			if (prompt != null && prompt.contains(READING_GUIDE)) {
 				return guideRead.isEmpty() ? "" : GUIDED;
+			}
+			if (prompt != null && prompt.contains(SHOWING_PAGE)) {
+				return pageShown.isEmpty() ? "" : PAGE_SHOWN;
 			}
 			if (prompt != null && prompt.contains(BUILDING)) {
 				return prompt.contains(READERS_KNOWLEDGE_BASE_LINE) && prompt.contains(TOLD_THE_SYSTEM) ? BUILT : "";
@@ -582,6 +603,39 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		} finally {
 			chatModelRuntimeDao.deleteByCode(wideModel.getCode());
 		}
+	}
+
+	/**
+	 * The architect shows a page of the application: the page is sent in the stream of the
+	 * conversation, where the application showing it moves to the page, and the answer
+	 * goes on without waiting for the administrator.
+	 */
+	@Test
+	public void itShowsAPageOfTheApplicationBesideTheConversation() throws Exception {
+		final String chat = configMonster.createConfigMonsterChat(PIPELINE).getCode();
+
+		final List<GeboChatMessageEnvelope> streamed = chatPipelineService
+				.streamingChat(PIPELINE, request(chat, SHOWING_PAGE), new LinkedHashMap<>()).collectList()
+				.block(TIMEOUT);
+
+		assertTrue(chatPipelineService.pendingNetworkOfAgentsSuspension(chat).isEmpty(),
+				"showing a page does not wait for the administrator");
+		final List<String> routes = streamed.stream().map(GeboChatMessageEnvelope::getContent)
+				.filter(GUserInterfaceNavigation.class::isInstance)
+				.map(x -> ((GUserInterfaceNavigation) x).getRoute()).toList();
+		assertEquals(List.of("ui/admin/users-groups"), routes, "the page, once, in the stream of the conversation");
+		assertEquals("GUserInterfaceNavigation",
+				streamed.stream().filter(x -> x.getContent() instanceof GUserInterfaceNavigation).findFirst()
+						.orElseThrow().getContentObjectType());
+		assertFalse(pageShown.isEmpty(), "the model is told what the administrator has on screen");
+		assertTrue(pageShown.get(0).startsWith("The page Admin > Users and groups is on the administrator's screen"),
+				pageShown.get(0));
+		final GeboChatResponse answer = streamed.stream()
+				.filter(x -> x.isLastMessage() && x.getContent() instanceof GeboChatResponse)
+				.map(x -> (GeboChatResponse) x.getContent()).reduce((a, b) -> b).orElse(null);
+		assertNotNull(answer, "the request ends with its response");
+		assertTrue(String.valueOf(answer.getQueryResponse()).contains(PAGE_SHOWN),
+				String.valueOf(answer.getQueryResponse()));
 	}
 
 	/**
