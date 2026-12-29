@@ -66,6 +66,11 @@ import ai.gebo.llms.chat.abstraction.layer.session.model.GUserChatSession;
 public class ConditionEventsServiceImpl implements IConditionEventsService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ConditionEventsServiceImpl.class);
 	/**
+	 * How long an answer is left to the request recording it, which claims it at once:
+	 * past it, the request is taken as gone down and the sweeper takes it further.
+	 */
+	static final long REQUEST_HOLD_MILLIS = 30_000L;
+	/**
 	 * What a request context names as its session when it has no request
 	 * ({@code LLMChatRequestResources.getSessionID()}): the blocks of every such run
 	 * share it, so it addresses no session.
@@ -139,15 +144,21 @@ public class ConditionEventsServiceImpl implements IConditionEventsService {
 
 	@Override
 	public ConditionEventAck deliver(ConditionEvent event, ConditionEventCaller caller) {
-		return deliver(event, caller, true);
+		return deliver(event, caller, true, false);
 	}
 
 	@Override
 	public ConditionEventAck deliverHeld(ConditionEvent event, ConditionEventCaller caller) {
-		return deliver(event, caller, false);
+		return deliver(event, caller, false, false);
 	}
 
-	private ConditionEventAck deliver(ConditionEvent event, ConditionEventCaller caller, boolean evaluate) {
+	@Override
+	public ConditionEventAck deliverForRequest(ConditionEvent event, ConditionEventCaller caller) {
+		return deliver(event, caller, false, true);
+	}
+
+	private ConditionEventAck deliver(ConditionEvent event, ConditionEventCaller caller, boolean evaluate,
+			boolean held) {
 		if (event == null) {
 			return ConditionEventAck.refused(NO_EVENT);
 		}
@@ -250,6 +261,9 @@ public class ConditionEventsServiceImpl implements IConditionEventsService {
 		kept.setAcceptedAt(null);
 		kept.setReason(null);
 		matcher.match(kept, open, now);
+		kept.setHeldUntil(held && kept.getStatus() == ConditionEventStatus.ACCEPTED
+				? new Date(now.getTime() + REQUEST_HOLD_MILLIS)
+				: null);
 		store.saveEvent(kept);
 		if (LOGGER.isInfoEnabled()) {
 			LOGGER.info("Condition event:" + id + " from " + caller + " " + kept.getStatus()

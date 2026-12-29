@@ -121,7 +121,7 @@ public class ConditionEventsReactionRecorder implements IConditionReactionRecord
 					answers.add(new Answer(conditionId, RecordedConditionReaction.REFUSED, ANSWERED_TWICE));
 				} else {
 					// held: the request takes the block further itself, below
-					final ConditionEventAck ack = events.deliverHeld(eventOf(block, answer, username, requestId),
+					final ConditionEventAck ack = events.deliverForRequest(eventOf(block, answer, username, requestId),
 							caller);
 					answers.add(new Answer(conditionId,
 							ack.getOutcome() != null ? ack.getOutcome().name() : RecordedConditionReaction.REFUSED,
@@ -129,7 +129,28 @@ public class ConditionEventsReactionRecorder implements IConditionReactionRecord
 				}
 			}
 		}
-		return outcomeOf(block, answers, requestId);
+		final RecordedConditionReaction outcome = outcomeOf(block, answers, requestId);
+		if (outcome.resumes()) {
+			return outcome;
+		}
+		final boolean released = release(block, answered);
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Request:" + requestId + " does not respawn block:" + block.getCode() + " (" + outcome.next()
+					+ "), its answers are " + (released ? "let go" : "not held"));
+		}
+		// what another source answered meanwhile stood off while the answers were held:
+		// it is read again, now that they are not
+		return released && outcome.next() == Next.WAIT ? outcomeOf(block, answers, requestId) : outcome;
+	}
+
+	/** Lets go the answers the request held; whether any was. */
+	private boolean release(GNetworkOfAgentsSuspension block, Set<String> conditionIds) {
+		boolean released = false;
+		for (String conditionId : conditionIds) {
+			released |= store.releaseHold(
+					ConditionCorrelationId.of(null, block.getConversationCode(), conditionId).composed());
+		}
+		return released;
 	}
 
 	@Override

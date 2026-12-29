@@ -66,6 +66,17 @@ public class MongoConditionEventsStore implements IConditionEventsStore {
 	}
 
 	@Override
+	public boolean releaseHold(String correlationId) {
+		if (correlationId == null) {
+			return false;
+		}
+		// only the hold: another may be writing the rest of the event
+		return requireMongo().updateFirst(
+				new Query(Criteria.where("_id").is(correlationId).and("heldUntil").ne(null)),
+				new Update().unset("heldUntil"), GConditionEvent.class).getModifiedCount() > 0;
+	}
+
+	@Override
 	public List<GConditionEvent> liveEventsOf(String sessionCode) {
 		return events.findBySessionCodeAndStatusIn(sessionCode, LIVE);
 	}

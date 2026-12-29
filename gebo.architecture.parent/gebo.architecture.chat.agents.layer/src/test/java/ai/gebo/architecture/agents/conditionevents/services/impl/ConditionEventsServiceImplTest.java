@@ -473,6 +473,101 @@ class ConditionEventsServiceImplTest {
 	}
 
 	@Test
+	void anEvaluationMeetingTheAnswerBeforeTheChatClaimsItLeavesTheRespawnToTheChat() {
+		final GNetworkOfAgentsSuspension block = block(question("year", true, "2023", "2024"));
+		// the end of the previous respawn evaluates the session once the answer is written
+		evaluatingAfterSaving("year");
+
+		final RecordedConditionReaction recorded = recorder.record(block, chatChoosing(block, "year", "2024"), OWNER,
+				"request-1");
+
+		assertTrue(recorded.resumes(), "the chat request runs the respawn: " + recorded.next());
+		assertTrue(respawns.isEmpty(), "nobody else respawned it");
+		assertNull(store.events.get(SESSION + ":year").getHeldUntil(), "claimed: no longer held");
+	}
+
+	@Test
+	void anAnswerCompletingTheBlockWhileTheChatRecordsItsOwnIsNotLeftWaiting() {
+		final GNetworkOfAgentsSuspension block = block(question("year", true, "2023", "2024"), approval("approval", true));
+		final ConditionEvent approved = value(SESSION + ":approval", "approved");
+		approved.setSourceSystem("WORKFLOW");
+		// the other source answers once the chat's answer is written and held
+		store.afterSave = saved -> {
+			store.afterSave = event -> {
+			};
+			service.deliver(approved, application());
+		};
+
+		final RecordedConditionReaction recorded = recorder.record(block, chatChoosing(block, "year", "2024"), OWNER,
+				"request-1");
+
+		assertTrue(recorded.resumes(), "both are in, the chat runs it: " + recorded.next());
+		assertTrue(respawns.isEmpty(), "respawned once");
+	}
+
+	@Test
+	void anAnswerCompletingTheBlockJustBeforeTheChatLetsItsOwnGoIsNotLeftWaiting() {
+		final GNetworkOfAgentsSuspension block = block(question("year", true, "2023", "2024"), approval("approval", true));
+		final ConditionEvent approved = value(SESSION + ":approval", "approved");
+		approved.setSourceSystem("WORKFLOW");
+		// the chat already read that the approval is missing; its answer is still held
+		store.beforeRelease = () -> {
+			store.beforeRelease = () -> {
+			};
+			service.deliver(approved, application());
+			assertTrue(respawns.isEmpty(), "the other source stands off while the answer is held");
+		};
+
+		final RecordedConditionReaction recorded = recorder.record(block, chatChoosing(block, "year", "2024"), OWNER,
+				"request-1");
+
+		assertTrue(recorded.resumes(), "read again once let go: " + recorded.next());
+		assertTrue(recorded.waitingFor().isEmpty());
+		assertTrue(respawns.isEmpty(), "respawned once, by the chat");
+	}
+
+	@Test
+	void anAnswerThatDoesNotCompleteTheBlockIsLetGoForTheSourceThatDoes() {
+		final GNetworkOfAgentsSuspension block = block(question("year", true, "2023", "2024"), approval("approval", true));
+
+		final RecordedConditionReaction recorded = recorder.record(block, chatChoosing(block, "year", "2024"), OWNER,
+				"request-1");
+
+		assertEquals(RecordedConditionReaction.Next.WAIT, recorded.next());
+		assertNull(store.events.get(SESSION + ":year").getHeldUntil());
+		final ConditionEvent approved = value(SESSION + ":approval", "approved");
+		approved.setSourceSystem("WORKFLOW");
+		service.deliver(approved, application());
+		assertEquals(1, respawns.size(), "respawned at once by the source that completes it");
+	}
+
+	@Test
+	void anAnswerWhoseRequestWentDownIsTakenFurtherOnceItsHoldIsOver() {
+		final GNetworkOfAgentsSuspension block = block(question("year", true, "2023", "2024"));
+		final ConditionEvent answer = choice(SESSION + ":year", "2024");
+		service.deliverForRequest(answer, application());
+
+		service.sweep();
+		assertTrue(respawns.isEmpty(), "left to its request");
+
+		clock.advance(ConditionEventsServiceImpl.REQUEST_HOLD_MILLIS);
+		service.sweep();
+		assertEquals(1, respawns.size());
+		assertNotNull(block.getRespawnedAt());
+	}
+
+	/** Another thread evaluates the session right after the event of the condition is written. */
+	private void evaluatingAfterSaving(String conditionId) {
+		store.afterSave = saved -> {
+			if (conditionId.equals(saved.getConditionId())) {
+				store.afterSave = event -> {
+				};
+				service.sweep();
+			}
+		};
+	}
+
+	@Test
 	void aChatRespawnLeavingTheBlockOpenIsTriedAgainByTheDispatcherAfterItsBackoff() {
 		final GNetworkOfAgentsSuspension block = block(question("year", true, "2023", "2024"));
 		assertTrue(recorder.record(block, chatChoosing(block, "year", "2024"), OWNER, "request-1").resumes());

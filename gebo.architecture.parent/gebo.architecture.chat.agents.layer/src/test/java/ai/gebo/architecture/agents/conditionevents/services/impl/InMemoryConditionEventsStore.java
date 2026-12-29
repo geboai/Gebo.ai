@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 import ai.gebo.architecture.agents.conditionevents.model.ConditionEventStatus;
@@ -27,6 +28,12 @@ class InMemoryConditionEventsStore implements IConditionEventsStore {
 	final Map<String, GConditionEvent> events = new LinkedHashMap<String, GConditionEvent>();
 	final Map<String, GConditionDispatch> dispatches = new LinkedHashMap<String, GConditionDispatch>();
 	private final Supplier<Collection<GNetworkOfAgentsSuspension>> blocks;
+	/** What another thread does right after an event is written. */
+	Consumer<GConditionEvent> afterSave = event -> {
+	};
+	/** What another thread does right before a held event is let go. */
+	Runnable beforeRelease = () -> {
+	};
 
 	InMemoryConditionEventsStore(Supplier<Collection<GNetworkOfAgentsSuspension>> blocks) {
 		this.blocks = blocks;
@@ -40,7 +47,19 @@ class InMemoryConditionEventsStore implements IConditionEventsStore {
 	@Override
 	public GConditionEvent saveEvent(GConditionEvent event) {
 		events.put(event.getCode(), event);
+		afterSave.accept(event);
 		return event;
+	}
+
+	@Override
+	public boolean releaseHold(String correlationId) {
+		beforeRelease.run();
+		final GConditionEvent event = events.get(correlationId);
+		final boolean held = event != null && event.getHeldUntil() != null;
+		if (held) {
+			event.setHeldUntil(null);
+		}
+		return held;
 	}
 
 	@Override

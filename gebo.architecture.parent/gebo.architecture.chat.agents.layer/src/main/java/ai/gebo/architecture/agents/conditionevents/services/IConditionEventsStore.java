@@ -26,6 +26,9 @@ public interface IConditionEventsStore {
 
 	GConditionEvent saveEvent(GConditionEvent event);
 
+	/** Lets anyone take the event further again, touching nothing else of it; whether it was held. */
+	boolean releaseHold(String correlationId);
+
 	/** The events of a session not used yet: pending or accepted. */
 	List<GConditionEvent> liveEventsOf(String sessionCode);
 

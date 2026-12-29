@@ -36,6 +36,14 @@ public interface IConditionEventsService {
 	 */
 	ConditionEventAck deliverHeld(ConditionEvent event, ConditionEventCaller caller);
 
+	/**
+	 * Keeps the event as {@link #deliverHeld} does, for a request about to run the
+	 * respawn itself: until the request claimed it, or let it go (see
+	 * {@link IConditionEventsStore#releaseHold}), no evaluation of the session
+	 * respawns the block with it. The hold ends by itself, should the request go down.
+	 */
+	ConditionEventAck deliverForRequest(ConditionEvent event, ConditionEventCaller caller);
+
 	/** What became of the event kept for a condition; empty when none is, or the caller may not know. */
 	Optional<ConditionEventView> status(ConditionCorrelationId correlation, ConditionEventCaller caller);
 

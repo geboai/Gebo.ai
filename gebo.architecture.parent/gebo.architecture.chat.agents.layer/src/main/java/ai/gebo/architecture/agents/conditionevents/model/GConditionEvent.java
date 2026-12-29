@@ -73,6 +73,12 @@ public class GConditionEvent extends GBaseObject {
 	private int deliveries = 0;
 	/** When it was matched to the block it is accepted for. */
 	private Date acceptedAt = null;
+	/**
+	 * Until when only the request that delivered it takes it further, as the chat
+	 * recording its answer; null when anyone does. Past it, that request is taken
+	 * as gone down.
+	 */
+	private Date heldUntil = null;
 	/** The block of the respawn it was part of, and the request of that respawn. */
 	private String dispatchCode = null;
 	private String dispatchedRequestId = null;
