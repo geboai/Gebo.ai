@@ -55,9 +55,20 @@ public class ConfigMonsterController {
 	private final GUserChatSessionRepository sessionRepository;
 	private final IGSecurityService securityService;
 
-	/** The pipelines to choose from; none when no bean declares one. */
+	/**
+	 * The pipelines to choose from; none when no bean declares one. They are offered
+	 * once the chat model they run on is configured (the one the administrator gave the
+	 * system architect role to, or the default one): until then there is none to choose,
+	 * and the application shows no config monster.
+	 */
 	@GetMapping(value = "getConfigMonsterPipelines", produces = MediaType.APPLICATION_JSON_VALUE)
 	public List<ConfigMonsterPipelineInfo> getConfigMonsterPipelines() {
+		if (chatModelsDao.findByUsesOrGetDefault(ChatModelsUses.ARCHITECT) == null) {
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("No chat model is configured for the config monster pipelines: none is offered");
+			}
+			return List.of();
+		}
 		return pipelines.getPipelines().stream()
 				.map(x -> new ConfigMonsterPipelineInfo(x.getPipelineId(), x.getTitle())).toList();
 	}

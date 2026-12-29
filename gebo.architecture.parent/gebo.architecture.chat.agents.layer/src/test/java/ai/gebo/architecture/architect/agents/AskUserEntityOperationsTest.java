@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,6 +39,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mongodb.MongoClientSettings;
 
+import ai.gebo.acl.AclGrantType;
+import ai.gebo.acl.IAclGrantedResource;
+import ai.gebo.acl.IAclInheritingResource;
 import ai.gebo.architecture.agents.model.AgentSuspendedWaitingCondition;
 import ai.gebo.architecture.agents.model.ConditionSource;
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension.WaitingCondition;
@@ -55,6 +59,7 @@ import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.AgentSuspendedWaiti
 import ai.gebo.model.annotations.GObjectReference;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GObjectRef;
+import ai.gebo.security.services.IGAclSupport;
 
 /**
  * Pins the tools asking the user to work on an entity, from the model's call to
@@ -399,5 +404,156 @@ class AskUserEntityOperationsTest {
 		assertEquals("askUserInsertai_gebo_Customer", tool.getToolDefinition().name());
 		call(tool, INSERT);
 		assertEquals("ai.gebo.Customer", translator.translate(waitedAndSaved()).getAttributes().get("entityAlias"));
+	}
+
+	/** An entity with an access list of its own or of its parent, as a project is. */
+	public static class Archive extends GBaseObject implements IAclInheritingResource {
+		private List<Integer> aclAliases = null;
+		private Boolean aclInherited = null;
+
+		@Override
+		public List<Integer> getAclAliases() {
+			return aclAliases;
+		}
+
+		@Override
+		public void setAclAliases(List<Integer> acl) {
+			this.aclAliases = acl;
+		}
+
+		@Override
+		public Boolean getAclInherited() {
+			return aclInherited;
+		}
+
+		@Override
+		public void setAclInherited(Boolean aclInherited) {
+			this.aclInherited = aclInherited;
+		}
+	}
+
+	/** The directory has the group sales and the user anna: READ is alias 1 for everyone, 11 and 21 for them. */
+	private static final IGAclSupport SALES_AND_ANNA = new IGAclSupport() {
+		@Override
+		public List<Integer> aliasesFor(boolean everyone, Collection<String> usernames, Collection<String> groupCodes,
+				AclGrantType... grants) {
+			final List<Integer> aliases = new ArrayList<Integer>();
+			if (everyone) {
+				aliases.add(1);
+			}
+			if (groupCodes != null && groupCodes.contains("sales")) {
+				aliases.add(11);
+			}
+			if (usernames != null && usernames.contains("anna")) {
+				aliases.add(21);
+			}
+			return aliases;
+		}
+
+		@Override
+		public AclDescription describe(List<Integer> aliases, AclGrantType grant) {
+			return new AclDescription(aliases.contains(1), aliases.contains(21) ? List.of("anna") : List.of(),
+					aliases.contains(11) ? List.of("sales") : List.of(), false);
+		}
+
+		@Override
+		public AclDescription describe(IAclGrantedResource resource, AclGrantType grant) {
+			return describe(resource.getAclAliases(), grant);
+		}
+
+		@Override
+		public void applyCreationRule(IAclGrantedResource resource) {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		public List<Integer> merge(List<Integer> acl, List<Integer> more) {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		public boolean isGranted(String username, IAclGrantedResource resource, AclGrantType... grants) {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		public List<AclGrantDescription> grantsFor(IAclGrantedResource resource) {
+			throw new UnsupportedOperationException();
+		}
+	};
+
+	/** A type the platform finds by a service of its own, as a user: it is no stored entity of the others. */
+	public static class Clerk {
+		public String username = null;
+	}
+
+	@Test
+	void anEntryFoundByAServiceOfItsOwnIsOpenedByItsCode() {
+		final ToolCallback tool = AskUserEntityOperationsToolFactory.declareAskUserUpdateTool(Clerk.class, "Clerk",
+				"clerk of the shop", code -> "anna".equals(code), false);
+		assertEquals("askUserUpdateClerk", tool.getToolDefinition().name());
+
+		assertTrue(call(tool, "{\"code\":\"bob\"}").contains("Code: bob"), "no such clerk: the model is told");
+		assertTrue(wait.waited().isEmpty());
+		call(tool, "{\"code\":\" anna \"}");
+
+		final Map<String, Object> shown = translator.translate(waitedAndSaved()).getAttributes();
+		assertEquals("UPDATE", shown.get("operation"));
+		assertEquals("OPEN", shown.get("uiAction"));
+		assertEquals("Clerk", shown.get("entityAlias"));
+		assertEquals("anna", shown.get("code"));
+		assertEquals("Update the clerk of the shop with code anna", shown.get("statement"));
+	}
+
+	private static ToolCallback askInsertArchive() {
+		return AskUserEntityOperationsToolFactory.declareAskUserInsertTool(Archive.class, "Archive", "archive", ONLY_C1,
+				false, SALES_AND_ANNA);
+	}
+
+	@Test
+	void theModelIsOfferedWhoMayReadTheEntryButNotItsStoredAccessList() throws Exception {
+		final String schema = askInsertArchive().getToolDefinition().inputSchema();
+		final JsonNode properties = new ObjectMapper().readTree(schema).path("properties");
+
+		for (String field : List.of("draft", "readerGroupCodes", "readerUsernames", "readableByEveryone")) {
+			assertTrue(properties.has(field), field + " in " + schema);
+		}
+		assertFalse(schema.contains("aclAliases") || schema.contains("aclInherited"), schema);
+		assertTrue(askInsertArchive().getToolDefinition().description().contains("readerGroupCodes"));
+		assertFalse(askInsert(true).getToolDefinition().inputSchema().contains("readerGroupCodes"),
+				"only where who declares the tool gives the ACL support");
+	}
+
+	@Test
+	void theFormOpensOnTheAccessListOfWhoTheModelNamed() {
+		call(askInsertArchive(), "{\"draft\":{\"description\":\"Offers\",\"aclAliases\":[99]},"
+				+ "\"readerGroupCodes\":[\" sales \",\"sales\"],\"readerUsernames\":[\"anna\"]}");
+
+		assertEquals(Map.of("description", "Offers", "aclAliases", List.of(11, 21), "aclInherited", false),
+				draftShown(), "its own list, as the platform stores it: not the numbers the model gave");
+	}
+
+	@Test
+	void anEntryForEveryoneNeedsNoDraftedField() {
+		call(askInsertArchive(), "{\"readableByEveryone\":true}");
+
+		assertEquals(Map.of("aclAliases", List.of(1), "aclInherited", false), draftShown());
+	}
+
+	@Test
+	void whenNobodyIsNamedTheFormProposesItsUsualList() {
+		call(askInsertArchive(), "{\"draft\":{\"description\":\"Offers\"},\"readerGroupCodes\":[\" \"],"
+				+ "\"readableByEveryone\":false}");
+
+		assertEquals(Map.of("description", "Offers"), draftShown());
+	}
+
+	@Test
+	void aGroupOrAUserThatIsNotThereGoesBackToTheModel() {
+		final String told = call(askInsertArchive(), "{\"draft\":{\"description\":\"Offers\"},"
+				+ "\"readerGroupCodes\":[\"sales\",\"After-sales pilot\"],\"readerUsernames\":[\"bob\"]}");
+
+		assertTrue(told.contains("Not found: group After-sales pilot, user bob"), told);
+		assertTrue(wait.waited().isEmpty(), "nothing is put to the user with a list that lost who it was for");
 	}
 }

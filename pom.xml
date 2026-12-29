@@ -10,14 +10,14 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.2.0</version>
+		<version>4.2.1</version>
 	</parent>
 	<properties>
 		<java.version>25</java.version>
 		<maven.compiler.source>${java.version}</maven.compiler.source>
 		<maven.compiler.target>${java.version}</maven.compiler.target>
 		<!-- gebo.git.support declares jgit and gebo.git.content.handler jgit.ssh.apache
-		     with this version. Spring Cloud 2026.0.0 manages an older jgit (7.8.1): the
+		     with this version. Spring Cloud 2026.0.1 manages an older jgit (7.8.1): the
 		     microservices parent, which imports the Cloud BOM, manages the jgit artifacts
 		     with this property, so the microservices and the monolith run the same jgit. -->
 		<org.eclipse.jgit.version>8.0.0.202612020050-r</org.eclipse.jgit.version>
@@ -25,7 +25,7 @@
 		     still compiles against 5.5.1): tika's office parsers run on 6.0.0 here. -->
 		<apache-poi.version>6.0.0</apache-poi.version>
 		<odfdom.version>0.13.0</odfdom.version>
-		<spring.ai.version>2.1.0</spring.ai.version>
+		<spring.ai.version>2.1.1</spring.ai.version>
 		<springdoc.version>3.2.1</springdoc.version>
 		<swagger.version>3.0.0</swagger.version>
 		<!-- Official Agent2Agent (A2A) Java SDK (org.a2aproject.sdk, the current group;
@@ -49,7 +49,7 @@
 		     hazelcast (5.7.0, now managed), opentelemetry (1.67.0, now managed) and
 		     rabbit-amqp-client (5.37.0: Boot 4.2 manages it as rabbitmq-client.version,
 		     so the old property no longer pinned anything) pins obsolete; all are gone.
-		     Derby: Boot 4.2.0 still manages 10.16.1.1, affected by CVE-2022-46337
+		     Derby: Boot 4.2.1 still manages 10.16.1.1, affected by CVE-2022-46337
 		     (critical, LDAP injection in the authenticator). The 10.16.1.2 fix was
 		     never published to Maven Central; 10.17.1.0 carries it, needs Java 21
 		     (the build already targets it) and is still Derby's latest release. Kept
@@ -61,7 +61,7 @@
 		     dependencyManagement entries below. bcprov sometimes ships an extra patch
 		     release (1.85.2 did) that the other artifacts don't, so the provider keeps
 		     its own property; on 1.87 the whole set is on one version. Keep it at or
-		     above the set Spring Cloud manages (1.86 in 2026.0.0): these entries win
+		     above the set Spring Cloud manages (1.86 in 2026.0.1): these entries win
 		     over the Cloud BOM, so a lower value pins the microservices DOWN. -->
 		<bouncycastle.version>1.87</bouncycastle.version>
 		<bouncycastle.prov.version>1.87</bouncycastle.prov.version>
@@ -203,7 +203,7 @@
 	<dependencyManagement>
 		<dependencies>
 			<!-- The MCP Java SDK version Spring AI's MCP modules are built against: Spring
-			     AI 2.1.0 compiles spring-ai-mcp against mcp 2.2.0 (the SDK that
+			     AI 2.1.1 compiles spring-ai-mcp against mcp 2.2.1 (the SDK that
 			     speaks the 2026-07-28 "modern" protocol), while this BOM used to import
 			     2.0.0 and so pinned the SDK DOWN under those jars - a compile-clean
 			     NoSuchMethodError waiting for the first MCP call. Keep it on the version
@@ -214,7 +214,7 @@
 			<dependency>
 				<groupId>io.modelcontextprotocol.sdk</groupId>
 				<artifactId>mcp-bom</artifactId>
-				<version>2.2.0</version>
+				<version>2.2.1</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
@@ -237,7 +237,7 @@
 			     (Gradle follows its module metadata to okhttp-jvm, Maven does not), so a
 			     module whose own code uses okhttp3 declares okhttp-jvm, as
 			     gebo.architecture.llms.abstraction.layer and gebo.sharepoint.handler do.
-			     Boot 4.2 does not manage OkHttp, and Spring Cloud 2026.0.0 does, at 4.12.1
+			     Boot 4.2 does not manage OkHttp, and Spring Cloud 2026.0.1 does, at 4.12.1
 			     (spring-cloud-commons-dependencies imports okhttp-bom 4.12.1): an imported
 			     okhttp-bom would lose to it in every module that imports Spring Cloud itself
 			     (the microservices and containers.gebo.ai.pro), so the three artifacts that

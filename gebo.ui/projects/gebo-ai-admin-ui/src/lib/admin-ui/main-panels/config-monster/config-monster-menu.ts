@@ -19,6 +19,13 @@ export const GEBO_AI_CONFIG_MONSTER_PIPELINE_PARAM = "pipelineId";
 /** Why the Config Monster entry is disabled: the installation declares no assistant. */
 export const GEBO_AI_CONFIG_MONSTER_NONE_HELP = "No configuration assistant is available in this installation";
 
+/**
+ * The style of the Config Monster entry that has just become active (it was greyed, its
+ * assistants are now offered): it blinks until the administrator opens the config monster
+ * (see the side menu styles).
+ */
+export const GEBO_AI_CONFIG_MONSTER_ACTIVATED_STYLE = "gebo-ai-config-monster-activated";
+
 /** The menu id of the entry of an assistant: its description is backend data, never a resource. */
 export function geboAIConfigMonsterPipelineMenuItemId(pipelineId: string): string {
     return "configMonsterPipeline_" + pipelineId;
@@ -28,9 +35,10 @@ export function geboAIConfigMonsterPipelineMenuItemId(pipelineId: string): strin
  * The Config Monster entry of the menu for the assistants read: one sub-entry per config
  * monster pipeline, labelled with its description and routed to ui/config-monster/<pipelineId>;
  * disabled, leading nowhere, when there is none. When they could not be read (undefined) the
- * entry stays a link to the config monster page, which reports the failure.
+ * entry stays a link to the config monster page, which reports the failure. An entry
+ * with assistants that has just become active (activated) carries the style that blinks.
  */
-export function geboAIConfigMonsterMenuItem(entry: MegaMenuItem, pipelines?: ConfigMonsterPipelineInfo[]): MegaMenuItem {
+export function geboAIConfigMonsterMenuItem(entry: MegaMenuItem, pipelines?: ConfigMonsterPipelineInfo[], activated: boolean = false): MegaMenuItem {
     if (!pipelines) {
         console.debug("[config-monster] the assistants are not known, the menu entry links the config monster page");
         return { ...entry, routerLink: GEBO_AI_CONFIG_MONSTER_PATH };
@@ -46,5 +54,9 @@ export function geboAIConfigMonsterMenuItem(entry: MegaMenuItem, pipelines?: Con
         routerLink: GEBO_AI_CONFIG_MONSTER_PATH + "/" + pipeline.pipelineId
     }));
     console.debug("[config-monster] the menu entry opens " + links.length + " assistants: " + pipelines.map(x => x.pipelineId).join(", "));
-    return { ...entry, routerLink: undefined, disabled: false, title: undefined, items: [[{ id: "configMonsterPipelinesGroup", items: links }]] };
+    return {
+        ...entry, routerLink: undefined, disabled: false, title: undefined,
+        styleClass: activated ? GEBO_AI_CONFIG_MONSTER_ACTIVATED_STYLE : undefined,
+        items: [[{ id: "configMonsterPipelinesGroup", items: links }]]
+    };
 }

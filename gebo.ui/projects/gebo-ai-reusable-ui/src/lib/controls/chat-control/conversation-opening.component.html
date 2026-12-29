@@ -1,0 +1,27 @@
+@if (shown; as opening) {
+  <div class="gebo-ai-conversation-opening">
+    @if (opening.introduction) {
+      <p class="gebo-ai-conversation-opening__introduction">{{ opening.introduction }}</p>
+    }
+    @if (writing) {
+      <div class="gebo-ai-conversation-opening__writing">
+        <p-progressSpinner strokeWidth="6" fill="transparent" [style]="{ width: '20px', height: '20px' }" />
+        <span id="WritingSuggestions" gebo-ai-text>Preparing some first questions for you...</span>
+      </div>
+    } @else if (opening.suggestions?.length) {
+      <div class="gebo-ai-conversation-opening__suggestions">
+        @for (suggestion of opening.suggestions; track suggestion.question) {
+          <button type="button" class="gebo-ai-conversation-opening__suggestion" [disabled]="disabled"
+            [attr.data-suggestion]="suggestion.id" (click)="onChoose(suggestion)">
+            @if (suggestion.label) {
+              <span class="gebo-ai-conversation-opening__suggestion-label">{{ suggestion.label }}</span>
+            }
+            <span class="gebo-ai-conversation-opening__suggestion-question">{{ suggestion.question }}</span>
+          </button>
+        }
+      </div>
+    }
+  </div>
+} @else {
+  <ng-content></ng-content>
+}

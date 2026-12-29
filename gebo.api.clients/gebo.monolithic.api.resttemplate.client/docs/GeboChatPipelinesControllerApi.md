@@ -8,6 +8,8 @@ Method | HTTP request | Description
 [**executeDefaultChatPipeline**](GeboChatPipelinesControllerApi.md#executeDefaultChatPipeline) | **POST** /api/users/GeboChatPipelinesController/executeDefaultChatPipeline | 
 [**executeDefaultRespawnAgenticChat**](GeboChatPipelinesControllerApi.md#executeDefaultRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeDefaultRespawnAgenticChat | 
 [**executeRespawnAgenticChat**](GeboChatPipelinesControllerApi.md#executeRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeRespawnAgenticChat | 
+[**generateConversationOpening**](GeboChatPipelinesControllerApi.md#generateConversationOpening) | **POST** /api/users/GeboChatPipelinesController/generateConversationOpening | 
+[**getConversationOpening**](GeboChatPipelinesControllerApi.md#getConversationOpening) | **GET** /api/users/GeboChatPipelinesController/conversationOpening | 
 [**getDefaultPersonalPipelinesChatMenu**](GeboChatPipelinesControllerApi.md#getDefaultPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/defaultPersonalPipelinesChatMenu | 
 [**getPersonalPipelinesChatMenu**](GeboChatPipelinesControllerApi.md#getPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/personalPipelinesChatMenu | 
 [**pendingNetworkOfAgentsSuspension**](GeboChatPipelinesControllerApi.md#pendingNetworkOfAgentsSuspension) | **GET** /api/users/GeboChatPipelinesController/pendingNetworkOfAgentsSuspension | 
@@ -191,6 +193,98 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+<a name="generateConversationOpening"></a>
+# **generateConversationOpening**
+> ConversationOpening generateConversationOpening(chatProfileCode, pipelineCode, languageCode)
+
+
+
+### Example
+```java
+// Import classes:
+//import ai.gebo.monolithic.api.client.invoker.ApiException;
+//import ai.gebo.monolithic.api.client.api.GeboChatPipelinesControllerApi;
+
+
+GeboChatPipelinesControllerApi apiInstance = new GeboChatPipelinesControllerApi();
+String chatProfileCode = "chatProfileCode_example"; // String | 
+String pipelineCode = "pipelineCode_example"; // String | 
+String languageCode = "languageCode_example"; // String | 
+try {
+    ConversationOpening result = apiInstance.generateConversationOpening(chatProfileCode, pipelineCode, languageCode);
+    System.out.println(result);
+} catch (ApiException e) {
+    System.err.println("Exception when calling GeboChatPipelinesControllerApi#generateConversationOpening");
+    e.printStackTrace();
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **chatProfileCode** | **String**|  | [optional]
+ **pipelineCode** | **String**|  | [optional]
+ **languageCode** | **String**|  | [optional]
+
+### Return type
+
+[**ConversationOpening**](ConversationOpening.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getConversationOpening"></a>
+# **getConversationOpening**
+> ConversationOpening getConversationOpening(chatProfileCode, pipelineCode)
+
+
+
+### Example
+```java
+// Import classes:
+//import ai.gebo.monolithic.api.client.invoker.ApiException;
+//import ai.gebo.monolithic.api.client.api.GeboChatPipelinesControllerApi;
+
+
+GeboChatPipelinesControllerApi apiInstance = new GeboChatPipelinesControllerApi();
+String chatProfileCode = "chatProfileCode_example"; // String | 
+String pipelineCode = "pipelineCode_example"; // String | 
+try {
+    ConversationOpening result = apiInstance.getConversationOpening(chatProfileCode, pipelineCode);
+    System.out.println(result);
+} catch (ApiException e) {
+    System.err.println("Exception when calling GeboChatPipelinesControllerApi#getConversationOpening");
+    e.printStackTrace();
+}
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **chatProfileCode** | **String**|  | [optional]
+ **pipelineCode** | **String**|  | [optional]
+
+### Return type
+
+[**ConversationOpening**](ConversationOpening.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 <a name="getDefaultPersonalPipelinesChatMenu"></a>

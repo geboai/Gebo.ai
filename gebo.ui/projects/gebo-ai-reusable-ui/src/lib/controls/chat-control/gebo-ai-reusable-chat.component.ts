@@ -38,6 +38,7 @@ import { GeboAIRootNotificationService } from "../../notifications/root-notifica
 import { ExtendedConfirmation, GeboAITranslationService } from "../field-translation-container/gebo-translation.service";
 import { GeboAIChatInputShellComponent } from "./chat-input-shell.component";
 import { GeboAIChatStreamEventsDisplayComponent } from "./chat-stream-events-display.component";
+import { ConversationOpeningChoice, englishLanguageName } from "./conversation-opening.component";
 import { PipelineRoutingOption } from "./pipeline-routing-option";
 const loading_vocal_answer: ToastMessageOptions = { id: "LOADING_VOCAL_ANSWER", severity: "info", summary: "Loading vocal answer" };
 const loading_vocal_answer_received: ToastMessageOptions = { id: "LOADING_VOCAL_ANSWER_RECEIVED", severity: "info", summary: "Vocal answer received" };
@@ -137,6 +138,13 @@ const wheelLineHeight: number = 40;
  * How long the resolved scrolling container stays valid before being looked up again
  */
 const scrollHostCacheMillis: number = 250;
+/**
+ * Attribute by which an element that holds the chat declares itself the scroller of the
+ * conversation (a panel beside a page, for instance): the chat scrolls that element from
+ * the first message on, also while the conversation is still shorter than it, and never
+ * the page around it.
+ */
+export const GEBO_AI_CHAT_SCROLL_HOST_ATTRIBUTE: string = "data-gebo-ai-chat-scroll-host";
 /**
  * The streamed text of an answer is added to it at most once in this time: every
  * addition re-renders the whole markdown answer (highlighting, diagrams) and scrolls,
@@ -386,6 +394,12 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
      * Emitted with the new chat created by branching this one from one of its answers
      */
     @Output() branchedChatAction: EventEmitter<GUserChatInfo> = new EventEmitter();
+    /**
+     * A page of the application the answer being written asks to show (the stream's
+     * GUserInterfaceNavigation), by its route as ui/admin/users-groups: whoever hosts the
+     * chat moves to it. The chat itself moves nowhere.
+     */
+    @Output() userInterfaceNavigationAction: EventEmitter<string> = new EventEmitter();
 
     /**
      * The custom areas of the chat, empty and not even laid out unless the page reusing it
@@ -809,8 +823,9 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     }
 
     /**
-     * The element that actually scrolls the chat: the closest scrollable ancestor
-     * (a dialog body, for instance) or undefined when the page itself is the scroller.
+     * The element that actually scrolls the chat: the closest ancestor that declares itself
+     * its scroller (GEBO_AI_CHAT_SCROLL_HOST_ATTRIBUTE) or is scrollable (a dialog body, for
+     * instance), or undefined when the page itself is the scroller.
      */
     private resolveScrollHost(): HTMLElement | undefined {
         const now: number = Date.now();
@@ -821,7 +836,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         this.scrollHostResolvedAt = now;
         let candidate: HTMLElement | null = this.elementRef?.nativeElement?.parentElement || null;
         while (candidate && candidate !== window.document.body && candidate !== window.document.documentElement) {
-            if (this.isScrollableElement(candidate)) {
+            if (candidate.hasAttribute(GEBO_AI_CHAT_SCROLL_HOST_ATTRIBUTE) || this.isScrollableElement(candidate)) {
                 this.scrollHost = candidate;
                 break;
             }
@@ -1871,6 +1886,13 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                             this.lastInteractionMessages = [message];
 
                         } break;
+                        case "GUserInterfaceNavigation": {
+                            const route = recvd.content?.route;
+                            if (typeof route === "string" && route.trim()) {
+                                console.debug("[chat] the answer asks to show the page " + route);
+                                this.userInterfaceNavigationAction.emit(route.trim());
+                            }
+                        } break;
                         case "PipelineRoutingInfos": {
                             const pipelineRouterDecisionCode: string = recvd.content?.pipelineRouterDecisionCode;
                             interaction.pipelineRouterDecisionCode = pipelineRouterDecisionCode;
@@ -2036,6 +2058,10 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         const uuid: string = uuidv4();
         qry.id = uuid;
         qry.streamResponse = true;
+        if (this.firstMessageLanguage) {
+            // a suggestion of the opening: taken as written in the language of the interface
+            qry.userLanguage = this.firstMessageLanguage;
+        }
         // this.loadingSearchResult = true;
         this.formGroup.controls["query"].setValue(null);
         this.formGroup.controls["userUploadedContents"].setValue([]);
@@ -2054,6 +2080,27 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                 this.dispatchMessage(qry, doSpeach);
             }
         });
+    }
+
+    /**
+     * The language of the interface, named in English, while a suggested first
+     * question is being sent: the answer comes in it whatever the detection of the
+     * language of a short question would tell.
+     */
+    private firstMessageLanguage?: string;
+
+    /** A first question the opening of the conversation suggested is sent as the person's own message. */
+    onConversationOpeningChoice(choice: ConversationOpeningChoice): void {
+        if (this.loading || this.chatStreaming || this.nothingToWrite || !choice?.question) {
+            return;
+        }
+        this.formGroup.controls["query"].setValue(choice.question);
+        this.firstMessageLanguage = englishLanguageName(choice.languageCode);
+        try {
+            this.sendMessage();
+        } finally {
+            this.firstMessageLanguage = undefined;
+        }
     }
 
     private dispatchMessage(qry: GeboChatRequest, doSpeach: boolean): void {

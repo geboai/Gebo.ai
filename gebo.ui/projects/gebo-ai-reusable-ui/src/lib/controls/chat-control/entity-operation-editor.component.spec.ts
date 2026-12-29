@@ -105,7 +105,7 @@ describe("an agent asking the user to work on an entity", () => {
 
         expect(layout()).withContext("the form closed").toBeNull();
         expect(button("openEntityFormBtn")).withContext("it would be inserted twice").toBeNull();
-        click("answerSuspensionBtn");
+        expect(sent.length).withContext("sent as the form saves, by no button").toBe(1);
         expect(sent[0].reaction.reactions![0]).toEqual({ conditionType: ENTITY_OPERATION_CONDITION_TYPE, conditionId: "c-1",
             attributes: { feedbackAction: "INSERTED", code: "c9", description: "Rossi" } });
         expect(sent[0].text).toBe("Inserted: Rossi");
@@ -129,7 +129,6 @@ describe("an agent asking the user to work on an entity", () => {
         form().createdNew.emit({ code: "c9", description: "Rossi" });
         form().cancelAction.emit(true);
         refresh();
-        click("answerSuspensionBtn");
         expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "INSERTED", code: "c9", description: "Rossi" });
     });
 
@@ -141,7 +140,6 @@ describe("an agent asking the user to work on an entity", () => {
         form().updated.emit({ code: "c1" });
         form().cancelAction.emit(true);
         refresh();
-        click("answerSuspensionBtn");
 
         expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "SAVED", code: "c1" });
     });
@@ -152,23 +150,74 @@ describe("an agent asking the user to work on an entity", () => {
         form().deleted.emit(true);
         form().cancelAction.emit(true);
         refresh();
-        click("answerSuspensionBtn");
 
         expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "DELETED", code: "c1" });
     });
 
-    it("skips the operation when the form is closed, until it is done", () => {
+    it("shows only the form to open and the skip, nothing else to choose or to send", () => {
+        asked("INSERT", { mandatory: false });
+
+        expect(button("openEntityFormBtn")).not.toBeNull();
+        expect(button("skipEntityOperationBtn")).not.toBeNull();
+        for (const redundant of ["GoOnWithoutCondition", "skipSuspensionBtn", "abandonSuspensionBtn", "goOnWithoutSuspensionBtn", "answerSuspensionBtn"]) {
+            expect(button(redundant)).withContext(redundant).toBeNull();
+        }
+
+        click("skipEntityOperationBtn");
+        expect(sent.length).withContext("skipping is the answer, sent as it is given").toBe(1);
+        expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "CLOSING_WINDOW" });
+        expect(sent[0].text).toBe("Not done: skipped");
+    });
+
+    it("leaves the choice open when the form is closed with nothing done", () => {
         asked("UPDATE");
         click("openEntityFormBtn");
         form().cancelAction.emit(true);
         refresh();
-        expect(chat.componentInstance.answerOf(chat.componentInstance.conditions[0]).edited?.attributes).toEqual({ feedbackAction: "CLOSING_WINDOW" });
-        expect(chat.componentInstance.canSend()).toBeTrue();
+        expect(sent.length).withContext("closing the form is not skipping").toBe(0);
+        expect(chat.componentInstance.answerOf(chat.componentInstance.conditions[0]).edited?.complete).toBeFalse();
+        expect(button("openEntityFormBtn")).not.toBeNull();
+        expect(button("skipEntityOperationBtn")).not.toBeNull();
+        expect(button("answerSuspensionBtn")).toBeNull();
 
         click("openEntityFormBtn");
         form().updated.emit({ code: "c1", description: "Rossi" });
         form().cancelAction.emit(true);
         refresh();
+
+        expect(sent.length).toBe(1);
+        expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "SAVED", code: "c1", description: "Rossi" });
+        expect(button("answerSuspensionBtn")).withContext("what was sent and is still asked can be sent again").not.toBeNull();
+    });
+
+    it("keeps the choices and the buttons of the form when something else is asked with it", () => {
+        const operation: AgentSuspendedWaitingConditionDto = {
+            conditionId: "c-1", conditionType: ENTITY_OPERATION_CONDITION_TYPE, attributes: {
+                statement: "The customer", mandatory: false, entityAlias: "Customer", entityDescription: "client of the shop",
+                operation: "UPDATE", uiAction: "OPEN", code: "c1"
+            }
+        };
+        const question: AgentSuspendedWaitingConditionDto = {
+            conditionId: "c-2", conditionType: "clarification", attributes: { question: "Which shop?", mandatory: false, options: ["Rome", "Milan"] }
+        };
+        chat.componentRef.setInput("state", { networkOfAgentsBlockId: "block-1", conditions: [operation, question] });
+        chat.detectChanges();
+        for (const kept of ["skipSuspensionBtn", "abandonSuspensionBtn", "goOnWithoutSuspensionBtn", "answerSuspensionBtn"]) {
+            expect(button(kept)).withContext(kept).not.toBeNull();
+        }
+
+        // closing the form is skipping the operation, sent with the rest by the button
+        click("openEntityFormBtn");
+        form().cancelAction.emit(true);
+        refresh();
+        expect(sent.length).toBe(0);
+        expect(chat.componentInstance.answerOf(operation).edited?.attributes).toEqual({ feedbackAction: "CLOSING_WINDOW" });
+
+        click("openEntityFormBtn");
+        form().updated.emit({ code: "c1", description: "Rossi" });
+        form().cancelAction.emit(true);
+        refresh();
+        expect(sent.length).withContext("the question is still to answer").toBe(0);
         click("answerSuspensionBtn");
 
         expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "SAVED", code: "c1", description: "Rossi" });
@@ -180,8 +229,9 @@ describe("an agent asking the user to work on an entity", () => {
         form().updated.emit({ code: "c1" });
         form().cancelAction.emit(true);
         refresh();
-        click("answerSuspensionBtn");
+        expect(sent.length).withContext("a save is not the deletion asked for: nothing is sent").toBe(0);
 
+        click("skipEntityOperationBtn");
         expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "CLOSING_WINDOW" });
     });
 
@@ -194,7 +244,6 @@ describe("an agent asking the user to work on an entity", () => {
         expect(chat.componentInstance.canSend()).toBeFalse();
 
         click("skipEntityOperationBtn");
-        click("answerSuspensionBtn");
 
         expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "CLOSING_WINDOW" });
         expect(sent[0].text).toBe("Not done: skipped");

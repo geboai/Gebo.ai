@@ -7,13 +7,13 @@
  * Copyright (c) 2025+ Gebo.ai 
  */
 
-import { Injectable } from '@angular/core';
+import { effect, Injectable, untracked } from '@angular/core';
 import { ApplicationMenuProviderService, GEBO_AI_SETUP_HOME_PATH, GeboAISetupState, SetupStatus, SetupWizardService, geboAIApplySetupStateToMenuItem } from '@gebo.ai/reusable-ui';
 import { UserInfo, GeboMcpServerUserControllerService, GeneratedUserApiKeyControllerService, ConfigMonsterControllerService, ConfigMonsterPipelineInfo } from '@gebo.ai/gebo-ai-rest-api';
 import { MegaMenuItem, MenuItem } from '@openng/optimus-ui/api';
 import { Observable, BehaviorSubject, forkJoin, of } from 'rxjs';
 import { catchError, defaultIfEmpty, map, shareReplay } from 'rxjs/operators';
-import { GEBO_AI_CONFIG_MONSTER_PATH, geboAIAdminSectionsMenuItems, geboAIConfigMonsterMenuItem } from '@gebo.ai/admin-ui';
+import { GEBO_AI_CONFIG_MONSTER_PATH, GeboAIConfigMonsterDockService, geboAIAdminSectionsMenuItems, geboAIConfigMonsterMenuItem, geboAIConfigMonsterPipelineMenuItemId } from '@gebo.ai/admin-ui';
 
 const editMyProfileMenuItemId: string = "editMyProfileMenuItem";
 const setupItemId: string = "setupMenuItem";
@@ -60,14 +60,52 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
   private integrationsAllowed$: Observable<boolean> | null = null;
   // the config monster assistants, read once per administrator's login; undefined when unreadable
   private configMonsterPipelines$: Observable<ConfigMonsterPipelineInfo[] | undefined> | null = null;
+  /** The Config Monster entry became active in this session and was not opened yet: it blinks. */
+  private configMonsterActivated: boolean = false;
 
   constructor(
     private setupWizardService: SetupWizardService,
     private geboMcpServerUserControllerService: GeboMcpServerUserControllerService,
     private generatedUserApiKeyControllerService: GeneratedUserApiKeyControllerService,
-    private configMonsterControllerService: ConfigMonsterControllerService
+    private configMonsterControllerService: ConfigMonsterControllerService,
+    private configMonsterDockService: GeboAIConfigMonsterDockService
   ) {
     super();
+    // the assistants the dock reads (again, while none is offered: they come with the chat
+    // model they run on) are the ones of the Config Monster entry
+    effect(() => {
+      const pipelines = this.configMonsterDockService.pipelines();
+      const opened = this.configMonsterDockService.mode() !== "iconified";
+      untracked(() => this.showConfigMonsterPipelines(pipelines, opened));
+    });
+  }
+
+  /**
+   * Shows on the Config Monster entry the assistants read after the menu was made. An
+   * entry that was greyed and gets its assistants has just become active: it blinks (a
+   * CSS animation on its style) until the administrator opens the config monster.
+   */
+  private showConfigMonsterPipelines(pipelines: ConfigMonsterPipelineInfo[] | undefined, opened: boolean): void {
+    const proto = menuItemsProtos.find(x => x.id === configMonsterItemId);
+    const currentItems = this.menuItemsSubject.getValue();
+    const index = currentItems.findIndex(x => x.id === configMonsterItemId);
+    if (!pipelines || !proto || index === -1) return;
+    const shown = (currentItems[index].items?.[0]?.[0]?.items ?? []).map(x => x.id).join();
+    const same = shown === pipelines.map(x => geboAIConfigMonsterPipelineMenuItemId(x.pipelineId)).join();
+    let activated = this.configMonsterActivated;
+    if (currentItems[index].disabled === true && pipelines.length) {
+      activated = true;
+    }
+    if (opened || !pipelines.length) {
+      activated = false;
+    }
+    if (same && activated === this.configMonsterActivated) return;
+    console.debug("[app-menu] the Config Monster entry shows " + pipelines.length + " assistants" + (activated ? ", just become active: it blinks" : ""));
+    this.configMonsterActivated = activated;
+    const items = [...currentItems];
+    items[index] = geboAIConfigMonsterMenuItem(proto, pipelines, activated);
+    this.configMonsterPipelines$ = of(pipelines);
+    this.menuItemsSubject.next(items);
   }
 
   private checkIntegrationsAllowed(): Observable<boolean> {
@@ -102,6 +140,7 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
     if (!userInfo) {
       this.integrationsAllowed$ = null;
       this.configMonsterPipelines$ = null;
+      this.configMonsterActivated = false;
       this.stopSetupStatePolling();
       this.menuItemsSubject.next([]);
       return this.menuItemsSubject.asObservable();
@@ -143,7 +182,7 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
             items.push({ ...entry, routerLink: undefined, items: geboAIAdminSectionsMenuItems() });
           } else if (entry.id === configMonsterItemId) {
             // one entry per config monster assistant, by its description; disabled with none
-            items.push(geboAIConfigMonsterMenuItem(entry, configMonsterPipelines));
+            items.push(geboAIConfigMonsterMenuItem(entry, configMonsterPipelines, this.configMonsterActivated));
           } else {
             items.push({ ...entry });
           }

@@ -8,6 +8,8 @@ Method | HTTP request | Description
 [**executeDefaultChatPipeline**](GeboChatPipelinesControllerApi.md#executeDefaultChatPipeline) | **POST** /api/users/GeboChatPipelinesController/executeDefaultChatPipeline | 
 [**executeDefaultRespawnAgenticChat**](GeboChatPipelinesControllerApi.md#executeDefaultRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeDefaultRespawnAgenticChat | 
 [**executeRespawnAgenticChat**](GeboChatPipelinesControllerApi.md#executeRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeRespawnAgenticChat | 
+[**generateConversationOpening**](GeboChatPipelinesControllerApi.md#generateConversationOpening) | **POST** /api/users/GeboChatPipelinesController/generateConversationOpening | 
+[**getConversationOpening**](GeboChatPipelinesControllerApi.md#getConversationOpening) | **GET** /api/users/GeboChatPipelinesController/conversationOpening | 
 [**getDefaultPersonalPipelinesChatMenu**](GeboChatPipelinesControllerApi.md#getDefaultPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/defaultPersonalPipelinesChatMenu | 
 [**getPersonalPipelinesChatMenu**](GeboChatPipelinesControllerApi.md#getPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/personalPipelinesChatMenu | 
 [**pendingNetworkOfAgentsSuspension**](GeboChatPipelinesControllerApi.md#pendingNetworkOfAgentsSuspension) | **GET** /api/users/GeboChatPipelinesController/pendingNetworkOfAgentsSuspension | 
@@ -181,6 +183,94 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: application/json
+
+<a name="generateConversationOpening"></a>
+# **generateConversationOpening**
+> ConversationOpening generateConversationOpening(opts)
+
+
+
+### Example
+```javascript
+import {BrainClient} from 'gebo.brain.client.js';
+
+let apiInstance = new BrainClient.GeboChatPipelinesControllerApi();
+let opts = { 
+  'chatProfileCode': "chatProfileCode_example", // String | 
+  'pipelineCode': "pipelineCode_example", // String | 
+  'languageCode': "languageCode_example" // String | 
+};
+apiInstance.generateConversationOpening(opts).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **chatProfileCode** | **String**|  | [optional] 
+ **pipelineCode** | **String**|  | [optional] 
+ **languageCode** | **String**|  | [optional] 
+
+### Return type
+
+[**ConversationOpening**](ConversationOpening.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a name="getConversationOpening"></a>
+# **getConversationOpening**
+> ConversationOpening getConversationOpening(opts)
+
+
+
+### Example
+```javascript
+import {BrainClient} from 'gebo.brain.client.js';
+
+let apiInstance = new BrainClient.GeboChatPipelinesControllerApi();
+let opts = { 
+  'chatProfileCode': "chatProfileCode_example", // String | 
+  'pipelineCode': "pipelineCode_example" // String | 
+};
+apiInstance.getConversationOpening(opts).then((data) => {
+  console.log('API called successfully. Returned data: ' + data);
+}, (error) => {
+  console.error(error);
+});
+
+```
+
+### Parameters
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **chatProfileCode** | **String**|  | [optional] 
+ **pipelineCode** | **String**|  | [optional] 
+
+### Return type
+
+[**ConversationOpening**](ConversationOpening.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: application/json
 
 <a name="getDefaultPersonalPipelinesChatMenu"></a>

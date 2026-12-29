@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai 
  */
 
-import { Component, HostListener, Input, OnDestroy, OnInit, Optional, ChangeDetectionStrategy } from '@angular/core';
+import { Component, HostListener, Inject, Input, OnDestroy, OnInit, Optional, ChangeDetectionStrategy, Type } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { UserInfo } from '@gebo.ai/gebo-ai-rest-api';
@@ -20,6 +20,7 @@ import { getAuth, resetAuth, saveAuth } from '../../infrastructure/gebo-credenti
 import { ApplicationMenuProviderService } from './application-menu-provider.service';
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from '../../controls/field-host-component-iface/field-host-component-iface';
 import { geboAIMenuItemPath } from './gebo-ai-side-menu.component';
+import { GEBO_AI_DESKTOP_DOCK, GeboAIDesktopDockService } from './gebo-ai-desktop-dock';
 
 /** The menu entries the shell shows in its top bar, next to the language, and not in the side menu. */
 const PROFILE_MENU_ITEM_ID: string = "editMyProfileMenuItem";
@@ -71,7 +72,11 @@ export class GeboAIDesktopComponent implements OnInit, OnDestroy {
     private loginService: LoginService,
     private geboTranslationService: GeboAITranslationService,
     private router: Router,
-    @Optional() private applicationMenuProviderService?: ApplicationMenuProviderService
+    /** How the dock is laid out, as its component says. */
+    public dock: GeboAIDesktopDockService,
+    @Optional() private applicationMenuProviderService?: ApplicationMenuProviderService,
+    /** The component kept over the routed pages, when the application provides one. */
+    @Optional() @Inject(GEBO_AI_DESKTOP_DOCK) public dockComponent?: Type<any> | null
   ) {
     this.loginService.authDataSubject.subscribe({
       next: (securityHedaerData) => {
@@ -135,6 +140,17 @@ export class GeboAIDesktopComponent implements OnInit, OnDestroy {
     this.logoutItem = this.menuItems.find(isLogout);
     this.sideMenuItems = this.menuItems.filter(x => !isProfile(x) && !isLogout(x));
     console.debug("[desktop] menu of " + this.menuItems.length + " entries, " + this.sideMenuItems.length + " in the side menu");
+  }
+
+  /** True when the dock takes the place of the routed page: maximized, or open on a phone, where a window over the page has no room. */
+  public get dockCoversPage(): boolean {
+    const mode = this.dock.mode();
+    return !!this.dockComponent && this.userLogged && (mode === "maximized" || (this.mobile && mode === "open"));
+  }
+
+  /** The inputs the shell gives the docked component. */
+  public get dockInputs(): Record<string, unknown> {
+    return { userInfo: this.userInfo, mobile: this.mobile };
   }
 
   /** True when the side menu shows its labels (desktop) or the drawer is open (phone). */

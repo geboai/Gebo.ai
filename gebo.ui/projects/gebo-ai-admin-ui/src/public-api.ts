@@ -177,5 +177,7 @@ export * from "./lib/admin-ui/entity-editors/gebo-ai-mcpclient-admin/gebo-ai-mcp
 export * from "./lib/admin-ui/main-panels/human-in-the-loop/human-in-the-loop-admin-page.component";
 export * from "./lib/admin-ui/main-panels/human-in-the-loop/human-in-the-loop-admin-page.module";
 export * from "./lib/admin-ui/main-panels/config-monster/config-monster.component";
+export * from "./lib/admin-ui/main-panels/config-monster/config-monster-dock.component";
+export * from "./lib/admin-ui/main-panels/config-monster/config-monster-dock.service";
 export * from "./lib/admin-ui/main-panels/config-monster/config-monster.module";
 export * from "./lib/admin-ui/main-panels/config-monster/config-monster-menu";

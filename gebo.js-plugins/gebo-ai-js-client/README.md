@@ -361,6 +361,8 @@ Class | Method | HTTP request | Description
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**executeDefaultChatPipeline**](docs/GeboChatPipelinesControllerApi.md#executeDefaultChatPipeline) | **POST** /api/users/GeboChatPipelinesController/executeDefaultChatPipeline | 
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**executeDefaultRespawnAgenticChat**](docs/GeboChatPipelinesControllerApi.md#executeDefaultRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeDefaultRespawnAgenticChat | 
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**executeRespawnAgenticChat**](docs/GeboChatPipelinesControllerApi.md#executeRespawnAgenticChat) | **POST** /api/users/GeboChatPipelinesController/executeRespawnAgenticChat | 
+*GeboAiClient.GeboChatPipelinesControllerApi* | [**generateConversationOpening**](docs/GeboChatPipelinesControllerApi.md#generateConversationOpening) | **POST** /api/users/GeboChatPipelinesController/generateConversationOpening | 
+*GeboAiClient.GeboChatPipelinesControllerApi* | [**getConversationOpening**](docs/GeboChatPipelinesControllerApi.md#getConversationOpening) | **GET** /api/users/GeboChatPipelinesController/conversationOpening | 
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**getDefaultPersonalPipelinesChatMenu**](docs/GeboChatPipelinesControllerApi.md#getDefaultPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/defaultPersonalPipelinesChatMenu | 
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**getPersonalPipelinesChatMenu**](docs/GeboChatPipelinesControllerApi.md#getPersonalPipelinesChatMenu) | **GET** /api/users/GeboChatPipelinesController/personalPipelinesChatMenu | 
 *GeboAiClient.GeboChatPipelinesControllerApi* | [**pendingNetworkOfAgentsSuspension**](docs/GeboChatPipelinesControllerApi.md#pendingNetworkOfAgentsSuspension) | **GET** /api/users/GeboChatPipelinesController/pendingNetworkOfAgentsSuspension | 
@@ -1314,6 +1316,8 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.ConfluenceResultsExtractionData](docs/ConfluenceResultsExtractionData.md)
  - [GeboAiClient.ContentMetaInfo](docs/ContentMetaInfo.md)
  - [GeboAiClient.ContentObject](docs/ContentObject.md)
+ - [GeboAiClient.ConversationOpening](docs/ConversationOpening.md)
+ - [GeboAiClient.ConversationOpeningSuggestion](docs/ConversationOpeningSuggestion.md)
  - [GeboAiClient.CreateProviderDealRequest](docs/CreateProviderDealRequest.md)
  - [GeboAiClient.CustomTemplateParamsRequestBody](docs/CustomTemplateParamsRequestBody.md)
  - [GeboAiClient.DataEndpoint](docs/DataEndpoint.md)

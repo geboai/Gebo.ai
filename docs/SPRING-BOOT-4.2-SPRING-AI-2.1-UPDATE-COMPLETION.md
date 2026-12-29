@@ -17,6 +17,15 @@ Spring Cloud 2026.0.0, MCP SDK 2.2.0) are on `develop` since 22 November (#412),
 pins were reviewed against them on 23 November (#418 to #422). The rest of this document is
 the record of how the upgrade was carried out; its "RC2" mentions are history.
 
+**Update, 29 December 2026.** Moved to the first patch releases: Spring Boot 4.2.1 (the parent
+of the root pom and of `microservices-integration-tests/pom.xml`) and Spring AI 2.1.1
+(`spring.ai.version`). `mcp-bom` follows to 2.2.1, what `spring-ai-mcp` 2.1.1 declares. The
+AWS SDK stays on 2.55.14, the release the Bedrock module of Spring AI 2.1.1 is still built on,
+and the Derby pin stays, since Boot 4.2.1 still manages 10.16.1.1. Spring Cloud moves to
+2026.0.1, the release built on Boot 4.2.1 (`spring-cloud.version` in the 13 poms that import
+its BOM); it manages the same JGit (7.8.1), Bouncy Castle (1.86) and OkHttp (4.12.1) as
+2026.0.0, so the pins of the root pom stand as they are.
+
 The branch was **not to be merged** until the three final (GA) releases shipped, expected
 in November 2026. Everything that concerns the new platforms was done on this branch;
 no side branches.

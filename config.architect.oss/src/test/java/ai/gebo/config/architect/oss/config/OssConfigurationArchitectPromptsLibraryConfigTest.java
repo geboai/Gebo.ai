@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.boot.context.properties.bind.Binder;
 import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
 import org.springframework.boot.env.YamlPropertySourceLoader;
@@ -28,11 +29,12 @@ import org.springframework.core.env.PropertySource;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.io.ClassPathResource;
 
+import ai.gebo.security.services.IGAclSupport;
 import ai.gebo.architecture.agents.services.AgentPromptTemplateParams;
 import ai.gebo.architecture.ai.model.GPromptTemplateConfig;
 import ai.gebo.architecture.ai.model.GPromptUseInfo;
 import ai.gebo.architecture.ai.service.PromptTemplateProvidersImplementation;
-import ai.gebo.llms.agent.chat.service.impl.AgenticLoopPureChatReactiveAgentServiceImpl;
+import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
 
 /**
  * The prompt library of the configuration architect, bound from its yml as the
@@ -74,9 +76,12 @@ public class OssConfigurationArchitectPromptsLibraryConfigTest {
 		final GPromptTemplateConfig prompt = prompts.get(0);
 		assertEquals(OssConfigurationArchitectPromptsLibraryConfig.OSS_CONFIGURATION_ARCHITECT_AGENT_PROMPT,
 				prompt.getPromptUse());
-		assertEquals(OssConfigurationArchitectConfiguration.createAgentConfig().getMainLoopPromptUseCode(),
+		assertEquals(OssConfigurationArchitectConfiguration
+				.createAgentConfig((type, code) -> false, Mockito.mock(IGAclSupport.class), List.of(), code -> false,
+						code -> false)
+				.getMainLoopPromptUseCode(),
 				prompt.getPromptUse(), "the agent's main loop prompt");
-		assertEquals(AgenticLoopPureChatReactiveAgentServiceImpl.AGENTIC_LOOP_PURE_CHAT_NETWORK_AGENT_SERVICE,
+		assertEquals(OssConfigurationArchitectAgentService.OSS_CONFIGURATION_ARCHITECT_AGENT_SERVICE,
 				prompt.getAgentId());
 		assertTrue(prompt.getHidden(), "left out of the prompts lists, as the network");
 		assertFalse(prompt.getSystemPromptTemplate().isBlank());
@@ -96,5 +101,26 @@ public class OssConfigurationArchitectPromptsLibraryConfigTest {
 		used.remove(AgentPromptTemplateParams.ADDITIONAL_RULES_SLOT_TEMPLATE_PARAM);
 		assertTrue(declared.containsAll(used), "undeclared placeholders: "
 				+ used.stream().filter(x -> !declared.contains(x)).toList());
+	}
+
+	@Test
+	public void thePromptDescribesWhatTheSoftwareOffersAndHowToSpeakOfIt() throws Exception {
+		final OssConfigurationArchitectPromptsLibraryConfig config = bound();
+		final String prompt = new PromptTemplateProvidersImplementation(config, config.getLibrary(), List.of(),
+				config.getUses()).promptsList().get(0).getSystemPromptTemplate();
+
+		// what the software offers is read at every call, with no tool
+		final String offers = prompt.substring(prompt.indexOf("# What this installation of Gebo.ai offers"),
+				prompt.indexOf("# How your tools configure the platform"));
+		assertTrue(offers.contains("## What Gebo.ai is") && offers.contains("## Where the administrator works")
+				&& offers.contains("## How a use case is configured") && offers.contains("Enterprise integrations"),
+				offers);
+		assertFalse(offers.contains("### 1."), "the practical use cases are read with their tool");
+		assertTrue(prompt.contains("# How you speak of the platform and of each step"));
+		// the page of a step is shown under the window of the conversation
+		assertTrue(prompt.substring(prompt.indexOf("# How your tools configure the platform"),
+				prompt.indexOf("# Building the contents and who reads them")).contains("showAdministrationPage"));
+		assertTrue(prompt.contains("Say what a step does and what comes after it, never what it does not do."));
+		assertTrue(prompt.contains("Never advise to disable"));
 	}
 }

@@ -3580,6 +3580,70 @@
     }
   },
   "GeboAIChatControlModule": {
+      "GeboAIConversationOpeningComponent": {
+        "WritingSuggestions": {
+          "label": "Preparing some first questions for you..."
+        }
+      },
+      "ConversationOpening": {
+        "oss-configuration-architect.nothing-configured": {
+          "introduction": "Gebo.ai lets the people of a company ask questions in plain language and get answers from the company's own documents and systems, with the sources shown. This installation has no knowledge base yet: tell me about your company and I will propose what to set up first, then guide you step by step."
+        },
+        "oss-configuration-architect.nothing-configured.company": {
+          "label": "Start from my company",
+          "question": "I am new to Gebo.ai. Explain briefly what it does, then ask me about my company so we can decide what to set up first."
+        },
+        "oss-configuration-architect.nothing-configured.uses": {
+          "label": "Show me practical uses",
+          "question": "Show me practical examples of what a company does with Gebo.ai, and ask me which ones are close to our situation."
+        },
+        "oss-configuration-architect.nothing-configured.documents": {
+          "label": "Connect our documents",
+          "question": "I want our people to ask questions about the company's documents. Which sources can I connect, and what do you need to know from me?"
+        },
+        "oss-configuration-architect.nothing-configured.state": {
+          "label": "What is configured now",
+          "question": "Tell me what is configured in this installation now and what to complete before our people use it."
+        },
+        "oss-configuration-architect.no-chat-profile": {
+          "introduction": "This installation has knowledge bases and no chat profile yet: a chat profile is what your people choose to chat with them. I can guide you through it, or we can start from what your company needs and plan the next steps."
+        },
+        "oss-configuration-architect.no-chat-profile.chat-profile": {
+          "label": "Let people chat",
+          "question": "Guide me to create the chat profile our people will choose to ask questions on our knowledge bases."
+        },
+        "oss-configuration-architect.no-chat-profile.review": {
+          "label": "Review the configuration",
+          "question": "Review what is configured in this installation and tell me what to complete or improve next."
+        },
+        "oss-configuration-architect.no-chat-profile.people": {
+          "label": "Add people and groups",
+          "question": "Help me add the people who will use Gebo.ai and organise them in groups with the right access."
+        },
+        "oss-configuration-architect.no-chat-profile.plan": {
+          "label": "Plan from my company",
+          "question": "Ask me about what my company needs next and propose a new use of Gebo.ai, with the steps to configure it."
+        },
+        "oss-configuration-architect.configured": {
+          "introduction": "This installation has knowledge bases and chat profiles. I can review them with you, add sources and people, or plan a new use starting from what your company needs."
+        },
+        "oss-configuration-architect.configured.review": {
+          "label": "Review the configuration",
+          "question": "Review what is configured in this installation and tell me what to complete or improve next."
+        },
+        "oss-configuration-architect.configured.source": {
+          "label": "Connect another source",
+          "question": "I want to connect another source of documents to a knowledge base. Which systems can I connect, and how?"
+        },
+        "oss-configuration-architect.configured.people": {
+          "label": "Add people and groups",
+          "question": "Help me add the people who will use Gebo.ai and organise them in groups with the right access."
+        },
+        "oss-configuration-architect.configured.plan": {
+          "label": "Plan from my company",
+          "question": "Ask me about what my company needs next and propose a new use of Gebo.ai, with the steps to configure it."
+        }
+      },
     "GeboAIReusableChatComponent": {
       "NoInteractionsYet": {
         "label": "No interactions yet. Start the conversation!"
@@ -8468,6 +8532,20 @@
       "ConfigMonsterChats": { "label": "Your conversations" },
       "ConfigMonsterNewChat": { "label": "New conversation" },
       "ConfigMonsterUnknown": { "label": "This configuration assistant is not available in this installation." }
+    },
+    "GeboAIConfigMonsterDockComponent": {
+      "ConfigMonsterDockGroup": { "help": "Choose the assistant" },
+      "ConfigMonsterDockResize": { "help": "Drag to change the width of the assistant" },
+      "ConfigMonsterDockAssistants": { "help": "The assistant" },
+      "ConfigMonsterDockNewChat": { "help": "New conversation" },
+      "ConfigMonsterDockChats": { "help": "Your conversations" },
+      "ConfigMonsterDockRestore": { "help": "Reduce the window" },
+      "ConfigMonsterDockMaximize": { "help": "Maximize" },
+      "ConfigMonsterDockIconify": { "help": "Reduce to its icon" },
+      "ConfigMonsterDockFailed": { "label": "The request could not be completed, try again later." },
+      "ConfigMonsterDockIntro": { "label": "This assistant helps you to configure the platform, from any page of the setup and of the administration." },
+      "ConfigMonsterDockStart": { "label": "New conversation" },
+      "ConfigMonsterDockChatsTitle": { "label": "Your conversations" }
     }
   },
   "GeboUIArchitectureModule": {

@@ -43,6 +43,7 @@ export * from './lib/controls/chat-control/chat-library-download.service';
 // the form answering a suspended run's conditions, reused away from the conversation
 export * from './lib/controls/chat-control/chat-suspension-answer.component';
 export * from './lib/controls/chat-control/chat-suspension-answer.module';
+export * from './lib/controls/chat-control/conversation-opening.component';
 export * from './lib/controls/chat-control/chat-condition-editor';
 export * from './lib/controls/chat-control/entity-operation-editor.component';
 // what waits for a person's answer: the panel, its page, and what else can be drawn in it
@@ -189,6 +190,7 @@ export * from "./lib/infrastructure/fast-setup/fast-setup.component";
 export * from "./lib/infrastructure/gebo-credentials";
 export * from "./lib/infrastructure/user-profile/user-profile.module";
 export * from "./lib/architecture/desktop/gebo-ai-desktop.component";
+export * from "./lib/architecture/desktop/gebo-ai-desktop-dock";
 export * from "./lib/architecture/desktop/gebo-ai-side-menu.component";
 export * from "./lib/architecture/desktop/application-menu-provider.service";
 export * from "./lib/controls/chats-menu/gebo-ai-chats-list.service";

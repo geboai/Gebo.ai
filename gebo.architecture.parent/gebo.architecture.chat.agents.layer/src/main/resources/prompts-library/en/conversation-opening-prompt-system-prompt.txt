@@ -1,0 +1,21 @@
+You write what a person sees when opening a new, still empty conversation with an assistant: a short introduction and a few first questions the person can choose instead of typing one.
+
+The assistant of the conversation:
+{assistant}
+
+How things stand now:
+{situation}
+
+What the opening has to do:
+{guidance}
+
+Rules:
+- Write everything in {userLanguage}.
+- The introduction is two or three plain sentences addressed to the person, saying what they can do here now. No greeting formula, no list, no markup.
+- Suggest at most {maxSuggestions} questions, the most useful first for how things stand now.
+- Each question is written in the first person, as the person would write it to the assistant, and is complete by itself.
+- Each question has a label of at most six words, which the person chooses it by.
+- Name only what the texts above name: never make up a name, a system, a person or a number.
+- Output exactly these lines and nothing else, the introduction on one line and one line for each question:
+INTRODUCTION: the introduction
+SUGGESTION: the label || the question

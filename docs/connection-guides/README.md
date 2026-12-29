@@ -24,7 +24,7 @@ One Word guide per content system that Gebo.ai can index into its knowledge base
 | GLPI | [GEBO-AI-GLPI-CONNECTION-GUIDE.docx](GEBO-AI-GLPI-CONNECTION-GUIDE.docx) |
 | Zammad | [GEBO-AI-ZAMMAD-CONNECTION-GUIDE.docx](GEBO-AI-ZAMMAD-CONNECTION-GUIDE.docx) |
 
-Not covered here, because they are not external systems that need a credential: shared filesystems, uploaded files, the user space, the integration and MCP client sources, and the web-search providers.
+Shared filesystems, uploaded files, the user space, the integration and MCP client sources, and the web-search providers are configured directly in Gebo.ai, with no credential of an external system to prepare.
 
 Screenshots of Gebo.ai use example values. Vendor screenshots come from the vendors' public documentation or from test installations, as credited under each picture. The guides use `http://localhost:12999` as the Gebo.ai address of a local installation.
 

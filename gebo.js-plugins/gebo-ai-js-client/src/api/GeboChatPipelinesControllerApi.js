@@ -13,6 +13,7 @@
  *
  */
 import ApiClient from "../ApiClient";
+import ConversationOpening from '../model/ConversationOpening';
 import GeboChatMessageEnvelope from '../model/GeboChatMessageEnvelope';
 import GeboChatResponse from '../model/GeboChatResponse';
 import NetworkOfAgentsSuspendedState from '../model/NetworkOfAgentsSuspendedState';
@@ -238,6 +239,106 @@ export default class GeboChatPipelinesControllerApi {
      */
     executeRespawnAgenticChat(body, opts) {
       return this.executeRespawnAgenticChatWithHttpInfo(body, opts)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.chatProfileCode 
+     * @param {String} opts.pipelineCode 
+     * @param {String} opts.languageCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/ConversationOpening} and HTTP response
+     */
+    generateConversationOpeningWithHttpInfo(opts) {
+      opts = opts || {};
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'chatProfileCode': opts['chatProfileCode'],'pipelineCode': opts['pipelineCode'],'languageCode': opts['languageCode']
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = ConversationOpening;
+
+      return this.apiClient.callApi(
+        '/api/users/GeboChatPipelinesController/generateConversationOpening', 'POST',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.chatProfileCode 
+     * @param {String} opts.pipelineCode 
+     * @param {String} opts.languageCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/ConversationOpening}
+     */
+    generateConversationOpening(opts) {
+      return this.generateConversationOpeningWithHttpInfo(opts)
+        .then(function(response_and_data) {
+          return response_and_data.data;
+        });
+    }
+
+
+    /**
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.chatProfileCode 
+     * @param {String} opts.pipelineCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with an object containing data of type {@link module:model/ConversationOpening} and HTTP response
+     */
+    getConversationOpeningWithHttpInfo(opts) {
+      opts = opts || {};
+      let postBody = null;
+
+      let pathParams = {
+        
+      };
+      let queryParams = {
+        'chatProfileCode': opts['chatProfileCode'],'pipelineCode': opts['pipelineCode']
+      };
+      let headerParams = {
+        
+      };
+      let formParams = {
+        
+      };
+
+      let authNames = [];
+      let contentTypes = [];
+      let accepts = ['application/json'];
+      let returnType = ConversationOpening;
+
+      return this.apiClient.callApi(
+        '/api/users/GeboChatPipelinesController/conversationOpening', 'GET',
+        pathParams, queryParams, headerParams, formParams, postBody,
+        authNames, contentTypes, accepts, returnType
+      );
+    }
+
+    /**
+     * @param {Object} opts Optional parameters
+     * @param {String} opts.chatProfileCode 
+     * @param {String} opts.pipelineCode 
+     * @return {Promise} a {@link https://www.promisejs.org/|Promise}, with data of type {@link module:model/ConversationOpening}
+     */
+    getConversationOpening(opts) {
+      return this.getConversationOpeningWithHttpInfo(opts)
         .then(function(response_and_data) {
           return response_and_data.data;
         });

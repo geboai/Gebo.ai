@@ -1,0 +1,165 @@
+<!--
+/**
+* This Source Code is subject to the terms of the
+* Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+* If a copy of the LICENCE was not distributed with this file, You can obtain one at
+* https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+* and https://mozilla.org/MPL/2.0/.
+* Copyright (c) 2025+ Gebo.ai
+*/
+-->
+<!-- iconified: the assistant selected as a button at the bottom right, the group of the assistants over it -->
+@if (service.mode() === 'iconified') {
+  <div class="gebo-ai-config-monster-dock__launcher">
+    @if (groupShown()) {
+      <ul class="gebo-ai-config-monster-dock__group" role="menu">
+        @for (pipeline of service.pipelines(); track pipeline.pipelineId) {
+          <li role="none">
+            <button type="button" role="menuitemradio" class="gebo-ai-config-monster-dock__group-item"
+              [class.gebo-ai-config-monster-dock__group-item--selected]="pipeline.pipelineId === service.selectedPipelineId()"
+              [attr.aria-checked]="pipeline.pipelineId === service.selectedPipelineId()"
+              [attr.data-pipeline]="pipeline.pipelineId" (click)="choose(pipeline)">
+              <i class="pi pi-config-monster" aria-hidden="true"></i>
+              <span>{{pipeline.title}}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+    <div class="gebo-ai-config-monster-dock__buttons">
+      @if ((service.pipelines()?.length ?? 0) > 1) {
+        <button type="button" id="ConfigMonsterDockGroup" gebo-ai-label title="Choose the assistant"
+          class="gebo-ai-config-monster-dock__switch" [attr.aria-expanded]="groupShown()"
+          (click)="groupShown.set(!groupShown())">
+          <i class="pi" [class.pi-angle-up]="!groupShown()" [class.pi-angle-down]="groupShown()" aria-hidden="true"></i>
+        </button>
+      }
+      <button type="button" id="ConfigMonsterDockOpen" class="gebo-ai-config-monster-dock__icon"
+        [attr.title]="service.selectedPipeline()?.title" [attr.aria-label]="service.selectedPipeline()?.title"
+        [attr.data-pipeline]="service.selectedPipelineId()" (click)="open()">
+        <i class="pi pi-config-monster" aria-hidden="true"></i>
+        @if (busy) {
+          <span class="gebo-ai-config-monster-dock__state pi pi-spin pi-spinner" aria-hidden="true"></span>
+        } @else if (waiting) {
+          <span class="gebo-ai-config-monster-dock__state gebo-ai-config-monster-dock__state--waiting" aria-hidden="true"></span>
+        }
+      </button>
+    </div>
+  </div>
+}
+<!-- open (a window in the foreground over the page) or maximized: the panel. Iconified it is only hidden: its conversations stay alive -->
+<section class="gebo-ai-config-monster-dock__panel" [class.gebo-ai-config-monster-dock__panel--covering]="covering"
+  [hidden]="service.mode() === 'iconified'">
+  @if (service.mode() === 'open' && !mobile) {
+    <div id="ConfigMonsterDockResize" gebo-ai-label title="Drag to change the width of the assistant"
+      class="gebo-ai-config-monster-dock__resize" [class.gebo-ai-config-monster-dock__resize--active]="resizing"
+      role="separator" aria-orientation="vertical" tabindex="0" (pointerdown)="startResize($event)"
+      (pointermove)="moveResize($event)" (pointerup)="endResize($event)" (pointercancel)="endResize($event)"
+      (keydown)="resizeByKey($event)"></div>
+  }
+  <header class="gebo-ai-config-monster-dock__header">
+    <i class="pi pi-config-monster" aria-hidden="true"></i>
+    @if ((service.pipelines()?.length ?? 0) > 1 || !service.selectedPipeline()) {
+      <select #assistants id="ConfigMonsterDockAssistants" gebo-ai-label title="The assistant"
+        class="gebo-ai-config-monster-dock__assistants" (change)="selectById(assistants.value)">
+        @if (!service.selectedPipeline()) {
+          <!-- a conversation held with an assistant no longer there: it is read, another assistant is chosen here -->
+          <option value="" selected disabled></option>
+        }
+        @for (pipeline of service.pipelines(); track pipeline.pipelineId) {
+          <option [value]="pipeline.pipelineId" [selected]="pipeline.pipelineId === service.selectedPipelineId()">{{pipeline.title}}</option>
+        }
+      </select>
+    } @else {
+      <span class="gebo-ai-config-monster-dock__title">{{service.selectedPipeline()?.title}}</span>
+    }
+    <span class="gebo-ai-config-monster-dock__spacer"></span>
+    @if (service.selectedPipeline()) {
+      <button type="button" id="ConfigMonsterDockNewChat" gebo-ai-label title="New conversation"
+        class="gebo-ai-config-monster-dock__tool" [disabled]="service.opening()" (click)="newChat()">
+        <i class="pi pi-plus" aria-hidden="true"></i>
+      </button>
+    }
+    @if (service.selectedChats().length) {
+      <button type="button" id="ConfigMonsterDockChats" gebo-ai-label title="Your conversations"
+        class="gebo-ai-config-monster-dock__tool" [class.gebo-ai-config-monster-dock__tool--on]="chatsShown()"
+        [attr.aria-expanded]="chatsShown()" (click)="chatsShown.set(!chatsShown())">
+        <i class="pi pi-history" aria-hidden="true"></i>
+      </button>
+    }
+    @if (!mobile) {
+      @if (service.mode() === 'maximized') {
+        <button type="button" id="ConfigMonsterDockRestore" gebo-ai-label title="Reduce the window"
+          class="gebo-ai-config-monster-dock__tool" (click)="toggleMaximized()">
+          <i class="pi pi-window-minimize" aria-hidden="true"></i>
+        </button>
+      } @else {
+        <button type="button" id="ConfigMonsterDockMaximize" gebo-ai-label title="Maximize"
+          class="gebo-ai-config-monster-dock__tool" (click)="toggleMaximized()">
+          <i class="pi pi-window-maximize" aria-hidden="true"></i>
+        </button>
+      }
+    }
+    <button type="button" id="ConfigMonsterDockIconify" gebo-ai-label title="Reduce to its icon"
+      class="gebo-ai-config-monster-dock__tool" (click)="iconify()">
+      <i class="pi pi-minus" aria-hidden="true"></i>
+    </button>
+  </header>
+  @if (chatsShown()) {
+    <ul class="gebo-ai-config-monster-dock__chats">
+      @for (chat of service.selectedChats(); track chat.code) {
+        <li>
+          <button type="button" class="gebo-ai-config-monster-dock__chat" [attr.data-chat]="chat.code"
+            [class.gebo-ai-config-monster-dock__chat--current]="chat.code === service.currentChat()?.code"
+            (click)="openChat(chat)">{{chat.description}}</button>
+        </li>
+      }
+    </ul>
+  }
+  <!-- the body scrolls its conversation: the page under the dock stays where the administrator left it -->
+  <div class="gebo-ai-config-monster-dock__body" data-gebo-ai-chat-scroll-host>
+    @if (service.failed()) {
+      <p-message severity="error" [closable]="false" styleClass="w-full">
+        <span id="ConfigMonsterDockFailed" gebo-ai-text>The request could not be completed, try again later.</span>
+      </p-message>
+    }
+    <!-- a chat control of its own for the conversation of each assistant: only the selected one shows.
+         A conversation whose assistant is no longer there can only be read. -->
+    @if (service.pipelines()) {
+      @for (held of service.heldChats(); track held.chat.code) {
+        <div class="gebo-ai-config-monster-dock__conversation" [attr.data-pipeline]="held.pipelineId"
+          [hidden]="held.pipelineId !== service.selectedPipelineId()">
+          <gebo-ai-reusable-chat-component [ragsystem]="true"
+            [pipelineId]="service.titleOf(held.chat) ? held.chat.pipelineCode : undefined"
+            [readOnly]="!service.titleOf(held.chat)" [chatInfo]="held.chat" [disableFilesBrowsers]="true"
+            [chatWithExternalFiles]="false" [title]="service.titleOf(held.chat)"
+            (deleteChatAction)="service.closeChat(held.pipelineId)" (updatedChatAction)="service.loadChats()"
+            (branchedChatAction)="onBranchedChat($event)"
+            (userInterfaceNavigationAction)="showPage($event)"></gebo-ai-reusable-chat-component>
+        </div>
+      }
+    }
+    @if (!service.currentChat() && service.selectedPipeline()) {
+      <div class="gebo-ai-config-monster-dock__start">
+        <p class="mt-0">
+          <span id="ConfigMonsterDockIntro" gebo-ai-text>This assistant helps you to configure the platform, from any page of the setup and of the administration.</span>
+        </p>
+        <p-button id="ConfigMonsterDockStart" gebo-ai-label label="New conversation" icon="pi pi-plus"
+          [disabled]="service.opening()" (onClick)="newChat()"></p-button>
+        @if (service.selectedChats().length) {
+          <h3 class="gebo-ai-config-monster-dock__subtitle">
+            <span id="ConfigMonsterDockChatsTitle" gebo-ai-text>Your conversations</span>
+          </h3>
+          <ul class="gebo-ai-config-monster-dock__chats gebo-ai-config-monster-dock__chats--start">
+            @for (chat of service.selectedChats(); track chat.code) {
+              <li>
+                <button type="button" class="gebo-ai-config-monster-dock__chat" [attr.data-chat]="chat.code"
+                  (click)="openChat(chat)">{{chat.description}}</button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  </div>
+</section>

@@ -10,6 +10,7 @@ package ai.gebo.config.architect.oss.pipelines;
 
 import ai.gebo.architecture.architect.agents.configmonster.services.IConfigurationMonsterPipeline;
 import ai.gebo.config.architect.oss.config.OssConfigurationArchitectConfiguration;
+import ai.gebo.llms.chat.pipelines.model.ConversationOpeningMode;
 
 /**
  * The admin-level pipeline of the main configuration architect of the community
@@ -21,6 +22,12 @@ public class OssConfigurationArchitectPipeline implements IConfigurationMonsterP
 	/** The code of the pipeline, unique among every chat pipeline. */
 	public static final String OSS_CONFIGURATION_ARCHITECT_PIPELINE = "oss-configuration-architect";
 	public static final String OSS_CONFIGURATION_ARCHITECT_TITLE = "Configuration architect";
+	private final ConversationOpeningMode conversationOpening;
+
+	/** The pipeline opening its conversations as the mode says; with nothing for null. */
+	public OssConfigurationArchitectPipeline(ConversationOpeningMode conversationOpening) {
+		this.conversationOpening = conversationOpening;
+	}
 
 	@Override
 	public String getPipelineId() {
@@ -30,6 +37,15 @@ public class OssConfigurationArchitectPipeline implements IConfigurationMonsterP
 	@Override
 	public String getTitle() {
 		return OSS_CONFIGURATION_ARCHITECT_TITLE;
+	}
+
+	/**
+	 * What the conversation opens with is told by
+	 * {@link ai.gebo.config.architect.oss.opening.OssConfigurationArchitectOpeningProvider}.
+	 */
+	@Override
+	public ConversationOpeningMode getConversationOpeningMode() {
+		return conversationOpening;
 	}
 
 	@Override

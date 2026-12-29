@@ -1,0 +1,305 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.gebo-ai-config-monster-dock {
+  /* iconified: over the page at the bottom right, the group of the assistants above the button */
+  &__launcher {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--gebo-space-2, 0.5rem);
+  }
+
+  &__buttons {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--gebo-space-1, 0.25rem);
+  }
+
+  &__icon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    padding: 0;
+    border: 1px solid var(--gebo-primary-400, #4e9eb8);
+    border-radius: 50%;
+    background: var(--gebo-white, #fff);
+    color: var(--gebo-primary-800, #123f57);
+    box-shadow: 0 0.25rem 0.75rem rgba(17, 24, 39, 0.25);
+    cursor: pointer;
+
+    i.pi-config-monster {
+      font-size: 2rem;
+    }
+
+    &:hover {
+      background: var(--gebo-primary-100, #dceef3);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--gebo-primary-400, #4e9eb8);
+      outline-offset: 2px;
+    }
+  }
+
+  /* what the conversations are doing, at the corner of the button */
+  &__state {
+    position: absolute;
+    top: -0.125rem;
+    right: -0.125rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background: var(--gebo-white, #fff);
+    color: var(--gebo-primary-800, #123f57);
+    font-size: 0.875rem;
+
+    &--waiting {
+      background: var(--p-orange-500, #f97316);
+      border: 2px solid var(--gebo-white, #fff);
+    }
+  }
+
+  &__switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid var(--gebo-border-subtle, #e5e7eb);
+    border-radius: 50%;
+    background: var(--gebo-white, #fff);
+    color: var(--gebo-text, #1f2937);
+    box-shadow: 0 0.125rem 0.5rem rgba(17, 24, 39, 0.2);
+    cursor: pointer;
+  }
+
+  &__group {
+    list-style: none;
+    margin: 0;
+    padding: var(--gebo-space-1, 0.25rem);
+    max-width: min(22rem, 80vw);
+    border: 1px solid var(--gebo-border-subtle, #e5e7eb);
+    border-radius: var(--gebo-radius-control, 0.375rem);
+    background: var(--gebo-white, #fff);
+    box-shadow: 0 0.25rem 0.75rem rgba(17, 24, 39, 0.25);
+  }
+
+  &__group-item {
+    display: flex;
+    align-items: center;
+    gap: var(--gebo-space-2, 0.5rem);
+    width: 100%;
+    padding: var(--gebo-space-2, 0.5rem);
+    border: 0;
+    border-radius: var(--gebo-radius-control, 0.375rem);
+    background: transparent;
+    color: var(--gebo-text, #1f2937);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+
+    i {
+      font-size: 1.5rem;
+    }
+
+    &:hover,
+    &--selected {
+      background: var(--p-highlight-background, #f1f8fa);
+    }
+
+    &--selected {
+      font-weight: 600;
+    }
+  }
+
+  /* open (a window over the page) or maximized: the panel fills the dock of the shell */
+  &__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__resize {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    width: 0.375rem;
+    cursor: col-resize;
+    touch-action: none;
+
+    &:hover,
+    &:focus-visible,
+    &--active {
+      background: var(--gebo-primary-400, #4e9eb8);
+      opacity: 0.5;
+      outline: none;
+    }
+  }
+
+  &__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--gebo-space-2, 0.5rem);
+    min-height: 3rem;
+    padding: 0 var(--gebo-space-2, 0.5rem) 0 var(--gebo-space-3, 0.75rem);
+    border-bottom: 1px solid var(--gebo-border-subtle, #e5e7eb);
+
+    > i.pi-config-monster {
+      flex: none;
+      font-size: 1.75rem;
+    }
+  }
+
+  &__title,
+  &__assistants {
+    min-width: 0;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__assistants {
+    flex: 0 1 auto;
+    padding: var(--gebo-space-1, 0.25rem) var(--gebo-space-2, 0.5rem);
+    border: 1px solid var(--gebo-border-subtle, #e5e7eb);
+    border-radius: var(--gebo-radius-control, 0.375rem);
+    background: var(--gebo-white, #fff);
+    color: var(--gebo-text, #1f2937);
+    font: inherit;
+    font-weight: 600;
+  }
+
+  &__spacer {
+    flex: 1 1 auto;
+  }
+
+  &__tool {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--gebo-radius-control, 0.375rem);
+    background: transparent;
+    color: var(--gebo-text, #1f2937);
+    cursor: pointer;
+
+    &:hover:not(:disabled),
+    &--on {
+      background: var(--gebo-surface-hover, #f3f4f6);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--gebo-primary-400, #4e9eb8);
+      outline-offset: -2px;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+
+  &__chats {
+    flex: none;
+    list-style: none;
+    margin: 0;
+    padding: var(--gebo-space-1, 0.25rem);
+    max-height: 14rem;
+    overflow-y: auto;
+    border-bottom: 1px solid var(--gebo-border-subtle, #e5e7eb);
+
+    &--start {
+      max-height: none;
+      padding: 0;
+      border-bottom: 0;
+    }
+  }
+
+  &__chat {
+    display: block;
+    width: 100%;
+    padding: var(--gebo-space-2, 0.5rem);
+    border: 0;
+    border-radius: var(--gebo-radius-control, 0.375rem);
+    background: transparent;
+    color: var(--gebo-text, #1f2937);
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &:hover,
+    &--current {
+      background: var(--p-highlight-background, #f1f8fa);
+    }
+  }
+
+  /* the conversation scrolls here: the panel has the height of the window under the top bar */
+  &__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: var(--gebo-space-3, 0.75rem);
+    overflow-y: auto;
+  }
+
+  &__panel--covering &__body {
+    padding: var(--gebo-page-gutter, 1.5rem);
+  }
+
+  &__conversation {
+    min-width: 0;
+    width: min(100%, 72rem);
+    margin: 0 auto;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__start {
+    width: min(100%, 40rem);
+    margin: 0 auto;
+  }
+
+  &__subtitle {
+    margin: var(--gebo-space-4, 1rem) 0 var(--gebo-space-2, 0.5rem);
+    font-size: 1rem;
+  }
+}
+
+/* the chat control sizes itself against the window of a page: in the dock it has the room of the panel body */
+:host ::ng-deep .gebo-ai-config-monster-dock__conversation .gebo-ai-reusable-chat {
+  min-height: calc(var(--gebo-app-dock-height, calc(100vh - var(--gebo-shell-header-height, 4.5rem))) - 6rem);
+}

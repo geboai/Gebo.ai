@@ -73,9 +73,10 @@ public class ConfigMonsterPipelines {
 			configuration.setStepInputId(DefaultInputChatPipelineStepServiceImpl.DEFAULT_INPUT_STEP);
 			configuration.setStepRouterId(ConfigMonsterConstants.CONFIG_MONSTER_ROUTING_STEP);
 			configuration.setRespawnStepId(ConfigMonsterConstants.CONFIG_MONSTER_NETWORK_RESPAWN_STEP);
+			configuration.setConversationOpening(pipeline.getConversationOpeningMode());
 			chatPipelinesConfiguration.getPipelines().add(configuration);
-			LOGGER.info("Registered config monster pipeline '{}' over the network of agents '{}'",
-					pipeline.getPipelineId(), pipeline.getAgentsNetworkCode());
+			LOGGER.info("Registered config monster pipeline '{}' over the network of agents '{}', conversation opening: {}",
+					pipeline.getPipelineId(), pipeline.getAgentsNetworkCode(), pipeline.getConversationOpeningMode());
 		}
 		if (pipelines.isEmpty() && LOGGER.isDebugEnabled()) {
 			LOGGER.debug("No config monster pipeline is declared");

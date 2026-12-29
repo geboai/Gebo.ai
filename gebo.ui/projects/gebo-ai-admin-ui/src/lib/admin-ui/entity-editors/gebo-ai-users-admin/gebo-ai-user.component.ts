@@ -46,6 +46,12 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
     @Input() mode?: "EDIT" | "NEW" = "NEW";
     /** Event emitter to notify parent components of changes to user data */
     @Output() changedData: EventEmitter<EditableUser | undefined> = new EventEmitter();
+    /** The user deleted, told before changedData closes the form with nothing: a deletion is not a cancel. */
+    @Output() deletedUser: EventEmitter<EditableUser> = new EventEmitter();
+    /** True when another dialog already hosts the form, which then opens none of its own. */
+    @Input() embedded: boolean = false;
+    /** The new user as someone drafted it (an agent): the form of a new user opens filled with it. */
+    @Input() draft?: EditableUser;
 
     /** Form group for managing user data fields */
     formGroup: FormGroup = new FormGroup({
@@ -157,6 +163,17 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
         this.alignLoginConfiguration();
     }
 
+    /**
+     * Fills the form of a new user with its draft. The permanent id is never drafted: a
+     * sign-in writes it.
+     */
+    private showDraft(): void {
+        if (this.draft && this.mode === "NEW") {
+            this.formGroup.patchValue({ ...this.draft, oauth2Subject: null });
+            this.alignLoginConfiguration();
+        }
+    }
+
     /** The administrator never writes a permanent id: emptied here, it is cleared by the save. */
     protected clearOauth2Subject(): void {
         this.formGroup.controls["oauth2Subject"].setValue(null);
@@ -207,6 +224,8 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
                 }
             }
         });
+        // after the subscriptions above: the provider of the draft decides what the form shows
+        this.showDraft();
     }
 
     /**
@@ -215,6 +234,9 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
      * @param changes Object containing changes to input properties
      */
     ngOnChanges(changes: SimpleChanges): void {
+        if (changes["draft"] && !changes["draft"].firstChange) {
+            this.showDraft();
+        }
         if (changes["user"] && this.user && this.mode == "EDIT" && this.user?.username) {
             this.loading = true;
             this.usersAdminControllerService.findUserByUsername(this.user.username).subscribe({
@@ -318,8 +340,9 @@ export class GeboAIUserComponent implements OnInit, OnChanges {
         this.loading = true;
         const value: EditableUser = this.formGroup.value;
         this.usersAdminControllerService.deleteUser(value).subscribe({
-            next: (value) => {
+            next: () => {
                 this.user = undefined;
+                this.deletedUser.emit(value);
                 this.changedData.emit(undefined);
                 this.userMessages = [{
                     id: "USER_DELETED_OK",

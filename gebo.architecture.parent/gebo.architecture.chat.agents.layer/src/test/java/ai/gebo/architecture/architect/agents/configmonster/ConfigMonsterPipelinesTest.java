@@ -25,6 +25,7 @@ import ai.gebo.architecture.architect.agents.configmonster.services.ConfigMonste
 import ai.gebo.architecture.architect.agents.configmonster.services.IConfigurationMonsterPipeline;
 import ai.gebo.llms.chat.pipelines.config.ChatPipelinesConfiguration;
 import ai.gebo.llms.chat.pipelines.model.ChatPipelineConfiguration;
+import ai.gebo.llms.chat.pipelines.model.ConversationOpeningMode;
 import ai.gebo.llms.chat.pipelines.model.ui.PipelineChatMenu;
 
 /** Pins that declaring a bean is all it takes: a hidden pipeline, by the shared steps. */
@@ -61,6 +62,38 @@ class ConfigMonsterPipelinesTest {
 		assertTrue(registered.getHidden());
 		assertEquals(ConfigMonsterConstants.CONFIG_MONSTER_ROUTING_STEP, registered.getStepRouterId());
 		assertEquals(ConfigMonsterConstants.CONFIG_MONSTER_NETWORK_RESPAWN_STEP, registered.getRespawnStepId());
+	}
+
+	@Test
+	void theOpeningOfThePipelinesConversationsIsInItsConfiguration() {
+		final ChatPipelinesConfiguration configuration = empty();
+		final IConfigurationMonsterPipeline opening = new IConfigurationMonsterPipeline() {
+			@Override
+			public String getPipelineId() {
+				return "opening";
+			}
+
+			@Override
+			public String getTitle() {
+				return "Opens by itself";
+			}
+
+			@Override
+			public String getAgentsNetworkCode() {
+				return "A";
+			}
+
+			@Override
+			public ConversationOpeningMode getConversationOpeningMode() {
+				return ConversationOpeningMode.GENERATED;
+			}
+		};
+
+		pipelines(configuration, new Declared("models", "One", "A"), opening).registerPipelines();
+
+		// a pipeline saying nothing opens with nothing
+		assertNull(configuration.getPipelines().get(0).getConversationOpening());
+		assertEquals(ConversationOpeningMode.GENERATED, configuration.getPipelines().get(1).getConversationOpening());
 	}
 
 	@Test

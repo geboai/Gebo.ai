@@ -71,6 +71,81 @@
           done();
         });
       });
+      describe('executeDefaultRespawnAgenticChat', function() {
+        it('should call executeDefaultRespawnAgenticChat successfully', function(done) {
+          // TODO: uncomment, update parameter values for executeDefaultRespawnAgenticChat call and complete the assertions
+          /*
+
+          instance.executeDefaultRespawnAgenticChat(body).then(function(data) {
+            // TODO: update response assertions
+            expect(data).to.be.a(BrainClient.GeboChatResponse);
+
+            done();
+          }, function(error) {
+            done(error);
+          });
+          */
+          // TODO: uncomment and complete method invocation above, then delete this line and the next:
+          done();
+        });
+      });
+      describe('executeRespawnAgenticChat', function() {
+        it('should call executeRespawnAgenticChat successfully', function(done) {
+          // TODO: uncomment, update parameter values for executeRespawnAgenticChat call and complete the assertions
+          /*
+          var opts = {};
+
+          instance.executeRespawnAgenticChat(body, opts).then(function(data) {
+            // TODO: update response assertions
+            expect(data).to.be.a(BrainClient.GeboChatResponse);
+
+            done();
+          }, function(error) {
+            done(error);
+          });
+          */
+          // TODO: uncomment and complete method invocation above, then delete this line and the next:
+          done();
+        });
+      });
+      describe('generateConversationOpening', function() {
+        it('should call generateConversationOpening successfully', function(done) {
+          // TODO: uncomment, update parameter values for generateConversationOpening call and complete the assertions
+          /*
+          var opts = {};
+
+          instance.generateConversationOpening(opts).then(function(data) {
+            // TODO: update response assertions
+            expect(data).to.be.a(BrainClient.ConversationOpening);
+
+            done();
+          }, function(error) {
+            done(error);
+          });
+          */
+          // TODO: uncomment and complete method invocation above, then delete this line and the next:
+          done();
+        });
+      });
+      describe('getConversationOpening', function() {
+        it('should call getConversationOpening successfully', function(done) {
+          // TODO: uncomment, update parameter values for getConversationOpening call and complete the assertions
+          /*
+          var opts = {};
+
+          instance.getConversationOpening(opts).then(function(data) {
+            // TODO: update response assertions
+            expect(data).to.be.a(BrainClient.ConversationOpening);
+
+            done();
+          }, function(error) {
+            done(error);
+          });
+          */
+          // TODO: uncomment and complete method invocation above, then delete this line and the next:
+          done();
+        });
+      });
       describe('getDefaultPersonalPipelinesChatMenu', function() {
         it('should call getDefaultPersonalPipelinesChatMenu successfully', function(done) {
           // TODO: uncomment, update parameter values for getDefaultPersonalPipelinesChatMenu call and complete the assertions
@@ -78,8 +153,13 @@
 
           instance.getDefaultPersonalPipelinesChatMenu(chatProfileCode).then(function(data) {
             // TODO: update response assertions
-            expect(data).to.be.a(Object);
-            // expect(data).to.be(null);
+            let dataCtr = data;
+            expect(dataCtr).to.be.an(Array);
+            expect(dataCtr).to.not.be.empty();
+            for (let p in dataCtr) {
+              let data = dataCtr[p];
+              expect(data).to.be.a(BrainClient.PipelineChatMenu);
+            }
 
             done();
           }, function(error) {
@@ -96,10 +176,33 @@
           /*
           var opts = {};
 
-          instance.getPersonalPipelinesChatMenu(chatProfileCode, opts).then(function(data) {
+          instance.getPersonalPipelinesChatMenu(opts).then(function(data) {
             // TODO: update response assertions
-            expect(data).to.be.a(Object);
-            // expect(data).to.be(null);
+            let dataCtr = data;
+            expect(dataCtr).to.be.an(Array);
+            expect(dataCtr).to.not.be.empty();
+            for (let p in dataCtr) {
+              let data = dataCtr[p];
+              expect(data).to.be.a(BrainClient.PipelineChatMenu);
+            }
+
+            done();
+          }, function(error) {
+            done(error);
+          });
+          */
+          // TODO: uncomment and complete method invocation above, then delete this line and the next:
+          done();
+        });
+      });
+      describe('pendingNetworkOfAgentsSuspension', function() {
+        it('should call pendingNetworkOfAgentsSuspension successfully', function(done) {
+          // TODO: uncomment, update parameter values for pendingNetworkOfAgentsSuspension call and complete the assertions
+          /*
+
+          instance.pendingNetworkOfAgentsSuspension(userChatContextCode).then(function(data) {
+            // TODO: update response assertions
+            expect(data).to.be.a(BrainClient.NetworkOfAgentsSuspendedState);
 
             done();
           }, function(error) {
@@ -134,8 +237,13 @@
 
           instance.streamChatPipeline(body, opts).then(function(data) {
             // TODO: update response assertions
-            expect(data).to.be.a(Object);
-            // expect(data).to.be(null);
+            let dataCtr = data;
+            expect(dataCtr).to.be.an(Array);
+            expect(dataCtr).to.not.be.empty();
+            for (let p in dataCtr) {
+              let data = dataCtr[p];
+              expect(data).to.be.a(BrainClient.GeboChatMessageEnvelope);
+            }
 
             done();
           }, function(error) {
@@ -153,8 +261,62 @@
 
           instance.streamDefaultChatPipeline(body).then(function(data) {
             // TODO: update response assertions
-            expect(data).to.be.a(Object);
-            // expect(data).to.be(null);
+            let dataCtr = data;
+            expect(dataCtr).to.be.an(Array);
+            expect(dataCtr).to.not.be.empty();
+            for (let p in dataCtr) {
+              let data = dataCtr[p];
+              expect(data).to.be.a(BrainClient.GeboChatMessageEnvelope);
+            }
+
+            done();
+          }, function(error) {
+            done(error);
+          });
+          */
+          // TODO: uncomment and complete method invocation above, then delete this line and the next:
+          done();
+        });
+      });
+      describe('streamDefaultRespawnAgenticChat', function() {
+        it('should call streamDefaultRespawnAgenticChat successfully', function(done) {
+          // TODO: uncomment, update parameter values for streamDefaultRespawnAgenticChat call and complete the assertions
+          /*
+
+          instance.streamDefaultRespawnAgenticChat(body).then(function(data) {
+            // TODO: update response assertions
+            let dataCtr = data;
+            expect(dataCtr).to.be.an(Array);
+            expect(dataCtr).to.not.be.empty();
+            for (let p in dataCtr) {
+              let data = dataCtr[p];
+              expect(data).to.be.a(BrainClient.GeboChatMessageEnvelope);
+            }
+
+            done();
+          }, function(error) {
+            done(error);
+          });
+          */
+          // TODO: uncomment and complete method invocation above, then delete this line and the next:
+          done();
+        });
+      });
+      describe('streamRespawnAgenticChat', function() {
+        it('should call streamRespawnAgenticChat successfully', function(done) {
+          // TODO: uncomment, update parameter values for streamRespawnAgenticChat call and complete the assertions
+          /*
+          var opts = {};
+
+          instance.streamRespawnAgenticChat(body, opts).then(function(data) {
+            // TODO: update response assertions
+            let dataCtr = data;
+            expect(dataCtr).to.be.an(Array);
+            expect(dataCtr).to.not.be.empty();
+            for (let p in dataCtr) {
+              let data = dataCtr[p];
+              expect(data).to.be.a(BrainClient.GeboChatMessageEnvelope);
+            }
 
             done();
           }, function(error) {

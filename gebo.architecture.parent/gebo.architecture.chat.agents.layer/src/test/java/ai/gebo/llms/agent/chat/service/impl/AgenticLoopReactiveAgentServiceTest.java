@@ -647,6 +647,26 @@ class AgenticLoopReactiveAgentServiceTest {
 	}
 
 	@Test
+	void anAddressOfAGuideIsKnownOnTheHostTheUserOrTheChatGave() {
+		ToolCallsListener listener = new ToolCallsListener();
+		AgenticLoopReactiveAgentServiceImpl.KnownAddresses known = new AgenticLoopReactiveAgentServiceImpl.KnownAddresses(
+				IChatRequestContext.builder().requestID("r1").actualUserRequest("Connect our helpdesk glpi.packline.test")
+						.consolidatedHistory("Earlier: the wiki is at https://wiki.packline.test/start").build(),
+				listener, null);
+
+		assertFalse(known.isKnown("https://glpi.packline.test/front/oauthclient.php"), "no tool returned it yet");
+		listener.addCall("readAdminGuideGlpiConnector", "guide", "{}",
+				"Open `https://<your-glpi>/front/oauthclient.php`, then http://localhost:12999/ui/admin-setup. "
+						+ "Pages: https://<your-confluence>/wiki/spaces");
+
+		assertTrue(known.isKnown("https://glpi.packline.test/front/oauthclient.php"), "the user wrote the host");
+		assertTrue(known.isKnown("https://wiki.packline.test/wiki/spaces"), "the host of an address of the chat");
+		assertTrue(known.isKnown("http://localhost:12999/ui/admin-setup"), "written without placeholders");
+		assertFalse(known.isKnown("https://glpi.packline.test/front/config.form.php"), "a page the guide did not write");
+		assertFalse(known.isKnown("https://glpi.madeup.test/front/oauthclient.php"), "a host no one gave");
+	}
+
+	@Test
 	void theAddressesAnAnswerMayGiveAreTheToolsTheUserAndTheChatOnes() {
 		ToolCallsListener listener = new ToolCallsListener();
 		AgenticLoopReactiveAgentServiceImpl.KnownAddresses known = new AgenticLoopReactiveAgentServiceImpl.KnownAddresses(

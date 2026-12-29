@@ -12,6 +12,7 @@ package ai.gebo.architecture.architect.agents.tools;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -26,13 +27,19 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.exc.UnrecognizedPropertyException;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ai.gebo.acl.AclGrantType;
+import ai.gebo.acl.IAclInheritingResource;
 import ai.gebo.architecture.architect.agents.model.InsertEntityDraftParam;
+import ai.gebo.architecture.architect.agents.model.InsertEntityDraftWithReadersParam;
 import ai.gebo.architecture.architect.agents.services.IEntityOperationAccessService;
 import ai.gebo.model.annotations.GObjectReference;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GBaseVersionableObject;
+import ai.gebo.security.services.IGAclSupport;
+import ai.gebo.security.services.IGAclSupport.AclDescription;
 
 /**
  * The new entity of a type as a model drafts it: the fields it is offered, and the
@@ -42,7 +49,12 @@ import ai.gebo.model.base.GBaseVersionableObject;
  * entity is inserted. The other fields that are not the model's to propose
  * ({@link #PLATFORM_FIELDS}) are neither offered nor kept, since the user may not see
  * them in the form they save: who created it, whether the installation declares it, and
- * who may access it, which stays the user's choice.
+ * the stored form of who may access it.
+ * <p>
+ * Who may read the new entity is proposed by the model beside the draft, by the codes
+ * of the groups and the usernames it read ({@link #withReaders}): the draft then
+ * carries the access list as the platform stores it, and the form opens with it. The
+ * list stays the user's choice, who checks it and changes it before saving.
  */
 final class EntityDraftReader {
 	static final String CODE = "code";
@@ -59,6 +71,10 @@ final class EntityDraftReader {
 	static final String NOT_READABLE = "The draft cannot be read, correct it and ask again: ";
 	static final String NO_SUCH_FIELD = "The draft has a field that does not exist, correct it and ask again. Not a field: ";
 	static final String NO_SUCH_REFERENCE = "The draft names an entry that is not there or the user may not work on: read its code and ask again. Field: ";
+	static final String NO_SUCH_READER = "The entry is given to a users group or a user that is not there: read the codes of"
+			+ " the groups and the usernames in the configuration and ask again, naming only the ones that are there. Not found: ";
+	private static final String ACL_ALIASES = "aclAliases";
+	private static final String ACL_INHERITED = "aclInherited";
 	/** Refuses the fields an entity does not have: the model is told, not left to believe it proposed them. */
 	private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules()
 			.setSerializationInclusion(JsonInclude.Include.NON_NULL);
@@ -95,8 +111,17 @@ final class EntityDraftReader {
 	 * value up for each.
 	 */
 	String parameterSchema() {
-		final String whole = JsonSchemaGenerator.generateForType(
-				ResolvableType.forClassWithGenerics(InsertEntityDraftParam.class, type).getType());
+		return parameterSchema(InsertEntityDraftParam.class);
+	}
+
+	/**
+	 * The schema of the parameter of an insert tool whose parameter is of the class
+	 * given, which adds its own fields to the draft: see {@link #parameterSchema()}.
+	 */
+	@SuppressWarnings("rawtypes")
+	String parameterSchema(Class<? extends InsertEntityDraftParam> parameterType) {
+		final String whole = JsonSchemaGenerator
+				.generateForType(ResolvableType.forClassWithGenerics(parameterType, type).getType());
 		try {
 			final JsonNode schema = JSON.readTree(whole);
 			final JsonNode draft = schema.path(PROPERTIES).path(DRAFT);
@@ -151,6 +176,55 @@ final class EntityDraftReader {
 		} catch (JsonProcessingException e) {
 			throw new DraftRefusedException(NOT_READABLE + e.getOriginalMessage());
 		}
+	}
+
+	/**
+	 * The draft with the access list giving the new entity in reading to who the model
+	 * named, as the platform stores it and as the entity's own list, not its parent's;
+	 * the draft as it is when the model named nobody, the form then proposing its usual
+	 * list.
+	 *
+	 * @param draft what {@link #read(Object)} gave: null when the model drafted no field
+	 * @param acl   turns the names into the stored list, and tells who a stored list names
+	 * @throws DraftRefusedException when a group or a user named is not there
+	 */
+	String withReaders(String draft, IGAclSupport acl, InsertEntityDraftWithReadersParam<?> named)
+			throws DraftRefusedException {
+		final List<String> groups = namesIn(named.getReaderGroupCodes());
+		final List<String> users = namesIn(named.getReaderUsernames());
+		final boolean everyone = Boolean.TRUE.equals(named.getReadableByEveryone());
+		if (!everyone && groups.isEmpty() && users.isEmpty()) {
+			return draft;
+		}
+		final List<Integer> aliases = acl.aliasesFor(everyone, users, groups, AclGrantType.READ);
+		// a name that is not there is left out of the list, not refused: the model is told which
+		final AclDescription given = acl.describe(aliases, AclGrantType.READ);
+		final List<String> notFound = new ArrayList<>();
+		groups.stream().filter(x -> !given.groups().contains(x)).forEach(x -> notFound.add("group " + x));
+		users.stream().filter(x -> !given.users().contains(x)).forEach(x -> notFound.add("user " + x));
+		if (!notFound.isEmpty()) {
+			throw new DraftRefusedException(NO_SUCH_READER + String.join(", ", notFound));
+		}
+		try {
+			final ObjectNode entity = draft != null ? (ObjectNode) JSON.readTree(draft) : JSON.createObjectNode();
+			final ArrayNode stored = entity.putArray(ACL_ALIASES);
+			aliases.forEach(stored::add);
+			if (IAclInheritingResource.class.isAssignableFrom(type)) {
+				entity.put(ACL_INHERITED, false);
+			}
+			return JSON.writeValueAsString(entity);
+		} catch (JsonProcessingException e) {
+			throw new IllegalStateException("The draft of " + type.getName() + " cannot take its access list", e);
+		}
+	}
+
+	/** The names given, each once and without the blanks around it. */
+	private static List<String> namesIn(List<String> given) {
+		final Set<String> names = new LinkedHashSet<>();
+		if (given != null) {
+			given.stream().filter(x -> x != null && !x.isBlank()).forEach(x -> names.add(x.strip()));
+		}
+		return new ArrayList<>(names);
 	}
 
 	/** A model that fills every field leaves the ones it has nothing for null or blank. */

@@ -26,9 +26,11 @@ import ai.gebo.llms.chat.abstraction.layer.services.GeboChatException;
 import ai.gebo.llms.chat.abstraction.layer.session.model.GUserChatSession;
 import ai.gebo.llms.chat.client.rest.model.PipelineRequestBody;
 import ai.gebo.llms.chat.client.rest.model.PipelineRequestBody.PipelineEnvironment;
+import ai.gebo.llms.chat.pipelines.model.ui.ConversationOpening;
 import ai.gebo.llms.chat.pipelines.model.ui.PipelineChatMenu;
 import ai.gebo.llms.chat.pipelines.service.ChatPipelineException;
 import ai.gebo.llms.chat.pipelines.service.IChatPipelineService;
+import ai.gebo.llms.chat.pipelines.service.IConversationOpeningService;
 import ai.gebo.security.services.IGSecurityService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -43,6 +45,7 @@ public class GeboChatPipelinesController {
 	protected final IChatPipelineService chatPipelineService;
 	protected final GUserChatSessionRepository sessionRepository;
 	protected final IGSecurityService securityService;
+	protected final IConversationOpeningService conversationOpeningService;
 
 	@PostMapping(value = "streamDefaultChatPipeline", produces = MediaType.TEXT_EVENT_STREAM_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public Flux<GeboChatMessageEnvelope> streamDefaultChatPipeline(
@@ -111,6 +114,34 @@ public class GeboChatPipelinesController {
 			@RequestParam(name = "chatProfileCode", required = false) String chatProfileCode,
 			@RequestParam(name = "pipelineCode", required = false) String pipelineCode) throws ChatPipelineException {
 		return chatPipelineService.getPersonalPipelinesChatMenu(pipelineCode, chatProfileCode);
+	}
+
+	/**
+	 * What a conversation of the pipeline (the default one when none is named) nobody
+	 * wrote in yet opens with: the introduction and the suggested first questions its
+	 * opening provider chooses, with the mode the pipeline is configured with. No model
+	 * is called.
+	 */
+	@GetMapping(value = "conversationOpening", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ConversationOpening getConversationOpening(
+			@RequestParam(name = "chatProfileCode", required = false) String chatProfileCode,
+			@RequestParam(name = "pipelineCode", required = false) String pipelineCode) throws ChatPipelineException {
+		return conversationOpeningService.getConversationOpening(pipelineCode, chatProfileCode);
+	}
+
+	/**
+	 * The opening a model writes for a pipeline configured with a generated opening, in
+	 * the language of the interface of the person; what
+	 * {@link #getConversationOpening(String, String)} gives for any other pipeline and
+	 * whenever the model gives nothing to show.
+	 */
+	@PostMapping(value = "generateConversationOpening", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ConversationOpening generateConversationOpening(
+			@RequestParam(name = "chatProfileCode", required = false) String chatProfileCode,
+			@RequestParam(name = "pipelineCode", required = false) String pipelineCode,
+			@RequestParam(name = "languageCode", required = false) String languageCode)
+			throws ChatPipelineException {
+		return conversationOpeningService.generateConversationOpening(pipelineCode, chatProfileCode, languageCode);
 	}
 
 	/** The suspended network of agents the conversation still waits for; nothing when it waits for none. */

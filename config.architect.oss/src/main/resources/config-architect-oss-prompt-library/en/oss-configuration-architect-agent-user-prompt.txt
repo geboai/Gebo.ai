@@ -10,6 +10,18 @@
 # Files the tools of this chat wrote, if any
 {CONVERSATION_FILES}
 
+# The configuration of the platform as it is now
+Read again for this iteration. Each entry is on a line, named by its code; "access" says who its
+ACL gives it to.
+
+{SYSTEMS_CATALOG}
+
+{USERS_GROUPS_CATALOG}
+
+{KNOWLEDGE_BASES_CATALOG}
+
+{CHAT_PROFILES_CATALOG}
+
 # Rules to follow for this chat
 They take precedence over the defaults of the instructions (the language, the length, the style of
 the answer):

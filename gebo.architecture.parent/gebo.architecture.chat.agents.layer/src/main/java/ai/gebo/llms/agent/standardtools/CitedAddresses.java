@@ -11,9 +11,12 @@ package ai.gebo.llms.agent.standardtools;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -30,6 +33,12 @@ import reactor.core.publisher.Flux;
  * <p>
  * Addresses are compared normalized: scheme and host in lower case, without the
  * fragment, the query and a trailing slash, decoded.
+ * <p>
+ * A tool may return an address with placeholders, as a guide writes the page of a
+ * system whose host it does not know ({@code https://<your-glpi>/front/central.php}):
+ * the address that fills them is known too, when what stands for a placeholder of the
+ * host was given (see {@link #isKnown(String, Collection, Predicate)}). Its path is
+ * still the one the tool returned.
  */
 public final class CitedAddresses {
 	/**
@@ -40,6 +49,14 @@ public final class CitedAddresses {
 	 */
 	static final Pattern ADDRESS = Pattern.compile(
 			"https?://[^\\s<>\"'`()\\[\\]{}|\\\\^\\u3000-\\u303F\\uFF01-\\uFF0F\\uFF1A-\\uFF20\\uFF3B-\\uFF40\\uFF5B-\\uFF65]+",
+			Pattern.CASE_INSENSITIVE);
+	/** A placeholder in an address: a name between angle brackets, not the line break of a table cell. */
+	private static final String PLACEHOLDER = "<(?!br\\s*/?>)[^<>\\n]{1,60}>";
+	private static final Pattern PLACEHOLDER_PATTERN = Pattern.compile(PLACEHOLDER, Pattern.CASE_INSENSITIVE);
+	/** A web address written with placeholders, or without. */
+	static final Pattern ADDRESS_WITH_PLACEHOLDERS = Pattern.compile(
+			"https?://(?:[^\\s<>\"'`()\\[\\]{}|\\\\^\\u3000-\\u303F\\uFF01-\\uFF0F\\uFF1A-\\uFF20\\uFF3B-\\uFF40\\uFF5B-\\uFF65]|"
+					+ PLACEHOLDER + ")+",
 			Pattern.CASE_INSENSITIVE);
 	/** A markdown link to a web address: its text and its address. */
 	static final Pattern MARKDOWN_LINK = Pattern.compile("\\[([^\\]\\n]{0,500})\\]\\(\\s*(https?://[^\\s)]+)\\s*\\)",
@@ -90,6 +107,122 @@ public final class CitedAddresses {
 	/** Whether an address is among the known ones (normalized, see {@link #normalized}). */
 	public static boolean isKnown(String address, Set<String> known) {
 		return address != null && known != null && known.contains(normalized(trimmed(address.trim())));
+	}
+
+	/**
+	 * An address a text writes with placeholders, as the addresses that fill them are
+	 * recognized: {@code pattern} matches a normalized address, a group for each
+	 * placeholder, {@code ofTheHost} telling the ones that stand in the host.
+	 */
+	public record PlaceholderAddress(String written, Pattern pattern, List<Boolean> ofTheHost) {
+	}
+
+	/**
+	 * The addresses a text writes with placeholders, by how they are written
+	 * (normalized), added to {@code into}. A placeholder of the host stands for a
+	 * host, or a part of it, with its port; one of the path for a piece of it between
+	 * two slashes.
+	 */
+	public static Map<String, PlaceholderAddress> placeholderAddressesIn(String text,
+			Map<String, PlaceholderAddress> into) {
+		if (text == null || text.indexOf('<') < 0) {
+			return into;
+		}
+		final Matcher found = ADDRESS_WITH_PLACEHOLDERS.matcher(text);
+		while (found.find()) {
+			if (found.group().indexOf('<') < 0) {
+				continue;
+			}
+			final String written = normalized(trimmed(found.group()));
+			if (into.containsKey(written)) {
+				continue;
+			}
+			final int schemeEnd = written.indexOf("://");
+			final int hostEnd = written.indexOf('/', schemeEnd + 3);
+			final StringBuilder pattern = new StringBuilder();
+			final List<Boolean> ofTheHost = new ArrayList<>();
+			final Matcher placeholder = PLACEHOLDER_PATTERN.matcher(written);
+			int last = 0;
+			while (placeholder.find()) {
+				final boolean host = hostEnd < 0 || placeholder.start() < hostEnd;
+				pattern.append(Pattern.quote(written.substring(last, placeholder.start())))
+						.append(host ? "([^/@\\s]+)" : "([^/\\s]+)");
+				ofTheHost.add(host);
+				last = placeholder.end();
+			}
+			if (ofTheHost.isEmpty()) {
+				// its placeholders were in the query or in the fragment, which are not compared
+				continue;
+			}
+			pattern.append(Pattern.quote(written.substring(last)));
+			into.put(written, new PlaceholderAddress(written, Pattern.compile(pattern.toString()), ofTheHost));
+		}
+		return into;
+	}
+
+	/**
+	 * Whether an address fills the placeholders of one of the given addresses, what
+	 * stands for each placeholder of the host being {@code given} (by the user, or the
+	 * host of a known address), or its whole host being so. What fills a placeholder of
+	 * the path is not checked: the rest of the path is the one written.
+	 */
+	public static boolean isKnown(String address, Collection<PlaceholderAddress> written, Predicate<String> given) {
+		if (address == null || written == null || written.isEmpty()) {
+			return false;
+		}
+		final String value = normalized(trimmed(address.trim()));
+		for (PlaceholderAddress candidate : written) {
+			final Matcher matcher = candidate.pattern().matcher(value);
+			if (!matcher.matches()) {
+				continue;
+			}
+			boolean hostGiven = true;
+			for (int i = 0; i < candidate.ofTheHost().size(); i++) {
+				if (candidate.ofTheHost().get(i) && !given.test(matcher.group(i + 1))) {
+					hostGiven = false;
+				}
+			}
+			if (hostGiven || given.test(hostOf(value))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The host of a normalized address, with its port. */
+	public static String hostOf(String normalized) {
+		final int schemeEnd = normalized.indexOf("://");
+		if (schemeEnd < 0) {
+			return "";
+		}
+		final int hostEnd = normalized.indexOf('/', schemeEnd + 3);
+		return hostEnd < 0 ? normalized.substring(schemeEnd + 3) : normalized.substring(schemeEnd + 3, hostEnd);
+	}
+
+	/**
+	 * Whether a text writes a name (a host, or a part of one) as a whole: not inside a
+	 * longer name, whatever the case.
+	 */
+	public static boolean writes(String text, String name) {
+		if (text == null || name == null || name.isBlank()) {
+			return false;
+		}
+		final String in = text.toLowerCase(Locale.ROOT);
+		final String wanted = name.toLowerCase(Locale.ROOT);
+		for (int at = in.indexOf(wanted); at >= 0; at = in.indexOf(wanted, at + 1)) {
+			final int end = at + wanted.length();
+			final boolean begins = at == 0 || !inAName(in.charAt(at - 1));
+			final boolean ends = end >= in.length() || !inAName(in.charAt(end)) || (in.charAt(end) == '.'
+					&& (end + 1 >= in.length() || !Character.isLetterOrDigit(in.charAt(end + 1))));
+			if (begins && ends) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean inAName(char character) {
+		return Character.isLetterOrDigit(character) || character == '-' || character == '.';
 	}
 
 	/**

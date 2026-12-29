@@ -6,6 +6,20 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 29 December 2026, `brain` only, for the opening of the conversations of a chat
+pipeline. The service was built with `swagger-on` and run in its container beside the registry,
+`heimdall` and the infrastructure; its section and its row of the summary were written by the
+generator from its live spec, every other section is as it was.
+
+- **`brain`: still 110 controllers, 559 → 561 endpoints.** Two operations are new on
+  `gebo-chat-pipelines-controller`: `getConversationOpening`, the introduction and the suggested
+  first questions a pipeline opens its conversations with, and `generateConversationOpening`,
+  which writes them on the fly in the language asked. New schemas: `ConversationOpening` and
+  `ConversationOpeningSuggestion`.
+
+The two brain clients (`brain.gebo.ai.java.client`, `brain.gebo.ai.angular.client`) and the
+brain JavaScript client were regenerated in the same pass.
+
 Regenerated on 23 December 2026, every service, on `feature/repackaging` (2.0.0.0-SNAPSHOT),
 after the build systems and the software artifacts were removed. The 26 images were built with
 `swagger-on` and the stack was brought up in two halves beside the infrastructure, the registry
@@ -236,7 +250,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | Service | Port | Context-path | Controllers | Endpoints |
 |---|---|---|---|---|
 | gateway.gebo.ai | 13000 | `—` | 1 | 1 |
-| brain.gebo.ai | 13001 | `/brain` | 110 | 559 |
+| brain.gebo.ai | 13001 | `/brain` | 110 | 561 |
 | vectorizator.gebo.ai | 13002 | `/vectorizator` | 3 | 6 |
 | graphicator.gebo.ai | 13003 | `/graphicator` | 3 | 13 |
 | chunker.gebo.ai | 13004 | `/chunker` | 5 | 18 |
@@ -275,7 +289,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 
 ## brain.gebo.ai — port 13001 (`brain-gebo-ai`) — context-path `/brain`
 
-110 controller(s), 559 endpoint(s):
+110 controller(s), 561 endpoint(s):
 
 
 ### `a-2-a-client-config-controller`
@@ -601,11 +615,13 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 ### `gebo-chat-pipelines-controller`
 | Method | Path | Operation |
 |---|---|---|
+| GET | `/brain/api/users/GeboChatPipelinesController/conversationOpening` | getConversationOpening |
 | GET | `/brain/api/users/GeboChatPipelinesController/defaultPersonalPipelinesChatMenu` | getDefaultPersonalPipelinesChatMenu |
 | POST | `/brain/api/users/GeboChatPipelinesController/executeChatPipeline` | executeChatPipeline |
 | POST | `/brain/api/users/GeboChatPipelinesController/executeDefaultChatPipeline` | executeDefaultChatPipeline |
 | POST | `/brain/api/users/GeboChatPipelinesController/executeDefaultRespawnAgenticChat` | executeDefaultRespawnAgenticChat |
 | POST | `/brain/api/users/GeboChatPipelinesController/executeRespawnAgenticChat` | executeRespawnAgenticChat |
+| POST | `/brain/api/users/GeboChatPipelinesController/generateConversationOpening` | generateConversationOpening |
 | GET | `/brain/api/users/GeboChatPipelinesController/pendingNetworkOfAgentsSuspension` | pendingNetworkOfAgentsSuspension |
 | GET | `/brain/api/users/GeboChatPipelinesController/personalPipelinesChatMenu` | getPersonalPipelinesChatMenu |
 | GET | `/brain/api/users/GeboChatPipelinesController/stopChatPipeline` | stopChatPipeline |
