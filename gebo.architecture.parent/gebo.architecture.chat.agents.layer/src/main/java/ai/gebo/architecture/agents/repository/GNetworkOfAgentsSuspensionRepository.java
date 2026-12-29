@@ -13,6 +13,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.mongodb.repository.Query;
+
 import ai.gebo.architecture.agents.model.GNetworkOfAgentsSuspension;
 import ai.gebo.architecture.persistence.IGBaseMongoDBRepository;
 
@@ -30,6 +32,16 @@ public interface GNetworkOfAgentsSuspensionRepository extends IGBaseMongoDBRepos
 	/** The blocks of a conversation still to be answered: neither respawned nor dropped. */
 	List<GNetworkOfAgentsSuspension> findByConversationCodeAndRespawnedAtIsNullAndDroppedAtIsNull(
 			String conversationCode);
+
+	/**
+	 * Every block of a conversation, open or closed, with its code only: what a run
+	 * was suspended at may be large, and is not read to name the block.
+	 */
+	@Query(value = "{ 'conversationCode' : ?0 }", fields = "{ '_id' : 1 }")
+	List<GNetworkOfAgentsSuspension> findCodesByConversationCode(String conversationCode);
+
+	/** Deletes every block of a conversation, open or closed: how many there were. */
+	long deleteByConversationCode(String conversationCode);
 
 	/** Every block still to be answered, of every conversation: what the waiting conditions panel lists. */
 	List<GNetworkOfAgentsSuspension> findByRespawnedAtIsNullAndDroppedAtIsNull();
