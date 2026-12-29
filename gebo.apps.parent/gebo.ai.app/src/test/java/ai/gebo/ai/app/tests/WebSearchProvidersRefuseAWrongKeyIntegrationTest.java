@@ -11,6 +11,7 @@ package ai.gebo.ai.app.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,12 +71,18 @@ public class WebSearchProvidersRefuseAWrongKeyIntegrationTest extends AbstractBa
 				serpapi.getSerpapiSearchApiCredentials().size());
 	}
 
-	/** NestDaddy answers a wrong key 401 {"error":"Invalid API key"} */
+	/**
+	 * NestDaddy answers a wrong key 401 {"error":"Invalid API key"}. Skipped while its
+	 * service is down (a 5xx, or not reached): nothing is told of the key then.
+	 */
 	@Test
 	public void nestdaddyRefusesAWrongKey() throws Exception {
 		NestdaddySearchConfig config = new NestdaddySearchConfig();
 		config.setApiKey(WRONG_KEY);
-		refused(nestdaddy.fastInsertNestdaddySearchApiCredentials(config), "NestDaddy refused the settings",
+		final OperationStatus<?> status = nestdaddy.fastInsertNestdaddySearchApiCredentials(config);
+		assumeFalse(status.getMessages().stream().anyMatch(x -> "NestDaddy error".equals(x.getSummary())
+				|| "Cannot reach NestDaddy".equals(x.getSummary())), "NestDaddy is out of service");
+		refused(status, "NestDaddy refused the settings",
 				nestdaddy.getNestdaddySearchApiCredentials().size());
 	}
 
