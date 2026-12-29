@@ -60,14 +60,14 @@ describe("the config monster page", () => {
         expect(fixture.debugElement.query(x => x.name === "gebo-ai-reusable-chat-component")).toBeNull();
     });
 
-    it("routed to an assistant, selects it, shows the dock maximized and lists its conversations only", () => {
+    it("routed to an assistant, selects it, brings the dock out of its icon as a window and lists its conversations only", () => {
         params.next(convertToParamMap({ pipelineId: "models" }));
         fixture.detectChanges();
         expect(element().textContent).toContain("Set up the models");
         expect(element().querySelector("[data-chat='chat-1']")).not.toBeNull();
         expect(element().querySelector("[data-chat='chat-2']")).withContext("held with another assistant").toBeNull();
         expect(dock.selectedPipelineId()).toBe("models");
-        expect(dock.mode()).toBe("maximized");
+        expect(dock.mode()).withContext("a window over the page, which keeps its room").toBe("open");
 
         click("[data-pipeline='models'] button");
 
@@ -103,7 +103,7 @@ describe("the config monster page", () => {
         click("[data-chat='chat-1']");
 
         expect(dock.currentChat()).toEqual(held);
-        expect(dock.mode()).toBe("maximized");
+        expect(dock.mode()).toBe("open");
         expect(TestBed.inject(GeboAIDesktopDockService).mode()).withContext("where the dock is not at hand the shell hides it").toBe("hidden");
     });
 

@@ -47,7 +47,7 @@
     </div>
   </div>
 }
-<!-- open or maximized: the panel. Iconified it is only hidden: its conversations stay alive -->
+<!-- open (a window in the foreground over the page) or maximized: the panel. Iconified it is only hidden: its conversations stay alive -->
 <section class="gebo-ai-config-monster-dock__panel" [class.gebo-ai-config-monster-dock__panel--covering]="covering"
   [hidden]="service.mode() === 'iconified'">
   @if (service.mode() === 'open' && !mobile) {
@@ -89,7 +89,7 @@
     }
     @if (!mobile) {
       @if (service.mode() === 'maximized') {
-        <button type="button" id="ConfigMonsterDockRestore" gebo-ai-label title="Show beside the page"
+        <button type="button" id="ConfigMonsterDockRestore" gebo-ai-label title="Reduce the window"
           class="gebo-ai-config-monster-dock__tool" (click)="toggleMaximized()">
           <i class="pi pi-window-minimize" aria-hidden="true"></i>
         </button>
@@ -116,7 +116,8 @@
       }
     </ul>
   }
-  <div class="gebo-ai-config-monster-dock__body">
+  <!-- the body scrolls its conversation: the page under the dock stays where the administrator left it -->
+  <div class="gebo-ai-config-monster-dock__body" data-gebo-ai-chat-scroll-host>
     @if (service.failed()) {
       <p-message severity="error" [closable]="false" styleClass="w-full">
         <span id="ConfigMonsterDockFailed" gebo-ai-text>The request could not be completed, try again later.</span>

@@ -41,7 +41,7 @@ interface Remembered {
  * The state of the config monster, one for the application: the assistants that help to
  * configure the platform, the one selected (one always is, the last used, remembered in
  * this browser), the conversation shown with each, and how the dock that holds them
- * shows (GeboAIConfigMonsterDockComponent, kept by the shell beside every page). The
+ * shows (GeboAIConfigMonsterDockComponent, kept by the shell over every page). The
  * page of the config monster and the dock work on this same state: there is one
  * conversation control for each assistant, in the dock.
  */
@@ -83,6 +83,7 @@ export class GeboAIConfigMonsterDockService {
     readonly heldChats = computed(() => Object.entries(this.currentChats()).map(([pipelineId, chat]) => ({ pipelineId, chat })));
 
     private started = false;
+    private reading = false;
     private remembered: Remembered = {};
 
     constructor() {
@@ -111,8 +112,25 @@ export class GeboAIConfigMonsterDockService {
             this.mode.set(this.remembered.mode === "open" || this.remembered.mode === "maximized" ? "open" : "iconified");
         }
         console.debug("[config-monster] the dock starts " + this.mode() + ", last assistant " + (this.remembered.pipelineId ?? "none"));
-        this.service.getConfigMonsterPipelines().subscribe({
+        this.readPipelines();
+        this.loadChats();
+        return true;
+    }
+
+    /**
+     * Reads the assistants again while none is offered: they come with the chat model they
+     * run on, which the administrator may have configured since (the setup of the models).
+     */
+    refresh(): void {
+        if (!this.started || this.reading || this.pipelines()?.length !== 0) return;
+        this.readPipelines();
+    }
+
+    private readPipelines(): void {
+        this.reading = true;
+        this.service.getConfigMonsterPipelines().pipe(finalize(() => this.reading = false)).subscribe({
             next: (pipelines) => {
+                console.debug("[config-monster] " + (pipelines?.length ?? 0) + " assistants offered");
                 this.pipelines.set(pipelines ?? []);
                 this.restore();
             },
@@ -121,8 +139,6 @@ export class GeboAIConfigMonsterDockService {
                 this.fail("the assistants could not be read", error);
             }
         });
-        this.loadChats();
-        return true;
     }
 
     /** Forgets the state of the person who signed out: the next login reads its own. */

@@ -24,19 +24,19 @@ const APPLICATION_ROUTE = /^ui(\/[A-Za-z0-9_\-]+)+$/;
 
 /**
  * The dock of the config monster: the assistants that help to configure the platform,
- * kept by the shell beside every page of the setup and administration areas
+ * kept by the shell over every page of the setup and administration areas
  * (GEBO_AI_DESKTOP_DOCK), so that the administrator has them at hand wherever they work
  * and a conversation goes on while they move between the pages.
  *
  * It shows in three ways, as the administrator chooses, remembered in the browser:
- * iconified, a button at the bottom right over the page, taking no room; open, a panel
- * beside the page; maximized, in place of the page. One assistant is always selected,
+ * iconified, a button at the bottom right over the page, taking no room; open, a window
+ * in the foreground over the page, which keeps all its room; maximized, in place of the page. One assistant is always selected,
  * the last used; each assistant keeps the conversation it showed last, in a chat control
  * of its own that stays alive however the dock shows.
  *
  * An answer that asks to show a page of the application (the chat's
- * userInterfaceNavigationAction) moves the application to it, the dock staying beside
- * the page.
+ * userInterfaceNavigationAction) moves the application to it, the dock staying open
+ * over the page.
  */
 @Component({
     selector: "gebo-ai-config-monster-dock",
@@ -116,6 +116,8 @@ export class GeboAIConfigMonsterDockComponent implements OnInit, OnChanges, OnDe
     protected open(): void {
         this.groupShown.set(false);
         this.service.setMode("open");
+        // what was answered while the dock was an icon is at the end of the conversation
+        setTimeout(() => this.chatControls?.forEach(chat => chat.scrollToBottom()));
     }
 
     protected iconify(): void {
@@ -159,7 +161,7 @@ export class GeboAIConfigMonsterDockComponent implements OnInit, OnChanges, OnDe
 
     /**
      * An answer asks to show a page of the application: the application moves to it and
-     * the dock stays beside the page (iconified on a phone, where there is no room beside).
+     * the dock stays open as a window over the page (iconified on a phone, where it would cover the page).
      * Only a route of this application is followed; the guards of the route decide, as for
      * any navigation, whether the person signed in may open it.
      */
@@ -216,8 +218,12 @@ export class GeboAIConfigMonsterDockComponent implements OnInit, OnChanges, OnDe
         const moved = this.path !== undefined && path !== this.path;
         this.path = path;
         this.atHand();
+        if (moved) {
+            // no assistant is offered until the models are configured: each page asks again
+            this.service.refresh();
+        }
         // a maximized dock is in place of the page: moving to another page shows that page,
-        // the dock beside it; the page of the config monster keeps it maximized
+        // the dock a window over it; the page of the config monster keeps it maximized
         if (moved && this.service.mode() === "maximized" && !this.within(path, GEBO_AI_CONFIG_MONSTER_PATH)) {
             this.service.setMode("open");
         }

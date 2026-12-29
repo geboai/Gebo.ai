@@ -13,13 +13,13 @@ import { Injectable, InjectionToken, signal, Type } from "@angular/core";
  * How the dock of the shell is shown:
  * - hidden: not shown, its component stays alive;
  * - iconified: a floating element at the bottom right of the window, over the page, taking no room;
- * - open: a column beside the routed page, which keeps the rest of the width;
+ * - open: a window in the foreground at the bottom right, over the routed page, which keeps all its room;
  * - maximized: in place of the routed page, which stays alive behind it.
  */
 export type GeboAIDesktopDockMode = "hidden" | "iconified" | "open" | "maximized";
 
 /**
- * The component the shell keeps beside the routed pages (GeboAIDesktopComponent): one for
+ * The component the shell keeps over the routed pages (GeboAIDesktopComponent): one for
  * the application, created at the login and alive across every route, so that what it
  * holds (a conversation being answered) goes on while the person moves between the pages.
  * The shell gives it the inputs userInfo (the profile of the person signed in) and mobile

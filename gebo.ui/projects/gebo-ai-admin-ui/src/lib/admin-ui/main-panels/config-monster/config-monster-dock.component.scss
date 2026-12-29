@@ -131,7 +131,7 @@
     }
   }
 
-  /* open or maximized: the panel fills the dock of the shell */
+  /* open (a window over the page) or maximized: the panel fills the dock of the shell */
   &__panel {
     position: relative;
     display: flex;
@@ -148,9 +148,9 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    left: -0.25rem;
+    left: 0;
     z-index: 1;
-    width: 0.5rem;
+    width: 0.375rem;
     cursor: col-resize;
     touch-action: none;
 
@@ -301,5 +301,5 @@
 
 /* the chat control sizes itself against the window of a page: in the dock it has the room of the panel body */
 :host ::ng-deep .gebo-ai-config-monster-dock__conversation .gebo-ai-reusable-chat {
-  min-height: calc(100vh - var(--gebo-shell-header-height, 4.5rem) - 6rem);
+  min-height: calc(var(--gebo-app-dock-height, calc(100vh - var(--gebo-shell-header-height, 4.5rem))) - 6rem);
 }

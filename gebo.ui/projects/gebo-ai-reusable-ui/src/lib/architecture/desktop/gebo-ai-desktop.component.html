@@ -67,7 +67,7 @@
             <router-outlet />
         </main>
         @if (userLogged && dockComponent) {
-            <!-- kept beside the routed pages, alive across every route -->
+            <!-- kept over the routed pages, alive across every route: an icon, a window in the foreground, or in place of the page -->
             <aside [class]="'gebo-app-dock gebo-app-dock-' + dock.mode()" [class.gebo-app-dock-covering]="dockCoversPage"
                 [style.width.px]="dock.mode() === 'open' && !mobile ? dock.width() : null">
                 <ng-container *ngComponentOutlet="dockComponent; inputs: dockInputs"></ng-container>

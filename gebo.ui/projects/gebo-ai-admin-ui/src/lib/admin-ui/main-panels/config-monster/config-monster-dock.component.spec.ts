@@ -12,7 +12,7 @@ import { Component, EventEmitter, Input, NgModule, Output } from "@angular/core"
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NavigationEnd, Router } from "@angular/router";
 import { ConfigMonsterControllerService, GUserChatInfo, UserInfo } from "@gebo.ai/gebo-ai-rest-api";
-import { GeboAIDesktopDockService, GeboAIFieldTranslationContainerModule, GeboAITranslationService } from "@gebo.ai/reusable-ui";
+import { GEBO_AI_CHAT_SCROLL_HOST_ATTRIBUTE, GeboAIDesktopDockService, GeboAIFieldTranslationContainerModule, GeboAITranslationService } from "@gebo.ai/reusable-ui";
 import { ButtonModule } from "@openng/optimus-ui/button";
 import { MessageModule } from "@openng/optimus-ui/message";
 import { of, Subject } from "rxjs";
@@ -118,7 +118,7 @@ describe("the config monster dock", () => {
         expect(shell.mode()).toBe("iconified");
     });
 
-    it("opens beside the page, takes its place maximized, and goes back to its icon", () => {
+    it("opens as a window over the page, takes its place maximized, and goes back to its icon", () => {
         signIn(administrator);
         click("#ConfigMonsterDockOpen");
         expect(shell.mode()).toBe("open");
@@ -129,6 +129,14 @@ describe("the config monster dock", () => {
         click("#ConfigMonsterDockIconify");
         expect(shell.mode()).toBe("iconified");
         expect(remembered().mode).toBe("iconified");
+    });
+
+    it("scrolls its conversations by itself: the page under it stays where the administrator left it", () => {
+        signIn(administrator);
+        click("#ConfigMonsterDockOpen");
+        const body = element().querySelector(".gebo-ai-config-monster-dock__body")!;
+        expect(body.hasAttribute(GEBO_AI_CHAT_SCROLL_HOST_ATTRIBUTE))
+            .withContext("the chat control scrolls the element that declares itself its scroller, never the window").toBeTrue();
     });
 
     it("shows the group of the assistants over its icon and opens on the one chosen", () => {
@@ -178,7 +186,7 @@ describe("the config monster dock", () => {
         expect(shell.width()).toBe(600);
     });
 
-    it("moves the application to the page an answer asks to show, staying beside it", () => {
+    it("moves the application to the page an answer asks to show, staying open over it", () => {
         signIn(administrator);
         state.openChat(held);
         state.setMode("maximized");
@@ -188,7 +196,7 @@ describe("the config monster dock", () => {
         TestBed.tick();
 
         expect(router.navigateByUrl).toHaveBeenCalledOnceWith("/ui/admin/users-groups");
-        expect(shell.mode()).withContext("the page is shown, the dock beside it").toBe("open");
+        expect(shell.mode()).withContext("the page is shown, the dock a window over it").toBe("open");
     });
 
     it("follows only the routes of the application", () => {
@@ -211,6 +219,22 @@ describe("the config monster dock", () => {
         state.setMode("maximized");
         moveTo("/ui/config-monster/models");
         expect(shell.mode()).withContext("its own page keeps it maximized").toBe("maximized");
+    });
+
+    it("does not show while no assistant is offered, and shows once the models they run on are configured", () => {
+        service.getConfigMonsterPipelines.and.returnValue(of([]) as any);
+        signIn(administrator);
+        expect(shell.mode()).withContext("no model is configured for the assistants yet: the shell shows no dock").toBe("hidden");
+
+        service.getConfigMonsterPipelines.and.returnValue(of([{ pipelineId: "models", title: "Set up the models" }]) as any);
+        moveTo("/ui/setup/aiModelsAgentsSetupGroup");
+
+        expect(service.getConfigMonsterPipelines).withContext("asked again on the page the administrator moves to").toHaveBeenCalledTimes(2);
+        expect(shell.mode()).toBe("iconified");
+        expect(state.selectedPipelineId()).toBe("models");
+
+        moveTo("/ui/admin/users-groups");
+        expect(service.getConfigMonsterPipelines).withContext("once offered they are not asked again").toHaveBeenCalledTimes(2);
     });
 
     it("forgets the administrator who signs out", () => {

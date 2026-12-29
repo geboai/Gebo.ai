@@ -7,6 +7,8 @@
  * Copyright (c) 2025+ Gebo.ai 
  */
 
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { ConfigMonsterPipelineInfo, UserInfo } from '@gebo.ai/gebo-ai-rest-api';
 import { MegaMenuItem } from '@openng/optimus-ui/api';
 import { EMPTY, NEVER, Observable, of } from 'rxjs';
@@ -21,16 +23,22 @@ describe('AppMenuProviderService', () => {
   const user: UserInfo = { username: 'user@example.com', roles: ['USER'] } as UserInfo;
   const setup: any = { groups: [], getSetupState: () => NEVER };
   const failing = <T>() => new Observable<T>(subscriber => subscriber.error(new Error('404')));
-  const menuOf = (who: UserInfo, answers: { mcp?: Observable<boolean>, apiKeys?: Observable<boolean>, pipelines?: Observable<ConfigMonsterPipelineInfo[]> }): MegaMenuItem[] => {
-    const service = new AppMenuProviderService(setup,
+  /** The assistants the dock of the config monster reads, after the menu was made too. */
+  const dock = { pipelines: signal<ConfigMonsterPipelineInfo[] | undefined>(undefined) };
+  const serviceOf = (answers: { mcp?: Observable<boolean>, apiKeys?: Observable<boolean>, pipelines?: Observable<ConfigMonsterPipelineInfo[]> }): AppMenuProviderService =>
+    TestBed.runInInjectionContext(() => new AppMenuProviderService(setup,
       { getUsersCanAccessMcpServersList: () => answers.mcp ?? of(true) } as any,
       { isUserGeneratedApiKeyGenerationAllowed: () => answers.apiKeys ?? of(true) } as any,
-      { getConfigMonsterPipelines: () => answers.pipelines ?? of([]) } as any);
+      { getConfigMonsterPipelines: () => answers.pipelines ?? of([]) } as any,
+      dock as any));
+  const menuOf = (who: UserInfo, answers: { mcp?: Observable<boolean>, apiKeys?: Observable<boolean>, pipelines?: Observable<ConfigMonsterPipelineInfo[]> }): MegaMenuItem[] => {
     let shown: MegaMenuItem[] = [];
-    service.getMenuItems(who).subscribe(items => shown = items);
+    serviceOf(answers).getMenuItems(who).subscribe(items => shown = items);
     return shown;
   };
   const ids = (items: MegaMenuItem[]) => items.map(item => item.id);
+
+  beforeEach(() => dock.pipelines.set(undefined));
 
   it('builds the menu of an administrator with the assistants it read', () => {
     const items = ids(menuOf(admin, {}));
@@ -46,6 +54,19 @@ describe('AppMenuProviderService', () => {
     const items = ids(menuOf(admin, { pipelines: EMPTY }));
     expect(items).toContain('adminMenuItem');
     expect(items).toContain('configMonsterMenuItem');
+  });
+
+  it('opens on the Config Monster entry the assistants offered after the menu was made, once their models are configured', () => {
+    let shown: MegaMenuItem[] = [];
+    serviceOf({ pipelines: of([]) }).getMenuItems(admin).subscribe(items => shown = items);
+    const entry = () => shown.find(item => item.id === 'configMonsterMenuItem')!;
+    expect(entry().disabled).withContext('no assistant is offered yet').toBeTrue();
+
+    dock.pipelines.set([{ pipelineId: 'models', title: 'Set up the models' }]);
+    TestBed.tick();
+
+    expect(entry().disabled).toBeFalse();
+    expect(entry().items?.[0]?.[0]?.items?.map(item => item.label)).toEqual(['Set up the models']);
   });
 
   it('builds the menu of a user, without the integrations, when a request of the integrations ends with nothing', () => {

@@ -8539,7 +8539,7 @@
       "ConfigMonsterDockAssistants": { "help": "The assistant" },
       "ConfigMonsterDockNewChat": { "help": "New conversation" },
       "ConfigMonsterDockChats": { "help": "Your conversations" },
-      "ConfigMonsterDockRestore": { "help": "Show beside the page" },
+      "ConfigMonsterDockRestore": { "help": "Reduce the window" },
       "ConfigMonsterDockMaximize": { "help": "Maximize" },
       "ConfigMonsterDockIconify": { "help": "Reduce to its icon" },
       "ConfigMonsterDockFailed": { "label": "The request could not be completed, try again later." },

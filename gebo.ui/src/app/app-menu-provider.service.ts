@@ -7,13 +7,13 @@
  * Copyright (c) 2025+ Gebo.ai 
  */
 
-import { Injectable } from '@angular/core';
+import { effect, Injectable, untracked } from '@angular/core';
 import { ApplicationMenuProviderService, GEBO_AI_SETUP_HOME_PATH, GeboAISetupState, SetupStatus, SetupWizardService, geboAIApplySetupStateToMenuItem } from '@gebo.ai/reusable-ui';
 import { UserInfo, GeboMcpServerUserControllerService, GeneratedUserApiKeyControllerService, ConfigMonsterControllerService, ConfigMonsterPipelineInfo } from '@gebo.ai/gebo-ai-rest-api';
 import { MegaMenuItem, MenuItem } from '@openng/optimus-ui/api';
 import { Observable, BehaviorSubject, forkJoin, of } from 'rxjs';
 import { catchError, defaultIfEmpty, map, shareReplay } from 'rxjs/operators';
-import { GEBO_AI_CONFIG_MONSTER_PATH, geboAIAdminSectionsMenuItems, geboAIConfigMonsterMenuItem } from '@gebo.ai/admin-ui';
+import { GEBO_AI_CONFIG_MONSTER_PATH, GeboAIConfigMonsterDockService, geboAIAdminSectionsMenuItems, geboAIConfigMonsterMenuItem, geboAIConfigMonsterPipelineMenuItemId } from '@gebo.ai/admin-ui';
 
 const editMyProfileMenuItemId: string = "editMyProfileMenuItem";
 const setupItemId: string = "setupMenuItem";
@@ -65,9 +65,31 @@ export class AppMenuProviderService extends ApplicationMenuProviderService {
     private setupWizardService: SetupWizardService,
     private geboMcpServerUserControllerService: GeboMcpServerUserControllerService,
     private generatedUserApiKeyControllerService: GeneratedUserApiKeyControllerService,
-    private configMonsterControllerService: ConfigMonsterControllerService
+    private configMonsterControllerService: ConfigMonsterControllerService,
+    private configMonsterDockService: GeboAIConfigMonsterDockService
   ) {
     super();
+    // the assistants the dock reads (again, while none is offered: they come with the chat
+    // model they run on) are the ones of the Config Monster entry
+    effect(() => {
+      const pipelines = this.configMonsterDockService.pipelines();
+      untracked(() => this.showConfigMonsterPipelines(pipelines));
+    });
+  }
+
+  /** Shows on the Config Monster entry the assistants read after the menu was made. */
+  private showConfigMonsterPipelines(pipelines?: ConfigMonsterPipelineInfo[]): void {
+    const proto = menuItemsProtos.find(x => x.id === configMonsterItemId);
+    const currentItems = this.menuItemsSubject.getValue();
+    const index = currentItems.findIndex(x => x.id === configMonsterItemId);
+    if (!pipelines || !proto || index === -1) return;
+    const shown = (currentItems[index].items?.[0]?.[0]?.items ?? []).map(x => x.id).join();
+    if (shown === pipelines.map(x => geboAIConfigMonsterPipelineMenuItemId(x.pipelineId)).join()) return;
+    console.debug("[app-menu] the Config Monster entry shows " + pipelines.length + " assistants");
+    const items = [...currentItems];
+    items[index] = geboAIConfigMonsterMenuItem(proto, pipelines);
+    this.configMonsterPipelines$ = of(pipelines);
+    this.menuItemsSubject.next(items);
   }
 
   private checkIntegrationsAllowed(): Observable<boolean> {

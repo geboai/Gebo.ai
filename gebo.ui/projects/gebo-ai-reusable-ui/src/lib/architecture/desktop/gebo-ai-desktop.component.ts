@@ -75,7 +75,7 @@ export class GeboAIDesktopComponent implements OnInit, OnDestroy {
     /** How the dock is laid out, as its component says. */
     public dock: GeboAIDesktopDockService,
     @Optional() private applicationMenuProviderService?: ApplicationMenuProviderService,
-    /** The component kept beside the routed pages, when the application provides one. */
+    /** The component kept over the routed pages, when the application provides one. */
     @Optional() @Inject(GEBO_AI_DESKTOP_DOCK) public dockComponent?: Type<any> | null
   ) {
     this.loginService.authDataSubject.subscribe({
@@ -142,7 +142,7 @@ export class GeboAIDesktopComponent implements OnInit, OnDestroy {
     console.debug("[desktop] menu of " + this.menuItems.length + " entries, " + this.sideMenuItems.length + " in the side menu");
   }
 
-  /** True when the dock takes the place of the routed page: maximized, or open on a phone, with no room beside it. */
+  /** True when the dock takes the place of the routed page: maximized, or open on a phone, where a window over the page has no room. */
   public get dockCoversPage(): boolean {
     const mode = this.dock.mode();
     return !!this.dockComponent && this.userLogged && (mode === "maximized" || (this.mobile && mode === "open"));

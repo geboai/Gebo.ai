@@ -170,28 +170,40 @@
     background: transparent;
 }
 
-/* a column beside the page, which keeps the rest of the width; it stays in the
-   window while the page scrolls */
-.gebo-app-dock-open,
-.gebo-app-dock-maximized {
-    position: sticky;
-    top: var(--gebo-shell-header-height, 4.5rem);
-    align-self: flex-start;
-    height: calc(100vh - var(--gebo-shell-header-height, 4.5rem));
-}
-
+/* a window in the foreground at the bottom right, over the page, which keeps all its
+   room: the layout stays the menu and the page. What the dock holds reads its height
+   from --gebo-app-dock-height */
 .gebo-app-dock-open {
-    flex: none;
-    max-width: 70vw;
-    border-left: 1px solid var(--gebo-border-subtle, #e5e7eb);
+    --gebo-app-dock-height: min(44rem, calc(100vh - var(--gebo-shell-header-height, 4.5rem) - 2.5rem));
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: var(--gebo-z-floating, 30);
+    height: var(--gebo-app-dock-height);
+    max-width: calc(100vw - 2.5rem);
+    border: 1px solid var(--gebo-border-subtle, #e5e7eb);
+    border-radius: 0.75rem;
+    box-shadow: 0 0.5rem 2rem rgba(17, 24, 39, 0.28);
+    overflow: hidden;
 }
 
-/* in place of the page: maximized, or open on a phone */
+/* in place of the page: maximized, or open on a phone. It stays in the window while
+   the page scrolls */
 .gebo-app-dock-maximized,
 .gebo-app-dock-covering {
+    --gebo-app-dock-height: calc(100vh - var(--gebo-shell-header-height, 4.5rem));
+    position: sticky;
+    top: var(--gebo-shell-header-height, 4.5rem);
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+    align-self: flex-start;
     flex: 1 1 auto;
+    height: var(--gebo-app-dock-height);
     max-width: none;
-    border-left: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
 }
 
 /* the routed page behind a dock that takes its place: alive, not shown */

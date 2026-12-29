@@ -139,6 +139,13 @@ const wheelLineHeight: number = 40;
  */
 const scrollHostCacheMillis: number = 250;
 /**
+ * Attribute by which an element that holds the chat declares itself the scroller of the
+ * conversation (a panel beside a page, for instance): the chat scrolls that element from
+ * the first message on, also while the conversation is still shorter than it, and never
+ * the page around it.
+ */
+export const GEBO_AI_CHAT_SCROLL_HOST_ATTRIBUTE: string = "data-gebo-ai-chat-scroll-host";
+/**
  * The streamed text of an answer is added to it at most once in this time: every
  * addition re-renders the whole markdown answer (highlighting, diagrams) and scrolls,
  * which done for every chunk freezes the page on long answers
@@ -816,8 +823,9 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     }
 
     /**
-     * The element that actually scrolls the chat: the closest scrollable ancestor
-     * (a dialog body, for instance) or undefined when the page itself is the scroller.
+     * The element that actually scrolls the chat: the closest ancestor that declares itself
+     * its scroller (GEBO_AI_CHAT_SCROLL_HOST_ATTRIBUTE) or is scrollable (a dialog body, for
+     * instance), or undefined when the page itself is the scroller.
      */
     private resolveScrollHost(): HTMLElement | undefined {
         const now: number = Date.now();
@@ -828,7 +836,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         this.scrollHostResolvedAt = now;
         let candidate: HTMLElement | null = this.elementRef?.nativeElement?.parentElement || null;
         while (candidate && candidate !== window.document.body && candidate !== window.document.documentElement) {
-            if (this.isScrollableElement(candidate)) {
+            if (candidate.hasAttribute(GEBO_AI_CHAT_SCROLL_HOST_ATTRIBUTE) || this.isScrollableElement(candidate)) {
                 this.scrollHost = candidate;
                 break;
             }
