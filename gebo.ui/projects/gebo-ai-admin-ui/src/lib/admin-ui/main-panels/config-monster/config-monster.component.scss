@@ -1,12 +1,6 @@
 .gebo-ai-config-monster {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--gebo-space-4, 1rem);
+  width: min(100%, 40rem);
   padding: var(--gebo-space-4, 1rem);
-
-  @media screen and (min-width: 992px) {
-    grid-template-columns: 18rem minmax(0, 1fr);
-  }
 
   &__title {
     display: flex;
@@ -63,11 +57,5 @@
     &--current {
       background: var(--p-highlight-background, #f1f8fa);
     }
-  }
-
-  &__chat-area {
-    min-width: 0;
-    width: min(100%, 72rem);
-    margin: 0 auto;
   }
 }

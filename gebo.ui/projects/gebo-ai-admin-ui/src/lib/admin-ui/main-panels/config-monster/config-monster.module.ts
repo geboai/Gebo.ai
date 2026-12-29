@@ -10,7 +10,7 @@
 import { CommonModule } from "@angular/common";
 import { NgModule } from "@angular/core";
 import { RouterModule, Routes } from "@angular/router";
-import { GeboAIFieldTranslationContainerModule, GeboAIReusableChatModule } from "@gebo.ai/reusable-ui";
+import { GeboAIFieldTranslationContainerModule } from "@gebo.ai/reusable-ui";
 import { ButtonModule } from "@openng/optimus-ui/button";
 import { MessageModule } from "@openng/optimus-ui/message";
 import { GeboAIConfigMonsterComponent } from "./config-monster.component";
@@ -22,9 +22,13 @@ const routes: Routes = [
     { path: ":" + GEBO_AI_CONFIG_MONSTER_PIPELINE_PARAM, component: GeboAIConfigMonsterComponent }
 ];
 
-/** The administrators' page of the config monster, to load as the children of a route. */
+/**
+ * The administrators' page of the config monster, to load as the children of a route. The
+ * conversations are in the dock of the shell (GeboAIConfigMonsterDockComponent, provided by
+ * GeboAiAdminModule.forRoot()): the page chooses among them.
+ */
 @NgModule({
-    imports: [CommonModule, RouterModule.forChild(routes), ButtonModule, MessageModule, GeboAIFieldTranslationContainerModule, GeboAIReusableChatModule],
+    imports: [CommonModule, RouterModule.forChild(routes), ButtonModule, MessageModule, GeboAIFieldTranslationContainerModule],
     declarations: [GeboAIConfigMonsterComponent],
     exports: [GeboAIConfigMonsterComponent]
 })

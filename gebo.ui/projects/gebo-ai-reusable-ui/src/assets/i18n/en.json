@@ -8532,6 +8532,20 @@
       "ConfigMonsterChats": { "label": "Your conversations" },
       "ConfigMonsterNewChat": { "label": "New conversation" },
       "ConfigMonsterUnknown": { "label": "This configuration assistant is not available in this installation." }
+    },
+    "GeboAIConfigMonsterDockComponent": {
+      "ConfigMonsterDockGroup": { "help": "Choose the assistant" },
+      "ConfigMonsterDockResize": { "help": "Drag to change the width of the assistant" },
+      "ConfigMonsterDockAssistants": { "help": "The assistant" },
+      "ConfigMonsterDockNewChat": { "help": "New conversation" },
+      "ConfigMonsterDockChats": { "help": "Your conversations" },
+      "ConfigMonsterDockRestore": { "help": "Show beside the page" },
+      "ConfigMonsterDockMaximize": { "help": "Maximize" },
+      "ConfigMonsterDockIconify": { "help": "Reduce to its icon" },
+      "ConfigMonsterDockFailed": { "label": "The request could not be completed, try again later." },
+      "ConfigMonsterDockIntro": { "label": "This assistant helps you to configure the platform, from any page of the setup and of the administration." },
+      "ConfigMonsterDockStart": { "label": "New conversation" },
+      "ConfigMonsterDockChatsTitle": { "label": "Your conversations" }
     }
   },
   "GeboUIArchitectureModule": {

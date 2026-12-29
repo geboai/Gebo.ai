@@ -8,39 +8,26 @@
  */
 
 import { CommonModule } from "@angular/common";
-import { Component, EventEmitter, Input, Output } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ConfigMonsterControllerService, GUserChatInfo } from "@gebo.ai/gebo-ai-rest-api";
-import { GeboAIFieldTranslationContainerModule, GeboAITranslationService } from "@gebo.ai/reusable-ui";
+import { GeboAIDesktopDockService, GeboAIFieldTranslationContainerModule, GeboAITranslationService } from "@gebo.ai/reusable-ui";
 import { ButtonModule } from "@openng/optimus-ui/button";
 import { MessageModule } from "@openng/optimus-ui/message";
 import { ActivatedRoute, convertToParamMap, ParamMap } from "@angular/router";
 import { BehaviorSubject, of, Subject, throwError } from "rxjs";
 import { GeboAIConfigMonsterComponent } from "./config-monster.component";
+import { GEBO_AI_CONFIG_MONSTER_DOCK_STORAGE_KEY, GeboAIConfigMonsterDockService } from "./config-monster-dock.service";
 
-/** Stands for the chat control, to read what the panel gives it. */
-@Component({ selector: "gebo-ai-reusable-chat-component", template: "", standalone: false })
-class ChatControlStubComponent {
-    @Input() ragsystem?: boolean;
-    @Input() pipelineId?: string;
-    @Input() readOnly?: boolean;
-    @Input() chatInfo?: GUserChatInfo;
-    @Input() disableFilesBrowsers?: boolean;
-    @Input() chatWithExternalFiles?: boolean;
-    @Input() title?: string;
-    @Output() deleteChatAction = new EventEmitter<unknown>();
-    @Output() updatedChatAction = new EventEmitter<unknown>();
-    @Output() branchedChatAction = new EventEmitter<GUserChatInfo>();
-}
-
-describe("the config monster panel", () => {
+describe("the config monster page", () => {
     const held: GUserChatInfo = { code: "chat-1", description: "Models of the test", pipelineCode: "models" };
     const orphan: GUserChatInfo = { code: "chat-2", description: "Of one removed", pipelineCode: "gone" };
     let service: jasmine.SpyObj<ConfigMonsterControllerService>;
     let fixture: ComponentFixture<GeboAIConfigMonsterComponent>;
     let params: BehaviorSubject<ParamMap>;
+    let dock: GeboAIConfigMonsterDockService;
 
     beforeEach(() => {
+        localStorage.removeItem(GEBO_AI_CONFIG_MONSTER_DOCK_STORAGE_KEY);
         params = new BehaviorSubject<ParamMap>(convertToParamMap({}));
         service = jasmine.createSpyObj("service", ["getConfigMonsterPipelines", "getMyConfigMonsterChats", "createConfigMonsterChat"]);
         service.getConfigMonsterPipelines.and.returnValue(of([{ pipelineId: "models", title: "Set up the models" }]) as any);
@@ -48,7 +35,7 @@ describe("the config monster panel", () => {
         service.createConfigMonsterChat.and.returnValue(of({ code: "chat-3", pipelineCode: "models" }) as any);
         TestBed.configureTestingModule({
             imports: [CommonModule, ButtonModule, MessageModule, GeboAIFieldTranslationContainerModule],
-            declarations: [GeboAIConfigMonsterComponent, ChatControlStubComponent],
+            declarations: [GeboAIConfigMonsterComponent],
             providers: [{ provide: ConfigMonsterControllerService, useValue: service }, { provide: ActivatedRoute, useValue: { paramMap: params } }, {
                 provide: GeboAITranslationService, useValue: {
                     languageChanges: new Subject<undefined>(), tryInit: async () => undefined, translateOnActualLanguage: () => of(undefined)
@@ -56,80 +43,76 @@ describe("the config monster panel", () => {
             }]
         });
         fixture = TestBed.createComponent(GeboAIConfigMonsterComponent);
+        dock = TestBed.inject(GeboAIConfigMonsterDockService);
     });
 
+    afterEach(() => localStorage.removeItem(GEBO_AI_CONFIG_MONSTER_DOCK_STORAGE_KEY));
+
     const element = (): HTMLElement => fixture.nativeElement;
-    const chatControl = (): ChatControlStubComponent | undefined =>
-        fixture.debugElement.query(x => x.name === "gebo-ai-reusable-chat-component")?.componentInstance;
     const click = (selector: string): void => {
         element().querySelector<HTMLElement>(selector)!.click();
         fixture.detectChanges();
     };
 
-    it("routed to an assistant, offers a new conversation with it and lists its conversations only", () => {
+    it("holds no conversation of its own: they are in the dock", () => {
+        fixture.detectChanges();
+        click("[data-chat='chat-1']");
+        expect(fixture.debugElement.query(x => x.name === "gebo-ai-reusable-chat-component")).toBeNull();
+    });
+
+    it("routed to an assistant, selects it, shows the dock maximized and lists its conversations only", () => {
         params.next(convertToParamMap({ pipelineId: "models" }));
         fixture.detectChanges();
         expect(element().textContent).toContain("Set up the models");
         expect(element().querySelector("[data-chat='chat-1']")).not.toBeNull();
         expect(element().querySelector("[data-chat='chat-2']")).withContext("held with another assistant").toBeNull();
+        expect(dock.selectedPipelineId()).toBe("models");
+        expect(dock.mode()).toBe("maximized");
 
         click("[data-pipeline='models'] button");
 
         expect(service.createConfigMonsterChat).toHaveBeenCalledOnceWith("models");
-        expect(chatControl()?.pipelineId).toBe("models");
+        expect(dock.currentChat()?.code).toBe("chat-3");
     });
 
-    it("routed to an assistant that is not there, says so", () => {
+    it("routed to an assistant that is not there, says so and leaves the dock as it is", () => {
         params.next(convertToParamMap({ pipelineId: "removed" }));
         fixture.detectChanges();
         expect(element().querySelector("#ConfigMonsterUnknown")).not.toBeNull();
         expect(element().querySelector("[data-pipeline]")).toBeNull();
+        expect(dock.mode()).toBe("iconified");
+        expect(dock.selectedPipelineId()).withContext("one is always selected").toBe("models");
     });
 
-    it("offers the assistants by title and opens the chat locked to the one chosen", () => {
+    it("offers the assistants by title and opens a conversation with the one chosen, in the dock", () => {
         fixture.detectChanges();
         expect(element().textContent).toContain("Set up the models");
-        expect(chatControl()).toBeUndefined();
+        expect(dock.currentChat()).toBeUndefined();
 
         click("[data-pipeline='models'] button");
 
         expect(service.createConfigMonsterChat).toHaveBeenCalledOnceWith("models");
-        const chat = chatControl()!;
-        expect(chat.chatInfo?.code).toBe("chat-3");
-        expect(chat.pipelineId).toBe("models");
-        expect(chat.ragsystem).withContext("the pipelines path of the chat").toBeTrue();
-        expect(chat.disableFilesBrowsers).withContext("no company's files").toBeTrue();
-        expect(chat.readOnly).toBeFalse();
-        expect(chat.title).toBe("Set up the models");
+        expect(dock.currentChat()?.code).toBe("chat-3");
+        expect(dock.selectedPipeline()?.title).toBe("Set up the models");
     });
 
-    it("opens a conversation again, each in a chat control of its own", () => {
+    it("opens a conversation held before in the dock, which shows when it was reduced to its icon", () => {
         fixture.detectChanges();
+        dock.setMode("iconified");
+
         click("[data-chat='chat-1']");
-        const first = chatControl();
-        expect(first?.chatInfo).toEqual(held);
 
-        first!.branchedChatAction.emit({ code: "chat-4", pipelineCode: "models" });
-        fixture.detectChanges();
-
-        expect(chatControl()).not.toBe(first);
-        expect(chatControl()?.chatInfo?.code).toBe("chat-4");
+        expect(dock.currentChat()).toEqual(held);
+        expect(dock.mode()).toBe("maximized");
+        expect(TestBed.inject(GeboAIDesktopDockService).mode()).withContext("where the dock is not at hand the shell hides it").toBe("hidden");
     });
 
-    it("lets the conversation of an assistant no longer there be read only", () => {
+    it("opens the conversation of an assistant no longer there, which the dock lets read only", () => {
         fixture.detectChanges();
         click("[data-chat='chat-2']");
-        expect(chatControl()?.readOnly).toBeTrue();
-    });
-
-    it("closes the conversation deleted and reads the list again", () => {
-        fixture.detectChanges();
-        click("[data-chat='chat-1']");
-        service.getMyConfigMonsterChats.calls.reset();
-        chatControl()!.deleteChatAction.emit();
-        fixture.detectChanges();
-        expect(chatControl()).toBeUndefined();
-        expect(service.getMyConfigMonsterChats).toHaveBeenCalledTimes(1);
+        expect(dock.currentChat()).toEqual(orphan);
+        expect(dock.selectedPipeline()).toBeUndefined();
+        expect(dock.titleOf(orphan)).toBeUndefined();
     });
 
     it("says when there is no assistant, and when a request fails", () => {

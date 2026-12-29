@@ -8,6 +8,7 @@
 * Copyright (c) 2025+ Gebo.ai
 */
 -->
+<!-- The conversations are held in the dock the shell keeps beside every page: this page chooses among them. -->
 <div class="gebo-ai-config-monster">
   <aside class="gebo-ai-config-monster__side">
     <h2 class="gebo-ai-config-monster__title">
@@ -19,12 +20,12 @@
         <span id="ConfigMonsterIntro" gebo-ai-text>Choose an assistant to start a conversation: it helps you to configure the platform.</span>
       </p>
     }
-    @if (failed()) {
+    @if (service.failed()) {
       <p-message severity="error" [closable]="false" styleClass="w-full">
         <span id="ConfigMonsterFailed" gebo-ai-text>The request could not be completed, try again later.</span>
       </p-message>
     }
-    @if (pipelines()?.length === 0) {
+    @if (service.pipelines()?.length === 0) {
       <p-message severity="info" [closable]="false" styleClass="w-full">
         <span id="ConfigMonsterNone" gebo-ai-text>No configuration assistant is available in this installation.</span>
       </p-message>
@@ -34,17 +35,17 @@
       @if (routedPipeline(); as routed) {
         <p class="gebo-ai-config-monster__assistant mt-0">{{routed.title}}</p>
         <p-button id="ConfigMonsterNewChat" gebo-ai-label label="New conversation" icon="pi pi-plus" [text]="true"
-          [disabled]="opening()" [attr.data-pipeline]="routed.pipelineId" (onClick)="startChat(routed)"></p-button>
-      } @else if (pipelines()?.length) {
+          [disabled]="service.opening()" [attr.data-pipeline]="routed.pipelineId" (onClick)="startChat(routed)"></p-button>
+      } @else if (service.pipelines()?.length) {
         <p-message severity="warn" [closable]="false" styleClass="w-full">
           <span id="ConfigMonsterUnknown" gebo-ai-text>This configuration assistant is not available in this installation.</span>
         </p-message>
       }
     } @else {
       <ul class="gebo-ai-config-monster__list">
-        @for (pipeline of pipelines(); track pipeline.pipelineId) {
+        @for (pipeline of service.pipelines(); track pipeline.pipelineId) {
           <li>
-            <p-button [label]="pipeline.title" icon="pi pi-pen-to-square" [text]="true" [disabled]="opening()"
+            <p-button [label]="pipeline.title" icon="pi pi-pen-to-square" [text]="true" [disabled]="service.opening()"
               [attr.data-pipeline]="pipeline.pipelineId" (onClick)="startChat(pipeline)"></p-button>
           </li>
         }
@@ -58,26 +59,13 @@
         @for (chat of shownChats(); track chat.code) {
           <li>
             <button type="button" class="gebo-ai-config-monster__chat" [attr.data-chat]="chat.code"
-              [class.gebo-ai-config-monster__chat--current]="chat.code === currentChat()?.code" (click)="openChat(chat)">
+              [class.gebo-ai-config-monster__chat--current]="chat.code === service.currentChat()?.code" (click)="openChat(chat)">
               <span>{{chat.description}}</span>
-              <small>{{titleOf(chat)}}</small>
+              <small>{{service.titleOf(chat)}}</small>
             </button>
           </li>
         }
       </ul>
     }
   </aside>
-  <section class="gebo-ai-config-monster__chat-area">
-    <!-- A chat control of its own for each conversation. One whose assistant is no longer there can only be read. -->
-    @if (currentChat(); as current) {
-      @if (pipelines()) {
-        @for (chat of [current]; track chat.code) {
-          <gebo-ai-reusable-chat-component [ragsystem]="true" [pipelineId]="titleOf(chat) ? chat.pipelineCode : undefined"
-            [readOnly]="!titleOf(chat)" [chatInfo]="chat" [disableFilesBrowsers]="true" [chatWithExternalFiles]="false"
-            [title]="titleOf(chat)" (deleteChatAction)="closeChat()" (updatedChatAction)="loadChats()"
-            (branchedChatAction)="onBranchedChat($event)"></gebo-ai-reusable-chat-component>
-        }
-      }
-    }
-  </section>
 </div>

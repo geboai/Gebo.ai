@@ -387,6 +387,12 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
      * Emitted with the new chat created by branching this one from one of its answers
      */
     @Output() branchedChatAction: EventEmitter<GUserChatInfo> = new EventEmitter();
+    /**
+     * A page of the application the answer being written asks to show (the stream's
+     * GUserInterfaceNavigation), by its route as ui/admin/users-groups: whoever hosts the
+     * chat moves to it. The chat itself moves nowhere.
+     */
+    @Output() userInterfaceNavigationAction: EventEmitter<string> = new EventEmitter();
 
     /**
      * The custom areas of the chat, empty and not even laid out unless the page reusing it
@@ -1871,6 +1877,13 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                             const message = recvd.content as ToastMessageOptions;
                             this.lastInteractionMessages = [message];
 
+                        } break;
+                        case "GUserInterfaceNavigation": {
+                            const route = recvd.content?.route;
+                            if (typeof route === "string" && route.trim()) {
+                                console.debug("[chat] the answer asks to show the page " + route);
+                                this.userInterfaceNavigationAction.emit(route.trim());
+                            }
                         } break;
                         case "PipelineRoutingInfos": {
                             const pipelineRouterDecisionCode: string = recvd.content?.pipelineRouterDecisionCode;
