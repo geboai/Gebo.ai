@@ -150,6 +150,14 @@ public class ConditionEventDispatcher {
 		if (open == null || !isSolved(open, accepted, now)) {
 			return;
 		}
+		if (accepted.values().stream().anyMatch(event -> isHeld(event, now))) {
+			// the request that recorded it claims the respawn itself, or lets it go
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("The respawn of block:" + open.getCode() + " of session:" + sessionCode
+						+ " is left to the request recording its answer");
+			}
+			return;
+		}
 		dispatch(sessionCode, open, accepted, now);
 	}
 
@@ -227,6 +235,10 @@ public class ConditionEventDispatcher {
 			}
 		}
 		return accepted;
+	}
+
+	private static boolean isHeld(GConditionEvent event, Date now) {
+		return event.getHeldUntil() != null && event.getHeldUntil().after(now);
 	}
 
 	private static boolean isAcceptedFor(GConditionEvent event, GNetworkOfAgentsSuspension open) {
@@ -326,6 +338,7 @@ public class ConditionEventDispatcher {
 			event.setStatus(ConditionEventStatus.DISPATCHED);
 			event.setDispatchCode(open.getCode());
 			event.setDispatchedRequestId(requestId);
+			event.setHeldUntil(null);
 			event.setReason(null);
 			event.setDateModified(now);
 			store.saveEvent(event);
