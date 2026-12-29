@@ -24,7 +24,7 @@ describe('AppMenuProviderService', () => {
   const setup: any = { groups: [], getSetupState: () => NEVER };
   const failing = <T>() => new Observable<T>(subscriber => subscriber.error(new Error('404')));
   /** The assistants the dock of the config monster reads, after the menu was made too. */
-  const dock = { pipelines: signal<ConfigMonsterPipelineInfo[] | undefined>(undefined) };
+  const dock = { pipelines: signal<ConfigMonsterPipelineInfo[] | undefined>(undefined), mode: signal<string>('iconified') };
   const serviceOf = (answers: { mcp?: Observable<boolean>, apiKeys?: Observable<boolean>, pipelines?: Observable<ConfigMonsterPipelineInfo[]> }): AppMenuProviderService =>
     TestBed.runInInjectionContext(() => new AppMenuProviderService(setup,
       { getUsersCanAccessMcpServersList: () => answers.mcp ?? of(true) } as any,
@@ -38,7 +38,10 @@ describe('AppMenuProviderService', () => {
   };
   const ids = (items: MegaMenuItem[]) => items.map(item => item.id);
 
-  beforeEach(() => dock.pipelines.set(undefined));
+  beforeEach(() => {
+    dock.pipelines.set(undefined);
+    dock.mode.set('iconified');
+  });
 
   it('builds the menu of an administrator with the assistants it read', () => {
     const items = ids(menuOf(admin, {}));
@@ -67,6 +70,25 @@ describe('AppMenuProviderService', () => {
 
     expect(entry().disabled).toBeFalse();
     expect(entry().items?.[0]?.[0]?.items?.map(item => item.label)).toEqual(['Set up the models']);
+    expect(entry().styleClass).withContext('it was greyed and has just become active: it blinks').toBe('gebo-ai-config-monster-activated');
+
+    dock.mode.set('open');
+    TestBed.tick();
+
+    expect(entry().styleClass).withContext('the administrator opened the config monster').toBeUndefined();
+    expect(entry().disabled).toBeFalse();
+  });
+
+  it('shows the Config Monster entry active from the start without blinking', () => {
+    let shown: MegaMenuItem[] = [];
+    const offered = [{ pipelineId: 'models', title: 'Set up the models' }];
+    serviceOf({ pipelines: of(offered) }).getMenuItems(admin).subscribe(items => shown = items);
+    dock.pipelines.set(offered);
+    TestBed.tick();
+
+    const entry = shown.find(item => item.id === 'configMonsterMenuItem')!;
+    expect(entry.disabled).toBeFalse();
+    expect(entry.styleClass).toBeUndefined();
   });
 
   it('builds the menu of a user, without the integrations, when a request of the integrations ends with nothing', () => {

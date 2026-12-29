@@ -414,3 +414,16 @@
         color: inherit;
     }
 }
+
+/* The Config Monster entry that has just become active (its assistants are offered now):
+   the menu provider sets the class, it blinks until the administrator opens it. */
+.gebo-ai-config-monster-activated,
+.gebo-ai-config-monster-activated:hover {
+    color: white;
+    background-color: #146084;
+    animation: gebo-side-menu-setup-blink 2s step-end infinite;
+
+    .gebo-side-menu-icon {
+        color: inherit;
+    }
+}
