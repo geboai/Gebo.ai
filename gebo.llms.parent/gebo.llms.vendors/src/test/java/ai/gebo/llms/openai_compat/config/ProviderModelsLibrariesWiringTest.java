@@ -41,8 +41,9 @@ class ProviderModelsLibrariesWiringTest {
 						CheapestInferenceModelsLibrary.class, ProfundoaiModelsLibrary.class, GModelsLibraryDaoImpl.class)
 				.run(context -> {
 					assertThat(context).hasNotFailed();
-					// regolo.ai has models info and no rule; vllm's yml is comments only, its library empty
-					assertThat(context.getBean(RegoloModelsLibrary.class).getParameterRules()).isEmpty();
+					// regolo.ai has models info and the rule of its architect model; vllm's yml is
+					// comments only, its library empty
+					assertThat(context.getBean(RegoloModelsLibrary.class).getParameterRules()).hasSize(1);
 					assertThat(context.getBean(VllmModelsLibrary.class).getModelsInfo()).isEmpty();
 					IGModelsLibraryDao library = context.getBean(IGModelsLibraryDao.class);
 					assertThat(context.getBean(GroqModelsLibrary.class).getParameterRules()).hasSize(3);
@@ -81,7 +82,10 @@ class ProviderModelsLibrariesWiringTest {
 					assertThat(library.isArchitectModel("cheapestinference", "qwen3.8-max")).isFalse();
 					assertThat(library.isArchitectModel("profundoai", "glm-5.3")).isFalse();
 					assertThat(library.isArchitectModel("profundoai", "gpt-6-astra")).isFalse();
-					assertThat(library.isArchitectModel("regolo.ai", "glm5.2")).isFalse();
+					// regolo.ai's glm5.2 is flagged at the context regolo.ai serves it with, its
+					// other models are not
+					assertThat(library.isArchitectModel("regolo.ai", "glm5.2")).isTrue();
+					assertThat(library.isArchitectModel("regolo.ai", "qwen3.5-122b")).isFalse();
 					assertThat(library.isArchitectModel("nvidia", "nvidia/nemotron-3.5-super-vl-120b-a12b")).isFalse();
 					assertThat(library.isArchitectModel("openrouter.ai", "openai/gpt-oss-120b")).isFalse();
 					assertThat(library.isArchitectModel("groq", "openai/gpt-oss-20b")).isFalse();
