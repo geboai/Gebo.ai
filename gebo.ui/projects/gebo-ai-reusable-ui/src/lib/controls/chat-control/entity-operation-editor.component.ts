@@ -29,11 +29,18 @@ const DONE_WHEN: { [operation in EntityOperation]: PerformedAction } = {
 };
 const SKIPPED: PerformedAction = "CLOSING_WINDOW";
 
+/** A form opened for an answer: what it was asked, and whether it did something that was not asked. */
+interface OpenedForm {
+    answer?: GeboAIChatConditionEditorAnswer;
+    operation?: EntityOperation;
+    didSomethingElse: boolean;
+}
+
 /**
  * An agent asks the user to insert, update or delete an entity: the form of the entity
  * is opened through the action routing, with the agent's title and indications above it,
- * and what the user did there is the answer. Closing the form without doing it skips the
- * operation, and the form can be opened again until the answer is sent.
+ * and what the user did there is the answer. Closing the form without doing it, by its
+ * window or by its cancel button, skips the operation as the skip button does.
  */
 @Component({
     selector: "gebo-ai-entity-operation-editor",
@@ -52,7 +59,7 @@ export class GeboAIEntityOperationEditorComponent implements GeboAIChatCondition
     /**
      * Whether the operations on entities are all the user is asked: opening the form
      * and skipping are then the only choices shown, and what is done is sent as it is
-     * done. A form closed with nothing done leaves the choice open.
+     * done, as is the skip of a form closed with nothing done.
      */
     @Input() answersAlone: boolean = false;
     /** Told when the answer is written, so that whoever hosts the editor sends it. */
@@ -97,8 +104,7 @@ export class GeboAIEntityOperationEditorComponent implements GeboAIChatCondition
             return;
         }
         // the form reports to the answer it was opened for
-        const answer = this.answer;
-        const operation = this.operation;
+        const opened: OpenedForm = { answer: this.answer, operation: this.operation, didSomethingElse: false };
         this.noForm = !this.actionRouting.routeEvent({
             contextType: ENTITY_OPERATION_CONDITION_TYPE,
             context: { code: this.condition?.conditionId },
@@ -108,7 +114,7 @@ export class GeboAIEntityOperationEditorComponent implements GeboAIChatCondition
             ...(this.drafted ? { targetFormInputs: { draftedEntity: true } } : {}),
             stepTitle: this.stepTitle,
             stepDetailedIndications: this.stepDetailedIndications,
-            onActionPerformed: event => this.performed(answer, operation, event)
+            onActionPerformed: event => this.performed(opened, event)
         });
         if (this.noForm) {
             console.warn("No form is registered for the entity an agent asks to work on: " + attributes["entityAlias"]);
@@ -133,17 +139,23 @@ export class GeboAIEntityOperationEditorComponent implements GeboAIChatCondition
 
     /**
      * A form always closes after it saved, inserted or deleted, and may say twice that it
-     * closes: closing is skipping only when the operation was not done. Anything else than
-     * what was asked, as a save where a deletion was, is not its answer.
+     * closes. The user closing it with nothing done, by its window or by its cancel button,
+     * skips the operation exactly as the skip button does, once: not when the operation was
+     * done, nor when an answer is already written. Anything else than what was asked, as a
+     * save where a deletion was, is not its answer, and the form that closes after it was
+     * not left by the user: the choice stays open.
      */
-    private performed(answer: GeboAIChatConditionEditorAnswer | undefined, operation: EntityOperation | undefined, event: GeboActionPerformedEvent): void {
+    private performed(opened: OpenedForm, event: GeboActionPerformedEvent): void {
         const action = GeboActionPerformedType[event.actionType] as PerformedAction;
-        const expected = operation ? DONE_WHEN[operation] : undefined;
+        const expected = opened.operation ? DONE_WHEN[opened.operation] : undefined;
         if (action === expected) {
-            this.write(answer, action, event.target);
+            this.write(opened.answer, action, event.target);
             this.answered?.();
-        } else if (action === SKIPPED && answer?.attributes["feedbackAction"] !== expected && !this.answersAlone) {
-            this.write(answer, SKIPPED);
+        } else if (action !== SKIPPED) {
+            opened.didSomethingElse = true;
+        } else if (!opened.didSomethingElse && !opened.answer?.attributes["feedbackAction"]) {
+            this.write(opened.answer, SKIPPED);
+            this.answered?.();
         }
     }
 

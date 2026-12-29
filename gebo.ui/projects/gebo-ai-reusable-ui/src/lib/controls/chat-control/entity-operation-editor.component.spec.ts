@@ -123,13 +123,16 @@ describe("an agent asking the user to work on an entity", () => {
         form().entity!.city!.name = "Milan";
         form().cancelAction.emit(true);
         refresh();
+        expect(sent.length).withContext("the form left with nothing inserted: skipped").toBe(1);
+        // still asked, as when the skip could not be sent: the form opens again
         click("openEntityFormBtn");
         expect(form().entity?.city?.name).withContext("the draft again, not what was left in the form").toBe("Rome");
 
         form().createdNew.emit({ code: "c9", description: "Rossi" });
         form().cancelAction.emit(true);
         refresh();
-        expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "INSERTED", code: "c9", description: "Rossi" });
+        expect(sent.length).toBe(2);
+        expect(sent[1].reaction.reactions![0].attributes).toEqual({ feedbackAction: "INSERTED", code: "c9", description: "Rossi" });
     });
 
     it("opens the entry to update", () => {
@@ -169,25 +172,29 @@ describe("an agent asking the user to work on an entity", () => {
         expect(sent[0].text).toBe("Not done: skipped");
     });
 
-    it("leaves the choice open when the form is closed with nothing done", () => {
+    it("skips the operation when the form is cancelled with nothing done, as the skip button does", () => {
         asked("UPDATE");
         click("openEntityFormBtn");
         form().cancelAction.emit(true);
         refresh();
-        expect(sent.length).withContext("closing the form is not skipping").toBe(0);
-        expect(chat.componentInstance.answerOf(chat.componentInstance.conditions[0]).edited?.complete).toBeFalse();
-        expect(button("openEntityFormBtn")).not.toBeNull();
-        expect(button("skipEntityOperationBtn")).not.toBeNull();
-        expect(button("answerSuspensionBtn")).toBeNull();
 
+        expect(layout()).withContext("the form closed").toBeNull();
+        expect(sent.length).withContext("sent as the form is left, once, by no button").toBe(1);
+        expect(sent[0].reaction.reactions![0]).toEqual({ conditionType: ENTITY_OPERATION_CONDITION_TYPE, conditionId: "c-1",
+            attributes: { feedbackAction: "CLOSING_WINDOW" } });
+        expect(sent[0].text).toBe("Not done: skipped");
+    });
+
+    it("skips the operation when the window of the form is closed with nothing done", () => {
+        asked("INSERT", { draft: { description: "Rossi" } });
         click("openEntityFormBtn");
-        form().updated.emit({ code: "c1", description: "Rossi" });
-        form().cancelAction.emit(true);
+        (opener.nativeElement as HTMLElement).querySelector<HTMLButtonElement>("button[aria-label='Close']")!.click();
         refresh();
 
-        expect(sent.length).toBe(1);
-        expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "SAVED", code: "c1", description: "Rossi" });
-        expect(button("answerSuspensionBtn")).withContext("what was sent and is still asked can be sent again").not.toBeNull();
+        expect(layout()).withContext("the form closed").toBeNull();
+        expect(sent.length).withContext("once, however many times the window says that it closes").toBe(1);
+        expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "CLOSING_WINDOW" });
+        expect(sent[0].text).toBe("Not done: skipped");
     });
 
     it("keeps the choices and the buttons of the form when something else is asked with it", () => {
@@ -229,7 +236,7 @@ describe("an agent asking the user to work on an entity", () => {
         form().updated.emit({ code: "c1" });
         form().cancelAction.emit(true);
         refresh();
-        expect(sent.length).withContext("a save is not the deletion asked for: nothing is sent").toBe(0);
+        expect(sent.length).withContext("a save is not the deletion asked for, and the form closed by itself: nothing is sent").toBe(0);
 
         click("skipEntityOperationBtn");
         expect(sent[0].reaction.reactions![0].attributes).toEqual({ feedbackAction: "CLOSING_WINDOW" });
