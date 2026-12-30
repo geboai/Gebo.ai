@@ -33,7 +33,7 @@ A content system and an MCP server serve two different needs, and one product ca
 | --- | --- |
 | What Gebo.ai reads from the server | Its tools, its resources and its prompts, listed in the tabs **Exported Tools**, **Exported Resources** and **Exported Prompts** of the connection. |
 | How the server is reached | Over the network, at an address: **Streamable HTTP** (the current transport of MCP, one endpoint, usually `/mcp`) or **SSE Legacy** (Server-Sent Events, usually `/sse`). |
-| Credential | **None**, or an **API Key**: one key or token of the product, kept in the secrets of Gebo.ai and sent as `Authorization: Bearer <key>`, or bare in the header the server names (for example `X-API-Key`). |
+| Credential | **None**; an **API Key**: one key or token of the product, kept in the secrets of Gebo.ai and sent as `Authorization: Bearer <key>`, or bare in the header the server names (for example `X-API-Key`); or the **Single sign-on of the person**: each person reaches the server with a token issued in their own name, obtained from the single sign-on they logged in to Gebo.ai with (B.5). |
 | Who uses the tools | Decided by the Gebo.ai administrator: on the whole server and, where needed, on a single tool. |
 | Where it is configured | **Setup > AI Models, agents & interoperability > Configure MCP Servers**. |
 
@@ -43,6 +43,7 @@ A content system and an MCP server serve two different needs, and one product ca
 
 - The address of the MCP server **as the Gebo.ai server reaches it** (for example `https://mcp.your-vendor.com`), and the path of its endpoint when the documentation gives one (for example `/mcp`).
 - The key or token of the product, when the server asks one (A.3).
+- For the single sign-on of the person (B.5): the single sign-on of Gebo.ai configured on the identity provider of the organization, and the client registered for Gebo.ai at the authorization server of the MCP server.
 - A Gebo.ai administrator account and the Gebo.ai address (`http://localhost:12999` in this guide).
 
 ## Part A. In the product that publishes the MCP server
@@ -111,9 +112,13 @@ When the Config Monster proposes the connection, the same form opens already fil
 | **Base URL** | The address of the server without the path of its endpoint, for example `https://mcp.your-vendor.com`. Required. |
 | **MCP Endpoint path** | With Streamable HTTP: the path of the endpoint, for example `/mcp`. Left empty, `/mcp` is used. |
 | **SSE Endpoint path** | With SSE Legacy: the path of the events endpoint, for example `/sse`. Left empty, `/sse` is used. |
-| **Authentication Mode** | **None** for a server asking no credential, **API Key** for one asking a key or a token. |
+| **Authentication Mode** | **None** for a server asking no credential, **API Key** for one asking a key or a token, **Single sign-on of the person** for a server of the organization that takes each person's own identity (B.5). |
 | **Identity credential (secret)** | With API Key: the secret holding the key (B.3). Required with API Key. |
 | **API key header** | With API Key: the header the server reads its key from, for example `X-API-Key` (A.3). Left empty, the key is sent as `Authorization: Bearer <key>`. |
+| **Login configuration** | With Single sign-on of the person: the single sign-on configuration of Gebo.ai whose identity provider vouches for the person (B.5). Required with that mode. |
+| **Client at the server's authorization server** | With Single sign-on of the person: the OAuth2 configuration, of purpose Integration client, holding the client registered for Gebo.ai at the authorization server of the MCP server (B.5). Required with that mode. |
+| **Scopes** | With Single sign-on of the person: the scopes asked for the person's token, separated by spaces. Left empty, the check fills them with the scopes the server announces. |
+| **Authorization server**, **Resource** | With Single sign-on of the person: written by the check, which reads them from the server, and saved with the connection. |
 | **Request timeout (seconds)** | How long a request to this server waits for its answer, a tool call for example. Left empty, the time of the installation applies: the field shows it. |
 
 ### B.3 Put the key in a secret
@@ -130,6 +135,37 @@ When the Config Monster proposes the connection, the same form opens already fil
 4. Press **Save**.
 
 To read the tools again later, when the product adds or removes some, open the connection with **Edit MCP Server** and press **Refresh MCP Server exports**: the **Status** of each tool then says **Added on Server**, **Deleted on Server** or **Synchronized**. Save to keep the result.
+
+### B.5 Single sign-on of the person
+
+With this authentication each person calls the tools in their own name. The person signs in to Gebo.ai with the single sign-on of the organization; when an agent calls a tool of the server for them, Gebo.ai asks the identity provider for a grant in the name of that person and for that server, hands it to the authorization server of the MCP server and receives an access token of that person, which the call carries. The server answers with what that person may see and do there, and the person is asked nothing. It is the MCP extension *Enterprise-Managed Authorization*.
+
+The agreement is given once, by two administrators:
+
+| Who | What to ask |
+| --- | --- |
+| The administrator of the identity provider (the one Gebo.ai signs people in with) | A policy that lets the Gebo.ai client obtain grants for the MCP server, for the people who use it. The client is the one of the login configuration of Gebo.ai: its client id is in **Setup > Security > Single signon, oauth2 authentication**, in the login configuration. |
+| The administrator of the MCP server | A client for Gebo.ai at the authorization server of the MCP server: its client id, its secret and the token address of that authorization server; and that authorization server trusting the identity provider of the organization. Where the authorization server compares the client named in the grant with the client that presents it, the client id is the same as the one Gebo.ai has at the identity provider. |
+
+In Gebo.ai:
+
+1. In **Setup > Security > Single signon, oauth2 authentication**, the single sign-on of the organization is configured as a login configuration (see the single sign-on guides): the people log in with it.
+2. In the connection form set **Authentication Mode** to **Single sign-on of the person**.
+3. In **Login configuration** choose that login configuration.
+4. In **Client at the server's authorization server** choose the OAuth2 configuration that holds the client of the second row of the table, or create it from the field: **Configuration purpose** set to **Integration client**, the client id, the secret, and in **Token URL** the token address of the authorization server of the MCP server. The client secret is sent to that address and to no other.
+5. Leave **Scopes** empty to take the scopes the server announces, or write the ones to ask.
+6. Press **Check MCP Server connectivity** while signed in to Gebo.ai through that login configuration. The check shows each step with what it read:
+   1. the server called without a credential, and the address of its metadata;
+   2. the protected resource metadata of the server: its resource identifier, its authorization server, its scopes;
+   3. the authorization server: its issuer, its token address, whether it lists the grant;
+   4. the identity provider of the login configuration;
+   5. the two token requests, made in your name: the grant asked of the identity provider, then the access token asked of the server's authorization server;
+   6. the tools, the resources and the prompts read with that token.
+7. The form says **Connected**, **Authorization server** and **Resource** are filled, and the tabs list what was read. Press **Save**.
+
+Pressed by an administrator signed in with a password, the check makes steps 1 to 4, shows their answers and fills **Authorization server**, **Resource** and **Scopes**; steps 5 and 6 are made when the check is pressed by someone signed in through the login configuration.
+
+A call a person allows in the **Human in the loop** panel runs in the name of the owner of the conversation, with a token obtained from their open single sign-on session.
 
 ## Part C. In Gebo.ai: who uses the tools, and the agents
 
@@ -170,6 +206,12 @@ A server that publishes resources (documents, pages, records to read: the tab **
 | The check fails on a server that answers the test of A.4 | The transport or the path of the endpoint is another one. | Set **Transport Type** as the server speaks and the path the documentation gives in **MCP Endpoint path** or **SSE Endpoint path**. |
 | The check is refused (401, 403) | The key is not valid, lacks permissions, or goes in the wrong header. | Create the key again (A.3); when the documentation names a header, write it in **API key header**, otherwise leave that field empty. |
 | The check answers *The MCP server refused the credentials* (HTTP 401) on a server with **None** | The server asks a sign-in of its own. | Create an API key or a personal access token in the product, put it in a secret and use **API Key**; the documentation of the server says which token it accepts. |
+| With Single sign-on of the person, the check stops at *2. The protected resource metadata of the MCP server* | The server publishes no metadata, or metadata for another address. | Write in **Base URL** and in the endpoint path the address the server names as its resource; ask the administrator of the server for its protected resource metadata. |
+| The check stops at *3. The authorization server of the MCP server* | The authorization server lists neither the grant profile nor the JWT bearer grant. | Ask the administrator of the MCP server to enable the identity assertion grant on its authorization server. |
+| The check stops at *5. The grant, asked of the identity provider*, with `access_denied` or `invalid_target` | The policy of the identity provider does not name this server for this person. | It is for the administrator of the identity provider: the Gebo.ai client, the person and the server in the policy. |
+| The check stops at *5. The access token, asked of the server's authorization server* | The authorization server does not accept the grant: it does not trust the identity provider, it does not know the person, or the client differs. | Read the description it gives in the message (for example *User not found*) and ask the administrator of the MCP server. |
+| A tool answers that it *needs the person connected to Gebo.ai through the login configuration* | The person signed in with a password or with another login configuration. | The person logs in with the single sign-on named in the message and asks again. |
+| A tool answers that *the address of this connection is not the one of the MCP server the connection check found* | **Base URL** or the endpoint path changed after the check. | Press **Refresh MCP Server exports** and save. |
 | **Exported Tools** is empty or cannot be opened | The tools were never read. | Press **Check MCP Server connectivity** (or **Refresh MCP Server exports**) and save. |
 | A person's chat does not use a tool | The access list does not name them, the tool is ticked **Not automounted**, or the agent does not have it. | Check C.1 and C.2. |
 | A tool is marked **Deleted on Server** | The product no longer publishes it. | Remove it from the agents that named it; refresh after the product is updated. |
@@ -182,5 +224,7 @@ A server that publishes resources (documents, pages, records to read: the tab **
 | --- | --- |
 | Public registry of the MCP servers | `https://registry.modelcontextprotocol.io` |
 | The protocol | `https://modelcontextprotocol.io` |
+| The extension of the single sign-on of the person | `https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization` |
+| Single sign-on configurations of Gebo.ai | `http://localhost:12999` > **Setup > Security > Single signon, oauth2 authentication** |
 | MCP servers of Gebo.ai | `http://localhost:12999` > **Setup > AI Models, agents & interoperability > Configure MCP Servers** |
 | Agents of Gebo.ai | `http://localhost:12999` > **Admin > Agents/Networks of agents** |

@@ -86,9 +86,13 @@ public class MCPClientConfig extends GBaseObject implements IAclInheritingResour
 			+ " answering on Server-Sent Events (usually on /sse). The form opens on SSE_LEGACY")
 	private MCPTransportType transportType;
 	@NotNull
-	@GAgentDraftable(description = "How Gebo.ai signs in to the server, one of the two the form offers: NONE for a server"
-			+ " asking no credential, API_KEY for one asking a key or a token, which the administrator chooses or writes"
-			+ " in the form. The form opens on NONE")
+	@GAgentDraftable(description = "How Gebo.ai signs in to the server, one of the three the form offers: NONE for a"
+			+ " server asking no credential, API_KEY for one asking a key or a token, which the administrator chooses"
+			+ " or writes in the form, IDENTITY_ASSERTION_GRANT (Single sign-on of the person) for a server of the"
+			+ " organization that takes each person's own identity from the single sign-on Gebo.ai logs people in with:"
+			+ " the administrator then chooses in the form the login configuration and the client registered at the"
+			+ " server's authorization server, and the connection check shows what the server announces. The form"
+			+ " opens on NONE")
 	private McpAuthMode authMode;
 	@NotNull
 	@GAgentDraftable(description = "What is written before the name of each tool of this server where the agents choose"
