@@ -163,8 +163,8 @@ Answer: `access_token`, `token_type` = `Bearer`, `expires_in`, `scope`. The auth
 | Field | Control | Content |
 |---|---|---|
 | **Login configuration** | the control of the same field in the user editor (fact 28) | the provider whose ID token starts the flow; the people who logged in with it reach the server |
-| **Client at the server's authorization server** | dropdown of the OAuth2 configurations of type `INTEGRATION`, read with `getOauth2Configurations` (fact 28), with *create new* | client id, secret and authentication method registered at the MCP server's authorization server; it is the existing `oauth2AuthenticatorCode` |
-| **Scopes** | text, optional | left empty, the scopes of the server's challenge are asked, then its `scopes_supported` |
+| **Client at the server's authorization server** | dropdown of the OAuth2 configurations of type `INTEGRATION`, read with `getOauth2Configurations` (fact 28), with *create new* | client id, secret and authentication method registered at the MCP server's authorization server; it is the existing `oauth2AuthenticatorCode`. The grant names the client in its claim `client_id`, which the provider writes: the authorization server compares it with the client that presents the grant (§7.3, point 2) |
+| **Scopes** | text, optional | left empty, the scopes of the server's challenge are asked, then its `scopes_supported`; they are sent in both requests (§7.3, point 3) |
 | **Authorization server** | read only | the issuer found by the check (3.2), stored with the connection |
 | **Resource** | read only | the resource identifier of the server found by the check, stored with the connection |
 
@@ -176,12 +176,12 @@ The stored mode is a new value of `McpAuthMode` (decision 1, taken). Both config
 
 1. calls the server without a credential and reads the challenge;
 2. reads the protected resource metadata and verifies that its `resource` is identical to the address of the connection (1.1, step 2);
-3. reads the authorization server metadata, verifies its `issuer` and looks for the `id-jag` grant profile (step 3);
+3. reads the authorization server metadata, verifies its `issuer` and looks for the `id-jag` grant profile and for the JWT bearer grant type (step 3). An authorization server that lists the grant type and not the profile is tried all the same, and the form says the profile is not listed: Keycloak 26.8.4 is so (§7.3, point 10);
 4. reads the metadata of the provider of the login configuration and looks for the grant among the token types it issues (step 4);
 5. makes the two requests of 1.2 and 1.3 for the administrator's own session;
 6. initializes the MCP session with the access token and reads tools, resources and prompts as today.
 
-The messages of the form say where the flow stopped: the server declares no authorization server, the authorization server does not list the grant profile, the provider does not list the grant, the provider refused the grant, the authorization server refused the redemption; a refusal is shown with its code and what it means (the tables of 1.2 and 1.3). The issuer and the resource found are stored with the connection: at run time the flow uses the stored ones, and a challenge naming another authorization server is reported and not followed.
+The messages of the form say where the flow stopped: the server declares no authorization server, the authorization server lists neither the grant profile nor the JWT bearer grant type, the provider does not list the grant, the provider refused the grant, the authorization server refused the redemption; a refusal is shown with its code and what it means (the tables of 1.2 and 1.3). The issuer and the resource found are stored with the connection: at run time the flow uses the stored ones, and a challenge naming another authorization server is reported and not followed.
 
 The tools stored are the ones the server shows the administrator who checks (fact 8): they are what the agents are given, and each call then runs with the rights of the person who asks.
 
@@ -220,7 +220,7 @@ Request 1 needs the ID token.
 | the provider answers `invalid_request` | | a new ID token is obtained with the session's renewal (3.4) and the grant is asked once more |
 | the provider answers `access_denied` or `invalid_target` | | the tool answers that the provider does not allow this server for the person, naming the code: it is for the administrator of the provider |
 | the provider answers `insufficient_user_authentication` | | the tool answers that the provider asks a new login |
-| the authorization server answers `invalid_grant` | | a new grant is asked once and redeemed |
+| the authorization server answers `invalid_grant` | | a new grant is asked once and redeemed; a second `invalid_grant` is the answer of the tool, with the description the server gives: it is what tells a person the server does not know from a grant for another audience (§7.3, points 4 to 6) |
 | the authorization server answers `access_denied` | | the tool answers that the server does not allow the person, naming the code |
 | a step of a process or a harness run of the Pro edition (fact 16b) | 16b | the tool answers that it needs the person connected |
 
@@ -282,13 +282,13 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 | 3 | Content handler | the credential of 3.6 in browsing and ingestion | the handler's integration test |
 | 4 | Form and guide | the fields of 3.1, the messages of 3.2, the guide, the assistant's description | UI specs; the form in a browser |
 | 5 | Microservices | the operation of heimdall, the calls from `brain.gebo.ai` and `mcpclient.gebo.ai`, the generated clients | the architectural test stack |
-| 6 | The local environment | the flow end to end on the environment of §7 | the development stack with Janssen, Keycloak and the MCP server of §7 |
+| 6 | The local environment | the flow end to end on the environment of §7 | Gebo.ai with Janssen, Keycloak and the MCP server of §7 |
 
 ## 5. Decisions needed
 
 1. **The stored mode.** *Decided 2026-12-30:* a new value of `McpAuthMode` for this flow; the stored `TOKEN_EXCHANGE` connections keep what they do today.
-2. **The client at the MCP server's authorization server.** A registered client chosen in the form, as in 3.1; and, in a later phase, a Client ID Metadata Document published by Gebo.ai at its public address for the servers that accept it. Proposed: the registered client first.
-3. **The ID token.** Kept in the session, as in 3.4; or asked of the provider with the refresh token each time an exchange is needed. Proposed: kept.
+2. **The client at the MCP server's authorization server.** A registered client chosen in the form, as in 3.1; and, in a later phase, a Client ID Metadata Document published by Gebo.ai at its public address for the servers that accept it. Proposed: the registered client first. The trial of §7.3 (point 2): the two authorization servers know Gebo.ai under the same client identifier, the one the provider writes in the grant.
+3. **The ID token.** Kept in the session, as in 3.4; or asked of the provider with the refresh token each time an exchange is needed. Proposed: kept. The trial of §7.3 (point 8): presented as the subject token of request 1, a refresh token gives at Janssen a grant with an empty subject; the ID token gives the person's.
 4. **The credential for the knowledge bases** (3.6). An optional secret on the connection, used by the content handler; or a second connection to the same server, with an API key, named by the data source. Proposed: the secret on the connection.
 5. **Who makes request 1 in the microservices** (3.7): heimdall always (A), or the calling service when it holds the ID token (B). Proposed: A. Either is a new call from `brain.gebo.ai` and `mcpclient.gebo.ai` to `heimdall.gebo.ai`.
 6. **Remote A2A agents** in the same work, or after.
@@ -311,7 +311,8 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
   - the answer of a provider that rotates refresh tokens to two renewals of one session sent together by two instances (3.8), to be entered in [`HA-GAPS.md`](HA-GAPS.md) when it is a gap;
   - which identity providers issue the grant today and under which product name; which MCP servers list the grant profile;
   - the sender-constrained variants of the draft (DPoP, mutual TLS, §9.11): the design does not use them.
-- **Not tried at all:** the flow against any provider or server.
+- **Tried by hand, 2026-12-30, on the environment of §7:** the login at Janssen, request 1, request 2 at Keycloak and the call of the MCP server, for two people, and ten cases that are not in order; the results are in §7.3.
+- **Not tried:** Gebo.ai in the flow, which has no code yet; the login of Gebo.ai through the Janssen of the environment.
 
 ## 7. The local environment the flow is tried on
 
@@ -321,7 +322,7 @@ No tenant of a commercial provider is used: the environment is local, added besi
 
 | Software | Issues the grant (identity provider) | Accepts the grant (authorization server) | Notes |
 |---|---|---|---|
-| Keycloak | no: *Not Yet Implemented (Issuer Side)* | yes since 26.7.0, experimental, started with `--features=identity-assertion-jwt`; follows the draft at revision 01 | the latest release read is 26.8.4; the image here is 26.0 (fact 29) |
+| Keycloak | no: *Not Yet Implemented (Issuer Side)* | yes since 26.7.0, experimental, started with `--features=identity-assertion-jwt`; follows the draft at revision 01 | the environment runs 26.8.4; the integration tests of fact 29 use 26.0 |
 | Janssen | yes | yes: *can play two roles simultaneously* | follows the draft at revision 04, the one the MCP extension cites; documents the request of 1.2 with the ID token or the refresh token as subject, the metadata of 1.1 (steps 3 and 4), and its settings (`identity_assertion_authz_grant`, `idJagTrustedIdpIssuers`, `idJagLifetime`) |
 | Casdoor | a release note line of 4.25.0, read through a summary | a release note line of 4.26.0 | its documentation describes the token exchange and the JWT bearer grant, not the grant of this flow |
 | Gravitee AM, Athenz | listed as both by oauth.net | | their pages not read |
@@ -337,9 +338,27 @@ The MCP conformance suite has no scenario for this flow and no authorization ser
 | MCP server | a small server written on the MCP SDK the repository already uses (fact 30): it publishes the protected resource metadata of 1.1 and accepts only tokens of Keycloak issued for itself | the discovery, and that the relayed provider token is refused where the exchanged one is accepted |
 | Gebo.ai | the monolith of the development stack | the form, the check, a tool call as a person, a call allowed in the panel |
 
-Before any code of Gebo.ai, the environment is tried by hand: a login at Janssen, request 1, request 2, a call to the MCP server with the token obtained. That says whether the two vendors meet, since they follow different revisions of the draft; where they do not, Janssen takes both roles and the document says so.
+The environment is in [`dockers/mcp-sso-env`](../dockers/mcp-sso-env/README.md): the compose project `gebo-sso-env`, the scripts that bring it up and configure it, the MCP server, and the two scripts of the trial by hand. Its addresses are `https://idp.localtest.me` (Janssen), `http://as.localtest.me:8080` realm `mcp` (Keycloak) and `http://mcp.localtest.me:3100/mcp` (the MCP server), all on the loopback interface. Its people are alice and bob, known to both sides, and carol, known to Janssen only.
 
-The images are not on this machine and are downloaded from the vendors' registries: `ghcr.io/janssenproject/jans/monolith:2.0.0-1` (301 MB compressed) and its database image, `quay.io/keycloak/keycloak:26.8.4` (265 MB compressed).
+The images come from the vendors' registries: `ghcr.io/janssenproject/jans/monolith:2.0.0-1` with `postgres:15.1`, and `quay.io/keycloak/keycloak:26.8.4`. The Janssen image installs the server at its first start, downloading the nightly build of Janssen's main branch (here build `892c30d8` of 2026-12-30): the grant is in that build, and the feature `identity_assertion_authz_grant` is on after the installation. The installed state is saved as a local image, which the environment runs (the README says how).
+
+### 7.3 What the trial by hand showed
+
+Before any code of Gebo.ai, the environment was tried by hand on 2026-12-30 (`try-chain.sh`, `try-refusals.sh`). **The two vendors meet**, though they follow different revisions of the draft: a person's ID token of Janssen becomes an access token of Keycloak, and the MCP server serves the call and names the person.
+
+1. **Request 1, Janssen.** The ID token, presented by the client it was issued to, gives a grant with the header `typ: oauth-id-jag+jwt` and the claims `iss`, `sub`, `aud`, `resource`, `scope`, `client_id`, `jti`, `exp` (300 seconds), `auth_time`, `acr`, `amr`. The answer has `issued_token_type` and `token_type: N_A` and no `expires_in`.
+2. **The claim `client_id`** is the identifier the client has at Janssen. Keycloak compares it with the client that presents the grant and answers `invalid_grant` when they differ: in the environment the two authorization servers know Gebo.ai under the same identifier, each with a secret of its own.
+3. **Request 2, Keycloak.** The grant gives an access token of 300 seconds for the person, with the audience of the MCP server and no refresh token. The scopes granted are the ones asked in request 2; the `scope` claim of the grant is not read.
+4. **A grant is redeemed once:** presented again, it is answered `invalid_grant`, *Token reuse detected*.
+5. **The person is found by a link** between the user of Keycloak and the subject of Janssen; a person without it is answered `invalid_grant`, *User not found*.
+6. **A grant for another audience** is answered `invalid_grant`, *Invalid token audience*; **a scope the client does not have**, `invalid_scope`.
+7. **Janssen answers** `invalid_request` for a subject token that is not an ID token, `invalid_grant` for an ID token issued to another client, `invalid_client` with status 401 for a wrong secret.
+8. **With a refresh token as subject token** Janssen issues a grant whose `sub` is empty.
+9. **The MCP server** answers 401, with the address of its protected resource metadata, to a call without a token and to one with the ID token of Janssen; it serves the call that carries the token of Keycloak.
+10. **Metadata.** Janssen lists the grant in `identity_chaining_requested_token_types_supported` and the profile in `authorization_grant_profiles_supported`. Keycloak 26.8.4 lists the JWT bearer grant type in `grant_types_supported` and has no `authorization_grant_profiles_supported`.
+11. **This Janssen asks every client for PKCE** at login, which Spring Security 7.2.1 sends by default (read in its bytecode: `ClientRegistration.ClientSettings` is built with `requireProofKey` true), and it puts the person's name and e-mail in the userinfo answer, not in the ID token.
+
+What the design takes from it: the scopes go in both requests (3.1), the check goes on when the profile is not listed (3.2), a second `invalid_grant` is reported with the server's description (3.5), and decisions 2 and 3 have a fact each.
 
 Sources:
 

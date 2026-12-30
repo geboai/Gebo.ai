@@ -1,0 +1,6 @@
+# generated on this machine: the secrets of the environment, the certificate of its Janssen, the build of its MCP server
+.env
+trust/
+mcp-server/target/
+.person.json
+.client.json

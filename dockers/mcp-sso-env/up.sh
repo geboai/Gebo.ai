@@ -1,0 +1,25 @@
+#!/bin/bash
+# Brings the environment up, in order, and configures it. Can be run again.
+# up.sh env: only generates the secrets of .env that are missing.
+# Needs the local image gebo-sso-env/jans-installed:1 (README, "Janssen, the first time").
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
+touch .env; chmod 600 .env
+gen() { grep -q "^$1=" .env || printf '%s=%s\n' "$1" "$(python3 -c "import secrets;print(secrets.token_urlsafe(18))")" >> .env; }
+gen JANS_ADMIN_PASS; gen JANS_DB_PASS; gen JANS_TEST_CLIENT_SECRET; gen KC_ADMIN_PASS
+[ "${1:-}" = "env" ] && { echo ".env is ready"; exit 0; }
+wait_for() { for _ in $(seq 1 80); do [ "$(curl -sk -o /dev/null -w '%{http_code}' --max-time 4 "$1")" = 200 ] && return 0; sleep 3; done; echo "no answer from $1" >&2; return 1; }
+
+docker compose up -d jans-pgsql jans-idp
+wait_for https://idp.localtest.me/.well-known/openid-configuration
+# Keycloak reads the certificates of this folder when it starts: Janssen's self-signed one goes there first.
+mkdir -p trust
+openssl s_client -connect idp.localtest.me:443 -servername idp.localtest.me </dev/null 2>/dev/null \
+  | sed -ne '/-BEGIN CERTIFICATE-/,/-END CERTIFICATE-/p' > trust/janssen-idp.pem
+[ -f mcp-server/target/sso-env-mcp-server-1.jar ] || (cd mcp-server && mvn -B -q package dependency:copy-dependencies -DoutputDirectory=target/lib -DincludeScope=runtime)
+docker compose up -d keycloak mcp-server
+wait_for http://as.localtest.me:8080/realms/master/.well-known/openid-configuration
+wait_for https://idp.localtest.me/jans-config-api/api/v1/health/live
+./setup-janssen.sh
+./setup-keycloak.sh
+echo "up: Janssen https://idp.localtest.me, Keycloak http://as.localtest.me:8080 (realm mcp), MCP server http://mcp.localtest.me:3100/mcp"
