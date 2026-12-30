@@ -197,6 +197,16 @@ public class McpClientConnector {
 		}
 	}
 
+	/**
+	 * In words, why no access token was obtained for the person and what to do, when
+	 * the failure of an operation on the connection is that; null when it is another
+	 * failure.
+	 */
+	public static String describePersonCredentialFailure(Throwable failure, MCPClientConfig config) {
+		IdentityAssertionGrantException noToken = personCredentialFailure(failure);
+		return noToken != null ? McpPersonCredentialAnswers.describe(noToken, config) : null;
+	}
+
 	private McpClientTransport buildTransport(MCPClientConfig config, McpPersonCredentialBinding person)
 			throws Exception {
 		MCPTransportType transportType = config.getTransportType();

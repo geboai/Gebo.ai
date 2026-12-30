@@ -15,6 +15,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.architecture.mcpclients.service.impl.McpClientConnector;
 import ai.gebo.architecture.mcpclients.model.MCPClientConfig;
 import ai.gebo.architecture.mcpclients.service.McpClientManagementService;
 import ai.gebo.architecture.mcpclients.service.impl.McpClientPool;
@@ -98,6 +99,12 @@ public class MCPClientBrowsingService implements IGVirtualFilesystemBrowsingServ
 				return result != null && result.resources() != null ? result.resources() : List.<McpSchema.Resource>of();
 			});
 		} catch (Exception e) {
+			// a server reached with the single sign-on of the person: why this person got no token
+			String noToken = McpClientConnector.describePersonCredentialFailure(e, config);
+			if (noToken != null) {
+				throw new VirtualFilesystemBrowsingException(
+						"Cannot list resources of MCP server " + config.getCode() + ": " + noToken, e);
+			}
 			throw new VirtualFilesystemBrowsingException("Cannot list resources of MCP server " + config.getCode(), e);
 		}
 	}
