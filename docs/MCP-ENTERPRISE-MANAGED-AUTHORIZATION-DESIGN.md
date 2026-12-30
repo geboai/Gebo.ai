@@ -160,6 +160,13 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 - **Remote A2A agents:** `A2AClientConnector` has the same per-person modes and the same form. The credential service serves it unchanged; whether the A2A form gains the authentication in the same work is decision 6.
 - **The other per-person modes** go on as they are. The token resolved for each operation (3.3) can serve them too, which answers the two defects `USER-DELEGATED-SEARCH-PLAN.md` §3.9 lists for the pool.
 
+### 3.10 What the person sees
+
+- **Each call is the person's own.** The token is issued in the name of the person who asks, the connection is theirs, and the server answers with what that person may see and do there.
+- **The sign-in asks nothing.** The agreement is given once by two administrators: the one of the identity provider, whose policy names the Gebo.ai client, the people and the server; and the one of the MCP server, whose authorization server trusts that provider. A person who logged in to Gebo.ai with the single sign-on calls the tool and gets its answer.
+- **The action is confirmed where the agent says so.** An agent lists the tools a person must allow before they run (`toolsNeedingConfirmation`, remote MCP tools included): the call and its arguments are shown, the person answers Allow or Deny, in the conversation or in the human in the loop panel (`ConfirmingToolCallback`). This is independent of how the server is signed in to and applies to this mode as to the others.
+- **The cases of 3.5** are told to the person by the agent, with what to do.
+
 ## 4. Phases
 
 | # | Phase | Content | How it is tried |
@@ -173,7 +180,7 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 
 ## 5. Decisions needed
 
-1. **The stored mode.** A new value of `McpAuthMode` for this flow, the stored `TOKEN_EXCHANGE` connections keeping what they do today; or `TOKEN_EXCHANGE` itself taking this meaning. Proposed: a new value.
+1. **The stored mode.** *Decided 2026-12-30:* a new value of `McpAuthMode` for this flow; the stored `TOKEN_EXCHANGE` connections keep what they do today.
 2. **The client at the MCP server's authorization server.** A registered client chosen in the form, as in 3.1; and, in a later phase, a Client ID Metadata Document published by Gebo.ai at its public address for the servers that accept it. Proposed: the registered client first.
 3. **The ID token.** Kept in the session, as in 3.4; or asked of the provider with the refresh token each time an exchange is needed. Proposed: kept.
 4. **A second credential.** Whether a connection in this mode may also name an API key used in the cases of 3.5, or the tool answers as in 3.5. Proposed: the tool answers.
@@ -181,10 +188,11 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 6. **Remote A2A agents** in the same work, or after.
 7. **A provider to try on.** Which identity provider and which MCP server the organization can offer for phase 5.
 8. **The access tokens.** In the memory of the instance, as in 3.3; or stored encrypted and shared by the instances. Proposed: in memory.
+9. **A confirmation of the person.** The flow asks the person nothing (3.10). Whether Gebo.ai itself asks each person once, at the first use of a server, before it obtains a token in their name. Proposed: no question of its own; the confirmation of the calls set on the agent stays the place where a person allows an action.
 
 ## 6. What is verified and what is not
 
-- **From the code, read for this design:** every fact of §2. Fact 7 is read from the bytecode of `mcp-core` 2.2.1.
+- **From the code, read for this design:** every fact of §2. The confirmation of the calls (3.10) is read from `ConfirmingToolCallback`. Fact 7 is read from the bytecode of `mcp-core` 2.2.1.
 - **From the MCP texts, read for this design:** §1, from the extension (stable, 2026-07-28) and the authorization specification of 2025-11-25.
 - **From the IETF draft** `draft-ietf-oauth-identity-assertion-authz-grant` (revision 06, which the extension cites at revision 04): the type and the claims of the grant. Read in part: the sections on the refusals, on the refresh token of the provider's answer and its security considerations are to be read before building.
 - **To verify before building:** the answer of a provider that rotates refresh tokens to two renewals of one session sent together by two instances (3.7), to be entered in [`HA-GAPS.md`](HA-GAPS.md) when it is a gap; that RFC 9728 asks the client to compare the `resource` of the metadata with the address it called (3.2, step 2); which identity providers issue the grant today and under which product name; which MCP servers list the grant profile.
