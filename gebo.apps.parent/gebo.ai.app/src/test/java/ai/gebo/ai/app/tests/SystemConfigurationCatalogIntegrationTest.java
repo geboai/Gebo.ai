@@ -22,6 +22,11 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import ai.gebo.acl.AclGrantType;
+import ai.gebo.architecture.mcpclients.model.MCPClientConfig;
+import ai.gebo.architecture.mcpclients.model.MCPTool;
+import ai.gebo.architecture.mcpclients.model.MCPTransportType;
+import ai.gebo.architecture.mcpclients.model.McpAuthMode;
+import ai.gebo.architecture.mcpclients.service.McpClientManagementService;
 import ai.gebo.config.architect.oss.services.IGSystemConfigurationCatalogService;
 import ai.gebo.filesystem.content.handler.GFilesystemContentManagementSystem;
 import ai.gebo.filesystem.content.handler.GFilesystemProjectEndpoint;
@@ -37,7 +42,7 @@ import ai.gebo.security.repository.UsersGroupRepository;
  * The photograph of the configuration the configuration architect agent is given
  * ({@link IGSystemConfigurationCatalogService}), read on the running monolith: the
  * content handlers with their systems, the directory, the knowledge bases down to
- * their data sources and the chat profiles, each entry by its code and with who its
+ * their data sources, the chat profiles and the MCP servers, each entry by its code and with who its
  * ACL gives it to. An administrator reads everything; anybody else what the ACLs let
  * them read, and of the directory only themselves and their own groups.
  */
@@ -50,6 +55,8 @@ public class SystemConfigurationCatalogIntegrationTest extends AbstractBaseInteg
 	private IGFilesystemContentManagementSystemHandler filesystemHandler;
 	@Autowired
 	private UsersGroupRepository groupRepository;
+	@Autowired
+	private McpClientManagementService mcpClients;
 
 	@Test
 	public void theCatalogsTellTheConfigurationToWhoMayReadIt() throws Exception {
@@ -86,6 +93,31 @@ public class SystemConfigurationCatalogIntegrationTest extends AbstractBaseInteg
 		reservedProfile.setAclAliases(aclOf(List.of(STRANGER), null, AclGrantType.READ));
 		reservedProfile = persistentObjectManager.insert(reservedProfile);
 		final String filesystemType = filesystemHandler.getHandledSystemType().getCode();
+		// an MCP server whose tools were read, given to the group, and one given to somebody else, not read yet
+		final MCPTool openTicket = new MCPTool();
+		openTicket.setName("open_ticket");
+		final MCPTool retired = new MCPTool();
+		retired.setName("retired_tool");
+		retired.setDeletedOnMCPServer(true);
+		final MCPClientConfig helpdesk = new MCPClientConfig();
+		helpdesk.setDescription("Catalog test helpdesk tools");
+		helpdesk.setBaseUrl("https://mcp.helpdesk.example.com");
+		helpdesk.setMcpEndpoint("/v1/mcp");
+		helpdesk.setTransportType(MCPTransportType.STREAMABLE_HTTP);
+		helpdesk.setAuthMode(McpAuthMode.API_KEY);
+		helpdesk.setSecretCode("catalog-test-secret-code");
+		helpdesk.setExportingPrefix("helpdesk-");
+		helpdesk.setTools(List.of(openTicket, retired));
+		helpdesk.setAclAliases(aclOf(null, List.of(readers), AclGrantType.READ));
+		final MCPClientConfig sharedServer = mcpClients.insert(helpdesk).getResult();
+		final MCPClientConfig other = new MCPClientConfig();
+		other.setDescription("Catalog test reserved MCP server");
+		other.setBaseUrl("https://reserved.example.com");
+		other.setTransportType(MCPTransportType.SSE_LEGACY);
+		other.setAuthMode(McpAuthMode.NONE);
+		other.setExportingPrefix("reserved-");
+		other.setAclAliases(aclOf(List.of(STRANGER), null, AclGrantType.READ));
+		final MCPClientConfig reservedServer = mcpClients.insert(other).getResult();
 
 		// the administrator reads everything
 		final String systems = catalog.getSystemsCatalog();
@@ -123,6 +155,23 @@ public class SystemConfigurationCatalogIntegrationTest extends AbstractBaseInteg
 		assertTrue(profileLine.contains("access: READ to users " + READER), profiles);
 		assertTrue(profiles.contains("- chat profile code: " + reservedProfile.getCode()), profiles);
 
+		final String servers = catalog.getMcpServersCatalog();
+		assertTrue(servers.startsWith("# MCP servers\n"), servers);
+		final String serverLine = lineOf(servers, "- MCP server code: " + sharedServer.getCode());
+		assertTrue(serverLine.contains("address: https://mcp.helpdesk.example.com/v1/mcp"), servers);
+		assertTrue(serverLine.contains("transport: STREAMABLE_HTTP") && serverLine.contains("authentication: API_KEY"),
+				servers);
+		assertTrue(serverLine.contains("tools: helpdesk-open_ticket"),
+				"the tools by the name the agents choose them with: " + servers);
+		assertFalse(serverLine.contains("retired_tool"), "a tool the server no longer publishes: " + servers);
+		assertFalse(servers.contains("catalog-test-secret-code"), "how it is signed in to, never with what: " + servers);
+		assertTrue(serverLine.contains("access: READ to groups " + readers), servers);
+		final String reservedServerLine = lineOf(servers, "- MCP server code: " + reservedServer.getCode());
+		assertTrue(reservedServerLine.contains("address: https://reserved.example.com | transport: SSE_LEGACY"),
+				"no path of its own: the usual one of its transport. " + servers);
+		assertTrue(reservedServerLine.contains("tools: none read yet"), servers);
+		LOGGER.info("The MCP servers catalog as the administrator reads it:\n" + servers);
+
 		// whoever is not an administrator reads what the ACLs give them
 		impersonate(READER, GeboAISecurityConfig.USER_ROLE);
 		final String readerDirectory = catalog.getUsersGroupsCatalog();
@@ -138,6 +187,10 @@ public class SystemConfigurationCatalogIntegrationTest extends AbstractBaseInteg
 		final String readerProfiles = catalog.getChatProfilesCatalog();
 		assertTrue(readerProfiles.contains("- chat profile code: " + profile.getCode()), readerProfiles);
 		assertFalse(readerProfiles.contains(reservedProfile.getCode()), readerProfiles);
+
+		final String readerServers = catalog.getMcpServersCatalog();
+		assertTrue(readerServers.contains("- MCP server code: " + sharedServer.getCode()), readerServers);
+		assertFalse(readerServers.contains(reservedServer.getCode()), readerServers);
 	}
 
 	/** The line of the catalog that starts, after its indentation, as told. */

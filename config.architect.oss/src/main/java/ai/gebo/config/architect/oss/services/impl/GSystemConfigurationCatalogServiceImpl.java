@@ -26,6 +26,10 @@ import org.springframework.stereotype.Service;
 import ai.gebo.acl.AclGrantType;
 import ai.gebo.acl.IAclGrantedResource;
 import ai.gebo.acl.IAclInheritingResource;
+import ai.gebo.architecture.mcpclients.model.MCPClientConfig;
+import ai.gebo.architecture.mcpclients.model.MCPTool;
+import ai.gebo.architecture.mcpclients.model.MCPTransportType;
+import ai.gebo.architecture.mcpclients.service.McpClientManagementService;
 import ai.gebo.config.architect.oss.services.IGSystemConfigurationCatalogService;
 import ai.gebo.core.contents.security.services.IGKnowledgebaseVisibilityService;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
@@ -68,15 +72,19 @@ public class GSystemConfigurationCatalogServiceImpl implements IGSystemConfigura
 	private static final Logger LOGGER = LoggerFactory.getLogger(GSystemConfigurationCatalogServiceImpl.class);
 	private static final String INDENT = "  ";
 	private static final String NOT_READABLE = "cannot be read now";
+	/** How many tools of an MCP server are named: the others are counted. */
+	private static final int MCP_TOOLS_NAMED = 40;
 	private final IGContentManagementSystemHandlerRepositoryPattern contentHandlers;
 	private final IGKnowledgebaseVisibilityService knowledgeBases;
 	private final IGChatProfileManagementService chatProfiles;
 	private final IGUsersAdminService usersAdmin;
 	private final IGSecurityService securityService;
+	private final McpClientManagementService mcpClients;
 
 	public GSystemConfigurationCatalogServiceImpl(IGContentManagementSystemHandlerRepositoryPattern contentHandlers,
 			IGKnowledgebaseVisibilityService knowledgeBases, IGChatProfileManagementService chatProfiles,
-			IGUsersAdminService usersAdmin, IGSecurityService securityService) {
+			IGUsersAdminService usersAdmin, IGSecurityService securityService, McpClientManagementService mcpClients) {
+		this.mcpClients = mcpClients;
 		this.contentHandlers = contentHandlers;
 		this.knowledgeBases = knowledgeBases;
 		this.chatProfiles = chatProfiles;
@@ -296,6 +304,69 @@ public class GSystemConfigurationCatalogServiceImpl implements IGSystemConfigura
 			LOGGER.debug("Chat profiles catalog: " + profiles.size() + " chat profile(s) readable by the user asking");
 		}
 		return out.toString();
+	}
+
+	/**
+	 * The external MCP servers the platform imports the tools of, the ones the person
+	 * asking may read: where each is reached, how it is signed in to (never with what),
+	 * and the tools read from it, by the names the agents choose them with.
+	 */
+	@Override
+	public String getMcpServersCatalog() {
+		final StringBuilder out = new StringBuilder();
+		out.append("# MCP servers\n");
+		out.append("The external MCP servers the platform imports the tools of. The agents choose these tools among"
+				+ " theirs, each by the name written here: the prefix of its server, then its name on the server.\n");
+		final List<MCPClientConfig> servers;
+		try {
+			servers = byCode(readable(nullSafe(mcpClients.list(null).getContent())));
+		} catch (RuntimeException e) {
+			LOGGER.error("The MCP servers cannot be read", e);
+			out.append(note(0, "the MCP servers " + NOT_READABLE));
+			return out.toString();
+		}
+		if (servers.isEmpty()) {
+			out.append(note(0, "no MCP server"));
+		}
+		for (MCPClientConfig server : servers) {
+			final Line line = new Line(0, "MCP server").code(server.getCode()).text("description",
+					server.getDescription());
+			line.text("address", addressOf(server));
+			line.text("transport", server.getTransportType() != null ? server.getTransportType().name() : null);
+			line.text("authentication", server.getAuthMode() != null ? server.getAuthMode().name() : null);
+			final String prefix = server.getExportingPrefix() != null ? server.getExportingPrefix() : "";
+			line.text("tools prefix", prefix);
+			final List<String> tools = new ArrayList<>();
+			for (MCPTool tool : nullSafe(server.getTools())) {
+				if (tool != null && tool.getName() != null && !Boolean.TRUE.equals(tool.getDeletedOnMCPServer())) {
+					tools.add(prefix + tool.getName());
+				}
+			}
+			if (tools.isEmpty()) {
+				line.text("tools", "none read yet: the administrator reads them in the form, checking the connection");
+			} else if (tools.size() > MCP_TOOLS_NAMED) {
+				line.text("tools", String.join(", ", tools.subList(0, MCP_TOOLS_NAMED)) + " and "
+						+ (tools.size() - MCP_TOOLS_NAMED) + " more");
+			} else {
+				line.list("tools", tools);
+			}
+			line.text("access", access(server));
+			out.append(line);
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("MCP servers catalog: " + servers.size() + " MCP server(s) readable by the user asking");
+		}
+		return out.toString();
+	}
+
+	/** Where the server is reached: its address and the path of its endpoint; null for one run as a local process. */
+	private static String addressOf(MCPClientConfig server) {
+		if (server.getBaseUrl() == null || server.getBaseUrl().isBlank()) {
+			return null;
+		}
+		final String path = server.getTransportType() == MCPTransportType.SSE_LEGACY ? server.getSseEndpoint()
+				: server.getMcpEndpoint();
+		return path != null && !path.isBlank() ? server.getBaseUrl().strip() + path.strip() : server.getBaseUrl();
 	}
 
 	private void writeKnowledgeBase(StringBuilder out, int level, GKnowledgeBase knowledgeBase,

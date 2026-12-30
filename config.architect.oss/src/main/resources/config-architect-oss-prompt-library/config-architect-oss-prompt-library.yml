@@ -43,5 +43,7 @@ ai.gebo.config.architect.oss.prompts.uses:
         description: The knowledge bases as they are at this iteration, each with its child knowledge bases, its projects and the data sources of each project, every entry with its code and who its ACL gives it to; read as the administrator asking.
       - placeholder: CHAT_PROFILES_CATALOG
         description: The chat profiles as they are at this iteration, each with its models, its knowledge bases and who its ACL gives it to; read as the administrator asking.
+      - placeholder: MCP_SERVERS_CATALOG
+        description: The external MCP servers the platform imports the tools of, as they are at this iteration, each with its address, its transport, how it is signed in to (never with what), the tools read from it by the names the agents choose them with, and who its ACL gives it to; read as the administrator asking.
       - placeholder: CONVERSATION_FILES
         description: The files the tools of the chat wrote, the latest first, each with its location, path, the request that wrote it and an outline of it; "none" when there are none.

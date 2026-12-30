@@ -30,6 +30,7 @@ import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.llms.chat.abstraction.layer.model.GChatProfileConfiguration;
 import ai.gebo.model.annotations.GAgentDraftable;
+import ai.gebo.model.base.GBaseObject;
 
 /** The entities of the platform an administrator configures, as a model drafts them. */
 class EntityDraftReaderTest {
@@ -54,6 +55,47 @@ class EntityDraftReaderTest {
 		public String username = null;
 		public String password = null;
 		public String token = null;
+	}
+
+	/** An entity the platform stores that marks what a model may propose of it: its name is declared by its base class. */
+	public static class StoredConnection extends GBaseObject {
+		@GAgentDraftable(description = "Where it answers")
+		private String address = null;
+		private String secretCode = null;
+
+		public String getAddress() {
+			return address;
+		}
+
+		public void setAddress(String address) {
+			this.address = address;
+		}
+
+		public String getSecretCode() {
+			return secretCode;
+		}
+
+		public void setSecretCode(String secretCode) {
+			this.secretCode = secretCode;
+		}
+	}
+
+	@Test
+	void aStoredEntityMarkingItsFieldsIsDraftedWithItsNameToo() throws Exception {
+		final EntityDraftReader connections = new EntityDraftReader(StoredConnection.class, ONLY_KB_1);
+		final JsonNode fields = json.readTree(connections.parameterSchema()).path("properties").path("draft")
+				.path("properties");
+
+		final List<String> offered = new java.util.ArrayList<>();
+		fields.fieldNames().forEachRemaining(offered::add);
+		assertEquals(List.of("address", "description"), offered.stream().sorted().toList(), fields.toString());
+		assertEquals(EntityDraftReader.NAME_OF_THE_ENTRY, fields.path("description").path("description").asText());
+		assertEquals("{\"description\":\"Tickets\",\"address\":\"https://tickets.example.com\"}", connections
+				.read(new java.util.LinkedHashMap<>(Map.of("description", "Tickets", "address", "https://tickets.example.com", "code", "made-up"))));
+		final DraftRefusedException credential = assertThrows(DraftRefusedException.class,
+				() -> connections.read(Map.of("description", "Tickets", "secretCode", "abc")));
+		assertEquals(EntityDraftReader.NO_SUCH_FIELD + "secretCode. The fields are: [address, description]",
+				credential.getMessage());
 	}
 
 	@Test

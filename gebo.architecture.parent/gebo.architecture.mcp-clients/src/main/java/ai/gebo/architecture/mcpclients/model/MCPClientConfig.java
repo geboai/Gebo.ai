@@ -13,6 +13,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 import ai.gebo.model.annotations.EntityDescription;
+import ai.gebo.model.annotations.GAgentDraftable;
 
 @Data
 @Document
@@ -23,10 +24,17 @@ public class MCPClientConfig extends GBaseObject implements IAclInheritingResour
 	// not used by the STDIO transport, which spawns a local process instead, so it
 	// is no longer globally @NotNull. Per-transport requirements are enforced by
 	// McpClientManagementService.
+	@GAgentDraftable(description = "The address of the MCP server without the path of its endpoint, as https://mcp.example.com,"
+			+ " exactly as the administrator or the documentation of the server gives it: never made up. Leave it out"
+			+ " when you were not told it")
 	private String baseUrl;
 	// Main endpoint relative url for example /mcp
+	@GAgentDraftable(description = "With the transport STREAMABLE_HTTP: the path of the endpoint after the address, as /mcp."
+			+ " Left out: /mcp")
 	private String mcpEndpoint;
 	// SSE Version
+	@GAgentDraftable(description = "With the transport SSE_LEGACY: the path of the events endpoint after the address, as"
+			+ " /sse. Left out: /sse")
 	private String sseEndpoint;
 	// Points to a secret like api key or oauth2 token
 	// This can be null and points to a GeboSecret by IGGeboSecretService that can
@@ -36,6 +44,8 @@ public class MCPClientConfig extends GBaseObject implements IAclInheritingResour
 	// from (for example X-API-Key), the bare key sent in it and no Authorization
 	// header. Blank: the key goes as Authorization: Bearer <key>. The MCP
 	// specification has no way for a server to declare it, so it is configured here.
+	@GAgentDraftable(description = "With the authentication API_KEY: the header the server reads its key from, as X-API-Key,"
+			+ " when its documentation names one. Left out: the key is sent as Authorization: Bearer")
 	private String apiKeyHeaderName = null;
 	// Points to an oauth2 domain client the actual user can be autenticated to
 	// Points to a oauth2 configuration that can be reached with:
@@ -55,10 +65,18 @@ public class MCPClientConfig extends GBaseObject implements IAclInheritingResour
 	private Integer requestTimeoutSeconds = null;
 
 	@NotNull
+	@GAgentDraftable(description = "How the server is reached, one of the two the form offers: STREAMABLE_HTTP for a server"
+			+ " answering on one HTTP endpoint (the current transport of MCP, usually on /mcp), SSE_LEGACY for one"
+			+ " answering on Server-Sent Events (usually on /sse). The form opens on SSE_LEGACY")
 	private MCPTransportType transportType;
 	@NotNull
+	@GAgentDraftable(description = "How Gebo.ai signs in to the server, one of the two the form offers: NONE for a server"
+			+ " asking no credential, API_KEY for one asking a key or a token, which the administrator chooses or writes"
+			+ " in the form. The form opens on NONE")
 	private McpAuthMode authMode;
 	@NotNull
+	@GAgentDraftable(description = "What is written before the name of each tool of this server where the agents choose"
+			+ " their tools, as github- : short, and different for each server. The form proposes mcp-")
 	private String exportingPrefix = null;
 	// List of group IDs or names that have access to this project.
 	private List<String> accessibleGroups = null;

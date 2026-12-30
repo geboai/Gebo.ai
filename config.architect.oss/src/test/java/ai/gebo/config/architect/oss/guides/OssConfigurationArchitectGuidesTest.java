@@ -31,9 +31,10 @@ public class OssConfigurationArchitectGuidesTest {
 		final List<Guide> guides = OssConfigurationArchitectGuides.guides();
 		final List<String> names = guides.stream().map(Guide::toolName).toList();
 
-		assertEquals(1 + CONNECTORS.size() + SINGLE_SIGN_ONS.size(), guides.size());
+		assertEquals(2 + CONNECTORS.size() + SINGLE_SIGN_ONS.size(), guides.size());
 		assertEquals(guides.size(), new HashSet<>(names).size(), "a tool each");
 		assertEquals("readUseCaseExamplesGuide", names.get(0));
+		assertEquals("readAdminGuideMcpServerConnection", names.get(1));
 		for (String product : CONNECTORS) {
 			assertTrue(names.contains("readAdminGuide" + product + "Connector"), product);
 		}
@@ -62,6 +63,25 @@ public class OssConfigurationArchitectGuidesTest {
 		final String keycloak = OssConfigurationArchitectGuides.read(guideOf("readAdminGuideKeycloakSingleSignOn"));
 		assertTrue(keycloak.contains("## Part A. In Keycloak") && keycloak.contains("## Part B. In Gebo.ai"));
 		assertTrue(keycloak.contains("**Setup**") && keycloak.contains("**Single signon, oauth2 authentication**"));
+	}
+
+	@Test
+	public void theGuideOfAnMcpServerNamesTheFieldsAndTheButtonsOfItsConnectionForm() {
+		final String mcp = OssConfigurationArchitectGuides.read(guideOf("readAdminGuideMcpServerConnection"));
+
+		assertTrue(mcp.contains("## Part A. In the product") && mcp.contains("## Part B. In Gebo.ai")
+				&& mcp.contains("## Part C.") && mcp.contains("## Part D. Troubleshooting")
+				&& mcp.contains("## URL references"));
+		assertTrue(mcp.contains("**Setup > AI Models, agents & interoperability > Configure MCP Servers**"),
+				"the menu path that reaches the connections");
+		for (String label : List.of("**Add MCP Server**", "**Transport Type**", "**Exporting Prefix**", "**Base URL**",
+				"**MCP Endpoint path**", "**SSE Endpoint path**", "**Authentication Mode**",
+				"**Identity credential (secret)**", "**API key header**", "**Check MCP Server connectivity**",
+				"**Refresh MCP Server exports**", "**Security access settings**", "**Edit Permissions**",
+				"**Not automounted**")) {
+			assertTrue(mcp.contains(label), label + " as the form shows it");
+		}
+		assertTrue(mcp.contains("`https://registry.modelcontextprotocol.io`"), "where the servers are looked for");
 	}
 
 	@Test
