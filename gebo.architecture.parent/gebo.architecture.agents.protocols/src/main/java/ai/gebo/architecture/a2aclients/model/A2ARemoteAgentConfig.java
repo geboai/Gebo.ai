@@ -67,9 +67,36 @@ public class A2ARemoteAgentConfig extends GBaseObject implements IAclInheritingR
 
 	/**
 	 * Points to an OAuth2 runtime configuration ({@code IGOauth2RuntimeConfigurationDao})
-	 * used by the client-credentials / per-user OAuth2 modes.
+	 * used by the client-credentials / per-user OAuth2 modes. Under
+	 * {@link A2AAuthMode#IDENTITY_ASSERTION_GRANT} it names the client Gebo.ai has at
+	 * the agent's own authorization server, and is null when that server is the
+	 * identity provider of the login configuration, whose client then asks the
+	 * access token too.
 	 */
 	private String oauth2AuthenticatorCode;
+
+	// --- single sign-on of the person (A2AAuthMode.IDENTITY_ASSERTION_GRANT) ---
+	/**
+	 * The login configuration whose identity provider vouches for the person: the
+	 * people signed in to Gebo.ai through it reach the agent, each in their own name.
+	 */
+	private String oauth2LoginConfigurationCode = null;
+	/** The scopes asked for the person's token, space separated; the check fills them when the agent names some. */
+	private String oauth2Scopes = null;
+	/** The issuer of the agent's authorization server, as the connection check found it. */
+	private String oauth2AuthorizationServer = null;
+	/**
+	 * The resource the tokens are asked for, as the connection check found it: the
+	 * address the calls go to, or the resource the agent's protected resource
+	 * metadata names. A token is sent to that address only.
+	 */
+	private String oauth2Resource = null;
+	/**
+	 * Whether the connection check found that the agent has an authorization server
+	 * other than the identity provider of the login configuration: the form then
+	 * asks for the client Gebo.ai has there. Null until the check found it out.
+	 */
+	private Boolean oauth2SeparateAuthorizationServer = null;
 
 	/**
 	 * Prefix applied to the remote agent's id when it is surfaced as a local network

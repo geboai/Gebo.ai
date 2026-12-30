@@ -66,6 +66,17 @@ import org.testcontainers.utility.MountableFile;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
+import ai.gebo.architecture.a2aclients.controllers.A2AClientConfigController;
+import ai.gebo.architecture.a2aclients.model.A2AAuthMode;
+import ai.gebo.architecture.a2aclients.model.A2ARemoteAgentConfig;
+import ai.gebo.architecture.a2aclients.service.impl.A2AClientConnector;
+import ai.gebo.architecture.a2aclients.service.impl.RemoteA2ANetworkAgentService;
+import ai.gebo.architecture.agents.model.AgentsCollaborationSessionContext;
+import ai.gebo.architecture.agents.model.AgentsExchangeMessage;
+import ai.gebo.architecture.agents.model.AgentsExchangeMessage.MessageSemantic;
+import ai.gebo.architecture.agents.model.GAgentConfig;
+import ai.gebo.architecture.agents.model.GAgentsNetwork.AgentNetworkParticipant;
+import ai.gebo.architecture.agents.services.AgentException;
 import ai.gebo.architecture.mcpclients.controllers.McpClientConfigController;
 import ai.gebo.architecture.mcpclients.model.MCPClientConfig;
 import ai.gebo.architecture.mcpclients.model.MCPTransportType;
@@ -78,6 +89,7 @@ import ai.gebo.mcpclient.content.handler.impl.MCPClientNavigationUtil;
 import ai.gebo.model.virtualfs.BrowseParam;
 import ai.gebo.model.virtualfs.PathInfo;
 import ai.gebo.model.OperationStatus;
+import ai.gebo.architecture.patterns.IGRuntimeBinder;
 import ai.gebo.secrets.model.GeboOauth2SecretContent;
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.EditableUser;
@@ -95,6 +107,7 @@ import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IGUsersAdminService;
 import ai.gebo.security.services.IdentityUtil;
 import ai.gebo.security.services.PersonAllowedCall;
+import ai.gebo.security.services.ReactiveIdentityUtil;
 import ai.gebo.security.services.impl.GOauth2TokenSessionService;
 import ai.gebo.security.services.impl.GOauth2TokenSessionService.ProviderTokens;
 import ai.gebo.security.services.impl.LocalJwtTokenProvider;
@@ -129,6 +142,13 @@ import tools.jackson.databind.ObjectMapper;
  * issued, once. The MCP server is one of the SDK on a web server of its own: it
  * announces its authorization server as the specification says and accepts only
  * the access tokens that authorization server issued.
+ * </p>
+ *
+ * <p>
+ * The same single sign-on towards a remote A2A agent is tried here too, with the
+ * same login and the same token requests: an agent registered through its
+ * administration controller with the authentication "single sign-on of the
+ * person", and called as a network of agents calls it.
  * </p>
  */
 public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseIntegrationTest {
@@ -193,6 +213,12 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 	@Autowired
 	@Qualifier("directoryBackedUserDetailsService")
 	private UserDetailsService accounts;
+	@Autowired
+	private A2AClientConfigController a2aController;
+	@Autowired
+	private A2AClientConnector a2aConnector;
+	@Autowired
+	private IGRuntimeBinder runtimeBinder;
 
 	private static final ObjectMapper MAPPER = new ObjectMapper();
 	private final HttpClient http = HttpClient.newHttpClient();
@@ -527,6 +553,136 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 	 * stand-in's, which hands the renewals over to Keycloak and answers the grant
 	 * request itself.
 	 */
+	/**
+	 * A remote A2A agent behind an authorization server of its own, registered with
+	 * the authentication "single sign-on of the person": the check finds the
+	 * authorization server in the agent card and takes the address the calls go to
+	 * as the resource; a call of a network of agents reaches the agent with a token
+	 * issued for it in the name of the person the network runs for, whoever is on
+	 * the thread that makes the call.
+	 */
+	@Test
+	public void aRemoteA2AAgentReachedWithTheSingleSignOnIsCalledAsThePersonAsking() throws Exception {
+		final TokenRequests tokenRequests = new TokenRequests(realmUrl());
+		final ProtectedA2AAgent agent = new ProtectedA2AAgent(tokenRequests, tokenRequests.issuer());
+		tokenRequests.resource = agent.endpoint();
+		final Authentication administrator = SecurityContextHolder.getContext().getAuthentication();
+		try {
+			final Oauth2RuntimeConfiguration login = loginConfiguration(tokenRequests);
+			final Oauth2RuntimeConfiguration agentClient = serverClientConfiguration(tokenRequests);
+			theUserOfThePerson(login);
+			final SecurityHeaderData header = tokenSessions.open(login, PERSON_EMAIL, PERSON_EMAIL,
+					tokensFromKeycloak());
+			final Authentication person = authentications.authenticateOauth2Token(login, header.getToken());
+			assertEquals(PERSON_EMAIL, person.getName());
+
+			final A2ARemoteAgentConfig config = new A2ARemoteAgentConfig();
+			config.setDescription("A2A test agent reached with the single sign-on");
+			config.setAgentCardUrl(agent.origin() + "/.well-known/agent-card.json");
+			config.setAuthMode(A2AAuthMode.IDENTITY_ASSERTION_GRANT);
+			config.setOauth2LoginConfigurationCode(login.getRegistrationId());
+			config.setExportingPrefix("sso-agent-" + UUID.randomUUID().toString().substring(0, 8));
+
+			// ---- the check before a client is chosen: the agent is found to have an authorization server of
+			// its own, which the form then asks the client of
+			final OperationStatus<A2ARemoteAgentConfig> withoutClient = a2aController.testAndDiscoveryA2AClientConfig(config);
+			assertNotNull(withoutClient.getResult(), "what the agent declares is read: " + withoutClient.getMessages());
+			assertEquals(Boolean.TRUE, withoutClient.getResult().getOauth2SeparateAuthorizationServer());
+			config.setOauth2AuthenticatorCode(agentClient.getRegistrationId());
+
+			// ---- the check pressed by an administrator connected with a password: what the agent declares is
+			// read and kept, its skills too, the two token requests are left to who signs in
+			final OperationStatus<A2ARemoteAgentConfig> readOnly = a2aController.testAndDiscoveryA2AClientConfig(config);
+			assertNotNull(readOnly.getResult(), "what the agent declares is read: " + readOnly.getMessages());
+			assertEquals(tokenRequests.issuer(), readOnly.getResult().getOauth2AuthorizationServer());
+			assertEquals(agent.endpoint(), readOnly.getResult().getOauth2Resource());
+			assertEquals(SCOPE, readOnly.getResult().getOauth2Scopes());
+			assertEquals(1, readOnly.getResult().getSkills().size(), "the skills of the card are read");
+			assertEquals(0, tokenRequests.grants.get(), "no grant was asked for who has no single sign-on session");
+			assertTrue(agent.served.isEmpty(), "the agent accepted nothing in the name of a person");
+
+			// ---- the check pressed by the person signed in: the real conditions of a call
+			SecurityContextHolder.getContext().setAuthentication(person);
+			final OperationStatus<A2ARemoteAgentConfig> checked = a2aController.testAndDiscoveryA2AClientConfig(config);
+			assertNotNull(checked.getResult(), "the agent is reached as the person: " + checked.getMessages());
+			assertFalse(checked.isHasErrorMessages(), "the check passes: " + checked.getMessages());
+			assertEquals(1, tokenRequests.grants.get(), "one grant asked of the provider");
+			assertEquals(1, tokenRequests.accessTokens.get(), "one access token asked of the agent's own");
+			assertEquals(List.of(PERSON_EMAIL), agent.served, "the check called the agent once, as the person");
+			assertTrue(agent.messages.isEmpty(), "the check sent the agent no message");
+			checked.getResult().setEnabled(true);
+			final OperationStatus<A2ARemoteAgentConfig> saved = a2aController.insertA2AClientConfig(checked.getResult());
+			assertNotNull(saved.getResult(), "the agent is saved: " + saved.getMessages());
+
+			// ---- a call as the person: the agent sees who is asking, with a token issued for it
+			final String answer = textOf(a2aConnector.sendMessage(saved.getResult(), "who am I?", null));
+			assertTrue(answer.contains(PERSON_EMAIL), "the agent answers who is asking: " + answer);
+			final int grantsAfterTheFirstCall = tokenRequests.grants.get();
+			final String again = textOf(a2aConnector.sendMessage(saved.getResult(), "who am I?", null));
+			assertTrue(again.contains(PERSON_EMAIL), again);
+			assertEquals(grantsAfterTheFirstCall, tokenRequests.grants.get(),
+					"the access token is kept for the calls that follow");
+			assertEquals(List.of(CLIENT_ID), tokenRequests.clientsOfGrants.stream().distinct().toList(),
+					"the grant is asked as the login's client");
+			assertEquals(List.of(SERVER_CLIENT_ID), tokenRequests.clientsOfAccessTokens.stream().distinct().toList(),
+					"the access token is asked as the client registered for the agent");
+
+			// ---- the agent stops accepting the token it was given: a new one is asked, once
+			tokenRequests.revokeAccessTokens();
+			final int accessTokensBefore = tokenRequests.accessTokens.get();
+			final String afterRefusal = textOf(a2aConnector.sendMessage(saved.getResult(), "who am I?", null));
+			assertTrue(afterRefusal.contains(PERSON_EMAIL), "a refused token is replaced: " + afterRefusal);
+			assertEquals(accessTokensBefore + 1, tokenRequests.accessTokens.get(), "one new access token");
+
+			// ---- as a network of agents calls it: the network runs for the person, whoever is on the thread
+			final RemoteA2ANetworkAgentService inNetwork = new RemoteA2ANetworkAgentService(saved.getResult(),
+					a2aConnector, runtimeBinder);
+			final AgentNetworkParticipant participant = new AgentNetworkParticipant();
+			participant.setAgentConfigCode("orders");
+			final AgentsCollaborationSessionContext session = org.mockito.Mockito
+					.mock(AgentsCollaborationSessionContext.class);
+			org.mockito.Mockito.when(session.getId()).thenReturn(UUID.randomUUID().toString());
+			final AgentsExchangeMessage<String> question = new AgentsExchangeMessage<>(session.getId(),
+					MessageSemantic.EXECUTE_AND_SHARE_RESULT, "user", null, "orders", "who am I?", 0);
+			final ReactiveIdentityUtil runsForThePerson = ReactiveIdentityUtil.create();
+			SecurityContextHolder.getContext().setAuthentication(administrator);
+			final List<AgentsExchangeMessage<String>> contribution = inNetwork.onMessage(null, new GAgentConfig(),
+					question, 1, null, participant, null, session, null, runsForThePerson, null, null, null);
+			assertTrue(contribution.get(0).getPayload().contains(PERSON_EMAIL),
+					"the agent of a network is called as the person the network runs for: "
+							+ contribution.get(0).getPayload());
+
+			// ---- an administrator connected with a password: told to sign in, the agent not called
+			final int servedBefore = agent.served.size();
+			final int refusedBefore = agent.refused.get();
+			final AgentException notSignedIn = org.junit.jupiter.api.Assertions.assertThrows(AgentException.class,
+					() -> inNetwork.onMessage(null, new GAgentConfig(), question, 2, null, participant, null, session,
+							null, ReactiveIdentityUtil.create(), null, null, null));
+			assertTrue(notSignedIn.getMessage().contains("Log in with it and ask again"), notSignedIn.getMessage());
+			assertEquals(servedBefore, agent.served.size(), "the agent is not called for them");
+			assertEquals(refusedBefore, agent.refused.get(), "nor called without a token");
+			assertTrue(agent.served.stream().allMatch(PERSON_EMAIL::equals),
+					"every request the agent accepted carries the token of that person: " + agent.served);
+			assertNull(tokenRequests.failure, "every token request was as the specification wants it");
+		} finally {
+			SecurityContextHolder.getContext().setAuthentication(administrator);
+			agent.stop();
+			tokenRequests.stop();
+		}
+	}
+
+	private static String textOf(org.a2aproject.sdk.spec.EventKind answer) {
+		StringBuilder text = new StringBuilder();
+		if (answer instanceof org.a2aproject.sdk.spec.Message message) {
+			for (org.a2aproject.sdk.spec.Part<?> part : message.parts()) {
+				if (part instanceof org.a2aproject.sdk.spec.TextPart textPart) {
+					text.append(textPart.text());
+				}
+			}
+		}
+		return text.toString();
+	}
+
 	private Oauth2RuntimeConfiguration loginConfiguration(TokenRequests tokenRequests) throws Exception {
 		Oauth2ProviderConfig provider = new Oauth2ProviderConfig();
 		provider.setProvider(AuthProvider.oauth2_generic);
@@ -1011,6 +1167,109 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 			server.close();
 			tomcat.stop();
 			tomcat.destroy();
+		}
+	}
+
+	// ------------------------------------------------------------------- the A2A agent
+
+	/**
+	 * A remote A2A agent on a web server of its own. Its card, served to everyone,
+	 * names its authorization server by an OpenID Connect scheme; the address the
+	 * calls go to accepts only the access tokens that one issued, and answers a
+	 * message with whose token the call carries.
+	 */
+	private static final class ProtectedA2AAgent {
+		/** Whose token each accepted request carried. */
+		final List<String> served = Collections.synchronizedList(new ArrayList<>());
+		/** Whose token each message the agent was sent carried. */
+		final List<String> messages = Collections.synchronizedList(new ArrayList<>());
+		final AtomicInteger refused = new AtomicInteger();
+		private final HttpServer server;
+
+		ProtectedA2AAgent(TokenRequests authorizationServer, String issuer) throws IOException {
+			server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+			server.createContext("/.well-known/agent-card.json", exchange -> {
+				org.a2aproject.sdk.spec.AgentSkill skill = org.a2aproject.sdk.spec.AgentSkill.builder().id("whoami")
+						.name("Who am I").description("Answers whose token the call carries").tags(List.of("test"))
+						.examples(List.of()).inputModes(List.of("text/plain")).outputModes(List.of("text/plain"))
+						.securityRequirements(List.of()).build();
+				org.a2aproject.sdk.spec.AgentCard card = org.a2aproject.sdk.spec.AgentCard.builder()
+						.name("Protected test agent").description("An agent behind an authorization server of its own")
+						.version("1.0.0").url(endpoint()).preferredTransport("JSONRPC")
+						.capabilities(org.a2aproject.sdk.spec.AgentCapabilities.builder().streaming(false)
+								.pushNotifications(false).extendedAgentCard(false).extensions(List.of()).build())
+						.defaultInputModes(List.of("text/plain")).defaultOutputModes(List.of("text/plain"))
+						.skills(List.of(skill))
+						.securitySchemes(Map.of("sso", org.a2aproject.sdk.spec.OpenIdConnectSecurityScheme.builder()
+								.openIdConnectUrl(issuer + "/.well-known/openid-configuration").build()))
+						.securityRequirements(List.of(
+								new org.a2aproject.sdk.spec.SecurityRequirement(Map.of("sso", List.of(SCOPE)))))
+						.supportedInterfaces(List.of()).signatures(List.of()).additionalInterfaces(List.of()).build();
+				try {
+					answer(exchange, 200, org.a2aproject.sdk.jsonrpc.common.json.JsonUtil.toJson(card));
+				} catch (Exception e) {
+					throw new IOException(e);
+				}
+			});
+			server.createContext("/a2a", exchange -> {
+				String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+				JsonNode request = MAPPER.readTree(body);
+				String authorization = exchange.getRequestHeaders().getFirst("Authorization");
+				String person = authorization != null && authorization.startsWith("Bearer ")
+						? authorizationServer.personOf(authorization.substring(7))
+						: null;
+				if (person == null) {
+					refused.incrementAndGet();
+					exchange.getResponseHeaders().add("WWW-Authenticate", "Bearer realm=\"agent\"");
+					exchange.sendResponseHeaders(401, -1);
+					exchange.close();
+					return;
+				}
+				served.add(person);
+				try {
+					if ("SendMessage".equals(request.path("method").asString())) {
+						messages.add(person);
+						org.a2aproject.sdk.jsonrpc.common.wrappers.SendMessageRequest inbound = org.a2aproject.sdk.jsonrpc.common.json.JsonUtil
+								.fromJson(body, org.a2aproject.sdk.jsonrpc.common.wrappers.SendMessageRequest.class);
+						org.a2aproject.sdk.spec.Message reply = org.a2aproject.sdk.spec.Message.builder()
+								.role(org.a2aproject.sdk.spec.Message.Role.ROLE_AGENT)
+								.messageId(UUID.randomUUID().toString())
+								.parts(new org.a2aproject.sdk.spec.TextPart("You are " + person)).build();
+						answer(exchange, 200, org.a2aproject.sdk.jsonrpc.common.json.JsonUtil.toJson(
+								new org.a2aproject.sdk.jsonrpc.common.wrappers.SendMessageResponse(inbound.getId(), reply)));
+					} else {
+						// the extended card, which this agent has not
+						answer(exchange, 200, "{\"jsonrpc\":\"2.0\",\"id\":" + request.path("id")
+								+ ",\"error\":{\"code\":-32007,\"message\":\"Extended Agent Card is not configured\"}}");
+					}
+				} catch (IOException e) {
+					throw e;
+				} catch (Exception e) {
+					throw new IOException(e);
+				}
+			});
+			server.start();
+		}
+
+		String origin() {
+			return "http://localhost:" + server.getAddress().getPort();
+		}
+
+		String endpoint() {
+			return origin() + "/a2a";
+		}
+
+		private static void answer(HttpExchange exchange, int status, String json) throws IOException {
+			byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+			exchange.getResponseHeaders().add("Content-Type", "application/json");
+			exchange.sendResponseHeaders(status, bytes.length);
+			try (OutputStream out = exchange.getResponseBody()) {
+				out.write(bytes);
+			}
+		}
+
+		void stop() {
+			server.stop(0);
 		}
 	}
 }

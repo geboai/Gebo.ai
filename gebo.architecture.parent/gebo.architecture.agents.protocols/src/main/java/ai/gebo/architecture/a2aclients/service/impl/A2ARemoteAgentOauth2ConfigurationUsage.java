@@ -21,7 +21,11 @@ import ai.gebo.security.services.IGOauth2ConfigurationUsage;
 /**
  * The remote A2A agents that get their tokens through an OAuth2 configuration:
  * the registered ones whose {@link A2ARemoteAgentConfig#getOauth2AuthenticatorCode()}
- * names it under {@link A2AAuthMode#OAUTH2_CLIENT_CREDENTIALS}, enabled or not.
+ * names it under {@link A2AAuthMode#OAUTH2_CLIENT_CREDENTIALS}, enabled or not,
+ * and the ones reached with the single sign-on of the person
+ * ({@link A2AAuthMode#IDENTITY_ASSERTION_GRANT}), which name two: the login
+ * configuration whose people reach the agent, and the client Gebo.ai has at the
+ * agent's own authorization server when it has one.
  *
  * <p>
  * {@link A2AClientConnector} reads that configuration, whatever its purpose, for
@@ -50,8 +54,17 @@ public class A2ARemoteAgentOauth2ConfigurationUsage implements IGOauth2Configura
 
 	/** Read as the connector reads it: the code compared as it is. */
 	private static boolean getsTokensThrough(A2ARemoteAgentConfig agent, String registrationId) {
+		if (agent.getAuthMode() == A2AAuthMode.IDENTITY_ASSERTION_GRANT) {
+			return registrationId.equals(trimmed(agent.getOauth2AuthenticatorCode()))
+					|| registrationId.equals(trimmed(agent.getOauth2LoginConfigurationCode()));
+		}
 		return agent.getAuthMode() == A2AAuthMode.OAUTH2_CLIENT_CREDENTIALS
 				&& registrationId.equals(agent.getOauth2AuthenticatorCode());
+	}
+
+	/** As the connector reads the two codes of the single sign-on of the person: trimmed. */
+	private static String trimmed(String code) {
+		return code != null ? code.trim() : null;
 	}
 
 	/** The agent as the administration lists it: by its description, then its code. */

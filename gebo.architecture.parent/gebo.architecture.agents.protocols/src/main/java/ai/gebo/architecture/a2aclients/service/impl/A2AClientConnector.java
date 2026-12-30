@@ -31,7 +31,11 @@ import ai.gebo.secrets.model.GeboTokenContent;
 import ai.gebo.secrets.services.IGOauth2AccessTokenService;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
+import ai.gebo.security.services.IGIdentityAssertionCredentialService;
+import ai.gebo.security.services.IGIdentityAssertionCredentialService.Credential;
+import ai.gebo.security.services.IGIdentityAssertionCredentialService.Target;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
+import ai.gebo.security.services.IdentityAssertionGrantException;
 import ai.gebo.security.services.IGSecurityService;
 import ai.gebo.security.services.impl.LocalJwtTokenProvider;
 import ai.gebo.security.config.GeboSecurityConfig;
@@ -41,6 +45,7 @@ import org.springframework.security.oauth2.server.resource.authentication.Abstra
 import ai.gebo.security.model.UserInfos;
 import lombok.AllArgsConstructor;
 import org.a2aproject.sdk.jsonrpc.common.json.JsonUtil;
+import org.a2aproject.sdk.jsonrpc.common.wrappers.GetExtendedAgentCardRequest;
 import org.a2aproject.sdk.jsonrpc.common.wrappers.SendMessageRequest;
 import org.a2aproject.sdk.jsonrpc.common.wrappers.SendMessageResponse;
 import org.a2aproject.sdk.jsonrpc.common.wrappers.SendStreamingMessageRequest;
@@ -74,6 +79,11 @@ import reactor.core.scheduler.Schedulers;
  * client connector does. An API key or static token goes where the agent's card
  * declares it (see {@link #keyPlacement(AgentCard)}): a header, query parameter or
  * cookie it names, or {@code Authorization: Bearer}.
+ * <p>
+ * Under {@link A2AAuthMode#IDENTITY_ASSERTION_GRANT}, the single sign-on of the
+ * person, each call presents an access token of the agent's own authorization
+ * server, asked for the person on the thread of the call; it is sent only to the
+ * address it was asked for, and a token the agent refuses is replaced once.
  */
 @Service
 @AllArgsConstructor
@@ -95,6 +105,8 @@ public class A2AClientConnector {
 	private final IGSecurityService securityService;
 	private final LocalJwtTokenProvider jwtTokenProvider;
 	private final GeboSecurityConfig securityConfig;
+	/** Obtains the access tokens of {@link A2AAuthMode#IDENTITY_ASSERTION_GRANT}. */
+	private final IGIdentityAssertionCredentialService personCredentials;
 	private final java.util.Map<String, CachedEndpoint> endpointCache = new java.util.concurrent.ConcurrentHashMap<>();
 
 	private HttpClient newHttpClient() {
@@ -112,22 +124,48 @@ public class A2AClientConnector {
 	 * Fetches and parses the remote Agent Card (a plain HTTP GET of the well-known
 	 * card document — not a JSON-RPC call). Blocking: used during discovery. An API key
 	 * or static token goes on this request as {@code Authorization: Bearer}: where else
-	 * it goes is what the card itself tells.
+	 * it goes is what the card itself tells. Under the single sign-on of the person
+	 * the card is asked with no credential, as a card is published, and with the
+	 * token of the person only when the agent serves it to who presents one.
 	 *
 	 * @throws Exception if the card cannot be fetched or parsed
 	 */
 	public AgentCard fetchAgentCard(A2ARemoteAgentConfig config) throws Exception {
 		requireJsonRpcTransport(config);
 		requireAgentCardUrl(config);
-		String authorization = resolveAuthorizationHeader(config);
-		HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(config.getAgentCardUrl()))
-				.timeout(REQUEST_TIMEOUT).header("Accept", "application/json").GET();
-		applyAuth(builder, authorization);
-		HttpResponse<String> response = newHttpClient().send(builder.build(), BodyHandlers.ofString());
+		HttpResponse<String> response = usesPersonSingleSignOn(config) ? getCardAsPerson(config)
+				: getCard(config, resolveAuthorizationHeader(config));
 		if (response.statusCode() / 100 != 2) {
 			throw new IllegalStateException("Agent Card fetch failed with HTTP " + response.statusCode());
 		}
 		return JsonUtil.fromJson(response.body(), AgentCard.class);
+	}
+
+	private HttpResponse<String> getCard(A2ARemoteAgentConfig config, String authorization) throws Exception {
+		HttpRequest.Builder builder = HttpRequest.newBuilder().uri(URI.create(config.getAgentCardUrl()))
+				.timeout(REQUEST_TIMEOUT).header("Accept", "application/json").GET();
+		applyAuth(builder, authorization);
+		return newHttpClient().send(builder.build(), BodyHandlers.ofString());
+	}
+
+	/**
+	 * The card of an agent reached with the single sign-on of the person: asked with
+	 * no credential first. When the agent answers that it wants one, and the card is
+	 * on the host the tokens are asked for, it is asked again with the token of the
+	 * person on this thread; a card elsewhere never receives that token.
+	 */
+	private HttpResponse<String> getCardAsPerson(A2ARemoteAgentConfig config) throws Exception {
+		HttpResponse<String> response = getCard(config, null);
+		if ((response.statusCode() != 401 && response.statusCode() != 403)
+				|| !A2AIdentityAssertionDiscovery.sameOrigin(config.getOauth2Resource(), config.getAgentCardUrl())) {
+			return response;
+		}
+		PersonCall person = personCall(config, false);
+		response = getCard(config, bearer(person.credential()));
+		if (response.statusCode() == 401) {
+			response = getCard(config, renewed(config, person));
+		}
+		return response;
 	}
 
 	// ---------------------------------------------------------------------
@@ -220,17 +258,26 @@ public class A2AClientConnector {
 		requireJsonRpcTransport(config);
 		requireAgentCardUrl(config);
 		String endpoint = resolveRpcEndpointUrl(config);
-		CallCredentials credentials = resolveCallCredentials(config);
+		// under the single sign-on of the person: the token of who asks, on this thread
+		PersonCall person = usesPersonSingleSignOn(config) ? personCallTo(config, endpoint) : null;
+		CallCredentials credentials = person != null
+				? new CallCredentials(bearer(person.credential()), null, null)
+				: resolveCallCredentials(config);
 		MessageSendParams params = buildParams(text, contextId, files);
 		SendMessageRequest request = new SendMessageRequest(UUID.randomUUID().toString(), params);
 		String requestBody = JsonUtil.toJson(request);
-		HttpRequest.Builder builder = HttpRequest.newBuilder().timeout(REQUEST_TIMEOUT)
-				.header("Content-Type", "application/json").header("Accept", "application/json")
-				.POST(BodyPublishers.ofString(requestBody));
-		applyCredentials(builder, endpoint, credentials);
-		HttpResponse<String> response = newHttpClient().send(builder.build(), BodyHandlers.ofString());
+		HttpResponse<String> response = newHttpClient()
+				.send(jsonRpcRequest(endpoint, requestBody, "application/json", credentials), BodyHandlers.ofString());
+		if (person != null && response.statusCode() == 401) {
+			// the agent refused the token kept for the session: a new one is asked and the call made once more
+			response = newHttpClient().send(jsonRpcRequest(endpoint, requestBody, "application/json",
+					new CallCredentials(renewed(config, person), null, null)), BodyHandlers.ofString());
+		}
 		if (response.statusCode() / 100 != 2) {
-			throw new IllegalStateException("message/send failed with HTTP " + response.statusCode());
+			throw new IllegalStateException("message/send failed with HTTP " + response.statusCode()
+					+ (person != null && isRefusal(response.statusCode())
+							? ": " + describeRefusal(response.statusCode(), response.headers())
+							: ""));
 		}
 		SendMessageResponse parsed = JsonUtil.fromJson(response.body(), SendMessageResponse.class);
 		if (parsed.getError() != null) {
@@ -248,24 +295,40 @@ public class A2AClientConnector {
 	public Flux<StreamingEventKind> streamMessage(A2ARemoteAgentConfig config, String text, String contextId) {
 		requireJsonRpcTransport(config);
 		final HttpRequest request;
+		final String endpoint;
+		final String requestBody;
+		// under the single sign-on of the person: who asks, taken on the thread that asks
+		final PersonCall person;
 		try {
 			requireAgentCardUrl(config);
-			String endpoint = resolveRpcEndpointUrl(config);
-			CallCredentials credentials = resolveCallCredentials(config);
+			endpoint = resolveRpcEndpointUrl(config);
+			person = usesPersonSingleSignOn(config) ? personCallTo(config, endpoint) : null;
+			CallCredentials credentials = person != null
+					? new CallCredentials(bearer(person.credential()), null, null)
+					: resolveCallCredentials(config);
 			MessageSendParams params = buildParams(text, contextId);
 			SendStreamingMessageRequest streamRequest = new SendStreamingMessageRequest(UUID.randomUUID().toString(),
 					params);
-			HttpRequest.Builder builder = HttpRequest.newBuilder().timeout(REQUEST_TIMEOUT)
-					.header("Content-Type", "application/json").header("Accept", "text/event-stream")
-					.POST(BodyPublishers.ofString(JsonUtil.toJson(streamRequest)));
-			applyCredentials(builder, endpoint, credentials);
-			request = builder.build();
+			requestBody = JsonUtil.toJson(streamRequest);
+			request = jsonRpcRequest(endpoint, requestBody, "text/event-stream", credentials);
 		} catch (Exception e) {
 			return Flux.error(e);
 		}
 		return Flux.defer(() -> {
 			try {
-				HttpResponse<Stream<String>> response = newHttpClient().send(request, BodyHandlers.ofLines());
+				HttpResponse<Stream<String>> first = newHttpClient().send(request, BodyHandlers.ofLines());
+				if (person != null && first.statusCode() == 401) {
+					// the agent refused the token kept for the session: a new one is asked and the call made once more
+					first.body().close();
+					first = newHttpClient().send(jsonRpcRequest(endpoint, requestBody, "text/event-stream",
+							new CallCredentials(renewed(config, person), null, null)), BodyHandlers.ofLines());
+				}
+				final HttpResponse<Stream<String>> response = first;
+				if (person != null && isRefusal(response.statusCode())) {
+					response.body().close();
+					return Flux.<StreamingEventKind>error(new IllegalStateException("message/stream failed with HTTP "
+							+ response.statusCode() + ": " + describeRefusal(response.statusCode(), response.headers())));
+				}
 				return Flux.fromStream(response.body()).handle((line, sink) -> {
 					String data = extractSseData(line);
 					if (data == null || data.isBlank()) {
@@ -340,7 +403,16 @@ public class A2AClientConnector {
 			return null;
 		}
 		HttpRequest.Builder builder = HttpRequest.newBuilder().timeout(REQUEST_TIMEOUT).GET();
-		applyCredentials(builder, uri, resolveCallCredentials(config));
+		if (usesPersonSingleSignOn(config)) {
+			// the token of the person goes only to the host it was asked for: a file on the other host of
+			// the agent is asked with no credential
+			builder.uri(URI.create(uri));
+			if (A2AIdentityAssertionDiscovery.sameOrigin(config.getOauth2Resource(), uri)) {
+				applyAuth(builder, bearer(personCall(config, false).credential()));
+			}
+		} else {
+			applyCredentials(builder, uri, resolveCallCredentials(config));
+		}
 		HttpResponse<java.io.InputStream> response = newHttpClient().send(builder.build(),
 				BodyHandlers.ofInputStream());
 		try (java.io.InputStream body = response.body()) {
@@ -405,6 +477,15 @@ public class A2AClientConnector {
 		return MessageSendParams.builder().message(messageBuilder.build()).build();
 	}
 
+	/** A JSON-RPC request to the agent, with the credentials of the call. */
+	private HttpRequest jsonRpcRequest(String endpoint, String body, String accept, CallCredentials credentials) {
+		HttpRequest.Builder builder = HttpRequest.newBuilder().timeout(REQUEST_TIMEOUT)
+				.header("Content-Type", "application/json").header("Accept", accept)
+				.POST(BodyPublishers.ofString(body));
+		applyCredentials(builder, endpoint, credentials);
+		return builder.build();
+	}
+
 	private void applyAuth(HttpRequest.Builder builder, String authorization) {
 		if (authorization != null) {
 			builder.header("Authorization", authorization);
@@ -425,6 +506,18 @@ public class A2AClientConnector {
 			return override.startsWith("http") ? override : originOf(config.getAgentCardUrl()) + override;
 		}
 		return cardFacts(config).url;
+	}
+
+	/**
+	 * The address the calls to an agent go to with a given card: the configured
+	 * JSON-RPC endpoint when set, else the one the card gives.
+	 */
+	String endpointOf(A2ARemoteAgentConfig config, AgentCard card) {
+		String override = config.getRpcEndpoint();
+		if (!isBlank(override)) {
+			return override.startsWith("http") ? override : originOf(config.getAgentCardUrl()) + override;
+		}
+		return jsonRpcEndpointFromCard(card, originOf(config.getAgentCardUrl()));
 	}
 
 	/**
@@ -796,6 +889,10 @@ public class A2AClientConnector {
 			// Per-user modes: always the caller's own identity, never a stored token,
 			// which would make every caller act as the person it belongs to.
 			return "Bearer " + exchangeCurrentUserToken();
+		case IDENTITY_ASSERTION_GRANT:
+			// the token is asked for the address of each call (see personCallTo): it is never a header of the agent
+			throw new IllegalStateException(
+					"authMode IDENTITY_ASSERTION_GRANT has no header resolved apart from the address of a call");
 		default:
 			throw new UnsupportedOperationException("Unsupported A2A auth mode: " + authMode);
 		}
@@ -888,6 +985,198 @@ public class A2AClientConnector {
 			return tokenAuth.getToken().getTokenValue();
 		}
 		return null;
+	}
+
+	// ---------------------------------------------------------------------
+	// the single sign-on of the person
+	// ---------------------------------------------------------------------
+
+	/** Whether the agent is reached with the single sign-on of the person. */
+	public static boolean usesPersonSingleSignOn(A2ARemoteAgentConfig config) {
+		return config != null && config.getAuthMode() == A2AAuthMode.IDENTITY_ASSERTION_GRANT;
+	}
+
+	/**
+	 * The OAuth2 configuration of the client that asks the access token: the one the
+	 * agent's configuration names, and when it names none the login configuration
+	 * itself. An organization whose agent relies on the identity provider Gebo.ai
+	 * signs people in with has one client for Gebo.ai there, the one of the login.
+	 */
+	static String clientConfigurationCodeOf(A2ARemoteAgentConfig config) {
+		String chosen = config.getOauth2AuthenticatorCode() != null ? config.getOauth2AuthenticatorCode().trim() : null;
+		return !isBlank(chosen) ? chosen
+				: config.getOauth2LoginConfigurationCode() != null ? config.getOauth2LoginConfigurationCode().trim()
+						: null;
+	}
+
+	/**
+	 * Why no access token was obtained for the person, when the failure of a call
+	 * is that; null when it is another failure.
+	 */
+	public static IdentityAssertionGrantException personCredentialFailure(Throwable failure) {
+		for (Throwable t = failure; t != null; t = t.getCause() != t ? t.getCause() : null) {
+			if (t instanceof IdentityAssertionGrantException grant) {
+				return grant;
+			}
+		}
+		return null;
+	}
+
+	/** One call made in the name of a person: what the token is asked for, whose it is, and the token. */
+	private record PersonCall(Target target, Authentication authentication, Credential credential) {
+	}
+
+	/**
+	 * What the credential of a person is asked for, from an agent in the mode
+	 * {@link A2AAuthMode#IDENTITY_ASSERTION_GRANT}: the authorization server and the
+	 * resource are the ones the connection check found and the configuration stores.
+	 */
+	private Target personCredentialTarget(A2ARemoteAgentConfig config) {
+		if (isBlank(config.getOauth2LoginConfigurationCode())) {
+			throw new IllegalStateException(
+					"authMode IDENTITY_ASSERTION_GRANT requires a login configuration (oauth2LoginConfigurationCode)");
+		}
+		if (isBlank(config.getOauth2AuthorizationServer()) || isBlank(config.getOauth2Resource())) {
+			throw new IllegalStateException("The authorization server and the resource of the agent are not known"
+					+ " yet: the connection check finds them, and they are stored when the agent is saved");
+		}
+		return new Target("a2a:" + config.getCode(), config.getOauth2LoginConfigurationCode().trim(),
+				clientConfigurationCodeOf(config), config.getOauth2AuthorizationServer().trim(),
+				config.getOauth2Resource().trim(),
+				isBlank(config.getOauth2Scopes()) ? null : config.getOauth2Scopes().trim());
+	}
+
+	/**
+	 * The credential of the person on this thread for the agent.
+	 *
+	 * @param fresh true to make the two token requests now, whatever is kept
+	 * @throws A2APersonCredentialException when no token can be obtained for the
+	 *                                      person: the call is not made
+	 */
+	private PersonCall personCall(A2ARemoteAgentConfig config, boolean fresh) {
+		Target target = personCredentialTarget(config);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		try {
+			return new PersonCall(target, authentication,
+					personCredentials.forAuthentication(authentication, target, fresh));
+		} catch (IdentityAssertionGrantException e) {
+			throw noToken(e, config);
+		}
+	}
+
+	/**
+	 * The same, for a call that goes to an address: the token is asked only when
+	 * that address is the one the tokens are asked for. An agent whose card now
+	 * gives another address than the one the connection check found gets no token
+	 * there until it is checked again.
+	 */
+	private PersonCall personCallTo(A2ARemoteAgentConfig config, String address) {
+		requireResourceOf(config, address);
+		return personCall(config, false);
+	}
+
+	private void requireResourceOf(A2ARemoteAgentConfig config, String address) {
+		if (!isBlank(config.getOauth2Resource())
+				&& !A2AIdentityAssertionDiscovery.isResourceOf(config.getOauth2Resource(), address)) {
+			throw new IllegalStateException("The calls to this agent go to " + address + ", which is not the address"
+					+ " the connection check found (" + config.getOauth2Resource().trim() + "): the check finds the"
+					+ " agent of the address as it is now");
+		}
+	}
+
+	/**
+	 * The agent refused the token of a call: the one kept for the session is
+	 * dropped and a new one asked for the same person.
+	 *
+	 * @return the {@code Authorization} header with the new token
+	 */
+	private String renewed(A2ARemoteAgentConfig config, PersonCall person) {
+		Credential refused = person.credential();
+		personCredentials.forget(person.target(), refused.sessionId());
+		try {
+			// from the open session of the owner when the refused one came from there: a call a person allowed
+			Credential renewed = refused.ownerSession() ? personCredentials.forOwner(refused.username(), person.target())
+					: personCredentials.forAuthentication(person.authentication(), person.target(), false);
+			LOGGER.debug("The remote A2A agent {} refused the access token of user {} (session {}): the call is made"
+					+ " again with a new one", config.getExportingPrefix(), refused.username(), refused.sessionId());
+			return bearer(renewed);
+		} catch (IdentityAssertionGrantException e) {
+			throw noToken(e, config);
+		}
+	}
+
+	private static String bearer(Credential credential) {
+		return "Bearer " + credential.accessToken();
+	}
+
+	private static A2APersonCredentialException noToken(IdentityAssertionGrantException failure,
+			A2ARemoteAgentConfig config) {
+		return new A2APersonCredentialException(
+				A2APersonCredentialAnswers.capitalized(A2APersonCredentialAnswers.describe(failure, config)), failure);
+	}
+
+	/**
+	 * What the connection check found when it called the agent as who checks.
+	 *
+	 * @param card     the agent card, read as the calls read it
+	 * @param endpoint the address the calls go to
+	 * @param status   what that address answered to a request made with the token
+	 * @param refusal  in words, what it answered when it refused the token; null
+	 *                 when it took it
+	 */
+	public record PersonCheck(AgentCard card, String endpoint, int status, String refusal) {
+	}
+
+	/**
+	 * The last steps of the check of an agent reached with the single sign-on of the
+	 * person: the two token requests, made now for who presses the check, then the
+	 * card read as the calls read it, and a request to the address the calls go to
+	 * with the token obtained. That request asks the agent's extended card: it sends
+	 * the agent no message and starts no task, and an agent that has no extended
+	 * card answers so after it took the token.
+	 *
+	 * @throws A2APersonCredentialException when no token is obtained for who checks
+	 */
+	public PersonCheck checkAsPerson(A2ARemoteAgentConfig config) throws Exception {
+		requireJsonRpcTransport(config);
+		requireAgentCardUrl(config);
+		PersonCall person = personCall(config, true);
+		AgentCard card = fetchAgentCard(config);
+		String endpoint = endpointOf(config, card);
+		requireResourceOf(config, endpoint);
+		HttpResponse<String> response = askExtendedCard(endpoint, bearer(person.credential()));
+		return new PersonCheck(card, endpoint, response.statusCode(), isRefusal(response.statusCode())
+				? describeRefusal(response.statusCode(), response.headers())
+				: null);
+	}
+
+	/**
+	 * A request to the address the calls go to that changes nothing at the agent:
+	 * it asks the agent's extended card, sends no message and starts no task.
+	 *
+	 * @param authorization the {@code Authorization} header; null to send none
+	 */
+	HttpResponse<String> askExtendedCard(String endpoint, String authorization)
+			throws java.io.IOException, InterruptedException {
+		final String body;
+		try {
+			body = JsonUtil.toJson(new GetExtendedAgentCardRequest(UUID.randomUUID().toString()));
+		} catch (Exception notWritten) {
+			throw new IllegalStateException("The request of the extended card cannot be written", notWritten);
+		}
+		return newHttpClient().send(
+				jsonRpcRequest(endpoint, body, "application/json", new CallCredentials(authorization, null, null)),
+				BodyHandlers.ofString());
+	}
+
+	private static boolean isRefusal(int status) {
+		return status == 401 || status == 403;
+	}
+
+	private static String describeRefusal(int status, java.net.http.HttpHeaders headers) {
+		String challenge = String.join(", ", headers.allValues("WWW-Authenticate"));
+		return "The agent answered HTTP " + status
+				+ (challenge.isBlank() ? ", with no WWW-Authenticate header." : ", with WWW-Authenticate: " + challenge);
 	}
 
 	private void requireAgentCardUrl(A2ARemoteAgentConfig config) {

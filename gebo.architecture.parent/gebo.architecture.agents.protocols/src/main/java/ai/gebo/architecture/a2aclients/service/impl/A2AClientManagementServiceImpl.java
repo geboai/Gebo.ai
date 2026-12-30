@@ -23,6 +23,7 @@ import ai.gebo.model.GUserMessage.MsgServerity;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.services.IGSecurityService;
+import ai.gebo.security.services.IdentityAssertionGrantException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -44,6 +45,7 @@ public class A2AClientManagementServiceImpl implements A2AClientManagementServic
 	private final A2ARemoteAgentConfigRepository repository;
 	private final IGSecurityService securityService;
 	private final A2AClientConnector connector;
+	private final A2AIdentityAssertionDiscovery identityAssertionDiscovery;
 
 	@Override
 	public OperationStatus<A2ARemoteAgentConfig> testAndDiscovery(@NotNull @Valid A2ARemoteAgentConfig config) {
@@ -53,6 +55,9 @@ public class A2AClientManagementServiceImpl implements A2AClientManagementServic
 			return reject(messages);
 		}
 		boolean firstDiscovery = isBlank(config.getCode()) || repository.findById(config.getCode()).isEmpty();
+		if (A2AClientConnector.usesPersonSingleSignOn(config)) {
+			return checkWithPersonSingleSignOn(config, messages, firstDiscovery);
+		}
 		try {
 			AgentCard card = connector.fetchAgentCard(config);
 			List<AgentSkill> remoteSkills = card.skills() != null ? card.skills() : List.of();
@@ -70,6 +75,99 @@ public class A2AClientManagementServiceImpl implements A2AClientManagementServic
 		}
 	}
 
+	/**
+	 * The check of an agent reached with the single sign-on of the person, step by
+	 * step as the calls go: what the agent and its authorization server declare,
+	 * with no credential; the two token requests, made now in the name of who
+	 * presses the check; the agent called with the token obtained. What the first
+	 * steps find, the resource and the authorization server, is set on the
+	 * configuration: saved with it, it is what the calls ask the tokens for.
+	 */
+	private OperationStatus<A2ARemoteAgentConfig> checkWithPersonSingleSignOn(A2ARemoteAgentConfig config,
+			List<GUserMessage> messages, boolean firstDiscovery) {
+		// what the agent and its authorization server declare, before any token is asked
+		A2AIdentityAssertionDiscovery.Found found = identityAssertionDiscovery.discover(config);
+		messages.addAll(found.messages());
+		// the form shows the field of the client at the agent's own authorization server when the check finds
+		// that there is one: it then needs what was found, also when a later step fails
+		boolean clientToChoose = found.clientToChoose();
+		if (!found.complete()) {
+			if (!clientToChoose) {
+				return reject(messages);
+			}
+			config.setOauth2SeparateAuthorizationServer(found.separateServer());
+			messages.add(GUserMessage.errorMessage("5. The two token requests", "They are made once the client"
+					+ " Gebo.ai has at the authorization server of the agent is chosen in '"
+					+ A2AIdentityAssertionDiscovery.CLIENT_FIELD + "'"));
+			return OperationStatus.of(config, messages);
+		}
+		config.setOauth2Resource(found.resource());
+		config.setOauth2AuthorizationServer(found.authorizationServer());
+		config.setOauth2SeparateAuthorizationServer(found.separateServer());
+		if (isBlank(config.getOauth2Scopes())) {
+			config.setOauth2Scopes(found.scopes());
+		}
+		try {
+			// a token for who presses the check is asked now, and the agent called with it
+			A2AClientConnector.PersonCheck check = connector.checkAsPerson(config);
+			messages.add(GUserMessage.infoMessage("5. The two token requests", "The identity provider gave the grant"
+					+ " and the authorization server of the agent gave the access token, in your name"));
+			if (check.refusal() != null) {
+				messages.add(GUserMessage.errorMessage(A2APersonCredentialAnswers.STEP_AGENT, "The address the calls"
+						+ " go to, " + check.endpoint() + ", refused the access token. " + check.refusal()));
+				return clientToChoose ? OperationStatus.of(config, messages) : reject(messages);
+			}
+			messages.add(check.status() / 100 == 2
+					? GUserMessage.infoMessage(A2APersonCredentialAnswers.STEP_AGENT, "The address the calls go to, "
+							+ check.endpoint() + ", answered HTTP " + check.status() + " to a request made with the"
+							+ " access token: the agent took it")
+					: GUserMessage.warnMessage(A2APersonCredentialAnswers.STEP_AGENT, "The address the calls go to, "
+							+ check.endpoint() + ", answered HTTP " + check.status() + " to a request made with the"
+							+ " access token: it did not refuse the token"));
+			discovered(config, check.card(), firstDiscovery, messages);
+			return OperationStatus.of(config, messages);
+		} catch (Throwable t) {
+			IdentityAssertionGrantException noToken = A2AClientConnector.personCredentialFailure(t);
+			if (noToken == null) {
+				LOGGER.error("Error during A2A testAndDiscovery for code:" + config.getCode(), t);
+				messages.add(GUserMessage.errorMessage("Cannot reach the A2A agent", t));
+				return clientToChoose ? OperationStatus.of(config, messages) : reject(messages);
+			}
+			LOGGER.info("A2A testAndDiscovery for code:" + config.getCode() + ": no access token for the person: "
+					+ noToken.getMessage());
+			if (noToken.getReason() == IdentityAssertionGrantException.Reason.NOT_A_SINGLE_SIGN_ON_SESSION
+					|| noToken.getReason() == IdentityAssertionGrantException.Reason.OTHER_LOGIN_CONFIGURATION) {
+				// who checks is not signed in through the login configuration: what needs no person was done
+				messages.add(GUserMessage.warnMessage("5. The two token requests, and 6. the agent called as the person",
+						"These two steps are made in the name of who presses the check, from their single sign-on"
+								+ " session: they are made when you are signed in to Gebo.ai through the login"
+								+ " configuration '" + config.getOauth2LoginConfigurationCode()
+								+ "'. The steps above were made and their answers are kept."));
+				if (found.card() != null) {
+					// the card the agent serves without a credential tells its skills all the same
+					AgentCard card = found.card();
+					config.setSkills(diffSkills(config.getSkills(), card.skills() != null ? card.skills() : List.of(),
+							firstDiscovery));
+					messages.add(GUserMessage.infoMessage("The skills of the agent", "Read from the card the agent serves without a"
+							+ " credential ('" + card.name() + "'): " + size(config.getSkills()) + " skill(s)"));
+				}
+				return OperationStatus.of(config, messages);
+			}
+			messages.add(GUserMessage.errorMessage(A2APersonCredentialAnswers.step(noToken),
+					A2APersonCredentialAnswers.capitalized(A2APersonCredentialAnswers.describe(noToken, config))));
+			return clientToChoose ? OperationStatus.of(config, messages) : reject(messages);
+		}
+	}
+
+	/** The skills of a card just read, set on the configuration against the stored ones. */
+	private void discovered(A2ARemoteAgentConfig config, AgentCard card, boolean firstDiscovery,
+			List<GUserMessage> messages) {
+		List<AgentSkill> remoteSkills = card.skills() != null ? card.skills() : List.of();
+		config.setSkills(diffSkills(config.getSkills(), remoteSkills, firstDiscovery));
+		messages.add(GUserMessage.successMessage("A2A agent reachable", "Discovery completed for '" + card.name()
+				+ "': " + size(config.getSkills()) + " skill(s)" + (firstDiscovery ? " (first discovery)" : "")));
+	}
+
 	@Override
 	public OperationStatus<A2ARemoteAgentConfig> refreshAgentCard(@NotNull @Valid A2ARemoteAgentConfig config) {
 		List<GUserMessage> messages = new ArrayList<>();
@@ -78,6 +176,12 @@ public class A2AClientManagementServiceImpl implements A2AClientManagementServic
 			return reject(messages);
 		}
 		boolean firstDiscovery = isBlank(config.getCode()) || repository.findById(config.getCode()).isEmpty();
+		if (A2AClientConnector.usesPersonSingleSignOn(config)) {
+			// the card the calls hold is dropped, and the agent checked as it is now: what the check finds of
+			// its authorization server and of the address the calls go to is what the tokens are asked for
+			connector.invalidateEndpointCache(config);
+			return checkWithPersonSingleSignOn(config, messages, firstDiscovery);
+		}
 		try {
 			A2AClientConnector.RefreshedCard refreshed = connector.refreshAgentCard(config);
 			AgentCard card = refreshed.card();
@@ -295,6 +399,10 @@ public class A2AClientManagementServiceImpl implements A2AClientManagementServic
 		if (isBlank(config.getExportingPrefix())) {
 			messages.add(GUserMessage.errorMessage("Missing exportingPrefix",
 					"exportingPrefix is required to namespace the remote agent's local id"));
+		}
+		if (A2AClientConnector.usesPersonSingleSignOn(config) && isBlank(config.getOauth2LoginConfigurationCode())) {
+			messages.add(GUserMessage.errorMessage("Missing login configuration",
+					"The single sign-on of the person requires the login configuration whose people reach the agent"));
 		}
 	}
 
