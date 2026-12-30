@@ -18,6 +18,9 @@ import ai.gebo.security.services.IdentityAssertionGrantException;
  */
 final class McpPersonCredentialAnswers {
 
+	/** The step of the connection check that reads the server as a data source of a knowledge base does. */
+	static final String STEP_KNOWLEDGE_BASES = "7. The knowledge bases";
+
 	private McpPersonCredentialAnswers() {
 	}
 
@@ -27,6 +30,7 @@ final class McpPersonCredentialAnswers {
 		case SESSION -> "5. The single sign-on session";
 		case GRANT -> "5. The grant, asked of the identity provider";
 		case REDEMPTION -> "5. The access token, asked of the server's authorization server";
+		case APPLICATION -> STEP_KNOWLEDGE_BASES;
 		};
 	}
 
@@ -34,6 +38,16 @@ final class McpPersonCredentialAnswers {
 		String login = config.getOauth2LoginConfigurationCode();
 		String code = failure.getCode();
 		String said = failure.getDescription() != null ? " (" + failure.getDescription() + ")" : "";
+		if (failure.getStep() == IdentityAssertionGrantException.Step.APPLICATION) {
+			// no person in this: the application asked a token of its own
+			if (failure.getReason() != IdentityAssertionGrantException.Reason.REFUSED) {
+				return failure.getMessage();
+			}
+			return "the authorization server gave no token to the application Gebo.ai: it answered " + code + said
+					+ ". The server is read here as the application, with the client '"
+					+ McpIdentityAssertionDiscovery.clientConfigurationCodeOf(config) + "': the administrator of the"
+					+ " authorization server allows that client the client-credentials grant.";
+		}
 		switch (failure.getReason()) {
 		case NOT_A_SINGLE_SIGN_ON_SESSION:
 		case NO_OPEN_SESSION:

@@ -69,6 +69,12 @@ public class MCPClientConfig extends GBaseObject implements IAclInheritingResour
 	// IDENTITY_ASSERTION_GRANT mode only: the resource identifier of the server,
 	// found by the connection check and stored.
 	private String oauth2Resource = null;
+	// IDENTITY_ASSERTION_GRANT mode only: whether the connection check found that
+	// the server has an authorization server of its own, other than the identity
+	// provider of the login configuration. The form then shows the client Gebo.ai
+	// has at that authorization server (oauth2AuthenticatorCode). Null until the
+	// connection is checked.
+	private Boolean oauth2SeparateAuthorizationServer = null;
 	// STDIO transport only: the executable/command to spawn the local MCP server
 	// process (for example "npx" or an absolute path to a binary).
 	private String stdioCommand = null;

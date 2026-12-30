@@ -52,6 +52,12 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 	/** An access token this close to its end is not given: it would end on the way. */
 	private static final long ACCESS_TOKEN_MARGIN_MILLIS = 30_000L;
 	private static final int MAX_KEPT = 10_000;
+	/**
+	 * What stands for the session in the key of the token kept for the application
+	 * itself: no session has an id that starts with this character, so a token of
+	 * the application is never the one found for a person, nor the other way round.
+	 */
+	private static final String APPLICATION = "\u0000application";
 
 	private final IGIdentityAssertionGrantSource grants;
 	private final IGOauth2RuntimeConfigurationDao configurations;
@@ -140,6 +146,99 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 		}
 	}
 
+	@Override
+	public Credential forApplication(Target target, boolean fresh) throws IdentityAssertionGrantException {
+		if (target == null || target.clientConfigurationCode() == null || target.authorizationServer() == null) {
+			throw new IdentityAssertionGrantException(Step.APPLICATION, Reason.CONFIGURATION,
+					"The target names no client or no authorization server");
+		}
+		String key = keyOf(target, APPLICATION);
+		synchronized (locks[Math.floorMod(key.hashCode(), locks.length)]) {
+			Credential known = fresh ? null : valid(key);
+			if (known != null) {
+				return known;
+			}
+			Credential credential = askAsApplication(target);
+			keep(key, credential);
+			return credential;
+		}
+	}
+
+	@Override
+	public void forgetApplication(Target target) {
+		if (target != null && kept.remove(keyOf(target, APPLICATION)) != null) {
+			LOGGER.debug("The access token kept for the application on the connection {} is dropped",
+					target.connection());
+		}
+	}
+
+	/**
+	 * The client-credentials grant, by the client of the target at the token address
+	 * its own OAuth2 configuration names: no person, no grant of the identity
+	 * provider.
+	 */
+	private Credential askAsApplication(Target target) throws IdentityAssertionGrantException {
+		Oauth2RuntimeConfiguration client = configurations.findByCode(target.clientConfigurationCode());
+		GeboOauth2SecretContent secret = client != null ? client.getClient() : null;
+		if (secret == null || secret.getClientId() == null) {
+			throw new IdentityAssertionGrantException(Step.APPLICATION, Reason.CONFIGURATION,
+					"The OAuth2 configuration " + target.clientConfigurationCode()
+							+ " of the client at the authorization server " + target.authorizationServer()
+							+ " is gone, or has no client");
+		}
+		String tokenAddress = client.getProviderConfig() != null ? client.getProviderConfig().getTokenUri() : null;
+		if (tokenAddress == null || tokenAddress.isBlank()) {
+			throw new IdentityAssertionGrantException(Step.APPLICATION, Reason.CONFIGURATION,
+					"The OAuth2 configuration " + target.clientConfigurationCode() + " names no token address");
+		}
+		MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
+		form.add("grant_type", "client_credentials");
+		if (target.scope() != null && !target.scope().isBlank()) {
+			form.add("scope", target.scope());
+		}
+		if (target.resource() != null && !target.resource().isBlank()) {
+			form.add("resource", target.resource());
+		}
+		GOauth2TokenEndpointClient.Answer answer;
+		try {
+			answer = tokenEndpoint.post(tokenAddress, secret.getClientId(), secret.getSecret(),
+					client.getClientAuthMethod(), form);
+		} catch (IOException e) {
+			throw new IdentityAssertionGrantException(Step.APPLICATION, Reason.UNREACHABLE, null, null,
+					"The authorization server " + target.authorizationServer() + " did not answer: " + e.getMessage(),
+					e);
+		} catch (IllegalArgumentException e) {
+			throw new IdentityAssertionGrantException(Step.APPLICATION, Reason.CONFIGURATION, null, null,
+					e.getMessage(), e);
+		}
+		if (!answer.ok()) {
+			LOGGER.debug("The authorization server {} gave no token to the application on the connection {}: {} {} "
+					+ "({})", target.authorizationServer(), target.connection(), answer.status(), answer.error(),
+					answer.errorDescription());
+			throw new IdentityAssertionGrantException(Step.APPLICATION,
+					answer.error() != null ? Reason.REFUSED : Reason.UNEXPECTED_ANSWER, answer.error(),
+					answer.errorDescription(),
+					"The authorization server " + target.authorizationServer()
+							+ " gave no access token to the application: "
+							+ (answer.error() != null ? answer.error() : "HTTP " + answer.status())
+							+ (answer.errorDescription() != null ? " (" + answer.errorDescription() + ")" : ""),
+					null);
+		}
+		String accessToken = answer.string("access_token");
+		String type = answer.string("token_type");
+		if (accessToken == null || type == null || !"bearer".equalsIgnoreCase(type)) {
+			throw new IdentityAssertionGrantException(Step.APPLICATION, Reason.UNEXPECTED_ANSWER,
+					"The authorization server " + target.authorizationServer() + " answered a token of type " + type
+							+ ", not a bearer access token");
+		}
+		Instant expiresAt = expiryOf(answer, accessToken);
+		LOGGER.info("Access token of the authorization server {} obtained for the application itself, with the client "
+				+ "of the OAuth2 configuration {}, on the connection {}, resource {}, scope {}, expiring at {}",
+				target.authorizationServer(), target.clientConfigurationCode(), target.connection(), target.resource(),
+				answer.string("scope"), expiresAt);
+		return new Credential(accessToken, expiresAt, answer.string("scope"), null, null, false);
+	}
+
 	private interface GrantCall {
 		Grant ask() throws IdentityAssertionGrantException;
 	}
@@ -213,6 +312,17 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 					"The authorization server " + target.authorizationServer() + " answered a token of type " + type
 							+ ", not a bearer access token");
 		}
+		Instant expiresAt = expiryOf(answer, accessToken);
+		LOGGER.debug("Access token of the authorization server {} obtained for user {} (session {}) on the "
+				+ "connection {}, resource {}, scope {}, expiring at {}", target.authorizationServer(),
+				grant.username(), grant.sessionId(), target.connection(), target.resource(), answer.string("scope"),
+				expiresAt);
+		return new Credential(accessToken, expiresAt, answer.string("scope"), grant.sessionId(), grant.username(),
+				ownerSession);
+	}
+
+	/** When an access token ends: what the answer says, else the claim of the token itself. */
+	private static Instant expiryOf(GOauth2TokenEndpointClient.Answer answer, String accessToken) {
 		Instant expiresAt = null;
 		Object expiresIn = answer.body().get("expires_in");
 		if (expiresIn instanceof Number seconds) {
@@ -227,12 +337,7 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 		if (expiresAt == null) {
 			expiresAt = GOauth2TokenSessionService.expiryClaimOf(accessToken);
 		}
-		LOGGER.debug("Access token of the authorization server {} obtained for user {} (session {}) on the "
-				+ "connection {}, resource {}, scope {}, expiring at {}", target.authorizationServer(),
-				grant.username(), grant.sessionId(), target.connection(), target.resource(), answer.string("scope"),
-				expiresAt);
-		return new Credential(accessToken, expiresAt, answer.string("scope"), grant.sessionId(), grant.username(),
-				ownerSession);
+		return expiresAt;
 	}
 
 	private static GrantRequest requestOf(Target target) throws IdentityAssertionGrantException {

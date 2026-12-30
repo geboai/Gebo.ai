@@ -34,6 +34,12 @@ import io.modelcontextprotocol.common.McpTransportContext;
  * requests the transport makes for it ({@link #customize}). A token the server
  * refuses is dropped and the request made once more with a new one
  * ({@link #refused}).
+ * <p>
+ * A binding made for the application ties the connection to the credential of
+ * the application Gebo.ai itself instead, whoever is on the thread: the
+ * connection of the content handler that reads the server into a knowledge
+ * base. A connection is of a person or of the application from its opening to
+ * its end.
  */
 final class McpPersonCredentialBinding {
 	private static final Logger LOGGER = LoggerFactory.getLogger(McpPersonCredentialBinding.class);
@@ -56,11 +62,19 @@ final class McpPersonCredentialBinding {
 	private final AtomicBoolean freshPending;
 	/** The token last resolved, for the requests the transport makes outside an operation (the closing). */
 	private volatile String lastToken = null;
+	/** Whether the connection presents the credential of the application itself, and never one of a person. */
+	private final boolean application;
 
 	McpPersonCredentialBinding(IGIdentityAssertionCredentialService credentials, Target target, boolean check) {
+		this(credentials, target, check, false);
+	}
+
+	McpPersonCredentialBinding(IGIdentityAssertionCredentialService credentials, Target target, boolean check,
+			boolean application) {
 		this.credentials = credentials;
 		this.target = target;
 		this.freshPending = new AtomicBoolean(check);
+		this.application = application;
 	}
 
 	/**
@@ -71,10 +85,10 @@ final class McpPersonCredentialBinding {
 	 *                                      person: the operation is not made
 	 */
 	McpTransportContext context() {
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		Authentication authentication = application ? null : SecurityContextHolder.getContext().getAuthentication();
 		try {
-			Credential credential = credentials.forAuthentication(authentication, target,
-					freshPending.getAndSet(false));
+			Credential credential = application ? credentials.forApplication(target, freshPending.getAndSet(false))
+					: credentials.forAuthentication(authentication, target, freshPending.getAndSet(false));
 			lastToken = credential.accessToken();
 			return McpTransportContext.create(Map.of(KEY, new Operation(authentication, credential)));
 		} catch (IdentityAssertionGrantException e) {
@@ -105,6 +119,21 @@ final class McpPersonCredentialBinding {
 			return false;
 		}
 		Credential refused = operation.credential;
+		if (application) {
+			credentials.forgetApplication(target);
+			try {
+				Credential renewed = credentials.forApplication(target, false);
+				operation.credential = renewed;
+				lastToken = renewed.accessToken();
+				LOGGER.debug("The MCP server of the connection {} refused the access token of the application: the "
+						+ "request is made again with a new one", target.connection());
+				return true;
+			} catch (IdentityAssertionGrantException e) {
+				LOGGER.debug("The MCP server of the connection {} refused the access token of the application, and "
+						+ "no new one was obtained: {}", target.connection(), e.getMessage());
+				return false;
+			}
+		}
 		credentials.forget(target, refused.sessionId());
 		try {
 			// from the open session of the owner when the refused one came from there: a call a person allowed

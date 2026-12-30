@@ -231,7 +231,8 @@ class McpClientApiKeyHeaderTest {
 		MCPClientConfig config = keyConfig(McpAuthMode.API_KEY, null);
 		config.setCode("pooled");
 		pool.execute(config, client -> 1);
-		pool.execute(config, client -> 1);
+		// a work no person asks goes on the same connection, with the same key: nothing is of the application here
+		pool.executeAsApplication(config, client -> 1);
 		verify(connector, times(1)).connectAndInitialize(any());
 		config.setApiKeyHeaderName("X-API-Key");
 		pool.execute(config, client -> 1);

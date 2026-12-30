@@ -50,8 +50,10 @@ public interface IGIdentityAssertionCredentialService {
 	 * @param accessToken the access token to present to the target
 	 * @param expiresAt   when it expires, null when the server did not say
 	 * @param scope       the scopes the server granted, null when it did not say
-	 * @param sessionId   the single sign-on session it was obtained from
-	 * @param username    the Gebo.ai user it was obtained for
+	 * @param sessionId   the single sign-on session it was obtained from; null for
+	 *                    the credential of the application
+	 * @param username    the Gebo.ai user it was obtained for; null for the
+	 *                    credential of the application
 	 * @param ownerSession whether it was obtained from the open session of a person
 	 *                     who presented no token, for a call a person allowed
 	 */
@@ -90,4 +92,21 @@ public interface IGIdentityAssertionCredentialService {
 
 	/** The target refused the credential kept for the session: it is dropped, the next one is asked anew. */
 	void forget(Target target, String sessionId);
+
+	/**
+	 * The credential of the application Gebo.ai itself for the target, with no
+	 * person: an access token asked with the credentials of the client of the
+	 * target (the client-credentials grant), at the token address the OAuth2
+	 * configuration of that client names. For a work that no person asks and that
+	 * serves everybody alike, as the reading of a server into a knowledge base:
+	 * never for a call made in the name of a person, which
+	 * {@link #forAuthentication} and {@link #forOwner} serve. What the application
+	 * may reach is decided by the authorization server and by the target.
+	 *
+	 * @param fresh true to ask the token now, whatever is kept
+	 */
+	Credential forApplication(Target target, boolean fresh) throws IdentityAssertionGrantException;
+
+	/** The target refused the credential kept for the application: it is dropped, the next one is asked anew. */
+	void forgetApplication(Target target);
 }

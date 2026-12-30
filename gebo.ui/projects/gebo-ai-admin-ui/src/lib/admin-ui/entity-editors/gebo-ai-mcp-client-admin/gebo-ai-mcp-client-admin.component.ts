@@ -60,6 +60,7 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         oauth2Scopes: new FormControl(),
         oauth2AuthorizationServer: new FormControl(),
         oauth2Resource: new FormControl(),
+        oauth2SeparateAuthorizationServer: new FormControl(),
         stdioCommand: new FormControl(),
         stdioArgsRaw: new FormControl(''),
         stdioEnvironmentRaw: new FormControl(''),
@@ -121,6 +122,15 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
     /** The mode where each person reaches the server with a token issued in their own name. */
     get isSingleSignOnMode(): boolean {
         return this.authModeValue === 'IDENTITY_ASSERTION_GRANT';
+    }
+    /**
+     * The client Gebo.ai has at the server's authorization server is shown when the connectivity check found
+     * that the server has an authorization server of its own, and for a connection that already names one.
+     * With one identity provider for both sides the client of the login configuration is the client.
+     */
+    get showServerClient(): boolean {
+        return this.formGroup.controls["oauth2SeparateAuthorizationServer"].value === true
+            || !!this.formGroup.controls["oauth2AuthenticatorCode"].value;
     }
     /** A stored mode that is no longer offered: kept, with its OAuth2 configuration, until another one is chosen. */
     get isLegacyAuthMode(): boolean {
@@ -277,7 +287,7 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
     public onAuthModeChosen(mode: string): void {
         if (mode !== 'IDENTITY_ASSERTION_GRANT' && this.offeredAuthModes.find(x => x.value === mode)) {
             ["oauth2AuthenticatorCode", "oauth2LoginConfigurationCode", "oauth2Scopes", "oauth2AuthorizationServer",
-                "oauth2Resource"].forEach(name => this.formGroup.controls[name].setValue(null));
+                "oauth2Resource", "oauth2SeparateAuthorizationServer"].forEach(name => this.formGroup.controls[name].setValue(null));
         }
     }
 
@@ -378,6 +388,11 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         this.service.testAndDiscovery(config).subscribe({
             next: (status) => {
                 this.updateLastOperationStatus(status);
+                if (this.isSingleSignOnMode && status?.result?.oauth2SeparateAuthorizationServer === true) {
+                    // the server has an authorization server of its own: the client Gebo.ai has there is shown,
+                    // also when the steps after the discovery did not go through
+                    this.formGroup.patchValue({ oauth2SeparateAuthorizationServer: true });
+                }
                 if (status && status.hasErrorMessages !== true && status.result) {
                     const res = status.result;
                     this.formGroup.patchValue({
@@ -390,6 +405,7 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
                         this.formGroup.patchValue({
                             oauth2AuthorizationServer: res.oauth2AuthorizationServer ?? null,
                             oauth2Resource: res.oauth2Resource ?? null,
+                            oauth2SeparateAuthorizationServer: res.oauth2SeparateAuthorizationServer ?? null,
                             oauth2Scopes: res.oauth2Scopes ?? null
                         });
                     }

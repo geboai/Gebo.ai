@@ -94,12 +94,14 @@ public class MCPClientBrowsingService implements IGVirtualFilesystemBrowsingServ
 
 	private List<McpSchema.Resource> listResources(MCPClientConfig config) throws VirtualFilesystemBrowsingException {
 		try {
-			return clientPool.execute(config, client -> {
+			// the tree shows what the ingestion will read: a server of the single sign-on of the person is
+			// listed as the application, as the ingestion lists it
+			return clientPool.executeAsApplication(config, client -> {
 				McpSchema.ListResourcesResult result = client.listResources();
 				return result != null && result.resources() != null ? result.resources() : List.<McpSchema.Resource>of();
 			});
 		} catch (Exception e) {
-			// a server reached with the single sign-on of the person: why this person got no token
+			// a server of the single sign-on of the person: why the application got no token
 			String noToken = McpClientConnector.describePersonCredentialFailure(e, config);
 			if (noToken != null) {
 				throw new VirtualFilesystemBrowsingException(

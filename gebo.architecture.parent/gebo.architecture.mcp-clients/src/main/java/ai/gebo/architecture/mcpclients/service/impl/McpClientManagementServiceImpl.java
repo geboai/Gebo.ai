@@ -82,6 +82,9 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 		// all, or a code that is not present in MongoDB.
 		boolean firstDiscovery = isBlank(config.getCode()) || repository.findById(config.getCode()).isEmpty();
 
+		// whether the server has an authorization server of its own and the connection names no client there:
+		// the form then needs what the discovery found, to show that field, also when a later step fails
+		boolean clientToChoose = false;
 		if (config.getAuthMode() == McpAuthMode.IDENTITY_ASSERTION_GRANT) {
 			// what the server and its authorization server declare, before any token is asked
 			McpIdentityAssertionDiscovery.Found found = identityAssertionDiscovery.discover(config);
@@ -91,9 +94,11 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 			}
 			config.setOauth2Resource(found.resource());
 			config.setOauth2AuthorizationServer(found.authorizationServer());
+			config.setOauth2SeparateAuthorizationServer(found.separateServer());
 			if (isBlank(config.getOauth2Scopes())) {
 				config.setOauth2Scopes(found.scopes());
 			}
+			clientToChoose = found.clientToChoose();
 		}
 
 		McpSyncClient client = null;
@@ -116,6 +121,7 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 					"Discovery completed: " + size(config.getTools()) + " tool(s), " + size(config.getResources())
 							+ " resource(s), " + size(config.getPrompts()) + " prompt(s)"
 							+ (firstDiscovery ? " (first discovery)" : "")));
+			checkAsApplication(config, messages);
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("End testAndDiscovery(...) mcp client code:{} ok", config.getCode());
 			}
@@ -133,11 +139,12 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 									+ " session: they are made when you are signed in to Gebo.ai through the login"
 									+ " configuration '" + config.getOauth2LoginConfigurationCode()
 									+ "'. The steps above were made and their answers are kept."));
+					checkAsApplication(config, messages);
 					return OperationStatus.of(config, messages);
 				}
 				messages.add(GUserMessage.errorMessage(McpPersonCredentialAnswers.step(noToken),
 						capitalized(McpPersonCredentialAnswers.describe(noToken, config))));
-				return reject(messages);
+				return clientToChoose ? OperationStatus.of(config, messages) : reject(messages);
 			}
 			LOGGER.error("Error during MCP testAndDiscovery for code:" + config.getCode(), t);
 			String refusal = McpClientConnector.describeAuthorizationRefusal(t);
@@ -146,9 +153,54 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 			}
 			messages.add(refusal != null ? GUserMessage.errorMessage("The MCP server refused the credentials", refusal)
 					: GUserMessage.errorMessage("Cannot reach the MCP server", t));
-			return reject(messages);
+			return clientToChoose ? OperationStatus.of(config, messages) : reject(messages);
 		} finally {
 			connector.closeQuietly(client);
+		}
+	}
+
+	/**
+	 * The last step of the check of a connection in the mode of the single sign-on of
+	 * the person: the server read as a data source of a knowledge base reads it, with
+	 * the token of the application Gebo.ai itself, asked at that moment. It needs no
+	 * person, and whatever it answers the check keeps its outcome: a connection used
+	 * by the tools of the agents only does not need it.
+	 */
+	private void checkAsApplication(MCPClientConfig config, List<GUserMessage> messages) {
+		if (!McpClientConnector.readsAsApplication(config)) {
+			return;
+		}
+		String client = McpIdentityAssertionDiscovery.clientConfigurationCodeOf(config);
+		McpSyncClient asApplication = null;
+		try {
+			asApplication = connector.connectAndInitializeAsApplication(config, true);
+			McpSchema.ServerCapabilities declared = asApplication.getServerCapabilities();
+			if (declared != null && declared.resources() == null) {
+				messages.add(GUserMessage.infoMessage(McpPersonCredentialAnswers.STEP_KNOWLEDGE_BASES,
+						"A data source of a knowledge base reads this server as the application Gebo.ai itself, with"
+								+ " the client '" + client + "': the authorization server gave it a token and the"
+								+ " server took it. The server declares tools and no resources to publish"));
+				return;
+			}
+			McpSchema.ListResourcesResult listed = asApplication.listResources();
+			int resources = listed != null && listed.resources() != null ? listed.resources().size() : 0;
+			messages.add(GUserMessage.infoMessage(McpPersonCredentialAnswers.STEP_KNOWLEDGE_BASES,
+					"A data source of a knowledge base reads this server as the application Gebo.ai itself, with the"
+							+ " client '" + client + "': the authorization server gave it a token and the server"
+							+ " listed " + resources + " resource(s)"));
+		} catch (Throwable t) {
+			IdentityAssertionGrantException noToken = McpClientConnector.personCredentialFailure(t);
+			String refusal = noToken == null ? McpClientConnector.describeAuthorizationRefusal(t) : null;
+			LOGGER.info("MCP testAndDiscovery for code:" + config.getCode() + ": the server was not read as the"
+					+ " application: " + (noToken != null ? noToken.getMessage() : refusal != null ? refusal : t.toString()));
+			String why = noToken != null ? capitalized(McpPersonCredentialAnswers.describe(noToken, config))
+					: refusal != null ? "The MCP server refused the token of the application: " + refusal
+							: "The resources of the server were not listed as the application: " + t.getMessage();
+			messages.add(GUserMessage.warnMessage(McpPersonCredentialAnswers.STEP_KNOWLEDGE_BASES, why
+					+ " This step is about a data source that publishes the resources of this server in a knowledge"
+					+ " base; the tools of the agents use the token of each person."));
+		} finally {
+			connector.closeQuietly(asApplication);
 		}
 	}
 

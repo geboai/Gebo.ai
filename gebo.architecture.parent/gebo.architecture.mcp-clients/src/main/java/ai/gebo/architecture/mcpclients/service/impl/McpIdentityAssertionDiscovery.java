@@ -72,9 +72,22 @@ public class McpIdentityAssertionDiscovery {
 	 *                            when it names none
 	 * @param messages            what each step answered
 	 * @param complete            whether the flow can go on to the two requests
+	 * @param separateServer      whether the authorization server of the server is
+	 *                            another one than the identity provider of the login
+	 *                            configuration; null when the discovery stopped
+	 *                            before knowing it
+	 * @param clientToChoose      whether the two requests wait for the client Gebo.ai
+	 *                            has at that other authorization server, which the
+	 *                            connection does not name yet
 	 */
 	public record Found(String resource, String authorizationServer, String scopes, List<GUserMessage> messages,
-			boolean complete) {
+			boolean complete, Boolean separateServer, boolean clientToChoose) {
+
+		/** A discovery that stopped before the authorization server was known. */
+		Found(String resource, String authorizationServer, String scopes, List<GUserMessage> messages,
+				boolean complete) {
+			this(resource, authorizationServer, scopes, messages, complete, null, false);
+		}
 	}
 
 	private final GOauth2TokenEndpointClient http;
@@ -249,6 +262,10 @@ public class McpIdentityAssertionDiscovery {
 			return new Found(resource, server.issuer(), scopes, messages, false);
 		}
 		boolean sameTokenAddress = sameAddress(server.tokenEndpoint(), clientTokenAddress);
+		// the server has an authorization server of its own when its token address is not the one of the
+		// identity provider people sign in at
+		String loginTokenAddress = login.getProviderConfig() != null ? login.getProviderConfig().getTokenUri() : null;
+		boolean separateServer = !sameAddress(server.tokenEndpoint(), loginTokenAddress);
 		if (!ownClient && sameTokenAddress) {
 			described += ". It is the identity provider of the login configuration '" + login.getRegistrationId()
 					+ "': the client of that configuration asks the access token too";
@@ -264,8 +281,9 @@ public class McpIdentityAssertionDiscovery {
 			messages.add(GUserMessage.warnMessage(STEP_SERVER, "The authorization server of the MCP server names the"
 					+ " token address " + server.tokenEndpoint() + ", the login configuration '"
 					+ login.getRegistrationId() + "' names " + clientTokenAddress + ": the server has an authorization"
-					+ " server of its own. Choose in 'Client at the server's authorization server' the client Gebo.ai"
-					+ " has there; the client secret of the login configuration is sent to its own address only"));
+					+ " server of its own. Choose in 'Client at the server's authorization server', which the form"
+					+ " shows now, the client Gebo.ai has there; the client secret of the login configuration is"
+					+ " sent to its own address only"));
 		}
 
 		// 4. the identity provider
@@ -287,7 +305,8 @@ public class McpIdentityAssertionDiscovery {
 				messages.add(GUserMessage.warnMessage(STEP_PROVIDER, e.getMessage()));
 			}
 		}
-		return new Found(resource, server.issuer(), scopes, messages, true);
+		return new Found(resource, server.issuer(), scopes, messages, true, separateServer,
+				separateServer && !ownClient);
 	}
 
 	/** The address the transport of the connection calls. */

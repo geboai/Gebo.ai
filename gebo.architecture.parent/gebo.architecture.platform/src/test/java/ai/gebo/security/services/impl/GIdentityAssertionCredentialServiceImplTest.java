@@ -10,10 +10,12 @@ package ai.gebo.security.services.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -325,6 +327,87 @@ class GIdentityAssertionCredentialServiceImplTest {
 		assertThat(e.getStep()).isEqualTo(Step.REDEMPTION);
 		assertThat(e.getReason()).isEqualTo(Reason.CONFIGURATION);
 		assertThat(requestsTo("/as/token")).isEmpty();
+	}
+
+	// ------------------------------------------------------------------- the application itself
+
+	/** With no person: the client of the target asks its own token, where its configuration says. */
+	@Test
+	void theApplicationAsksItsOwnTokenWithTheClientOfTheTargetAndNoPerson() throws Exception {
+		SecurityContextHolder.clearContext();
+		theServerIssues("access-of-the-application", 300);
+
+		Credential credential = service.forApplication(target("crm"), false);
+
+		assertThat(credential.accessToken()).isEqualTo("access-of-the-application");
+		assertThat(credential.sessionId()).isNull();
+		assertThat(credential.username()).isNull();
+		assertThat(credential.ownerSession()).isFalse();
+		assertThat(credential.expiresAt()).isBetween(Instant.now().plusSeconds(280), Instant.now().plusSeconds(310));
+		Received request = requestsTo("/as/token").get(0);
+		assertThat(request.form()).containsEntry("grant_type", "client_credentials")
+				.containsEntry("scope", "mcp:tools").containsEntry("resource", "https://mcp.example.com/mcp")
+				.containsEntry("client_id", "client-at-the-server").containsEntry("client_secret", "server-secret")
+				.doesNotContainKeys("assertion", "subject_token");
+		// no grant is asked of the identity provider, and no session is read
+		assertThat(requestsTo("/idp/token")).isEmpty();
+		verify(sessions, never()).idTokenOfPresentedToken(any(), anyBoolean());
+	}
+
+	@Test
+	void theTokenOfTheApplicationIsKeptApartFromTheOnesOfThePeople() throws Exception {
+		theProviderIssues("grant-1");
+		theServerIssues("access-of-the-person", 300);
+		theServerIssues("access-of-the-application-1", 300);
+		theServerIssues("access-of-the-application-2", 300);
+		theServerIssues("access-of-the-application-3", 300);
+
+		// the person first: what is kept for them is not what the application is given
+		assertThat(service.forCurrentRequest(target("crm"), false).accessToken()).isEqualTo("access-of-the-person");
+		assertThat(service.forApplication(target("crm"), false).accessToken())
+				.isEqualTo("access-of-the-application-1");
+		// and the other way round, each from what is kept
+		assertThat(service.forCurrentRequest(target("crm"), false).accessToken()).isEqualTo("access-of-the-person");
+		assertThat(service.forApplication(target("crm"), false).accessToken())
+				.isEqualTo("access-of-the-application-1");
+		assertThat(requestsTo("/as/token")).hasSize(2);
+		// the check asks now; a refused one is dropped, and the person's stays
+		assertThat(service.forApplication(target("crm"), true).accessToken())
+				.isEqualTo("access-of-the-application-2");
+		service.forgetApplication(target("crm"));
+		assertThat(service.forApplication(target("crm"), false).accessToken())
+				.isEqualTo("access-of-the-application-3");
+		assertThat(service.forCurrentRequest(target("crm"), false).accessToken()).isEqualTo("access-of-the-person");
+		// dropping the person's does not drop the application's
+		service.forget(target("crm"), SESSION);
+		assertThat(service.forApplication(target("crm"), false).accessToken())
+				.isEqualTo("access-of-the-application-3");
+	}
+
+	@Test
+	void aRefusalToTheApplicationKeepsItsCodeAndIsNotTriedAgain() {
+		serverAnswers.add(refusal(400, "unauthorized_client", "Client not enabled for the grant"));
+
+		IdentityAssertionGrantException e = catchThrowableOfType(() -> service.forApplication(target("crm"), false),
+				IdentityAssertionGrantException.class);
+
+		assertThat(e.getStep()).isEqualTo(Step.APPLICATION);
+		assertThat(e.getReason()).isEqualTo(Reason.REFUSED);
+		assertThat(e.getCode()).isEqualTo("unauthorized_client");
+		assertThat(e.getDescription()).isEqualTo("Client not enabled for the grant");
+		assertThat(requestsTo("/as/token")).hasSize(1);
+	}
+
+	@Test
+	void theSecretOfTheApplicationGoesOnlyToTheTokenAddressOfItsOwnConfiguration() {
+		clientAtServer.getProviderConfig().setTokenUri(null);
+
+		IdentityAssertionGrantException e = catchThrowableOfType(() -> service.forApplication(target("crm"), false),
+				IdentityAssertionGrantException.class);
+
+		assertThat(e.getStep()).isEqualTo(Step.APPLICATION);
+		assertThat(e.getReason()).isEqualTo(Reason.CONFIGURATION);
+		assertThat(received).isEmpty();
 	}
 
 	// ------------------------------------------------------------------- what is kept

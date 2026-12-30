@@ -56,6 +56,12 @@ public class McpClientPool implements DisposableBean {
 	/** User part of the cache key for auth modes that are not per-user. */
 	private static final String SHARED_USER = "*";
 	private static final String ANONYMOUS_USER = "anonymous";
+	/**
+	 * What starts the key of a connection of the application itself: no key made of a
+	 * code and a username starts with this character, so the connection of the
+	 * application is never the one a call of a person finds, nor the other way round.
+	 */
+	private static final String APPLICATION_KEY = "\u0000application::";
 
 	private final McpClientConnector connector;
 	private final IGSecurityService securityService;
@@ -84,8 +90,28 @@ public class McpClientPool implements DisposableBean {
 	 *                   fails on both the pooled and a freshly rebuilt connection
 	 */
 	public <T> T execute(MCPClientConfig config, McpClientOperation<T> operation) throws Exception {
-		String key = cacheKey(config);
-		PooledClient pooled = obtain(config, key);
+		return execute(config, cacheKey(config), false, operation);
+	}
+
+	/**
+	 * Runs the operation for a work that no person asks and that serves everybody
+	 * alike: the content handler that reads the resources of a server into a
+	 * knowledge base. On a connection in the mode of the single sign-on of the person
+	 * the operation runs with the token of the application Gebo.ai itself, on a
+	 * connection of its own that no call of a person shares; on every other
+	 * connection it runs exactly as {@link #execute} runs it. The calls of the tools
+	 * go through {@link #execute}, each in the name of who asks.
+	 */
+	public <T> T executeAsApplication(MCPClientConfig config, McpClientOperation<T> operation) throws Exception {
+		if (!McpClientConnector.readsAsApplication(config)) {
+			return execute(config, operation);
+		}
+		return execute(config, APPLICATION_KEY + config.getCode(), true, operation);
+	}
+
+	private <T> T execute(MCPClientConfig config, String key, boolean application, McpClientOperation<T> operation)
+			throws Exception {
+		PooledClient pooled = obtain(config, key, application);
 		try {
 			return operation.run(pooled.client);
 		} catch (Throwable firstError) {
@@ -96,7 +122,7 @@ public class McpClientPool implements DisposableBean {
 			LOGGER.warn("MCP operation on pooled client '{}' failed; refreshing connection and retrying once", key,
 					firstError);
 			evict(key, pooled);
-			PooledClient refreshed = obtain(config, key);
+			PooledClient refreshed = obtain(config, key, application);
 			try {
 				return operation.run(refreshed.client);
 			} catch (Throwable secondError) {
@@ -119,7 +145,7 @@ public class McpClientPool implements DisposableBean {
 				|| McpClientConnector.describeAuthorizationRefusal(failure) != null;
 	}
 
-	private PooledClient obtain(MCPClientConfig config, String key) throws Exception {
+	private PooledClient obtain(MCPClientConfig config, String key, boolean application) throws Exception {
 		String signature = signature(config);
 		PooledClient existing = pool.get(key);
 		if (isUsable(existing, signature)) {
@@ -136,7 +162,8 @@ public class McpClientPool implements DisposableBean {
 				pool.remove(key, existing);
 				connector.closeQuietly(existing.client);
 			}
-			McpSyncClient client = connector.connectAndInitialize(config);
+			McpSyncClient client = application ? connector.connectAndInitializeAsApplication(config, false)
+					: connector.connectAndInitialize(config);
 			PooledClient created = new PooledClient(client, signature, System.currentTimeMillis());
 			pool.put(key, created);
 			return created;

@@ -118,10 +118,44 @@ public class McpClientConnector {
 	 *              person is asked of the servers at that moment, whatever is kept
 	 */
 	public McpSyncClient connectAndInitialize(MCPClientConfig config, boolean check) throws Exception {
+		return connectAndInitialize(config, check, false);
+	}
+
+	/**
+	 * Whether a work that no person asks reads the server of this connection as the
+	 * application Gebo.ai itself: a connection in the mode
+	 * {@link McpAuthMode#IDENTITY_ASSERTION_GRANT}, whose calls are otherwise each of
+	 * a person. Every other connection has one credential for all its uses.
+	 */
+	public static boolean readsAsApplication(MCPClientConfig config) {
+		return config != null && config.getAuthMode() == McpAuthMode.IDENTITY_ASSERTION_GRANT
+				&& config.getTransportType() != MCPTransportType.STDIO;
+	}
+
+	/**
+	 * A connection that presents the token of the application Gebo.ai itself, asked
+	 * with the client the connection uses: for the content handler that reads the
+	 * resources of the server into a knowledge base, where no person asks. Only for
+	 * a connection that {@link #readsAsApplication}. The calls of the tools never
+	 * open it: they are each of a person.
+	 *
+	 * @param check true for the check of a connection: the token is asked at that
+	 *              moment, whatever is kept
+	 */
+	public McpSyncClient connectAndInitializeAsApplication(MCPClientConfig config, boolean check) throws Exception {
+		if (!readsAsApplication(config)) {
+			throw new IllegalArgumentException("Only a connection in the mode of the single sign-on of the person is"
+					+ " read as the application: this one has one credential for all its uses");
+		}
+		return connectAndInitialize(config, check, true);
+	}
+
+	private McpSyncClient connectAndInitialize(MCPClientConfig config, boolean check, boolean application)
+			throws Exception {
 		McpPersonCredentialBinding person = null;
-		if (config.getAuthMode() == McpAuthMode.IDENTITY_ASSERTION_GRANT
-				&& config.getTransportType() != MCPTransportType.STDIO) {
-			person = new McpPersonCredentialBinding(personCredentials, personCredentialTarget(config), check);
+		if (readsAsApplication(config)) {
+			person = new McpPersonCredentialBinding(personCredentials, personCredentialTarget(config), check,
+					application);
 			// before anything is opened: with no token for the person there is no connection
 			person.context();
 		}

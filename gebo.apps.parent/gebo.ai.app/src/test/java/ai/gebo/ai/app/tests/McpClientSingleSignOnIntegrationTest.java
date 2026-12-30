@@ -71,6 +71,12 @@ import ai.gebo.architecture.mcpclients.model.MCPClientConfig;
 import ai.gebo.architecture.mcpclients.model.MCPTransportType;
 import ai.gebo.architecture.mcpclients.model.McpAuthMode;
 import ai.gebo.architecture.mcpclients.service.MCPToolsExporter;
+import ai.gebo.mcpclient.content.handler.controller.MCPClientBrowsingController;
+import ai.gebo.mcpclient.content.handler.impl.MCPClientBrowsingContext;
+import ai.gebo.mcpclient.content.handler.impl.MCPClientBrowsingService;
+import ai.gebo.mcpclient.content.handler.impl.MCPClientNavigationUtil;
+import ai.gebo.model.virtualfs.BrowseParam;
+import ai.gebo.model.virtualfs.PathInfo;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.secrets.model.GeboOauth2SecretContent;
 import ai.gebo.security.model.AuthProvider;
@@ -94,6 +100,7 @@ import ai.gebo.security.services.impl.GOauth2TokenSessionService.ProviderTokens;
 import ai.gebo.security.services.impl.LocalJwtTokenProvider;
 import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.server.McpServer;
+import io.modelcontextprotocol.server.McpServerFeatures.SyncResourceSpecification;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import io.modelcontextprotocol.server.McpSyncServer;
 import io.modelcontextprotocol.server.transport.HttpServletStreamableServerTransportProvider;
@@ -168,6 +175,10 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 	@Autowired
 	private MCPToolsExporter toolsExporter;
 	@Autowired
+	private MCPClientBrowsingController browsingController;
+	@Autowired
+	private MCPClientBrowsingService browsingService;
+	@Autowired
 	private IGOauth2ConfigurationService oauth2Configurations;
 	@Autowired
 	private IGOauth2RuntimeConfigurationDao oauth2ConfigurationsDao;
@@ -227,7 +238,13 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 			assertEquals(server.resource(), readOnly.getResult().getOauth2Resource());
 			assertEquals(SCOPE, readOnly.getResult().getOauth2Scopes());
 			assertEquals(0, tokenRequests.grants.get(), "no grant was asked for who has no single sign-on session");
-			assertTrue(server.served.isEmpty(), "the server accepted nothing");
+			assertTrue(server.served.isEmpty(), "the server accepted nothing in the name of a person");
+			// what a data source of a knowledge base meets needs no person: the client at the server's
+			// authorization server asked a token of its own, and the server listed its resources
+			assertTrue(readOnly.getMessages().stream().anyMatch(m -> m.getSummary() != null
+					&& m.getSummary().startsWith("7.") && m.getDetail().contains("listed 1 resource(s)")),
+					"the check reads the server as the application: " + readOnly.getMessages());
+			assertEquals(List.of(SERVER_CLIENT_ID), tokenRequests.clientsOfApplicationTokens.stream().distinct().toList());
 
 			// ---- the check pressed by the person signed in: the real conditions of a call
 			SecurityContextHolder.getContext().setAuthentication(person);
@@ -251,7 +268,7 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 			assertEquals(grantsAfterTheFirstCall, tokenRequests.grants.get(),
 					"the access token is kept for the calls that follow");
 			assertTrue(server.served.stream().allMatch(PERSON_EMAIL::equals),
-					"every request the server accepted carries the person's token: " + server.served);
+					"every request the server accepted in the name of a person carries the token of that person: " + server.served);
 			assertEquals(List.of(CLIENT_ID), tokenRequests.clientsOfGrants.stream().distinct().toList(),
 					"the grant is asked as the login's client");
 			assertEquals(List.of(SERVER_CLIENT_ID), tokenRequests.clientsOfAccessTokens.stream().distinct().toList(),
@@ -371,11 +388,130 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 			final String answer = toolOf(saved.getResult()).call("{}");
 			assertTrue(answer.contains(PERSON_EMAIL), "the server answers who is asking: " + answer);
 			assertTrue(server.served.stream().allMatch(PERSON_EMAIL::equals),
-					"every request the server accepted carries the person's token: " + server.served);
+					"every request the server accepted in the name of a person carries the token of that person: " + server.served);
 			assertEquals(List.of(CLIENT_ID), tokenRequests.clientsOfGrants.stream().distinct().toList(),
 					"the grant is asked as the login's client");
 			assertEquals(List.of(CLIENT_ID), tokenRequests.clientsOfAccessTokens.stream().distinct().toList(),
 					"the access token is asked as the login's client too");
+			assertNull(tokenRequests.failure, "every token request was as the specification wants it");
+		} finally {
+			SecurityContextHolder.getContext().setAuthentication(administrator);
+			server.stop();
+			tokenRequests.stop();
+		}
+	}
+
+	/**
+	 * The content handler of the MCP servers reads a connection of the single
+	 * sign-on of the person as the application Gebo.ai itself: the tree of the data
+	 * source editor, which shows what the ingestion of a knowledge base will read,
+	 * lists the resources with a token the client of the connection asked for
+	 * itself, whoever is on the thread and with nobody at all. The tools of the
+	 * agents on the same connection stay of the person.
+	 */
+	@Test
+	public void theResourcesOfAServerAreReadForAKnowledgeBaseAsTheApplication() throws Exception {
+		final TokenRequests tokenRequests = new TokenRequests(realmUrl());
+		tokenRequests.audience = tokenRequests.providerIssuer();
+		final ProtectedMcpServer server = new ProtectedMcpServer(tokenRequests, tokenRequests.providerIssuer());
+		tokenRequests.resource = server.resource();
+		final Authentication administrator = SecurityContextHolder.getContext().getAuthentication();
+		try {
+			final Oauth2RuntimeConfiguration login = loginConfiguration(tokenRequests);
+			theUserOfThePerson(login);
+
+			final MCPClientConfig config = new MCPClientConfig();
+			config.setDescription("MCP test server read for a knowledge base");
+			config.setBaseUrl(server.baseUrl);
+			config.setMcpEndpoint("/mcp");
+			config.setTransportType(MCPTransportType.STREAMABLE_HTTP);
+			config.setAuthMode(McpAuthMode.IDENTITY_ASSERTION_GRANT);
+			config.setOauth2LoginConfigurationCode(login.getRegistrationId());
+			config.setExportingPrefix("kb-");
+
+			// ---- checked and saved by an administrator connected with a password: nobody's session is used
+			final OperationStatus<MCPClientConfig> checked = controller.testAndDiscovery(config);
+			assertNotNull(checked.getResult(), "what the server announces is read: " + checked.getMessages());
+			assertTrue(checked.getMessages().stream().anyMatch(m -> m.getSummary() != null
+					&& m.getSummary().startsWith("7.") && m.getDetail().contains("listed 1 resource(s)")),
+					"the check reads the server as the application: " + checked.getMessages());
+			final OperationStatus<MCPClientConfig> saved = controller.insertMCPClientConfig(checked.getResult());
+			assertNotNull(saved.getResult(), "the connection is saved: " + saved.getMessages());
+			final String code = saved.getResult().getCode();
+			final int tokensOfTheCheck = tokenRequests.clientsOfApplicationTokens.size();
+
+			// ---- the tree of the data source editor
+			final BrowseParam wholeServer = new BrowseParam();
+			wholeServer.root = MCPClientNavigationUtil.toRoot(code, saved.getResult().getDescription(),
+					saved.getResult().getBaseUrl());
+			final OperationStatus<List<PathInfo>> tree = browsingController.browseMCPClientPath(wholeServer, code);
+			assertFalse(tree.isHasErrorMessages(), "the resources are listed: " + tree.getMessages());
+			assertEquals(1, tree.getResult().size(), "the resource of the server: " + tree.getResult());
+			assertEquals(tokensOfTheCheck + 1, tokenRequests.clientsOfApplicationTokens.size(),
+					"one token asked for the connection of the content handler");
+
+			// ---- with nobody on the thread, as the ingestion runs, and on the same connection
+			SecurityContextHolder.clearContext();
+			final OperationStatus<List<PathInfo>> unattended = browsingService.browse(wholeServer,
+					MCPClientBrowsingContext.of(code));
+			assertFalse(unattended.isHasErrorMessages(), "listed with nobody connected: " + unattended.getMessages());
+			assertEquals(1, unattended.getResult().size());
+			assertEquals(tokensOfTheCheck + 1, tokenRequests.clientsOfApplicationTokens.size(),
+					"the token kept is used again");
+
+			// ---- every token of the application was asked by the client of the login, for itself; no grant of
+			// a person was asked, and the server accepted nothing in the name of a person
+			assertEquals(List.of(CLIENT_ID), tokenRequests.clientsOfApplicationTokens.stream().distinct().toList());
+			assertEquals(0, tokenRequests.grants.get(), "no grant of a person was asked");
+			assertEquals(0, tokenRequests.accessTokens.get(), "no access token of a person was asked");
+			assertTrue(server.served.isEmpty(), "nothing was served in the name of a person: " + server.served);
+			assertFalse(server.servedToTheApplication.isEmpty(), "the application was served");
+
+			// ---- a token the server refuses is replaced once, as the one of a person is
+			tokenRequests.revokeAccessTokens();
+			final OperationStatus<List<PathInfo>> afterRefusal = browsingService.browse(wholeServer,
+					MCPClientBrowsingContext.of(code));
+			assertFalse(afterRefusal.isHasErrorMessages(), "a refused token is replaced: " + afterRefusal.getMessages());
+			assertEquals(1, afterRefusal.getResult().size());
+			assertEquals(tokensOfTheCheck + 2, tokenRequests.clientsOfApplicationTokens.size(), "one new token");
+
+			// ---- the tools of the same connection are of the person: she checks it, and her call answers her
+			final SecurityHeaderData header = tokenSessions.open(login, PERSON_EMAIL, PERSON_EMAIL,
+					tokensFromKeycloak());
+			final Authentication person = authentications.authenticateOauth2Token(login, header.getToken());
+			SecurityContextHolder.getContext().setAuthentication(person);
+			final OperationStatus<MCPClientConfig> asThePerson = controller.testAndDiscovery(saved.getResult());
+			assertNotNull(asThePerson.getResult(), "the server is reached as the person: " + asThePerson.getMessages());
+			// the administrator saves what her check read
+			SecurityContextHolder.getContext().setAuthentication(administrator);
+			final OperationStatus<MCPClientConfig> withTools = controller.updateMCPClientConfig(asThePerson.getResult());
+			assertNotNull(withTools.getResult(), "the tools are saved: " + withTools.getMessages().stream()
+					.map(m -> m.getSummary() + ": " + m.getDetail()).toList());
+			SecurityContextHolder.getContext().setAuthentication(person);
+			final ToolCallback tool = toolOf(withTools.getResult());
+			final String answer = tool.call("{}");
+			assertTrue(answer.contains(PERSON_EMAIL), "the server answers who is asking: " + answer);
+			assertTrue(server.served.stream().allMatch(PERSON_EMAIL::equals),
+					"every request made in the name of a person carries the token of that person: " + server.served);
+			// the tree is still the one of the application while she is on the thread: what the ingestion reads
+			final int servedToThePerson = server.served.size();
+			final OperationStatus<List<PathInfo>> hers = browsingService.browse(wholeServer,
+					MCPClientBrowsingContext.of(code));
+			assertEquals(1, hers.getResult().size());
+			assertEquals(servedToThePerson, server.served.size(), "the tree is not read in her name");
+
+			// ---- with nobody connected a tool gets no token, the one of the application least of all
+			SecurityContextHolder.clearContext();
+			final int tokensOfTheApplication = tokenRequests.clientsOfApplicationTokens.size();
+			final int servedToTheApplication = server.servedToTheApplication.size();
+			final String nobody = tool.call("{}");
+			assertTrue(nobody.startsWith("ERROR: "), nobody);
+			assertFalse(nobody.contains(PERSON_EMAIL), nobody);
+			assertEquals(tokensOfTheApplication, tokenRequests.clientsOfApplicationTokens.size(),
+					"no token of the application is asked for a tool");
+			assertEquals(servedToTheApplication, server.servedToTheApplication.size(),
+					"and the server is not called as the application for a tool");
+			assertEquals(servedToThePerson, server.served.size());
 			assertNull(tokenRequests.failure, "every token request was as the specification wants it");
 		} finally {
 			SecurityContextHolder.getContext().setAuthentication(administrator);
@@ -512,6 +648,10 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 		final AtomicInteger renewals = new AtomicInteger();
 		final List<String> clientsOfGrants = Collections.synchronizedList(new ArrayList<>());
 		final List<String> clientsOfAccessTokens = Collections.synchronizedList(new ArrayList<>());
+		/** The clients that asked a token for themselves, with the client-credentials grant. */
+		final List<String> clientsOfApplicationTokens = Collections.synchronizedList(new ArrayList<>());
+		/** What starts the name the MCP server sees behind a token a client asked for itself. */
+		static final String APPLICATION = "application ";
 		/** The first request that was not as the specification wants it. */
 		volatile String failure = null;
 		volatile String lastSubjectToken = null;
@@ -597,6 +737,10 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 				redeem(exchange, form, clientOf(exchange, CLIENT_ID, CLIENT_SECRET));
 				return;
 			}
+			if ("client_credentials".equals(form.get("grant_type"))) {
+				application(exchange, form, clientOf(exchange, CLIENT_ID, CLIENT_SECRET));
+				return;
+			}
 			if (!TOKEN_EXCHANGE.equals(form.get("grant_type"))) {
 				// a renewal of the login's tokens: Keycloak's own business
 				renewals.incrementAndGet();
@@ -663,7 +807,32 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 		/** The token address of the MCP server's authorization server. */
 		private void serverToken(HttpExchange exchange) throws IOException {
 			Map<String, String> form = formOf(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+			if ("client_credentials".equals(form.get("grant_type"))) {
+				application(exchange, form, clientOf(exchange, SERVER_CLIENT_ID, SERVER_CLIENT_SECRET));
+				return;
+			}
 			redeem(exchange, form, clientOf(exchange, SERVER_CLIENT_ID, SERVER_CLIENT_SECRET));
+		}
+
+		/** The client-credentials grant: an access token of the client itself, with no person in it. */
+		private void application(HttpExchange exchange, Map<String, String> form, String client) throws IOException {
+			String wrong = client == null ? "the client did not authenticate"
+					: form.containsKey("assertion") || form.containsKey("subject_token") ? "a token of a person was sent"
+					: !SCOPE.equals(form.get("scope")) ? "scope " + form.get("scope")
+					: !String.valueOf(resource).equals(form.get("resource")) ? "resource " + form.get("resource") : null;
+			if (wrong != null) {
+				refuse(exchange, "the token of the application", wrong);
+				return;
+			}
+			clientsOfApplicationTokens.add(client);
+			String accessToken = "access-" + UUID.randomUUID();
+			personOfAccessToken.put(accessToken, APPLICATION + client);
+			Map<String, Object> answer = new LinkedHashMap<>();
+			answer.put("access_token", accessToken);
+			answer.put("token_type", "Bearer");
+			answer.put("scope", SCOPE);
+			answer.put("expires_in", 300);
+			answer(exchange, 200, answer);
 		}
 
 		/** Request 2: the grant of the provider becomes an access token, for the client that authenticated. */
@@ -744,6 +913,8 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 		private static final String PERSON_OF_THE_TOKEN = "person";
 		/** Whose token each accepted request carried. */
 		final List<String> served = Collections.synchronizedList(new ArrayList<>());
+		/** The clients whose own token each request accepted with no person carried. */
+		final List<String> servedToTheApplication = Collections.synchronizedList(new ArrayList<>());
 		final AtomicInteger refused = new AtomicInteger();
 		final String baseUrl;
 		private final McpSyncServer server;
@@ -756,7 +927,12 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 							.create(Map.of(PERSON_OF_THE_TOKEN, String.valueOf(personOf(request, authorizationServer)))))
 					.build();
 			server = McpServer.sync(transport).serverInfo("protected test server", "1.0")
-					.capabilities(McpSchema.ServerCapabilities.builder().tools(true).build())
+					.capabilities(McpSchema.ServerCapabilities.builder().tools(true).resources(false, false).build())
+					.resources(new SyncResourceSpecification(
+							McpSchema.Resource.builder("test://handbook", "handbook").mimeType("text/plain").build(),
+							(exchange, request) -> new McpSchema.ReadResourceResult(List.of(
+									new McpSchema.TextResourceContents(request.uri(), "text/plain", "The handbook, read by "
+											+ exchange.transportContext().get(PERSON_OF_THE_TOKEN))))))
 					.tools(List.of(SyncToolSpecification.builder()
 							.tool(McpSchema.Tool.builder(TOOL, Map.of("type", "object", "properties", Map.of()))
 									.description("Answers whose token the call carries").build())
@@ -797,7 +973,11 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 							+ "/.well-known/oauth-protected-resource/mcp\", scope=\"" + SCOPE + "\"");
 					return;
 				}
-				served.add(person);
+				if (person.startsWith(TokenRequests.APPLICATION)) {
+					servedToTheApplication.add(person.substring(TokenRequests.APPLICATION.length()));
+				} else {
+					served.add(person);
+				}
 				chain.doFilter(request, response);
 			};
 			final FilterDef filter = new FilterDef();

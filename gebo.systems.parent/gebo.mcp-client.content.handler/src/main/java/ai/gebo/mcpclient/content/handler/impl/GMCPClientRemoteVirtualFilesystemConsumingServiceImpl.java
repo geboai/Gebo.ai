@@ -307,7 +307,8 @@ public class GMCPClientRemoteVirtualFilesystemConsumingServiceImpl extends
 			return null;
 		}
 		try {
-			return clientPool.execute(config, client -> readResourceContent(client, reference.uri));
+			// no person asks the ingestion: a server of the single sign-on of the person is read as the application
+			return clientPool.executeAsApplication(config, client -> readResourceContent(client, reference.uri));
 		} catch (Exception e) {
 			throw new GeboContentHandlerSystemException("Cannot read MCP resource " + reference.uri, e);
 		}
@@ -341,7 +342,7 @@ public class GMCPClientRemoteVirtualFilesystemConsumingServiceImpl extends
 
 	private List<McpSchema.Resource> listResources(MCPClientConfig config) throws GeboContentHandlerSystemException {
 		try {
-			return clientPool.execute(config, client -> {
+			return clientPool.executeAsApplication(config, client -> {
 				McpSchema.ListResourcesResult result = client.listResources();
 				return result != null && result.resources() != null ? result.resources() : List.<McpSchema.Resource>of();
 			});

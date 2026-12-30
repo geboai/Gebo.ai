@@ -24,7 +24,9 @@ public class IdentityAssertionGrantException extends Exception {
 		/** Request 1: the grant, asked of the identity provider. */
 		GRANT,
 		/** Request 2: the access token, asked of the other authorization server. */
-		REDEMPTION
+		REDEMPTION,
+		/** The token of the application itself, asked with the credentials of its client and no person. */
+		APPLICATION
 	}
 
 	/** Why it stopped. */

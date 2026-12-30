@@ -90,6 +90,8 @@ class McpClientIdentityAssertionTest {
 	private final List<Received> received = new CopyOnWriteArrayList<>();
 	/** The access tokens the MCP server accepts. */
 	private final Set<String> accepted = ConcurrentHashMap.newKeySet();
+	/** Whether the server declares resources beside its tools. */
+	private volatile boolean declaresResources = true;
 	/** What the protected resource metadata say the resource is; null: the address of the endpoint. */
 	private volatile String declaredResource = null;
 	private volatile boolean listsJwtBearer = true;
@@ -143,6 +145,36 @@ class McpClientIdentityAssertionTest {
 		public void forget(Target target, String sessionId) {
 			forgotten.add(sessionId);
 			kept.remove(sessionId);
+		}
+
+		// the application itself: its tokens are application-token-<n>, kept apart from the ones of the sessions
+		private final List<String> askedAsApplication = new CopyOnWriteArrayList<>();
+		private final List<Target> applicationTargets = new CopyOnWriteArrayList<>();
+		private final java.util.concurrent.atomic.AtomicInteger issuedToTheApplication = new java.util.concurrent.atomic.AtomicInteger();
+		private final java.util.concurrent.atomic.AtomicInteger forgottenOfTheApplication = new java.util.concurrent.atomic.AtomicInteger();
+		private volatile Credential keptForTheApplication = null;
+		private volatile IdentityAssertionGrantException applicationFailure = null;
+
+		@Override
+		public Credential forApplication(Target target, boolean fresh) throws IdentityAssertionGrantException {
+			applicationTargets.add(target);
+			if (applicationFailure != null) {
+				throw applicationFailure;
+			}
+			Credential known = fresh ? null : keptForTheApplication;
+			if (known != null) {
+				return known;
+			}
+			askedAsApplication.add(fresh ? "fresh" : "kept or new");
+			keptForTheApplication = new Credential("application-token-" + issuedToTheApplication.incrementAndGet(),
+					Instant.now().plusSeconds(300), target.scope(), null, null, false);
+			return keptForTheApplication;
+		}
+
+		@Override
+		public void forgetApplication(Target target) {
+			forgottenOfTheApplication.incrementAndGet();
+			keptForTheApplication = null;
 		}
 	}
 
@@ -227,12 +259,14 @@ class McpClientIdentityAssertionTest {
 		case "initialize" -> {
 			Matcher protocol = PROTOCOL.matcher(body);
 			String version = protocol.find() ? protocol.group(1) : "2025-06-18";
-			result = "{\"protocolVersion\":\"" + version + "\",\"capabilities\":{\"tools\":{}},"
+			result = "{\"protocolVersion\":\"" + version + "\",\"capabilities\":{\"tools\":{}"
+					+ (declaresResources ? ",\"resources\":{}" : "") + "},"
 					+ "\"serverInfo\":{\"name\":\"stub\",\"version\":\"1.0.0\"}}";
 		}
 		case "tools/list" -> result = "{\"tools\":[{\"name\":\"whoami\",\"description\":\"Who is calling\","
 				+ "\"inputSchema\":{\"type\":\"object\",\"properties\":{}}}]}";
 		case "tools/call" -> result = "{\"content\":[{\"type\":\"text\",\"text\":\"called with " + bearer + "\"}]}";
+		case "resources/list" -> result = "{\"resources\":[{\"uri\":\"crm://handbook\",\"name\":\"handbook\"}]}";
 		default -> result = "{}";
 		}
 		respond(exchange, 200, "application/json",
@@ -311,13 +345,173 @@ class McpClientIdentityAssertionTest {
 		return new McpRemoteToolCallback(pool, config, "crm_whoami", "whoami", "Who is calling", null);
 	}
 
+	/** The tokens of the people a method was asked with: the requests of the application are in {@link #applicationBearersOf}. */
 	private List<String> bearersOf(String method) {
-		return received.stream().filter(request -> request.method().equals(method)).map(Received::bearer).toList();
+		return received.stream().filter(request -> request.method().equals(method)).map(Received::bearer)
+				.filter(bearer -> bearer == null || !bearer.startsWith("application-")).toList();
+	}
+
+	private List<String> applicationBearersOf(String method) {
+		return received.stream().filter(request -> request.method().equals(method)).map(Received::bearer)
+				.filter(bearer -> bearer != null && bearer.startsWith("application-")).toList();
 	}
 
 	private static GUserMessage message(OperationStatus<?> status, String summaryStart) {
 		return status.getMessages().stream().filter(m -> m.getSummary() != null && m.getSummary().startsWith(summaryStart))
 				.findFirst().orElseThrow(() -> new AssertionError(summaryStart + " not in " + status.getMessages()));
+	}
+
+	// --------------------------------------------------------------------- the application itself
+
+	private static int resourcesOf(io.modelcontextprotocol.client.McpSyncClient client) {
+		return client.listResources().resources().size();
+	}
+
+	private static String whoamiOn(io.modelcontextprotocol.client.McpSyncClient client) {
+		io.modelcontextprotocol.spec.McpSchema.CallToolResult result = client
+				.callTool(new io.modelcontextprotocol.spec.McpSchema.CallToolRequest("whoami", java.util.Map.of()));
+		return ((io.modelcontextprotocol.spec.McpSchema.TextContent) result.content().get(0)).text();
+	}
+
+	/** A work no person asks, as the ingestion of a knowledge base: the server is read with the token of the application. */
+	@Test
+	void aWorkNoPersonAsksReadsTheServerAsTheApplication() throws Exception {
+		accepted.add("application-token-1");
+		SecurityContextHolder.clearContext();
+		McpClientPool pool = pool();
+
+		assertEquals(1, pool.executeAsApplication(storedConfig(), McpClientIdentityAssertionTest::resourcesOf));
+		assertEquals(1, pool.executeAsApplication(storedConfig(), McpClientIdentityAssertionTest::resourcesOf));
+
+		// one connection, one token, asked with the client of the connection; no session was looked for
+		assertEquals(List.of("application-token-1"), applicationBearersOf("initialize"));
+		assertEquals(List.of("application-token-1", "application-token-1"), applicationBearersOf("resources/list"));
+		assertEquals(List.of("kept or new"), credentials.askedAsApplication);
+		assertEquals(CLIENT, credentials.applicationTargets.get(0).clientConfigurationCode());
+		assertEquals(baseUrl + "/mcp", credentials.applicationTargets.get(0).resource());
+		assertTrue(credentials.asked.isEmpty(), String.valueOf(credentials.asked));
+		assertTrue(credentials.targets.isEmpty());
+		pool.destroy();
+	}
+
+	/**
+	 * The connection of the application and the ones of the people never meet: a call
+	 * of a tool is of who asks it, also while the application reads the server, and
+	 * with nobody connected a tool gets no token at all.
+	 */
+	@Test
+	void theConnectionOfTheApplicationIsNeverTheOneOfAPerson() throws Exception {
+		accepted.addAll(Set.of("anna-token-1", "application-token-1"));
+		McpClientPool pool = pool();
+		MCPClientConfig stored = storedConfig();
+		signedIn("anna");
+
+		assertEquals("called with anna-token-1", whoami(pool, stored).call("{}"));
+		// whoever is on the thread, the entry of the application presents the token of the application
+		assertEquals("called with application-token-1",
+				pool.executeAsApplication(stored, McpClientIdentityAssertionTest::whoamiOn));
+		assertEquals("called with anna-token-1", whoami(pool, stored).call("{}"));
+		assertEquals(List.of("anna-token-1"), bearersOf("initialize"));
+		assertEquals(List.of("application-token-1"), applicationBearersOf("initialize"));
+
+		// nobody connected: the tool is told to log in, and the token of the application is not what it gets
+		SecurityContextHolder.clearContext();
+		int asked = credentials.applicationTargets.size();
+		String answer = whoami(pool, stored).call("{}");
+		assertTrue(answer.startsWith(ai.gebo.architecture.ai.service.IGExternalToolCallback.FAILURE), answer);
+		assertTrue(answer.contains("single sign-on of the organization"), answer);
+		assertEquals(asked, credentials.applicationTargets.size());
+		assertEquals(List.of("anna-token-1", "anna-token-1"), bearersOf("tools/call"));
+		pool.destroy();
+	}
+
+	/** A token of the application the server refuses is dropped and the request made once more with a new one. */
+	@Test
+	void aRefusedTokenOfTheApplicationIsReplacedOnce() throws Exception {
+		accepted.add("application-token-2");
+		McpClientPool pool = pool();
+
+		assertEquals(1, pool.executeAsApplication(storedConfig(), McpClientIdentityAssertionTest::resourcesOf));
+
+		assertEquals(1, credentials.forgottenOfTheApplication.get());
+		assertEquals(List.of("application-token-1", "application-token-2"), applicationBearersOf("initialize"));
+		assertTrue(credentials.forgotten.isEmpty());
+		pool.destroy();
+	}
+
+	/** When the authorization server gives the application no token, the reading says so and what to ask. */
+	@Test
+	void aRefusalToTheApplicationIsTheAnswerOfTheReading() {
+		credentials.applicationFailure = new IdentityAssertionGrantException(Step.APPLICATION, Reason.REFUSED,
+				"unauthorized_client", "Client not enabled for the grant", "refused", null);
+		McpClientPool pool = pool();
+		MCPClientConfig stored = storedConfig();
+
+		Exception e = org.junit.jupiter.api.Assertions.assertThrows(Exception.class,
+				() -> pool.executeAsApplication(stored, McpClientIdentityAssertionTest::resourcesOf));
+
+		String said = McpClientConnector.describePersonCredentialFailure(e, stored);
+		assertTrue(said.contains("gave no token to the application Gebo.ai"), said);
+		assertTrue(said.contains("unauthorized_client (Client not enabled for the grant)"), said);
+		assertTrue(said.contains("the client '" + CLIENT + "'"), said);
+		// not a connection that dropped: asked once
+		assertEquals(1, credentials.applicationTargets.size());
+		assertTrue(received.isEmpty(), "the server is not called: " + received);
+		pool.destroy();
+	}
+
+	/** The check ends with what a data source of a knowledge base meets, and keeps its outcome whatever that is. */
+	@Test
+	void theCheckReadsTheServerAsADataSourceOfAKnowledgeBaseDoes() {
+		accepted.addAll(Set.of("admin-token-1", "admin-token-2", "admin-token-3", "admin-token-4",
+				"application-token-1"));
+		signedIn("admin");
+
+		OperationStatus<MCPClientConfig> status = management().testAndDiscovery(formConfig());
+
+		assertFalse(status.isHasErrorMessages(), String.valueOf(status.getMessages()));
+		assertTrue(message(status, "7.").getDetail().contains("listed 1 resource(s)"), message(status, "7.").getDetail());
+		assertTrue(message(status, "7.").getDetail().contains("the client '" + CLIENT + "'"));
+		// asked at that moment, as the token of the person is
+		assertEquals(List.of("fresh"), credentials.askedAsApplication);
+		assertEquals(List.of("application-token-1"), applicationBearersOf("resources/list"));
+
+		// the server does not take the token of the application: said, and the check is as it was
+		accepted.remove("application-token-1");
+		OperationStatus<MCPClientConfig> refusedByTheServer = management().testAndDiscovery(formConfig());
+		assertFalse(refusedByTheServer.isHasErrorMessages(), String.valueOf(refusedByTheServer.getMessages()));
+		assertEquals(List.of("whoami"), refusedByTheServer.getResult().getTools().stream().map(MCPTool::getName).toList());
+		assertTrue(message(refusedByTheServer, "7.").getDetail().contains("refused the token of the application"),
+				message(refusedByTheServer, "7.").getDetail());
+		assertTrue(message(refusedByTheServer, "MCP server reachable") != null);
+
+		// the authorization server gives the application no token: said with what to ask
+		credentials.applicationFailure = new IdentityAssertionGrantException(Step.APPLICATION, Reason.REFUSED,
+				"unauthorized_client", null, "refused", null);
+		OperationStatus<MCPClientConfig> noToken = management().testAndDiscovery(formConfig());
+		assertFalse(noToken.isHasErrorMessages(), String.valueOf(noToken.getMessages()));
+		assertTrue(message(noToken, "7.").getDetail().contains("client-credentials grant"), message(noToken, "7.").getDetail());
+
+		// a server of tools only: nothing to publish, and it is said so
+		credentials.applicationFailure = null;
+		declaresResources = false;
+		accepted.add("application-token-" + (credentials.issuedToTheApplication.get() + 1));
+		OperationStatus<MCPClientConfig> toolsOnly = management().testAndDiscovery(formConfig());
+		assertTrue(message(toolsOnly, "7.").getDetail().contains("no resources to publish"), message(toolsOnly, "7.").getDetail());
+	}
+
+	/** Every other connection has one credential for all its uses: the entry of the application changes nothing there. */
+	@Test
+	void onlyAConnectionOfTheSingleSignOnOfThePersonIsReadAsTheApplication() {
+		MCPClientConfig other = storedConfig();
+		other.setAuthMode(McpAuthMode.API_KEY);
+		assertFalse(McpClientConnector.readsAsApplication(other));
+		other.setAuthMode(McpAuthMode.NONE);
+		assertFalse(McpClientConnector.readsAsApplication(other));
+		assertTrue(McpClientConnector.readsAsApplication(storedConfig()));
+		org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+				() -> connector().connectAndInitializeAsApplication(other, false));
+		assertTrue(credentials.applicationTargets.isEmpty());
 	}
 
 	// --------------------------------------------------------------------- the calls of the tools
@@ -476,6 +670,8 @@ class McpClientIdentityAssertionTest {
 		assertEquals(baseUrl + "/mcp", checked.getOauth2Resource());
 		// left empty in the form: the scope of the server's challenge
 		assertEquals("mcp:tools", checked.getOauth2Scopes());
+		// the authorization server is not the provider of the login: the form shows the client chosen there
+		assertEquals(Boolean.TRUE, checked.getOauth2SeparateAuthorizationServer());
 		assertEquals(List.of("whoami"), checked.getTools().stream().map(MCPTool::getName).toList());
 		assertTrue(message(status, "1.").getDetail().contains("HTTP 401"), message(status, "1.").getDetail());
 		assertTrue(message(status, "2.").getDetail().contains(baseUrl + "/as"));
@@ -521,8 +717,12 @@ class McpClientIdentityAssertionTest {
 		assertEquals(baseUrl + "/as", status.getResult().getOauth2AuthorizationServer());
 		assertEquals(baseUrl + "/mcp", status.getResult().getOauth2Resource());
 		assertTrue(message(status, "5.").getDetail().contains("when you are signed in to Gebo.ai through the login"));
-		// the server was asked once, without a credential
-		assertEquals(List.of(new Received("GET", null, 401)), new ArrayList<>(received));
+		// in the name of a person the server was asked once, without a credential
+		assertEquals(List.of(new Received("GET", null, 401)), received.stream()
+				.filter(request -> request.bearer() == null || !request.bearer().startsWith("application-")).toList());
+		// what a data source of a knowledge base meets needs no person: it was tried
+		assertTrue(message(status, "7.").getDetail().contains("refused the token of the application"),
+				message(status, "7.").getDetail());
 	}
 
 	/** Metadata for another resource are not used: no token is asked for a resource the server is not. */
@@ -562,6 +762,7 @@ class McpClientIdentityAssertionTest {
 		OperationStatus<MCPClientConfig> status = management().testAndDiscovery(formConfig());
 
 		assertTrue(status.isHasErrorMessages());
+		assertNull(status.getResult());
 		GUserMessage stopped = message(status, "5. The access token");
 		assertTrue(stopped.getDetail().contains("did not accept the grant"), stopped.getDetail());
 		assertTrue(stopped.getDetail().contains("User not found"), stopped.getDetail());
@@ -599,6 +800,8 @@ class McpClientIdentityAssertionTest {
 
 		assertFalse(status.isHasErrorMessages(), String.valueOf(status.getMessages()));
 		assertEquals(List.of("whoami"), status.getResult().getTools().stream().map(MCPTool::getName).toList());
+		// one provider for both sides: the form has no other client to show
+		assertEquals(Boolean.FALSE, status.getResult().getOauth2SeparateAuthorizationServer());
 		assertTrue(message(status, "3.").getDetail().contains(
 				"It is the identity provider of the login configuration '" + LOGIN + "'"), message(status, "3.").getDetail());
 		assertTrue(status.getMessages().stream().noneMatch(m -> m.getDetail() != null
@@ -617,14 +820,40 @@ class McpClientIdentityAssertionTest {
 		pool.destroy();
 	}
 
-	/** No client chosen and a server with an authorization server of its own: the check says which client to choose. */
+	/**
+	 * No client chosen and a server with an authorization server of its own: the
+	 * check says which client to choose and, whatever the steps after answer, it
+	 * tells the form what it found, so that the form shows that field.
+	 */
 	@Test
 	void aServerWithItsOwnAuthorizationServerAsksForItsClient() {
 		signedIn("admin");
 		MCPClientConfig form = formConfig();
 		form.setOauth2AuthenticatorCode(null);
 
+		// the token asked with the client of the login is one the server does not accept
 		OperationStatus<MCPClientConfig> status = management().testAndDiscovery(form);
+
+		assertTrue(status.isHasErrorMessages(), String.valueOf(status.getMessages()));
+		assertEquals(Boolean.TRUE, status.getResult().getOauth2SeparateAuthorizationServer());
+		assertEquals(baseUrl + "/as", status.getResult().getOauth2AuthorizationServer());
+		assertEquals(baseUrl + "/mcp", status.getResult().getOauth2Resource());
+		assertEquals(LOGIN, credentials.targets.get(0).clientConfigurationCode());
+
+		// the same when the provider of the login refuses the second request
+		credentials.failure = new IdentityAssertionGrantException(Step.REDEMPTION, Reason.REFUSED, "invalid_grant",
+				"Unknown issuer", "refused", null);
+		OperationStatus<MCPClientConfig> refused = management().testAndDiscovery(form);
+		assertTrue(refused.isHasErrorMessages());
+		assertEquals(Boolean.TRUE, refused.getResult().getOauth2SeparateAuthorizationServer());
+		credentials.failure = null;
+
+		// and when the token is accepted all the same: the check goes to its end as it did
+		accepted.add("admin-token-" + (credentials.issued.get("admin") + 1));
+		OperationStatus<MCPClientConfig> reached = management().testAndDiscovery(form);
+		assertFalse(reached.isHasErrorMessages(), String.valueOf(reached.getMessages()));
+		assertEquals(Boolean.TRUE, reached.getResult().getOauth2SeparateAuthorizationServer());
+		assertEquals(List.of("whoami"), reached.getResult().getTools().stream().map(MCPTool::getName).toList());
 
 		assertTrue(status.getMessages().stream().anyMatch(m -> m.getDetail() != null
 				&& m.getDetail().contains("the server has an authorization server of its own. Choose in 'Client at the"
