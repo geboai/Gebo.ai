@@ -26,7 +26,7 @@ import java.util.List;
  * A2ARemoteAgentConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-30T18:54:56.562010112+01:00[Europe/Rome]")
 
 public class A2ARemoteAgentConfig {
   @JsonProperty("code")
@@ -98,7 +98,8 @@ public class A2ARemoteAgentConfig {
     OAUTH2_CLIENT_CREDENTIALS("OAUTH2_CLIENT_CREDENTIALS"),
     OAUTH2_AUTHORIZATION_CODE_PER_USER("OAUTH2_AUTHORIZATION_CODE_PER_USER"),
     USER_TOKEN_RELAY("USER_TOKEN_RELAY"),
-    TOKEN_EXCHANGE("TOKEN_EXCHANGE");
+    TOKEN_EXCHANGE("TOKEN_EXCHANGE"),
+    IDENTITY_ASSERTION_GRANT("IDENTITY_ASSERTION_GRANT");
 
     private String value;
 
@@ -132,6 +133,21 @@ public class A2ARemoteAgentConfig {
 
   @JsonProperty("oauth2AuthenticatorCode")
   private String oauth2AuthenticatorCode = null;
+
+  @JsonProperty("oauth2LoginConfigurationCode")
+  private String oauth2LoginConfigurationCode = null;
+
+  @JsonProperty("oauth2Scopes")
+  private String oauth2Scopes = null;
+
+  @JsonProperty("oauth2AuthorizationServer")
+  private String oauth2AuthorizationServer = null;
+
+  @JsonProperty("oauth2Resource")
+  private String oauth2Resource = null;
+
+  @JsonProperty("oauth2SeparateAuthorizationServer")
+  private Boolean oauth2SeparateAuthorizationServer = null;
 
   @JsonProperty("exportingPrefix")
   private String exportingPrefix = null;
@@ -373,6 +389,96 @@ public class A2ARemoteAgentConfig {
     this.oauth2AuthenticatorCode = oauth2AuthenticatorCode;
   }
 
+  public A2ARemoteAgentConfig oauth2LoginConfigurationCode(String oauth2LoginConfigurationCode) {
+    this.oauth2LoginConfigurationCode = oauth2LoginConfigurationCode;
+    return this;
+  }
+
+   /**
+   * Get oauth2LoginConfigurationCode
+   * @return oauth2LoginConfigurationCode
+  **/
+  @Schema(description = "")
+  public String getOauth2LoginConfigurationCode() {
+    return oauth2LoginConfigurationCode;
+  }
+
+  public void setOauth2LoginConfigurationCode(String oauth2LoginConfigurationCode) {
+    this.oauth2LoginConfigurationCode = oauth2LoginConfigurationCode;
+  }
+
+  public A2ARemoteAgentConfig oauth2Scopes(String oauth2Scopes) {
+    this.oauth2Scopes = oauth2Scopes;
+    return this;
+  }
+
+   /**
+   * Get oauth2Scopes
+   * @return oauth2Scopes
+  **/
+  @Schema(description = "")
+  public String getOauth2Scopes() {
+    return oauth2Scopes;
+  }
+
+  public void setOauth2Scopes(String oauth2Scopes) {
+    this.oauth2Scopes = oauth2Scopes;
+  }
+
+  public A2ARemoteAgentConfig oauth2AuthorizationServer(String oauth2AuthorizationServer) {
+    this.oauth2AuthorizationServer = oauth2AuthorizationServer;
+    return this;
+  }
+
+   /**
+   * Get oauth2AuthorizationServer
+   * @return oauth2AuthorizationServer
+  **/
+  @Schema(description = "")
+  public String getOauth2AuthorizationServer() {
+    return oauth2AuthorizationServer;
+  }
+
+  public void setOauth2AuthorizationServer(String oauth2AuthorizationServer) {
+    this.oauth2AuthorizationServer = oauth2AuthorizationServer;
+  }
+
+  public A2ARemoteAgentConfig oauth2Resource(String oauth2Resource) {
+    this.oauth2Resource = oauth2Resource;
+    return this;
+  }
+
+   /**
+   * Get oauth2Resource
+   * @return oauth2Resource
+  **/
+  @Schema(description = "")
+  public String getOauth2Resource() {
+    return oauth2Resource;
+  }
+
+  public void setOauth2Resource(String oauth2Resource) {
+    this.oauth2Resource = oauth2Resource;
+  }
+
+  public A2ARemoteAgentConfig oauth2SeparateAuthorizationServer(Boolean oauth2SeparateAuthorizationServer) {
+    this.oauth2SeparateAuthorizationServer = oauth2SeparateAuthorizationServer;
+    return this;
+  }
+
+   /**
+   * Get oauth2SeparateAuthorizationServer
+   * @return oauth2SeparateAuthorizationServer
+  **/
+  @Schema(description = "")
+  public Boolean isOauth2SeparateAuthorizationServer() {
+    return oauth2SeparateAuthorizationServer;
+  }
+
+  public void setOauth2SeparateAuthorizationServer(Boolean oauth2SeparateAuthorizationServer) {
+    this.oauth2SeparateAuthorizationServer = oauth2SeparateAuthorizationServer;
+  }
+
   public A2ARemoteAgentConfig exportingPrefix(String exportingPrefix) {
     this.exportingPrefix = exportingPrefix;
     return this;
@@ -571,6 +677,11 @@ public class A2ARemoteAgentConfig {
         Objects.equals(this.authMode, a2ARemoteAgentConfig.authMode) &&
         Objects.equals(this.secretCode, a2ARemoteAgentConfig.secretCode) &&
         Objects.equals(this.oauth2AuthenticatorCode, a2ARemoteAgentConfig.oauth2AuthenticatorCode) &&
+        Objects.equals(this.oauth2LoginConfigurationCode, a2ARemoteAgentConfig.oauth2LoginConfigurationCode) &&
+        Objects.equals(this.oauth2Scopes, a2ARemoteAgentConfig.oauth2Scopes) &&
+        Objects.equals(this.oauth2AuthorizationServer, a2ARemoteAgentConfig.oauth2AuthorizationServer) &&
+        Objects.equals(this.oauth2Resource, a2ARemoteAgentConfig.oauth2Resource) &&
+        Objects.equals(this.oauth2SeparateAuthorizationServer, a2ARemoteAgentConfig.oauth2SeparateAuthorizationServer) &&
         Objects.equals(this.exportingPrefix, a2ARemoteAgentConfig.exportingPrefix) &&
         Objects.equals(this.enabled, a2ARemoteAgentConfig.enabled) &&
         Objects.equals(this.skills, a2ARemoteAgentConfig.skills) &&
@@ -583,7 +694,7 @@ public class A2ARemoteAgentConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, agentCardUrl, rpcEndpoint, transportType, authMode, secretCode, oauth2AuthenticatorCode, exportingPrefix, enabled, skills, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, agentCardUrl, rpcEndpoint, transportType, authMode, secretCode, oauth2AuthenticatorCode, oauth2LoginConfigurationCode, oauth2Scopes, oauth2AuthorizationServer, oauth2Resource, oauth2SeparateAuthorizationServer, exportingPrefix, enabled, skills, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited);
   }
 
 
@@ -604,6 +715,11 @@ public class A2ARemoteAgentConfig {
     sb.append("    authMode: ").append(toIndentedString(authMode)).append("\n");
     sb.append("    secretCode: ").append(toIndentedString(secretCode)).append("\n");
     sb.append("    oauth2AuthenticatorCode: ").append(toIndentedString(oauth2AuthenticatorCode)).append("\n");
+    sb.append("    oauth2LoginConfigurationCode: ").append(toIndentedString(oauth2LoginConfigurationCode)).append("\n");
+    sb.append("    oauth2Scopes: ").append(toIndentedString(oauth2Scopes)).append("\n");
+    sb.append("    oauth2AuthorizationServer: ").append(toIndentedString(oauth2AuthorizationServer)).append("\n");
+    sb.append("    oauth2Resource: ").append(toIndentedString(oauth2Resource)).append("\n");
+    sb.append("    oauth2SeparateAuthorizationServer: ").append(toIndentedString(oauth2SeparateAuthorizationServer)).append("\n");
     sb.append("    exportingPrefix: ").append(toIndentedString(exportingPrefix)).append("\n");
     sb.append("    enabled: ").append(toIndentedString(enabled)).append("\n");
     sb.append("    skills: ").append(toIndentedString(skills)).append("\n");

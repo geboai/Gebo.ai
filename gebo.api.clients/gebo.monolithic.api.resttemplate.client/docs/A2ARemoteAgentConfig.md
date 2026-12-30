@@ -15,6 +15,11 @@ Name | Type | Description | Notes
 **authMode** | [**AuthModeEnum**](#AuthModeEnum) |  | 
 **secretCode** | **String** |  |  [optional]
 **oauth2AuthenticatorCode** | **String** |  |  [optional]
+**oauth2LoginConfigurationCode** | **String** |  |  [optional]
+**oauth2Scopes** | **String** |  |  [optional]
+**oauth2AuthorizationServer** | **String** |  |  [optional]
+**oauth2Resource** | **String** |  |  [optional]
+**oauth2SeparateAuthorizationServer** | **Boolean** |  |  [optional]
 **exportingPrefix** | **String** |  | 
 **enabled** | **Boolean** |  |  [optional]
 **skills** | [**List&lt;A2ARemoteSkill&gt;**](A2ARemoteSkill.md) |  |  [optional]
@@ -43,3 +48,4 @@ OAUTH2_CLIENT_CREDENTIALS | &quot;OAUTH2_CLIENT_CREDENTIALS&quot;
 OAUTH2_AUTHORIZATION_CODE_PER_USER | &quot;OAUTH2_AUTHORIZATION_CODE_PER_USER&quot;
 USER_TOKEN_RELAY | &quot;USER_TOKEN_RELAY&quot;
 TOKEN_EXCHANGE | &quot;TOKEN_EXCHANGE&quot;
+IDENTITY_ASSERTION_GRANT | &quot;IDENTITY_ASSERTION_GRANT&quot;
