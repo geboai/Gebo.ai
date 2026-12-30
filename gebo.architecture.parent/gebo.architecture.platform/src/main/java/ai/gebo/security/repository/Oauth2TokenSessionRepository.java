@@ -9,6 +9,7 @@
 package ai.gebo.security.repository;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
@@ -19,6 +20,10 @@ public interface Oauth2TokenSessionRepository extends MongoRepository<GOauth2Tok
 
 	/** The session a token was handed out for, by the hash of the token. */
 	Optional<GOauth2TokenSession> findFirstByTokensTokenId(String tokenId);
+
+	/** The sessions of a user on a login configuration that were not ended, the latest login first. */
+	List<GOauth2TokenSession> findByUsernameAndRegistrationIdAndClosedIsNullOrderByDateCreatedDesc(String username,
+			String registrationId);
 
 	/** Drops the sessions whose last token expired before the given time. */
 	long deleteByCurrentTokenExpiresAtBefore(Date time);

@@ -8,8 +8,10 @@
  */
 package ai.gebo.security.services.impl;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -44,6 +46,8 @@ import ai.gebo.security.services.IGOauth2TokenRevoker;
 import ai.gebo.security.services.Oauth2TokenNotDeliverableException;
 import ai.gebo.security.services.impl.authmanagers.SessionTracking;
 import jakarta.annotation.PostConstruct;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * The single sign-on sessions: which of the provider's tokens a login hands to
@@ -67,6 +71,14 @@ import jakarta.annotation.PostConstruct;
  * </p>
  *
  * <p>
+ * <b>For an identity assertion grant</b> ({@link #idTokenOfPresentedToken},
+ * {@link #idTokenOfOwner}) the session gives the provider's ID token of its login:
+ * the one the browser presents, or the one kept beside the access token it
+ * presents. One past its end is asked again of the provider with the refresh
+ * token, as a renewal does.
+ * </p>
+ *
+ * <p>
  * <b>For every request</b> ({@link #sessionIdOfToken}) the sessions store asks
  * which session a presented token belongs to, so all the tokens of one login are
  * one session.
@@ -86,6 +98,11 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 	 */
 	private static final long UNKNOWN_RECHECK_MILLIS = 60_000L;
 	private static final int MAX_REMEMBERED_TOKENS = 20_000;
+	/** An ID token this close to its end is not given for a grant: the provider would refuse it on arrival. */
+	private static final long ID_TOKEN_MARGIN_MILLIS = 30_000L;
+	/** How many open sessions of an owner are tried for an ID token, the latest login first. */
+	private static final int MAX_OWNER_SESSIONS = 5;
+	private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
 	/** What is remembered of a token: its session (null: none), and when that was read. */
 	private record Remembered(String sessionId, long readAt) {
@@ -103,6 +120,26 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 			// never the values: this ends up in logs
 			return "ProviderTokens[accessToken=" + (accessToken != null) + ", idToken=" + (idToken != null)
 					+ ", refreshToken=" + (refreshToken != null) + "]";
+		}
+	}
+
+	/**
+	 * The ID token a session holds for an identity assertion grant.
+	 *
+	 * @param sessionId      the single sign-on session
+	 * @param registrationId the login configuration of the session
+	 * @param username       the Gebo.ai user of the session
+	 * @param idToken        the provider's ID token, null when the session holds none
+	 *                       that is still valid and the provider gave no new one
+	 * @param expiresAt      when the ID token expires, null when it does not say
+	 */
+	public record SessionIdToken(String sessionId, String registrationId, String username, String idToken,
+			Instant expiresAt) {
+		@Override
+		public String toString() {
+			// never the value: this ends up in logs
+			return "SessionIdToken[sessionId=" + sessionId + ", registrationId=" + registrationId + ", username="
+					+ username + ", idToken=" + (idToken != null) + ", expiresAt=" + expiresAt + "]";
 		}
 	}
 
@@ -148,6 +185,8 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 						.createIndex(new Index().on("tokens.tokenId", Sort.Direction.ASC));
 				template.indexOps(GOauth2TokenSession.class)
 						.createIndex(new Index().on("currentTokenExpiresAt", Sort.Direction.ASC));
+				template.indexOps(GOauth2TokenSession.class)
+						.createIndex(new Index().on("username", Sort.Direction.ASC));
 			}
 		} catch (RuntimeException e) {
 			LOGGER.warn("Cannot create the oauth2 token sessions indexes (the store works without them): {}",
@@ -245,6 +284,9 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 		session.setDeliveredToken(kind);
 		session.setDateCreated(now);
 		session.setRefreshToken(tokens.refreshToken() != null ? crypt(tokens.refreshToken()) : null);
+		if (kind == DeliveredToken.ACCESS_TOKEN && tokens.idToken() != null) {
+			keepIdToken(session, tokens.idToken(), tokens.idTokenExpiresAt());
+		}
 		current(session, token, issuedAt, expiresAt);
 		repository.save(session);
 		remember(session.getCurrentTokenId(), session.getId(), now.getTime());
@@ -372,6 +414,21 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 		LOGGER.debug("Token renewal: the token of session {} expires in {} s, within the {} s renewal window, "
 				+ "asking the provider of {}", sessionId, remainingMillis / 1000, windowMillis / 1000,
 				session.getRegistrationId());
+		String token = refreshAtProvider(session, sessionId, now, remainingMillis);
+		return token != null ? renewed(data, token) : data;
+	}
+
+	/**
+	 * Asks the provider for new tokens with the refresh token of the session, and
+	 * makes them the session's. To be called under the renewal lock of the session.
+	 *
+	 * @param remainingMillis what is left of the token the session presents, for the
+	 *                        log
+	 * @return the new token the browser presents from now on, or null when the
+	 *         provider gave none the API accepts for the user: the session then
+	 *         keeps the token it has
+	 */
+	private String refreshAtProvider(GOauth2TokenSession session, String sessionId, long now, long remainingMillis) {
 		RefreshedTokens refreshed;
 		try {
 			refreshed = refresher.refresh(session.getRegistrationId(), decrypt(session.getRefreshToken()));
@@ -379,12 +436,15 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 			LOGGER.warn("The provider of the oauth2 configuration {} did not renew the session {} of user {}: {}. "
 					+ "The session ends with its token, in {} s", session.getRegistrationId(), sessionId,
 					session.getUsername(), e.getMessage(), remainingMillis / 1000);
-			return data;
+			return null;
 		}
 		// a provider that rotates its refresh tokens has just spent the old one: the
 		// new one is kept whatever becomes of the token that came with it
 		if (refreshed.refreshToken() != null) {
 			session.setRefreshToken(crypt(refreshed.refreshToken()));
+		}
+		if (session.getDeliveredToken() == DeliveredToken.ACCESS_TOKEN && refreshed.idToken() != null) {
+			keepIdToken(session, refreshed.idToken(), null);
 		}
 		String token = session.getDeliveredToken() == DeliveredToken.ID_TOKEN ? refreshed.idToken()
 				: refreshed.accessToken();
@@ -398,7 +458,7 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 					+ "the API accepts for that user: the session ends with its token, in {} s",
 					session.getRegistrationId(), sessionId, session.getUsername(), session.getDeliveredToken(),
 					remainingMillis / 1000);
-			return data;
+			return null;
 		}
 		Instant issuedAt = accepted.issuedAt() != null ? accepted.issuedAt()
 				: session.getDeliveredToken() == DeliveredToken.ACCESS_TOKEN ? refreshed.accessTokenIssuedAt()
@@ -412,7 +472,7 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 		remember(session.getCurrentTokenId(), sessionId, now);
 		LOGGER.debug("Token renewal: the session {} of user {} has a new {}, expiring at {}; the one it replaces "
 				+ "is left to expire", sessionId, session.getUsername(), session.getDeliveredToken(), newExpiry);
-		return renewed(data, token);
+		return token;
 	}
 
 	private static SecurityHeaderData renewed(SecurityHeaderData presented, String token) {
@@ -475,6 +535,139 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 		}
 	}
 
+	// ------------------------------------------------------------------- ID token
+
+	/**
+	 * The ID token of the session a presented token belongs to.
+	 *
+	 * @param token    the provider's token a request presented
+	 * @param newOne   true to ask the provider for a new ID token even when the
+	 *                 session holds one that looks valid: the provider refused it
+	 * @return null when the token belongs to no single sign-on session of this
+	 *         store that is still open; otherwise the session, with its ID token
+	 *         when it has one to give
+	 */
+	public SessionIdToken idTokenOfPresentedToken(String token, boolean newOne) {
+		if (token == null) {
+			return null;
+		}
+		String sessionId = sessionIdOfToken(LocalJwtTokenProvider.tokenHash(token));
+		return sessionId != null ? idTokenOfSession(sessionId, newOne) : null;
+	}
+
+	/**
+	 * The ID token of an open single sign-on session of a user on a login
+	 * configuration, the latest login first: for what runs in the name of a person
+	 * who is not presenting a token at that moment.
+	 *
+	 * @return null when the user has no open session on that configuration;
+	 *         otherwise the first session that gives an ID token, or the latest
+	 *         one, without, when none does
+	 */
+	public SessionIdToken idTokenOfOwner(String username, String registrationId, boolean newOne) {
+		if (username == null || registrationId == null) {
+			return null;
+		}
+		List<GOauth2TokenSession> sessions = repository
+				.findByUsernameAndRegistrationIdAndClosedIsNullOrderByDateCreatedDesc(username, registrationId);
+		SessionIdToken without = null;
+		int tried = 0;
+		for (GOauth2TokenSession session : sessions) {
+			if (tried++ >= MAX_OWNER_SESSIONS) {
+				break;
+			}
+			SessionIdToken found = idTokenOfSession(session.getId(), newOne);
+			if (found != null && found.idToken() != null) {
+				return found;
+			}
+			if (without == null) {
+				without = found;
+			}
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("No ID token for user {} on the oauth2 configuration {}: {} open session(s), {} tried",
+					username, registrationId, sessions.size(), Math.min(tried, sessions.size()));
+		}
+		return without;
+	}
+
+	private SessionIdToken idTokenOfSession(String sessionId, boolean newOne) {
+		// under the lock of the renewals: asking the provider again spends the refresh
+		// token of a provider that rotates them
+		synchronized (renewalLocks[Math.floorMod(sessionId.hashCode(), renewalLocks.length)]) {
+			GOauth2TokenSession session = repository.findById(sessionId).orElse(null);
+			if (session == null || session.getClosed() != null) {
+				LOGGER.debug("ID token: the single sign-on session {} is gone or was ended", sessionId);
+				return null;
+			}
+			long now = System.currentTimeMillis();
+			String held = heldIdToken(session, now);
+			if (held != null && !newOne) {
+				return idTokenOf(session, held);
+			}
+			if (session.getRefreshToken() == null) {
+				LOGGER.debug("ID token: the session {} of user {} holds none that is valid, and no refresh token to "
+						+ "ask a new one with", sessionId, session.getUsername());
+				return idTokenOf(session, null);
+			}
+			LOGGER.debug("ID token: the session {} of user {} holds none that is valid{}, asking the provider of {}",
+					sessionId, session.getUsername(), newOne ? " for the provider" : "", session.getRegistrationId());
+			Date expiresAt = session.getCurrentTokenExpiresAt();
+			refreshAtProvider(session, sessionId, now, expiresAt != null ? expiresAt.getTime() - now : 0L);
+			String obtained = heldIdToken(session, System.currentTimeMillis());
+			// asked for a new one: the one held before is not an answer
+			return idTokenOf(session, obtained != null && !obtained.equals(held) ? obtained : null);
+		}
+	}
+
+	/** The ID token the session holds, when it is not at its end. */
+	private String heldIdToken(GOauth2TokenSession session, long now) {
+		boolean presented = session.getDeliveredToken() == DeliveredToken.ID_TOKEN;
+		String crypted = presented ? session.getCurrentToken() : session.getIdToken();
+		Date expiresAt = presented ? session.getCurrentTokenExpiresAt() : session.getIdTokenExpiresAt();
+		if (crypted == null || (expiresAt != null && expiresAt.getTime() - ID_TOKEN_MARGIN_MILLIS <= now)) {
+			return null;
+		}
+		return decrypt(crypted);
+	}
+
+	private static SessionIdToken idTokenOf(GOauth2TokenSession session, String idToken) {
+		Date expiresAt = session.getDeliveredToken() == DeliveredToken.ID_TOKEN ? session.getCurrentTokenExpiresAt()
+				: session.getIdTokenExpiresAt();
+		return new SessionIdToken(session.getId(), session.getRegistrationId(), session.getUsername(), idToken,
+				idToken != null && expiresAt != null ? expiresAt.toInstant() : null);
+	}
+
+	/** Keeps the ID token of the login beside the access token the browser presents. */
+	private void keepIdToken(GOauth2TokenSession session, String idToken, Instant expiresAt) {
+		Instant expiry = expiresAt != null ? expiresAt : expiryClaimOf(idToken);
+		session.setIdToken(crypt(idToken));
+		session.setIdTokenExpiresAt(expiry != null ? Date.from(expiry) : null);
+	}
+
+	/**
+	 * What a token of the provider says of its own end. Read without verifying it:
+	 * the token came from the provider's token endpoint, and the date only decides
+	 * when a new one is asked.
+	 */
+	static Instant expiryClaimOf(String jwt) {
+		if (jwt == null) {
+			return null;
+		}
+		try {
+			String[] parts = jwt.split("\\.");
+			if (parts.length != 3) {
+				return null;
+			}
+			JsonNode payload = OBJECT_MAPPER
+					.readTree(new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8));
+			JsonNode exp = payload != null ? payload.get("exp") : null;
+			return exp != null && exp.isNumber() ? Instant.ofEpochSecond(exp.asLong()) : null;
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
 	// ---------------------------------------------------------------------- end
 
 	/**
@@ -521,6 +714,8 @@ public class GOauth2TokenSessionService implements IGExternalTokenSessionDirecto
 			}
 			session.setRefreshToken(null);
 			session.setCurrentToken(null);
+			session.setIdToken(null);
+			session.setIdTokenExpiresAt(null);
 			session.setClosed(new Date());
 			repository.save(session);
 			LOGGER.debug("Single sign-on session {} of user {} ended: its tokens are forgotten here; refresh "
