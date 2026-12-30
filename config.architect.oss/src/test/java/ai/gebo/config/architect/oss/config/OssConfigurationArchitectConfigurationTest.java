@@ -129,11 +129,25 @@ public class OssConfigurationArchitectConfigurationTest {
 		final GAgentConfig agentConfig = agentConfig();
 
 		assertEquals("askUserInsertMCPClientConfig", agentConfig.getInlineTools().getToolNames().get(4),
-				"after the knowledge base and the project, the last of the tools that insert");
+				"after the knowledge base and the project");
 		final String schema = agentConfig.getInlineTools().find("askUserInsertMCPClientConfig").getToolDefinition()
 				.inputSchema();
 		assertTrue(schema.contains("\"baseUrl\"") && schema.contains("\"transportType\""), schema);
 		assertFalse(schema.contains("\"secretCode\""), "the credential is the administrator's: " + schema);
+	}
+
+	@Test
+	public void theAgentAsksTheAdministratorToActivateTheProviderTheWebIsSearchedWith() {
+		final GAgentConfig agentConfig = agentConfig();
+
+		assertEquals("askUserInsertWebSearchProvider", agentConfig.getInlineTools().getToolNames().get(5),
+				"after the connection to an MCP server, the last of the tools that insert");
+		final String schema = agentConfig.getInlineTools().find("askUserInsertWebSearchProvider").getToolDefinition()
+				.inputSchema();
+		assertTrue(schema.contains("\"provider\"") && schema.contains("SEARXNG"), schema);
+		assertFalse(schema.contains("\"apiKey\""), "the key of the provider is the administrator's: " + schema);
+		assertFalse(agentConfig.getInlineTools().getToolNames().contains("askUserUpdateWebSearchProvider"),
+				"another provider is activated with the same tool");
 	}
 
 	@Test
@@ -142,8 +156,8 @@ public class OssConfigurationArchitectConfigurationTest {
 
 		assertEquals(List.of("askUserUpdateUsersGroup", "askUserUpdateEditableUser", "askUserUpdateGKnowledgeBase",
 				"askUserUpdateGProject", "askUserUpdateMCPClientConfig"),
-				agentConfig.getInlineTools().getToolNames().subList(5, 10), "after the tools that insert, in their order");
-		for (String tool : agentConfig.getInlineTools().getToolNames().subList(5, 10)) {
+				agentConfig.getInlineTools().getToolNames().subList(6, 11), "after the tools that insert, in their order");
+		for (String tool : agentConfig.getInlineTools().getToolNames().subList(6, 11)) {
 			final String schema = agentConfig.getInlineTools().find(tool).getToolDefinition().inputSchema();
 			assertTrue(schema.contains("\"code\""), schema);
 			assertFalse(schema.contains("\"draft\""), "the administrator alone changes the data: " + schema);
@@ -157,9 +171,9 @@ public class OssConfigurationArchitectConfigurationTest {
 	public void theAgentShowsThePagesOfTheApplication() {
 		final GAgentConfig agentConfig = agentConfig();
 
-		assertEquals("searchMcpServersRegistry", agentConfig.getInlineTools().getToolNames().get(10),
+		assertEquals("searchMcpServersRegistry", agentConfig.getInlineTools().getToolNames().get(11),
 				"after the tools that configure: the MCP servers of a product with no connector");
-		assertEquals("showAdministrationPage", agentConfig.getInlineTools().getToolNames().get(11),
+		assertEquals("showAdministrationPage", agentConfig.getInlineTools().getToolNames().get(12),
 				"after the tools that configure");
 		final ToolDefinition tool = agentConfig.getInlineTools().find("showAdministrationPage").getToolDefinition();
 		assertTrue(tool.inputSchema().contains("\"page\"") && tool.inputSchema().contains("ADMIN_USERS_AND_GROUPS")
@@ -174,7 +188,7 @@ public class OssConfigurationArchitectConfigurationTest {
 				.getInlineTools().getToolNames();
 
 		assertEquals(OssConfigurationArchitectGuides.guides().stream().map(Guide::toolName).toList(),
-				tools.subList(12, tools.size()), "after the tool that shows a page, in the order of the guides");
+				tools.subList(13, tools.size()), "after the tool that shows a page, in the order of the guides");
 		assertTrue(tools.contains("readAdminGuideMcpServerConnection"), tools.toString());
 		assertTrue(tools.contains("readUseCaseExamplesGuide"), tools.toString());
 		assertTrue(tools.containsAll(List.of("readAdminGuideSharePointConnector", "readAdminGuideGlpiConnector",

@@ -41,6 +41,7 @@ import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectContentTools;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectMcpTools;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectPagesTool;
+import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectWebSearchTools;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.llms.abstraction.layer.model.GBaseModelChoice;
@@ -60,6 +61,7 @@ import ai.gebo.llms.chat.pipelines.model.ChatPipelineConfiguration;
 import ai.gebo.llms.chat.pipelines.model.ConversationOpeningMode;
 import ai.gebo.llms.chat.pipelines.model.ui.ConversationOpening;
 import ai.gebo.llms.chat.pipelines.service.IChatPipelineService;
+import ai.gebo.searxngsearch.handler.model.GSearxngSearchApiCredentials;
 import ai.gebo.security.model.AuthProvider;
 import ai.gebo.security.model.EditableUser;
 import ai.gebo.security.model.UsersGroup;
@@ -99,6 +101,12 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	private static final String BUILDING = "GEBO_TEST_OSS_ARCHITECT_BUILDING: a knowledge base for the readers group,"
 			+ " then our GLPI at https://glpi.architect.test .";
 	private static final String BUILT = "GEBO_TEST_OSS_ARCHITECT_BUILT";
+	private static final String SEARCHING = "GEBO_TEST_OSS_ARCHITECT_SEARCHING: our people need the news of the web,"
+			+ " we host a SearXNG at https://searx.architect.test .";
+	private static final String SEARCH_READY = "GEBO_TEST_OSS_ARCHITECT_SEARCH_READY";
+	private static final String INSERT_WEB_SEARCH_TOOL = "askUserInsertWebSearchProvider";
+	/** The provider the administrator activated, as the configuration of the iterations that follow tells it. */
+	private static final String WEB_SEARCH_LINE = "- web search provider: SEARXNG";
 	private static final String INSERT_KNOWLEDGE_BASE_TOOL = "askUserInsertGKnowledgeBase";
 	private static final String INSERT_GLPI_SYSTEM_TOOL = "askUserInsertFastGGlpiSystem";
 	private static final String READERS_GROUP = "ARCHITECT_TEST_READERS";
@@ -184,6 +192,12 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 				return pageShown.isEmpty() ? List.of(new AssistantMessage.ToolCall("call-oss-architect-page", "function",
 						SHOW_PAGE_TOOL, "{\"page\":\"ADMIN_USERS_AND_GROUPS\"}")) : null;
 			}
+			if (prompt != null && prompt.contains(SEARCHING)) {
+				// the provider is proposed once: then the configuration tells it is active
+				return prompt.contains(WEB_SEARCH_LINE) ? null
+						: List.of(new AssistantMessage.ToolCall("call-oss-architect-web-search", "function",
+								INSERT_WEB_SEARCH_TOOL, webSearchDraftArguments()));
+			}
 			if (prompt != null && prompt.contains(BUILDING)) {
 				// the knowledge base for its group first, then the system its contents come from
 				if (!prompt.contains(READERS_KNOWLEDGE_BASE_LINE)) {
@@ -219,6 +233,9 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 			}
 			if (prompt != null && prompt.contains(SHOWING_PAGE)) {
 				return pageShown.isEmpty() ? "" : PAGE_SHOWN;
+			}
+			if (prompt != null && prompt.contains(SEARCHING)) {
+				return prompt.contains(WEB_SEARCH_LINE) ? SEARCH_READY : "";
 			}
 			if (prompt != null && prompt.contains(BUILDING)) {
 				return prompt.contains(READERS_KNOWLEDGE_BASE_LINE) && prompt.contains(TOLD_THE_SYSTEM) ? BUILT : "";
@@ -276,6 +293,17 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 					Map.of("stepTitle", "Our GLPI", "stepDetailedIndications", "Write the credentials"), "draft",
 					Map.of("description", "Architect test GLPI", "baseUri", "https://glpi.architect.test"),
 					"whyNeeded", "The tickets are read from it"));
+		} catch (Exception e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	private String webSearchDraftArguments() {
+		try {
+			return objectMapper.writeValueAsString(Map.of("dialog",
+					Map.of("stepTitle", "The web search", "stepDetailedIndications", "Check the address and activate it"),
+					"draft", Map.of("provider", "SEARXNG", "baseUrl", "https://searx.architect.test"), "whyNeeded",
+					"The chats search the web with it"));
 		} catch (Exception e) {
 			throw new IllegalStateException(e);
 		}
@@ -589,6 +617,52 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		assertTrue(prompts.stream().anyMatch(x -> x.contains(TOLD_THE_SYSTEM) && x.contains("architect-test-glpi")),
 				String.valueOf(prompts));
 		assertTrue(chatPipelineService.pendingNetworkOfAgentsSuspension(chat).isEmpty(), "nothing else is waited");
+	}
+
+	@Test
+	public void itAsksToActivateTheProviderTheWebIsSearchedWith() throws Exception {
+		assertTrue(architectAgent.getAccessibleConfigurations().stream()
+				.filter(x -> OssConfigurationArchitectConfiguration.OSS_CONFIGURATION_ARCHITECT_AGENT_CONFIG
+						.equals(x.getCode()))
+				.findFirst().orElseThrow().getInlineTools().getToolNames().contains(INSERT_WEB_SEARCH_TOOL),
+				"the tool of the web search");
+		final String chat = configMonster.createConfigMonsterChat(PIPELINE).getCode();
+
+		// the first iteration reads that the web is not searched yet, and proposes the provider it was told
+		prompts.clear();
+		chatPipelineService.streamingChat(PIPELINE, request(chat, SEARCHING), new LinkedHashMap<>()).collectList()
+				.block(TIMEOUT);
+		assertTrue(prompts.stream().anyMatch(x -> x.contains(SEARCHING) && x.contains("# Web search")
+				&& x.contains("(no web search provider")), String.valueOf(prompts));
+		final NetworkOfAgentsSuspendedState state = chatPipelineService.pendingNetworkOfAgentsSuspension(chat)
+				.orElseThrow(() -> new AssertionError("the agent waits for the provider to be activated"));
+		final Map<String, Object> asked = askedForm(state,
+				OssConfigurationArchitectWebSearchTools.WEB_SEARCH_PROVIDER_ENTITY);
+		assertTrue(String.valueOf(asked.get("entityDescription")).startsWith("web search provider"),
+				String.valueOf(asked.get("entityDescription")));
+		assertEquals(Map.of("provider", "SEARXNG", "baseUrl", "https://searx.architect.test"), asked.get("draft"),
+				"the provider and its address: the key is the administrator's to write");
+
+		// the administrator activates it in the form, which saves its settings
+		GSearxngSearchApiCredentials settings = new GSearxngSearchApiCredentials();
+		settings.setDescription("Architect test SearXNG");
+		settings.setBaseUrl("https://searx.architect.test");
+		settings = persistentObjectManager.insert(settings);
+		try {
+			prompts.clear();
+			final List<GeboChatMessageEnvelope> streamed = inserted(chat, state, settings.getCode(),
+					"SearXNG (self-hosted)");
+			final GeboChatResponse answer = streamed.stream()
+					.filter(x -> x.isLastMessage() && x.getContent() instanceof GeboChatResponse)
+					.map(x -> (GeboChatResponse) x.getContent()).reduce((a, b) -> b).orElse(null);
+			assertNotNull(answer, "the agent goes on once the provider is activated");
+			assertTrue(String.valueOf(answer.getQueryResponse()).contains(SEARCH_READY), answer.getQueryResponse());
+			assertTrue(prompts.stream().anyMatch(x -> x.contains(WEB_SEARCH_LINE)),
+					"the iteration that follows reads the provider in the configuration: " + prompts);
+			assertTrue(chatPipelineService.pendingNetworkOfAgentsSuspension(chat).isEmpty(), "nothing else is waited");
+		} finally {
+			persistentObjectManager.delete(settings);
+		}
 	}
 
 	@Test

@@ -14,6 +14,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -30,6 +31,9 @@ import ai.gebo.architecture.mcpclients.model.MCPClientConfig;
 import ai.gebo.architecture.mcpclients.model.MCPTool;
 import ai.gebo.architecture.mcpclients.model.MCPTransportType;
 import ai.gebo.architecture.mcpclients.service.McpClientManagementService;
+import ai.gebo.architecture.search.service.AbstractWebSearchServiceImpl;
+import ai.gebo.architecture.search.service.ISearchService;
+import ai.gebo.architecture.search.service.ISearchServiceRepositoryPattern;
 import ai.gebo.config.architect.oss.services.IGSystemConfigurationCatalogService;
 import ai.gebo.core.contents.security.services.IGKnowledgebaseVisibilityService;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
@@ -80,11 +84,14 @@ public class GSystemConfigurationCatalogServiceImpl implements IGSystemConfigura
 	private final IGUsersAdminService usersAdmin;
 	private final IGSecurityService securityService;
 	private final McpClientManagementService mcpClients;
+	private final ISearchServiceRepositoryPattern searchServices;
 
 	public GSystemConfigurationCatalogServiceImpl(IGContentManagementSystemHandlerRepositoryPattern contentHandlers,
 			IGKnowledgebaseVisibilityService knowledgeBases, IGChatProfileManagementService chatProfiles,
-			IGUsersAdminService usersAdmin, IGSecurityService securityService, McpClientManagementService mcpClients) {
+			IGUsersAdminService usersAdmin, IGSecurityService securityService, McpClientManagementService mcpClients,
+			ISearchServiceRepositoryPattern searchServices) {
 		this.mcpClients = mcpClients;
+		this.searchServices = searchServices;
 		this.contentHandlers = contentHandlers;
 		this.knowledgeBases = knowledgeBases;
 		this.chatProfiles = chatProfiles;
@@ -355,6 +362,46 @@ public class GSystemConfigurationCatalogServiceImpl implements IGSystemConfigura
 		}
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("MCP servers catalog: " + servers.size() + " MCP server(s) readable by the user asking");
+		}
+		return out.toString();
+	}
+
+	/**
+	 * The provider the platform searches the web with, by the name the tool that asks to
+	 * activate one gives it: the one with settings saved, never its key. It is the
+	 * administrators' to read, as the settings of the providers are.
+	 */
+	@Override
+	public String getWebSearchCatalog() {
+		final StringBuilder out = new StringBuilder();
+		out.append("# Web search\n");
+		out.append("The provider the platform searches the web with, for the chats, the deep search and the searching"
+				+ " agents. One is active at a time.\n");
+		if (!securityService.isCurrentUserAdmin()) {
+			out.append(note(0, "the web search provider is read by the administrators"));
+			return out.toString();
+		}
+		final List<String> active = new ArrayList<>();
+		try {
+			for (ISearchService<?> service : nullSafe(searchServices.getImplementations())) {
+				if (service instanceof AbstractWebSearchServiceImpl && service.getProductId() != null
+						&& service.isEnabled()) {
+					active.add(service.getProductId().toUpperCase(Locale.ROOT));
+				}
+			}
+		} catch (Exception e) {
+			LOGGER.error("The web search provider cannot be read", e);
+			out.append(note(0, "the web search provider " + NOT_READABLE));
+			return out.toString();
+		}
+		if (active.isEmpty()) {
+			out.append(note(0, "no web search provider: the web is not searched yet"));
+		}
+		for (String provider : active) {
+			out.append(new Line(0, "web search").text("provider", provider));
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Web search catalog: active provider(s) " + active);
 		}
 		return out.toString();
 	}
