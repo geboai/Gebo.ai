@@ -315,7 +315,10 @@ class AskUserEntityOperationsTest {
 
 		assertEquals(UserEntityEventOperation.SKIP, valueOf(resolved).getPerformedOperation());
 		assertNull(valueOf(resolved).getReference());
-		assertTrue(ResolvedConditionText.render(resolved).endsWith("\nThe user skipped it: the client of the shop was not updated"));
+		assertTrue(ResolvedConditionText.render(resolved)
+				.endsWith("\nThe user skipped it: the client of the shop was not updated\n"
+						+ "The request being worked on was written before this skip: it does not ask for the form again. "
+						+ "Do not propose it again: go on without it, telling how to do it by hand."));
 	}
 
 	@Test
