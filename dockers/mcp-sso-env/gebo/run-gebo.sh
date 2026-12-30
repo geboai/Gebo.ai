@@ -16,7 +16,11 @@ MONGO="${MONGO_CONTAINER:-gebo-monolith-mongo-1}"
 MU=$(docker inspect "$MONGO" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^MONGO_INITDB_ROOT_USERNAME=//p')
 MP=$(docker inspect "$MONGO" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^MONGO_INITDB_ROOT_PASSWORD=//p')
 DB=gebo-ai-ssoenv-tmp
+# The vector store: the Qdrant of the development stack, where nothing is written while this instance has no
+# embedding model. With an embedding model configured give it a Qdrant of its own (QDRANT_PORT, its gRPC port):
+# the collection is named after the model and a shared Qdrant would mix the vectors of two installations.
+QDRANT_PORT="${QDRANT_PORT:-6334}"
 export GEBO_HOME="$RUN/home" GEBO_WORK_DIRECTORY="$RUN/work" GEBO_LOG_BASE="$RUN/logs"
-export SPRING_APPLICATION_JSON="{\"server.port\":12997,\"ai.gebo.mongodb.databaseName\":\"$DB\",\"ai.gebo.mongodb.connectionString\":\"mongodb://$MU:$MP@localhost:27017/$DB?authSource=admin\",\"ai.gebo.opensearch.enabled\":false,\"ai.gebo.neo4j.enabled\":false}"
+export SPRING_APPLICATION_JSON="{\"server.port\":12997,\"ai.gebo.mongodb.databaseName\":\"$DB\",\"ai.gebo.mongodb.connectionString\":\"mongodb://$MU:$MP@localhost:27017/$DB?authSource=admin\",\"ai.gebo.vectorstore.qdrant.port\":$QDRANT_PORT,\"ai.gebo.opensearch.enabled\":false,\"ai.gebo.neo4j.enabled\":false}"
 exec "$JAVA_HOME_25/bin/java" -Dfile.encoding=UTF-8 --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED \
   -Xms1g -Xmx3g -Djavax.net.ssl.trustStore="$RUN/truststore" -Djavax.net.ssl.trustStorePassword=changeit -jar "$JAR"

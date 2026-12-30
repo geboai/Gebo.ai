@@ -10,7 +10,7 @@ as each of them and as the local administrator. Can be run again. No secret is p
 With the argument same-provider the connection is the one to the server that relies on Janssen itself
 (mcp-server-idp, port 3101): no client is chosen, the client of the login configuration asks the token
 of the server too."""
-import os, re, ssl, sys, json, http.cookiejar, urllib.request, urllib.parse, urllib.error
+import os, time, re, ssl, sys, json, http.cookiejar, urllib.request, urllib.parse, urllib.error
 
 # One address for the monolith run-gebo.sh starts. With GEBO_MICROSERVICES=1 the stack run-gebo-microservices.sh
 # starts: brain through the gateway, and heimdall at its own port, because the address the identity provider
@@ -121,9 +121,9 @@ def show(status, answer):
         print('   [%s] %s: %s' % (m.get('severity'), m.get('summary'), m.get('detail')))
     result = answer.get('result')
     if isinstance(result, dict):
-        print('   -> authorization server %s | resource %s | scopes %s | tools %s' % (
+        print('   -> authorization server %s | resource %s | scopes %s | tools %s | an authorization server of its own: %s' % (
             result.get('oauth2AuthorizationServer'), result.get('oauth2Resource'), result.get('oauth2Scopes'),
-            [t.get('name') for t in result.get('tools') or []]))
+            [t.get('name') for t in result.get('tools') or []], result.get('oauth2SeparateAuthorizationServer')))
     else:
         print('   -> no result')
 
@@ -186,6 +186,12 @@ connection = {'description': 'MCP server of the environment' + (', on the identi
               'authMode': 'IDENTITY_ASSERTION_GRANT', 'oauth2LoginConfigurationCode': registration, 'oauth2AuthenticatorCode': client_code,
               'exportingPrefix': 'idp-' if SAME_PROVIDER else 'env-', 'accessibleToAll': True}
 
+if not SAME_PROVIDER:
+    # the form before a client is chosen: the check tells it that the server has an authorization server of its
+    # own ("an authorization server of its own: True"), and the form then shows the field of the client
+    print('\nthe check with no client chosen yet, as the local administrator:')
+    show(*api('/api/admin/McpClientConfigController/testAndDiscovery', dict(connection, oauth2AuthenticatorCode=None), token))
+
 print('\nthe check as the local administrator (a password login):')
 show(*api('/api/admin/McpClientConfigController/testAndDiscovery', connection, token))
 
@@ -201,6 +207,12 @@ for username, email, _, _, password in people:
         checked = answer['result']
         alice = (handed, headers)
 
+if not SAME_PROVIDER and checked:
+    # with no client the token is asked with the client of the login, which Keycloak's server does not take:
+    # the check fails where it fails for a call, and still tells the form what it found
+    print('\nthe check with no client chosen yet, as alice:')
+    show(*api('/api/admin/McpClientConfigController/testAndDiscovery', dict(connection, oauth2AuthenticatorCode=None), alice[0], alice[1]))
+
 # --- saved as alice's check answered it, and found again
 if checked:
     status, stored = api('/api/admin/McpClientConfigController/listMCPClientConfig', {'page': 0, 'pageSize': 100}, token)
@@ -215,8 +227,9 @@ if checked:
     print('\nthe check of the saved connection, pressed again as alice:')
     show(*api('/api/admin/McpClientConfigController/testAndDiscovery', saved or checked, alice[0], alice[1]))
 
-    # --- the resources of the saved connection, browsed as the data source editor does: on the pooled
-    # connection of each person, each request with the token of who asks
+    # --- the resources of the saved connection, browsed as the data source editor does: the content handler
+    # reads the server as the application Gebo.ai itself, so every administrator sees the same tree, the one the
+    # ingestion of a knowledge base will read
     code = (saved or checked).get('code')
     status, roots = api('/api/admin/MCPClientBrowsingController/getMCPClientRoots?mcpClientConfigCode=' + urllib.parse.quote(code), token=alice[0], extra=alice[1])
     root = ((roots.get('result') or [None])[0]) if isinstance(roots, dict) else None
@@ -234,3 +247,31 @@ if checked:
         else:
             print('   as %s: %s %s' % (who, status, str(answer)[:300]))
 
+    # --- the knowledge base: a data source on the saved connection, published. No person asks the ingestion:
+    # the server is listed and read as the application. Skipped beside the microservices, where this
+    # environment starts only the services of the single sign-on and not the ingestion pipeline.
+    if not MICROSERVICES and root:
+        stamp = time.strftime('%H%M%S')
+        status, kb = api('/api/admin/KnowledgeBaseController/insertKnowledgeBase',
+                         {'description': 'MCP resources %s' % stamp, 'accessibleToAll': True}, token)
+        print('\nthe knowledge base:', status, kb.get('code') if isinstance(kb, dict) else str(kb)[:300])
+        status, project = api('/api/admin/ProjectsController/insertProject',
+                              {'description': 'MCP resources %s' % stamp, 'rootKnowledgeBaseCode': kb.get('code')}, token)
+        print('the project:', status, project.get('code') if isinstance(project, dict) else str(project)[:300])
+        status, endpoint = api('/api/admin/MCPClientSystemsController/insertMCPClientEndpoint',
+                               {'description': 'The MCP server %s' % stamp, 'parentProjectCode': project.get('code'),
+                                'mcpClientConfigCode': code, 'paths': [{'root': root}]}, token)
+        print('the data source:', status, endpoint.get('code') if isinstance(endpoint, dict) else str(endpoint)[:300])
+        status, published = api('/api/admin/MCPClientSystemsController/publishMCPClientEndpoint', endpoint, token)
+        job = (published.get('result') or {}) if isinstance(published, dict) else {}
+        print('published:', status, job.get('code'), [(m.get('summary'), m.get('detail')) for m in (published.get('messages') or [])] if isinstance(published, dict) else str(published)[:300])
+        for _ in range(36):
+            if not job.get('code'):
+                break
+            time.sleep(5)
+            status, summary = api('/api/admin/JobStatusController/getJobSummary?jobCode=' + urllib.parse.quote(job['code']), token=token)
+            state = summary.get('workflowStatus') if isinstance(summary, dict) else None
+            if isinstance(summary, dict) and summary.get('endDateTime'):
+                break
+        if job.get('code'):
+            print('the job:', status, json.dumps(summary)[:1500] if isinstance(summary, dict) else str(summary)[:300])
