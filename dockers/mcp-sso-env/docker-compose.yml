@@ -131,6 +131,51 @@ services:
     networks:
       sso:
         aliases: [mcp-idp.localhost]
+  # A remote A2A agent behind Keycloak, an authorization server of its own: its card names Keycloak's realm, and
+  # the address the calls go to accepts the access tokens Keycloak issues for it.
+  a2a-agent:
+    image: geboai/platform:3.1
+    entrypoint: ["java", "-cp", "/app/app.jar:/app/lib/*", "env.ProtectedA2AAgent"]
+    user: "10001"
+    environment:
+      - PORT=3200
+      - A2A_ENDPOINT=http://a2a.localhost:3200/a2a
+      - AS_ISSUER=http://as.localhost:8080/realms/mcp
+      - A2A_SCOPES=a2a:call
+      - A2A_RESOURCE_METADATA=${A2A_RESOURCE_METADATA:-0}
+    ports:
+      - "127.0.0.1:3200:3200"
+      - "[::1]:3200:3200"
+    volumes:
+      - ./mcp-server/target/sso-env-mcp-server-1.jar:/app/app.jar:ro
+      - ./mcp-server/target/lib:/app/lib:ro
+    networks:
+      sso:
+        aliases: [a2a.localhost]
+  # The base case of an organization: the agent relies on the identity provider itself (Janssen), and the client
+  # Gebo.ai signs people in with asks the token of the agent too.
+  a2a-agent-idp:
+    image: geboai/platform:3.1
+    entrypoint: ["java", "-cp", "/app/app.jar:/app/lib/*", "env.ProtectedA2AAgent"]
+    user: "10001"
+    environment:
+      - PORT=3201
+      - A2A_ENDPOINT=http://a2a-idp.localhost:3201/a2a
+      - AS_ISSUER=https://idp.localhost
+      - AS_JWKS_URI=https://idp.localhost/jans-auth/restv1/jwks
+      - AS_CA_FILE=/trust/janssen-idp.pem
+      - TOKEN_AUDIENCE=${JANS_GEBO_CLIENT_ID:-}
+      - A2A_SCOPES=openid
+    ports:
+      - "127.0.0.1:3201:3201"
+      - "[::1]:3201:3201"
+    volumes:
+      - ./mcp-server/target/sso-env-mcp-server-1.jar:/app/app.jar:ro
+      - ./mcp-server/target/lib:/app/lib:ro
+      - ./trust:/trust:ro
+    networks:
+      sso:
+        aliases: [a2a-idp.localhost]
 volumes:
   jans-db:
   keycloak-data:

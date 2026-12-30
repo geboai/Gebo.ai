@@ -16,12 +16,12 @@ wait_for https://idp.localhost/.well-known/openid-configuration
 mkdir -p trust
 openssl s_client -connect idp.localhost:443 -servername idp.localhost </dev/null 2>/dev/null \
   | sed -ne '/-BEGIN CERTIFICATE-/,/-END CERTIFICATE-/p' > trust/janssen-idp.pem
-[ -f mcp-server/target/sso-env-mcp-server-1.jar ] || (cd mcp-server && mvn -B -q package dependency:copy-dependencies -DoutputDirectory=target/lib -DincludeScope=runtime)
-docker compose up -d keycloak mcp-server
+unzip -l mcp-server/target/sso-env-mcp-server-1.jar 2>/dev/null | grep -q ProtectedA2AAgent || (cd mcp-server && mvn -B -q package dependency:copy-dependencies -DoutputDirectory=target/lib -DincludeScope=runtime)
+docker compose up -d keycloak mcp-server a2a-agent
 wait_for http://as.localhost:8080/realms/master/.well-known/openid-configuration
 wait_for https://idp.localhost/jans-config-api/api/v1/health/live
 ./setup-janssen.sh
 ./setup-keycloak.sh
 # the server that relies on Janssen itself reads the client id setup-janssen.sh wrote into .env
-docker compose up -d mcp-server-idp
-echo "up: Janssen https://idp.localhost, Keycloak http://as.localhost:8080 (realm mcp), MCP server http://mcp.localhost:3100/mcp, MCP server on Janssen itself http://mcp-idp.localhost:3101/mcp"
+docker compose up -d mcp-server-idp a2a-agent-idp
+echo "up: Janssen https://idp.localhost, Keycloak http://as.localhost:8080 (realm mcp), MCP server http://mcp.localhost:3100/mcp, MCP server on Janssen itself http://mcp-idp.localhost:3101/mcp, A2A agent http://a2a.localhost:3200/.well-known/agent-card.json, A2A agent on Janssen itself http://a2a-idp.localhost:3201/.well-known/agent-card.json"

@@ -44,7 +44,17 @@ if [ -z "$SID" ]; then
   SID=$($A get client-scopes $R --fields id,name --format csv --noquotes | grep ',mcp:tools$' | cut -d, -f1)
 fi
 $A update clients/$CID/optional-client-scopes/$SID $R >/dev/null 2>&1
-echo "client at Keycloak: $CLIENT_ID (optional scope mcp:tools)"
+# The remote A2A agent behind this Keycloak: a scope of its own, which puts the agent in the audience of the tokens asked with it.
+AID=$($A get client-scopes $R --fields id,name --format csv --noquotes | grep ',a2a:call$' | cut -d, -f1)
+if [ -z "$AID" ]; then
+  $A create client-scopes $R -s name=a2a:call -s protocol=openid-connect -s 'attributes."include.in.token.scope"=true' \
+    -s description="Calls to the local A2A agent" >/dev/null 2>&1
+  AID=$($A get client-scopes $R --fields id,name --format csv --noquotes | grep ',a2a:call$' | cut -d, -f1)
+  $A create client-scopes/$AID/protocol-mappers/models $R -s name=a2a-agent-audience -s protocol=openid-connect -s protocolMapper=oidc-audience-mapper \
+    -s 'config."included.custom.audience"=http://a2a.localhost:3200/a2a' -s 'config."access.token.claim"=true' -s 'config."id.token.claim"=false' >/dev/null 2>&1
+fi
+$A update clients/$CID/optional-client-scopes/$AID $R >/dev/null 2>&1
+echo "client at Keycloak: $CLIENT_ID (optional scopes mcp:tools, a2a:call)"
 
 person() { # username, subject at Janssen
   ID=$($A get users $R -q username=$1 -q exact=true --fields id --format csv --noquotes 2>/dev/null)

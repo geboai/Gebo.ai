@@ -8,10 +8,14 @@ The environment of [`docs/MCP-ENTERPRISE-MANAGED-AUTHORIZATION-DESIGN.md`](../..
 | Authorization server of the MCP server: request 2 | Keycloak 26.8.4, started with `--features=identity-assertion-jwt` | `http://as.localhost:8080`, realm `mcp` |
 | MCP server | `mcp-server/`, a server on the MCP Java SDK 2.2.1 the repository uses | `http://mcp.localhost:3100/mcp` |
 | MCP server that relies on the identity provider itself (`mcp-server-idp`) | the same server, told that its authorization server is Janssen | `http://mcp-idp.localhost:3101/mcp` |
+| Remote A2A agent (`a2a-agent`) | `ProtectedA2AAgent` of the same jar: an agent card served without a credential, which declares the OpenID Connect scheme of Keycloak and the scope `a2a:call`, and a JSON-RPC address that accepts only the tokens of Keycloak issued for itself | card `http://a2a.localhost:3200/.well-known/agent-card.json`, calls `http://a2a.localhost:3200/a2a` |
+| Remote A2A agent that relies on the identity provider itself (`a2a-agent-idp`) | the same agent, told that its authorization server is Janssen | card `http://a2a-idp.localhost:3201/.well-known/agent-card.json`, calls `http://a2a-idp.localhost:3201/a2a` |
 
 The second MCP server is the base case of an organization: one provider for both sides. It names Janssen as its authorization server, and the one client Gebo.ai has at Janssen, the client of the login, asks the grant and redeems it there. This Janssen names the client as the audience of its access tokens, so that server is told to accept that audience (`TOKEN_AUDIENCE`), and it asks the scope `openid`.
 
-The names end in `.localhost`, which is this machine and nothing else. Inside the compose network the same names are the containers, so every party sees the others at the addresses the tokens name. All ports are published on the loopback interface only, and the scripts accept from Janssen only the certificate `up.sh` copied into `trust/`.
+The names end in `.localhost`, which is this machine and nothing else. Inside the compose network the same names are the containers, so every party sees the others at the addresses the tokens name. The two A2A agents are the same two cases for a remote A2A agent reached in the mode "Single sign-on of the person". The agent answers a message with the person its token names (subject, username, email, audience, issuer, client) and prints one line for each request it accepts or refuses. Started with `A2A_RESOURCE_METADATA=1` (`A2A_RESOURCE_METADATA=1 docker compose -p gebo-sso-env up -d a2a-agent`), the agent behind Keycloak also names its protected resource metadata when it refuses a request, and the connection check reads the authorization server from there.
+
+All ports are published on the loopback interface only, and the scripts accept from Janssen only the certificate `up.sh` copied into `trust/`.
 
 ## People and clients
 
@@ -19,7 +23,7 @@ The names end in `.localhost`, which is this machine and nothing else. Inside th
 |---|---|---|
 | alice, bob | people, with a password | people linked to their Janssen subject (the identity provider `id-jag`) |
 | carol | a person | not there: she shows what the authorization server answers for a person it does not know |
-| Gebo.ai | the client of the login, allowed the token exchange and, for the server that relies on Janssen itself, the JWT bearer grant, with JWT access tokens; public subject | the client that redeems the grant, **with the same client identifier**, a secret of its own, the optional scope `mcp:tools`, and tokens whose audience is the MCP server |
+| Gebo.ai | the client of the login, allowed the token exchange and, for the server that relies on Janssen itself, the JWT bearer grant, with JWT access tokens; public subject | the client that redeems the grant, **with the same client identifier**, a secret of its own, the optional scopes `mcp:tools` and `a2a:call`, and tokens whose audience is the MCP server and, with the scope `a2a:call`, the A2A agent |
 
 Every secret is generated on the machine into `.env` (not versioned) and never printed.
 
@@ -31,7 +35,7 @@ Every secret is generated on the machine into `.env` (not versioned) and never p
 ./try-refusals.sh       # what each party answers in ten cases that are not in order
 ```
 
-`up.sh` starts Janssen, copies its certificate into `trust/` (Keycloak reads that folder when it starts), builds the MCP server when its jar is missing, starts Keycloak and the MCP server, and runs `setup-janssen.sh` and `setup-keycloak.sh`, which create what is missing and leave the rest as it is.
+`up.sh` starts Janssen, copies its certificate into `trust/` (Keycloak reads that folder when it starts), builds the jar of the MCP server and of the A2A agent when it is missing, starts Keycloak, the MCP servers and the A2A agents, and runs `setup-janssen.sh` and `setup-keycloak.sh`, which create what is missing and leave the rest as it is.
 
 ### Janssen, the first time
 
@@ -57,11 +61,15 @@ gebo/run-gebo.sh            # the bootable jar of this repository on port 12997,
 gebo/try-gebo-login.py      # in another terminal, when the application answers
 gebo/try-gebo-mcp.py        # the connection to the MCP server behind Keycloak, in the mode "Single sign-on of the person"
 gebo/try-gebo-mcp.py same-provider   # the connection to the MCP server that relies on Janssen itself: no second client
+gebo/try-gebo-a2a.py        # the remote A2A agent behind Keycloak, in the mode "Single sign-on of the person"
+gebo/try-gebo-a2a.py same-provider   # the remote A2A agent that relies on Janssen itself: no second client
 ```
 
 `run-gebo.sh` starts the monolith with Java 25, with a database of its own (`gebo-ai-ssoenv-tmp`) in the Mongo of the development stack and its folders under `gebo/run/`. The instance has no embedding model, so a published data source is read and stops before the vectors; with an embedding model configured, start it with `QDRANT_PORT=<gRPC port>` on a Qdrant of its own, since the collection is named after the model and the default is the Qdrant of the development stack. `try-gebo-login.py` creates what is missing (an administrator, whose generated credentials stay in `gebo/run/admin.json`; a login configuration of the provider *Generic custom OAUTH2 provider* on Janssen, matching people by e-mail; the user `alice@example.com`), sets the redirect address of that configuration on the Janssen client, signs alice in through the single sign-on as the browser application does, calls the API with the token the login hands out, and takes that token through request 1, request 2 and the MCP tool.
 
 `try-gebo-mcp.py` adds the OAuth2 configuration of the client at Keycloak, makes alice, bob and carol administrators of this throwaway instance, signs each of them in through the single sign-on as the browser application does, presses **Check MCP Server connectivity** as each of them and as the local administrator, saves the connection, browses the resources of the server as each (the tree is read as the application Gebo.ai itself, so it is the same for all of them) and, on the monolith, publishes a data source of a new knowledge base on that connection and prints the state of its job. Behind Keycloak it also presses the check before a client is chosen, which answers that the server has an authorization server of its own. With `same-provider` the connection is the one to `mcp-server-idp` and names the login configuration only: the client of the login asks the token of the server too. Each run of the first form adds one more connection to the throwaway database.
+
+`try-gebo-a2a.py` does the same for a remote A2A agent: it presses the connectivity check of the agent as the local administrator and as each person, saves the agent as alice's check answered it, and presses **Refresh agent card** on the saved agent. On an instance that has a chat model it then makes an agent on the service that coordinates other agents, a network of agents in which that agent hands the question to the remote agent, and an MCP server of Gebo.ai that exports the network as a tool; alice, bob and the local administrator call the tool, the network runs in the name of each, and the lines the agent prints (`docker logs gebo-sso-env-a2a-agent-1`) name the person of every message it accepted.
 
 ### The microservices
 
@@ -69,6 +77,7 @@ gebo/try-gebo-mcp.py same-provider   # the connection to the MCP server that rel
 gebo/run-gebo-microservices.sh                             # gateway (port 13000), heimdall (13018), brain and mcpclient with what they need
 GEBO_MICROSERVICES=1 gebo/try-gebo-login.py                # when heimdall and brain answer
 GEBO_MICROSERVICES=1 gebo/try-gebo-mcp.py same-provider    # or without the argument, for the server behind Keycloak
+GEBO_MICROSERVICES=1 gebo/try-gebo-a2a.py same-provider    # or without the argument, for the agent behind Keycloak
 gebo/run-gebo-microservices.sh down                        # stops it and removes its containers and volumes
 ```
 
@@ -82,7 +91,7 @@ gebo/run-gebo-microservices.sh down                        # stops it and remove
 | `janssen-login.py` | signs a person in through Janssen's login page (authorization code with PKCE) and prints the token answer; the redirect address is never called |
 | `jwt.py` | prints the header and the claims of a token read from standard input |
 | `setup-janssen.sh` | the people and the Gebo.ai client at Janssen; `REDIRECT_URIS` sets the redirect addresses of a new client; the grants of the client and its JWT access tokens are set at every run |
-| `setup-keycloak.sh` | the realm, Janssen as the issuer of the grants, the client, the scope, the people and their links |
+| `setup-keycloak.sh` | the realm, Janssen as the issuer of the grants, the client, the scopes of the MCP server and of the A2A agent, the people and their links |
 
 ## What the trial by hand showed (2026-12-30)
 
