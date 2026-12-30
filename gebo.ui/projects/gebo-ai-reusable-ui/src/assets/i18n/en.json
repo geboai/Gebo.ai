@@ -8535,7 +8535,7 @@
     },
     "GeboAIConfigMonsterDockComponent": {
       "ConfigMonsterDockGroup": { "help": "Choose the assistant" },
-      "ConfigMonsterDockResize": { "help": "Drag to change the width of the assistant" },
+      "ConfigMonsterDockResize": { "help": "Drag to change the width of the assistant, double click to restore it" },
       "ConfigMonsterDockAssistants": { "help": "The assistant" },
       "ConfigMonsterDockNewChat": { "help": "New conversation" },
       "ConfigMonsterDockChats": { "help": "Your conversations" },

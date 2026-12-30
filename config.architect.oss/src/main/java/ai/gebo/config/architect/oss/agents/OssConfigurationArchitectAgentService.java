@@ -50,6 +50,8 @@ public class OssConfigurationArchitectAgentService extends AgenticLoopPureChatRe
 	public static final String KNOWLEDGE_BASES_CATALOG_PARAM = "KNOWLEDGE_BASES_CATALOG";
 	/** The chat profiles. */
 	public static final String CHAT_PROFILES_CATALOG_PARAM = "CHAT_PROFILES_CATALOG";
+	/** The external MCP servers the platform imports the tools of. */
+	public static final String MCP_SERVERS_CATALOG_PARAM = "MCP_SERVERS_CATALOG";
 	/** What a placeholder is filled with when its catalog cannot be read. */
 	static final String NOT_READABLE = "(this part of the configuration cannot be read now)";
 	private static final String DESCRIPTION = "Single agent helping the administrator to configure the platform, told the"
@@ -95,6 +97,7 @@ public class OssConfigurationArchitectAgentService extends AgenticLoopPureChatRe
 		fill(params, named, USERS_GROUPS_CATALOG_PARAM, catalog::getUsersGroupsCatalog);
 		fill(params, named, KNOWLEDGE_BASES_CATALOG_PARAM, catalog::getKnowledgeBasesCatalog);
 		fill(params, named, CHAT_PROFILES_CATALOG_PARAM, catalog::getChatProfilesCatalog);
+		fill(params, named, MCP_SERVERS_CATALOG_PARAM, catalog::getMcpServersCatalog);
 		return params;
 	}
 

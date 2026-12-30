@@ -194,14 +194,18 @@ export class GeboAIConfigMonsterDockComponent implements OnInit, OnChanges, OnDe
     /** The dock is on the right: dragging its left edge to the left widens it. */
     protected moveResize(event: PointerEvent): void {
         if (!this.resizing) return;
-        this.dock.setWidth(this.dragStartWidth + this.dragStartX - event.clientX);
+        const width = this.dragStartWidth + this.dragStartX - event.clientX;
+        // a click on the edge, that moves nothing, chooses no width
+        if (width !== this.dock.width()) {
+            this.dock.setWidth(width);
+        }
     }
 
     protected endResize(event: PointerEvent): void {
         if (!this.resizing) return;
         this.resizing = false;
         (event.currentTarget as HTMLElement).releasePointerCapture?.(event.pointerId);
-        this.service.setWidth(this.dock.width());
+        this.service.keepWidth();
     }
 
     /** The arrow keys move the edge of the open dock. */
@@ -211,6 +215,11 @@ export class GeboAIConfigMonsterDockComponent implements OnInit, OnChanges, OnDe
             event.preventDefault();
             this.service.setWidth(this.dock.width() + step);
         }
+    }
+
+    /** A double click on the edge gives the open dock its default width back. */
+    protected resetWidth(): void {
+        this.service.resetWidth();
     }
 
     private onNavigated(url: string): void {

@@ -36,6 +36,25 @@
 			<artifactId>gebo.architecture.contentsystems.abstraction.layer</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!--
+		  The connections to the external MCP servers the platform imports the tools of
+		  (MCPClientConfig, McpClientManagementService): the catalog lists them and the
+		  agent asks the administrator to insert and to change them.
+		-->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.mcp-clients</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!--
+		  The generated client of the public registry of the MCP servers: the agent looks
+		  in it for the servers of a product the platform has no connector of.
+		-->
+		<dependency>
+			<groupId>ai.gebo.integrations.clients</groupId>
+			<artifactId>gebo.mcp.registry.client</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<!-- The knowledge bases and their projects: the model and its repositories. -->
 		<dependency>
 			<groupId>ai.gebo.core</groupId>
