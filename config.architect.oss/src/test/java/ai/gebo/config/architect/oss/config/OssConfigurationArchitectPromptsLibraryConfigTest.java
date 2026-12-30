@@ -123,4 +123,20 @@ public class OssConfigurationArchitectPromptsLibraryConfigTest {
 		assertTrue(prompt.contains("Say what a step does and what comes after it, never what it does not do."));
 		assertTrue(prompt.contains("Never advise to disable"));
 	}
+
+	@Test
+	public void thePromptTellsASkippedOperationIsNotAskedAgain() throws Exception {
+		final OssConfigurationArchitectPromptsLibraryConfig config = bound();
+		final String prompt = new PromptTemplateProvidersImplementation(config, config.getLibrary(), List.of(),
+				config.getUses()).promptsList().get(0).getSystemPromptTemplate();
+
+		final String skips = prompt.substring(prompt.indexOf("# When the administrator skips an operation"),
+				prompt.indexOf("# What you receive"));
+		// the tools by the beginning of their names, and the message a skip comes back with (see
+		// AskUserEntityOperationToolConditionTransportTranslator)
+		assertTrue(skips.contains("askUserInsert") && skips.contains("askUserUpdate")
+				&& skips.contains("askUserDelete"), skips);
+		assertTrue(skips.contains("\"The user skipped it: the"), skips);
+		assertTrue(skips.contains("explicitly") && skips.contains("implicitly"), skips);
+	}
 }
