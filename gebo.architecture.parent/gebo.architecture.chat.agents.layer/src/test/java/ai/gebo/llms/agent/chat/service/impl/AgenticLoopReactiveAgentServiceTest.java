@@ -652,7 +652,7 @@ class AgenticLoopReactiveAgentServiceTest {
 		AgenticLoopReactiveAgentServiceImpl.KnownAddresses known = new AgenticLoopReactiveAgentServiceImpl.KnownAddresses(
 				IChatRequestContext.builder().requestID("r1").actualUserRequest("Connect our helpdesk glpi.packline.test")
 						.consolidatedHistory("Earlier: the wiki is at https://wiki.packline.test/start").build(),
-				listener, null);
+				listener, null, List::of);
 
 		assertFalse(known.isKnown("https://glpi.packline.test/front/oauthclient.php"), "no tool returned it yet");
 		listener.addCall("readAdminGuideGlpiConnector", "guide", "{}",
@@ -671,8 +671,9 @@ class AgenticLoopReactiveAgentServiceTest {
 		ToolCallsListener listener = new ToolCallsListener();
 		AgenticLoopReactiveAgentServiceImpl.KnownAddresses known = new AgenticLoopReactiveAgentServiceImpl.KnownAddresses(
 				IChatRequestContext.builder().requestID("r1").actualUserRequest("Connect a Confluence system").build(),
-				listener, null);
-		assertFalse(known.isKnown("https://your-site.atlassian.net"), "no tool returned an example yet");
+				listener, null, List::of);
+		assertTrue(known.isKnown("https://your-site.atlassian.net"), "the site stands for the user's own");
+		assertFalse(known.isKnown("https://your-site.atlassian.net/wiki/rest/api/space"), "no tool returned a page yet");
 
 		listener.addCall("readAdminGuideConfluenceConnector", "guide", "{}",
 				"Enter `https://your-company.atlassian.net`, checked with "
@@ -684,12 +685,28 @@ class AgenticLoopReactiveAgentServiceTest {
 	}
 
 	@Test
+	void theAddressesOfTheAgentsOwnDocumentationAreKnownWithoutReadingItInThisRequest() {
+		// an agent resumed after a pause: it read the guide before it, no tool returned it since
+		AgenticLoopReactiveAgentServiceImpl.KnownAddresses known = new AgenticLoopReactiveAgentServiceImpl.KnownAddresses(
+				IChatRequestContext.builder().requestID("r1").actualUserRequest("Connect wiki.packline.test").build(),
+				new ToolCallsListener(), null,
+				() -> List.of("Open `https://id.atlassian.com/manage-profile/security/api-tokens`",
+						"Check https://your-company.atlassian.net/wiki/rest/api/space or https://<your-wiki>/admin/users"));
+
+		assertTrue(known.isKnown("https://id.atlassian.com/manage-profile/security/api-tokens"));
+		assertTrue(known.isKnown("https://your-site.atlassian.net/wiki/rest/api/space"));
+		assertTrue(known.isKnown("https://wiki.packline.test/admin/users"), "on the host the user wrote");
+		assertFalse(known.isKnown("https://id.atlassian.com/made-up"), "a page the documentation does not write");
+		assertFalse(known.isKnown("https://acme.atlassian.net"), "a real name no one gave");
+	}
+
+	@Test
 	void theAddressesAnAnswerMayGiveAreTheToolsTheUserAndTheChatOnes() {
 		ToolCallsListener listener = new ToolCallsListener();
 		AgenticLoopReactiveAgentServiceImpl.KnownAddresses known = new AgenticLoopReactiveAgentServiceImpl.KnownAddresses(
 				IChatRequestContext.builder().requestID("r1").actualUserRequest("Look at https://user.example/page")
 						.consolidatedHistory("Earlier: https://chat.example/old").build(),
-				listener, null);
+				listener, null, List::of);
 
 		assertFalse(known.isKnown("https://www.postgresql.org/download/"));
 		listener.addCall("searchWeb", "web", "{}", "{\"fragments\":[{\"source\":\"https://www.postgresql.org/docs/release/\"}],"

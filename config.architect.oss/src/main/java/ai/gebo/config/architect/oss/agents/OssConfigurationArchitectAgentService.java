@@ -8,6 +8,7 @@
  */
 package ai.gebo.config.architect.oss.agents;
 
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -20,6 +21,7 @@ import ai.gebo.architecture.ai.service.IGDocumentContentRendererProvider;
 import ai.gebo.architecture.ai.service.IGPromptConfigDao;
 import ai.gebo.architecture.ai.service.IGToolCallbackSourceRepositoryPattern;
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
+import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides;
 import ai.gebo.config.architect.oss.services.IGSystemConfigurationCatalogService;
 import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDao;
 import ai.gebo.llms.agent.chat.service.impl.AgenticLoopPureChatReactiveAgentServiceImpl;
@@ -71,6 +73,17 @@ public class OssConfigurationArchitectAgentService extends AgenticLoopPureChatRe
 	@Override
 	public String getDescription() {
 		return DESCRIPTION;
+	}
+
+	/** The guides: their addresses are kept in an answer written after a pause, without reading them again. */
+	@Override
+	protected Collection<String> ownDocumentation() {
+		final Collection<String> texts = OssConfigurationArchitectGuides.texts();
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Configuration architect agent id:" + getId() + " checks an address against its "
+					+ texts.size() + " guide(s)");
+		}
+		return texts;
 	}
 
 	/** The catalogs the prompt names, as they are at this iteration. */
