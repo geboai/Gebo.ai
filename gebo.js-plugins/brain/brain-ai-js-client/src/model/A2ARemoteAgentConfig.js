@@ -71,6 +71,16 @@ export default class A2ARemoteAgentConfig {
         obj.secretCode = ApiClient.convertToType(data['secretCode'], 'String');
       if (data.hasOwnProperty('oauth2AuthenticatorCode'))
         obj.oauth2AuthenticatorCode = ApiClient.convertToType(data['oauth2AuthenticatorCode'], 'String');
+      if (data.hasOwnProperty('oauth2LoginConfigurationCode'))
+        obj.oauth2LoginConfigurationCode = ApiClient.convertToType(data['oauth2LoginConfigurationCode'], 'String');
+      if (data.hasOwnProperty('oauth2Scopes'))
+        obj.oauth2Scopes = ApiClient.convertToType(data['oauth2Scopes'], 'String');
+      if (data.hasOwnProperty('oauth2AuthorizationServer'))
+        obj.oauth2AuthorizationServer = ApiClient.convertToType(data['oauth2AuthorizationServer'], 'String');
+      if (data.hasOwnProperty('oauth2Resource'))
+        obj.oauth2Resource = ApiClient.convertToType(data['oauth2Resource'], 'String');
+      if (data.hasOwnProperty('oauth2SeparateAuthorizationServer'))
+        obj.oauth2SeparateAuthorizationServer = ApiClient.convertToType(data['oauth2SeparateAuthorizationServer'], 'Boolean');
       if (data.hasOwnProperty('exportingPrefix'))
         obj.exportingPrefix = ApiClient.convertToType(data['exportingPrefix'], 'String');
       if (data.hasOwnProperty('enabled'))
@@ -207,7 +217,13 @@ A2ARemoteAgentConfig.AuthModeEnum = {
    * value: "TOKEN_EXCHANGE"
    * @const
    */
-  TOKEN_EXCHANGE: "TOKEN_EXCHANGE"
+  TOKEN_EXCHANGE: "TOKEN_EXCHANGE",
+
+  /**
+   * value: "IDENTITY_ASSERTION_GRANT"
+   * @const
+   */
+  IDENTITY_ASSERTION_GRANT: "IDENTITY_ASSERTION_GRANT"
 };
 /**
  * @member {module:model/A2ARemoteAgentConfig.AuthModeEnum} authMode
@@ -223,6 +239,31 @@ A2ARemoteAgentConfig.prototype.secretCode = undefined;
  * @member {String} oauth2AuthenticatorCode
  */
 A2ARemoteAgentConfig.prototype.oauth2AuthenticatorCode = undefined;
+
+/**
+ * @member {String} oauth2LoginConfigurationCode
+ */
+A2ARemoteAgentConfig.prototype.oauth2LoginConfigurationCode = undefined;
+
+/**
+ * @member {String} oauth2Scopes
+ */
+A2ARemoteAgentConfig.prototype.oauth2Scopes = undefined;
+
+/**
+ * @member {String} oauth2AuthorizationServer
+ */
+A2ARemoteAgentConfig.prototype.oauth2AuthorizationServer = undefined;
+
+/**
+ * @member {String} oauth2Resource
+ */
+A2ARemoteAgentConfig.prototype.oauth2Resource = undefined;
+
+/**
+ * @member {Boolean} oauth2SeparateAuthorizationServer
+ */
+A2ARemoteAgentConfig.prototype.oauth2SeparateAuthorizationServer = undefined;
 
 /**
  * @member {String} exportingPrefix
