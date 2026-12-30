@@ -99,6 +99,7 @@ Answer: `access_token`, `token_type` = `Bearer`, `expires_in`, `scope`. The exam
 | 18 | The session of the login is stored: login configuration, username, which of the two tokens was handed out, that token and the refresh token, encrypted, and the hash of every token handed out. **The ID token is stored only when it is the one handed out.** | `GOauth2TokenSession` |
 | 19 | The session of a presented token is found from the hash of the token, also for a token handed out earlier and since renewed. | `GOauth2TokenSessionService.sessionIdOfToken` |
 | 20 | The renewal sends the refresh grant with the login's own client; the answer carries access token, ID token and refresh token. It is asked by the browser through `TokenRenewController`, runs under a lock of the instance, re-reads the session from the store and answers a session renewed elsewhere with its current token. | `GOauth2TokenSessionService.renew`, `GOauth2TokenRefresherImpl` |
+| 27 | A session is found by its id or by the hash of a token; no reading by owner exists. A logout or a revocation closes it: the refresh token is revoked at the provider and the tokens kept here are forgotten. A session whose last token ended is removed some time later by a timed purge. | `Oauth2TokenSessionRepository`, `GOauth2TokenSessionService.sessionEnded`, `purgeExpired` |
 | 21 | An OAuth2 configuration is of type `AUTHENTICATION` (a login) or `INTEGRATION` (a client towards another system); it holds the provider's addresses, the client authentication method and the id of the client secret. | `Oauth2RuntimeConfiguration`, `Oauth2ProviderConfig`, `Oauth2ConfigurationType` |
 
 ### 2.5 The microservices (poms under `gebo.apps.parent/gebo.microservices.apps.parent`)
@@ -174,11 +175,14 @@ Request 1 needs the ID token.
 | the person logged in with a password or calls with an API key | 2 | the tool answers: the server is reached with the single sign-on of the organization, log in with it |
 | the person logged in with another login configuration | | the same, naming the configuration |
 | a confirmation answered in the conversation | 15 | the person's own request: the flow of 3.3 |
-| a confirmation answered in the human in the loop panel, a condition event, an action request performed later, a timed run | 16 | no token is presented. Either the tool answers that it needs the person connected, or the grant is asked from the open single sign-on session of the owner, found by username (decision 11) |
+| a call a person allowed, run after an answer in the human in the loop panel, or an action request performed later | 16 | no token is presented: the grant is asked from the open single sign-on session of the owner (below) |
+| a condition event, a timed run | 16 | the tool answers that it needs the person connected |
 | the provider refuses the grant (policy) | | the provider's error, as it gives it |
 | the authorization server refuses the redemption | | its error, as it gives it |
 
 The answer goes to the agent as the result of the tool, so the agent tells the person what to do, and to the log as a security event.
+
+**From the open session of the owner** (decision 11, taken). For a call a person allowed, the credential service looks for the sessions of the owner on the login configuration of the connection that are not closed (a new reading of the sessions store, fact 27) and takes the most recent one. It uses the ID token kept there (3.4) or, when that one is past its end, renews the session with its refresh token as the browser's renewal does (fact 20), keeping the new tokens in the session. The call then runs in the owner's name. It works as long as the login lasts: a logout or a revocation closes the session and gives its tokens up (fact 27), and from then on the tool answers that it needs the person connected. The log names the owner, the person who allowed the call and the session used.
 
 ### 3.6 The resources of the server in a knowledge base
 
@@ -189,11 +193,11 @@ The content handler reads the resources of a connection in the ingestion workflo
 The services that need a token for an MCP server are `brain.gebo.ai` and, for browsing as the administrator, `mcpclient.gebo.ai` (fact 22). Each reads the two OAuth2 configurations from heimdall and their client secrets from the secret store, as today (facts 23, 24).
 
 - **Request 2** is sent by the service that calls the MCP server.
-- **Request 1** needs the ID token. When the presented token is the ID token, the calling service has everything it needs. When the browser holds the access token, the ID token is in the session on `heimdall.gebo.ai`, and so is the refresh token for the case of decision 11.
+- **Request 1** needs the ID token. When the presented token is the ID token, the calling service has everything it needs. When the browser holds the access token, the ID token is in the session on `heimdall.gebo.ai`, and so is the refresh token for the calls of 3.5 that run from the owner's open session.
 
 Two ways (decision 5):
 
-- **A.** `heimdall.gebo.ai` always makes request 1: one new operation of `Oauth2ClusterController`, beside `findSessionOfExternalToken`, that takes the presented token (or the username, for decision 11), the audience, the resource and the scopes and answers the grant or the provider's error. The ID token and the refresh token never leave heimdall.
+- **A.** `heimdall.gebo.ai` always makes request 1: one new operation of `Oauth2ClusterController`, beside `findSessionOfExternalToken`, that takes the presented token (or the owner and the login configuration, for the calls of 3.5 that run from the owner's open session), the audience, the resource and the scopes and answers the grant or the provider's error. The ID token and the refresh token never leave heimdall.
 - **B.** The calling service makes request 1 itself when it holds the ID token, and asks heimdall only in the other cases.
 
 Either way this is a new call from `brain.gebo.ai` and `mcpclient.gebo.ai` to `heimdall.gebo.ai`, of the same kind as the two they make today. `USER-DELEGATED-SEARCH-PLAN.md` §4.3 proposes the same operation for the search handlers.
@@ -248,7 +252,7 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 8. **The access tokens.** In the memory of the instance, as in 3.3; or stored encrypted and shared by the instances. Proposed: in memory.
 9. **A confirmation of the person.** The flow asks the person nothing (3.10). Whether Gebo.ai itself asks each person once, at the first use of a server, before it obtains a token in their name. Proposed: no question of its own; the confirmation of the calls set on the agent stays the place where a person allows an action.
 10. **The form.** The third authentication and the two selects of OAuth2 configurations come back to a form that was brought to None and API Key on 2026-12-01 (fact 26). To confirm, for the MCP form and, with decision 6, for the A2A form.
-11. **Runs with nobody connected** (3.5, fact 16). The tool answers that it needs the person connected; or the grant is asked from an open single sign-on session of the owner, so that a call allowed in the human in the loop panel runs in the owner's name while their login lasts. Proposed: from the open session, for the calls a person allowed; the answer of the tool for the others.
+11. **Runs with nobody connected** (3.5, fact 16). *Decided 2026-12-30:* a call a person allowed runs in the owner's name, with a grant asked from the owner's open single sign-on session; the other unattended runs get the answer of the tool.
 
 ## 6. What is verified and what is not
 
@@ -259,7 +263,7 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
   - the Pro and Enterprise repositories, for forms or modes of their own on the MCP and A2A connections;
   - the timed runs, taken from `USER-DELEGATED-SEARCH-PLAN.md` fact 6.
 - **From the MCP texts, read for this design:** §1, from the extension (stable, 2026-07-28) and the authorization specification of 2025-11-25.
-- **From the IETF draft** `draft-ietf-oauth-identity-assertion-authz-grant` (revision 06, which the extension cites at revision 04): the type and the claims of the grant. Read in part: the sections on the refusals, on the refresh token as subject token and its security considerations are to be read before building; decision 11 depends on them.
+- **From the IETF draft** `draft-ietf-oauth-identity-assertion-authz-grant` (revision 06, which the extension cites at revision 04): the type and the claims of the grant. Read in part: the sections on the refusals and its security considerations are to be read before building.
 - **To verify before building:** the answer of a provider that rotates refresh tokens to two renewals of one session sent together by two instances (3.8), to be entered in [`HA-GAPS.md`](HA-GAPS.md) when it is a gap; that RFC 9728 asks the client to compare the `resource` of the metadata with the address it called (3.2, step 2); which identity providers issue the grant today and under which product name; which MCP servers list the grant profile.
 - **Not tried at all:** the flow against any provider or server.
 
