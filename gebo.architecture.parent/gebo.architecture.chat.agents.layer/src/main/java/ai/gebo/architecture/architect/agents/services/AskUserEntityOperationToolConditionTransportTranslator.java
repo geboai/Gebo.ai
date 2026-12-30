@@ -69,6 +69,12 @@ public class AskUserEntityOperationToolConditionTransportTranslator extends GAbs
 	public static final String DELETED = "DELETED";
 	/** The form closed with nothing done: the user skipped the operation. */
 	public static final String CLOSING_WINDOW = "CLOSING_WINDOW";
+	/**
+	 * Told after a skip: the agent is re-executed on the message it was working on, which
+	 * follows the skip in its prompt and reads as if it asked for the form again.
+	 */
+	static final String REQUEST_BEFORE_THE_SKIP = "The request being worked on was written before this skip: it does "
+			+ "not ask for the form again. Do not propose it again: go on without it, telling how to do it by hand.";
 	private static final ObjectMapper JSON = new ObjectMapper();
 	static final String DEFAULT_TITLE = "The agent is suggesting to complete this data";
 	static final String DEFAULT_INDICATIONS = "The agent is suggesting to complete this data, if unsure simply close the window";
@@ -157,7 +163,8 @@ public class AskUserEntityOperationToolConditionTransportTranslator extends GAbs
 		final String who = GAbstractAskUserChoiceQuestionTool.whoAnswered(resolved);
 		final EntityReference reference = performed.getReference();
 		if (reference == null) {
-			return who + " skipped it: the " + waited.readableEntityName() + " was not " + pastOf(waited.getOperation());
+			return who + " skipped it: the " + waited.readableEntityName() + " was not " + pastOf(waited.getOperation())
+					+ "\n" + REQUEST_BEFORE_THE_SKIP;
 		}
 		return who + " " + pastOf(performed.getPerformedOperation()) + " the " + waited.readableEntityName()
 				+ " with code: " + reference.getCode()

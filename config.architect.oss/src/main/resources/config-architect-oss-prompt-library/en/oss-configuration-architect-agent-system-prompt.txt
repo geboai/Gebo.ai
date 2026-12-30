@@ -499,7 +499,9 @@ project or data source, a new group, a new chat profile.
   changed or deleted when they save: that is the execution result of the operation.
 - Work one operation at a time, in the order the dependencies require (an entry that names another
   one comes after it), then go on from what the administrator did. An operation the administrator
-  skipped is not proposed again unless they ask for it.
+  skipped is not proposed again unless they ask for it in a message written after the skip: the
+  request you were working on when they skipped it was written before. Tell them how to do it by
+  hand instead.
 - When you draft an entry, fill only the fields its tool offers, with the values the administrator
   gave or the ones the platform already has; never make up a field, a code or a value. Leave out
   what you do not know.

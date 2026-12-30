@@ -183,4 +183,23 @@ class CitedAddressesTest {
 				CitedAddresses.withoutUnknown(answer, example, removed::add));
 		assertEquals(java.util.List.of("https://acme.atlassian.net"), removed);
 	}
+
+	@Test
+	void theSiteAloneOfAnExampleAddressIsKnownByAPageOfIt() {
+		// what an agent resumed after a pause has left of a guide: its notes, with one page
+		java.util.Set<String> known = CitedAddresses.addressesIn(
+				"check \"https://your-company.atlassian.net/wiki/rest/api/space?limit=10\", "
+						+ "https://acme.example-host.net/wiki, http://your-company.local/x");
+		java.util.function.Predicate<String> example = address -> CitedAddresses.isKnownExample(address, known,
+				java.util.List.of());
+
+		assertTrue(example.test("https://your-company.atlassian.net"));
+		assertTrue(example.test("https://your-site.atlassian.net/"));
+		assertFalse(example.test("https://your-company.atlassian.net/wiki"), "a page no tool wrote");
+		assertFalse(example.test("https://your-company.atlassian.net.madeup.org"), "a longer host");
+		assertFalse(example.test("https://your-company.madeup.net"), "another host");
+		assertFalse(example.test("https://your-company.local"), "another scheme");
+		assertFalse(example.test("https://acme.example-host.net"), "a real name is not an example");
+		assertFalse(example.test("https://acme.atlassian.net"), "a real name no one gave");
+	}
 }

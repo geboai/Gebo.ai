@@ -207,7 +207,8 @@ public final class CitedAddresses {
 	 * ({@code your-site}), of an address a tool returned: one of the known ones written
 	 * with an example name in the same place, or one written with placeholders, what
 	 * stands for each placeholder of the host being an example. The path is still the
-	 * one returned, and so is the rest of the host.
+	 * one returned, and so is the rest of the host; the site alone, without a path, is
+	 * known by any address returned on it.
 	 */
 	public static boolean isKnownExample(String address, Collection<String> known,
 			Collection<PlaceholderAddress> written) {
@@ -219,9 +220,14 @@ public final class CitedAddresses {
 			return false;
 		}
 		final String compared = withAnyExample(value);
+		final boolean siteAlone = value.indexOf('/', value.indexOf("://") + 3) < 0;
 		if (known != null) {
 			for (String one : known) {
-				if (isExample(hostOf(one)) && compared.equals(withAnyExample(one))) {
+				if (!isExample(hostOf(one))) {
+					continue;
+				}
+				final String returned = withAnyExample(one);
+				if (compared.equals(returned) || siteAlone && returned.startsWith(compared + "/")) {
 					return true;
 				}
 			}
