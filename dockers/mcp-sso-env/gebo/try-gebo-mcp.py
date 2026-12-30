@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The connection to the environment's MCP server in the mode "single sign-on of the person", on the Gebo.ai
-instance run-gebo.sh starts on port 12997. Run try-gebo-login.py first: it sets up the administrator, the
+instance run-gebo.sh starts on port 12997, or with GEBO_MICROSERVICES=1 on the microservices stack
+run-gebo-microservices.sh starts (brain through its gateway on port 13000). Run try-gebo-login.py first: it sets up the administrator, the
 login configuration on Janssen and alice. This script adds the OAuth2 configuration of the client at
 Keycloak, makes alice, bob and carol administrators of this throwaway instance, signs each of them in
 through the single sign-on as the browser application does, and presses "Check MCP Server connectivity"
@@ -11,11 +12,28 @@ With the argument same-provider the connection is the one to the server that rel
 of the server too."""
 import os, re, ssl, sys, json, http.cookiejar, urllib.request, urllib.parse, urllib.error
 
-BASE = 'http://localhost:12997'
+# One address for the monolith run-gebo.sh starts. With GEBO_MICROSERVICES=1 the stack run-gebo-microservices.sh
+# starts: brain through the gateway, and heimdall at its own port, because the address the identity provider
+# sends the browser back to is built from the request heimdall receives (docs/Microservices-ui-gap.md, 4.5).
+MICROSERVICES = os.environ.get('GEBO_MICROSERVICES') == '1'
+BASE = os.environ.get('GEBO_BASE', 'http://localhost:12997')
+HEIMDALL = os.environ.get('GEBO_HEIMDALL_BASE', 'http://localhost:13018/heimdall')
+BRAIN = os.environ.get('GEBO_BRAIN_BASE', 'http://localhost:13000/brain')
+MCPCLIENT = os.environ.get('GEBO_MCPCLIENT_BASE', 'http://localhost:13000/mcpclient')
+
+
+def base_of(path):
+    """The address a path is served at: the logins, users and OAuth2 configurations on heimdall, the MCP
+    connections on brain, the browsing of a server's resources on mcpclient."""
+    if not MICROSERVICES:
+        return BASE
+    if 'MCPClientBrowsingController' in path:
+        return MCPCLIENT
+    return BRAIN if 'McpClient' in path or 'MCPClient' in path else HEIMDALL
 IDP = 'https://idp.localhost'
 AS = 'http://as.localhost:8080/realms/mcp'
 SAME_PROVIDER = len(sys.argv) > 1 and sys.argv[1] == 'same-provider'
-MCP_BASE = 'http://mcp.localhost:3101' if SAME_PROVIDER else 'http://mcp.localhost:3100'
+MCP_BASE = 'http://mcp-idp.localhost:3101' if SAME_PROVIDER else 'http://mcp.localhost:3100'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENVDIR = os.path.dirname(HERE)
 env = dict(l.strip().split('=', 1) for l in open(os.path.join(ENVDIR, '.env')) if '=' in l)
@@ -53,7 +71,7 @@ def api(path, body=None, token=None, extra=None):
     if token:
         headers['Authorization'] = 'Bearer ' + token
     headers.update(extra or {})
-    status, _, text = call(plain, BASE + path, json.dumps(body).encode() if body is not None else None, headers,
+    status, _, text = call(plain, base_of(path) + path, json.dumps(body).encode() if body is not None else None, headers,
                            'POST' if body is not None else 'GET')
     try:
         return status, json.loads(text) if text else None
@@ -64,7 +82,7 @@ def api(path, body=None, token=None, extra=None):
 def sso_login(registration, username, password):
     """Signs a person in through the single sign-on; answers the token Gebo.ai hands out and its headers."""
     browser = opener(http.cookiejar.CookieJar())
-    url = BASE + '/public/oauth2LoginAttempt?' + urllib.parse.urlencode({'registrationId': registration, 'nextUri': '/ui/chat'})
+    url = base_of('/public') + '/public/oauth2LoginAttempt?' + urllib.parse.urlencode({'registrationId': registration, 'nextUri': '/ui/chat'})
     data = None
     page = None
     for _ in range(20):
@@ -80,8 +98,8 @@ def sso_login(registration, username, password):
                                            'loginForm:loginButton': 'Sign In', 'jakarta.faces.ViewState': view.group(1) if view else ''}).encode()
             url = urllib.parse.urljoin(url, action.group(1).replace('&amp;', '&')) if action else url
             continue
-        if url.startswith(BASE + '/ui/'):
-            url = BASE + '/public/oauth2LoginSPAAttemptSuccess?' + urllib.parse.urlencode({'nextUri': '/ui/chat'})
+        if urllib.parse.urlparse(url).path.endswith('/ui/chat'):
+            url = base_of('/public') + '/public/oauth2LoginSPAAttemptSuccess?' + urllib.parse.urlencode({'nextUri': '/ui/chat'})
             continue
         page = body
         break

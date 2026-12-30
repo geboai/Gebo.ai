@@ -115,7 +115,7 @@ services:
     user: "10001"
     environment:
       - PORT=3101
-      - MCP_RESOURCE=http://mcp.localhost:3101/mcp
+      - MCP_RESOURCE=http://mcp-idp.localhost:3101/mcp
       - AS_ISSUER=https://idp.localhost
       - AS_JWKS_URI=https://idp.localhost/jans-auth/restv1/jwks
       - AS_CA_FILE=/trust/janssen-idp.pem
@@ -128,7 +128,9 @@ services:
       - ./mcp-server/target/sso-env-mcp-server-1.jar:/app/app.jar:ro
       - ./mcp-server/target/lib:/app/lib:ro
       - ./trust:/trust:ro
-    networks: [sso]
+    networks:
+      sso:
+        aliases: [mcp-idp.localhost]
 volumes:
   jans-db:
   keycloak-data:

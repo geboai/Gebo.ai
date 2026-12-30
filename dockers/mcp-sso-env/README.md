@@ -7,7 +7,7 @@ The environment of [`docs/MCP-ENTERPRISE-MANAGED-AUTHORIZATION-DESIGN.md`](../..
 | Identity provider: login, and request 1 | Janssen (image `ghcr.io/janssenproject/jans/monolith:2.0.0-1`, which installs the nightly build of Janssen's main branch at its first start; here build `892c30d8` of 2026-12-30) with PostgreSQL 15.1 | `https://idp.localhost` (port 443, self-signed certificate) |
 | Authorization server of the MCP server: request 2 | Keycloak 26.8.4, started with `--features=identity-assertion-jwt` | `http://as.localhost:8080`, realm `mcp` |
 | MCP server | `mcp-server/`, a server on the MCP Java SDK 2.2.1 the repository uses | `http://mcp.localhost:3100/mcp` |
-| MCP server that relies on the identity provider itself (`mcp-server-idp`) | the same server, told that its authorization server is Janssen | `http://mcp.localhost:3101/mcp` |
+| MCP server that relies on the identity provider itself (`mcp-server-idp`) | the same server, told that its authorization server is Janssen | `http://mcp-idp.localhost:3101/mcp` |
 
 The second MCP server is the base case of an organization: one provider for both sides. It names Janssen as its authorization server, and the one client Gebo.ai has at Janssen, the client of the login, asks the grant and redeems it there. This Janssen names the client as the audience of its access tokens, so that server is told to accept that audience (`TOKEN_AUDIENCE`), and it asks the scope `openid`.
 
@@ -62,6 +62,17 @@ gebo/try-gebo-mcp.py same-provider   # the connection to the MCP server that rel
 `run-gebo.sh` starts the monolith with Java 25, with a database of its own (`gebo-ai-ssoenv-tmp`) in the Mongo of the development stack and its folders under `gebo/run/`. `try-gebo-login.py` creates what is missing (an administrator, whose generated credentials stay in `gebo/run/admin.json`; a login configuration of the provider *Generic custom OAUTH2 provider* on Janssen, matching people by e-mail; the user `alice@example.com`), sets the redirect address of that configuration on the Janssen client, signs alice in through the single sign-on as the browser application does, calls the API with the token the login hands out, and takes that token through request 1, request 2 and the MCP tool.
 
 `try-gebo-mcp.py` adds the OAuth2 configuration of the client at Keycloak, makes alice, bob and carol administrators of this throwaway instance, signs each of them in through the single sign-on as the browser application does, presses **Check MCP Server connectivity** as each of them and as the local administrator, saves the connection and browses the resources of the server as each. With `same-provider` the connection is the one to `mcp-server-idp` and names the login configuration only: the client of the login asks the token of the server too. Each run of the first form adds one more connection to the throwaway database.
+
+### The microservices
+
+```bash
+gebo/run-gebo-microservices.sh                             # gateway (port 13000), heimdall (13018), brain and mcpclient with what they need
+GEBO_MICROSERVICES=1 gebo/try-gebo-login.py                # when heimdall and brain answer
+GEBO_MICROSERVICES=1 gebo/try-gebo-mcp.py same-provider    # or without the argument, for the server behind Keycloak
+gebo/run-gebo-microservices.sh down                        # stops it and removes its containers and volumes
+```
+
+`run-gebo-microservices.sh` starts, as the compose project `gebo-sso-env-ms`, the services of `dockers/gebo.microservices/docker-compose.yml` the flow goes through, from the images built in `gebo.apps.parent/gebo.microservices.apps.parent` (`mvn -P docker package -DskipTests`). It layers `gebo/microservices/docker-compose.override.yml` over that file, so that heimdall, brain and mcpclient trust the environment's Janssen, and joins the environment's four servers to the network of the stack under their names: each service sees them at the addresses the tokens name. The two scripts then call brain through the gateway, where the MCP connections are, and heimdall at its own port (13018), where the logins, the users and the OAuth2 configurations are: the address the identity provider sends the browser back to is built from the request heimdall receives ([`docs/Microservices-ui-gap.md`](../../docs/Microservices-ui-gap.md), 4.5). The person's single sign-on session is on heimdall: brain asks it for the grant of the person (request 1) and asks the server's access token itself (request 2).
 
 ## The scripts
 

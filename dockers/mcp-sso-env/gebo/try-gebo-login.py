@@ -5,7 +5,24 @@ application does; calls the API with the token the login hands out; and takes th
 request 1, request 2 and the MCP tool. Can be run again. No secret is printed."""
 import os, re, ssl, sys, json, base64, secrets, subprocess, http.cookiejar, urllib.request, urllib.parse, urllib.error
 
-BASE = 'http://localhost:12997'
+# One address for the monolith run-gebo.sh starts. With GEBO_MICROSERVICES=1 the stack run-gebo-microservices.sh
+# starts: brain through the gateway, and heimdall at its own port, because the address the identity provider
+# sends the browser back to is built from the request heimdall receives (docs/Microservices-ui-gap.md, 4.5).
+MICROSERVICES = os.environ.get('GEBO_MICROSERVICES') == '1'
+BASE = os.environ.get('GEBO_BASE', 'http://localhost:12997')
+HEIMDALL = os.environ.get('GEBO_HEIMDALL_BASE', 'http://localhost:13018/heimdall')
+BRAIN = os.environ.get('GEBO_BRAIN_BASE', 'http://localhost:13000/brain')
+MCPCLIENT = os.environ.get('GEBO_MCPCLIENT_BASE', 'http://localhost:13000/mcpclient')
+
+
+def base_of(path):
+    """The address a path is served at: the logins, users and OAuth2 configurations on heimdall, the MCP
+    connections on brain, the browsing of a server's resources on mcpclient."""
+    if not MICROSERVICES:
+        return BASE
+    if 'MCPClientBrowsingController' in path:
+        return MCPCLIENT
+    return BRAIN if 'McpClient' in path or 'MCPClient' in path else HEIMDALL
 IDP = 'https://idp.localhost'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENVDIR = os.path.dirname(HERE)
@@ -44,7 +61,7 @@ def api(path, body=None, token=None, extra=None):
     if token:
         headers['Authorization'] = 'Bearer ' + token
     headers.update(extra or {})
-    status, _, text = call(plain, BASE + path, json.dumps(body).encode() if body is not None else None, headers,
+    status, _, text = call(plain, base_of(path) + path, json.dumps(body).encode() if body is not None else None, headers,
                            'POST' if body is not None else 'GET')
     try:
         return status, json.loads(text) if text else None
@@ -97,7 +114,7 @@ if not registration:
     print('insert of the login configuration:', status, registration or answer)
 if not registration:
     sys.exit(1)
-redirect = '%s/login/oauth2/code/%s' % (BASE, registration)
+redirect = '%s/login/oauth2/code/%s' % (base_of('/login'), registration)
 # the address is added to the ones the client has: the other scripts sign in with theirs
 current = json.loads(subprocess.run([os.path.join(ENVDIR, 'jans-api.sh'), 'https://jans.io/oauth/config/openid/clients.readonly', 'GET',
                                      '/openid/clients/' + env['JANS_GEBO_CLIENT_ID']], capture_output=True, text=True).stdout).get('redirectUris') or []
@@ -121,7 +138,7 @@ else:
 # --- alice signs in through the single sign-on
 jar = http.cookiejar.CookieJar()
 browser = opener(jar)
-url = BASE + '/public/oauth2LoginAttempt?' + urllib.parse.urlencode({'registrationId': registration, 'nextUri': '/ui/chat'})
+url = base_of('/public') + '/public/oauth2LoginAttempt?' + urllib.parse.urlencode({'registrationId': registration, 'nextUri': '/ui/chat'})
 data = None
 trail = []
 page = None
@@ -139,9 +156,9 @@ for _ in range(20):
                                        'loginForm:loginButton': 'Sign In', 'jakarta.faces.ViewState': view.group(1) if view else ''}).encode()
         url = urllib.parse.urljoin(url, action.group(1).replace('&amp;', '&')) if action else url
         continue
-    if url.startswith(BASE + '/ui/'):
+    if urllib.parse.urlparse(url).path.endswith('/ui/chat'):
         # the browser application asks for the result of the attempt, as oauth2-login.service.ts does
-        url = BASE + '/public/oauth2LoginSPAAttemptSuccess?' + urllib.parse.urlencode({'nextUri': '/ui/chat'})
+        url = base_of('/public') + '/public/oauth2LoginSPAAttemptSuccess?' + urllib.parse.urlencode({'nextUri': '/ui/chat'})
         continue
     page = body
     break
