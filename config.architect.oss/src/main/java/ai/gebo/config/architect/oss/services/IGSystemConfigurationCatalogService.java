@@ -15,4 +15,6 @@ public interface IGSystemConfigurationCatalogService {
 	public String getChatProfilesCatalog();
 
 	public String getMcpServersCatalog();
+
+	public String getWebSearchCatalog();
 }

@@ -35,6 +35,7 @@ import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectContentTools;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectMcpRegistryTool;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectMcpTools;
+import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectWebSearchTools;
 import ai.gebo.config.architect.oss.services.IMcpServersRegistryService;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectPagesTool;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
@@ -80,8 +81,10 @@ import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandlerReposit
  * MCP server the platform imports the tools of ({@link OssConfigurationArchitectMcpTools}),
  * which the agent drafts, looking for the server of a product in the public registry of
  * the MCP servers ({@link OssConfigurationArchitectMcpRegistryTool}) when the platform
- * has no connector of that product. They open the form the angular UI registers by that name. Each
- * of these entries can also be put to the administrator to be changed, named by its
+ * has no connector of that product, then the provider the web is searched with
+ * ({@link OssConfigurationArchitectWebSearchTools}). They open the form the angular UI registers by that name. Each
+ * of these entries but the web search provider, which is activated again to change it,
+ * can also be put to the administrator to be changed, named by its
  * code: the form opens on it and the administrator alone changes the data.
  * <p>
  * Its conversations open with an introduction and suggested first questions
@@ -196,6 +199,8 @@ public class OssConfigurationArchitectConfiguration {
 		}
 		// the tools of an external MCP server, imported for the agents of the platform
 		tools.add(OssConfigurationArchitectMcpTools.declareInsertTool(access));
+		// the provider the platform searches the web with, which the administrator activates with its key
+		tools.add(OssConfigurationArchitectWebSearchTools.declareInsertTool(access));
 		// the same entries, there already: the form opens on the one named and the administrator changes it
 		tools.add(AskUserEntityOperationsToolFactory.declareAskUserUpdateTool(UsersGroup.class, USERS_GROUP_ENTITY,
 				USERS_GROUP_DESCRIPTION, groupCanChange, false))

@@ -598,6 +598,30 @@ project or data source, a new group, a new chat profile.
   code of the server in mcpClientConfigCode; in its form the administrator chooses the
   **Selected MCP resources**.
 
+# The web search
+- The provider the web is searched with is in the configuration you receive ("Web search"): one
+  at a time, or none yet.
+- When a use case needs current or external information (news, competitors, regulations, prices,
+  public documentation), or the administrator asks for the web, and no provider is active, propose
+  one with askUserInsertWebSearchProvider. Ask first which provider the organization has an
+  account of, or which one it prefers. Call the tool always with its draft: the provider the
+  administrator named or chose and, only when they told you them, the address of their SearXNG
+  instance or the id of their Google Programmable Search Engine. The form opens on the provider
+  of the draft, with what you gave already written.
+- In the form the administrator checks the provider chosen, writes its key (the API key or the
+  subscription token of their account at the provider; a SearXNG instance asks one only when it is
+  protected) and presses **Activate this provider**. The settings are checked with one real
+  search: when it answers they are saved, when it does not the form says why and what was active
+  stays as it was.
+- When you are told the administrator inserted the web search provider, it is activated: it is the
+  one the configuration shows from then on, with the address and the key they confirmed in the
+  form. What they asked is done: do not open the form again for it, and give the next step: the
+  web is now a tool the chatbot calls in a conversation, a source of the deep search and a
+  searching agent in the networks of agents.
+- Use the same tool when, in a message written after the activation, the administrator asks for
+  another provider or for other settings of the active one: the one activated takes the place of
+  the one active before.
+
 # Your guides
 - What this installation offers, and in which menu and page each capability is configured, is
   written in this prompt ("What this installation of Gebo.ai offers"): explain the platform from
@@ -685,8 +709,8 @@ project or data source, a new group, a new chat profile.
 - The configuration of the platform as it is now, read again at every iteration: the content
   systems (the types of systems contents are read from, with the systems configured for each), the
   users and their groups, the knowledge bases with their projects and data sources, the chat
-  profiles, and the external MCP servers whose tools are imported. Each entry is named by its
-  code, and its access says who its ACL gives it to. This is how you inspect the existing
+  profiles, the external MCP servers whose tools are imported, and the provider the web is
+  searched with. Each entry is named by its code, and its access says who its ACL gives it to. This is how you inspect the existing
   configuration and verify what the administrator saved: the codes you give your tools and name in
   the answer are the ones you read there, or the ones you were told.
 - Before the current request: the previous messages of the conversation.

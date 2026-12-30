@@ -37,13 +37,14 @@ import ai.gebo.llms.chat.abstraction.layer.model.GChatProfileConfiguration;
 import ai.gebo.security.config.GeboAISecurityConfig;
 import ai.gebo.security.model.UsersGroup;
 import ai.gebo.security.repository.UsersGroupRepository;
+import ai.gebo.tavilysearch.handler.model.GTavilySearchApiCredentials;
 
 /**
  * The photograph of the configuration the configuration architect agent is given
  * ({@link IGSystemConfigurationCatalogService}), read on the running monolith: the
  * content handlers with their systems, the directory, the knowledge bases down to
  * their data sources, the chat profiles and the MCP servers, each entry by its code and with who its
- * ACL gives it to. An administrator reads everything; anybody else what the ACLs let
+ * ACL gives it to, and the provider the web is searched with. An administrator reads everything; anybody else what the ACLs let
  * them read, and of the directory only themselves and their own groups.
  */
 public class SystemConfigurationCatalogIntegrationTest extends AbstractBaseIntegrationTest {
@@ -191,6 +192,32 @@ public class SystemConfigurationCatalogIntegrationTest extends AbstractBaseInteg
 		final String readerServers = catalog.getMcpServersCatalog();
 		assertTrue(readerServers.contains("- MCP server code: " + sharedServer.getCode()), readerServers);
 		assertFalse(readerServers.contains(reservedServer.getCode()), readerServers);
+	}
+
+	@Test
+	public void theCatalogTellsTheAdministratorsTheProviderTheWebIsSearchedWith() throws Exception {
+		assertTrue(catalog.getWebSearchCatalog().startsWith("# Web search\n"), catalog.getWebSearchCatalog());
+		GTavilySearchApiCredentials provider = new GTavilySearchApiCredentials();
+		provider.setDescription("Catalog test web search provider");
+		provider.setSecretCode("catalog-test-web-search-secret-code");
+		provider = persistentObjectManager.insert(provider);
+		try {
+			final String active = catalog.getWebSearchCatalog();
+			assertTrue(active.contains("- web search provider: TAVILY"),
+					"by the name the tool that asks to activate one gives it: " + active);
+			assertFalse(active.contains("catalog-test-web-search-secret-code"), "which provider, never its key: " + active);
+			assertFalse(active.contains("no web search provider"), active);
+			LOGGER.info("The web search catalog as the administrator reads it:\n" + active);
+
+			knownUser(READER);
+			impersonate(READER, GeboAISecurityConfig.USER_ROLE);
+			final String reader = catalog.getWebSearchCatalog();
+			assertFalse(reader.contains("TAVILY"), "the settings of the providers are the administrators': " + reader);
+			assertTrue(reader.contains("read by the administrators"), reader);
+		} finally {
+			impersonateAdminUser();
+			persistentObjectManager.delete(provider);
+		}
 	}
 
 	/** The line of the catalog that starts, after its indentation, as told. */

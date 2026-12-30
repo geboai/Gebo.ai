@@ -47,6 +47,16 @@
 			<version>${project.version}</version>
 		</dependency>
 		<!--
+		  The search services of the platform (ISearchServiceRepositoryPattern,
+		  AbstractWebSearchServiceImpl): the catalog tells which provider the web is
+		  searched with.
+		-->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.architecture.search.abstraction.layer</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!--
 		  The generated client of the public registry of the MCP servers: the agent looks
 		  in it for the servers of a product the platform has no connector of.
 		-->
