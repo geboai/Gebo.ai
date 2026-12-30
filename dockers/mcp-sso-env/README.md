@@ -1,0 +1,88 @@
+# The local environment of the MCP single sign-on flow
+
+The environment of [`docs/MCP-ENTERPRISE-MANAGED-AUTHORIZATION-DESIGN.md`](../../docs/MCP-ENTERPRISE-MANAGED-AUTHORIZATION-DESIGN.md) §7: an identity provider that issues the identity assertion grant (ID-JAG), a second vendor's authorization server that redeems it, and an MCP server that accepts only the tokens of that authorization server issued for itself. It is a compose project of its own, `gebo-sso-env`, beside the development stack.
+
+| Part | Software | Address on this machine |
+|---|---|---|
+| Identity provider: login, and request 1 | Janssen (image `ghcr.io/janssenproject/jans/monolith:2.0.0-1`, which installs the nightly build of Janssen's main branch at its first start; here build `892c30d8` of 2026-12-30) with PostgreSQL 15.1 | `https://idp.localhost` (port 443, self-signed certificate) |
+| Authorization server of the MCP server: request 2 | Keycloak 26.8.4, started with `--features=identity-assertion-jwt` | `http://as.localhost:8080`, realm `mcp` |
+| MCP server | `mcp-server/`, a server on the MCP Java SDK 2.2.1 the repository uses | `http://mcp.localhost:3100/mcp` |
+
+The names end in `.localhost`, which is this machine and nothing else. Inside the compose network the same names are the containers, so every party sees the others at the addresses the tokens name. All ports are published on the loopback interface only, and the scripts accept from Janssen only the certificate `up.sh` copied into `trust/`.
+
+## People and clients
+
+| Who | At Janssen | At Keycloak, realm `mcp` |
+|---|---|---|
+| alice, bob | people, with a password | people linked to their Janssen subject (the identity provider `id-jag`) |
+| carol | a person | not there: she shows what the authorization server answers for a person it does not know |
+| Gebo.ai | the client of the login, allowed the token exchange; public subject | the client that redeems the grant, **with the same client identifier**, a secret of its own, the optional scope `mcp:tools`, and tokens whose audience is the MCP server |
+
+Every secret is generated on the machine into `.env` (not versioned) and never printed.
+
+## Bringing it up
+
+```bash
+./up.sh                 # starts everything in order and configures it; can be run again
+./try-chain.sh alice    # the whole chain by hand: login, request 1, request 2, the MCP tool whoami
+./try-refusals.sh       # what each party answers in ten cases that are not in order
+```
+
+`up.sh` starts Janssen, copies its certificate into `trust/` (Keycloak reads that folder when it starts), builds the MCP server when its jar is missing, starts Keycloak and the MCP server, and runs `setup-janssen.sh` and `setup-keycloak.sh`, which create what is missing and leave the rest as it is.
+
+### Janssen, the first time
+
+The Janssen image installs the server when its container first starts: ten to twelve minutes, during which its installer downloads the server's builds from Janssen's GitHub, Python packages, packages of the operating system and the metadata of the FIDO Alliance. The vendor's start script then stops the container. The installed state is saved once as a local image, which the service `jans-idp` runs, starting the services with Jetty's own script:
+
+```bash
+./up.sh env                                       # generates the secrets of .env
+docker compose --profile install up -d jans-pgsql jans
+docker wait gebo-sso-env-jans-1                   # ten to twelve minutes
+docker logs gebo-sso-env-jans-1 2>&1 | grep -c "Process test-data: Restarting Services"   # 1: the installer reached its last step
+docker commit gebo-sso-env-jans-1 gebo-sso-env/jans-installed:1
+./up.sh
+```
+
+The line `Setup script completed` is printed also by an installation that stopped halfway: the count above is what tells a complete one. An installation that stopped (on 2026-12-30 one did, when the FIDO Alliance's site did not answer) is taken away with `docker compose --profile install down -v` and started again.
+
+The environment was built this way, from nothing, on 2026-12-30. The installer takes the nightly build of the day, so another day installs another build.
+
+## Gebo.ai beside the environment
+
+```bash
+gebo/run-gebo.sh            # the bootable jar of this repository on port 12997, trusting the environment's Janssen
+gebo/try-gebo-login.py      # in another terminal, when the application answers
+```
+
+`run-gebo.sh` starts the monolith with Java 25, with a database of its own (`gebo-ai-ssoenv-tmp`) in the Mongo of the development stack and its folders under `gebo/run/`. `try-gebo-login.py` creates what is missing (an administrator, whose generated credentials stay in `gebo/run/admin.json`; a login configuration of the provider *Generic custom OAUTH2 provider* on Janssen, matching people by e-mail; the user `alice@example.com`), sets the redirect address of that configuration on the Janssen client, signs alice in through the single sign-on as the browser application does, calls the API with the token the login hands out, and takes that token through request 1, request 2 and the MCP tool.
+
+## The scripts
+
+| Script | What it does |
+|---|---|
+| `jans-api.sh <scope> <METHOD> <path>` | calls Janssen's configuration API with the environment's test client |
+| `janssen-login.py` | signs a person in through Janssen's login page (authorization code with PKCE) and prints the token answer; the redirect address is never called |
+| `jwt.py` | prints the header and the claims of a token read from standard input |
+| `setup-janssen.sh` | the people and the Gebo.ai client at Janssen; `REDIRECT_URIS` sets the redirect addresses of a new client |
+| `setup-keycloak.sh` | the realm, Janssen as the issuer of the grants, the client, the scope, the people and their links |
+
+## What the trial by hand showed (2026-12-30)
+
+The chain works across the two vendors: Janssen follows the draft at revision 04 and Keycloak at revision 01.
+
+1. **Request 1, Janssen.** The ID token of the person, presented by the client it was issued to, gives a grant with the header `typ: oauth-id-jag+jwt` and the claims `iss`, `sub` (the person's subject), `aud` (the issuer asked), `resource`, `scope`, `client_id`, `jti`, `exp` (300 seconds), `auth_time`, `acr`, `amr`. The answer carries `issued_token_type` and `token_type: N_A` and no `expires_in`.
+2. **The claim `client_id`** is the identifier of the client at Janssen. Keycloak compares it with the client that presents the grant: the two authorization servers know Gebo.ai under the same identifier.
+3. **Request 2, Keycloak.** The grant gives an access token of 300 seconds for the linked person, with the audience of the MCP server and no refresh token. The scopes are the ones asked in request 2: the `scope` claim of the grant is not read.
+4. **A grant is redeemed once:** the second presentation is answered `invalid_grant`, *Token reuse detected*.
+5. **The person is found by the link** between the Keycloak user and the Janssen subject; without it the answer is `invalid_grant`, *User not found*.
+6. **A grant for another audience** is answered `invalid_grant`, *Invalid token audience*; **a scope the client does not have**, `invalid_scope`.
+7. **Janssen answers** `invalid_request` for a subject token that is not an ID token, `invalid_grant` for an ID token issued to another client, `invalid_client` (401) for a wrong secret.
+8. **With the refresh token as subject token** Janssen issues a grant whose `sub` is empty: the ID token is the subject token to use.
+9. **The MCP server** answers 401 with the address of its protected resource metadata to a call without a token and to one with the Janssen ID token, and serves the call with the Keycloak token: its tool `whoami` names the person.
+10. **Metadata.** Janssen lists `urn:ietf:params:oauth:token-type:id-jag` in `identity_chaining_requested_token_types_supported` and the profile in `authorization_grant_profiles_supported`. Keycloak 26.8.4 lists the grant type `urn:ietf:params:oauth:grant-type:jwt-bearer` in `grant_types_supported` and has no `authorization_grant_profiles_supported`.
+11. **This Janssen asks every client for PKCE** at login, and puts the person's name and e-mail in the userinfo answer, not in the ID token.
+12. **The login of Gebo.ai through this Janssen works as it is** (`gebo/try-gebo-login.py`): the login sends PKCE, alice is matched by her e-mail, and the browser is handed her **ID token**, since Janssen's access token is not a JWT; the session keeps the refresh token. That ID token, taken through request 1 and request 2, reaches the MCP server as alice; presented to the MCP server as it is, it is answered 401.
+13. **A renewal at Janssen** (refresh token grant) gives a new access token and a new refresh token, and no ID token: a session of Gebo.ai on this Janssen lasts as long as its ID token, 3600 seconds, and so does the time in which a grant can be asked for it.
+14. **The client authentication:** Janssen answers 401 to the client id and secret in the form body for a client registered with `client_secret_basic`; Keycloak accepts the two ways.
+15. **A client known by a Client ID Metadata Document** was taken through the chain once, with a signed client assertion (the environment was then put back). Janssen needed three settings opened (`cimdSchemeAllowlist`, `cimdBlockPrivateIp`, `externalUriWhiteList`) and, on this nightly build, the columns `inum` and `doc_id` of its table `jansClnt` widened; its grant names the document's address as `client_id`. Keycloak (`--features=cimd`, a client policy with the executor `client-id-metadata-document`) creates the client only at an authorization request, and request 2 passes only after its administrator names the issuer, turns the consent off and adds scope and audience; the consent and the scopes go back at the next reading of the document.
+16. **Janssen's cache of its clients:** after a change of a client through the configuration API, this installation goes on serving the copy in its table `jansCache`, also past its expiry. Deleting the expired rows (`delete from "jansCache" where exp < now() at time zone 'utc'`, in the container `jans-pgsql`) makes the change seen.
