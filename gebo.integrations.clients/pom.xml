@@ -35,6 +35,7 @@
 		<module>gebo.redmine.client</module>
 		<module>gebo.zammad.client</module>
 		<module>gebo.github.client</module>
+		<module>gebo.mcp.registry.client</module>
 	</modules>
 	<build>
 		<pluginManagement>
