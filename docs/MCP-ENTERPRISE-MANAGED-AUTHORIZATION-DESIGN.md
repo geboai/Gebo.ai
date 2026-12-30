@@ -17,46 +17,72 @@
 
 ## 1. The protocol
 
-What a client does, from the extension and from the MCP authorization specification of 2025-11-25. Names and values are the ones of the texts.
+What a client does, from the extension, from the MCP authorization specification of 2025-11-25, from the IETF draft the extension profiles (`draft-ietf-oauth-identity-assertion-authz-grant`, revision 06, read to the end) and from RFC 9728. Names and values are the ones of the texts; the section numbers are the draft's unless said otherwise.
 
-### 1.1 Discovery (MCP authorization specification)
+### 1.1 Discovery
 
-| Step | Request | What is read |
+| Step | Request | What is read and checked |
 |---|---|---|
-| 1 | The MCP server answers `401` with `WWW-Authenticate: Bearer ... resource_metadata="<url>"`. Without the parameter the client tries `/.well-known/oauth-protected-resource` with the path of the endpoint inserted, then without it. | the address of the protected resource metadata; the `scope` of the challenge, when present |
-| 2 | `GET` of the protected resource metadata (RFC 9728) | `authorization_servers`: at least one issuer |
-| 3 | `GET` of the authorization server metadata: `/.well-known/oauth-authorization-server`, then `/.well-known/openid-configuration` | the token endpoint; `authorization_grant_profiles_supported` containing `urn:ietf:params:oauth:grant-profile:id-jag` says the server takes part in this flow |
+| 1 | The MCP server answers `401` with `WWW-Authenticate: Bearer ... resource_metadata="<url>"`. Without the parameter the client builds the address itself: `/.well-known/oauth-protected-resource` inserted between the host and the path of the server's address (RFC 9728 §3.1), then without the path. | the address of the protected resource metadata; the `scope` of the challenge, when present |
+| 2 | `GET` of the protected resource metadata | `authorization_servers`: at least one issuer. The `resource` of the document must be identical to the address the client called, otherwise the document is not used (RFC 9728 §3.3) |
+| 3 | `GET` of the authorization server metadata: `/.well-known/oauth-authorization-server`, then `/.well-known/openid-configuration` | the token endpoint; `authorization_grant_profiles_supported` containing `urn:ietf:params:oauth:grant-profile:id-jag`, with `urn:ietf:params:oauth:grant-type:jwt-bearer` in `grant_types_supported` (§7.2). The `issuer` of the document must be identical to the issuer the address was built from, otherwise the document is not used (§9.5) |
+| 4 | the metadata of the identity provider | `identity_chaining_requested_token_types_supported` containing `urn:ietf:params:oauth:token-type:id-jag` says the provider issues the grant (§7.1) |
 
-The extension defines no capability in the `initialize` exchange and no other flag: the value of step 3 is the only signal.
+The extension defines no capability in the `initialize` exchange: the values of steps 3 and 4 are the signals. A server that lists the profile does not promise to accept every provider (§7.2).
 
 ### 1.2 Request 1: the grant, at the identity provider
 
-`POST` to the token endpoint of the identity provider the person logged in with.
+`POST` to the token endpoint of the identity provider the person logged in with (§4.3).
 
 | Parameter | Value |
 |---|---|
 | `grant_type` | `urn:ietf:params:oauth:grant-type:token-exchange` |
-| `requested_token_type` | `urn:ietf:params:oauth:token-type:id-jag` |
-| `subject_token` | the ID token of the person |
+| `requested_token_type` | `urn:ietf:params:oauth:token-type:id-jag` (required) |
+| `subject_token` | the ID token of the person (required). A provider may also accept the refresh token of the login, with `subject_token_type` = `urn:ietf:params:oauth:token-type:refresh_token` |
 | `subject_token_type` | `urn:ietf:params:oauth:token-type:id_token` |
-| `audience` | the issuer identifier of the MCP server's authorization server (required) |
-| `resource` | the resource identifier of the MCP server (optional in the extension) |
-| `scope` | the scopes asked |
-| client authentication | the one the provider asks of this client for the sign-on |
+| `audience` | the issuer identifier of the MCP server's authorization server: required, exactly one |
+| `resource` | the resource identifier of the MCP server, as the metadata of 1.1 gives it, unchanged (recommended) |
+| `scope` | the scopes asked (optional) |
+| client authentication | required: the provider authenticates the client, and the ID token must have been issued to that same client (§4.3.3) |
 
-Answer: `issued_token_type` = `urn:ietf:params:oauth:token-type:id-jag`, `access_token` = the grant (a JWT of type `oauth-id-jag+jwt`), `token_type` = `N_A`, `expires_in` (300 in the example), `scope`. A refusal is an OAuth token error (RFC 6749 §5.2).
+So request 1 is made **with the client of the login**, the one the ID token was issued to.
+
+Answer (§4.3.4): `issued_token_type` = `urn:ietf:params:oauth:token-type:id-jag`, `access_token` = the grant (a JWT of type `oauth-id-jag+jwt`), `token_type` = `N_A`, `expires_in` (300 in the extension's example), `scope` when it differs from the one asked.
+
+| Refusal (§4.3.4.3, §9.3) | Meaning | What the client does |
+|---|---|---|
+| `invalid_request` | the subject token did not pass: expired, malformed, issued to another client | obtains a new subject token and asks again |
+| `access_denied` | the client or the person is not authorized for that server by the provider's policy | nothing to retry: it is for the administrator of the provider |
+| `invalid_target` | the audience is not a server the provider trusts, or the resource is not one of its | the request has to change |
+| `insufficient_user_authentication` | the provider wants a stronger or more recent login | the person logs in again at the provider |
+| `invalid_client` | the client did not authenticate | |
 
 ### 1.3 Request 2: the access token, at the MCP server's authorization server
 
-`POST` to the token endpoint read in 1.1.
+`POST` to the token endpoint read in 1.1 (§4.4).
 
 | Parameter | Value |
 |---|---|
 | `grant_type` | `urn:ietf:params:oauth:grant-type:jwt-bearer` |
 | `assertion` | the grant of 1.2 |
-| client authentication | the client as registered at that authorization server; a client not registered there may present its Client ID Metadata Document address as `client_id`, optionally with `private_key_jwt` |
+| client authentication | the authorization server should require it: the client as registered there. A client not registered there may present its Client ID Metadata Document address as `client_id`, optionally with `private_key_jwt` (extension §5) |
 
-Answer: `access_token`, `token_type` = `Bearer`, `expires_in`, `scope`. The examples carry no refresh token: when the access token ends, the two requests are made again. The access token is audience-restricted to the MCP server and is sent as `Authorization: Bearer`.
+The client id at the authorization server may differ from the one at the provider: the provider maps the two and writes the first in the grant (§3.1, §5.1).
+
+Answer: `access_token`, `token_type` = `Bearer`, `expires_in`, `scope`. The authorization server should not return a refresh token: the grant takes its place (§4.4.4). The access token is audience-restricted to the MCP server and is sent as `Authorization: Bearer`.
+
+| Refusal (§4.4.3) | Meaning | What the client does |
+|---|---|---|
+| `invalid_grant` | the grant did not pass (signature, audience, client, expiry) | a new grant from the provider may resolve it |
+| `access_denied` | the grant is valid but the person or the client is not authorized at the server | another grant does not resolve it |
+| `invalid_client` | no client authentication | |
+
+### 1.4 When a token ends, and what is kept (§4.4.4, §9.2, §9.4)
+
+- When the access token ends the client may present the same grant again while it is valid, or asks the provider for a new one with the ID token.
+- When the ID token is past its end the client may obtain a new one with the refresh token of the login; when that is refused, the person logs in again.
+- A grant is for one authorization server and is not presented to another.
+- The tokens kept for this (ID token, refresh token) are kept apart from the client credentials, out of logs and addresses, bound to the session, and not past their end.
 
 ## 2. Facts from the code
 
@@ -69,7 +95,8 @@ Answer: `access_token`, `token_type` = `Bearer`, `expires_in`, `scope`. The exam
 | 3 | The client-credentials mode reads the OAuth2 configuration named by `oauth2AuthenticatorCode` (`IGOauth2RuntimeConfigurationDao.findByCode`), its token address and its client secret id, and asks a token with `grant_type=client_credentials`. | `McpClientConnector.resolveClientCredentialsToken`, `GOauth2AccessTokenServiceImpl` |
 | 4 | The `Authorization` header is computed once, when the connection opens, and captured by the request customizer. | `McpClientConnector.buildAuthorizationCustomizer` |
 | 5 | Connections are kept in the memory of the instance for 300 seconds (`connection-pool-ttl-seconds`), under the key *connection code + username* for the per-person modes and *connection code* for the others; a failed operation reconnects once. | `McpClientPool`, `McpClientsConfig` |
-| 6 | The MCP SDK in use (`mcp-core` 2.2.1): every operation of the synchronous client goes through `withProvidedContext`, which writes the context given by the client's supplier (`transportContextProvider`) into the operation when it is subscribed; the request customizer is handed that context with each HTTP request. | bytecode of `McpSyncClient`, `McpSyncHttpClientRequestCustomizer.customize(..., McpTransportContext)` |
+| 6 | The MCP SDK in use (`mcp-core` 2.2.1): every operation of the synchronous client goes through `withProvidedContext`, which writes the context given by the client's supplier (`transportContextProvider`) into the operation when it is subscribed. Both HTTP transports call the request customizer on every request they make (a message, the reopening of the stream, the closing of the session; for SSE the connection and each post) with the context found there, or an empty one. Closing the client does not go through the supplier: its requests carry the empty context. | bytecode of `McpSyncClient`, `HttpClientStreamableHttpTransport`, `HttpClientSseClientTransport` |
+| 6b | The Streamable HTTP transport of the SDK takes a handler called when the server refuses the authorization of a request (`authorizationErrorHandler`); Gebo.ai sets none today. | bytecode of `HttpClientStreamableHttpTransport.Builder` |
 | 7 | The connection check opens a connection of its own with the configuration of the form, reads tools, resources and prompts, and stores them on the connection. A refusal shows the status and the `WWW-Authenticate` header: *The MCP server refused the credentials*. | `McpClientManagementServiceImpl.testAndDiscovery`, `McpClientConnector.describeAuthorizationRefusal` |
 | 8 | The tools an agent gets are built from the tools **stored** on the connection by the check; no connection opens when an agent is assembled. | `MCPToolsExporterImpl.getToolCallbacks`, `McpRemoteToolCallback` |
 | 9 | An OAuth2 configuration in use by a connection is declared to the security module, which lists the uses of a configuration. Today a connection declares it in the client-credentials mode only. | `McpClientOauth2ConfigurationUsage` (`IGOauth2ConfigurationUsage`) |
@@ -81,7 +108,8 @@ Answer: `access_token`, `token_type` = `Bearer`, `expires_in`, `scope`. The exam
 |---|---|---|
 | 11 | **The tools of the agents.** Every tool an agent calls is wrapped so that it runs with the `Authentication` captured from the request: the same object, so a provider token is still there when the remote tool is called. | `RunAsToolCallback`, `ReactiveIdentityUtil.create()` (`GAbstractConfigurableChatModel`) |
 | 12 | **The administration form**, served by `McpClientConfigController` (`gebo.architecture.brain.controllers`), with the administrator's request. | `McpClientManagementService` |
-| 13 | **The content handler of the MCP servers** (`gebo.systems.parent/gebo.mcp-client.content.handler`): the data source `MCPClientProjectEndpoint` names a connection (`mcpClientConfigCode`) and publishes its resources in a knowledge base. Listing and reading the resources go through the same pool, both when the administrator browses them in the data source editor and when the ingestion workflow reads them, which has no person. | `MCPClientBrowsingService`, `GMCPClientRemoteVirtualFilesystemConsumingServiceImpl` |
+| 13 | **The content handler of the MCP servers** (`gebo.systems.parent/gebo.mcp-client.content.handler`): the data source `MCPClientProjectEndpoint` names a connection (`mcpClientConfigCode`) and publishes its resources in a knowledge base. Listing and reading the resources go through the same pool, both when the administrator browses them in the data source editor and when the ingestion workflow reads them, which has no person: there a per-person mode finds no current user and the connection is not opened (*Cannot relay user authentication*). | `MCPClientBrowsingService`, `GMCPClientRemoteVirtualFilesystemConsumingServiceImpl`, `McpClientConnector.exchangeCurrentUserToken` |
+| 13b | The Enterprise repository replaces that handler with a subclass that delegates to it unchanged (`enterprise.gebo.mcp-client.content.handler`). The Pro repository has no code of its own on the MCP connections. The office plugin repository carries a generated client that includes `MCPClientConfig`. | `EnterpriseGMCPClientContentManagementHandlerImpl`; search of the three repositories |
 
 ### 2.3 Runs with nobody connected (`gebo.architecture.chat.agents.layer`)
 
@@ -90,6 +118,7 @@ Answer: `access_token`, `token_type` = `Bearer`, `expires_in`, `scope`. The exam
 | 14 | A tool listed in an agent's `toolsNeedingConfirmation` (remote MCP tools included) is put to a person before it runs: Allow or Deny, in the conversation and among the human in the loop requests. | `ConfirmingToolCallback` |
 | 15 | When the person answers **in the conversation**, the chat request that carries the answer runs the agent again: it is the person's own request, with their token. | `ConditionEventDispatcher.claimForRequest` |
 | 16 | When the answer comes **from elsewhere** (the human in the loop panel, a condition event), the agent is run again *as the session's owner, unattended*: the identity is rebuilt from the user record, with no token. The same holds for an action request performed after it was allowed. | `ConditionEventDispatcher` (`IdentityUtil.create(owner)`), `ActionRequestPerformer` |
+| 16b | These two are the only runs of an agent with a rebuilt identity in this repository. The Pro repository adds the steps of its processes (BPMN, CMMN) and its harness runner, which run as an account by name, with no token. | search of `IdentityUtil.create(` in the three repositories |
 
 ### 2.4 The single sign-on (`gebo.architecture.parent/gebo.architecture.platform`, package `ai.gebo.security`)
 
@@ -109,24 +138,32 @@ Answer: `access_token`, `token_type` = `Bearer`, `expires_in`, `scope`. The exam
 | 22 | The MCP client runs in **two** services: `brain.gebo.ai` (the tools of the agents and the administration controller) and `mcpclient.gebo.ai` (the content handler of fact 13). Both read the connections from the shared store `brain-gebo`; each has its own pool. | the two `pom.xml`, `mcpclient.gebo.ai/.../application.yml` |
 | 23 | The single sign-on logins are completed on `heimdall.gebo.ai`, which alone holds the sessions. The other services ask it for the stored OAuth2 configurations and for the session of a token. | `Oauth2ClusterController` (`findStoredOauth2Configurations`, `findSessionOfExternalToken`), `RestOauth2StoredConfigurationsSource`, `RestExternalTokenSessionDirectory` (`gebo.microservices.security.client`) |
 | 24 | The client secret of an OAuth2 configuration is not sent by heimdall: it is in the secret store and each service reads it from there. | comment of `Oauth2ClusterController`, `gebo.microservices.secrets.client` |
-| 25 | Every service receives the same provider token the browser presents and verifies it with the configurations of fact 23. | comment of `Oauth2ClusterController` |
+| 25 | Every service receives the same provider token the browser presents and verifies it with the configurations of fact 23. The gateway routes `/<context name>/**` to the service of that name with no rewriting and sets no filter on the request headers; the cluster endpoints of heimdall are not routed at the edge. | comment of `Oauth2ClusterController`; `gateway.gebo.ai/.../application.yml`, `GeboTopologyRouteDefinitionLocator` |
 
 ### 2.6 The form (`gebo.ui/projects/gebo-ai-admin-ui`)
 
 | # | Fact | Where |
 |---|---|---|
-| 26 | Since 2026-12-01 the MCP and the A2A connection forms offer two authentications, None and API Key, with the secret chosen beside the mode. The select of the OAuth2 configuration was removed from both forms that day; a stored connection in another mode is shown with its mode and keeps it, with its OAuth2 configuration, when saved untouched. | commit `0b4d7b71e`, `gebo-ai-mcp-client-admin.component`, `gebo-ai-a2a-client-admin.component` |
+| 26 | Since 2026-12-01 the MCP and the A2A connection forms offer two authentications, None and API Key, with the secret chosen beside the mode. The select of the OAuth2 configuration was removed from both forms that day, with the helper that filled it (`Oauth2ConfigurationChoices`); a stored connection in another mode is shown with its mode and keeps it, with its OAuth2 configuration, when saved untouched. | commit `0b4d7b71e`, `gebo-ai-mcp-client-admin.component`, `gebo-ai-a2a-client-admin.component` |
+| 28 | The user editor has a field **Login configuration**: a `geboai-editable-listbox-component` filled by `OAuth2AdminController.getOauth2LoginConfigurations`. The same controller lists every OAuth2 configuration with its type (`getOauth2Configurations`). | `gebo-ai-user.component`, `OAuth2AdminController` (`gebo.architecture.security.server`) |
+
+### 2.7 The tests that exist
+
+| # | Fact | Where |
+|---|---|---|
+| 29 | The single sign-on session is tested in the monolith against a real Keycloak container (image `quay.io/keycloak/keycloak:26.0`): tokens issued and renewed by Keycloak, verified by the API. | `Oauth2ProviderTokenSessionIntegrationTest` (`gebo.ai.app`), `Oauth2UserMatchingKeycloakIntegrationTest` (`integration-tests/oauth2-integration-tests`) |
+| 30 | The MCP client is tested against an MCP server of the SDK started inside the test, registered through the administration controller and called as an agent calls it; the ingestion of resources against the reference server in a container. | `McpClientTimeoutsIntegrationTest`, `MCPServerIngestionIntegrationTest` (`gebo.ai.app`) |
 
 ## 3. Design
 
 ### 3.1 The connection form
 
-**Authentication Mode** gains a third choice beside None and API Key: **Single sign-on of the person**. This brings back to the form a select of OAuth2 configurations, which the change of fact 26 took out (decision 10). With the mode the form shows:
+**Authentication Mode** gains a third choice beside None and API Key: **Single sign-on of the person**. This brings back to the form a select of OAuth2 configurations, which the change of fact 26 took out (decision 10, taken). With the mode the form shows:
 
 | Field | Control | Content |
 |---|---|---|
-| **Login configuration** | dropdown of the OAuth2 configurations of type `AUTHENTICATION` | the provider whose ID token starts the flow; the people who logged in with it reach the server |
-| **Client at the server's authorization server** | dropdown of the OAuth2 configurations of type `INTEGRATION`, with *create new* | client id, secret and authentication method registered at the MCP server's authorization server; it is the existing `oauth2AuthenticatorCode` |
+| **Login configuration** | the control of the same field in the user editor (fact 28) | the provider whose ID token starts the flow; the people who logged in with it reach the server |
+| **Client at the server's authorization server** | dropdown of the OAuth2 configurations of type `INTEGRATION`, read with `getOauth2Configurations` (fact 28), with *create new* | client id, secret and authentication method registered at the MCP server's authorization server; it is the existing `oauth2AuthenticatorCode` |
 | **Scopes** | text, optional | left empty, the scopes of the server's challenge are asked, then its `scopes_supported` |
 | **Authorization server** | read only | the issuer found by the check (3.2), stored with the connection |
 | **Resource** | read only | the resource identifier of the server found by the check, stored with the connection |
@@ -138,12 +175,13 @@ The stored mode is a new value of `McpAuthMode` (decision 1, taken). Both config
 **Check MCP Server connectivity** with the new mode does the discovery of 1.1 and then the whole flow as the administrator who presses it:
 
 1. calls the server without a credential and reads the challenge;
-2. reads the protected resource metadata and verifies that its `resource` is the address of the connection;
-3. reads the authorization server metadata and looks for the `id-jag` grant profile;
-4. makes the two requests of 1.2 and 1.3 for the administrator's own session;
-5. initializes the MCP session with the access token and reads tools, resources and prompts as today.
+2. reads the protected resource metadata and verifies that its `resource` is identical to the address of the connection (1.1, step 2);
+3. reads the authorization server metadata, verifies its `issuer` and looks for the `id-jag` grant profile (step 3);
+4. reads the metadata of the provider of the login configuration and looks for the grant among the token types it issues (step 4);
+5. makes the two requests of 1.2 and 1.3 for the administrator's own session;
+6. initializes the MCP session with the access token and reads tools, resources and prompts as today.
 
-The messages of the form say where the flow stopped: the server declares no authorization server, the authorization server does not list the grant profile, the provider refused the grant with its error, the authorization server refused the redemption with its error. The issuer and the resource found are stored with the connection: at run time the flow uses the stored ones, and a challenge naming another authorization server is reported and not followed.
+The messages of the form say where the flow stopped: the server declares no authorization server, the authorization server does not list the grant profile, the provider does not list the grant, the provider refused the grant, the authorization server refused the redemption; a refusal is shown with its code and what it means (the tables of 1.2 and 1.3). The issuer and the resource found are stored with the connection: at run time the flow uses the stored ones, and a challenge naming another authorization server is reported and not followed.
 
 The tools stored are the ones the server shows the administrator who checks (fact 8): they are what the agents are given, and each call then runs with the rights of the person who asks.
 
@@ -157,7 +195,9 @@ On the thread of the tool call, with the `Authentication` of the request (fact 1
 4. the access token is kept until shortly before its `expires_in`;
 5. the request customizer puts it in `Authorization: Bearer`.
 
-The token is resolved for each operation: the supplier of the transport context (fact 6) resolves it when the operation starts and puts it in the context, and the customizer reads it from there. The header is no longer captured when the connection opens (fact 4), and the pool goes on keeping one connection per connection code and person. The grant of request 1 is used once and not kept.
+The token is resolved for each operation: the supplier of the transport context (fact 6) resolves it when the operation starts and puts it in the context, and the customizer reads it from there. A request the transport makes with the empty context (the closing of the session, fact 6) takes the token last resolved for that connection, which the pooled connection keeps. The header is no longer captured when the connection opens (fact 4), and the pool goes on keeping one connection per connection code and person.
+
+When the server refuses the token of a request, the handler of fact 6b drops the access token kept for that session and connection, and the operation is made once more with a new one. The grant of request 1 is used once and not kept (1.4).
 
 Steps 1 to 4 are an implementation of the service of `USER-DELEGATED-SEARCH-PLAN.md` §4.3 that *turns the current identity into a credential for a target*: the target here is the pair authorization server and resource. It lives in the security part of `gebo.architecture.platform`; `McpClientConnector` asks it and does not talk to the provider itself.
 
@@ -177,8 +217,12 @@ Request 1 needs the ID token.
 | a confirmation answered in the conversation | 15 | the person's own request: the flow of 3.3 |
 | a call a person allowed, run after an answer in the human in the loop panel, or an action request performed later | 16 | no token is presented: the grant is asked from the open single sign-on session of the owner (below) |
 | a condition event, a timed run | 16 | the tool answers that it needs the person connected |
-| the provider refuses the grant (policy) | | the provider's error, as it gives it |
-| the authorization server refuses the redemption | | its error, as it gives it |
+| the provider answers `invalid_request` | | a new ID token is obtained with the session's renewal (3.4) and the grant is asked once more |
+| the provider answers `access_denied` or `invalid_target` | | the tool answers that the provider does not allow this server for the person, naming the code: it is for the administrator of the provider |
+| the provider answers `insufficient_user_authentication` | | the tool answers that the provider asks a new login |
+| the authorization server answers `invalid_grant` | | a new grant is asked once and redeemed |
+| the authorization server answers `access_denied` | | the tool answers that the server does not allow the person, naming the code |
+| a step of a process or a harness run of the Pro edition (fact 16b) | 16b | the tool answers that it needs the person connected |
 
 The answer goes to the agent as the result of the tool, so the agent tells the person what to do, and to the log as a security event.
 
@@ -186,7 +230,7 @@ The answer goes to the agent as the result of the tool, so the agent tells the p
 
 ### 3.6 The resources of the server in a knowledge base
 
-The content handler reads the resources of a connection in the ingestion workflow, with no person (fact 13). A knowledge base is read once for all its readers and is governed by its own access list, so what feeds it is a credential of the connection, not the one of a person. The design gives a connection in the new mode an optional **credential for the knowledge bases**: a secret, chosen with the same control as the API key of the form, used by the content handler for browsing and ingestion. The tools of the agents go on with the person's token (decision 4).
+The content handler reads the resources of a connection in the ingestion workflow, with no person (fact 13). The Enterprise handler delegates to the same code (fact 13b), so what follows holds there unchanged. A knowledge base is read once for all its readers and is governed by its own access list, so what feeds it is a credential of the connection, not the one of a person. The design gives a connection in the new mode an optional **credential for the knowledge bases**: a secret, chosen with the same control as the API key of the form, used by the content handler for browsing and ingestion. The tools of the agents go on with the person's token (decision 4).
 
 ### 3.7 In the microservices
 
@@ -222,7 +266,7 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 
 ### 3.11 What changes around
 
-- **API:** a value of `McpAuthMode`; on `MCPClientConfig` the login configuration, the scopes, the stored issuer and resource, the credential of 3.6. The generated clients are regenerated in the six places, with `MICROSERVICES-CONTROLLERS.md`.
+- **API:** a value of `McpAuthMode`; on `MCPClientConfig` the login configuration, the scopes, the stored issuer and resource, the credential of 3.6. The generated clients are regenerated in the six places, with `MICROSERVICES-CONTROLLERS.md`; the generated client of the office plugin repository follows at its next regeneration (fact 13b).
 - **Form:** the third authentication and its fields, with their `en.json` and `it.json` keys.
 - **Logs:** at DEBUG, each of the two requests with the connection, the person, the audience and the outcome, never a token.
 - **Remote A2A agents** (fact 10): the credential service serves `A2AClientConnector` unchanged; whether the A2A form gains the authentication in the same work is decision 6.
@@ -233,8 +277,8 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 | # | Phase | Content | How it is tried |
 |---|---|---|---|
 | 0 | Decisions | §5 | |
-| 1 | Credential service | the ID token in the session; request 1 and request 2; the memory of access tokens; the cases of 3.5 | unit tests; a monolith integration test with an identity provider and an authorization server answered by a local HTTP server |
-| 2 | MCP client | the new mode, the discovery and the check, the token for each operation, the stored issuer and resource, the declared uses | the same integration test with a local MCP server that accepts only its own audience |
+| 1 | Credential service | the ID token in the session; the reading of the sessions by owner; request 1 and request 2; the memory of access tokens; the cases of 3.5 | unit tests; a monolith integration test in the form of fact 29: Keycloak for the login and its tokens, and a local HTTP server that answers request 1 and request 2 (see §6 on what Keycloak does of the two) |
+| 2 | MCP client | the new mode, the discovery and the check, the token for each operation, the refused-token handler, the stored issuer and resource, the declared uses | the same integration test with an MCP server of the SDK started in the test (fact 30) that accepts only its own audience |
 | 3 | Content handler | the credential of 3.6 in browsing and ingestion | the handler's integration test |
 | 4 | Form and guide | the fields of 3.1, the messages of 3.2, the guide, the assistant's description | UI specs; the form in a browser |
 | 5 | Microservices | the operation of heimdall, the calls from `brain.gebo.ai` and `mcpclient.gebo.ai`, the generated clients | the architectural test stack |
@@ -251,20 +295,22 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 7. **A provider to try on.** Which identity provider and which MCP server the organization can offer for phase 6.
 8. **The access tokens.** In the memory of the instance, as in 3.3; or stored encrypted and shared by the instances. Proposed: in memory.
 9. **A confirmation of the person.** The flow asks the person nothing (3.10). Whether Gebo.ai itself asks each person once, at the first use of a server, before it obtains a token in their name. Proposed: no question of its own; the confirmation of the calls set on the agent stays the place where a person allows an action.
-10. **The form.** The third authentication and the two selects of OAuth2 configurations come back to a form that was brought to None and API Key on 2026-12-01 (fact 26). To confirm, for the MCP form and, with decision 6, for the A2A form.
+10. **The form.** *Decided 2026-12-30:* the third authentication and the two selects of OAuth2 configurations come back to the MCP connection form (fact 26). The A2A form follows decision 6.
 11. **Runs with nobody connected** (3.5, fact 16). *Decided 2026-12-30:* a call a person allowed runs in the owner's name, with a grant asked from the owner's open single sign-on session; the other unattended runs get the answer of the tool.
 
 ## 6. What is verified and what is not
 
-- **Read in the code for this design:** every fact of §2, each from the class named beside it. Fact 6 is read from the bytecode of `mcp-core` 2.2.1. Facts 24 and 25 are read from the comment of `Oauth2ClusterController` and from the client classes, not followed through the gateway.
-- **Not read:**
-  - which context the transports of the MCP SDK hand the customizer for the requests they make outside an operation (the stream a Streamable HTTP session keeps open, the closing of a session);
-  - the routes of `gateway.gebo.ai` and how the browser's token reaches `brain.gebo.ai` and `mcpclient.gebo.ai`, beyond fact 25;
-  - the Pro and Enterprise repositories, for forms or modes of their own on the MCP and A2A connections;
-  - the timed runs, taken from `USER-DELEGATED-SEARCH-PLAN.md` fact 6.
-- **From the MCP texts, read for this design:** §1, from the extension (stable, 2026-07-28) and the authorization specification of 2025-11-25.
-- **From the IETF draft** `draft-ietf-oauth-identity-assertion-authz-grant` (revision 06, which the extension cites at revision 04): the type and the claims of the grant. Read in part: the sections on the refusals and its security considerations are to be read before building.
-- **To verify before building:** the answer of a provider that rotates refresh tokens to two renewals of one session sent together by two instances (3.8), to be entered in [`HA-GAPS.md`](HA-GAPS.md) when it is a gap; that RFC 9728 asks the client to compare the `resource` of the metadata with the address it called (3.2, step 2); which identity providers issue the grant today and under which product name; which MCP servers list the grant profile.
+- **Read in the code for this design:** every fact of §2, each from the class named beside it, in this repository and, for facts 13b and 16b, in the Pro, Enterprise and office plugin repositories (read only). Facts 6 and 6b are read from the bytecode of `mcp-core` 2.2.1.
+- **Read in the texts:** the extension (stable, 2026-07-28); the MCP authorization specification of 2025-11-25; the IETF draft at revision 06, to the end but for two passages of about a hundred characters (inside §4.4.1 and §9.11.1); RFC 9728 §3, §3.1, §3.3, §5.1, §7.3. The extension cites the draft at revision 04: §1 follows the draft at 06 where the two differ (`resource` recommended).
+- **Keycloak, from its own pages** (release notes, token exchange guide, JWT authorization grant guide; the notes of 26.5 to 26.8 through a summary, to read again before building):
+  - *as the authorization server of an MCP server:* it accepts the grant since 26.7.0, experimental, feature `identity-assertion-jwt`; the plain JWT authorization grant is supported since 26.6.0;
+  - *as the identity provider:* nothing read says it issues the grant; its standard token exchange takes an access token as subject, not an ID token.
+
+  So with Keycloak the whole flow is not tried end to end: in the tests request 1 is answered by a local server (§4, phase 1), and phase 6 needs a provider that issues the grant (decision 7).
+- **Not verified:**
+  - the answer of a provider that rotates refresh tokens to two renewals of one session sent together by two instances (3.8), to be entered in [`HA-GAPS.md`](HA-GAPS.md) when it is a gap;
+  - which identity providers issue the grant today and under which product name; which MCP servers list the grant profile;
+  - the sender-constrained variants of the draft (DPoP, mutual TLS, §9.11): the design does not use them.
 - **Not tried at all:** the flow against any provider or server.
 
 Sources:
@@ -272,4 +318,8 @@ Sources:
 - <https://modelcontextprotocol.io/extensions/auth/enterprise-managed-authorization>
 - <https://github.com/modelcontextprotocol/ext-auth/blob/main/specification/stable/enterprise-managed-authorization/2026-07-28/enterprise-managed-authorization.mdx>
 - <https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization>
-- <https://datatracker.ietf.org/doc/draft-ietf-oauth-identity-assertion-authz-grant/>
+- <https://www.ietf.org/archive/id/draft-ietf-oauth-identity-assertion-authz-grant-06.txt>
+- <https://www.rfc-editor.org/rfc/rfc9728.txt>
+- <https://www.keycloak.org/docs/latest/release_notes/index.html>
+- <https://www.keycloak.org/securing-apps/token-exchange>
+- <https://www.keycloak.org/securing-apps/jwt-authorization-grant>
