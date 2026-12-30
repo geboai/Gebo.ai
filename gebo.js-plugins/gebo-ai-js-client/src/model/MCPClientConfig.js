@@ -71,6 +71,14 @@ export default class MCPClientConfig {
         obj.apiKeyHeaderName = ApiClient.convertToType(data['apiKeyHeaderName'], 'String');
       if (data.hasOwnProperty('oauth2AuthenticatorCode'))
         obj.oauth2AuthenticatorCode = ApiClient.convertToType(data['oauth2AuthenticatorCode'], 'String');
+      if (data.hasOwnProperty('oauth2LoginConfigurationCode'))
+        obj.oauth2LoginConfigurationCode = ApiClient.convertToType(data['oauth2LoginConfigurationCode'], 'String');
+      if (data.hasOwnProperty('oauth2Scopes'))
+        obj.oauth2Scopes = ApiClient.convertToType(data['oauth2Scopes'], 'String');
+      if (data.hasOwnProperty('oauth2AuthorizationServer'))
+        obj.oauth2AuthorizationServer = ApiClient.convertToType(data['oauth2AuthorizationServer'], 'String');
+      if (data.hasOwnProperty('oauth2Resource'))
+        obj.oauth2Resource = ApiClient.convertToType(data['oauth2Resource'], 'String');
       if (data.hasOwnProperty('stdioCommand'))
         obj.stdioCommand = ApiClient.convertToType(data['stdioCommand'], 'String');
       if (data.hasOwnProperty('stdioArgs'))
@@ -167,6 +175,26 @@ MCPClientConfig.prototype.apiKeyHeaderName = undefined;
 MCPClientConfig.prototype.oauth2AuthenticatorCode = undefined;
 
 /**
+ * @member {String} oauth2LoginConfigurationCode
+ */
+MCPClientConfig.prototype.oauth2LoginConfigurationCode = undefined;
+
+/**
+ * @member {String} oauth2Scopes
+ */
+MCPClientConfig.prototype.oauth2Scopes = undefined;
+
+/**
+ * @member {String} oauth2AuthorizationServer
+ */
+MCPClientConfig.prototype.oauth2AuthorizationServer = undefined;
+
+/**
+ * @member {String} oauth2Resource
+ */
+MCPClientConfig.prototype.oauth2Resource = undefined;
+
+/**
  * @member {String} stdioCommand
  */
 MCPClientConfig.prototype.stdioCommand = undefined;
@@ -261,7 +289,13 @@ MCPClientConfig.AuthModeEnum = {
    * value: "TOKEN_EXCHANGE"
    * @const
    */
-  TOKEN_EXCHANGE: "TOKEN_EXCHANGE"
+  TOKEN_EXCHANGE: "TOKEN_EXCHANGE",
+
+  /**
+   * value: "IDENTITY_ASSERTION_GRANT"
+   * @const
+   */
+  IDENTITY_ASSERTION_GRANT: "IDENTITY_ASSERTION_GRANT"
 };
 /**
  * @member {module:model/MCPClientConfig.AuthModeEnum} authMode

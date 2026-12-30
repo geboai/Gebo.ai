@@ -7298,7 +7298,7 @@
       "PromptStatusHeader": { "label": "Status" },
       "authMode": {
         "label": "Authentication Mode",
-        "help": "Select how to authenticate calls to the MCP Server: none, or an API key, sent as Authorization: Bearer <value> or in the API key header when one is set."
+        "help": "Select how to authenticate calls to the MCP Server: none; an API key, sent as Authorization: Bearer <value> or in the API key header when one is set; or the single sign-on of the person, where each person reaches the server with a token issued in their own name."
       },
       "exportingPrefix": {
         "label": "Exporting Prefix",
@@ -7355,14 +7355,38 @@
         "placeholder": "Select a token"
       },
       "GoneSecretWarning": { "label": "The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists." },
-      "LegacyAuthModeWarning": { "label": "This mode is no longer offered: choose None or API Key. Until then the connection keeps working as saved." },
+      "LegacyAuthModeWarning": { "label": "This mode is no longer offered: choose None, API Key or Single sign-on of the person. Until then the connection keeps working as saved." },
       "LegacyTransportWarning": { "label": "STDIO is no longer offered: choose Streamable HTTP or SSE Legacy. Until then the connection keeps working as saved." },
       "ToolOwnAccessText": { "label": "Own list" },
       "ToolClientAccessText": { "label": "As the client" },
       "ResourceOwnAccessText": { "label": "Own list" },
       "ResourceClientAccessText": { "label": "As the client" },
       "PromptOwnAccessText": { "label": "Own list" },
-      "PromptClientAccessText": { "label": "As the client" }
+      "PromptClientAccessText": { "label": "As the client" },
+      "SingleSignOnAuthModeOption": { "label": "Single sign-on of the person" },
+      "SingleSignOnHint": { "label": "Each person calls the tools of this server in their own name: Gebo.ai exchanges the single sign-on of who asks for a token of this server, with no question to the person. Press the connectivity check while signed in through the login configuration to try the whole exchange as a person makes it." },
+      "oauth2LoginConfigurationCode": {
+        "label": "Login configuration",
+        "help": "The single sign-on configuration whose identity provider vouches for the person: the people signed in to Gebo.ai through it reach the MCP Server, each in their own name.",
+        "placeholder": "Select a login configuration"
+      },
+      "oauth2AuthenticatorCode": {
+        "label": "Client at the server's authorization server",
+        "help": "The OAuth2 configuration, of purpose Integration client, that holds the client registered for Gebo.ai at the authorization server of the MCP Server: client id, secret and token address. The client secret is sent to that token address only. Choose one, or create a new one.",
+        "placeholder": "Select an OAuth2 configuration"
+      },
+      "oauth2Scopes": {
+        "label": "Scopes",
+        "help": "The scopes asked for the person's token, separated by spaces. Left empty, the connectivity check fills them with the scopes the MCP Server announces."
+      },
+      "oauth2AuthorizationServer": {
+        "label": "Authorization server",
+        "help": "The issuer of the authorization server the MCP Server announces: found by the connectivity check and saved with the connection."
+      },
+      "oauth2Resource": {
+        "label": "Resource",
+        "help": "The resource identifier the MCP Server announces for itself: found by the connectivity check and saved with the connection. The tokens are issued for it."
+      }
     }
   },
   "GeboAIMCPClientModule": {

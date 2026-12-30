@@ -159,6 +159,12 @@ public class McpClientConnector {
 			throw new IllegalStateException("The authorization server and the resource of the MCP server are not known"
 					+ " yet: the connection check finds them, and they are stored when the connection is saved");
 		}
+		if (!McpIdentityAssertionDiscovery.isResourceOf(config, config.getOauth2Resource())) {
+			// the address was changed after the check: a token for the server checked then is not sent here
+			throw new IllegalStateException("The address of this connection is not the one of the MCP server the"
+					+ " connection check found (" + config.getOauth2Resource().trim() + "): the check finds the server"
+					+ " of the address as it is now");
+		}
 		return new Target(config.getCode(), config.getOauth2LoginConfigurationCode().trim(),
 				config.getOauth2AuthenticatorCode().trim(), config.getOauth2AuthorizationServer().trim(),
 				config.getOauth2Resource().trim(), isBlank(config.getOauth2Scopes()) ? null : config.getOauth2Scopes().trim());

@@ -189,8 +189,7 @@ public class McpIdentityAssertionDiscovery {
 		String resource = document.string("resource");
 		List<String> issuers = strings(document.body().get("authorization_servers"));
 		List<String> supportedScopes = strings(document.body().get("scopes_supported"));
-		if (resource == null || !(stripSlash(resource).equals(stripSlash(endpoint.toString()))
-				|| stripSlash(resource).equals(base))) {
+		if (!isResourceOf(config, resource)) {
 			// RFC 9728 section 3.3: a document for another resource is not used
 			messages.add(GUserMessage.errorMessage(STEP_RESOURCE, "The document at " + readFrom + " is for the resource "
 					+ resource + ", which is not the address of this connection (" + endpoint + "): it is not used"));
@@ -274,6 +273,22 @@ public class McpIdentityAssertionDiscovery {
 	}
 
 	/** The address the transport of the connection calls. */
+	/**
+	 * Whether a resource identifier is the one of the server a connection reaches:
+	 * the address of its endpoint, or its base address (RFC 9728 section 3.3).
+	 */
+	static boolean isResourceOf(MCPClientConfig config, String resource) {
+		if (isBlank(resource) || isBlank(config.getBaseUrl())) {
+			return false;
+		}
+		try {
+			return stripSlash(resource.trim()).equals(stripSlash(endpointOf(config).toString()))
+					|| stripSlash(resource.trim()).equals(stripSlash(config.getBaseUrl().trim()));
+		} catch (RuntimeException notAnAddress) {
+			return false;
+		}
+	}
+
 	private static URI endpointOf(MCPClientConfig config) {
 		String endpoint = config.getTransportType() == MCPTransportType.SSE_LEGACY
 				? (isBlank(config.getSseEndpoint()) ? "/sse" : config.getSseEndpoint())

@@ -443,6 +443,22 @@ class McpClientIdentityAssertionTest {
 		pool.destroy();
 	}
 
+	/** An address changed after the check: the token of the server checked then is not asked for the new address. */
+	@Test
+	void anAddressChangedAfterTheCheckAsksNoTokenUntilItIsCheckedAgain() {
+		signedIn("morning");
+		MCPClientConfig config = storedConfig();
+		config.setOauth2Resource("http://another-server.example/mcp");
+		McpClientPool pool = pool();
+
+		String answer = whoami(pool, config).call("{}");
+
+		assertTrue(answer.contains("not the one of the MCP server the connection check found"), answer);
+		assertTrue(credentials.targets.isEmpty());
+		assertTrue(received.isEmpty());
+		pool.destroy();
+	}
+
 	// --------------------------------------------------------------------- the check
 
 	/** The check finds the authorization server and the resource, asks a token at that moment and reads the tools. */

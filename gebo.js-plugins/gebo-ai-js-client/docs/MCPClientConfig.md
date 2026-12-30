@@ -15,6 +15,10 @@ Name | Type | Description | Notes
 **secretCode** | **String** |  | [optional] 
 **apiKeyHeaderName** | **String** |  | [optional] 
 **oauth2AuthenticatorCode** | **String** |  | [optional] 
+**oauth2LoginConfigurationCode** | **String** |  | [optional] 
+**oauth2Scopes** | **String** |  | [optional] 
+**oauth2AuthorizationServer** | **String** |  | [optional] 
+**oauth2Resource** | **String** |  | [optional] 
 **stdioCommand** | **String** |  | [optional] 
 **stdioArgs** | **[String]** |  | [optional] 
 **stdioEnvironment** | **{String: String}** |  | [optional] 
@@ -49,4 +53,5 @@ Name | Type | Description | Notes
 * `oAUTH2AUTHORIZATIONCODEPERUSER` (value: `"OAUTH2_AUTHORIZATION_CODE_PER_USER"`)
 * `USER_TOKEN_RELAY` (value: `"USER_TOKEN_RELAY"`)
 * `TOKEN_EXCHANGE` (value: `"TOKEN_EXCHANGE"`)
+* `IDENTITY_ASSERTION_GRANT` (value: `"IDENTITY_ASSERTION_GRANT"`)
 

@@ -26,6 +26,10 @@ export interface MCPClientConfig {
     secretCode?: string;
     apiKeyHeaderName?: string;
     oauth2AuthenticatorCode?: string;
+    oauth2LoginConfigurationCode?: string;
+    oauth2Scopes?: string;
+    oauth2AuthorizationServer?: string;
+    oauth2Resource?: string;
     stdioCommand?: string;
     stdioArgs?: Array<string>;
     stdioEnvironment?: { [key: string]: string; };
@@ -49,7 +53,7 @@ export namespace MCPClientConfig {
         SSELEGACY: 'SSE_LEGACY' as TransportTypeEnum,
         STDIO: 'STDIO' as TransportTypeEnum
     };
-    export type AuthModeEnum = 'NONE' | 'API_KEY' | 'STATIC_BEARER_TOKEN' | 'OAUTH2_CLIENT_CREDENTIALS' | 'OAUTH2_AUTHORIZATION_CODE_PER_USER' | 'USER_TOKEN_RELAY' | 'TOKEN_EXCHANGE';
+    export type AuthModeEnum = 'NONE' | 'API_KEY' | 'STATIC_BEARER_TOKEN' | 'OAUTH2_CLIENT_CREDENTIALS' | 'OAUTH2_AUTHORIZATION_CODE_PER_USER' | 'USER_TOKEN_RELAY' | 'TOKEN_EXCHANGE' | 'IDENTITY_ASSERTION_GRANT';
     export const AuthModeEnum = {
         NONE: 'NONE' as AuthModeEnum,
         APIKEY: 'API_KEY' as AuthModeEnum,
@@ -57,6 +61,7 @@ export namespace MCPClientConfig {
         OAUTH2CLIENTCREDENTIALS: 'OAUTH2_CLIENT_CREDENTIALS' as AuthModeEnum,
         OAUTH2AUTHORIZATIONCODEPERUSER: 'OAUTH2_AUTHORIZATION_CODE_PER_USER' as AuthModeEnum,
         USERTOKENRELAY: 'USER_TOKEN_RELAY' as AuthModeEnum,
-        TOKENEXCHANGE: 'TOKEN_EXCHANGE' as AuthModeEnum
+        TOKENEXCHANGE: 'TOKEN_EXCHANGE' as AuthModeEnum,
+        IDENTITYASSERTIONGRANT: 'IDENTITY_ASSERTION_GRANT' as AuthModeEnum
     };
 }

@@ -9,8 +9,8 @@
 
 import { Component, forwardRef, Injector, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, ValidatorFn, Validators } from "@angular/forms";
-import { McpClientConfigControllerService, MCPClientConfig, SecretInfo, SecretsControllerService, UsersAdminControllerService, UserInfos, UsersGroup, MCPTool, MCPResource, MCPPrompt } from "@gebo.ai/gebo-ai-rest-api";
-import { BaseEntityEditingComponent, GeboFormGroupsService, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
+import { McpClientConfigControllerService, MCPClientConfig, OAuth2AdminControllerService, SecretInfo, SecretsControllerService, UsersAdminControllerService, UserInfos, UsersGroup, MCPTool, MCPResource, MCPPrompt } from "@gebo.ai/gebo-ai-rest-api";
+import { BaseEntityEditingComponent, GeboActionType, GeboAITranslationService, GeboFormGroupsService, GeboUIActionRequest, GeboUIActionRoutingService, GeboUIOutputForwardingService, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "@gebo.ai/reusable-ui";
 import { ConfirmationService, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { Observable, of } from "rxjs";
 import { map } from "rxjs/operators";
@@ -52,8 +52,14 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         secretCode: new FormControl({ value: null, disabled: true }),
         // RFC 9110 header token; the server refuses anything else too
         apiKeyHeaderName: new FormControl({ value: null, disabled: true }, Validators.pattern(/^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/)),
-        // no field: kept so that a stored legacy OAuth2 client-credentials mode is saved back as it was
+        // the client at the server's authorization server, in the single sign-on mode; with no field in a
+        // stored legacy OAuth2 mode, where it is saved back as it was
         oauth2AuthenticatorCode: new FormControl(),
+        // the single sign-on mode: the login configuration, the scopes, and what the check finds of the server
+        oauth2LoginConfigurationCode: new FormControl(),
+        oauth2Scopes: new FormControl(),
+        oauth2AuthorizationServer: new FormControl(),
+        oauth2Resource: new FormControl(),
         stdioCommand: new FormControl(),
         stdioArgsRaw: new FormControl(''),
         stdioEnvironmentRaw: new FormControl(''),
@@ -86,7 +92,8 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
     /** The modes offered. A stored static bearer token opens as an API key: the two send the secret the same way. */
     private offeredAuthModes = [
         { label: 'None', value: 'NONE' },
-        { label: 'API Key', value: 'API_KEY' }
+        { label: 'API Key', value: 'API_KEY' },
+        { label: 'Single sign-on of the person', value: 'IDENTITY_ASSERTION_GRANT' }
     ];
     /** The modes no longer offered, by the label a record still holding one shows. */
     private legacyAuthModeLabels: { [mode: string]: string } = {
@@ -111,6 +118,10 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
     get isApiKeyMode(): boolean {
         return this.authModeValue === 'API_KEY';
     }
+    /** The mode where each person reaches the server with a token issued in their own name. */
+    get isSingleSignOnMode(): boolean {
+        return this.authModeValue === 'IDENTITY_ASSERTION_GRANT';
+    }
     /** A stored mode that is no longer offered: kept, with its OAuth2 configuration, until another one is chosen. */
     get isLegacyAuthMode(): boolean {
         return !!this.authModeValue && !this.offeredAuthModes.find(x => x.value === this.authModeValue);
@@ -120,6 +131,19 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         const transport = this.formGroup.get('transportType')?.value;
         return !!transport && !this.offeredTransportTypes.find(x => x.value === transport);
     }
+
+    /** The login configurations, as the user editor offers them. */
+    public loginConfigurationsData: { code?: string; description?: string }[] = [];
+    /** The OAuth2 configurations of purpose Integration client: the clients registered at other authorization servers. */
+    public serverClientConfigurationsData: { code?: string; description?: string }[] = [];
+    /** A new OAuth2 configuration, opened as an integration client. */
+    public newServerClientAction: GeboUIActionRequest = {
+        actionType: GeboActionType.NEW,
+        contextType: this.entityName,
+        context: this.entity as any,
+        targetType: "Oauth2ProviderRegistration",
+        target: { configurationType: "INTEGRATION" } as any
+    };
 
     // Access control options
     public users: UserInfos[] = [];
@@ -151,6 +175,8 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         private service: McpClientConfigControllerService,
         private secretControllerService: SecretsControllerService,
         private userAdminControllerService: UsersAdminControllerService,
+        private oauth2AdminControllerService: OAuth2AdminControllerService,
+        private translationService: GeboAITranslationService,
         geboUIActionRoutingService: GeboUIActionRoutingService,
         outputForwardingService?: GeboUIOutputForwardingService
     ) {
@@ -165,6 +191,25 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         this.userAdminControllerService.getAllUsers().subscribe(u => this.users = u || []);
         this.userAdminControllerService.getAllGroups().subscribe(g => this.groups = g || []);
         this.service.getDefaultRequestTimeoutSeconds().subscribe(seconds => this.defaultRequestTimeoutSeconds = "" + seconds);
+        const named = (x: { registrationId: string, description?: string }) => {
+            return { code: x.registrationId, description: x.description ? x.description + " (" + x.registrationId + ")" : x.registrationId };
+        };
+        this.oauth2AdminControllerService.getOauth2LoginConfigurations().subscribe(configurations => {
+            this.loginConfigurationsData = (configurations ?? []).map(named);
+        });
+        this.oauth2AdminControllerService.getOauth2Configurations().subscribe(configurations => {
+            this.serverClientConfigurationsData = (configurations ?? []).filter(x => x.configurationType === "INTEGRATION").map(named);
+        });
+        // the mode whose name is a sentence is shown in the language of the UI
+        this.translationService.translateMenuItems("GeboAIMcpClientAdminModule", this.entityName,
+            [{ id: "SingleSignOnAuthModeOption", label: "Single sign-on of the person" }]).subscribe(translated => {
+                const label = translated?.find(x => x.id === "SingleSignOnAuthModeOption")?.label;
+                const offered = this.offeredAuthModes.find(x => x.value === 'IDENTITY_ASSERTION_GRANT');
+                if (label && offered) {
+                    offered.label = label;
+                    this.authModes = this.authModes.map(x => x.value === offered.value ? { ...offered } : x);
+                }
+            });
     }
 
     /**
@@ -210,13 +255,28 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         }
         secret.updateValueAndValidity({ emitEvent: false });
         header.updateValueAndValidity({ emitEvent: false });
+        // the single sign-on mode needs its two OAuth2 configurations
+        ["oauth2LoginConfigurationCode", "oauth2AuthenticatorCode"].forEach(name => {
+            const control = this.formGroup.controls[name];
+            if (this.isSingleSignOnMode) {
+                control.setValidators(this.secretRequired);
+            } else {
+                control.clearValidators();
+            }
+            control.updateValueAndValidity({ emitEvent: false });
+        });
         this.formGroup.updateValueAndValidity({ emitEvent: false });
     }
 
-    /** A mode the administrator picks is an offered one, which uses no OAuth2 configuration: the stored one is dropped. */
+    /**
+     * A mode the administrator picks is an offered one. None and API Key use no OAuth2 configuration:
+     * the stored ones are dropped, with what a check found for them. The single sign-on of the person
+     * keeps them.
+     */
     public onAuthModeChosen(mode: string): void {
-        if (this.offeredAuthModes.find(x => x.value === mode)) {
-            this.formGroup.controls["oauth2AuthenticatorCode"].setValue(null);
+        if (mode !== 'IDENTITY_ASSERTION_GRANT' && this.offeredAuthModes.find(x => x.value === mode)) {
+            ["oauth2AuthenticatorCode", "oauth2LoginConfigurationCode", "oauth2Scopes", "oauth2AuthorizationServer",
+                "oauth2Resource"].forEach(name => this.formGroup.controls[name].setValue(null));
         }
     }
 
@@ -324,16 +384,29 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
                         resources: res.resources || [],
                         prompts: res.prompts || []
                     });
+                    if (this.isSingleSignOnMode) {
+                        // what the check found of the server and of its authorization server is saved with the connection
+                        this.formGroup.patchValue({
+                            oauth2AuthorizationServer: res.oauth2AuthorizationServer ?? null,
+                            oauth2Resource: res.oauth2Resource ?? null,
+                            oauth2Scopes: res.oauth2Scopes ?? null
+                        });
+                    }
                     this.tools = res.tools || [];
                     this.resources = res.resources || [];
                     this.prompts = res.prompts || [];
                     this.formGroup.markAsDirty();
-                    // after what the backend said, which the test's own result must not hide
-                    this.userMessages = [...(this.userMessages || []), {
-                        severity: "success",
-                        summary: "Connected",
-                        detail: "MCP Server connection verified. Exported tools, resources, and prompts successfully discovered."
-                    }];
+                    // in the single sign-on mode the server is reached only when who checks is signed in through
+                    // the login configuration: the backend says so with its own success message
+                    const reached = !this.isSingleSignOnMode || (status.messages || []).some(x => x.severity === "success");
+                    if (reached) {
+                        // after what the backend said, which the test's own result must not hide
+                        this.userMessages = [...(this.userMessages || []), {
+                            severity: "success",
+                            summary: "Connected",
+                            detail: "MCP Server connection verified. Exported tools, resources, and prompts successfully discovered."
+                        }];
+                    }
                 }
             },
             error: (err) => {

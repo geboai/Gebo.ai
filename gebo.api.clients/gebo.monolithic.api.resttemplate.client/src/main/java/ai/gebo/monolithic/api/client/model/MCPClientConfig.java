@@ -30,7 +30,7 @@ import java.util.Map;
  * MCPClientConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-10T11:35:17.641084600+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-30T14:51:03.140745093+01:00[Europe/Rome]")
 
 public class MCPClientConfig {
   @JsonProperty("code")
@@ -68,6 +68,18 @@ public class MCPClientConfig {
 
   @JsonProperty("oauth2AuthenticatorCode")
   private String oauth2AuthenticatorCode = null;
+
+  @JsonProperty("oauth2LoginConfigurationCode")
+  private String oauth2LoginConfigurationCode = null;
+
+  @JsonProperty("oauth2Scopes")
+  private String oauth2Scopes = null;
+
+  @JsonProperty("oauth2AuthorizationServer")
+  private String oauth2AuthorizationServer = null;
+
+  @JsonProperty("oauth2Resource")
+  private String oauth2Resource = null;
 
   @JsonProperty("stdioCommand")
   private String stdioCommand = null;
@@ -126,7 +138,8 @@ public class MCPClientConfig {
     OAUTH2_CLIENT_CREDENTIALS("OAUTH2_CLIENT_CREDENTIALS"),
     OAUTH2_AUTHORIZATION_CODE_PER_USER("OAUTH2_AUTHORIZATION_CODE_PER_USER"),
     USER_TOKEN_RELAY("USER_TOKEN_RELAY"),
-    TOKEN_EXCHANGE("TOKEN_EXCHANGE");
+    TOKEN_EXCHANGE("TOKEN_EXCHANGE"),
+    IDENTITY_ASSERTION_GRANT("IDENTITY_ASSERTION_GRANT");
 
     private String value;
 
@@ -396,6 +409,78 @@ public class MCPClientConfig {
 
   public void setOauth2AuthenticatorCode(String oauth2AuthenticatorCode) {
     this.oauth2AuthenticatorCode = oauth2AuthenticatorCode;
+  }
+
+  public MCPClientConfig oauth2LoginConfigurationCode(String oauth2LoginConfigurationCode) {
+    this.oauth2LoginConfigurationCode = oauth2LoginConfigurationCode;
+    return this;
+  }
+
+   /**
+   * Get oauth2LoginConfigurationCode
+   * @return oauth2LoginConfigurationCode
+  **/
+  @Schema(description = "")
+  public String getOauth2LoginConfigurationCode() {
+    return oauth2LoginConfigurationCode;
+  }
+
+  public void setOauth2LoginConfigurationCode(String oauth2LoginConfigurationCode) {
+    this.oauth2LoginConfigurationCode = oauth2LoginConfigurationCode;
+  }
+
+  public MCPClientConfig oauth2Scopes(String oauth2Scopes) {
+    this.oauth2Scopes = oauth2Scopes;
+    return this;
+  }
+
+   /**
+   * Get oauth2Scopes
+   * @return oauth2Scopes
+  **/
+  @Schema(description = "")
+  public String getOauth2Scopes() {
+    return oauth2Scopes;
+  }
+
+  public void setOauth2Scopes(String oauth2Scopes) {
+    this.oauth2Scopes = oauth2Scopes;
+  }
+
+  public MCPClientConfig oauth2AuthorizationServer(String oauth2AuthorizationServer) {
+    this.oauth2AuthorizationServer = oauth2AuthorizationServer;
+    return this;
+  }
+
+   /**
+   * Get oauth2AuthorizationServer
+   * @return oauth2AuthorizationServer
+  **/
+  @Schema(description = "")
+  public String getOauth2AuthorizationServer() {
+    return oauth2AuthorizationServer;
+  }
+
+  public void setOauth2AuthorizationServer(String oauth2AuthorizationServer) {
+    this.oauth2AuthorizationServer = oauth2AuthorizationServer;
+  }
+
+  public MCPClientConfig oauth2Resource(String oauth2Resource) {
+    this.oauth2Resource = oauth2Resource;
+    return this;
+  }
+
+   /**
+   * Get oauth2Resource
+   * @return oauth2Resource
+  **/
+  @Schema(description = "")
+  public String getOauth2Resource() {
+    return oauth2Resource;
+  }
+
+  public void setOauth2Resource(String oauth2Resource) {
+    this.oauth2Resource = oauth2Resource;
   }
 
   public MCPClientConfig stdioCommand(String stdioCommand) {
@@ -755,6 +840,10 @@ public class MCPClientConfig {
         Objects.equals(this.secretCode, mcPClientConfig.secretCode) &&
         Objects.equals(this.apiKeyHeaderName, mcPClientConfig.apiKeyHeaderName) &&
         Objects.equals(this.oauth2AuthenticatorCode, mcPClientConfig.oauth2AuthenticatorCode) &&
+        Objects.equals(this.oauth2LoginConfigurationCode, mcPClientConfig.oauth2LoginConfigurationCode) &&
+        Objects.equals(this.oauth2Scopes, mcPClientConfig.oauth2Scopes) &&
+        Objects.equals(this.oauth2AuthorizationServer, mcPClientConfig.oauth2AuthorizationServer) &&
+        Objects.equals(this.oauth2Resource, mcPClientConfig.oauth2Resource) &&
         Objects.equals(this.stdioCommand, mcPClientConfig.stdioCommand) &&
         Objects.equals(this.stdioArgs, mcPClientConfig.stdioArgs) &&
         Objects.equals(this.stdioEnvironment, mcPClientConfig.stdioEnvironment) &&
@@ -774,7 +863,7 @@ public class MCPClientConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, baseUrl, mcpEndpoint, sseEndpoint, secretCode, apiKeyHeaderName, oauth2AuthenticatorCode, stdioCommand, stdioArgs, stdioEnvironment, requestTimeoutSeconds, transportType, authMode, exportingPrefix, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited, tools, resources, prompts);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, baseUrl, mcpEndpoint, sseEndpoint, secretCode, apiKeyHeaderName, oauth2AuthenticatorCode, oauth2LoginConfigurationCode, oauth2Scopes, oauth2AuthorizationServer, oauth2Resource, stdioCommand, stdioArgs, stdioEnvironment, requestTimeoutSeconds, transportType, authMode, exportingPrefix, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited, tools, resources, prompts);
   }
 
 
@@ -795,6 +884,10 @@ public class MCPClientConfig {
     sb.append("    secretCode: ").append(toIndentedString(secretCode)).append("\n");
     sb.append("    apiKeyHeaderName: ").append(toIndentedString(apiKeyHeaderName)).append("\n");
     sb.append("    oauth2AuthenticatorCode: ").append(toIndentedString(oauth2AuthenticatorCode)).append("\n");
+    sb.append("    oauth2LoginConfigurationCode: ").append(toIndentedString(oauth2LoginConfigurationCode)).append("\n");
+    sb.append("    oauth2Scopes: ").append(toIndentedString(oauth2Scopes)).append("\n");
+    sb.append("    oauth2AuthorizationServer: ").append(toIndentedString(oauth2AuthorizationServer)).append("\n");
+    sb.append("    oauth2Resource: ").append(toIndentedString(oauth2Resource)).append("\n");
     sb.append("    stdioCommand: ").append(toIndentedString(stdioCommand)).append("\n");
     sb.append("    stdioArgs: ").append(toIndentedString(stdioArgs)).append("\n");
     sb.append("    stdioEnvironment: ").append(toIndentedString(stdioEnvironment)).append("\n");
