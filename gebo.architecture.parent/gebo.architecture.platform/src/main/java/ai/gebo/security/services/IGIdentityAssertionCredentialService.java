@@ -1,0 +1,74 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+package ai.gebo.security.services;
+
+import java.time.Instant;
+
+/**
+ * Turns the identity of a person into a credential for a target that trusts the
+ * same identity provider: an access token of the target's own authorization
+ * server, obtained with an identity assertion authorization grant from the
+ * person's single sign-on session. Who calls the target asks here and does not
+ * talk to the provider itself.
+ */
+public interface IGIdentityAssertionCredentialService {
+
+	/**
+	 * The target of a credential.
+	 *
+	 * @param connection              what the credential is for, as its user names it
+	 *                                (the code of a connection): tokens are kept per
+	 *                                session and connection
+	 * @param loginRegistrationId     the login configuration whose sessions may reach
+	 *                                the target
+	 * @param clientConfigurationCode the OAuth2 configuration of the client registered
+	 *                                at the target's authorization server
+	 * @param authorizationServer     the issuer of the target's authorization server
+	 * @param resource                the resource identifier of the target
+	 * @param scope                   the scopes asked, space separated, may be null
+	 */
+	record Target(String connection, String loginRegistrationId, String clientConfigurationCode,
+			String authorizationServer, String resource, String scope) {
+	}
+
+	/**
+	 * A credential.
+	 *
+	 * @param accessToken the access token to present to the target
+	 * @param expiresAt   when it expires, null when the server did not say
+	 * @param scope       the scopes the server granted, null when it did not say
+	 * @param sessionId   the single sign-on session it was obtained from
+	 * @param username    the Gebo.ai user it was obtained for
+	 */
+	record Credential(String accessToken, Instant expiresAt, String scope, String sessionId, String username) {
+		@Override
+		public String toString() {
+			// never the value: this ends up in logs
+			return "Credential[accessToken=" + (accessToken != null) + ", expiresAt=" + expiresAt + ", scope=" + scope
+					+ ", sessionId=" + sessionId + ", username=" + username + "]";
+		}
+	}
+
+	/**
+	 * The credential for the person whose request runs on this thread.
+	 *
+	 * @param fresh true to make the two requests now, whatever is kept: the check of
+	 *              a connection shows what the servers answer at that moment
+	 */
+	Credential forCurrentRequest(Target target, boolean fresh) throws IdentityAssertionGrantException;
+
+	/**
+	 * The credential for a person who is not presenting a token now, from their
+	 * latest open single sign-on session on the login configuration of the target.
+	 */
+	Credential forOwner(String username, Target target) throws IdentityAssertionGrantException;
+
+	/** The target refused the credential kept for the session: it is dropped, the next one is asked anew. */
+	void forget(Target target, String sessionId);
+}
