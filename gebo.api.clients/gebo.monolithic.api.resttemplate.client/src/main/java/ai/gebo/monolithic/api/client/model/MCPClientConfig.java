@@ -30,7 +30,7 @@ import java.util.Map;
  * MCPClientConfig
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-30T14:51:03.140745093+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-30T17:29:22.537947826+01:00[Europe/Rome]")
 
 public class MCPClientConfig {
   @JsonProperty("code")
@@ -80,6 +80,9 @@ public class MCPClientConfig {
 
   @JsonProperty("oauth2Resource")
   private String oauth2Resource = null;
+
+  @JsonProperty("oauth2SeparateAuthorizationServer")
+  private Boolean oauth2SeparateAuthorizationServer = null;
 
   @JsonProperty("stdioCommand")
   private String stdioCommand = null;
@@ -483,6 +486,24 @@ public class MCPClientConfig {
     this.oauth2Resource = oauth2Resource;
   }
 
+  public MCPClientConfig oauth2SeparateAuthorizationServer(Boolean oauth2SeparateAuthorizationServer) {
+    this.oauth2SeparateAuthorizationServer = oauth2SeparateAuthorizationServer;
+    return this;
+  }
+
+   /**
+   * Get oauth2SeparateAuthorizationServer
+   * @return oauth2SeparateAuthorizationServer
+  **/
+  @Schema(description = "")
+  public Boolean isOauth2SeparateAuthorizationServer() {
+    return oauth2SeparateAuthorizationServer;
+  }
+
+  public void setOauth2SeparateAuthorizationServer(Boolean oauth2SeparateAuthorizationServer) {
+    this.oauth2SeparateAuthorizationServer = oauth2SeparateAuthorizationServer;
+  }
+
   public MCPClientConfig stdioCommand(String stdioCommand) {
     this.stdioCommand = stdioCommand;
     return this;
@@ -844,6 +865,7 @@ public class MCPClientConfig {
         Objects.equals(this.oauth2Scopes, mcPClientConfig.oauth2Scopes) &&
         Objects.equals(this.oauth2AuthorizationServer, mcPClientConfig.oauth2AuthorizationServer) &&
         Objects.equals(this.oauth2Resource, mcPClientConfig.oauth2Resource) &&
+        Objects.equals(this.oauth2SeparateAuthorizationServer, mcPClientConfig.oauth2SeparateAuthorizationServer) &&
         Objects.equals(this.stdioCommand, mcPClientConfig.stdioCommand) &&
         Objects.equals(this.stdioArgs, mcPClientConfig.stdioArgs) &&
         Objects.equals(this.stdioEnvironment, mcPClientConfig.stdioEnvironment) &&
@@ -863,7 +885,7 @@ public class MCPClientConfig {
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, baseUrl, mcpEndpoint, sseEndpoint, secretCode, apiKeyHeaderName, oauth2AuthenticatorCode, oauth2LoginConfigurationCode, oauth2Scopes, oauth2AuthorizationServer, oauth2Resource, stdioCommand, stdioArgs, stdioEnvironment, requestTimeoutSeconds, transportType, authMode, exportingPrefix, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited, tools, resources, prompts);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, baseUrl, mcpEndpoint, sseEndpoint, secretCode, apiKeyHeaderName, oauth2AuthenticatorCode, oauth2LoginConfigurationCode, oauth2Scopes, oauth2AuthorizationServer, oauth2Resource, oauth2SeparateAuthorizationServer, stdioCommand, stdioArgs, stdioEnvironment, requestTimeoutSeconds, transportType, authMode, exportingPrefix, accessibleGroups, accessibleUsers, accessibleToAll, aclAliases, aclInherited, tools, resources, prompts);
   }
 
 
@@ -888,6 +910,7 @@ public class MCPClientConfig {
     sb.append("    oauth2Scopes: ").append(toIndentedString(oauth2Scopes)).append("\n");
     sb.append("    oauth2AuthorizationServer: ").append(toIndentedString(oauth2AuthorizationServer)).append("\n");
     sb.append("    oauth2Resource: ").append(toIndentedString(oauth2Resource)).append("\n");
+    sb.append("    oauth2SeparateAuthorizationServer: ").append(toIndentedString(oauth2SeparateAuthorizationServer)).append("\n");
     sb.append("    stdioCommand: ").append(toIndentedString(stdioCommand)).append("\n");
     sb.append("    stdioArgs: ").append(toIndentedString(stdioArgs)).append("\n");
     sb.append("    stdioEnvironment: ").append(toIndentedString(stdioEnvironment)).append("\n");

@@ -30,6 +30,7 @@ export interface MCPClientConfig {
     oauth2Scopes?: string;
     oauth2AuthorizationServer?: string;
     oauth2Resource?: string;
+    oauth2SeparateAuthorizationServer?: boolean;
     stdioCommand?: string;
     stdioArgs?: Array<string>;
     stdioEnvironment?: { [key: string]: string; };

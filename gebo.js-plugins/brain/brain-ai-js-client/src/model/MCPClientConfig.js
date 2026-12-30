@@ -79,6 +79,8 @@ export default class MCPClientConfig {
         obj.oauth2AuthorizationServer = ApiClient.convertToType(data['oauth2AuthorizationServer'], 'String');
       if (data.hasOwnProperty('oauth2Resource'))
         obj.oauth2Resource = ApiClient.convertToType(data['oauth2Resource'], 'String');
+      if (data.hasOwnProperty('oauth2SeparateAuthorizationServer'))
+        obj.oauth2SeparateAuthorizationServer = ApiClient.convertToType(data['oauth2SeparateAuthorizationServer'], 'Boolean');
       if (data.hasOwnProperty('stdioCommand'))
         obj.stdioCommand = ApiClient.convertToType(data['stdioCommand'], 'String');
       if (data.hasOwnProperty('stdioArgs'))
@@ -193,6 +195,11 @@ MCPClientConfig.prototype.oauth2AuthorizationServer = undefined;
  * @member {String} oauth2Resource
  */
 MCPClientConfig.prototype.oauth2Resource = undefined;
+
+/**
+ * @member {Boolean} oauth2SeparateAuthorizationServer
+ */
+MCPClientConfig.prototype.oauth2SeparateAuthorizationServer = undefined;
 
 /**
  * @member {String} stdioCommand

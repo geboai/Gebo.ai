@@ -19,6 +19,7 @@ Name | Type | Description | Notes
 **oauth2Scopes** | **String** |  | [optional] 
 **oauth2AuthorizationServer** | **String** |  | [optional] 
 **oauth2Resource** | **String** |  | [optional] 
+**oauth2SeparateAuthorizationServer** | **Boolean** |  | [optional] 
 **stdioCommand** | **String** |  | [optional] 
 **stdioArgs** | **[String]** |  | [optional] 
 **stdioEnvironment** | **{String: String}** |  | [optional] 
