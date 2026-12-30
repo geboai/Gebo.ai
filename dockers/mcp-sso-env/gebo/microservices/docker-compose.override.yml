@@ -1,0 +1,20 @@
+# Layered by gebo/run-gebo-microservices.sh over dockers/gebo.microservices/docker-compose.yml: the services
+# that speak to the environment's Janssen (heimdall completes the logins and asks the grants, brain and
+# mcpclient verify the tokens and reach the MCP servers) trust its self-signed certificate. Nothing else of
+# the stack changes; the environment's servers are joined to the stack's network by that script.
+x-trusting-janssen: &trusting-janssen
+  JAVA_TOOL_OPTIONS: "-Xms256m -Xmx1g --add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED -Djavax.net.ssl.trustStore=/opt/gebo.ai/trust/truststore -Djavax.net.ssl.trustStorePassword=changeit"
+
+services:
+  heimdall:
+    environment: *trusting-janssen
+    volumes:
+      - ${SSO_ENV_TRUSTSTORE:?set by run-gebo-microservices.sh}:/opt/gebo.ai/trust/truststore:ro
+  brain:
+    environment: *trusting-janssen
+    volumes:
+      - ${SSO_ENV_TRUSTSTORE:?set by run-gebo-microservices.sh}:/opt/gebo.ai/trust/truststore:ro
+  mcpclient:
+    environment: *trusting-janssen
+    volumes:
+      - ${SSO_ENV_TRUSTSTORE:?set by run-gebo-microservices.sh}:/opt/gebo.ai/trust/truststore:ro

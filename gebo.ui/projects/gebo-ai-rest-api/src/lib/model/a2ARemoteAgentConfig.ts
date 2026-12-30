@@ -24,6 +24,11 @@ export interface A2ARemoteAgentConfig {
     authMode: A2ARemoteAgentConfig.AuthModeEnum;
     secretCode?: string;
     oauth2AuthenticatorCode?: string;
+    oauth2LoginConfigurationCode?: string;
+    oauth2Scopes?: string;
+    oauth2AuthorizationServer?: string;
+    oauth2Resource?: string;
+    oauth2SeparateAuthorizationServer?: boolean;
     exportingPrefix: string;
     enabled?: boolean;
     skills?: Array<A2ARemoteSkill>;
@@ -40,7 +45,7 @@ export namespace A2ARemoteAgentConfig {
         REST: 'REST' as TransportTypeEnum,
         GRPC: 'GRPC' as TransportTypeEnum
     };
-    export type AuthModeEnum = 'NONE' | 'API_KEY' | 'STATIC_BEARER_TOKEN' | 'OAUTH2_CLIENT_CREDENTIALS' | 'OAUTH2_AUTHORIZATION_CODE_PER_USER' | 'USER_TOKEN_RELAY' | 'TOKEN_EXCHANGE';
+    export type AuthModeEnum = 'NONE' | 'API_KEY' | 'STATIC_BEARER_TOKEN' | 'OAUTH2_CLIENT_CREDENTIALS' | 'OAUTH2_AUTHORIZATION_CODE_PER_USER' | 'USER_TOKEN_RELAY' | 'TOKEN_EXCHANGE' | 'IDENTITY_ASSERTION_GRANT';
     export const AuthModeEnum = {
         NONE: 'NONE' as AuthModeEnum,
         APIKEY: 'API_KEY' as AuthModeEnum,
@@ -48,6 +53,7 @@ export namespace A2ARemoteAgentConfig {
         OAUTH2CLIENTCREDENTIALS: 'OAUTH2_CLIENT_CREDENTIALS' as AuthModeEnum,
         OAUTH2AUTHORIZATIONCODEPERUSER: 'OAUTH2_AUTHORIZATION_CODE_PER_USER' as AuthModeEnum,
         USERTOKENRELAY: 'USER_TOKEN_RELAY' as AuthModeEnum,
-        TOKENEXCHANGE: 'TOKEN_EXCHANGE' as AuthModeEnum
+        TOKENEXCHANGE: 'TOKEN_EXCHANGE' as AuthModeEnum,
+        IDENTITYASSERTIONGRANT: 'IDENTITY_ASSERTION_GRANT' as AuthModeEnum
     };
 }

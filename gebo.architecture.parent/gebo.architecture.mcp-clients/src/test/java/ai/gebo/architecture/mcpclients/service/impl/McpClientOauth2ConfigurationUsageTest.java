@@ -129,4 +129,16 @@ class McpClientOauth2ConfigurationUsageTest {
 		verify(secrets).deleteSecret(SECRET_ID);
 		verify(repository).delete(configuration);
 	}
+
+	/** The single sign-on of the person uses two configurations: the login's and the client's at the server. */
+	@Test
+	void theSingleSignOnOfThePersonUsesItsTwoConfigurations() {
+		MCPClientConfig crm = connection("crm", "CRM", McpAuthMode.IDENTITY_ASSERTION_GRANT, "client-at-the-server");
+		crm.setOauth2LoginConfigurationCode(" company-sso ");
+		McpClientOauth2ConfigurationUsage usage = usage(crm);
+
+		assertThat(usage.usesOf("client-at-the-server")).containsExactly("the MCP server CRM (crm)");
+		assertThat(usage.usesOf("company-sso")).containsExactly("the MCP server CRM (crm)");
+		assertThat(usage.usesOf("another")).isEmpty();
+	}
 }

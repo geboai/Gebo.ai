@@ -1,0 +1,183 @@
+# Local environment for the MCP single sign-on flow (docs/MCP-ENTERPRISE-MANAGED-AUTHORIZATION-DESIGN.md, section 7).
+# A compose project of its own: the development stack does not depend on it.
+name: gebo-sso-env
+services:
+  jans-pgsql:
+    image: postgres:15.1
+    environment:
+      POSTGRES_USER: jans
+      POSTGRES_PASSWORD: ${JANS_DB_PASS}
+      POSTGRES_DB: jans
+    volumes:
+      - jans-db:/var/lib/postgresql/data/
+    networks: [sso]
+  # The first start of this service installs Janssen (about 12 minutes; the installer
+  # downloads the nightly builds of the main branch) and then stops: the vendor's start
+  # script ends on an unset variable and expects service scripts the installer no longer
+  # writes. Its installed state is saved as the local image gebo-sso-env/jans-installed:1
+  # (docker commit), which jans-idp runs, starting the services with Jetty's own script.
+  jans:
+    profiles: [install]
+    image: ghcr.io/janssenproject/jans/monolith:2.0.0-1
+    depends_on: [jans-pgsql]
+    hostname: idp.localhost
+    environment:
+      - CN_HOSTNAME=idp.localhost
+      - CN_ADMIN_PASS=${JANS_ADMIN_PASS}
+      - CN_ORG_NAME=GeboLocalTest
+      - CN_EMAIL=admin@example.com
+      - CN_CITY=Rome
+      - CN_STATE=RM
+      - CN_COUNTRY=IT
+      - CN_INSTALL_PGSQL=true
+      - CN_INSTALL_CONFIG_API=true
+      - CN_INSTALL_SCIM=false
+      - CN_INSTALL_FIDO2=false
+      - CN_INSTALL_CASA=false
+      - CN_INSTALL_KC_LINK=false
+      - CN_INSTALL_LOCK=false
+      - CN_INSTALL_SAML=false
+      - TEST_CLIENT_ID=9876baac-de39-4c23-8a78-674b59df8c09
+      - TEST_CLIENT_TRUSTED=true
+      - TEST_CLIENT_SECRET=${JANS_TEST_CLIENT_SECRET}
+      - RDBMS_DATABASE=jans
+      - RDBMS_USER=jans
+      - RDBMS_PASSWORD=${JANS_DB_PASS}
+      - RDBMS_HOST=jans-pgsql
+    networks: [sso]
+  jans-idp:
+    image: gebo-sso-env/jans-installed:1
+    depends_on: [jans-pgsql]
+    hostname: idp.localhost
+    command:
+      - /bin/bash
+      - -c
+      - >-
+        rm -rf /opt/jetty-12.1/temp/*;
+        ln -sf /opt/jetty/bin/jetty.sh /opt/jans/scripts/jans-auth;
+        ln -sf /opt/jetty/bin/jetty.sh /opt/jans/scripts/jans-config-api;
+        /etc/init.d/apache2 start;
+        /opt/jans/scripts/jans-auth start;
+        /opt/jans/scripts/jans-config-api start;
+        exec tail -F /opt/jans/jetty/jans-auth/logs/jans-auth.log
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sk -o /dev/null -f https://localhost/.well-known/openid-configuration"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    ports:
+      - "127.0.0.1:443:443"
+      - "[::1]:443:443"
+    networks:
+      sso:
+        aliases: [idp.localhost]
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev --features=identity-assertion-jwt
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=${KC_ADMIN_PASS}
+      - KC_HOSTNAME=http://as.localhost:8080
+      - KC_HTTP_ENABLED=true
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "[::1]:8080:8080"
+    volumes:
+      - ./trust:/opt/keycloak/conf/truststores:ro
+      - keycloak-data:/opt/keycloak/data
+    networks:
+      sso:
+        aliases: [as.localhost]
+  mcp-server:
+    image: geboai/platform:3.1
+    entrypoint: ["java", "-cp", "/app/app.jar:/app/lib/*", "env.ProtectedMcpServer"]
+    user: "10001"
+    environment:
+      - PORT=3100
+      - MCP_RESOURCE=http://mcp.localhost:3100/mcp
+      - AS_ISSUER=http://as.localhost:8080/realms/mcp
+    ports:
+      - "127.0.0.1:3100:3100"
+      - "[::1]:3100:3100"
+    volumes:
+      - ./mcp-server/target/sso-env-mcp-server-1.jar:/app/app.jar:ro
+      - ./mcp-server/target/lib:/app/lib:ro
+    networks:
+      sso:
+        aliases: [mcp.localhost]
+  # The base case of an organization: the MCP server relies on the identity provider itself (Janssen), and the
+  # client Gebo.ai signs people in with asks the token of the server too. This Janssen names its client as the
+  # audience of its access tokens.
+  mcp-server-idp:
+    image: geboai/platform:3.1
+    entrypoint: ["java", "-cp", "/app/app.jar:/app/lib/*", "env.ProtectedMcpServer"]
+    user: "10001"
+    environment:
+      - PORT=3101
+      - MCP_RESOURCE=http://mcp-idp.localhost:3101/mcp
+      - AS_ISSUER=https://idp.localhost
+      - AS_JWKS_URI=https://idp.localhost/jans-auth/restv1/jwks
+      - AS_CA_FILE=/trust/janssen-idp.pem
+      - TOKEN_AUDIENCE=${JANS_GEBO_CLIENT_ID:-}
+      - MCP_SCOPES=openid
+    ports:
+      - "127.0.0.1:3101:3101"
+      - "[::1]:3101:3101"
+    volumes:
+      - ./mcp-server/target/sso-env-mcp-server-1.jar:/app/app.jar:ro
+      - ./mcp-server/target/lib:/app/lib:ro
+      - ./trust:/trust:ro
+    networks:
+      sso:
+        aliases: [mcp-idp.localhost]
+  # A remote A2A agent behind Keycloak, an authorization server of its own: its card names Keycloak's realm, and
+  # the address the calls go to accepts the access tokens Keycloak issues for it.
+  a2a-agent:
+    image: geboai/platform:3.1
+    entrypoint: ["java", "-cp", "/app/app.jar:/app/lib/*", "env.ProtectedA2AAgent"]
+    user: "10001"
+    environment:
+      - PORT=3200
+      - A2A_ENDPOINT=http://a2a.localhost:3200/a2a
+      - AS_ISSUER=http://as.localhost:8080/realms/mcp
+      - A2A_SCOPES=a2a:call
+      - A2A_RESOURCE_METADATA=${A2A_RESOURCE_METADATA:-0}
+    ports:
+      - "127.0.0.1:3200:3200"
+      - "[::1]:3200:3200"
+    volumes:
+      - ./mcp-server/target/sso-env-mcp-server-1.jar:/app/app.jar:ro
+      - ./mcp-server/target/lib:/app/lib:ro
+    networks:
+      sso:
+        aliases: [a2a.localhost]
+  # The base case of an organization: the agent relies on the identity provider itself (Janssen), and the client
+  # Gebo.ai signs people in with asks the token of the agent too.
+  a2a-agent-idp:
+    image: geboai/platform:3.1
+    entrypoint: ["java", "-cp", "/app/app.jar:/app/lib/*", "env.ProtectedA2AAgent"]
+    user: "10001"
+    environment:
+      - PORT=3201
+      - A2A_ENDPOINT=http://a2a-idp.localhost:3201/a2a
+      - AS_ISSUER=https://idp.localhost
+      - AS_JWKS_URI=https://idp.localhost/jans-auth/restv1/jwks
+      - AS_CA_FILE=/trust/janssen-idp.pem
+      - TOKEN_AUDIENCE=${JANS_GEBO_CLIENT_ID:-}
+      - A2A_SCOPES=openid
+    ports:
+      - "127.0.0.1:3201:3201"
+      - "[::1]:3201:3201"
+    volumes:
+      - ./mcp-server/target/sso-env-mcp-server-1.jar:/app/app.jar:ro
+      - ./mcp-server/target/lib:/app/lib:ro
+      - ./trust:/trust:ro
+    networks:
+      sso:
+        aliases: [a2a-idp.localhost]
+volumes:
+  jans-db:
+  keycloak-data:
+networks:
+  sso:

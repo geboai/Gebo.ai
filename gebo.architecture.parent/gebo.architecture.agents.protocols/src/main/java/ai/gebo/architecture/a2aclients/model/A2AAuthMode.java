@@ -23,8 +23,15 @@ package ai.gebo.architecture.a2aclients.model;
  * mode the actual inbound OAuth2 bearer is relayed as-is (the platform is not the
  * issuer); in <b>self-issued JWT / API-key</b> mode a fresh short-lived JWT is minted
  * for the current user. Either way the remote sees the caller's actual identity.
+ * <p>
+ * {@link #IDENTITY_ASSERTION_GRANT} is the single sign-on of the person: each
+ * call presents an access token of the agent's own authorization server, issued
+ * in the name of the person who asks, obtained from their single sign-on session
+ * with an identity assertion authorization grant (the two token requests of
+ * {@code IGIdentityAssertionCredentialService}). Nothing the person holds is
+ * relayed: the agent receives a token made for it.
  */
 public enum A2AAuthMode {
 	NONE, API_KEY, STATIC_BEARER_TOKEN, OAUTH2_CLIENT_CREDENTIALS, OAUTH2_AUTHORIZATION_CODE_PER_USER, USER_TOKEN_RELAY,
-	TOKEN_EXCHANGE
+	TOKEN_EXCHANGE, IDENTITY_ASSERTION_GRANT
 }

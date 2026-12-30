@@ -153,7 +153,7 @@ class A2AClientConnectorIntegrationTest {
 
 	@Test
 	void fetchesAndParsesTheAgentCard() throws Exception {
-		A2AClientConnector connector = new A2AClientConnector(null, null, null, null, null, null);
+		A2AClientConnector connector = new A2AClientConnector(null, null, null, null, null, null, null);
 		AgentCard card = connector.fetchAgentCard(config());
 
 		assertNotNull(card);
@@ -166,7 +166,7 @@ class A2AClientConnectorIntegrationTest {
 
 	@Test
 	void sendsMessageAndParsesTheReply() throws Exception {
-		A2AClientConnector connector = new A2AClientConnector(null, null, null, null, null, null);
+		A2AClientConnector connector = new A2AClientConnector(null, null, null, null, null, null, null);
 		EventKind result = connector.sendMessage(config(), "ping", null);
 
 		// The reply is an agent Message carrying the mock's text.
@@ -195,7 +195,7 @@ class A2AClientConnectorIntegrationTest {
 		when(caller.getUsername()).thenReturn("caller@example.com");
 		when(security.getCurrentUser()).thenReturn(caller);
 		when(jwt.createToken(eq("caller@example.com"), any(Date.class))).thenReturn("token-of-the-caller");
-		A2AClientConnector connector = new A2AClientConnector(secrets, null, null, security, jwt, null);
+		A2AClientConnector connector = new A2AClientConnector(secrets, null, null, security, jwt, null, null);
 		for (A2AAuthMode mode : List.of(A2AAuthMode.OAUTH2_AUTHORIZATION_CODE_PER_USER, A2AAuthMode.USER_TOKEN_RELAY,
 				A2AAuthMode.TOKEN_EXCHANGE)) {
 			A2ARemoteAgentConfig config = config();
@@ -211,7 +211,7 @@ class A2AClientConnectorIntegrationTest {
 	/** The files travel as file parts with their bytes, and the card tells which types the agent takes. */
 	@Test
 	void sendsTheFilesTheAgentTakes() throws Exception {
-		A2AClientConnector connector = new A2AClientConnector(null, null, null, null, null, null);
+		A2AClientConnector connector = new A2AClientConnector(null, null, null, null, null, null, null);
 		java.util.Set<String> modes = connector.acceptedInputModes(config());
 		assertEquals(java.util.Set.of("text/plain"), modes);
 		assertTrue(A2AClientConnector.takes(java.util.Set.of("image/*"), "image/PNG; q=1"));
@@ -235,7 +235,7 @@ class A2AClientConnectorIntegrationTest {
 	/** A file the agent names at an address of its own is fetched; one elsewhere is not. */
 	@Test
 	void fetchesAFileOnlyFromTheAgentsOwnAddress() throws Exception {
-		A2AClientConnector connector = new A2AClientConnector(null, null, null, null, null, null);
+		A2AClientConnector connector = new A2AClientConnector(null, null, null, null, null, null, null);
 
 		A2AClientConnector.LinkedFile own = connector.fetchLinkedFile(config(), baseUrl + "/files/chart.png");
 		assertNotNull(own);
@@ -379,7 +379,7 @@ class A2AClientConnectorIntegrationTest {
 		cardSchemes = Map.of("apiKey",
 				APIKeySecurityScheme.builder().location(APIKeySecurityScheme.Location.HEADER).name("X-API-Key").build());
 		cardRequirements = List.of(new SecurityRequirement(Map.of("apiKey", List.of())));
-		A2AClientManagementServiceImpl service = new A2AClientManagementServiceImpl(null, null, keyConnector());
+		A2AClientManagementServiceImpl service = new A2AClientManagementServiceImpl(null, null, keyConnector(), null);
 		OperationStatus<A2ARemoteAgentConfig> status = service.testAndDiscovery(keyConfig());
 		GUserMessage where = message(status, "Where the API key is sent");
 		assertEquals(GUserMessage.MsgServerity.info, where.getSeverity());
@@ -444,7 +444,7 @@ class A2AClientConnectorIntegrationTest {
 		cardSchemes = Map.of("apiKey",
 				APIKeySecurityScheme.builder().location(APIKeySecurityScheme.Location.HEADER).name("X-API-Key").build());
 		cardRequirements = List.of(new SecurityRequirement(Map.of("apiKey", List.of())));
-		A2AClientManagementServiceImpl service = new A2AClientManagementServiceImpl(null, null, keyConnector());
+		A2AClientManagementServiceImpl service = new A2AClientManagementServiceImpl(null, null, keyConnector(), null);
 		OperationStatus<A2ARemoteAgentConfig> status = service.refreshAgentCard(keyConfig());
 		assertTrue(!status.isHasErrorMessages());
 		GUserMessage refreshed = message(status, "Agent card refreshed");
@@ -475,7 +475,7 @@ class A2AClientConnectorIntegrationTest {
 		GeboTokenContent token = new GeboTokenContent();
 		token.setToken(KEY);
 		when(secrets.getSecretContentById(KEY_SECRET)).thenReturn(token);
-		return new A2AClientConnector(secrets, null, null, null, null, null);
+		return new A2AClientConnector(secrets, null, null, null, null, null, null);
 	}
 
 	private A2ARemoteAgentConfig keyConfig() {

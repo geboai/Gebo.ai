@@ -48,6 +48,7 @@ import ai.gebo.security.services.IGOauth2TokenRefresher.RefreshedTokens;
 import ai.gebo.security.services.IGOauth2TokenRevoker;
 import ai.gebo.security.services.Oauth2TokenNotDeliverableException;
 import ai.gebo.security.services.impl.GOauth2TokenSessionService.ProviderTokens;
+import ai.gebo.security.services.impl.GOauth2TokenSessionService.SessionIdToken;
 
 /**
  * Which of the provider's tokens a single sign-on login hands to the browser, and
@@ -87,6 +88,12 @@ class GOauth2TokenSessionServiceTest {
 						.anyMatch(token -> token.getTokenId().equals(invocation.<String>getArgument(0))))
 				.findFirst());
 
+		when(repository.findByUsernameAndRegistrationIdAndClosedIsNullOrderByDateCreatedDesc(anyString(), anyString()))
+				.thenAnswer(invocation -> stored.values().stream()
+						.filter(session -> session.getClosed() == null
+								&& invocation.<String>getArgument(0).equals(session.getUsername())
+								&& invocation.<String>getArgument(1).equals(session.getRegistrationId()))
+						.sorted((a, b) -> b.getDateCreated().compareTo(a.getDateCreated())).toList());
 		// "crypted" recognizably, so a test can tell a stored token is not in clear
 		IGeboCryptingService crypting = mock(IGeboCryptingService.class);
 		when(crypting.crypt(anyString())).thenAnswer(invocation -> "crypted:" + invocation.getArgument(0));
@@ -449,6 +456,180 @@ class GOauth2TokenSessionServiceTest {
 
 		verify(revoker, never()).revokeRefreshToken(anyString(), anyString());
 		assertThat(stored).isEmpty();
+	}
+
+	// ------------------------------------------------------------------- ID token
+
+	/** A token shaped as a JWT that says it expires in the given seconds. */
+	private static String jwtExpiringIn(String name, long seconds) {
+		String payload = "{\"sub\":\"" + name + "\",\"exp\":" + Instant.now().plusSeconds(seconds).getEpochSecond() + "}";
+		return "eyJhbGciOiJSUzI1NiJ9." + java.util.Base64.getUrlEncoder().withoutPadding()
+				.encodeToString(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8)) + ".signature";
+	}
+
+	private static ProviderTokens issuedWithIdTokenExpiringIn(String accessToken, String idToken, long seconds,
+			String refreshToken) {
+		Instant now = Instant.now();
+		return new ProviderTokens(accessToken, now, now.plusSeconds(300), idToken, now.minusSeconds(600),
+				now.plusSeconds(seconds), refreshToken);
+	}
+
+	@Test
+	void theIdTokenOfTheLoginIsKeptEncryptedBesideTheAccessTokenHandedOut() throws Exception {
+		theApiAccepts("access-1", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issued("access-1", "id-1", "refresh-1"));
+
+		assertThat(theSession().getDeliveredToken()).isEqualTo(DeliveredToken.ACCESS_TOKEN);
+		assertThat(theSession().getIdToken()).isEqualTo("crypted:id-1");
+		assertThat(theSession().getIdTokenExpiresAt()).isNotNull();
+
+		SessionIdToken answer = service.idTokenOfPresentedToken("access-1", false);
+
+		assertThat(answer.idToken()).isEqualTo("id-1");
+		assertThat(answer.sessionId()).isEqualTo(theSession().getId());
+		assertThat(answer.registrationId()).isEqualTo(REGISTRATION);
+		assertThat(answer.username()).isEqualTo(USER);
+		assertThat(answer.toString()).doesNotContain("id-1");
+		verify(refresher, never()).refresh(anyString(), anyString());
+	}
+
+	@Test
+	void whenTheBrowserPresentsTheIdTokenThatOneIsGivenAndNoSecondCopyIsKept() throws Exception {
+		theApiAccepts("id-1", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issued("opaque-access", "id-1", "refresh-1"));
+
+		assertThat(theSession().getDeliveredToken()).isEqualTo(DeliveredToken.ID_TOKEN);
+		assertThat(theSession().getIdToken()).isNull();
+		assertThat(service.idTokenOfPresentedToken("id-1", false).idToken()).isEqualTo("id-1");
+		verify(refresher, never()).refresh(anyString(), anyString());
+	}
+
+	@Test
+	void aTokenOfNoSessionGivesNoIdToken() {
+		assertThat(service.idTokenOfPresentedToken("a-token-minted-here", false)).isNull();
+		assertThat(service.idTokenOfPresentedToken(null, false)).isNull();
+	}
+
+	@Test
+	void anIdTokenPastItsEndIsAskedAgainOfTheProviderAsARenewalDoes() throws Exception {
+		theApiAccepts("access-1", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issuedWithIdTokenExpiringIn("access-1", "id-1", -10, "refresh-1"));
+		String newIdToken = jwtExpiringIn("id-2", 300);
+		theApiAccepts("access-2", USER, 0, 300);
+		when(refresher.refresh(REGISTRATION, "refresh-1")).thenReturn(
+				new RefreshedTokens("access-2", Instant.now(), Instant.now().plusSeconds(300), newIdToken, "refresh-2"));
+
+		SessionIdToken answer = service.idTokenOfPresentedToken("access-1", false);
+
+		assertThat(answer.idToken()).isEqualTo(newIdToken);
+		assertThat(answer.expiresAt()).isAfter(Instant.now().plusSeconds(200));
+		// the session is renewed as by the browser: new tokens kept, the old access token still of the session
+		assertThat(theSession().getRefreshToken()).isEqualTo("crypted:refresh-2");
+		assertThat(theSession().getCurrentToken()).isEqualTo("crypted:access-2");
+		assertThat(theSession().getIdToken()).isEqualTo("crypted:" + newIdToken);
+		assertThat(service.sessionIdOfToken(LocalJwtTokenProvider.tokenHash("access-1"))).isEqualTo(theSession().getId());
+	}
+
+	@Test
+	void anIdTokenAtThirtySecondsFromItsEndIsNotGivenForAGrant() throws Exception {
+		theApiAccepts("access-1", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issuedWithIdTokenExpiringIn("access-1", "id-1", 20, null));
+
+		SessionIdToken answer = service.idTokenOfPresentedToken("access-1", false);
+
+		assertThat(answer).isNotNull();
+		assertThat(answer.idToken()).isNull();
+		verify(refresher, never()).refresh(anyString(), anyString());
+	}
+
+	@Test
+	void aProviderThatRenewsWithoutAnIdTokenGivesNone() throws Exception {
+		theApiAccepts("access-1", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issuedWithIdTokenExpiringIn("access-1", "id-1", -10, "refresh-1"));
+		theApiAccepts("access-2", USER, 0, 300);
+		when(refresher.refresh(REGISTRATION, "refresh-1")).thenReturn(
+				new RefreshedTokens("access-2", Instant.now(), Instant.now().plusSeconds(300), null, "refresh-2"));
+
+		SessionIdToken answer = service.idTokenOfPresentedToken("access-1", false);
+
+		assertThat(answer.sessionId()).isEqualTo(theSession().getId());
+		assertThat(answer.idToken()).isNull();
+		assertThat(theSession().getRefreshToken()).isEqualTo("crypted:refresh-2");
+	}
+
+	@Test
+	void aNewIdTokenIsAskedWhenTheProviderRefusedTheOneHeld() throws Exception {
+		theApiAccepts("access-1", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issued("access-1", "id-1", "refresh-1"));
+		String newIdToken = jwtExpiringIn("id-2", 300);
+		theApiAccepts("access-2", USER, 0, 300);
+		when(refresher.refresh(REGISTRATION, "refresh-1")).thenReturn(
+				new RefreshedTokens("access-2", Instant.now(), Instant.now().plusSeconds(300), newIdToken, null));
+
+		assertThat(service.idTokenOfPresentedToken("access-1", true).idToken()).isEqualTo(newIdToken);
+	}
+
+	@Test
+	void theOneHeldIsNotGivenAgainWhenANewOneWasAskedAndTheProviderGaveNone() throws Exception {
+		theApiAccepts("access-1", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issued("access-1", "id-1", "refresh-1"));
+		when(refresher.refresh(REGISTRATION, "refresh-1")).thenThrow(new IllegalStateException("invalid_grant"));
+
+		assertThat(service.idTokenOfPresentedToken("access-1", true).idToken()).isNull();
+		assertThat(theSession().getIdToken()).isEqualTo("crypted:id-1");
+	}
+
+	@Test
+	void aRenewalByTheBrowserKeepsTheNewIdToken() throws Exception {
+		theApiAccepts("access-1", USER, 240, 60);
+		service.open(configuration, USER, "sub-1", issued("access-1", "id-1", "refresh-1"));
+		String newIdToken = jwtExpiringIn("id-2", 300);
+		theApiAccepts("access-2", USER, 0, 300);
+		when(refresher.refresh(REGISTRATION, "refresh-1")).thenReturn(
+				new RefreshedTokens("access-2", Instant.now(), Instant.now().plusSeconds(300), newIdToken, null));
+
+		service.renew(presenting("access-1"));
+
+		assertThat(theSession().getIdToken()).isEqualTo("crypted:" + newIdToken);
+		assertThat(service.idTokenOfPresentedToken("access-2", false).idToken()).isEqualTo(newIdToken);
+	}
+
+	@Test
+	void theLatestOpenSessionOfAnOwnerGivesItsIdToken() throws Exception {
+		theApiAccepts("access-1", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issued("access-1", "id-1", "refresh-1"));
+		GOauth2TokenSession first = stored.values().iterator().next();
+		first.setDateCreated(new Date(System.currentTimeMillis() - 3_600_000L));
+		theApiAccepts("access-2", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issued("access-2", "id-2", "refresh-2"));
+
+		SessionIdToken answer = service.idTokenOfOwner(USER, REGISTRATION, false);
+
+		assertThat(answer.idToken()).isEqualTo("id-2");
+		assertThat(answer.sessionId()).isNotEqualTo(first.getId());
+		assertThat(service.idTokenOfOwner("somebody.else@example.com", REGISTRATION, false)).isNull();
+		assertThat(service.idTokenOfOwner(USER, "another-configuration", false)).isNull();
+	}
+
+	@Test
+	void anEndedSessionGivesItsIdTokenUpAndIsNotTheOwnersAnyMore() throws Exception {
+		theApiAccepts("access-1", USER, 0, 300);
+		service.open(configuration, USER, "sub-1", issued("access-1", "id-1", "refresh-1"));
+		service.sessionEnded(theSession().getId());
+
+		assertThat(theSession().getIdToken()).isNull();
+		assertThat(theSession().getIdTokenExpiresAt()).isNull();
+		assertThat(service.idTokenOfPresentedToken("access-1", false)).isNull();
+		assertThat(service.idTokenOfOwner(USER, REGISTRATION, false)).isNull();
+	}
+
+	@Test
+	void theEndOfAnIdTokenIsReadFromTheTokenWhenTheProviderSaysItNowhereElse() {
+		assertThat(GOauth2TokenSessionService.expiryClaimOf(jwtExpiringIn("id", 120)))
+				.isBetween(Instant.now().plusSeconds(110), Instant.now().plusSeconds(130));
+		assertThat(GOauth2TokenSessionService.expiryClaimOf("an-opaque-token")).isNull();
+		assertThat(GOauth2TokenSessionService.expiryClaimOf("a.b.c")).isNull();
+		assertThat(GOauth2TokenSessionService.expiryClaimOf(null)).isNull();
 	}
 
 	// --------------------------------------------------------------------- window

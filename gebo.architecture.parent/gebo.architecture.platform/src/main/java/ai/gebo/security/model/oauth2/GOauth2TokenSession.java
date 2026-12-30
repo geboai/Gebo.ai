@@ -97,6 +97,16 @@ public class GOauth2TokenSession {
 	private String currentToken = null;
 	/** The provider's refresh token, encrypted; null when the provider gave none. */
 	private String refreshToken = null;
+	/**
+	 * The provider's ID token of the login, encrypted, kept when the browser
+	 * presents the access token: it is what an identity assertion grant towards
+	 * another authorization server is asked with. Replaced by each renewal whose
+	 * answer carries one. Null when the browser presents the ID token, which is then
+	 * {@link #currentToken}, and when the provider gave none.
+	 */
+	private String idToken = null;
+	/** When {@link #idToken} expires; null when it does not say. */
+	private Date idTokenExpiresAt = null;
 	private Date dateCreated = null;
 	private Date lastRenewed = null;
 	/**

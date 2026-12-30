@@ -332,11 +332,15 @@ reached):
 ```
 
 ### 4.5 Single sign-on with the provider's own token
-**PARTLY FIXED — never run against a cluster**
+**PARTLY FIXED — run on heimdall, brain and mcpclient on 2026-12-30, with the login at heimdall's own port**
 
 After a single sign-on login the browser holds the identity provider's own token
 and sends it to every service. Four things stood in the way outside the
-monolith; the first four rows are fixed in code and covered by unit tests only.
+monolith; the first four rows are fixed in code and covered by unit tests. The first
+two were also run on 2026-12-30 with heimdall, brain and mcpclient
+(`dockers/mcp-sso-env/gebo/run-gebo-microservices.sh`): a person signed in at
+heimdall's own port, and brain and mcpclient verified the provider's token and
+found its session. The last row is why the login was not made through the gateway.
 
 | Gap | State |
 |---|---|
@@ -344,7 +348,8 @@ monolith; the first four rows are fixed in code and covered by unit tests only.
 | Only heimdall knows which login a provider token belongs to, so every other service filed each token as a session of its own | fixed: the services ask heimdall (`findSessionOfExternalToken`), and file the token under the session of its login |
 | The login start redirected to `/oauth2/authorization/{id}` without heimdall's context path | fixed: the redirect is under the context path |
 | The gateway routed neither `/heimdall/oauth2/**` nor `/heimdall/login/oauth2/**`, so the round trip to the provider 404'd at the edge | fixed: `heimdall_sso` route |
-| The address the provider sends the browser back to is built from the request heimdall receives. Behind the gateway that is heimdall's own address unless heimdall honours the gateway's forwarded headers, which it is not configured to do | **open**: needs a decision, since the forwarded headers are also what tells the sessions store a request came through the gateway |
+| Only heimdall holds the single sign-on session of a person, with its ID token: a service that reaches an MCP server in the person's name (`docs/MCP-ENTERPRISE-MANAGED-AUTHORIZATION-DESIGN.md`) had nothing to ask the identity provider's grant with | fixed: the services ask heimdall for the grant (`issueIdentityAssertionGrant`), the ID token and the refresh token stay on heimdall |
+| The address the provider sends the browser back to is built from the request heimdall receives. Behind the gateway that is heimdall's own address unless heimdall honours the gateway's forwarded headers, which it is not configured to do (seen 2026-12-30: through the gateway the address sent to the provider was `http://<heimdall's address in the cluster>:13018/heimdall/login/oauth2/code/<id>`) | **open**: needs a decision, since the forwarded headers are also what tells the sessions store a request came through the gateway |
 
 A configuration saved, changed or deleted on heimdall reaches the other services
 within the cache time of the security client (`ai.gebo.security.client.cache-ttl`,

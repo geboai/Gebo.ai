@@ -87,6 +87,28 @@ class A2ARemoteAgentOauth2ConfigurationUsageTest {
 	}
 
 	/**
+	 * Under the single sign-on of the person an agent names two configurations, read
+	 * trimmed as the connector reads them: the login configuration whose people reach
+	 * it, and the client at its own authorization server when it has one.
+	 */
+	@Test
+	void reportsBothConfigurationsOfAnAgentReachedWithTheSingleSignOnOfThePerson() {
+		A2ARemoteAgentConfig ownServer = agent("a2a-sso", "Orders", A2AAuthMode.IDENTITY_ASSERTION_GRANT,
+				" " + REGISTRATION + " ");
+		ownServer.setOauth2LoginConfigurationCode("company-sso");
+		A2ARemoteAgentConfig oneProvider = agent("a2a-sso-2", null, A2AAuthMode.IDENTITY_ASSERTION_GRANT, null);
+		oneProvider.setOauth2LoginConfigurationCode("company-sso");
+		// under another mode the login configuration it once named is not read
+		A2ARemoteAgentConfig key = agent("a2a-key", "Key", A2AAuthMode.API_KEY, null);
+		key.setOauth2LoginConfigurationCode("company-sso");
+		A2ARemoteAgentOauth2ConfigurationUsage usage = usage(ownServer, oneProvider, key);
+
+		assertThat(usage.usesOf(REGISTRATION)).containsExactly("the remote A2A agent Orders (a2a-sso)");
+		assertThat(usage.usesOf("company-sso")).containsExactly("the remote A2A agent Orders (a2a-sso)",
+				"the remote A2A agent a2a-sso-2");
+	}
+
+	/**
 	 * With the community service: an integration configuration that an agent gets its
 	 * tokens through is not deleted, the refusal and the form name the agent; once
 	 * the agent uses another one, it is deleted.

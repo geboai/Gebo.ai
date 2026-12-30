@@ -140,8 +140,12 @@ public class RemoteA2ANetworkAgentService implements IGNetworkAgentService<Strin
 					NotificationType.INFO);
 		}
 		try {
-			EventKind result = connector.sendMessage(remoteConfig, inputText, session.getId(),
-					filesFor(chatRequestContext));
+			// as the user the network runs for: the modes that call the agent in the name of a person read
+			// who that is on the thread of the call
+			EventKind result = runAs != null
+					? runAs.<EventKind, Exception>doRunAsWithReturnAndException(() -> connector.sendMessage(remoteConfig,
+							inputText, session.getId(), filesFor(chatRequestContext)))
+					: connector.sendMessage(remoteConfig, inputText, session.getId(), filesFor(chatRequestContext));
 			// as the user the network runs for: a file the agent sent is kept in their conversation
 			String outputText = runAs != null
 					? runAs.doRunAsWithReturn(() -> extractText(result, chatRequestContext))

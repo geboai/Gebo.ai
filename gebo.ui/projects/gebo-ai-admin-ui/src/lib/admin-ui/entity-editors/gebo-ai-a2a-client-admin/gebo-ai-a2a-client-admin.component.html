@@ -86,14 +86,14 @@
                         <!-- The mode, and on its right the secret it sends: enabled and required in the API key mode only. -->
                         <div class="col-6">
                             <gebo-ai-field id="authMode" label="Authentication Mode"
-                                help="How outbound calls to the remote agent authenticate: none, or an API key, sent where the agent card declares it (a header, query parameter or cookie it names), otherwise as Authorization: Bearer &lt;value&gt;." [required]="true">
+                                help="How outbound calls to the remote agent authenticate: none; an API key, sent where the agent card declares it (a header, query parameter or cookie it names), otherwise as Authorization: Bearer &lt;value&gt;; or the single sign-on of the person, where each person reaches the agent with a token issued in their own name." [required]="true">
                                 <p-select id="authMode" formControlName="authMode" [options]="authModes"
                                     optionLabel="label" optionValue="value" gebo-ai-field-element
                                     (onChange)="onAuthModeChosen($event.value)"
                                     [disabled]="readonly"></p-select>
                             </gebo-ai-field>
                             @if (isLegacyAuthMode) {
-                                <small class="text-xs text-red-600"><span id="LegacyAuthModeWarning" gebo-ai-text>This mode is no longer offered: choose None or API Key. Until then the connection keeps working as saved.</span></small>
+                                <small class="text-xs text-red-600"><span id="LegacyAuthModeWarning" gebo-ai-text>This mode is no longer offered: choose None, API Key or Single sign-on of the person. Until then the connection keeps working as saved.</span></small>
                             }
                         </div>
                         <div class="col-6">
@@ -109,6 +109,56 @@
                                 <small class="text-xs text-red-600"><span id="GoneSecretWarning" gebo-ai-text>The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists.</span></small>
                             }
                         </div>
+
+                        <!-- The single sign-on of the person: the login configuration, the client at an authorization server of the agent's own when it has one, the scopes, and what the check finds. -->
+                        @if (isSingleSignOnMode) {
+                            <div class="col-12">
+                                <span id="SingleSignOnHint" gebo-ai-text class="text-sm">Each person reaches this agent in their own name: Gebo.ai exchanges the single sign-on of who asks for a token of this agent, with no question to the person. Press the connectivity check while signed in through the login configuration to try the whole exchange as a person makes it.</span>
+                            </div>
+                            <div class="col-6">
+                                <gebo-ai-field id="oauth2LoginConfigurationCode" label="Login configuration"
+                                    help="The single sign-on configuration whose identity provider vouches for the person: the people signed in to Gebo.ai through it reach the agent, each in their own name. With an agent that relies on the same identity provider nothing else is chosen: the client of this configuration asks the token of the agent too. The connectivity check tells when the agent has an authorization server of its own."
+                                    placeholder="Select a login configuration" [required]="true">
+                                    <geboai-editable-listbox-component formControlName="oauth2LoginConfigurationCode"
+                                        id="oauth2LoginConfigurationCode" [required]="true" [data]="loginConfigurationsData"
+                                        gebo-ai-field-element [disabled]="readonly"></geboai-editable-listbox-component>
+                                </gebo-ai-field>
+                            </div>
+                            @if (showAgentClient) {
+                            <div class="col-6">
+                                <gebo-ai-field id="oauth2AuthenticatorCode" label="Client at the agent's authorization server"
+                                    help="The connectivity check found that the agent has an authorization server of its own, which trusts the identity provider of the login configuration. Choose or create the OAuth2 configuration, of purpose Integration client, that holds the application registered for Gebo.ai there: client id, secret and token address. It says which application asks; each person is recognised by the grant the identity provider signs for them. The client secret is sent to that token address only."
+                                    placeholder="The client of the login configuration">
+                                    <geboai-editable-listbox-component formControlName="oauth2AuthenticatorCode"
+                                        id="oauth2AuthenticatorCode" [onSingleOptionAutomaticallySelect]="false"
+                                        [clearable]="true" [data]="agentClientConfigurationsData"
+                                        [createNewRecordRequest]="newAgentClientAction" gebo-ai-field-element
+                                        [disabled]="readonly"></geboai-editable-listbox-component>
+                                </gebo-ai-field>
+                            </div>
+                            }
+                            <div class="col-12">
+                                <gebo-ai-field id="oauth2Scopes" label="Scopes"
+                                    help="The scopes asked for the person's token, separated by spaces. Left empty, the connectivity check fills them with the scopes the agent card asks.">
+                                    <input pInputText id="oauth2Scopes" formControlName="oauth2Scopes" class="w-full"
+                                        gebo-ai-field-element [readonly]="readonly" />
+                                </gebo-ai-field>
+                            </div>
+                            <div class="col-6">
+                                <gebo-ai-field id="oauth2AuthorizationServer" label="Authorization server"
+                                    help="The issuer of the authorization server of the agent, as its card or its protected resource metadata name it: found by the connectivity check and saved with the agent.">
+                                    <input pInputText id="oauth2AuthorizationServer" formControlName="oauth2AuthorizationServer"
+                                        class="w-full" readonly="true" gebo-ai-field-element />
+                                </gebo-ai-field>
+                            </div>
+                            <div class="col-6">
+                                <gebo-ai-field id="oauth2Resource" label="Resource"
+                                    help="What the tokens are issued for: the address the calls go to, or the resource the agent announces for itself. Found by the connectivity check and saved with the agent; a token is sent to that address only.">
+                                    <input pInputText id="oauth2Resource" formControlName="oauth2Resource" class="w-full"
+                                        readonly="true" gebo-ai-field-element />
+                                </gebo-ai-field>
+                            </div>
+                        }
 
                         <div class="col-6">
                             <gebo-ai-field id="enabled" label="Enabled"
