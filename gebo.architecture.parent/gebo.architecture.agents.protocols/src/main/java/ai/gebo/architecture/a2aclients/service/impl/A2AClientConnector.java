@@ -1018,6 +1018,9 @@ public class A2AClientConnector {
 			if (t instanceof IdentityAssertionGrantException grant) {
 				return grant;
 			}
+			if (t instanceof A2APersonCredentialException person && person.getGrantFailure() != null) {
+				return person.getGrantFailure();
+			}
 		}
 		return null;
 	}
@@ -1111,6 +1114,11 @@ public class A2AClientConnector {
 
 	private static A2APersonCredentialException noToken(IdentityAssertionGrantException failure,
 			A2ARemoteAgentConfig config) {
+		if (LOGGER.isDebugEnabled()) {
+			// the failure of the flow is not the cause of what is thrown: its trace is kept here
+			LOGGER.debug("Remote A2A agent " + config.getExportingPrefix() + ": no token for the person, the flow"
+					+ " stopped at " + failure.getStep() + " (" + failure.getReason() + ")", failure);
+		}
 		return new A2APersonCredentialException(
 				A2APersonCredentialAnswers.capitalized(A2APersonCredentialAnswers.describe(failure, config)), failure);
 	}

@@ -659,6 +659,13 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 					() -> inNetwork.onMessage(null, new GAgentConfig(), question, 2, null, participant, null, session,
 							null, ReactiveIdentityUtil.create(), null, null, null));
 			assertTrue(notSignedIn.getMessage().contains("Log in with it and ask again"), notSignedIn.getMessage());
+			// a network tells the person the message of the deepest cause of an agent that failed
+			Throwable deepest = notSignedIn;
+			while (deepest.getCause() != null) {
+				deepest = deepest.getCause();
+			}
+			assertTrue(String.valueOf(deepest.getMessage()).contains("Log in with it and ask again"),
+					"what the network tells the person is what to do: " + deepest.getMessage());
 			assertEquals(servedBefore, agent.served.size(), "the agent is not called for them");
 			assertEquals(refusedBefore, agent.refused.get(), "nor called without a token");
 			assertTrue(agent.served.stream().allMatch(PERSON_EMAIL::equals),

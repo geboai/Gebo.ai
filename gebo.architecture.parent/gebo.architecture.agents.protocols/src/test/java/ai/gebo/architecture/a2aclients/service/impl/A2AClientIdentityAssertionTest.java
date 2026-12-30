@@ -714,6 +714,7 @@ class A2AClientIdentityAssertionTest {
 
 		assertTrue(failure.getMessage().contains("the login configuration '" + LOGIN + "'"), failure.getMessage());
 		assertEquals(Reason.NOT_A_SINGLE_SIGN_ON_SESSION, failure.getGrantFailure().getReason());
+		assertNull(failure.getCause(), "the message for the person is the deepest one, the one a network tells them");
 		assertNotNull(A2AClientConnector.personCredentialFailure(new RuntimeException(failure)));
 		assertTrue(at("/a2a").isEmpty(), received.toString());
 	}
