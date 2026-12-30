@@ -21,6 +21,7 @@ import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.definition.ToolDefinition;
 import org.springframework.ai.tool.metadata.ToolMetadata;
 
+import ai.gebo.security.services.PersonAllowedCall;
 import ai.gebo.architecture.agents.actions.ActionRequestDecisionTool;
 import ai.gebo.architecture.agents.actions.ActionRequestsOfTheRun;
 import ai.gebo.architecture.agents.actions.IActionRequestsRegistry.Filed;
@@ -214,6 +215,16 @@ public class ConfirmingToolCallback implements ToolCallback {
 		return call(toolInput, null);
 	}
 
+	private static String allowedCall(java.util.concurrent.Callable<String> call) {
+		try {
+			return PersonAllowedCall.during(null, call);
+		} catch (RuntimeException failed) {
+			throw failed;
+		} catch (Exception failed) {
+			throw new IllegalStateException(failed);
+		}
+	}
+
 	@Override
 	public String call(String toolInput, ToolContext toolContext) {
 		final String name = definition.name();
@@ -228,9 +239,11 @@ public class ConfirmingToolCallback implements ToolCallback {
 				if (LOGGER.isDebugEnabled()) {
 					LOGGER.debug("The call to " + name + " was allowed by a person: it runs");
 				}
-				return delegate instanceof IGConfirmableToolCallback confirmable
+				// marked as allowed by a person: answered with nobody connected, a tool reaching its
+				// server with the single sign-on of the person takes it from their open session
+				return allowedCall(() -> delegate instanceof IGConfirmableToolCallback confirmable
 						? confirmable.callConfirmed(toolInput, toolContext)
-						: delegate.call(toolInput, toolContext);
+						: delegate.call(toolInput, toolContext));
 			}
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("The call to " + name + (decision.answered() ? " was refused by a person"

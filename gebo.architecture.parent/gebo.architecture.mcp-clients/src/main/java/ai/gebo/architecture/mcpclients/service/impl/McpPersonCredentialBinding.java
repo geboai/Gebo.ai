@@ -107,7 +107,9 @@ final class McpPersonCredentialBinding {
 		Credential refused = operation.credential;
 		credentials.forget(target, refused.sessionId());
 		try {
-			Credential renewed = credentials.forAuthentication(operation.authentication, target, false);
+			// from the open session of the owner when the refused one came from there: a call a person allowed
+			Credential renewed = refused.ownerSession() ? credentials.forOwner(refused.username(), target)
+					: credentials.forAuthentication(operation.authentication, target, false);
 			operation.credential = renewed;
 			lastToken = renewed.accessToken();
 			LOGGER.debug("The MCP server of the connection {} refused the access token of user {} (session {}): the "

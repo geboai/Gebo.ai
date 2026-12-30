@@ -56,6 +56,7 @@ import ai.gebo.security.services.IGIdentityAssertionCredentialService.Target;
 import ai.gebo.security.services.IGOauth2AuthorizationServerMetadataService.AuthorizationServerMetadata;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IdentityAssertionGrantException;
+import ai.gebo.security.services.PersonAllowedCall;
 import ai.gebo.security.services.IdentityAssertionGrantException.Reason;
 import ai.gebo.security.services.IdentityAssertionGrantException.Step;
 import ai.gebo.security.services.impl.GOauth2TokenSessionService.SessionIdToken;
@@ -548,6 +549,60 @@ class GIdentityAssertionCredentialServiceImplTest {
 		assertThat(e.getStep()).isEqualTo(Step.SESSION);
 		assertThat(e.getReason()).isEqualTo(Reason.NO_OPEN_SESSION);
 		assertThat(requestsTo("/idp/token")).isEmpty();
+	}
+
+	/** An identity rebuilt from the account, as the runs with nobody connected have: no token presented. */
+	private static void runningAsTheOwnerWithNobodyConnected() {
+		SecurityContextHolder.getContext()
+				.setAuthentication(new UsernamePasswordAuthenticationToken(USER, null, List.of()));
+	}
+
+	@Test
+	void aCallAPersonAllowedRunsFromTheOpenSessionOfTheOwner() throws Exception {
+		runningAsTheOwnerWithNobodyConnected();
+		when(sessions.idTokenOfOwner(USER, LOGIN, false)).thenReturn(
+				new SessionIdToken("owner-session", LOGIN, USER, "owner-id-token", Instant.now().plusSeconds(3000)));
+		theProviderIssues("grant-1");
+		theServerIssues("access-1", 300);
+
+		Credential credential = PersonAllowedCall.during("an.approver@example.com",
+				() -> service.forCurrentRequest(target("crm"), false));
+
+		assertThat(credential.accessToken()).isEqualTo("access-1");
+		assertThat(credential.sessionId()).isEqualTo("owner-session");
+		assertThat(credential.ownerSession()).isTrue();
+		// the mark ends with the call
+		assertThat(PersonAllowedCall.current()).isNull();
+	}
+
+	@Test
+	void aRunWithNobodyConnectedThatNoPersonAllowedGetsNoToken() {
+		runningAsTheOwnerWithNobodyConnected();
+
+		assertThat(refused(target("crm")).getReason()).isEqualTo(Reason.NOT_A_SINGLE_SIGN_ON_SESSION);
+		assertThat(received).isEmpty();
+	}
+
+	@Test
+	void aPersonConnectedWithAPasswordIsNotGivenTheirOtherSessionEvenForAnAllowedCall() throws Exception {
+		SecurityContextHolder.getContext()
+				.setAuthentication(new UsernamePasswordAuthenticationToken(USER, "a-local-jwt", List.of()));
+
+		IdentityAssertionGrantException e = PersonAllowedCall.during(null, () -> refused(target("crm")));
+
+		assertThat(e.getReason()).isEqualTo(Reason.NOT_A_SINGLE_SIGN_ON_SESSION);
+		assertThat(received).isEmpty();
+	}
+
+	@Test
+	void aPresentedSingleSignOnTokenIsUsedAlsoForAnAllowedCall() throws Exception {
+		theProviderIssues("grant-1");
+		theServerIssues("access-1", 300);
+
+		Credential credential = PersonAllowedCall.during(null, () -> service.forCurrentRequest(target("crm"), false));
+
+		assertThat(credential.sessionId()).isEqualTo(SESSION);
+		assertThat(credential.ownerSession()).isFalse();
 	}
 
 	// ------------------------------------------------------------------- addresses

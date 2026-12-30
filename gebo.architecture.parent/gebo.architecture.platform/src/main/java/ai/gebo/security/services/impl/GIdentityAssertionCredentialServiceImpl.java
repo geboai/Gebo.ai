@@ -32,6 +32,7 @@ import ai.gebo.security.services.IGIdentityAssertionGrantSource.GrantRequest;
 import ai.gebo.security.services.IGOauth2AuthorizationServerMetadataService;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IdentityAssertionGrantException;
+import ai.gebo.security.services.PersonAllowedCall;
 import ai.gebo.security.services.IdentityAssertionGrantException.Reason;
 import ai.gebo.security.services.IdentityAssertionGrantException.Step;
 
@@ -85,6 +86,13 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 			throws IdentityAssertionGrantException {
 		if (!(authentication instanceof AbstractOAuth2TokenAuthenticationToken<?> presented)
 				|| presented.getToken() == null) {
+			PersonAllowedCall allowed = PersonAllowedCall.current();
+			if (allowed != null && authentication != null && authentication.isAuthenticated()
+					&& authentication.getCredentials() == null && authentication.getName() != null) {
+				// a call a person allowed, run in the owner's name with nobody connected: no token
+				// was presented at all, the identity was rebuilt from the account
+				return forOwner(authentication.getName(), target);
+			}
 			throw new IdentityAssertionGrantException(Step.SESSION, Reason.NOT_A_SINGLE_SIGN_ON_SESSION,
 					"The request presents no token of a single sign-on login");
 		}
@@ -102,7 +110,7 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 				return known;
 			}
 			GrantRequest request = requestOf(target);
-			Credential credential = redeem(target, () -> grants.grantForPresentedToken(token, request));
+			Credential credential = redeem(target, () -> grants.grantForPresentedToken(token, request), false);
 			keep(key, credential);
 			return credential;
 		}
@@ -113,8 +121,14 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 		// the session is known only once the grant is asked: what is kept is looked
 		// for under the session the grant names, after request 1
 		GrantRequest request = requestOf(target);
-		Credential credential = redeem(target, () -> grants.grantForOwner(username, request));
+		Credential credential = redeem(target, () -> grants.grantForOwner(username, request), true);
 		keep(keyOf(target, credential.sessionId()), credential);
+		PersonAllowedCall allowed = PersonAllowedCall.current();
+		LOGGER.info("Access token of the authorization server {} obtained from the open single sign-on session {} of "
+				+ "user {}, who is not presenting a token, on the connection {}{}", target.authorizationServer(),
+				credential.sessionId(), username, target.connection(),
+				allowed != null ? ": a call allowed by " + (allowed.allowedBy() != null ? allowed.allowedBy() : "a person")
+						: "");
 		return credential;
 	}
 
@@ -131,7 +145,8 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 	}
 
 	/** Request 2, with the grant of request 1: once more, with a new grant, when the server answers invalid_grant. */
-	private Credential redeem(Target target, GrantCall request1) throws IdentityAssertionGrantException {
+	private Credential redeem(Target target, GrantCall request1, boolean ownerSession)
+			throws IdentityAssertionGrantException {
 		Oauth2RuntimeConfiguration client = configurations.findByCode(target.clientConfigurationCode());
 		GeboOauth2SecretContent secret = client != null ? client.getClient() : null;
 		if (secret == null || secret.getClientId() == null) {
@@ -167,7 +182,7 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 						e.getMessage(), e);
 			}
 			if (answer.ok()) {
-				return credentialOf(answer, grant, target);
+				return credentialOf(answer, grant, target, ownerSession);
 			}
 			if (attempt == 0 && "invalid_grant".equals(answer.error())) {
 				LOGGER.debug("Identity assertion grant: the authorization server {} answered invalid_grant ({}) for "
@@ -189,8 +204,8 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 		}
 	}
 
-	private static Credential credentialOf(GOauth2TokenEndpointClient.Answer answer, Grant grant, Target target)
-			throws IdentityAssertionGrantException {
+	private static Credential credentialOf(GOauth2TokenEndpointClient.Answer answer, Grant grant, Target target,
+			boolean ownerSession) throws IdentityAssertionGrantException {
 		String accessToken = answer.string("access_token");
 		String type = answer.string("token_type");
 		if (accessToken == null || type == null || !"bearer".equalsIgnoreCase(type)) {
@@ -216,7 +231,8 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 				+ "connection {}, resource {}, scope {}, expiring at {}", target.authorizationServer(),
 				grant.username(), grant.sessionId(), target.connection(), target.resource(), answer.string("scope"),
 				expiresAt);
-		return new Credential(accessToken, expiresAt, answer.string("scope"), grant.sessionId(), grant.username());
+		return new Credential(accessToken, expiresAt, answer.string("scope"), grant.sessionId(), grant.username(),
+				ownerSession);
 	}
 
 	private static GrantRequest requestOf(Target target) throws IdentityAssertionGrantException {

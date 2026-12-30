@@ -38,6 +38,7 @@ import ai.gebo.architecture.ai.service.IGExternalToolCallback;
 import ai.gebo.architecture.ai.service.IGToolCallbackSourceRepositoryPattern;
 import ai.gebo.architecture.ai.service.ToolCallbackDeclarationUtil;
 import ai.gebo.llms.chat.abstraction.layer.repository.GUserChatSessionRepository;
+import ai.gebo.security.services.PersonAllowedCall;
 import ai.gebo.security.services.IdentityUtil;
 
 /**
@@ -86,7 +87,10 @@ public class ActionRequestPerformer {
 			return new Outcome(false, NO_ACCOUNT.formatted(request.getOwner()));
 		}
 		try {
-			return IdentityUtil.create(owner).<Outcome, Exception>doRunAsWithReturnAndException(() -> call(request));
+			// as the owner, and marked as the call a person allowed: a tool reaching its server with
+			// the single sign-on of the person takes it from the owner's open session
+			return IdentityUtil.create(owner).<Outcome, Exception>doRunAsWithReturnAndException(
+					() -> PersonAllowedCall.during(request.getDecidedBy(), () -> call(request)));
 		} catch (Exception | LinkageError failed) {
 			LOGGER.warn("The action request " + request.getCode() + " could not be performed", failed);
 			return new Outcome(false, "It did not succeed: "

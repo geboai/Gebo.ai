@@ -129,7 +129,7 @@ class McpClientIdentityAssertionTest {
 			}
 			asked.add(session + (fresh ? " fresh" : ""));
 			Credential credential = new Credential(session + "-token-" + issued.merge(session, 1, Integer::sum),
-					Instant.now().plusSeconds(300), target.scope(), session, USER);
+					Instant.now().plusSeconds(300), target.scope(), session, USER, false);
 			kept.put(session, credential);
 			return credential;
 		}

@@ -50,13 +50,16 @@ public interface IGIdentityAssertionCredentialService {
 	 * @param scope       the scopes the server granted, null when it did not say
 	 * @param sessionId   the single sign-on session it was obtained from
 	 * @param username    the Gebo.ai user it was obtained for
+	 * @param ownerSession whether it was obtained from the open session of a person
+	 *                     who presented no token, for a call a person allowed
 	 */
-	record Credential(String accessToken, Instant expiresAt, String scope, String sessionId, String username) {
+	record Credential(String accessToken, Instant expiresAt, String scope, String sessionId, String username,
+			boolean ownerSession) {
 		@Override
 		public String toString() {
 			// never the value: this ends up in logs
 			return "Credential[accessToken=" + (accessToken != null) + ", expiresAt=" + expiresAt + ", scope=" + scope
-					+ ", sessionId=" + sessionId + ", username=" + username + "]";
+					+ ", sessionId=" + sessionId + ", username=" + username + ", ownerSession=" + ownerSession + "]";
 		}
 	}
 
@@ -70,7 +73,9 @@ public interface IGIdentityAssertionCredentialService {
 
 	/**
 	 * The credential for the person of an authentication taken from their request:
-	 * for who works on another thread than the request's.
+	 * for who works on another thread than the request's. When the authentication
+	 * presents no token at all and this thread is making a call a person allowed
+	 * ({@link PersonAllowedCall}), the credential is the one of {@link #forOwner}.
 	 */
 	Credential forAuthentication(Authentication authentication, Target target, boolean fresh)
 			throws IdentityAssertionGrantException;
