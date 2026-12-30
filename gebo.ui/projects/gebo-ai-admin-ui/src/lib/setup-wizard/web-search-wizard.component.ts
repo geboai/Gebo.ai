@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { Component, Injectable, ChangeDetectionStrategy } from "@angular/core";
+import { Component, EventEmitter, Injectable, Input, Output, ChangeDetectionStrategy } from "@angular/core";
 import { FormControl, FormGroup, Validators } from "@angular/forms";
 import {
     BraveSearchConfigurationControllerService,
@@ -25,6 +25,13 @@ import { forkJoin, map, Observable, of, switchMap } from "rxjs";
 export type WebSearchProviderId = "google" | "tavily" | "brave" | "searxng" | "serpapi" | "nestdaddy";
 
 const ALL_PROVIDERS: WebSearchProviderId[] = ["google", "tavily", "brave", "searxng", "serpapi", "nestdaddy"];
+
+/** The provider activated, as an entity form names an entry: the code of its settings and its name. */
+export interface WebSearchProviderActivated {
+    code?: string;
+    description: string;
+    provider: WebSearchProviderId;
+}
 
 /** What a provider's fast insert answers: the settings saved, or the connection test's errors */
 interface ProviderSaveStatus {
@@ -75,6 +82,20 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
     protected selectedProvider: WebSearchProviderId = "tavily";
     protected editing = false;
 
+    /**
+     * The section shown as the form of the web search provider (an agent asking the
+     * administrator to activate one): it opens on the choice of the provider.
+     */
+    @Input() asEntityForm = false;
+    /** The provider the form opens on, when the one who opens it proposes one. */
+    @Input() proposedProvider?: string;
+    /** A provider was activated: its settings were checked with one search and saved. */
+    @Output() providerActivated = new EventEmitter<WebSearchProviderActivated>();
+    /** The choice of the provider was left with nothing saved. */
+    @Output() cancelAction = new EventEmitter<boolean>();
+    /** The form opened on a proposed provider: the active one does not take its place. */
+    private opensOnProposed = false;
+
     protected readonly providers: { id: WebSearchProviderId; label: string; needsEngineId?: boolean; needsBaseUrl?: boolean; keyOptional?: boolean; hint: string }[] = [
         { id: "google", label: "Google Programmable Search", needsEngineId: true, hint: "Legacy Google Custom Search JSON API (API key + Programmable Search Engine id)." },
         { id: "tavily", label: "Tavily", hint: "LLM-oriented search API returning extracted content. API key only." },
@@ -109,6 +130,18 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
         return this.providers.find(p => p.id === id)?.label ?? "none";
     }
 
+    override ngOnInit(): void {
+        if (this.asEntityForm) {
+            const proposed = this.providers.find(p => p.id === String(this.proposedProvider ?? "").toLowerCase());
+            if (proposed) {
+                this.selectedProvider = proposed.id;
+                this.opensOnProposed = true;
+            }
+            this.startEditing();
+        }
+        super.ngOnInit();
+    }
+
     public override reloadData(): void {
         this.loading = true;
         forkJoin([
@@ -121,8 +154,9 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
         ]).subscribe({
             next: ([g, t, b, s, sp, nd]) => {
                 this.activeProvider = g?.isSetup ? "google" : t?.isSetup ? "tavily" : b?.isSetup ? "brave" : s?.isSetup ? "searxng" : sp?.isSetup ? "serpapi" : nd?.isSetup ? "nestdaddy" : undefined;
-                if (this.activeProvider) {
+                if (this.activeProvider && !this.opensOnProposed) {
                     this.selectedProvider = this.activeProvider;
+                    this.applyValidators();
                 }
             },
             complete: () => { this.loading = false; }
@@ -204,12 +238,17 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
     protected save(): void {
         this.loading = true;
         this.userMessages = [];
+        let savedCode: string | undefined;
+        // what tells this provider from another of its kind, read before the form is emptied
+        const named = this.selectedMeta.needsBaseUrl ? this.formGroup.value.baseUrl
+            : this.selectedMeta.needsEngineId ? this.formGroup.value.customSearchEngineId : undefined;
         this.insertSelected().pipe(switchMap(status => {
             this.userMessages = (status?.messages ?? []) as ToastMessageOptions[];
             if (status?.hasErrorMessages === true || !status?.result) {
                 return of(false);
             }
             const saved = status.result.code;
+            savedCode = saved;
             return forkJoin(ALL_PROVIDERS.map(id => this.clearProvider(id, id === this.selectedProvider ? saved : undefined)))
                 .pipe(map(() => true));
         })).subscribe({
@@ -218,7 +257,13 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
                     return;
                 }
                 this.editing = false;
+                this.opensOnProposed = false;
                 this.formGroup.reset();
+                this.providerActivated.emit({
+                    code: savedCode,
+                    description: this.providerLabel(this.selectedProvider) + (named ? " - " + String(named).trim() : ""),
+                    provider: this.selectedProvider
+                });
                 this.reloadData();
             },
             error: () => { this.loading = false; },
@@ -238,5 +283,6 @@ export class GeboAIWebSearchWizardComponent extends BaseWizardSectionComponent {
     protected cancel(): void {
         this.editing = false;
         this.formGroup.reset();
+        this.cancelAction.emit(true);
     }
 }

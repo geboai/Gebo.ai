@@ -116,6 +116,7 @@ import { GeboAIGroupComponent } from "./entity-editors/gebo-ai-users-admin/gebo-
 import { GeboAIUserComponent } from "./entity-editors/gebo-ai-users-admin/gebo-ai-user.component";
 import { GeboAIUserEntityFormComponent } from "./entity-editors/gebo-ai-users-admin/gebo-ai-user-entity-form.component";
 import { GeboAIConfigMonsterDockComponent } from "./main-panels/config-monster/config-monster-dock.component";
+import { GEBO_AI_WEB_SEARCH_PROVIDER_ENTITY_FORM } from "../setup-wizard/web-search-provider-entity-form.component";
 import { GEBO_AI_FAST_SYSTEM_ENTITY_FORMS, GeboAIAwsS3SystemFastEntityFormComponent, GeboAIConfluenceSystemFastEntityFormComponent, GeboAIGitHubSystemFastEntityFormComponent, GeboAIGlpiSystemFastEntityFormComponent, GeboAIGoogleDriveSystemFastEntityFormComponent, GeboAIJiraSystemFastEntityFormComponent, GeboAIOpenProjectSystemFastEntityFormComponent, GeboAIRedmineSystemFastEntityFormComponent, GeboAISharepointSystemFastEntityFormComponent, GeboAIWebdavSystemFastEntityFormComponent, GeboAIZammadSystemFastEntityFormComponent } from "./entity-editors/gebo-ai-fast-system-forms/gebo-ai-fast-system-entity-forms.component";
 import { AncestorPanelComponent } from "./main-panels/ancestor-panel/ancestor-admin-panel.component";
 import { GeboAIDashboardComponent } from "./main-panels/gebo-dashboard/gebo-dashboard.component";
@@ -364,6 +365,8 @@ export class GeboAiAdminModule {
           { provide: GEBO_UI_ENTITY_FORM_TOKEN, useValue: { entityName: "MCPClientProjectEndpoint", entityAliases: ["ai.gebo.mcpclient.content.handler.MCPClientProjectEndpoint"], entityUI: GeboAIMCPClientEndpointComponent } as GeboUIEntityFormConfig, multi: true },
           // the fast setup forms of the content systems, each opened by "Fast" and the name of the class of its systems
           ...GEBO_AI_FAST_SYSTEM_ENTITY_FORMS.map(form => ({ provide: GEBO_UI_ENTITY_FORM_TOKEN, useValue: form, multi: true })),
+          // the choice of the web search provider: its form is the section of the setup, declared with the setup wizards
+          { provide: GEBO_UI_ENTITY_FORM_TOKEN, useValue: GEBO_AI_WEB_SEARCH_PROVIDER_ENTITY_FORM, multi: true },
           // the config monster, kept by the shell beside every page of the setup and administration areas
           { provide: GEBO_AI_DESKTOP_DOCK, useValue: GeboAIConfigMonsterDockComponent },
         ]
