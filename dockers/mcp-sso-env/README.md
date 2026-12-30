@@ -47,6 +47,15 @@ The line `Setup script completed` is printed also by an installation that stoppe
 
 The environment was built this way, from nothing, on 2026-12-30. The installer takes the nightly build of the day, so another day installs another build.
 
+## Gebo.ai beside the environment
+
+```bash
+gebo/run-gebo.sh            # the bootable jar of this repository on port 12997, trusting the environment's Janssen
+gebo/try-gebo-login.py      # in another terminal, when the application answers
+```
+
+`run-gebo.sh` starts the monolith with Java 25, with a database of its own (`gebo-ai-ssoenv-tmp`) in the Mongo of the development stack and its folders under `gebo/run/`. `try-gebo-login.py` creates what is missing (an administrator, whose generated credentials stay in `gebo/run/admin.json`; a login configuration of the provider *Generic custom OAUTH2 provider* on Janssen, matching people by e-mail; the user `alice@example.com`), sets the redirect address of that configuration on the Janssen client, signs alice in through the single sign-on as the browser application does, calls the API with the token the login hands out, and takes that token through request 1, request 2 and the MCP tool.
+
 ## The scripts
 
 | Script | What it does |
@@ -72,3 +81,5 @@ The chain works across the two vendors: Janssen follows the draft at revision 04
 9. **The MCP server** answers 401 with the address of its protected resource metadata to a call without a token and to one with the Janssen ID token, and serves the call with the Keycloak token: its tool `whoami` names the person.
 10. **Metadata.** Janssen lists `urn:ietf:params:oauth:token-type:id-jag` in `identity_chaining_requested_token_types_supported` and the profile in `authorization_grant_profiles_supported`. Keycloak 26.8.4 lists the grant type `urn:ietf:params:oauth:grant-type:jwt-bearer` in `grant_types_supported` and has no `authorization_grant_profiles_supported`.
 11. **This Janssen asks every client for PKCE** at login, and puts the person's name and e-mail in the userinfo answer, not in the ID token.
+12. **The login of Gebo.ai through this Janssen works as it is** (`gebo/try-gebo-login.py`): the login sends PKCE, alice is matched by her e-mail, and the browser is handed her **ID token**, since Janssen's access token is not a JWT; the session keeps the refresh token. That ID token, taken through request 1 and request 2, reaches the MCP server as alice; presented to the MCP server as it is, it is answered 401.
+13. **A renewal at Janssen** (refresh token grant) gives a new access token and a new refresh token, and no ID token: a session of Gebo.ai on this Janssen lasts as long as its ID token, 3600 seconds, and so does the time in which a grant can be asked for it.

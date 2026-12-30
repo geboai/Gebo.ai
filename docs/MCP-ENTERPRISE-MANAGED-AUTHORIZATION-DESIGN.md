@@ -206,7 +206,7 @@ Steps 1 to 4 are an implementation of the service of `USER-DELEGATED-SEARCH-PLAN
 Request 1 needs the ID token.
 
 - When the browser was given the ID token (fact 17), the presented token **is** the ID token: nothing else is needed.
-- When the browser was given the access token, the ID token of the login is not stored today (fact 18). The design keeps it in the session, encrypted like the refresh token, and replaces it at every renewal, whose answer carries a new one (fact 20). An ID token past its end is renewed through the session's renewal, under its lock, before the exchange (decision 3).
+- When the browser was given the access token, the ID token of the login is not stored today (fact 18). The design keeps it in the session, encrypted like the refresh token, and replaces it at every renewal, whose answer carries a new one (fact 20). An ID token past its end is renewed through the session's renewal, under its lock, before the exchange (decision 3); a provider whose renewal answer carries no ID token gives none, and the session ends with the one it has (§7.3, point 13).
 
 ### 3.5 When nobody is connected
 
@@ -312,7 +312,8 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
   - which identity providers issue the grant today and under which product name; which MCP servers list the grant profile;
   - the sender-constrained variants of the draft (DPoP, mutual TLS, §9.11): the design does not use them.
 - **Tried by hand, 2026-12-30, on the environment of §7:** the login at Janssen, request 1, request 2 at Keycloak and the call of the MCP server, for two people, and ten cases that are not in order; the results are in §7.3.
-- **Not tried:** Gebo.ai in the flow, which has no code yet; the login of Gebo.ai through the Janssen of the environment.
+- **Tried with the code as it is, 2026-12-30:** the single sign-on login of Gebo.ai through the Janssen of the environment, on an instance of the monolith started beside it (§7.3, points 12 and 13).
+- **Not tried:** Gebo.ai in the flow, which has no code yet; a provider that hands the browser its access token and renews the ID token (the second case of 3.4): at this Janssen the browser holds the ID token.
 
 ## 7. The local environment the flow is tried on
 
@@ -336,7 +337,7 @@ The MCP conformance suite has no scenario for this flow and no authorization ser
 | Identity provider of the organization: login of Gebo.ai, and request 1 | Janssen, with its database | a login configuration of Gebo.ai on a provider that issues the grant |
 | Authorization server of the MCP server: request 2 | Keycloak 26.8.4 with `identity-assertion-jwt`, trusting Janssen as issuer | the redemption at a second vendor, with a client of its own for Gebo.ai |
 | MCP server | a small server written on the MCP SDK the repository already uses (fact 30): it publishes the protected resource metadata of 1.1 and accepts only tokens of Keycloak issued for itself | the discovery, and that the relayed provider token is refused where the exchanged one is accepted |
-| Gebo.ai | the monolith of the development stack | the form, the check, a tool call as a person, a call allowed in the panel |
+| Gebo.ai | a monolith started beside the environment from the repository's build (`gebo/run-gebo.sh`, port 12997, a database of its own in the Mongo of the development stack), with a login configuration on Janssen | the login as it is today; then the form, the check, a tool call as a person, a call allowed in the panel |
 
 The environment is in [`dockers/mcp-sso-env`](../dockers/mcp-sso-env/README.md): the compose project `gebo-sso-env`, the scripts that bring it up and configure it, the MCP server, and the two scripts of the trial by hand. Its addresses are `https://idp.localhost` (Janssen), `http://as.localhost:8080` realm `mcp` (Keycloak) and `http://mcp.localhost:3100/mcp` (the MCP server), all on the loopback interface: names ending in `.localhost` are this machine and nothing else, and inside the compose network they are the containers. Its people are alice and bob, known to both sides, and carol, known to Janssen only.
 
@@ -357,8 +358,10 @@ Before any code of Gebo.ai, the environment was tried by hand on 2026-12-30 (`tr
 9. **The MCP server** answers 401, with the address of its protected resource metadata, to a call without a token and to one with the ID token of Janssen; it serves the call that carries the token of Keycloak.
 10. **Metadata.** Janssen lists the grant in `identity_chaining_requested_token_types_supported` and the profile in `authorization_grant_profiles_supported`. Keycloak 26.8.4 lists the JWT bearer grant type in `grant_types_supported` and has no `authorization_grant_profiles_supported`.
 11. **This Janssen asks every client for PKCE** at login, which Spring Security 7.2.1 sends by default (read in its bytecode: `ClientRegistration.ClientSettings` is built with `requireProofKey` true), and it puts the person's name and e-mail in the userinfo answer, not in the ID token.
+12. **The login of Gebo.ai through this Janssen works with the code as it is** (`gebo/try-gebo-login.py`, on a login configuration of the provider `oauth2_generic` that matches people by e-mail). The browser is handed the person's **ID token**, because Janssen's access token is not a JWT (fact 17), and the stored session keeps the refresh token (fact 18). That ID token, taken by hand through request 1 and request 2, reaches the MCP server as the person; presented to the MCP server as it is, it is answered 401. This is the first case of 3.4: the presented token is the ID token.
+13. **A renewal at Janssen** (the refresh token grant) gives a new access token and a new refresh token, and no ID token. `GOauth2TokenSessionService.renew` then lets the session end with its token, as it does today for any provider that renews without the token handed out: on this Janssen a session of Gebo.ai lasts as long as its ID token, 3600 seconds, and a grant can be asked for it in that time, also for the calls of 3.5 that run from the owner's open session.
 
-What the design takes from it: the scopes go in both requests (3.1), the check goes on when the profile is not listed (3.2), a second `invalid_grant` is reported with the server's description (3.5), and decisions 2 and 3 have a fact each.
+What the design takes from it: the scopes go in both requests (3.1), the check goes on when the profile is not listed (3.2), a second `invalid_grant` is reported with the server's description (3.5), decisions 2 and 3 have a fact each, and the renewal of 3.4 gives a new ID token only at the providers whose renewal answer carries one.
 
 Sources:
 

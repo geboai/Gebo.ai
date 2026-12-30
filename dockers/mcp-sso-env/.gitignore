@@ -2,5 +2,6 @@
 .env
 trust/
 mcp-server/target/
+gebo/run/
 .person.json
 .client.json
