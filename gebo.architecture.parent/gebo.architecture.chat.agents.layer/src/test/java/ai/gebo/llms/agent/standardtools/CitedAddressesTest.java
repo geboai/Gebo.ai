@@ -147,6 +147,27 @@ class CitedAddressesTest {
 				given), "a placeholder of the path stands for one piece of it");
 	}
 
+	/** An address of the guide to connect OpenProject: its path is made of placeholders only. */
+	@Test
+	void aPlaceholderThatListsItsWordsStandsForOneOfThem() {
+		String guide = "| A document, meeting or news item | `https://<your-openproject>/<documents\\|meetings\\|news>/<id>`<br>"
+				+ "address built by Gebo.ai | and https://<wiki>/<pages|spaces>/<id> |";
+		java.util.Collection<CitedAddresses.PlaceholderAddress> written = CitedAddresses
+				.placeholderAddressesIn(guide, new java.util.LinkedHashMap<>()).values();
+		assertEquals(2, written.size(), written.toString());
+		String request = "Our projects are on openproject.packline.test, the helpdesk on glpi.packline.test.";
+		java.util.function.Predicate<String> given = host -> CitedAddresses.writes(request, host);
+
+		assertTrue(CitedAddresses.isKnown("https://openproject.packline.test/meetings/12", written, given));
+		assertTrue(CitedAddresses.isKnown("https://openproject.packline.test/news/7", written, given));
+		assertTrue(CitedAddresses.isKnown("https://glpi.packline.test/spaces/3", written, given),
+				"the bars as a text outside a table writes them");
+		assertFalse(CitedAddresses.isKnown("https://glpi.packline.test/front/madeup.php", written, given),
+				"front is not one of the words the placeholder lists");
+		assertFalse(CitedAddresses.isKnown("https://openproject.packline.test/projects/12", written, given),
+				"nor is projects");
+	}
+
 	/** The addresses of the guide to connect Confluence, and the ones a model wrote after it. */
 	@Test
 	void anExampleHostOfAGuideMayBeNamedAnotherWay() {
