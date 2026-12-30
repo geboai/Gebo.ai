@@ -135,7 +135,8 @@ public final class CitedAddresses {
 	 * The addresses a text writes with placeholders, by how they are written
 	 * (normalized), added to {@code into}. A placeholder of the host stands for a
 	 * host, or a part of it, with its port; one of the path for a piece of it between
-	 * two slashes.
+	 * two slashes, and one that lists what it stands for
+	 * ({@code <documents|meetings|news>}) for one of those words.
 	 */
 	public static Map<String, PlaceholderAddress> placeholderAddressesIn(String text,
 			Map<String, PlaceholderAddress> into) {
@@ -160,7 +161,8 @@ public final class CitedAddresses {
 			while (placeholder.find()) {
 				final boolean host = hostEnd < 0 || placeholder.start() < hostEnd;
 				pattern.append(Pattern.quote(written.substring(last, placeholder.start())))
-						.append(host ? "([^/@\\s]+)" : "([^/\\s]+)");
+						.append(host ? "([^/@\\s]+)"
+								: pieceOfThePath(written.substring(placeholder.start() + 1, placeholder.end() - 1)));
 				ofTheHost.add(host);
 				last = placeholder.end();
 			}
@@ -172,6 +174,27 @@ public final class CitedAddresses {
 			into.put(written, new PlaceholderAddress(written, Pattern.compile(pattern.toString()), ofTheHost));
 		}
 		return into;
+	}
+
+	/**
+	 * What a placeholder of the path matches: one of the words it lists, when it lists
+	 * them between bars (a table of a guide writes the bar after a backslash), else a
+	 * piece of the path.
+	 */
+	private static String pieceOfThePath(String name) {
+		final String[] listed = name.split("\\\\?\\|", -1);
+		if (listed.length < 2) {
+			return "([^/\\s]+)";
+		}
+		final List<String> words = new ArrayList<>();
+		for (String one : listed) {
+			final String word = one.strip();
+			if (word.isEmpty() || word.indexOf('/') >= 0) {
+				return "([^/\\s]+)";
+			}
+			words.add(Pattern.quote(word));
+		}
+		return "(" + String.join("|", words) + ")";
 	}
 
 	/**
