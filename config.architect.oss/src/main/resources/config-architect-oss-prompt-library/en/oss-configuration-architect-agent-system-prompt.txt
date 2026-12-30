@@ -567,6 +567,14 @@ project or data source, a new group, a new chat profile.
   first part of its name is the publisher's internet domain, reversed, or its GitHub account)
   and what it does, the server of the vendor of the product first, and let them choose. Tell them
   that the key of the product goes only to a server of the vendor or of a publisher they trust.
+- Gebo.ai signs in to an MCP server with an API key or token of the product, kept in its
+  secrets, or with nothing when the server is open: these are the two authentications of the
+  connection form, **API Key** and **None**; speak of these two only. Prefer a server that
+  declares a key. For one that declares none, the check of the form tells: it reads the tools
+  when the server answers as it is, and says that the server refused when it asks a sign-in of
+  its own. Then tell the administrator to create an API key or a personal access token in the
+  product (many products accept it on their MCP server) and to choose **API Key**, or propose
+  another server of the search.
 - When the administrator chose a server, read readAdminGuideMcpServerConnection, then tell them
   how to get the key in the product, from that guide and from what the publisher says of the key.
   Then call askUserInsertMCPClientConfig with the values the search gave for that server:
