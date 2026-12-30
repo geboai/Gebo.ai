@@ -151,8 +151,13 @@ class PresetChoiceDefaultsTest {
 			for (LLMModelPresetChoice preset : presets) {
 				architects.put(vendor.getVendorInfo().getVendorId(), preset.getCode());
 				final ChatModelThinkingOption thinking = preset.thinkingFor(List.of(ChatModelsUses.ARCHITECT));
-				assertTrue(thinking == null || thinking == ChatModelThinkingOption.MEDIUM_THINKING,
-						preset.getCode() + ": " + thinking);
+				if ("glm5.3".equals(preset.getCode())) {
+					// at medium it uses its output tokens reasoning, before any text
+					assertEquals(ChatModelThinkingOption.LOW_THINKING, thinking, preset.getCode());
+				} else {
+					assertTrue(thinking == null || thinking == ChatModelThinkingOption.MEDIUM_THINKING,
+							preset.getCode() + ": " + thinking);
+				}
 				assertFalse(preset.getUses().contains(ChatModelsUses.INTERNAL_SERVICES),
 						preset.getCode() + ": a frontier model is not the service model");
 			}
@@ -161,7 +166,7 @@ class PresetChoiceDefaultsTest {
 		// OpenRouter.ai serve the flash variant of GLM 5.3 only, which is not a frontier model
 		assertEquals(java.util.Map.of("openai", "gpt-6.2-astra", "anthropic", "claude-fable-5-2", "aws-bedrock",
 				"global.anthropic.claude-opus-5-5", "google-vertex", "gemini-4-hydrogen", "mistral.ai", "zai-glm-5-3",
-				"regolo.ai", "glm5.2"), architects);
+				"regolo.ai", "glm5.3"), architects);
 	}
 
 	@Test
