@@ -7518,7 +7518,7 @@
       },
       "authMode": {
         "label": "Authentication Mode",
-        "help": "How outbound calls to the remote agent authenticate: none, or an API key, sent where the agent card declares it (a header, query parameter or cookie it names), otherwise as Authorization: Bearer <value>."
+        "help": "How outbound calls to the remote agent authenticate: none; an API key, sent where the agent card declares it (a header, query parameter or cookie it names), otherwise as Authorization: Bearer <value>; or the single sign-on of the person, where each person reaches the agent with a token issued in their own name."
       },
       "exportingPrefix": {
         "label": "Exporting Prefix",
@@ -7543,7 +7543,31 @@
         "placeholder": "Select a token"
       },
       "GoneSecretWarning": { "label": "The chosen secret is not among the secrets offered here: it is kept elsewhere, it is not a token, or it no longer exists." },
-      "LegacyAuthModeWarning": { "label": "This mode is no longer offered: choose None or API Key. Until then the connection keeps working as saved." },
+      "LegacyAuthModeWarning": { "label": "This mode is no longer offered: choose None, API Key or Single sign-on of the person. Until then the connection keeps working as saved." },
+      "SingleSignOnHint": { "label": "Each person reaches this agent in their own name: Gebo.ai exchanges the single sign-on of who asks for a token of this agent, with no question to the person. Press the connectivity check while signed in through the login configuration to try the whole exchange as a person makes it." },
+      "oauth2LoginConfigurationCode": {
+        "label": "Login configuration",
+        "help": "The single sign-on configuration whose identity provider vouches for the person: the people signed in to Gebo.ai through it reach the agent, each in their own name. With an agent that relies on the same identity provider nothing else is chosen: the client of this configuration asks the token of the agent too. The connectivity check tells when the agent has an authorization server of its own.",
+        "placeholder": "Select a login configuration"
+      },
+      "oauth2AuthenticatorCode": {
+        "label": "Client at the agent's authorization server",
+        "help": "The connectivity check found that the agent has an authorization server of its own, which trusts the identity provider of the login configuration. Choose or create the OAuth2 configuration, of purpose Integration client, that holds the application registered for Gebo.ai there: client id, secret and token address. It says which application asks; each person is recognised by the grant the identity provider signs for them. The client secret is sent to that token address only.",
+        "placeholder": "The client of the login configuration"
+      },
+      "oauth2Scopes": {
+        "label": "Scopes",
+        "help": "The scopes asked for the person's token, separated by spaces. Left empty, the connectivity check fills them with the scopes the agent card asks."
+      },
+      "oauth2AuthorizationServer": {
+        "label": "Authorization server",
+        "help": "The issuer of the authorization server of the agent, as its card or its protected resource metadata name it: found by the connectivity check and saved with the agent."
+      },
+      "oauth2Resource": {
+        "label": "Resource",
+        "help": "What the tokens are issued for: the address the calls go to, or the resource the agent announces for itself. Found by the connectivity check and saved with the agent; a token is sent to that address only."
+      },
+      "SingleSignOnAuthModeOption": { "label": "Single sign-on of the person" },
       "SkillIdHeader": { "label": "Id" },
       "SkillNameHeader": { "label": "Name" },
       "SkillDescriptionHeader": { "label": "Description" }
