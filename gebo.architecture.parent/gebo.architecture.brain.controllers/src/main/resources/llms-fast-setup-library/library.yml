@@ -11,7 +11,8 @@ ai.gebo.llms.vendors.setup.config:
   #   platform) is preset only for the vendors serving a model the models library tells
   #   fit for the role (architect: true in its bundle-models rules: a frontier model
   #   with a context of about a million tokens; the flash variants of a family are not
-  #   frontier models), one preset per vendor; it thinks as a chat model does. A vendor without such a model presets none, and the setup offers
+  #   frontier models), one preset per vendor; it thinks as a chat model does, but regolo.ai's
+  #   glm5.3, preset at LOW_THINKING (see there). A vendor without such a model presets none, and the setup offers
   #   no architect model for it (decided 2026-12-16); regolo.ai's glm5.3 is flagged at the
   #   750,000 tokens regolo.ai serves it with (decided 2026-12-29);
   # - a model left without a thinking level here gets it by the same rule when its
@@ -58,9 +59,14 @@ ai.gebo.llms.vendors.setup.config:
             # Replaces Llama-3.3-70B-Instruct, which regolo.ai no longer serves.
             # Also the preset of the system architect model: the frontier model regolo.ai
             # serves, flagged in bundle-models/regolo.ai.yml (decided 2026-12-29).
+            # LOW_THINKING, not the MEDIUM_THINKING of the other chat models: at medium it
+            # reasoned from one to four minutes a turn as the configuration architect, and in
+            # 5 turns of 14 used all its output tokens (10240) before any text; at low the
+            # same steps took 11 to 19 seconds, none of them cut (measured 2026-12-30).
             - code: glm5.3
               description: Z.ai GLM 5.3
               uses: CHAT , ARCHITECT
+              thinking: LOW_THINKING
             # An internal services model should spend few tokens reasoning. gpt-oss cannot
             # stop reasoning and NO_THINKING is not sent to an openai compatible provider
             # (see the thinking handling in GenericOpenAIAPIChatModelConfigurationSupportService):

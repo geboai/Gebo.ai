@@ -151,8 +151,13 @@ class PresetChoiceDefaultsTest {
 			for (LLMModelPresetChoice preset : presets) {
 				architects.put(vendor.getVendorInfo().getVendorId(), preset.getCode());
 				final ChatModelThinkingOption thinking = preset.thinkingFor(List.of(ChatModelsUses.ARCHITECT));
-				assertTrue(thinking == null || thinking == ChatModelThinkingOption.MEDIUM_THINKING,
-						preset.getCode() + ": " + thinking);
+				if ("glm5.3".equals(preset.getCode())) {
+					// at medium it uses its output tokens reasoning, before any text
+					assertEquals(ChatModelThinkingOption.LOW_THINKING, thinking, preset.getCode());
+				} else {
+					assertTrue(thinking == null || thinking == ChatModelThinkingOption.MEDIUM_THINKING,
+							preset.getCode() + ": " + thinking);
+				}
 				assertFalse(preset.getUses().contains(ChatModelsUses.INTERNAL_SERVICES),
 						preset.getCode() + ": a frontier model is not the service model");
 			}

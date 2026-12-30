@@ -57,6 +57,8 @@ quoted with its URL and date; never from memory.**
    documents none (the handler would send it as asked and could be refused). A preset
    without one gets the same rule from `GeboLLMSSetupService.applyThinkingDefault`, when
    the model's integration tells what it takes (`parametersSupport`).
+   Exception: regolo.ai's `glm5.3` is preset at `LOW_THINKING` (measured 2026-12-30, see the
+   comment on it in `library.yml`): do not raise it.
    The system architect model (`uses: ARCHITECT`, the model the interactive configuration
    of the platform works with) thinks as a chat model does.
 3b. **Architect model:** at most one choice per vendor carries `ARCHITECT` among its `uses`
