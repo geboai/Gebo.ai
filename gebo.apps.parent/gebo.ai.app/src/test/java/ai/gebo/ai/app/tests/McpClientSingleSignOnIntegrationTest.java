@@ -1,0 +1,736 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+package ai.gebo.ai.app.tests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.Collections;
+import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+
+import org.apache.catalina.Context;
+import org.apache.catalina.Wrapper;
+import org.apache.catalina.startup.Tomcat;
+import org.apache.catalina.webresources.TomcatURLStreamHandlerFactory;
+import org.apache.tomcat.util.descriptor.web.FilterDef;
+import org.apache.tomcat.util.descriptor.web.FilterMap;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.utility.DockerImageName;
+import org.testcontainers.utility.MountableFile;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import ai.gebo.architecture.mcpclients.controllers.McpClientConfigController;
+import ai.gebo.architecture.mcpclients.model.MCPClientConfig;
+import ai.gebo.architecture.mcpclients.model.MCPTransportType;
+import ai.gebo.architecture.mcpclients.model.McpAuthMode;
+import ai.gebo.architecture.mcpclients.service.MCPToolsExporter;
+import ai.gebo.model.OperationStatus;
+import ai.gebo.secrets.model.GeboOauth2SecretContent;
+import ai.gebo.security.model.AuthProvider;
+import ai.gebo.security.model.EditableUser;
+import ai.gebo.security.model.SecurityHeaderData;
+import ai.gebo.security.model.oauth2.GOauth2TokenSession;
+import ai.gebo.security.model.oauth2.Oauth2AuthorizationGrantType;
+import ai.gebo.security.model.oauth2.Oauth2ClientAuthMethod;
+import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
+import ai.gebo.security.model.oauth2.Oauth2ProviderConfig;
+import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
+import ai.gebo.security.repository.Oauth2TokenSessionRepository;
+import ai.gebo.security.services.IGHttpRequestAuthenticationManagerResolver;
+import ai.gebo.security.services.IGOauth2ConfigurationService;
+import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
+import ai.gebo.security.services.IGUsersAdminService;
+import ai.gebo.security.services.IdentityUtil;
+import ai.gebo.security.services.PersonAllowedCall;
+import ai.gebo.security.services.impl.GOauth2TokenSessionService;
+import ai.gebo.security.services.impl.GOauth2TokenSessionService.ProviderTokens;
+import ai.gebo.security.services.impl.LocalJwtTokenProvider;
+import io.modelcontextprotocol.common.McpTransportContext;
+import io.modelcontextprotocol.server.McpServer;
+import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
+import io.modelcontextprotocol.server.McpSyncServer;
+import io.modelcontextprotocol.server.transport.HttpServletStreamableServerTransportProvider;
+import io.modelcontextprotocol.spec.McpSchema;
+import jakarta.servlet.Filter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * The single sign-on of the person towards a remote MCP server (the MCP extension
+ * "enterprise-managed authorization"), over the real path: the session of a login
+ * on a real Keycloak, an MCP server registered through the administration
+ * controller with the authentication "single sign-on of the person", and its tool
+ * called as an agent calls it.
+ *
+ * <p>
+ * Keycloak issues and renews the tokens of the login and signs the ID token. The
+ * two token requests of the extension are answered by a stand-in started here,
+ * which checks each as its real counterpart does: the first, at the token address
+ * of the login configuration, wants an ID token of the person signed by Keycloak
+ * and still valid, the audience of the server's authorization server, the
+ * resource of the server and the client of the login; the second, at the token
+ * address of the client registered for the server, wants a grant the first
+ * issued, once. The MCP server is one of the SDK on a web server of its own: it
+ * announces its authorization server as the specification says and accepts only
+ * the access tokens that authorization server issued.
+ * </p>
+ */
+public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseIntegrationTest {
+	private static final int HTTP_PORT = 8080;
+	private static final String REALM = "gebo-mcp-sso";
+	private static final String CLIENT_ID = "gebo-ai";
+	private static final String CLIENT_SECRET = "gebo-ai-test-only-secret";
+	private static final String SERVER_CLIENT_ID = "gebo-ai-at-the-mcp-server";
+	private static final String SERVER_CLIENT_SECRET = "gebo-ai-at-the-mcp-server-test-only-secret";
+	private static final String PERSON = "anna";
+	private static final String PERSON_PASSWORD = "anna-test-only-password";
+	private static final String PERSON_EMAIL = "anna.bianchi@gebo-test.example";
+	private static final String SCOPE = "mcp:tools";
+	private static final String TOOL = "whoami";
+	private static final String PREFIX = "sso-";
+	private static final String TOKEN_EXCHANGE = "urn:ietf:params:oauth:grant-type:token-exchange";
+	private static final String JWT_BEARER = "urn:ietf:params:oauth:grant-type:jwt-bearer";
+	private static final String ID_JAG = "urn:ietf:params:oauth:token-type:id-jag";
+	private static final String ID_TOKEN = "urn:ietf:params:oauth:token-type:id_token";
+	private static final String ID_JAG_PROFILE = "urn:ietf:params:oauth:grant-profile:id-jag";
+
+	static final GenericContainer<?> KEYCLOAK = new GenericContainer<>(
+			DockerImageName.parse("quay.io/keycloak/keycloak:26.0"))
+			.withExposedPorts(HTTP_PORT).withEnv("KC_BOOTSTRAP_ADMIN_USERNAME", "admin")
+			.withEnv("KC_BOOTSTRAP_ADMIN_PASSWORD", "admin-test-only-password")
+			.withCopyFileToContainer(MountableFile.forClasspathResource("KEYCLOAK-IT/gebo-mcp-sso-realm.json"),
+					"/opt/keycloak/data/import/gebo-mcp-sso-realm.json")
+			.withCommand("start-dev", "--import-realm").withStartupAttempts(2)
+			.waitingFor(Wait.forHttp("/realms/" + REALM + "/.well-known/openid-configuration").forPort(HTTP_PORT)
+					.withStartupTimeout(Duration.ofMinutes(4)));
+
+	@BeforeAll
+	static void startKeycloak() {
+		KEYCLOAK.start();
+	}
+
+	@AfterAll
+	static void stopKeycloak() {
+		KEYCLOAK.stop();
+	}
+
+	@Autowired
+	private McpClientConfigController controller;
+	@Autowired
+	private MCPToolsExporter toolsExporter;
+	@Autowired
+	private IGOauth2ConfigurationService oauth2Configurations;
+	@Autowired
+	private IGOauth2RuntimeConfigurationDao oauth2ConfigurationsDao;
+	@Autowired
+	private IGUsersAdminService usersAdminService;
+	@Autowired
+	private GOauth2TokenSessionService tokenSessions;
+	@Autowired
+	private Oauth2TokenSessionRepository tokenSessionsRepository;
+	@Autowired
+	private IGHttpRequestAuthenticationManagerResolver authentications;
+	@Autowired
+	@Qualifier("directoryBackedUserDetailsService")
+	private UserDetailsService accounts;
+
+	private static final ObjectMapper MAPPER = new ObjectMapper();
+	private final HttpClient http = HttpClient.newHttpClient();
+
+	private static String realmUrl() {
+		return "http://" + KEYCLOAK.getHost() + ":" + KEYCLOAK.getMappedPort(HTTP_PORT) + "/realms/" + REALM;
+	}
+
+	@Test
+	public void aToolOfAServerReachedWithTheSingleSignOnIsCalledAsThePersonAsking() throws Exception {
+		final TokenRequests tokenRequests = new TokenRequests(realmUrl());
+		final ProtectedMcpServer server = new ProtectedMcpServer(tokenRequests);
+		tokenRequests.resource = server.resource();
+		try {
+			final Oauth2RuntimeConfiguration login = loginConfiguration(tokenRequests);
+			final Oauth2RuntimeConfiguration serverClient = serverClientConfiguration(tokenRequests);
+			theUserOfThePerson();
+			final Authentication administrator = SecurityContextHolder.getContext().getAuthentication();
+
+			// ---- the login of the person: Keycloak's tokens, the session kept by the sessions store
+			final SecurityHeaderData header = tokenSessions.open(login, PERSON_EMAIL, PERSON_EMAIL,
+					tokensFromKeycloak());
+			final String sessionId = tokenSessions.sessionIdOfToken(LocalJwtTokenProvider.tokenHash(header.getToken()));
+			assertNotNull(sessionId, "the login opened a session");
+			final Authentication person = authentications.authenticateOauth2Token(login, header.getToken());
+			assertEquals(PERSON_EMAIL, person.getName());
+
+			final MCPClientConfig config = new MCPClientConfig();
+			config.setDescription("MCP test server reached with the single sign-on");
+			config.setBaseUrl(server.baseUrl);
+			config.setMcpEndpoint("/mcp");
+			config.setTransportType(MCPTransportType.STREAMABLE_HTTP);
+			config.setAuthMode(McpAuthMode.IDENTITY_ASSERTION_GRANT);
+			config.setOauth2LoginConfigurationCode(login.getRegistrationId());
+			config.setOauth2AuthenticatorCode(serverClient.getRegistrationId());
+			config.setExportingPrefix(PREFIX);
+
+			// ---- the check pressed by an administrator connected with a password: what the server
+			// announces is read and shown, the two token requests are left to who signs in
+			final OperationStatus<MCPClientConfig> readOnly = controller.testAndDiscovery(config);
+			assertNotNull(readOnly.getResult(), "what the server announces is read: " + readOnly.getMessages());
+			assertEquals(tokenRequests.issuer(), readOnly.getResult().getOauth2AuthorizationServer());
+			assertEquals(server.resource(), readOnly.getResult().getOauth2Resource());
+			assertEquals(SCOPE, readOnly.getResult().getOauth2Scopes());
+			assertEquals(0, tokenRequests.grants.get(), "no grant was asked for who has no single sign-on session");
+			assertTrue(server.served.isEmpty(), "the server accepted nothing");
+
+			// ---- the check pressed by the person signed in: the real conditions of a call
+			SecurityContextHolder.getContext().setAuthentication(person);
+			final OperationStatus<MCPClientConfig> checked = controller.testAndDiscovery(config);
+			assertNotNull(checked.getResult(), "the server is reached as the person: " + checked.getMessages());
+			assertNotNull(checked.getResult().getTools(), "its tools are read: " + checked.getMessages());
+			assertTrue(checked.getResult().getTools().stream().anyMatch(x -> TOOL.equals(x.getName())),
+					"the tool of the server is read");
+			assertEquals(1, tokenRequests.grants.get(), "one grant asked of the provider");
+			assertEquals(1, tokenRequests.accessTokens.get(), "one access token asked of the server's own");
+			final OperationStatus<MCPClientConfig> saved = controller.insertMCPClientConfig(checked.getResult());
+			assertNotNull(saved.getResult(), "the server is saved: " + saved.getMessages());
+			final ToolCallback tool = toolOf(saved.getResult());
+
+			// ---- the tool as the person: the server sees her, with a token issued for it
+			final String answer = tool.call("{}");
+			assertTrue(answer.contains(PERSON_EMAIL), "the server answers who is asking: " + answer);
+			final int grantsAfterTheFirstCall = tokenRequests.grants.get();
+			final String again = tool.call("{}");
+			assertTrue(again.contains(PERSON_EMAIL), again);
+			assertEquals(grantsAfterTheFirstCall, tokenRequests.grants.get(),
+					"the access token is kept for the calls that follow");
+			assertTrue(server.served.stream().allMatch(PERSON_EMAIL::equals),
+					"every request the server accepted carries the person's token: " + server.served);
+			assertEquals(List.of(CLIENT_ID), tokenRequests.clientsOfGrants.stream().distinct().toList(),
+					"the grant is asked as the login's client");
+			assertEquals(List.of(SERVER_CLIENT_ID), tokenRequests.clientsOfAccessTokens.stream().distinct().toList(),
+					"the access token is asked as the client registered for the server");
+
+			// ---- an administrator connected with a password: told to sign in, the server not called
+			SecurityContextHolder.getContext().setAuthentication(administrator);
+			final int servedBefore = server.served.size();
+			final int refusedBefore = server.refused.get();
+			final String notSignedIn = tool.call("{}");
+			assertTrue(notSignedIn.startsWith("ERROR: "), notSignedIn);
+			assertFalse(notSignedIn.contains(PERSON_EMAIL), notSignedIn);
+			assertEquals(servedBefore, server.served.size(), "the server is not called for them");
+			assertEquals(refusedBefore, server.refused.get(), "nor called without a token");
+
+			// ---- the server stops accepting the token it was given: a new one is asked, once, and the call succeeds
+			SecurityContextHolder.getContext().setAuthentication(person);
+			tokenRequests.revokeAccessTokens();
+			final int accessTokensBefore = tokenRequests.accessTokens.get();
+			final String afterRefusal = tool.call("{}");
+			assertTrue(afterRefusal.contains(PERSON_EMAIL), "a refused token is replaced: " + afterRefusal);
+			assertEquals(accessTokensBefore + 1, tokenRequests.accessTokens.get(), "one new access token");
+
+			// ---- with nobody connected: a run in the person's name presents no token
+			final UserDetails owner = accounts.loadUserByUsername(PERSON_EMAIL);
+			SecurityContextHolder.getContext().setAuthentication(administrator);
+			tokenRequests.revokeAccessTokens();
+			final String unattended = IdentityUtil.create(owner)
+					.<String, Exception>doRunAsWithReturnAndException(() -> tool.call("{}"));
+			assertTrue(unattended.startsWith("ERROR: "), "a run nobody allowed gets the answer of the tool: " + unattended);
+			// a call a person allowed: from the open session of the owner
+			final String allowed = IdentityUtil.create(owner).<String, Exception>doRunAsWithReturnAndException(
+					() -> PersonAllowedCall.during("an.approver", () -> tool.call("{}")));
+			assertTrue(allowed.contains(PERSON_EMAIL), "an allowed call runs from the owner's open session: " + allowed);
+
+			// ---- the ID token of the session comes to its end: the provider is asked for a new one
+			final String firstIdToken = tokenRequests.lastSubjectToken;
+			final Date idTokenEnd = tokenSessionsRepository.findById(sessionId).orElseThrow().getIdTokenExpiresAt();
+			assertNotNull(idTokenEnd, "the session keeps the ID token of the login with its end");
+			final long untilItsEnd = idTokenEnd.getTime() - 29_000L - System.currentTimeMillis();
+			if (untilItsEnd > 0) {
+				Thread.sleep(untilItsEnd);
+			}
+			tokenRequests.revokeAccessTokens();
+			final int renewalsBefore = tokenRequests.renewals.get();
+			final String withANewIdToken = IdentityUtil.create(owner).<String, Exception>doRunAsWithReturnAndException(
+					() -> PersonAllowedCall.during("an.approver", () -> tool.call("{}")));
+			assertTrue(withANewIdToken.contains(PERSON_EMAIL), "the session got a new ID token: " + withANewIdToken);
+			assertEquals(renewalsBefore + 1, tokenRequests.renewals.get(), "Keycloak was asked once");
+			assertNotEquals(firstIdToken, tokenRequests.lastSubjectToken, "the grant was asked with the new ID token");
+
+			// ---- the session ends: nothing is obtained in the person's name any more
+			tokenSessions.sessionEnded(sessionId);
+			final GOauth2TokenSession ended = tokenSessionsRepository.findById(sessionId).orElse(null);
+			assertTrue(ended == null || ended.getIdToken() == null, "the ID token does not outlive the session");
+			tokenRequests.revokeAccessTokens();
+			final int grantsBefore = tokenRequests.grants.get();
+			final String afterTheEnd = IdentityUtil.create(owner).<String, Exception>doRunAsWithReturnAndException(
+					() -> PersonAllowedCall.during("an.approver", () -> tool.call("{}")));
+			assertTrue(afterTheEnd.startsWith("ERROR: "), "with no open session the tool answers so: " + afterTheEnd);
+			assertEquals(grantsBefore, tokenRequests.grants.get(), "no grant is asked without a session");
+			assertNull(tokenRequests.failure, "every token request was as the specification wants it");
+		} finally {
+			server.stop();
+			tokenRequests.stop();
+		}
+	}
+
+	// ------------------------------------------------------------------- what is set up
+
+	/**
+	 * The login configuration on Keycloak, a generic one: its token address is the
+	 * stand-in's, which hands the renewals over to Keycloak and answers the grant
+	 * request itself.
+	 */
+	private Oauth2RuntimeConfiguration loginConfiguration(TokenRequests tokenRequests) throws Exception {
+		Oauth2ProviderConfig provider = new Oauth2ProviderConfig();
+		provider.setProvider(AuthProvider.oauth2_generic);
+		provider.setIssuerUri(realmUrl());
+		provider.setAuthorizationUri(realmUrl() + "/protocol/openid-connect/auth");
+		provider.setTokenUri(tokenRequests.providerTokenAddress());
+		provider.setUserInfoUri(realmUrl() + "/protocol/openid-connect/userinfo");
+		provider.setJwkSetUri(realmUrl() + "/protocol/openid-connect/certs");
+		provider.setUserNameAttribute("email");
+		GeboOauth2SecretContent client = new GeboOauth2SecretContent();
+		client.setClientId(CLIENT_ID);
+		client.setSecret(CLIENT_SECRET);
+		String registrationId = oauth2Configurations.insertOauth2Configuration(provider, client,
+				Oauth2ClientAuthMethod.CLIENT_SECRET_BASIC, Oauth2AuthorizationGrantType.AUTHORIZATION_CODE,
+				Oauth2ConfigurationType.AUTHENTICATION, "Keycloak of the MCP single sign-on test", null, null);
+		Oauth2RuntimeConfiguration configuration = oauth2ConfigurationsDao.findByCode(registrationId);
+		assertNotNull(configuration, "the login configuration is stored");
+		return configuration;
+	}
+
+	/** The client Gebo.ai is at the authorization server of the MCP server. */
+	private Oauth2RuntimeConfiguration serverClientConfiguration(TokenRequests tokenRequests) throws Exception {
+		Oauth2ProviderConfig provider = new Oauth2ProviderConfig();
+		provider.setProvider(AuthProvider.oauth2_generic);
+		provider.setIssuerUri(tokenRequests.issuer());
+		provider.setAuthorizationUri(tokenRequests.issuer() + "/authorize");
+		provider.setTokenUri(tokenRequests.serverTokenAddress());
+		provider.setUserInfoUri(tokenRequests.issuer() + "/userinfo");
+		provider.setUserNameAttribute("sub");
+		GeboOauth2SecretContent client = new GeboOauth2SecretContent();
+		client.setClientId(SERVER_CLIENT_ID);
+		client.setSecret(SERVER_CLIENT_SECRET);
+		String registrationId = oauth2Configurations.insertOauth2Configuration(provider, client,
+				Oauth2ClientAuthMethod.CLIENT_SECRET_BASIC, Oauth2AuthorizationGrantType.AUTHORIZATION_CODE,
+				Oauth2ConfigurationType.INTEGRATION, "Gebo.ai at the authorization server of the MCP test server", null,
+				null);
+		Oauth2RuntimeConfiguration configuration = oauth2ConfigurationsDao.findByCode(registrationId);
+		assertNotNull(configuration, "the client of the server's authorization server is stored");
+		return configuration;
+	}
+
+	/** The Gebo.ai user the person is, by e-mail, as the login would find them. */
+	private void theUserOfThePerson() {
+		if (usersAdminService.findUserByUsername(PERSON_EMAIL) != null) {
+			return;
+		}
+		EditableUser user = new EditableUser();
+		user.setUsername(PERSON_EMAIL);
+		user.setEmail(PERSON_EMAIL);
+		user.setName("Anna");
+		user.setSourname("Bianchi");
+		user.setRoles(List.of("USER", "ADMIN"));
+		user.setDisabled(false);
+		user.setAuthProvider(AuthProvider.oauth2_generic);
+		usersAdminService.insertUser(user, null);
+	}
+
+	/** What Keycloak issues to this installation's client for the person. */
+	private ProviderTokens tokensFromKeycloak() throws Exception {
+		Map<String, String> form = new LinkedHashMap<>();
+		form.put("grant_type", "password");
+		form.put("client_id", CLIENT_ID);
+		form.put("client_secret", CLIENT_SECRET);
+		form.put("username", PERSON);
+		form.put("password", PERSON_PASSWORD);
+		form.put("scope", "openid profile email");
+		HttpResponse<String> response = http.send(
+				HttpRequest.newBuilder(URI.create(realmUrl() + "/protocol/openid-connect/token"))
+						.header("Content-Type", "application/x-www-form-urlencoded")
+						.POST(HttpRequest.BodyPublishers.ofString(encoded(form))).build(),
+				HttpResponse.BodyHandlers.ofString());
+		assertEquals(200, response.statusCode(), "Keycloak issues the tokens of the login: " + response.body());
+		JsonNode json = MAPPER.readTree(response.body());
+		Instant now = Instant.now();
+		Instant expiry = now.plusSeconds(json.path("expires_in").asLong());
+		return new ProviderTokens(json.path("access_token").asString(), now, expiry, json.path("id_token").asString(),
+				now, expiry, json.path("refresh_token").asString());
+	}
+
+	/** The tool of the test server as the agents are given it. */
+	private ToolCallback toolOf(MCPClientConfig config) {
+		final String name = config.getExportingPrefix() + TOOL;
+		for (ToolCallback callback : toolsExporter.getToolCallbacks()) {
+			if (name.equals(callback.getToolDefinition().name())) {
+				return callback;
+			}
+		}
+		throw new AssertionError("the tool " + name + " is given to the agents");
+	}
+
+	private static String encoded(Map<String, String> form) {
+		StringBuilder body = new StringBuilder();
+		for (Map.Entry<String, String> entry : form.entrySet()) {
+			body.append(body.length() > 0 ? "&" : "").append(entry.getKey()).append('=')
+					.append(URLEncoder.encode(entry.getValue(), StandardCharsets.UTF_8));
+		}
+		return body.toString();
+	}
+
+	// ------------------------------------------------------------------- the token requests
+
+	/**
+	 * What answers the two token requests. At the token address of the login
+	 * configuration it hands a renewal over to Keycloak and answers the request of a
+	 * grant; at its own issuer it is the authorization server of the MCP server.
+	 */
+	private static final class TokenRequests {
+		final AtomicInteger grants = new AtomicInteger();
+		final AtomicInteger accessTokens = new AtomicInteger();
+		final AtomicInteger renewals = new AtomicInteger();
+		final List<String> clientsOfGrants = Collections.synchronizedList(new ArrayList<>());
+		final List<String> clientsOfAccessTokens = Collections.synchronizedList(new ArrayList<>());
+		/** The first request that was not as the specification wants it. */
+		volatile String failure = null;
+		volatile String lastSubjectToken = null;
+		volatile String resource = null;
+		private final Map<String, String> personOfGrant = new ConcurrentHashMap<>();
+		private final Map<String, String> personOfAccessToken = new ConcurrentHashMap<>();
+		private final HttpServer server;
+		private final String realmUrl;
+		private final JwtDecoder keycloakTokens;
+		private final HttpClient http = HttpClient.newHttpClient();
+
+		TokenRequests(String realmUrl) throws IOException {
+			this.realmUrl = realmUrl;
+			this.keycloakTokens = NimbusJwtDecoder.withJwkSetUri(realmUrl + "/protocol/openid-connect/certs").build();
+			server = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+			server.createContext("/provider/token", this::providerToken);
+			server.createContext("/as/token", this::serverToken);
+			server.createContext("/.well-known/oauth-authorization-server/as", this::metadata);
+			server.start();
+		}
+
+		String origin() {
+			return "http://localhost:" + server.getAddress().getPort();
+		}
+
+		String issuer() {
+			return origin() + "/as";
+		}
+
+		String providerTokenAddress() {
+			return origin() + "/provider/token";
+		}
+
+		String serverTokenAddress() {
+			return issuer() + "/token";
+		}
+
+		String personOf(String accessToken) {
+			return accessToken != null ? personOfAccessToken.get(accessToken) : null;
+		}
+
+		/** The server's authorization server takes back every access token it issued. */
+		void revokeAccessTokens() {
+			personOfAccessToken.clear();
+		}
+
+		void stop() {
+			server.stop(0);
+		}
+
+		private void metadata(HttpExchange exchange) throws IOException {
+			Map<String, Object> document = new LinkedHashMap<>();
+			document.put("issuer", issuer());
+			document.put("token_endpoint", serverTokenAddress());
+			document.put("grant_types_supported", List.of(JWT_BEARER));
+			document.put("authorization_grant_profiles_supported", List.of(ID_JAG_PROFILE));
+			answer(exchange, 200, document);
+		}
+
+		/** The token address of the login configuration. */
+		private void providerToken(HttpExchange exchange) throws IOException {
+			String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+			Map<String, String> form = formOf(body);
+			if (!TOKEN_EXCHANGE.equals(form.get("grant_type"))) {
+				// a renewal of the login's tokens: Keycloak's own business
+				renewals.incrementAndGet();
+				try {
+					HttpRequest.Builder forwarded = HttpRequest
+							.newBuilder(URI.create(realmUrl + "/protocol/openid-connect/token"))
+							.header("Content-Type", "application/x-www-form-urlencoded")
+							.POST(HttpRequest.BodyPublishers.ofString(body));
+					String authorization = exchange.getRequestHeaders().getFirst("Authorization");
+					if (authorization != null) {
+						forwarded.header("Authorization", authorization);
+					}
+					HttpResponse<byte[]> response = http.send(forwarded.build(), HttpResponse.BodyHandlers.ofByteArray());
+					exchange.getResponseHeaders().add("Content-Type", "application/json");
+					exchange.sendResponseHeaders(response.statusCode(), response.body().length);
+					try (OutputStream out = exchange.getResponseBody()) {
+						out.write(response.body());
+					}
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+					throw new IOException(e);
+				}
+				return;
+			}
+			String client = clientOf(exchange, CLIENT_ID, CLIENT_SECRET);
+			String wrong = client == null ? "the client of the login did not authenticate"
+					: !ID_JAG.equals(form.get("requested_token_type")) ? "requested_token_type " + form.get("requested_token_type")
+					: !ID_TOKEN.equals(form.get("subject_token_type")) ? "subject_token_type " + form.get("subject_token_type")
+					: !issuer().equals(form.get("audience")) ? "audience " + form.get("audience")
+					: !String.valueOf(resource).equals(form.get("resource")) ? "resource " + form.get("resource")
+					: !SCOPE.equals(form.get("scope")) ? "scope " + form.get("scope") : null;
+			String person = null;
+			if (wrong == null) {
+				try {
+					// signed by Keycloak and not at its end, issued to this installation's client
+					Jwt idToken = keycloakTokens.decode(form.get("subject_token"));
+					if (idToken.getAudience() == null || !idToken.getAudience().contains(CLIENT_ID)) {
+						wrong = "an ID token of another client: " + idToken.getAudience();
+					}
+					person = idToken.getClaimAsString("email");
+				} catch (RuntimeException e) {
+					wrong = "the subject token is not a valid ID token of Keycloak: " + e.getMessage();
+				}
+			}
+			if (wrong != null) {
+				refuse(exchange, "request 1", wrong);
+				return;
+			}
+			grants.incrementAndGet();
+			clientsOfGrants.add(client);
+			lastSubjectToken = form.get("subject_token");
+			String grant = "grant-" + UUID.randomUUID();
+			personOfGrant.put(grant, person);
+			Map<String, Object> answer = new LinkedHashMap<>();
+			answer.put("issued_token_type", ID_JAG);
+			answer.put("access_token", grant);
+			answer.put("token_type", "N_A");
+			answer.put("scope", SCOPE);
+			answer.put("expires_in", 300);
+			answer(exchange, 200, answer);
+		}
+
+		/** The token address of the MCP server's authorization server. */
+		private void serverToken(HttpExchange exchange) throws IOException {
+			Map<String, String> form = formOf(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+			String client = clientOf(exchange, SERVER_CLIENT_ID, SERVER_CLIENT_SECRET);
+			// a grant is redeemed once
+			String person = form.get("assertion") != null ? personOfGrant.remove(form.get("assertion")) : null;
+			String wrong = client == null ? "the client registered for the server did not authenticate"
+					: !JWT_BEARER.equals(form.get("grant_type")) ? "grant_type " + form.get("grant_type")
+					: person == null ? "an assertion the provider did not issue, or redeemed already" : null;
+			if (wrong != null) {
+				refuse(exchange, "request 2", wrong);
+				return;
+			}
+			accessTokens.incrementAndGet();
+			clientsOfAccessTokens.add(client);
+			String accessToken = "access-" + UUID.randomUUID();
+			personOfAccessToken.put(accessToken, person);
+			Map<String, Object> answer = new LinkedHashMap<>();
+			answer.put("access_token", accessToken);
+			answer.put("token_type", "Bearer");
+			answer.put("scope", SCOPE);
+			answer.put("expires_in", 300);
+			answer(exchange, 200, answer);
+		}
+
+		private void refuse(HttpExchange exchange, String request, String wrong) throws IOException {
+			if (failure == null) {
+				failure = request + ": " + wrong;
+			}
+			Map<String, Object> answer = new LinkedHashMap<>();
+			answer.put("error", "invalid_grant");
+			answer.put("error_description", wrong);
+			answer(exchange, 400, answer);
+		}
+
+		/** The client id of a request authenticated with the Basic scheme by the expected client; null otherwise. */
+		private static String clientOf(HttpExchange exchange, String clientId, String secret) {
+			String authorization = exchange.getRequestHeaders().getFirst("Authorization");
+			if (authorization == null || !authorization.startsWith("Basic ")) {
+				return null;
+			}
+			String[] pair = new String(Base64.getDecoder().decode(authorization.substring(6)), StandardCharsets.UTF_8)
+					.split(":", 2);
+			return pair.length == 2 && clientId.equals(URLDecoder.decode(pair[0], StandardCharsets.UTF_8))
+					&& secret.equals(URLDecoder.decode(pair[1], StandardCharsets.UTF_8)) ? clientId : null;
+		}
+
+		private static Map<String, String> formOf(String body) {
+			Map<String, String> form = new LinkedHashMap<>();
+			for (String pair : body.split("&")) {
+				int at = pair.indexOf('=');
+				if (at > 0) {
+					form.put(URLDecoder.decode(pair.substring(0, at), StandardCharsets.UTF_8),
+							URLDecoder.decode(pair.substring(at + 1), StandardCharsets.UTF_8));
+				}
+			}
+			return form;
+		}
+
+		private static void answer(HttpExchange exchange, int status, Map<String, Object> document) throws IOException {
+			byte[] body = MAPPER.writeValueAsBytes(document);
+			exchange.getResponseHeaders().add("Content-Type", "application/json");
+			exchange.sendResponseHeaders(status, body.length);
+			try (OutputStream out = exchange.getResponseBody()) {
+				out.write(body);
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------- the MCP server
+
+	/**
+	 * An MCP server of the SDK on a web server of its own. It announces its
+	 * authorization server to who comes without a token and accepts only the access
+	 * tokens that one issued; its tool answers whose token the call carries.
+	 */
+	private static final class ProtectedMcpServer {
+		private static final String PERSON_OF_THE_TOKEN = "person";
+		/** Whose token each accepted request carried. */
+		final List<String> served = Collections.synchronizedList(new ArrayList<>());
+		final AtomicInteger refused = new AtomicInteger();
+		final String baseUrl;
+		private final McpSyncServer server;
+		private final Tomcat tomcat;
+
+		ProtectedMcpServer(TokenRequests authorizationServer) throws Exception {
+			final HttpServletStreamableServerTransportProvider transport = HttpServletStreamableServerTransportProvider
+					.builder().mcpEndpoint("/mcp")
+					.contextExtractor(request -> McpTransportContext
+							.create(Map.of(PERSON_OF_THE_TOKEN, String.valueOf(personOf(request, authorizationServer)))))
+					.build();
+			server = McpServer.sync(transport).serverInfo("protected test server", "1.0")
+					.capabilities(McpSchema.ServerCapabilities.builder().tools(true).build())
+					.tools(List.of(SyncToolSpecification.builder()
+							.tool(McpSchema.Tool.builder(TOOL, Map.of("type", "object", "properties", Map.of()))
+									.description("Answers whose token the call carries").build())
+							.callHandler((exchange, request) -> McpSchema.CallToolResult.builder()
+									.addTextContent("You are " + exchange.transportContext().get(PERSON_OF_THE_TOKEN))
+									.build())
+							.build()))
+					.build();
+			try {
+				TomcatURLStreamHandlerFactory.disable();
+			} catch (IllegalStateException alreadySet) {
+				// the factory is already in place in this JVM
+			}
+			tomcat = new Tomcat();
+			final String baseDir = Files.createTempDirectory("mcp-protected-server").toString();
+			tomcat.setBaseDir(baseDir);
+			tomcat.setPort(0);
+			tomcat.getConnector();
+			final Context context = tomcat.addContext("", baseDir);
+			final Filter guard = (request, response, chain) -> {
+				final HttpServletRequest asked = (HttpServletRequest) request;
+				final HttpServletResponse answer = (HttpServletResponse) response;
+				final String origin = "http://localhost:" + asked.getLocalPort();
+				if (asked.getRequestURI().startsWith("/.well-known/oauth-protected-resource")) {
+					Map<String, Object> document = new LinkedHashMap<>();
+					document.put("resource", origin + "/mcp");
+					document.put("authorization_servers", List.of(authorizationServer.issuer()));
+					document.put("scopes_supported", List.of(SCOPE));
+					answer.setContentType("application/json");
+					answer.getOutputStream().write(MAPPER.writeValueAsBytes(document));
+					return;
+				}
+				final String person = personOf(asked, authorizationServer);
+				if (person == null) {
+					refused.incrementAndGet();
+					answer.setStatus(401);
+					answer.setHeader("WWW-Authenticate", "Bearer resource_metadata=\"" + origin
+							+ "/.well-known/oauth-protected-resource/mcp\", scope=\"" + SCOPE + "\"");
+					return;
+				}
+				served.add(person);
+				chain.doFilter(request, response);
+			};
+			final FilterDef filter = new FilterDef();
+			filter.setFilterName("guard");
+			filter.setFilter(guard);
+			filter.setAsyncSupported("true");
+			context.addFilterDef(filter);
+			final FilterMap mapping = new FilterMap();
+			mapping.setFilterName("guard");
+			mapping.addURLPattern("/*");
+			context.addFilterMap(mapping);
+			final Wrapper servlet = Tomcat.addServlet(context, "mcp", transport);
+			servlet.setAsyncSupported(true);
+			context.addServletMappingDecoded("/*", "mcp");
+			tomcat.start();
+			baseUrl = "http://localhost:" + tomcat.getConnector().getLocalPort();
+		}
+
+		String resource() {
+			return baseUrl + "/mcp";
+		}
+
+		private static String personOf(HttpServletRequest request, TokenRequests authorizationServer) {
+			String authorization = request.getHeader("Authorization");
+			return authorization != null && authorization.startsWith("Bearer ")
+					? authorizationServer.personOf(authorization.substring(7))
+					: null;
+		}
+
+		void stop() throws Exception {
+			server.close();
+			tomcat.stop();
+			tomcat.destroy();
+		}
+	}
+}
