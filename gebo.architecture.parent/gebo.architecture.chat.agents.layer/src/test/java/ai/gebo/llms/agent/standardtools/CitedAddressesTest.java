@@ -167,12 +167,13 @@ class CitedAddressesTest {
 		assertTrue(example.test("https://glpi.your-company.com/front/oauthclient.php"));
 
 		assertFalse(example.test("https://your-site.atlassian.net/wiki/rest/api/madeup"), "a path no tool wrote");
-		assertFalse(example.test("https://your-site.madeup.net"), "the rest of the host is the one written");
+		assertFalse(example.test("https://your-site.madeup.net/wiki/rest/api/space"),
+				"the rest of the host is the one written");
 		assertFalse(example.test("https://acme.atlassian.net"), "a real name no one gave is not an example");
 		assertFalse(example.test("https://your-id.atlassian.com/manage"),
 				"an address the guide writes without an example has none");
 		assertFalse(example.test("https://example.madeup.com"), "not the reserved name");
-		assertFalse(CitedAddresses.isKnownExample("https://your-site.atlassian.net", java.util.Set.of(),
+		assertFalse(CitedAddresses.isKnownExample("https://your-site.atlassian.net/wiki", java.util.Set.of(),
 				java.util.List.of()), "no tool wrote it");
 
 		java.util.List<String> removed = new java.util.ArrayList<>();
@@ -185,20 +186,16 @@ class CitedAddressesTest {
 	}
 
 	@Test
-	void theSiteAloneOfAnExampleAddressIsKnownByAPageOfIt() {
-		// what an agent resumed after a pause has left of a guide: its notes, with one page
-		java.util.Set<String> known = CitedAddresses.addressesIn(
-				"check \"https://your-company.atlassian.net/wiki/rest/api/space?limit=10\", "
-						+ "https://acme.example-host.net/wiki, http://your-company.local/x");
-		java.util.function.Predicate<String> example = address -> CitedAddresses.isKnownExample(address, known,
-				java.util.List.of());
+	void theSiteAloneOfAnExampleAddressIsAlwaysKnown() {
+		// it stands for the reader's own site: they know its real address, no tool has to give it
+		java.util.function.Predicate<String> example = address -> CitedAddresses.isKnownExample(address,
+				java.util.Set.of(), java.util.List.of());
 
 		assertTrue(example.test("https://your-company.atlassian.net"));
 		assertTrue(example.test("https://your-site.atlassian.net/"));
 		assertFalse(example.test("https://your-company.atlassian.net/wiki"), "a page no tool wrote");
-		assertFalse(example.test("https://your-company.atlassian.net.madeup.org"), "a longer host");
-		assertFalse(example.test("https://your-company.madeup.net"), "another host");
-		assertFalse(example.test("https://your-company.local"), "another scheme");
+		assertTrue(example.test("http://glpi.your-company.local"));
+		assertTrue(example.test("https://wiki.example.com"));
 		assertFalse(example.test("https://acme.example-host.net"), "a real name is not an example");
 		assertFalse(example.test("https://acme.atlassian.net"), "a real name no one gave");
 	}

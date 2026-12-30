@@ -43,7 +43,8 @@ import reactor.core.publisher.Flux;
  * The name a guide gives as an example ({@code https://your-company.atlassian.net}) is
  * often written another way by the model ({@code your-site}): it is no one's address,
  * and it is known when the rest is an address a tool returned with an example name in
- * the same place (see {@link #isKnownExample(String, Collection, Collection)}).
+ * the same place, the site alone always (see
+ * {@link #isKnownExample(String, Collection, Collection)}).
  */
 public final class CitedAddresses {
 	/**
@@ -204,11 +205,11 @@ public final class CitedAddresses {
 
 	/**
 	 * Whether an address is an example, its host written with an example name
-	 * ({@code your-site}), of an address a tool returned: one of the known ones written
-	 * with an example name in the same place, or one written with placeholders, what
-	 * stands for each placeholder of the host being an example. The path is still the
-	 * one returned, and so is the rest of the host; the site alone, without a path, is
-	 * known by any address returned on it.
+	 * ({@code your-site}). The site alone, without a path, always is: it stands for the
+	 * reader's own, whose real address they know. A page of it is when a tool returned it:
+	 * one of the known ones written with an example name in the same place, or one written
+	 * with placeholders, what stands for each placeholder of the host being an example.
+	 * The path is still the one returned, and so is the rest of the host.
 	 */
 	public static boolean isKnownExample(String address, Collection<String> known,
 			Collection<PlaceholderAddress> written) {
@@ -219,15 +220,13 @@ public final class CitedAddresses {
 		if (!isExample(hostOf(value))) {
 			return false;
 		}
+		if (value.indexOf('/', value.indexOf("://") + 3) < 0) {
+			return true;
+		}
 		final String compared = withAnyExample(value);
-		final boolean siteAlone = value.indexOf('/', value.indexOf("://") + 3) < 0;
 		if (known != null) {
 			for (String one : known) {
-				if (!isExample(hostOf(one))) {
-					continue;
-				}
-				final String returned = withAnyExample(one);
-				if (compared.equals(returned) || siteAlone && returned.startsWith(compared + "/")) {
+				if (isExample(hostOf(one)) && compared.equals(withAnyExample(one))) {
 					return true;
 				}
 			}

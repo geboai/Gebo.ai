@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -793,7 +794,8 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 		// an address no tool returned, nor the user or the chat gave, is made up: removed as
 		// the answer streams
 		final Set<String> removedAddresses = run.removedAddresses;
-		final KnownAddresses knownAddresses = new KnownAddresses(chatRequestContext, callBacksListener, toolDocuments);
+		final KnownAddresses knownAddresses = new KnownAddresses(chatRequestContext, callBacksListener, toolDocuments,
+				this::ownDocumentation);
 		Flux<String> text = CitedAddresses.guarded(iterations, knownAddresses::isKnown, address -> {
 			if (removedAddresses.add(address)) {
 				LOGGER.warn("Agentic loop agent id:" + getId() + " answer gives an address no tool returned, removed: "
@@ -1194,24 +1196,41 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 	}
 
 	/**
+	 * The texts of the documentation the agent comes with, as the guides its tools read:
+	 * the addresses they write are never made up, whether or not a tool returned them in
+	 * this request (an agent resumed after a pause does not have what it read before).
+	 * None by default.
+	 */
+	protected Collection<String> ownDocumentation() {
+		return List.of();
+	}
+
+	/**
 	 * The addresses an answer may give: the ones its tools returned in this request
 	 * (except the documents they could not read), the user's request, the chat history
-	 * and documents, and the answer's documents; re-read as the tools are called.
+	 * and documents, the answer's documents and the agent's own documentation; re-read as
+	 * the tools are called.
 	 */
 	static final class KnownAddresses {
 		private final IChatRequestContext context;
 		private final ToolCallsListener listener;
 		private final ToolsFoundDocuments toolDocuments;
+		private final Supplier<Collection<String>> documentation;
+		// read once, at the first address nothing else gives
+		private Set<String> documented;
+		private Collection<CitedAddresses.PlaceholderAddress> documentedWithPlaceholders;
 		private int callsSeen = -1;
 		private Set<String> known = Set.of();
 		// the addresses the tools returned with placeholders, and the hosts of the known ones
 		private Collection<CitedAddresses.PlaceholderAddress> withPlaceholders = List.of();
 		private Set<String> knownHosts = Set.of();
 
-		KnownAddresses(IChatRequestContext context, ToolCallsListener listener, ToolsFoundDocuments toolDocuments) {
+		KnownAddresses(IChatRequestContext context, ToolCallsListener listener, ToolsFoundDocuments toolDocuments,
+				Supplier<Collection<String>> documentation) {
 			this.context = context;
 			this.listener = listener;
 			this.toolDocuments = toolDocuments;
+			this.documentation = documentation;
 		}
 
 		synchronized boolean isKnown(String address) {
@@ -1227,7 +1246,23 @@ public class AgenticLoopReactiveAgentServiceImpl extends ReportWriterReactiveAge
 			}
 			return CitedAddresses.isKnown(address, known)
 					|| CitedAddresses.isKnown(address, withPlaceholders, this::given)
-					|| CitedAddresses.isKnownExample(address, known, withPlaceholders);
+					|| CitedAddresses.isKnownExample(address, known, withPlaceholders) || isDocumented(address);
+		}
+
+		/** Whether the agent's own documentation writes the address. */
+		private boolean isDocumented(String address) {
+			if (documented == null) {
+				documented = new LinkedHashSet<>();
+				final Map<String, CitedAddresses.PlaceholderAddress> written = new LinkedHashMap<>();
+				for (String text : documentation.get()) {
+					CitedAddresses.addressesIn(text, documented);
+					CitedAddresses.placeholderAddressesIn(text, written);
+				}
+				documentedWithPlaceholders = written.values();
+			}
+			return CitedAddresses.isKnown(address, documented)
+					|| CitedAddresses.isKnown(address, documentedWithPlaceholders, this::given)
+					|| CitedAddresses.isKnownExample(address, documented, documentedWithPlaceholders);
 		}
 
 		/** The addresses the tools returned with placeholders, a guide's for a system of the user. */

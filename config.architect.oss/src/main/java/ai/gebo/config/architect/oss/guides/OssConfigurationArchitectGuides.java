@@ -142,9 +142,18 @@ public final class OssConfigurationArchitectGuides {
 		return tools;
 	}
 
+	/** The full texts of all the guides, in the order of {@link #guides()}. */
+	public static List<String> texts() {
+		return GUIDES.stream().map(OssConfigurationArchitectGuides::textOf).toList();
+	}
+
+	private static String textOf(Guide guide) {
+		return TEXTS.computeIfAbsent(guide.resource(), OssConfigurationArchitectGuides::load);
+	}
+
 	/** The full text of a guide, read once from the classpath. */
 	public static String read(Guide guide) {
-		final String text = TEXTS.computeIfAbsent(guide.resource(), OssConfigurationArchitectGuides::load);
+		final String text = textOf(guide);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("The tool " + guide.toolName() + " returns the guide " + guide.resource() + ": "
 					+ text.length() + " char(s)");

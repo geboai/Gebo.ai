@@ -93,4 +93,12 @@ public class OssConfigurationArchitectGuidesTest {
 		return OssConfigurationArchitectGuides.guides().stream().filter(x -> x.toolName().equals(toolName))
 				.findFirst().orElseThrow();
 	}
+
+	@Test
+	public void theTextsAreTheOnesOfAllTheGuides() {
+		final java.util.List<String> texts = OssConfigurationArchitectGuides.texts();
+		assertEquals(OssConfigurationArchitectGuides.guides().size(), texts.size());
+		assertTrue(texts.stream()
+				.anyMatch(text -> text.contains("https://id.atlassian.com/manage-profile/security/api-tokens")));
+	}
 }
