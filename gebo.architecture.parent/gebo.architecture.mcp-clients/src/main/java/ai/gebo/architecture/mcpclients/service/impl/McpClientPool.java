@@ -89,6 +89,10 @@ public class McpClientPool implements DisposableBean {
 		try {
 			return operation.run(pooled.client);
 		} catch (Throwable firstError) {
+			if (isFinalForThePerson(config, firstError)) {
+				// not a connection that dropped: another connection gives the same answer
+				throw firstError;
+			}
 			LOGGER.warn("MCP operation on pooled client '{}' failed; refreshing connection and retrying once", key,
 					firstError);
 			evict(key, pooled);
@@ -100,6 +104,19 @@ public class McpClientPool implements DisposableBean {
 				throw secondError;
 			}
 		}
+	}
+
+	/**
+	 * With the single sign-on of the person, a failure to obtain the person's token
+	 * and a refusal of the token by the server, which the connection has already
+	 * answered with a new token once, are the outcome of the operation.
+	 */
+	private static boolean isFinalForThePerson(MCPClientConfig config, Throwable failure) {
+		if (config.getAuthMode() != McpAuthMode.IDENTITY_ASSERTION_GRANT) {
+			return false;
+		}
+		return McpClientConnector.personCredentialFailure(failure) != null
+				|| McpClientConnector.describeAuthorizationRefusal(failure) != null;
 	}
 
 	private PooledClient obtain(MCPClientConfig config, String key) throws Exception {
@@ -153,7 +170,7 @@ public class McpClientPool implements DisposableBean {
 
 	private static boolean isPerUser(McpAuthMode authMode) {
 		return authMode == McpAuthMode.OAUTH2_AUTHORIZATION_CODE_PER_USER || authMode == McpAuthMode.USER_TOKEN_RELAY
-				|| authMode == McpAuthMode.TOKEN_EXCHANGE;
+				|| authMode == McpAuthMode.TOKEN_EXCHANGE || authMode == McpAuthMode.IDENTITY_ASSERTION_GRANT;
 	}
 
 	private String currentUsername() {
@@ -175,6 +192,10 @@ public class McpClientPool implements DisposableBean {
 		append(sb, config.getSecretCode());
 		append(sb, config.getApiKeyHeaderName());
 		append(sb, config.getOauth2AuthenticatorCode());
+		append(sb, config.getOauth2LoginConfigurationCode());
+		append(sb, config.getOauth2Scopes());
+		append(sb, config.getOauth2AuthorizationServer());
+		append(sb, config.getOauth2Resource());
 		append(sb, config.getStdioCommand());
 		append(sb, config.getStdioArgs());
 		append(sb, config.getStdioEnvironment());

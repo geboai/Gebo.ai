@@ -10,6 +10,8 @@ package ai.gebo.security.services;
 
 import java.time.Instant;
 
+import org.springframework.security.core.Authentication;
+
 /**
  * Turns the identity of a person into a credential for a target that trusts the
  * same identity provider: an access token of the target's own authorization
@@ -28,8 +30,11 @@ public interface IGIdentityAssertionCredentialService {
 	 * @param loginRegistrationId     the login configuration whose sessions may reach
 	 *                                the target
 	 * @param clientConfigurationCode the OAuth2 configuration of the client registered
-	 *                                at the target's authorization server
-	 * @param authorizationServer     the issuer of the target's authorization server
+	 *                                at the target's authorization server: its client
+	 *                                secret is sent to the token address that
+	 *                                configuration names, and to no other
+	 * @param authorizationServer     the issuer of the target's authorization server,
+	 *                                which the grant is addressed to
 	 * @param resource                the resource identifier of the target
 	 * @param scope                   the scopes asked, space separated, may be null
 	 */
@@ -62,6 +67,13 @@ public interface IGIdentityAssertionCredentialService {
 	 *              a connection shows what the servers answer at that moment
 	 */
 	Credential forCurrentRequest(Target target, boolean fresh) throws IdentityAssertionGrantException;
+
+	/**
+	 * The credential for the person of an authentication taken from their request:
+	 * for who works on another thread than the request's.
+	 */
+	Credential forAuthentication(Authentication authentication, Target target, boolean fresh)
+			throws IdentityAssertionGrantException;
 
 	/**
 	 * The credential for a person who is not presenting a token now, from their

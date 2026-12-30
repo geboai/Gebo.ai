@@ -22,13 +22,16 @@ import ai.gebo.security.services.IGOauth2ConfigurationUsage;
  * The MCP servers that Gebo reaches with tokens got through an OAuth2
  * configuration: the registered connections whose
  * {@link MCPClientConfig#getOauth2AuthenticatorCode()} names it under
- * {@link McpAuthMode#OAUTH2_CLIENT_CREDENTIALS}.
+ * {@link McpAuthMode#OAUTH2_CLIENT_CREDENTIALS}, and the ones that name it under
+ * {@link McpAuthMode#IDENTITY_ASSERTION_GRANT}, as the client at the server's
+ * authorization server or as the login configuration whose sessions reach the
+ * server ({@link MCPClientConfig#getOauth2LoginConfigurationCode()}).
  *
  * <p>
  * {@link McpClientConnector} reads that configuration, whatever its purpose, for
  * the token URI and the client secret of each connection: deleted, the
  * configuration would leave the server unreachable. Told here, the configuration
- * cannot be deleted while a connection names it. Under any other mode the
+ * cannot be deleted while a connection names it. Under the other modes the
  * connector does not read the code, whatever it names, and the connection does not
  * use the configuration.
  * </p>
@@ -52,8 +55,17 @@ public class McpClientOauth2ConfigurationUsage implements IGOauth2ConfigurationU
 
 	/** Read as the connector reads it: the code compared as it is. */
 	private static boolean getsTokensThrough(MCPClientConfig connection, String registrationId) {
+		if (connection.getAuthMode() == McpAuthMode.IDENTITY_ASSERTION_GRANT) {
+			return registrationId.equals(trimmed(connection.getOauth2AuthenticatorCode()))
+					|| registrationId.equals(trimmed(connection.getOauth2LoginConfigurationCode()));
+		}
 		return connection.getAuthMode() == McpAuthMode.OAUTH2_CLIENT_CREDENTIALS
 				&& registrationId.equals(connection.getOauth2AuthenticatorCode());
+	}
+
+	/** As the connector reads the two codes of the single sign-on of the person: trimmed. */
+	private static String trimmed(String code) {
+		return code != null ? code.trim() : null;
 	}
 
 	/** The connection as the administration lists it: by its description, then its code. */

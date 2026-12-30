@@ -164,12 +164,12 @@ Answer: `access_token`, `token_type` = `Bearer`, `expires_in`, `scope`. The auth
 | Field | Control | Content |
 |---|---|---|
 | **Login configuration** | the control of the same field in the user editor (fact 28) | the provider whose ID token starts the flow; the people who logged in with it reach the server |
-| **Client at the server's authorization server** | dropdown of the OAuth2 configurations of type `INTEGRATION`, read with `getOauth2Configurations` (fact 28), with *create new* | client id, secret and authentication method registered at the MCP server's authorization server; it is the existing `oauth2AuthenticatorCode`. The grant names the client in its claim `client_id`, which the provider writes: the authorization server compares it with the client that presents the grant (§7.3, point 2) |
-| **Scopes** | text, optional | left empty, the scopes of the server's challenge are asked, then its `scopes_supported`; they are sent in both requests (§7.3, point 3) |
+| **Client at the server's authorization server** | dropdown of the OAuth2 configurations of type `INTEGRATION`, read with `getOauth2Configurations` (fact 28), with *create new* | client id, secret, authentication method and token address registered at the MCP server's authorization server; it is the existing `oauth2AuthenticatorCode`. The client secret is sent to the token address of this configuration and to no other (3.3). The grant names the client in its claim `client_id`, which the provider writes: the authorization server compares it with the client that presents the grant (§7.3, point 2) |
+| **Scopes** | text, optional | left empty, the check fills it with the scopes of the server's challenge, or with its `scopes_supported`; they are sent in both requests (§7.3, point 3) |
 | **Authorization server** | read only | the issuer found by the check (3.2), stored with the connection |
 | **Resource** | read only | the resource identifier of the server found by the check, stored with the connection |
 
-The stored mode is a new value of `McpAuthMode` (decision 1, taken). Both configurations are declared as in use by the connection (fact 9).
+The stored mode is a new value of `McpAuthMode`, `IDENTITY_ASSERTION_GRANT` (decision 1, taken); the fields are `oauth2LoginConfigurationCode`, `oauth2AuthenticatorCode`, `oauth2Scopes`, `oauth2AuthorizationServer` and `oauth2Resource` of `MCPClientConfig`. Both configurations are declared as in use by the connection (fact 9).
 
 ### 3.2 The check of the connection
 
@@ -177,7 +177,7 @@ The stored mode is a new value of `McpAuthMode` (decision 1, taken). Both config
 
 1. calls the server without a credential and reads the challenge;
 2. reads the protected resource metadata and verifies that its `resource` is identical to the address of the connection (1.1, step 2);
-3. reads the authorization server metadata, verifies its `issuer` and looks for the `id-jag` grant profile and for the JWT bearer grant type (step 3). An authorization server that lists the grant type and not the profile is tried all the same, and the form says the profile is not listed: Keycloak 26.8.4 is so (§7.3, point 10);
+3. reads the authorization server metadata, verifies its `issuer` and looks for the `id-jag` grant profile and for the JWT bearer grant type (step 3). An authorization server that lists the grant type and not the profile is tried all the same, and the form says the profile is not listed: Keycloak 26.8.4 is so (§7.3, point 10). When the server names several authorization servers, the one whose token address is the one of the chosen OAuth2 configuration is taken. When the token address the metadata name is not the one of the chosen OAuth2 configuration, the form says so;
 4. reads the metadata of the provider of the login configuration and looks for the grant among the token types it issues (step 4);
 5. makes the two requests of 1.2 and 1.3 for the administrator's own session;
 6. initializes the MCP session with the access token and reads tools, resources and prompts as today.
@@ -202,13 +202,15 @@ On the thread of the tool call, with the `Authentication` of the request (fact 1
 
 1. the presented token is a provider token of the login configuration chosen on the connection; its session is found from its hash (fact 19);
 2. a valid access token for *this session and this connection* is looked for in the memory of the instance;
-3. otherwise the ID token of the session is taken (3.4), request 1 is sent to the provider with the login's client, request 2 is sent to the stored authorization server with the client of the connection; each request authenticates its client with the method its OAuth2 configuration states, Basic or form body (§7.3, point 14);
+3. otherwise the ID token of the session is taken (3.4), request 1 is sent to the provider with the login's client, request 2 is sent to the token address of the OAuth2 configuration of the connection's client; each request authenticates its client with the method its OAuth2 configuration states, Basic or form body (§7.3, point 14);
 4. the access token is kept until shortly before its `expires_in`;
 5. the request customizer puts it in `Authorization: Bearer`.
 
 The token is resolved for each operation: the supplier of the transport context (fact 6) resolves it when the operation starts and puts it in the context, and the customizer reads it from there. A request the transport makes with the empty context (the closing of the session, fact 6) takes the token last resolved for that connection, which the pooled connection keeps. The header is no longer captured when the connection opens (fact 4), and the pool goes on keeping one connection per connection code and person.
 
-When the server refuses the token of a request, the handler of fact 6b drops the access token kept for that session and connection, and the operation is made once more with a new one. The grant of request 1 is used once and not kept (1.4).
+**Where the client secret goes.** The address of the authorization server comes from documents the MCP server publishes (1.1): a server could name any address there. So request 2, which carries the client secret, goes only to the token address written in the OAuth2 configuration the administrator chose for the connection; the issuer found by the check is used as the audience of the grant, and the token address its metadata name is compared with the configuration's and shown when it differs (3.2). No document is read when a tool is called: the documents are read by the check, by an administrator.
+
+When the server refuses the token of a request, the handler of fact 6b drops the access token kept for that session and connection, and the request is made once more with a new one; a second refusal is the outcome of the operation, which is not tried again on another connection. The legacy SSE transport of the SDK takes no such handler: there a refused token is the outcome of the operation. The grant of request 1 is used once and not kept (1.4).
 
 Steps 1 to 4 are an implementation of the service of `USER-DELEGATED-SEARCH-PLAN.md` §4.3 that *turns the current identity into a credential for a target*: the target here is the pair authorization server and resource. It lives in the security part of `gebo.architecture.platform`; `McpClientConnector` asks it and does not talk to the provider itself.
 
@@ -308,7 +310,7 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 9. **A confirmation of the person.** The flow asks the person nothing (3.10). Whether Gebo.ai itself asks each person once, at the first use of a server, before it obtains a token in their name. Proposed: no question of its own; the confirmation of the calls set on the agent stays the place where a person allows an action.
 10. **The form.** *Decided 2026-12-30:* the third authentication and the two selects of OAuth2 configurations come back to the MCP connection form (fact 26). The A2A form follows decision 6.
 11. **Runs with nobody connected** (3.5, fact 16). *Decided 2026-12-30:* a call a person allowed runs in the owner's name, with a grant asked from the owner's open single sign-on session; the other unattended runs get the answer of the tool.
-12. **The check by an administrator who is not signed in through the chosen login configuration** (a local account, another provider). Steps 1 to 4 of 3.2 need no person; steps 5 and 6 need the session of a single sign-on login. Proposed: the check does steps 1 to 4, shows their answers, and says that the last two are made when the administrator is signed in through that login configuration.
+12. **The check by an administrator who is not signed in through the chosen login configuration** (a local account, another provider). Steps 1 to 4 of 3.2 need no person; steps 5 and 6 need the session of a single sign-on login. Proposed, and built so: the check does steps 1 to 4, shows their answers, keeps the authorization server and the resource it found, and says that the last two are made when the administrator is signed in through that login configuration.
 
 ## 6. What is verified and what is not
 

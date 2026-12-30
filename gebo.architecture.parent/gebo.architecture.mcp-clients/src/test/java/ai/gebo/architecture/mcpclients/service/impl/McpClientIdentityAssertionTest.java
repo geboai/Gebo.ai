@@ -1,0 +1,568 @@
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+package ai.gebo.architecture.mcpclients.service.impl;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import ai.gebo.architecture.mcpclients.config.McpClientsConfig;
+import ai.gebo.architecture.mcpclients.model.MCPClientConfig;
+import ai.gebo.architecture.mcpclients.model.MCPTool;
+import ai.gebo.architecture.mcpclients.model.MCPTransportType;
+import ai.gebo.architecture.mcpclients.model.McpAuthMode;
+import ai.gebo.architecture.mcpclients.repository.McpClientConfigRepository;
+import ai.gebo.model.GUserMessage;
+import ai.gebo.model.OperationStatus;
+import ai.gebo.security.model.UserInfos;
+import ai.gebo.security.model.oauth2.Oauth2ConfigurationType;
+import ai.gebo.security.model.oauth2.Oauth2ProviderConfig;
+import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
+import ai.gebo.security.services.IGIdentityAssertionCredentialService;
+import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
+import ai.gebo.security.services.IGSecurityService;
+import ai.gebo.security.services.IdentityAssertionGrantException;
+import ai.gebo.security.services.IdentityAssertionGrantException.Reason;
+import ai.gebo.security.services.IdentityAssertionGrantException.Step;
+import ai.gebo.security.services.impl.GOauth2AuthorizationServerMetadataServiceImpl;
+import ai.gebo.security.services.impl.GOauth2TokenEndpointClient;
+
+/**
+ * The MCP client in the mode of the single sign-on of the person, against a local
+ * HTTP server that stands in for a streamable HTTP MCP server accepting only the
+ * access tokens issued for it, with its protected resource metadata and the
+ * metadata of its authorization server; the credential service is a stand-in that
+ * issues a token for each session and records what it was asked. What is tried: the
+ * token of each operation is the one of the person who asks it, a refused token is
+ * renewed once, the check of a connection is the path of a call and asks its token
+ * at that moment, and a person who cannot be given a token is told what to do.
+ */
+class McpClientIdentityAssertionTest {
+	private static final String LOGIN = "company-sso";
+	private static final String CLIENT = "client-at-the-server";
+	private static final String USER = "anna.bianchi@example.com";
+	private static final Pattern ID = Pattern.compile("\"id\"\\s*:\\s*(\"[^\"]*\"|\\d+)");
+	private static final Pattern METHOD = Pattern.compile("\"method\"\\s*:\\s*\"([^\"]+)\"");
+	private static final Pattern PROTOCOL = Pattern.compile("\"protocolVersion\"\\s*:\\s*\"([^\"]+)\"");
+
+	/** A request the MCP endpoint received: its JSON-RPC method (or HTTP method) and its bearer token. */
+	private record Received(String method, String bearer, int answered) {
+	}
+
+	private HttpServer server;
+	private String baseUrl;
+	private final List<Received> received = new CopyOnWriteArrayList<>();
+	/** The access tokens the MCP server accepts. */
+	private final Set<String> accepted = ConcurrentHashMap.newKeySet();
+	/** What the protected resource metadata say the resource is; null: the address of the endpoint. */
+	private volatile String declaredResource = null;
+	private volatile boolean listsJwtBearer = true;
+
+	private FakeCredentials credentials;
+	private IGOauth2RuntimeConfigurationDao configurations;
+
+	/** Issues {@code <session>-token-<n>} for the session named by the presented token, and records the asks. */
+	private static final class FakeCredentials implements IGIdentityAssertionCredentialService {
+		private final List<String> asked = new CopyOnWriteArrayList<>();
+		private final List<String> forgotten = new CopyOnWriteArrayList<>();
+		private final ConcurrentHashMap<String, Credential> kept = new ConcurrentHashMap<>();
+		private final ConcurrentHashMap<String, Integer> issued = new ConcurrentHashMap<>();
+		private final List<Target> targets = new CopyOnWriteArrayList<>();
+		private volatile IdentityAssertionGrantException failure = null;
+
+		@Override
+		public Credential forCurrentRequest(Target target, boolean fresh) throws IdentityAssertionGrantException {
+			return forAuthentication(SecurityContextHolder.getContext().getAuthentication(), target, fresh);
+		}
+
+		@Override
+		public Credential forAuthentication(Authentication authentication, Target target, boolean fresh)
+				throws IdentityAssertionGrantException {
+			targets.add(target);
+			if (!(authentication instanceof JwtAuthenticationToken presented)) {
+				throw new IdentityAssertionGrantException(Step.SESSION, Reason.NOT_A_SINGLE_SIGN_ON_SESSION,
+						"The request presents no token of a single sign-on login");
+			}
+			if (failure != null) {
+				throw failure;
+			}
+			String session = presented.getToken().getTokenValue();
+			Credential known = fresh ? null : kept.get(session);
+			if (known != null) {
+				return known;
+			}
+			asked.add(session + (fresh ? " fresh" : ""));
+			Credential credential = new Credential(session + "-token-" + issued.merge(session, 1, Integer::sum),
+					Instant.now().plusSeconds(300), target.scope(), session, USER);
+			kept.put(session, credential);
+			return credential;
+		}
+
+		@Override
+		public Credential forOwner(String username, Target target) {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		public void forget(Target target, String sessionId) {
+			forgotten.add(sessionId);
+			kept.remove(sessionId);
+		}
+	}
+
+	@BeforeEach
+	void start() throws IOException {
+		server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+		baseUrl = "http://127.0.0.1:" + server.getAddress().getPort();
+		server.createContext("/mcp", this::mcp);
+		server.createContext("/.well-known/oauth-protected-resource/mcp",
+				exchange -> respond(exchange, 200, "application/json",
+						"{\"resource\":\"" + (declaredResource != null ? declaredResource : baseUrl + "/mcp")
+								+ "\",\"authorization_servers\":[\"" + baseUrl + "/as\"],"
+								+ "\"scopes_supported\":[\"mcp:tools\",\"mcp:read\"]}"));
+		server.createContext("/.well-known/oauth-authorization-server/as",
+				exchange -> respond(exchange, 200, "application/json",
+						"{\"issuer\":\"" + baseUrl + "/as\",\"token_endpoint\":\"" + baseUrl + "/as/token\","
+								+ "\"grant_types_supported\":[\"authorization_code\""
+								+ (listsJwtBearer ? ",\"urn:ietf:params:oauth:grant-type:jwt-bearer\"" : "") + "]}"));
+		server.createContext("/.well-known/oauth-authorization-server/idp",
+				exchange -> respond(exchange, 200, "application/json",
+						"{\"issuer\":\"" + baseUrl + "/idp\",\"token_endpoint\":\"" + baseUrl + "/idp/token\","
+								+ "\"identity_chaining_requested_token_types_supported\":"
+								+ "[\"urn:ietf:params:oauth:token-type:id-jag\"]}"));
+		server.start();
+
+		credentials = new FakeCredentials();
+		configurations = mock(IGOauth2RuntimeConfigurationDao.class);
+		Oauth2RuntimeConfiguration login = new Oauth2RuntimeConfiguration();
+		login.setRegistrationId(LOGIN);
+		login.setConfigurationType(Oauth2ConfigurationType.AUTHENTICATION);
+		Oauth2ProviderConfig provider = new Oauth2ProviderConfig();
+		provider.setIssuerUri(baseUrl + "/idp");
+		provider.setTokenUri(baseUrl + "/idp/token");
+		login.setProviderConfig(provider);
+		when(configurations.findByCode(LOGIN)).thenReturn(login);
+		Oauth2RuntimeConfiguration client = new Oauth2RuntimeConfiguration();
+		client.setRegistrationId(CLIENT);
+		client.setConfigurationType(Oauth2ConfigurationType.INTEGRATION);
+		Oauth2ProviderConfig atServer = new Oauth2ProviderConfig();
+		atServer.setTokenUri(baseUrl + "/as/token");
+		client.setProviderConfig(atServer);
+		when(configurations.findByCode(CLIENT)).thenReturn(client);
+	}
+
+	@AfterEach
+	void stop() {
+		SecurityContextHolder.clearContext();
+		server.stop(0);
+	}
+
+	/** The MCP endpoint: 401 with its challenge unless the bearer token is one it accepts. */
+	private void mcp(HttpExchange exchange) throws IOException {
+		String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+		String authorization = exchange.getRequestHeaders().getFirst("Authorization");
+		String bearer = authorization != null && authorization.startsWith("Bearer ")
+				? authorization.substring("Bearer ".length())
+				: null;
+		Matcher method = METHOD.matcher(body);
+		String name = method.find() ? method.group(1) : exchange.getRequestMethod();
+		if (bearer == null || !accepted.contains(bearer)) {
+			received.add(new Received(name, bearer, 401));
+			exchange.getResponseHeaders().add("WWW-Authenticate", "Bearer resource_metadata=\"" + baseUrl
+					+ "/.well-known/oauth-protected-resource/mcp\", scope=\"mcp:tools\"");
+			respond(exchange, 401, "text/plain", "Unauthorized");
+			return;
+		}
+		if (!"POST".equals(exchange.getRequestMethod())) {
+			received.add(new Received(name, bearer, 405));
+			respond(exchange, 405, "text/plain", "");
+			return;
+		}
+		Matcher id = ID.matcher(body);
+		if (!id.find()) {
+			received.add(new Received(name, bearer, 202));
+			exchange.sendResponseHeaders(202, -1);
+			exchange.close();
+			return;
+		}
+		received.add(new Received(name, bearer, 200));
+		String result;
+		switch (name) {
+		case "initialize" -> {
+			Matcher protocol = PROTOCOL.matcher(body);
+			String version = protocol.find() ? protocol.group(1) : "2025-06-18";
+			result = "{\"protocolVersion\":\"" + version + "\",\"capabilities\":{\"tools\":{}},"
+					+ "\"serverInfo\":{\"name\":\"stub\",\"version\":\"1.0.0\"}}";
+		}
+		case "tools/list" -> result = "{\"tools\":[{\"name\":\"whoami\",\"description\":\"Who is calling\","
+				+ "\"inputSchema\":{\"type\":\"object\",\"properties\":{}}}]}";
+		case "tools/call" -> result = "{\"content\":[{\"type\":\"text\",\"text\":\"called with " + bearer + "\"}]}";
+		default -> result = "{}";
+		}
+		respond(exchange, 200, "application/json",
+				"{\"jsonrpc\":\"2.0\",\"id\":" + id.group(1) + ",\"result\":" + result + "}");
+	}
+
+	private static void respond(HttpExchange exchange, int status, String contentType, String body) throws IOException {
+		byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+		exchange.getResponseHeaders().add("Content-Type", contentType);
+		exchange.sendResponseHeaders(status, bytes.length == 0 ? -1 : bytes.length);
+		if (bytes.length > 0) {
+			try (OutputStream os = exchange.getResponseBody()) {
+				os.write(bytes);
+			}
+		} else {
+			exchange.close();
+		}
+	}
+
+	// ---------------------------------------------------------------------
+
+	private McpClientConnector connector() {
+		McpClientsConfig clientsConfig = new McpClientsConfig();
+		clientsConfig.setHandshakeTimeoutSeconds(20);
+		clientsConfig.setRequestTimeoutSeconds(20);
+		return new McpClientConnector(null, null, null, null, null, null, clientsConfig, credentials);
+	}
+
+	private McpClientPool pool() {
+		IGSecurityService security = mock(IGSecurityService.class);
+		UserInfos user = mock(UserInfos.class);
+		when(user.getUsername()).thenReturn(USER);
+		when(security.getCurrentUser()).thenReturn(user);
+		return new McpClientPool(connector(), security, new McpClientsConfig());
+	}
+
+	private McpClientManagementServiceImpl management() {
+		GOauth2TokenEndpointClient http = new GOauth2TokenEndpointClient(
+				(org.springframework.beans.factory.ObjectProvider<io.micrometer.observation.ObservationRegistry>) null);
+		McpClientConfigRepository repository = mock(McpClientConfigRepository.class);
+		when(repository.findById(org.mockito.ArgumentMatchers.anyString())).thenReturn(Optional.empty());
+		return new McpClientManagementServiceImpl(repository, null, connector(), new McpIdentityAssertionDiscovery(http,
+				new GOauth2AuthorizationServerMetadataServiceImpl(http), configurations));
+	}
+
+	/** A connection as the form sends it before the check: neither authorization server nor resource yet. */
+	private MCPClientConfig formConfig() {
+		MCPClientConfig config = new MCPClientConfig();
+		config.setBaseUrl(baseUrl);
+		config.setMcpEndpoint("/mcp");
+		config.setTransportType(MCPTransportType.STREAMABLE_HTTP);
+		config.setAuthMode(McpAuthMode.IDENTITY_ASSERTION_GRANT);
+		config.setOauth2LoginConfigurationCode(LOGIN);
+		config.setOauth2AuthenticatorCode(CLIENT);
+		config.setExportingPrefix("crm_");
+		return config;
+	}
+
+	/** A stored connection, with what the check found. */
+	private MCPClientConfig storedConfig() {
+		MCPClientConfig config = formConfig();
+		config.setCode("crm");
+		config.setOauth2AuthorizationServer(baseUrl + "/as");
+		config.setOauth2Resource(baseUrl + "/mcp");
+		config.setOauth2Scopes("mcp:tools");
+		return config;
+	}
+
+	/** The request of a person signed in with the single sign-on, in the session given. */
+	private static void signedIn(String session) {
+		Jwt jwt = Jwt.withTokenValue(session).header("alg", "RS256").subject(USER).build();
+		SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt, List.of(), USER));
+	}
+
+	private McpRemoteToolCallback whoami(McpClientPool pool, MCPClientConfig config) {
+		return new McpRemoteToolCallback(pool, config, "crm_whoami", "whoami", "Who is calling", null);
+	}
+
+	private List<String> bearersOf(String method) {
+		return received.stream().filter(request -> request.method().equals(method)).map(Received::bearer).toList();
+	}
+
+	private static GUserMessage message(OperationStatus<?> status, String summaryStart) {
+		return status.getMessages().stream().filter(m -> m.getSummary() != null && m.getSummary().startsWith(summaryStart))
+				.findFirst().orElseThrow(() -> new AssertionError(summaryStart + " not in " + status.getMessages()));
+	}
+
+	// --------------------------------------------------------------------- the calls of the tools
+
+	/** One pooled connection for the person, and on it each call with the token of the session that asks it. */
+	@Test
+	void eachCallCarriesTheTokenOfTheSessionThatAsksIt() {
+		accepted.addAll(Set.of("morning-token-1", "afternoon-token-1"));
+		McpClientPool pool = pool();
+		McpRemoteToolCallback tool = whoami(pool, storedConfig());
+
+		signedIn("morning");
+		assertEquals("called with morning-token-1", tool.call("{}"));
+		signedIn("afternoon");
+		assertEquals("called with afternoon-token-1", tool.call("{}"));
+		signedIn("morning");
+		assertEquals("called with morning-token-1", tool.call("{}"));
+
+		// one connection: opened once, by the first session
+		assertEquals(List.of("morning-token-1"), bearersOf("initialize"));
+		assertEquals(List.of("morning-token-1", "afternoon-token-1", "morning-token-1"), bearersOf("tools/call"));
+		// each session was asked a token once: the others came from what is kept
+		assertEquals(List.of("morning", "afternoon"), credentials.asked);
+		// what the token is asked for is what the connection stores
+		IGIdentityAssertionCredentialService.Target target = credentials.targets.get(0);
+		assertEquals("crm", target.connection());
+		assertEquals(LOGIN, target.loginRegistrationId());
+		assertEquals(CLIENT, target.clientConfigurationCode());
+		assertEquals(baseUrl + "/as", target.authorizationServer());
+		assertEquals(baseUrl + "/mcp", target.resource());
+		assertEquals("mcp:tools", target.scope());
+		pool.destroy();
+	}
+
+	/** The server refuses a token it accepted before: it is dropped, and the same request made again with a new one. */
+	@Test
+	void aRefusedTokenIsDroppedAndTheRequestMadeOnceMoreWithANewOne() {
+		accepted.add("morning-token-1");
+		McpClientPool pool = pool();
+		McpRemoteToolCallback tool = whoami(pool, storedConfig());
+		signedIn("morning");
+		assertEquals("called with morning-token-1", tool.call("{}"));
+
+		// the server ends the first token and accepts the next
+		accepted.clear();
+		accepted.add("morning-token-2");
+		assertEquals("called with morning-token-2", tool.call("{}"));
+
+		assertEquals(List.of("morning"), credentials.forgotten);
+		assertEquals(List.of("morning-token-1", "morning-token-1", "morning-token-2"), bearersOf("tools/call"));
+		// the connection was not opened again
+		assertEquals(1, bearersOf("initialize").size());
+		pool.destroy();
+	}
+
+	/** A server that goes on refusing: one new token is tried, then the refusal is the answer of the tool. */
+	@Test
+	void aServerThatGoesOnRefusingIsAnsweredAfterOneNewToken() {
+		accepted.add("morning-token-1");
+		McpClientPool pool = pool();
+		McpRemoteToolCallback tool = whoami(pool, storedConfig());
+		signedIn("morning");
+		tool.call("{}");
+		accepted.clear();
+		received.clear();
+
+		String answer = tool.call("{}");
+
+		assertTrue(answer.startsWith(ai.gebo.architecture.ai.service.IGExternalToolCallback.FAILURE), answer);
+		assertEquals(List.of("morning-token-1", "morning-token-2"), bearersOf("tools/call"));
+		assertTrue(bearersOf("initialize").isEmpty(), "no other connection is opened: " + received);
+		assertEquals(List.of("morning", "morning"), credentials.asked);
+		pool.destroy();
+	}
+
+	/** Logged in with a password: no token, no request to the server, and what to do. */
+	@Test
+	void aPersonWithoutASingleSignOnSessionIsToldToLogInWithIt() {
+		SecurityContextHolder.getContext()
+				.setAuthentication(new UsernamePasswordAuthenticationToken(USER, "a-local-jwt", List.of()));
+		McpClientPool pool = pool();
+
+		String answer = whoami(pool, storedConfig()).call("{}");
+
+		assertTrue(answer.startsWith(ai.gebo.architecture.ai.service.IGExternalToolCallback.FAILURE), answer);
+		assertTrue(answer.contains("single sign-on of the organization"), answer);
+		assertTrue(answer.contains("'" + LOGIN + "'"), answer);
+		assertTrue(received.isEmpty(), "the server is not called: " + received);
+		pool.destroy();
+	}
+
+	/** A refusal of the identity provider is told with its code, and not tried on another connection. */
+	@Test
+	void aRefusalOfTheIdentityProviderIsTheAnswerOfTheTool() {
+		credentials.failure = new IdentityAssertionGrantException(Step.GRANT, Reason.REFUSED, "access_denied",
+				"the policy does not allow this server", "refused", null);
+		signedIn("morning");
+		McpClientPool pool = pool();
+
+		String answer = whoami(pool, storedConfig()).call("{}");
+
+		assertTrue(answer.contains("the identity provider does not allow this server for this person"), answer);
+		assertTrue(answer.contains("access_denied"), answer);
+		assertTrue(answer.contains("the policy does not allow this server"), answer);
+		assertEquals(1, credentials.targets.size(), "asked once");
+		assertTrue(received.isEmpty());
+		pool.destroy();
+	}
+
+	/** A connection saved before its check has neither authorization server nor resource: it says so. */
+	@Test
+	void aConnectionNeverCheckedSaysTheCheckFindsItsAuthorizationServer() {
+		signedIn("morning");
+		MCPClientConfig config = formConfig();
+		config.setCode("crm");
+		McpClientPool pool = pool();
+
+		String answer = whoami(pool, config).call("{}");
+
+		assertTrue(answer.contains("the connection check finds them"), answer);
+		assertTrue(credentials.targets.isEmpty());
+		assertTrue(received.isEmpty());
+		pool.destroy();
+	}
+
+	// --------------------------------------------------------------------- the check
+
+	/** The check finds the authorization server and the resource, asks a token at that moment and reads the tools. */
+	@Test
+	void theCheckDiscoversAsksATokenNowAndReadsTheTools() {
+		accepted.addAll(Set.of("admin-token-1", "admin-token-2"));
+		signedIn("admin");
+		McpClientManagementServiceImpl management = management();
+
+		OperationStatus<MCPClientConfig> status = management.testAndDiscovery(formConfig());
+
+		assertFalse(status.isHasErrorMessages(), String.valueOf(status.getMessages()));
+		MCPClientConfig checked = status.getResult();
+		assertEquals(baseUrl + "/as", checked.getOauth2AuthorizationServer());
+		assertEquals(baseUrl + "/mcp", checked.getOauth2Resource());
+		// left empty in the form: the scope of the server's challenge
+		assertEquals("mcp:tools", checked.getOauth2Scopes());
+		assertEquals(List.of("whoami"), checked.getTools().stream().map(MCPTool::getName).toList());
+		assertTrue(message(status, "1.").getDetail().contains("HTTP 401"), message(status, "1.").getDetail());
+		assertTrue(message(status, "2.").getDetail().contains(baseUrl + "/as"));
+		// the grant type is listed and the profile is not: said, and tried all the same
+		assertTrue(message(status, "3.").getDetail().contains("The profile is not listed"));
+		assertTrue(message(status, "4.").getDetail().contains("lists the identity assertion grant"));
+		// the first request is the check's own, without a credential
+		assertEquals(new Received("GET", null, 401), received.get(0));
+		assertEquals(List.of("admin-token-1"), bearersOf("initialize"));
+		assertEquals(List.of("admin-token-1"), bearersOf("tools/list"));
+		assertEquals(List.of("admin fresh"), credentials.asked);
+
+		// pressed again: nothing comes from what is kept
+		management.testAndDiscovery(formConfig());
+		assertEquals(List.of("admin fresh", "admin fresh"), credentials.asked);
+		assertEquals(List.of("admin-token-1", "admin-token-2"), bearersOf("initialize"));
+	}
+
+	/** Scopes written in the form are kept as written. */
+	@Test
+	void theCheckKeepsTheScopesOfTheForm() {
+		accepted.add("admin-token-1");
+		signedIn("admin");
+		MCPClientConfig config = formConfig();
+		config.setOauth2Scopes("mcp:read");
+
+		OperationStatus<MCPClientConfig> status = management().testAndDiscovery(config);
+
+		assertEquals("mcp:read", status.getResult().getOauth2Scopes());
+		assertEquals("mcp:read", credentials.targets.get(0).scope());
+	}
+
+	/** An administrator signed in with a password: what needs no person is done and kept, the rest is said. */
+	@Test
+	void theCheckByAnAdministratorNotSignedInThroughTheLoginDoesWhatNeedsNoPerson() {
+		SecurityContextHolder.getContext()
+				.setAuthentication(new UsernamePasswordAuthenticationToken("admin", "a-local-jwt", List.of()));
+
+		OperationStatus<MCPClientConfig> status = management().testAndDiscovery(formConfig());
+
+		assertFalse(status.isHasErrorMessages(), String.valueOf(status.getMessages()));
+		assertNotNull(status.getResult());
+		assertEquals(baseUrl + "/as", status.getResult().getOauth2AuthorizationServer());
+		assertEquals(baseUrl + "/mcp", status.getResult().getOauth2Resource());
+		assertTrue(message(status, "5.").getDetail().contains("when you are signed in to Gebo.ai through the login"));
+		// the server was asked once, without a credential
+		assertEquals(List.of(new Received("GET", null, 401)), new ArrayList<>(received));
+	}
+
+	/** Metadata for another resource are not used: no token is asked for a resource the server is not. */
+	@Test
+	void metadataForAnotherResourceStopTheCheck() {
+		declaredResource = "https://another.example.com/mcp";
+		signedIn("admin");
+
+		OperationStatus<MCPClientConfig> status = management().testAndDiscovery(formConfig());
+
+		assertTrue(status.isHasErrorMessages());
+		assertNull(status.getResult());
+		assertTrue(message(status, "2.").getDetail().contains("https://another.example.com/mcp"));
+		assertTrue(credentials.targets.isEmpty(), "no token asked");
+	}
+
+	/** An authorization server that lists neither the profile nor the grant type stops the check. */
+	@Test
+	void anAuthorizationServerWithoutTheGrantStopsTheCheck() {
+		listsJwtBearer = false;
+		signedIn("admin");
+
+		OperationStatus<MCPClientConfig> status = management().testAndDiscovery(formConfig());
+
+		assertTrue(status.isHasErrorMessages());
+		assertTrue(message(status, "3.").getDetail().contains("lists neither the grant profile nor the JWT bearer"));
+		assertTrue(credentials.targets.isEmpty(), "no token asked");
+	}
+
+	/** The refusal of a step is shown with its step and its code. */
+	@Test
+	void theCheckShowsWhereTheFlowStopped() {
+		credentials.failure = new IdentityAssertionGrantException(Step.REDEMPTION, Reason.REFUSED, "invalid_grant",
+				"User not found", "refused", null);
+		signedIn("admin");
+
+		OperationStatus<MCPClientConfig> status = management().testAndDiscovery(formConfig());
+
+		assertTrue(status.isHasErrorMessages());
+		GUserMessage stopped = message(status, "5. The access token");
+		assertTrue(stopped.getDetail().contains("did not accept the grant"), stopped.getDetail());
+		assertTrue(stopped.getDetail().contains("User not found"), stopped.getDetail());
+	}
+
+	/** The mode needs its two configurations and an HTTP transport, on check and on save. */
+	@Test
+	void theModeNeedsItsTwoConfigurations() {
+		MCPClientConfig config = formConfig();
+		config.setOauth2LoginConfigurationCode(" ");
+		config.setOauth2AuthenticatorCode(null);
+
+		OperationStatus<MCPClientConfig> status = management().testAndDiscovery(config);
+
+		assertTrue(status.getMessages().stream().anyMatch(m -> "Missing login configuration".equals(m.getSummary())));
+		assertTrue(status.getMessages().stream()
+				.anyMatch(m -> "Missing client at the server's authorization server".equals(m.getSummary())));
+		assertTrue(received.isEmpty());
+	}
+}

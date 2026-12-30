@@ -36,8 +36,11 @@ import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import ai.gebo.security.config.GeboSecurityConfig;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
+import ai.gebo.security.services.IGIdentityAssertionCredentialService;
+import ai.gebo.security.services.IGIdentityAssertionCredentialService.Target;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IGSecurityService;
+import ai.gebo.security.services.IdentityAssertionGrantException;
 import ai.gebo.security.services.impl.LocalJwtTokenProvider;
 import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
@@ -46,6 +49,7 @@ import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTranspor
 import io.modelcontextprotocol.client.transport.McpHttpClientTransportAuthorizationException;
 import io.modelcontextprotocol.client.transport.ServerParameters;
 import io.modelcontextprotocol.client.transport.StdioClientTransport;
+import io.modelcontextprotocol.client.transport.customizer.McpHttpClientTransportAuthorizationErrorHandler;
 import io.modelcontextprotocol.client.transport.customizer.McpSyncHttpClientRequestCustomizer;
 import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.json.McpJsonDefaults;
@@ -89,6 +93,8 @@ public class McpClientConnector {
 	private final LocalJwtTokenProvider jwtTokenProvider;
 	private final GeboSecurityConfig securityConfig;
 	private final McpClientsConfig clientsConfig;
+	/** Obtains the access tokens of {@link McpAuthMode#IDENTITY_ASSERTION_GRANT}. */
+	private final IGIdentityAssertionCredentialService personCredentials;
 
 	/**
 	 * Builds a fully initialized synchronous MCP client for the given configuration.
@@ -101,15 +107,74 @@ public class McpClientConnector {
 	 *                   resolved, or the handshake fails
 	 */
 	public McpSyncClient connectAndInitialize(MCPClientConfig config) throws Exception {
-		McpClientTransport transport = buildTransport(config);
+		return connectAndInitialize(config, false);
+	}
+
+	/**
+	 * The same, for the calls of the tools and for the check of a connection: one
+	 * way of opening a connection, so that the check meets what a call meets.
+	 *
+	 * @param check true for the check of a connection: a credential obtained for the
+	 *              person is asked of the servers at that moment, whatever is kept
+	 */
+	public McpSyncClient connectAndInitialize(MCPClientConfig config, boolean check) throws Exception {
+		McpPersonCredentialBinding person = null;
+		if (config.getAuthMode() == McpAuthMode.IDENTITY_ASSERTION_GRANT
+				&& config.getTransportType() != MCPTransportType.STDIO) {
+			person = new McpPersonCredentialBinding(personCredentials, personCredentialTarget(config), check);
+			// before anything is opened: with no token for the person there is no connection
+			person.context();
+		}
+		McpClientTransport transport = buildTransport(config, person);
 		// the time this server sets for its requests, or the one of the installation
 		Integer ownTimeout = config.getRequestTimeoutSeconds();
 		Duration requestTimeout = Duration.ofSeconds(
 				ownTimeout != null && ownTimeout > 0 ? ownTimeout : clientsConfig.getRequestTimeoutSeconds());
-		McpSyncClient client = McpClient.sync(transport).requestTimeout(requestTimeout)
-				.initializationTimeout(Duration.ofSeconds(clientsConfig.getHandshakeTimeoutSeconds())).build();
+		McpClient.SyncSpec spec = McpClient.sync(transport).requestTimeout(requestTimeout)
+				.initializationTimeout(Duration.ofSeconds(clientsConfig.getHandshakeTimeoutSeconds()));
+		if (person != null) {
+			// the token is resolved for each operation, on the thread that asks it
+			spec.transportContextProvider(person::context);
+		}
+		McpSyncClient client = spec.build();
 		client.initialize();
 		return client;
+	}
+
+	/**
+	 * What the credential of a person is asked for, from a connection in the mode
+	 * {@link McpAuthMode#IDENTITY_ASSERTION_GRANT}: the authorization server and the
+	 * resource are the ones the connection check found and the connection stores.
+	 */
+	private Target personCredentialTarget(MCPClientConfig config) {
+		if (isBlank(config.getOauth2LoginConfigurationCode())) {
+			throw new IllegalStateException(
+					"authMode IDENTITY_ASSERTION_GRANT requires a login configuration (oauth2LoginConfigurationCode)");
+		}
+		if (isBlank(config.getOauth2AuthenticatorCode())) {
+			throw new IllegalStateException("authMode IDENTITY_ASSERTION_GRANT requires the OAuth2 configuration of the"
+					+ " client registered at the server's authorization server (oauth2AuthenticatorCode)");
+		}
+		if (isBlank(config.getOauth2AuthorizationServer()) || isBlank(config.getOauth2Resource())) {
+			throw new IllegalStateException("The authorization server and the resource of the MCP server are not known"
+					+ " yet: the connection check finds them, and they are stored when the connection is saved");
+		}
+		return new Target(config.getCode(), config.getOauth2LoginConfigurationCode().trim(),
+				config.getOauth2AuthenticatorCode().trim(), config.getOauth2AuthorizationServer().trim(),
+				config.getOauth2Resource().trim(), isBlank(config.getOauth2Scopes()) ? null : config.getOauth2Scopes().trim());
+	}
+
+	/**
+	 * Why no access token was obtained for the person, when the failure of an
+	 * operation is that; null when it is another failure.
+	 */
+	public static IdentityAssertionGrantException personCredentialFailure(Throwable failure) {
+		for (Throwable t = failure; t != null; t = t.getCause() != t ? t.getCause() : null) {
+			if (t instanceof IdentityAssertionGrantException grant) {
+				return grant;
+			}
+		}
+		return null;
 	}
 
 	/**
@@ -132,16 +197,17 @@ public class McpClientConnector {
 		}
 	}
 
-	private McpClientTransport buildTransport(MCPClientConfig config) throws Exception {
+	private McpClientTransport buildTransport(MCPClientConfig config, McpPersonCredentialBinding person)
+			throws Exception {
 		MCPTransportType transportType = config.getTransportType();
 		if (transportType == null) {
 			throw new IllegalArgumentException("transportType is required to connect to an MCP server");
 		}
 		switch (transportType) {
 		case STREAMABLE_HTTP:
-			return buildStreamableHttpTransport(config);
+			return buildStreamableHttpTransport(config, person);
 		case SSE_LEGACY:
-			return buildSseTransport(config);
+			return buildSseTransport(config, person);
 		case STDIO:
 			return buildStdioTransport(config);
 		default:
@@ -149,12 +215,20 @@ public class McpClientConnector {
 		}
 	}
 
-	private McpClientTransport buildStreamableHttpTransport(MCPClientConfig config) throws Exception {
+	private McpClientTransport buildStreamableHttpTransport(MCPClientConfig config, McpPersonCredentialBinding person)
+			throws Exception {
 		requireBaseUrl(config);
 		HttpClientStreamableHttpTransport.Builder builder = HttpClientStreamableHttpTransport
 				.builder(config.getBaseUrl());
 		String endpoint = config.getMcpEndpoint() != null ? config.getMcpEndpoint() : DEFAULT_MCP_ENDPOINT;
 		builder.endpoint(endpoint);
+		if (person != null) {
+			builder.httpRequestCustomizer(person::customize);
+			// a refused token is dropped, and the request made once more with a new one
+			builder.authorizationErrorHandler(
+					McpHttpClientTransportAuthorizationErrorHandler.fromSync(person::refused));
+			return builder.build();
+		}
 		McpSyncHttpClientRequestCustomizer customizer = buildAuthorizationCustomizer(config);
 		if (customizer != null) {
 			builder.httpRequestCustomizer(customizer);
@@ -162,11 +236,16 @@ public class McpClientConnector {
 		return builder.build();
 	}
 
-	private McpClientTransport buildSseTransport(MCPClientConfig config) throws Exception {
+	private McpClientTransport buildSseTransport(MCPClientConfig config, McpPersonCredentialBinding person)
+			throws Exception {
 		requireBaseUrl(config);
 		HttpClientSseClientTransport.Builder builder = HttpClientSseClientTransport.builder(config.getBaseUrl());
 		if (config.getSseEndpoint() != null) {
 			builder.sseEndpoint(config.getSseEndpoint());
+		}
+		if (person != null) {
+			builder.httpRequestCustomizer(person::customize);
+			return builder.build();
 		}
 		McpSyncHttpClientRequestCustomizer customizer = buildAuthorizationCustomizer(config);
 		if (customizer != null) {
@@ -237,6 +316,10 @@ public class McpClientConnector {
 			// Per-user modes: always the caller's own identity, never a stored token,
 			// which would make every caller act as the person it belongs to.
 			return "Bearer " + exchangeCurrentUserToken();
+		case IDENTITY_ASSERTION_GRANT:
+			// resolved for each operation by McpPersonCredentialBinding, never captured here
+			throw new IllegalStateException(
+					"authMode IDENTITY_ASSERTION_GRANT has no header resolved when the connection opens");
 		default:
 			throw new UnsupportedOperationException("Unsupported MCP auth mode: " + authMode);
 		}
@@ -360,9 +443,15 @@ public class McpClientConnector {
 					config.getSseEndpoint() != null ? config.getSseEndpoint() : DEFAULT_SSE_ENDPOINT);
 			HttpRequest.Builder builder = HttpRequest.newBuilder(uri).timeout(SSE_PROBE_TIMEOUT)
 					.header("Accept", "text/event-stream").GET();
-			McpSyncHttpClientRequestCustomizer customizer = buildAuthorizationCustomizer(config);
-			if (customizer != null) {
-				customizer.customize(builder, "GET", uri, null, McpTransportContext.EMPTY);
+			if (config.getAuthMode() == McpAuthMode.IDENTITY_ASSERTION_GRANT) {
+				McpPersonCredentialBinding person = new McpPersonCredentialBinding(personCredentials,
+						personCredentialTarget(config), false);
+				person.customize(builder, "GET", uri, null, person.context());
+			} else {
+				McpSyncHttpClientRequestCustomizer customizer = buildAuthorizationCustomizer(config);
+				if (customizer != null) {
+					customizer.customize(builder, "GET", uri, null, McpTransportContext.EMPTY);
+				}
 			}
 			HttpResponse<InputStream> response = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
 					.connectTimeout(SSE_PROBE_TIMEOUT).build().send(builder.build(), BodyHandlers.ofInputStream());

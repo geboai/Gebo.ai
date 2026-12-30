@@ -41,6 +41,22 @@ public class MCPClientConfig extends GBaseObject implements IAclInheritingResour
 	// Points to a oauth2 configuration that can be reached with:
 	// IGOauth2RuntimeConfigurationDao
 	private String oauth2AuthenticatorCode = null;
+	// IDENTITY_ASSERTION_GRANT mode only: the login configuration (an OAuth2
+	// configuration of type AUTHENTICATION) whose single sign-on sessions reach the
+	// server. The ID token of the person's session starts the flow; in this mode
+	// oauth2AuthenticatorCode names the client registered at the server's
+	// authorization server.
+	private String oauth2LoginConfigurationCode = null;
+	// IDENTITY_ASSERTION_GRANT mode only: the scopes asked, space separated. Left
+	// empty, the connection check fills it with the scopes the server names.
+	private String oauth2Scopes = null;
+	// IDENTITY_ASSERTION_GRANT mode only: the issuer of the server's authorization
+	// server, found by the connection check and stored: the grants are addressed to
+	// it.
+	private String oauth2AuthorizationServer = null;
+	// IDENTITY_ASSERTION_GRANT mode only: the resource identifier of the server,
+	// found by the connection check and stored.
+	private String oauth2Resource = null;
 	// STDIO transport only: the executable/command to spawn the local MCP server
 	// process (for example "npx" or an absolute path to a binary).
 	private String stdioCommand = null;

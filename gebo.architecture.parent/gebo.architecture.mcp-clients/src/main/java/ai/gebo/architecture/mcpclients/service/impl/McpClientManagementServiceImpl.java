@@ -39,6 +39,7 @@ import ai.gebo.model.GUserMessage.MsgServerity;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.security.model.UserInfos;
 import ai.gebo.security.services.IGSecurityService;
+import ai.gebo.security.services.IdentityAssertionGrantException;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.json.McpJsonDefaults;
 import io.modelcontextprotocol.spec.McpSchema;
@@ -63,6 +64,8 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 	private final McpClientConfigRepository repository;
 	private final IGSecurityService securityService;
 	private final McpClientConnector connector;
+	/** The first steps of the check of a connection reached with the single sign-on of the person. */
+	private final McpIdentityAssertionDiscovery identityAssertionDiscovery;
 
 	@Override
 	public OperationStatus<MCPClientConfig> testAndDiscovery(@NotNull @Valid MCPClientConfig config) {
@@ -79,9 +82,24 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 		// all, or a code that is not present in MongoDB.
 		boolean firstDiscovery = isBlank(config.getCode()) || repository.findById(config.getCode()).isEmpty();
 
+		if (config.getAuthMode() == McpAuthMode.IDENTITY_ASSERTION_GRANT) {
+			// what the server and its authorization server declare, before any token is asked
+			McpIdentityAssertionDiscovery.Found found = identityAssertionDiscovery.discover(config);
+			messages.addAll(found.messages());
+			if (!found.complete()) {
+				return reject(messages);
+			}
+			config.setOauth2Resource(found.resource());
+			config.setOauth2AuthorizationServer(found.authorizationServer());
+			if (isBlank(config.getOauth2Scopes())) {
+				config.setOauth2Scopes(found.scopes());
+			}
+		}
+
 		McpSyncClient client = null;
 		try {
-			client = connector.connectAndInitialize(config);
+			// opened as the calls of the tools open it; a token for the person is asked now
+			client = connector.connectAndInitialize(config, true);
 
 			List<McpSchema.Tool> remoteTools = listToolsSafe(client, messages);
 			List<McpSchema.Resource> remoteResources = listResourcesSafe(client, messages);
@@ -103,6 +121,24 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 			}
 			return OperationStatus.of(config, messages);
 		} catch (Throwable t) {
+			IdentityAssertionGrantException noToken = McpClientConnector.personCredentialFailure(t);
+			if (noToken != null) {
+				LOGGER.info("MCP testAndDiscovery for code:" + config.getCode() + ": no access token for the person: "
+						+ noToken.getMessage());
+				if (noToken.getReason() == IdentityAssertionGrantException.Reason.NOT_A_SINGLE_SIGN_ON_SESSION
+						|| noToken.getReason() == IdentityAssertionGrantException.Reason.OTHER_LOGIN_CONFIGURATION) {
+					// who checks is not signed in through the login configuration: what needs no person was done
+					messages.add(GUserMessage.warnMessage("5. The two token requests, and 6. the tools of the server",
+							"These two steps are made in the name of who presses the check, from their single sign-on"
+									+ " session: they are made when you are signed in to Gebo.ai through the login"
+									+ " configuration '" + config.getOauth2LoginConfigurationCode()
+									+ "'. The steps above were made and their answers are kept."));
+					return OperationStatus.of(config, messages);
+				}
+				messages.add(GUserMessage.errorMessage(McpPersonCredentialAnswers.step(noToken),
+						capitalized(McpPersonCredentialAnswers.describe(noToken, config))));
+				return reject(messages);
+			}
 			LOGGER.error("Error during MCP testAndDiscovery for code:" + config.getCode(), t);
 			String refusal = McpClientConnector.describeAuthorizationRefusal(t);
 			if (refusal == null) {
@@ -422,6 +458,22 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 		if (config.getAuthMode() == null) {
 			messages.add(GUserMessage.errorMessage("Missing authMode", "The MCP client must declare an auth mode"));
 		}
+		if (config.getAuthMode() == McpAuthMode.IDENTITY_ASSERTION_GRANT) {
+			if (transportType == MCPTransportType.STDIO) {
+				messages.add(GUserMessage.errorMessage("Single sign-on of the person",
+						"The single sign-on of the person reaches a server over HTTP: choose an HTTP transport"));
+			}
+			if (isBlank(config.getOauth2LoginConfigurationCode())) {
+				messages.add(GUserMessage.errorMessage("Missing login configuration",
+						"The single sign-on of the person requires the login configuration whose people reach the"
+								+ " server"));
+			}
+			if (isBlank(config.getOauth2AuthenticatorCode())) {
+				messages.add(GUserMessage.errorMessage("Missing client at the server's authorization server",
+						"The single sign-on of the person requires the OAuth2 configuration of the client registered"
+								+ " at the server's authorization server"));
+			}
+		}
 		if ((config.getAuthMode() == McpAuthMode.API_KEY || config.getAuthMode() == McpAuthMode.STATIC_BEARER_TOKEN)
 				&& !isBlank(config.getApiKeyHeaderName())
 				&& !HTTP_HEADER_NAME.matcher(config.getApiKeyHeaderName().trim()).matches()) {
@@ -435,6 +487,10 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 
 	/** An HTTP header name: a token of RFC 9110 (section 5.6.2). */
 	private static final Pattern HTTP_HEADER_NAME = Pattern.compile("[!#$%&'*+\\-.^_`|~0-9A-Za-z]+");
+
+	private static String capitalized(String text) {
+		return text == null || text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
+	}
 
 	private String currentUsername() {
 		UserInfos user = securityService.getCurrentUser();

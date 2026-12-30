@@ -9,6 +9,7 @@
 
 package ai.gebo.architecture.mcpclients.service.impl;
 
+import ai.gebo.security.services.IdentityAssertionGrantException;
 import ai.gebo.architecture.ai.service.ToolCallbackDeclarationUtil;
 import ai.gebo.security.services.ExternalToolCallAudit;
 import ai.gebo.security.services.SecurityAuditTaxonomy;
@@ -123,6 +124,16 @@ class McpRemoteToolCallback implements IGExternalToolCallback {
 				return renderResult(client.callTool(requestBuilder.build()), toolContext);
 			});
 		} catch (Throwable t) {
+			final IdentityAssertionGrantException noToken = McpClientConnector.personCredentialFailure(t);
+			if (noToken != null) {
+				// no token in the name of the person: the call was not made, and the person is told what to do
+				LOGGER.info("The MCP tool '" + remoteToolName + "' of the client '" + config.getCode()
+						+ "' was not called: " + noToken.getMessage());
+				refused(toolInput, toolContext, "no access token for the person: " + noToken.getStep() + " "
+						+ noToken.getReason() + (noToken.getCode() != null ? " " + noToken.getCode() : ""));
+				return FAILURE + "the tool '" + remoteToolName + "' was not called: "
+						+ McpPersonCredentialAnswers.describe(noToken, config);
+			}
 			LOGGER.error("Error calling MCP tool '" + remoteToolName + "' on client '" + config.getCode() + "'", t);
 			return FAILURE + "the call of the tool '" + remoteToolName + "' failed: " + t.getMessage();
 		}

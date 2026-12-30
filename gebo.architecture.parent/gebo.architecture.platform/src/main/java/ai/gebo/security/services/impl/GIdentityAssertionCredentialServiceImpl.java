@@ -30,7 +30,6 @@ import ai.gebo.security.services.IGIdentityAssertionGrantSource;
 import ai.gebo.security.services.IGIdentityAssertionGrantSource.Grant;
 import ai.gebo.security.services.IGIdentityAssertionGrantSource.GrantRequest;
 import ai.gebo.security.services.IGOauth2AuthorizationServerMetadataService;
-import ai.gebo.security.services.IGOauth2AuthorizationServerMetadataService.AuthorizationServerMetadata;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IdentityAssertionGrantException;
 import ai.gebo.security.services.IdentityAssertionGrantException.Reason;
@@ -40,7 +39,9 @@ import ai.gebo.security.services.IdentityAssertionGrantException.Step;
  * The whole flow for a target: the grant is asked where the session of the login
  * is ({@link IGIdentityAssertionGrantSource}, request 1), then redeemed at the
  * target's authorization server by the client registered there (request 2, the
- * JWT bearer grant). The access token obtained is kept in the memory of this
+ * JWT bearer grant). Request 2 goes to the token address the OAuth2 configuration
+ * of that client names: the client secret is sent where its own configuration
+ * says, never to an address a target announces. The access token obtained is kept in the memory of this
  * instance for the session and the connection it was asked for, until shortly
  * before its end; it is never written anywhere.
  */
@@ -52,7 +53,6 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 	private static final int MAX_KEPT = 10_000;
 
 	private final IGIdentityAssertionGrantSource grants;
-	private final IGOauth2AuthorizationServerMetadataService metadata;
 	private final IGOauth2RuntimeConfigurationDao configurations;
 	private final GOauth2TokenEndpointClient tokenEndpoint;
 	private final ObjectProvider<IGExternalTokenSessionDirectory> sessionDirectory;
@@ -63,11 +63,10 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 	private final Object[] locks = new Object[64];
 
 	public GIdentityAssertionCredentialServiceImpl(IGIdentityAssertionGrantSource grants,
-			IGOauth2AuthorizationServerMetadataService metadata, IGOauth2RuntimeConfigurationDao configurations,
+			IGOauth2RuntimeConfigurationDao configurations,
 			GOauth2TokenEndpointClient tokenEndpoint,
 			ObjectProvider<IGExternalTokenSessionDirectory> sessionDirectory) {
 		this.grants = grants;
-		this.metadata = metadata;
 		this.configurations = configurations;
 		this.tokenEndpoint = tokenEndpoint;
 		this.sessionDirectory = sessionDirectory;
@@ -78,7 +77,12 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 
 	@Override
 	public Credential forCurrentRequest(Target target, boolean fresh) throws IdentityAssertionGrantException {
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		return forAuthentication(SecurityContextHolder.getContext().getAuthentication(), target, fresh);
+	}
+
+	@Override
+	public Credential forAuthentication(Authentication authentication, Target target, boolean fresh)
+			throws IdentityAssertionGrantException {
 		if (!(authentication instanceof AbstractOAuth2TokenAuthenticationToken<?> presented)
 				|| presented.getToken() == null) {
 			throw new IdentityAssertionGrantException(Step.SESSION, Reason.NOT_A_SINGLE_SIGN_ON_SESSION,
@@ -136,7 +140,11 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 							+ " of the client at the authorization server " + target.authorizationServer()
 							+ " is gone, or has no client");
 		}
-		AuthorizationServerMetadata server = metadata.metadataOf(target.authorizationServer(), false);
+		String tokenAddress = client.getProviderConfig() != null ? client.getProviderConfig().getTokenUri() : null;
+		if (tokenAddress == null || tokenAddress.isBlank()) {
+			throw new IdentityAssertionGrantException(Step.REDEMPTION, Reason.CONFIGURATION,
+					"The OAuth2 configuration " + target.clientConfigurationCode() + " names no token address");
+		}
 		for (int attempt = 0;; attempt++) {
 			Grant grant = request1.ask();
 			MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
@@ -147,7 +155,7 @@ public class GIdentityAssertionCredentialServiceImpl implements IGIdentityAssert
 			}
 			GOauth2TokenEndpointClient.Answer answer;
 			try {
-				answer = tokenEndpoint.post(server.tokenEndpoint(), secret.getClientId(), secret.getSecret(),
+				answer = tokenEndpoint.post(tokenAddress, secret.getClientId(), secret.getSecret(),
 						client.getClientAuthMethod(), form);
 			} catch (IOException e) {
 				throw new IdentityAssertionGrantException(Step.REDEMPTION, Reason.UNREACHABLE, null, null,

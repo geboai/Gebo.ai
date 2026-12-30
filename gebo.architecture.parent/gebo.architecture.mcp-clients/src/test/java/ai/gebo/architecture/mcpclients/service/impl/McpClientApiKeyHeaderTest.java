@@ -168,7 +168,7 @@ class McpClientApiKeyHeaderTest {
 	void aRefusalIsReportedWithItsStatusAndChallenge() {
 		String challenge = "Bearer resource_metadata=\"" + baseUrl + "/.well-known/oauth-protected-resource\"";
 		refuseWith = challenge;
-		McpClientManagementServiceImpl service = new McpClientManagementServiceImpl(null, null, connector());
+		McpClientManagementServiceImpl service = new McpClientManagementServiceImpl(null, null, connector(), null);
 		OperationStatus<MCPClientConfig> status = service.testAndDiscovery(keyConfig(McpAuthMode.API_KEY, "X-API-Key"));
 		assertTrue(status.isHasErrorMessages());
 		GUserMessage refusal = status.getMessages().stream()
@@ -189,7 +189,7 @@ class McpClientApiKeyHeaderTest {
 		refuseWith = challenge;
 		McpClientsConfig clientsConfig = new McpClientsConfig();
 		clientsConfig.setHandshakeTimeoutSeconds(2);
-		McpClientManagementServiceImpl service = new McpClientManagementServiceImpl(null, null, connector(clientsConfig));
+		McpClientManagementServiceImpl service = new McpClientManagementServiceImpl(null, null, connector(clientsConfig), null);
 		MCPClientConfig config = keyConfig(McpAuthMode.API_KEY, null);
 		config.setTransportType(MCPTransportType.SSE_LEGACY);
 		OperationStatus<MCPClientConfig> status = service.testAndDiscovery(config);
@@ -207,7 +207,7 @@ class McpClientApiKeyHeaderTest {
 	void anInvalidHeaderNameIsRefusedOnSave() {
 		McpClientConfigRepository repository = mock(McpClientConfigRepository.class);
 		McpClientManagementServiceImpl service = new McpClientManagementServiceImpl(repository,
-				mock(IGSecurityService.class), connector());
+				mock(IGSecurityService.class), connector(), null);
 		for (String invalid : new String[] { "X API Key", "X-API-Key:", "Clé", "X-API-Key\r\nX-Other" }) {
 			OperationStatus<MCPClientConfig> status = service.insert(keyConfig(McpAuthMode.API_KEY, invalid));
 			assertTrue(status.isHasErrorMessages(), invalid);
@@ -256,7 +256,7 @@ class McpClientApiKeyHeaderTest {
 		} catch (Exception e) {
 			throw new IllegalStateException(e);
 		}
-		return new McpClientConnector(secrets, null, null, null, null, null, clientsConfig);
+		return new McpClientConnector(secrets, null, null, null, null, null, clientsConfig, null);
 	}
 
 	private MCPClientConfig keyConfig(McpAuthMode mode, String headerName) {

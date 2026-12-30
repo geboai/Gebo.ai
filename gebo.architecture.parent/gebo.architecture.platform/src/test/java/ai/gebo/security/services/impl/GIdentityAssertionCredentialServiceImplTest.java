@@ -48,10 +48,12 @@ import com.sun.net.httpserver.HttpServer;
 
 import ai.gebo.secrets.model.GeboOauth2SecretContent;
 import ai.gebo.security.model.oauth2.Oauth2ClientAuthMethod;
+import ai.gebo.security.model.oauth2.Oauth2ProviderConfig;
 import ai.gebo.security.model.oauth2.Oauth2RuntimeConfiguration;
 import ai.gebo.security.services.IGExternalTokenSessionDirectory;
 import ai.gebo.security.services.IGIdentityAssertionCredentialService.Credential;
 import ai.gebo.security.services.IGIdentityAssertionCredentialService.Target;
+import ai.gebo.security.services.IGOauth2AuthorizationServerMetadataService.AuthorizationServerMetadata;
 import ai.gebo.security.services.IGOauth2RuntimeConfigurationDao;
 import ai.gebo.security.services.IdentityAssertionGrantException;
 import ai.gebo.security.services.IdentityAssertionGrantException.Reason;
@@ -92,6 +94,7 @@ class GIdentityAssertionCredentialServiceImplTest {
 	private Oauth2RuntimeConfiguration clientAtServer;
 	private ClientRegistrationRepository registrations;
 	private GIdentityAssertionCredentialServiceImpl service;
+	private GOauth2AuthorizationServerMetadataServiceImpl metadata;
 
 	@BeforeEach
 	@SuppressWarnings("unchecked")
@@ -129,6 +132,9 @@ class GIdentityAssertionCredentialServiceImplTest {
 		client.setSecret("server-secret");
 		clientAtServer.setClient(client);
 		clientAtServer.setClientAuthMethod(Oauth2ClientAuthMethod.CLIENT_SECRET_POST);
+		Oauth2ProviderConfig atServer = new Oauth2ProviderConfig();
+		atServer.setTokenUri(base + "/as/token");
+		clientAtServer.setProviderConfig(atServer);
 		IGOauth2RuntimeConfigurationDao configurations = mock(IGOauth2RuntimeConfigurationDao.class);
 		when(configurations.findByCode(CLIENT_AT_SERVER)).thenReturn(clientAtServer);
 
@@ -139,8 +145,9 @@ class GIdentityAssertionCredentialServiceImplTest {
 
 		GOauth2TokenEndpointClient http = new GOauth2TokenEndpointClient(ObservationRegistry.NOOP);
 		service = new GIdentityAssertionCredentialServiceImpl(
-				new GIdentityAssertionGrantSourceImpl(sessions, registrationsProvider, http),
-				new GOauth2AuthorizationServerMetadataServiceImpl(http), configurations, http, directoryProvider);
+				new GIdentityAssertionGrantSourceImpl(sessions, registrationsProvider, http), configurations, http,
+				directoryProvider);
+		metadata = new GOauth2AuthorizationServerMetadataServiceImpl(http);
 		presenting(PRESENTED);
 	}
 
@@ -245,10 +252,38 @@ class GIdentityAssertionCredentialServiceImplTest {
 				.containsEntry("assertion", "the-grant").containsEntry("scope", "mcp:tools")
 				.containsEntry("client_id", "client-at-the-server").containsEntry("client_secret", "server-secret");
 		assertThat(request2.authorization()).isNull();
-		// the metadata of the server was looked for at its three addresses, in order
+		// the flow reads no document of the server: request 2 goes where the configuration says
 		assertThat(received.stream().map(Received::path).filter(path -> path.contains(".well-known")).toList())
-				.containsExactly("/.well-known/oauth-authorization-server/as", "/.well-known/openid-configuration/as",
-						"/as/.well-known/openid-configuration");
+				.isEmpty();
+	}
+
+	@Test
+	void theClientSecretGoesOnlyToTheTokenAddressOfItsOwnConfiguration() {
+		clientAtServer.getProviderConfig().setTokenUri(null);
+		theProviderIssues("the-grant");
+
+		IdentityAssertionGrantException e = refused(target("crm"));
+
+		assertThat(e.getStep()).isEqualTo(Step.REDEMPTION);
+		assertThat(e.getReason()).isEqualTo(Reason.CONFIGURATION);
+		assertThat(requestsTo("/as/token")).isEmpty();
+	}
+
+	@Test
+	void theMetadataOfAServerIsReadAtTheAddressesOfItsIssuerInOrder() throws Exception {
+		AuthorizationServerMetadata read = metadata.metadataOf(base + "/as", true);
+
+		assertThat(read.tokenEndpoint()).isEqualTo(base + "/as/token");
+		assertThat(read.listsJwtBearerGrant()).isTrue();
+		assertThat(read.listsIdentityAssertionGrantProfile()).isFalse();
+		assertThat(received.stream().map(Received::path).toList()).containsExactly(
+				"/.well-known/oauth-authorization-server/as", "/.well-known/openid-configuration/as",
+				"/as/.well-known/openid-configuration");
+		// kept: asked again, it is not read again; asked fresh, it is
+		metadata.metadataOf(base + "/as", false);
+		assertThat(received).hasSize(3);
+		metadata.metadataOf(base + "/as", true);
+		assertThat(received).hasSize(6);
 	}
 
 	@Test
@@ -477,16 +512,12 @@ class GIdentityAssertionCredentialServiceImplTest {
 	@Test
 	void metadataThatNamesAnotherIssuerIsNotUsed() {
 		metadataIssuer = base + "/another-server";
-		theProviderIssues("grant-1");
 
-		IdentityAssertionGrantException e = catchThrowableOfType(() -> service.forCurrentRequest(new Target("crm",
-				LOGIN, CLIENT_AT_SERVER, base + "/as", "https://mcp.example.com/mcp", null), false),
+		IdentityAssertionGrantException e = catchThrowableOfType(() -> metadata.metadataOf(base + "/as", true),
 				IdentityAssertionGrantException.class);
 
-		assertThat(e.getStep()).isEqualTo(Step.REDEMPTION);
 		assertThat(e.getReason()).isEqualTo(Reason.UNEXPECTED_ANSWER);
-		assertThat(requestsTo("/as/token")).isEmpty();
-		assertThat(requestsTo("/idp/token")).isEmpty();
+		assertThat(e.getMessage()).contains(base + "/another-server");
 	}
 
 	// ------------------------------------------------------------------- the owner
