@@ -97,7 +97,7 @@ Answer: `access_token`, `token_type` = `Bearer`, `expires_in`, `scope`. The auth
 | 5 | Connections are kept in the memory of the instance for 300 seconds (`connection-pool-ttl-seconds`), under the key *connection code + username* for the per-person modes and *connection code* for the others; a failed operation reconnects once. The sessions of one person share the connection of a per-person mode, and the token it was opened with, for those 300 seconds. | `McpClientPool`, `McpClientsConfig` |
 | 6 | The MCP SDK in use (`mcp-core` 2.2.1): every operation of the synchronous client that Gebo.ai calls goes through `withProvidedContext` (`addRoot` and `removeRoot`, which Gebo.ai does not call, do not), which writes the context given by the client's supplier (`transportContextProvider`) into the operation when it is subscribed. Both HTTP transports call the request customizer on every request they make (a message, the reopening of the stream, the closing of the session; for SSE the connection and each post) with the context found there, or an empty one. Closing the client does not go through the supplier: its requests carry the empty context. | bytecode of `McpSyncClient`, `HttpClientStreamableHttpTransport`, `HttpClientSseClientTransport` |
 | 6b | The Streamable HTTP transport of the SDK takes a handler called when the server refuses the authorization of a request (`authorizationErrorHandler`); Gebo.ai sets none today. | bytecode of `HttpClientStreamableHttpTransport.Builder` |
-| 7 | The connection check opens a connection of its own with the configuration of the form, reads tools, resources and prompts, and sets them on the configuration it answers; they are stored when the form is saved. A refusal shows the status and the `WWW-Authenticate` header: *The MCP server refused the credentials*. | `McpClientManagementServiceImpl.testAndDiscovery`, `McpClientConnector.describeAuthorizationRefusal` |
+| 7 | The connection check opens a connection of its own with the configuration of the form, through the same method the pool opens the connections of the tool calls with (`McpClientConnector.connectAndInitialize`), reads tools, resources and prompts, and sets them on the configuration it answers; they are stored when the form is saved. A refusal shows the status and the `WWW-Authenticate` header: *The MCP server refused the credentials*. | `McpClientManagementServiceImpl.testAndDiscovery`, `McpClientConnector.describeAuthorizationRefusal` |
 | 8 | The tools an agent gets are built from the tools **stored** on the connection by the check; no connection opens when an agent is assembled. | `MCPToolsExporterImpl.getToolCallbacks`, `McpRemoteToolCallback` |
 | 9 | An OAuth2 configuration in use by a connection is declared to the security module, which lists the uses of a configuration. Today a connection declares it in the client-credentials mode only. | `McpClientOauth2ConfigurationUsage` (`IGOauth2ConfigurationUsage`) |
 | 10 | Remote A2A agents have the same seven modes and the same resolution of the caller's token. | `A2AAuthMode`, `A2AClientConnector` (`gebo.architecture.agents.protocols`) |
@@ -181,6 +181,16 @@ The stored mode is a new value of `McpAuthMode` (decision 1, taken). Both config
 4. reads the metadata of the provider of the login configuration and looks for the grant among the token types it issues (step 4);
 5. makes the two requests of 1.2 and 1.3 for the administrator's own session;
 6. initializes the MCP session with the access token and reads tools, resources and prompts as today.
+
+**The check is the run-time path** (a requirement, 2026-12-30: the check in the administration form goes on working and shows the real conditions of operation). Today the check and the calls of the tools open their connection through one method (fact 7): what the check shows is what a call meets. The new mode keeps it so:
+
+- the check takes the values of the form as they are, also before they are saved, as today;
+- it obtains the token through the same credential service a tool call uses (3.3), and the connection through the same connector;
+- nothing comes from the tokens kept in memory: the two requests are made at every press, so a change of policy at the provider or at the authorization server shows at the next press;
+- every step answers what the server answered, as it came;
+- the check of the modes that exist does not change.
+
+It runs for the session of the administrator who presses it, signed in through the login configuration chosen in the form: the condition of every person who will call the tools (decision 12 for an administrator signed in another way).
 
 The messages of the form say where the flow stopped: the server declares no authorization server, the authorization server lists neither the grant profile nor the JWT bearer grant type, the provider does not list the grant, the provider refused the grant, the authorization server refused the redemption; a refusal is shown with its code and what it means (the tables of 1.2 and 1.3). The issuer and the resource found are stored with the connection: at run time the flow uses the stored ones, and a challenge naming another authorization server is reported and not followed.
 
@@ -298,6 +308,7 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 9. **A confirmation of the person.** The flow asks the person nothing (3.10). Whether Gebo.ai itself asks each person once, at the first use of a server, before it obtains a token in their name. Proposed: no question of its own; the confirmation of the calls set on the agent stays the place where a person allows an action.
 10. **The form.** *Decided 2026-12-30:* the third authentication and the two selects of OAuth2 configurations come back to the MCP connection form (fact 26). The A2A form follows decision 6.
 11. **Runs with nobody connected** (3.5, fact 16). *Decided 2026-12-30:* a call a person allowed runs in the owner's name, with a grant asked from the owner's open single sign-on session; the other unattended runs get the answer of the tool.
+12. **The check by an administrator who is not signed in through the chosen login configuration** (a local account, another provider). Steps 1 to 4 of 3.2 need no person; steps 5 and 6 need the session of a single sign-on login. Proposed: the check does steps 1 to 4, shows their answers, and says that the last two are made when the administrator is signed in through that login configuration.
 
 ## 6. What is verified and what is not
 
