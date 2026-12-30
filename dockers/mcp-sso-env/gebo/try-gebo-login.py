@@ -98,7 +98,10 @@ if not registration:
 if not registration:
     sys.exit(1)
 redirect = '%s/login/oauth2/code/%s' % (BASE, registration)
-patch = json.dumps([{'op': 'replace', 'path': '/redirectUris', 'value': [redirect]}])
+# the address is added to the ones the client has: the other scripts sign in with theirs
+current = json.loads(subprocess.run([os.path.join(ENVDIR, 'jans-api.sh'), 'https://jans.io/oauth/config/openid/clients.readonly', 'GET',
+                                     '/openid/clients/' + env['JANS_GEBO_CLIENT_ID']], capture_output=True, text=True).stdout).get('redirectUris') or []
+patch = json.dumps([{'op': 'replace', 'path': '/redirectUris', 'value': current + [redirect] if redirect not in current else current}])
 out = subprocess.run([os.path.join(ENVDIR, 'jans-api.sh'), 'https://jans.io/oauth/config/openid/clients.write', 'PATCH',
                       '/openid/clients/' + env['JANS_GEBO_CLIENT_ID'], '-H', 'Content-Type: application/json-patch+json', '-d', patch],
                      capture_output=True, text=True).stdout
