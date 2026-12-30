@@ -14,12 +14,14 @@ import ai.gebo.security.services.IGInstallationIdProvider;
 import ai.gebo.security.config.GeboSecurityConfig;
 
 import ai.gebo.microservices.security.client.RestExternalTokenSessionDirectory;
+import ai.gebo.microservices.security.client.RestIdentityAssertionGrantSource;
 import ai.gebo.microservices.security.client.RestInstallationIdProvider;
 import ai.gebo.microservices.security.client.RestOauth2StoredConfigurationsSource;
 import ai.gebo.microservices.security.client.RestIssuedTokenRevocationChecker;
 import ai.gebo.microservices.security.client.SessionActivityForwarder;
 import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGExternalTokenSessionDirectory;
+import ai.gebo.security.services.IGIdentityAssertionGrantSource;
 import ai.gebo.security.services.IGIssuedTokenRevocationChecker;
 import ai.gebo.security.services.IGOauth2StoredConfigurationsSource;
 
@@ -54,6 +56,7 @@ import ai.gebo.microservices.topology.config.GeboMicroservicesTopologyProperties
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
 import ai.gebo.security.services.IGSecurityDirectory;
 import ai.gebo.security.services.IGUsersAdminService;
+import ai.gebo.security.services.IGeboSystemUserService;
 
 /**
  * Wires the remote security directory.
@@ -246,6 +249,32 @@ public class GeboSecurityMicroserviceClientAutoConfiguration {
 		return new RestExternalTokenSessionDirectory(geboSecurityClientWebClient, urlResolver, tokenPropagator,
 				properties.getMicroserviceId(), properties.getBasePath(),
 				new GeboTtlCache(properties.getCacheTtl(), properties.getCacheMaxEntries()));
+	}
+
+	/**
+	 * The single sign-on sessions, with the ID token and the refresh token of each,
+	 * are kept on heimdall and stay there: a service that packages this module asks
+	 * heimdall for the identity assertion grant of a person, and takes it itself to
+	 * the authorization server of the party it reaches in the person's name. This
+	 * source takes precedence over the one the security module carries, which reads
+	 * sessions this service does not hold. Heimdall does not include this module.
+	 *
+	 * <p>
+	 * The platform's own identity is asked for when a grant is asked, not when this
+	 * is built: it is a service of the security configuration.
+	 * </p>
+	 */
+	@Bean
+	@Primary
+	public IGIdentityAssertionGrantSource restIdentityAssertionGrantSource(
+			@Qualifier(WEB_CLIENT_BEAN) WebClient geboSecurityClientWebClient,
+			ObjectProvider<GeboMicroserviceUrlResolver> topologyResolver,
+			ObjectProvider<IGeboSystemUserService> systemUserService, GeboSecurityClientProperties properties) {
+		GeboMicroserviceUrlResolver urlResolver = heimdallUrlResolver(topologyResolver, properties);
+		return new RestIdentityAssertionGrantSource(geboSecurityClientWebClient, urlResolver, () -> {
+			IGeboSystemUserService system = systemUserService.getIfAvailable();
+			return system != null ? system.createToken() : null;
+		}, properties.getMicroserviceId(), properties.getBasePath());
 	}
 
 	/**

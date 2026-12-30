@@ -21,6 +21,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import ai.gebo.microservices.cluster.config.GeboClusterCommonsAutoConfiguration;
 import ai.gebo.microservices.security.client.RestExternalTokenSessionDirectory;
+import ai.gebo.microservices.security.client.RestIdentityAssertionGrantSource;
 import ai.gebo.microservices.security.client.RestOauth2StoredConfigurationsSource;
 import ai.gebo.microservices.security.client.SessionActivityForwarder;
 import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
@@ -29,6 +30,7 @@ import ai.gebo.security.config.GeboSecurityConfig;
 import ai.gebo.security.services.GatewayRequestOrigins;
 import ai.gebo.security.services.IGAuthenticatedTokenObserver;
 import ai.gebo.security.services.IGExternalTokenSessionDirectory;
+import ai.gebo.security.services.IGIdentityAssertionGrantSource;
 import ai.gebo.security.services.IGOauth2StoredConfigurationsSource;
 import ai.gebo.security.services.IGInstallationIdProvider;
 import ai.gebo.security.services.IGSecurityAuditLoggerService;
@@ -141,6 +143,24 @@ class GeboSecurityMicroserviceClientAutoConfigurationTest {
 							.getBeanProvider(IGExternalTokenSessionDirectory.class).getIfAvailable();
 					assertThat(directory).isInstanceOf(RestExternalTokenSessionDirectory.class);
 					assertThat(urlResolverOf(directory)).isSameAs(topology);
+				});
+	}
+
+	/**
+	 * The single sign-on sessions are on heimdall: the identity assertion grant of a
+	 * person is asked there, and the source that asks takes precedence over the one
+	 * of the service's own sessions, which there are none of.
+	 */
+	@Test
+	void theIdentityAssertionGrantOfAPersonIsAskedOfHeimdall() {
+		runner.withBean("ownSessionsSource", IGIdentityAssertionGrantSource.class,
+				() -> mock(IGIdentityAssertionGrantSource.class)).run(context -> {
+					assertThat(context).hasNotFailed();
+					assertThat(context.getBeansOfType(IGIdentityAssertionGrantSource.class)).hasSize(2);
+					IGIdentityAssertionGrantSource source = context
+							.getBeanProvider(IGIdentityAssertionGrantSource.class).getIfAvailable();
+					assertThat(source).isInstanceOf(RestIdentityAssertionGrantSource.class);
+					assertThat(urlResolverOf(source)).isSameAs(context.getBean(GeboMicroserviceUrlResolver.class));
 				});
 	}
 
