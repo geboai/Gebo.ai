@@ -22,4 +22,6 @@ wait_for http://as.localhost:8080/realms/master/.well-known/openid-configuration
 wait_for https://idp.localhost/jans-config-api/api/v1/health/live
 ./setup-janssen.sh
 ./setup-keycloak.sh
-echo "up: Janssen https://idp.localhost, Keycloak http://as.localhost:8080 (realm mcp), MCP server http://mcp.localhost:3100/mcp"
+# the server that relies on Janssen itself reads the client id setup-janssen.sh wrote into .env
+docker compose up -d mcp-server-idp
+echo "up: Janssen https://idp.localhost, Keycloak http://as.localhost:8080 (realm mcp), MCP server http://mcp.localhost:3100/mcp, MCP server on Janssen itself http://mcp.localhost:3101/mcp"

@@ -106,6 +106,29 @@ services:
     networks:
       sso:
         aliases: [mcp.localhost]
+  # The base case of an organization: the MCP server relies on the identity provider itself (Janssen), and the
+  # client Gebo.ai signs people in with asks the token of the server too. This Janssen names its client as the
+  # audience of its access tokens.
+  mcp-server-idp:
+    image: geboai/platform:3.1
+    entrypoint: ["java", "-cp", "/app/app.jar:/app/lib/*", "env.ProtectedMcpServer"]
+    user: "10001"
+    environment:
+      - PORT=3101
+      - MCP_RESOURCE=http://mcp.localhost:3101/mcp
+      - AS_ISSUER=https://idp.localhost
+      - AS_JWKS_URI=https://idp.localhost/jans-auth/restv1/jwks
+      - AS_CA_FILE=/trust/janssen-idp.pem
+      - TOKEN_AUDIENCE=${JANS_GEBO_CLIENT_ID:-}
+      - MCP_SCOPES=openid
+    ports:
+      - "127.0.0.1:3101:3101"
+      - "[::1]:3101:3101"
+    volumes:
+      - ./mcp-server/target/sso-env-mcp-server-1.jar:/app/app.jar:ro
+      - ./mcp-server/target/lib:/app/lib:ro
+      - ./trust:/trust:ro
+    networks: [sso]
 volumes:
   jans-db:
   keycloak-data:

@@ -567,9 +567,9 @@ class McpClientIdentityAssertionTest {
 		assertTrue(stopped.getDetail().contains("User not found"), stopped.getDetail());
 	}
 
-	/** The mode needs its two configurations and an HTTP transport, on check and on save. */
+	/** The mode needs its login configuration, on check and on save; the client is the one of the login when none is chosen. */
 	@Test
-	void theModeNeedsItsTwoConfigurations() {
+	void theModeNeedsItsLoginConfiguration() {
 		MCPClientConfig config = formConfig();
 		config.setOauth2LoginConfigurationCode(" ");
 		config.setOauth2AuthenticatorCode(null);
@@ -577,8 +577,59 @@ class McpClientIdentityAssertionTest {
 		OperationStatus<MCPClientConfig> status = management().testAndDiscovery(config);
 
 		assertTrue(status.getMessages().stream().anyMatch(m -> "Missing login configuration".equals(m.getSummary())));
-		assertTrue(status.getMessages().stream()
-				.anyMatch(m -> "Missing client at the server's authorization server".equals(m.getSummary())));
+		assertEquals(1, status.getMessages().size(), String.valueOf(status.getMessages()));
 		assertTrue(received.isEmpty());
+	}
+
+	/**
+	 * The server relies on the identity provider Gebo.ai signs people in with: no
+	 * other client is chosen, and the client of the login configuration asks the
+	 * access token too.
+	 */
+	@Test
+	void aServerOfTheIdentityProviderOfTheLoginNeedsNoOtherClient() {
+		// the authorization server the MCP server names is the provider of the login
+		configurations.findByCode(LOGIN).getProviderConfig().setTokenUri(baseUrl + "/as/token");
+		accepted.addAll(Set.of("admin-token-1", "anna-token-1"));
+		signedIn("admin");
+		MCPClientConfig form = formConfig();
+		form.setOauth2AuthenticatorCode(null);
+
+		OperationStatus<MCPClientConfig> status = management().testAndDiscovery(form);
+
+		assertFalse(status.isHasErrorMessages(), String.valueOf(status.getMessages()));
+		assertEquals(List.of("whoami"), status.getResult().getTools().stream().map(MCPTool::getName).toList());
+		assertTrue(message(status, "3.").getDetail().contains(
+				"It is the identity provider of the login configuration '" + LOGIN + "'"), message(status, "3.").getDetail());
+		assertTrue(status.getMessages().stream().noneMatch(m -> m.getDetail() != null
+				&& m.getDetail().contains("Choose in 'Client at the server's authorization server'")));
+		assertEquals(LOGIN, credentials.targets.get(0).clientConfigurationCode());
+
+		// a call of the stored connection asks the token with the client of the login as well
+		credentials.targets.clear();
+		MCPClientConfig stored = storedConfig();
+		stored.setOauth2AuthenticatorCode(" ");
+		McpClientPool pool = pool();
+		signedIn("anna");
+		assertEquals("called with anna-token-1", whoami(pool, stored).call("{}"));
+		assertEquals(LOGIN, credentials.targets.get(0).clientConfigurationCode());
+		assertEquals(LOGIN, credentials.targets.get(0).loginRegistrationId());
+		pool.destroy();
+	}
+
+	/** No client chosen and a server with an authorization server of its own: the check says which client to choose. */
+	@Test
+	void aServerWithItsOwnAuthorizationServerAsksForItsClient() {
+		signedIn("admin");
+		MCPClientConfig form = formConfig();
+		form.setOauth2AuthenticatorCode(null);
+
+		OperationStatus<MCPClientConfig> status = management().testAndDiscovery(form);
+
+		assertTrue(status.getMessages().stream().anyMatch(m -> m.getDetail() != null
+				&& m.getDetail().contains("the server has an authorization server of its own. Choose in 'Client at the"
+						+ " server's authorization server'")),
+				String.valueOf(status.getMessages()));
+		assertFalse(message(status, "3.").getDetail().contains("It is the identity provider"));
 	}
 }

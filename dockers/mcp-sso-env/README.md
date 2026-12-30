@@ -7,6 +7,9 @@ The environment of [`docs/MCP-ENTERPRISE-MANAGED-AUTHORIZATION-DESIGN.md`](../..
 | Identity provider: login, and request 1 | Janssen (image `ghcr.io/janssenproject/jans/monolith:2.0.0-1`, which installs the nightly build of Janssen's main branch at its first start; here build `892c30d8` of 2026-12-30) with PostgreSQL 15.1 | `https://idp.localhost` (port 443, self-signed certificate) |
 | Authorization server of the MCP server: request 2 | Keycloak 26.8.4, started with `--features=identity-assertion-jwt` | `http://as.localhost:8080`, realm `mcp` |
 | MCP server | `mcp-server/`, a server on the MCP Java SDK 2.2.1 the repository uses | `http://mcp.localhost:3100/mcp` |
+| MCP server that relies on the identity provider itself (`mcp-server-idp`) | the same server, told that its authorization server is Janssen | `http://mcp.localhost:3101/mcp` |
+
+The second MCP server is the base case of an organization: one provider for both sides. It names Janssen as its authorization server, and the one client Gebo.ai has at Janssen, the client of the login, asks the grant and redeems it there. This Janssen names the client as the audience of its access tokens, so that server is told to accept that audience (`TOKEN_AUDIENCE`), and it asks the scope `openid`.
 
 The names end in `.localhost`, which is this machine and nothing else. Inside the compose network the same names are the containers, so every party sees the others at the addresses the tokens name. All ports are published on the loopback interface only, and the scripts accept from Janssen only the certificate `up.sh` copied into `trust/`.
 
@@ -16,7 +19,7 @@ The names end in `.localhost`, which is this machine and nothing else. Inside th
 |---|---|---|
 | alice, bob | people, with a password | people linked to their Janssen subject (the identity provider `id-jag`) |
 | carol | a person | not there: she shows what the authorization server answers for a person it does not know |
-| Gebo.ai | the client of the login, allowed the token exchange; public subject | the client that redeems the grant, **with the same client identifier**, a secret of its own, the optional scope `mcp:tools`, and tokens whose audience is the MCP server |
+| Gebo.ai | the client of the login, allowed the token exchange and, for the server that relies on Janssen itself, the JWT bearer grant, with JWT access tokens; public subject | the client that redeems the grant, **with the same client identifier**, a secret of its own, the optional scope `mcp:tools`, and tokens whose audience is the MCP server |
 
 Every secret is generated on the machine into `.env` (not versioned) and never printed.
 
@@ -52,9 +55,13 @@ The environment was built this way, from nothing, on 2026-12-30. The installer t
 ```bash
 gebo/run-gebo.sh            # the bootable jar of this repository on port 12997, trusting the environment's Janssen
 gebo/try-gebo-login.py      # in another terminal, when the application answers
+gebo/try-gebo-mcp.py        # the connection to the MCP server behind Keycloak, in the mode "Single sign-on of the person"
+gebo/try-gebo-mcp.py same-provider   # the connection to the MCP server that relies on Janssen itself: no second client
 ```
 
 `run-gebo.sh` starts the monolith with Java 25, with a database of its own (`gebo-ai-ssoenv-tmp`) in the Mongo of the development stack and its folders under `gebo/run/`. `try-gebo-login.py` creates what is missing (an administrator, whose generated credentials stay in `gebo/run/admin.json`; a login configuration of the provider *Generic custom OAUTH2 provider* on Janssen, matching people by e-mail; the user `alice@example.com`), sets the redirect address of that configuration on the Janssen client, signs alice in through the single sign-on as the browser application does, calls the API with the token the login hands out, and takes that token through request 1, request 2 and the MCP tool.
+
+`try-gebo-mcp.py` adds the OAuth2 configuration of the client at Keycloak, makes alice, bob and carol administrators of this throwaway instance, signs each of them in through the single sign-on as the browser application does, presses **Check MCP Server connectivity** as each of them and as the local administrator, saves the connection and browses the resources of the server as each. With `same-provider` the connection is the one to `mcp-server-idp` and names the login configuration only: the client of the login asks the token of the server too. Each run of the first form adds one more connection to the throwaway database.
 
 ## The scripts
 
@@ -63,7 +70,7 @@ gebo/try-gebo-login.py      # in another terminal, when the application answers
 | `jans-api.sh <scope> <METHOD> <path>` | calls Janssen's configuration API with the environment's test client |
 | `janssen-login.py` | signs a person in through Janssen's login page (authorization code with PKCE) and prints the token answer; the redirect address is never called |
 | `jwt.py` | prints the header and the claims of a token read from standard input |
-| `setup-janssen.sh` | the people and the Gebo.ai client at Janssen; `REDIRECT_URIS` sets the redirect addresses of a new client |
+| `setup-janssen.sh` | the people and the Gebo.ai client at Janssen; `REDIRECT_URIS` sets the redirect addresses of a new client; the grants of the client and its JWT access tokens are set at every run |
 | `setup-keycloak.sh` | the realm, Janssen as the issuer of the grants, the client, the scope, the people and their links |
 
 ## What the trial by hand showed (2026-12-30)
@@ -86,3 +93,5 @@ The chain works across the two vendors: Janssen follows the draft at revision 04
 14. **The client authentication:** Janssen answers 401 to the client id and secret in the form body for a client registered with `client_secret_basic`; Keycloak accepts the two ways.
 15. **A client known by a Client ID Metadata Document** was taken through the chain once, with a signed client assertion (the environment was then put back). Janssen needed three settings opened (`cimdSchemeAllowlist`, `cimdBlockPrivateIp`, `externalUriWhiteList`) and, on this nightly build, the columns `inum` and `doc_id` of its table `jansClnt` widened; its grant names the document's address as `client_id`. Keycloak (`--features=cimd`, a client policy with the executor `client-id-metadata-document`) creates the client only at an authorization request, and request 2 passes only after its administrator names the issuer, turns the consent off and adds scope and audience; the consent and the scopes go back at the next reading of the document.
 16. **Janssen's cache of its clients:** after a change of a client through the configuration API, this installation goes on serving the copy in its table `jansCache`, also past its expiry. Deleting the expired rows (`delete from "jansCache" where exp < now() at time zone 'utc'`, in the container `jans-pgsql`) makes the change seen.
+17. **One provider for both sides** (2026-12-30): with the JWT bearer grant given to the Gebo.ai client, Janssen redeems at its own token address the grant it issued for itself as audience, for the same client: the access token is the person's (`sub`), issued by Janssen, with the client as audience. Without that grant type on the client Janssen answers `invalid_grant`. Gebo.ai makes both requests with the client of the login configuration when the connection names no other client.
+18. **With JWT access tokens on the client, Gebo.ai hands the browser Janssen's access token** (300 seconds) where it handed the ID token before (point 12): the single sign-on of the person works in both conditions, since the grant is asked with the ID token kept in the session. On `mcp-server-idp` the audience of every access token of this Janssen is the client, so that server cannot tell the token of the login from the one obtained for it; a provider that writes the resource as audience keeps them apart, as Keycloak does for the first server.

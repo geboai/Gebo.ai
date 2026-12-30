@@ -468,11 +468,6 @@ public class McpClientManagementServiceImpl implements McpClientManagementServic
 						"The single sign-on of the person requires the login configuration whose people reach the"
 								+ " server"));
 			}
-			if (isBlank(config.getOauth2AuthenticatorCode())) {
-				messages.add(GUserMessage.errorMessage("Missing client at the server's authorization server",
-						"The single sign-on of the person requires the OAuth2 configuration of the client registered"
-								+ " at the server's authorization server"));
-			}
 		}
 		if ((config.getAuthMode() == McpAuthMode.API_KEY || config.getAuthMode() == McpAuthMode.STATIC_BEARER_TOKEN)
 				&& !isBlank(config.getApiKeyHeaderName())

@@ -49,11 +49,16 @@ public class ProtectedMcpServer {
 		final String resource = env("MCP_RESOURCE", "http://mcp.localhost:3100/mcp");
 		final String issuer = env("AS_ISSUER", "http://as.localhost:8080/realms/mcp");
 		final String jwksUri = env("AS_JWKS_URI", issuer + "/protocol/openid-connect/certs");
+		// what the access tokens name as their audience: this server, unless the authorization server names another
+		final String audience = env("TOKEN_AUDIENCE", resource);
+		final String scopes = env("MCP_SCOPES", "mcp:tools");
+		trust(env("AS_CA_FILE", ""));
 		final URI resourceUri = URI.create(resource);
 		final String origin = resourceUri.getScheme() + "://" + resourceUri.getAuthority();
 		final String metadataPath = "/.well-known/oauth-protected-resource" + resourceUri.getPath();
 		final String metadata = "{\"resource\":\"" + resource + "\",\"authorization_servers\":[\"" + issuer
-				+ "\"],\"bearer_methods_supported\":[\"header\"],\"scopes_supported\":[\"mcp:tools\"],"
+				+ "\"],\"bearer_methods_supported\":[\"header\"],\"scopes_supported\":[\""
+				+ String.join("\",\"", scopes.split("\\s+")) + "\"],"
 				+ "\"resource_name\":\"Local protected MCP server\"}";
 
 		final JWKSource<SecurityContext> keys = JWKSourceBuilder.create(URI.create(jwksUri).toURL()).build();
@@ -95,7 +100,9 @@ public class ProtectedMcpServer {
 									: "subject: " + claims.getSubject() + "\nusername: "
 											+ claims.getClaim("preferred_username") + "\nemail: "
 											+ claims.getClaim("email") + "\naudience: " + claims.getAudience()
-											+ "\nissuer: " + claims.getIssuer() + "\nclient: " + claims.getClaim("azp");
+											+ "\nissuer: " + claims.getIssuer() + "\nclient: "
+											+ (claims.getClaim("azp") != null ? claims.getClaim("azp")
+													: claims.getClaim("client_id"));
 							return McpSchema.CallToolResult.builder().addTextContent(text).build();
 						}).build()))
 				.resources(List.of(handbook))
@@ -123,8 +130,8 @@ public class ProtectedMcpServer {
 					} else if (claims.getExpirationTime() == null
 							|| claims.getExpirationTime().getTime() < System.currentTimeMillis()) {
 						refusal = "token expired at " + claims.getExpirationTime();
-					} else if (claims.getAudience() == null || !claims.getAudience().contains(resource)) {
-						refusal = "audience " + claims.getAudience() + " does not contain " + resource;
+					} else if (claims.getAudience() == null || !claims.getAudience().contains(audience)) {
+						refusal = "audience " + claims.getAudience() + " does not contain " + audience;
 					} else {
 						request.setAttribute(CLAIMS, claims);
 						System.out.println("accepted    " + request.getMethod() + " " + path + " sub="
@@ -139,7 +146,7 @@ public class ProtectedMcpServer {
 				System.out.println("refused     " + request.getMethod() + " " + path + ": " + refusal);
 				response.setStatus(401);
 				response.setHeader("WWW-Authenticate", "Bearer resource_metadata=\"" + origin + metadataPath
-						+ "\", scope=\"mcp:tools\", error=\"invalid_token\", error_description=\""
+						+ "\", scope=\"" + scopes + "\", error=\"invalid_token\", error_description=\""
 						+ refusal.replace('"', '\'') + "\"");
 				return;
 			}
@@ -166,7 +173,8 @@ public class ProtectedMcpServer {
 		context.addServletMappingDecoded("/*", "mcp");
 		tomcat.start();
 		System.out.println("protected MCP server on port " + port + ": resource " + resource
-				+ ", authorization server " + issuer + ", keys " + jwksUri);
+				+ ", authorization server " + issuer + ", keys " + jwksUri + ", audience " + audience + ", scopes "
+				+ scopes);
 		Runtime.getRuntime().addShutdownHook(new Thread(() -> {
 			try {
 				server.close();
@@ -175,6 +183,28 @@ public class ProtectedMcpServer {
 			}
 		}));
 		tomcat.getServer().await();
+	}
+
+	/** The certificate of an authorization server with a certificate of its own, for reading its keys. */
+	private static void trust(String certificateFile) throws Exception {
+		if (certificateFile.isEmpty()) {
+			return;
+		}
+		java.security.KeyStore store = java.security.KeyStore.getInstance(java.security.KeyStore.getDefaultType());
+		store.load(null, null);
+		try (java.io.InputStream in = Files.newInputStream(java.nio.file.Path.of(certificateFile))) {
+			int n = 0;
+			for (java.security.cert.Certificate certificate : java.security.cert.CertificateFactory.getInstance("X.509")
+					.generateCertificates(in)) {
+				store.setCertificateEntry("authorization-server-" + n++, certificate);
+			}
+		}
+		javax.net.ssl.TrustManagerFactory trust = javax.net.ssl.TrustManagerFactory
+				.getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+		trust.init(store);
+		javax.net.ssl.SSLContext context = javax.net.ssl.SSLContext.getInstance("TLS");
+		context.init(null, trust.getTrustManagers(), null);
+		javax.net.ssl.HttpsURLConnection.setDefaultSSLSocketFactory(context.getSocketFactory());
 	}
 
 	private static String env(String name, String fallback) {

@@ -4,13 +4,18 @@ instance run-gebo.sh starts on port 12997. Run try-gebo-login.py first: it sets 
 login configuration on Janssen and alice. This script adds the OAuth2 configuration of the client at
 Keycloak, makes alice, bob and carol administrators of this throwaway instance, signs each of them in
 through the single sign-on as the browser application does, and presses "Check MCP Server connectivity"
-as each of them and as the local administrator. Can be run again. No secret is printed."""
+as each of them and as the local administrator. Can be run again. No secret is printed.
+
+With the argument same-provider the connection is the one to the server that relies on Janssen itself
+(mcp-server-idp, port 3101): no client is chosen, the client of the login configuration asks the token
+of the server too."""
 import os, re, ssl, sys, json, http.cookiejar, urllib.request, urllib.parse, urllib.error
 
 BASE = 'http://localhost:12997'
 IDP = 'https://idp.localhost'
 AS = 'http://as.localhost:8080/realms/mcp'
-MCP_BASE = 'http://mcp.localhost:3100'
+SAME_PROVIDER = len(sys.argv) > 1 and sys.argv[1] == 'same-provider'
+MCP_BASE = 'http://mcp.localhost:3101' if SAME_PROVIDER else 'http://mcp.localhost:3100'
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENVDIR = os.path.dirname(HERE)
 env = dict(l.strip().split('=', 1) for l in open(os.path.join(ENVDIR, '.env')) if '=' in l)
@@ -122,7 +127,9 @@ registration = login.get('registrationId') or login.get('code')
 
 # --- the client registered at the MCP server's authorization server (Keycloak)
 client = by_description.get('Gebo.ai at Keycloak (local environment)')
-if not client:
+if SAME_PROVIDER:
+    client_code = None
+elif not client:
     body = {'authProvider': 'oauth2_generic', 'description': 'Gebo.ai at Keycloak (local environment)', 'configurationType': 'INTEGRATION',
             'authClientMethod': 'CLIENT_SECRET_BASIC', 'authGrantType': 'AUTHORIZATION_CODE',
             'providerConfiguration': {'provider': 'oauth2_generic', 'issuerUri': AS,
@@ -136,7 +143,7 @@ if not client:
     print('insert of the client configuration:', status, client_code or answer)
 else:
     client_code = client.get('registrationId') or client.get('code')
-if not client_code:
+if not client_code and not SAME_PROVIDER:
     sys.exit(1)
 
 # --- the people: administrators of this throwaway instance, so that each can press the check
@@ -157,9 +164,9 @@ for _, email, name, surname, _ in people:
         print('insert of %s: %s' % (email, status))
 
 # --- the connection as the form sends it before the check
-connection = {'description': 'MCP server of the environment', 'baseUrl': MCP_BASE, 'mcpEndpoint': '/mcp', 'transportType': 'STREAMABLE_HTTP',
+connection = {'description': 'MCP server of the environment' + (', on the identity provider' if SAME_PROVIDER else ''), 'baseUrl': MCP_BASE, 'mcpEndpoint': '/mcp', 'transportType': 'STREAMABLE_HTTP',
               'authMode': 'IDENTITY_ASSERTION_GRANT', 'oauth2LoginConfigurationCode': registration, 'oauth2AuthenticatorCode': client_code,
-              'exportingPrefix': 'env-', 'accessibleToAll': True}
+              'exportingPrefix': 'idp-' if SAME_PROVIDER else 'env-', 'accessibleToAll': True}
 
 print('\nthe check as the local administrator (a password login):')
 show(*api('/api/admin/McpClientConfigController/testAndDiscovery', connection, token))

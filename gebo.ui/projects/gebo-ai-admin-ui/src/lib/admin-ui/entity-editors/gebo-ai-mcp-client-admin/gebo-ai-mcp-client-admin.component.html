@@ -165,7 +165,7 @@
                             }
                         </div>
 
-                        <!-- The single sign-on of the person: the two OAuth2 configurations, the scopes, and what the check finds. -->
+                        <!-- The single sign-on of the person: the login configuration, the client at an authorization server of the server's own when it has one, the scopes, and what the check finds. -->
                         @if (isSingleSignOnMode) {
                             <div class="col-12">
                                 <span id="SingleSignOnHint" gebo-ai-text class="text-sm">Each person calls the tools of this server in their own name: Gebo.ai exchanges the single sign-on of who asks for a token of this server, with no question to the person. Press the connectivity check while signed in through the login configuration to try the whole exchange as a person makes it.</span>
@@ -181,10 +181,11 @@
                             </div>
                             <div class="col-6">
                                 <gebo-ai-field id="oauth2AuthenticatorCode" label="Client at the server's authorization server"
-                                    help="The OAuth2 configuration, of purpose Integration client, that holds the client registered for Gebo.ai at the authorization server of the MCP Server: client id, secret and token address. The client secret is sent to that token address only. Choose one, or create a new one."
-                                    placeholder="Select an OAuth2 configuration" [required]="true">
+                                    help="Leave it empty when the MCP Server relies on the identity provider of the login configuration: the client of the login configuration asks the token of the server too. When the MCP Server has an authorization server of its own, choose or create the OAuth2 configuration, of purpose Integration client, that holds the client registered for Gebo.ai there: client id, secret and token address. The client secret is sent to that token address only."
+                                    placeholder="The client of the login configuration">
                                     <geboai-editable-listbox-component formControlName="oauth2AuthenticatorCode"
-                                        id="oauth2AuthenticatorCode" [required]="true" [data]="serverClientConfigurationsData"
+                                        id="oauth2AuthenticatorCode" [onSingleOptionAutomaticallySelect]="false"
+                                        [clearable]="true" [data]="serverClientConfigurationsData"
                                         [createNewRecordRequest]="newServerClientAction" gebo-ai-field-element
                                         [disabled]="readonly"></geboai-editable-listbox-component>
                                 </gebo-ai-field>
@@ -226,7 +227,7 @@
                         <div class="col-12 flex justify-content-end mt-3 gap-2">
                             <p-button *ngIf="mode === 'NEW' || !formGroup.get('code')?.value"
                                 id="CheckConnectivityBtn" gebo-ai-label label="Check MCP Server connectivity" (onClick)="testAndDiscoveryConnection()"
-                                [disabled]="loading || formGroup.get('description')?.invalid || (formGroup.get('transportType')?.value === 'STDIO' && formGroup.get('stdioCommand')?.invalid) || ((formGroup.get('transportType')?.value === 'SSE_LEGACY' || formGroup.get('transportType')?.value === 'STREAMABLE_HTTP') && formGroup.get('baseUrl')?.invalid) || (isSingleSignOnMode && (formGroup.get('oauth2LoginConfigurationCode')?.invalid || formGroup.get('oauth2AuthenticatorCode')?.invalid))"
+                                [disabled]="loading || formGroup.get('description')?.invalid || (formGroup.get('transportType')?.value === 'STDIO' && formGroup.get('stdioCommand')?.invalid) || ((formGroup.get('transportType')?.value === 'SSE_LEGACY' || formGroup.get('transportType')?.value === 'STREAMABLE_HTTP') && formGroup.get('baseUrl')?.invalid) || (isSingleSignOnMode && formGroup.get('oauth2LoginConfigurationCode')?.invalid)"
                                 icon="pi pi-check-circle" [outlined]="true"></p-button>
 
                             <p-button *ngIf="mode === 'EDIT' && formGroup.get('code')?.value"

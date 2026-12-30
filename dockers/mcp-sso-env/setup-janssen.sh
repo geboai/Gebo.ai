@@ -29,17 +29,23 @@ CLIENT=$(./jans-api.sh $CLIENTS.readonly GET '/openid/clients?pattern=Gebo.ai&li
 import sys,json; print(' '.join(c['inum'] for c in json.load(sys.stdin).get('entries',[]) if c.get('clientName')=='Gebo.ai'))")
 if [ -z "$CLIENT" ]; then
   # subjectType public: the same subject for a person in every token; the password grant is not given.
+  # The JWT bearer grant and the JWT access tokens are for the server that relies on Janssen itself (mcp-server-idp):
+  # there this one client asks the grant and redeems it too.
   # The redirect address is the one of Gebo.ai's login configuration: REDIRECT_URIS (space separated) replaces the default.
   REDIRECTS="${REDIRECT_URIS:-http://localhost:12999/login/oauth2/code/janssen}" python3 -c "
 import json,os
 print(json.dumps({'clientName':'Gebo.ai','displayName':'Gebo.ai','clientSecret':os.environ['JANS_GEBO_CLIENT_SECRET'],'applicationType':'web',
  'redirectUris':os.environ['REDIRECTS'].split(),
- 'grantTypes':['authorization_code','refresh_token','urn:ietf:params:oauth:grant-type:token-exchange'],
+ 'grantTypes':['authorization_code','refresh_token','urn:ietf:params:oauth:grant-type:token-exchange','urn:ietf:params:oauth:grant-type:jwt-bearer'],
+ 'accessTokenAsJwt':True,
  'responseTypes':['code'],'subjectType':'public','tokenEndpointAuthMethod':'client_secret_basic','trustedClient':True,'disabled':False,
  'scopes':['inum=F0C4,ou=scopes,o=jans','inum=43F1,ou=scopes,o=jans','inum=764C,ou=scopes,o=jans','inum=C4F6,ou=scopes,o=jans','inum=10B2,ou=scopes,o=jans']}))" > .client.json
   CLIENT=$(./jans-api.sh $CLIENTS.write POST '/openid/clients' -H 'Content-Type: application/json' --data @.client.json | python3 -c "import sys,json; print(json.load(sys.stdin)['inum'])")
   rm -f .client.json
 fi
+# a client an earlier run created has the grants and the token form of today's, too
+./jans-api.sh $CLIENTS.write PATCH "/openid/clients/$CLIENT" -H 'Content-Type: application/json-patch+json' \
+  -d '[{"op":"replace","path":"/grantTypes","value":["authorization_code","refresh_token","urn:ietf:params:oauth:grant-type:token-exchange","urn:ietf:params:oauth:grant-type:jwt-bearer"]},{"op":"replace","path":"/accessTokenAsJwt","value":true}]' > /dev/null
 setenv() { grep -v "^$1=" .env > .env.new || true; printf '%s=%s\n' "$1" "$2" >> .env.new; mv .env.new .env; chmod 600 .env; }
 setenv JANS_GEBO_CLIENT_ID "$CLIENT"
 echo "client Gebo.ai at Janssen: $CLIENT"

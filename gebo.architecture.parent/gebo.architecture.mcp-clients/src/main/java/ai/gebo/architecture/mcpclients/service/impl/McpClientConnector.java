@@ -151,10 +151,6 @@ public class McpClientConnector {
 			throw new IllegalStateException(
 					"authMode IDENTITY_ASSERTION_GRANT requires a login configuration (oauth2LoginConfigurationCode)");
 		}
-		if (isBlank(config.getOauth2AuthenticatorCode())) {
-			throw new IllegalStateException("authMode IDENTITY_ASSERTION_GRANT requires the OAuth2 configuration of the"
-					+ " client registered at the server's authorization server (oauth2AuthenticatorCode)");
-		}
 		if (isBlank(config.getOauth2AuthorizationServer()) || isBlank(config.getOauth2Resource())) {
 			throw new IllegalStateException("The authorization server and the resource of the MCP server are not known"
 					+ " yet: the connection check finds them, and they are stored when the connection is saved");
@@ -166,7 +162,8 @@ public class McpClientConnector {
 					+ " of the address as it is now");
 		}
 		return new Target(config.getCode(), config.getOauth2LoginConfigurationCode().trim(),
-				config.getOauth2AuthenticatorCode().trim(), config.getOauth2AuthorizationServer().trim(),
+				McpIdentityAssertionDiscovery.clientConfigurationCodeOf(config),
+				config.getOauth2AuthorizationServer().trim(),
 				config.getOauth2Resource().trim(), isBlank(config.getOauth2Scopes()) ? null : config.getOauth2Scopes().trim());
 	}
 

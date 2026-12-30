@@ -55,7 +55,9 @@ public class MCPClientConfig extends GBaseObject implements IAclInheritingResour
 	// configuration of type AUTHENTICATION) whose single sign-on sessions reach the
 	// server. The ID token of the person's session starts the flow; in this mode
 	// oauth2AuthenticatorCode names the client registered at the server's
-	// authorization server.
+	// authorization server, when the server has one of its own. Left empty, the
+	// identity provider of the login is the authorization server of the server too
+	// and the client of the login configuration asks the access token.
 	private String oauth2LoginConfigurationCode = null;
 	// IDENTITY_ASSERTION_GRANT mode only: the scopes asked, space separated. Left
 	// empty, the connection check fills it with the scopes the server names.
@@ -90,8 +92,9 @@ public class MCPClientConfig extends GBaseObject implements IAclInheritingResour
 			+ " server asking no credential, API_KEY for one asking a key or a token, which the administrator chooses"
 			+ " or writes in the form, IDENTITY_ASSERTION_GRANT (Single sign-on of the person) for a server of the"
 			+ " organization that takes each person's own identity from the single sign-on Gebo.ai logs people in with:"
-			+ " the administrator then chooses in the form the login configuration and the client registered at the"
-			+ " server's authorization server, and the connection check shows what the server announces. The form"
+			+ " the administrator then chooses in the form the login configuration, whose client reaches a server"
+			+ " relying on the same identity provider, and only for a server with an authorization server of its own"
+			+ " also the client registered there; the connection check shows what the server announces. The form"
 			+ " opens on NONE")
 	private McpAuthMode authMode;
 	@NotNull

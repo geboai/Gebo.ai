@@ -193,12 +193,12 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 	@Test
 	public void aToolOfAServerReachedWithTheSingleSignOnIsCalledAsThePersonAsking() throws Exception {
 		final TokenRequests tokenRequests = new TokenRequests(realmUrl());
-		final ProtectedMcpServer server = new ProtectedMcpServer(tokenRequests);
+		final ProtectedMcpServer server = new ProtectedMcpServer(tokenRequests, tokenRequests.issuer());
 		tokenRequests.resource = server.resource();
 		try {
 			final Oauth2RuntimeConfiguration login = loginConfiguration(tokenRequests);
 			final Oauth2RuntimeConfiguration serverClient = serverClientConfiguration(tokenRequests);
-			theUserOfThePerson();
+			theUserOfThePerson(login);
 			final Authentication administrator = SecurityContextHolder.getContext().getAuthentication();
 
 			// ---- the login of the person: Keycloak's tokens, the session kept by the sessions store
@@ -320,6 +320,70 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 		}
 	}
 
+	/**
+	 * The base case of an organization: the MCP server relies on the identity
+	 * provider Gebo.ai signs people in with. The connection names the login
+	 * configuration and no other client: the client of the login asks the grant and
+	 * redeems it, at the one token address of the provider.
+	 */
+	@Test
+	public void aServerOfTheIdentityProviderIsReachedWithTheClientOfTheLogin() throws Exception {
+		final TokenRequests tokenRequests = new TokenRequests(realmUrl());
+		tokenRequests.audience = tokenRequests.providerIssuer();
+		final ProtectedMcpServer server = new ProtectedMcpServer(tokenRequests, tokenRequests.providerIssuer());
+		tokenRequests.resource = server.resource();
+		final Authentication administrator = SecurityContextHolder.getContext().getAuthentication();
+		try {
+			final Oauth2RuntimeConfiguration login = loginConfiguration(tokenRequests);
+			theUserOfThePerson(login);
+			final SecurityHeaderData header = tokenSessions.open(login, PERSON_EMAIL, PERSON_EMAIL,
+					tokensFromKeycloak());
+			final Authentication person = authentications.authenticateOauth2Token(login, header.getToken());
+			assertEquals(PERSON_EMAIL, person.getName());
+
+			final MCPClientConfig config = new MCPClientConfig();
+			config.setDescription("MCP test server of the identity provider");
+			config.setBaseUrl(server.baseUrl);
+			config.setMcpEndpoint("/mcp");
+			config.setTransportType(MCPTransportType.STREAMABLE_HTTP);
+			config.setAuthMode(McpAuthMode.IDENTITY_ASSERTION_GRANT);
+			config.setOauth2LoginConfigurationCode(login.getRegistrationId());
+			config.setExportingPrefix("idp-");
+
+			// ---- the check by an administrator connected with a password: the server's authorization server is
+			// found to be the provider of the login
+			final OperationStatus<MCPClientConfig> readOnly = controller.testAndDiscovery(config);
+			assertNotNull(readOnly.getResult(), "what the server announces is read: " + readOnly.getMessages());
+			assertEquals(tokenRequests.providerIssuer(), readOnly.getResult().getOauth2AuthorizationServer());
+			assertTrue(readOnly.getMessages().stream().anyMatch(m -> m.getDetail() != null
+					&& m.getDetail().contains("It is the identity provider of the login configuration")),
+					"the check says whose client asks the access token: " + readOnly.getMessages());
+			assertEquals(0, tokenRequests.grants.get(), "no grant was asked for who has no single sign-on session");
+
+			// ---- the check by the person signed in, the save, the tool
+			SecurityContextHolder.getContext().setAuthentication(person);
+			final OperationStatus<MCPClientConfig> checked = controller.testAndDiscovery(config);
+			assertNotNull(checked.getResult(), "the server is reached as the person: " + checked.getMessages());
+			assertNotNull(checked.getResult().getTools(), "its tools are read: " + checked.getMessages());
+			final OperationStatus<MCPClientConfig> saved = controller.insertMCPClientConfig(checked.getResult());
+			assertNotNull(saved.getResult(), "the server is saved with no other client: " + saved.getMessages());
+			assertNull(saved.getResult().getOauth2AuthenticatorCode());
+			final String answer = toolOf(saved.getResult()).call("{}");
+			assertTrue(answer.contains(PERSON_EMAIL), "the server answers who is asking: " + answer);
+			assertTrue(server.served.stream().allMatch(PERSON_EMAIL::equals),
+					"every request the server accepted carries the person's token: " + server.served);
+			assertEquals(List.of(CLIENT_ID), tokenRequests.clientsOfGrants.stream().distinct().toList(),
+					"the grant is asked as the login's client");
+			assertEquals(List.of(CLIENT_ID), tokenRequests.clientsOfAccessTokens.stream().distinct().toList(),
+					"the access token is asked as the login's client too");
+			assertNull(tokenRequests.failure, "every token request was as the specification wants it");
+		} finally {
+			SecurityContextHolder.getContext().setAuthentication(administrator);
+			server.stop();
+			tokenRequests.stop();
+		}
+	}
+
 	// ------------------------------------------------------------------- what is set up
 
 	/**
@@ -368,12 +432,19 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 		return configuration;
 	}
 
-	/** The Gebo.ai user the person is, by e-mail, as the login would find them. */
-	private void theUserOfThePerson() {
-		if (usersAdminService.findUserByUsername(PERSON_EMAIL) != null) {
+	/**
+	 * The Gebo.ai user the person is, by e-mail, as the login would find them: a
+	 * user of the login configuration of the test that runs.
+	 */
+	private void theUserOfThePerson(Oauth2RuntimeConfiguration login) {
+		EditableUser known = usersAdminService.findUserByUsername(PERSON_EMAIL);
+		if (known != null) {
+			known.setOauth2RegistrationId(login.getRegistrationId());
+			usersAdminService.updateUser(known);
 			return;
 		}
 		EditableUser user = new EditableUser();
+		user.setOauth2RegistrationId(login.getRegistrationId());
 		user.setUsername(PERSON_EMAIL);
 		user.setEmail(PERSON_EMAIL);
 		user.setName("Anna");
@@ -432,6 +503,8 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 	 * What answers the two token requests. At the token address of the login
 	 * configuration it hands a renewal over to Keycloak and answers the request of a
 	 * grant; at its own issuer it is the authorization server of the MCP server.
+	 * For a server that relies on the provider itself, the provider's address
+	 * redeems the grant too, for the client of the login.
 	 */
 	private static final class TokenRequests {
 		final AtomicInteger grants = new AtomicInteger();
@@ -443,6 +516,8 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 		volatile String failure = null;
 		volatile String lastSubjectToken = null;
 		volatile String resource = null;
+		/** Whom the grants are asked for; null: the authorization server of the MCP server at its own issuer. */
+		volatile String audience = null;
 		private final Map<String, String> personOfGrant = new ConcurrentHashMap<>();
 		private final Map<String, String> personOfAccessToken = new ConcurrentHashMap<>();
 		private final HttpServer server;
@@ -457,6 +532,7 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 			server.createContext("/provider/token", this::providerToken);
 			server.createContext("/as/token", this::serverToken);
 			server.createContext("/.well-known/oauth-authorization-server/as", this::metadata);
+			server.createContext("/.well-known/oauth-authorization-server/provider", this::providerMetadata);
 			server.start();
 		}
 
@@ -466,6 +542,11 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 
 		String issuer() {
 			return origin() + "/as";
+		}
+
+		/** The provider, when it is the authorization server of the MCP server too. */
+		String providerIssuer() {
+			return origin() + "/provider";
 		}
 
 		String providerTokenAddress() {
@@ -498,10 +579,24 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 			answer(exchange, 200, document);
 		}
 
+		private void providerMetadata(HttpExchange exchange) throws IOException {
+			Map<String, Object> document = new LinkedHashMap<>();
+			document.put("issuer", providerIssuer());
+			document.put("token_endpoint", providerTokenAddress());
+			document.put("grant_types_supported", List.of(TOKEN_EXCHANGE, JWT_BEARER));
+			document.put("authorization_grant_profiles_supported", List.of(ID_JAG_PROFILE));
+			answer(exchange, 200, document);
+		}
+
 		/** The token address of the login configuration. */
 		private void providerToken(HttpExchange exchange) throws IOException {
 			String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
 			Map<String, String> form = formOf(body);
+			if (JWT_BEARER.equals(form.get("grant_type"))) {
+				// the provider is the authorization server of the MCP server too: the client of the login redeems
+				redeem(exchange, form, clientOf(exchange, CLIENT_ID, CLIENT_SECRET));
+				return;
+			}
 			if (!TOKEN_EXCHANGE.equals(form.get("grant_type"))) {
 				// a renewal of the login's tokens: Keycloak's own business
 				renewals.incrementAndGet();
@@ -530,7 +625,8 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 			String wrong = client == null ? "the client of the login did not authenticate"
 					: !ID_JAG.equals(form.get("requested_token_type")) ? "requested_token_type " + form.get("requested_token_type")
 					: !ID_TOKEN.equals(form.get("subject_token_type")) ? "subject_token_type " + form.get("subject_token_type")
-					: !issuer().equals(form.get("audience")) ? "audience " + form.get("audience")
+					: !(audience != null ? audience : issuer()).equals(form.get("audience"))
+							? "audience " + form.get("audience")
 					: !String.valueOf(resource).equals(form.get("resource")) ? "resource " + form.get("resource")
 					: !SCOPE.equals(form.get("scope")) ? "scope " + form.get("scope") : null;
 			String person = null;
@@ -567,10 +663,14 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 		/** The token address of the MCP server's authorization server. */
 		private void serverToken(HttpExchange exchange) throws IOException {
 			Map<String, String> form = formOf(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-			String client = clientOf(exchange, SERVER_CLIENT_ID, SERVER_CLIENT_SECRET);
+			redeem(exchange, form, clientOf(exchange, SERVER_CLIENT_ID, SERVER_CLIENT_SECRET));
+		}
+
+		/** Request 2: the grant of the provider becomes an access token, for the client that authenticated. */
+		private void redeem(HttpExchange exchange, Map<String, String> form, String client) throws IOException {
 			// a grant is redeemed once
 			String person = form.get("assertion") != null ? personOfGrant.remove(form.get("assertion")) : null;
-			String wrong = client == null ? "the client registered for the server did not authenticate"
+			String wrong = client == null ? "the client did not authenticate"
 					: !JWT_BEARER.equals(form.get("grant_type")) ? "grant_type " + form.get("grant_type")
 					: person == null ? "an assertion the provider did not issue, or redeemed already" : null;
 			if (wrong != null) {
@@ -649,7 +749,7 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 		private final McpSyncServer server;
 		private final Tomcat tomcat;
 
-		ProtectedMcpServer(TokenRequests authorizationServer) throws Exception {
+		ProtectedMcpServer(TokenRequests authorizationServer, String issuer) throws Exception {
 			final HttpServletStreamableServerTransportProvider transport = HttpServletStreamableServerTransportProvider
 					.builder().mcpEndpoint("/mcp")
 					.contextExtractor(request -> McpTransportContext
@@ -683,7 +783,7 @@ public class McpClientSingleSignOnIntegrationTest extends AbstractMongoOnlyBaseI
 				if (asked.getRequestURI().startsWith("/.well-known/oauth-protected-resource")) {
 					Map<String, Object> document = new LinkedHashMap<>();
 					document.put("resource", origin + "/mcp");
-					document.put("authorization_servers", List.of(authorizationServer.issuer()));
+					document.put("authorization_servers", List.of(issuer));
 					document.put("scopes_supported", List.of(SCOPE));
 					answer.setContentType("application/json");
 					answer.getOutputStream().write(MAPPER.writeValueAsBytes(document));

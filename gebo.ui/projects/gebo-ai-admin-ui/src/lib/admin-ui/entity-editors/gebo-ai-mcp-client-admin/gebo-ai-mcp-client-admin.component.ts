@@ -255,10 +255,11 @@ export class GeboAIMcpClientAdminComponent extends BaseEntityEditingComponent<MC
         }
         secret.updateValueAndValidity({ emitEvent: false });
         header.updateValueAndValidity({ emitEvent: false });
-        // the single sign-on mode needs its two OAuth2 configurations
+        // the single sign-on mode needs its login configuration; with no other client chosen, the client of
+        // the login configuration asks the token of the server too
         ["oauth2LoginConfigurationCode", "oauth2AuthenticatorCode"].forEach(name => {
             const control = this.formGroup.controls[name];
-            if (this.isSingleSignOnMode) {
+            if (this.isSingleSignOnMode && name === "oauth2LoginConfigurationCode") {
                 control.setValidators(this.secretRequired);
             } else {
                 control.clearValidators();

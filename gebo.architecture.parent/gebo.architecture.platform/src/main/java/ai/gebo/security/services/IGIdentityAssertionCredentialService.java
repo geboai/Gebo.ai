@@ -32,7 +32,9 @@ public interface IGIdentityAssertionCredentialService {
 	 * @param clientConfigurationCode the OAuth2 configuration of the client registered
 	 *                                at the target's authorization server: its client
 	 *                                secret is sent to the token address that
-	 *                                configuration names, and to no other
+	 *                                configuration names, and to no other. It is the
+	 *                                login configuration itself when the identity
+	 *                                provider is the target's authorization server too
 	 * @param authorizationServer     the issuer of the target's authorization server,
 	 *                                which the grant is addressed to
 	 * @param resource                the resource identifier of the target

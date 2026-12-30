@@ -92,7 +92,11 @@ public class McpIdentityAssertionDiscovery {
 		List<GUserMessage> messages = new ArrayList<>();
 		// the two configurations the connection names
 		Oauth2RuntimeConfiguration login = configurations.findByCode(trim(config.getOauth2LoginConfigurationCode()));
-		Oauth2RuntimeConfiguration client = configurations.findByCode(trim(config.getOauth2AuthenticatorCode()));
+		// the client of the access token: the one the connection names, and when it names none the client of
+		// the login configuration, whose provider is then the authorization server of the server too
+		boolean ownClient = !isBlank(config.getOauth2AuthenticatorCode());
+		Oauth2RuntimeConfiguration client = ownClient ? configurations.findByCode(clientConfigurationCodeOf(config))
+				: login;
 		if (login == null) {
 			messages.add(GUserMessage.errorMessage("Login configuration",
 					"The login configuration '" + config.getOauth2LoginConfigurationCode() + "' does not exist"));
@@ -104,10 +108,13 @@ public class McpIdentityAssertionDiscovery {
 				? client.getProviderConfig().getTokenUri()
 				: null;
 		if (client == null) {
-			messages.add(GUserMessage.errorMessage("Client at the server's authorization server",
-					"The OAuth2 configuration '" + config.getOauth2AuthenticatorCode() + "' does not exist"));
+			if (ownClient) {
+				messages.add(GUserMessage.errorMessage("Client at the server's authorization server",
+						"The OAuth2 configuration '" + config.getOauth2AuthenticatorCode() + "' does not exist"));
+			}
 		} else if (isBlank(clientTokenAddress)) {
-			messages.add(GUserMessage.errorMessage("Client at the server's authorization server",
+			messages.add(GUserMessage.errorMessage(ownClient ? "Client at the server's authorization server"
+					: "Login configuration",
 					"The OAuth2 configuration '" + client.getRegistrationId() + "' names no token address"));
 		}
 		if (!messages.isEmpty()) {
@@ -241,13 +248,24 @@ public class McpIdentityAssertionDiscovery {
 					+ " does not issue access tokens for an identity assertion grant"));
 			return new Found(resource, server.issuer(), scopes, messages, false);
 		}
+		boolean sameTokenAddress = sameAddress(server.tokenEndpoint(), clientTokenAddress);
+		if (!ownClient && sameTokenAddress) {
+			described += ". It is the identity provider of the login configuration '" + login.getRegistrationId()
+					+ "': the client of that configuration asks the access token too";
+		}
 		messages.add(profile ? GUserMessage.infoMessage(STEP_SERVER, described)
 				: GUserMessage.warnMessage(STEP_SERVER, described
 						+ ". The profile is not listed: the grant is tried all the same"));
-		if (!sameAddress(server.tokenEndpoint(), clientTokenAddress)) {
+		if (!sameTokenAddress && ownClient) {
 			messages.add(GUserMessage.warnMessage(STEP_SERVER, "The authorization server names the token address "
 					+ server.tokenEndpoint() + ", the OAuth2 configuration '" + client.getRegistrationId() + "' names "
 					+ clientTokenAddress + ": the client secret is sent to the address of its configuration only"));
+		} else if (!sameTokenAddress) {
+			messages.add(GUserMessage.warnMessage(STEP_SERVER, "The authorization server of the MCP server names the"
+					+ " token address " + server.tokenEndpoint() + ", the login configuration '"
+					+ login.getRegistrationId() + "' names " + clientTokenAddress + ": the server has an authorization"
+					+ " server of its own. Choose in 'Client at the server's authorization server' the client Gebo.ai"
+					+ " has there; the client secret of the login configuration is sent to its own address only"));
 		}
 
 		// 4. the identity provider
@@ -320,6 +338,17 @@ public class McpIdentityAssertionDiscovery {
 			stripped = stripped.substring(0, stripped.length() - 1);
 		}
 		return stripped;
+	}
+
+	/**
+	 * The OAuth2 configuration of the client that asks the access token: the one the
+	 * connection names, and when it names none the login configuration itself. An
+	 * organization whose MCP server relies on the identity provider Gebo.ai signs
+	 * people in with has one client for Gebo.ai there, the one of the login.
+	 */
+	static String clientConfigurationCodeOf(MCPClientConfig config) {
+		String chosen = trim(config.getOauth2AuthenticatorCode());
+		return !isBlank(chosen) ? chosen : trim(config.getOauth2LoginConfigurationCode());
 	}
 
 	private static String trim(String value) {
