@@ -7,7 +7,8 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
 grep -q '^KC_GEBO_CLIENT_SECRET=' .env || printf 'KC_GEBO_CLIENT_SECRET=%s\n' "$(python3 -c "import secrets;print(secrets.token_urlsafe(24))")" >> .env
 set -a; . ./.env; set +a
-grep -q '^KC_CLIENT_ID=' .env || printf 'KC_CLIENT_ID=%s\n' "$JANS_GEBO_CLIENT_ID" >> .env
+setenv() { grep -v "^$1=" .env > .env.new || true; printf '%s=%s\n' "$1" "$2" >> .env.new; mv .env.new .env; chmod 600 .env; }
+setenv KC_CLIENT_ID "$JANS_GEBO_CLIENT_ID"
 inum() { ./jans-api.sh https://jans.io/oauth/config/user.readonly GET "/../../mgt/configuser?limit=5&pattern=$1" | python3 -c "
 import sys,json; print(' '.join(u['inum'] for u in json.load(sys.stdin).get('entries',[]) if u.get('userId')==sys.argv[1]))" "$1"; }
 ALICE_SUB=$(inum alice); BOB_SUB=$(inum bob)
@@ -20,9 +21,9 @@ $A get realms/mcp >/dev/null 2>&1 || $A create realms -s realm=mcp -s enabled=tr
 
 # Janssen, the issuer of the grants. The alias is the one the client and the links of the people name.
 $A get identity-provider/instances/id-jag $R >/dev/null 2>&1 || $A create identity-provider/instances $R -s alias=id-jag -s providerId=oidc \
-  -s enabled=true -s displayName="Janssen (ID-JAG issuer)" -s hideOnLogin=true -s config.issuer=https://idp.localtest.me \
-  -s config.authorizationUrl=https://idp.localtest.me/jans-auth/restv1/authorize -s config.tokenUrl=https://idp.localtest.me/jans-auth/restv1/token \
-  -s config.jwksUrl=https://idp.localtest.me/jans-auth/restv1/jwks -s config.useJwksUrl=true -s config.validateSignature=true \
+  -s enabled=true -s displayName="Janssen (ID-JAG issuer)" -s hideOnLogin=true -s config.issuer=https://idp.localhost \
+  -s config.authorizationUrl=https://idp.localhost/jans-auth/restv1/authorize -s config.tokenUrl=https://idp.localhost/jans-auth/restv1/token \
+  -s config.jwksUrl=https://idp.localhost/jans-auth/restv1/jwks -s config.useJwksUrl=true -s config.validateSignature=true \
   -s config.jwtAuthorizationGrantEnabled=true -s config.jwtAuthorizationGrantAssertionReuseAllowed=false \
   -s config.jwtAuthorizationGrantMaxAllowedAssertionExpiration=300 -s config.clientId=not-used-for-login -s config.clientSecret=not-used-for-login >/dev/null 2>&1
 
@@ -34,7 +35,7 @@ if [ -z "$CID" ]; then
     -s 'attributes."oauth2.jwt.authorization.grant.enabled"=true' -s 'attributes."oauth2.jwt.authorization.grant.idp"=id-jag' >/dev/null 2>&1
   CID=$($A get clients $R -q clientId=$CLIENT_ID --fields id --format csv --noquotes)
   $A create clients/$CID/protocol-mappers/models $R -s name=mcp-resource-audience -s protocol=openid-connect -s protocolMapper=oidc-audience-mapper \
-    -s 'config."included.custom.audience"=http://mcp.localtest.me:3100/mcp' -s 'config."access.token.claim"=true' -s 'config."id.token.claim"=false' >/dev/null 2>&1
+    -s 'config."included.custom.audience"=http://mcp.localhost:3100/mcp' -s 'config."access.token.claim"=true' -s 'config."id.token.claim"=false' >/dev/null 2>&1
 fi
 SID=$($A get client-scopes $R --fields id,name --format csv --noquotes | grep ',mcp:tools$' | cut -d, -f1)
 if [ -z "$SID" ]; then

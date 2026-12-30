@@ -3,7 +3,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
 set -a; . ./.env; set +a
-IDP=https://idp.localtest.me; AS=http://as.localtest.me:8080/realms/mcp; MCP=http://mcp.localtest.me:3100/mcp
+IDP=https://idp.localhost; AS=http://as.localhost:8080/realms/mcp; MCP=http://mcp.localhost:3100/mcp
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 field() { python3 -c "import sys,json; print(json.load(open(sys.argv[1])).get(sys.argv[2],'') or '')" "$1" "$2" 2>/dev/null; }
 brief() { python3 -c "
@@ -14,7 +14,7 @@ try:
 except Exception: print('   -> http',code.strip(),body[:300])" "$1"; }
 login() { LOGIN_USER="$1" LOGIN_PASS="$2" python3 janssen-login.py > "$T/login-$1.json" && field "$T/login-$1.json" id_token > "$T/id-$1"; field "$T/login-$1.json" refresh_token > "$T/rt-$1"; }
 request1() { # subject token file, audience, output name, [subject type], [client id], [client secret]
-  curl -sk --max-time 60 -u "${5:-$JANS_GEBO_CLIENT_ID}:${6:-$JANS_GEBO_CLIENT_SECRET}" $IDP/jans-auth/restv1/token \
+  curl -s --cacert "$HERE/trust/janssen-idp.pem" --max-time 60 -u "${5:-$JANS_GEBO_CLIENT_ID}:${6:-$JANS_GEBO_CLIENT_SECRET}" $IDP/jans-auth/restv1/token \
     -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange -d requested_token_type=urn:ietf:params:oauth:token-type:id-jag \
     --data-urlencode "subject_token=$(cat "$1")" -d "subject_token_type=urn:ietf:params:oauth:token-type:${4:-id_token}" \
     --data-urlencode "audience=$2" --data-urlencode "resource=$MCP" --data-urlencode 'scope=mcp:tools' -w '\nhttp=%{http_code}\n' > "$T/$3.txt"
@@ -35,7 +35,7 @@ request1 "$T/id-alice" "$AS" r1; request2 "$T/r1.jag" r1a; brief "$T/r1a.txt"; r
 echo "2. Keycloak, a person the MCP server's authorization server does not know (carol)"
 request1 "$T/id-carol" "$AS" r2; brief "$T/r2.txt"; request2 "$T/r2.jag" r2a; brief "$T/r2a.txt"
 echo "3. Keycloak, an ID-JAG addressed to another authorization server (audience: the master realm)"
-request1 "$T/id-alice" "http://as.localtest.me:8080/realms/master" r3; request2 "$T/r3.jag" r3a; brief "$T/r3a.txt"
+request1 "$T/id-alice" "http://as.localhost:8080/realms/master" r3; request2 "$T/r3.jag" r3a; brief "$T/r3a.txt"
 echo "4. Keycloak, the scope mcp:tools: asked in request 2, and not asked (the ID-JAG carries it)"
 request1 "$T/id-alice" "$AS" r4; request2 "$T/r4.jag" r4a "mcp:tools"; brief "$T/r4a.txt"
 request1 "$T/id-alice" "$AS" r4; request2 "$T/r4.jag" r4b; brief "$T/r4b.txt"

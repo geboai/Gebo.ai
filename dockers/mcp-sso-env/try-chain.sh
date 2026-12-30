@@ -9,7 +9,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; cd "$HERE"
 set -a; . ./.env; set +a
 WHO="${1:-alice}"; PASS_VAR="$(echo "$WHO" | tr a-z A-Z)_PASS"
-IDP=https://idp.localtest.me; AS=http://as.localtest.me:8080/realms/mcp; MCP=http://mcp.localtest.me:3100/mcp
+IDP=https://idp.localhost; AS=http://as.localhost:8080/realms/mcp; MCP=http://mcp.localhost:3100/mcp
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 show() { python3 -c "
 import sys,json
@@ -25,7 +25,7 @@ LOGIN_USER="$WHO" LOGIN_PASS="${!PASS_VAR}" python3 janssen-login.py > "$T/a.jso
 printf '\nhttp=200\n' >> "$T/a.json"; show "$T/a.json" "$T/id" id_token; python3 jwt.py < "$T/id"
 
 echo "== B. request 1 at Janssen: ID token -> ID-JAG (audience: $AS)"
-curl -sk --max-time 60 -u "$JANS_GEBO_CLIENT_ID:$JANS_GEBO_CLIENT_SECRET" $IDP/jans-auth/restv1/token \
+curl -s --cacert "$HERE/trust/janssen-idp.pem" --max-time 60 -u "$JANS_GEBO_CLIENT_ID:$JANS_GEBO_CLIENT_SECRET" $IDP/jans-auth/restv1/token \
   -d grant_type=urn:ietf:params:oauth:grant-type:token-exchange -d requested_token_type=urn:ietf:params:oauth:token-type:id-jag \
   --data-urlencode "subject_token=$(cat "$T/id")" -d subject_token_type=urn:ietf:params:oauth:token-type:id_token \
   --data-urlencode "audience=$AS" --data-urlencode "resource=$MCP" --data-urlencode 'scope=mcp:tools' -w '\nhttp=%{http_code}\n' > "$T/b.txt"

@@ -40,5 +40,6 @@ print(json.dumps({'clientName':'Gebo.ai','displayName':'Gebo.ai','clientSecret':
   CLIENT=$(./jans-api.sh $CLIENTS.write POST '/openid/clients' -H 'Content-Type: application/json' --data @.client.json | python3 -c "import sys,json; print(json.load(sys.stdin)['inum'])")
   rm -f .client.json
 fi
-grep -q '^JANS_GEBO_CLIENT_ID=' .env || printf 'JANS_GEBO_CLIENT_ID=%s\n' "$CLIENT" >> .env
+setenv() { grep -v "^$1=" .env > .env.new || true; printf '%s=%s\n' "$1" "$2" >> .env.new; mv .env.new .env; chmod 600 .env; }
+setenv JANS_GEBO_CLIENT_ID "$CLIENT"
 echo "client Gebo.ai at Janssen: $CLIENT"

@@ -5,11 +5,13 @@ Settings (environment): JANS_GEBO_CLIENT_ID, JANS_GEBO_CLIENT_SECRET, LOGIN_USER
 optional LOGIN_REDIRECT and LOGIN_SCOPE. The redirect address is never called."""
 import os, re, ssl, sys, json, base64, hashlib, secrets, http.cookiejar, urllib.request, urllib.parse, urllib.error
 
-IDP = 'https://idp.localtest.me'
+IDP = 'https://idp.localhost'
 client_id, client_secret = os.environ['JANS_GEBO_CLIENT_ID'], os.environ['JANS_GEBO_CLIENT_SECRET']
 redirect = os.environ.get('LOGIN_REDIRECT', 'http://localhost:12999/login/oauth2/code/janssen')
 scope = os.environ.get('LOGIN_SCOPE', 'openid profile email offline_access')
-ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE  # self-signed, local only
+# Janssen's certificate is self-signed: the copy up.sh keeps in trust/ is the only one accepted.
+ctx = ssl.create_default_context(cafile=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trust', 'janssen-idp.pem'))
+ctx.verify_flags &= ~ssl.VERIFY_X509_STRICT  # the installer's certificate has no key identifiers
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

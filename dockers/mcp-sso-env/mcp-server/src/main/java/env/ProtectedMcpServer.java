@@ -46,8 +46,8 @@ public class ProtectedMcpServer {
 
 	public static void main(String[] args) throws Exception {
 		final int port = Integer.parseInt(env("PORT", "3100"));
-		final String resource = env("MCP_RESOURCE", "http://mcp.localtest.me:3100/mcp");
-		final String issuer = env("AS_ISSUER", "http://as.localtest.me:8080/realms/mcp");
+		final String resource = env("MCP_RESOURCE", "http://mcp.localhost:3100/mcp");
+		final String issuer = env("AS_ISSUER", "http://as.localhost:8080/realms/mcp");
 		final String jwksUri = env("AS_JWKS_URI", issuer + "/protocol/openid-connect/certs");
 		final URI resourceUri = URI.create(resource);
 		final String origin = resourceUri.getScheme() + "://" + resourceUri.getAuthority();

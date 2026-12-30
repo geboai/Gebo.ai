@@ -4,11 +4,11 @@ The environment of [`docs/MCP-ENTERPRISE-MANAGED-AUTHORIZATION-DESIGN.md`](../..
 
 | Part | Software | Address on this machine |
 |---|---|---|
-| Identity provider: login, and request 1 | Janssen (image `ghcr.io/janssenproject/jans/monolith:2.0.0-1`, which installs the nightly build of Janssen's main branch at its first start; here build `892c30d8` of 2026-12-30) with PostgreSQL 15.1 | `https://idp.localtest.me` (port 443, self-signed certificate) |
-| Authorization server of the MCP server: request 2 | Keycloak 26.8.4, started with `--features=identity-assertion-jwt` | `http://as.localtest.me:8080`, realm `mcp` |
-| MCP server | `mcp-server/`, a server on the MCP Java SDK 2.2.1 the repository uses | `http://mcp.localtest.me:3100/mcp` |
+| Identity provider: login, and request 1 | Janssen (image `ghcr.io/janssenproject/jans/monolith:2.0.0-1`, which installs the nightly build of Janssen's main branch at its first start; here build `892c30d8` of 2026-12-30) with PostgreSQL 15.1 | `https://idp.localhost` (port 443, self-signed certificate) |
+| Authorization server of the MCP server: request 2 | Keycloak 26.8.4, started with `--features=identity-assertion-jwt` | `http://as.localhost:8080`, realm `mcp` |
+| MCP server | `mcp-server/`, a server on the MCP Java SDK 2.2.1 the repository uses | `http://mcp.localhost:3100/mcp` |
 
-The names `*.localtest.me` resolve to this machine. Inside the compose network the same names are the containers, so every party sees the others at the addresses the tokens name. All ports are published on the loopback interface only.
+The names end in `.localhost`, which is this machine and nothing else. Inside the compose network the same names are the containers, so every party sees the others at the addresses the tokens name. All ports are published on the loopback interface only, and the scripts accept from Janssen only the certificate `up.sh` copied into `trust/`.
 
 ## People and clients
 
@@ -32,18 +32,20 @@ Every secret is generated on the machine into `.env` (not versioned) and never p
 
 ### Janssen, the first time
 
-The Janssen image installs the server when its container first starts: about twelve minutes, during which its installer downloads the server's builds from Janssen's GitHub. The vendor's start script then stops the container. The installed state is saved once as a local image, which the service `jans-idp` runs, starting the services with Jetty's own script:
+The Janssen image installs the server when its container first starts: ten to twelve minutes, during which its installer downloads the server's builds from Janssen's GitHub, Python packages, packages of the operating system and the metadata of the FIDO Alliance. The vendor's start script then stops the container. The installed state is saved once as a local image, which the service `jans-idp` runs, starting the services with Jetty's own script:
 
 ```bash
 ./up.sh env                                       # generates the secrets of .env
 docker compose --profile install up -d jans-pgsql jans
-docker wait gebo-sso-env-jans-1                   # about twelve minutes
-docker logs --tail 5 gebo-sso-env-jans-1          # "Setup script completed" is there
+docker wait gebo-sso-env-jans-1                   # ten to twelve minutes
+docker logs gebo-sso-env-jans-1 2>&1 | grep -c "Process test-data: Restarting Services"   # 1: the installer reached its last step
 docker commit gebo-sso-env-jans-1 gebo-sso-env/jans-installed:1
 ./up.sh
 ```
 
-The installation, the saving of the image and the start were done by hand, in this order, on 2026-12-30. The installer takes the nightly build of the day, so another day installs another build.
+The line `Setup script completed` is printed also by an installation that stopped halfway: the count above is what tells a complete one. An installation that stopped (on 2026-12-30 one did, when the FIDO Alliance's site did not answer) is taken away with `docker compose --profile install down -v` and started again.
+
+The environment was built this way, from nothing, on 2026-12-30. The installer takes the nightly build of the day, so another day installs another build.
 
 ## The scripts
 
