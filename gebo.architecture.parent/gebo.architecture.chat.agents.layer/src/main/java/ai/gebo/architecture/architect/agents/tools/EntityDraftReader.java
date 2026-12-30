@@ -60,7 +60,9 @@ import ai.gebo.security.services.IGAclSupport.AclDescription;
  * A type that marks the fields a model may propose ({@link GAgentDraftable}), as the
  * request of the fast setup of a content system, is drafted by those alone: its other
  * fields, the credentials first, are neither offered nor taken, and the model is told
- * what each marked field is by the description it carries.
+ * what each marked field is by the description it carries. An entity the platform
+ * stores ({@link GBaseObject}) that marks its fields is drafted with its name too, the
+ * description every such entity carries, which its class does not declare.
  */
 final class EntityDraftReader {
 	static final String CODE = "code";
@@ -81,6 +83,9 @@ final class EntityDraftReader {
 	static final String NO_SUCH_READER = "The entry is given to a users group or a user that is not there: read the codes of"
 			+ " the groups and the usernames in the configuration and ask again, naming only the ones that are there. Not found: ";
 	private static final String ACL_ALIASES = "aclAliases";
+	/** The name of an entity the platform stores, and what a model is told of it. */
+	private static final String NAME = "description";
+	static final String NAME_OF_THE_ENTRY = "The name of the entry, as it will be listed";
 	private static final String ACL_INHERITED = "aclInherited";
 	/** Refuses the fields an entity does not have: the model is told, not left to believe it proposed them. */
 	private static final ObjectMapper JSON = new ObjectMapper().findAndRegisterModules()
@@ -106,6 +111,9 @@ final class EntityDraftReader {
 		}
 		this.notDrafted = Set.copyOf(excluded);
 		this.marked = markedOf(type);
+		if (!this.marked.isEmpty() && GBaseObject.class.isAssignableFrom(type)) {
+			this.marked.putIfAbsent(NAME, NAME_OF_THE_ENTRY);
+		}
 		this.marked.keySet().removeAll(excluded);
 		this.references = referencesOf(type);
 	}

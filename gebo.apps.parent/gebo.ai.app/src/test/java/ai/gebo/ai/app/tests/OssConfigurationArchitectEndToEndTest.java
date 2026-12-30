@@ -39,6 +39,7 @@ import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides;
 import ai.gebo.config.architect.oss.opening.OssConfigurationArchitectOpeningProvider;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectContentTools;
+import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectMcpTools;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectPagesTool;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
@@ -356,6 +357,7 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		assertTrue(firstPrompt.contains("- user username: " + DEFAULT_ALL_ROLES_USER),
 				"the whole directory: read as the administrator asking. " + firstPrompt);
 		assertTrue(firstPrompt.contains("# Chat profiles"), firstPrompt);
+		assertTrue(firstPrompt.contains("# MCP servers"), firstPrompt);
 		assertFalse(firstPrompt.contains(NOT_READABLE), firstPrompt);
 
 		// the configuration changes while the agent waits
@@ -523,6 +525,14 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		assertTrue(tools.containsAll(List.of("askUserUpdateUsersGroup", "askUserUpdateEditableUser",
 				"askUserUpdateGKnowledgeBase", "askUserUpdateGProject", "askUserUpdateGGlpiSystem",
 				"askUserUpdateGGitContentManagementSystem", "askUserUpdateGGlpiProjectEndpoint")), tools.toString());
+		// a system with no connector is reached by the tools of its MCP server: looked for, then proposed
+		assertTrue(tools.containsAll(List.of("searchMcpServersRegistry", "readAdminGuideMcpServerConnection",
+				"askUserInsertMCPClientConfig", "askUserUpdateMCPClientConfig")), tools.toString());
+		final String mcpServerSchema = OssConfigurationArchitectMcpTools.declareInsertTool(entityAccess)
+				.getToolDefinition().inputSchema();
+		assertTrue(mcpServerSchema.contains("baseUrl") && mcpServerSchema.contains("apiKeyHeaderName")
+				&& mcpServerSchema.contains("STREAMABLE_HTTP"), mcpServerSchema);
+		assertFalse(mcpServerSchema.contains("secretCode"), "its credential is the administrator's: " + mcpServerSchema);
 		final UsersGroup readers = new UsersGroup();
 		readers.setCode(READERS_GROUP);
 		readers.setDescription("Readers");

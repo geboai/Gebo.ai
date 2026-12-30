@@ -13,4 +13,6 @@ public interface IGSystemConfigurationCatalogService {
 	public String getKnowledgeBasesCatalog();
 
 	public String getChatProfilesCatalog();
+
+	public String getMcpServersCatalog();
 }

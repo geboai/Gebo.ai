@@ -78,7 +78,7 @@ public class OssConfigurationArchitectPromptsLibraryConfigTest {
 				prompt.getPromptUse());
 		assertEquals(OssConfigurationArchitectConfiguration
 				.createAgentConfig((type, code) -> false, Mockito.mock(IGAclSupport.class), List.of(), code -> false,
-						code -> false)
+						code -> false, Mockito.mock(ai.gebo.config.architect.oss.services.IMcpServersRegistryService.class))
 				.getMainLoopPromptUseCode(),
 				prompt.getPromptUse(), "the agent's main loop prompt");
 		assertEquals(OssConfigurationArchitectAgentService.OSS_CONFIGURATION_ARCHITECT_AGENT_SERVICE,

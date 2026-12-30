@@ -252,6 +252,11 @@ ai.gebo.chatpipes.defaultPipelineStepIsChatAgent: true
 # them written by the internal services model from the configuration as it is, NONE
 # shows nothing.
 ai.gebo.config.architect.oss.conversation-opening: FIXED
+# The registry of the MCP servers the configuration architect looks in for the servers
+# of a product the platform has no connector of: the official public one. Only the name
+# looked for is sent to it. Name here another registry answering the same API, an
+# internal one for example.
+ai.gebo.config.architect.oss.mcp-registry-address: https://registry.modelcontextprotocol.io
 #Google search api for LLM search web function
 #ai.gebo.googlesearch:
 #                  enabled: true

@@ -31,6 +31,7 @@ import ai.gebo.llms.chat.pipelines.model.ConversationOpeningMode;
 import ai.gebo.security.services.IGAclSupport;
 import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
+import ai.gebo.config.architect.oss.services.IMcpServersRegistryService;
 import ai.gebo.llms.agent.standard.services.ChatRuntimeDataQueryAdapterAgentService;
 
 /**
@@ -46,7 +47,7 @@ public class OssConfigurationArchitectConfigurationTest {
 	/** The directory has the group sales and the user anna. */
 	private static GAgentConfig agentConfig() {
 		return OssConfigurationArchitectConfiguration.createAgentConfig(NOTHING_ELSE_NAMED, ACL, NO_HANDLER,
-				"sales"::equals, "anna"::equals);
+				"sales"::equals, "anna"::equals, Mockito.mock(IMcpServersRegistryService.class));
 	}
 
 	private final OssConfigurationArchitectConfiguration configuration = new OssConfigurationArchitectConfiguration();
@@ -124,13 +125,25 @@ public class OssConfigurationArchitectConfigurationTest {
 	}
 
 	@Test
+	public void theAgentAsksTheAdministratorToInsertTheConnectionToAnMcpServerItsToolsAreImportedFrom() {
+		final GAgentConfig agentConfig = agentConfig();
+
+		assertEquals("askUserInsertMCPClientConfig", agentConfig.getInlineTools().getToolNames().get(4),
+				"after the knowledge base and the project, the last of the tools that insert");
+		final String schema = agentConfig.getInlineTools().find("askUserInsertMCPClientConfig").getToolDefinition()
+				.inputSchema();
+		assertTrue(schema.contains("\"baseUrl\"") && schema.contains("\"transportType\""), schema);
+		assertFalse(schema.contains("\"secretCode\""), "the credential is the administrator's: " + schema);
+	}
+
+	@Test
 	public void theAgentAsksTheAdministratorToChangeEveryEntryItAsksToInsert() {
 		final GAgentConfig agentConfig = agentConfig();
 
 		assertEquals(List.of("askUserUpdateUsersGroup", "askUserUpdateEditableUser", "askUserUpdateGKnowledgeBase",
-				"askUserUpdateGProject"), agentConfig.getInlineTools().getToolNames().subList(4, 8),
-				"after the tools that insert, in their order");
-		for (String tool : agentConfig.getInlineTools().getToolNames().subList(4, 8)) {
+				"askUserUpdateGProject", "askUserUpdateMCPClientConfig"),
+				agentConfig.getInlineTools().getToolNames().subList(5, 10), "after the tools that insert, in their order");
+		for (String tool : agentConfig.getInlineTools().getToolNames().subList(5, 10)) {
 			final String schema = agentConfig.getInlineTools().find(tool).getToolDefinition().inputSchema();
 			assertTrue(schema.contains("\"code\""), schema);
 			assertFalse(schema.contains("\"draft\""), "the administrator alone changes the data: " + schema);
@@ -144,7 +157,9 @@ public class OssConfigurationArchitectConfigurationTest {
 	public void theAgentShowsThePagesOfTheApplication() {
 		final GAgentConfig agentConfig = agentConfig();
 
-		assertEquals("showAdministrationPage", agentConfig.getInlineTools().getToolNames().get(8),
+		assertEquals("searchMcpServersRegistry", agentConfig.getInlineTools().getToolNames().get(10),
+				"after the tools that configure: the MCP servers of a product with no connector");
+		assertEquals("showAdministrationPage", agentConfig.getInlineTools().getToolNames().get(11),
 				"after the tools that configure");
 		final ToolDefinition tool = agentConfig.getInlineTools().find("showAdministrationPage").getToolDefinition();
 		assertTrue(tool.inputSchema().contains("\"page\"") && tool.inputSchema().contains("ADMIN_USERS_AND_GROUPS")
@@ -159,7 +174,8 @@ public class OssConfigurationArchitectConfigurationTest {
 				.getInlineTools().getToolNames();
 
 		assertEquals(OssConfigurationArchitectGuides.guides().stream().map(Guide::toolName).toList(),
-				tools.subList(9, tools.size()), "after the tool that shows a page, in the order of the guides");
+				tools.subList(12, tools.size()), "after the tool that shows a page, in the order of the guides");
+		assertTrue(tools.contains("readAdminGuideMcpServerConnection"), tools.toString());
 		assertTrue(tools.contains("readUseCaseExamplesGuide"), tools.toString());
 		assertTrue(tools.containsAll(List.of("readAdminGuideSharePointConnector", "readAdminGuideGlpiConnector",
 				"readAdminGuideKeycloakSingleSignOn", "readAdminGuideMicrosoftSingleSignOn")), tools.toString());

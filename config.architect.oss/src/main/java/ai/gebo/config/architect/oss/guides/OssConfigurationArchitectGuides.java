@@ -60,6 +60,18 @@ public final class OssConfigurationArchitectGuides {
 			+ "production, private AI chat, agents), each with who it serves, what to ask about it, its "
 			+ "configuration steps in order and what people then ask. Read it before proposing use cases.";
 
+	/** The tool reading the administrator's guide of the connection to an external MCP server. */
+	public static final String MCP_SERVER_CONNECTION_TOOL = ADMIN_GUIDE_TOOL_PREFIX + "McpServerConnection";
+
+	private static final String MCP_SERVER_CONNECTION_DESCRIPTION = "Reads the administrator's guide to connect an "
+			+ "external MCP (Model Context Protocol) server to Gebo.ai, so that the agents and the chatbots get its "
+			+ "tools, step by step: what an MCP server gives beside a content system, choosing a server and checking "
+			+ "who publishes it, getting its key from the product, the connection form field by field (transport, "
+			+ "address and endpoint, authentication, the secret holding the key, the header of the key, the prefix of "
+			+ "the tools), checking the connection and reading its tools, who may use them, giving them to the "
+			+ "agents, and troubleshooting. Read it before guiding the administrator to connect an MCP server or to "
+			+ "solve a problem with one.";
+
 	/** A guide: the tool that reads it, its text in the classpath, what the model is told of it. */
 	public record Guide(String toolName, String resource, String description) {
 	}
@@ -70,6 +82,8 @@ public final class OssConfigurationArchitectGuides {
 
 	private static final List<Guide> GUIDES = List.of(
 			new Guide(USE_CASE_EXAMPLES_TOOL, RESOURCES + "use-case-examples.md", USE_CASE_EXAMPLES_DESCRIPTION),
+			new Guide(MCP_SERVER_CONNECTION_TOOL, RESOURCES + "mcp-server-connection.md",
+					MCP_SERVER_CONNECTION_DESCRIPTION),
 			connector("SharePoint", "sharepoint", "Microsoft SharePoint Online"),
 			connector("OneDrive", "onedrive", "Microsoft OneDrive for Business"),
 			connector("Jira", "jira", "Atlassian Jira Cloud"),

@@ -33,6 +33,9 @@ import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService
 import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectContentTools;
+import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectMcpRegistryTool;
+import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectMcpTools;
+import ai.gebo.config.architect.oss.services.IMcpServersRegistryService;
 import ai.gebo.config.architect.oss.tools.OssConfigurationArchitectPagesTool;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.llms.agent.chat.service.impl.GReactiveChatAgentsNetworkServiceFactoryImpl;
@@ -73,10 +76,13 @@ import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandlerReposit
  * the ones asking the administrator to insert a users group ({@link #USERS_GROUP_ENTITY})
  * and a user ({@link #USER_ENTITY}), then a knowledge base, a project, and a content
  * system and a data source of each type the installation has a content handler of
- * ({@link OssConfigurationArchitectContentTools}), which the agent drafts. They open the
- * form the angular UI registers by that name. Each of these entries can also be put to
- * the administrator to be changed, named by its code: the form opens on it and the
- * administrator alone changes the data.
+ * ({@link OssConfigurationArchitectContentTools}), then the connection to an external
+ * MCP server the platform imports the tools of ({@link OssConfigurationArchitectMcpTools}),
+ * which the agent drafts, looking for the server of a product in the public registry of
+ * the MCP servers ({@link OssConfigurationArchitectMcpRegistryTool}) when the platform
+ * has no connector of that product. They open the form the angular UI registers by that name. Each
+ * of these entries can also be put to the administrator to be changed, named by its
+ * code: the form opens on it and the administrator alone changes the data.
  * <p>
  * Its conversations open with an introduction and suggested first questions
  * ({@link ai.gebo.config.architect.oss.opening.OssConfigurationArchitectOpeningProvider}),
@@ -118,12 +124,13 @@ public class OssConfigurationArchitectConfiguration {
 	public IGDynamicAgentConfigDataSource ossConfigurationArchitectAgentConfigDataSource(
 			IEntityOperationAccessService access, IGAclSupport acl,
 			IGContentManagementSystemHandlerRepositoryPattern contentHandlers, IGUsersAdminService usersAdmin,
-			IGSecurityService securityService) {
+			IGSecurityService securityService, IMcpServersRegistryService mcpServersRegistry) {
 		// the directory is the administrators' to change: one answer for who is not there and who may not
 		final Predicate<String> group = code -> securityService.isCurrentUserAdmin() && found(usersAdmin::findGroupByCode, code);
 		final Predicate<String> user = code -> securityService.isCurrentUserAdmin() && found(usersAdmin::findUserByUsername, code);
 		return IGDynamicAgentConfigDataSource
-				.of(createAgentConfig(access, acl, contentHandlers.getImplementations(), group, user));
+				.of(createAgentConfig(access, acl, contentHandlers.getImplementations(), group, user,
+						mcpServersRegistry));
 	}
 
 	/** Whether the directory has the entry with the code given; false when it cannot be read. */
@@ -156,10 +163,12 @@ public class OssConfigurationArchitectConfiguration {
 	 * @param groupCanChange  tells whether the users group with the code given is there and
 	 *                        the person asking may change it
 	 * @param userCanChange   the same for the user with the username given
+	 * @param mcpServersRegistry the public registry of the MCP servers, the agent looks in
+	 *                        for the servers of a product that has no connector
 	 */
 	static GAgentConfig createAgentConfig(IEntityOperationAccessService access, IGAclSupport acl,
 			Collection<? extends IGContentManagementSystemHandler> contentHandlers, Predicate<String> groupCanChange,
-			Predicate<String> userCanChange) {
+			Predicate<String> userCanChange, IMcpServersRegistryService mcpServersRegistry) {
 		final GAgentConfig config = new GAgentConfig();
 		config.setCode(OSS_CONFIGURATION_ARCHITECT_AGENT_CONFIG);
 		config.setDescription(AGENT_DESCRIPTION);
@@ -185,6 +194,8 @@ public class OssConfigurationArchitectConfiguration {
 				contentHandlers)) {
 			tools.add(content);
 		}
+		// the tools of an external MCP server, imported for the agents of the platform
+		tools.add(OssConfigurationArchitectMcpTools.declareInsertTool(access));
 		// the same entries, there already: the form opens on the one named and the administrator changes it
 		tools.add(AskUserEntityOperationsToolFactory.declareAskUserUpdateTool(UsersGroup.class, USERS_GROUP_ENTITY,
 				USERS_GROUP_DESCRIPTION, groupCanChange, false))
@@ -193,6 +204,9 @@ public class OssConfigurationArchitectConfiguration {
 		for (ToolCallback content : OssConfigurationArchitectContentTools.declareUpdateTools(access, contentHandlers)) {
 			tools.add(content);
 		}
+		tools.add(OssConfigurationArchitectMcpTools.declareUpdateTool(access));
+		// the MCP servers of a product the platform has no connector of, looked for in their public registry
+		tools.add(OssConfigurationArchitectMcpRegistryTool.declareTool(mcpServersRegistry));
 		// a page of the application, shown on the administrator's screen under the window of the conversation
 		tools.add(OssConfigurationArchitectPagesTool.declareTool());
 		// the guides the agent reads: what the software can do, and the administrator's guides
