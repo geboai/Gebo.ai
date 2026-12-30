@@ -99,7 +99,11 @@ All persisted entities extend `GBaseObject` and implement `IGObjectWithSecurity`
 | `transportType` | `A2ATransportType` | `JSONRPC` (wired). `REST`/`GRPC` reserved, rejected until implemented. |
 | `authMode` | `A2AAuthMode` | Outbound auth mode — see [§7](#7-security-model). |
 | `secretCode` | `String` | Points to a `GeboSecret` (API key / bearer / stored OAuth2 token) resolved via `IGeboSecretsAccessService`. |
-| `oauth2AuthenticatorCode` | `String` | Points to an OAuth2 runtime config for client-credentials mode. |
+| `oauth2AuthenticatorCode` | `String` | Points to an OAuth2 runtime config: the client of the client-credentials mode; in the single sign-on of the person, the client Gebo.ai has at an agent's own authorization server (empty when the agent relies on the identity provider of the login). |
+| `oauth2LoginConfigurationCode` | `String` | The login configuration whose identity provider vouches for the person, in the single sign-on of the person. |
+| `oauth2Scopes` | `String` | The scopes asked for the person's token, separated by spaces; filled by the connection check with the scopes the agent card asks when left empty. |
+| `oauth2AuthorizationServer`, `oauth2Resource` | `String` | The issuer of the agent's authorization server and what the tokens are issued for: found by the connection check, saved with the agent. A token is sent to that address only. |
+| `oauth2SeparateAuthorizationServer` | `Boolean` | What the connection check found: whether the agent has an authorization server other than the identity provider of the login. The form shows the client field when it is true. |
 | `exportingPrefix` | `String` (**required**) | Prefix used to derive the local runtime service id, keeping remote ids from colliding with local ones. |
 | `enabled` | `Boolean` (default null/false) | Off by default; only when true is the agent mounted as a runnable participant. |
 | `skills` | `List<A2ARemoteSkill>` | Skills discovered from the card (populated by `testAndDiscovery`). |
@@ -139,7 +143,8 @@ skill diff during `testAndDiscovery`.
 
 - `A2ATransportType` — `JSONRPC` (wired), `REST`, `GRPC` (reserved).
 - `A2AAuthMode` — `NONE`, `API_KEY`, `STATIC_BEARER_TOKEN`, `OAUTH2_CLIENT_CREDENTIALS`,
-  `OAUTH2_AUTHORIZATION_CODE_PER_USER`, `USER_TOKEN_RELAY`, `TOKEN_EXCHANGE`.
+  `OAUTH2_AUTHORIZATION_CODE_PER_USER`, `USER_TOKEN_RELAY`, `TOKEN_EXCHANGE`,
+  `IDENTITY_ASSERTION_GRANT` (the single sign-on of the person, [§7.4](#74-the-single-sign-on-of-the-person--identity_assertion_grant)).
 
 ---
 
@@ -353,6 +358,7 @@ network exported over A2A and consumed by another Gebo instance runs as the orig
 | `API_KEY` / `STATIC_BEARER_TOKEN` | The secret from `secretCode` via `IGeboSecretsAccessService`, sent where the remote Agent Card declares it (see below). |
 | `OAUTH2_CLIENT_CREDENTIALS` | `Bearer <token>` minted from the `oauth2AuthenticatorCode` runtime config (`tokenUri` + `clientSecretId`) via `IGOauth2AccessTokenService`. |
 | `OAUTH2_AUTHORIZATION_CODE_PER_USER` / `USER_TOKEN_RELAY` / `TOKEN_EXCHANGE` | Always relay the caller's live identity (token exchange). A stored secret is never used in these modes: it would make every caller act as the person the token belongs to. |
+| `IDENTITY_ASSERTION_GRANT` | `Bearer <token>`: an access token of the agent's own authorization server, issued in the name of the person the call is made for ([§7.4](#74-the-single-sign-on-of-the-person--identity_assertion_grant)). |
 
 **Where a stored key goes.** The card's `securityRequirements` are alternatives, each
 naming schemes of `securitySchemes` that must all be met. The connector picks the
@@ -389,6 +395,40 @@ Because the calling network runs under the invoking user's `runAs`, the security
 that user; a receiving Gebo A2A server validates the token through the same chain and runs the
 exported network impersonating the same user. **Credentials are never handled in clear text by
 callers** — they come from the platform secrets vault or the live security context.
+
+### 7.4 The single sign-on of the person — `IDENTITY_ASSERTION_GRANT`
+
+A remote agent that accepts only tokens issued for itself is reached in the name of each
+person with the identity assertion authorization grant, the flow the MCP connections use
+([`MCP-ENTERPRISE-MANAGED-AUTHORIZATION-DESIGN.md`](MCP-ENTERPRISE-MANAGED-AUTHORIZATION-DESIGN.md)):
+the identity provider of the login exchanges the person's single sign-on for a grant
+addressed to the agent's authorization server, which gives the access token. The person is
+asked nothing. Both requests are made by the platform's credential service
+(`IGIdentityAssertionCredentialService`), which keeps the token for the person's session
+and the agent, in memory.
+
+- **The connection check** (`A2AIdentityAssertionDiscovery`, then
+  `A2AClientConnector.checkAsPerson`) reads the card without a credential and asks the
+  address of the calls without one; takes the authorization server and the resource from
+  the protected resource metadata the agent names in its refusal, else from the OpenID
+  Connect or OAuth2 scheme of the card, the resource being the address the calls go to;
+  reads the metadata of that server and of the identity provider; then makes the two
+  token requests for who presses the check and calls the agent with the token, with a
+  request that sends no message and starts no task (`GetExtendedAgentCard`). Its six
+  steps are the messages of the answer. An administrator not signed in through the login
+  configuration gets the first four and the skills of the card. **Refresh agent card** of
+  a saved agent runs the same check.
+- **A call** (`message/send`, `message/stream`, the file an answer names) asks the token
+  of the person on the thread and sends it only to the address the check found; a token
+  the agent refuses is replaced once. `RemoteA2ANetworkAgentService` runs the call under
+  the identity of the person the network runs for.
+- **A person with no single sign-on session** is told what to do: the failure of the
+  agent, which the network shows them, is *"…it needs the person connected to Gebo.ai
+  through the login configuration … Log in with it and ask again"*, and the agent is not
+  called.
+- **The OAuth2 configurations** an agent names (the login, and the client when there is
+  one) are told to the platform (`A2ARemoteAgentOauth2ConfigurationUsage`), which keeps
+  them from being deleted while the agent uses them.
 
 ---
 
