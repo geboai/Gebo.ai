@@ -220,6 +220,23 @@ describe("the config monster dock", () => {
         expect(remembered().width).toBeUndefined();
     });
 
+    it("widens up to the room of the window, whatever the screen", () => {
+        const inner = spyOnProperty(window, "innerWidth").and.returnValue(3200);
+        window.dispatchEvent(new Event("resize"));
+        signIn(administrator);
+        expect(shell.width()).toBe(960);
+        state.setWidth(2000);
+        expect(shell.width()).toBe(2000);
+        state.setWidth(9000);
+        expect(shell.width()).withContext("all the window but its margins").toBe(3160);
+
+        state.setWidth(2000);
+        inner.and.returnValue(1200);
+        window.dispatchEvent(new Event("resize"));
+        expect(shell.width()).withContext("a narrower window shows it narrower").toBe(1160);
+        expect(remembered().width).withContext("the width chosen is not lost").toBe(2000);
+    });
+
     it("moves the application to the page an answer asks to show, staying open over it", () => {
         signIn(administrator);
         state.openChat(held);

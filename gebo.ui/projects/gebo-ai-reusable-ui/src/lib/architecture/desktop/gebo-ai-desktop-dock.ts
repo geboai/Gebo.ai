@@ -27,9 +27,8 @@ export type GeboAIDesktopDockMode = "hidden" | "iconified" | "open" | "maximized
  */
 export const GEBO_AI_DESKTOP_DOCK = new InjectionToken<Type<any>>("GEBO_AI_DESKTOP_DOCK");
 
-/** The widths of the open dock, in pixels. */
+/** The smallest width of the open dock, in pixels; the largest is the room of the window. */
 export const GEBO_AI_DESKTOP_DOCK_MIN_WIDTH = 360;
-export const GEBO_AI_DESKTOP_DOCK_MAX_WIDTH = 960;
 /** The room of the window the open dock takes until the person gives it another width. */
 export const GEBO_AI_DESKTOP_DOCK_DEFAULT_SHARE = 0.3;
 /** What the open dock always leaves of the window, in pixels: its margins, 1.25rem on each side. */
@@ -44,11 +43,10 @@ export class GeboAIDesktopDockService {
     private readonly windowWidth = signal<number>(window.innerWidth);
     private readonly defaultWidth = computed(() =>
         Math.max(GEBO_AI_DESKTOP_DOCK_MIN_WIDTH, Math.round(this.windowWidth() * GEBO_AI_DESKTOP_DOCK_DEFAULT_SHARE)));
-    /** The largest is never below the default one, which on a very wide window is over it. */
-    private readonly maxWidth = computed(() => Math.max(GEBO_AI_DESKTOP_DOCK_MAX_WIDTH, this.defaultWidth()));
+    /** The largest: all the window but its margins. */
+    private readonly maxWidth = computed(() => Math.max(GEBO_AI_DESKTOP_DOCK_MIN_WIDTH, this.windowWidth() - DOCK_MARGINS));
     /** The width of the open dock, in pixels: a narrower window shows it narrower, the chosen one is not lost. */
-    readonly width = computed(() => Math.max(GEBO_AI_DESKTOP_DOCK_MIN_WIDTH,
-        Math.min(this.chosenWidth() ?? this.defaultWidth(), this.maxWidth(), this.windowWidth() - DOCK_MARGINS)));
+    readonly width = computed(() => Math.min(this.chosenWidth() ?? this.defaultWidth(), this.maxWidth()));
 
     constructor() {
         // the service lives as long as the application: the listener is never removed
