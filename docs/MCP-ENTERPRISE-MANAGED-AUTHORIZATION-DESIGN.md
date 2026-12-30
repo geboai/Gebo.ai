@@ -282,7 +282,7 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 | 3 | Content handler | the credential of 3.6 in browsing and ingestion | the handler's integration test |
 | 4 | Form and guide | the fields of 3.1, the messages of 3.2, the guide, the assistant's description | UI specs; the form in a browser |
 | 5 | Microservices | the operation of heimdall, the calls from `brain.gebo.ai` and `mcpclient.gebo.ai`, the generated clients | the architectural test stack |
-| 6 | A real provider | the flow against a provider and a server that implement it | needs a tenant (decision 7) |
+| 6 | The local environment | the flow end to end on the environment of §7 | the development stack with Janssen, Keycloak and the MCP server of §7 |
 
 ## 5. Decisions needed
 
@@ -292,7 +292,7 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 4. **The credential for the knowledge bases** (3.6). An optional secret on the connection, used by the content handler; or a second connection to the same server, with an API key, named by the data source. Proposed: the secret on the connection.
 5. **Who makes request 1 in the microservices** (3.7): heimdall always (A), or the calling service when it holds the ID token (B). Proposed: A. Either is a new call from `brain.gebo.ai` and `mcpclient.gebo.ai` to `heimdall.gebo.ai`.
 6. **Remote A2A agents** in the same work, or after.
-7. **A provider to try on.** Which identity provider and which MCP server the organization can offer for phase 6.
+7. **A provider to try on.** *Decided 2026-12-30:* no tenant; a complete local environment beside the development stack (§7).
 8. **The access tokens.** In the memory of the instance, as in 3.3; or stored encrypted and shared by the instances. Proposed: in memory.
 9. **A confirmation of the person.** The flow asks the person nothing (3.10). Whether Gebo.ai itself asks each person once, at the first use of a server, before it obtains a token in their name. Proposed: no question of its own; the confirmation of the calls set on the agent stays the place where a person allows an action.
 10. **The form.** *Decided 2026-12-30:* the third authentication and the two selects of OAuth2 configurations come back to the MCP connection form (fact 26). The A2A form follows decision 6.
@@ -306,12 +306,40 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
   - *as the authorization server of an MCP server:* it accepts the grant since 26.7.0, experimental, feature `identity-assertion-jwt`; the plain JWT authorization grant is supported since 26.6.0;
   - *as the identity provider:* nothing read says it issues the grant; its standard token exchange takes an access token as subject, not an ID token.
 
-  So with Keycloak the whole flow is not tried end to end: in the tests request 1 is answered by a local server (§4, phase 1), and phase 6 needs a provider that issues the grant (decision 7).
+  So Keycloak alone does not give the whole flow: §7 sets the local environment it is tried on, with a provider that issues the grant.
 - **Not verified:**
   - the answer of a provider that rotates refresh tokens to two renewals of one session sent together by two instances (3.8), to be entered in [`HA-GAPS.md`](HA-GAPS.md) when it is a gap;
   - which identity providers issue the grant today and under which product name; which MCP servers list the grant profile;
   - the sender-constrained variants of the draft (DPoP, mutual TLS, §9.11): the design does not use them.
 - **Not tried at all:** the flow against any provider or server.
+
+## 7. The local environment the flow is tried on
+
+No tenant of a commercial provider is used: the environment is local, added beside the development stack (`dockers/docker-compose-deploy`, the monolith on port 12999), as a compose project of its own that the development stack does not depend on.
+
+### 7.1 What can play each part, from the vendors' own pages
+
+| Software | Issues the grant (identity provider) | Accepts the grant (authorization server) | Notes |
+|---|---|---|---|
+| Keycloak | no: *Not Yet Implemented (Issuer Side)* | yes since 26.7.0, experimental, started with `--features=identity-assertion-jwt`; follows the draft at revision 01 | the latest release read is 26.8.4; the image here is 26.0 (fact 29) |
+| Janssen | yes | yes: *can play two roles simultaneously* | follows the draft at revision 04, the one the MCP extension cites; documents the request of 1.2 with the ID token or the refresh token as subject, the metadata of 1.1 (steps 3 and 4), and its settings (`identity_assertion_authz_grant`, `idJagTrustedIdpIssuers`, `idJagLifetime`) |
+| Casdoor | a release note line of 4.25.0, read through a summary | a release note line of 4.26.0 | its documentation describes the token exchange and the JWT bearer grant, not the grant of this flow |
+| Gravitee AM, Athenz | listed as both by oauth.net | | their pages not read |
+
+The MCP conformance suite has no scenario for this flow and no authorization server; the extension's repository holds the text only.
+
+### 7.2 The environment
+
+| Part | Software | What it proves |
+|---|---|---|
+| Identity provider of the organization: login of Gebo.ai, and request 1 | Janssen, with its database | a login configuration of Gebo.ai on a provider that issues the grant |
+| Authorization server of the MCP server: request 2 | Keycloak 26.8.4 with `identity-assertion-jwt`, trusting Janssen as issuer | the redemption at a second vendor, with a client of its own for Gebo.ai |
+| MCP server | a small server written on the MCP SDK the repository already uses (fact 30): it publishes the protected resource metadata of 1.1 and accepts only tokens of Keycloak issued for itself | the discovery, and that the relayed provider token is refused where the exchanged one is accepted |
+| Gebo.ai | the monolith of the development stack | the form, the check, a tool call as a person, a call allowed in the panel |
+
+Before any code of Gebo.ai, the environment is tried by hand: a login at Janssen, request 1, request 2, a call to the MCP server with the token obtained. That says whether the two vendors meet, since they follow different revisions of the draft; where they do not, Janssen takes both roles and the document says so.
+
+The images are not on this machine and are downloaded from the vendors' registries: `ghcr.io/janssenproject/jans/monolith:2.0.0-1` (301 MB compressed) and its database image, `quay.io/keycloak/keycloak:26.8.4` (265 MB compressed).
 
 Sources:
 
@@ -323,3 +351,7 @@ Sources:
 - <https://www.keycloak.org/docs/latest/release_notes/index.html>
 - <https://www.keycloak.org/securing-apps/token-exchange>
 - <https://www.keycloak.org/securing-apps/jwt-authorization-grant>
+- <https://www.keycloak.org/securing-apps/identity-assertion-jwt-authorization-grant>
+- <https://docs.jans.io/stable/janssen-server/auth-server/endpoints/identity-assertion-authz-grant/>
+- <https://casdoor.ai/docs/how-to-connect/oauth/>
+- <https://oauth.net/cross-app-access/>
