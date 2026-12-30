@@ -174,6 +174,10 @@
     padding: var(--gebo-space-3, 0.75rem) 0 var(--gebo-space-2, 0.5rem);
     border-top: 1px solid var(--gebo-border-subtle, #e5e7eb);
     background-color: var(--gebo-white, #fff);
+    // it sticks above the padding of the element that scrolls: the shadow, with no blur, paints
+    // that strip too, or the messages scrolled under the message box would show below it. A
+    // shadow takes no room: the length of the scroll does not change
+    box-shadow: 0 var(--gebo-page-gutter, 1.5rem) 0 0 var(--gebo-white, #fff);
   }
   &__external-refs {
     display: flex;

@@ -7,7 +7,7 @@
  * Copyright (c) 2025+ Gebo.ai
  */
 
-import { Injectable, InjectionToken, signal, Type } from "@angular/core";
+import { computed, Injectable, InjectionToken, signal, Type } from "@angular/core";
 
 /**
  * How the dock of the shell is shown:
@@ -30,20 +30,41 @@ export const GEBO_AI_DESKTOP_DOCK = new InjectionToken<Type<any>>("GEBO_AI_DESKT
 /** The widths of the open dock, in pixels. */
 export const GEBO_AI_DESKTOP_DOCK_MIN_WIDTH = 360;
 export const GEBO_AI_DESKTOP_DOCK_MAX_WIDTH = 960;
-export const GEBO_AI_DESKTOP_DOCK_DEFAULT_WIDTH = 480;
+/** The room of the window the open dock takes until the person gives it another width. */
+export const GEBO_AI_DESKTOP_DOCK_DEFAULT_SHARE = 0.3;
+/** What the open dock always leaves of the window, in pixels: its margins, 1.25rem on each side. */
+const DOCK_MARGINS = 40;
 
 /** The layout of the dock: written by the docked component, read by the shell. */
 @Injectable({ providedIn: "root" })
 export class GeboAIDesktopDockService {
     readonly mode = signal<GeboAIDesktopDockMode>("hidden");
-    /** The width of the open dock, in pixels. */
-    readonly width = signal<number>(GEBO_AI_DESKTOP_DOCK_DEFAULT_WIDTH);
+    /** The width the person gave the open dock, in pixels; none means the default share of the window. */
+    readonly chosenWidth = signal<number | undefined>(undefined);
+    private readonly windowWidth = signal<number>(window.innerWidth);
+    private readonly defaultWidth = computed(() =>
+        Math.max(GEBO_AI_DESKTOP_DOCK_MIN_WIDTH, Math.round(this.windowWidth() * GEBO_AI_DESKTOP_DOCK_DEFAULT_SHARE)));
+    /** The largest is never below the default one, which on a very wide window is over it. */
+    private readonly maxWidth = computed(() => Math.max(GEBO_AI_DESKTOP_DOCK_MAX_WIDTH, this.defaultWidth()));
+    /** The width of the open dock, in pixels: a narrower window shows it narrower, the chosen one is not lost. */
+    readonly width = computed(() => Math.max(GEBO_AI_DESKTOP_DOCK_MIN_WIDTH,
+        Math.min(this.chosenWidth() ?? this.defaultWidth(), this.maxWidth(), this.windowWidth() - DOCK_MARGINS)));
+
+    constructor() {
+        // the service lives as long as the application: the listener is never removed
+        window.addEventListener("resize", () => this.windowWidth.set(window.innerWidth));
+    }
 
     /** Sets the width of the open dock, kept between its smallest and its largest. */
     setWidth(width: number): void {
-        const kept = Math.round(Math.min(GEBO_AI_DESKTOP_DOCK_MAX_WIDTH, Math.max(GEBO_AI_DESKTOP_DOCK_MIN_WIDTH, width)));
-        if (Number.isFinite(kept) && kept !== this.width()) {
-            this.width.set(kept);
+        const kept = Math.round(Math.min(this.maxWidth(), Math.max(GEBO_AI_DESKTOP_DOCK_MIN_WIDTH, width)));
+        if (Number.isFinite(kept)) {
+            this.chosenWidth.set(kept);
         }
+    }
+
+    /** Gives the open dock its default width back. */
+    resetWidth(): void {
+        this.chosenWidth.set(undefined);
     }
 }

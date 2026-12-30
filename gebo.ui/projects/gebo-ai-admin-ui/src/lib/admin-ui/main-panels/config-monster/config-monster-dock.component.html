@@ -51,11 +51,11 @@
 <section class="gebo-ai-config-monster-dock__panel" [class.gebo-ai-config-monster-dock__panel--covering]="covering"
   [hidden]="service.mode() === 'iconified'">
   @if (service.mode() === 'open' && !mobile) {
-    <div id="ConfigMonsterDockResize" gebo-ai-label title="Drag to change the width of the assistant"
+    <div id="ConfigMonsterDockResize" gebo-ai-label title="Drag to change the width of the assistant, double click to restore it"
       class="gebo-ai-config-monster-dock__resize" [class.gebo-ai-config-monster-dock__resize--active]="resizing"
       role="separator" aria-orientation="vertical" tabindex="0" (pointerdown)="startResize($event)"
       (pointermove)="moveResize($event)" (pointerup)="endResize($event)" (pointercancel)="endResize($event)"
-      (keydown)="resizeByKey($event)"></div>
+      (keydown)="resizeByKey($event)" (dblclick)="resetWidth()"></div>
   }
   <header class="gebo-ai-config-monster-dock__header">
     <i class="pi pi-config-monster" aria-hidden="true"></i>

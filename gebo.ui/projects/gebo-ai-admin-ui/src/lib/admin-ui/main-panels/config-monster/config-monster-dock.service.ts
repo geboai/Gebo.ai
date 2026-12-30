@@ -34,8 +34,12 @@ interface Remembered {
     /** The conversation shown last with each assistant, by the assistant's id. */
     chats?: { [pipelineId: string]: string };
     mode?: GeboAIConfigMonsterDockMode;
+    /** The width the administrator gave the open dock; none while it has the default one. */
     width?: number;
 }
+
+/** The fixed default width of the earlier versions, which remembered it as if it were chosen. */
+const FORMER_DEFAULT_WIDTH = 480;
 
 /**
  * The state of the config monster, one for the application: the assistants that help to
@@ -103,7 +107,8 @@ export class GeboAIConfigMonsterDockService {
         if (this.started) return false;
         this.started = true;
         this.remembered = this.read();
-        if (this.remembered.width) {
+        if (this.remembered.width && this.remembered.width !== FORMER_DEFAULT_WIDTH) {
+            console.debug("[config-monster] width " + this.remembered.width + "px given back from this browser");
             this.dock.setWidth(this.remembered.width);
         }
         // a dock left maximized comes back open: the page asked for is the one shown. The page
@@ -214,6 +219,18 @@ export class GeboAIConfigMonsterDockService {
     /** The width of the open dock, remembered in this browser. */
     setWidth(width: number): void {
         this.dock.setWidth(width);
+        this.keepWidth();
+    }
+
+    /** The open dock takes its default width back. */
+    resetWidth(): void {
+        this.dock.resetWidth();
+        this.keepWidth();
+    }
+
+    /** Remembers in this browser the width the dock has now, none when it is the default one. */
+    keepWidth(): void {
+        console.debug("[config-monster] width " + (this.dock.chosenWidth() ?? "default") + " remembered in this browser");
         this.remember();
     }
 
@@ -260,7 +277,7 @@ export class GeboAIConfigMonsterDockService {
         for (const [pipelineId, chat] of Object.entries(this.currentChats())) {
             if (chat.code) chats[pipelineId] = chat.code;
         }
-        this.remembered = { pipelineId: this.selectedPipelineId(), chats, mode: this.mode(), width: this.dock.width() };
+        this.remembered = { pipelineId: this.selectedPipelineId(), chats, mode: this.mode(), width: this.dock.chosenWidth() };
         try {
             localStorage.setItem(GEBO_AI_CONFIG_MONSTER_DOCK_STORAGE_KEY, JSON.stringify(this.remembered));
         } catch (e) {

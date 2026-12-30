@@ -186,6 +186,40 @@ describe("the config monster dock", () => {
         expect(shell.width()).toBe(600);
     });
 
+    it("takes 30% of the window until the administrator gives it another width, which is remembered", () => {
+        const share = Math.max(360, Math.round(window.innerWidth * 0.3));
+        // the earlier versions remembered their fixed default as if it were chosen
+        localStorage.setItem(GEBO_AI_CONFIG_MONSTER_DOCK_STORAGE_KEY, JSON.stringify({ mode: "iconified", width: 480 }));
+        signIn(administrator);
+        expect(shell.width()).toBe(share);
+        click("#ConfigMonsterDockOpen");
+        expect(remembered().width).withContext("the default is not a choice: it follows the window").toBeUndefined();
+
+        const edge = element().querySelector<HTMLElement>("#ConfigMonsterDockResize")!;
+        spyOn(edge, "setPointerCapture");
+        spyOn(edge, "releasePointerCapture");
+        const pointer = (type: string, clientX: number): void => {
+            edge.dispatchEvent(new PointerEvent(type, { button: 0, clientX }));
+        };
+        pointer("pointerdown", 500);
+        pointer("pointermove", 500);
+        pointer("pointerup", 500);
+        expect(remembered().width).withContext("a click on the edge moves nothing").toBeUndefined();
+
+        pointer("pointerdown", 500);
+        pointer("pointermove", 470);
+        pointer("pointerup", 470);
+        expect(shell.chosenWidth()).toBe(share + 30);
+        expect(remembered().width).toBe(share + 30);
+
+        click("#ConfigMonsterDockIconify");
+        expect(remembered().width).withContext("kept whatever else is remembered").toBe(share + 30);
+        click("#ConfigMonsterDockOpen");
+        element().querySelector("#ConfigMonsterDockResize")!.dispatchEvent(new MouseEvent("dblclick"));
+        expect(shell.width()).toBe(share);
+        expect(remembered().width).toBeUndefined();
+    });
+
     it("moves the application to the page an answer asks to show, staying open over it", () => {
         signIn(administrator);
         state.openChat(held);
