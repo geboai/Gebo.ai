@@ -206,7 +206,7 @@ Steps 1 to 4 are an implementation of the service of `USER-DELEGATED-SEARCH-PLAN
 Request 1 needs the ID token.
 
 - When the browser was given the ID token (fact 17), the presented token **is** the ID token: nothing else is needed.
-- When the browser was given the access token, the ID token of the login is not stored today (fact 18). The design keeps it in the session, encrypted like the refresh token, and replaces it at every renewal, whose answer carries a new one (fact 20). An ID token past its end is renewed through the session's renewal, under its lock, before the exchange (decision 3); a provider whose renewal answer carries no ID token gives none, and the session ends with the one it has (§7.3, point 13).
+- When the browser was given the access token, the ID token of the login is not stored today (fact 18). The design keeps it in the session, encrypted like the refresh token, and replaces it at every renewal, whose answer carries a new one (fact 20). An ID token past its end is renewed through the session's renewal, under its lock, before the exchange (decision 3, taken); a provider whose renewal answer carries no ID token gives none, and the session ends with the one it has (§7.3, point 13).
 
 ### 3.5 When nobody is connected
 
@@ -288,7 +288,7 @@ The renewal of a session, which 3.4 goes through for an ID token past its end, r
 
 1. **The stored mode.** *Decided 2026-12-30:* a new value of `McpAuthMode` for this flow; the stored `TOKEN_EXCHANGE` connections keep what they do today.
 2. **The client at the MCP server's authorization server.** A registered client chosen in the form, as in 3.1; and, in a later phase, a Client ID Metadata Document published by Gebo.ai at its public address for the servers that accept it. Proposed: the registered client first. The trial of §7.3 (point 2): the two authorization servers know Gebo.ai under the same client identifier, the one the provider writes in the grant.
-3. **The ID token.** Kept in the session, as in 3.4; or asked of the provider with the refresh token each time an exchange is needed. Proposed: kept. The trial of §7.3 (point 8): presented as the subject token of request 1, a refresh token gives at Janssen a grant with an empty subject; the ID token gives the person's.
+3. **The ID token.** *Decided 2026-12-30:* kept in the session, encrypted like the refresh token, as in 3.4. The other way was to ask it of the provider with the refresh token each time an exchange is needed. The trial of §7.3 (point 8): presented as the subject token of request 1, a refresh token gives at Janssen a grant with an empty subject; the ID token gives the person's.
 4. **The credential for the knowledge bases** (3.6). An optional secret on the connection, used by the content handler; or a second connection to the same server, with an API key, named by the data source. Proposed: the secret on the connection.
 5. **Who makes request 1 in the microservices** (3.7): heimdall always (A), or the calling service when it holds the ID token (B). Proposed: A. Either is a new call from `brain.gebo.ai` and `mcpclient.gebo.ai` to `heimdall.gebo.ai`.
 6. **Remote A2A agents** in the same work, or after.
