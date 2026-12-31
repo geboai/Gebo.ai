@@ -67,6 +67,12 @@ https://developer.atlassian.com/cloud/jira/service-desk/swagger.v3.json
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- Confluence Cloud REST API v2, the generated client -->
+		<dependency>
+			<groupId>ai.gebo.integrations.clients</groupId>
+			<artifactId>gebo.atlassian.confluence.cloud.client</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<!-- from gebo.atlassian.confluence.cloud.client -->
 		<dependency>
 			<groupId>ai.gebo.architecture</groupId>

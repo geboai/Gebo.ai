@@ -11,27 +11,24 @@ package ai.gebo.atlassian.confluence.cloud.client;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.net.URLEncoder;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
 
 import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.web.util.UriUtils;
 
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceAttachmentItem;
-import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceAttachmentsList;
-import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContent;
+import ai.gebo.confluence.cloud.client.api.AttachmentApi;
 import ai.gebo.restintegration.abstraction.layer.GeboRestIntegrationException;
-import ai.gebo.restintegration.abstraction.layer.RestTemplateWrapperService;
 import lombok.AllArgsConstructor;
 
 /**
- * API for interacting with Confluence Cloud attachments. Provides methods to
- * retrieve attachment details and content. AI generated comments
+ * The attachments of a Confluence Cloud site: their description, read with the REST API
+ * v2, and their content, downloaded at the address the description gives.
  */
 @AllArgsConstructor
 public class CloudConfluenceAttachmentApi {
-
 	/** Connection handler for Confluence Cloud API */
 	protected final CloudConfluenceConnection api;
 
@@ -43,31 +40,9 @@ public class CloudConfluenceAttachmentApi {
 	 * @throws GeboRestIntegrationException if an error occurs during retrieval.
 	 */
 	public CloudConfluenceAttachmentItem getAttachment(String id) throws GeboRestIntegrationException {
-		String relativeUrl = "/wiki/api/v2/attachments/" + id + "&expand=space,body.view,version,container";
-		String url = api.getBaseUrl() + relativeUrl;
-		HttpEntity requestEntity = new HttpEntity<CloudConfluenceAttachmentsList>(api.createHeaders());
-		Class responseType = CloudConfluenceAttachmentItem.class;
-		ResponseEntity<CloudConfluenceAttachmentItem> response = api.restTemplate.exchange(url, HttpMethod.GET,
-				requestEntity, responseType);
-		return response.getBody();
-	}
-
-	/**
-	 * Retrieve the content of an attachment by its attachment item.
-	 * 
-	 * @param pageId          the ID of the Confluence page.
-	 * @param attachementItem the attachment item whose content is needed.
-	 * @return InputStream of the attachment content.
-	 * @throws GeboRestIntegrationException if an error occurs during retrieval.
-	 */
-	public InputStream getAttachmentContent(String pageId, CloudConfluenceAttachmentItem attachementItem)
-			throws GeboRestIntegrationException {
-		String url = getAttachmentUrl(pageId, attachementItem);
-		HttpEntity requestEntity = new HttpEntity<CloudConfluenceContent>(api.createHeaders());
-		Class responseType = byte[].class;
-		ResponseEntity<byte[]> response = api.restTemplate.exchange(url, HttpMethod.GET, requestEntity, responseType);
-		HttpHeaders hdeaders = response.getHeaders(); // Headers are retrieved but not used
-		return new ByteArrayInputStream(response.getBody());
+		return new CloudConfluenceV2Mapper(api).attachment(
+				api.v2(client -> new AttachmentApi(client).getAttachmentById(id, null, null, null, null, null, null,
+						null)));
 	}
 
 	/**
@@ -80,46 +55,21 @@ public class CloudConfluenceAttachmentApi {
 	 */
 	public InputStream getAttachmentContent(String confluenceContentId, String attachmentTitle)
 			throws GeboRestIntegrationException {
-		String url = getAttachmentUrl(confluenceContentId, attachmentTitle);
-		HttpEntity requestEntity = new HttpEntity<CloudConfluenceContent>(api.createHeaders());
-		Class responseType = byte[].class;
-		ResponseEntity<byte[]> response = api.restTemplate.exchange(url, HttpMethod.GET, requestEntity, responseType);
-		HttpHeaders hdeaders = response.getHeaders(); // Headers are retrieved but not used
-		return new ByteArrayInputStream(response.getBody());
+		return getAttachmentContentByDownloadUrl("/download/attachments/" + confluenceContentId + "/"
+				+ UriUtils.encodePathSegment(attachmentTitle, StandardCharsets.UTF_8));
 	}
 
 	/**
-	 * Construct the URL for downloading an attachment.
+	 * Retrieve the content of an attachment at its download address, which Confluence
+	 * gives under /wiki and already encoded.
 	 * 
-	 * @param pageId          the ID of the Confluence page.
-	 * @param attachementItem the attachment item for which URL is needed.
-	 * @return the constructed URL as String.
+	 * @param downloadUrl the download address of the attachment
+	 * @return InputStream of the attachment content.
+	 * @throws GeboRestIntegrationException if an error occurs during retrieval.
 	 */
-	public String getAttachmentUrl(String pageId, CloudConfluenceAttachmentItem attachementItem) {
-		String relative = "/wiki/download/attachments/" + pageId + "/" + URLEncoder.encode(attachementItem.getTitle());
-		String url = api.getBaseUrl() + relative;
-		return url;
-	}
-
-	/**
-	 * Construct the URL for downloading an attachment by its title.
-	 * 
-	 * @param pageId          the ID of the Confluence page.
-	 * @param attachmentTitle the attachment title for which URL is needed.
-	 * @return the constructed URL as String.
-	 */
-	public String getAttachmentUrl(String pageId, String attachmentTitle) {
-		String relative = "/wiki/download/attachments/" + pageId + "/" + URLEncoder.encode(attachmentTitle);
-		String url = api.getBaseUrl() + relative;
-		return url;
-	}
-
 	public InputStream getAttachmentContentByDownloadUrl(String downloadUrl) throws GeboRestIntegrationException {
-		String url = RestTemplateWrapperService.urlConcat(api.getBaseUrl(), downloadUrl);
-		HttpEntity requestEntity = new HttpEntity<CloudConfluenceContent>(api.createHeaders());
-		Class responseType = byte[].class;
-		ResponseEntity<byte[]> response = api.restTemplate.exchange(url, HttpMethod.GET, requestEntity, responseType);
-		HttpHeaders hdeaders = response.getHeaders(); // Headers are retrieved but not used
-		return new ByteArrayInputStream(response.getBody());
+		URI uri = URI.create(api.wikiUrl(downloadUrl));
+		return new ByteArrayInputStream(api.restTemplate
+				.exchange(uri, HttpMethod.GET, new HttpEntity<Void>(api.createHeaders()), byte[].class).getBody());
 	}
 }

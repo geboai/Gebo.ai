@@ -35,4 +35,7 @@ public class CloudConfluenceContentItem extends CloudConfluenceListItem {
      * Represents expandable properties for the content item. This is initialized as null by default.
      */
     private CloudConfluenceContentExpandable _expandable = null;
+
+    /** The id of what the page is under: a page, or a folder; null at the top of its space */
+    private String parentId = null;
 }

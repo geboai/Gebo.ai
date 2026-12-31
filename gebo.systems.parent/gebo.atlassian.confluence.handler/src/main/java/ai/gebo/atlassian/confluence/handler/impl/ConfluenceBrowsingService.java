@@ -22,8 +22,8 @@ import ai.gebo.atlassian.confluence.cloud.client.CloudConfluenceConnection;
 import ai.gebo.atlassian.confluence.cloud.client.CloudConfluenceContentApi;
 import ai.gebo.atlassian.confluence.cloud.client.CloudConfluenceSpaceApi;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceAttachmentItem;
+import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContent;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContentItem;
-import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContentsList;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceFullContent;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSpacesList;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSpacesListItem;
@@ -127,22 +127,12 @@ public class ConfluenceBrowsingService implements IGVirtualFilesystemBrowsingSer
 				break;
 			case CLOUD: {
 				CloudConfluenceConnection connection = connectionFactory.getCloudConnection(system);
-				Integer init = null;
-				int limit = 500;
 				CloudConfluenceSpaceApi spaceApi = new CloudConfluenceSpaceApi(connection);
-				CloudConfluenceSpacesList spaces = null;
-				do {
-					spaces = spaceApi.getAllSpaces(init, limit, null);
-					for (CloudConfluenceSpacesListItem s : spaces.getResults()) {
-						GVirtualFilesystemRoot item = ConfluenceNavigationUtil.encodeSpace(s.getKey(), s.getName(),
-								s.get_expandable());
-						contents.add(item);
-					}
-					if (init == null)
-						init = limit;
-					else
-						init += limit;
-				} while (spaces != null && spaces.getResults().size() == limit);
+				for (CloudConfluenceSpacesListItem s : spaceApi.getAllSpaces().getResults()) {
+					GVirtualFilesystemRoot item = ConfluenceNavigationUtil.encodeSpace(s.getKey(), s.getName(),
+							s.get_expandable());
+					contents.add(item);
+				}
 			}
 				break;
 			}
@@ -244,9 +234,6 @@ public class ConfluenceBrowsingService implements IGVirtualFilesystemBrowsingSer
 				CloudConfluenceConnection connection = connectionFactory.getCloudConnection(system);
 				CloudConfluenceSpaceApi spaceApi = new CloudConfluenceSpaceApi(connection);
 				CloudConfluenceContentApi contentApi = new CloudConfluenceContentApi(connection);
-				// Confluence listings start at 0
-				int init = 0;
-				int limit = 500;
 
 				PathInfo path = param.path;
 				GVirtualFilesystemRoot root = param.root;
@@ -255,27 +242,18 @@ public class ConfluenceBrowsingService implements IGVirtualFilesystemBrowsingSer
 					CloudConfluenceSpacesList spacesList = spaceApi.getSpace(root.getCode());
 					if (spacesList.getResults().size() == 1) {
 						CloudConfluenceSpacesListItem space = spacesList.getResults().get(0);
-						if (space.getHomepage() != null) {
-							paths.add(ConfluenceNavigationUtil.encodeAsPage(space.getHomepage()));
-							paths.add(ConfluenceNavigationUtil.encodeAsFolder(space.getHomepage()));
+						CloudConfluenceContent homepage = space.getHomepage() != null
+								? readHomepage(contentApi, space.getHomepage().getId())
+								: null;
+						if (homepage != null) {
+							paths.add(ConfluenceNavigationUtil.encodeAsPage(homepage));
+							paths.add(ConfluenceNavigationUtil.encodeAsFolder(homepage));
 							break;
 						}
 					}
-					CloudConfluenceContentsList pages = null;
-					do {
-						pages = contentApi.getContents(root.getCode(), init, limit);
-						for (CloudConfluenceContentItem p : pages.getResults()) {
-
-							PathInfo info = ConfluenceNavigationUtil.encodeAsFolder(p);
-							if (param.path != null) {
-								info = ConfluenceNavigationUtil.combine(param.path, info);
-							}
-							paths.add(info);
-						}
-						init += pages.getResults().size();
-						// the server can cap the page size: a full page is one of the applied size
-					} while (!pages.getResults().isEmpty() && pages.getResults().size() >= (pages.getLimit() != null
-							&& pages.getLimit() > 0 ? pages.getLimit() : limit));
+					for (CloudConfluenceContentItem p : contentApi.getContents(root.getCode()).getResults()) {
+						paths.add(ConfluenceNavigationUtil.encodeAsFolder(p));
+					}
 				} else {
 					String parentContentId = path.absolutePath
 							.substring(ConfluenceNavigationUtil.SUBPAGES_PREFIX.length());
@@ -317,6 +295,20 @@ public class ConfluenceBrowsingService implements IGVirtualFilesystemBrowsingSer
 			return status;
 		}
 		return OperationStatus.of(paths);
+	}
+
+	/**
+	 * The homepage of a space, which tells only its id: null when the user of the
+	 * connection cannot read it
+	 */
+	private CloudConfluenceContent readHomepage(CloudConfluenceContentApi contentApi, String homepageId)
+			throws GeboRestIntegrationException {
+		try {
+			return contentApi.getContent(homepageId);
+		} catch (GeboNotFoundException exc) {
+			LOGGER.warn("Confluence homepage " + homepageId + " returns 404: the pages of its space are listed");
+			return null;
+		}
 	}
 
 	/**

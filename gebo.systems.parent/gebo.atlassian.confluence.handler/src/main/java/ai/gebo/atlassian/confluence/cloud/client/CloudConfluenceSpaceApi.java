@@ -9,101 +9,69 @@
 
 package ai.gebo.atlassian.confluence.cloud.client;
 
-import java.net.URLEncoder;
-
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import java.util.ArrayList;
+import java.util.List;
 
 import ai.gebo.architecture.utils.NodesSorterUtil;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSpacesList;
+import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSpacesListItem;
+import ai.gebo.confluence.cloud.client.api.SpaceApi;
+import ai.gebo.confluence.cloud.client.model.MultiEntityResultSpace;
+import ai.gebo.confluence.cloud.client.model.SpaceBulk;
 import ai.gebo.restintegration.abstraction.layer.GeboRestIntegrationException;
 import lombok.AllArgsConstructor;
 
 /**
- * Provides an API client to interact with the Confluence Cloud spaces. AI
- * generated comments
+ * The spaces of a Confluence Cloud site, read with the REST API v2
  */
 @AllArgsConstructor
 public class CloudConfluenceSpaceApi {
-	private static final String SPACE_API_RELATIVE_URL = "/wiki/rest/api/space";
 	// Connection to Confluence Cloud API
 	protected final CloudConfluenceConnection api;
 
 	/**
-	 * Retrieves a paginated list of all spaces from Confluence.
+	 * All the spaces the user of the connection can see, sorted by name.
 	 *
-	 * @param start The starting index of the results.
-	 * @param limit The maximum number of spaces to retrieve.
-	 * @param type  The type of the spaces to filter by, can be null.
-	 * @return A list containing the Confluence spaces.
 	 * @throws GeboRestIntegrationException if there is a REST integration failure.
 	 */
-	public CloudConfluenceSpacesList getAllSpaces(Integer start, int limit, String type)
-			throws GeboRestIntegrationException {
-		String relative = SPACE_API_RELATIVE_URL;
-		String url = api.getBaseUrl() + relative;
-		if (type != null) {
-			url += (urlParameterSeparator(url)) + "type=" + URLEncoder.encode(type);
-		}
-		if (start != null) {
-			url += (urlParameterSeparator(url)) + "start=" + start;
-		}
-		if (limit > 0) {
-			url += (urlParameterSeparator(url)) + "limit=" + limit;
-		}
-		// Encode the type parameter if it is provided
-
-		// Create an HTTP entity with the necessary headers
-		HttpEntity requestEntity = new HttpEntity<CloudConfluenceSpacesList>(api.createHeaders());
-		// Specify the response type
-		Class responseType = CloudConfluenceSpacesList.class;
-		// Execute the REST API call and receive the response
-		ResponseEntity<CloudConfluenceSpacesList> response = api.restTemplate.exchange(url, HttpMethod.GET,
-				requestEntity, responseType);
-		CloudConfluenceSpacesList out = response.getBody();
-		// Sort the received spaces list
-		sort(out);
+	public CloudConfluenceSpacesList getAllSpaces() throws GeboRestIntegrationException {
+		List<SpaceBulk> spaces = api.v2All(client -> cursor -> {
+			MultiEntityResultSpace page = new SpaceApi(client).getSpaces(null, null, null, null, null, null, null,
+					null, null, null, cursor, CloudConfluenceConnection.LISTING_LIMIT);
+			return new CloudConfluenceConnection.Listing<SpaceBulk>(page.getResults(), page.getLinks());
+		});
+		CloudConfluenceSpacesList out = listOf(spaces);
+		out.setResults(NodesSorterUtil.sort(x -> x.getName(), out.getResults()));
 		return out;
 	}
 
-	private String urlParameterSeparator(String url) {
-
-		return url.indexOf("?") >= 0 ? "&" : "?";
-	}
-
 	/**
-	 * Sorts the provided list of Confluence spaces by title.
+	 * Asks for one space: whether the site answers to the user of the connection.
 	 *
-	 * @param list The list to be sorted.
+	 * @throws GeboRestIntegrationException when it does not
 	 */
-	private void sort(CloudConfluenceSpacesList list) {
-		// Sort the spaces based on their titles
-		list.setResults(NodesSorterUtil.sort(x -> {
-			return x.getTitle();
-		}, list.getResults()));
-
+	public void checkAccess() throws GeboRestIntegrationException {
+		api.v2(client -> new SpaceApi(client).getSpaces(null, null, null, null, null, null, null, null, null, null,
+				null, 1));
 	}
 
 	/**
-	 * Retrieves the space information for a specific space key.
+	 * Retrieves the space with a key.
 	 *
 	 * @param key The key of the space to retrieve.
-	 * @return The space details, including its homepage and metadata.
+	 * @return the space, with the id of its homepage, or an empty list.
 	 * @throws GeboRestIntegrationException if there is a REST integration failure.
 	 */
 	public CloudConfluenceSpacesList getSpace(String key) throws GeboRestIntegrationException {
-		String relative = SPACE_API_RELATIVE_URL + "?spaceKey=" + URLEncoder.encode(key)
-				+ "&expand=homepage&expand=metadata";
-		String url = api.getBaseUrl() + relative;
-		// Create an HTTP entity with the necessary headers
-		HttpEntity requestEntity = new HttpEntity<CloudConfluenceSpacesList>(api.createHeaders());
-		// Specify the response type
-		Class responseType = CloudConfluenceSpacesList.class;
-		// Execute the REST API call and receive the response
-		ResponseEntity<CloudConfluenceSpacesList> response = api.restTemplate.exchange(url, HttpMethod.GET,
-				requestEntity, responseType);
-		return response.getBody();
+		return listOf(api.v2(client -> new SpaceApi(client).getSpaces(null, List.of(key), null, null, null, null, null,
+				null, null, null, null, null)).getResults());
 	}
 
+	private CloudConfluenceSpacesList listOf(List<SpaceBulk> spaces) {
+		CloudConfluenceV2Mapper mapper = new CloudConfluenceV2Mapper(api);
+		CloudConfluenceSpacesList out = new CloudConfluenceSpacesList();
+		out.setResults(new ArrayList<CloudConfluenceSpacesListItem>(
+				spaces != null ? spaces.stream().map(mapper::space).toList() : List.of()));
+		return out;
+	}
 }

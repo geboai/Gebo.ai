@@ -52,7 +52,7 @@ class ConfluencePageDocumentsTest {
 		version.setWhen(WHEN);
 		item.setVersion(version);
 		CloudConfluenceContentLinks links = new CloudConfluenceContentLinks();
-		links.setSelf("https://example.atlassian.net/wiki/rest/api/content/" + id);
+		links.setWebui("https://example.atlassian.net/wiki/pages/viewpage.action?pageId=" + id);
 		item.set_links(links);
 		return item;
 	}
@@ -82,7 +82,7 @@ class ConfluencePageDocumentsTest {
 		assertEquals("Release notes.html", page.getDocumentName());
 		assertEquals("text/html", page.getResourceContentType());
 		assertNotNull(page.getResourceModificationTime());
-		assertEquals("https://example.atlassian.net/wiki/rest/api/content/42", page.getUrl());
+		assertEquals("https://example.atlassian.net/wiki/pages/viewpage.action?pageId=42", page.getUrl());
 		assertEquals(ConfluenceNativePositionObject.CONFLUENCE_RESOURCE_METAINFO_PAGE,
 				page.getResourceReferenceMetaInfos().get(ConfluenceNativePositionObject.CONFLUENCE_RESOURCE_METAINFO));
 		assertEquals("42",
