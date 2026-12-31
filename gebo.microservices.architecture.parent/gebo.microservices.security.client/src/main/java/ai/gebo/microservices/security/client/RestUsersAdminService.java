@@ -251,10 +251,16 @@ public class RestUsersAdminService implements IGUsersAdminService {
 		SecurityEvent event = securityAuditLoggerService.newSecurityEvent();
 		describeGroup(event, "new", group);
 		return auditedCall(event, SecurityAuditTaxonomy.Action.GROUP_INSERT, RESOURCE_TYPE_GROUP,
-				group != null ? group.getCode() : null,
-				() -> call("insertGroup", () -> webClient.post().uri(uri("insertGroup")).headers(this::applyCallerToken)
-						.contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON).bodyValue(group)
-						.retrieve().bodyToMono(UsersGroup.class).block()));
+				group != null ? group.getCode() : null, () -> {
+					UsersGroup saved = call("insertGroup", () -> webClient.post().uri(uri("insertGroup"))
+							.headers(this::applyCallerToken).contentType(MediaType.APPLICATION_JSON)
+							.accept(MediaType.APPLICATION_JSON).bodyValue(group).retrieve()
+							.bodyToMono(UsersGroup.class).block());
+					// a group inserted without a code is given one by the service called
+					if (saved != null)
+						event.setResourceId(saved.getCode());
+					return saved;
+				});
 	}
 
 	@Override

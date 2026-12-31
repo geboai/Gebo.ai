@@ -22,6 +22,8 @@ import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+import ai.gebo.architecture.persistence.GeboPersistenceException;
+import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.acl.AclPrincipalCreatedEvent;
 import ai.gebo.acl.AclGrantType;
 import ai.gebo.acl.GAclEntry;
@@ -117,6 +119,8 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	final IGUserAdminHookServiceRepositoryPattern userAdminHooks;
 	// Tells the application that a user or a group now exists; may be null (nobody is told).
 	final ApplicationEventPublisher eventPublisher;
+	// Writes the code of a new group and keeps its creation data, as for the other entities.
+	final IGPersistentObjectManager persistentObjectManager;
 
 	/** {@code resourceType} of the events raised for a user identity. */
 	private static final String RESOURCE_TYPE_USER = "user";
@@ -447,7 +451,9 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 	}
 
 	/**
-	 * Inserts a new user group into the database.
+	 * Inserts a new user group into the database. A group without a code is given one
+	 * by the persistence manager, as every other entity; one that comes with its code
+	 * keeps it, as the groups a single sign-on creates do.
 	 *
 	 * @param group The group details to insert.
 	 * @return The newly created UsersGroup object.
@@ -458,7 +464,8 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 		String code = group != null ? group.getCode() : null;
 		describeGroup(event, "new", group);
 		try {
-			group = groupsRepo.insert(group);
+			group = group != null && (code == null || code.isBlank()) ? insertWithGeneratedCode(group)
+					: groupsRepo.insert(group);
 			addMissingAclAliases(grantedAccessorService.getUniqueId(group));
 			tellItNowExists(grantedAccessorService.getUniqueId(group));
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_INSERT, RESOURCE_TYPE_GROUP, group.getCode(),
@@ -470,6 +477,16 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_INSERT, RESOURCE_TYPE_GROUP, code,
 					SecurityAuditTaxonomy.Outcome.FAILURE);
 			throw e;
+		}
+	}
+
+	/** Stores a new group through the persistence manager, which writes its code. */
+	private UsersGroup insertWithGeneratedCode(UsersGroup group) {
+		group.setCode(null);
+		try {
+			return persistentObjectManager.insert(group);
+		} catch (GeboPersistenceException e) {
+			throw new IllegalStateException("The users group cannot be inserted: " + e.getMessage(), e);
 		}
 	}
 
@@ -495,16 +512,18 @@ public class GUsersAdminServiceImpl implements IGUsersAdminService {
 			if (previous.isEmpty())
 				throw new RuntimeException("Non existent group");
 			event.getDetails().put("created", previous.isEmpty());
-			UsersGroup saved = groupsRepo.save(group);
+			// keeps who created the group and when, which an editor does not send back
+			UsersGroup saved = persistentObjectManager.update(group);
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_UPDATE, RESOURCE_TYPE_GROUP, code,
 					SecurityAuditTaxonomy.Outcome.SUCCESS);
 			userAdminHooks.notifyGroupModified(saved);
 			return saved;
-		} catch (RuntimeException e) {
+		} catch (GeboPersistenceException | RuntimeException e) {
 			event.getDetails().put("error", e.getMessage());
 			logAdminEvent(event, SecurityAuditTaxonomy.Action.GROUP_UPDATE, RESOURCE_TYPE_GROUP, code,
 					SecurityAuditTaxonomy.Outcome.FAILURE);
-			throw e;
+			throw e instanceof RuntimeException unchecked ? unchecked
+					: new IllegalStateException("The users group cannot be updated: " + e.getMessage(), e);
 		}
 	}
 

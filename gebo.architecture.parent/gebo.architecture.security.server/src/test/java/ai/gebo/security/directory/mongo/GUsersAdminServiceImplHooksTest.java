@@ -24,6 +24,9 @@ import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ai.gebo.architecture.persistence.impl.GCodeGeneratorEntityHandlerRepositoryPatternImpl;
+import ai.gebo.architecture.persistence.impl.GMongoRepositoriesImplementationRepositoryPatternImpl;
+import ai.gebo.architecture.persistence.impl.GPersistentObjectManagerImpl;
 import ai.gebo.acl.IAclAliasesDao;
 import ai.gebo.architecture.environment.ArchitectureType;
 import ai.gebo.security.model.AuthProvider;
@@ -63,9 +66,10 @@ class GUsersAdminServiceImplHooksTest {
 	private GUsersAdminServiceImpl service;
 
 	@BeforeEach
-	void setUp() {
+	void setUp() throws Exception {
 		users = mock(UserRepository.class);
 		groups = mock(UsersGroupRepository.class);
+		when(groups.getManagedType()).thenReturn(UsersGroup.class);
 		IGOauth2RuntimeConfigurationDao configurations = mock(IGOauth2RuntimeConfigurationDao.class);
 		auditLogger = new RecordingAuditLogger();
 		first = new RecordingHook("first");
@@ -73,7 +77,10 @@ class GUsersAdminServiceImplHooksTest {
 		service = new GUsersAdminServiceImpl(users, groups, mock(IGUserPasswordService.class),
 				mock(AclGrantedAccessorServiceImpl.class), mock(IAclAliasesDao.class),
 				mock(IGeboSystemUserService.class), auditLogger, configurations,
-				new GUserAdminHookServiceRepositoryPatternImpl(new ArrayList<>(List.of(first, second))), null);
+				new GUserAdminHookServiceRepositoryPatternImpl(new ArrayList<>(List.of(first, second))), null,
+				new GPersistentObjectManagerImpl(
+						new GMongoRepositoriesImplementationRepositoryPatternImpl(List.of(groups)),
+						new GCodeGeneratorEntityHandlerRepositoryPatternImpl(List.of())));
 		when(users.findById(anyString())).thenReturn(Optional.empty());
 		when(users.insert(any(User.class))).thenAnswer(x -> x.getArgument(0));
 		when(users.save(any(User.class))).thenAnswer(x -> x.getArgument(0));

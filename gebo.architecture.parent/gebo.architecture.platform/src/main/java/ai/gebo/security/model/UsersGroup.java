@@ -13,12 +13,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
+import ai.gebo.model.base.GBaseObject;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 /**
  * Gebo.ai comment agent Represents a group of users. This class is stored as a
@@ -26,7 +27,9 @@ import lombok.Data;
  */
 @Document
 @Data
-public class UsersGroup {
+@EqualsAndHashCode(callSuper = false)
+public class UsersGroup extends GBaseObject {
+	private static final long serialVersionUID = 1L;
 
 	/**
 	 * The unique identifier for the user group.
@@ -39,13 +42,11 @@ public class UsersGroup {
 	 * the identifier a group carries in the system it came from.
 	 * </p>
 	 */
-	@Id
-	String code = null;
-
-	/**
-	 * A textual description of the user group.
-	 */
-	String description = null;
+	@Override
+	@EqualsAndHashCode.Include
+	public String getCode() {
+		return super.getCode();
+	}
 
 	/**
 	 * A list containing the user IDs that belong to this group.

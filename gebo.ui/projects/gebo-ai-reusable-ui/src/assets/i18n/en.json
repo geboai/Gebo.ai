@@ -1113,7 +1113,7 @@
       },
       "code": {
         "label": "Unique Code",
-        "help": "Enter the code of the user group"
+        "help": "Automatically generated unique code of the user group"
       },
       "userIds": {
         "label": "Users list",
