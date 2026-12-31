@@ -54,6 +54,15 @@ public class GContentEmbeddingHandshakePayload extends GBaseMessagePayload {
     // Flag indicating whether the content has been processed
     private Boolean processed = null;
     
+    /**
+     * The job the document was ingested by: tells that an acknowledgement and a
+     * failure are of the same ingestion, in whichever order they arrive. Null when
+     * sent by a version that did not record it.
+     */
+    @Getter
+    @Setter
+    private String jobId = null;
+
     // Identifier for correlating with other payloads
     private String correlatedPayloadId = null;
 
@@ -78,6 +87,7 @@ public class GContentEmbeddingHandshakePayload extends GBaseMessagePayload {
         this.fileSize = ref.getFileSize();
         this.aclAliases = GDocumentReferencePayload.normalizedAclAliases(ref.getAclAliases());
         this.processed = true;
+        this.jobId = payload.getJobId();
         this.correlatedPayloadId = payload.getPayloadId();
     }
 
@@ -190,5 +200,20 @@ public class GContentEmbeddingHandshakePayload extends GBaseMessagePayload {
     public static GContentEmbeddingHandshakePayload ack(GAbstractContentMessageFragmentPayload payload) {
         GDocumentReference reference = payload.getDocumentReference();
         return new GContentEmbeddingHandshakePayload(reference, payload);
+    }
+
+    /**
+     * Creates the opposite of an acknowledgement: a store could not write the
+     * document, so what it holds of it may be missing or may carry an old ACL. The
+     * acknowledgement of the same job, sent by the embedding step alone, does not
+     * count then, and the next publication ingests the document again.
+     *
+     * @param payload The payload of the document that was not written.
+     * @return A GContentEmbeddingHandshakePayload that is not processed.
+     */
+    public static GContentEmbeddingHandshakePayload failed(GAbstractContentMessageFragmentPayload payload) {
+        final GContentEmbeddingHandshakePayload failure = ack(payload);
+        failure.setProcessed(false);
+        return failure;
     }
 }

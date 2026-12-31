@@ -23,6 +23,7 @@ import ai.gebo.architecture.fulltext.model.FullTextChunk;
 import ai.gebo.architecture.fulltext.model.FullTextDocument;
 import ai.gebo.architecture.fulltext.service.IGFullTextIngestionService;
 import ai.gebo.architecture.patterns.IGRuntimeBinder;
+import ai.gebo.core.messages.GContentEmbeddingHandshakePayload;
 import ai.gebo.core.messages.GContentsProcessingStatusUpdatePayload;
 import ai.gebo.core.messages.GDocumentReferencePayload;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
@@ -83,8 +84,10 @@ public class FullTextIndexingBatchMessageReceiver implements IGBatchMessagesRece
 							chunkResponse = null;
 					}
 				} catch (Throwable th) {
-					LOGGER.error("Exception in acceptMessages(..)", th);
+					LOGGER.error("Exception in acceptMessages(..) indexing the document "
+							+ (docref != null ? docref.getCode() : null) + " of job " + p.getJobId(), th);
 					status.setBatchDocumentsProcessingErrors(1);
+					notifyFailure(emitter, p);
 				} finally {
 					status.setTokensProcessed(tokensTotal);
 					status.setBatchDocumentsProcessed(1);
@@ -102,6 +105,42 @@ public class FullTextIndexingBatchMessageReceiver implements IGBatchMessagesRece
 			}
 		}
 
+	}
+
+	/**
+	 * Tells the content handler of the document that the full-text index does not hold
+	 * it as it is now: its old chunks may still be there, with the ACL they had. The
+	 * embedding step acknowledges the document whatever happens here, and without this
+	 * the next publication would find it unchanged and never index it again.
+	 */
+	private void notifyFailure(GContentFullTextEmitterComponent emitter, GDocumentReferencePayload payload) {
+		try {
+			final GDocumentReference document = payload.getDocumentReference();
+			if (document == null || !Boolean.TRUE.equals(payload.getRequiresEmbeddingHandshake())) {
+				return;
+			}
+			final String contentHandlerModule = document.getMessagingModuleId() != null
+					? document.getMessagingModuleId()
+					: (document.getOriginComponent() != null ? document.getOriginComponent().getMessagingModuleId()
+							: null);
+			if (contentHandlerModule == null) {
+				LOGGER.warn("The document " + document.getCode() + " does not tell its content handler:"
+						+ " its failed full-text indexing cannot be notified");
+				return;
+			}
+			final GMessageEnvelope<GContentEmbeddingHandshakePayload> failure = GMessageEnvelope
+					.newMessageFrom(emitter, GContentEmbeddingHandshakePayload.failed(payload));
+			failure.setTargetModule(contentHandlerModule);
+			failure.setTargetComponent(GStandardModulesConstraints.MODULE_IOC_DISPATCHER_COMPONENT);
+			failure.setTargetType(SystemComponentType.APPLICATION_COMPONENT);
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("Notifying the failed full-text indexing of:" + document.getCode() + " job:"
+						+ payload.getJobId() + " to module:" + contentHandlerModule);
+			}
+			emitter.send(failure);
+		} catch (Throwable th) {
+			LOGGER.error("Exception notifying a failed full-text indexing", th);
+		}
 	}
 
 	private List<FullTextChunk> translateFragments(List<DocumentChunk> fragmentsSet, GDocumentReference docref) {

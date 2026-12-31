@@ -92,7 +92,8 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 	@Override
 	public void evaluateContentHandshake(GContentEmbeddingHandshakePayload handshake) {
 		if (LOGGER.isDebugEnabled()) {
-			LOGGER.debug("Ingestion acknowledged for content:" + handshake.getContentCode() + " hash:"
+			LOGGER.debug("Ingestion " + (Boolean.FALSE.equals(handshake.getProcessed()) ? "failed" : "acknowledged")
+					+ " for content:" + handshake.getContentCode() + " job:" + handshake.getJobId() + " hash:"
 					+ handshake.getHash() + " modificationDate:" + handshake.getModificationDate() + " fileSize:"
 					+ handshake.getFileSize() + " processed:" + handshake.getProcessed());
 		}
@@ -177,14 +178,41 @@ public class GContentDispatchingEvaluatorImpl implements IGContentDispatchingEva
 		return reingests;
 	}
 
+	/**
+	 * Whether this is the failure of a store that makes the acknowledgement not
+	 * count: one of the same job, received before or after it (the stores are written
+	 * side by side), or one received later, of a job whose acknowledgement never came.
+	 * The failure of an earlier job is repaired by a later acknowledged one.
+	 */
+	private static boolean failedSince(ContentHandshakeData failure, ContentHandshakeData ack) {
+		if (!Boolean.FALSE.equals(failure.getProcessed())) {
+			return false;
+		}
+		if (failure.getJobId() != null && failure.getJobId().equals(ack.getJobId())) {
+			return true;
+		}
+		return failure.getReceivedDate() != null
+				&& (ack.getReceivedDate() == null || failure.getReceivedDate().after(ack.getReceivedDate()));
+	}
+
 	@Override
 	public ContentHandshakeData lastIngested(String contentCode) {
 		if (contentCode == null) {
 			return null;
 		}
-		ContentHandshakeData last = null;
+		final List<ContentHandshakeData> received;
 		try (Stream<ContentHandshakeData> acks = chRepository.findByContentCode(contentCode)) {
-			last = acks.filter(x -> x.getProcessed() != null && x.getProcessed()).max(NEWEST_LAST).orElse(null);
+			received = acks.toList();
+		}
+		final ContentHandshakeData last = received.stream().filter(x -> Boolean.TRUE.equals(x.getProcessed()))
+				.max(NEWEST_LAST).orElse(null);
+		if (last != null && received.stream().anyMatch(x -> failedSince(x, last))) {
+			// one store at least does not hold what was acknowledged: nothing to compare with
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("lastIngested(" + contentCode + ") => a store failed to write it in the job "
+						+ last.getJobId() + " or later: to be ingested again");
+			}
+			return null;
 		}
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("lastIngested(" + contentCode + ") => "

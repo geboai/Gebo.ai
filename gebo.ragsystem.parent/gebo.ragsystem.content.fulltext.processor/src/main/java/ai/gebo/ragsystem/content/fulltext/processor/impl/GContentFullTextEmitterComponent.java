@@ -21,6 +21,7 @@ import ai.gebo.application.messaging.SystemComponentType;
 import ai.gebo.application.messaging.model.GMessageEnvelope;
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 import ai.gebo.core.messages.GContentEmbeddingHandshakePayload;
+import ai.gebo.core.messages.GContentEmbeddingHandshakePayload;
 import ai.gebo.core.messages.GContentsProcessingStatusUpdatePayload;
 import ai.gebo.core.messages.GUserMessagePayload;
 
@@ -88,7 +89,8 @@ public class GContentFullTextEmitterComponent implements IGMessageEmitter {
 	 */
 	@Override
 	public List<String> getEmittedPayloadTypes() {
-		return List.of(GUserMessagePayload.class.getName(), GContentsProcessingStatusUpdatePayload.class.getName());
+		return List.of(GUserMessagePayload.class.getName(), GContentsProcessingStatusUpdatePayload.class.getName(),
+				GContentEmbeddingHandshakePayload.class.getName());
 	}
 
 	/**

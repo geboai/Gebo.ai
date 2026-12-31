@@ -32,7 +32,8 @@ import ai.gebo.systems.abstraction.layer.model.ContentHandshakeData;
  * Pins what a content handler tells the chunker of a document's last ingestion:
  * the newest acknowledgement received, with the size of the document ingested;
  * an acknowledgement stored before the receiving date was recorded comes before
- * any received since; one not processed tells nothing.
+ * any received since. The failure of a store cancels the acknowledgement of its
+ * job, whichever comes first, and the ones received before it.
  */
 class LastIngestedTest {
 	private ContentHandshakeDataRepository repository;
@@ -59,7 +60,7 @@ class LastIngestedTest {
 	void theNewestAcknowledgementReceivedIsTheLastIngestion() {
 		when(repository.findByContentCode("doc-1")).thenReturn(Stream.of(
 				ack("LEGACY", null, new Date(9_000l), true), ack("FIRST", new Date(1_000l), new Date(100l), true),
-				ack("SECOND", new Date(2_000l), new Date(50l), true), ack("FAILED", new Date(3_000l), null, false)));
+				ack("SECOND", new Date(2_000l), new Date(50l), true)));
 
 		assertEquals("SECOND", evaluator.lastIngested("doc-1").getHash());
 	}
@@ -81,6 +82,60 @@ class LastIngestedTest {
 		assertNull(evaluator.lastIngested(null));
 	}
 
+	private static ContentHandshakeData ofJob(String job, ContentHandshakeData data) {
+		data.setJobId(job);
+		return data;
+	}
+
+	@Test
+	void aFailureOfTheSameJobCancelsTheAcknowledgementWhicheverComesFirst() {
+		final ContentHandshakeData acked = ofJob("job-1", ack("TEXT", new Date(2_000l), null, true));
+
+		when(repository.findByContentCode("doc-1"))
+				.thenReturn(Stream.of(ofJob("job-1", ack("TEXT", new Date(1_000l), null, false)), acked));
+		assertNull(evaluator.lastIngested("doc-1"), "the failure came first");
+
+		when(repository.findByContentCode("doc-1"))
+				.thenReturn(Stream.of(acked, ofJob("job-1", ack("TEXT", new Date(3_000l), null, false))));
+		assertNull(evaluator.lastIngested("doc-1"), "the acknowledgement came first");
+	}
+
+	@Test
+	void aFailureOfALaterJobNeverAcknowledgedCancelsTheEarlierAcknowledgement() {
+		when(repository.findByContentCode("doc-1"))
+				.thenReturn(Stream.of(ofJob("job-1", ack("TEXT", new Date(1_000l), null, true)),
+						ofJob("job-2", ack("TEXT", new Date(2_000l), null, false))));
+
+		assertNull(evaluator.lastIngested("doc-1"));
+	}
+
+	@Test
+	void aLaterJobAcknowledgedRepairsAnEarlierFailure() {
+		when(repository.findByContentCode("doc-1"))
+				.thenReturn(Stream.of(ofJob("job-1", ack("OLD", new Date(1_000l), null, true)),
+						ofJob("job-1", ack("OLD", new Date(1_500l), null, false)),
+						ofJob("job-2", ack("NEW", new Date(2_000l), null, true))));
+
+		assertEquals("NEW", evaluator.lastIngested("doc-1").getHash());
+	}
+
+	@Test
+	void theFailureStoredKeepsItsJobAndIsNotProcessed() {
+		final GDocumentReference document = new GDocumentReference();
+		document.setCode("doc-1");
+		final GDocumentMessageFragmentPayload notIndexed = new GDocumentMessageFragmentPayload();
+		notIndexed.setDocumentReference(document);
+		notIndexed.setJobId("job-1");
+
+		evaluator.evaluateContentHandshake(GContentEmbeddingHandshakePayload.failed(notIndexed));
+
+		final ArgumentCaptor<ContentHandshakeData> saved = ArgumentCaptor.forClass(ContentHandshakeData.class);
+		Mockito.verify(repository).save(saved.capture());
+		assertEquals("doc-1", saved.getValue().getContentCode());
+		assertEquals("job-1", saved.getValue().getJobId());
+		assertEquals(Boolean.FALSE, saved.getValue().getProcessed());
+	}
+
 	@Test
 	void theAcknowledgementStoredKeepsTheSizeAndWhenItWasReceived() {
 		final GDocumentReference document = new GDocumentReference();
@@ -91,12 +146,14 @@ class LastIngestedTest {
 		final GDocumentMessageFragmentPayload indexed = new GDocumentMessageFragmentPayload();
 		indexed.setDocumentReference(document);
 		indexed.setHash("ABCD");
+		indexed.setJobId("job-1");
 
 		evaluator.evaluateContentHandshake(GContentEmbeddingHandshakePayload.ack(indexed));
 
 		final ArgumentCaptor<ContentHandshakeData> saved = ArgumentCaptor.forClass(ContentHandshakeData.class);
 		Mockito.verify(repository).save(saved.capture());
 		assertEquals("ABCD", saved.getValue().getHash());
+		assertEquals("job-1", saved.getValue().getJobId());
 		assertEquals(4321l, saved.getValue().getFileSize());
 		assertEquals(new Date(5_000l), saved.getValue().getModificationDate());
 		assertEquals(Boolean.TRUE, saved.getValue().getProcessed());
