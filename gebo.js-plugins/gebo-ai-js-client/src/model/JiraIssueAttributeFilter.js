@@ -52,6 +52,10 @@ export default class JiraIssueAttributeFilter {
         obj.descriptionTerms = ApiClient.convertToType(data['descriptionTerms'], ['String']);
       if (data.hasOwnProperty('descriptionTermsMatchMode'))
         obj.descriptionTermsMatchMode = ApiClient.convertToType(data['descriptionTermsMatchMode'], 'String');
+      if (data.hasOwnProperty('commentTerms'))
+        obj.commentTerms = ApiClient.convertToType(data['commentTerms'], ['String']);
+      if (data.hasOwnProperty('commentTermsMatchMode'))
+        obj.commentTermsMatchMode = ApiClient.convertToType(data['commentTermsMatchMode'], 'String');
       if (data.hasOwnProperty('labels'))
         obj.labels = ApiClient.convertToType(data['labels'], ['String']);
       if (data.hasOwnProperty('labelsMatchMode'))
@@ -60,10 +64,36 @@ export default class JiraIssueAttributeFilter {
         obj.priorityCodes = ApiClient.convertToType(data['priorityCodes'], ['String']);
       if (data.hasOwnProperty('statusCodes'))
         obj.statusCodes = ApiClient.convertToType(data['statusCodes'], ['String']);
+      if (data.hasOwnProperty('open'))
+        obj.open = ApiClient.convertToType(data['open'], 'Boolean');
+      if (data.hasOwnProperty('resolutions'))
+        obj.resolutions = ApiClient.convertToType(data['resolutions'], ['String']);
+      if (data.hasOwnProperty('components'))
+        obj.components = ApiClient.convertToType(data['components'], ['String']);
+      if (data.hasOwnProperty('parentKeys'))
+        obj.parentKeys = ApiClient.convertToType(data['parentKeys'], ['String']);
+      if (data.hasOwnProperty('sprints'))
+        obj.sprints = ApiClient.convertToType(data['sprints'], ['String']);
       if (data.hasOwnProperty('affectedVersions'))
         obj.affectedVersions = ApiClient.convertToType(data['affectedVersions'], ['String']);
       if (data.hasOwnProperty('fixVersions'))
         obj.fixVersions = ApiClient.convertToType(data['fixVersions'], ['String']);
+      if (data.hasOwnProperty('createdFrom'))
+        obj.createdFrom = ApiClient.convertToType(data['createdFrom'], 'String');
+      if (data.hasOwnProperty('createdTo'))
+        obj.createdTo = ApiClient.convertToType(data['createdTo'], 'String');
+      if (data.hasOwnProperty('updatedFrom'))
+        obj.updatedFrom = ApiClient.convertToType(data['updatedFrom'], 'String');
+      if (data.hasOwnProperty('updatedTo'))
+        obj.updatedTo = ApiClient.convertToType(data['updatedTo'], 'String');
+      if (data.hasOwnProperty('resolvedFrom'))
+        obj.resolvedFrom = ApiClient.convertToType(data['resolvedFrom'], 'String');
+      if (data.hasOwnProperty('resolvedTo'))
+        obj.resolvedTo = ApiClient.convertToType(data['resolvedTo'], 'String');
+      if (data.hasOwnProperty('dueFrom'))
+        obj.dueFrom = ApiClient.convertToType(data['dueFrom'], 'String');
+      if (data.hasOwnProperty('dueTo'))
+        obj.dueTo = ApiClient.convertToType(data['dueTo'], 'String');
     }
     return obj;
   }
@@ -141,6 +171,34 @@ JiraIssueAttributeFilter.DescriptionTermsMatchModeEnum = {
 JiraIssueAttributeFilter.prototype.descriptionTermsMatchMode = undefined;
 
 /**
+ * @member {Array.<String>} commentTerms
+ */
+JiraIssueAttributeFilter.prototype.commentTerms = undefined;
+
+/**
+ * Allowed values for the <code>commentTermsMatchMode</code> property.
+ * @enum {String}
+ * @readonly
+ */
+JiraIssueAttributeFilter.CommentTermsMatchModeEnum = {
+  /**
+   * value: "ANY"
+   * @const
+   */
+  ANY: "ANY",
+
+  /**
+   * value: "ALL"
+   * @const
+   */
+  ALL: "ALL"
+};
+/**
+ * @member {module:model/JiraIssueAttributeFilter.CommentTermsMatchModeEnum} commentTermsMatchMode
+ */
+JiraIssueAttributeFilter.prototype.commentTermsMatchMode = undefined;
+
+/**
  * @member {Array.<String>} labels
  */
 JiraIssueAttributeFilter.prototype.labels = undefined;
@@ -179,6 +237,31 @@ JiraIssueAttributeFilter.prototype.priorityCodes = undefined;
 JiraIssueAttributeFilter.prototype.statusCodes = undefined;
 
 /**
+ * @member {Boolean} open
+ */
+JiraIssueAttributeFilter.prototype.open = undefined;
+
+/**
+ * @member {Array.<String>} resolutions
+ */
+JiraIssueAttributeFilter.prototype.resolutions = undefined;
+
+/**
+ * @member {Array.<String>} components
+ */
+JiraIssueAttributeFilter.prototype.components = undefined;
+
+/**
+ * @member {Array.<String>} parentKeys
+ */
+JiraIssueAttributeFilter.prototype.parentKeys = undefined;
+
+/**
+ * @member {Array.<String>} sprints
+ */
+JiraIssueAttributeFilter.prototype.sprints = undefined;
+
+/**
  * @member {Array.<String>} affectedVersions
  */
 JiraIssueAttributeFilter.prototype.affectedVersions = undefined;
@@ -187,4 +270,44 @@ JiraIssueAttributeFilter.prototype.affectedVersions = undefined;
  * @member {Array.<String>} fixVersions
  */
 JiraIssueAttributeFilter.prototype.fixVersions = undefined;
+
+/**
+ * @member {String} createdFrom
+ */
+JiraIssueAttributeFilter.prototype.createdFrom = undefined;
+
+/**
+ * @member {String} createdTo
+ */
+JiraIssueAttributeFilter.prototype.createdTo = undefined;
+
+/**
+ * @member {String} updatedFrom
+ */
+JiraIssueAttributeFilter.prototype.updatedFrom = undefined;
+
+/**
+ * @member {String} updatedTo
+ */
+JiraIssueAttributeFilter.prototype.updatedTo = undefined;
+
+/**
+ * @member {String} resolvedFrom
+ */
+JiraIssueAttributeFilter.prototype.resolvedFrom = undefined;
+
+/**
+ * @member {String} resolvedTo
+ */
+JiraIssueAttributeFilter.prototype.resolvedTo = undefined;
+
+/**
+ * @member {String} dueFrom
+ */
+JiraIssueAttributeFilter.prototype.dueFrom = undefined;
+
+/**
+ * @member {String} dueTo
+ */
+JiraIssueAttributeFilter.prototype.dueTo = undefined;
 

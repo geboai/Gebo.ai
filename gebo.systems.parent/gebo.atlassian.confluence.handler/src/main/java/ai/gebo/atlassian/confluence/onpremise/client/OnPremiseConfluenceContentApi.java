@@ -9,6 +9,9 @@
 
 package ai.gebo.atlassian.confluence.onpremise.client;
 
+import java.util.Objects;
+import java.util.List;
+import java.util.ArrayList;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URLEncoder;
@@ -25,6 +28,8 @@ import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceContent;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceContentItem;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceContentsList;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceSearchPageResponseSearchResult;
+import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceSearchPageResponseSearchResult.OnPremiseConfluenceSearchResult;
+import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceSearchPageResponseSearchResult.OnPremiseConfluenceSearchResultContent;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceSpacesListItem;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseFullContent;
 import ai.gebo.restintegration.abstraction.layer.GeboNotFoundException;
@@ -39,6 +44,9 @@ import lombok.AllArgsConstructor;
  */
 @AllArgsConstructor
 public class OnPremiseConfluenceContentApi {
+	/** Confluence gives no more contents with their bodies for each call */
+	private static final int COMMENTS_PER_PAGE = 50;
+
 	protected final OnPremiseConfluenceConnection api;
 
 	/**
@@ -311,9 +319,14 @@ public class OnPremiseConfluenceContentApi {
 	 */
 	public OnPremiseConfluenceSearchPageResponseSearchResult searchByCql(String cql, Integer limit)
 			throws GeboRestIntegrationException {
+		return searchByCql(cql, 0, limit, "ancestors,space,content.container");
+	}
 
-		String relative = "/rest/api/search?cql=" + cql + "&start=0" + (limit != null ? "&limit=" + limit : "")
-				+ "&expand=ancestors,space";
+	private OnPremiseConfluenceSearchPageResponseSearchResult searchByCql(String cql, int start, Integer limit, String expand)
+			throws GeboRestIntegrationException {
+
+		String relative = "/rest/api/search?cql=" + cql + "&start=" + start
+				+ (limit != null ? "&limit=" + limit : "") + "&expand=" + expand;
 		String url = api.getBaseUrl() + relative;
 
 		HttpEntity requestEntity = new HttpEntity<OnPremiseConfluenceSearchPageResponseSearchResult>(
@@ -322,6 +335,28 @@ public class OnPremiseConfluenceContentApi {
 		ResponseEntity<OnPremiseConfluenceSearchPageResponseSearchResult> response = api.restTemplate.exchange(url,
 				HttpMethod.GET, requestEntity, responseType);
 		return response.getBody();
+	}
+
+	/**
+	 * All the comments of a page or of a blog post, the answers and the ones on a piece
+	 * of its text too, from the first written.
+	 *
+	 * @param id The ID of the content.
+	 * @throws GeboRestIntegrationException if an error occurs during API
+	 *                                      interaction.
+	 */
+	public List<OnPremiseConfluenceSearchResultContent> getContentComments(String id) throws GeboRestIntegrationException {
+		List<OnPremiseConfluenceSearchResultContent> comments = new ArrayList<OnPremiseConfluenceSearchResultContent>();
+		OnPremiseConfluenceSearchPageResponseSearchResult page = null;
+		int read = 0;
+		do {
+			page = searchByCql("type = comment AND container = " + id + " ORDER BY created ASC", read, COMMENTS_PER_PAGE,
+					"content.body.view,content.history");
+			page.getResults().stream().map(OnPremiseConfluenceSearchResult::getContent).filter(Objects::nonNull)
+					.forEach(comments::add);
+			read += page.getResults().size();
+		} while (!page.getResults().isEmpty() && page.getTotalSize() != null && read < page.getTotalSize());
+		return comments;
 	}
 
 	/***************************************************************************************************

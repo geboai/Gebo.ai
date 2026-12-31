@@ -10,12 +10,27 @@ Name | Type | Description | Notes
 **summaryTermsMatchMode** | **String** |  | [optional] 
 **descriptionTerms** | **[String]** |  | [optional] 
 **descriptionTermsMatchMode** | **String** |  | [optional] 
+**commentTerms** | **[String]** |  | [optional] 
+**commentTermsMatchMode** | **String** |  | [optional] 
 **labels** | **[String]** |  | [optional] 
 **labelsMatchMode** | **String** |  | [optional] 
 **priorityCodes** | **[String]** |  | [optional] 
 **statusCodes** | **[String]** |  | [optional] 
+**open** | **Boolean** |  | [optional] 
+**resolutions** | **[String]** |  | [optional] 
+**components** | **[String]** |  | [optional] 
+**parentKeys** | **[String]** |  | [optional] 
+**sprints** | **[String]** |  | [optional] 
 **affectedVersions** | **[String]** |  | [optional] 
 **fixVersions** | **[String]** |  | [optional] 
+**createdFrom** | **String** |  | [optional] 
+**createdTo** | **String** |  | [optional] 
+**updatedFrom** | **String** |  | [optional] 
+**updatedTo** | **String** |  | [optional] 
+**resolvedFrom** | **String** |  | [optional] 
+**resolvedTo** | **String** |  | [optional] 
+**dueFrom** | **String** |  | [optional] 
+**dueTo** | **String** |  | [optional] 
 
 <a name="SummaryTermsMatchModeEnum"></a>
 ## Enum: SummaryTermsMatchModeEnum
@@ -26,6 +41,13 @@ Name | Type | Description | Notes
 
 <a name="DescriptionTermsMatchModeEnum"></a>
 ## Enum: DescriptionTermsMatchModeEnum
+
+* `ANY` (value: `"ANY"`)
+* `ALL` (value: `"ALL"`)
+
+
+<a name="CommentTermsMatchModeEnum"></a>
+## Enum: CommentTermsMatchModeEnum
 
 * `ANY` (value: `"ANY"`)
 * `ALL` (value: `"ALL"`)

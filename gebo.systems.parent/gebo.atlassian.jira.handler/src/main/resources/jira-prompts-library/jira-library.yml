@@ -24,6 +24,8 @@ ai.gebo.jira.uses:
     description: Generates a structured Jira JQL search filter (as JSON) from the user's question and the available Jira projects, later translated server-side into a native JQL query.
     module: jira
     placeholders:
+      - placeholder: currentDate
+        description: The current date, given to the model to work out relative time frames.
       - placeholder: jiraProjects
         description: Catalog of the Jira projects available to be searched.
       - placeholder: question

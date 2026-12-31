@@ -24,7 +24,7 @@ import java.util.List;
  * ConfluenceAdditionalSearchFilter
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-31T19:32:46.201190274+01:00[Europe/Rome]")
 
 public class ConfluenceAdditionalSearchFilter {
   @JsonProperty("titleTerms")
@@ -100,6 +100,43 @@ public class ConfluenceAdditionalSearchFilter {
 
   }  @JsonProperty("textTermsMatchMode")
   private TextTermsMatchModeEnum textTermsMatchMode = null;
+
+  @JsonProperty("commentTerms")
+  private List<String> commentTerms = null;
+
+  /**
+   * Gets or Sets commentTermsMatchMode
+   */
+  public enum CommentTermsMatchModeEnum {
+    ANY("ANY"),
+    ALL("ALL");
+
+    private String value;
+
+    CommentTermsMatchModeEnum(String value) {
+      this.value = value;
+    }
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+    @JsonCreator
+    public static CommentTermsMatchModeEnum fromValue(String input) {
+      for (CommentTermsMatchModeEnum b : CommentTermsMatchModeEnum.values()) {
+        if (b.value.equals(input)) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+  }  @JsonProperty("commentTermsMatchMode")
+  private CommentTermsMatchModeEnum commentTermsMatchMode = null;
 
   @JsonProperty("labels")
   private List<String> labels = null;
@@ -226,6 +263,50 @@ public class ConfluenceAdditionalSearchFilter {
     this.textTermsMatchMode = textTermsMatchMode;
   }
 
+  public ConfluenceAdditionalSearchFilter commentTerms(List<String> commentTerms) {
+    this.commentTerms = commentTerms;
+    return this;
+  }
+
+  public ConfluenceAdditionalSearchFilter addCommentTermsItem(String commentTermsItem) {
+    if (this.commentTerms == null) {
+      this.commentTerms = new ArrayList<>();
+    }
+    this.commentTerms.add(commentTermsItem);
+    return this;
+  }
+
+   /**
+   * Get commentTerms
+   * @return commentTerms
+  **/
+  @Schema(description = "")
+  public List<String> getCommentTerms() {
+    return commentTerms;
+  }
+
+  public void setCommentTerms(List<String> commentTerms) {
+    this.commentTerms = commentTerms;
+  }
+
+  public ConfluenceAdditionalSearchFilter commentTermsMatchMode(CommentTermsMatchModeEnum commentTermsMatchMode) {
+    this.commentTermsMatchMode = commentTermsMatchMode;
+    return this;
+  }
+
+   /**
+   * Get commentTermsMatchMode
+   * @return commentTermsMatchMode
+  **/
+  @Schema(description = "")
+  public CommentTermsMatchModeEnum getCommentTermsMatchMode() {
+    return commentTermsMatchMode;
+  }
+
+  public void setCommentTermsMatchMode(CommentTermsMatchModeEnum commentTermsMatchMode) {
+    this.commentTermsMatchMode = commentTermsMatchMode;
+  }
+
   public ConfluenceAdditionalSearchFilter labels(List<String> labels) {
     this.labels = labels;
     return this;
@@ -284,13 +365,15 @@ public class ConfluenceAdditionalSearchFilter {
         Objects.equals(this.titleTermsMatchMode, confluenceAdditionalSearchFilter.titleTermsMatchMode) &&
         Objects.equals(this.textTerms, confluenceAdditionalSearchFilter.textTerms) &&
         Objects.equals(this.textTermsMatchMode, confluenceAdditionalSearchFilter.textTermsMatchMode) &&
+        Objects.equals(this.commentTerms, confluenceAdditionalSearchFilter.commentTerms) &&
+        Objects.equals(this.commentTermsMatchMode, confluenceAdditionalSearchFilter.commentTermsMatchMode) &&
         Objects.equals(this.labels, confluenceAdditionalSearchFilter.labels) &&
         Objects.equals(this.labelsMatchMode, confluenceAdditionalSearchFilter.labelsMatchMode);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(titleTerms, titleTermsMatchMode, textTerms, textTermsMatchMode, labels, labelsMatchMode);
+    return Objects.hash(titleTerms, titleTermsMatchMode, textTerms, textTermsMatchMode, commentTerms, commentTermsMatchMode, labels, labelsMatchMode);
   }
 
 
@@ -303,6 +386,8 @@ public class ConfluenceAdditionalSearchFilter {
     sb.append("    titleTermsMatchMode: ").append(toIndentedString(titleTermsMatchMode)).append("\n");
     sb.append("    textTerms: ").append(toIndentedString(textTerms)).append("\n");
     sb.append("    textTermsMatchMode: ").append(toIndentedString(textTermsMatchMode)).append("\n");
+    sb.append("    commentTerms: ").append(toIndentedString(commentTerms)).append("\n");
+    sb.append("    commentTermsMatchMode: ").append(toIndentedString(commentTermsMatchMode)).append("\n");
     sb.append("    labels: ").append(toIndentedString(labels)).append("\n");
     sb.append("    labelsMatchMode: ").append(toIndentedString(labelsMatchMode)).append("\n");
     sb.append("}");

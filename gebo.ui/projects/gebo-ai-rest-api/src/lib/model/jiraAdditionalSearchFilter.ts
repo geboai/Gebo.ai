@@ -16,6 +16,8 @@ export interface JiraAdditionalSearchFilter {
     summaryTermsMatchMode?: JiraAdditionalSearchFilter.SummaryTermsMatchModeEnum;
     descriptionTerms?: Array<string>;
     descriptionTermsMatchMode?: JiraAdditionalSearchFilter.DescriptionTermsMatchModeEnum;
+    commentTerms?: Array<string>;
+    commentTermsMatchMode?: JiraAdditionalSearchFilter.CommentTermsMatchModeEnum;
 }
 export namespace JiraAdditionalSearchFilter {
     export type SummaryTermsMatchModeEnum = 'ANY' | 'ALL';
@@ -27,5 +29,10 @@ export namespace JiraAdditionalSearchFilter {
     export const DescriptionTermsMatchModeEnum = {
         ANY: 'ANY' as DescriptionTermsMatchModeEnum,
         ALL: 'ALL' as DescriptionTermsMatchModeEnum
+    };
+    export type CommentTermsMatchModeEnum = 'ANY' | 'ALL';
+    export const CommentTermsMatchModeEnum = {
+        ANY: 'ANY' as CommentTermsMatchModeEnum,
+        ALL: 'ALL' as CommentTermsMatchModeEnum
     };
 }

@@ -18,6 +18,9 @@ public class ConfluenceAdditionalSearchFilter {
 	@JsonPropertyDescription("List of terms/phrases to search in the content body (CQL: text ~ \"term\")")
 	private List<String> textTerms = null;
 	private TextMatchMode textTermsMatchMode = null;
+	@JsonPropertyDescription("List of terms/phrases to search in the comments of the pages (CQL: type = comment AND text ~ \"term\")")
+	private List<String> commentTerms = null;
+	private TextMatchMode commentTermsMatchMode = null;
 	@JsonPropertyDescription("List of labels (CQL: label)")
 	private List<String> labels = null;
 	private TextMatchMode labelsMatchMode = null;

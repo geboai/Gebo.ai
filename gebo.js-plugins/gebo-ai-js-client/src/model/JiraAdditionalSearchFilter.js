@@ -48,6 +48,10 @@ export default class JiraAdditionalSearchFilter {
         obj.descriptionTerms = ApiClient.convertToType(data['descriptionTerms'], ['String']);
       if (data.hasOwnProperty('descriptionTermsMatchMode'))
         obj.descriptionTermsMatchMode = ApiClient.convertToType(data['descriptionTermsMatchMode'], 'String');
+      if (data.hasOwnProperty('commentTerms'))
+        obj.commentTerms = ApiClient.convertToType(data['commentTerms'], ['String']);
+      if (data.hasOwnProperty('commentTermsMatchMode'))
+        obj.commentTermsMatchMode = ApiClient.convertToType(data['commentTermsMatchMode'], 'String');
     }
     return obj;
   }
@@ -113,4 +117,32 @@ JiraAdditionalSearchFilter.DescriptionTermsMatchModeEnum = {
  * @member {module:model/JiraAdditionalSearchFilter.DescriptionTermsMatchModeEnum} descriptionTermsMatchMode
  */
 JiraAdditionalSearchFilter.prototype.descriptionTermsMatchMode = undefined;
+
+/**
+ * @member {Array.<String>} commentTerms
+ */
+JiraAdditionalSearchFilter.prototype.commentTerms = undefined;
+
+/**
+ * Allowed values for the <code>commentTermsMatchMode</code> property.
+ * @enum {String}
+ * @readonly
+ */
+JiraAdditionalSearchFilter.CommentTermsMatchModeEnum = {
+  /**
+   * value: "ANY"
+   * @const
+   */
+  ANY: "ANY",
+
+  /**
+   * value: "ALL"
+   * @const
+   */
+  ALL: "ALL"
+};
+/**
+ * @member {module:model/JiraAdditionalSearchFilter.CommentTermsMatchModeEnum} commentTermsMatchMode
+ */
+JiraAdditionalSearchFilter.prototype.commentTermsMatchMode = undefined;
 

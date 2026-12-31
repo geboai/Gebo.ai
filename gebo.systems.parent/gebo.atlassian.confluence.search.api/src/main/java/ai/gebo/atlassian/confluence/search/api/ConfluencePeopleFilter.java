@@ -11,15 +11,15 @@ import lombok.Data;
 @JsonClassDescription("Confluence content filter over people participating the process")
 public class ConfluencePeopleFilter {
 
-    @JsonPropertyDescription("List of creators (accountId, public name, or full name depending on visibility) (CQL: creator)")
+    @JsonPropertyDescription("List of creators (full name, account id or currentUser()) (CQL: creator)")
     private List<String> creatorsList = null;
 
-    @JsonPropertyDescription("List of contributors (accountId/public name/full name depending on visibility) (CQL: contributor)")
+    @JsonPropertyDescription("List of contributors (full name, account id or currentUser()) (CQL: contributor)")
     private List<String> contributorsList = null;
 
-    @JsonPropertyDescription("List of mentioned users (accountId/public name/full name depending on visibility) (CQL: mention)")
+    @JsonPropertyDescription("List of mentioned users (full name, account id or currentUser()) (CQL: mention)")
     private List<String> mentionsList = null;
 
-    @JsonPropertyDescription("List of owners (accountId/public name/full name depending on visibility) (CQL: owner)")
+    @JsonPropertyDescription("List of owners (full name, account id or currentUser()) (CQL: owner)")
     private List<String> ownersList = null;
 }

@@ -1,4 +1,6 @@
 INPUTS:
+- Today's date: {currentDate}
+
 - Last User question:
 {question}
 

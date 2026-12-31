@@ -144,10 +144,12 @@ public class JiraSearchService extends
 
 	private void join(JiraAdditionalSearchFilter joined, JiraAdditionalSearchFilter data) {
 		DataStructureJoinUtils.join(joined.getDescriptionTerms(), data::getDescriptionTerms, data::setDescriptionTerms);
+		DataStructureJoinUtils.join(joined.getCommentTerms(), data::getCommentTerms, data::setCommentTerms);
 		DataStructureJoinUtils.join(joined.getIssueKeys(), data::getIssueKeys, data::setIssueKeys);
 		DataStructureJoinUtils.join(joined.getSummaryTerms(), data::getSummaryTerms, data::setSummaryTerms);
 		data.setDescriptionTermsMatchMode(joined.getDescriptionTermsMatchMode());
 		data.setSummaryTermsMatchMode(joined.getSummaryTermsMatchMode());
+		data.setCommentTermsMatchMode(joined.getCommentTermsMatchMode());
 	}
 
 	@Override
@@ -174,10 +176,14 @@ public class JiraSearchService extends
 					searchFilter.getIssuesAttributesFilter()::setIssueKeys);
 			atLeastASearchFieldIsSet |= DataStructureJoinUtils.doneCopy(extractedData.getAdditionalJiraSearchIdeas().getSummaryTerms(),
 					searchFilter.getIssuesAttributesFilter()::setSummaryTerms);
+			atLeastASearchFieldIsSet |= DataStructureJoinUtils.doneCopy(extractedData.getAdditionalJiraSearchIdeas().getCommentTerms(),
+					searchFilter.getIssuesAttributesFilter()::setCommentTerms);
 			searchFilter.getIssuesAttributesFilter().setDescriptionTermsMatchMode(
 					extractedData.getAdditionalJiraSearchIdeas().getDescriptionTermsMatchMode());
 			searchFilter.getIssuesAttributesFilter()
 					.setSummaryTermsMatchMode(extractedData.getAdditionalJiraSearchIdeas().getSummaryTermsMatchMode());
+			searchFilter.getIssuesAttributesFilter()
+					.setCommentTermsMatchMode(extractedData.getAdditionalJiraSearchIdeas().getCommentTermsMatchMode());
 			if (atLeastASearchFieldIsSet) {
 				List<SearchableSystemMetaData> systems = getSearchableSystems();
 				List<SearchResult> searchResults = new ArrayList<SearchResult>();

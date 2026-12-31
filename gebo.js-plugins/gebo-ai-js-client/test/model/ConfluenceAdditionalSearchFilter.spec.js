@@ -63,6 +63,18 @@
         // expect(instance.textTermsMatchMode).to.be(expectedValueLiteral);
       });
 
+      it('should have the property commentTerms (base name: "commentTerms")', function() {
+        // TODO: update the code to test the property commentTerms
+        expect(instance).to.have.property('commentTerms');
+        // expect(instance.commentTerms).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property commentTermsMatchMode (base name: "commentTermsMatchMode")', function() {
+        // TODO: update the code to test the property commentTermsMatchMode
+        expect(instance).to.have.property('commentTermsMatchMode');
+        // expect(instance.commentTermsMatchMode).to.be(expectedValueLiteral);
+      });
+
       it('should have the property labels (base name: "labels")', function() {
         // TODO: update the code to test the property labels
         expect(instance).to.have.property('labels');
