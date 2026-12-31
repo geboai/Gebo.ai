@@ -13,6 +13,10 @@
 export interface UsersGroup { 
     code?: string;
     description?: string;
+    userModified?: string;
+    userCreated?: string;
+    dateModified?: Date;
+    dateCreated?: Date;
     userIds?: Array<string>;
     extCode?: string;
 }
