@@ -216,7 +216,7 @@ public abstract class GAbstractDeclaredDataSourcesSeeder<EndpointType extends GP
 						+ "' is declared in the configuration but a data source with that code was created through the admin UI:"
 						+ " the configuration will not overwrite it. Rename the declaration, or delete the existing data source first.");
 			}
-			applyAcl(declared);
+			applyAcl(declared, existing.orElse(null));
 			repository.save(declared);
 			if (aclLifecycle != null) {
 				aclLifecycle.afterStore(declared, existing.orElse(null));
@@ -231,10 +231,36 @@ public abstract class GAbstractDeclaredDataSourcesSeeder<EndpointType extends GP
 	 * created by hand takes it. The ingested documents take the source's in turn.
 	 * Without the ACL rules, or under a project that has no ACL either, a declared
 	 * source is part of the deployment and its content is readable by everyone.
+	 * <p>
+	 * A project that cannot be read (it is kept by a service that is not up yet) or
+	 * that does not exist says nothing on who the source is for: it is not opened. It
+	 * keeps the ACL it had taken from its project at an earlier start, else none, and
+	 * takes its project's as its next ingestion starts.
+	 * </p>
 	 */
-	private void applyAcl(EndpointType declared) {
+	private void applyAcl(EndpointType declared, EndpointType stored) {
 		if (aclLifecycle != null) {
-			aclLifecycle.beforeInsert(declared);
+			boolean projectKnown = false;
+			try {
+				projectKnown = aclLifecycle.parentOf(declared) != null;
+				if (projectKnown) {
+					aclLifecycle.beforeInsert(declared);
+				}
+			} catch (RuntimeException e) {
+				projectKnown = false;
+				LOGGER.warn("Data source {} declared in the configuration: its project {} cannot be read now",
+						declared.getCode(), declared.getParentProjectCode(), e);
+			}
+			if (!projectKnown) {
+				final boolean taken = stored != null && Boolean.TRUE.equals(stored.getAclInherited());
+				declared.setAclAliases(taken ? stored.getAclAliases() : null);
+				declared.setAclInherited(Boolean.TRUE);
+				LOGGER.warn(
+						"Data source {} declared in the configuration: the ACL of its project {} is not known, {}. It takes it as its next ingestion starts",
+						declared.getCode(), declared.getParentProjectCode(),
+						taken ? "it keeps the one it had taken before" : "it is for the administrators only");
+				return;
+			}
 		}
 		if (declared.getAclAliases() == null || declared.getAclAliases().isEmpty()) {
 			List<Integer> everyoneRead = everyoneReadAliases();

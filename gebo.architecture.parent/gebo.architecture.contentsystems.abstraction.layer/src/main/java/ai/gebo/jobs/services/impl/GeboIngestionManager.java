@@ -20,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ai.gebo.acl.IGAclLifecycle;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -75,6 +76,10 @@ class GeboIngestionManager {
 	@Autowired
 	IGKnowledgeBaseHierarchyLookupService knowledgeBaseHierarchyLookupService;
 
+	/** The rules of the ACLs; optional: without the security module a data source keeps the one it has. */
+	@Autowired(required = false)
+	IGAclLifecycle aclLifecycle;
+
 	/** Maximum number of messages to save in a single batch */
 	public static final int BATCH_MESSAGES_SAVING = 1000;
 
@@ -96,6 +101,7 @@ class GeboIngestionManager {
 	<EndpointType extends GProjectEndpoint> GJobStatus internalCreateContentsExtractionAndVectorizationStatus(
 			EndpointType item, String workflowType, String workflowId, String correlationId,
 			Date minimumModificationTimestamp) throws GeboPersistenceException {
+		takeProjectAcl(item);
 		GJobStatus status = new GJobStatus();
 		status.setCode(UUID.randomUUID().toString());
 		status.setDescription("Job to complete reading and LLM embedding contents of " + item.getDescription() + " ["
@@ -119,6 +125,43 @@ class GeboIngestionManager {
 		message.setJobId(status.getCode());
 		messagesRepository.save(message);
 		return status;
+	}
+
+	/**
+	 * A data source that inherits takes the ACL its project has now, before its
+	 * contents are read and take it in turn. A change of the project's ACL is copied
+	 * to the data sources stored with it; one kept by another service, one declared in
+	 * the configuration and one read by the scheduler are not saved again before they
+	 * are read, and would hand out the ACL of before.
+	 *
+	 * @throws GeboPersistenceException when the project cannot be read: the contents
+	 *                                  are not read with an ACL that may be too wide
+	 */
+	private <EndpointType extends GProjectEndpoint> void takeProjectAcl(EndpointType item)
+			throws GeboPersistenceException {
+		if (aclLifecycle == null) {
+			return;
+		}
+		// the record as it is stored: the caller's may be older, and is not written back
+		final GProjectEndpoint stored = persistentObjectManager.findByReference(GObjectRef.of(item),
+				GProjectEndpoint.class);
+		final List<Integer> before = stored.getAclAliases();
+		try {
+			aclLifecycle.beforeUpdate(stored, stored);
+		} catch (IllegalStateException e) {
+			throw new GeboPersistenceException("Cannot know the ACL of the data source " + item.getCode(), e);
+		}
+		if (!IGAclLifecycle.sameAcl(before, stored.getAclAliases())) {
+			persistentObjectManager.update(stored);
+			LOGGER.info("Data source " + item.getCode() + ": the ACL of its project " + item.getParentProjectCode()
+					+ " changed, it is taken before reading the contents");
+			if (LOGGER.isTraceEnabled()) {
+				LOGGER.trace("Data source " + item.getCode() + " ACL before:" + before + " now:"
+						+ stored.getAclAliases());
+			}
+		}
+		item.setAclAliases(stored.getAclAliases());
+		item.setAclInherited(stored.getAclInherited());
 	}
 
 	/**

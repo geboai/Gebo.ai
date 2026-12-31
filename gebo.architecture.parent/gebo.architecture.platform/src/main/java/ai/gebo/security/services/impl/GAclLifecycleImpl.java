@@ -78,6 +78,10 @@ public class GAclLifecycleImpl implements IGAclLifecycle {
 		if (policy == null) {
 			return;
 		}
+		if (!takesItsParentAcl(resource)) {
+			markOwn(resource);
+			return;
+		}
 		final IAclGrantedResource parent = policy.parentOf(resource);
 		if (followsParent(resource, parent)) {
 			return;
@@ -101,10 +105,20 @@ public class GAclLifecycleImpl implements IGAclLifecycle {
 		if (policy == null) {
 			return;
 		}
-		if (followsParent(resource, policy.parentOf(resource))) {
+		if (takesItsParentAcl(resource) && followsParent(resource, policy.parentOf(resource))) {
 			return;
 		}
 		markOwn(resource);
+	}
+
+	/**
+	 * Whether the resource takes the ACL of its parent, if it has one: it has no ACL
+	 * or is marked as inheriting. Asked first, for the parent may be kept by another
+	 * service: a resource with an ACL of its own is stored without reading it.
+	 */
+	private static boolean takesItsParentAcl(IAclGrantedResource resource) {
+		return empty(resource.getAclAliases()) || resource instanceof IAclInheritingResource inheriting
+				&& Boolean.TRUE.equals(inheriting.getAclInherited());
 	}
 
 	/**
@@ -112,12 +126,7 @@ public class GAclLifecycleImpl implements IGAclLifecycle {
 	 * or is marked as inheriting. True when it did.
 	 */
 	private boolean followsParent(IAclGrantedResource resource, IAclGrantedResource parent) {
-		if (parent == null) {
-			return false;
-		}
-		final boolean marked = resource instanceof IAclInheritingResource inheriting
-				&& Boolean.TRUE.equals(inheriting.getAclInherited());
-		if (!marked && !empty(resource.getAclAliases())) {
+		if (parent == null || !takesItsParentAcl(resource)) {
 			return false;
 		}
 		resource.setAclAliases(parent.getAclAliases() != null ? new ArrayList<>(parent.getAclAliases()) : null);

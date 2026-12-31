@@ -56,4 +56,18 @@ public interface IGKnowledgeBaseHierarchyLookupService {
 	 * @throws GeboPersistenceException if the lookup fails
 	 */
 	GKnowledgeBase findKnowledgeBaseByCode(String code) throws GeboPersistenceException;
+
+	/**
+	 * As {@link #findProjectByCode}, for a caller that needs the project as it is
+	 * stored now: its ACL, copied to what is below it, must not be the one of before
+	 * a change. An implementation that caches does not answer from its cache.
+	 */
+	default GProject readProjectByCode(String code) throws GeboPersistenceException {
+		return findProjectByCode(code);
+	}
+
+	/** As {@link #findKnowledgeBaseByCode}, never answered from a cache (see {@link #readProjectByCode}). */
+	default GKnowledgeBase readKnowledgeBaseByCode(String code) throws GeboPersistenceException {
+		return findKnowledgeBaseByCode(code);
+	}
 }

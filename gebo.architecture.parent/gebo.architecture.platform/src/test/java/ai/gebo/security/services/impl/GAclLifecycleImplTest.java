@@ -10,6 +10,7 @@
 package ai.gebo.security.services.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -269,6 +270,34 @@ class GAclLifecycleImplTest {
 
 		assertThat(entries(child)).containsExactly(ada(AclGrantType.READ));
 		assertThat(child.aclInherited).isFalse();
+	}
+
+	@Test
+	void aResourceWithItsOwnAclIsStoredWithoutReadingItsParent() {
+		final IGAclClassPolicy unreachable = new IGAclClassPolicy() {
+			@Override
+			public boolean supports(IAclGrantedResource resource) {
+				return true;
+			}
+
+			@Override
+			public IAclGrantedResource parentOf(IAclGrantedResource resource) {
+				throw new IllegalStateException("the parent is kept by a service that is down");
+			}
+		};
+		final GAclLifecycleImpl rules = new GAclLifecycleImpl(provider(unreachable), provider((IAclAliasesDao) store),
+				provider((IGAclCodec) codec));
+		final Node own = new Node("own", null);
+		own.aclAliases = aliases(ada(AclGrantType.READ));
+
+		rules.beforeInsert(own);
+		rules.beforeUpdate(own, own);
+
+		assertThat(entries(own)).containsExactly(ada(AclGrantType.READ));
+		assertThat(own.aclInherited).isFalse();
+		own.aclInherited = Boolean.TRUE;
+		assertThatThrownBy(() -> rules.beforeUpdate(own, own)).as("one that inherits needs it")
+				.isInstanceOf(IllegalStateException.class);
 	}
 
 	@Test

@@ -64,6 +64,7 @@ knowledge base → project → (sub)project → data source → folder → folde
 
 - A child saved **without** a list takes its parent's and is marked `aclInherited`. When the parent's list changes, it is copied again to the children that are marked, and so on downwards.
 - A child given a list of its own is not marked and no longer follows: a changed list, or the parent's one as it is now with "Keep as its own list" in the screens. Emptying it, or "Use the parent's list" in the screens, makes it follow again.
+- A data source kept in another database than its project's (the content services of the microservices deployment each have their own) asks the service that owns the project for the list. The copy downwards of a changed project does not reach it at once: as each ingestion starts, whoever starts it, a data source marked `aclInherited` takes the list its project has at that moment, before its contents are read. When the project cannot be read, the data source is not saved and the ingestion does not start.
 - A data source's list is copied to its root folders, each folder's to its children and to its documents, at **publication**. Folders and documents carry no marker: they are rebuilt at every crawl. The ingestion copies the document's aliases to its chunks (vector store and full-text index).
 - A changed list reaches the chunks already ingested by **re-ingestion**: the ACL is one of the conditions of the changed-content check, next to date, size and text hash.
 - A connector that imports the access rights of its source system gives folders and documents their own list; what it supplies is kept.
@@ -87,6 +88,8 @@ knowledge base → project → (sub)project → data source → folder → folde
 ## 5. Records declared in the configuration
 
 A knowledge base, project, data source, agent or other record declared in `application.yml` cannot name alias numbers, which belong to the installation. Its `accessibleToAll`, `accessibleUsers` and `accessibleGroups` are translated to an ACL **at every start**. A name that does not exist is left out with a warning; `accessibleToAll: false` with nobody named, or naming only names that do not exist, gives the nobody list. When a user or a group is created, `GUsersAdminServiceImpl` publishes an `AclPrincipalCreatedEvent` and the seeders write again the declared records that name it, so the grant does not wait for the next start (the event stays inside the application that created the principal). A declaration that says nothing follows Part 4. See `APPLICATION-YML-ADMIN-MANUAL.md` §16.
+
+A declared data source takes its project's list. Under a project that has none it is readable by everyone. When the project does not exist, or cannot be read because the service that owns it is not up yet, the data source is not opened: it keeps the list it had taken from the project at an earlier start, or stays for the administrators only, until its next ingestion starts.
 
 ## 6. Migration of an existing installation
 
