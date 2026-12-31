@@ -33,6 +33,8 @@ import org.testcontainers.containers.Neo4jContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsReadAccess;
+import ai.gebo.microservices.brain.contentsacl.ClusterDocumentsReadAccess;
 import ai.gebo.architecture.environment.EnvironmentHolder;
 import ai.gebo.architecture.fulltext.service.IGFullTextSearchService;
 import ai.gebo.architecture.graphrag.services.IKnowledgeGraphSearchService;
@@ -208,6 +210,12 @@ class BrainFullTopologyContextTest {
 	void publishesTheLexicalSearchLegWhenOpenSearchIsEnabled() {
 		assertThat(context.getBean(IGFullTextSearchService.class)).isInstanceOf(GFullTextSearchServiceImpl.class);
 		assertThat(context.getBeanNamesForType(IGFullTextSearchDocumentsCachedDao.class)).isNotEmpty();
+	}
+
+	/** Brain keeps no document: what a search found is checked by the content services, not in brain's database. */
+	@Test
+	void asksTheContentServicesWhichDocumentsMayBeRead() {
+		assertThat(context.getBean(IGDocumentsReadAccess.class)).isInstanceOf(ClusterDocumentsReadAccess.class);
 	}
 
 	@TestConfiguration
