@@ -15,6 +15,7 @@ import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
+import java.util.function.Function;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -158,6 +159,31 @@ public class RestTemplateWrapperService {
 	public <T> ResponseEntity<T> exchange(String url, HttpMethod method, @Nullable HttpEntity<?> requestEntity,
 			Class<T> responseType) throws GeboRestIntegrationException {
 		return this.exchange(url, method, requestEntity, responseType, new Object[0]);
+	}
+
+	/**
+	 * Runs the calls of a generated client through this wrapper's client (its timeouts, its
+	 * observations), an error status thrown as {@link #exchange(String, HttpMethod,
+	 * HttpEntity, Class)} throws it.
+	 *
+	 * @throws GeboRestIntegrationException when HTTP request fails
+	 */
+	public <T> T calling(Function<RestClient, T> call) throws GeboRestIntegrationException {
+		try {
+			return call.apply(restClient);
+		} catch (HttpStatusCodeException exc) {
+			if (exc.getStatusCode().value() == 404) {
+				// not found is an answer the callers expect
+				LOGGER.debug("Not found in calling(...)", exc);
+			} else {
+				LOGGER.error("Error in calling(...)", exc);
+			}
+			handleError(exc.getStatusCode());
+			throw new GeboRestIntegrationException("Exception accessing the remote service", exc);
+		} catch (RuntimeException exc) {
+			LOGGER.error("Error in calling(...)", exc);
+			throw new GeboRestIntegrationException("Error working with the remote service", exc);
+		}
 	}
 
 	/**

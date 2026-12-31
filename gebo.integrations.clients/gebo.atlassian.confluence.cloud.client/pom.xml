@@ -1,0 +1,77 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>ai.gebo.integrations.clients</groupId>
+		<artifactId>gebo.integrations.clients.parent</artifactId>
+		<version>2.0.0-SNAPSHOT</version>
+	</parent>
+	<artifactId>gebo.atlassian.confluence.cloud.client</artifactId>
+	<description>Atlassian Confluence Cloud REST API v2 client, generated with OpenAPI Generator (java, restclient on Spring Boot 4 / Jackson 3) from the OpenAPI 3.0 description Atlassian publishes.</description>
+	<properties>
+		<!-- Regenerate with: mvn -P generate-rest-api generate-sources
+		     (override the spec with -Dswagger.file=<url or path>).
+		     The client is given the address of the site with ApiClient.setBasePath:
+		     https://your-company.atlassian.net/wiki/api/v2. The search by CQL is not
+		     part of the v2 API. -->
+		<swagger.file>https://dac-static.atlassian.com/cloud/confluence/openapi-v2.v3.json</swagger.file>
+	</properties>
+	<packaging>jar</packaging>
+	<dependencies>
+		<!-- Spring Framework 7 RestClient and Jackson 3 (versions from Spring Boot) -->
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-web</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework</groupId>
+			<artifactId>spring-context</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>tools.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>jakarta.annotation</groupId>
+			<artifactId>jakarta.annotation-api</artifactId>
+		</dependency>
+	</dependencies>
+
+	<profiles>
+		<profile>
+			<id>generate-rest-api</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.openapitools</groupId>
+						<artifactId>openapi-generator-maven-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>generate-confluence-cloud-client</id>
+								<phase>generate-sources</phase>
+								<goals>
+									<goal>generate</goal>
+								</goals>
+								<configuration>
+									<inputSpec>${swagger.file}</inputSpec>
+									<modelPackage>ai.gebo.confluence.cloud.client.model</modelPackage>
+									<apiPackage>ai.gebo.confluence.cloud.client.api</apiPackage>
+									<invokerPackage>ai.gebo.confluence.cloud.client.invoker</invokerPackage>
+									<configOptions>
+										<enumUnknownDefaultCase>true</enumUnknownDefaultCase>
+									</configOptions>
+									<!-- the description names a schema Integer: it hid java.lang.Integer
+									     in the models -->
+									<modelNameMappings>
+										<modelNameMapping>Integer=IntegerPropertyValue</modelNameMapping>
+									</modelNameMappings>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
+</project>

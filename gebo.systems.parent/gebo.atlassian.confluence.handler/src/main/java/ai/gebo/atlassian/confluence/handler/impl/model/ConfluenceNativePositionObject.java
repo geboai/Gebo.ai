@@ -287,7 +287,7 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 		pageDocumentWithChilds(cloudConfluenceItemChildrens.getId(), cloudConfluenceItemChildrens.getTitle(),
 				cloudConfluenceItemChildrens.getVersion() != null ? cloudConfluenceItemChildrens.getVersion().getWhen()
 						: null,
-				cloudConfluenceItemChildrens.get_links() != null ? cloudConfluenceItemChildrens.get_links().getSelf()
+				cloudConfluenceItemChildrens.get_links() != null ? cloudConfluenceItemChildrens.get_links().getWebui()
 						: null,
 				ConfluenceVersion.CLOUD);
 	}
@@ -340,7 +340,7 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 		this.cloudConfluencePage = cloudConfluencePage;
 		pageDocument(cloudConfluencePage.getId(), cloudConfluencePage.getTitle(),
 				cloudConfluencePage.getVersion() != null ? cloudConfluencePage.getVersion().getWhen() : null,
-				cloudConfluencePage.get_links() != null ? cloudConfluencePage.get_links().getSelf() : null,
+				cloudConfluencePage.get_links() != null ? cloudConfluencePage.get_links().getWebui() : null,
 				ConfluenceVersion.CLOUD);
 	}
 
@@ -409,7 +409,7 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 			this.resourceModificationTime = toDate(this.cloudConfluenceAttachment.getVersion().getWhen());
 		}
 		if (cloudConfluenceAttachment.get_links() != null) {
-			this.url = cloudConfluenceAttachment.get_links().getSelf();
+			this.url = cloudConfluenceAttachment.get_links().getWebui();
 		}
 	}
 

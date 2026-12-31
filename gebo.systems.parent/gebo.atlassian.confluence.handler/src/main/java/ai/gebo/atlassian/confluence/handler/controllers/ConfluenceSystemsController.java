@@ -361,7 +361,7 @@ public class ConfluenceSystemsController
 				api.setUsername(data.username);
 				api.setPassword(data.token);
 				CloudConfluenceSpaceApi spaceApi = new CloudConfluenceSpaceApi(api);
-				spaceApi.getAllSpaces(1, 10, "global");
+				spaceApi.checkAccess();
 				GeboTokenContent token = new GeboTokenContent();
 				token.setUser(data.username);
 				token.setToken(data.token);

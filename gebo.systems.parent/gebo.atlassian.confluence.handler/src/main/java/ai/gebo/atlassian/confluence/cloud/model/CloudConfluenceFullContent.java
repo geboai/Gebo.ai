@@ -12,8 +12,6 @@
 
 package ai.gebo.atlassian.confluence.cloud.model;
 
-import java.util.ArrayList;
-import java.util.List;
 
 import lombok.Data;
 
@@ -33,19 +31,9 @@ public class CloudConfluenceFullContent {
     private CloudConfluenceContent rootContent = null;
 
     /**
-     * A list of comments associated with the root content.
-     */
-    private CloudConfluenceCommentList commentsList = null;
-
-    /**
      * A list of child pages under the root content.
      */
     private CloudConfluenceContentsList childPagesList = null;
-
-    /**
-     * A collection of content objects representing individual comments.
-     */
-    private List<CloudConfluenceContent> commentContents = new ArrayList<CloudConfluenceContent>();
 
     /**
      * A list of attachments associated with the root content.

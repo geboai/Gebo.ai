@@ -23,7 +23,6 @@ import org.springframework.stereotype.Service;
 
 import ai.gebo.atlassian.confluence.cloud.client.CloudConfluenceConnection;
 import ai.gebo.atlassian.confluence.cloud.client.CloudConfluenceSpaceApi;
-import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSpacesList;
 import ai.gebo.atlassian.confluence.handler.ConfluenceVersion;
 import ai.gebo.atlassian.confluence.handler.GConfluenceSystem;
 import ai.gebo.atlassian.confluence.onpremise.client.OnPremiseConfluenceConnection;
@@ -170,7 +169,7 @@ public class ConfluenceSystemsTestService {
 			api.setPassword(up.getToken());
 			CloudConfluenceSpaceApi spaceApi = new CloudConfluenceSpaceApi(api);
 			try {
-				CloudConfluenceSpacesList result = spaceApi.getAllSpaces(0, 500, null);
+				spaceApi.checkAccess();
 			} catch (Throwable th) {
 				enrichWithExceptionTranscoding(out, th);
 			} finally {

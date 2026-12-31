@@ -39,10 +39,8 @@ import ai.gebo.atlassian.confluence.cloud.client.CloudConfluenceConnection;
 import ai.gebo.atlassian.confluence.cloud.client.CloudConfluenceContentApi;
 import ai.gebo.atlassian.confluence.cloud.client.CloudConfluenceSpaceApi;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceAttachmentItem;
-import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceAttachmentsList;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContent;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContentItem;
-import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContentsList;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceListItem;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSpacesList;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSpacesListItem;
@@ -390,8 +388,7 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 			case CLOUD: {
 				CloudConfluenceConnection connection = getCloudConnection(environment);
 				CloudConfluenceContentApi contentApi = new CloudConfluenceContentApi(connection);
-				for (CloudConfluenceAttachmentItem attach : fetchAll(
-						(start, limit) -> cloudAttachments(contentApi, pageId, start, limit), CHILDS_LIMIT)) {
+				for (CloudConfluenceAttachmentItem attach : contentApi.getContentAttachments(pageId).getResults()) {
 					ConfluenceNativePositionObject child = new ConfluenceNativePositionObject();
 					child.setCloudConfluenceAttachment(attach);
 					childs.add(pointer(documentCoordinates, child));
@@ -550,17 +547,17 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 	private SpacePagesTree<CloudConfluenceListItem> cloudSpacePagesTree(CloudConfluenceContentApi contentApi,
 			String spaceKey) throws GeboRestIntegrationException {
 		SpacePagesTree<CloudConfluenceListItem> tree = new SpacePagesTree<CloudConfluenceListItem>();
-		for (CloudConfluenceListItem item : fetchAll((start, limit) -> {
-			CloudConfluenceContentsList contents = contentApi.getContents(spaceKey, start, limit);
-			return contents != null
-					? new ListingBatch<CloudConfluenceListItem>(
-							new ArrayList<CloudConfluenceListItem>(contents.getResults()), contents.getLimit())
-					: null;
-		}, SPACE_PAGES_LIMIT)) {
+		// each page tells its parent: the child pages of all of them come with the listing
+		List<CloudConfluenceContentItem> pages = contentApi.getContents(spaceKey).getResults();
+		for (CloudConfluenceContentItem item : pages) {
 			tree.pagesById.put(item.getId(), item);
+			tree.childIdsByParentId.put(item.getId(), new ArrayList<String>());
 		}
-		for (String pageId : tree.pagesById.keySet()) {
-			tree.childIdsByParentId.put(pageId, cloudChildPageIds(contentApi, pageId));
+		for (CloudConfluenceContentItem item : pages) {
+			List<String> siblings = tree.childIdsByParentId.get(item.getParentId());
+			if (siblings != null) {
+				siblings.add(item.getId());
+			}
 		}
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Confluence space " + spaceKey + " lists " + tree.pagesById.size() + " pages");
@@ -591,15 +588,7 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 
 	private List<String> cloudChildPageIds(CloudConfluenceContentApi contentApi, String pageId)
 			throws GeboRestIntegrationException {
-		List<String> ids = new ArrayList<String>();
-		for (CloudConfluenceContentItem child : fetchAll((start, limit) -> {
-			CloudConfluenceContentsList contents = contentApi.getChildContents(pageId, start, limit);
-			return contents != null ? new ListingBatch<CloudConfluenceContentItem>(contents.getResults(),
-					contents.getLimit()) : null;
-		}, CHILDS_LIMIT)) {
-			ids.add(child.getId());
-		}
-		return ids;
+		return contentApi.getChildContents(pageId).getResults().stream().map(CloudConfluenceContentItem::getId).toList();
 	}
 
 	private List<String> onPremiseChildPageIds(OnPremiseConfluenceContentApi browser, String pageId)
@@ -613,14 +602,6 @@ public class GConfluenceRemoteVirtualFilesystemConsumingServiceImpl extends
 			ids.add(child.getId());
 		}
 		return ids;
-	}
-
-	private static ListingBatch<CloudConfluenceAttachmentItem> cloudAttachments(CloudConfluenceContentApi contentApi,
-			String pageId, int start, int limit) throws GeboRestIntegrationException {
-		CloudConfluenceAttachmentsList list = contentApi.getContentAttachments(pageId, start, limit);
-		// the attachments listing does not tell the limit applied: it ends on an empty
-		// page
-		return list != null ? new ListingBatch<CloudConfluenceAttachmentItem>(list.getResults(), null) : null;
 	}
 
 	private static ListingBatch<OnPremiseConfluenceAttachmentItem> onPremiseAttachments(

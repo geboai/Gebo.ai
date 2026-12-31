@@ -11,7 +11,8 @@ package ai.gebo.atlassian.confluence.cloud.client;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
-import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -19,26 +20,37 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 
 import ai.gebo.architecture.utils.NodesSorterUtil;
+import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceAttachmentItem;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceAttachmentsList;
-import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceCommentList;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContent;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContentItem;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContentsList;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceFullContent;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSearchPageResponseSearchResult;
-import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSearchPageResponseSearchResult.CloudConfluenceSearchResult;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSpacesListItem;
+import ai.gebo.confluence.cloud.client.api.AttachmentApi;
+import ai.gebo.confluence.cloud.client.api.BlogPostApi;
+import ai.gebo.confluence.cloud.client.api.ChildrenApi;
+import ai.gebo.confluence.cloud.client.api.PageApi;
+import ai.gebo.confluence.cloud.client.model.AttachmentBulk;
+import ai.gebo.confluence.cloud.client.model.ChildrenResponse;
+import ai.gebo.confluence.cloud.client.model.MultiEntityResultAttachment;
+import ai.gebo.confluence.cloud.client.model.MultiEntityResultChildrenResponse;
+import ai.gebo.confluence.cloud.client.model.MultiEntityResultPage;
+import ai.gebo.confluence.cloud.client.model.PageBulk;
+import ai.gebo.confluence.cloud.client.model.PrimaryBodyRepresentationSingle;
 import ai.gebo.restintegration.abstraction.layer.GeboNotFoundException;
 import ai.gebo.restintegration.abstraction.layer.GeboRestIntegrationException;
 
 /**
- * AI generated comments This class handles interactions with the Confluence
- * Cloud API, providing methods to retrieve and interact with content, comments,
- * and attachments.
+ * The pages, the blog posts and the attachments of a Confluence Cloud site, read with
+ * the REST API v2. The search by CQL, which v2 does not have, stays on the REST API v1.
  */
 public class CloudConfluenceContentApi {
 	// Connection object for the Confluence Cloud API
 	protected final CloudConfluenceConnection api;
+
+	private final CloudConfluenceV2Mapper mapper;
 
 	/**
 	 * Constructor for creating an instance of CloudConfluenceContentApi.
@@ -47,99 +59,40 @@ public class CloudConfluenceContentApi {
 	 */
 	public CloudConfluenceContentApi(CloudConfluenceConnection api) {
 		this.api = api;
+		this.mapper = new CloudConfluenceV2Mapper(api);
 	}
 
 	/**
-	 * Sorts the contents list based on their title.
+	 * All the pages of a space, the archived ones too, each with the id of its parent,
+	 * sorted by title.
 	 *
-	 * @param list The list of CloudConfluenceContents to sort.
-	 */
-	private void sort(CloudConfluenceContentsList list) {
-		list.setResults(NodesSorterUtil.sort(x -> {
-			return x.getTitle();
-		}, list.getResults()));
-	}
-
-	/**
-	 * Retrieves a list of contents for a specific space.
-	 * 
-	 * @param item  The space item for which contents are requested.
-	 * @param start The starting index for content retrieval.
-	 * @param limit The maximum number of contents to retrieve.
-	 * @return A CloudConfluenceContentsList object containing the contents.
-	 * @throws GeboRestIntegrationException if an error occurs during API
-	 *                                      interaction.
-	 */
-	public CloudConfluenceContentsList getContents(CloudConfluenceSpacesListItem item, int start, int limit)
-			throws GeboRestIntegrationException {
-		return getContents(item.getKey(), start, limit);
-	}
-
-	/**
-	 * Retrieves a list of contents for a specific space by its key.
-	 * 
 	 * @param spaceKey The key of the space.
-	 * @param start    The starting index for content retrieval.
-	 * @param limit    The maximum number of contents to retrieve.
-	 * @return A CloudConfluenceContentsList object containing the contents.
 	 * @throws GeboRestIntegrationException if an error occurs during API
 	 *                                      interaction.
 	 */
-	public CloudConfluenceContentsList getContents(String spaceKey, int start, int limit)
-			throws GeboRestIntegrationException {
-		String relative = "/wiki/rest/api/content?spaceKey=" + URLEncoder.encode(spaceKey) + "&start=" + start
-				+ "&limit=" + limit + "&expand=space,body.view,version,container";
-		String url = api.getBaseUrl() + relative;
-		HttpEntity requestEntity = new HttpEntity<CloudConfluenceContentsList>(api.createHeaders());
-		Class responseType = CloudConfluenceContentsList.class;
-		ResponseEntity<CloudConfluenceContentsList> response = api.restTemplate.exchange(url, HttpMethod.GET,
-				requestEntity, responseType);
-		CloudConfluenceContentsList out = response.getBody();
-		sort(out);
-		return out;
+	public CloudConfluenceContentsList getContents(String spaceKey) throws GeboRestIntegrationException {
+		List<CloudConfluenceSpacesListItem> spaces = new CloudConfluenceSpaceApi(api).getSpace(spaceKey).getResults();
+		if (spaces.isEmpty()) {
+			throw new GeboNotFoundException("No Confluence space has key " + spaceKey);
+		}
+		Long spaceId = CloudConfluenceConnection.id(spaces.get(0).getId());
+		List<PageBulk> pages = api.v2All(client -> cursor -> {
+			MultiEntityResultPage page = new PageApi(client).getPagesInSpace(spaceId, null, null, null, null, null,
+					cursor, CloudConfluenceConnection.LISTING_LIMIT);
+			return new CloudConfluenceConnection.Listing<PageBulk>(page.getResults(), page.getLinks());
+		});
+		return sorted(pages.stream().map(mapper::listedPage).toList());
+	}
+
+	private static CloudConfluenceContentsList sorted(List<CloudConfluenceContentItem> items) {
+		CloudConfluenceContentsList list = new CloudConfluenceContentsList();
+		list.setResults(
+				NodesSorterUtil.sort(x -> x.getTitle(), new ArrayList<CloudConfluenceContentItem>(items)));
+		return list;
 	}
 
 	/**
-	 * Retrieves comments associated with a specific content ID.
-	 * 
-	 * @param id    The ID of the content.
-	 * @param start The starting index for comments retrieval.
-	 * @param limit The maximum number of comments to retrieve.
-	 * @return A CloudConfluenceCommentList object containing the comments.
-	 * @throws GeboRestIntegrationException if an error occurs during API
-	 *                                      interaction.
-	 */
-	public CloudConfluenceCommentList getComments(String id, int start, int limit) throws GeboRestIntegrationException {
-		// 487981100
-		String relative = "/wiki/rest/api/content/" + id + "/child/comment";
-		String url = api.getBaseUrl() + relative;
-		HttpEntity requestEntity = new HttpEntity<CloudConfluenceCommentList>(api.createHeaders());
-		Class responseType = CloudConfluenceCommentList.class;
-		ResponseEntity<CloudConfluenceCommentList> response = api.restTemplate.exchange(url, HttpMethod.GET,
-				requestEntity, responseType);
-		return response.getBody();
-	}
-
-	/**
-	 * Retrieves content using a relative URL.
-	 * 
-	 * @param relativeUrl The relative URL of the content.
-	 * @return A CloudConfluenceContent object containing the content.
-	 * @throws GeboRestIntegrationException if an error occurs during API
-	 *                                      interaction.
-	 */
-	public CloudConfluenceContent getContentByRelativeUrl(String relativeUrl) throws GeboRestIntegrationException {
-		String relative = relativeUrl + "?expand=space,body.view,version,container";
-		String url = api.getBaseUrl() + relative;
-		HttpEntity requestEntity = new HttpEntity<CloudConfluenceContent>(api.createHeaders());
-		Class responseType = CloudConfluenceContent.class;
-		ResponseEntity<CloudConfluenceContent> response = api.restTemplate.exchange(url, HttpMethod.GET, requestEntity,
-				responseType);
-		return response.getBody();
-	}
-
-	/**
-	 * Retrieves a single content item by its ID.
+	 * Retrieves a page or a blog post with its body by its ID: v2 has them apart.
 	 * 
 	 * @param id The ID of the content.
 	 * @return A CloudConfluenceContent object.
@@ -147,25 +100,16 @@ public class CloudConfluenceContentApi {
 	 *                                      interaction.
 	 */
 	public CloudConfluenceContent getContent(String id) throws GeboRestIntegrationException {
-		String relative = "/wiki/rest/api/content/" + id + "?expand=space,body.view,version,container";
-		String url = api.getBaseUrl() + relative;
-		HttpEntity requestEntity = new HttpEntity<CloudConfluenceContent>(api.createHeaders());
-		Class responseType = CloudConfluenceContent.class;
-		ResponseEntity<CloudConfluenceContent> response = api.restTemplate.exchange(url, HttpMethod.GET, requestEntity,
-				responseType);
-		return response.getBody();
-	}
-
-	/**
-	 * Retrieves a single content item using a CloudConfluenceContentItem object.
-	 * 
-	 * @param item The CloudConfluenceContentItem object.
-	 * @return A CloudConfluenceContent object.
-	 * @throws GeboRestIntegrationException if an error occurs during API
-	 *                                      interaction.
-	 */
-	public CloudConfluenceContent getContent(CloudConfluenceContentItem item) throws GeboRestIntegrationException {
-		return getContent(item.getId());
+		Long contentId = CloudConfluenceConnection.id(id);
+		try {
+			return mapper.page(api.v2(client -> new PageApi(client).getPageById(contentId,
+					PrimaryBodyRepresentationSingle.VIEW, null, null, null, null, null, null, null, null, null, null,
+					null, null, null)));
+		} catch (GeboNotFoundException notPage) {
+			return mapper.blogPost(api.v2(client -> new BlogPostApi(client).getBlogPostById(contentId,
+					PrimaryBodyRepresentationSingle.VIEW, null, null, null, null, null, null, null, null, null, null,
+					null, null)));
+		}
 	}
 
 	/**
@@ -205,35 +149,30 @@ public class CloudConfluenceContentApi {
 	}
 
 	/**
-	 * Retrieves child contents of a specific content ID.
+	 * The child pages of a page, sorted by title: none for what is not a page.
+	 * The folders, whiteboards and the like under it are not pages.
 	 * 
-	 * @param id    The ID of the parent content.
-	 * @param start The starting index for child content retrieval.
-	 * @param limit The maximum number of child contents to retrieve.
-	 * @return A CloudConfluenceContentsList object containing the child contents.
+	 * @param id The ID of the parent content.
 	 * @throws GeboRestIntegrationException if an error occurs during API
 	 *                                      interaction.
 	 */
-	public CloudConfluenceContentsList getChildContents(String id, int start, int limit)
-			throws GeboRestIntegrationException {
-		String relative = "/wiki/rest/api/content/" + id + "/child/page?start=" + start + "&limit=" + limit;
-		String url = api.getBaseUrl() + relative;
-		HttpEntity requestEntity = new HttpEntity<CloudConfluenceContentsList>(api.createHeaders());
-		Class responseType = CloudConfluenceContentsList.class;
+	public CloudConfluenceContentsList getChildContents(String id) throws GeboRestIntegrationException {
+		Long pageId = CloudConfluenceConnection.id(id);
 		try {
-			ResponseEntity<CloudConfluenceContentsList> response = api.restTemplate.exchange(url, HttpMethod.GET,
-					requestEntity, responseType);
-			CloudConfluenceContentsList out = response.getBody();
-			sort(out);
-			return out;
+			List<ChildrenResponse> childs = api.v2All(client -> cursor -> {
+				MultiEntityResultChildrenResponse page = new ChildrenApi(client).getPageDirectChildren(pageId, cursor,
+						CloudConfluenceConnection.LISTING_LIMIT, null);
+				return new CloudConfluenceConnection.Listing<ChildrenResponse>(page.getResults(), page.getLinks());
+			});
+			return sorted(childs.stream().filter(child -> CloudConfluenceV2Mapper.PAGE.equals(child.getType()))
+					.map(mapper::childPage).toList());
 		} catch (GeboNotFoundException exc) {
 			return new CloudConfluenceContentsList();
 		}
 	}
 
 	/**
-	 * Retrieves full content details, including child pages, comments, and
-	 * attachments.
+	 * Retrieves full content details, including child pages and attachments.
 	 * 
 	 * @param id The ID of the content.
 	 * @return A CloudConfluenceFullContent object containing comprehensive content
@@ -244,69 +183,39 @@ public class CloudConfluenceContentApi {
 	public CloudConfluenceFullContent getFullContent(String id) throws GeboRestIntegrationException {
 		CloudConfluenceFullContent full = new CloudConfluenceFullContent();
 		full.setRootContent(getContent(id));
-		// Confluence listings start at 0: from 1 the first child, comment and
-		// attachment were skipped
-		int start = 0;
-		int limit = 500;
-		full.setChildPagesList(new CloudConfluenceContentsList());
-		CloudConfluenceContentsList items = null;
-		do {
-			items = getChildContents(id, start, limit);
-			full.getChildPagesList().getResults().addAll(items.getResults());
-			start += items.getResults().size();
-		} while (!items.getResults().isEmpty() && items.getResults().size() >= appliedLimit(items.getLimit(), limit));
-		start = 0;
-		full.setCommentsList(new CloudConfluenceCommentList());
-		CloudConfluenceCommentList commentlist = null;
-		do {
-			commentlist = getComments(id, start, limit);
-			full.getCommentsList().getResults().addAll(commentlist.getResults());
-			start += commentlist.getResults().size();
-		} while (!commentlist.getResults().isEmpty()
-				&& commentlist.getResults().size() >= appliedLimit(commentlist.getLimit(), limit));
-		for (CloudConfluenceContentItem c : full.getCommentsList().getResults()) {
-			full.getCommentContents().add(getContent(c.getId()));
-		}
-		full.setAttachmentsList(new CloudConfluenceAttachmentsList());
-		CloudConfluenceAttachmentsList attachlist = null;
-		start = 0;
-		do {
-			attachlist = getContentAttachments(id, start, limit);
-			full.getAttachmentsList().getResults().addAll(attachlist.getResults());
-			start += attachlist.getResults().size();
-			// the attachments listing does not tell the limit the server applied: it ends
-			// on an empty page
-		} while (!attachlist.getResults().isEmpty());
+		// only the pages have child pages
+		full.setChildPagesList(CloudConfluenceV2Mapper.PAGE.equals(full.getRootContent().getType())
+				? getChildContents(id)
+				: new CloudConfluenceContentsList());
+		full.setAttachmentsList(getContentAttachments(id));
 		return full;
 	}
 
 	/**
-	 * The page size the server applied to a listing (it can cap the requested
-	 * one), or the requested one when the listing does not tell it.
-	 */
-	private static int appliedLimit(Integer applied, int requested) {
-		return applied != null && applied > 0 ? applied : requested;
-	}
-
-	/**
-	 * Retrieves attachments for a specific content ID.
+	 * All the attachments of a page or of a blog post.
 	 * 
-	 * @param id    The ID of the content.
-	 * @param start The starting index for attachment retrieval.
-	 * @param limit The maximum number of attachments to retrieve.
-	 * @return A CloudConfluenceAttachmentsList object containing the attachments.
+	 * @param id The ID of the content.
 	 * @throws GeboRestIntegrationException if an error occurs during API
 	 *                                      interaction.
 	 */
-	public CloudConfluenceAttachmentsList getContentAttachments(String id, int start, int limit)
-			throws GeboRestIntegrationException {
-		String relative = "/wiki/rest/api/content/" + id + "/child/attachment?start=" + start + "&limit=" + limit;
-		String url = api.getBaseUrl() + relative;
-		HttpEntity requestEntity = new HttpEntity<CloudConfluenceAttachmentsList>(api.createHeaders());
-		Class responseType = CloudConfluenceAttachmentsList.class;
-		ResponseEntity<CloudConfluenceAttachmentsList> response = api.restTemplate.exchange(url, HttpMethod.GET,
-				requestEntity, responseType);
-		return response.getBody();
+	public CloudConfluenceAttachmentsList getContentAttachments(String id) throws GeboRestIntegrationException {
+		Long contentId = CloudConfluenceConnection.id(id);
+		List<AttachmentBulk> attachments;
+		try {
+			attachments = api.v2All(client -> cursor -> listing(new AttachmentApi(client).getPageAttachments(contentId,
+					null, cursor, null, null, null, CloudConfluenceConnection.LISTING_LIMIT)));
+		} catch (GeboNotFoundException notPage) {
+			attachments = api.v2All(client -> cursor -> listing(new AttachmentApi(client).getBlogpostAttachments(
+					contentId, null, cursor, null, null, null, CloudConfluenceConnection.LISTING_LIMIT)));
+		}
+		CloudConfluenceAttachmentsList list = new CloudConfluenceAttachmentsList();
+		list.setResults(
+				new ArrayList<CloudConfluenceAttachmentItem>(attachments.stream().map(mapper::listedAttachment).toList()));
+		return list;
+	}
+
+	private static CloudConfluenceConnection.Listing<AttachmentBulk> listing(MultiEntityResultAttachment page) {
+		return new CloudConfluenceConnection.Listing<AttachmentBulk>(page.getResults(), page.getLinks());
 	}
 
 	/***********************************************************************************************
