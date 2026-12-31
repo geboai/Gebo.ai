@@ -1,12 +1,17 @@
 package ai.gebo.atlassian.jira.handler.impl;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 import ai.gebo.architecture.search.model.SearchCallParameters;
@@ -30,11 +35,17 @@ import ai.gebo.atlassian.jira.search.api.JiraResultsExtractionData;
 import ai.gebo.atlassian.jira.search.api.JiraAdditionalSearchFilter;
 import ai.gebo.atlassian.jira.search.api.JiraIssuesSearchFilter;
 import ai.gebo.crypting.services.GeboCryptSecretException;
+import ai.gebo.jira.cloud.client.api.IssueCommentsApi;
 import ai.gebo.jira.cloud.client.api.IssueSearchApi;
+import ai.gebo.jira.cloud.client.api.IssuesApi;
 import ai.gebo.jira.cloud.client.api.ProjectsApi;
 import ai.gebo.jira.cloud.client.invoker.ApiClient;
+import ai.gebo.jira.cloud.client.model.Comment;
 import ai.gebo.jira.cloud.client.model.IssueBean;
+import ai.gebo.jira.cloud.client.model.PageOfComments;
 import ai.gebo.jira.cloud.client.model.SearchAndReconcileResults;
+import ai.gebo.model.base.TypedInputStream;
+import ai.gebo.model.virtualfs.PathInfo;
 import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.systems.abstraction.layer.GAbstractRemoteVirtualFilesystemConsumingService;
 import ai.gebo.systems.abstraction.layer.GAbstractRemoteVirtualFilesystemContentManagementSystemHandler;
@@ -58,6 +69,10 @@ public class JiraSearchService extends
 	public static final String JIRA_STANDARD_QUERY_EXTRACTION_PROMPT = "jira-standard-query-extraction-prompt";
 	private static final String JQL_PARAM = "jql=";
 	private static final String JIRA = "jira";
+	/** Comments asked per call; Jira gives no more than 100. */
+	private static final int COMMENTS_PER_PAGE = 100;
+	private static final DateTimeFormatter COMMENT_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'")
+			.withZone(ZoneOffset.UTC);
 	final JiraApiClientFactory jiraConnectionFactory;
 
 	public JiraSearchService(JiraApiClientFactory jiraConnectionFactory,
@@ -264,6 +279,83 @@ public class JiraSearchService extends
 			throw new SearchServiceException("Error in secret format", e);
 		} finally {
 
+		}
+	}
+
+	/**
+	 * The content of an issue found is its status, its resolution, its description and
+	 * its comments, where the solution is often told; an attachment is its file. A
+	 * comment restricted to a group or a role, or not shown to the customers of a
+	 * service project, is left out: who searches is not known to Jira.
+	 */
+	@Override
+	public TypedInputStream loadSearchResult(SearchResult result) throws IOException, SearchServiceException {
+		final PathInfo path = result.getNavigationReference() != null ? result.getNavigationReference().path : null;
+		final String issueKey = path != null && path.absolutePath != null
+				&& !path.absolutePath.contains(JiraNavigationUtil.ATTACHMENT_PREFIX) ? JiraNavigationUtil.lastIssueKey(path)
+						: null;
+		final SearchableSystemMetaData system = issueKey != null ? findSystemBySearchResult(result) : null;
+		if (system == null || !(system.getSystemConfigurationReference() instanceof GJiraSystem jiraSystem)) {
+			return super.loadSearchResult(result);
+		}
+		try {
+			final ApiClient connection = jiraConnectionFactory.getApiClient(jiraSystem, null);
+			final IssueBean issue = new IssuesApi(connection).getIssue(issueKey,
+					List.of("status", "resolution", "description"), null, "renderedFields", null, null, null);
+			final String content = toContent(issue, publicComments(issueKey, new IssueCommentsApi(connection)));
+			return TypedInputStream.of(new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8)), "text/html",
+					null);
+		} catch (GeboCryptSecretException e) {
+			throw new SearchServiceException("Error in secret format", e);
+		}
+	}
+
+	private static List<Comment> publicComments(String issueKey, IssueCommentsApi commentsApi) {
+		final List<Comment> comments = new ArrayList<Comment>();
+		long read = 0;
+		PageOfComments page = null;
+		do {
+			page = commentsApi.getComments(issueKey, read, COMMENTS_PER_PAGE, null, "renderedBody");
+			if (page != null && page.getComments() != null) {
+				read += page.getComments().size();
+				page.getComments().stream()
+						.filter(x -> x.getVisibility() == null && !Boolean.FALSE.equals(x.isJsdPublic()))
+						.forEach(comments::add);
+			}
+		} while (page != null && page.getComments() != null && !page.getComments().isEmpty()
+				&& (page.getTotal() == null || read < page.getTotal()));
+		return comments;
+	}
+
+	private static String toContent(IssueBean issue, List<Comment> comments) {
+		final StringBuilder html = new StringBuilder();
+		appendNamed(html, "Status", issue, "status");
+		appendNamed(html, "Resolution", issue, "resolution");
+		final String description = JiraNavigationUtil.get(issue, "description");
+		if (description != null) {
+			html.append(description);
+		}
+		if (!comments.isEmpty()) {
+			html.append("<h2>Comments</h2>");
+		}
+		for (Comment comment : comments) {
+			html.append("<h3>");
+			if (comment.getAuthor() != null && comment.getAuthor().getDisplayName() != null) {
+				html.append(HtmlUtils.htmlEscape(comment.getAuthor().getDisplayName())).append(", ");
+			}
+			if (comment.getCreated() != null) {
+				html.append(COMMENT_DATE.format(comment.getCreated().toInstant()));
+			}
+			html.append("</h3>").append(comment.getRenderedBody() != null ? comment.getRenderedBody() : "");
+		}
+		return html.toString();
+	}
+
+	private static void appendNamed(StringBuilder html, String label, IssueBean issue, String field) {
+		if (issue.getFields() != null && issue.getFields().get(field) instanceof Map<?, ?> value
+				&& value.get("name") != null) {
+			html.append("<p>").append(label).append(": ").append(HtmlUtils.htmlEscape(value.get("name").toString()))
+					.append("</p>");
 		}
 	}
 
