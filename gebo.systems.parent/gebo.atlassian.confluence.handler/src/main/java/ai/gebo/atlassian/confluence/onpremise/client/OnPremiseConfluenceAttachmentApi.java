@@ -11,8 +11,10 @@ package ai.gebo.atlassian.confluence.onpremise.client;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
@@ -135,12 +137,17 @@ public class OnPremiseConfluenceAttachmentApi {
 
 		ResponseEntity<OnPremiseConfluenceAttachmentItem> response = api.restTemplate.exchange(b.toUriString(),
 				HttpMethod.GET, requestEntity, OnPremiseConfluenceAttachmentItem.class);
-		return response.getBody();
+		OnPremiseConfluenceAttachmentItem out = response.getBody();
+		if (out != null) {
+			api.completeWebAddresses(List.of(out));
+		}
+		return out;
 	}
 
 	public InputStream getAttachmentContentByDownloadUrl(String downloadUrl) throws GeboRestIntegrationException {
 
-		String url = RestTemplateWrapperService.urlConcat(api.getBaseUrl(), downloadUrl);
+		// already encoded by Confluence: a string would be encoded again
+		URI url = URI.create(RestTemplateWrapperService.urlConcat(api.getBaseUrl(), downloadUrl));
 		HttpEntity requestEntity = new HttpEntity<OnPremiseConfluenceContent>(api.createHeaders());
 		Class responseType = byte[].class;
 		ResponseEntity<byte[]> response = api.restTemplate.exchange(url, HttpMethod.GET, requestEntity, responseType);

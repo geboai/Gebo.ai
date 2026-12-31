@@ -11,12 +11,16 @@ package ai.gebo.atlassian.confluence.onpremise.client;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.net.URI;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.util.UriUtils;
 
 import ai.gebo.architecture.utils.NodesSorterUtil;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceAttachmentsList;
@@ -77,6 +81,7 @@ public class OnPremiseConfluenceContentApi {
 				requestEntity, responseType);
 		OnPremiseConfluenceContentsList out = response.getBody();
 		sort(out);
+		api.completeWebAddresses(out.getResults());
 		return out;
 	}
 
@@ -134,7 +139,11 @@ public class OnPremiseConfluenceContentApi {
 		Class responseType = OnPremiseConfluenceContent.class;
 		ResponseEntity<OnPremiseConfluenceContent> response = api.restTemplate.exchange(url, HttpMethod.GET,
 				requestEntity, responseType);
-		return response.getBody();
+		OnPremiseConfluenceContent out = response.getBody();
+		if (out != null) {
+			api.completeWebAddresses(List.of(out));
+		}
+		return out;
 	}
 
 	/**
@@ -287,7 +296,11 @@ public class OnPremiseConfluenceContentApi {
 		Class responseType = OnPremiseConfluenceAttachmentsList.class;
 		ResponseEntity<OnPremiseConfluenceAttachmentsList> response = api.restTemplate.exchange(url, HttpMethod.GET,
 				requestEntity, responseType);
-		return response.getBody();
+		OnPremiseConfluenceAttachmentsList out = response.getBody();
+		if (out != null) {
+			api.completeWebAddresses(out.getResults());
+		}
+		return out;
 	}
 
 	/**
@@ -312,14 +325,14 @@ public class OnPremiseConfluenceContentApi {
 	public OnPremiseConfluenceSearchPageResponseSearchResult searchByCql(String cql, Integer limit)
 			throws GeboRestIntegrationException {
 
-		String relative = "/rest/api/search?cql=" + cql + "&start=0" + (limit != null ? "&limit=" + limit : "")
+		String relative = "/rest/api/search?cql=" + UriUtils.encode(cql, StandardCharsets.UTF_8) + "&start=0" + (limit != null ? "&limit=" + limit : "")
 				+ "&expand=ancestors,space";
 		String url = api.getBaseUrl() + relative;
 
 		HttpEntity requestEntity = new HttpEntity<OnPremiseConfluenceSearchPageResponseSearchResult>(
 				api.createHeaders());
 		Class responseType = OnPremiseConfluenceSearchPageResponseSearchResult.class;
-		ResponseEntity<OnPremiseConfluenceSearchPageResponseSearchResult> response = api.restTemplate.exchange(url,
+		ResponseEntity<OnPremiseConfluenceSearchPageResponseSearchResult> response = api.restTemplate.exchange(URI.create(url),
 				HttpMethod.GET, requestEntity, responseType);
 		return response.getBody();
 	}
