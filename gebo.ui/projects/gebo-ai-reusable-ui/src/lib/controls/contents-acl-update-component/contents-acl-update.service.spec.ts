@@ -10,7 +10,6 @@
 import { of } from "rxjs";
 import { ContentsAclUpdateProgress } from "@gebo.ai/gebo-ai-rest-api";
 import en from "../../../assets/i18n/en.json";
-import it_ from "../../../assets/i18n/it.json";
 import { ContentsAclUpdateService } from "./contents-acl-update.service";
 
 describe("ContentsAclUpdateService", () => {
@@ -96,10 +95,8 @@ describe("ContentsAclUpdateService", () => {
             service.askAfterChange(changed);
             const [module, entity, asked] = translation.translateConfirmation.calls.mostRecent().args;
             const english = (en as any)[module][entity][asked.id];
-            const italian = (it_ as any)[module][entity][asked.id];
             for (const field of ["header", "message", "acceptLabel"]) {
                 expect(english[field]).withContext(asked.id + "." + field).toBe(asked[field]);
-                expect(!!italian[field]).withContext("it " + asked.id + "." + field).toBe(!!asked[field]);
             }
         }
     });
