@@ -12,8 +12,6 @@
 
 package ai.gebo.atlassian.jira.handler.impl;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -21,7 +19,6 @@ import ai.gebo.atlassian.jira.handler.GJiraSystem;
 import ai.gebo.crypting.services.GeboCryptSecretException;
 import ai.gebo.jira.cloud.client.api.ProjectsApi;
 import ai.gebo.jira.cloud.client.invoker.ApiClient;
-import ai.gebo.jira.cloud.client.model.Project;
 import ai.gebo.model.GUserMessage;
 import ai.gebo.model.OperationStatus;
 import ai.gebo.restintegration.abstraction.layer.RestTemplateWrapperService;
@@ -95,9 +92,10 @@ public class JiraSystemsTestService {
 					}
 						break;
 					}
-					// Test connection by retrieving all projects
+					// Test connection by asking for one project: the paged search, the unpaged list
+					// of the projects is deprecated by Atlassian
 					ProjectsApi projects = new ProjectsApi(apiClient);
-					List<Project> projectsList = projects.getAllProjects("*", null, List.of("*"));
+					projects.searchProjects(0L, 1, null, null, null, null, null, null, null, null, null, null, null);
 					outValue.getMessages().add(GUserMessage.successMessage("Jira system configuration OK",
 							"Jira system is correctly set"));
 				} else {
