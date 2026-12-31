@@ -24,7 +24,7 @@ import java.util.List;
  * JiraIssueAttributeFilter
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:19:06.700146892+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-31T19:35:38.138349030+01:00[Europe/Rome]")
 
 public class JiraIssueAttributeFilter {
   @JsonProperty("projectCodes")
@@ -110,6 +110,43 @@ public class JiraIssueAttributeFilter {
   }  @JsonProperty("descriptionTermsMatchMode")
   private DescriptionTermsMatchModeEnum descriptionTermsMatchMode = null;
 
+  @JsonProperty("commentTerms")
+  private List<String> commentTerms = null;
+
+  /**
+   * Gets or Sets commentTermsMatchMode
+   */
+  public enum CommentTermsMatchModeEnum {
+    ANY("ANY"),
+    ALL("ALL");
+
+    private String value;
+
+    CommentTermsMatchModeEnum(String value) {
+      this.value = value;
+    }
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+    @JsonCreator
+    public static CommentTermsMatchModeEnum fromValue(String input) {
+      for (CommentTermsMatchModeEnum b : CommentTermsMatchModeEnum.values()) {
+        if (b.value.equals(input)) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+  }  @JsonProperty("commentTermsMatchMode")
+  private CommentTermsMatchModeEnum commentTermsMatchMode = null;
+
   @JsonProperty("labels")
   private List<String> labels = null;
 
@@ -153,11 +190,50 @@ public class JiraIssueAttributeFilter {
   @JsonProperty("statusCodes")
   private List<String> statusCodes = null;
 
+  @JsonProperty("open")
+  private Boolean open = null;
+
+  @JsonProperty("resolutions")
+  private List<String> resolutions = null;
+
+  @JsonProperty("components")
+  private List<String> components = null;
+
+  @JsonProperty("parentKeys")
+  private List<String> parentKeys = null;
+
+  @JsonProperty("sprints")
+  private List<String> sprints = null;
+
   @JsonProperty("affectedVersions")
   private List<String> affectedVersions = null;
 
   @JsonProperty("fixVersions")
   private List<String> fixVersions = null;
+
+  @JsonProperty("createdFrom")
+  private String createdFrom = null;
+
+  @JsonProperty("createdTo")
+  private String createdTo = null;
+
+  @JsonProperty("updatedFrom")
+  private String updatedFrom = null;
+
+  @JsonProperty("updatedTo")
+  private String updatedTo = null;
+
+  @JsonProperty("resolvedFrom")
+  private String resolvedFrom = null;
+
+  @JsonProperty("resolvedTo")
+  private String resolvedTo = null;
+
+  @JsonProperty("dueFrom")
+  private String dueFrom = null;
+
+  @JsonProperty("dueTo")
+  private String dueTo = null;
 
   public JiraIssueAttributeFilter projectCodes(List<String> projectCodes) {
     this.projectCodes = projectCodes;
@@ -325,6 +401,50 @@ public class JiraIssueAttributeFilter {
     this.descriptionTermsMatchMode = descriptionTermsMatchMode;
   }
 
+  public JiraIssueAttributeFilter commentTerms(List<String> commentTerms) {
+    this.commentTerms = commentTerms;
+    return this;
+  }
+
+  public JiraIssueAttributeFilter addCommentTermsItem(String commentTermsItem) {
+    if (this.commentTerms == null) {
+      this.commentTerms = new ArrayList<>();
+    }
+    this.commentTerms.add(commentTermsItem);
+    return this;
+  }
+
+   /**
+   * Get commentTerms
+   * @return commentTerms
+  **/
+  @Schema(description = "")
+  public List<String> getCommentTerms() {
+    return commentTerms;
+  }
+
+  public void setCommentTerms(List<String> commentTerms) {
+    this.commentTerms = commentTerms;
+  }
+
+  public JiraIssueAttributeFilter commentTermsMatchMode(CommentTermsMatchModeEnum commentTermsMatchMode) {
+    this.commentTermsMatchMode = commentTermsMatchMode;
+    return this;
+  }
+
+   /**
+   * Get commentTermsMatchMode
+   * @return commentTermsMatchMode
+  **/
+  @Schema(description = "")
+  public CommentTermsMatchModeEnum getCommentTermsMatchMode() {
+    return commentTermsMatchMode;
+  }
+
+  public void setCommentTermsMatchMode(CommentTermsMatchModeEnum commentTermsMatchMode) {
+    this.commentTermsMatchMode = commentTermsMatchMode;
+  }
+
   public JiraIssueAttributeFilter labels(List<String> labels) {
     this.labels = labels;
     return this;
@@ -421,6 +541,128 @@ public class JiraIssueAttributeFilter {
     this.statusCodes = statusCodes;
   }
 
+  public JiraIssueAttributeFilter open(Boolean open) {
+    this.open = open;
+    return this;
+  }
+
+   /**
+   * Get open
+   * @return open
+  **/
+  @Schema(description = "")
+  public Boolean isOpen() {
+    return open;
+  }
+
+  public void setOpen(Boolean open) {
+    this.open = open;
+  }
+
+  public JiraIssueAttributeFilter resolutions(List<String> resolutions) {
+    this.resolutions = resolutions;
+    return this;
+  }
+
+  public JiraIssueAttributeFilter addResolutionsItem(String resolutionsItem) {
+    if (this.resolutions == null) {
+      this.resolutions = new ArrayList<>();
+    }
+    this.resolutions.add(resolutionsItem);
+    return this;
+  }
+
+   /**
+   * Get resolutions
+   * @return resolutions
+  **/
+  @Schema(description = "")
+  public List<String> getResolutions() {
+    return resolutions;
+  }
+
+  public void setResolutions(List<String> resolutions) {
+    this.resolutions = resolutions;
+  }
+
+  public JiraIssueAttributeFilter components(List<String> components) {
+    this.components = components;
+    return this;
+  }
+
+  public JiraIssueAttributeFilter addComponentsItem(String componentsItem) {
+    if (this.components == null) {
+      this.components = new ArrayList<>();
+    }
+    this.components.add(componentsItem);
+    return this;
+  }
+
+   /**
+   * Get components
+   * @return components
+  **/
+  @Schema(description = "")
+  public List<String> getComponents() {
+    return components;
+  }
+
+  public void setComponents(List<String> components) {
+    this.components = components;
+  }
+
+  public JiraIssueAttributeFilter parentKeys(List<String> parentKeys) {
+    this.parentKeys = parentKeys;
+    return this;
+  }
+
+  public JiraIssueAttributeFilter addParentKeysItem(String parentKeysItem) {
+    if (this.parentKeys == null) {
+      this.parentKeys = new ArrayList<>();
+    }
+    this.parentKeys.add(parentKeysItem);
+    return this;
+  }
+
+   /**
+   * Get parentKeys
+   * @return parentKeys
+  **/
+  @Schema(description = "")
+  public List<String> getParentKeys() {
+    return parentKeys;
+  }
+
+  public void setParentKeys(List<String> parentKeys) {
+    this.parentKeys = parentKeys;
+  }
+
+  public JiraIssueAttributeFilter sprints(List<String> sprints) {
+    this.sprints = sprints;
+    return this;
+  }
+
+  public JiraIssueAttributeFilter addSprintsItem(String sprintsItem) {
+    if (this.sprints == null) {
+      this.sprints = new ArrayList<>();
+    }
+    this.sprints.add(sprintsItem);
+    return this;
+  }
+
+   /**
+   * Get sprints
+   * @return sprints
+  **/
+  @Schema(description = "")
+  public List<String> getSprints() {
+    return sprints;
+  }
+
+  public void setSprints(List<String> sprints) {
+    this.sprints = sprints;
+  }
+
   public JiraIssueAttributeFilter affectedVersions(List<String> affectedVersions) {
     this.affectedVersions = affectedVersions;
     return this;
@@ -473,6 +715,150 @@ public class JiraIssueAttributeFilter {
     this.fixVersions = fixVersions;
   }
 
+  public JiraIssueAttributeFilter createdFrom(String createdFrom) {
+    this.createdFrom = createdFrom;
+    return this;
+  }
+
+   /**
+   * Get createdFrom
+   * @return createdFrom
+  **/
+  @Schema(description = "")
+  public String getCreatedFrom() {
+    return createdFrom;
+  }
+
+  public void setCreatedFrom(String createdFrom) {
+    this.createdFrom = createdFrom;
+  }
+
+  public JiraIssueAttributeFilter createdTo(String createdTo) {
+    this.createdTo = createdTo;
+    return this;
+  }
+
+   /**
+   * Get createdTo
+   * @return createdTo
+  **/
+  @Schema(description = "")
+  public String getCreatedTo() {
+    return createdTo;
+  }
+
+  public void setCreatedTo(String createdTo) {
+    this.createdTo = createdTo;
+  }
+
+  public JiraIssueAttributeFilter updatedFrom(String updatedFrom) {
+    this.updatedFrom = updatedFrom;
+    return this;
+  }
+
+   /**
+   * Get updatedFrom
+   * @return updatedFrom
+  **/
+  @Schema(description = "")
+  public String getUpdatedFrom() {
+    return updatedFrom;
+  }
+
+  public void setUpdatedFrom(String updatedFrom) {
+    this.updatedFrom = updatedFrom;
+  }
+
+  public JiraIssueAttributeFilter updatedTo(String updatedTo) {
+    this.updatedTo = updatedTo;
+    return this;
+  }
+
+   /**
+   * Get updatedTo
+   * @return updatedTo
+  **/
+  @Schema(description = "")
+  public String getUpdatedTo() {
+    return updatedTo;
+  }
+
+  public void setUpdatedTo(String updatedTo) {
+    this.updatedTo = updatedTo;
+  }
+
+  public JiraIssueAttributeFilter resolvedFrom(String resolvedFrom) {
+    this.resolvedFrom = resolvedFrom;
+    return this;
+  }
+
+   /**
+   * Get resolvedFrom
+   * @return resolvedFrom
+  **/
+  @Schema(description = "")
+  public String getResolvedFrom() {
+    return resolvedFrom;
+  }
+
+  public void setResolvedFrom(String resolvedFrom) {
+    this.resolvedFrom = resolvedFrom;
+  }
+
+  public JiraIssueAttributeFilter resolvedTo(String resolvedTo) {
+    this.resolvedTo = resolvedTo;
+    return this;
+  }
+
+   /**
+   * Get resolvedTo
+   * @return resolvedTo
+  **/
+  @Schema(description = "")
+  public String getResolvedTo() {
+    return resolvedTo;
+  }
+
+  public void setResolvedTo(String resolvedTo) {
+    this.resolvedTo = resolvedTo;
+  }
+
+  public JiraIssueAttributeFilter dueFrom(String dueFrom) {
+    this.dueFrom = dueFrom;
+    return this;
+  }
+
+   /**
+   * Get dueFrom
+   * @return dueFrom
+  **/
+  @Schema(description = "")
+  public String getDueFrom() {
+    return dueFrom;
+  }
+
+  public void setDueFrom(String dueFrom) {
+    this.dueFrom = dueFrom;
+  }
+
+  public JiraIssueAttributeFilter dueTo(String dueTo) {
+    this.dueTo = dueTo;
+    return this;
+  }
+
+   /**
+   * Get dueTo
+   * @return dueTo
+  **/
+  @Schema(description = "")
+  public String getDueTo() {
+    return dueTo;
+  }
+
+  public void setDueTo(String dueTo) {
+    this.dueTo = dueTo;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -490,17 +876,32 @@ public class JiraIssueAttributeFilter {
         Objects.equals(this.summaryTermsMatchMode, jiraIssueAttributeFilter.summaryTermsMatchMode) &&
         Objects.equals(this.descriptionTerms, jiraIssueAttributeFilter.descriptionTerms) &&
         Objects.equals(this.descriptionTermsMatchMode, jiraIssueAttributeFilter.descriptionTermsMatchMode) &&
+        Objects.equals(this.commentTerms, jiraIssueAttributeFilter.commentTerms) &&
+        Objects.equals(this.commentTermsMatchMode, jiraIssueAttributeFilter.commentTermsMatchMode) &&
         Objects.equals(this.labels, jiraIssueAttributeFilter.labels) &&
         Objects.equals(this.labelsMatchMode, jiraIssueAttributeFilter.labelsMatchMode) &&
         Objects.equals(this.priorityCodes, jiraIssueAttributeFilter.priorityCodes) &&
         Objects.equals(this.statusCodes, jiraIssueAttributeFilter.statusCodes) &&
+        Objects.equals(this.open, jiraIssueAttributeFilter.open) &&
+        Objects.equals(this.resolutions, jiraIssueAttributeFilter.resolutions) &&
+        Objects.equals(this.components, jiraIssueAttributeFilter.components) &&
+        Objects.equals(this.parentKeys, jiraIssueAttributeFilter.parentKeys) &&
+        Objects.equals(this.sprints, jiraIssueAttributeFilter.sprints) &&
         Objects.equals(this.affectedVersions, jiraIssueAttributeFilter.affectedVersions) &&
-        Objects.equals(this.fixVersions, jiraIssueAttributeFilter.fixVersions);
+        Objects.equals(this.fixVersions, jiraIssueAttributeFilter.fixVersions) &&
+        Objects.equals(this.createdFrom, jiraIssueAttributeFilter.createdFrom) &&
+        Objects.equals(this.createdTo, jiraIssueAttributeFilter.createdTo) &&
+        Objects.equals(this.updatedFrom, jiraIssueAttributeFilter.updatedFrom) &&
+        Objects.equals(this.updatedTo, jiraIssueAttributeFilter.updatedTo) &&
+        Objects.equals(this.resolvedFrom, jiraIssueAttributeFilter.resolvedFrom) &&
+        Objects.equals(this.resolvedTo, jiraIssueAttributeFilter.resolvedTo) &&
+        Objects.equals(this.dueFrom, jiraIssueAttributeFilter.dueFrom) &&
+        Objects.equals(this.dueTo, jiraIssueAttributeFilter.dueTo);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(projectCodes, issuetypeCodes, issueKeys, summaryTerms, summaryTermsMatchMode, descriptionTerms, descriptionTermsMatchMode, labels, labelsMatchMode, priorityCodes, statusCodes, affectedVersions, fixVersions);
+    return Objects.hash(projectCodes, issuetypeCodes, issueKeys, summaryTerms, summaryTermsMatchMode, descriptionTerms, descriptionTermsMatchMode, commentTerms, commentTermsMatchMode, labels, labelsMatchMode, priorityCodes, statusCodes, open, resolutions, components, parentKeys, sprints, affectedVersions, fixVersions, createdFrom, createdTo, updatedFrom, updatedTo, resolvedFrom, resolvedTo, dueFrom, dueTo);
   }
 
 
@@ -516,12 +917,27 @@ public class JiraIssueAttributeFilter {
     sb.append("    summaryTermsMatchMode: ").append(toIndentedString(summaryTermsMatchMode)).append("\n");
     sb.append("    descriptionTerms: ").append(toIndentedString(descriptionTerms)).append("\n");
     sb.append("    descriptionTermsMatchMode: ").append(toIndentedString(descriptionTermsMatchMode)).append("\n");
+    sb.append("    commentTerms: ").append(toIndentedString(commentTerms)).append("\n");
+    sb.append("    commentTermsMatchMode: ").append(toIndentedString(commentTermsMatchMode)).append("\n");
     sb.append("    labels: ").append(toIndentedString(labels)).append("\n");
     sb.append("    labelsMatchMode: ").append(toIndentedString(labelsMatchMode)).append("\n");
     sb.append("    priorityCodes: ").append(toIndentedString(priorityCodes)).append("\n");
     sb.append("    statusCodes: ").append(toIndentedString(statusCodes)).append("\n");
+    sb.append("    open: ").append(toIndentedString(open)).append("\n");
+    sb.append("    resolutions: ").append(toIndentedString(resolutions)).append("\n");
+    sb.append("    components: ").append(toIndentedString(components)).append("\n");
+    sb.append("    parentKeys: ").append(toIndentedString(parentKeys)).append("\n");
+    sb.append("    sprints: ").append(toIndentedString(sprints)).append("\n");
     sb.append("    affectedVersions: ").append(toIndentedString(affectedVersions)).append("\n");
     sb.append("    fixVersions: ").append(toIndentedString(fixVersions)).append("\n");
+    sb.append("    createdFrom: ").append(toIndentedString(createdFrom)).append("\n");
+    sb.append("    createdTo: ").append(toIndentedString(createdTo)).append("\n");
+    sb.append("    updatedFrom: ").append(toIndentedString(updatedFrom)).append("\n");
+    sb.append("    updatedTo: ").append(toIndentedString(updatedTo)).append("\n");
+    sb.append("    resolvedFrom: ").append(toIndentedString(resolvedFrom)).append("\n");
+    sb.append("    resolvedTo: ").append(toIndentedString(resolvedTo)).append("\n");
+    sb.append("    dueFrom: ").append(toIndentedString(dueFrom)).append("\n");
+    sb.append("    dueTo: ").append(toIndentedString(dueTo)).append("\n");
     sb.append("}");
     return sb.toString();
   }

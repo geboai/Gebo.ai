@@ -24,7 +24,7 @@ import java.util.List;
  * JiraAdditionalSearchFilter
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-10-12T22:19:06.700146892+02:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-31T19:35:38.138349030+01:00[Europe/Rome]")
 
 public class JiraAdditionalSearchFilter {
   @JsonProperty("issueKeys")
@@ -103,6 +103,43 @@ public class JiraAdditionalSearchFilter {
 
   }  @JsonProperty("descriptionTermsMatchMode")
   private DescriptionTermsMatchModeEnum descriptionTermsMatchMode = null;
+
+  @JsonProperty("commentTerms")
+  private List<String> commentTerms = null;
+
+  /**
+   * Gets or Sets commentTermsMatchMode
+   */
+  public enum CommentTermsMatchModeEnum {
+    ANY("ANY"),
+    ALL("ALL");
+
+    private String value;
+
+    CommentTermsMatchModeEnum(String value) {
+      this.value = value;
+    }
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+    @JsonCreator
+    public static CommentTermsMatchModeEnum fromValue(String input) {
+      for (CommentTermsMatchModeEnum b : CommentTermsMatchModeEnum.values()) {
+        if (b.value.equals(input)) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+  }  @JsonProperty("commentTermsMatchMode")
+  private CommentTermsMatchModeEnum commentTermsMatchMode = null;
 
   public JiraAdditionalSearchFilter issueKeys(List<String> issueKeys) {
     this.issueKeys = issueKeys;
@@ -218,6 +255,50 @@ public class JiraAdditionalSearchFilter {
     this.descriptionTermsMatchMode = descriptionTermsMatchMode;
   }
 
+  public JiraAdditionalSearchFilter commentTerms(List<String> commentTerms) {
+    this.commentTerms = commentTerms;
+    return this;
+  }
+
+  public JiraAdditionalSearchFilter addCommentTermsItem(String commentTermsItem) {
+    if (this.commentTerms == null) {
+      this.commentTerms = new ArrayList<>();
+    }
+    this.commentTerms.add(commentTermsItem);
+    return this;
+  }
+
+   /**
+   * Get commentTerms
+   * @return commentTerms
+  **/
+  @Schema(description = "")
+  public List<String> getCommentTerms() {
+    return commentTerms;
+  }
+
+  public void setCommentTerms(List<String> commentTerms) {
+    this.commentTerms = commentTerms;
+  }
+
+  public JiraAdditionalSearchFilter commentTermsMatchMode(CommentTermsMatchModeEnum commentTermsMatchMode) {
+    this.commentTermsMatchMode = commentTermsMatchMode;
+    return this;
+  }
+
+   /**
+   * Get commentTermsMatchMode
+   * @return commentTermsMatchMode
+  **/
+  @Schema(description = "")
+  public CommentTermsMatchModeEnum getCommentTermsMatchMode() {
+    return commentTermsMatchMode;
+  }
+
+  public void setCommentTermsMatchMode(CommentTermsMatchModeEnum commentTermsMatchMode) {
+    this.commentTermsMatchMode = commentTermsMatchMode;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -232,12 +313,14 @@ public class JiraAdditionalSearchFilter {
         Objects.equals(this.summaryTerms, jiraAdditionalSearchFilter.summaryTerms) &&
         Objects.equals(this.summaryTermsMatchMode, jiraAdditionalSearchFilter.summaryTermsMatchMode) &&
         Objects.equals(this.descriptionTerms, jiraAdditionalSearchFilter.descriptionTerms) &&
-        Objects.equals(this.descriptionTermsMatchMode, jiraAdditionalSearchFilter.descriptionTermsMatchMode);
+        Objects.equals(this.descriptionTermsMatchMode, jiraAdditionalSearchFilter.descriptionTermsMatchMode) &&
+        Objects.equals(this.commentTerms, jiraAdditionalSearchFilter.commentTerms) &&
+        Objects.equals(this.commentTermsMatchMode, jiraAdditionalSearchFilter.commentTermsMatchMode);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(issueKeys, summaryTerms, summaryTermsMatchMode, descriptionTerms, descriptionTermsMatchMode);
+    return Objects.hash(issueKeys, summaryTerms, summaryTermsMatchMode, descriptionTerms, descriptionTermsMatchMode, commentTerms, commentTermsMatchMode);
   }
 
 
@@ -251,6 +334,8 @@ public class JiraAdditionalSearchFilter {
     sb.append("    summaryTermsMatchMode: ").append(toIndentedString(summaryTermsMatchMode)).append("\n");
     sb.append("    descriptionTerms: ").append(toIndentedString(descriptionTerms)).append("\n");
     sb.append("    descriptionTermsMatchMode: ").append(toIndentedString(descriptionTermsMatchMode)).append("\n");
+    sb.append("    commentTerms: ").append(toIndentedString(commentTerms)).append("\n");
+    sb.append("    commentTermsMatchMode: ").append(toIndentedString(commentTermsMatchMode)).append("\n");
     sb.append("}");
     return sb.toString();
   }

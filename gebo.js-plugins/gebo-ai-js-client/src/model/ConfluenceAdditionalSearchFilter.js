@@ -46,6 +46,10 @@ export default class ConfluenceAdditionalSearchFilter {
         obj.textTerms = ApiClient.convertToType(data['textTerms'], ['String']);
       if (data.hasOwnProperty('textTermsMatchMode'))
         obj.textTermsMatchMode = ApiClient.convertToType(data['textTermsMatchMode'], 'String');
+      if (data.hasOwnProperty('commentTerms'))
+        obj.commentTerms = ApiClient.convertToType(data['commentTerms'], ['String']);
+      if (data.hasOwnProperty('commentTermsMatchMode'))
+        obj.commentTermsMatchMode = ApiClient.convertToType(data['commentTermsMatchMode'], 'String');
       if (data.hasOwnProperty('labels'))
         obj.labels = ApiClient.convertToType(data['labels'], ['String']);
       if (data.hasOwnProperty('labelsMatchMode'))
@@ -110,6 +114,34 @@ ConfluenceAdditionalSearchFilter.TextTermsMatchModeEnum = {
  * @member {module:model/ConfluenceAdditionalSearchFilter.TextTermsMatchModeEnum} textTermsMatchMode
  */
 ConfluenceAdditionalSearchFilter.prototype.textTermsMatchMode = undefined;
+
+/**
+ * @member {Array.<String>} commentTerms
+ */
+ConfluenceAdditionalSearchFilter.prototype.commentTerms = undefined;
+
+/**
+ * Allowed values for the <code>commentTermsMatchMode</code> property.
+ * @enum {String}
+ * @readonly
+ */
+ConfluenceAdditionalSearchFilter.CommentTermsMatchModeEnum = {
+  /**
+   * value: "ANY"
+   * @const
+   */
+  ANY: "ANY",
+
+  /**
+   * value: "ALL"
+   * @const
+   */
+  ALL: "ALL"
+};
+/**
+ * @member {module:model/ConfluenceAdditionalSearchFilter.CommentTermsMatchModeEnum} commentTermsMatchMode
+ */
+ConfluenceAdditionalSearchFilter.prototype.commentTermsMatchMode = undefined;
 
 /**
  * @member {Array.<String>} labels

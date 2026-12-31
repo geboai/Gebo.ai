@@ -8,6 +8,8 @@ Name | Type | Description | Notes
 **summaryTermsMatchMode** | **String** |  | [optional] 
 **descriptionTerms** | **[String]** |  | [optional] 
 **descriptionTermsMatchMode** | **String** |  | [optional] 
+**commentTerms** | **[String]** |  | [optional] 
+**commentTermsMatchMode** | **String** |  | [optional] 
 
 <a name="SummaryTermsMatchModeEnum"></a>
 ## Enum: SummaryTermsMatchModeEnum
@@ -18,6 +20,13 @@ Name | Type | Description | Notes
 
 <a name="DescriptionTermsMatchModeEnum"></a>
 ## Enum: DescriptionTermsMatchModeEnum
+
+* `ANY` (value: `"ANY"`)
+* `ALL` (value: `"ALL"`)
+
+
+<a name="CommentTermsMatchModeEnum"></a>
+## Enum: CommentTermsMatchModeEnum
 
 * `ANY` (value: `"ANY"`)
 * `ALL` (value: `"ALL"`)

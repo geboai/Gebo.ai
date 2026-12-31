@@ -69,6 +69,18 @@
         // expect(instance.descriptionTermsMatchMode).to.be(expectedValueLiteral);
       });
 
+      it('should have the property commentTerms (base name: "commentTerms")', function() {
+        // TODO: update the code to test the property commentTerms
+        expect(instance).to.have.property('commentTerms');
+        // expect(instance.commentTerms).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property commentTermsMatchMode (base name: "commentTermsMatchMode")', function() {
+        // TODO: update the code to test the property commentTermsMatchMode
+        expect(instance).to.have.property('commentTermsMatchMode');
+        // expect(instance.commentTermsMatchMode).to.be(expectedValueLiteral);
+      });
+
     });
   });
 

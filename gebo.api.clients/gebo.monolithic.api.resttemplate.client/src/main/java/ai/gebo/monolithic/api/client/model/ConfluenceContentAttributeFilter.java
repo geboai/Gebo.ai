@@ -24,7 +24,7 @@ import java.util.List;
  * ConfluenceContentAttributeFilter
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-31T19:32:46.201190274+01:00[Europe/Rome]")
 
 public class ConfluenceContentAttributeFilter {
   @JsonProperty("spaceKeys")
@@ -110,6 +110,43 @@ public class ConfluenceContentAttributeFilter {
   }  @JsonProperty("textTermsMatchMode")
   private TextTermsMatchModeEnum textTermsMatchMode = null;
 
+  @JsonProperty("commentTerms")
+  private List<String> commentTerms = null;
+
+  /**
+   * Gets or Sets commentTermsMatchMode
+   */
+  public enum CommentTermsMatchModeEnum {
+    ANY("ANY"),
+    ALL("ALL");
+
+    private String value;
+
+    CommentTermsMatchModeEnum(String value) {
+      this.value = value;
+    }
+    @JsonValue
+    public String getValue() {
+      return value;
+    }
+
+    @Override
+    public String toString() {
+      return String.valueOf(value);
+    }
+    @JsonCreator
+    public static CommentTermsMatchModeEnum fromValue(String input) {
+      for (CommentTermsMatchModeEnum b : CommentTermsMatchModeEnum.values()) {
+        if (b.value.equals(input)) {
+          return b;
+        }
+      }
+      return null;
+    }
+
+  }  @JsonProperty("commentTermsMatchMode")
+  private CommentTermsMatchModeEnum commentTermsMatchMode = null;
+
   @JsonProperty("labels")
   private List<String> labels = null;
 
@@ -149,6 +186,18 @@ public class ConfluenceContentAttributeFilter {
 
   @JsonProperty("ancestorIds")
   private List<Long> ancestorIds = null;
+
+  @JsonProperty("createdFrom")
+  private String createdFrom = null;
+
+  @JsonProperty("createdTo")
+  private String createdTo = null;
+
+  @JsonProperty("updatedFrom")
+  private String updatedFrom = null;
+
+  @JsonProperty("updatedTo")
+  private String updatedTo = null;
 
   public ConfluenceContentAttributeFilter spaceKeys(List<String> spaceKeys) {
     this.spaceKeys = spaceKeys;
@@ -316,6 +365,50 @@ public class ConfluenceContentAttributeFilter {
     this.textTermsMatchMode = textTermsMatchMode;
   }
 
+  public ConfluenceContentAttributeFilter commentTerms(List<String> commentTerms) {
+    this.commentTerms = commentTerms;
+    return this;
+  }
+
+  public ConfluenceContentAttributeFilter addCommentTermsItem(String commentTermsItem) {
+    if (this.commentTerms == null) {
+      this.commentTerms = new ArrayList<>();
+    }
+    this.commentTerms.add(commentTermsItem);
+    return this;
+  }
+
+   /**
+   * Get commentTerms
+   * @return commentTerms
+  **/
+  @Schema(description = "")
+  public List<String> getCommentTerms() {
+    return commentTerms;
+  }
+
+  public void setCommentTerms(List<String> commentTerms) {
+    this.commentTerms = commentTerms;
+  }
+
+  public ConfluenceContentAttributeFilter commentTermsMatchMode(CommentTermsMatchModeEnum commentTermsMatchMode) {
+    this.commentTermsMatchMode = commentTermsMatchMode;
+    return this;
+  }
+
+   /**
+   * Get commentTermsMatchMode
+   * @return commentTermsMatchMode
+  **/
+  @Schema(description = "")
+  public CommentTermsMatchModeEnum getCommentTermsMatchMode() {
+    return commentTermsMatchMode;
+  }
+
+  public void setCommentTermsMatchMode(CommentTermsMatchModeEnum commentTermsMatchMode) {
+    this.commentTermsMatchMode = commentTermsMatchMode;
+  }
+
   public ConfluenceContentAttributeFilter labels(List<String> labels) {
     this.labels = labels;
     return this;
@@ -386,6 +479,78 @@ public class ConfluenceContentAttributeFilter {
     this.ancestorIds = ancestorIds;
   }
 
+  public ConfluenceContentAttributeFilter createdFrom(String createdFrom) {
+    this.createdFrom = createdFrom;
+    return this;
+  }
+
+   /**
+   * Get createdFrom
+   * @return createdFrom
+  **/
+  @Schema(description = "")
+  public String getCreatedFrom() {
+    return createdFrom;
+  }
+
+  public void setCreatedFrom(String createdFrom) {
+    this.createdFrom = createdFrom;
+  }
+
+  public ConfluenceContentAttributeFilter createdTo(String createdTo) {
+    this.createdTo = createdTo;
+    return this;
+  }
+
+   /**
+   * Get createdTo
+   * @return createdTo
+  **/
+  @Schema(description = "")
+  public String getCreatedTo() {
+    return createdTo;
+  }
+
+  public void setCreatedTo(String createdTo) {
+    this.createdTo = createdTo;
+  }
+
+  public ConfluenceContentAttributeFilter updatedFrom(String updatedFrom) {
+    this.updatedFrom = updatedFrom;
+    return this;
+  }
+
+   /**
+   * Get updatedFrom
+   * @return updatedFrom
+  **/
+  @Schema(description = "")
+  public String getUpdatedFrom() {
+    return updatedFrom;
+  }
+
+  public void setUpdatedFrom(String updatedFrom) {
+    this.updatedFrom = updatedFrom;
+  }
+
+  public ConfluenceContentAttributeFilter updatedTo(String updatedTo) {
+    this.updatedTo = updatedTo;
+    return this;
+  }
+
+   /**
+   * Get updatedTo
+   * @return updatedTo
+  **/
+  @Schema(description = "")
+  public String getUpdatedTo() {
+    return updatedTo;
+  }
+
+  public void setUpdatedTo(String updatedTo) {
+    this.updatedTo = updatedTo;
+  }
+
 
   @Override
   public boolean equals(java.lang.Object o) {
@@ -403,14 +568,20 @@ public class ConfluenceContentAttributeFilter {
         Objects.equals(this.titleTermsMatchMode, confluenceContentAttributeFilter.titleTermsMatchMode) &&
         Objects.equals(this.textTerms, confluenceContentAttributeFilter.textTerms) &&
         Objects.equals(this.textTermsMatchMode, confluenceContentAttributeFilter.textTermsMatchMode) &&
+        Objects.equals(this.commentTerms, confluenceContentAttributeFilter.commentTerms) &&
+        Objects.equals(this.commentTermsMatchMode, confluenceContentAttributeFilter.commentTermsMatchMode) &&
         Objects.equals(this.labels, confluenceContentAttributeFilter.labels) &&
         Objects.equals(this.labelsMatchMode, confluenceContentAttributeFilter.labelsMatchMode) &&
-        Objects.equals(this.ancestorIds, confluenceContentAttributeFilter.ancestorIds);
+        Objects.equals(this.ancestorIds, confluenceContentAttributeFilter.ancestorIds) &&
+        Objects.equals(this.createdFrom, confluenceContentAttributeFilter.createdFrom) &&
+        Objects.equals(this.createdTo, confluenceContentAttributeFilter.createdTo) &&
+        Objects.equals(this.updatedFrom, confluenceContentAttributeFilter.updatedFrom) &&
+        Objects.equals(this.updatedTo, confluenceContentAttributeFilter.updatedTo);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(spaceKeys, contentTypes, contentIds, titleTerms, titleTermsMatchMode, textTerms, textTermsMatchMode, labels, labelsMatchMode, ancestorIds);
+    return Objects.hash(spaceKeys, contentTypes, contentIds, titleTerms, titleTermsMatchMode, textTerms, textTermsMatchMode, commentTerms, commentTermsMatchMode, labels, labelsMatchMode, ancestorIds, createdFrom, createdTo, updatedFrom, updatedTo);
   }
 
 
@@ -426,9 +597,15 @@ public class ConfluenceContentAttributeFilter {
     sb.append("    titleTermsMatchMode: ").append(toIndentedString(titleTermsMatchMode)).append("\n");
     sb.append("    textTerms: ").append(toIndentedString(textTerms)).append("\n");
     sb.append("    textTermsMatchMode: ").append(toIndentedString(textTermsMatchMode)).append("\n");
+    sb.append("    commentTerms: ").append(toIndentedString(commentTerms)).append("\n");
+    sb.append("    commentTermsMatchMode: ").append(toIndentedString(commentTermsMatchMode)).append("\n");
     sb.append("    labels: ").append(toIndentedString(labels)).append("\n");
     sb.append("    labelsMatchMode: ").append(toIndentedString(labelsMatchMode)).append("\n");
     sb.append("    ancestorIds: ").append(toIndentedString(ancestorIds)).append("\n");
+    sb.append("    createdFrom: ").append(toIndentedString(createdFrom)).append("\n");
+    sb.append("    createdTo: ").append(toIndentedString(createdTo)).append("\n");
+    sb.append("    updatedFrom: ").append(toIndentedString(updatedFrom)).append("\n");
+    sb.append("    updatedTo: ").append(toIndentedString(updatedTo)).append("\n");
     sb.append("}");
     return sb.toString();
   }

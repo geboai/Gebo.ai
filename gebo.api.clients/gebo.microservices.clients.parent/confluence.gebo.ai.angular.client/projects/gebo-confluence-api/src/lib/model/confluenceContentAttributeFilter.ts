@@ -18,9 +18,15 @@ export interface ConfluenceContentAttributeFilter {
     titleTermsMatchMode?: ConfluenceContentAttributeFilter.TitleTermsMatchModeEnum;
     textTerms?: Array<string>;
     textTermsMatchMode?: ConfluenceContentAttributeFilter.TextTermsMatchModeEnum;
+    commentTerms?: Array<string>;
+    commentTermsMatchMode?: ConfluenceContentAttributeFilter.CommentTermsMatchModeEnum;
     labels?: Array<string>;
     labelsMatchMode?: ConfluenceContentAttributeFilter.LabelsMatchModeEnum;
     ancestorIds?: Array<number>;
+    createdFrom?: string;
+    createdTo?: string;
+    updatedFrom?: string;
+    updatedTo?: string;
 }
 export namespace ConfluenceContentAttributeFilter {
     export type TitleTermsMatchModeEnum = 'ANY' | 'ALL';
@@ -32,6 +38,11 @@ export namespace ConfluenceContentAttributeFilter {
     export const TextTermsMatchModeEnum = {
         ANY: 'ANY' as TextTermsMatchModeEnum,
         ALL: 'ALL' as TextTermsMatchModeEnum
+    };
+    export type CommentTermsMatchModeEnum = 'ANY' | 'ALL';
+    export const CommentTermsMatchModeEnum = {
+        ANY: 'ANY' as CommentTermsMatchModeEnum,
+        ALL: 'ALL' as CommentTermsMatchModeEnum
     };
     export type LabelsMatchModeEnum = 'ANY' | 'ALL';
     export const LabelsMatchModeEnum = {
