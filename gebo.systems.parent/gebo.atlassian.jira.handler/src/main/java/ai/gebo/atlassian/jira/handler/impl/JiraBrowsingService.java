@@ -189,7 +189,7 @@ public class JiraBrowsingService implements IGVirtualFilesystemBrowsingService<J
 				}
 				start = start + howMany;
 			} while (retrieved != null && retrieved.getValues() != null && !retrieved.getValues().isEmpty()
-					&& retrieved.isIsLast() != null && retrieved.isIsLast());
+					&& !Boolean.TRUE.equals(retrieved.isIsLast()));
 		} catch (HttpClientErrorException exc) {
 			GUserMessage msg = RestTemplateWrapperService.toMessage(exc, "jira", "jira service");
 			if (msg != null) {

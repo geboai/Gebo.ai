@@ -24,7 +24,6 @@
 
 package ai.gebo.jira.cloud.client.model;
 
-import java.util.HashMap;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -38,7 +37,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "The group or role to which this item is visible.")
 @javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2025-05-05T08:43:30.568333200+02:00[Europe/Rome]")
 
-public class Visibility extends HashMap<String, Object> {
+// not a HashMap, as generated: Jackson reads a Map as such, and its fields stay null
+public class Visibility {
   @JsonProperty("identifier")
   private String identifier = null;
 
@@ -145,13 +145,12 @@ public class Visibility extends HashMap<String, Object> {
     Visibility visibility = (Visibility) o;
     return Objects.equals(this.identifier, visibility.identifier) &&
         Objects.equals(this.type, visibility.type) &&
-        Objects.equals(this.value, visibility.value) &&
-        super.equals(o);
+        Objects.equals(this.value, visibility.value);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(identifier, type, value, super.hashCode());
+    return Objects.hash(identifier, type, value);
   }
 
 
@@ -159,7 +158,6 @@ public class Visibility extends HashMap<String, Object> {
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class Visibility {\n");
-    sb.append("    ").append(toIndentedString(super.toString())).append("\n");
     sb.append("    identifier: ").append(toIndentedString(identifier)).append("\n");
     sb.append("    type: ").append(toIndentedString(type)).append("\n");
     sb.append("    value: ").append(toIndentedString(value)).append("\n");

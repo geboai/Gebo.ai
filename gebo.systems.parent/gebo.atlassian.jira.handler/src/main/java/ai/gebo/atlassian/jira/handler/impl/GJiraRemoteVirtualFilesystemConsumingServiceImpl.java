@@ -232,9 +232,10 @@ public class GJiraRemoteVirtualFilesystemConsumingServiceImpl extends
 			case TICKET: {
 				IssuesApi issueApi = new IssuesApi(apiClient);
 				IssueBean issue = issueApi.getIssue(reference.issueContentId, JiraNavigationUtil.ISSUES_FIELDS, null,
-						"names,schema,transitions", null, null, null);
-				if (issue != null && issue.getFields() != null && issue.getFields().get("description") != null) {
-					return new ByteArrayInputStream(issue.getFields().get("description").toString().getBytes());
+						"renderedFields,names,schema,transitions", null, null, null);
+				String description = issue != null ? JiraNavigationUtil.get(issue, "description") : null;
+				if (description != null) {
+					return new ByteArrayInputStream(description.getBytes());
 				}
 				if (issue != null) {
 					// an issue with no description is still the document holding its childs
@@ -385,13 +386,13 @@ public class GJiraRemoteVirtualFilesystemConsumingServiceImpl extends
 		long startAt = 0;
 		int howMany = 20;
 		do {
-			commentsResult = commentApi.getComments(issueKey, startAt, howMany, null, null);
+			commentsResult = commentApi.getComments(issueKey, startAt, howMany, null, "renderedBody");
 			if (commentsResult != null && commentsResult.getComments() != null) {
 				for (Comment comment : commentsResult.getComments()) {
 					NativeCoordinatePointer nativePointer = new NativeCoordinatePointer();
 					nativePointer.parentCoordinates = new ArrayList<>(nativeCoordinates);
 					nativePointer.child = new JiraNativePositionObject();
-					nativePointer.child.setComment(comment);
+					nativePointer.child.setComment(comment, issueKey);
 					childs.add(nativePointer);
 				}
 			}

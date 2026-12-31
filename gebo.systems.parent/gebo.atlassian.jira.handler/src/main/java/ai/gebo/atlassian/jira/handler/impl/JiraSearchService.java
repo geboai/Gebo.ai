@@ -87,7 +87,7 @@ public class JiraSearchService extends
 		query = CleanQueryUtil.cleanQuery(query);
 		if (system.getSystemConfigurationReference() instanceof GJiraSystem jiraSystem) {
 
-			return executeJql(system, query.getQueryText(), nEntryLimit, parameters);
+			return executeJql(system, JiraJsqlUtil.createTextJqlString(query.getQueryText()), nEntryLimit, parameters);
 
 		}
 		return List.of();
@@ -243,12 +243,16 @@ public class JiraSearchService extends
 			SearchCallParameters parameters) throws SearchServiceException {
 		try {
 			List<SearchResult> results = new ArrayList<SearchResult>();
+			if (jql.isBlank()) {
+				// nothing to look for, and Jira refuses a query without a condition
+				return results;
+			}
 			if (system.getSystemConfigurationReference() instanceof GJiraSystem jiraSystem) {
 				ApiClient connection = jiraConnectionFactory.getApiClient(jiraSystem, parameters);
 				IssueSearchApi searchApi = new IssueSearchApi(connection);
 				SearchAndReconcileResults data = searchApi.searchAndReconsileIssuesUsingJql(jql, null, howmany,
 						List.of("*all"),
-						"fields,renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+						"renderedFields",
 						null, null, null, null);
 
 				if (data != null && data.getIssues() != null) {
@@ -274,9 +278,9 @@ public class JiraSearchService extends
 		result.setDescriptiveText(summary != null ? summary : description);
 		if (issueBean.getSelf() != null) {
 			result.setResultReference(new SearchResultReference());
-			result.getResultReference().setUri(issueBean.getSelf());
-			result.getResultReference().setName(description);
-			result.getResultReference().setTitle(description);
+			result.getResultReference().setUri(JiraNavigationUtil.toIssuePage(issueBean.getSelf(), issueBean.getKey()));
+			result.getResultReference().setName(summary);
+			result.getResultReference().setTitle(summary);
 			result.getResultReference().setContentType("text/html");
 		}
 		if (result.getChilds() == null) {
@@ -298,16 +302,16 @@ public class JiraSearchService extends
 	}
 
 	private void addIssueLinks(List<SearchResult> childs, IssueBean issueBean, GJiraSystem jiraSystem) {
-		Object issuelinksNode = issueBean.getFields().containsKey("issuelinks");
+		Object issuelinksNode = issueBean.getFields().get("issuelinks");
 		if (issuelinksNode != null && issuelinksNode instanceof Collection issuelinks) {
 			for (Object entry : issuelinks) {
 				if (entry instanceof Map entryasMap) {
 					Object outwardIssue = entryasMap.get("outwardIssue");
 					if (outwardIssue != null && outwardIssue instanceof Map outwardIssueMap) {
 						Object id = outwardIssueMap.get("id");
-						Object key = entryasMap.get("key");
-						Object self = entryasMap.get("self");
-						Object fields = entryasMap.get("fields");
+						Object key = outwardIssueMap.get("key");
+						Object self = outwardIssueMap.get("self");
+						Object fields = outwardIssueMap.get("fields");
 						if (fields != null && fields instanceof Map fieldsMap) {
 							Object summary = fieldsMap.get("summary");
 							Object description = fieldsMap.get("description");
@@ -324,7 +328,8 @@ public class JiraSearchService extends
 								r.getResultReference().setContentType("text/html");
 								r.getResultReference().setName(
 										summary != null ? summary.toString() : key != null ? key.toString() : "");
-								r.getResultReference().setUri(self.toString());
+								r.getResultReference().setUri(JiraNavigationUtil.toIssuePage(self.toString(),
+										key != null ? key.toString() : null));
 							}
 							setOriginOn(r);
 							childs.add(r);
@@ -337,7 +342,7 @@ public class JiraSearchService extends
 	}
 
 	private void addAttachments(List<SearchResult> childs, IssueBean issueBean, GJiraSystem jiraSystem) {
-		Object attachmentNode = issueBean.getFields().containsKey("attachment");
+		Object attachmentNode = issueBean.getFields().get("attachment");
 		if (attachmentNode != null && attachmentNode instanceof Collection attachments) {
 			for (Object entry : attachments) {
 				if (entry instanceof Map entryasMap) {
@@ -360,7 +365,8 @@ public class JiraSearchService extends
 							r.getResultReference().setName(filename != null ? filename.toString() : null);
 							r.getResultReference()
 									.setSize(size != null && size instanceof Number n ? n.longValue() : null);
-							r.getResultReference().setUri(self.toString());
+							Object content = entryasMap.get("content");
+							r.getResultReference().setUri(content != null ? content.toString() : self.toString());
 						}
 						setOriginOn(r);
 						childs.add(r);

@@ -26,7 +26,6 @@ package ai.gebo.jira.cloud.client.model;
 
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 
@@ -39,7 +38,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "A comment.")
 @javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2025-05-05T08:43:30.568333200+02:00[Europe/Rome]")
 
-public class Comment extends HashMap<String, Object> {
+// not a HashMap, as generated: Jackson reads a Map as such, and its fields stay null
+public class Comment {
   @JsonProperty("author")
   private AllOfCommentAuthor author = null;
 
@@ -240,13 +240,12 @@ public class Comment extends HashMap<String, Object> {
         Objects.equals(this.self, comment.self) &&
         Objects.equals(this.updateAuthor, comment.updateAuthor) &&
         Objects.equals(this.updated, comment.updated) &&
-        Objects.equals(this.visibility, comment.visibility) &&
-        super.equals(o);
+        Objects.equals(this.visibility, comment.visibility);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(author, body, created, id, jsdAuthorCanSeeRequest, jsdPublic, properties, renderedBody, self, updateAuthor, updated, visibility, super.hashCode());
+    return Objects.hash(author, body, created, id, jsdAuthorCanSeeRequest, jsdPublic, properties, renderedBody, self, updateAuthor, updated, visibility);
   }
 
 
@@ -254,7 +253,6 @@ public class Comment extends HashMap<String, Object> {
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class Comment {\n");
-    sb.append("    ").append(toIndentedString(super.toString())).append("\n");
     sb.append("    author: ").append(toIndentedString(author)).append("\n");
     sb.append("    body: ").append(toIndentedString(body)).append("\n");
     sb.append("    created: ").append(toIndentedString(created)).append("\n");
