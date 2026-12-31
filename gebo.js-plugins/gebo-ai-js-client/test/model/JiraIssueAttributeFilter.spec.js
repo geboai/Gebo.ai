@@ -81,6 +81,18 @@
         // expect(instance.descriptionTermsMatchMode).to.be(expectedValueLiteral);
       });
 
+      it('should have the property commentTerms (base name: "commentTerms")', function() {
+        // TODO: update the code to test the property commentTerms
+        expect(instance).to.have.property('commentTerms');
+        // expect(instance.commentTerms).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property commentTermsMatchMode (base name: "commentTermsMatchMode")', function() {
+        // TODO: update the code to test the property commentTermsMatchMode
+        expect(instance).to.have.property('commentTermsMatchMode');
+        // expect(instance.commentTermsMatchMode).to.be(expectedValueLiteral);
+      });
+
       it('should have the property labels (base name: "labels")', function() {
         // TODO: update the code to test the property labels
         expect(instance).to.have.property('labels');
@@ -105,6 +117,36 @@
         // expect(instance.statusCodes).to.be(expectedValueLiteral);
       });
 
+      it('should have the property open (base name: "open")', function() {
+        // TODO: update the code to test the property open
+        expect(instance).to.have.property('open');
+        // expect(instance.open).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property resolutions (base name: "resolutions")', function() {
+        // TODO: update the code to test the property resolutions
+        expect(instance).to.have.property('resolutions');
+        // expect(instance.resolutions).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property components (base name: "components")', function() {
+        // TODO: update the code to test the property components
+        expect(instance).to.have.property('components');
+        // expect(instance.components).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property parentKeys (base name: "parentKeys")', function() {
+        // TODO: update the code to test the property parentKeys
+        expect(instance).to.have.property('parentKeys');
+        // expect(instance.parentKeys).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property sprints (base name: "sprints")', function() {
+        // TODO: update the code to test the property sprints
+        expect(instance).to.have.property('sprints');
+        // expect(instance.sprints).to.be(expectedValueLiteral);
+      });
+
       it('should have the property affectedVersions (base name: "affectedVersions")', function() {
         // TODO: update the code to test the property affectedVersions
         expect(instance).to.have.property('affectedVersions');
@@ -115,6 +157,54 @@
         // TODO: update the code to test the property fixVersions
         expect(instance).to.have.property('fixVersions');
         // expect(instance.fixVersions).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property createdFrom (base name: "createdFrom")', function() {
+        // TODO: update the code to test the property createdFrom
+        expect(instance).to.have.property('createdFrom');
+        // expect(instance.createdFrom).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property createdTo (base name: "createdTo")', function() {
+        // TODO: update the code to test the property createdTo
+        expect(instance).to.have.property('createdTo');
+        // expect(instance.createdTo).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property updatedFrom (base name: "updatedFrom")', function() {
+        // TODO: update the code to test the property updatedFrom
+        expect(instance).to.have.property('updatedFrom');
+        // expect(instance.updatedFrom).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property updatedTo (base name: "updatedTo")', function() {
+        // TODO: update the code to test the property updatedTo
+        expect(instance).to.have.property('updatedTo');
+        // expect(instance.updatedTo).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property resolvedFrom (base name: "resolvedFrom")', function() {
+        // TODO: update the code to test the property resolvedFrom
+        expect(instance).to.have.property('resolvedFrom');
+        // expect(instance.resolvedFrom).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property resolvedTo (base name: "resolvedTo")', function() {
+        // TODO: update the code to test the property resolvedTo
+        expect(instance).to.have.property('resolvedTo');
+        // expect(instance.resolvedTo).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property dueFrom (base name: "dueFrom")', function() {
+        // TODO: update the code to test the property dueFrom
+        expect(instance).to.have.property('dueFrom');
+        // expect(instance.dueFrom).to.be(expectedValueLiteral);
+      });
+
+      it('should have the property dueTo (base name: "dueTo")', function() {
+        // TODO: update the code to test the property dueTo
+        expect(instance).to.have.property('dueTo');
+        // expect(instance.dueTo).to.be(expectedValueLiteral);
       });
 
     });

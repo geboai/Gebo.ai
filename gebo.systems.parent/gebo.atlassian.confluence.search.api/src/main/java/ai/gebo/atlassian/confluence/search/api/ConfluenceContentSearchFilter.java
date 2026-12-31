@@ -28,6 +28,9 @@ public class ConfluenceContentSearchFilter implements INativeQueryObject {
 		builder.addKeywordsProvider(() -> {
 			return contentAttributesFilter.getTextTerms();
 		});
+		builder.addKeywordsProvider(() -> {
+			return contentAttributesFilter.getCommentTerms();
+		});
 		return builder.getKeywords();
 
 	}

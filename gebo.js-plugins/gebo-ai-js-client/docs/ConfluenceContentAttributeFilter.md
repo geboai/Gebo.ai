@@ -10,9 +10,15 @@ Name | Type | Description | Notes
 **titleTermsMatchMode** | **String** |  | [optional] 
 **textTerms** | **[String]** |  | [optional] 
 **textTermsMatchMode** | **String** |  | [optional] 
+**commentTerms** | **[String]** |  | [optional] 
+**commentTermsMatchMode** | **String** |  | [optional] 
 **labels** | **[String]** |  | [optional] 
 **labelsMatchMode** | **String** |  | [optional] 
 **ancestorIds** | **[Number]** |  | [optional] 
+**createdFrom** | **String** |  | [optional] 
+**createdTo** | **String** |  | [optional] 
+**updatedFrom** | **String** |  | [optional] 
+**updatedTo** | **String** |  | [optional] 
 
 <a name="TitleTermsMatchModeEnum"></a>
 ## Enum: TitleTermsMatchModeEnum
@@ -23,6 +29,13 @@ Name | Type | Description | Notes
 
 <a name="TextTermsMatchModeEnum"></a>
 ## Enum: TextTermsMatchModeEnum
+
+* `ANY` (value: `"ANY"`)
+* `ALL` (value: `"ALL"`)
+
+
+<a name="CommentTermsMatchModeEnum"></a>
+## Enum: CommentTermsMatchModeEnum
 
 * `ANY` (value: `"ANY"`)
 * `ALL` (value: `"ALL"`)

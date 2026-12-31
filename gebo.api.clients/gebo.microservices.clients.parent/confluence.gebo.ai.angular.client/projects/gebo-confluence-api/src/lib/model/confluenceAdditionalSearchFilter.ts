@@ -15,6 +15,8 @@ export interface ConfluenceAdditionalSearchFilter {
     titleTermsMatchMode?: ConfluenceAdditionalSearchFilter.TitleTermsMatchModeEnum;
     textTerms?: Array<string>;
     textTermsMatchMode?: ConfluenceAdditionalSearchFilter.TextTermsMatchModeEnum;
+    commentTerms?: Array<string>;
+    commentTermsMatchMode?: ConfluenceAdditionalSearchFilter.CommentTermsMatchModeEnum;
     labels?: Array<string>;
     labelsMatchMode?: ConfluenceAdditionalSearchFilter.LabelsMatchModeEnum;
 }
@@ -28,6 +30,11 @@ export namespace ConfluenceAdditionalSearchFilter {
     export const TextTermsMatchModeEnum = {
         ANY: 'ANY' as TextTermsMatchModeEnum,
         ALL: 'ALL' as TextTermsMatchModeEnum
+    };
+    export type CommentTermsMatchModeEnum = 'ANY' | 'ALL';
+    export const CommentTermsMatchModeEnum = {
+        ANY: 'ANY' as CommentTermsMatchModeEnum,
+        ALL: 'ALL' as CommentTermsMatchModeEnum
     };
     export type LabelsMatchModeEnum = 'ANY' | 'ALL';
     export const LabelsMatchModeEnum = {

@@ -52,12 +52,24 @@ export default class ConfluenceContentAttributeFilter {
         obj.textTerms = ApiClient.convertToType(data['textTerms'], ['String']);
       if (data.hasOwnProperty('textTermsMatchMode'))
         obj.textTermsMatchMode = ApiClient.convertToType(data['textTermsMatchMode'], 'String');
+      if (data.hasOwnProperty('commentTerms'))
+        obj.commentTerms = ApiClient.convertToType(data['commentTerms'], ['String']);
+      if (data.hasOwnProperty('commentTermsMatchMode'))
+        obj.commentTermsMatchMode = ApiClient.convertToType(data['commentTermsMatchMode'], 'String');
       if (data.hasOwnProperty('labels'))
         obj.labels = ApiClient.convertToType(data['labels'], ['String']);
       if (data.hasOwnProperty('labelsMatchMode'))
         obj.labelsMatchMode = ApiClient.convertToType(data['labelsMatchMode'], 'String');
       if (data.hasOwnProperty('ancestorIds'))
         obj.ancestorIds = ApiClient.convertToType(data['ancestorIds'], ['Number']);
+      if (data.hasOwnProperty('createdFrom'))
+        obj.createdFrom = ApiClient.convertToType(data['createdFrom'], 'String');
+      if (data.hasOwnProperty('createdTo'))
+        obj.createdTo = ApiClient.convertToType(data['createdTo'], 'String');
+      if (data.hasOwnProperty('updatedFrom'))
+        obj.updatedFrom = ApiClient.convertToType(data['updatedFrom'], 'String');
+      if (data.hasOwnProperty('updatedTo'))
+        obj.updatedTo = ApiClient.convertToType(data['updatedTo'], 'String');
     }
     return obj;
   }
@@ -135,6 +147,34 @@ ConfluenceContentAttributeFilter.TextTermsMatchModeEnum = {
 ConfluenceContentAttributeFilter.prototype.textTermsMatchMode = undefined;
 
 /**
+ * @member {Array.<String>} commentTerms
+ */
+ConfluenceContentAttributeFilter.prototype.commentTerms = undefined;
+
+/**
+ * Allowed values for the <code>commentTermsMatchMode</code> property.
+ * @enum {String}
+ * @readonly
+ */
+ConfluenceContentAttributeFilter.CommentTermsMatchModeEnum = {
+  /**
+   * value: "ANY"
+   * @const
+   */
+  ANY: "ANY",
+
+  /**
+   * value: "ALL"
+   * @const
+   */
+  ALL: "ALL"
+};
+/**
+ * @member {module:model/ConfluenceContentAttributeFilter.CommentTermsMatchModeEnum} commentTermsMatchMode
+ */
+ConfluenceContentAttributeFilter.prototype.commentTermsMatchMode = undefined;
+
+/**
  * @member {Array.<String>} labels
  */
 ConfluenceContentAttributeFilter.prototype.labels = undefined;
@@ -166,4 +206,24 @@ ConfluenceContentAttributeFilter.prototype.labelsMatchMode = undefined;
  * @member {Array.<Number>} ancestorIds
  */
 ConfluenceContentAttributeFilter.prototype.ancestorIds = undefined;
+
+/**
+ * @member {String} createdFrom
+ */
+ConfluenceContentAttributeFilter.prototype.createdFrom = undefined;
+
+/**
+ * @member {String} createdTo
+ */
+ConfluenceContentAttributeFilter.prototype.createdTo = undefined;
+
+/**
+ * @member {String} updatedFrom
+ */
+ConfluenceContentAttributeFilter.prototype.updatedFrom = undefined;
+
+/**
+ * @member {String} updatedTo
+ */
+ConfluenceContentAttributeFilter.prototype.updatedTo = undefined;
 

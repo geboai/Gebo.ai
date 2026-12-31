@@ -25,6 +25,8 @@ ai.gebo.confluence:
           description: Generates a structured Confluence CQL search filter (as JSON) from the user's question and the available Confluence spaces, later translated server-side into a native CQL query.
           module: confluence
           placeholders:
+            - placeholder: currentDate
+              description: The current date, given to the model to work out relative time frames.
             - placeholder: confluenceSpaces
               description: Catalog of the Confluence spaces available to be searched.
             - placeholder: question

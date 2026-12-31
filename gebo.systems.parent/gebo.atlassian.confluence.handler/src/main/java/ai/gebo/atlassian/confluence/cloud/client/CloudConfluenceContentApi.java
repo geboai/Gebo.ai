@@ -9,6 +9,7 @@
 
 package ai.gebo.atlassian.confluence.cloud.client;
 
+import java.util.Objects;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URI;
@@ -30,6 +31,8 @@ import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContentItem;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContentsList;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceFullContent;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSearchPageResponseSearchResult;
+import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSearchPageResponseSearchResult.CloudConfluenceSearchResult;
+import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSearchPageResponseSearchResult.CloudConfluenceSearchResultContent;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSpacesListItem;
 import ai.gebo.confluence.cloud.client.api.AttachmentApi;
 import ai.gebo.confluence.cloud.client.api.BlogPostApi;
@@ -50,6 +53,9 @@ import ai.gebo.restintegration.abstraction.layer.GeboRestIntegrationException;
  * the REST API v2. The search by CQL, which v2 does not have, stays on the REST API v1.
  */
 public class CloudConfluenceContentApi {
+	/** Confluence gives no more contents with their bodies for each call */
+	private static final int COMMENTS_PER_PAGE = 50;
+
 	// Connection object for the Confluence Cloud API
 	protected final CloudConfluenceConnection api;
 
@@ -231,15 +237,44 @@ public class CloudConfluenceContentApi {
 	 */
 	public CloudConfluenceSearchPageResponseSearchResult searchByCql(String cql, Integer limit)
 			throws GeboRestIntegrationException {
-		
-		String relative = "/wiki/rest/api/search?cql=" + UriUtils.encode(cql, StandardCharsets.UTF_8) + "&start=0"
-				+ (limit != null ? "&limit=" + limit : "") + "&expand=ancestor,space";
+		return searchByCql(cql, limit, "ancestor,space,content.container");
+	}
+
+	private CloudConfluenceSearchPageResponseSearchResult searchByCql(String cql, Integer limit, String expand) throws GeboRestIntegrationException {
+
+		String relative = "/wiki/rest/api/search?cql=" + UriUtils.encode(cql, StandardCharsets.UTF_8) + "&start=0" + (limit != null ? "&limit=" + limit : "")
+				+ "&expand=" + expand;
 		String url = api.getBaseUrl() + relative;
 		HttpEntity requestEntity = new HttpEntity<CloudConfluenceSearchPageResponseSearchResult>(api.createHeaders());
 		Class responseType = CloudConfluenceSearchPageResponseSearchResult.class;
 		ResponseEntity<CloudConfluenceSearchPageResponseSearchResult> response = api.restTemplate.exchange(URI.create(url),
 				HttpMethod.GET, requestEntity, responseType);
 		return response.getBody();
+	}
+
+	/**
+	 * All the comments of a page or of a blog post, the answers and the ones on a piece
+	 * of its text too, from the first written.
+	 *
+	 * @param id The ID of the content.
+	 * @throws GeboRestIntegrationException if an error occurs during API
+	 *                                      interaction.
+	 */
+	public List<CloudConfluenceSearchResultContent> getContentComments(String id) throws GeboRestIntegrationException {
+		List<CloudConfluenceSearchResultContent> comments = new ArrayList<CloudConfluenceSearchResultContent>();
+		CloudConfluenceSearchPageResponseSearchResult page = searchByCql("type = comment AND container = " + id + " ORDER BY created ASC",
+				COMMENTS_PER_PAGE, "content.body.view,content.history");
+		while (page != null) {
+			page.getResults().stream().map(CloudConfluenceSearchResult::getContent).filter(Objects::nonNull)
+					.forEach(comments::add);
+			// the next page is known by its address only: the search does not look at the start
+			final String next = page.getResults().isEmpty() || page.getLinks() == null ? null
+					: page.getLinks().get("next");
+			page = next == null ? null
+					: api.restTemplate.exchange(URI.create(api.wikiUrl(next)), HttpMethod.GET,
+							new HttpEntity<Void>(api.createHeaders()), CloudConfluenceSearchPageResponseSearchResult.class).getBody();
+		}
+		return comments;
 	}
 
 	/***************************************************************************************************

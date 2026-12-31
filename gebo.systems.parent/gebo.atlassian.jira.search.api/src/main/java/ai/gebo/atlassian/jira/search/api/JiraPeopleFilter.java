@@ -10,7 +10,7 @@ import lombok.Data;
 @Data
 @JsonClassDescription("Jira Issue filter over people participating the process")
 public class JiraPeopleFilter {
-	@JsonPropertyDescription("List of possible issues/tasks assignee")
+	@JsonPropertyDescription("List of possible issues/tasks assignee; EMPTY is for the issues/tasks nobody is assigned to")
 	List<String> assigneesList = null;
 	@JsonPropertyDescription("List of  possible  issues/tasks reporters")
 	List<String> reportersList = null;

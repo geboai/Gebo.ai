@@ -18,12 +18,27 @@ export interface JiraIssueAttributeFilter {
     summaryTermsMatchMode?: JiraIssueAttributeFilter.SummaryTermsMatchModeEnum;
     descriptionTerms?: Array<string>;
     descriptionTermsMatchMode?: JiraIssueAttributeFilter.DescriptionTermsMatchModeEnum;
+    commentTerms?: Array<string>;
+    commentTermsMatchMode?: JiraIssueAttributeFilter.CommentTermsMatchModeEnum;
     labels?: Array<string>;
     labelsMatchMode?: JiraIssueAttributeFilter.LabelsMatchModeEnum;
     priorityCodes?: Array<string>;
     statusCodes?: Array<string>;
+    open?: boolean;
+    resolutions?: Array<string>;
+    components?: Array<string>;
+    parentKeys?: Array<string>;
+    sprints?: Array<string>;
     affectedVersions?: Array<string>;
     fixVersions?: Array<string>;
+    createdFrom?: string;
+    createdTo?: string;
+    updatedFrom?: string;
+    updatedTo?: string;
+    resolvedFrom?: string;
+    resolvedTo?: string;
+    dueFrom?: string;
+    dueTo?: string;
 }
 export namespace JiraIssueAttributeFilter {
     export type SummaryTermsMatchModeEnum = 'ANY' | 'ALL';
@@ -35,6 +50,11 @@ export namespace JiraIssueAttributeFilter {
     export const DescriptionTermsMatchModeEnum = {
         ANY: 'ANY' as DescriptionTermsMatchModeEnum,
         ALL: 'ALL' as DescriptionTermsMatchModeEnum
+    };
+    export type CommentTermsMatchModeEnum = 'ANY' | 'ALL';
+    export const CommentTermsMatchModeEnum = {
+        ANY: 'ANY' as CommentTermsMatchModeEnum,
+        ALL: 'ALL' as CommentTermsMatchModeEnum
     };
     export type LabelsMatchModeEnum = 'ANY' | 'ALL';
     export const LabelsMatchModeEnum = {

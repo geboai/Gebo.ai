@@ -46,6 +46,9 @@ import ai.gebo.jira.cloud.client.api.IssuesApi;
 import ai.gebo.jira.cloud.client.api.ProjectsApi;
 import ai.gebo.jira.cloud.client.invoker.ApiClient;
 import ai.gebo.jira.cloud.client.model.Visibility;
+import ai.gebo.model.base.TypedInputStream;
+import ai.gebo.model.virtualfs.PathInfo;
+import ai.gebo.model.virtualfs.VFilesystemReference;
 
 /**
  * What the connector reads of Jira, whose API v3 gives the rich texts as a
@@ -178,6 +181,41 @@ class JiraContentsReadingTest {
 		assertEquals(List.of("Printer", "log.txt", "Buy a printer"),
 				issue.getChilds().stream().map(SearchResult::getDescriptiveText).toList());
 		assertEquals(site + "/browse/DEMO-2", issue.getChilds().get(2).getResultReference().getUri());
+	}
+
+	/** What a search reads of an issue: how it stands and what was answered, all the pages of it. */
+	@Test
+	void anIssueFoundIsReadWithItsStatusAndTheCommentsEveryoneMayRead() throws Exception {
+		answers.put("/rest/api/3/issue/DEMO-1/comment?startAt=0&", """
+				{"startAt":0,"maxResults":3,"total":4,"comments":[
+				 {"id":"5","renderedBody":"<p>Restarted it</p>","jsdPublic":true,"author":{"displayName":"Ann <A&B>"},
+				  "created":"2026-10-28T13:49:29.000+0000"},
+				 {"id":"6","renderedBody":"<p>For the administrators</p>","jsdPublic":true,
+				  "visibility":{"type":"role","identifier":"10002","value":"Administrators"}},
+				 {"id":"7","renderedBody":"<p>Not for the customer</p>","jsdPublic":false}]}""");
+		answers.put("/rest/api/3/issue/DEMO-1/comment?startAt=3&", """
+				{"startAt":3,"maxResults":3,"total":4,"comments":[
+				 {"id":"8","renderedBody":"<p>Fixed in version 2</p>","created":"2026-10-29T08:00:00.000+0000"}]}""");
+		answers.put("/rest/api/3/issue/DEMO-1?", ISSUE.replace("\"fields\":{",
+				"\"fields\":{\"status\":{\"name\":\"Closed\"},\"resolution\":{\"name\":\"Done\"},"));
+		SearchResult found = new SearchResult();
+		found.setNavigationReference(new VFilesystemReference());
+		found.getNavigationReference().path = new PathInfo();
+		found.getNavigationReference().path.absolutePath = JiraNavigationUtil.ISSUE_PREFIX + "DEMO-1";
+		JiraSearchService search = new JiraSearchService(clients, contents, null, null, null) {
+			@Override
+			public SearchableSystemMetaData findSystemBySearchResult(SearchResult result) {
+				return searched();
+			}
+		};
+
+		TypedInputStream content = search.loadSearchResult(found);
+
+		assertEquals("text/html", content.getContentType());
+		assertEquals("<p>Status: Closed</p><p>Resolution: Done</p><p>The <b>printer</b> è offline</p><h2>Comments</h2>"
+				+ "<h3>Ann &lt;A&amp;B&gt;, 2026-10-28 13:49 UTC</h3><p>Restarted it</p>"
+				+ "<h3>2026-10-29 08:00 UTC</h3><p>Fixed in version 2</p>",
+				new String(content.getInputStream().readAllBytes(), StandardCharsets.UTF_8));
 	}
 
 	/** Each restriction narrows the search, what is looked for are alternatives. */

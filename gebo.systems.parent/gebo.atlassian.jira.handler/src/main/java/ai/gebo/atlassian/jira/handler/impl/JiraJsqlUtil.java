@@ -1,5 +1,7 @@
 package ai.gebo.atlassian.jira.handler.impl;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -19,6 +21,7 @@ public class JiraJsqlUtil {
 	private static final String STATUS_FIELD = "status";
 	private static final String PRIORITY_FIELD = "priority";
 	private static final String DESCRIPTION_FIELD = "description";
+	private static final String COMMENT_FIELD = "comment";
 	private static final String SUMMARY_FIELD = "summary";
 	private static final String ISSUETYPE_FIELD = "issuetype";
 	private static final String PROJECT_FIELD = "project";
@@ -34,9 +37,9 @@ public class JiraJsqlUtil {
 
 	/**
 	 * Deterministic JQL builder from JiraIssuesSearchFilter. - Each restriction
-	 * (project, type, status, priority, versions, people) narrows the result: AND -
-	 * What is looked for (keys, summary, description, labels) are alternatives of
-	 * one another: OR - Inside lists: ANY => OR, ALL => AND (with parentheses) -
+	 * (project, type, status, priority, versions, people, dates...) narrows the
+	 * result: AND - What is looked for (keys, summary, description, comments, labels)
+	 * are alternatives of one another: OR - Inside lists: ANY => OR, ALL => AND (with parentheses) -
 	 * Uses IN (...) where possible. - Escapes quoted strings for JQL.
 	 *
 	 * Note: user identifiers in Jira Cloud are tricky (accountId vs displayName).
@@ -58,10 +61,12 @@ public class JiraJsqlUtil {
 			addInClause(restrictingClauses, ISSUETYPE_FIELD, a.getIssuetypeCodes(), true);
 			addInClause(clauses, "key", a.getIssueKeys(), true);
 
-			// summary / description text search
+			// summary / description / comments text search
 			addTextTermsClause(clauses, SUMMARY_FIELD, a.getSummaryTerms(), a.getSummaryTermsMatchMode());
 
 			addTextTermsClause(clauses, DESCRIPTION_FIELD, a.getDescriptionTerms(), a.getDescriptionTermsMatchMode());
+
+			addTextTermsClause(clauses, COMMENT_FIELD, a.getCommentTerms(), a.getCommentTermsMatchMode());
 
 			// labels (exact match semantics in JQL is labels in (...))
 			addLabelsClause(clauses, a.getLabels(), a.getLabelsMatchMode());
@@ -69,10 +74,24 @@ public class JiraJsqlUtil {
 			// priority, status
 			addInClause(restrictingClauses, PRIORITY_FIELD, a.getPriorityCodes(), true);
 			addInClause(restrictingClauses, STATUS_FIELD, a.getStatusCodes(), true);
+			if (a.getOpen() != null) {
+				restrictingClauses.add(a.getOpen() ? "statusCategory != Done" : "statusCategory = Done");
+			}
+			addInClause(restrictingClauses, "resolution", a.getResolutions(), true);
+			addInClause(restrictingClauses, "component", a.getComponents(), true);
+			addInClause(restrictingClauses, "parent", a.getParentKeys(), true);
+			// the current sprint is a function, as the current user is
+			addUserInClause(restrictingClauses, "sprint", a.getSprints());
 
 			// versions
 			addInClause(restrictingClauses, AFFECTED_VERSION_FIELD, a.getAffectedVersions(), true);
 			addInClause(restrictingClauses, FIX_VERSION_FIELD, a.getFixVersions(), true);
+
+			// dates
+			addDatesClause(restrictingClauses, "created", a.getCreatedFrom(), a.getCreatedTo());
+			addDatesClause(restrictingClauses, "updated", a.getUpdatedFrom(), a.getUpdatedTo());
+			addDatesClause(restrictingClauses, "resolved", a.getResolvedFrom(), a.getResolvedTo());
+			addDatesClause(restrictingClauses, "due", a.getDueFrom(), a.getDueTo());
 		}
 
 		JiraPeopleFilter p = query.getPeopleFilter();
@@ -164,6 +183,25 @@ public class JiraJsqlUtil {
 		clauses.add(field + " in (" + joined + CLOSES_PARENTHESIS);
 	}
 
+	/** The last day is included: a day alone is its midnight for Jira. */
+	private static void addDatesClause(List<String> clauses, String field, String from, String to) {
+		LocalDate first = toDate(from);
+		LocalDate last = toDate(to);
+		if (first != null)
+			clauses.add(field + " >= \"" + first + "\"");
+		if (last != null)
+			clauses.add(field + " < \"" + last.plusDays(1) + "\"");
+	}
+
+	/** What is not a yyyy-MM-dd day is not a filter. */
+	private static LocalDate toDate(String value) {
+		try {
+			return value == null ? null : LocalDate.parse(value.trim());
+		} catch (DateTimeParseException e) {
+			return null;
+		}
+	}
+
 	private static List<String> normalize(List<String> list) {
 		if (list == null)
 			return List.of();
@@ -200,6 +238,11 @@ public class JiraJsqlUtil {
 		// Already quoted
 		if ((t.startsWith("\"") && t.endsWith("\"")) || (t.startsWith("'") && t.endsWith("'"))) {
 			return t.startsWith("'") ? jqlQuote(t) : t; // normalize single quotes into double quotes
+		}
+
+		// Nobody: a keyword
+		if (t.equalsIgnoreCase("EMPTY")) {
+			return "EMPTY";
 		}
 
 		// Looks like a function call: currentUser(), membersOf("group"), etc.
