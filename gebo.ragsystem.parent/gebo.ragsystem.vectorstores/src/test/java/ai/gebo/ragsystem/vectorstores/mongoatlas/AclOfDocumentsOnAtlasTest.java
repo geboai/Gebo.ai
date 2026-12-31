@@ -10,6 +10,7 @@
 package ai.gebo.ragsystem.vectorstores.mongoatlas;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.time.Duration;
 import java.util.List;
@@ -58,6 +59,7 @@ class AclOfDocumentsOnAtlasTest {
 					mongo, "vectors")) {
 				final List<Document> vectors = AclOfDocumentsContract.vectors();
 				store.add(vectors);
+				awaitQueryableIndex(mongo);
 				awaitFoundWith(store, 7, Set.of("kb/p/ds/a.pdf", "kb/p/ds/b (1).pdf", "kb/p/ds/other.pdf"));
 				final int embedded = embeddings.embedded.get();
 				searches = 0;
@@ -75,6 +77,20 @@ class AclOfDocumentsOnAtlasTest {
 	}
 
 	private int searches = 0;
+
+	/** Atlas builds the index in the background and refuses the searches until it is ready. */
+	private void awaitQueryableIndex(MongoTemplate mongo) throws Exception {
+		final long end = System.nanoTime() + Duration.ofSeconds(90).toNanos();
+		org.bson.Document index;
+		do {
+			index = mongo.getCollection("vectors").listSearchIndexes().first();
+			if (index != null && index.getBoolean("queryable", false)) {
+				return;
+			}
+			Thread.sleep(500);
+		} while (System.nanoTime() < end);
+		fail("the vector index is not ready to be searched: " + index);
+	}
 
 	/** Atlas follows the collection with a short delay. */
 	private void awaitFoundWith(IGExtendedVectorStore store, int acl, Set<String> documents) throws Exception {
