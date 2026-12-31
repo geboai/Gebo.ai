@@ -103,6 +103,9 @@ import ConfluencePeopleFilter from './model/ConfluencePeopleFilter';
 import ConfluenceResultsExtractionData from './model/ConfluenceResultsExtractionData';
 import ContentMetaInfo from './model/ContentMetaInfo';
 import ContentObject from './model/ContentObject';
+import ContentsAclUpdateJobParam from './model/ContentsAclUpdateJobParam';
+import ContentsAclUpdateProgress from './model/ContentsAclUpdateProgress';
+import ContentsAclUpdateStatus from './model/ContentsAclUpdateStatus';
 import ConversationOpening from './model/ConversationOpening';
 import ConversationOpeningSuggestion from './model/ConversationOpeningSuggestion';
 import CreateProviderDealRequest from './model/CreateProviderDealRequest';
@@ -265,6 +268,7 @@ import GObjectRefGBaseDecisionModelConfig from './model/GObjectRefGBaseDecisionM
 import GObjectRefGBaseEmbeddingModelConfig from './model/GObjectRefGBaseEmbeddingModelConfig';
 import GObjectRefGBaseImageModelConfig from './model/GObjectRefGBaseImageModelConfig';
 import GObjectRefGBaseModelConfig from './model/GObjectRefGBaseModelConfig';
+import GObjectRefGBaseObject from './model/GObjectRefGBaseObject';
 import GObjectRefGBaseRankerModelConfig from './model/GObjectRefGBaseRankerModelConfig';
 import GObjectRefGBaseTextToSpeachModelConfig from './model/GObjectRefGBaseTextToSpeachModelConfig';
 import GObjectRefGBaseTranscriptModelConfig from './model/GObjectRefGBaseTranscriptModelConfig';
@@ -504,6 +508,7 @@ import OperationStatusAgenticChatDefaultNetworkInfo from './model/OperationStatu
 import OperationStatusAuthResponse from './model/OperationStatusAuthResponse';
 import OperationStatusBoolean from './model/OperationStatusBoolean';
 import OperationStatusComponentVectorStoreStatus from './model/OperationStatusComponentVectorStoreStatus';
+import OperationStatusContentsAclUpdateProgress from './model/OperationStatusContentsAclUpdateProgress';
 import OperationStatusGAgentConfig from './model/OperationStatusGAgentConfig';
 import OperationStatusGAgentsNetwork from './model/OperationStatusGAgentsNetwork';
 import OperationStatusGAnthropicChatModelConfig from './model/OperationStatusGAnthropicChatModelConfig';
@@ -693,6 +698,7 @@ import SecretWrapperGeboX509CertificateContent from './model/SecretWrapperGeboX5
 import SecurityHeaderData from './model/SecurityHeaderData';
 import SemanticQueryParam from './model/SemanticQueryParam';
 import SerpapiSearchConfig from './model/SerpapiSearchConfig';
+import ServerSentEventContentsAclUpdateProgress from './model/ServerSentEventContentsAclUpdateProgress';
 import ServerSentEventString from './model/ServerSentEventString';
 import SessionsPageRequest from './model/SessionsPageRequest';
 import SessionsQuery from './model/SessionsQuery';
@@ -783,6 +789,7 @@ import ConfluenceBrowsingControllerApi from './api/ConfluenceBrowsingControllerA
 import ConfluenceSearchServiceControllerApi from './api/ConfluenceSearchServiceControllerApi';
 import ConfluenceSystemsControllerApi from './api/ConfluenceSystemsControllerApi';
 import ContentMetaInfosControllerApi from './api/ContentMetaInfosControllerApi';
+import ContentsAclUpdateControllerApi from './api/ContentsAclUpdateControllerApi';
 import ContentsResetControllerApi from './api/ContentsResetControllerApi';
 import DataFlowMetaInfoControllerApi from './api/DataFlowMetaInfoControllerApi';
 import DecisionModelsControllerApi from './api/DecisionModelsControllerApi';
@@ -1521,6 +1528,24 @@ export {
      * @property {module:model/ContentObject}
      */
     ContentObject,
+
+    /**
+     * The ContentsAclUpdateJobParam model constructor.
+     * @property {module:model/ContentsAclUpdateJobParam}
+     */
+    ContentsAclUpdateJobParam,
+
+    /**
+     * The ContentsAclUpdateProgress model constructor.
+     * @property {module:model/ContentsAclUpdateProgress}
+     */
+    ContentsAclUpdateProgress,
+
+    /**
+     * The ContentsAclUpdateStatus model constructor.
+     * @property {module:model/ContentsAclUpdateStatus}
+     */
+    ContentsAclUpdateStatus,
 
     /**
      * The ConversationOpening model constructor.
@@ -2493,6 +2518,12 @@ export {
      * @property {module:model/GObjectRefGBaseModelConfig}
      */
     GObjectRefGBaseModelConfig,
+
+    /**
+     * The GObjectRefGBaseObject model constructor.
+     * @property {module:model/GObjectRefGBaseObject}
+     */
+    GObjectRefGBaseObject,
 
     /**
      * The GObjectRefGBaseRankerModelConfig model constructor.
@@ -3929,6 +3960,12 @@ export {
     OperationStatusComponentVectorStoreStatus,
 
     /**
+     * The OperationStatusContentsAclUpdateProgress model constructor.
+     * @property {module:model/OperationStatusContentsAclUpdateProgress}
+     */
+    OperationStatusContentsAclUpdateProgress,
+
+    /**
      * The OperationStatusGAgentConfig model constructor.
      * @property {module:model/OperationStatusGAgentConfig}
      */
@@ -5063,6 +5100,12 @@ export {
     SerpapiSearchConfig,
 
     /**
+     * The ServerSentEventContentsAclUpdateProgress model constructor.
+     * @property {module:model/ServerSentEventContentsAclUpdateProgress}
+     */
+    ServerSentEventContentsAclUpdateProgress,
+
+    /**
      * The ServerSentEventString model constructor.
      * @property {module:model/ServerSentEventString}
      */
@@ -5601,6 +5644,12 @@ export {
     * @property {module:api/ContentMetaInfosControllerApi}
     */
     ContentMetaInfosControllerApi,
+
+    /**
+    * The ContentsAclUpdateControllerApi service constructor.
+    * @property {module:api/ContentsAclUpdateControllerApi}
+    */
+    ContentsAclUpdateControllerApi,
 
     /**
     * The ContentsResetControllerApi service constructor.
