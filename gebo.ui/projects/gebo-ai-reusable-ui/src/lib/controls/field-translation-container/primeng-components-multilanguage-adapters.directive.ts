@@ -1,9 +1,11 @@
 import {
   Directive,
   Host, InjectionToken,
+  isSignal,
   Optional,
   Self
 } from '@angular/core';
+import { SIGNAL } from '@angular/core/primitives/signals';
 
 // Optimus UI component classes (importa solo quelli che usi davvero nel progetto)
 import { Button, ButtonDirective } from '@openng/optimus-ui/button';
@@ -42,7 +44,17 @@ export const GEBO_MULILANGUAGE_TARGET = new InjectionToken<LabelTarget>('GEBO_MU
 
 // =========== Utilities ===========
 export function safeSet(instance: any, key: string, value: any) {
-  try { instance[key] = value; } catch { }
+  try {
+    const actual = instance[key];
+    if (isSignal(actual)) {
+      // an input that is a signal (the header of p-dialog) takes the value as Angular gives it:
+      // the string in its place would break the component, which calls it. A computed one is left
+      const node = (actual as any)[SIGNAL];
+      node.applyValueToInputSignal?.(node, value);
+    } else {
+      instance[key] = value;
+    }
+  } catch { }
   // best-effort change detection (molti componenti P* hanno cd o changeDetector)
   try { instance.cd?.markForCheck?.(); } catch { }
   try { instance.changeDetector?.markForCheck?.(); } catch { }
