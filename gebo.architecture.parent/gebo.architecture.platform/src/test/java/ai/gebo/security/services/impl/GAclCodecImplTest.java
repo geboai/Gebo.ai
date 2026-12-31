@@ -215,4 +215,21 @@ class GAclCodecImplTest {
 		assertThat(codec.fromLists(true, List.of("ada"), null, List.of())).isEmpty();
 		assertThat(codec.fromLists(true, List.of("ada"), null, null)).isEmpty();
 	}
+
+	@Test
+	void aNameRemovedSinceItWasGrantedKeepsItsAliasButIsNotThere() {
+		final UserInfos ada = mock(UserInfos.class);
+		when(ada.getUsername()).thenReturn("ada");
+		when(directory.findUserByUsername("ada")).thenReturn(ada);
+		when(directory.findUserByUsername("Ada")).thenReturn(ada);
+		final GAclSupportImpl support = new GAclSupportImpl(codec, store, null, directory, null);
+		store.addAcl(entry("group:retired", AclGrantType.READ));
+		store.addAcl(entry("user:left", AclGrantType.READ));
+
+		assertThat(support.aliasesFor(false, List.of("left"), List.of("retired"), AclGrantType.READ))
+				.as("an old ACL naming them is still saved").hasSize(2);
+		final var there = support.existing(List.of("ada", "Ada", "left"), List.of("sales", "retired"));
+		assertThat(there.users()).containsExactly("ada");
+		assertThat(there.groups()).containsExactly("sales");
+	}
 }

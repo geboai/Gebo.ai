@@ -118,6 +118,28 @@ public class GAclSupportImpl implements IGAclSupport {
 	}
 
 	@Override
+	public AclDescription existing(Collection<String> usernames, Collection<String> groupCodes) {
+		final List<String> users = new ArrayList<>();
+		if (usernames != null) {
+			// spelled as it is stored: the grant is given to the name as it is written
+			usernames.stream().filter(name -> name != null && !name.isBlank()).filter(name -> {
+				final UserInfos user = directory.findUserByUsername(name);
+				return user != null && name.equals(user.getUsername());
+			}).forEach(users::add);
+		}
+		final List<String> groups = new ArrayList<>();
+		if (groupCodes != null && !groupCodes.isEmpty()) {
+			final Set<String> there = new LinkedHashSet<>();
+			directory.findAllGroups().forEach(group -> there.add(group.getCode()));
+			groupCodes.stream().filter(there::contains).forEach(groups::add);
+		}
+		LOGGER.debug("ACL names looked for in the directory: {} of {} users and {} of {} groups are there",
+				users.size(), usernames != null ? usernames.size() : 0, groups.size(),
+				groupCodes != null ? groupCodes.size() : 0);
+		return new AclDescription(false, users, groups, false);
+	}
+
+	@Override
 	public AclDescription describe(IAclGrantedResource resource, AclGrantType grant) {
 		return describe(resource != null ? resource.getAclAliases() : null, grant);
 	}

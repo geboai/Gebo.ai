@@ -266,9 +266,8 @@ final class EntityDraftReader {
 		if (!everyone && groups.isEmpty() && users.isEmpty()) {
 			return draft;
 		}
-		final List<Integer> aliases = acl.aliasesFor(everyone, users, groups, AclGrantType.READ);
-		// a name that is not there is left out of the list, not refused: the model is told which
-		final AclDescription given = acl.describe(aliases, AclGrantType.READ);
+		// asked to the directory: the stored list still knows a group or a user removed since
+		final AclDescription given = acl.existing(users, groups);
 		final List<String> notFound = new ArrayList<>();
 		groups.stream().filter(x -> !given.groups().contains(x)).forEach(x -> notFound.add("group " + x));
 		users.stream().filter(x -> !given.users().contains(x)).forEach(x -> notFound.add("user " + x));
@@ -278,7 +277,7 @@ final class EntityDraftReader {
 		try {
 			final ObjectNode entity = draft != null ? (ObjectNode) JSON.readTree(draft) : JSON.createObjectNode();
 			final ArrayNode stored = entity.putArray(ACL_ALIASES);
-			aliases.forEach(stored::add);
+			acl.aliasesFor(everyone, users, groups, AclGrantType.READ).forEach(stored::add);
 			if (IAclInheritingResource.class.isAssignableFrom(type)) {
 				entity.put(ACL_INHERITED, false);
 			}

@@ -440,7 +440,10 @@ class AskUserEntityOperationsTest {
 		}
 	}
 
-	/** The directory has the group sales and the user anna: READ is alias 1 for everyone, 11 and 21 for them. */
+	/**
+	 * The directory has the group sales and the user anna: READ is alias 1 for everyone, 11 and
+	 * 21 for them, and still 12 for the group retired, removed since.
+	 */
 	private static final IGAclSupport SALES_AND_ANNA = new IGAclSupport() {
 		@Override
 		public List<Integer> aliasesFor(boolean everyone, Collection<String> usernames, Collection<String> groupCodes,
@@ -452,10 +455,19 @@ class AskUserEntityOperationsTest {
 			if (groupCodes != null && groupCodes.contains("sales")) {
 				aliases.add(11);
 			}
+			if (groupCodes != null && groupCodes.contains("retired")) {
+				aliases.add(12);
+			}
 			if (usernames != null && usernames.contains("anna")) {
 				aliases.add(21);
 			}
 			return aliases;
+		}
+
+		@Override
+		public AclDescription existing(Collection<String> usernames, Collection<String> groupCodes) {
+			return new AclDescription(false, usernames.stream().filter("anna"::equals).toList(),
+					groupCodes.stream().filter("sales"::equals).toList(), false);
 		}
 
 		@Override
@@ -559,9 +571,9 @@ class AskUserEntityOperationsTest {
 	@Test
 	void aGroupOrAUserThatIsNotThereGoesBackToTheModel() {
 		final String told = call(askInsertArchive(), "{\"draft\":{\"description\":\"Offers\"},"
-				+ "\"readerGroupCodes\":[\"sales\",\"After-sales pilot\"],\"readerUsernames\":[\"bob\"]}");
+				+ "\"readerGroupCodes\":[\"sales\",\"After-sales pilot\",\"retired\"],\"readerUsernames\":[\"bob\"]}");
 
-		assertTrue(told.contains("Not found: group After-sales pilot, user bob"), told);
+		assertTrue(told.contains("Not found: group After-sales pilot, group retired, user bob"), told);
 		assertTrue(wait.waited().isEmpty(), "nothing is put to the user with a list that lost who it was for");
 	}
 }

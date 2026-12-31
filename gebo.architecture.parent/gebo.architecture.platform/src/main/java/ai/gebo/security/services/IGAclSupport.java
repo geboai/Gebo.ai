@@ -48,6 +48,16 @@ public interface IGAclSupport {
 	public List<Integer> aliasesFor(boolean everyone, Collection<String> usernames, Collection<String> groupCodes,
 			AclGrantType... grants);
 
+	/**
+	 * Which of the users and of the groups named are there now. The alias numbers do not
+	 * tell it: {@link #aliasesFor} keeps the ones of a user or a group removed since it was
+	 * granted something, so that an old ACL can still be saved. Who writes a new grant from
+	 * names it was given, as a model's, asks this first.
+	 */
+	public default AclDescription existing(Collection<String> usernames, Collection<String> groupCodes) {
+		return describe(aliasesFor(false, usernames, groupCodes, AclGrantType.READ), AclGrantType.READ);
+	}
+
 	/** The alias numbers granting the grants to everyone. */
 	public default List<Integer> everyone(AclGrantType... grants) {
 		return aliasesFor(true, null, null, grants);
