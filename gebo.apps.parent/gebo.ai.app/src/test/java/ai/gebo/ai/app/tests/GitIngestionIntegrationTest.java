@@ -39,6 +39,9 @@ import org.testcontainers.utility.DockerImageName;
 
 import ai.gebo.git.content.handler.GGitContentManagementSystem;
 import ai.gebo.git.content.handler.GGitProjectEndpoint;
+import ai.gebo.knlowledgebase.model.contents.GAbstractVirtualFilesystemObject;
+import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
+import ai.gebo.knlowledgebase.model.contents.GVirtualFolder;
 import ai.gebo.secrets.model.GeboTokenContent;
 import ai.gebo.secrets.model.GeboUsernamePasswordContent;
 
@@ -93,6 +96,9 @@ public class GitIngestionIntegrationTest extends AbstractBaseTestLLmsIntegration
 		runAndWaitDoneCheckingResults(docs, 3, true);
 		assertEquals(Set.of("README.md", "release-notes.md", "setup.md"), namesOf(docs),
 				"The docs branch: its added guide/setup.md as well");
+		assertEquals(Set.of("README.md", "release-notes.md", "guide/setup.md"), recorded(GDocumentReference.class, docs),
+				"The documents recorded: none of what git keeps in the .git folder of the local copy");
+		assertEquals(Set.of("guide"), recorded(GVirtualFolder.class, docs), "The folders recorded: not the .git one");
 
 		cleanPersistent(docs);
 		persistentObjectManager.delete(system);
@@ -152,6 +158,15 @@ public class GitIngestionIntegrationTest extends AbstractBaseTestLLmsIntegration
 				HttpResponse.BodyHandlers.discarding());
 		assertEquals(401, anonymous.statusCode(), "The repository refuses anonymous reads");
 		return repositoryUri;
+	}
+
+	/** The paths, in the repository, of the documents or of the folders recorded for the data source. */
+	private Set<String> recorded(Class<? extends GAbstractVirtualFilesystemObject> type, GGitProjectEndpoint endpoint)
+			throws Exception {
+		String root = "/" + endpoint.getCode() + "/";
+		return persistentObjectManager.findAll(type).stream().map(item -> item.getCode())
+				.filter(code -> code.contains(root))
+				.map(code -> code.substring(code.indexOf(root) + root.length())).collect(Collectors.toSet());
 	}
 
 	/** The names of the files of the data source that were vectorized. */
