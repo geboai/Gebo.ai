@@ -27,9 +27,16 @@ public class JiraJsqlUtil {
 	private static final String OR_OPERATOR = " OR ";
 	private static final String AND_OPERATOR = " AND ";
 
+	/** The issues whose texts - summary, description, comments... - have those words. */
+	static String createTextJqlString(String words) {
+		return words == null || words.isBlank() ? "" : "text ~ " + jqlQuote(words.trim());
+	}
+
 	/**
-	 * Deterministic JQL builder from JiraIssuesSearchFilter. - Across different
-	 * filter groups: AND - Inside lists: ANY => OR, ALL => AND (with parentheses) -
+	 * Deterministic JQL builder from JiraIssuesSearchFilter. - Each restriction
+	 * (project, type, status, priority, versions, people) narrows the result: AND -
+	 * What is looked for (keys, summary, description, labels) are alternatives of
+	 * one another: OR - Inside lists: ANY => OR, ALL => AND (with parentheses) -
 	 * Uses IN (...) where possible. - Escapes quoted strings for JQL.
 	 *
 	 * Note: user identifiers in Jira Cloud are tricky (accountId vs displayName).
@@ -38,11 +45,6 @@ public class JiraJsqlUtil {
 	 * otherwise it's quoted as a string (e.g., "Alex Doe") unless it already looks
 	 * quoted.
 	 */
-	/** The issues whose texts - summary, description, comments... - have those words. */
-	static String createTextJqlString(String words) {
-		return words == null || words.isBlank() ? "" : "text ~ " + jqlQuote(words.trim());
-	}
-
 	static String createJqlString(JiraIssuesSearchFilter query) {
 		if (query == null)
 			return "";
@@ -87,7 +89,7 @@ public class JiraJsqlUtil {
 		StringBuffer jquery = new StringBuffer();
 		String firstPart = null;
 		if (restrictingClauses != null && !restrictingClauses.isEmpty()) {
-			firstPart = String.join(OR_OPERATOR, restrictingClauses);
+			firstPart = String.join(AND_OPERATOR, restrictingClauses);
 		}
 		String secondPart = null;
 		if (clauses != null && !clauses.isEmpty()) {
@@ -98,7 +100,7 @@ public class JiraJsqlUtil {
 		}
 		if (secondPart != null) {
 			if (firstPart != null) {
-				jquery.append(OR_OPERATOR);
+				jquery.append(AND_OPERATOR);
 			}
 			jquery.append(OPEN_PARENTHESIS + secondPart + CLOSES_PARENTHESIS);
 		}

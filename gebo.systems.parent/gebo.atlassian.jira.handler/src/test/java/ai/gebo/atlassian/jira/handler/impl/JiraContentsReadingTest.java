@@ -180,6 +180,24 @@ class JiraContentsReadingTest {
 		assertEquals(site + "/browse/DEMO-2", issue.getChilds().get(2).getResultReference().getUri());
 	}
 
+	/** Each restriction narrows the search, what is looked for are alternatives. */
+	@Test
+	void theRestrictionsOfAFilterNarrowWhatIsLookedFor() throws Exception {
+		answers.put("/rest/api/3/search/jql", "{\"issues\":[],\"isLast\":true}");
+		JiraIssuesSearchFilter filter = new JiraIssuesSearchFilter();
+		filter.getIssuesAttributesFilter().setProjectCodes(List.of("SUP"));
+		filter.getIssuesAttributesFilter().setStatusCodes(List.of("Open", "Reopened"));
+		filter.getIssuesAttributesFilter().setSummaryTerms(List.of("VPN", "tunnel"));
+		filter.getIssuesAttributesFilter().setDescriptionTerms(List.of("VPN"));
+		filter.getPeopleFilter().setAssigneesList(List.of("currentUser()"));
+
+		search().nativeSearch(filter, searched(), 5);
+
+		assertTrue(asked.get(0).contains("jql=(project in (\"SUP\") AND status in (\"Open\",\"Reopened\")"
+				+ " AND assignee in (currentUser())) AND ((summary ~ \"VPN\" OR summary ~ \"tunnel\")"
+				+ " OR description ~ \"VPN\") ORDER BY updated DESC"), asked.toString());
+	}
+
 	/** Jira refuses a query without a condition. */
 	@Test
 	void nothingToLookForAsksNothingToJira() throws Exception {
