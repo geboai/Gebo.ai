@@ -608,18 +608,7 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 		if (own == null || own.isEmpty() || contentsAclContributors == null) {
 			return own;
 		}
-		final List<Integer> acl = new ArrayList<Integer>(own);
-		for (IGDataSourceContentsAclContributor contributor : contentsAclContributors) {
-			final List<Integer> added = contributor.additionalAclAliases(endpoint);
-			if (added == null) {
-				continue;
-			}
-			for (Integer alias : added) {
-				if (alias != null && !acl.contains(alias)) {
-					acl.add(alias);
-				}
-			}
-		}
+		final List<Integer> acl = IGDataSourceContentsAclContributor.contentsAclOf(endpoint, contentsAclContributors);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Data source " + endpoint.getCode() + ": its contents are published with " + own.size()
 					+ " aliases of its own and " + (acl.size() - own.size()) + " added by the modules");

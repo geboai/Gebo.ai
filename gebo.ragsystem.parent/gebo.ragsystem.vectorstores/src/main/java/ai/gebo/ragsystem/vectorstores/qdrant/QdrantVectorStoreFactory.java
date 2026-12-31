@@ -98,6 +98,23 @@ public class QdrantVectorStoreFactory implements IGVectorStoreFactory {
 			metaDataService.patchMetadataByIds(entries);
 		}
 
+		@Override
+		public boolean isAclOfDocumentsSupported() {
+			return true;
+		}
+
+		@Override
+		public void setAclOfDocuments(List<String> documentCodes, List<Integer> aclAliases)
+				throws ExecutionException, InterruptedException {
+			metaDataService.setAclOfDocuments(documentCodes, aclAliases);
+		}
+
+		@Override
+		public long countDocumentsVectorsWithOtherAcl(List<String> documentCodes, List<Integer> aclAliases)
+				throws ExecutionException, InterruptedException {
+			return metaDataService.countWithOtherAcl(documentCodes, aclAliases);
+		}
+
 		/**
 		 * Searches with the filter's groups removed: Qdrant's converter would drop
 		 * their conditions (see {@link QdrantFilterGroups}).
@@ -171,6 +188,7 @@ public class QdrantVectorStoreFactory implements IGVectorStoreFactory {
 
 			QdrantVectorStore qdrantVectorStore = builder.build();
 			qdrantVectorStore.afterPropertiesSet();
+			QdrantPayloadIndexes.ensure(qdrantClient, collectionName);
 			return new QdrantExtendedVectorStore(qdrantClient, qdrantVectorStore, collectionName);
 		} catch (Throwable e) {
 			throw new LLMConfigException(

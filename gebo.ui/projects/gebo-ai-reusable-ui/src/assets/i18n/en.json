@@ -8567,10 +8567,51 @@
       "AclAddBtn": { "label": "Add to the list" }
     }
   },
+  "GeboAIContentsAclUpdateModule": {
+    "GeboAIContentsAclUpdateComponent": {
+      "ContentsAclUpdateDialog": { "label": "Access rights of the contents already ingested" },
+      "RefusedMsg": { "label": "The update did not start: it may be going on already after another change. The contents not updated change at the next publication of their data source." },
+      "CloseRefusedBtn": { "label": "Close" },
+      "StoppingMsg": { "label": "Stopping: the documents being written are finished first." },
+      "RestoringMsg": { "label": "Giving back the access rights of before to the contents updated so far." },
+      "UpdatingMsg": { "label": "Updating the access rights of the contents. This window can be closed: the update goes on and its result will be shown." },
+      "TreatedLbl": { "label": "Contents updated:" },
+      "RestoringLbl": { "label": "Contents restored:" },
+      "FailingLbl": { "label": "Contents not updated for an error:" },
+      "ReconnectingMsg": { "label": "The connection with the server was lost, trying again. The update goes on there." },
+      "StopKeepBtn": { "label": "Stop and keep what is done" },
+      "StopRestoreBtn": { "label": "Stop and restore" },
+      "CompletedWithErrorsMsg": { "label": "The update ended, but some contents still have the access rights of before. They change at the next publication of their data source." },
+      "CompletedMsg": { "label": "The contents have the new access rights." },
+      "StoppedMsg": { "label": "The update was stopped. The contents updated so far keep the new access rights, the others change at the next publication of their data source." },
+      "RestoredMsg": { "label": "The update was stopped and the contents have the access rights of before. The change you saved is still there: they take it at the next publication of their data source." },
+      "FailedMsg": { "label": "The update was interrupted by an error. The contents not updated change at the next publication of their data source." },
+      "DoneLbl": { "label": "Contents with the new access rights:" },
+      "RestoredLbl": { "label": "Contents given back the access rights of before:" },
+      "KeptLbl": { "label": "Contents that keep access rights of their own:" },
+      "FailedLbl": { "label": "Contents not updated for an error:" },
+      "LeftOutLbl": { "label": "Being ingested meanwhile, they take the change at their next publication:" },
+      "ErrorLbl": { "label": "Last error:" },
+      "CloseBtn": { "label": "Close" },
+      "UpdateNowConfirmation": {
+        "message": "The change is saved, but the folders and documents already ingested still have the access rights of before. Do you want to update them now? If not, they change at the next publication of their data source.",
+        "header": "Access rights of the contents already ingested"
+      },
+      "FollowUpdateConfirmation": {
+        "message": "The access rights of these contents are already being updated after an earlier change. Do you want to follow that update? What it leaves out will be asked when it ends.",
+        "header": "Access rights of the contents already ingested"
+      },
+      "BeingIngestedInformation": {
+        "message": "The change is saved. The contents are being ingested now: they take it at the next publication of their data source.",
+        "header": "Access rights of the contents already ingested",
+        "acceptLabel": "Close"
+      }
+    }
+  },
   "GeboAIDataSourceAclModule": {
     "GeboAIDataSourceAclComponent": {
       "DataSourceAccessFieldset": { "label": "Who can read its contents" },
-      "DataSourceAccessHint": { "label": "The folders and the documents of this data source take this list when it is published; a change reaches the documents already ingested at the next publication." }
+      "DataSourceAccessHint": { "label": "The folders and the documents of this data source take this list when it is published; a change reaches the documents already ingested at the next publication, or at once if you choose so after saving." }
     }
   },
   "GeboAIConfigMonsterModule": {

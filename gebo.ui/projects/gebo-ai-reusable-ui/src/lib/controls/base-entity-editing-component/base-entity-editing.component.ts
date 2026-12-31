@@ -35,6 +35,7 @@ import { GeboActionType, GeboUIActionRequest, GeboWizardActionPerformedCallback,
 import { GeboUIActionRoutingService } from "../../architecture/gebo-ui-action-routing.service";
 import { GeboAIFieldHost } from "../field-host-component-iface/field-host-component-iface";
 import { GeboAITranslationService } from "../field-translation-container/gebo-translation.service";
+import { ContentsAclUpdateService } from "../contents-acl-update-component/contents-acl-update.service";
 
 
 /**
@@ -762,6 +763,7 @@ export abstract class BaseEntityEditingComponent<RecordType extends { code?: str
    */
   private callUpdate(value: RecordType, successfulActionCallback?: (data: RecordType) => void): void {
     this.savingBackend = true;
+    const beforeSaving = this.entity;
     this.save(value).subscribe({
       next: (returned) => {
         if (!this.manageOperationStatus) {
@@ -788,6 +790,10 @@ export abstract class BaseEntityEditingComponent<RecordType extends { code?: str
 
           this.codeWhasNotPresent = false;
           this.cancelAction.emit(true);
+          // outside a wizard what follows the save is a publication, that brings the new access list by itself
+          if (!successfulActionCallback || this.isWizardMode) {
+            this.askToUpdateContentsAcl(beforeSaving, returned);
+          }
 
         }
       },
@@ -802,6 +808,20 @@ export abstract class BaseEntityEditingComponent<RecordType extends { code?: str
         this.savingBackend = false;
       }
     })
+  }
+
+  /**
+   * When the access list was changed asks whether to update the contents already
+   * ingested below the entity, if there are any: the server knows which entities
+   * have contents.
+   *
+   * @param before - The entity as it was before saving it
+   * @param saved - The entity as saved
+   */
+  private askToUpdateContentsAcl(before: RecordType | undefined, saved: RecordType): void {
+    if (this.backendClassName && saved?.code && ContentsAclUpdateService.aclChanged(before, saved)) {
+      this.injector.get(ContentsAclUpdateService).askAfterChange({ className: this.backendClassName, code: saved.code });
+    }
   }
 
   /**

@@ -28,6 +28,33 @@ public interface IGExtendedVectorStore extends VectorStore, Closeable {
 
 	public void patchMetadataByIds(List<VectorizedFragmentMetadata> entries) throws ExecutionException, InterruptedException;
 
+	/**
+	 * Whether the store finds the vectors of a document by its code, without their
+	 * ids: only then {@link #setAclOfDocuments} and
+	 * {@link #countDocumentsVectorsWithOtherAcl} can be called.
+	 */
+	public default boolean isAclOfDocumentsSupported() {
+		return false;
+	}
+
+	/**
+	 * Writes the ACL on every vector of the documents, in place: nothing is embedded
+	 * again.
+	 *
+	 * @param documentCodes the values of {@code DocumentMetaInfos.CONTENT_CODE}
+	 * @param aclAliases    the alias numbers; empty for none
+	 */
+	public default void setAclOfDocuments(List<String> documentCodes, List<Integer> aclAliases)
+			throws ExecutionException, InterruptedException {
+		throw new UnsupportedOperationException(getClass().getName() + " does not find vectors by document");
+	}
+
+	/** How many vectors of the documents have another ACL, whatever the order of its numbers. */
+	public default long countDocumentsVectorsWithOtherAcl(List<String> documentCodes, List<Integer> aclAliases)
+			throws ExecutionException, InterruptedException {
+		throw new UnsupportedOperationException(getClass().getName() + " does not find vectors by document");
+	}
+
 	
 
 	/**

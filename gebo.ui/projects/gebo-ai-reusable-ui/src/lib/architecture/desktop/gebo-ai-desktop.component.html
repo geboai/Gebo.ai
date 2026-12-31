@@ -13,6 +13,8 @@
  @if (userLogged) {
     <!-- LAUNCHING COMPONENT FOR DYNAMIC EDITING/VIEWING FORMS-->
     <gebo-ui-entities-forms-launcher-component></gebo-ui-entities-forms-launcher-component>
+    <!-- after a change of access rights: updates the contents already ingested -->
+    <gebo-ai-contents-acl-update-component></gebo-ai-contents-acl-update-component>
  }
 <p-confirm-dialog></p-confirm-dialog>
 <div class="gebo-app-shell">

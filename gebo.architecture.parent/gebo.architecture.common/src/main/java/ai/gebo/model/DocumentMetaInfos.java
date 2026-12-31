@@ -31,7 +31,19 @@ public class DocumentMetaInfos {
 	public static final String CONTENT_TYPE = "Content-type";
 	public static final String PROJECT_CODE = "PROJECT_CODE";
 	public static final String KNOWLEDGEBASE_CODE = "KNOWLEDGEBASE_CODE";
+	/**
+	 * The code of the data source a content comes from, to be read with
+	 * {@link #PROJECT_ENDPOINT_CLASS}: the chunks written before it was recorded have
+	 * neither.
+	 */
 	public static final String PROJECT_ENDPOINT_CODE = "PROJECT_ENDPOINT_CODE";
+	/** The class name of the data source a content comes from. */
+	public static final String PROJECT_ENDPOINT_CLASS = "PROJECT_ENDPOINT_CLASS";
+	/**
+	 * The attributes that serve to find the chunks and tell nothing of their contents:
+	 * left out of the text the embedding models embed.
+	 */
+	public static final List<String> NOT_EMBEDDED_ATTRIBUTES = List.of(PROJECT_ENDPOINT_CODE, PROJECT_ENDPOINT_CLASS);
 	public static final String CONTENT_DESCRIPTION = "CONTENT_DESCRIPTION";
 	public static final String LANGUAGE = "LANGUAGE";
 	public static final String LANGUAGE_CONFIDENCE = "LANGUAGE_CONFIDENCE";
@@ -67,6 +79,7 @@ public class DocumentMetaInfos {
 	 */
 	public static final List<String> ALL_ATTRIBUTES = List.of(CONTENT_CODE, CONTENT_PAGE, CONTENT_EXTENSION,
 			CONTENT_ORIGINAL_URL, CONTENT_TYPE, PROJECT_CODE, KNOWLEDGEBASE_CODE, PROJECT_ENDPOINT_CODE,
+			PROJECT_ENDPOINT_CLASS,
 			CONTENT_DESCRIPTION, GEBO_FILE_NAME, GEBO_FILE_TREAT_AS, GEBO_FILE_TYPE_DESCRIPTION, GEBO_FILE_TYPE_ID,
 			GEBO_FILE_FULLPATH, GEBO_ARCHIVE_FULLPATH, GEBO_ARCHIVE_INTERNALPATH, GEBO_FILE_ARCHETYPEID,
 			GEBO_FILE_RELATIVE_PATH, GEBO_TOKEN_LENGTH, GEBO_BYTES_LENGTH, GEBO_EMBEDDING_METADATA, GEBO_REFERENCE_TYPE,

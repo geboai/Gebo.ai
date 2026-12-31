@@ -38,6 +38,8 @@ public class OpenSearchIndexBootstrapConfig {
 	public static final String FOLDED_SUBFIELD = "folded";
 	/** The field holding a chunk's ACL aliases. */
 	public static final String ACL_ALIASES_FIELD = "acl_aliases";
+	/** The class name of the data source of a chunk. */
+	public static final String PROJECT_ENDPOINT_CLASS_FIELD = "project_endpoint_class";
 
 	@Bean
 	public ApplicationRunner openSearchIndexBootstrap(OpenSearchClient client) {
@@ -53,6 +55,7 @@ public class OpenSearchIndexBootstrapConfig {
 			LOGGER.info("OpenSearch index '{}' already exists", indexName);
 			ensureFoldedText(client, indexName);
 			ensureAclAliasesMapping(client, indexName);
+			ensureDataSourceClassMapping(client, indexName);
 			return;
 		}
 
@@ -69,6 +72,7 @@ public class OpenSearchIndexBootstrapConfig {
 						.properties("knowledgebase_code", p -> p.keyword(k -> k))
 						.properties("project_code", p -> p.keyword(k -> k))
 						.properties("project_endpoint_code", p -> p.keyword(k -> k))
+						.properties(PROJECT_ENDPOINT_CLASS_FIELD, p -> p.keyword(k -> k))
 
 						.properties("content", textWithFolded()).properties("lang", p -> p.keyword(k -> k))
 						.properties("tokens_length", p -> p.long_(n -> n))
@@ -156,6 +160,33 @@ public class OpenSearchIndexBootstrapConfig {
 		} catch (IOException | RuntimeException e) {
 			LOGGER.error("OpenSearch index '" + indexName + "': could not check the mapping of '" + ACL_ALIASES_FIELD
 					+ "'", e);
+		}
+	}
+
+	/**
+	 * An index made before the class of the data source was declared gets it as
+	 * {@code keyword}, before a chunk carrying it is indexed: dynamic mapping would make
+	 * it a text, which no exact filter matches. Never fails the start.
+	 */
+	static void ensureDataSourceClassMapping(OpenSearchClient client, String indexName) {
+		try {
+			final Property current = mappedProperty(client, indexName, PROJECT_ENDPOINT_CLASS_FIELD);
+			if (current == null) {
+				client.indices().putMapping(
+						p -> p.index(indexName).properties(PROJECT_ENDPOINT_CLASS_FIELD, pp -> pp.keyword(k -> k)));
+				LOGGER.info("OpenSearch index '{}': field '{}' mapped as keyword", indexName,
+						PROJECT_ENDPOINT_CLASS_FIELD);
+			} else if (!current.isKeyword()) {
+				LOGGER.error("OpenSearch index '" + indexName + "' maps '" + PROJECT_ENDPOINT_CLASS_FIELD + "' as "
+						+ current._kind() + ", not as a keyword: its chunks cannot be found by data source. Reindex '"
+						+ indexName + "' with '" + PROJECT_ENDPOINT_CLASS_FIELD + "' as keyword.");
+			} else if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("OpenSearch index '{}' maps '{}' as keyword already", indexName,
+						PROJECT_ENDPOINT_CLASS_FIELD);
+			}
+		} catch (IOException | RuntimeException e) {
+			LOGGER.error("OpenSearch index '" + indexName + "': could not check the mapping of '"
+					+ PROJECT_ENDPOINT_CLASS_FIELD + "'", e);
 		}
 	}
 

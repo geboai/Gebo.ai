@@ -103,6 +103,9 @@ export * from "./lib/controls/choose-documents-panel/choose-documents-panel.modu
 export * from "./lib/controls/strings-list-table-control/string-list.module";
 export * from "./lib/controls/acl-settings-component/acl-settings.module";
 export * from "./lib/controls/data-source-acl-component/data-source-acl.module";
+export * from "./lib/controls/contents-acl-update-component/contents-acl-update.module";
+export * from "./lib/controls/contents-acl-update-component/contents-acl-update.component";
+export * from "./lib/controls/contents-acl-update-component/contents-acl-update.service";
 export * from "./lib/controls/userspace-files-component/userspace-files.module";
 export * from "./lib/controls/prompt-editing-component/prompt-editing.module";
 export * from "./lib/infrastructure/gebo-credentials";

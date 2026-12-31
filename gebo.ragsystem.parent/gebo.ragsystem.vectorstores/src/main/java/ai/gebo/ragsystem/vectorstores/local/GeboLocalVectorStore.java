@@ -19,6 +19,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
@@ -29,10 +31,13 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.SimpleVectorStore;
+import org.springframework.ai.vectorstore.SimpleVectorStoreMetadata;
 import org.springframework.ai.vectorstore.filter.Filter.Expression;
 
 import ai.gebo.llms.abstraction.layer.vectorstores.IGExtendedVectorStore;
+import ai.gebo.llms.abstraction.layer.vectorstores.model.AclMetadata;
 import ai.gebo.llms.abstraction.layer.vectorstores.model.VectorizedFragmentMetadata;
+import ai.gebo.model.DocumentMetaInfos;
 import ai.gebo.ragsystem.vectorstores.local.model.LocalConfig;
 
 /**
@@ -252,14 +257,7 @@ public class GeboLocalVectorStore extends SimpleVectorStore implements IGExtende
 	}
 
 	/**
-	 * Merges new metadata into the stored fragments.
-	 *
-	 * This is the one operation the embedded store pays an embedding for: Spring AI
-	 * keeps a fragment's vector inside a package private type whose metadata map is
-	 * immutable, so a patched fragment has to be re-added and is therefore
-	 * re-embedded. Nothing in the platform drives this path today - only the Qdrant
-	 * store, which can patch a payload in place, has a caller - so the cost is
-	 * documented rather than worked around.
+	 * Merges new metadata into the stored fragments, which keep their vectors.
 	 *
 	 * @param entries the id / metadata pairs to merge in
 	 */
@@ -269,29 +267,54 @@ public class GeboLocalVectorStore extends SimpleVectorStore implements IGExtende
 		if (entries == null || entries.isEmpty()) {
 			return;
 		}
-		List<Document> patched = new ArrayList<>();
+		boolean patched = false;
 		for (VectorizedFragmentMetadata entry : entries) {
-			if (entry == null || entry.getId() == null) {
+			if (entry == null || entry.getId() == null || entry.getMetadata() == null
+					|| entry.getMetadata().isEmpty()) {
 				continue;
 			}
-			Map<String, Object> patch = entry.getMetadata();
-			if (patch == null || patch.isEmpty()) {
-				continue;
-			}
-			Object stored = this.store.get(entry.getId());
-			if (!(stored instanceof Content content)) {
+			if (SimpleVectorStoreMetadata.merge(this.store, entry.getId(), entry.getMetadata())) {
+				patched = true;
+			} else {
 				LOGGER.warn("Cannot patch metadata of the unknown fragment {} in {}", entry.getId(), storeFile);
-				continue;
 			}
-			Map<String, Object> merged = new LinkedHashMap<>(content.getMetadata());
-			merged.putAll(patch);
-			String text = content.getText();
-			patched.add(Document.builder().id(entry.getId()).text(text == null ? "" : text).metadata(merged).build());
 		}
-		if (!patched.isEmpty()) {
-			// add() replaces the entries keyed by these ids, and re-embeds them.
-			add(patched);
+		if (patched) {
+			markDirtyAndMaybeSave();
 		}
+	}
+
+	/** The metadata of the fragments of the documents, by fragment id. */
+	private Map<String, Map<String, Object>> metadataOfDocuments(List<String> documentCodes) {
+		final Set<String> codes = new HashSet<>(documentCodes);
+		final Map<String, Map<String, Object>> found = new LinkedHashMap<>();
+		for (Map.Entry<String, ?> entry : this.store.entrySet()) {
+			if (entry.getValue() instanceof Content content
+					&& codes.contains(content.getMetadata().get(DocumentMetaInfos.CONTENT_CODE))) {
+				found.put(entry.getKey(), content.getMetadata());
+			}
+		}
+		return found;
+	}
+
+	@Override
+	public boolean isAclOfDocumentsSupported() {
+		return true;
+	}
+
+	@Override
+	public void setAclOfDocuments(List<String> documentCodes, List<Integer> aclAliases)
+			throws ExecutionException, InterruptedException {
+		final Map<String, Object> acl = Map.of(DocumentMetaInfos.GEBO_ACL_ALIASES,
+				aclAliases != null ? new ArrayList<>(aclAliases) : new ArrayList<>());
+		patchMetadataByIds(metadataOfDocuments(documentCodes).keySet().stream()
+				.map(id -> new VectorizedFragmentMetadata(id, acl)).toList());
+	}
+
+	@Override
+	public long countDocumentsVectorsWithOtherAcl(List<String> documentCodes, List<Integer> aclAliases) {
+		return metadataOfDocuments(documentCodes).values().stream()
+				.filter(metadata -> !AclMetadata.isAcl(metadata, aclAliases)).count();
 	}
 
 	/**

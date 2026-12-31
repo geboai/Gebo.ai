@@ -235,6 +235,9 @@ public class SecurityAuditTaxonomy {
 		public static final String KNOWLEDGE_BASE_INSERT = "knowledgeBaseInsert";
 		public static final String KNOWLEDGE_BASE_UPDATE = "knowledgeBaseUpdate";
 		public static final String KNOWLEDGE_BASE_DELETE = "knowledgeBaseDelete";
+		/** The ACL of contents already ingested brought to the one of their data source. */
+		public static final String KNOWLEDGE_CONTENTS_ACL_UPDATE = "knowledgeContentsAclUpdate";
+		public static final String KNOWLEDGE_CONTENTS_ACL_UPDATE_STOP = "knowledgeContentsAclUpdateStop";
 		public static final String PROJECT_INSERT = "projectInsert";
 		public static final String PROJECT_UPDATE = "projectUpdate";
 		public static final String PROJECT_DELETE = "projectDelete";

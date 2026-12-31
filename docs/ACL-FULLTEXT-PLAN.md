@@ -82,6 +82,8 @@ A document's ACL is computed only while a publication reads its data source: the
 | F3 | Modes in which an ACL change re-ingests | **ACL mode only** (architect) | Every mode: chunks always current, at a re-ingestion per ACL change even where the ACL filters nothing |
 | F4 | Real-engine test | **A Testcontainers OpenSearch test** in `gebo.architecture.opensearch` (test scope only) | A compose layer under `dockers/tests/` run by hand |
 
+Later addition to F1: an administrator can also ask, right after the change, to write the new ACL in place on the contents already ingested, in every store (`SECURITY-MODELS.md` §3.1). The publications go on as decided here.
+
 ---
 
 ## 4. Work breakdown

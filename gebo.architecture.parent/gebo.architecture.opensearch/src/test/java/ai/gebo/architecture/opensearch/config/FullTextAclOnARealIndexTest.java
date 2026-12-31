@@ -98,6 +98,8 @@ class FullTextAclOnARealIndexTest {
 		Map<String, Object> meta = new HashMap<>();
 		meta.put(DocumentMetaInfos.GEBO_ACL_ALIASES, new ArrayList<>(acl));
 		meta.put(DocumentMetaInfos.CONTENT_CODE, documentCode.substring("kbsource:".length()));
+		meta.put(DocumentMetaInfos.PROJECT_ENDPOINT_CLASS, "a.b.JiraEndpoint");
+		meta.put(DocumentMetaInfos.PROJECT_ENDPOINT_CODE, documentCode.equals(DOC_A) ? "ds-1" : "ds-2");
 		FullTextChunk chunk = new FullTextChunk();
 		chunk.setId(id);
 		chunk.setContent("the text of " + id);
@@ -136,6 +138,60 @@ class FullTextAclOnARealIndexTest {
 		assertEquals(List.of("a1", "a2", "b1"), visibleTo(3));
 		assertEquals(List.of("a2"), visibleTo(9));
 		assertEquals(List.of(), visibleTo(12));
+	}
+
+	@SuppressWarnings("rawtypes")
+	private List<String> ofDataSource(String className, String code) throws Exception {
+		SearchResponse<Map> response = client.search(s -> s.index(INDEX).size(100).query(q -> q.bool(b -> b
+				.filter(f -> f.term(t -> t.field("project_endpoint_class").value(FieldValue.of(className))))
+				.filter(f -> f.term(t -> t.field("project_endpoint_code").value(FieldValue.of(code)))))), Map.class);
+		return response.hits().hits().stream().map(Hit::id).sorted().toList();
+	}
+
+	@Test
+	void theChunksAreFoundByTheirDataSource() throws Exception {
+		assertEquals(List.of("a1", "a2"), ofDataSource("a.b.JiraEndpoint", "ds-1"));
+		assertEquals(List.of("b1"), ofDataSource("a.b.JiraEndpoint", "ds-2"));
+		assertEquals(List.of(), ofDataSource("a.b.OtherEndpoint", "ds-1"));
+	}
+
+	@Test
+	void anIndexMadeWithoutTheDataSourceClassGetsItAtStart() throws Exception {
+		client.indices().delete(d -> d.index(INDEX));
+		client.indices().create(c -> c.index(INDEX).mappings(
+				m -> m.properties("project_endpoint_code", p -> p.keyword(k -> k))));
+
+		OpenSearchIndexBootstrapConfig.ensureKbChunksIndex(client, INDEX);
+		service.bulkUpsertChunks(List.of(chunk(DOC_A, "a1", List.of(7))));
+		client.indices().refresh(r -> r.index(INDEX));
+
+		assertEquals(List.of("a1"), ofDataSource("a.b.JiraEndpoint", "ds-1"));
+	}
+
+	@SuppressWarnings("rawtypes")
+	@Test
+	void theAclOfDocumentsChangesInPlace() throws Exception {
+		final List<String> both = List.of(DOC_A, DOC_B);
+		assertEquals(3, service.countWithOtherAcl(both, List.of(3, 7, 9)));
+		assertEquals(2, service.countWithOtherAcl(both, List.of(3)), "one more is another ACL");
+		assertEquals(2, service.countWithOtherAcl(both, List.of(7, 3)), "the order does not count");
+
+		assertEquals(2, service.setAclOfDocuments(List.of(DOC_A), List.of(12, 5)));
+
+		assertEquals(0, service.countWithOtherAcl(List.of(DOC_A), List.of(5, 12)));
+		assertEquals(2, service.countWithOtherAcl(List.of(DOC_A), List.of(5, 8, 12)));
+		assertEquals(2, service.countWithOtherAcl(List.of(DOC_A), List.of(5)));
+		assertEquals(List.of("a1", "a2"), visibleTo(12));
+		assertEquals(List.of("b1"), visibleTo(3), "the chunks of other documents keep theirs");
+		final Map changed = sources().get("a1");
+		assertEquals(List.of(12, 5), changed.get("acl_aliases"));
+		assertEquals(List.of(12, 5), ((Map) changed.get("meta")).get(DocumentMetaInfos.GEBO_ACL_ALIASES));
+		assertEquals("the text of a1", changed.get("content"));
+
+		service.setAclOfDocuments(List.of(DOC_A), List.of());
+		assertEquals(List.of(), visibleTo(12));
+		assertEquals(0, service.countWithOtherAcl(List.of(DOC_A), List.of()));
+		assertEquals(1, service.countWithOtherAcl(both, List.of()));
 	}
 
 	@Test

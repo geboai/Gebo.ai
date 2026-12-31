@@ -1,6 +1,8 @@
 package ai.gebo.ragsystem.vectorstores.qdrant;
 
 import io.qdrant.client.QdrantClient;
+import io.qdrant.client.grpc.Common.Condition;
+import io.qdrant.client.grpc.Common.Filter;
 import io.qdrant.client.grpc.Common.PointId;
 import io.qdrant.client.grpc.JsonWithInt.Value;
 
@@ -13,7 +15,13 @@ import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 import ai.gebo.llms.abstraction.layer.vectorstores.model.VectorizedFragmentMetadata;
+import ai.gebo.model.DocumentMetaInfos;
 
+import static io.qdrant.client.ConditionFactory.filter;
+import static io.qdrant.client.ConditionFactory.isEmpty;
+import static io.qdrant.client.ConditionFactory.match;
+import static io.qdrant.client.ConditionFactory.matchExceptValues;
+import static io.qdrant.client.ConditionFactory.matchKeywords;
 import static io.qdrant.client.PointIdFactory.id;
 import static io.qdrant.client.ValueFactory.value;
 
@@ -83,6 +91,45 @@ public class QdrantMetadataService {
 					.setPayloadAsync(collectionName, payloadPatch, List.of(toPointId(entry.getId())), true, null, null)
 					.get();
 		}
+	}
+
+	/** The vectors of the documents, whichever their ids. */
+	private static Condition ofDocuments(List<String> documentCodes) {
+		return matchKeywords(DocumentMetaInfos.CONTENT_CODE, documentCodes);
+	}
+
+	/** Writes the ACL on every vector of the documents, in one filtered update. */
+	public void setAclOfDocuments(List<String> documentCodes, List<Integer> aclAliases)
+			throws ExecutionException, InterruptedException {
+		if (documentCodes == null || documentCodes.isEmpty()) {
+			return;
+		}
+		final List<Integer> acl = aclAliases != null ? aclAliases : List.of();
+		qdrantClient.setPayloadAsync(collectionName, Map.of(DocumentMetaInfos.GEBO_ACL_ALIASES, toQdrantValue(acl)),
+				Filter.newBuilder().addMust(ofDocuments(documentCodes)).build(), true, null, null).get();
+	}
+
+	/** Counts the vectors of the documents that lack an alias of the ACL or have one more. */
+	public long countWithOtherAcl(List<String> documentCodes, List<Integer> aclAliases)
+			throws ExecutionException, InterruptedException {
+		if (documentCodes == null || documentCodes.isEmpty()) {
+			return 0;
+		}
+		final String field = DocumentMetaInfos.GEBO_ACL_ALIASES;
+		final List<Long> acl = aclAliases != null ? aclAliases.stream().map(Integer::longValue).distinct().toList()
+				: List.of();
+		final Filter.Builder other = Filter.newBuilder();
+		if (acl.isEmpty()) {
+			other.addShould(filter(Filter.newBuilder().addMustNot(isEmpty(field)).build()));
+		} else {
+			other.addShould(matchExceptValues(field, acl));
+			for (Long alias : acl) {
+				other.addShould(filter(Filter.newBuilder().addMustNot(match(field, alias)).build()));
+			}
+		}
+		return qdrantClient.countAsync(collectionName,
+				Filter.newBuilder().addMust(ofDocuments(documentCodes)).addMust(filter(other.build())).build(), true)
+				.get();
 	}
 
 	private static PointId toPointId(String idValue) {

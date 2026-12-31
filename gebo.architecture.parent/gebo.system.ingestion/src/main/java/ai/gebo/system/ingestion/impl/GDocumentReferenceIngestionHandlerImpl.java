@@ -92,7 +92,7 @@ public class GDocumentReferenceIngestionHandlerImpl implements IGDocumentReferen
 	 * @param reference The document reference containing metadata
 	 * @return A map containing the metadata properties
 	 */
-	private Map<String, Object> manageMetaInfo(GDocumentReference reference) {
+	Map<String, Object> manageMetaInfo(GDocumentReference reference) {
 		Map<String, Object> meta = new HashMap<String, Object>();
 		if (reference.getCustomMetaInfos() != null) {
 			meta.putAll(sanityzeMap(reference.getCustomMetaInfos()));
@@ -115,6 +115,13 @@ public class GDocumentReferenceIngestionHandlerImpl implements IGDocumentReferen
 		}
 		if (reference.getRootKnowledgebaseCode() != null) {
 			meta.put(DocumentMetaInfos.KNOWLEDGEBASE_CODE, reference.getRootKnowledgebaseCode());
+		}
+		// the data source, for the stores to find its chunks by: class and code together
+		if (reference.getProjectEndpointReference() != null
+				&& reference.getProjectEndpointReference().getClassName() != null
+				&& reference.getProjectEndpointReference().getCode() != null) {
+			meta.put(DocumentMetaInfos.PROJECT_ENDPOINT_CLASS, reference.getProjectEndpointReference().getClassName());
+			meta.put(DocumentMetaInfos.PROJECT_ENDPOINT_CODE, reference.getProjectEndpointReference().getCode());
 		}
 		if (reference.getUri() != null) {
 			meta.put(DocumentMetaInfos.CONTENT_ORIGINAL_URL, reference.getUri());
