@@ -36,5 +36,7 @@
 		<module>gebo.microservices.workflow.steps.topology</module>
 		<module>gebo.microservices.datasource_to_component_resolver</module>
 		<module>gebo.microservices.acl.secrets.controller</module>
+		<module>gebo.microservices.ingested-chunks-acl.controller</module>
+		<module>gebo.microservices.contents-acl-update.parts</module>
 	</modules>
 </project>

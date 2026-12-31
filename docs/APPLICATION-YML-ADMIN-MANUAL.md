@@ -799,6 +799,7 @@ update at once the documents already ingested, without ingesting them again. See
 |---|---|---|---|
 | `ai.gebo.acl.contents-update.enabled` | boolean | `true` | Whether the update is offered. When `false`, a change reaches the documents at the next publication of their data source. |
 | `ai.gebo.acl.contents-update.pageSize` | int | `500` | How many documents are updated at once. A stop takes effect between two groups. |
+| `ai.gebo.acl.contents-update.otherServicePatience` | duration | `5m` | Microservices only: how long brain and a content service wait for an answer of each other during an update before going on without. A content service left alone completes its part; one that stays silent is reported as failed. |
 
 ## 17. Ingestion pipeline tuning — chunking, embedding, GraphRAG
 

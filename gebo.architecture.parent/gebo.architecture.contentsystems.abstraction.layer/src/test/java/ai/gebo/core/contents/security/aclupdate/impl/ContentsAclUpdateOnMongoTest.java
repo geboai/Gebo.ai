@@ -50,7 +50,9 @@ import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.core.contents.security.aclupdate.ContentsAclUpdateConfig;
 import ai.gebo.core.contents.security.aclupdate.IGContentsAclUpdateVeto;
 import ai.gebo.core.contents.security.aclupdate.model.ContentsAclUpdatePage;
+import ai.gebo.core.contents.security.aclupdate.model.ContentsAclUpdatePartProgress;
 import ai.gebo.core.contents.security.aclupdate.model.ContentsAclUpdateProgress;
+import ai.gebo.core.contents.security.aclupdate.model.ContentsAclUpdateScope;
 import ai.gebo.core.contents.security.aclupdate.model.ContentsAclUpdateState;
 import ai.gebo.core.contents.security.aclupdate.model.ContentsAclUpdateStatus;
 import ai.gebo.core.contents.security.services.impl.KnowledgeContentAclPolicy;
@@ -123,6 +125,8 @@ class ContentsAclUpdateOnMongoTest {
 	private final GProject project = new GProject();
 	private final GProjectEndpoint one = dataSource("one");
 	private final GProjectEndpoint two = dataSource("two");
+	private final IGAclLifecycle lifecycle = mock(IGAclLifecycle.class);
+	private final ContentsAclUpdateConfig config = new ContentsAclUpdateConfig();
 	private ContentsAclUpdateServiceImpl service;
 
 	@BeforeAll
@@ -168,11 +172,10 @@ class ContentsAclUpdateOnMongoTest {
 			final String code = ((GObjectRef) x.getArgument(0)).getCode();
 			return code.equals("p") ? project : code.equals("one") ? one : two;
 		});
-		final ContentsAclUpdateConfig config = new ContentsAclUpdateConfig();
 		config.setPageSize(10);
 		service = new ContentsAclUpdateServiceImpl(persistence, hierarchy, mongo, jobStatuses,
 				provider(List.of(mock(IGGeboIngestionJobQueueService.class))), provider(stores),
-				provider(contributors), provider(vetoes), config);
+				provider(contributors), provider(vetoes), provider(List.of(lifecycle)), config);
 		for (GProjectEndpoint dataSource : List.of(one, two)) {
 			final String root = "kb/p/" + dataSource.getCode();
 			final GVirtualFolder rootFolder = save(new GVirtualFolder(), root, null, dataSource, OLD);
@@ -409,5 +412,96 @@ class ContentsAclUpdateOnMongoTest {
 		assertThrows(IllegalStateException.class, () -> service.start(ref("p")));
 		assertNull(service.stop("unknown", true));
 		assertEquals(0, service.getProgress("unknown").count().block());
+	}
+
+	/** The projects are kept by another service, the data sources here. */
+	private ContentsAclUpdateScope ofTheProject() throws Exception {
+		when(persistence.findAllByQbeSettingFunction(any(), any())).thenAnswer(x -> {
+			final GProjectEndpoint example = new GProjectEndpoint();
+			((Consumer<GProjectEndpoint>) x.getArgument(1)).accept(example);
+			return example.getParentProjectCode().equals("p") ? List.of(one, two) : List.of();
+		});
+		final ContentsAclUpdateScope scope = new ContentsAclUpdateScope();
+		scope.setProjectCodes(List.of("p", "elsewhere"));
+		return scope;
+	}
+
+	private ContentsAclUpdatePartProgress contentsDone(String jobId) throws Exception {
+		for (int i = 0; i < 300; i++) {
+			final ContentsAclUpdatePartProgress part = service.getPartProgress(jobId);
+			if (part.isContentsDone()) {
+				return part;
+			}
+			Thread.sleep(100);
+		}
+		throw new AssertionError("The contents are not done");
+	}
+
+	@Test
+	void aPartTakesTheAclOfTheProjectAndWaitsForTheOthersToComplete() throws Exception {
+		// the ACL of before, until the service that has the project is asked for the present one
+		one.setAclAliases(OLD);
+		two.setAclAliases(OLD);
+		final List<Integer> ofTheProjectNow = new ArrayList<>(NEW);
+		doAnswer(x -> {
+			((GProjectEndpoint) x.getArgument(0)).setAclAliases(List.copyOf(ofTheProjectNow));
+			return null;
+		}).when(lifecycle).beforeUpdate(any(), any());
+		final ContentsAclUpdateScope scope = ofTheProject();
+		assertEquals(2, service.getPartStatus(scope).getDataSources());
+
+		final String jobId = service.startPart(scope).getProgress().getJobId();
+		final ContentsAclUpdatePartProgress done = contentsDone(jobId);
+
+		assertEquals(ContentsAclUpdateState.RUNNING, done.getProgress().getState());
+		assertEquals(2 * (DOCUMENTS + 2), done.getProgress().getDone());
+		assertEquals(2 * DOCUMENTS, chunksWith(vectors, NEW));
+		// changed again meanwhile
+		ofTheProjectNow.set(0, 11);
+		assertThrows(IllegalStateException.class, () -> service.startPart(scope));
+
+		service.completePart(jobId);
+
+		assertEquals(ContentsAclUpdateState.COMPLETED, end(jobId).getState());
+		assertTrue(service.getPartProgress(jobId).isContentsDone(), "still told to who coordinates it");
+		assertEquals(0, mongo.count(new Query(), ContentsAclUpdatePage.class));
+	}
+
+	@Test
+	void aPartThatIsDoneIsStillRestoredWithTheOthers() throws Exception {
+		final String jobId = service.startPart(ofTheProject()).getProgress().getJobId();
+		contentsDone(jobId);
+
+		service.stopPart(jobId, true);
+
+		final ContentsAclUpdateProgress end = end(jobId);
+		assertEquals(ContentsAclUpdateState.RESTORED, end.getState());
+		assertEquals(2 * (DOCUMENTS + 2), end.getRestored());
+		assertEquals(0, chunksWith(vectors, NEW));
+		assertEquals(OLD, aclOf("kb/p/one"));
+	}
+
+	@Test
+	void aPartNobodyAsksForCompletesByItself() throws Exception {
+		config.setOtherServicePatience(Duration.ofMillis(300));
+
+		final String jobId = service.startPart(ofTheProject()).getProgress().getJobId();
+
+		assertEquals(ContentsAclUpdateState.COMPLETED, end(jobId).getState());
+		assertEquals(NEW, aclOf("kb/p/two"));
+	}
+
+	@Test
+	void aServiceWithoutDataSourcesOfTheProjectHasNothingToDo() throws Exception {
+		final ContentsAclUpdateScope scope = ofTheProject();
+		scope.setProjectCodes(List.of("elsewhere"));
+		assertFalse(service.getPartStatus(scope).isUpdateNeeded());
+
+		final ContentsAclUpdatePartProgress done = contentsDone(service.startPart(scope).getProgress().getJobId());
+
+		assertEquals(0, done.getProgress().getTotal());
+		assertNull(service.getPartProgress("unknown"));
+		assertNull(service.completePart("unknown"));
+		assertNull(service.stopPart("unknown", false));
 	}
 }

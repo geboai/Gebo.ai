@@ -9,6 +9,8 @@
 
 package ai.gebo.core.contents.security.aclupdate;
 
+import java.time.Duration;
+
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
@@ -26,4 +28,10 @@ public class ContentsAclUpdateConfig {
 	private boolean enabled = true;
 	/** How many documents are updated at once; an update is stopped between two of these. */
 	private int pageSize = 500;
+	/**
+	 * With the data sources divided among several services, how long one of them
+	 * waits for the service that coordinates the update, or is waited for by it,
+	 * before it is taken as gone.
+	 */
+	private Duration otherServicePatience = Duration.ofMinutes(5);
 }
