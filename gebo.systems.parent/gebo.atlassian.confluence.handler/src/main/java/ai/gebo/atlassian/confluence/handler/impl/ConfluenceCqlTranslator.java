@@ -11,6 +11,11 @@ import ai.gebo.atlassian.confluence.search.api.ConfluencePeopleFilter;
 
 class ConfluenceCqlTranslator {
 
+	/**
+	 * The CQL of a filter: each restriction (space, type, page tree, people) narrows
+	 * the result, what is looked for (ids, title, text, labels) are alternatives of
+	 * one another.
+	 */
 	static String createCqlString(ConfluenceContentSearchFilter query) {
 		if (query == null)
 			return "";
@@ -20,16 +25,16 @@ class ConfluenceCqlTranslator {
 		ConfluenceContentAttributeFilter a = query.getContentAttributesFilter();
 		if (a != null) {
 			// space
-			addInClauseQuoted(clauses, "space", normalize(a.getSpaceKeys()));
+			addInClauseQuoted(restrictingClauses, "space", normalize(a.getSpaceKeys()));
 
 			// type (page, blogpost, attachment, comment, etc.)
-			addInClauseBareOrQuoted(clauses, "type", normalize(a.getContentTypes()));
+			addInClauseBareOrQuoted(restrictingClauses, "type", normalize(a.getContentTypes()));
 
 			// id (numeric)
 			addInClauseNumbers(clauses, "id", normalizeLongs(a.getContentIds()));
 			
 			// ancestor (numeric)
-			addInClauseNumbers(clauses, "ancestor", normalizeLongs(a.getAncestorIds()));
+			addInClauseNumbers(restrictingClauses, "ancestor", normalizeLongs(a.getAncestorIds()));
 
 			// title/text terms (text fields => use ~)
 			addTextTermsClause(clauses, "title", normalize(a.getTitleTerms()), a.getTitleTermsMatchMode());
@@ -41,18 +46,21 @@ class ConfluenceCqlTranslator {
 
 		ConfluencePeopleFilter p = query.getPeopleFilter();
 		if (p != null) {
-			addUserAnyAllClause(clauses, "creator", normalize(p.getCreatorsList())); // creator = ...
-			addUserAnyAllClause(clauses, "contributor", normalize(p.getContributorsList())); // contributor = ...
-			addUserAnyAllClause(clauses, "mention", normalize(p.getMentionsList())); // mention = ...
-			addUserAnyAllClause(clauses, "owner", normalize(p.getOwnersList())); // owner = ... (supports currentUser())
+			addUserAnyAllClause(restrictingClauses, "creator", normalize(p.getCreatorsList())); // creator = ...
+			addUserAnyAllClause(restrictingClauses, "contributor", normalize(p.getContributorsList())); // contributor = ...
+			addUserAnyAllClause(restrictingClauses, "mention", normalize(p.getMentionsList())); // mention = ...
+			addUserAnyAllClause(restrictingClauses, "owner", normalize(p.getOwnersList())); // owner = ... (supports currentUser())
 		}
 
-		if (clauses.isEmpty())
+		if (!clauses.isEmpty()) {
+			restrictingClauses.add("(" + String.join(" OR ", clauses) + ")");
+		}
+		if (restrictingClauses.isEmpty())
 			return "";
 
 		// Confluence CQL supports ORDER BY (SQL-like).
 		// :contentReference[oaicite:3]{index=3}
-		return String.join(" OR ", clauses) + " ORDER BY lastmodified DESC";
+		return String.join(" AND ", restrictingClauses) + " ORDER BY lastmodified DESC";
 	}
 
 	/* ---------------- helpers ---------------- */

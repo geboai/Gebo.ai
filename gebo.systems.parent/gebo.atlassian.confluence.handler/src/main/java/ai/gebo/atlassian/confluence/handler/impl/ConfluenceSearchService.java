@@ -521,6 +521,10 @@ public class ConfluenceSearchService extends
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("cql => " + cql);
 		}
+		if (cql.isBlank()) {
+			// nothing to look for, and Confluence refuses a query without a condition
+			return List.of();
+		}
 		List<SearchResult> list = List.of();
 		if (system.getSystemConfigurationReference() instanceof GConfluenceSystem confluenceSystem) {
 
