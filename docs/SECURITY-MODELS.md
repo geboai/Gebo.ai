@@ -63,7 +63,7 @@ knowledge base → project → (sub)project → data source → folder → folde
 ```
 
 - A child saved **without** a list takes its parent's and is marked `aclInherited`. When the parent's list changes, it is copied again to the children that are marked, and so on downwards.
-- A child given a list of its own is not marked and no longer follows. Emptying it, or "Use the parent's list" in the screens, makes it follow again.
+- A child given a list of its own is not marked and no longer follows: a changed list, or the parent's one as it is now with "Keep as its own list" in the screens. Emptying it, or "Use the parent's list" in the screens, makes it follow again.
 - A data source's list is copied to its root folders, each folder's to its children and to its documents, at **publication**. Folders and documents carry no marker: they are rebuilt at every crawl. The ingestion copies the document's aliases to its chunks (vector store and full-text index).
 - A changed list reaches the chunks already ingested by **re-ingestion**: the ACL is one of the conditions of the changed-content check, next to date, size and text hash.
 - A connector that imports the access rights of its source system gives folders and documents their own list; what it supplies is kept.

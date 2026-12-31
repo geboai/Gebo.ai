@@ -15,6 +15,8 @@
       @if (inherited && hasParent) {
         <p-tag severity="info"><span id="AclInheritedTag" gebo-ai-text>As the parent</span></p-tag>
         <small id="AclInheritedHint" gebo-ai-text class="text-muted-color">This list is the one of the parent and follows it when it changes. Change it here to give this record its own.</small>
+        <p-button id="AclKeepAsOwnBtn" gebo-ai-label label="Keep as its own list" icon="pi pi-list-check" [outlined]="true" size="small"
+          [disabled]="readonly || !canKeepAsOwn" (onClick)="keepAsOwn()"></p-button>
       } @else if (hasParent) {
         <p-tag severity="secondary"><span id="AclOwnTag" gebo-ai-text>Own list</span></p-tag>
         <p-button id="AclAsTheParentBtn" gebo-ai-label label="Use the parent's list" icon="pi pi-undo" [outlined]="true" size="small"

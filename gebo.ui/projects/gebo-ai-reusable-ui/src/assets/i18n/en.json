@@ -8546,6 +8546,7 @@
       "AclInheritedHint": { "label": "This list is the one of the parent and follows it when it changes. Change it here to give this record its own." },
       "AclOwnTag": { "label": "Own list" },
       "AclAsTheParentBtn": { "label": "Use the parent's list" },
+      "AclKeepAsOwnBtn": { "label": "Keep as its own list" },
       "AclWhoHeader": { "label": "Who" },
       "AclReadHeader": { "label": "Read" },
       "AclWriteHeader": { "label": "Write" },
