@@ -21,7 +21,9 @@ import ai.gebo.model.IGObjectWithSecurity;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GObjectRef;
 import lombok.Data;
+import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.model.annotations.EntityDescription;
+import ai.gebo.model.annotations.GObjectReference;
 
 /**
  * GKnowledgeBase class represents a knowledge base document in a MongoDB
@@ -46,9 +48,11 @@ public class GKnowledgeBase extends GBaseObject implements IGObjectWithSecurity,
 	private Boolean accessibleToAll = null;
 
 	/** References to other knowledge bases. */
+	@GObjectReference(referencedType = GKnowledgeBase.class, guardsDeletion = false)
 	private List<String> knowledgeBaseReferences = new ArrayList<String>();
 
 	/** References to related projects. */
+	@GObjectReference(referencedType = GProject.class, guardsDeletion = false)
 	private List<String> projectsReferences = new ArrayList<String>();
 
 	/** References to embedding models associated with this knowledge base. */
@@ -58,6 +62,7 @@ public class GKnowledgeBase extends GBaseObject implements IGObjectWithSecurity,
 	private String username = null;
 
 	/** Code of the parent knowledge base, if any. */
+	@GObjectReference(referencedType = GKnowledgeBase.class, guardsDeletion = false)
 	private String parentKnowledgebaseCode = null;
 
 	/** Type of the object space. */

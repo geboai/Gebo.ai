@@ -9,6 +9,7 @@
 
 package ai.gebo.architecture.architect.agents.tools;
 
+import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -158,5 +159,70 @@ class EntityDraftReaderTest {
 				() -> systems.read(Map.of("variant", "SAAS")));
 		assertTrue(variant.getMessage().startsWith(EntityDraftReader.NOT_READABLE)
 				&& variant.getMessage().contains("CLOUD"), variant.getMessage());
+	}
+
+	/** There are the knowledge base kb-1 and the project prj-1. */
+	private static final IEntityOperationAccessService KB_1_AND_PRJ_1 = (type, code) -> type == GKnowledgeBase.class
+			&& "kb-1".equals(code) || type == GProject.class && "prj-1".equals(code);
+
+	private static String refusal(EntityDraftReader reader, Map<String, ?> draft) {
+		return assertThrows(DraftRefusedException.class, () -> reader.read(draft)).getMessage();
+	}
+
+	@Test
+	void aKnowledgeBaseGivenAsTheParentProjectIsToldWithTheFieldThatTakesIt() throws Exception {
+		final EntityDraftReader projects = new EntityDraftReader(GProject.class, KB_1_AND_PRJ_1);
+
+		final String told = refusal(projects,
+				Map.of("description", "Drawings", "rootKnowledgeBaseCode", "kb-1", "parentProjectCode", "kb-1"));
+
+		assertEquals(EntityDraftReader.NO_SUCH_REFERENCE + " Field: parentProjectCode, code: kb-1. There is no project"
+				+ " with this code the user may work on. It is the code of a knowledge base, which the field"
+				+ " rootKnowledgeBaseCode takes.", told);
+		assertTrue(projects.read(Map.of("rootKnowledgeBaseCode", "kb-1", "parentProjectCode", "prj-1"))
+				.contains("prj-1"), "a project under another one");
+	}
+
+	@Test
+	void aDataSourcePutUnderAKnowledgeBaseIsToldWhatTheCodeIs() {
+		final String told = refusal(new EntityDraftReader(GProjectEndpoint.class, KB_1_AND_PRJ_1),
+				Map.of("description", "Manuals", "parentProjectCode", "kb-1"));
+
+		assertTrue(told.contains("Field: parentProjectCode, code: kb-1. There is no project with this code")
+				&& told.endsWith("It is the code of a knowledge base."), told);
+	}
+
+	@Test
+	void everyWrongCodeIsToldAtOnceTheOnesInAListToo() {
+		final String told = refusal(new EntityDraftReader(GKnowledgeBase.class, KB_1_AND_PRJ_1),
+				Map.of("description", "Manuals", "parentKnowledgebaseCode", "made-up", "projectsReferences",
+						List.of("prj-1", "prj-9"), "knowledgeBaseReferences", List.of("kb-1")));
+
+		assertTrue(told.contains("Field: parentKnowledgebaseCode, code: made-up. There is no knowledge base"), told);
+		assertTrue(told.contains("Field: projectsReferences, code: prj-9. There is no project"), told);
+		assertFalse(told.contains("code: prj-1") || told.contains("code: kb-1"), "only the wrong ones: " + told);
+	}
+
+	@Test
+	void aReferenceCarryingItsClassIsLookedForToo() {
+		final EntityDraftReader profiles = new EntityDraftReader(GChatProfileConfiguration.class, ONLY_KB_1);
+
+		final String otherKind = refusal(profiles, Map.of("description", "Sales", "chatModelReference",
+				Map.of("className", GKnowledgeBase.class.getName(), "code", "kb-1")));
+		assertTrue(otherKind.contains("Field: chatModelReference, code: kb-1")
+				&& otherKind.contains("This className is not the one of a base chat model config"), otherKind);
+		final String noClass = refusal(profiles,
+				Map.of("description", "Sales", "chatModelReference", Map.of("code", "gpt")));
+		assertTrue(noClass.contains("Field: chatModelReference, code: gpt"), noClass);
+	}
+
+	@Test
+	void theCodesWhoeverDeclaresTheToolTellsAreLookedFor() throws Exception {
+		final EntityDraftReader connections = new EntityDraftReader(FastWikiSystemInsertRequest.class, ONLY_KB_1,
+				List.of(new DraftedCode("description", "user", "anna"::equals)));
+
+		final String told = refusal(connections, Map.of("description", "bob"));
+		assertTrue(told.contains("Field: description, code: bob. There is no user with this code"), told);
+		assertEquals("{\"description\":\"anna\"}", connections.read(Map.of("description", "anna")));
 	}
 }

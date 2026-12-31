@@ -22,6 +22,7 @@ import org.springframework.util.ClassUtils;
 
 import ai.gebo.architecture.architect.agents.services.IEntityOperationAccessService;
 import ai.gebo.architecture.architect.agents.tools.AskUserEntityOperationsToolFactory;
+import ai.gebo.architecture.architect.agents.tools.DraftedCode;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
 import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
@@ -81,6 +82,12 @@ public final class OssConfigurationArchitectContentTools {
 	 */
 	static final Set<String> DATA_SOURCES_OF_THE_PLATFORM = Set.of("GUserspaceProjectEndpoint",
 			"GIntegrationProjectEndpoint");
+	/**
+	 * The field of a data source naming the credential it reads with: no tool tells the
+	 * agent which there are, the administrator chooses it in the form.
+	 */
+	private static final List<DraftedCode> DATA_SOURCE_CODES = List
+			.of(DraftedCode.chosenByTheUser("identityCode", "credential"));
 	private static final String KNOWLEDGE_BASE_DESCRIPTION = "knowledge base";
 	private static final String PROJECT_DESCRIPTION = "project of a knowledge base";
 
@@ -116,8 +123,8 @@ public final class OssConfigurationArchitectContentTools {
 			if (type.dataSource() != null
 					&& !DATA_SOURCES_OF_THE_PLATFORM.contains(type.dataSource().getSimpleName())) {
 				tools.add(AskUserEntityOperationsToolFactory.declareAskUserInsertTool(type.dataSource(),
-						type.dataSource().getSimpleName(), "data source of the system type " + type.name(), access,
-						false, acl));
+						type.dataSource().getSimpleName(), "data source of the system type " + type.name(),
+						namingDeclaredSystems(access, handlers), false, acl, DATA_SOURCE_CODES));
 			}
 		}
 		if (LOGGER.isDebugEnabled()) {
@@ -125,6 +132,30 @@ public final class OssConfigurationArchitectContentTools {
 					+ tools.stream().map(x -> x.getToolDefinition().name()).toList());
 		}
 		return tools;
+	}
+
+	/**
+	 * What a data source may name: also a system declared in the configuration of the
+	 * installation, which is not among the stored entities the access service looks in.
+	 */
+	private static IEntityOperationAccessService namingDeclaredSystems(IEntityOperationAccessService access,
+			Collection<? extends IGContentManagementSystemHandler> handlers) {
+		return (type, code) -> access.isCanChange(type, code)
+				|| GContentManagementSystem.class.isAssignableFrom(type) && isDeclaredSystem(type, code, handlers);
+	}
+
+	private static boolean isDeclaredSystem(Class<?> type, String code,
+			Collection<? extends IGContentManagementSystemHandler> handlers) {
+		for (IGContentManagementSystemHandler<?, ?, ?> handler : handlers) {
+			if (handler != null && handler.isDeclaredInConfiguration(code)
+					&& type.isInstance(handler.findConfiguration(code))) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("The system " + code + " a data source names is declared in the configuration");
+				}
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

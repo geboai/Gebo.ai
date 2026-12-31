@@ -9,6 +9,7 @@
 
 package ai.gebo.architecture.architect.agents.tools;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
 
@@ -70,6 +71,7 @@ public final class AskUserEntityOperationsToolFactory {
 	static final String NOT_AVAILABLE = "Asking the user is not available here: this operation cannot be performed, go on without it and say so.";
 	static final String NO_CODE = "The code is missing: give the code of the entry the user must work on.";
 	static final String NOT_ACCESSIBLE = "There is no entry with this code the user may change. Code: ";
+	static final String TAKES_THE_CODE_OF = ". This tool takes the code of an entry of type: ";
 	static final String WAITING = "The operation was put to the user: the work stops here and goes on when they are done.";
 	/** What a model is told of the draft of the entry to insert. */
 	static final String DRAFTS_THE_ENTRY = " Give in draft the entry as you propose it: the form opens already filled"
@@ -105,8 +107,20 @@ public final class AskUserEntityOperationsToolFactory {
 	 */
 	public static <T> ToolCallback declareAskUserInsertTool(Class<T> type, String entityAlias,
 			String entityDescription, IEntityOperationAccessService access, boolean mandatory) {
+		return declareAskUserInsertTool(type, entityAlias, entityDescription, access, mandatory, List.of());
+	}
+
+	/**************************************************************************************
+	 * The same, for an entity with fields holding the code of something its class cannot
+	 * declare a reference to: a draft naming one that is not there goes back to the model.
+	 * 
+	 * @param codes those fields, each with how its code is looked for
+	 */
+	public static <T> ToolCallback declareAskUserInsertTool(Class<T> type, String entityAlias,
+			String entityDescription, IEntityOperationAccessService access, boolean mandatory,
+			List<DraftedCode> codes) {
 		final WorkedEntity entity = new WorkedEntity(type, entityAlias, entityDescription);
-		final EntityDraftReader drafts = new EntityDraftReader(type, access);
+		final EntityDraftReader drafts = new EntityDraftReader(type, access, codes);
 		final ToolDefinition definition = ToolDefinition.builder()
 				.name(toolName(ASK_USER_INSERT_TOOL_PREFIX, entityAlias))
 				.description("Asks the user to insert a new entry of type: " + entityDescription + "."
@@ -136,9 +150,21 @@ public final class AskUserEntityOperationsToolFactory {
 	public static <T extends IAclGrantedResource> ToolCallback declareAskUserInsertTool(Class<T> type,
 			String entityAlias, String entityDescription, IEntityOperationAccessService access, boolean mandatory,
 			IGAclSupport acl) {
+		return declareAskUserInsertTool(type, entityAlias, entityDescription, access, mandatory, acl, List.of());
+	}
+
+	/**************************************************************************************
+	 * The same, for an entity with fields holding the code of something its class cannot
+	 * declare a reference to: a draft naming one that is not there goes back to the model.
+	 * 
+	 * @param codes those fields, each with how its code is looked for
+	 */
+	public static <T extends IAclGrantedResource> ToolCallback declareAskUserInsertTool(Class<T> type,
+			String entityAlias, String entityDescription, IEntityOperationAccessService access, boolean mandatory,
+			IGAclSupport acl, List<DraftedCode> codes) {
 		Objects.requireNonNull(acl, "The ACL support is required: the model names who the entry is given to");
 		final WorkedEntity entity = new WorkedEntity(type, entityAlias, entityDescription);
-		final EntityDraftReader drafts = new EntityDraftReader(type, access);
+		final EntityDraftReader drafts = new EntityDraftReader(type, access, codes);
 		final ToolDefinition definition = ToolDefinition.builder()
 				.name(toolName(ASK_USER_INSERT_TOOL_PREFIX, entityAlias))
 				.description("Asks the user to insert a new entry of type: " + entityDescription + "."
@@ -278,7 +304,8 @@ public final class AskUserEntityOperationsToolFactory {
 				LOGGER.debug(operation + " of " + entity.alias() + " code:" + code
 						+ " not put to the user: no such entry they may change");
 			}
-			return NOT_ACCESSIBLE + code;
+			return NOT_ACCESSIBLE + code + TAKES_THE_CODE_OF + entity.description()
+					+ ": read it in the configuration and ask again.";
 		}
 		return ask(entity, mandatory, operation, code, null, param, wait);
 	}

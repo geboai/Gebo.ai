@@ -59,7 +59,8 @@ public class GProject extends GBaseVersionableObject implements IGObjectWithSecu
 	 */
 	private static final long serialVersionUID = 5109012601323753322L;
 
-	// Code of the parent project, if any.
+	// Code of the parent project, if any: of a project, never of its knowledge base.
+	@GObjectReference(referencedType = GProject.class, guardsDeletion = false)
 	private String parentProjectCode = null;
 
 	/**

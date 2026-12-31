@@ -831,4 +831,49 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 			pipeline.setConversationOpening(ConversationOpeningMode.FIXED);
 		}
 	}
+
+	/**
+	 * A project whose parent is given the code of its knowledge base, the mistake seen
+	 * live: the model is told in the result of the call, corrects the draft, and only then
+	 * the form opens.
+	 */
+	@Test
+	public void aWrongCodeInADraftIsToldToTheModelWhichCorrectsIt() throws Exception {
+		final String placing = "GEBO_TEST_OSS_ARCHITECT_PLACING: a project for the drawings.";
+		final String insertProject = "askUserInsertGProject";
+		final String knowledgeBase = aKnowledgeBase("Architect test knowledge base of the drawings").getCode();
+		final Map<String, Object> right = Map.of("description", "Architect test drawings", "rootKnowledgeBaseCode",
+				knowledgeBase);
+		final Map<String, Object> wrong = new LinkedHashMap<>(right);
+		wrong.put("parentProjectCode", knowledgeBase);
+		final List<String> told = new CopyOnWriteArrayList<>();
+		TestChatModel.setGlobalPromptObserver(prompt -> prompt.getInstructions().stream()
+				.filter(ToolResponseMessage.class::isInstance).map(ToolResponseMessage.class::cast)
+				.flatMap(x -> x.getResponses().stream()).filter(x -> insertProject.equals(x.name()))
+				.forEach(x -> told.add(x.responseData())));
+		TestChatModel.setGlobalToolCallLogic(prompt -> {
+			if (prompt == null || !prompt.contains(placing)) {
+				return null;
+			}
+			try {
+				return List.of(new AssistantMessage.ToolCall("call-oss-architect-project-" + told.size(), "function",
+						insertProject, objectMapper.writeValueAsString(Map.of("draft", told.isEmpty() ? wrong : right,
+								"whyNeeded", "The drawings are kept in it"))));
+			} catch (Exception e) {
+				throw new IllegalStateException(e);
+			}
+		});
+		final String chat = configMonster.createConfigMonsterChat(PIPELINE).getCode();
+
+		chatPipelineService.streamingChat(PIPELINE, request(chat, placing), new LinkedHashMap<>()).collectList()
+				.block(TIMEOUT);
+
+		assertFalse(told.isEmpty(), "the wrong draft goes back to the model");
+		assertTrue(told.get(0).contains("Field: parentProjectCode, code: " + knowledgeBase)
+				&& told.get(0).contains("It is the code of a knowledge base, which the field rootKnowledgeBaseCode takes."),
+				told.get(0));
+		final NetworkOfAgentsSuspendedState state = chatPipelineService.pendingNetworkOfAgentsSuspension(chat)
+				.orElseThrow(() -> new AssertionError("the form opens on the corrected draft"));
+		assertEquals(right, askedForm(state, OssConfigurationArchitectContentTools.PROJECT_ENTITY).get("draft"));
+	}
 }

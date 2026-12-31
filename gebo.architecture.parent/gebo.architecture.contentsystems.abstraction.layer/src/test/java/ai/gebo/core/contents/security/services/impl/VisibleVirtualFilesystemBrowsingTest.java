@@ -82,7 +82,7 @@ class VisibleVirtualFilesystemBrowsingTest {
 	void theCriteriaKeepTheScopeTheAclAndTheGivenFilters() {
 		aclBasedUser(List.of(3, 4));
 		VirtualFilesystemQuery query = VirtualFilesystemQuery.builder().knowledgeBaseCodes(List.of("kb1"))
-				.projectEndpointCode("ep").nameContains("a.b (c)").uniqueIds(List.of(7L)).build();
+				.projectEndpointCode("ep").nameContains("a.b (c)").uniqueIds(List.of(7L)).codes(List.of("doc-7")).build();
 
 		String json = new Query(service.visibleCriteria(query)).getQueryObject().toJson();
 
@@ -91,6 +91,7 @@ class VisibleVirtualFilesystemBrowsingTest {
 		assertTrue(json.contains("\"projectEndpointReference.code\": \"ep\""), json);
 		assertTrue(json.contains("\"aclAliases\": {\"$in\": [3, 4]}"), json);
 		assertTrue(json.contains("\"uniqueId\": {\"$in\": [7]}"), json);
+		assertTrue(json.contains("\"code\": {\"$in\": [\"doc-7\"]}"), json);
 		// the name part is quoted, not a pattern
 		assertTrue(json.contains("\\\\Qa.b (c)\\\\E"), json);
 		assertFalse(json.contains("parentProjectCode"), json);
