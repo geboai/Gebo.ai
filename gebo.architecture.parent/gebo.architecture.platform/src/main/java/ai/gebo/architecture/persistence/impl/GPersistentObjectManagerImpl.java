@@ -212,13 +212,20 @@ public class GPersistentObjectManagerImpl implements IGPersistentObjectManager {
 			Field field = fields[i];
 
 			GObjectReference objectReference = field.getAnnotation(GObjectReference.class);
+			if (objectReference != null && !objectReference.guardsDeletion()) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("The reference " + managedType.getName() + "." + field.getName()
+							+ " has no part in the deletion of what it names");
+				}
+				continue;
+			}
 			if (objectReference == null) {
 				// a list of elements, each holding references of its own
 				final Class<?> elementType = listElementTypeOf(field);
 				if (elementType != null) {
 					for (Field elementField : elementType.getDeclaredFields()) {
 						final GObjectReference elementReference = elementField.getAnnotation(GObjectReference.class);
-						if (elementReference != null) {
+						if (elementReference != null && elementReference.guardsDeletion()) {
 							buildRelations(managedType, descriptors2, elementReference, item, elementField, field);
 						}
 					}

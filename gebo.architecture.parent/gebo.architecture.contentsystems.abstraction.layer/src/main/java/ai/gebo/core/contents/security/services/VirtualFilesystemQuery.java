@@ -42,6 +42,8 @@ public class VirtualFilesystemQuery {
 	private String nameContains;
 	/** The uniqueIds of the objects. */
 	private List<Long> uniqueIds;
+	/** The codes of the objects. */
+	private List<String> codes;
 
 	/**
 	 * Whether this asks what a folder (or the root of the endpoints) lists, not a
@@ -50,7 +52,8 @@ public class VirtualFilesystemQuery {
 	 */
 	public boolean isFolderListing() {
 		return (notBlank(parentVirtualFolderCode) || rootsOnly) && !notBlank(parentDocumentCode)
-				&& !notBlank(nameContains) && (uniqueIds == null || uniqueIds.isEmpty());
+				&& !notBlank(nameContains) && (uniqueIds == null || uniqueIds.isEmpty())
+				&& (codes == null || codes.isEmpty());
 	}
 
 	private static boolean notBlank(String value) {

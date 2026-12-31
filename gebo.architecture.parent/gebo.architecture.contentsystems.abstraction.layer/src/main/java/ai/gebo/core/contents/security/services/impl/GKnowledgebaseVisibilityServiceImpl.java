@@ -373,6 +373,9 @@ public class GKnowledgebaseVisibilityServiceImpl implements IGKnowledgebaseVisib
 		if (query.getUniqueIds() != null && !query.getUniqueIds().isEmpty()) {
 			criteria.and("uniqueId").in(query.getUniqueIds());
 		}
+		if (query.getCodes() != null && !query.getCodes().isEmpty()) {
+			criteria.and("code").in(query.getCodes());
+		}
 		final boolean useAcl = securityService.isContentAclEnforced();
 		if (useAcl) {
 			final IAclGrantedAccessor aclInfos = securityService.getCurrentAclGrantedAccessor(AclGrantType.READ);

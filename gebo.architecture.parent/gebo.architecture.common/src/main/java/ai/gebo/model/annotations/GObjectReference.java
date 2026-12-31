@@ -34,4 +34,12 @@ public @interface GObjectReference {
 	public Class<? extends GBaseObject> referencedType();
 
 	public boolean referencesExtensions() default false;
+
+	/**
+	 * Whether the object referred to cannot be deleted while this field names it. When
+	 * false the reference only tells what the field holds the code of, which is what a
+	 * code given by a model is checked against, and has no part in the deletion: the
+	 * field may then also be a list of codes, or name an object of its own type.
+	 */
+	public boolean guardsDeletion() default true;
 }

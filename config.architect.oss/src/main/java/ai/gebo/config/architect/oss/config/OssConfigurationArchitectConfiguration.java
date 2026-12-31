@@ -29,6 +29,7 @@ import ai.gebo.architecture.agents.services.IGDynamicAgentConfigDataSource;
 import ai.gebo.architecture.architect.agents.configmonster.services.IConfigurationMonsterPipeline;
 import ai.gebo.architecture.architect.agents.services.IEntityOperationAccessService;
 import ai.gebo.architecture.architect.agents.tools.AskUserEntityOperationsToolFactory;
+import ai.gebo.architecture.architect.agents.tools.DraftedCode;
 import ai.gebo.config.architect.oss.agents.OssConfigurationArchitectAgentService;
 import ai.gebo.config.architect.oss.guides.OssConfigurationArchitectGuides;
 import ai.gebo.config.architect.oss.pipelines.OssConfigurationArchitectPipeline;
@@ -189,9 +190,11 @@ public class OssConfigurationArchitectConfiguration {
 		// the entry the agent drafted, and the conversation is not held by it
 		final AgentInlineTools.Builder tools = AgentInlineTools.builder()
 				.add(AskUserEntityOperationsToolFactory.declareAskUserInsertTool(UsersGroup.class,
-						USERS_GROUP_ENTITY, USERS_GROUP_DESCRIPTION, access, false))
+						USERS_GROUP_ENTITY, USERS_GROUP_DESCRIPTION, access, false,
+						List.of(new DraftedCode("userIds", USER_DESCRIPTION, userCanChange))))
 				.add(AskUserEntityOperationsToolFactory.declareAskUserInsertTool(EditableUser.class, USER_ENTITY,
-						USER_DESCRIPTION, access, false));
+						USER_DESCRIPTION, access, false,
+						List.of(DraftedCode.chosenByTheUser("oauth2RegistrationId", "login configuration"))));
 		// what the contents are made of: a knowledge base, a project, the systems and the data sources
 		for (ToolCallback content : OssConfigurationArchitectContentTools.declareInsertTools(access, acl,
 				contentHandlers)) {

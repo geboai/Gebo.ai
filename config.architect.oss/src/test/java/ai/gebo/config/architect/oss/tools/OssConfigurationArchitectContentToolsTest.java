@@ -187,4 +187,48 @@ public class OssConfigurationArchitectContentToolsTest {
 		assertTrue(dataSource.getToolDefinition().description()
 				.contains("data source of the system type glpi (GLPI service management)"));
 	}
+
+	public static class GRepositorySystem extends GContentManagementSystem {
+		private static final long serialVersionUID = 1L;
+	}
+
+	/** A data source naming its system and a credential by their codes, as the Git one does. */
+	public static class GRepositoryProjectEndpoint extends GProjectEndpoint {
+		private static final long serialVersionUID = 1L;
+		public String repositoryUri = null;
+		public String identityCode = null;
+		@ai.gebo.model.annotations.GObjectReference(referencedType = GRepositorySystem.class, guardsDeletion = false)
+		public String contentManagementSystem = null;
+	}
+
+	static abstract class RepositoryHandler implements
+			IGContentManagementSystemHandler<GRepositorySystem, GRepositoryProjectEndpoint, NoContentConsumingSessionParam> {
+	}
+
+	/** What the model is told of the draft of a repository, where only the system "declared" is, in the configuration. */
+	private static String repositoryDrafted(String draft) {
+		final RepositoryHandler handler = handler(RepositoryHandler.class, "git", "Git repositories");
+		Mockito.when(handler.isDeclaredInConfiguration("declared")).thenReturn(true);
+		Mockito.when(handler.findConfiguration("declared")).thenReturn(new GRepositorySystem());
+		final ToolCallback tool = OssConfigurationArchitectContentTools
+				.declareInsertTools(NOTHING_NAMED, ACL, List.of(handler)).stream()
+				.filter(x -> x.getToolDefinition().name().equals("askUserInsertGRepositoryProjectEndpoint")).findFirst()
+				.orElseThrow();
+		final ai.gebo.architecture.agents.services.GWaitExternalConditionSink wait = new ai.gebo.architecture.agents.services.GWaitExternalConditionSink();
+		return tool.call("{\"draft\":" + draft + "}", new org.springframework.ai.chat.model.ToolContext(
+				ai.gebo.llms.abstraction.layer.services.toolcalling.GeboToolCalling.builder()
+						.provide(ai.gebo.architecture.agents.services.IGWaitExternalCondition.class, wait).build()
+						.toolsContext(java.util.Map.of())));
+	}
+
+	@Test
+	public void aDataSourceNamesASystemOfTheConfigurationAndAnAddressIsNotACode() {
+		final String accepted = repositoryDrafted(
+				"{\"repositoryUri\":\"https://git.example.com/a.git\",\"contentManagementSystem\":\"declared\"}");
+		assertFalse(accepted.contains("wrong code"), accepted);
+		final String refused = repositoryDrafted(
+				"{\"contentManagementSystem\":\"elsewhere\",\"identityCode\":\"my-token\"}");
+		assertTrue(refused.contains("Field: contentManagementSystem, code: elsewhere. There is no repository system"), refused);
+		assertTrue(refused.contains("Field: identityCode, code: my-token. There is no credential"), refused);
+	}
 }

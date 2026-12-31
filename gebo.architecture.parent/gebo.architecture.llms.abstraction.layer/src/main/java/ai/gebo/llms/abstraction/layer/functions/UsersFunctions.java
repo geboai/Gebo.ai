@@ -17,6 +17,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import java.util.stream.Collectors;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
@@ -49,6 +53,7 @@ import ai.gebo.security.services.IGSecurityService;
  */
 @Service
 public class UsersFunctions implements IGToolCallbackSource {
+	private static final Logger LOGGER = LoggerFactory.getLogger(UsersFunctions.class);
 	/** Spring AI's JSON, the one its tool result converter writes. */
 	private static final JsonHelper JSON_HELPER = new JsonHelper();
 
@@ -103,13 +108,38 @@ public class UsersFunctions implements IGToolCallbackSource {
 	 * @return a ToolCallback object for retrieving the user's team and colleagues.
 	 */
 	private ToolCallback currentUsersTeamsColleagues() {
-		BiFunction<CurrentUserTeamsMembersGroupsFilter, ToolContext, UsersList> thisFunction = (t, c) -> {
-
-			return searchCurrentUsersTeamsColleague(t, c);
+		BiFunction<CurrentUserTeamsMembersGroupsFilter, ToolContext, Object> thisFunction = (t, c) -> {
+			final String wrongGroup = wrongGroupCode(t);
+			return wrongGroup != null ? wrongGroup : searchCurrentUsersTeamsColleague(t, c);
 		};
 
 		return ToolCallbackDeclarationUtil.declare(thisFunction, "searchCurrentUsersTeamsColleagues",
-				"Get actual user's and colleagues list", CurrentUserTeamsMembersGroupsFilter.class, UsersList.class);
+				"Get actual user's and colleagues list", CurrentUserTeamsMembersGroupsFilter.class, Object.class);
+	}
+
+	/**
+	 * What the model is told when it names by code a group the current user is not in,
+	 * instead of an empty list it would take for a group with nobody; null otherwise.
+	 * One answer for a group that is not there and one the user is not in, with the
+	 * groups they are in.
+	 */
+	String wrongGroupCode(CurrentUserTeamsMembersGroupsFilter filter) {
+		final String code = filter.getGroupCode();
+		if (code == null || code.isBlank()) {
+			return null;
+		}
+		final List<UsersGroup> own = groupsRepository.findByUserIdsIn(securityService.getCurrentUser().getUsername());
+		if (own.stream().anyMatch(x -> code.equals(x.getCode()))) {
+			return null;
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("The group code:" + code + " is not of a group of the current user: the model is told");
+		}
+		return "The user is in no group with the code " + code + ". "
+				+ (own.isEmpty() ? "They are in no group."
+						: "The groups they are in: " + own.stream()
+								.map(x -> x.getCode() + (x.getDescription() != null ? " (" + x.getDescription() + ")" : ""))
+								.collect(Collectors.joining(", ")) + ". Call again with one of these codes.");
 	}
 
 	/**

@@ -196,6 +196,11 @@ public class ChildDocumentsAccessIntegrationTest extends AbstractBaseIntegration
 		assertEquals(List.of("open-file", "orphan-file"),
 				names(visibility.browseVisibleDocuments(search, PageRequest.of(0, 50)).getContent()));
 		assertEquals(2, visibility.countVisibleDocuments(search));
+
+		// by their codes, only the ones the reader may read
+		final VirtualFilesystemQuery byCodes = VirtualFilesystemQuery.builder().knowledgeBaseCodes(List.of(kb))
+				.codes(List.of(code("alone"), code("closed"), code("never-stored"))).build();
+		assertEquals(List.of("alone"), names(visibility.browseVisibleDocuments(byCodes, PageRequest.of(0, 50)).getContent()));
 	}
 
 	@Test

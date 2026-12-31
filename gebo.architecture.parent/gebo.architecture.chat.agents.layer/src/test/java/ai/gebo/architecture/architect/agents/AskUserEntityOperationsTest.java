@@ -241,12 +241,12 @@ class AskUserEntityOperationsTest {
 	void theFormOpensOnTheDraftWithItsCodeReset() {
 		call(askInsert(true), inserting("{\"code\":\"made-up\",\"description\":\"Rossi\",\"city\":\"Rome\",\"discount\":\"5\","
 				+ "\"parentCode\":\"c1\",\"accessibleToAll\":true,\"userCreated\":\"me\","
-				+ "\"partners\":[{\"className\":\"Customer\",\"code\":\"c7\"}]}"));
+				+ "\"partners\":[{\"className\":\"" + Customer.class.getName() + "\",\"code\":\"c1\"}]}"));
 
 		final Map<String, Object> draft = draftShown();
 
 		assertEquals(Map.of("description", "Rossi", "city", "Rome", "discount", 5, "parentCode", "c1", "partners",
-				List.of(Map.of("className", "Customer", "code", "c7"))), draft,
+				List.of(Map.of("className", Customer.class.getName(), "code", "c1"))), draft,
 				"typed as the entry is, without what is the platform's; the code of another entry stays");
 	}
 
@@ -275,6 +275,10 @@ class AskUserEntityOperationsTest {
 		assertTrue(wrongValue.contains("cannot be read"), wrongValue);
 		final String madeUpCode = call(tool, inserting("{\"description\":\"Rossi\",\"parentCode\":\"c2\"}"));
 		assertTrue(madeUpCode.contains("parentCode, code: c2"), madeUpCode);
+		final String madeUpPartner = call(tool, inserting("{\"partners\":[{\"className\":\"" + Customer.class.getName()
+				+ "\",\"code\":\"c7\"},{\"className\":\"Customer\",\"code\":\"c1\"}]}"));
+		assertTrue(madeUpPartner.contains("partners, code: c7. There is no customer")
+				&& madeUpPartner.contains("className: Customer. This className is not the one of a customer"), madeUpPartner);
 		assertTrue(call(tool, inserting("[1]")).contains("not an object"));
 		assertTrue(wait.waited().isEmpty(), "nothing is asked to the user");
 	}
@@ -371,6 +375,7 @@ class AskUserEntityOperationsTest {
 		final ToolCallback tool = askUpdate(true);
 
 		assertTrue(call(tool, "{\"code\":\"c2\"," + DIALOG + "}").contains("no entry with this code"));
+		assertTrue(call(tool, "{\"code\":\"c2\"," + DIALOG + "}").contains("the code of an entry of type: client of the shop"));
 		assertTrue(call(tool, "{" + DIALOG + "}").contains("The code is missing"));
 		assertTrue(wait.waited().isEmpty(), "nothing is asked to the user");
 	}
@@ -435,7 +440,10 @@ class AskUserEntityOperationsTest {
 		}
 	}
 
-	/** The directory has the group sales and the user anna: READ is alias 1 for everyone, 11 and 21 for them. */
+	/**
+	 * The directory has the group sales and the user anna: READ is alias 1 for everyone, 11 and
+	 * 21 for them, and still 12 for the group retired, removed since.
+	 */
 	private static final IGAclSupport SALES_AND_ANNA = new IGAclSupport() {
 		@Override
 		public List<Integer> aliasesFor(boolean everyone, Collection<String> usernames, Collection<String> groupCodes,
@@ -447,10 +455,19 @@ class AskUserEntityOperationsTest {
 			if (groupCodes != null && groupCodes.contains("sales")) {
 				aliases.add(11);
 			}
+			if (groupCodes != null && groupCodes.contains("retired")) {
+				aliases.add(12);
+			}
 			if (usernames != null && usernames.contains("anna")) {
 				aliases.add(21);
 			}
 			return aliases;
+		}
+
+		@Override
+		public AclDescription existing(Collection<String> usernames, Collection<String> groupCodes) {
+			return new AclDescription(false, usernames.stream().filter("anna"::equals).toList(),
+					groupCodes.stream().filter("sales"::equals).toList(), false);
 		}
 
 		@Override
@@ -554,9 +571,9 @@ class AskUserEntityOperationsTest {
 	@Test
 	void aGroupOrAUserThatIsNotThereGoesBackToTheModel() {
 		final String told = call(askInsertArchive(), "{\"draft\":{\"description\":\"Offers\"},"
-				+ "\"readerGroupCodes\":[\"sales\",\"After-sales pilot\"],\"readerUsernames\":[\"bob\"]}");
+				+ "\"readerGroupCodes\":[\"sales\",\"After-sales pilot\",\"retired\"],\"readerUsernames\":[\"bob\"]}");
 
-		assertTrue(told.contains("Not found: group After-sales pilot, user bob"), told);
+		assertTrue(told.contains("Not found: group After-sales pilot, group retired, user bob"), told);
 		assertTrue(wait.waited().isEmpty(), "nothing is put to the user with a list that lost who it was for");
 	}
 }

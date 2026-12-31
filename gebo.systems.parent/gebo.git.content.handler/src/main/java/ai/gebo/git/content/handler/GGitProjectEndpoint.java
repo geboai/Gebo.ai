@@ -32,9 +32,8 @@ import ai.gebo.model.annotations.SchedulableObject;
 @SchedulableObject
 public class GGitProjectEndpoint extends GProjectEndpoint {
 	/**
-	 * URI pointing to the Git repository. References a GGitContentManagementSystem object.
+	 * URI pointing to the Git repository: an address, not the code of the Git system.
 	 */
-	@GObjectReference(referencedType = GGitContentManagementSystem.class)
 	private String repositoryUri = null;
 
 	/**
@@ -59,8 +58,9 @@ public class GGitProjectEndpoint extends GProjectEndpoint {
 	private Boolean publicAccess = null;
 
 	/**
-	 * The content management system identifier.
+	 * The code of the Git system the repository is on.
 	 */
+	@GObjectReference(referencedType = GGitContentManagementSystem.class, guardsDeletion = false)
 	private String contentManagementSystem = null;
 
 	/**

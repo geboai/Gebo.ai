@@ -456,4 +456,85 @@ class KnowledgeBaseBrowsingToolSourceTest {
 		assertEquals(ai.gebo.architecture.ai.model.ToolDataFlowTarget.Kind.PLATFORM_DATA,
 				tools.getDataFlowTargets(KnowledgeBaseBrowsingToolSource.COUNT_DOCUMENTS_TOOL).get(0).kind());
 	}
+
+	private static GProject project(String code, String knowledgeBase) {
+		GProject project = new GProject();
+		project.setCode(code);
+		project.setRootKnowledgeBaseCode(knowledgeBase);
+		return project;
+	}
+
+	/** The chat has kb1, with the project p1 and its source ep1, and kb2 with the project p2: nothing is in them. */
+	private void twoKnowledgeBasesWithNothingFound() {
+		ai.gebo.knlowledgebase.model.projects.GProjectEndpoint endpoint = new ai.gebo.knlowledgebase.model.projects.GProjectEndpoint();
+		endpoint.setCode("ep1");
+		when(visibility.getVisibleProjectsByKnowledgeBaseCode("kb1")).thenReturn(List.of(project("p1", "kb1")));
+		when(visibility.getVisibleProjectsByKnowledgeBaseCode("kb2")).thenReturn(List.of(project("p2", "kb2")));
+		when(visibility.getVisibleProjectsEndpointByParentProjectCode("p1")).thenReturn(List.of(endpoint));
+		when(visibility.browseVisibleDocuments(any(VirtualFilesystemQuery.class), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of()));
+		when(visibility.browseVisibleVirtualFolders(any(VirtualFilesystemQuery.class), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of()));
+	}
+
+	@Test
+	void aWrongProjectOrSourceIsToldNotTakenForAnEmptyOne() {
+		twoKnowledgeBasesWithNothingFound();
+		CountDocumentsParam count = new CountDocumentsParam();
+		count.setProjectCode("p1");
+		assertNull(tools().countDocuments(count, chat("kb1", "kb2")).message(), "the project is there, and empty");
+
+		count.setProjectCode("kb1");
+		String told = tools().countDocuments(count, chat("kb1", "kb2")).message();
+		assertTrue(told.contains("The project kb1 is not among") && told.contains("browseKnowledgeBaseProjects")
+				&& told.contains("give it as knowledgeBaseCode"), told);
+
+		count.setProjectCode(null);
+		count.setProjectEndpointCode("p1");
+		told = tools().countDocuments(count, chat("kb1", "kb2")).message();
+		assertTrue(told.contains("The project endpoint p1 is not among") && told.contains("give it as projectCode"), told);
+
+		count.setProjectCode("p2");
+		count.setProjectEndpointCode("ep1");
+		told = tools().countDocuments(count, chat("kb1", "kb2")).message();
+		assertEquals("The project endpoint ep1 is of the project p1, not of the one given.", told);
+
+		count.setKnowledgeBaseCode("kb1");
+		count.setProjectEndpointCode(null);
+		told = tools().countDocuments(count, chat("kb1", "kb2")).message();
+		assertEquals("The project p2 is in the knowledge base kb2, not in the one given.", told);
+	}
+
+	@Test
+	void aWrongParentIsToldByEveryListTakingIt() {
+		twoKnowledgeBasesWithNothingFound();
+		KnowledgeBaseBrowsingToolSource.BrowseProjectsParam projects = new KnowledgeBaseBrowsingToolSource.BrowseProjectsParam();
+		projects.setParentProjectCode("p9");
+		String told = tools().browseProjects(projects, chat("kb1", "kb2"), null).message();
+		assertTrue(told.contains("The project p9 is not among"), told);
+		projects.setParentProjectCode("p1");
+		assertNull(tools().browseProjects(projects, chat("kb1", "kb2"), null).message(), "a project with none under it");
+
+		BrowseDocumentsParam documents = new BrowseDocumentsParam();
+		documents.setParentFolderCode("folder-9");
+		documents.setParentDocumentCode("ticket-9");
+		told = tools().browseDocuments(documents, chat("kb1", "kb2"), null).message();
+		assertTrue(told.contains("The folder folder-9 is not among") && told.contains("The document ticket-9 is not among"),
+				told);
+
+		when(visibility.browseVisibleVirtualFolders(any(VirtualFilesystemQuery.class), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of(new ai.gebo.knlowledgebase.model.contents.GVirtualFolder())));
+		documents.setParentDocumentCode(null);
+		assertNull(tools().browseDocuments(documents, chat("kb1", "kb2"), null).message(), "the folder is there, and empty");
+	}
+
+	@Test
+	void whenTheCodesCannotBeCheckedTheCallIsAnsweredAsItIs() {
+		when(visibility.countVisibleDocuments(any(VirtualFilesystemQuery.class))).thenReturn(0L);
+		when(visibility.getVisibleProjectsByKnowledgeBaseCode(any())).thenThrow(new IllegalStateException("down"));
+		CountDocumentsParam count = new CountDocumentsParam();
+		count.setProjectCode("p1");
+
+		assertNull(tools().countDocuments(count, chat("kb1")).message());
+	}
 }

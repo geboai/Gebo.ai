@@ -478,7 +478,9 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("End countDocuments(...) " + total + " document(s) " + byKnowledgeBase);
 			}
-			return new DocumentsCount(total, byKnowledgeBase, null);
+			return new DocumentsCount(total, byKnowledgeBase, total == 0 && param != null
+					? wrongCodes(chatKnowledgeBases, scope, param.getProjectCode(), param.getProjectEndpointCode(), null, null)
+					: null);
 		} catch (RuntimeException e) {
 			LOGGER.error("countDocuments(...) failed", e);
 			return new DocumentsCount(0, Map.of(), "The documents could not be counted: go on without this count.");
@@ -533,7 +535,10 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 					}
 				}
 			}
-			return page(items, param, budget, BROWSE_PROJECTS_TOOL);
+			final String wrong = items.isEmpty() && param != null
+					? wrongCodes(chatKnowledgeBases, scope, param.getParentProjectCode(), null, null, null)
+					: null;
+			return wrong != null ? empty(param, wrong) : page(items, param, budget, BROWSE_PROJECTS_TOOL);
 		} catch (RuntimeException e) {
 			LOGGER.error("browseProjects(...) failed", e);
 			return failed(param, BROWSE_PROJECTS_TOOL);
@@ -560,8 +565,8 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 				}
 			}
 			if (!inScope) {
-				return empty(param, "The project " + param.getProjectCode()
-						+ " is not among the projects of this chat's knowledge bases the user can see.");
+				final String wrong = wrongCodes(chatKnowledgeBases, scope, param.getProjectCode(), null, null, null);
+				return empty(param, wrong != null ? wrong : noSuch("project", param.getProjectCode(), BROWSE_PROJECTS_TOOL));
 			}
 			final List<ProjectEndpointItem> items = new ArrayList<>();
 			for (GProjectEndpoint endpoint : visibilityService.getObject()
@@ -632,6 +637,14 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 			final Page<? extends GAbstractVirtualFilesystemObject> found = folders
 					? visibility.browseVisibleVirtualFolders(query, PageRequest.of(page, pageSize))
 					: visibility.browseVisibleDocuments(query, PageRequest.of(page, pageSize));
+			final String wrong = found.getTotalElements() == 0 && param != null
+					? wrongCodes(chatKnowledgeBases, scope, param.getProjectCode(), param.getProjectEndpointCode(),
+							param.getParentFolderCode(),
+							param instanceof BrowseDocumentsParam documents ? documents.getParentDocumentCode() : null)
+					: null;
+			if (wrong != null) {
+				return empty(param, wrong);
+			}
 			final Map<String, ContentIdentity> identities = folders ? Map.of() : identities(found.getContent());
 			final List<VirtualFilesystemItem> items = found.getContent().stream()
 					.map(x -> item(x, identities.get(x.getCode()))).toList();
@@ -942,9 +955,94 @@ public class KnowledgeBaseBrowsingToolSource implements IGToolCallbackSource {
 		return empty(param, "The list could not be read: go on without it.");
 	}
 
+	/**
+	 * What is wrong with the codes a call that found nothing was given, for the model not
+	 * to take a wrong code for an empty project, source or folder: which code is not
+	 * there, what it is the one of when it is of something else, and the tool listing the
+	 * right ones. Null when the codes are right, nothing matching them.
+	 *
+	 * @param scope the knowledge bases the call looked in, among the chat's
+	 */
+	private String wrongCodes(List<String> chatKnowledgeBases, List<String> scope, String projectCode,
+			String endpointCode, String folderCode, String documentCode) {
+		if (!notBlank(projectCode) && !notBlank(endpointCode) && !notBlank(folderCode) && !notBlank(documentCode)) {
+			return null;
+		}
+		final List<String> wrong = new ArrayList<>();
+		try {
+			final IGKnowledgebaseVisibilityService visibility = visibilityService.getObject();
+			final List<String> chat = scope(chatKnowledgeBases, null);
+			if (notBlank(projectCode) || notBlank(endpointCode)) {
+				final Map<String, GProject> projects = new LinkedHashMap<>();
+				for (String kbCode : chat) {
+					for (GProject project : visibility.getVisibleProjectsByKnowledgeBaseCode(kbCode)) {
+						if (project != null) {
+							projects.put(project.getCode(), project);
+						}
+					}
+				}
+				if (notBlank(projectCode)) {
+					final GProject project = projects.get(projectCode);
+					if (project == null) {
+						wrong.add(noSuch("project", projectCode, BROWSE_PROJECTS_TOOL)
+								+ (chat.contains(projectCode) ? " It is the code of a knowledge base: give it as knowledgeBaseCode." : ""));
+					} else if (project.getRootKnowledgeBaseCode() != null
+							&& !scope.contains(project.getRootKnowledgeBaseCode())) {
+						wrong.add("The project " + projectCode + " is in the knowledge base "
+								+ project.getRootKnowledgeBaseCode() + ", not in the one given.");
+					}
+				}
+				if (notBlank(endpointCode)) {
+					final String projectOfIt = projects.keySet().stream()
+							.filter(code -> visibility.getVisibleProjectsEndpointByParentProjectCode(code).stream()
+									.anyMatch(x -> x != null && endpointCode.equals(x.getCode())))
+							.findFirst().orElse(null);
+					if (projectOfIt == null) {
+						wrong.add(noSuch("project endpoint", endpointCode, BROWSE_PROJECT_ENDPOINTS_TOOL)
+								+ (projects.containsKey(endpointCode) ? " It is the code of a project: give it as projectCode."
+										: chat.contains(endpointCode) ? " It is the code of a knowledge base: give it as knowledgeBaseCode."
+												: ""));
+					} else if (notBlank(projectCode) && !projectOfIt.equals(projectCode)) {
+						wrong.add("The project endpoint " + endpointCode + " is of the project " + projectOfIt
+								+ ", not of the one given.");
+					}
+				}
+			}
+			if (notBlank(folderCode) && nothing(visibility.browseVisibleVirtualFolders(withCode(chat, folderCode), PageRequest.of(0, 1)))) {
+				wrong.add(noSuch("folder", folderCode, BROWSE_FOLDERS_TOOL));
+			}
+			if (notBlank(documentCode) && nothing(visibility.browseVisibleDocuments(withCode(chat, documentCode), PageRequest.of(0, 1)))) {
+				wrong.add(noSuch("document", documentCode, BROWSE_DOCUMENTS_TOOL));
+			}
+		} catch (RuntimeException e) {
+			// the call itself went well: it is answered as it is
+			LOGGER.warn("The codes of a call that found nothing cannot be checked: " + e.getMessage(), e);
+			return null;
+		}
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("Nothing found, wrong codes told to the model: " + wrong);
+		}
+		return wrong.isEmpty() ? null : String.join(" ", wrong);
+	}
+
+	private static VirtualFilesystemQuery withCode(List<String> knowledgeBases, String code) {
+		return VirtualFilesystemQuery.builder().knowledgeBaseCodes(knowledgeBases).codes(List.of(code)).build();
+	}
+
+	private static boolean nothing(Page<?> page) {
+		return page == null || page.getTotalElements() == 0;
+	}
+
+	private static String noSuch(String what, String code, String listingTool) {
+		return "The " + what + " " + code + " is not among the " + what
+				+ "s of this chat's knowledge bases the user can see: read the right code with " + listingTool
+				+ " and call again.";
+	}
+
 	static String noKnowledgeBaseMessage(String requestedKnowledgeBaseCode) {
 		return notBlank(requestedKnowledgeBaseCode)
-				? "The knowledge base " + requestedKnowledgeBaseCode + " is not among this chat's knowledge bases the user can see."
+				? "The knowledge base " + requestedKnowledgeBaseCode + " is not among this chat's knowledge bases the user can see:"
+						+ " read the right code with " + BROWSE_KNOWLEDGE_BASES_TOOL + " and call again."
 				: "This chat has no knowledge base.";
 	}
 

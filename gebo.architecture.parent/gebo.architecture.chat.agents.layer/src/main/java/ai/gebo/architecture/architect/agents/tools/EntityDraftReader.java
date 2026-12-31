@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -39,6 +40,7 @@ import ai.gebo.model.annotations.GAgentDraftable;
 import ai.gebo.model.annotations.GObjectReference;
 import ai.gebo.model.base.GBaseObject;
 import ai.gebo.model.base.GBaseVersionableObject;
+import ai.gebo.model.base.GObjectRef;
 import ai.gebo.security.services.IGAclSupport;
 import ai.gebo.security.services.IGAclSupport.AclDescription;
 
@@ -63,6 +65,12 @@ import ai.gebo.security.services.IGAclSupport.AclDescription;
  * what each marked field is by the description it carries. An entity the platform
  * stores ({@link GBaseObject}) that marks its fields is drafted with its name too, the
  * description every such entity carries, which its class does not declare.
+ * <p>
+ * Every code a draft gives of another entity is looked for: the fields declaring what
+ * they refer to ({@link GObjectReference}), a code or a list of them, the references
+ * carrying their class ({@link GObjectRef}), and the ones whoever declares the tool
+ * tells ({@link DraftedCode}). The model is told all the wrong ones at once, what each
+ * field takes and, when the code is the one of an entity of another kind, which.
  */
 final class EntityDraftReader {
 	static final String CODE = "code";
@@ -74,12 +82,15 @@ final class EntityDraftReader {
 	private static final String PROPERTIES = "properties";
 	private static final String REQUIRED = "required";
 	private static final String REFERENCE = "$ref";
+	/** Of a reference carrying its class ({@link GObjectRef}). */
+	private static final String CLASS_NAME = "className";
 	private static final String DESCRIPTION = "description";
 	private static final String DEFINITIONS = "$defs";
 	static final String NOT_AN_OBJECT = "The draft is not an object: give the fields of the entry with their values.";
 	static final String NOT_READABLE = "The draft cannot be read, correct it and ask again: ";
 	static final String NO_SUCH_FIELD = "The draft has a field that does not exist, correct it and ask again. Not a field: ";
-	static final String NO_SUCH_REFERENCE = "The draft names an entry that is not there or the user may not work on: read its code and ask again. Field: ";
+	static final String NO_SUCH_REFERENCE = "The form was not opened: the draft gives a wrong code. Read the codes in the"
+			+ " configuration, correct the draft and ask again, leaving out a field you have no code for.";
 	static final String NO_SUCH_READER = "The entry is given to a users group or a user that is not there: read the codes of"
 			+ " the groups and the usernames in the configuration and ask again, naming only the ones that are there. Not found: ";
 	private static final String ACL_ALIASES = "aclAliases";
@@ -99,10 +110,22 @@ final class EntityDraftReader {
 	 * of each; empty when the type marks none and is drafted as a whole.
 	 */
 	private final Map<String, String> marked;
-	/** The fields holding the code of another entity, with the type of that one. */
+	/** The fields holding the code of another entity, or a list of them, with the type of that one. */
 	private final Map<String, Class<? extends GBaseObject>> references;
+	/** The fields holding a reference with its class, or a list of them, with the type it must be of. */
+	private final Map<String, Class<?>> classReferences;
+	/** The fields holding the code of something their class cannot declare. */
+	private final List<DraftedCode> codes;
 
 	EntityDraftReader(Class<?> type, IEntityOperationAccessService access) {
+		this(type, access, List.of());
+	}
+
+	/**
+	 * @param codes the fields holding the code of something the type cannot declare a
+	 *              reference to
+	 */
+	EntityDraftReader(Class<?> type, IEntityOperationAccessService access, List<DraftedCode> codes) {
 		this.type = Objects.requireNonNull(type, "The type of the entity is required");
 		this.access = Objects.requireNonNull(access, "The access service is required: the codes come from the model");
 		final Set<String> excluded = new TreeSet<>(PLATFORM_FIELDS);
@@ -116,6 +139,8 @@ final class EntityDraftReader {
 		}
 		this.marked.keySet().removeAll(excluded);
 		this.references = referencesOf(type);
+		this.classReferences = classReferencesOf(type);
+		this.codes = List.copyOf(codes);
 	}
 
 	/** Why a draft is not put to the user: what the model reads. */
@@ -241,9 +266,8 @@ final class EntityDraftReader {
 		if (!everyone && groups.isEmpty() && users.isEmpty()) {
 			return draft;
 		}
-		final List<Integer> aliases = acl.aliasesFor(everyone, users, groups, AclGrantType.READ);
-		// a name that is not there is left out of the list, not refused: the model is told which
-		final AclDescription given = acl.describe(aliases, AclGrantType.READ);
+		// asked to the directory: the stored list still knows a group or a user removed since
+		final AclDescription given = acl.existing(users, groups);
 		final List<String> notFound = new ArrayList<>();
 		groups.stream().filter(x -> !given.groups().contains(x)).forEach(x -> notFound.add("group " + x));
 		users.stream().filter(x -> !given.users().contains(x)).forEach(x -> notFound.add("user " + x));
@@ -253,7 +277,7 @@ final class EntityDraftReader {
 		try {
 			final ObjectNode entity = draft != null ? (ObjectNode) JSON.readTree(draft) : JSON.createObjectNode();
 			final ArrayNode stored = entity.putArray(ACL_ALIASES);
-			aliases.forEach(stored::add);
+			acl.aliasesFor(everyone, users, groups, AclGrantType.READ).forEach(stored::add);
 			if (IAclInheritingResource.class.isAssignableFrom(type)) {
 				entity.put(ACL_INHERITED, false);
 			}
@@ -284,13 +308,114 @@ final class EntityDraftReader {
 		draft.remove(unfilled);
 	}
 
+	/** Looks for every entity the draft names: all the ones that are not there are told together. */
 	private void checkReferences(ObjectNode draft) throws DraftRefusedException {
-		for (Map.Entry<String, Class<? extends GBaseObject>> reference : references.entrySet()) {
-			final JsonNode code = draft.get(reference.getKey());
-			if (code != null && !access.isCanChange(reference.getValue(), code.asText())) {
-				throw new DraftRefusedException(NO_SUCH_REFERENCE + reference.getKey() + ", code: " + code.asText());
+		final List<String> wrong = new ArrayList<>();
+		references.forEach((field, referred) -> {
+			for (JsonNode code : elementsOf(draft.get(field))) {
+				if (!access.isCanChange(referred, code.asText())) {
+					wrong.add(wrongCode(field, code.asText(), nameOf(referred)) + whatItIs(code.asText(), referred));
+				}
+			}
+		});
+		classReferences.forEach((field, referred) -> {
+			for (JsonNode reference : elementsOf(draft.get(field))) {
+				final String code = reference.path(CODE).asText("");
+				final Class<? extends GBaseObject> named = entityClass(reference.path(CLASS_NAME).asText(""), referred);
+				if (named == null) {
+					wrong.add("Field: " + field + ", code: " + code + ", className: "
+							+ reference.path(CLASS_NAME).asText("") + ". This className is not the one of a "
+							+ nameOf(referred) + ".");
+				} else if (!access.isCanChange(named, code)) {
+					wrong.add(wrongCode(field, code, nameOf(named)));
+				}
+			}
+		});
+		for (DraftedCode drafted : codes) {
+			for (JsonNode code : elementsOf(draft.get(drafted.field()))) {
+				if (!drafted.there().test(code.asText())) {
+					wrong.add(wrongCode(drafted.field(), code.asText(), drafted.named()));
+				}
 			}
 		}
+		if (!wrong.isEmpty()) {
+			throw new DraftRefusedException(NO_SUCH_REFERENCE + " " + String.join(" ", wrong));
+		}
+	}
+
+	private static String wrongCode(String field, String code, String named) {
+		return "Field: " + field + ", code: " + code + ". There is no " + named
+				+ " with this code the user may work on.";
+	}
+
+	/**
+	 * What a wrong code is the one of, when it is an entity the draft could have meant:
+	 * one another field of the draft takes, which is then named, or one the entity
+	 * expected is itself under, as the knowledge base of a project. Empty otherwise.
+	 */
+	private String whatItIs(String code, Class<? extends GBaseObject> expected) {
+		final Map<Class<? extends GBaseObject>, String> others = new LinkedHashMap<>();
+		references.forEach((field, referred) -> others.putIfAbsent(referred, field));
+		referencesOf(expected).values().forEach(referred -> others.putIfAbsent(referred, null));
+		others.remove(expected);
+		for (Map.Entry<Class<? extends GBaseObject>, String> other : others.entrySet()) {
+			if (access.isCanChange(other.getKey(), code)) {
+				return " It is the code of a " + nameOf(other.getKey())
+						+ (other.getValue() != null ? ", which the field " + other.getValue() + " takes." : ".");
+			}
+		}
+		return "";
+	}
+
+	/** The class a model names when it is of an entity of the type expected; null otherwise. */
+	private static Class<? extends GBaseObject> entityClass(String className, Class<?> expected) {
+		try {
+			// not initialized: the name comes from the model
+			final Class<?> named = Class.forName(className, false, EntityDraftReader.class.getClassLoader());
+			return expected.isAssignableFrom(named) ? named.asSubclass(GBaseObject.class) : null;
+		} catch (ClassNotFoundException | LinkageError e) {
+			return null;
+		}
+	}
+
+	/** The values a field gives: the ones of a list, the value itself otherwise; none when it is not given. */
+	private static List<JsonNode> elementsOf(JsonNode value) {
+		final List<JsonNode> elements = new ArrayList<>();
+		if (value == null || value.isNull()) {
+			return elements;
+		}
+		if (value.isArray()) {
+			value.forEach(elements::add);
+			elements.removeIf(JsonNode::isNull);
+		} else {
+			elements.add(value);
+		}
+		return elements;
+	}
+
+	/** How the model reads the name of a type of entity: GKnowledgeBase is a knowledge base. */
+	static String nameOf(Class<?> type) {
+		return type.getSimpleName().replaceFirst("^G(?=[A-Z])", "").replaceAll("(?<=[a-z0-9])(?=[A-Z])", " ")
+				.toLowerCase(Locale.ROOT);
+	}
+
+	/** The fields of the type that are references carrying their class, or lists of them. */
+	private static Map<String, Class<?>> classReferencesOf(Class<?> type) {
+		final Map<String, Class<?>> found = new LinkedHashMap<>();
+		for (Class<?> declaring = type; declaring != null; declaring = declaring.getSuperclass()) {
+			for (Field field : declaring.getDeclaredFields()) {
+				final ResolvableType declared = ResolvableType.forField(field);
+				final ResolvableType value = List.class.isAssignableFrom(field.getType())
+						? declared.as(List.class).getGeneric(0)
+						: declared;
+				if (value.resolve() == GObjectRef.class) {
+					final GObjectReference reference = field.getAnnotation(GObjectReference.class);
+					found.put(field.getName(), reference != null ? reference.referencedType()
+							: value.getGeneric(0).resolve(GBaseObject.class));
+				}
+			}
+		}
+		return found;
 	}
 
 	private static Map<String, Class<? extends GBaseObject>> referencesOf(Class<?> type) {
@@ -299,7 +424,8 @@ final class EntityDraftReader {
 			for (Field field : declaring.getDeclaredFields()) {
 				final GObjectReference reference = field.getAnnotation(GObjectReference.class);
 				// one of a family of types is not looked for: the code alone does not say which
-				if (reference != null && !reference.referencesExtensions() && field.getType() == String.class) {
+				if (reference != null && !reference.referencesExtensions() && (field.getType() == String.class
+						|| ResolvableType.forField(field).as(List.class).getGeneric(0).resolve() == String.class)) {
 					found.put(field.getName(), reference.referencedType());
 				}
 			}
