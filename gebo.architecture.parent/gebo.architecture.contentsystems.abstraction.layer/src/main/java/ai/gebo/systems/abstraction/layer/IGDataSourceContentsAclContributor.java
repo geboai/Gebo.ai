@@ -8,6 +8,7 @@
  */
 package ai.gebo.systems.abstraction.layer;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
@@ -35,4 +36,30 @@ public interface IGDataSourceContentsAclContributor {
 	 *         for none
 	 */
 	public List<Integer> additionalAclAliases(GProjectEndpoint endpoint);
+
+	/**
+	 * The ACL the contents of a data source are published with: the data source's,
+	 * and what the contributors add to it. A data source without an ACL publishes
+	 * contents without one, whatever is added: they are for the administrators only.
+	 */
+	public static List<Integer> contentsAclOf(GProjectEndpoint endpoint,
+			Iterable<IGDataSourceContentsAclContributor> contributors) {
+		final List<Integer> own = endpoint.getAclAliases();
+		if (own == null || own.isEmpty() || contributors == null) {
+			return own;
+		}
+		final List<Integer> acl = new ArrayList<Integer>(own);
+		for (IGDataSourceContentsAclContributor contributor : contributors) {
+			final List<Integer> added = contributor.additionalAclAliases(endpoint);
+			if (added == null) {
+				continue;
+			}
+			for (Integer alias : added) {
+				if (alias != null && !acl.contains(alias)) {
+					acl.add(alias);
+				}
+			}
+		}
+		return acl;
+	}
 }

@@ -24,7 +24,6 @@ import org.springframework.ai.vectorstore.redis.RedisVectorStore.MetadataField;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
-import ai.gebo.llms.abstraction.layer.vectorstores.GExtendedVectorStoreWrapper;
 import ai.gebo.llms.abstraction.layer.vectorstores.IGExtendedVectorStore;
 import ai.gebo.llms.abstraction.layer.vectorstores.IGVectorStoreFactory;
 import ai.gebo.model.DocumentMetaInfos;
@@ -41,6 +40,9 @@ import redis.clients.jedis.search.Schema.FieldType;
 public class RedisVectorStoreFactory implements IGVectorStoreFactory<RedisConfig> {
 	/** The name of the search index of the vector stores. */
 	static final String INDEX_NAME = "geboidx";
+	/** The fields of a stored vector that are not metadata. */
+	static final String CONTENT_FIELD = "gebocontent";
+	static final String EMBEDDING_FIELD = "geboembedding";
 	/** The Redis configuration containing connection details */
 	final RedisConfig redisConfig;
 
@@ -86,8 +88,8 @@ public class RedisVectorStoreFactory implements IGVectorStoreFactory<RedisConfig
 		Builder builder = RedisVectorStore.builder(jedisClient, embeddingModel);
 		
 		builder=builder.prefix(embeddingConfiguration.getCode());
-		builder=builder.contentFieldName("gebocontent");
-		builder=builder.embeddingFieldName("geboembedding");
+		builder=builder.contentFieldName(CONTENT_FIELD);
+		builder=builder.embeddingFieldName(EMBEDDING_FIELD);
 		builder=builder.indexName(INDEX_NAME);
 		builder=builder.metadataFields(metas.toArray(new MetadataField[0]));
 		builder=builder.batchingStrategy(new TokenCountBatchingStrategy());
@@ -100,8 +102,7 @@ public class RedisVectorStoreFactory implements IGVectorStoreFactory<RedisConfig
 		RedisMetadataFieldsReconciler.reconcile(jedisClient, redisVectorStore, INDEX_NAME, allMetas);
 		
 		// Wrap the Redis vector store to make it compatible with the IGExtendedVectorStore interface
-		final GExtendedVectorStoreWrapper<RedisVectorStore> wrapper = new GExtendedVectorStoreWrapper<RedisVectorStore>(
-				redisVectorStore);
-		return wrapper;
+		return new RedisExtendedVectorStore(redisVectorStore, jedisClient, embeddingConfiguration.getCode(),
+				List.of(CONTENT_FIELD, EMBEDDING_FIELD));
 	}
 }

@@ -18,6 +18,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.document.ContentFormatter;
+import org.springframework.ai.document.DefaultContentFormatter;
 import org.springframework.ai.document.Document;
 
 import ai.gebo.architecture.ai.model.ITokensCountable;
@@ -54,6 +55,14 @@ public class DocumentIdentityVectors {
 	public static final ContentFormatter TEXT_ONLY = (document, metadataMode) -> document.getText() != null
 			? document.getText()
 			: "";
+
+	/**
+	 * Formats a vector of the contents as Spring AI does by default, its metadata before
+	 * its text, but for the attributes that only serve to find it.
+	 */
+	static final ContentFormatter CONTENTS = DefaultContentFormatter.builder()
+			.from(DefaultContentFormatter.defaultConfig())
+			.withExcludedEmbedMetadataKeys(DocumentMetaInfos.NOT_EMBEDDED_ATTRIBUTES).build();
 
 	/** The fields of the metadata telling a part of the contents, not the document. */
 	private static final List<String> CONTENT_PART_FIELDS = List.of(DocumentMetaInfos.GEBO_CHUNK_POSITION,
@@ -149,12 +158,16 @@ public class DocumentIdentityVectors {
 		return vector;
 	}
 
-	/** Marks the vectors of the contents as such. */
+	/**
+	 * Marks the vectors of the contents as such, and leaves out of the text embedded the
+	 * attributes that only serve to find them.
+	 */
 	public static void markContents(List<Document> contents) {
 		if (contents == null) {
 			return;
 		}
 		for (Document content : contents) {
+			content.setContentFormatter(CONTENTS);
 			if (content.getMetadata() != null) {
 				content.getMetadata().put(DocumentMetaInfos.EMBED_TYPE, EmbedType.DOCUMENT.name());
 			}

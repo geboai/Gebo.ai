@@ -29,6 +29,7 @@ import { MegaMenuModule } from "@openng/optimus-ui/megamenu";
 import { ConfirmDialogModule } from "@openng/optimus-ui/confirmdialog";
 import { RouterModule } from "@angular/router";
 import { GeboAIFieldTranslationContainerModule } from "../controls/field-translation-container/field-container.module";
+import { GeboAIContentsAclUpdateModule } from "../controls/contents-acl-update-component/contents-acl-update.module";
 
 
 /**
@@ -56,7 +57,7 @@ import { GeboAIFieldTranslationContainerModule } from "../controls/field-transla
  * - Modal display
  */
 @NgModule({
-    imports:[CommonModule,ReactiveFormsModule,FormsModule,DialogModule,ButtonModule,StepsModule,GeboAINotificationsModule, MegaMenuModule, ConfirmDialogModule, RouterModule, GeboAIFieldTranslationContainerModule],
+    imports:[CommonModule,ReactiveFormsModule,FormsModule,DialogModule,ButtonModule,StepsModule,GeboAINotificationsModule, MegaMenuModule, ConfirmDialogModule, RouterModule, GeboAIFieldTranslationContainerModule, GeboAIContentsAclUpdateModule],
     providers:[GeboFormGroupsService,
         // the user's chats, the last used first, under the Chat entry of the side menu of every
         // application built on this shell (its menu item id is chatMenuItem); an application can

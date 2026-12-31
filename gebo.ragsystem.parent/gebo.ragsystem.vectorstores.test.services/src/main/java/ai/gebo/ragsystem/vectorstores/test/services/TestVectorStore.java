@@ -28,6 +28,7 @@ import org.springframework.ai.vectorstore.filter.Filter.Expression;
 
 import ai.gebo.architecture.testing.AbstractTestingBusinessLogic;
 import ai.gebo.llms.abstraction.layer.vectorstores.IGExtendedVectorStore;
+import ai.gebo.llms.abstraction.layer.vectorstores.model.AclMetadata;
 import ai.gebo.llms.abstraction.layer.vectorstores.model.VectorizedFragmentMetadata;
 import ai.gebo.model.DocumentMetaInfos;
 
@@ -249,5 +250,28 @@ public class TestVectorStore extends AbstractTestingBusinessLogic implements IGE
 			throws ExecutionException, InterruptedException {
 		// TODO Auto-generated method stub
 		
+	}
+
+	private List<Document> ofDocuments(List<String> documentCodes) {
+		return data.values().stream()
+				.filter(x -> documentCodes.contains(x.getMetadata().get(DocumentMetaInfos.CONTENT_CODE))).toList();
+	}
+
+	@Override
+	public boolean isAclOfDocumentsSupported() {
+		return true;
+	}
+
+	@Override
+	public void setAclOfDocuments(List<String> documentCodes, List<Integer> aclAliases) {
+		for (Document document : ofDocuments(documentCodes)) {
+			document.getMetadata().put(DocumentMetaInfos.GEBO_ACL_ALIASES, List.copyOf(aclAliases));
+		}
+	}
+
+	@Override
+	public long countDocumentsVectorsWithOtherAcl(List<String> documentCodes, List<Integer> aclAliases) {
+		return ofDocuments(documentCodes).stream().filter(x -> !AclMetadata.isAcl(x.getMetadata(), aclAliases))
+				.count();
 	}
 }

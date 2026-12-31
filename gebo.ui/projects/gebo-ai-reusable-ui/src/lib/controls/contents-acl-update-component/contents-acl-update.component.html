@@ -1,0 +1,90 @@
+<!--
+/**
+ * This Source Code is subject to the terms of the
+ * Gebo.ai community version Mozilla Public License Version 2.0 (MPL-2.0) — With Data Protection Clauses
+ * If a copy of the LICENCE was not distributed with this file, You can obtain one at
+ * https://gebo.ai/gebo-ai-community-version-mozilla-public-license-version-2-0-mpl-2-0-with-data-protection-clauses/
+ * and https://mozilla.org/MPL/2.0/.
+ * Copyright (c) 2025+ Gebo.ai
+ */
+-->
+<p-dialog id="ContentsAclUpdateDialog" gebo-ai-label header="Access rights of the contents already ingested"
+  [visible]="update.visible" [modal]="true" [style]="{width: 'min(44rem, 95vw)'}" (visibleChange)="update.close()">
+  @if (update.step === 'REFUSED') {
+    <p id="RefusedMsg" role="alert" gebo-ai-text>The update did not start: it may be going on already after another change. The contents not updated change at the next publication of their data source.</p>
+    <div class="flex justify-content-end">
+      <p-button id="CloseRefusedBtn" gebo-ai-label label="Close" (onClick)="update.close()"></p-button>
+    </div>
+  }
+
+  @if (update.step === 'UPDATING') {
+    @switch (update.progress?.state) {
+      @case ('STOPPING') {
+        <p id="StoppingMsg" gebo-ai-text>Stopping: the documents being written are finished first.</p>
+      }
+      @case ('RESTORING') {
+        <p id="RestoringMsg" gebo-ai-text>Giving back the access rights of before to the contents updated so far.</p>
+      }
+      @default {
+        <p id="UpdatingMsg" gebo-ai-text>Updating the access rights of the contents. This window can be closed: the update goes on and its result will be shown.</p>
+      }
+    }
+    <p-progressbar [value]="percentage" aria-labelledby="TreatedLbl"></p-progressbar>
+    <p aria-live="polite"><span id="TreatedLbl" gebo-ai-text>Contents updated:</span>&ngsp;<strong>{{update.progress?.done ?? 0}} / {{update.progress?.total ?? 0}}</strong></p>
+    @if (restoring) {
+      <p><span id="RestoringLbl" gebo-ai-text>Contents restored:</span>&ngsp;<strong>{{update.progress?.restored}}</strong></p>
+    }
+    @if (update.progress?.failed) {
+      <p><span id="FailingLbl" gebo-ai-text>Contents not updated for an error:</span>&ngsp;<strong>{{update.progress.failed}}</strong></p>
+    }
+    @if (update.reconnecting) {
+      <p id="ReconnectingMsg" gebo-ai-text>The connection with the server was lost, trying again. The update goes on there.</p>
+    }
+    <div class="flex flex-wrap gap-2 justify-content-end">
+      <p-button id="StopKeepBtn" gebo-ai-label label="Stop and keep what is done" severity="secondary" [outlined]="true"
+        [disabled]="update.waiting || update.progress?.state !== 'RUNNING'" (onClick)="update.stop(false)"></p-button>
+      <p-button id="StopRestoreBtn" gebo-ai-label label="Stop and restore" icon="pi pi-undo" severity="danger" [outlined]="true"
+        [disabled]="update.waiting || update.progress?.state !== 'RUNNING'" (onClick)="update.stop(true)"></p-button>
+    </div>
+  }
+
+  @if (update.step === 'ENDED') {
+    @switch (update.progress?.state) {
+      @case ('COMPLETED') {
+        @if (update.progress.failed) {
+          <p id="CompletedWithErrorsMsg" gebo-ai-text>The update ended, but some contents still have the access rights of before. They change at the next publication of their data source.</p>
+        } @else {
+          <p id="CompletedMsg" gebo-ai-text>The contents have the new access rights.</p>
+        }
+      }
+      @case ('STOPPED') {
+        <p id="StoppedMsg" gebo-ai-text>The update was stopped. The contents updated so far keep the new access rights, the others change at the next publication of their data source.</p>
+      }
+      @case ('RESTORED') {
+        <p id="RestoredMsg" gebo-ai-text>The update was stopped and the contents have the access rights of before. The change you saved is still there: they take it at the next publication of their data source.</p>
+      }
+      @default {
+        <p id="FailedMsg" gebo-ai-text>The update was interrupted by an error. The contents not updated change at the next publication of their data source.</p>
+      }
+    }
+    <p><span id="DoneLbl" gebo-ai-text>Contents with the new access rights:</span>&ngsp;<strong>{{update.progress?.done ?? 0}} / {{update.progress?.total ?? 0}}</strong></p>
+    @if (update.progress?.restored) {
+      <p><span id="RestoredLbl" gebo-ai-text>Contents given back the access rights of before:</span>&ngsp;<strong>{{update.progress.restored}}</strong></p>
+    }
+    @if (update.progress?.kept) {
+      <p><span id="KeptLbl" gebo-ai-text>Contents that keep access rights of their own:</span>&ngsp;<strong>{{update.progress.kept}}</strong></p>
+    }
+    @if (update.progress?.failed) {
+      <p><span id="FailedLbl" gebo-ai-text>Contents not updated for an error:</span>&ngsp;<strong>{{update.progress.failed}}</strong></p>
+    }
+    @if (beingIngested) {
+      <p><span id="LeftOutLbl" gebo-ai-text>Being ingested meanwhile, they take the change at their next publication:</span>&ngsp;<strong>{{beingIngested}}</strong></p>
+    }
+    @if (update.progress?.errorMessage) {
+      <p><span id="ErrorLbl" gebo-ai-text>Last error:</span>&ngsp;{{update.progress.errorMessage}}</p>
+    }
+    <div class="flex justify-content-end">
+      <p-button id="CloseBtn" gebo-ai-label label="Close" (onClick)="update.close()"></p-button>
+    </div>
+  }
+</p-dialog>

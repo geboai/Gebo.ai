@@ -1,5 +1,6 @@
 package ai.gebo.architecture.opensearch.service.impl;
 
+import org.opensearch.client.json.JsonData;
 import org.opensearch.client.opensearch.OpenSearchClient;
 import org.opensearch.client.opensearch._types.Conflicts;
 import org.opensearch.client.opensearch._types.FieldValue;
@@ -10,6 +11,7 @@ import org.opensearch.client.opensearch.core.BulkRequest;
 import org.opensearch.client.opensearch.core.BulkResponse;
 import org.opensearch.client.opensearch.core.DeleteByQueryRequest;
 import org.opensearch.client.opensearch.core.DeleteByQueryResponse;
+import org.opensearch.client.opensearch.core.UpdateByQueryResponse;
 import org.opensearch.client.opensearch.core.bulk.BulkOperation;
 import org.opensearch.client.opensearch.core.bulk.BulkResponseItem;
 import org.slf4j.Logger;
@@ -18,6 +20,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ai.gebo.architecture.fulltext.model.FullTextChunk;
+import ai.gebo.architecture.opensearch.config.OpenSearchIndexBootstrapConfig;
 import ai.gebo.architecture.fulltext.model.FullTextDocument;
 import ai.gebo.model.DocumentMetaInfos;
 
@@ -118,6 +121,8 @@ public class OpenSearchFullTextChunkIndexService {
 		putStringFromMeta(doc, "knowledgebase_code", m, DocumentMetaInfos.KNOWLEDGEBASE_CODE);
 		putStringFromMeta(doc, "project_code", m, DocumentMetaInfos.PROJECT_CODE);
 		putStringFromMeta(doc, "project_endpoint_code", m, DocumentMetaInfos.PROJECT_ENDPOINT_CODE);
+		putStringFromMeta(doc, OpenSearchIndexBootstrapConfig.PROJECT_ENDPOINT_CLASS_FIELD, m,
+				DocumentMetaInfos.PROJECT_ENDPOINT_CLASS);
 
 		putStringFromMeta(doc, "content_code", m, DocumentMetaInfos.CONTENT_CODE);
 		putIntegerFromMeta(doc, "content_page", m, DocumentMetaInfos.CONTENT_PAGE);
@@ -234,8 +239,8 @@ public class OpenSearchFullTextChunkIndexService {
 	/**
 	 * Deletes the chunks of a data source: the ones of its parent project whose
 	 * content code descends from the data source's root item, whose code is
-	 * {@code <root knowledge base>/<project>/<data source>} (the chunks carry no data
-	 * source code of their own).
+	 * {@code <root knowledge base>/<project>/<data source>} (the chunks
+	 * indexed before the data source was recorded with them carry no code of it).
 	 */
 	public long deleteByProjectEndpoint(String projectCode, String endpointCode)
 			throws OpenSearchException, IOException {
@@ -334,5 +339,80 @@ public class OpenSearchFullTextChunkIndexService {
 
 	private static boolean isBlank(String s) {
 		return s == null || s.trim().isEmpty();
+	}
+
+	/**
+	 * Sets the ACL of a chunk in its two places: the top-level field the searches
+	 * filter on, and the copy in {@code meta}, which is what a search gives back. An
+	 * empty one removes both, as an indexing without ACL leaves them.
+	 */
+	static final String SET_ACL_SCRIPT = String.join("\n", //
+			"if (params.acl.isEmpty()) {", //
+			"  ctx._source.remove('acl_aliases');", //
+			"  if (ctx._source.meta != null) { ctx._source.meta.remove('" + DocumentMetaInfos.GEBO_ACL_ALIASES + "'); }", //
+			"} else {", //
+			"  ctx._source.acl_aliases = params.acl;", //
+			"  if (ctx._source.meta == null) { ctx._source.meta = new HashMap(); }", //
+			"  ctx._source.meta['" + DocumentMetaInfos.GEBO_ACL_ALIASES + "'] = params.acl;", //
+			"}");
+
+	private static Query ofDocuments(List<String> documentCodes) {
+		final List<FieldValue> values = documentCodes.stream().map(FieldValue::of).toList();
+		return Query.of(q -> q.terms(t -> t.field("document_code").terms(tt -> tt.value(values))));
+	}
+
+	/**
+	 * Writes the ACL on every chunk of the documents, in one filtered update.
+	 *
+	 * @param documentCodes the document codes as indexed ({@code kbsource:<code>})
+	 * @param aclAliases    the alias numbers; empty for none
+	 * @return how many chunks were written
+	 */
+	public long setAclOfDocuments(List<String> documentCodes, List<Integer> aclAliases)
+			throws OpenSearchException, IOException {
+		if (documentCodes == null || documentCodes.isEmpty()) {
+			return 0;
+		}
+		final List<Integer> acl = aclAliases != null ? List.copyOf(aclAliases) : List.of();
+		final UpdateByQueryResponse resp = client.updateByQuery(u -> u.index(indexName).query(ofDocuments(documentCodes))
+				.script(s -> s.inline(i -> i.source(SET_ACL_SCRIPT).params("acl", JsonData.of(acl))))
+				.conflicts(Conflicts.Proceed).refresh(Refresh.True));
+		final long conflicts = resp.versionConflicts() != null ? resp.versionConflicts() : 0L;
+		final int failures = resp.failures() != null ? resp.failures().size() : 0;
+		if (failures > 0 || conflicts > 0) {
+			throw new IOException("OpenSearch could not change the ACL of every chunk of " + documentCodes.size()
+					+ " document(s): " + failures + " failures, " + conflicts + " chunks changed meanwhile");
+		}
+		final long updated = resp.updated() != null ? resp.updated() : 0L;
+		LOGGER.debug("OpenSearch setAclOfDocuments: {} chunks of {} documents (index={})", updated,
+				documentCodes.size(), indexName);
+		return updated;
+	}
+
+	/** Counts the chunks of the documents that lack an alias of the ACL or have one more. */
+	public long countWithOtherAcl(List<String> documentCodes, List<Integer> aclAliases)
+			throws OpenSearchException, IOException {
+		if (documentCodes == null || documentCodes.isEmpty()) {
+			return 0;
+		}
+		final String field = OpenSearchIndexBootstrapConfig.ACL_ALIASES_FIELD;
+		final TreeSet<Integer> acl = new TreeSet<>(aclAliases != null ? aclAliases : List.of());
+		final List<Query> other = new ArrayList<>();
+		// an alias that is none of them falls between two of them, or outside
+		Integer previous = null;
+		for (Integer alias : acl) {
+			final Integer from = previous;
+			other.add(Query.of(q -> q.bool(b -> b.mustNot(n -> n.term(t -> t.field(field).value(FieldValue.of(alias)))))));
+			other.add(Query.of(q -> q.range(r -> {
+				r.field(field).lt(JsonData.of(alias));
+				return from != null ? r.gt(JsonData.of(from)) : r;
+			})));
+			previous = alias;
+		}
+		final Integer last = previous;
+		other.add(last == null ? Query.of(q -> q.exists(e -> e.field(field)))
+				: Query.of(q -> q.range(r -> r.field(field).gt(JsonData.of(last)))));
+		return client.count(c -> c.index(indexName).query(
+				q -> q.bool(b -> b.filter(ofDocuments(documentCodes)).should(other).minimumShouldMatch("1")))).count();
 	}
 }

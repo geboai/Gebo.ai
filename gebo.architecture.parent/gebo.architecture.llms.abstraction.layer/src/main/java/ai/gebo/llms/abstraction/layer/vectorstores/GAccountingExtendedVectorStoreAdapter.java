@@ -153,5 +153,20 @@ public class GAccountingExtendedVectorStoreAdapter implements IGExtendedVectorSt
 		throw new MethodNotFoundException("The wrapped vector store does not implement this");
 	}
 
-	
+	@Override
+	public boolean isAclOfDocumentsSupported() {
+		return wrapped.isAclOfDocumentsSupported();
+	}
+
+	@Override
+	public void setAclOfDocuments(List<String> documentCodes, List<Integer> aclAliases)
+			throws ExecutionException, InterruptedException {
+		wrapped.setAclOfDocuments(documentCodes, aclAliases);
+	}
+
+	@Override
+	public long countDocumentsVectorsWithOtherAcl(List<String> documentCodes, List<Integer> aclAliases)
+			throws ExecutionException, InterruptedException {
+		return wrapped.countDocumentsVectorsWithOtherAcl(documentCodes, aclAliases);
+	}
 }

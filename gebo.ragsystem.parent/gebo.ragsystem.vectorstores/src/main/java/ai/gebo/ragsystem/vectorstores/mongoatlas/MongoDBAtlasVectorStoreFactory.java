@@ -19,7 +19,6 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 
 import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
-import ai.gebo.llms.abstraction.layer.vectorstores.GExtendedVectorStoreWrapper;
 import ai.gebo.llms.abstraction.layer.vectorstores.IGExtendedVectorStore;
 import ai.gebo.llms.abstraction.layer.vectorstores.IGVectorStoreFactory;
 import ai.gebo.model.DocumentMetaInfos;
@@ -73,6 +72,9 @@ public class MongoDBAtlasVectorStoreFactory implements IGVectorStoreFactory {
 				embeddingPath, DocumentMetaInfos.ALL_ATTRIBUTES);
 		
 		// Wrap the store in the extended interface wrapper
-		return GExtendedVectorStoreWrapper.of(vectorStore);
+		final MongoDBAtlasExtendedVectorStore extended = new MongoDBAtlasExtendedVectorStore(vectorStore, mongoTemplate,
+				vectorStoreName);
+		extended.ensureDocumentIndex();
+		return extended;
 	}
 }

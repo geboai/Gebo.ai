@@ -789,6 +789,17 @@ knowledge base declared without access fields gets an everyone-read access list,
 projects, their data sources and the documents they publish take in turn — each only when the
 declaration left the access unset, so an explicit restriction in the file is kept.
 
+### 16.5 Access rights of the contents already ingested
+
+After a change of the access rights of a knowledge base, project or data source, the screens offer to
+update at once the documents already ingested, without ingesting them again. See
+`SECURITY-MODELS.md` §3.1.
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `ai.gebo.acl.contents-update.enabled` | boolean | `true` | Whether the update is offered. When `false`, a change reaches the documents at the next publication of their data source. |
+| `ai.gebo.acl.contents-update.pageSize` | int | `500` | How many documents are updated at once. A stop takes effect between two groups. |
+
 ## 17. Ingestion pipeline tuning — chunking, embedding, GraphRAG
 
 Advanced performance/throughput tuning. Defaults are sane for most installs; only touch these for

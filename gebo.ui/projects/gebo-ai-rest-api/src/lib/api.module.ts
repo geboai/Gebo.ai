@@ -29,6 +29,7 @@ import { ConfluenceBrowsingControllerService } from './api/confluenceBrowsingCon
 import { ConfluenceSearchServiceControllerService } from './api/confluenceSearchServiceController.service';
 import { ConfluenceSystemsControllerService } from './api/confluenceSystemsController.service';
 import { ContentMetaInfosControllerService } from './api/contentMetaInfosController.service';
+import { ContentsAclUpdateControllerService } from './api/contentsAclUpdateController.service';
 import { ContentsResetControllerService } from './api/contentsResetController.service';
 import { DataFlowMetaInfoControllerService } from './api/dataFlowMetaInfoController.service';
 import { DecisionModelsControllerService } from './api/decisionModelsController.service';
@@ -221,6 +222,7 @@ import { ZammadSystemsControllerService } from './api/zammadSystemsController.se
     ConfluenceSearchServiceControllerService,
     ConfluenceSystemsControllerService,
     ContentMetaInfosControllerService,
+    ContentsAclUpdateControllerService,
     ContentsResetControllerService,
     DataFlowMetaInfoControllerService,
     DecisionModelsControllerService,
