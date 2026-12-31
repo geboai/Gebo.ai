@@ -179,7 +179,7 @@ public class GChatServiceImpl extends AbstractChatService implements IGChatServi
 	 */
 	@Override
 	public GBaseChatModelChoice getChatModelMetaInfo(String modelCode) {
-		IGConfigurableChatModel runtime = chatModelConfigurations.findByCode(modelCode);
+		IGConfigurableChatModel runtime = answeringModel(modelCode);
 		return runtime != null && runtime.getConfig() != null && runtime.getConfig().getChoosedModel() != null
 				? (GBaseChatModelChoice) runtime.getConfig().getChoosedModel()
 				: null;
@@ -193,7 +193,7 @@ public class GChatServiceImpl extends AbstractChatService implements IGChatServi
 	 */
 	@Override
 	public ModelProviderCapabilities getProviderCapabilities(String modelCode, String pipelineCode) {
-		IGConfigurableChatModel model = chatModelConfigurations.findByCode(modelCode);
+		IGConfigurableChatModel model = answeringModel(modelCode);
 		if (model != null) {
 			boolean supportsTranscript = transcriptModelsDao.defaultHandler() != null;
 			boolean supportsSpeech = ttsModelsDao.defaultHandler() != null;
