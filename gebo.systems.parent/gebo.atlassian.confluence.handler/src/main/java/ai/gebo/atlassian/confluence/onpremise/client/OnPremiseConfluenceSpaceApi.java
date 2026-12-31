@@ -83,7 +83,11 @@ public class OnPremiseConfluenceSpaceApi {
 		Class responseType = OnPremiseConfluenceSpacesList.class;
 		ResponseEntity<OnPremiseConfluenceSpacesList> response = api.restTemplate.exchange(url, HttpMethod.GET,
 				requestEntity, responseType);
-		return response.getBody();
+		OnPremiseConfluenceSpacesList out = response.getBody();
+		if (out != null) {
+			api.completeWebAddresses(out.getResults());
+		}
+		return out;
 	}
 
 	/**

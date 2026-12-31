@@ -12,6 +12,8 @@
 
 package ai.gebo.atlassian.confluence.onpremise.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import lombok.Data;
 
 /**
@@ -35,6 +37,7 @@ public class OnPremiseConfluenceListItem {
 	 String title = null;
 	 
      // Links related to this Confluence content, providing navigation or actions
+	 @JsonProperty("_links")
 	 OnPremiseConfluenceContentLinks _links = null;
 	 
      // Version information of the Confluence content

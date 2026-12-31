@@ -13,9 +13,11 @@
 package ai.gebo.atlassian.confluence.onpremise.client;
 
 import java.nio.charset.Charset;
+import java.util.List;
 
 import org.springframework.http.HttpHeaders;
 
+import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceListItem;
 import ai.gebo.restintegration.abstraction.layer.RestTemplateWrapperService;
 import lombok.Data;
 import lombok.Getter;
@@ -81,5 +83,19 @@ public class OnPremiseConfluenceConnection {
      */
     public void initialize() {
 
+    }
+
+    /**
+     * Confluence gives the web addresses relative to its own: makes them whole, to be
+     * opened from the documents.
+     *
+     * @param items what Confluence answered with
+     */
+    void completeWebAddresses(List<? extends OnPremiseConfluenceListItem> items) {
+        for (OnPremiseConfluenceListItem item : items) {
+            if (item.get_links() != null && item.get_links().getWebui() != null) {
+                item.get_links().setWebui(RestTemplateWrapperService.urlConcat(baseUrl, item.get_links().getWebui()));
+            }
+        }
     }
 }

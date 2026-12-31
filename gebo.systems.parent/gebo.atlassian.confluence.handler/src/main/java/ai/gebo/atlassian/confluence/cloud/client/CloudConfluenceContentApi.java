@@ -13,6 +13,7 @@ import java.util.Objects;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,6 +21,7 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.util.UriUtils;
 
 import ai.gebo.architecture.utils.NodesSorterUtil;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceAttachmentItem;
@@ -240,12 +242,12 @@ public class CloudConfluenceContentApi {
 
 	private CloudConfluenceSearchPageResponseSearchResult searchByCql(String cql, Integer limit, String expand) throws GeboRestIntegrationException {
 
-		String relative = "/wiki/rest/api/search?cql=" + cql + "&start=0" + (limit != null ? "&limit=" + limit : "")
+		String relative = "/wiki/rest/api/search?cql=" + UriUtils.encode(cql, StandardCharsets.UTF_8) + "&start=0" + (limit != null ? "&limit=" + limit : "")
 				+ "&expand=" + expand;
 		String url = api.getBaseUrl() + relative;
 		HttpEntity requestEntity = new HttpEntity<CloudConfluenceSearchPageResponseSearchResult>(api.createHeaders());
 		Class responseType = CloudConfluenceSearchPageResponseSearchResult.class;
-		ResponseEntity<CloudConfluenceSearchPageResponseSearchResult> response = api.restTemplate.exchange(url,
+		ResponseEntity<CloudConfluenceSearchPageResponseSearchResult> response = api.restTemplate.exchange(URI.create(url),
 				HttpMethod.GET, requestEntity, responseType);
 		return response.getBody();
 	}

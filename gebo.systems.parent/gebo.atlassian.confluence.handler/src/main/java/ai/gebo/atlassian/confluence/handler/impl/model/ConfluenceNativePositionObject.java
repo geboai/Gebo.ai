@@ -316,7 +316,7 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 						? onPremiseConfluenceListItemChildrens.getVersion().getWhen()
 						: null,
 				onPremiseConfluenceListItemChildrens.get_links() != null
-						? onPremiseConfluenceListItemChildrens.get_links().getSelf()
+						? onPremiseConfluenceListItemChildrens.get_links().getWebui()
 						: null,
 				ConfluenceVersion.ONPREMISE7X);
 	}
@@ -364,7 +364,7 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 		this.onPremiseConfluencePage = onPremiseConfluencePage;
 		pageDocument(onPremiseConfluencePage.getId(), onPremiseConfluencePage.getTitle(),
 				onPremiseConfluencePage.getVersion() != null ? onPremiseConfluencePage.getVersion().getWhen() : null,
-				onPremiseConfluencePage.get_links() != null ? onPremiseConfluencePage.get_links().getSelf() : null,
+				onPremiseConfluencePage.get_links() != null ? onPremiseConfluencePage.get_links().getWebui() : null,
 				ConfluenceVersion.ONPREMISE7X);
 	}
 
@@ -449,7 +449,7 @@ public class ConfluenceNativePositionObject extends AbstractNativePositionObject
 			this.resourceModificationTime = toDate(onPremiseConfluenceAttachment.getVersion().getWhen());
 		}
 		if (onPremiseConfluenceAttachment.get_links() != null) {
-			this.url = onPremiseConfluenceAttachment.get_links().getSelf();
+			this.url = onPremiseConfluenceAttachment.get_links().getWebui();
 		}
 		if (onPremiseConfluenceAttachment.getExtensions() != null)
 			this.resourceFileSize = onPremiseConfluenceAttachment.getExtensions().getFileSize();
