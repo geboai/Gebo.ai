@@ -666,7 +666,9 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 	 * @param contentManagementSystem  The content management system.
 	 * @param endpoint                 The project endpoint.
 	 * @param file                     The file path.
-	 * @param handleFileCheckPredicate Predicate to check files.
+	 * @param handleFileCheckPredicate Tells which files and folders found in a
+	 *                                 folder are read: one refused is left out
+	 *                                 with all it holds.
 	 * @param consumer                 The content consumer.
 	 * @param messagesConsumer         The messages consumer.
 	 * @param errorConsumer            The error consumer.
@@ -690,6 +692,9 @@ public abstract class GAbstractContentManagementSystemHandler<SystemIntegrationT
 			// closed once listed: an open stream holds a file handle, one per folder read
 			try (DirectoryStream<Path> directoryStream = Files.newDirectoryStream(file)) {
 				directoryStream.forEach(x -> {
+					if (!handleFileCheckPredicate.test(x)) {
+						return;
+					}
 					if (Files.isDirectory(x)) {
 						folders.add(x);
 					} else {
