@@ -228,6 +228,10 @@ Class | Method | HTTP request | Description
 *GeboAiClient.ContentMetaInfosControllerApi* | [**getContentObject**](docs/ContentMetaInfosControllerApi.md#getContentObject) | **GET** /api/users/ContentMetaInfosController/getContentObject | 
 *GeboAiClient.ContentMetaInfosControllerApi* | [**searchByDocumentName**](docs/ContentMetaInfosControllerApi.md#searchByDocumentName) | **POST** /api/users/ContentMetaInfosController/searchByDocumentName | 
 *GeboAiClient.ContentMetaInfosControllerApi* | [**searchByDocumentNamePaged**](docs/ContentMetaInfosControllerApi.md#searchByDocumentNamePaged) | **POST** /api/users/ContentMetaInfosController/searchByDocumentNamePaged | 
+*GeboAiClient.ContentsAclUpdateControllerApi* | [**getContentsAclUpdateStatus**](docs/ContentsAclUpdateControllerApi.md#getContentsAclUpdateStatus) | **POST** /api/admin/ContentsAclUpdateController/getContentsAclUpdateStatus | 
+*GeboAiClient.ContentsAclUpdateControllerApi* | [**startContentsAclUpdate**](docs/ContentsAclUpdateControllerApi.md#startContentsAclUpdate) | **POST** /api/admin/ContentsAclUpdateController/startContentsAclUpdate | 
+*GeboAiClient.ContentsAclUpdateControllerApi* | [**stopContentsAclUpdate**](docs/ContentsAclUpdateControllerApi.md#stopContentsAclUpdate) | **POST** /api/admin/ContentsAclUpdateController/stopContentsAclUpdate | 
+*GeboAiClient.ContentsAclUpdateControllerApi* | [**streamContentsAclUpdateProgress**](docs/ContentsAclUpdateControllerApi.md#streamContentsAclUpdateProgress) | **POST** /api/admin/ContentsAclUpdateController/streamContentsAclUpdateProgress | 
 *GeboAiClient.ContentsResetControllerApi* | [**resetContentsIngestion**](docs/ContentsResetControllerApi.md#resetContentsIngestion) | **POST** /api/admin/ContentsResetController/resetContentsIngestion | 
 *GeboAiClient.DataFlowMetaInfoControllerApi* | [**getLocalDataFlow**](docs/DataFlowMetaInfoControllerApi.md#getLocalDataFlow) | **GET** /api/admin/DataFlowMetaInfoController/getLocalDataFlow | 
 *GeboAiClient.DecisionModelsControllerApi* | [**getDecisionModelTypes**](docs/DecisionModelsControllerApi.md#getDecisionModelTypes) | **GET** /api/admin/DecisionModelsController/getDecisionModelTypes | 
@@ -1316,6 +1320,9 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.ConfluenceResultsExtractionData](docs/ConfluenceResultsExtractionData.md)
  - [GeboAiClient.ContentMetaInfo](docs/ContentMetaInfo.md)
  - [GeboAiClient.ContentObject](docs/ContentObject.md)
+ - [GeboAiClient.ContentsAclUpdateJobParam](docs/ContentsAclUpdateJobParam.md)
+ - [GeboAiClient.ContentsAclUpdateProgress](docs/ContentsAclUpdateProgress.md)
+ - [GeboAiClient.ContentsAclUpdateStatus](docs/ContentsAclUpdateStatus.md)
  - [GeboAiClient.ConversationOpening](docs/ConversationOpening.md)
  - [GeboAiClient.ConversationOpeningSuggestion](docs/ConversationOpeningSuggestion.md)
  - [GeboAiClient.CreateProviderDealRequest](docs/CreateProviderDealRequest.md)
@@ -1478,6 +1485,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.GObjectRefGBaseEmbeddingModelConfig](docs/GObjectRefGBaseEmbeddingModelConfig.md)
  - [GeboAiClient.GObjectRefGBaseImageModelConfig](docs/GObjectRefGBaseImageModelConfig.md)
  - [GeboAiClient.GObjectRefGBaseModelConfig](docs/GObjectRefGBaseModelConfig.md)
+ - [GeboAiClient.GObjectRefGBaseObject](docs/GObjectRefGBaseObject.md)
  - [GeboAiClient.GObjectRefGBaseRankerModelConfig](docs/GObjectRefGBaseRankerModelConfig.md)
  - [GeboAiClient.GObjectRefGBaseTextToSpeachModelConfig](docs/GObjectRefGBaseTextToSpeachModelConfig.md)
  - [GeboAiClient.GObjectRefGBaseTranscriptModelConfig](docs/GObjectRefGBaseTranscriptModelConfig.md)
@@ -1717,6 +1725,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.OperationStatusAuthResponse](docs/OperationStatusAuthResponse.md)
  - [GeboAiClient.OperationStatusBoolean](docs/OperationStatusBoolean.md)
  - [GeboAiClient.OperationStatusComponentVectorStoreStatus](docs/OperationStatusComponentVectorStoreStatus.md)
+ - [GeboAiClient.OperationStatusContentsAclUpdateProgress](docs/OperationStatusContentsAclUpdateProgress.md)
  - [GeboAiClient.OperationStatusGAgentConfig](docs/OperationStatusGAgentConfig.md)
  - [GeboAiClient.OperationStatusGAgentsNetwork](docs/OperationStatusGAgentsNetwork.md)
  - [GeboAiClient.OperationStatusGAnthropicChatModelConfig](docs/OperationStatusGAnthropicChatModelConfig.md)
@@ -1906,6 +1915,7 @@ Class | Method | HTTP request | Description
  - [GeboAiClient.SecurityHeaderData](docs/SecurityHeaderData.md)
  - [GeboAiClient.SemanticQueryParam](docs/SemanticQueryParam.md)
  - [GeboAiClient.SerpapiSearchConfig](docs/SerpapiSearchConfig.md)
+ - [GeboAiClient.ServerSentEventContentsAclUpdateProgress](docs/ServerSentEventContentsAclUpdateProgress.md)
  - [GeboAiClient.ServerSentEventString](docs/ServerSentEventString.md)
  - [GeboAiClient.SessionsPageRequest](docs/SessionsPageRequest.md)
  - [GeboAiClient.SessionsQuery](docs/SessionsQuery.md)

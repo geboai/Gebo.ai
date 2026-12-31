@@ -170,6 +170,10 @@ Class | Method | HTTP request | Description
 *BrainClient.ContentMetaInfosControllerApi* | [**getContentObject**](docs/ContentMetaInfosControllerApi.md#getContentObject) | **GET** /api/users/ContentMetaInfosController/getContentObject | 
 *BrainClient.ContentMetaInfosControllerApi* | [**searchByDocumentName**](docs/ContentMetaInfosControllerApi.md#searchByDocumentName) | **POST** /api/users/ContentMetaInfosController/searchByDocumentName | 
 *BrainClient.ContentMetaInfosControllerApi* | [**searchByDocumentNamePaged**](docs/ContentMetaInfosControllerApi.md#searchByDocumentNamePaged) | **POST** /api/users/ContentMetaInfosController/searchByDocumentNamePaged | 
+*BrainClient.ContentsAclUpdateControllerApi* | [**getContentsAclUpdateStatus**](docs/ContentsAclUpdateControllerApi.md#getContentsAclUpdateStatus) | **POST** /api/admin/ContentsAclUpdateController/getContentsAclUpdateStatus | 
+*BrainClient.ContentsAclUpdateControllerApi* | [**startContentsAclUpdate**](docs/ContentsAclUpdateControllerApi.md#startContentsAclUpdate) | **POST** /api/admin/ContentsAclUpdateController/startContentsAclUpdate | 
+*BrainClient.ContentsAclUpdateControllerApi* | [**stopContentsAclUpdate**](docs/ContentsAclUpdateControllerApi.md#stopContentsAclUpdate) | **POST** /api/admin/ContentsAclUpdateController/stopContentsAclUpdate | 
+*BrainClient.ContentsAclUpdateControllerApi* | [**streamContentsAclUpdateProgress**](docs/ContentsAclUpdateControllerApi.md#streamContentsAclUpdateProgress) | **POST** /api/admin/ContentsAclUpdateController/streamContentsAclUpdateProgress | 
 *BrainClient.ContentsResetControllerApi* | [**resetContentsIngestion**](docs/ContentsResetControllerApi.md#resetContentsIngestion) | **POST** /api/admin/ContentsResetController/resetContentsIngestion | 
 *BrainClient.DataFlowMetaInfoControllerApi* | [**getLocalDataFlow**](docs/DataFlowMetaInfoControllerApi.md#getLocalDataFlow) | **GET** /api/admin/DataFlowMetaInfoController/getLocalDataFlow | 
 *BrainClient.DecisionModelsControllerApi* | [**getDecisionModelTypes**](docs/DecisionModelsControllerApi.md#getDecisionModelTypes) | **GET** /api/admin/DecisionModelsController/getDecisionModelTypes | 
@@ -715,6 +719,9 @@ Class | Method | HTTP request | Description
  - [BrainClient.ConfigurationEntryGBaseTranscriptModelConfig](docs/ConfigurationEntryGBaseTranscriptModelConfig.md)
  - [BrainClient.ContentMetaInfo](docs/ContentMetaInfo.md)
  - [BrainClient.ContentObject](docs/ContentObject.md)
+ - [BrainClient.ContentsAclUpdateJobParam](docs/ContentsAclUpdateJobParam.md)
+ - [BrainClient.ContentsAclUpdateProgress](docs/ContentsAclUpdateProgress.md)
+ - [BrainClient.ContentsAclUpdateStatus](docs/ContentsAclUpdateStatus.md)
  - [BrainClient.ConversationOpening](docs/ConversationOpening.md)
  - [BrainClient.ConversationOpeningSuggestion](docs/ConversationOpeningSuggestion.md)
  - [BrainClient.CreateProviderDealRequest](docs/CreateProviderDealRequest.md)
@@ -837,6 +844,7 @@ Class | Method | HTTP request | Description
  - [BrainClient.GObjectRefGBaseEmbeddingModelConfig](docs/GObjectRefGBaseEmbeddingModelConfig.md)
  - [BrainClient.GObjectRefGBaseImageModelConfig](docs/GObjectRefGBaseImageModelConfig.md)
  - [BrainClient.GObjectRefGBaseModelConfig](docs/GObjectRefGBaseModelConfig.md)
+ - [BrainClient.GObjectRefGBaseObject](docs/GObjectRefGBaseObject.md)
  - [BrainClient.GObjectRefGBaseRankerModelConfig](docs/GObjectRefGBaseRankerModelConfig.md)
  - [BrainClient.GObjectRefGBaseTextToSpeachModelConfig](docs/GObjectRefGBaseTextToSpeachModelConfig.md)
  - [BrainClient.GObjectRefGBaseTranscriptModelConfig](docs/GObjectRefGBaseTranscriptModelConfig.md)
@@ -979,6 +987,7 @@ Class | Method | HTTP request | Description
  - [BrainClient.OperationStatusAgenticChatDefaultNetworkInfo](docs/OperationStatusAgenticChatDefaultNetworkInfo.md)
  - [BrainClient.OperationStatusBoolean](docs/OperationStatusBoolean.md)
  - [BrainClient.OperationStatusComponentVectorStoreStatus](docs/OperationStatusComponentVectorStoreStatus.md)
+ - [BrainClient.OperationStatusContentsAclUpdateProgress](docs/OperationStatusContentsAclUpdateProgress.md)
  - [BrainClient.OperationStatusGAgentConfig](docs/OperationStatusGAgentConfig.md)
  - [BrainClient.OperationStatusGAgentsNetwork](docs/OperationStatusGAgentsNetwork.md)
  - [BrainClient.OperationStatusGAnthropicChatModelConfig](docs/OperationStatusGAnthropicChatModelConfig.md)
@@ -1125,6 +1134,7 @@ Class | Method | HTTP request | Description
  - [BrainClient.SecretInfo](docs/SecretInfo.md)
  - [BrainClient.SemanticQueryParam](docs/SemanticQueryParam.md)
  - [BrainClient.SerpapiSearchConfig](docs/SerpapiSearchConfig.md)
+ - [BrainClient.ServerSentEventContentsAclUpdateProgress](docs/ServerSentEventContentsAclUpdateProgress.md)
  - [BrainClient.ServerSentEventString](docs/ServerSentEventString.md)
  - [BrainClient.SetMcpServerAclsParam](docs/SetMcpServerAclsParam.md)
  - [BrainClient.SimpleGObjectRef](docs/SimpleGObjectRef.md)

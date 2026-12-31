@@ -6,6 +6,15 @@ Generated from each running microservice's live `/v3/api-docs` (springdoc), afte
 
 ### What changed this round
 
+Regenerated on 31 December 2026, `brain` only, for the update of the access rights of contents
+already ingested, from its live spec.
+
+- **`brain`: 110 → 111 controllers, 561 → 565 endpoints.** New: `contents-acl-update-controller`,
+  that tells whether contents have to be updated, starts and stops the update and streams its
+  progress.
+
+The brain clients (Java, Angular, JavaScript) were regenerated in the same pass.
+
 Regenerated on 29 December 2026, `brain` only, for the opening of the conversations of a chat
 pipeline. The service was built with `swagger-on` and run in its container beside the registry,
 `heimdall` and the infrastructure; its section and its row of the summary were written by the
@@ -250,7 +259,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | Service | Port | Context-path | Controllers | Endpoints |
 |---|---|---|---|---|
 | gateway.gebo.ai | 13000 | `—` | 1 | 1 |
-| brain.gebo.ai | 13001 | `/brain` | 110 | 561 |
+| brain.gebo.ai | 13001 | `/brain` | 111 | 565 |
 | vectorizator.gebo.ai | 13002 | `/vectorizator` | 3 | 6 |
 | graphicator.gebo.ai | 13003 | `/graphicator` | 3 | 13 |
 | chunker.gebo.ai | 13004 | `/chunker` | 5 | 18 |
@@ -289,7 +298,7 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 
 ## brain.gebo.ai — port 13001 (`brain-gebo-ai`) — context-path `/brain`
 
-110 controller(s), 561 endpoint(s):
+111 controller(s), 565 endpoint(s):
 
 
 ### `a-2-a-client-config-controller`
@@ -442,6 +451,14 @@ the same pass. Only brain, heimdall and tyr changed beyond the generation dates 
 | GET | `/brain/api/users/ContentMetaInfosController/getContentObject` | getContentObject |
 | POST | `/brain/api/users/ContentMetaInfosController/searchByDocumentName` | searchByDocumentName |
 | POST | `/brain/api/users/ContentMetaInfosController/searchByDocumentNamePaged` | searchByDocumentNamePaged |
+
+### `contents-acl-update-controller`
+| Method | Path | Operation |
+|---|---|---|
+| POST | `/brain/api/admin/ContentsAclUpdateController/getContentsAclUpdateStatus` | getContentsAclUpdateStatus |
+| POST | `/brain/api/admin/ContentsAclUpdateController/startContentsAclUpdate` | startContentsAclUpdate |
+| POST | `/brain/api/admin/ContentsAclUpdateController/stopContentsAclUpdate` | stopContentsAclUpdate |
+| POST | `/brain/api/admin/ContentsAclUpdateController/streamContentsAclUpdateProgress` | streamContentsAclUpdateProgress |
 
 ### `contents-reset-controller`
 | Method | Path | Operation |
