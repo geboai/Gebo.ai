@@ -293,6 +293,26 @@
 }
 
 // the reasoning while it streams, in the answer's place until the answer starts
+.gebo-ai-reusable-chat__interaction-unanswered {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 8px 0;
+  padding: 8px 12px;
+  border-left: 3px solid #f59e0b;
+  overflow-wrap: anywhere;
+  .pi {
+    margin-top: 3px;
+    color: #f59e0b;
+  }
+  &-label {
+    font-weight: 600;
+  }
+  &-detail {
+    font-size: 12px;
+    opacity: 0.8;
+  }
+}
+
 .gebo-ai-reusable-chat__interaction-thinking {
   margin: 4px 0 8px 0;
   &-label {

@@ -137,6 +137,18 @@
           }
           <markdown lineNumbers lineHighlight mermaid clipboard [mermaidOptions]="options"
           [data]="localizedAnswer(interaction?.response, $safeNavigationMigration(interaction?.response?.queryResponse))"></markdown>
+          @for (message of unansweredMessages(interaction?.response); track $index) {
+            <div class="gebo-ai-reusable-chat__interaction-unanswered" role="status">
+              <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+              <div>
+                <span id="UnansweredLabel" class="gebo-ai-reusable-chat__interaction-unanswered-label" gebo-ai-text>This question got no answer</span>
+                <div>{{message.summary}}</div>
+                @if (message.detail && message.detail !== message.summary) {
+                  <div class="gebo-ai-reusable-chat__interaction-unanswered-detail">{{message.detail}}</div>
+                }
+              </div>
+            </div>
+          }
 
           @if (interaction?.response?.id) {
             <div class="gebo-ai-reusable-chat__interaction-export-buttons">

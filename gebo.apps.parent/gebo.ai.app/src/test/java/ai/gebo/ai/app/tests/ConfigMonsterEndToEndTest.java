@@ -86,11 +86,14 @@ public class ConfigMonsterEndToEndTest extends AbstractBaseTestLLmsIntegrationTe
 	private static final String NETWORK = "CONFIG_MONSTER_TEST_NETWORK";
 	private static final String CONTROLLER = "/api/admin/ConfigMonsterController/";
 	private static final String MY_CHATS = "/api/users/GeboUserChatsController/getMyChats";
+	private static final String CHAT_HISTORY = "/api/users/GeboUserChatsController/getChatHistory";
 	private static final String MENU = "/api/users/GeboChatPipelinesController/personalPipelinesChatMenu";
 	private static final String PLAIN_USER = "config-monster-user@gebo.ai";
 	private static final String QUESTION = "GEBO_TEST_CONFIG_MONSTER_QUESTION: set the platform up.";
 	private static final String ASKING_QUESTION = "GEBO_TEST_CONFIG_MONSTER_ASKING: ask me the provider first.";
 	private static final String ANSWER = "GEBO_TEST_CONFIG_MONSTER_ANSWER";
+	private static final String FAILING_QUESTION = "GEBO_TEST_CONFIG_MONSTER_FAILING: what about our ERP?";
+	private static final String PROVIDER_FAILURE = "what the provider of the test said";
 	private static final String TOLD_THE_CHOICE = " chose: Ollama";
 	private static final Duration TIMEOUT = Duration.ofSeconds(120);
 
@@ -170,6 +173,9 @@ public class ConfigMonsterEndToEndTest extends AbstractBaseTestLLmsIntegrationTe
 						: null);
 		TestChatModel.setGlobalResponseLogic(prompt -> {
 			prompts.add(String.valueOf(prompt));
+			if (prompt != null && prompt.contains(FAILING_QUESTION) && !prompt.contains(QUESTION)) {
+				throw new IllegalStateException(PROVIDER_FAILURE);
+			}
 			return prompt != null && (prompt.contains(QUESTION) || prompt.contains(TOLD_THE_CHOICE)) ? ANSWER : "";
 		});
 	}
@@ -267,6 +273,34 @@ public class ConfigMonsterEndToEndTest extends AbstractBaseTestLLmsIntegrationTe
 		assertNotNull(answer, "the respawn ends with its response");
 		assertTrue(String.valueOf(answer.getQueryResponse()).contains(ANSWER), answer.getQueryResponse());
 		assertTrue(chatPipelineService.pendingNetworkOfAgentsSuspension(chat).isEmpty(), "nothing waits any more");
+	}
+
+	@Test
+	public void aQuestionTheProviderFailedIsKeptWithTheReason() throws Exception {
+		final String chat = openChat();
+		final List<GeboChatMessageEnvelope> streamed = stream(request(chat, FAILING_QUESTION));
+		final GeboChatResponse failed = lastOf(streamed);
+
+		// the error pops up in the chat while the request runs, as every failure of the network
+		assertTrue(streamed.stream().map(GeboChatMessageEnvelope::getContent).filter(GUserMessage.class::isInstance)
+				.map(GUserMessage.class::cast).anyMatch(x -> x.getSeverity() == GUserMessage.MsgServerity.error
+						&& x.getSummary().contains(PROVIDER_FAILURE)), "the failure is told live");
+		assertNotNull(failed, "the run ends with its response");
+		assertTrue(failed.getBackendMessages().stream().anyMatch(x -> x.getSummary().contains(PROVIDER_FAILURE)),
+				"told with the answer that did not come: " + failed.getBackendMessages());
+		// who opens the conversation again reads it
+		final JsonNode history = json(
+				http(DEFAULT_ALL_ROLES_USER, get(CHAT_HISTORY).param("code", chat))).path("interactions");
+		assertEquals(1, history.size(), "the question is kept: " + history);
+		final JsonNode reason = history.get(0).path("response").path("backendMessages");
+		assertEquals(1, reason.size(), reason.toString());
+		assertEquals("error", reason.get(0).path("severity").asText());
+		assertTrue(reason.get(0).path("summary").asText().contains(PROVIDER_FAILURE), reason.toString());
+
+		// and the conversation goes on, the answer that comes with no error on it
+		final GeboChatResponse answer = lastOf(stream(request(chat, QUESTION)));
+		assertTrue(String.valueOf(answer.getQueryResponse()).contains(ANSWER), answer.getQueryResponse());
+		assertTrue(answer.getBackendMessages().isEmpty(), "no error on it: " + answer.getBackendMessages());
 	}
 
 	@Test

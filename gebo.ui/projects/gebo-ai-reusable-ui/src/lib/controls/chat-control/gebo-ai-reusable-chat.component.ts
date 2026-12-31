@@ -25,6 +25,7 @@ import { FormControl, FormGroup } from "@angular/forms";
 import { AdditionalContent, AnswerFeedbackRequest, BASE_PATH, CalledFunction, ChatWrittenFile, GConversationFile, GeboChatLibrariesControllerService, GBaseChatModelChoice, GChatAnswerFeedback, GeboChatControllerService, GeboChatPipelinesControllerService, GeboChatRequest, GeboChatResponse, GeboChatUserInfo, GeboRagChatControllerService, GeboTextToSpeechControllerService, GeboTranscriptControllerService, GeboUserChatsControllerService, GResponseDocumentRef, GUserChatInfo, GUserMessage, LLMGeneratedResource, ModelProviderCapabilities, PipelineChatMenu, SpeechRequest, TranscriptResponse, NetworkOfAgentsSuspendedState, WaitingConditionsControllerService } from "@gebo.ai/gebo-ai-rest-api";
 import { SuspensionAnswer } from "./chat-suspension-answer.component";
 import { GeboAISuspensionTextsService, localizedSuspendedAnswer, SuspensionTexts } from "./chat-suspension-texts";
+import { unansweredMessages } from "./unanswered-messages";
 import { MermaidAPI } from "ngx-markdown";
 import { ConfirmationService, ToastMessageOptions } from "@openng/optimus-ui/api";
 import { forkJoin, map, Observable, of, Subject } from "rxjs";
@@ -468,6 +469,9 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         this.localizedAnswers.set(response, { answer, texts, localized });
         return localized;
     }
+
+    /** Why a question has no answer, shown in its place. */
+    protected readonly unansweredMessages = unansweredMessages;
 
     protected get areaContext(): GeboAIReusableChatAreaContext {
         return {

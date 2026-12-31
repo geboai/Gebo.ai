@@ -275,7 +275,7 @@ public class ChatPipelinesExecutorImpl implements IChatPipelinesExecutor {
 
 		Sinks.Many<GeboChatMessageEnvelope> sink = Sinks.many().unicast().onBackpressureBuffer();
 
-		ISinkUIEmitter emitter = new SinkUIEmitterImpl(sink);
+		SinkUIEmitterImpl emitter = new SinkUIEmitterImpl(sink);
 
 		Mono<StreamingLastStep> routingMono = Mono.fromCallable(() -> {
 			return runAs.doRunAsWithReturnAndException(() -> {
@@ -318,7 +318,8 @@ public class ChatPipelinesExecutorImpl implements IChatPipelinesExecutor {
 						Flux<GeboChatMessageEnvelope> outputFlux = ChatRequestEnding.ending(
 								streamingOutputService.execute(lastStepData.getRuntimeData(), emitter,
 										models.getChatModel(), models.getServiceModel()),
-								chatSessionLifecycleService, request, response, chatModel, runAs);
+								chatSessionLifecycleService, request, response, chatModel, runAs,
+								emitter::getLastFailure);
 
 						return Flux.concat(routingInfoFlux, outputFlux);
 					});
@@ -534,7 +535,7 @@ public class ChatPipelinesExecutorImpl implements IChatPipelinesExecutor {
 		}
 		final ReactiveIdentityUtil runAs = ReactiveIdentityUtil.create();
 		Sinks.Many<GeboChatMessageEnvelope> sink = Sinks.many().unicast().onBackpressureBuffer();
-		ISinkUIEmitter emitter = new SinkUIEmitterImpl(sink);
+		SinkUIEmitterImpl emitter = new SinkUIEmitterImpl(sink);
 
 		Mono<StreamingLastStep> routingMono = Mono.fromCallable(() -> {
 			return runAs.doRunAsWithReturnAndException(() -> {
@@ -568,7 +569,8 @@ public class ChatPipelinesExecutorImpl implements IChatPipelinesExecutor {
 						Flux<GeboChatMessageEnvelope> outputFlux = ChatRequestEnding.ending(
 								streamingOutputService.execute(lastStepData.getRuntimeData(), emitter,
 										models.getChatModel(), models.getServiceModel()),
-								chatSessionLifecycleService, request, response, chatModel, runAs);
+								chatSessionLifecycleService, request, response, chatModel, runAs,
+								emitter::getLastFailure);
 						return Flux.concat(routingInfoFlux, outputFlux);
 					});
 				}
