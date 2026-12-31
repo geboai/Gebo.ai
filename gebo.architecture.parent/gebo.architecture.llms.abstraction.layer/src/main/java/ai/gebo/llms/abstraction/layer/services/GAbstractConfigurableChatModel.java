@@ -1079,8 +1079,7 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 				String request = chatInteraction.getUser();
 				String assistant = chatInteraction.getAssistant();
 				if (request != null) {
-					UserMessage _request = new UserMessage(request);
-					message_list.add(_request);
+					addUserTurn(message_list, request);
 				}
 
 				if (assistant != null) {
@@ -1090,6 +1089,19 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 			}
 		}
 		return message_list;
+	}
+
+	/**
+	 * Adds a user message to the history; after a turn the model wrote no answer in
+	 * (it only called a tool that put something to the user) the two are one message,
+	 * so that user messages and answers alternate.
+	 */
+	private static void addUserTurn(List<Message> messages, String user) {
+		if (!messages.isEmpty() && messages.get(messages.size() - 1) instanceof UserMessage unanswered) {
+			messages.set(messages.size() - 1, new UserMessage(unanswered.getText() + "\n\n" + user));
+		} else {
+			messages.add(new UserMessage(user));
+		}
 	}
 
 	protected List<Message> createHistoryMessages(IChatRequestContext chatContext) {
@@ -1133,16 +1145,17 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 				template.add(IChatRequestContext.CONSOLIDATED_HISTORY_PROMPT_PARAM, consolidated);
 				template.add(IChatRequestContext.USER_QUESTION_PROMPT_PARAM, user != null ? user : "");
 				UserMessage firstUserMessage = new UserMessage(template.render());
-				AssistantMessage firstAssistantMessage = new AssistantMessage(assistant != null ? assistant : "");
 				messages.add(firstUserMessage);
-				messages.add(firstAssistantMessage);
+				if (assistant != null) {
+					messages.add(new AssistantMessage(assistant));
+				}
 			} else {
 				String user = interactions.get(i).getUser();
 				String assistant = interactions.get(i).getAssistant();
-				UserMessage userMessage = new UserMessage(user != null ? user : "");
-				AssistantMessage assistantMessage = new AssistantMessage(assistant != null ? assistant : "");
-				messages.add(userMessage);
-				messages.add(assistantMessage);
+				addUserTurn(messages, user != null ? user : "");
+				if (assistant != null) {
+					messages.add(new AssistantMessage(assistant));
+				}
 			}
 		}
 		return messages;

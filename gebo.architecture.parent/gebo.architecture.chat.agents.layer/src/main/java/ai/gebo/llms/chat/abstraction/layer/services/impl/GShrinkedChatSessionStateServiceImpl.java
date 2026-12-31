@@ -25,6 +25,7 @@ import ai.gebo.llms.chat.abstraction.layer.session.model.GDocumentReferenceSTO;
 import ai.gebo.llms.chat.abstraction.layer.session.model.LLMGeneratedResourceSTO;
 import ai.gebo.llms.chat.abstraction.layer.session.model.ShrinkedChatSessionState;
 import ai.gebo.llms.chat.abstraction.layer.session.model.UserUploadedContentSTO;
+import ai.gebo.llms.chat.pipelines.service.impl.NetworkOfAgentsSuspensionTransport;
 import lombok.AllArgsConstructor;
 
 @Component
@@ -63,6 +64,8 @@ public class GShrinkedChatSessionStateServiceImpl implements IGShrinkedChatSessi
 		interaction.setRequestId(request.getId());
 		interaction.setUserTokenSize(length);
 		interaction.setAssistant(CSSSimplefiedInteraction.withoutDocumentsNotes(response.getQueryResponse()));
+		interaction.keepPutToTheUser(
+				NetworkOfAgentsSuspensionTransport.render(response.getNetworkOfAgentsSuspendedState()));
 		interaction.setUserIntent(request.getUserIntent());
 		// the documents the answer rested on: they stay valid for the chat
 		interaction.setDocumentsRef(CSSSimplefiedInteraction.keptDocuments(response.getDocumentsRef()));

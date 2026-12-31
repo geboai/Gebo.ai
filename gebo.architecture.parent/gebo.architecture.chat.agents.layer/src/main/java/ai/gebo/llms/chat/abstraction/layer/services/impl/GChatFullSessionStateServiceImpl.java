@@ -35,6 +35,7 @@ import ai.gebo.llms.chat.abstraction.layer.session.model.ChatFullSessionState;
 import ai.gebo.llms.chat.abstraction.layer.session.model.GDocumentReferenceSTO;
 import ai.gebo.llms.chat.abstraction.layer.session.model.LLMGeneratedResourceSTO;
 import ai.gebo.llms.chat.abstraction.layer.session.model.UserUploadedContentSTO;
+import ai.gebo.llms.chat.pipelines.service.impl.NetworkOfAgentsSuspensionTransport;
 import lombok.AllArgsConstructor;
 
 @Component
@@ -88,6 +89,8 @@ public class GChatFullSessionStateServiceImpl implements IGChatFullSessionStateS
 		interaction.setUserTokenSize(length);
 		interaction.setUserIntent(request.getUserIntent());
 		interaction.setAssistant(CSSSimplefiedInteraction.withoutDocumentsNotes(response.getQueryResponse()));
+		interaction.keepPutToTheUser(
+				NetworkOfAgentsSuspensionTransport.render(response.getNetworkOfAgentsSuspendedState()));
 		// the documents the answer rested on: they stay valid for the chat
 		interaction.setDocumentsRef(CSSSimplefiedInteraction.keptDocuments(response.getDocumentsRef()));
 		interaction.setListedDocumentNames(response.getListedDocumentNames() != null
