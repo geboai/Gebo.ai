@@ -30,7 +30,7 @@ The Confluence integration reads Confluence spaces through the Confluence REST A
 | What Gebo.ai sees | Exactly what the Confluence account can view, restricted pages included if the account is allowed. Use a dedicated account limited to the spaces you want to share. |
 | Live search in the chat | Besides the indexed contents, the AI can search Confluence live with the same account (C.7). |
 
-> **Important: Confluence Cloud: run the compatibility check of A.4 before configuring Gebo.ai.** Atlassian is retiring an older version of the Confluence Cloud interface that this release of Gebo.ai uses to list spaces and read pages. The check takes one command and tells at once whether your site still answers it.
+> **Important: Confluence Cloud: test the token with the command of A.4 before configuring Gebo.ai.** One command tells at once whether the site address, the account and the token are right.
 
 > **Security:** Gebo.ai reads everything the Confluence account can view, and the chat's live Confluence search uses the same account. Never use an administrator or your personal account: use a dedicated account with view permission only on the spaces to share.
 
@@ -52,7 +52,7 @@ The Confluence integration reads Confluence spaces through the Confluence REST A
 | Base internet address | `https://your-company.atlassian.net`, **without** `/wiki` | the Confluence address with its context path, if any: `https://confluence.your-company.com` or `https://intranet.your-company.com/confluence` |
 | User name | the account **e-mail** | the Confluence **user name** (login) |
 | Secret | a classic **API token** (A.3) | the account **password** |
-| Steps of this part | A.2, A.3, **A.4 (compatibility check)**, A.5 | A.6, A.7, A.8 |
+| Steps of this part | A.2, A.3, **A.4 (token test)**, A.5 | A.6, A.7, A.8 |
 
 ### A.2 Confluence Cloud: the account and its access
 
@@ -91,30 +91,27 @@ Every step comes from Manage API tokens for your Atlassian account (https://supp
 - Gebo.ai sends the e-mail as user name and the token as password ("Build a string of the form `your_email@domain.com:your_user_api_token`", Basic auth for REST APIs (https://developer.atlassian.com/cloud/confluence/basic-auth-for-rest-apis/)). Never use the account password.
 - Paste the token without spaces or line breaks.
 
-### A.4 Before you start: check that your Confluence Cloud still answers the content API
+### A.4 Confluence Cloud: test the address and the token
 
-Do this check right after creating the token, **before any step of Part B**. Atlassian is retiring an older version of the Confluence Cloud interface (the "v1" content API) that this release of Gebo.ai uses to list the spaces and read the pages. Atlassian has announced its retirement (deprecation timeline (https://community.developer.atlassian.com/t/update-to-confluence-v1-api-deprecation-timeline/79687)); sites where it has been retired already answer **410 Gone**, and there is no Confluence setting that brings it back. This is a compatibility check of your site with this release of Gebo.ai.
+Do this test right after creating the token, **before any step of Part B**. Gebo.ai reads Confluence Cloud with Atlassian's current interface, the REST API v2: the command asks it for the spaces, as Gebo.ai does when you save the connection.
 
 1. Open a terminal on the Gebo.ai server (or in its container, D.3). On Windows PowerShell type `curl.exe` instead of `curl` and write the command on one line.
 2. Run this command, replacing `<EMAIL>` with the account e-mail, `<API_TOKEN>` with the token and `your-company` with your site name:
 
 ```
 curl -s -D - -u "<EMAIL>:<API_TOKEN>" -H "Accept: application/json" \
-  "https://your-company.atlassian.net/wiki/rest/api/space?limit=10"
+  "https://your-company.atlassian.net/wiki/api/v2/spaces?limit=10"
 ```
 
 3. Read the first line of the answer and the text below it:
 
 | Answer | Meaning | What to do |
 | --- | --- | --- |
-| `HTTP/2 200` (or `HTTP/1.1 200`) and text starting with `{"results":[` | Your site still answers: Gebo.ai can read it today. | Continue with A.5 and Part B. Repeat the check if Gebo.ai later reports errors. |
-| `410` and *This deprecated endpoint has been removed* | **Atlassian has retired that interface on your site.** | Before going on with Part B, contact Gebo.ai support for the release that works with the current Confluence Cloud interface. |
+| `HTTP/2 200` (or `HTTP/1.1 200`) and text starting with `{"results":[` | Address, account and token are right: the text lists the spaces the account sees. | Continue with A.5 and Part B. If `results` is empty, give the account the permission on the spaces (A.2). |
 | `401` | The e-mail or the token is wrong, or the token is scoped. | Check A.2 and A.3 and run the check again. |
 | `403` | IP allowlist or blocked API tokens. | See A.5. |
 | `404` | Wrong site name. | Use the address you see in the browser. |
 | No HTTP line at all | Network, proxy or certificate problem of the server. | See D.2 and D.3. |
-
-> **Warning:** A site that passes the check today can be switched off later by Atlassian. If a Confluence Cloud source that worked starts failing and the Gebo.ai log or this check shows **410**, the cause is the same: contact Gebo.ai support.
 
 Other useful tests with the same token:
 
@@ -122,13 +119,13 @@ Other useful tests with the same token:
 # 1. who am I: 200 and your account = the credential works
 curl -s -u "<EMAIL>:<API_TOKEN>" https://your-company.atlassian.net/wiki/rest/api/user/current
  
-# 2. pages of a space (replace KEY with the space key)
+# 2. one space (replace KEY with the space key): the space in "results" = the account sees it
 curl -s -u "<EMAIL>:<API_TOKEN>" \
-  "https://your-company.atlassian.net/wiki/rest/api/content?spaceKey=KEY&limit=5"
+  "https://your-company.atlassian.net/wiki/api/v2/spaces?keys=KEY"
  
 # 3. the common mistake: /wiki typed in the address doubles it -> 404
 curl -s -o /dev/null -w "%{http_code}\n" -u "<EMAIL>:<API_TOKEN>" \
-  https://your-company.atlassian.net/wiki/wiki/rest/api/space
+  https://your-company.atlassian.net/wiki/wiki/api/v2/spaces
 ```
 
 ### A.5 Confluence Cloud: site address, expiry and organization controls
@@ -260,7 +257,7 @@ When you save the system from the editor of B.4, the test gives more specific me
 | Inserted credentials are invalid | Confluence answered 401 or 403: wrong e-mail, token or password; scoped token; CAPTCHA; basic authentication disabled; IP allowlist. |
 | The remote system address seems to point to an unavailable resource (4XX) | Confluence answered 404: `/wiki` typed on Cloud, context path missing on Data Center, wrong host. |
 | The configured confluence backend is in error state (5XX) | Server error of Confluence. |
-| Wrong Confluence system configuration or remote system in an incoherent state | Any other error: DNS, proxy, certificate, timeout, an HTML login or security-check page instead of data, or (Cloud) a 410 answer (A.4). |
+| Wrong Confluence system configuration or remote system in an incoherent state | Any other error: DNS, proxy, certificate, timeout, an HTML login or security-check page instead of data. |
 | Wrong credential format: "For Confluence on premise software the required credentials format are username+password" | The identity type does not match the version. The same text appears for a Cloud system whose identity is not a token identity. |
 | No confluence version inserted / No credentials inserted | The version or the identity is missing. |
 | Gebo.ai secret credentials access error | The stored identity cannot be read. |
@@ -402,10 +399,10 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| **Cannot access confluence** on Create, without details | Wrong **Confluence version** (left on On premise for a Cloud site), `/wiki` in the Cloud address, context path missing on Data Center, the Gebo.ai user name left in **Confluence username**, wrong token or password, scoped token, network or certificate, a site that answers 410 (A.4). | Run A.4 or A.8 from the Gebo.ai server; read the Gebo.ai log (D.5); fix and click **Create** again. |
+| **Cannot access confluence** on Create, without details | Wrong **Confluence version** (left on On premise for a Cloud site), `/wiki` in the Cloud address, context path missing on Data Center, the Gebo.ai user name left in **Confluence username**, wrong token or password, scoped token, network or certificate. | Run A.4 or A.8 from the Gebo.ai server; read the Gebo.ai log (D.5); fix and click **Create** again. |
 | Inserted credentials are invalid | 401 or 403 (see the tables below). | Below, by edition. |
 | The remote system address seems to point to an unavailable resource (4XX) | Address: `/wiki` doubled on Cloud, context path missing on Data Center. | Fix **Base internet address** (A.1). |
-| Wrong Confluence system configuration or remote system in an incoherent state | DNS, proxy, certificate, timeout; an HTML page (login, single sign-on, security check) instead of data; 410 on Cloud. | D.2 and D.3; for 410 see A.4. |
+| Wrong Confluence system configuration or remote system in an incoherent state | DNS, proxy, certificate, timeout; an HTML page (login, single sign-on, security check) instead of data. | D.2 and D.3. |
 | Some spaces are missing in the tree | The account has no **View** on them. | A.2 (Cloud) or A.6 (Data Center). |
 | Pages missing after the publication | Page restrictions, inherited from a parent page. | Give the account **Can view** on the top restricted page. |
 | No attachment to tick in the tree (Data Center) | On Data Center the attachments come with their page. | Tick the page: its attachments are read with it. |
@@ -414,7 +411,6 @@ Open the tab **Security access settings** of the data source. The fieldset **Who
 
 | Symptom | Cause | Fix |
 | --- | --- | --- |
-| **410 Gone** "This deprecated endpoint has been removed" | Atlassian has retired on your site the Confluence Cloud interface this release of Gebo.ai uses. | Contact Gebo.ai support for the release that works with the current interface (A.4). |
 | **401** | User name is not the e-mail; token mistyped or with spaces; account password instead of a token. | E-mail and a fresh classic token; test A.4 command 1. |
 | 401 with a token that works on `api.atlassian.com` | A scoped token or a service-account token. | Classic token of a normal account (A.3). |
 | 401 after months of working | Token expired, revoked, or (from March 1, 2027) unused for 90 days. | New token (B.4); a re-check schedule (C.4). |
@@ -457,10 +453,10 @@ Most connection problems are network problems of the **server**, not of your bro
 # open a shell in the Gebo.ai container (local Docker installation)
 docker exec -it gebo-monolith-gebo.ai-1 sh
 # then, inside the container:
-curl -sv -u "<EMAIL>:<API_TOKEN>" https://your-company.atlassian.net/wiki/rest/api/space
+curl -sv -u "<EMAIL>:<API_TOKEN>" https://your-company.atlassian.net/wiki/api/v2/spaces
 # if curl is missing in the image, use a curl container on the same Docker network:
 docker run --rm --network <gebo-network> curlimages/curl:latest \
-  -sv -u "<EMAIL>:<API_TOKEN>" https://your-company.atlassian.net/wiki/rest/api/space
+  -sv -u "<EMAIL>:<API_TOKEN>" https://your-company.atlassian.net/wiki/api/v2/spaces
 ```
 
 - An HTTP status (200, 401, 403, 404...) means that network and TLS work: the problem is the credential, the permissions or the address path.
@@ -500,7 +496,7 @@ services:
 - More detail: raise the log level of the `ai.gebo.atlassian.confluence` package to DEBUG (Spring Boot property `logging.level.ai.gebo.atlassian.confluence=DEBUG`, for example as the environment variable `LOGGING_LEVEL_AI_GEBO_ATLASSIAN_CONFLUENCE=DEBUG`). Credentials are kept out of the logs.
 - The tab **Logs** of the data source and the **Publication log** of each publication keep the per-content messages.
 
-Reading the result of the D.3 test (Data Center: use the commands of A.8): **200** with spaces means credentials and network are fine, look at the permissions; **410** the retired Cloud interface (A.4); **401** the user name, the token or the password, or a CAPTCHA; **403** an IP allowlist or basic authentication disabled; **404** the address; no HTTP answer means DNS, port, proxy or certificate.
+Reading the result of the D.3 test (Data Center: use the commands of A.8): **200** with spaces means credentials and network are fine, look at the permissions; **401** the user name, the token or the password, or a CAPTCHA; **403** an IP allowlist or basic authentication disabled; **404** the address; no HTTP answer means DNS, port, proxy or certificate.
 
 ## URL references
 
@@ -522,15 +518,15 @@ Every address of Atlassian (Confluence Cloud and Data Center) used in this guide
 | Confluence Cloud pages | `https://<your-site>.atlassian.net/wiki/spaces/<KEY>/pages/<page-id>` | open the page; Gebo.ai adds `/wiki` itself |
 | Space settings > Users (space permissions or roles) | `https://<your-site>.atlassian.net/wiki/spaces/<KEY>`<br>No direct address of the settings page in the vendor docs: open the space, then the menu. | the space > **Space settings** > **Users**; or **Confluence settings** > **Permissions** > **Space roles** (A.2) |
 | Space settings > Content > Restricted | `https://<your-site>.atlassian.net/wiki/spaces/<KEY>`<br>No direct address in the vendor docs: open the space, then the menu. | the space > **Space settings** > **Content** > **Restricted** (A.2) |
-| Compatibility check: spaces (content API v1) | `https://<your-site>.atlassian.net/wiki/rest/api/space?limit=10` | curl check of A.4; **410** = retired on the site |
+| Token test: spaces | `https://<your-site>.atlassian.net/wiki/api/v2/spaces?limit=10` | curl test of A.4 |
 | REST test: who am I | `https://<your-site>.atlassian.net/wiki/rest/api/user/current` | curl test 1 of A.4 |
-| REST: pages of a space | `https://<your-site>.atlassian.net/wiki/rest/api/content?spaceKey=<KEY>&limit=5` | curl test 2 of A.4; called by Gebo.ai during the ingestion |
-| REST: spaces (connection test, tree) | `https://<your-site>.atlassian.net/wiki/rest/api/space` | called by Gebo.ai on Create and Save and for the tree; D.3 test |
-| REST: page body, child pages, attachments | `https://<your-site>.atlassian.net/wiki/rest/api/content/<page-id>?expand=body.view` | called by Gebo.ai; children at `.../content/<page-id>/child/page` and `/child/attachment` |
-| REST: attachment metadata (v2) | `https://<your-site>.atlassian.net/wiki/api/v2/attachments/<id>` | called by Gebo.ai during the ingestion |
-| Attachment download | `https://<your-site>.atlassian.net/wiki/download/attachments/<page-id>/<file-name>`<br>Downloads are redirected to `api.media.atlassian.com`: allow it in the firewall. | called by Gebo.ai |
+| REST: one space, by its key | `https://<your-site>.atlassian.net/wiki/api/v2/spaces?keys=<KEY>` | curl test 2 of A.4; called by Gebo.ai during the ingestion, then the pages of the space at `/wiki/api/v2/spaces/<space-id>/pages` |
+| REST: spaces (connection test, tree) | `https://<your-site>.atlassian.net/wiki/api/v2/spaces` | called by Gebo.ai on Create and Save and for the tree; D.3 test |
+| REST: page body, child pages, attachments | `https://<your-site>.atlassian.net/wiki/api/v2/pages/<page-id>?body-format=view` | called by Gebo.ai; children at `.../pages/<page-id>/direct-children` and `/attachments`; the blog posts at `/wiki/api/v2/blogposts/<id>` |
+| REST: attachment metadata | `https://<your-site>.atlassian.net/wiki/api/v2/attachments/<id>` | called by Gebo.ai during the ingestion |
+| Attachment download | `https://<your-site>.atlassian.net/wiki/rest/api/content/<page-id>/child/attachment/<attachment-id>/download`<br>Downloads are redirected to `api.media.atlassian.com`: allow it in the firewall. | called by Gebo.ai |
 | REST: CQL search (live search) | `https://<your-site>.atlassian.net/wiki/rest/api/search?cql=<query>` | called by the chat's Confluence Search (C.7) |
-| The common mistake: /wiki doubled | `https://<your-site>.atlassian.net/wiki/wiki/rest/api/space` | curl test 3 of A.4: answers 404 |
+| The common mistake: /wiki doubled | `https://<your-site>.atlassian.net/wiki/wiki/api/v2/spaces` | curl test 3 of A.4: answers 404 |
 | Atlassian API gateway (scoped tokens) | `https://api.atlassian.com/ex/confluence/<cloudId>` | A.3: the address of the scoped tokens; Gebo.ai calls the address of the site |
 | Cloud ID of the site (scoped-token tests only) | `https://<your-site>.atlassian.net/_edge/tenant_info`<br>Not a supported API (Atlassian Community). | answers `{"cloudId":"..."}` |
 | Atlassian Cloud status | https://status.atlassian.com/ | check before retrying on 5xx |
@@ -568,12 +564,7 @@ The vendor documentation this guide is based on, and the source of every vendor 
 | Set API token access | https://support.atlassian.com/security-and-access-policies/docs/set-api-token-access | external users (A.5) |
 | Specify IP addresses for app access | https://support.atlassian.com/security-and-access-policies/docs/specify-ip-addresses-for-product-access | IP allowlists (A.5) |
 | ACCESS-2586 | https://jira.atlassian.com/browse/ACCESS-2586 | Create API token greyed out |
-| Update to Confluence v1 API deprecation timeline | https://community.developer.atlassian.com/t/update-to-confluence-v1-api-deprecation-timeline/79687 | the retirement behind the check of A.4 |
-| RFC-19: deprecation of Confluence Cloud REST API v1 endpoints | https://community.developer.atlassian.com/t/rfc-19-deprecation-of-confluence-cloud-rest-api-v1-endpoints/71752 | the v1 retirement (A.4) |
-| mcp-atlassian issue 1598 | https://github.com/sooperset/mcp-atlassian/issues/1598 | 410 Gone observed on the v1 endpoints (A.4) |
-| confluence-cli issue 296 | https://github.com/pchuri/confluence-cli/issues/296 | a later 410 report |
-| Confluence Cloud REST API v1 specification | https://developer.atlassian.com/cloud/confluence/swagger.v3.json | v1 endpoints no longer listed |
-| Confluence Cloud REST API v2 specification | https://developer.atlassian.com/cloud/confluence/openapi-v2.v3.json | the v2 replacements |
+| Confluence Cloud REST API v2 specification | https://developer.atlassian.com/cloud/confluence/openapi-v2.v3.json | the interface Gebo.ai reads Confluence Cloud with |
 | Community: API token authentication failing | https://community.atlassian.com/forums/Confluence-questions/API-Token-authentication-failing-What-am-I-doing-wrong/qaq-p/3039044 | 401 causes on Cloud |
 | CONFCLOUD-61557 | https://jira.atlassian.com/browse/CONFCLOUD-61557 | no REST export to PDF on Cloud |
 | What are space permissions? (Cloud) | https://support.atlassian.com/confluence-cloud/docs/what-are-space-permissions/ | View permission, Viewer role (A.2) |
