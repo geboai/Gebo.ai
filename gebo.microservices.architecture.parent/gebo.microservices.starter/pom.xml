@@ -36,6 +36,17 @@
 			<artifactId>gebo.microservices.internal-topology.controllers</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- The web settings of every service: how the JSON of the REST calls is written
+		     and read (dates, unknown fields, pages) and the RestTemplate. Never only
+		     through gebo.architecture.swagger: a service built without swagger-on would
+		     write and read the dates differently from one built with it, and the calls
+		     between the two are refused. Not on the gateway, that is not built on this
+		     starter: it is reactive and this brings the servlet web stack. -->
+		<dependency>
+			<groupId>ai.gebo.architecture</groupId>
+			<artifactId>gebo.webconfig</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 	</dependencies>
 
 	<profiles>
