@@ -184,6 +184,22 @@ class AskUserEntityOperationsTest {
 	}
 
 	@Test
+	void whatTheFormDoesNotChangeIsToldToTheModelAlone() {
+		final ToolCallback tool = AskUserEntityOperationsToolFactory.declareAskUserUpdateTool(Customer.class, "Customer",
+				CUSTOMER, ONLY_C1, false, "The form does not change the country.");
+
+		final String description = tool.getToolDefinition().description();
+		assertTrue(description.contains("of type: " + CUSTOMER + ". The form does not change the country. "), description);
+		assertEquals(askUpdate(false).getToolDefinition().description(),
+				description.replace(" The form does not change the country.", ""), "nothing else is said differently");
+
+		call(tool, "{\"code\":\"c1\"}");
+
+		assertEquals("Update the client of the shop with code c1",
+				translator.translate(waitedAndSaved()).getAttributes().get("statement"), "the user is not told it");
+	}
+
+	@Test
 	void anInsertOpensANewFormAndTheModelIsToldTheCodeOfTheEntry() {
 		final ToolCallback tool = askInsert(true);
 		assertEquals("askUserInsertCustomer", tool.getToolDefinition().name());

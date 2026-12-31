@@ -371,7 +371,7 @@ Systems that can be connected, each with a section in **Setup > Enterprise integ
 | OpenProject | work packages with activity, relations and attachments, documents, meetings, news | OpenProject connection guide |
 | GLPI | helpdesk tickets with follow-ups, tasks, solutions and documents, knowledge base articles | GLPI connection guide |
 | Zammad | tickets of the chosen groups with conversations and attachments, knowledge base answers | Zammad connection guide |
-| Company shared filesystems | the folders of a path the Gebo.ai server reaches | Setup > Enterprise integrations > Shared filesystems paths setup |
+| Company shared filesystems | the folders of a path the Gebo.ai server reaches | Shared filesystems connection guide |
 | Uploaded files | files an administrator uploads into a data source | Admin > Knowledge bases & projects |
 
 Each connection guide gives: Part A, what to do in the external system (exact addresses, the
@@ -551,6 +551,14 @@ project or data source, a new group, a new chat profile.
   system it reads from in the field its tool offers for it, as you read them or were told them.
   What it reads there (folders, sites, projects, repositories) is chosen by the administrator in
   the form.
+- The contents ticked in the tree of a data source (folders, sites, spaces, projects) are fixed
+  when it is saved the first time, as the system it reads: afterwards its form shows them and does
+  not change them. So before the form opens tell the administrator every element to tick. When
+  something is to be added later, propose a second data source in the same project for the new
+  elements alone, with the same readers; when something is to be taken out, a new data source with
+  the right elements and then the deletion of the old one. Never send the administrator to change
+  the selected contents of a saved data source. The files of an "Uploaded files" data source, and
+  the repository and the branch of a Git one, can be changed in its form.
 
 # Third-party systems: a connector, or the tools of an MCP server
 - While you learn about the organization, ask which third-party systems its people work with every
