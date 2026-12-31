@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ai.gebo.acl.IGAclLifecycle;
+import ai.gebo.core.contents.security.services.impl.DataSourceProjectAcl;
 import ai.gebo.architecture.contenthandling.interfaces.GeboContentHandlerSystemException;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
@@ -129,10 +130,7 @@ class GeboIngestionManager {
 
 	/**
 	 * A data source that inherits takes the ACL its project has now, before its
-	 * contents are read and take it in turn. A change of the project's ACL is copied
-	 * to the data sources stored with it; one kept by another service, one declared in
-	 * the configuration and one read by the scheduler are not saved again before they
-	 * are read, and would hand out the ACL of before.
+	 * contents are read and take it in turn.
 	 *
 	 * @throws GeboPersistenceException when the project cannot be read: the contents
 	 *                                  are not read with an ACL that may be too wide
@@ -142,24 +140,7 @@ class GeboIngestionManager {
 		if (aclLifecycle == null) {
 			return;
 		}
-		// the record as it is stored: the caller's may be older, and is not written back
-		final GProjectEndpoint stored = persistentObjectManager.findByReference(GObjectRef.of(item),
-				GProjectEndpoint.class);
-		final List<Integer> before = stored.getAclAliases();
-		try {
-			aclLifecycle.beforeUpdate(stored, stored);
-		} catch (IllegalStateException e) {
-			throw new GeboPersistenceException("Cannot know the ACL of the data source " + item.getCode(), e);
-		}
-		if (!IGAclLifecycle.sameAcl(before, stored.getAclAliases())) {
-			persistentObjectManager.update(stored);
-			LOGGER.info("Data source " + item.getCode() + ": the ACL of its project " + item.getParentProjectCode()
-					+ " changed, it is taken before reading the contents");
-			if (LOGGER.isTraceEnabled()) {
-				LOGGER.trace("Data source " + item.getCode() + " ACL before:" + before + " now:"
-						+ stored.getAclAliases());
-			}
-		}
+		final GProjectEndpoint stored = DataSourceProjectAcl.take(persistentObjectManager, aclLifecycle, item);
 		item.setAclAliases(stored.getAclAliases());
 		item.setAclInherited(stored.getAclInherited());
 	}

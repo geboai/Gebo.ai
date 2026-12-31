@@ -9,6 +9,7 @@
 
 package ai.gebo.core.contents.security.aclupdate.impl;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -32,12 +33,16 @@ import ai.gebo.acl.IGIngestedChunksAclUpdater.StoreKind;
 import ai.gebo.architecture.persistence.GeboPersistenceException;
 import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.core.contents.security.aclupdate.ContentsAclUpdateConfig;
+import ai.gebo.core.contents.security.aclupdate.IGContentsAclUpdatePartService;
 import ai.gebo.core.contents.security.aclupdate.IGContentsAclUpdateService;
 import ai.gebo.core.contents.security.aclupdate.IGContentsAclUpdateVeto;
 import ai.gebo.core.contents.security.aclupdate.model.ContentsAclUpdatePage;
+import ai.gebo.core.contents.security.aclupdate.model.ContentsAclUpdatePartProgress;
 import ai.gebo.core.contents.security.aclupdate.model.ContentsAclUpdateProgress;
+import ai.gebo.core.contents.security.aclupdate.model.ContentsAclUpdateScope;
 import ai.gebo.core.contents.security.aclupdate.model.ContentsAclUpdateState;
 import ai.gebo.core.contents.security.aclupdate.model.ContentsAclUpdateStatus;
+import ai.gebo.core.contents.security.services.impl.DataSourceProjectAcl;
 import ai.gebo.core.contents.security.services.impl.KnowledgeContentAclPolicy;
 import ai.gebo.core.messages.GDocumentReferencePayload;
 import ai.gebo.jobs.services.IGGeboIngestionJobQueueService;
@@ -73,7 +78,7 @@ import reactor.core.publisher.Sinks;
  * </p>
  */
 @Service
-public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService {
+public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService, IGContentsAclUpdatePartService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ContentsAclUpdateServiceImpl.class);
 	private static final String ACL = "aclAliases";
 	/** A chain of projects longer than this is a loop in the data, not a hierarchy. */
@@ -86,6 +91,7 @@ public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService 
 	private final ObjectProvider<IGIngestedChunksAclUpdater> stores;
 	private final ObjectProvider<IGDataSourceContentsAclContributor> contributors;
 	private final ObjectProvider<IGContentsAclUpdateVeto> vetoes;
+	private final ObjectProvider<IGAclLifecycle> aclLifecycle;
 	private final ContentsAclUpdateConfig config;
 	/** The updates running, and the ended ones until another starts. */
 	private final Map<String, Job> jobs = new ConcurrentHashMap<>();
@@ -95,7 +101,8 @@ public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService 
 			ObjectProvider<IGGeboIngestionJobQueueService> ingestions,
 			ObjectProvider<IGIngestedChunksAclUpdater> stores,
 			ObjectProvider<IGDataSourceContentsAclContributor> contributors,
-			ObjectProvider<IGContentsAclUpdateVeto> vetoes, ContentsAclUpdateConfig config) {
+			ObjectProvider<IGContentsAclUpdateVeto> vetoes, ObjectProvider<IGAclLifecycle> aclLifecycle,
+			ContentsAclUpdateConfig config) {
 		this.persistence = persistence;
 		this.hierarchy = hierarchy;
 		this.mongo = mongo;
@@ -104,6 +111,7 @@ public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService 
 		this.stores = stores;
 		this.contributors = contributors;
 		this.vetoes = vetoes;
+		this.aclLifecycle = aclLifecycle;
 		this.config = config;
 	}
 
@@ -117,13 +125,19 @@ public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService 
 
 	private static class Job {
 		private final List<Target> targets;
+		/** Whether other services do the rest of the update: they all end together. */
+		private final boolean part;
 		private final ContentsAclUpdateProgress progress = new ContentsAclUpdateProgress();
 		private final Sinks.Many<ContentsAclUpdateProgress> sink = Sinks.many().replay().latest();
 		private boolean stopAsked = false;
 		private boolean restoreAsked = false;
+		private boolean completeAsked = false;
+		private boolean contentsDone = false;
+		private long lastAsked = System.nanoTime();
 
-		private Job(List<Target> targets) {
+		private Job(List<Target> targets, boolean part) {
 			this.targets = targets;
+			this.part = part;
 			progress.setJobId(UUID.randomUUID().toString());
 			progress.setDataSources(targets.size());
 			sink.tryEmitNext(progress.copy());
@@ -148,6 +162,15 @@ public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService 
 
 		private synchronized boolean isEnded() {
 			return progress.getState().isEnded();
+		}
+
+		private synchronized ContentsAclUpdatePartProgress partProgress() {
+			lastAsked = System.nanoTime();
+			return new ContentsAclUpdatePartProgress(progress.copy(), contentsDone || progress.getState().isEnded());
+		}
+
+		private synchronized boolean isNotAskedFor(Duration time) {
+			return System.nanoTime() - lastAsked > time.toNanos();
 		}
 	}
 
@@ -255,12 +278,52 @@ public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService 
 	@Override
 	public ContentsAclUpdateStatus getStatus(GObjectRef<? extends GBaseObject> changed)
 			throws GeboPersistenceException {
-		final ContentsAclUpdateStatus status = new ContentsAclUpdateStatus();
 		if (!isAvailable()) {
 			LOGGER.debug("Update of the contents ACL not available here");
-			return status;
+			return new ContentsAclUpdateStatus();
 		}
-		for (Target target : targetsOf(dataSourcesBelow(changed))) {
+		final ContentsAclUpdateStatus status = statusOf(dataSourcesBelow(changed));
+		LOGGER.debug("Contents ACL below {} {}: {}", changed.getClassName(), changed.getCode(), status);
+		return status;
+	}
+
+	@Override
+	public ContentsAclUpdateStatus getPartStatus(ContentsAclUpdateScope scope) throws GeboPersistenceException {
+		if (!isAvailable()) {
+			LOGGER.debug("Update of the contents ACL not available here");
+			return new ContentsAclUpdateStatus();
+		}
+		final ContentsAclUpdateStatus status = statusOf(dataSourcesOf(scope));
+		LOGGER.debug("Contents ACL of the data sources kept here of {}: {}", scope, status);
+		return status;
+	}
+
+	/** The data sources of the scope that are kept here, with the ACL their project has now. */
+	private Collection<GProjectEndpoint> dataSourcesOf(ContentsAclUpdateScope scope) throws GeboPersistenceException {
+		final List<GProjectEndpoint> found = new ArrayList<>();
+		if (scope.getDataSource() != null) {
+			found.add(persistence.findByReference(scope.getDataSource(), GProjectEndpoint.class));
+		}
+		if (scope.getProjectCodes() != null) {
+			for (String code : scope.getProjectCodes()) {
+				found.addAll(persistence.findAllByQbeSettingFunction(GProjectEndpoint.class,
+						dataSource -> dataSource.setParentProjectCode(code)));
+			}
+		}
+		final IGAclLifecycle lifecycle = aclLifecycle.getIfAvailable();
+		final List<GProjectEndpoint> current = new ArrayList<>();
+		for (GProjectEndpoint dataSource : found) {
+			if (dataSource != null) {
+				current.add(lifecycle != null ? DataSourceProjectAcl.take(persistence, lifecycle, dataSource)
+						: dataSource);
+			}
+		}
+		return current;
+	}
+
+	private ContentsAclUpdateStatus statusOf(Collection<GProjectEndpoint> dataSources) {
+		final ContentsAclUpdateStatus status = new ContentsAclUpdateStatus();
+		for (Target target : targetsOf(dataSources)) {
 			// the root folder itself is no content anybody ingested
 			if (!mongo.exists(Query.query(of(target.dataSource())), GDocumentReference.class)
 					&& !mongo.exists(Query.query(of(target.dataSource()).and("_id").ne(target.rootFolder())),
@@ -278,7 +341,6 @@ public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService 
 			}
 		}
 		status.setUpdateNeeded(status.getDataSources() > 0);
-		LOGGER.debug("Contents ACL below {} {}: {}", changed.getClassName(), changed.getCode(), status);
 		return status;
 	}
 
@@ -292,7 +354,19 @@ public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService 
 		if (!isAvailable()) {
 			throw new IllegalStateException("The access rights of ingested contents cannot be updated here");
 		}
-		final Job job = new Job(targetsOf(dataSourcesBelow(changed)));
+		return start(new Job(targetsOf(dataSourcesBelow(changed)), false),
+				changed.getClassName() + " " + changed.getCode()).progress();
+	}
+
+	@Override
+	public ContentsAclUpdatePartProgress startPart(ContentsAclUpdateScope scope) throws GeboPersistenceException {
+		if (!isAvailable()) {
+			throw new IllegalStateException("The access rights of ingested contents cannot be updated here");
+		}
+		return start(new Job(targetsOf(dataSourcesOf(scope)), true), scope.toString()).partProgress();
+	}
+
+	private Job start(Job job, String of) {
 		synchronized (jobs) {
 			for (Target target : job.targets) {
 				if (runningOn(target) != null) {
@@ -300,15 +374,17 @@ public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService 
 							"The access rights of the contents of " + target.name() + " are being updated already");
 				}
 			}
-			jobs.values().removeIf(Job::isEnded);
+			// who coordinates a part may still have to ask how it ended
+			jobs.values().removeIf(
+					x -> x.isEnded() && (!x.part || x.isNotAskedFor(config.getOtherServicePatience())));
 			jobs.put(job.progress().getJobId(), job);
 		}
-		LOGGER.info("Update {} of the ACL of the contents below {} {}: {} data source(s)", job.progress().getJobId(),
-				changed.getClassName(), changed.getCode(), job.targets.size());
+		LOGGER.info("Update {} of the ACL of the contents below {}: {} data source(s)", job.progress().getJobId(), of,
+				job.targets.size());
 		final Thread thread = new Thread(() -> run(job), "contents-acl-update-" + job.progress().getJobId());
 		thread.setDaemon(true);
 		thread.start();
-		return job.progress();
+		return job;
 	}
 
 	@Override
@@ -322,6 +398,7 @@ public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService 
 				LOGGER.info("Update {} of the contents ACL: asked to stop{}", jobId, restore ? " and restore" : "");
 				job.stopAsked = true;
 				job.restoreAsked = restore;
+				job.notifyAll();
 				job.change(() -> job.progress.setState(ContentsAclUpdateState.STOPPING));
 			}
 			return job.progress();
@@ -332,6 +409,57 @@ public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService 
 	public Flux<ContentsAclUpdateProgress> getProgress(String jobId) {
 		final Job job = jobId != null ? jobs.get(jobId) : null;
 		return job != null ? job.sink.asFlux() : Flux.empty();
+	}
+
+	@Override
+	public ContentsAclUpdatePartProgress getPartProgress(String jobId) {
+		final Job job = jobId != null ? jobs.get(jobId) : null;
+		return job != null ? job.partProgress() : null;
+	}
+
+	@Override
+	public ContentsAclUpdatePartProgress stopPart(String jobId, boolean restore) {
+		stop(jobId, restore);
+		return getPartProgress(jobId);
+	}
+
+	@Override
+	public ContentsAclUpdatePartProgress completePart(String jobId) {
+		final Job job = jobId != null ? jobs.get(jobId) : null;
+		if (job == null) {
+			return null;
+		}
+		synchronized (job) {
+			LOGGER.debug("Update {} of the contents ACL: the parts of the other services are done too", jobId);
+			job.completeAsked = true;
+			job.notifyAll();
+			return job.partProgress();
+		}
+	}
+
+	/**
+	 * Its contents are done, those of the other services maybe not: until they are, a
+	 * stop may still ask to restore them all.
+	 */
+	private void waitForTheOtherParts(Job job) {
+		final Duration patience = config.getOtherServicePatience();
+		synchronized (job) {
+			job.contentsDone = true;
+			job.lastAsked = System.nanoTime();
+			while (!job.stopAsked && !job.completeAsked) {
+				if (job.isNotAskedFor(patience)) {
+					LOGGER.warn("Update {} of the contents ACL: nobody asked for it since {}, it completes by itself",
+							job.progress.getJobId(), patience);
+					return;
+				}
+				try {
+					job.wait(Math.max(1, Math.min(1000, patience.toMillis())));
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+					return;
+				}
+			}
+		}
 	}
 
 	private void run(Job job) {
@@ -347,6 +475,9 @@ public class ContentsAclUpdateServiceImpl implements IGContentsAclUpdateService 
 				if (!job.isStopAsked()) {
 					job.change(() -> job.progress.setDataSourcesDone(job.progress.getDataSourcesDone() + 1));
 				}
+			}
+			if (job.part) {
+				waitForTheOtherParts(job);
 			}
 			final boolean stopped, restore;
 			synchronized (job) {

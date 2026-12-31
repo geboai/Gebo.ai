@@ -64,6 +64,12 @@
 			<artifactId>gebo.architecture.documents.cache.microservice.client</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- The content services change here the ACL of the chunks of their documents. -->
+		<dependency>
+			<groupId>ai.gebo.microservices.architecture</groupId>
+			<artifactId>gebo.microservices.ingested-chunks-acl.controller</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 	</dependencies>
 
 	<profiles>

@@ -52,5 +52,11 @@
 			<artifactId>gebo.microservices.datasource_to_component_resolver</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- The part this service does of an update of the ACL of ingested contents. -->
+		<dependency>
+			<groupId>ai.gebo.microservices.architecture</groupId>
+			<artifactId>gebo.microservices.contents-acl-update.parts</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 	</dependencies>
 </project>
