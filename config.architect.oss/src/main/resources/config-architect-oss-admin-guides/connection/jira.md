@@ -138,8 +138,8 @@ Run these commands from the Gebo.ai server or container (see D.3), so that the n
 # 1. who am I: 200 and your account (emailAddress) = the credential works
 curl -s -u "<EMAIL>:<API_TOKEN>" https://your-company.atlassian.net/rest/api/3/myself
  
-# 2. the Gebo.ai connection test: 200 and a list of projects
-curl -s -u "<EMAIL>:<API_TOKEN>" https://your-company.atlassian.net/rest/api/3/project
+# 2. the Gebo.ai connection test: 200 and the first project
+curl -s -u "<EMAIL>:<API_TOKEN>" "https://your-company.atlassian.net/rest/api/3/project/search?maxResults=1"
  
 # 3. the projects shown in the Gebo.ai tree (100 per page)
 curl -s -u "<EMAIL>:<API_TOKEN>" \
@@ -199,7 +199,7 @@ Click **+ Jira system**. The dialog **Create jira system configuration** opens, 
 
 ### B.3 Click Create: the connection test
 
-When you click **Create**, Gebo.ai stores the e-mail and the token as an encrypted **identity** called *Jira system account*, then **tests the connection** to Jira by listing the projects the account can see (`GET <address>/rest/api/3/project`).
+When you click **Create**, Gebo.ai stores the e-mail and the token as an encrypted **identity** called *Jira system account*, then **tests the connection** to Jira by asking for the first project the account can see (`GET <address>/rest/api/3/project/search?maxResults=1`).
 
 - Test passed: the dialog closes and the system appears in the table with its generated **Config code** and the description *Jira Cloud system*.
 - Test failed: the dialog stays open and shows **Cannot access Jira**. To find whether the address, the e-mail, the token or the network is wrong, run the tests of A.9 from the Gebo.ai server, and read the Gebo.ai log (D.5), which contains the line *Error trying inserting Jira system configuration* followed by the real cause.
@@ -393,10 +393,10 @@ Most connection problems are network problems of the **server**, not of your bro
 # open a shell in the Gebo.ai container (local Docker installation)
 docker exec -it gebo-monolith-gebo.ai-1 sh
 # then, inside the container:
-curl -sv -u "<EMAIL>:<API_TOKEN>" https://your-company.atlassian.net/rest/api/3/project
+curl -sv -u "<EMAIL>:<API_TOKEN>" "https://your-company.atlassian.net/rest/api/3/project/search?maxResults=1"
 # if curl is missing in the image, use a curl container on the same Docker network:
 docker run --rm --network <gebo-network> curlimages/curl:latest \
-  -sv -u "<EMAIL>:<API_TOKEN>" https://your-company.atlassian.net/rest/api/3/project
+  -sv -u "<EMAIL>:<API_TOKEN>" "https://your-company.atlassian.net/rest/api/3/project/search?maxResults=1"
 ```
 
 - An HTTP status (200, 401, 403, 404...) means that network and TLS work: the problem is the credential, the permissions or the address path.
@@ -460,7 +460,7 @@ Every address of Atlassian (Jira Cloud) used in this guide, written out in full 
 | Permission schemes (Browse spaces) | `https://<your-site>.atlassian.net/secure/admin/ViewPermissionSchemes.jspa`<br>Deep link and menu path not confirmed by the vendor docs. | Settings (cog) > **Work items** > **Permission schemes** (A.3) |
 | Work item security schemes (security levels) | `https://<your-site>.atlassian.net/secure/admin/ViewIssueSecuritySchemes.jspa`<br>Deep link and menu path not confirmed by the vendor docs. | Settings (cog) > **Work items** > **Work item security schemes** (A.3) |
 | REST test: who am I | `https://<your-site>.atlassian.net/rest/api/3/myself` | curl tests 1 and 5 of A.9 |
-| REST: all projects (Gebo.ai connection test) | `https://<your-site>.atlassian.net/rest/api/3/project` | curl test 2 of A.9 and D.3; called by Gebo.ai on Create and Save |
+| REST: first project (Gebo.ai connection test) | `https://<your-site>.atlassian.net/rest/api/3/project/search?maxResults=1` | curl test 2 of A.9 and D.3; called by Gebo.ai on Create and Save |
 | REST: projects of the tree (100 per page) | `https://<your-site>.atlassian.net/rest/api/3/project/search?maxResults=100` | curl test 3 of A.9; called by Gebo.ai for the tree roots |
 | REST: JQL search (issues of a project, live search) | `https://<your-site>.atlassian.net/rest/api/3/search/jql` | curl test 4 of A.9; called by Gebo.ai for the tree, the ingestion and the chat's Jira Search |
 | REST: one project | `https://<your-site>.atlassian.net/rest/api/3/project/<KEY>` | called by Gebo.ai during the ingestion |
