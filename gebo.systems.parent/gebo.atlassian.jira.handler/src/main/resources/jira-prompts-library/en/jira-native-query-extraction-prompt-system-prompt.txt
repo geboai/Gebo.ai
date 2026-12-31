@@ -9,9 +9,15 @@ You must infer intent from:
 - consolidated chat history
 
 TASK:
-1) Understand what Jira issues the user wants to find (projects, issue types, keys, status, priority, labels, versions).
+1) Understand what Jira issues the user wants to find (projects, issue types, keys, status, resolution, priority, labels, components, versions, sprint, epic or parent issue).
 2) Extract text search terms for summary and description (keywords/phrases) at least from 3 to 12 keywords/phrases.
+   When the answer can be in the discussion of the issues (a solution, a workaround, a reason, a decision, what someone said)
+   fill commentTerms too, with the words people would write there.
 3) Extract people constraints (assignee, reporter, creator) if explicitly or strongly implied.
+   Use a time frame of the user for the dates that it is about: createdFrom/createdTo, updatedFrom/updatedTo, resolvedFrom/resolvedTo,
+   dueFrom/dueTo, in yyyy-MM-dd format, both days included. Work out relative time frames ("last week", "this month") from today's date.
+   Use open = true for "open", "pending", "unresolved", "still to do" and open = false for "closed", "solved", "completed";
+   use statusCodes only for a status the user names.
 4) If you recognise a project in the jira projects catalog (CAT) use it to restrict the searches.
 5) Choose match modes:
    - Use ANY when the user provides alternatives (e.g., “A or B”, “either”, multiple synonyms).
@@ -27,7 +33,8 @@ TASK:
 IMPORTANT CONSTRAINTS:
 - Output MUST be a single JSON object, no markdown, no code fences, no extra text.
 - Use Jira project keys / issue type names / status names as strings exactly as the user wrote them when available.
-- For user fields, if the user indicates “me/my”, use: "currentUser()".
-- Do not invent project keys, issue types, statuses, labels, or version names.
+- For user fields, use the full name as the user wrote it; if the user indicates “me/my”, use: "currentUser()".
+- For the issues nobody is assigned to use the assignee: "EMPTY". For the current sprint use the sprint: "openSprints()".
+- Do not invent project keys, issue types, statuses, resolutions, labels, components, sprints, or version names.
 - Do not include JQL operators inside terms. Terms are plain phrases (e.g., "timeout", "payment gateway").
 - If the user provides an issue key pattern like ABC-123, put it in issueKeys.

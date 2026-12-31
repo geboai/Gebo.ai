@@ -26,6 +26,9 @@ public class JiraIssuesSearchFilter implements INativeQueryObject {
 		builder.addKeywordsProvider(() -> {
 			return issuesAttributesFilter.getSummaryTerms();
 		});
+		builder.addKeywordsProvider(() -> {
+			return issuesAttributesFilter.getCommentTerms();
+		});
 		return builder.getKeywords();
 
 	}

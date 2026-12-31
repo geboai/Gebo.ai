@@ -19,4 +19,7 @@ public class JiraAdditionalSearchFilter {
 	@JsonPropertyDescription("List of jira terms for keyword/phrases contained in the description of issues/tasks")
 	List<String> descriptionTerms = null;
 	TextMatchMode descriptionTermsMatchMode = null;
+	@JsonPropertyDescription("List of keywords/phrases contained in the comments of issues/tasks")
+	List<String> commentTerms = null;
+	TextMatchMode commentTermsMatchMode = null;
 }

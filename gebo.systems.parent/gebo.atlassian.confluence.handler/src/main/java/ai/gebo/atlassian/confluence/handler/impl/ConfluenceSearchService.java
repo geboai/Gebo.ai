@@ -1,15 +1,21 @@
 package ai.gebo.atlassian.confluence.handler.impl;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.SequenceInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 
 import ai.gebo.application.messaging.model.GStandardModulesConstraints;
 import ai.gebo.architecture.search.model.SearchCallParameters;
@@ -29,12 +35,15 @@ import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceContentItem;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceFullContent;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSearchPageResponseSearchResult;
 import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSearchPageResponseSearchResult.CloudConfluenceSearchResult;
+import ai.gebo.atlassian.confluence.cloud.model.CloudConfluenceSearchPageResponseSearchResult.CloudConfluenceSearchResultContent;
 import ai.gebo.atlassian.confluence.handler.GConfluenceProjectEndpoint;
 import ai.gebo.atlassian.confluence.handler.GConfluenceSystem;
 import ai.gebo.atlassian.confluence.handler.IGConfluenceVirtualFilesystemConsumingService;
 import ai.gebo.atlassian.confluence.handler.config.ConfluenceHandlerConfig;
 import ai.gebo.atlassian.confluence.handler.impl.model.ConfluenceNativePositionObject;
 import ai.gebo.atlassian.confluence.handler.impl.model.ConfluenceNavigationCoordinates;
+import ai.gebo.atlassian.confluence.handler.impl.model.ConfluencePathComponent;
+import ai.gebo.atlassian.confluence.handler.impl.model.ConfluencePathNodeType;
 import ai.gebo.atlassian.confluence.handler.impl.model.ConfluenceResourceReference;
 import ai.gebo.atlassian.confluence.search.api.ConfluenceResultsExtractionData;
 import ai.gebo.atlassian.confluence.search.api.ConfluenceAdditionalSearchFilter;
@@ -45,8 +54,10 @@ import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceAttachmen
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceContentItem;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceSearchPageResponseSearchResult;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceSearchPageResponseSearchResult.OnPremiseConfluenceSearchResult;
+import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseConfluenceSearchPageResponseSearchResult.OnPremiseConfluenceSearchResultContent;
 import ai.gebo.atlassian.confluence.onpremise.model.OnPremiseFullContent;
 import ai.gebo.crypting.services.GeboCryptSecretException;
+import ai.gebo.model.base.TypedInputStream;
 import ai.gebo.model.virtualfs.PathInfo;
 import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.restintegration.abstraction.layer.GeboRestIntegrationException;
@@ -158,28 +169,32 @@ public class ConfluenceSearchService extends
 		List<SearchResult> outList = new ArrayList<SearchResult>();
 		if (data != null && data.getResults() != null) {
 
+			Set<String> found = new HashSet<String>();
 			for (OnPremiseConfluenceSearchResult result : data.getResults()) {
-				if (result.getContent() != null) {
+				// a comment found is the page holding it
+				final boolean comment = result.getContent() != null && "comment".equals(result.getContent().getType());
+				final OnPremiseConfluenceSearchResultContent content = comment ? result.getContent().getContainer()
+						: result.getContent();
+				if (content != null && found.add(content.getId())) {
 					SearchResult searchResult = new SearchResult();
 					setOriginOn(searchResult);
 					searchResult.setSystemConfigurationCode(confluenceSystem.getCode());
-					searchResult.setDescriptiveText(result.getTitle());
+					searchResult.setDescriptiveText(comment ? content.getTitle() : result.getTitle());
 					searchResult.setResultReference(new SearchResultReference());
-					searchResult.getResultReference().setId(result.getContent().getId());
-					searchResult.getResultReference().setTitle(result.getContent().getTitle());
+					searchResult.getResultReference().setId(content.getId());
+					searchResult.getResultReference().setTitle(content.getTitle());
 					searchResult.getResultReference().setUri(result.getUrl());
 					searchResult.setNavigationReference(new VFilesystemReference());
-					searchResult.getNavigationReference().root = result.getContent() != null
-							&& result.getContent().getSpace() != null
-									? ConfluenceNavigationUtil.encodeSpace(result.getContent().getSpace().getKey(),
-											result.getContent().getSpace().getName(),
-											result.getContent().getSpace().get_expandable())
+					searchResult.getNavigationReference().root = content.getSpace() != null
+									? ConfluenceNavigationUtil.encodeSpace(content.getSpace().getKey(),
+											content.getSpace().getName(),
+											content.getSpace().get_expandable())
 									: null;
-					if (result.getContent().getType() != null) {
-						switch (result.getContent().getType()) {
+					if (content.getType() != null) {
+						switch (content.getType()) {
 						case "attachment": {
 							searchResult.getNavigationReference().path = ConfluenceNavigationUtil
-									.encodeAsAttachment(result.getContent().getId(), result.getContent().getTitle());
+									.encodeAsAttachment(content.getId(), content.getTitle());
 							outList.add(searchResult);
 							// Loading attachment meta data to add content type and other meta informations
 
@@ -187,29 +202,25 @@ public class ConfluenceSearchService extends
 							break;
 						case "page": {
 							searchResult.getNavigationReference().path = ConfluenceNavigationUtil
-									.encodeAsFolder(result.getContent());
+									.encodeAsFolder(content);
 							searchResult.getResultReference().setContentType(TEXT_HTML);
 							searchResult.getResultReference().setExtension(HTML);
 							outList.add(searchResult);
-							searchResult.getChilds().addAll(encodeOnPremiseChilds(result.getContent().getId(),
+							searchResult.getChilds().addAll(encodeOnPremiseChilds(content.getId(),
 									contentApi, searchResult.getNavigationReference(), confluenceSystem));
 						}
 							break;
 						case "blogpost": {
 							searchResult.getNavigationReference().path = ConfluenceNavigationUtil
-									.encodeAsFolder(result.getContent());
+									.encodeAsFolder(content);
 							outList.add(searchResult);
 							searchResult.getResultReference().setContentType(TEXT_HTML);
 							searchResult.getResultReference().setExtension(HTML);
-							searchResult.getChilds().addAll(encodeOnPremiseChilds(result.getContent().getId(),
+							searchResult.getChilds().addAll(encodeOnPremiseChilds(content.getId(),
 									contentApi, searchResult.getNavigationReference(), confluenceSystem));
 
 						}
 							break;
-						case "comment": {
-							continue;
-						}
-
 						}
 					}
 				}
@@ -292,53 +303,53 @@ public class ConfluenceSearchService extends
 		List<SearchResult> outList = new ArrayList<SearchResult>();
 		if (data != null && data.getResults() != null) {
 
+			Set<String> found = new HashSet<String>();
 			for (CloudConfluenceSearchResult result : data.getResults()) {
-				if (result.getContent() != null) {
+				// a comment found is the page holding it
+				final boolean comment = result.getContent() != null && "comment".equals(result.getContent().getType());
+				final CloudConfluenceSearchResultContent content = comment ? result.getContent().getContainer()
+						: result.getContent();
+				if (content != null && found.add(content.getId())) {
 					SearchResult searchResult = new SearchResult();
 					setOriginOn(searchResult);
 					searchResult.setSystemConfigurationCode(confluenceSystem.getCode());
-					searchResult.setDescriptiveText(result.getTitle());
+					searchResult.setDescriptiveText(comment ? content.getTitle() : result.getTitle());
 					searchResult.setResultReference(new SearchResultReference());
-					searchResult.getResultReference().setId(result.getContent().getId());
-					searchResult.getResultReference().setTitle(result.getContent().getTitle());
+					searchResult.getResultReference().setId(content.getId());
+					searchResult.getResultReference().setTitle(content.getTitle());
 					searchResult.getResultReference().setUri(result.getUrl());
 					searchResult.setNavigationReference(new VFilesystemReference());
-					searchResult.getNavigationReference().root = result.getContent() != null
-							&& result.getContent().getSpace() != null
-									? ConfluenceNavigationUtil.encodeSpace(result.getContent().getSpace().getKey(),
-											result.getContent().getSpace().getName(),
-											result.getContent().getSpace().get_expandable())
+					searchResult.getNavigationReference().root = content.getSpace() != null
+									? ConfluenceNavigationUtil.encodeSpace(content.getSpace().getKey(),
+											content.getSpace().getName(),
+											content.getSpace().get_expandable())
 									: null;
-					if (result.getContent().getType() != null) {
-						switch (result.getContent().getType()) {
+					if (content.getType() != null) {
+						switch (content.getType()) {
 						case "attachment": {
 							searchResult.getNavigationReference().path = ConfluenceNavigationUtil
-									.encodeAsAttachment(result.getContent().getId(), result.getContent().getTitle());
+									.encodeAsAttachment(content.getId(), content.getTitle());
 							outList.add(searchResult);
 
 						}
 							break;
 						case "page": {
 							searchResult.getNavigationReference().path = ConfluenceNavigationUtil
-									.encodeAsFolder(result.getContent());
+									.encodeAsFolder(content);
 							outList.add(searchResult);
-							searchResult.getChilds().addAll(encodeCloudChilds(result.getContent().getId(), contentApi,
+							searchResult.getChilds().addAll(encodeCloudChilds(content.getId(), contentApi,
 									searchResult.getNavigationReference(), confluenceSystem));
 						}
 							break;
 						case "blogpost": {
 							searchResult.getNavigationReference().path = ConfluenceNavigationUtil
-									.encodeAsFolder(result.getContent());
+									.encodeAsFolder(content);
 							outList.add(searchResult);
-							searchResult.getChilds().addAll(encodeCloudChilds(result.getContent().getId(), contentApi,
+							searchResult.getChilds().addAll(encodeCloudChilds(content.getId(), contentApi,
 									searchResult.getNavigationReference(), confluenceSystem));
 
 						}
 							break;
-						case "comment": {
-							continue;
-						}
-
 						}
 					}
 				}
@@ -416,6 +427,73 @@ public class ConfluenceSearchService extends
 		return results;
 	}
 
+	/** The content of a page found is its text and its comments; an attachment is its file. */
+	@Override
+	public TypedInputStream loadSearchResult(SearchResult result) throws IOException, SearchServiceException {
+		final TypedInputStream content = super.loadSearchResult(result);
+		final List<ConfluencePathComponent> steps = ConfluenceNavigationUtil
+				.toCustomSteps(ConfluenceNavigationUtil.splitPath(result.getNavigationReference().path));
+		if (content == null || steps.isEmpty()
+				|| steps.get(steps.size() - 1).type == ConfluencePathNodeType.ATTACHMENT) {
+			return content;
+		}
+		final GConfluenceSystem system = (GConfluenceSystem) findSystemBySearchResult(result)
+				.getSystemConfigurationReference();
+		final String comments = commentsOf(steps.get(steps.size() - 1).id, system);
+		return TypedInputStream.of(
+				new SequenceInputStream(content.getInputStream(),
+						new ByteArrayInputStream(comments.getBytes(StandardCharsets.UTF_8))),
+				content.getContentType(), content.getExtension());
+	}
+
+	private String commentsOf(String pageId, GConfluenceSystem system) throws SearchServiceException {
+		final StringBuilder html = new StringBuilder();
+		try {
+			switch (system.getConfluenceVersion()) {
+			case CLOUD: {
+				for (CloudConfluenceSearchResultContent comment : new CloudConfluenceContentApi(
+						confluenceConnectionFactory.getCloudConnection(system, null)).getContentComments(pageId)) {
+					final var history = comment.getHistory();
+					final var view = comment.getBody() != null ? comment.getBody().getView() : null;
+					appendComment(html,
+							history != null && history.getCreatedBy() != null ? history.getCreatedBy().getDisplayName()
+									: null,
+							history != null ? history.getCreatedDate() : null, view != null ? view.getValue() : null);
+				}
+			}
+				break;
+			case ONPREMISE7X: {
+				for (OnPremiseConfluenceSearchResultContent comment : new OnPremiseConfluenceContentApi(
+						confluenceConnectionFactory.getOnPremiseConnection(system, null)).getContentComments(pageId)) {
+					final var history = comment.getHistory();
+					final var view = comment.getBody() != null ? comment.getBody().getView() : null;
+					appendComment(html,
+							history != null && history.getCreatedBy() != null ? history.getCreatedBy().getDisplayName()
+									: null,
+							history != null ? history.getCreatedDate() : null, view != null ? view.getValue() : null);
+				}
+			}
+				break;
+			}
+		} catch (GeboCryptSecretException e) {
+			throw new SearchServiceException("Problems in crypt subsystem", e);
+		} catch (GeboRestIntegrationException e) {
+			throw new SearchServiceException("Problems accessing confluence system", e);
+		}
+		return html.toString();
+	}
+
+	private static void appendComment(StringBuilder html, String author, String when, String text) {
+		if (text == null) {
+			return;
+		}
+		if (html.isEmpty()) {
+			html.append("<h2>Comments</h2>");
+		}
+		html.append("<h3>").append(author != null ? HtmlUtils.htmlEscape(author) + ", " : "")
+				.append(when != null ? when : "").append("</h3>").append(text);
+	}
+
 	@Override
 	public Class<ConfluenceResultsExtractionData> getCustomResultsAggregationDataType() throws SearchServiceException {
 
@@ -445,10 +523,14 @@ public class ConfluenceSearchService extends
 					filter::getLabels, filter::setLabels);
 			DataStructureJoinUtils.join(oldConsolidated.getAdditionalConfluenceSearchIdeas().getTextTerms(),
 					filter::getTextTerms, filter::setTextTerms);
+			DataStructureJoinUtils.join(oldConsolidated.getAdditionalConfluenceSearchIdeas().getCommentTerms(),
+					filter::getCommentTerms, filter::setCommentTerms);
 			DataStructureJoinUtils.join(oldConsolidated.getAdditionalConfluenceSearchIdeas().getTitleTerms(),
 					filter::getTitleTerms, filter::setTitleTerms);
 			filter.setLabelsMatchMode(oldConsolidated.getAdditionalConfluenceSearchIdeas().getLabelsMatchMode());
 			filter.setTextTermsMatchMode(oldConsolidated.getAdditionalConfluenceSearchIdeas().getTextTermsMatchMode());
+			filter.setCommentTermsMatchMode(
+					oldConsolidated.getAdditionalConfluenceSearchIdeas().getCommentTermsMatchMode());
 			filter.setTitleTermsMatchMode(
 					oldConsolidated.getAdditionalConfluenceSearchIdeas().getTitleTermsMatchMode());
 		}
@@ -474,12 +556,17 @@ public class ConfluenceSearchService extends
 					extractedData.getAdditionalConfluenceSearchIdeas().getTextTerms(),
 					searchFilter.getContentAttributesFilter()::setTextTerms);
 			doneSetAtLeastAField |= DataStructureJoinUtils.doneCopy(
+					extractedData.getAdditionalConfluenceSearchIdeas().getCommentTerms(),
+					searchFilter.getContentAttributesFilter()::setCommentTerms);
+			doneSetAtLeastAField |= DataStructureJoinUtils.doneCopy(
 					extractedData.getAdditionalConfluenceSearchIdeas().getTitleTerms(),
 					searchFilter.getContentAttributesFilter()::setTitleTerms);
 			searchFilter.getContentAttributesFilter()
 					.setLabelsMatchMode(extractedData.getAdditionalConfluenceSearchIdeas().getLabelsMatchMode());
 			searchFilter.getContentAttributesFilter()
 					.setTextTermsMatchMode(extractedData.getAdditionalConfluenceSearchIdeas().getTextTermsMatchMode());
+			searchFilter.getContentAttributesFilter().setCommentTermsMatchMode(
+					extractedData.getAdditionalConfluenceSearchIdeas().getCommentTermsMatchMode());
 			searchFilter.getContentAttributesFilter().setTitleTermsMatchMode(
 					extractedData.getAdditionalConfluenceSearchIdeas().getTitleTermsMatchMode());
 			if (doneSetAtLeastAField) {
@@ -517,7 +604,10 @@ public class ConfluenceSearchService extends
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("Begin nativeSearch(...)");
 		}
-		String cql = ConfluenceCqlTranslator.createCqlString(query);
+		String cql = ConfluenceCqlTranslator.createCqlString(query,
+				system.getSystemConfigurationReference() instanceof GConfluenceSystem confluence
+						? confluence.getConfluenceVersion()
+						: null);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("cql => " + cql);
 		}
