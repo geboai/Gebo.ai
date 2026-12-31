@@ -32,12 +32,13 @@ import org.testcontainers.utility.DockerImageName;
 import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 
+import ai.gebo.llms.abstraction.layer.model.GBaseEmbeddingModelConfig;
 import ai.gebo.llms.abstraction.layer.vectorstores.IGExtendedVectorStore;
 import ai.gebo.model.DocumentMetaInfos;
 import ai.gebo.ragsystem.vectorstores.AclOfDocumentsContract;
 import ai.gebo.ragsystem.vectorstores.AclOfDocumentsContract.CountingEmbeddings;
 
-/** The searches of a real Atlas find the vectors by the ACL they were given last. */
+/** The searches of a real Atlas find the stored vectors, by the ACL they were given last. */
 @Testcontainers(disabledWithoutDocker = true)
 class AclOfDocumentsOnAtlasTest {
 	@Container
@@ -51,15 +52,11 @@ class AclOfDocumentsOnAtlasTest {
 				+ ATLAS.getMappedPort(27017) + "/?directConnection=true")) {
 			final MongoTemplate mongo = new MongoTemplate(client, "test");
 			final CountingEmbeddings embeddings = new CountingEmbeddings();
-			MongoDBAtlasSearchIndexReconciler.reconcile(mongo, embeddings, "vectors", "vectors-index", "embedding",
-					DocumentMetaInfos.ALL_ATTRIBUTES);
-			try (IGExtendedVectorStore store = new MongoDBAtlasExtendedVectorStore(
-					MongoDBAtlasVectorStore.builder(mongo, embeddings).collectionName("vectors")
-							.vectorIndexName("vectors-index").pathName("embedding").build(),
-					mongo, "vectors")) {
+			try (IGExtendedVectorStore store = new MongoDBAtlasVectorStoreFactory(mongo).create(model("vectors"),
+					embeddings)) {
 				final List<Document> vectors = AclOfDocumentsContract.vectors();
 				store.add(vectors);
-				awaitQueryableIndex(mongo);
+				awaitIndexOn(mongo, "vectors", "embedding");
 				awaitFoundWith(store, 7, Set.of("kb/p/ds/a.pdf", "kb/p/ds/b (1).pdf", "kb/p/ds/other.pdf"));
 				final int embedded = embeddings.embedded.get();
 				searches = 0;
@@ -76,15 +73,49 @@ class AclOfDocumentsOnAtlasTest {
 		}
 	}
 
+	/** An installation of before: its index is on a field no vector is in, and is corrected at the start. */
+	@Test
+	void anIndexOnAnotherFieldIsPointedToTheVectorsAlreadyStored() throws Exception {
+		try (MongoClient client = MongoClients.create("mongodb://" + ATLAS.getHost() + ":"
+				+ ATLAS.getMappedPort(27017) + "/?directConnection=true")) {
+			final MongoTemplate mongo = new MongoTemplate(client, "test");
+			final CountingEmbeddings embeddings = new CountingEmbeddings();
+			MongoDBAtlasSearchIndexReconciler.reconcile(mongo, embeddings, "old", "old-index", "old-embed-path",
+					DocumentMetaInfos.ALL_ATTRIBUTES);
+			MongoDBAtlasVectorStore.builder(mongo, embeddings).collectionName("old").vectorIndexName("old-index")
+					.pathName("old-embed-path").build().add(AclOfDocumentsContract.vectors());
+			awaitIndexOn(mongo, "old", "old-embed-path");
+			final int embedded = embeddings.embedded.get();
+
+			try (IGExtendedVectorStore store = new MongoDBAtlasVectorStoreFactory(mongo).create(model("old"),
+					embeddings)) {
+				assertEquals(embedded, embeddings.embedded.get(), "no document is embedded again");
+				awaitIndexOn(mongo, "old", "embedding");
+				awaitFoundWith(store, 7, Set.of("kb/p/ds/a.pdf", "kb/p/ds/b (1).pdf", "kb/p/ds/other.pdf"));
+			}
+			assertEquals(List.of(), MongoDBAtlasSearchIndexReconciler.reconcile(mongo, embeddings, "old", "old-index",
+					"embedding", DocumentMetaInfos.ALL_ATTRIBUTES), "the filter fields are all still there");
+		}
+	}
+
+	private static GBaseEmbeddingModelConfig<?> model(String code) {
+		final GBaseEmbeddingModelConfig<?> model = new GBaseEmbeddingModelConfig<>();
+		model.setCode(code);
+		return model;
+	}
+
 	private int searches = 0;
 
 	/** Atlas builds the index in the background and refuses the searches until it is ready. */
-	private void awaitQueryableIndex(MongoTemplate mongo) throws Exception {
+	private void awaitIndexOn(MongoTemplate mongo, String collection, String path) throws Exception {
 		final long end = System.nanoTime() + Duration.ofSeconds(90).toNanos();
 		org.bson.Document index;
 		do {
-			index = mongo.getCollection("vectors").listSearchIndexes().first();
-			if (index != null && index.getBoolean("queryable", false)) {
+			index = mongo.getCollection(collection).listSearchIndexes().first();
+			if (index != null && index.getBoolean("queryable", false) && "READY".equals(index.getString("status"))
+					&& index.get("latestDefinition", org.bson.Document.class)
+							.getList("fields", org.bson.Document.class).stream()
+							.anyMatch(x -> path.equals(x.getString("path")))) {
 				return;
 			}
 			Thread.sleep(500);

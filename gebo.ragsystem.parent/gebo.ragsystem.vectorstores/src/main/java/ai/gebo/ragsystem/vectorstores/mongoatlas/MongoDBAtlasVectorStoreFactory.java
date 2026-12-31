@@ -31,6 +31,11 @@ import ai.gebo.model.DocumentMetaInfos;
  * abstraction layer for vector stores in the system.
  */
 public class MongoDBAtlasVectorStoreFactory implements IGVectorStoreFactory {
+	/**
+	 * The field of the vectors. Spring AI adds a document with its vector in this field
+	 * whatever the path name of the store is, that only the index and the searches use.
+	 */
+	static final String EMBEDDING_FIELD = "embedding";
 	/** MongoDB template for interacting with MongoDB database */
 	final MongoTemplate mongoTemplate;
 
@@ -57,19 +62,19 @@ public class MongoDBAtlasVectorStoreFactory implements IGVectorStoreFactory {
 		// Use configuration code as the base name for vector store components
 		String vectorStoreName = embeddingConfiguration.getCode();
 		String vectorStoreIndex = vectorStoreName + "-index";
-		String embeddingPath = vectorStoreName + "-embed-path";
 		
 		// Configure the MongoDB Atlas vector store
 		Builder builder = MongoDBAtlasVectorStore.builder(mongoTemplate, embeddingModel);
 		builder = builder.vectorIndexName(vectorStoreIndex);
-		builder = builder.pathName(embeddingPath);
+		builder = builder.pathName(EMBEDDING_FIELD);
 		builder = builder.metadataFieldsToFilter(DocumentMetaInfos.ALL_ATTRIBUTES);
 		builder = builder.collectionName(vectorStoreName);
 		// builder=builder.batchingStrategy(Defaultbatch)
 		MongoDBAtlasVectorStore vectorStore = builder.build();
-		// creates the search index when missing, else adds the metadata filter fields it lacks
+		// creates the search index when missing, else corrects its vector field and
+		// adds the metadata filter fields it lacks
 		MongoDBAtlasSearchIndexReconciler.reconcile(mongoTemplate, embeddingModel, vectorStoreName, vectorStoreIndex,
-				embeddingPath, DocumentMetaInfos.ALL_ATTRIBUTES);
+				EMBEDDING_FIELD, DocumentMetaInfos.ALL_ATTRIBUTES);
 		
 		// Wrap the store in the extended interface wrapper
 		final MongoDBAtlasExtendedVectorStore extended = new MongoDBAtlasExtendedVectorStore(vectorStore, mongoTemplate,
