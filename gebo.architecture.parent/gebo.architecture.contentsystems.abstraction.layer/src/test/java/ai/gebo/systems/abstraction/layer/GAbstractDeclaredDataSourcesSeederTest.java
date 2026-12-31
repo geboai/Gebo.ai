@@ -13,10 +13,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import ai.gebo.acl.AclGrantType;
 import ai.gebo.acl.GAclEntry;
 import ai.gebo.acl.IAclAliasesDao;
+import ai.gebo.acl.IGAclLifecycle;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,6 +29,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
+import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.knlowledgebase.model.projects.GVirtualFilesystemProjectEndpoint;
 import ai.gebo.knowledgebase.repositories.IGBaseMongoDBProjectEndpointRepository;
 import ai.gebo.model.virtualfs.GVirtualFilesystemRoot;
@@ -405,6 +410,72 @@ class GAbstractDeclaredDataSourcesSeederTest {
 		new TestSeeder(List.of(declaration("policies", "corporate-dav", "KB", "/Policies", true)), repository).seed();
 
 		assertNull(repository.findById("policies").orElseThrow().getAclAliases());
+	}
+
+	/** A seeder of one declaration, with an everyone alias it could open the source with. */
+	private static TestSeeder seederWithAclRules(InMemoryRepository repository, IGAclLifecycle lifecycle)
+			throws Exception {
+		TestSeeder seeder = new TestSeeder(List.of(declaration("policies", "corporate-dav", "KB", "/Policies", true)),
+				repository);
+		injectAclDao(seeder, new FakeAclAliasesDao(42));
+		java.lang.reflect.Field f = GAbstractDeclaredDataSourcesSeeder.class.getDeclaredField("aclLifecycle");
+		f.setAccessible(true);
+		f.set(seeder, lifecycle);
+		return seeder;
+	}
+
+	@Test
+	void underAProjectWithNoAclADeclaredSourceIsOpenedToEveryone() throws Exception {
+		InMemoryRepository repository = new InMemoryRepository();
+		IGAclLifecycle lifecycle = mock(IGAclLifecycle.class);
+		when(lifecycle.parentOf(any())).thenReturn(new GProject());
+
+		seederWithAclRules(repository, lifecycle).seed();
+
+		assertEquals(List.of(42), repository.findById("policies").orElseThrow().getAclAliases());
+	}
+
+	@Test
+	void aProjectThatDoesNotExistOpensNothing() throws Exception {
+		InMemoryRepository repository = new InMemoryRepository();
+
+		seederWithAclRules(repository, mock(IGAclLifecycle.class)).seed();
+
+		TestEndpoint stored = repository.findById("policies").orElseThrow();
+		assertNull(stored.getAclAliases());
+		assertEquals(Boolean.TRUE, stored.getAclInherited(), "it takes its project's ACL as it is ingested");
+	}
+
+	@Test
+	void aProjectThatCannotBeReadOpensNothingAndDoesNotStopTheStart() throws Exception {
+		InMemoryRepository repository = new InMemoryRepository();
+		TestEndpoint opened = row("policies", Boolean.TRUE);
+		opened.setAclAliases(List.of(42));
+		opened.setAclInherited(Boolean.FALSE);
+		repository.save(opened);
+		IGAclLifecycle lifecycle = mock(IGAclLifecycle.class);
+		when(lifecycle.parentOf(any())).thenThrow(new IllegalStateException("the owner is not up"));
+
+		seederWithAclRules(repository, lifecycle).seed();
+
+		TestEndpoint stored = repository.findById("policies").orElseThrow();
+		assertNull(stored.getAclAliases(), "an ACL not taken from the project is not kept");
+		assertEquals(Boolean.TRUE, stored.getAclInherited());
+	}
+
+	@Test
+	void aProjectThatCannotBeReadLeavesTheAclTakenFromItBefore() throws Exception {
+		InMemoryRepository repository = new InMemoryRepository();
+		TestEndpoint earlier = row("policies", Boolean.TRUE);
+		earlier.setAclAliases(List.of(7));
+		earlier.setAclInherited(Boolean.TRUE);
+		repository.save(earlier);
+		IGAclLifecycle lifecycle = mock(IGAclLifecycle.class);
+		when(lifecycle.parentOf(any())).thenThrow(new IllegalStateException("the owner is not up"));
+
+		seederWithAclRules(repository, lifecycle).seed();
+
+		assertEquals(List.of(7), repository.findById("policies").orElseThrow().getAclAliases());
 	}
 
 	private static void injectAclDao(Object seeder, IAclAliasesDao dao) throws Exception {

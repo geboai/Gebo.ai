@@ -29,6 +29,7 @@ import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.knowledgebase.repositories.KnowledgeBaseRepository;
 import ai.gebo.knowledgebase.repositories.ProjectRepository;
+import ai.gebo.systems.abstraction.layer.IGKnowledgeBaseHierarchyLookupService;
 
 /**
  * The hierarchy of the knowledge contents, as far as their configuration goes:
@@ -41,6 +42,14 @@ import ai.gebo.knowledgebase.repositories.ProjectRepository;
  * source is published, not here: they are too many to rewrite at a change, and a
  * changed ACL has to reach their chunks, which only an ingestion writes.
  * </p>
+ *
+ * <p>
+ * A service can keep its data sources in a database of its own, apart from the one
+ * of the projects: a parent not found here is asked to the service that owns it.
+ * The copy down of a changed ACL reaches only what this service stores; a data
+ * source stored elsewhere takes its project's again as each of its ingestions
+ * starts.
+ * </p>
  */
 @Component
 public class KnowledgeContentAclPolicy implements IGAclClassPolicy {
@@ -49,12 +58,15 @@ public class KnowledgeContentAclPolicy implements IGAclClassPolicy {
 	private final ProjectRepository projects;
 	// a provider: the persistence manager applies the ACL rules, which ask this policy
 	private final ObjectProvider<IGPersistentObjectManager> persistence;
+	private final ObjectProvider<IGKnowledgeBaseHierarchyLookupService> hierarchy;
 
 	public KnowledgeContentAclPolicy(KnowledgeBaseRepository knowledgeBases, ProjectRepository projects,
-			ObjectProvider<IGPersistentObjectManager> persistence) {
+			ObjectProvider<IGPersistentObjectManager> persistence,
+			ObjectProvider<IGKnowledgeBaseHierarchyLookupService> hierarchy) {
 		this.knowledgeBases = knowledgeBases;
 		this.projects = projects;
 		this.persistence = persistence;
+		this.hierarchy = hierarchy;
 	}
 
 	@Override
@@ -68,23 +80,56 @@ public class KnowledgeContentAclPolicy implements IGAclClassPolicy {
 		return GProject.class.isAssignableFrom(type) || GProjectEndpoint.class.isAssignableFrom(type);
 	}
 
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @throws IllegalStateException when the service that owns the parent does not
+	 *                               answer: not knowing the parent is not having none
+	 */
 	@Override
 	public IAclGrantedResource parentOf(IAclGrantedResource resource) {
 		if (resource instanceof GProject project) {
 			if (project.getParentProjectCode() != null && !project.getParentProjectCode().isBlank()) {
-				return projects.findById(project.getParentProjectCode()).orElse(null);
+				return projectOf(project.getParentProjectCode());
 			}
-			return project.getRootKnowledgeBaseCode() != null
-					? knowledgeBases.findById(project.getRootKnowledgeBaseCode()).orElse(null)
+			return project.getRootKnowledgeBaseCode() != null ? knowledgeBaseOf(project.getRootKnowledgeBaseCode())
 					: null;
 		}
 		if (resource instanceof GProjectEndpoint endpoint) {
-			return endpoint.getParentProjectCode() != null
-					? projects.findById(endpoint.getParentProjectCode()).orElse(null)
-					: null;
+			return endpoint.getParentProjectCode() != null ? projectOf(endpoint.getParentProjectCode()) : null;
 		}
 		// a knowledge base is a root, also when it names a parent knowledge base
 		return null;
+	}
+
+	private interface Reading<T> {
+		T read(IGKnowledgeBaseHierarchyLookupService owner) throws GeboPersistenceException;
+	}
+
+	private GProject projectOf(String code) {
+		return projects.findById(code).orElseGet(() -> fromItsOwner("project", code, x -> x.readProjectByCode(code)));
+	}
+
+	private GKnowledgeBase knowledgeBaseOf(String code) {
+		return knowledgeBases.findById(code)
+				.orElseGet(() -> fromItsOwner("knowledge base", code, x -> x.readKnowledgeBaseByCode(code)));
+	}
+
+	/** A parent this service does not store, from the service that owns it; null when it does not exist. */
+	private <T> T fromItsOwner(String kind, String code, Reading<T> reading) {
+		final IGKnowledgeBaseHierarchyLookupService owner = hierarchy.getIfAvailable();
+		if (owner == null) {
+			LOGGER.debug("The {} {} is not stored here and no other service is known to own it", kind, code);
+			return null;
+		}
+		try {
+			final T found = reading.read(owner);
+			LOGGER.debug("The {} {} is not stored here, asked to its owner: {}", kind, code,
+					found != null ? "found" : "it does not exist");
+			return found;
+		} catch (GeboPersistenceException e) {
+			throw new IllegalStateException("Cannot read the " + kind + " " + code + " to know its ACL", e);
+		}
 	}
 
 	@Override

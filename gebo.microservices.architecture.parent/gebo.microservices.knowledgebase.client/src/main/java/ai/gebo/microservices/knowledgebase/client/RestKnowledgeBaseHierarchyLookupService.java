@@ -83,11 +83,18 @@ public class RestKnowledgeBaseHierarchyLookupService implements IGKnowledgeBaseH
 		if (code == null) {
 			return null;
 		}
-		return cache.getChecked("project:" + code,
-				() -> call("findProjectByCode",
-						() -> webClient.get().uri(uri(projectsBasePath, "findProjectByCode", code))
-								.headers(this::applyCallerToken).accept(MediaType.APPLICATION_JSON).retrieve()
-								.bodyToMono(GProject.class).block()));
+		return cache.getChecked("project:" + code, () -> readProjectByCode(code));
+	}
+
+	@Override
+	public GProject readProjectByCode(String code) throws GeboPersistenceException {
+		if (code == null) {
+			return null;
+		}
+		return call("findProjectByCode",
+				() -> webClient.get().uri(uri(projectsBasePath, "findProjectByCode", code))
+						.headers(this::applyCallerToken).accept(MediaType.APPLICATION_JSON).retrieve()
+						.bodyToMono(GProject.class).block());
 	}
 
 	@Override
@@ -95,11 +102,18 @@ public class RestKnowledgeBaseHierarchyLookupService implements IGKnowledgeBaseH
 		if (code == null) {
 			return null;
 		}
-		return cache.getChecked("knowledgeBase:" + code,
-				() -> call("findKnowledgeBaseByCode",
-						() -> webClient.get().uri(uri(knowledgeBaseBasePath, "findKnowledgeBaseByCode", code))
-								.headers(this::applyCallerToken).accept(MediaType.APPLICATION_JSON).retrieve()
-								.bodyToMono(GKnowledgeBase.class).block()));
+		return cache.getChecked("knowledgeBase:" + code, () -> readKnowledgeBaseByCode(code));
+	}
+
+	@Override
+	public GKnowledgeBase readKnowledgeBaseByCode(String code) throws GeboPersistenceException {
+		if (code == null) {
+			return null;
+		}
+		return call("findKnowledgeBaseByCode",
+				() -> webClient.get().uri(uri(knowledgeBaseBasePath, "findKnowledgeBaseByCode", code))
+						.headers(this::applyCallerToken).accept(MediaType.APPLICATION_JSON).retrieve()
+						.bodyToMono(GKnowledgeBase.class).block());
 	}
 
 	// --- Internals ----------------------------------------------------------
