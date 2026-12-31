@@ -138,18 +138,31 @@ public class LLMChatRequestResources implements ITokensCountable {
 		@Override
 		public String getUser() {
 
-			return interaction.getUser() != null ? interaction.getUser() : "";
+			final String user = interaction.getUser() != null ? interaction.getUser() : "";
+			return interaction.getPutToTheUser() != null ? user + putToTheUserNote(interaction.getPutToTheUser())
+					: user;
 		}
 
 		@Override
 		public String getAssistant() {
 
 			// the answer as the user read it: the documents it rested on are told apart (see
-			// getDocumentsRef), and a note naming them an answer copied is not given again
+			// getDocumentsRef), and a note naming them an answer copied is not given again.
+			// What a tool put to the user is told with the request: read as an answer of its
+			// own, a model writes it again instead of calling the tool
+			if (interaction.getPutToTheUser() != null && interaction.writtenByTheModel() == null) {
+				return feedbackNote;
+			}
 			String assistant = interaction.getAssistant() != null
-					? CSSSimplefiedInteraction.withoutDocumentsNotes(interaction.getAssistant())
+					? CSSSimplefiedInteraction.withoutDocumentsNotes(interaction.writtenByTheModel())
 					: "";
 			return feedbackNote != null ? assistant + feedbackNote : assistant;
+		}
+
+		private static String putToTheUserNote(String putToTheUser) {
+			return "\n\n[Added by the platform, the user did not write it. After this message you called one of your"
+					+ " tools, which stopped your work and put this to the user:\n" + putToTheUser
+					+ "\nThe next message is what came after it.]";
 		}
 
 		@Override

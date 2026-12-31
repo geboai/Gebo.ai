@@ -89,4 +89,31 @@ class CompressedChatHistoryTest {
 			}
 		}
 	}
+
+	/** Turns in which the model only called a tool that put something to the user have no answer of its own. */
+	@SuppressWarnings("rawtypes")
+	@Test
+	void turnsWithoutAnAnswerAreOneMessageWithTheNextRequest() {
+		GAbstractConfigurableChatModel model = mock(GAbstractConfigurableChatModel.class,
+				withSettings().defaultAnswer(Answers.CALLS_REAL_METHODS));
+		IChatRequestContext context = mock(IChatRequestContext.class);
+		when(context.getInteractions()).thenReturn(List.of(
+				IChatSessionEntry.builder().user("add a group").build(),
+				IChatSessionEntry.builder().user("Inserted: Sales").build(),
+				IChatSessionEntry.builder().user("what is next?").assistant("A knowledge base.").build(),
+				IChatSessionEntry.builder().user("go on").build()));
+
+		for (String consolidated : new String[] { null, "the summary of the older turns" }) {
+			when(context.getConsolidatedHistory()).thenReturn(consolidated);
+			List<Message> messages = model.createHistoryMessages(context);
+
+			assertEquals(List.of(MessageType.USER, MessageType.ASSISTANT, MessageType.USER),
+					messages.stream().map(Message::getMessageType).toList());
+			String first = messages.get(0).getText();
+			assertTrue(first.indexOf("add a group") < first.indexOf("Inserted: Sales")
+					&& first.indexOf("Inserted: Sales") < first.indexOf("what is next?"), first);
+			assertEquals("A knowledge base.", messages.get(1).getText());
+			assertEquals("go on", messages.get(2).getText());
+		}
+	}
 }

@@ -34,6 +34,31 @@ public class CSSSimplefiedInteraction implements ITokensCountable, Cloneable {
 	private List<String> listedDocumentNames = null;
 	// the files the tools of the request wrote: the agents of the next requests are told of them
 	private List<ai.gebo.architecture.ai.files.GConversationFile> writtenFiles = null;
+	/**
+	 * The end of the answer the platform wrote and not the model: what a tool put to
+	 * the user (a form, a question) when the work stopped to wait for them, null when
+	 * the answer has none.
+	 */
+	private String putToTheUser = null;
+
+	/**
+	 * Keeps apart what a tool put to the user, when the answer ends with it.
+	 *
+	 * @param rendered what the work waits for as rendered in the answer, empty for none
+	 */
+	public void keepPutToTheUser(String rendered) {
+		this.putToTheUser = rendered != null && !rendered.isBlank() && assistant != null
+				&& assistant.endsWith(rendered) ? rendered : null;
+	}
+
+	/** The part of the answer the model wrote, null when it wrote none. */
+	public String writtenByTheModel() {
+		if (putToTheUser == null || assistant == null || !assistant.endsWith(putToTheUser)) {
+			return assistant;
+		}
+		final String written = assistant.substring(0, assistant.length() - putToTheUser.length()).strip();
+		return written.isEmpty() ? null : written;
+	}
 
 	/** The documents an answer rested on, as kept with the chat's history. */
 	public static List<GResponseDocumentRef> keptDocuments(List<GResponseDocumentRef> answerDocuments) {

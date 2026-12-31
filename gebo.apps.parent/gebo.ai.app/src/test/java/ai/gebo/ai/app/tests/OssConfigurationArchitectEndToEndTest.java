@@ -22,6 +22,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.ai.chat.messages.MessageType;
 import org.springframework.ai.chat.messages.ToolResponseMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
@@ -149,6 +151,7 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 	private static final String GUIDED = "In GLPI open Setup > OAuth clients (architect test answer) at "
 			+ GUIDED_ADDRESS + " and not at " + MADE_UP_ADDRESS + " .";
 	/** What the model was asked, call after call. */
+	private static final String FORM_SENTENCE = "Insert a new users group";
 	private final List<String> prompts = new CopyOnWriteArrayList<>();
 	private static final String SHOWING_PAGE = "Where do I manage the users? (architect test page)";
 	private static final String SHOW_PAGE_TOOL = OssConfigurationArchitectPagesTool.SHOW_PAGE_TOOL;
@@ -497,7 +500,21 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		user.setAuthProvider(AuthProvider.local);
 		usersAdmin.insertUser(user, "A-password-of-the-test-1");
 		prompts.clear();
-		final List<GeboChatMessageEnvelope> streamed = inserted(chat, state, NEW_USER, "Ada Lovelace");
+		final List<Message> readByTheModel = new CopyOnWriteArrayList<>();
+		TestChatModel.setGlobalPromptObserver(prompt -> readByTheModel.addAll(prompt.getInstructions()));
+		final List<GeboChatMessageEnvelope> streamed;
+		try {
+			streamed = inserted(chat, state, NEW_USER, "Ada Lovelace");
+		} finally {
+			TestChatModel.clearGlobalPromptObserver();
+		}
+		// the forms opened before are told as what its tools put to the administrator: read as
+		// answers of its own, a model writes the sentence again and calls no tool
+		assertTrue(readByTheModel.stream().noneMatch(x -> x.getMessageType() == MessageType.ASSISTANT
+				&& String.valueOf(x.getText()).contains(FORM_SENTENCE)), readByTheModel.toString());
+		assertTrue(readByTheModel.stream().anyMatch(x -> x.getMessageType() == MessageType.USER
+				&& x.getText().contains("you called one of your tools") && x.getText().contains(FORM_SENTENCE)),
+				readByTheModel.toString());
 
 		final GeboChatResponse answer = streamed.stream()
 				.filter(x -> x.isLastMessage() && x.getContent() instanceof GeboChatResponse)
