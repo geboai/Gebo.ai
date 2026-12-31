@@ -9,7 +9,10 @@
 
 package ai.gebo.llms.chat.abstraction.layer.services;
 
+import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +21,8 @@ import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatMessageEnvelope;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatResponse;
+import ai.gebo.model.GUserMessage;
+import ai.gebo.model.GUserMessage.MsgServerity;
 import ai.gebo.security.services.ReactiveIdentityUtil;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.SignalType;
@@ -38,6 +43,9 @@ import reactor.core.publisher.SignalType;
  * <li>A stream ending without that message is saved however it ended, but cancelled
  * before any answer text came: a cancelled answer the user saw part of is kept, an
  * empty turn is not.</li>
+ * <li>A request that failed with no answer is saved with the error the user was told
+ * while it ran, among the messages of its response: who opens the conversation later
+ * reads why the question has no answer.</li>
  * <li>The session maintenance of a completed request
  * ({@link IGChatSessionLifeCycleService#chatRequestCompleted}) runs unless the request
  * was cancelled; the request is released in every case.</li>
@@ -62,10 +70,30 @@ public final class ChatRequestEnding {
 	public static Flux<GeboChatMessageEnvelope> ending(Flux<GeboChatMessageEnvelope> stream,
 			IGChatSessionLifeCycleService lifeCycle, GeboChatRequest request, GeboChatResponse response,
 			IGConfigurableChatModel chatModel, ReactiveIdentityUtil runAs) {
+		return ending(stream, lifeCycle, request, response, chatModel, runAs, () -> null);
+	}
+
+	/**
+	 * As {@link #ending(Flux, IGChatSessionLifeCycleService, GeboChatRequest, GeboChatResponse, IGConfigurableChatModel, ReactiveIdentityUtil)}.
+	 *
+	 * @param toldAside the last error the user was told outside this stream, null when
+	 *                  none was
+	 */
+	public static Flux<GeboChatMessageEnvelope> ending(Flux<GeboChatMessageEnvelope> stream,
+			IGChatSessionLifeCycleService lifeCycle, GeboChatRequest request, GeboChatResponse response,
+			IGConfigurableChatModel chatModel, ReactiveIdentityUtil runAs, Supplier<GUserMessage> toldAside) {
 		final AtomicBoolean ended = new AtomicBoolean(false);
-		return stream.doOnNext(envelope -> {
+		final AtomicReference<GUserMessage> toldInStream = new AtomicReference<>();
+		final Supplier<GUserMessage> failure = () -> toldInStream.get() != null ? toldInStream.get() : toldAside.get();
+		return stream.doOnError(error -> toldInStream
+				.set(GUserMessage.errorMessage("Error while answering the request", error))).doOnNext(envelope -> {
+			if (envelope != null && envelope.getContent() instanceof GUserMessage message
+					&& message.getSeverity() == MsgServerity.error) {
+				toldInStream.set(message);
+			}
 			if (envelope != null && envelope.isLastMessage() && envelope.getContent() instanceof GeboChatResponse
 					&& ended.compareAndSet(false, true)) {
+				tellWhyNoAnswer(request, response, failure.get());
 				runAs.doAs(() -> endRequest(lifeCycle, request, response));
 			}
 		}).doFinally(signal -> runAs.doAs(() -> {
@@ -82,6 +110,7 @@ public final class ChatRequestEnding {
 							LOGGER.debug("Request {} of chat {} ended on {} without its last message: saved as it is",
 									request.getId(), request.getUserChatContextCode(), signal);
 						}
+						tellWhyNoAnswer(request, response, failure.get());
 						endRequest(lifeCycle, request, response);
 					}
 				}
@@ -96,6 +125,27 @@ public final class ChatRequestEnding {
 				lifeCycle.releaseRequest(request);
 			}
 		}));
+	}
+
+	/**
+	 * Leaves on a response with no answer the error that stopped it. A run waiting for the
+	 * user is not without answer, and a response already telling an error keeps its own.
+	 */
+	private static void tellWhyNoAnswer(GeboChatRequest request, GeboChatResponse response, GUserMessage failure) {
+		if (failure == null || response == null || response.getNetworkOfAgentsSuspendedState() != null
+				|| (response.getQueryResponse() != null && !response.getQueryResponse().isBlank())) {
+			return;
+		}
+		if (response.getBackendMessages() == null) {
+			response.setBackendMessages(new ArrayList<>());
+		}
+		if (response.getBackendMessages().stream().anyMatch(x -> x != null && x.getSeverity() == MsgServerity.error)) {
+			return;
+		}
+		response.getBackendMessages().add(failure);
+		LOGGER.debug("Request {} of chat {} has no answer: saved with the error that stopped it", request.getId(),
+				request.getUserChatContextCode());
+		LOGGER.trace("The error saved with request {}: {}", request.getId(), failure.getSummary());
 	}
 
 	private static void endRequest(IGChatSessionLifeCycleService lifeCycle, GeboChatRequest request,
