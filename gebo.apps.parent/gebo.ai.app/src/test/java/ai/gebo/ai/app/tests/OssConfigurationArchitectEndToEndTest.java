@@ -461,7 +461,7 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 		Map<?, ?> draft = (Map<?, ?>) asked.get("draft");
 		assertEquals("Sales", draft.get("description"));
 		assertEquals(List.of(DEFAULT_ALL_ROLES_USER), draft.get("userIds"));
-		assertFalse(draft.containsKey("code"), "the administrator writes the code of the group in the form");
+		assertFalse(draft.containsKey("code"), "the platform writes the code of the group when it is saved");
 
 		// the administrator saves the form, which inserts the group as its REST service does
 		final UsersGroup group = new UsersGroup();

@@ -18,6 +18,7 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.data.mongodb.core.MongoTemplate;
 
+import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.acl.IAclAliasesDao;
 import ai.gebo.crypting.services.IGeboCryptingService;
 import ai.gebo.security.directory.mongo.GUsersAdminServiceImpl;
@@ -90,10 +91,11 @@ public class GeboMongoSecurityDirectoryAutoConfiguration {
 			IAclAliasesDao aclAliasesDao, IGeboSystemUserService systemUserService,
 			IGSecurityAuditLoggerService securityAuditLoggerService,
 			IGOauth2RuntimeConfigurationDao oauth2RuntimeConfigurationDao,
-			IGUserAdminHookServiceRepositoryPattern userAdminHooks, ApplicationEventPublisher eventPublisher) {
+			IGUserAdminHookServiceRepositoryPattern userAdminHooks, ApplicationEventPublisher eventPublisher,
+			IGPersistentObjectManager persistentObjectManager) {
 		return new GUsersAdminServiceImpl(usersRepo, groupsRepo, userPasswordService, grantedAccessorService,
 				aclAliasesDao, systemUserService, securityAuditLoggerService, oauth2RuntimeConfigurationDao,
-				userAdminHooks, eventPublisher);
+				userAdminHooks, eventPublisher, persistentObjectManager);
 	}
 
 	/**

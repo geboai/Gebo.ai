@@ -20,6 +20,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import ai.gebo.architecture.persistence.impl.GCodeGeneratorEntityHandlerRepositoryPatternImpl;
+import ai.gebo.architecture.persistence.impl.GMongoRepositoriesImplementationRepositoryPatternImpl;
+import ai.gebo.architecture.persistence.impl.GPersistentObjectManagerImpl;
 import ai.gebo.acl.AclPrincipalCreatedEvent;
 import ai.gebo.acl.AclGrantType;
 import ai.gebo.acl.GAclEntry;
@@ -71,9 +74,10 @@ class GUsersAdminServiceImplSoleConfigurationAndAliasesTest {
 	private GUsersAdminServiceImpl service;
 
 	@BeforeEach
-	void setUp() {
+	void setUp() throws Exception {
 		users = mock(UserRepository.class);
 		groups = mock(UsersGroupRepository.class);
+		when(groups.getManagedType()).thenReturn(UsersGroup.class);
 		configurations = mock(IGOauth2RuntimeConfigurationDao.class);
 		aliases = mock(IAclAliasesDao.class);
 		auditLogger = new RecordingAuditLogger();
@@ -84,7 +88,10 @@ class GUsersAdminServiceImplSoleConfigurationAndAliasesTest {
 				.thenAnswer(x -> "group:" + x.getArgument(0, UsersGroup.class).getCode());
 		service = new GUsersAdminServiceImpl(users, groups, mock(IGUserPasswordService.class), accessors, aliases,
 				mock(IGeboSystemUserService.class), auditLogger, configurations,
-				new GUserAdminHookServiceRepositoryPatternImpl(null), events);
+				new GUserAdminHookServiceRepositoryPatternImpl(null), events,
+				new GPersistentObjectManagerImpl(
+						new GMongoRepositoriesImplementationRepositoryPatternImpl(List.of(groups)),
+						new GCodeGeneratorEntityHandlerRepositoryPatternImpl(List.of())));
 		when(users.findById(anyString())).thenReturn(Optional.empty());
 		when(users.insert(any(User.class))).thenAnswer(x -> x.getArgument(0));
 		when(users.save(any(User.class))).thenAnswer(x -> x.getArgument(0));
@@ -269,6 +276,55 @@ class GUsersAdminServiceImplSoleConfigurationAndAliasesTest {
 		service.insertGroup(sales);
 
 		verify(events).publishEvent(new AclPrincipalCreatedEvent("group:sales"));
+	}
+
+	@Test
+	void aGroupInsertedWithoutACodeAndWithoutMembersGetsACodeFromItsDescription() {
+		when(aliases.findAlias(any())).thenReturn(null);
+		UsersGroup design = new UsersGroup();
+		design.setDescription("Hardware Design (R&D)");
+
+		assertThat(service.insertGroup(design).getCode()).isEqualTo("hardware-design-rd");
+
+		verify(aliases).addAcl(new GAclEntry("group:hardware-design-rd", AclGrantType.READ));
+		verify(events).publishEvent(new AclPrincipalCreatedEvent("group:hardware-design-rd"));
+	}
+
+	@Test
+	void aGeneratedGroupCodeNeverTakesTheOneOfAnotherGroup() {
+		when(groups.existsById("sales")).thenReturn(true);
+		UsersGroup sales = new UsersGroup();
+		sales.setCode(" ");
+		sales.setDescription("Sales");
+
+		assertThat(service.insertGroup(sales).getCode()).startsWith("sales-").hasSizeGreaterThan("sales-".length());
+	}
+
+	@Test
+	void anUpdatedGroupKeepsWhoCreatedItAndWhen() {
+		UsersGroup stored = new UsersGroup();
+		stored.setCode("sales");
+		stored.setUserCreated("first-admin");
+		stored.setDateCreated(new java.util.Date(0));
+		when(groups.findById("sales")).thenReturn(Optional.of(stored));
+		when(groups.save(any(UsersGroup.class))).thenAnswer(x -> x.getArgument(0));
+		UsersGroup edited = new UsersGroup();
+		edited.setCode("sales");
+		edited.setDescription("Sales");
+
+		UsersGroup saved = service.updateGroup(edited);
+
+		assertThat(saved.getUserCreated()).isEqualTo("first-admin");
+		assertThat(saved.getDateCreated()).isEqualTo(new java.util.Date(0));
+		assertThat(saved.getDescription()).isEqualTo("Sales");
+	}
+
+	@Test
+	void aGroupWithNeitherACodeNorADescriptionIsRefused() {
+		assertThatThrownBy(() -> service.insertGroup(new UsersGroup())).isInstanceOf(IllegalStateException.class)
+				.hasMessageContaining("description");
+
+		verify(groups, never()).insert(any(UsersGroup.class));
 	}
 
 	@Test

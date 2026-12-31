@@ -19,12 +19,13 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 /**
  * UsersGroup
  */
 
-@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-11-29T18:39:46.378652500+01:00[Europe/Rome]")
+@javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2026-12-31T09:11:57.572414803+01:00[Europe/Rome]")
 
 public class UsersGroup {
   @JsonProperty("code")
@@ -32,6 +33,18 @@ public class UsersGroup {
 
   @JsonProperty("description")
   private String description = null;
+
+  @JsonProperty("userModified")
+  private String userModified = null;
+
+  @JsonProperty("userCreated")
+  private String userCreated = null;
+
+  @JsonProperty("dateModified")
+  private Date dateModified = null;
+
+  @JsonProperty("dateCreated")
+  private Date dateCreated = null;
 
   @JsonProperty("userIds")
   private List<String> userIds = null;
@@ -73,6 +86,78 @@ public class UsersGroup {
 
   public void setDescription(String description) {
     this.description = description;
+  }
+
+  public UsersGroup userModified(String userModified) {
+    this.userModified = userModified;
+    return this;
+  }
+
+   /**
+   * Get userModified
+   * @return userModified
+  **/
+  @Schema(description = "")
+  public String getUserModified() {
+    return userModified;
+  }
+
+  public void setUserModified(String userModified) {
+    this.userModified = userModified;
+  }
+
+  public UsersGroup userCreated(String userCreated) {
+    this.userCreated = userCreated;
+    return this;
+  }
+
+   /**
+   * Get userCreated
+   * @return userCreated
+  **/
+  @Schema(description = "")
+  public String getUserCreated() {
+    return userCreated;
+  }
+
+  public void setUserCreated(String userCreated) {
+    this.userCreated = userCreated;
+  }
+
+  public UsersGroup dateModified(Date dateModified) {
+    this.dateModified = dateModified;
+    return this;
+  }
+
+   /**
+   * Get dateModified
+   * @return dateModified
+  **/
+  @Schema(description = "")
+  public Date getDateModified() {
+    return dateModified;
+  }
+
+  public void setDateModified(Date dateModified) {
+    this.dateModified = dateModified;
+  }
+
+  public UsersGroup dateCreated(Date dateCreated) {
+    this.dateCreated = dateCreated;
+    return this;
+  }
+
+   /**
+   * Get dateCreated
+   * @return dateCreated
+  **/
+  @Schema(description = "")
+  public Date getDateCreated() {
+    return dateCreated;
+  }
+
+  public void setDateCreated(Date dateCreated) {
+    this.dateCreated = dateCreated;
   }
 
   public UsersGroup userIds(List<String> userIds) {
@@ -131,13 +216,17 @@ public class UsersGroup {
     UsersGroup usersGroup = (UsersGroup) o;
     return Objects.equals(this.code, usersGroup.code) &&
         Objects.equals(this.description, usersGroup.description) &&
+        Objects.equals(this.userModified, usersGroup.userModified) &&
+        Objects.equals(this.userCreated, usersGroup.userCreated) &&
+        Objects.equals(this.dateModified, usersGroup.dateModified) &&
+        Objects.equals(this.dateCreated, usersGroup.dateCreated) &&
         Objects.equals(this.userIds, usersGroup.userIds) &&
         Objects.equals(this.extCode, usersGroup.extCode);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(code, description, userIds, extCode);
+    return Objects.hash(code, description, userModified, userCreated, dateModified, dateCreated, userIds, extCode);
   }
 
 
@@ -148,6 +237,10 @@ public class UsersGroup {
     
     sb.append("    code: ").append(toIndentedString(code)).append("\n");
     sb.append("    description: ").append(toIndentedString(description)).append("\n");
+    sb.append("    userModified: ").append(toIndentedString(userModified)).append("\n");
+    sb.append("    userCreated: ").append(toIndentedString(userCreated)).append("\n");
+    sb.append("    dateModified: ").append(toIndentedString(dateModified)).append("\n");
+    sb.append("    dateCreated: ").append(toIndentedString(dateCreated)).append("\n");
     sb.append("    userIds: ").append(toIndentedString(userIds)).append("\n");
     sb.append("    extCode: ").append(toIndentedString(extCode)).append("\n");
     sb.append("}");

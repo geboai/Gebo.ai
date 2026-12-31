@@ -42,6 +42,14 @@ export default class UsersGroup {
         obj.code = ApiClient.convertToType(data['code'], 'String');
       if (data.hasOwnProperty('description'))
         obj.description = ApiClient.convertToType(data['description'], 'String');
+      if (data.hasOwnProperty('userModified'))
+        obj.userModified = ApiClient.convertToType(data['userModified'], 'String');
+      if (data.hasOwnProperty('userCreated'))
+        obj.userCreated = ApiClient.convertToType(data['userCreated'], 'String');
+      if (data.hasOwnProperty('dateModified'))
+        obj.dateModified = ApiClient.convertToType(data['dateModified'], 'Date');
+      if (data.hasOwnProperty('dateCreated'))
+        obj.dateCreated = ApiClient.convertToType(data['dateCreated'], 'Date');
       if (data.hasOwnProperty('userIds'))
         obj.userIds = ApiClient.convertToType(data['userIds'], ['String']);
       if (data.hasOwnProperty('extCode'))
@@ -60,6 +68,26 @@ UsersGroup.prototype.code = undefined;
  * @member {String} description
  */
 UsersGroup.prototype.description = undefined;
+
+/**
+ * @member {String} userModified
+ */
+UsersGroup.prototype.userModified = undefined;
+
+/**
+ * @member {String} userCreated
+ */
+UsersGroup.prototype.userCreated = undefined;
+
+/**
+ * @member {Date} dateModified
+ */
+UsersGroup.prototype.dateModified = undefined;
+
+/**
+ * @member {Date} dateCreated
+ */
+UsersGroup.prototype.dateCreated = undefined;
 
 /**
  * @member {Array.<String>} userIds

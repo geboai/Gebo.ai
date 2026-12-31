@@ -14,16 +14,21 @@ import java.util.List;
 import org.springframework.data.domain.Example;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.mongodb.repository.MongoRepository;
 
+import ai.gebo.architecture.persistence.IGBaseMongoDBRepository;
 import ai.gebo.security.model.UsersGroup;
 
 /**
  * Gebo.ai comment agent Repository interface for managing {@link UsersGroup}
- * entities. Extends the {@link MongoRepository} to provide CRUD operations and
+ * entities. Extends the {@link IGBaseMongoDBRepository} to provide CRUD operations and
  * additional query method abilities.
  */
-public interface UsersGroupRepository extends MongoRepository<UsersGroup, String> {
+public interface UsersGroupRepository extends IGBaseMongoDBRepository<UsersGroup> {
+
+	@Override
+	default Class<UsersGroup> getManagedType() {
+		return UsersGroup.class;
+	}
 
 	/**
 	 * Finds a paginated list of UsersGroup entities that match the provided
