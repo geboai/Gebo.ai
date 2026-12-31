@@ -8,6 +8,7 @@
  */
 package ai.gebo.config.architect.oss.tools;
 
+import java.beans.PropertyDescriptor;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -17,6 +18,7 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.beans.BeanUtils;
 import org.springframework.core.ResolvableType;
 import org.springframework.util.ClassUtils;
 
@@ -28,6 +30,7 @@ import ai.gebo.knlowledgebase.model.projects.GProject;
 import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystemType;
+import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.security.services.IGAclSupport;
 import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 
@@ -88,6 +91,14 @@ public final class OssConfigurationArchitectContentTools {
 	 */
 	private static final List<DraftedCode> DATA_SOURCE_CODES = List
 			.of(DraftedCode.chosenByTheUser("identityCode", "credential"));
+	/**
+	 * What the form of a saved data source does not change, for the ones whose contents are
+	 * chosen in a tree: told to the model, which would send the administrator to change them.
+	 */
+	static final String CONTENTS_FIXED_ONCE_SAVED = "The form changes its description, its schedule, who reads it and"
+			+ " its other options. It does not change the system it reads nor the contents selected in it (folders,"
+			+ " sites, spaces, projects): they are fixed at the first save, and the form only shows them. To read"
+			+ " other contents ask to insert another data source in the same project instead of calling this tool.";
 	private static final String KNOWLEDGE_BASE_DESCRIPTION = "knowledge base";
 	private static final String PROJECT_DESCRIPTION = "project of a knowledge base";
 
@@ -185,7 +196,7 @@ public final class OssConfigurationArchitectContentTools {
 					&& !DATA_SOURCES_OF_THE_PLATFORM.contains(type.dataSource().getSimpleName())) {
 				tools.add(AskUserEntityOperationsToolFactory.declareAskUserUpdateTool(type.dataSource(),
 						type.dataSource().getSimpleName(), "data source of the system type " + type.name(), access,
-						false));
+						false, isContentsChosenInATree(type.dataSource()) ? CONTENTS_FIXED_ONCE_SAVED : null));
 			}
 		}
 		if (LOGGER.isDebugEnabled()) {
@@ -193,6 +204,25 @@ public final class OssConfigurationArchitectContentTools {
 					+ " content handler(s): " + tools.stream().map(x -> x.getToolDefinition().name()).toList());
 		}
 		return tools;
+	}
+
+	/**
+	 * Whether the contents of a data source are chosen in the tree of its system: it then
+	 * has the list of the elements chosen, whatever the name of the field.
+	 */
+	static boolean isContentsChosenInATree(Class<? extends GProjectEndpoint> dataSource) {
+		for (PropertyDescriptor property : BeanUtils.getPropertyDescriptors(dataSource)) {
+			if (property.getReadMethod() != null
+					&& VFilesystemReference.class.equals(ResolvableType.forMethodReturnType(property.getReadMethod(), dataSource)
+							.asCollection().resolveGeneric(0))) {
+				if (LOGGER.isDebugEnabled()) {
+					LOGGER.debug("The contents of a " + dataSource.getSimpleName() + " are chosen in a tree, in its field "
+							+ property.getName() + ": fixed once it is saved");
+				}
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

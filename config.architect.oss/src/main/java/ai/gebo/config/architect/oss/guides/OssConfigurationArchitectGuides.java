@@ -72,6 +72,18 @@ public final class OssConfigurationArchitectGuides {
 			+ "agents, and troubleshooting. Read it before guiding the administrator to connect an MCP server or to "
 			+ "solve a problem with one.";
 
+	/** The tool reading the administrator's guide of the folders of the server. */
+	public static final String SHARED_FILESYSTEMS_TOOL = ADMIN_GUIDE_TOOL_PREFIX + "SharedFilesystems"
+			+ CONNECTOR_TOOL_SUFFIX;
+
+	private static final String SHARED_FILESYSTEMS_DESCRIPTION = "Reads the administrator's guide to index the folders "
+			+ "and files the Gebo.ai server reaches (company shared filesystems, file server, network share, a folder "
+			+ "mounted in the container), step by step: making a folder reachable by the server, also with Docker, "
+			+ "opening it to the data sources, adding a filesystem data source to a knowledge base and publishing it, "
+			+ "following the changes of the files, adding folders later, and troubleshooting. Read it before guiding "
+			+ "the administrator to index folders of the server, to change what is indexed of them or to solve a "
+			+ "problem with them.";
+
 	/** A guide: the tool that reads it, its text in the classpath, what the model is told of it. */
 	public record Guide(String toolName, String resource, String description) {
 	}
@@ -84,6 +96,8 @@ public final class OssConfigurationArchitectGuides {
 			new Guide(USE_CASE_EXAMPLES_TOOL, RESOURCES + "use-case-examples.md", USE_CASE_EXAMPLES_DESCRIPTION),
 			new Guide(MCP_SERVER_CONNECTION_TOOL, RESOURCES + "mcp-server-connection.md",
 					MCP_SERVER_CONNECTION_DESCRIPTION),
+			new Guide(SHARED_FILESYSTEMS_TOOL, RESOURCES + "connection/shared-filesystems.md",
+					SHARED_FILESYSTEMS_DESCRIPTION),
 			connector("SharePoint", "sharepoint", "Microsoft SharePoint Online"),
 			connector("OneDrive", "onedrive", "Microsoft OneDrive for Business"),
 			connector("Jira", "jira", "Atlassian Jira Cloud"),

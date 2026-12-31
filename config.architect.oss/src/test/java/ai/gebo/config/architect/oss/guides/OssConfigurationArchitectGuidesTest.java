@@ -31,10 +31,11 @@ public class OssConfigurationArchitectGuidesTest {
 		final List<Guide> guides = OssConfigurationArchitectGuides.guides();
 		final List<String> names = guides.stream().map(Guide::toolName).toList();
 
-		assertEquals(2 + CONNECTORS.size() + SINGLE_SIGN_ONS.size(), guides.size());
+		assertEquals(3 + CONNECTORS.size() + SINGLE_SIGN_ONS.size(), guides.size());
 		assertEquals(guides.size(), new HashSet<>(names).size(), "a tool each");
 		assertEquals("readUseCaseExamplesGuide", names.get(0));
 		assertEquals("readAdminGuideMcpServerConnection", names.get(1));
+		assertEquals("readAdminGuideSharedFilesystemsConnector", names.get(2));
 		for (String product : CONNECTORS) {
 			assertTrue(names.contains("readAdminGuide" + product + "Connector"), product);
 		}
@@ -82,6 +83,22 @@ public class OssConfigurationArchitectGuidesTest {
 			assertTrue(mcp.contains(label), label + " as the form shows it");
 		}
 		assertTrue(mcp.contains("`https://registry.modelcontextprotocol.io`"), "where the servers are looked for");
+	}
+
+	@Test
+	public void theGuideOfTheServerFoldersNamesItsScreensAndHowToAddFoldersLater() {
+		final String folders = OssConfigurationArchitectGuides
+				.read(guideOf("readAdminGuideSharedFilesystemsConnector"));
+
+		assertTrue(folders.contains("## Part A. On the server") && folders.contains("## Part B. In Gebo.ai")
+				&& folders.contains("## Part C.") && folders.contains("## Part D. Troubleshooting")
+				&& folders.contains("## URL references"));
+		for (String label : List.of("**Shared filesystems paths setup**", "**Add folder**", "**+Add data source**",
+				"**+filesystem**", "**Selected files or folders**", "**Sync on files modifications**",
+				"**Security access settings**", "**Publish!**")) {
+			assertTrue(folders.contains(label), label + " as the screens show it");
+		}
+		assertTrue(folders.contains("**To add folders**: they cannot be added to a data source already saved."));
 	}
 
 	@Test

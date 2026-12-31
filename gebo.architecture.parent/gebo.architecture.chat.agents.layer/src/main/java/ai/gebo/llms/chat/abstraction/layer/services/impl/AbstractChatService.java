@@ -129,27 +129,46 @@ public abstract class AbstractChatService implements IGGenericalChatService {
 	// and logging here as well doubled the events of the classic chats.
 
 	/**
-	 * Retrieves chat model user information based on the provided model code.
+	 * Retrieves chat model user information based on the provided model code: of the
+	 * model that answers the chat (see {@link #answeringModel}), with no provider and no
+	 * model when none is configured.
 	 *
 	 * @param modelCode Code of the model
 	 * @return GeboChatUserInfo containing model user information
 	 * @throws GeboChatException  if a chat-related exception occurs
-	 * @throws LLMConfigException if the model configuration is not found
+	 * @throws LLMConfigException if a configuration error occurs
 	 */
 	@Override
 	public GeboChatUserInfo getChatModelUserInfo(String modelCode, String pipelineCode)
 			throws GeboChatException, LLMConfigException {
-		IGConfigurableChatModel model = chatModelConfigurations.findByCode(modelCode);
-		if (model == null) {
-			throw new LLMConfigException("Chat model: " + modelCode + " does not exist");
-		}
-		GBaseChatModelConfig config = (GBaseChatModelConfig) model.getConfig();
-		GBaseChatModelChoice choice = (GBaseChatModelChoice) config.getChoosedModel();
+		IGConfigurableChatModel model = answeringModel(modelCode);
+		GBaseChatModelConfig config = model != null ? (GBaseChatModelConfig) model.getConfig() : null;
+		GBaseChatModelChoice choice = config != null ? (GBaseChatModelChoice) config.getChoosedModel() : null;
 
 		List<ToolCategoriesTree> trees = pipelineCode != null ? pipelineToolsTree(pipelineCode) : List.of();
-		GeboChatUserInfo infos = new GeboChatUserInfo(config.getModelTypeCode(), choice, trees);
+		GeboChatUserInfo infos = new GeboChatUserInfo(config != null ? config.getModelTypeCode() : null, choice,
+				trees);
 		infos.setAgentsTools(agentsTools(null));
 		return infos;
+	}
+
+	/**
+	 * The model that answers the messages of a chat opened with the model given: that one,
+	 * or the default chat model once that one is deleted, as
+	 * {@link IGChatSessionLifeCycleService#getSessionChatModel} chooses it for a request.
+	 *
+	 * @return null when the model is gone and no default chat model is configured
+	 */
+	protected IGConfigurableChatModel answeringModel(String modelCode) {
+		IGConfigurableChatModel model = chatModelConfigurations.findByCode(modelCode);
+		if (model == null) {
+			model = chatModelConfigurations.defaultHandler();
+			if (LOGGER.isDebugEnabled()) {
+				LOGGER.debug("answeringModel(...) the chat model:" + modelCode
+						+ " is not configured any more, the default is used:" + (model != null ? model.getCode() : null));
+			}
+		}
+		return model;
 	}
 
 	/** The tools the steps of a pipeline can call, as the users are shown them; null is the default pipeline. */

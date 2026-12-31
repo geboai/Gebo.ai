@@ -23,6 +23,7 @@ import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystem;
 import ai.gebo.knlowledgebase.model.systems.GContentManagementSystemType;
 import ai.gebo.model.annotations.GAgentDraftable;
+import ai.gebo.model.virtualfs.VFilesystemReference;
 import ai.gebo.security.services.IGAclSupport;
 import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
 import ai.gebo.systems.abstraction.layer.NoContentConsumingSessionParam;
@@ -74,8 +75,18 @@ public class OssConfigurationArchitectContentToolsTest {
 		private static final long serialVersionUID = 1L;
 	}
 
+	/** Its contents are chosen in a tree, as the ones of the most part of the types. */
 	public static class GFilesystemProjectEndpoint extends GProjectEndpoint {
 		private static final long serialVersionUID = 1L;
+		private List<VFilesystemReference> path = null;
+
+		public List<VFilesystemReference> getPath() {
+			return path;
+		}
+
+		public void setPath(List<VFilesystemReference> path) {
+			this.path = path;
+		}
 	}
 
 	/** A type whose data sources the platform writes by itself. */
@@ -140,6 +151,19 @@ public class OssConfigurationArchitectContentToolsTest {
 				"the systems whose handler tells a fast setup, then the data sources an administrator inserts, by type");
 		assertEquals(List.of("askUserInsertGKnowledgeBase", "askUserInsertGProject"),
 				names(OssConfigurationArchitectContentTools.declareInsertTools(NOTHING_NAMED, ACL, null)));
+	}
+
+	@Test
+	public void theModelIsToldThatTheContentsOfASavedDataSourceAreFixed() {
+		final List<ToolCallback> tools = OssConfigurationArchitectContentTools.declareUpdateTools(NOTHING_NAMED,
+				handlers());
+		final List<String> told = tools.stream()
+				.filter(x -> x.getToolDefinition().description()
+						.contains(OssConfigurationArchitectContentTools.CONTENTS_FIXED_ONCE_SAVED))
+				.map(x -> x.getToolDefinition().name()).toList();
+
+		assertEquals(List.of("askUserUpdateGFilesystemProjectEndpoint"), told,
+				"only of a data source whose contents are chosen in a tree");
 	}
 
 	@Test

@@ -187,9 +187,28 @@ public final class AskUserEntityOperationsToolFactory {
 	 */
 	public static <T extends GBaseObject> ToolCallback declareAskUserUpdateTool(Class<T> type, String entityAlias,
 			String entityDescription, IEntityOperationAccessService access, boolean mandatory) {
-		return declareOnExisting(type, new WorkedEntity(type, entityAlias, entityDescription), access, mandatory,
-				UserEntityEventOperation.UPDATE, ASK_USER_UPDATE_TOOL_PREFIX,
-				"Asks the user to update the entry with the given code, of type: ");
+		return declareAskUserUpdateTool(type, entityAlias, entityDescription, access, mandatory, null);
+	}
+
+	/**************************************************************************************
+	 * Declares a tool to let the user update the entry of type passed whose code the
+	 * model gives, telling the model what the form of an entry already saved does not
+	 * change: it would otherwise send the user to do there what they cannot.
+	 * 
+	 * @param entityAlias       as in {@link #declareAskUserInsertTool}
+	 * @param entityDescription as in {@link #declareAskUserInsertTool}
+	 * @param access            tells whether the entry exists and the user may change it
+	 * @param mandatory         whether the conversation waits for the user to do or skip it
+	 * @param notChanged        whole sentences for the model alone, the user does not read
+	 *                          them; null when the form changes everything
+	 */
+	public static <T extends GBaseObject> ToolCallback declareAskUserUpdateTool(Class<T> type, String entityAlias,
+			String entityDescription, IEntityOperationAccessService access, boolean mandatory, String notChanged) {
+		Objects.requireNonNull(access, "The access service is required: the code comes from the model");
+		return declareOnExisting(new WorkedEntity(type, entityAlias, entityDescription),
+				code -> access.isCanChange(type, code), mandatory, UserEntityEventOperation.UPDATE,
+				ASK_USER_UPDATE_TOOL_PREFIX, "Asks the user to update the entry with the given code, of type: ",
+				notChanged);
 	}
 
 	/**************************************************************************************
@@ -253,11 +272,17 @@ public final class AskUserEntityOperationsToolFactory {
 
 	private static ToolCallback declareOnExisting(WorkedEntity entity, Predicate<String> canChange, boolean mandatory,
 			UserEntityEventOperation operation, String toolPrefix, String description) {
+		return declareOnExisting(entity, canChange, mandatory, operation, toolPrefix, description, null);
+	}
+
+	private static ToolCallback declareOnExisting(WorkedEntity entity, Predicate<String> canChange, boolean mandatory,
+			UserEntityEventOperation operation, String toolPrefix, String description, String note) {
 		Objects.requireNonNull(canChange, "Who tells whether the entry may be changed is required: the code comes from the model");
 		return ToolCallbackDeclarationUtil.declare(
 				(ExistingEntityParam param, ToolContext toolContext) -> askOnExisting(entity, canChange, mandatory,
 						operation, param, toolContext),
-				toolName(toolPrefix, entity.alias()), description + entity.description() + "." + STOPS_THE_WORK,
+				toolName(toolPrefix, entity.alias()), description + entity.description() + "."
+						+ (note != null && !note.isBlank() ? " " + note.strip() : "") + STOPS_THE_WORK,
 				ExistingEntityParam.class, String.class);
 	}
 
