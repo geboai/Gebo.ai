@@ -289,6 +289,22 @@ export class GeboAIAclSettingsComponent implements OnInit, OnChanges, OnDestroy 
         }
     }
 
+    /** A record without an ACL follows its parent whatever its flag says: there must be a list to keep. */
+    public get canKeepAsOwn(): boolean {
+        const aliases: number[] | null | undefined = this.formGroup?.controls[ALIASES]?.value;
+        return !!aliases && aliases.length > 0;
+    }
+
+    /** Keeps the parent's ACL as it is now for the record's own: it stops following its parent. */
+    public keepAsOwn(): void {
+        if (this.readonly || !this.canKeepAsOwn) {
+            return;
+        }
+        this.inherited = false;
+        this.formGroup?.controls[INHERITED].setValue(false);
+        this.formGroup?.controls[INHERITED].markAsDirty();
+    }
+
     /** Writes the lines shown in the record, as alias numbers. An empty list names nobody. */
     private store(byTheUser: boolean): void {
         const entries: AclEntryView[] = [];
