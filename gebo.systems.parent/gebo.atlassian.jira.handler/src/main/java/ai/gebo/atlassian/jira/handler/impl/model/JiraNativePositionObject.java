@@ -301,7 +301,7 @@ public class JiraNativePositionObject extends AbstractNativePositionObject {
 		this.name = JiraNavigationUtil.getName(issue);
 		this.resource = false;
 		this.folder = true;
-		this.url = this.issueAsFolder.getSelf();
+		this.url = JiraNavigationUtil.toIssuePage(this.issueAsFolder.getSelf(), issue.getKey());
 		resourceReferenceMetaInfos.put(GJiraRemoteVirtualFilesystemConsumingServiceImpl.ISSUE_REFERENCE,
 				issue.getKey());
 		resourceReferenceMetaInfos.put(GJiraRemoteVirtualFilesystemConsumingServiceImpl.JIRA_OBJECT_TYPE,
@@ -399,7 +399,7 @@ public class JiraNativePositionObject extends AbstractNativePositionObject {
 		this.resource = true;
 		this.folder = false;
 		this.code = issueAsResource.getKey();
-		this.url = this.issueAsResource.getSelf();
+		this.url = JiraNavigationUtil.toIssuePage(this.issueAsResource.getSelf(), issueAsResource.getKey());
 		this.resourceContentType = ISSUE_CONTENT_TYPE;
 		Object field = issueAsResource.getFields() != null ? issueAsResource.getFields().get("name") : null;
 		this.name = JiraNavigationUtil.getName(issueAsResource);
@@ -434,6 +434,11 @@ public class JiraNativePositionObject extends AbstractNativePositionObject {
 		return comment != null;
 	}
 
+	/** The comment the item is, as Jira tells it, {@code null} when it is another item. */
+	public Comment getComment() {
+		return comment;
+	}
+
 	/**
 	 * Sets this object to represent a Jira comment. Its code is the comment id
 	 * prefixed by {@link #COMMENT_CODE_PREFIX}, not to collide with an attachment
@@ -441,10 +446,11 @@ public class JiraNativePositionObject extends AbstractNativePositionObject {
 	 * share.
 	 *
 	 * @param comment The Jira Comment to represent
+	 * @param issueKey The key of its issue, whose page in Jira shows it
 	 */
-	public void setComment(Comment comment) {
+	public void setComment(Comment comment, String issueKey) {
 		this.comment = comment;
-		this.url = this.comment.getSelf();
+		this.url = JiraNavigationUtil.toIssuePage(this.comment.getSelf(), issueKey);
 		this.code = COMMENT_CODE_PREFIX + this.comment.getId();
 		this.resource = true;
 		this.folder = false;
@@ -469,10 +475,11 @@ public class JiraNativePositionObject extends AbstractNativePositionObject {
 		this.attachment = jiraAttachment;
 		this.name = jiraAttachment.getFileName();
 		this.code = jiraAttachment.getId();
-		this.url = jiraAttachment.getSelf();
+		// its file: the REST address tells its data
+		this.url = jiraAttachment.getContent() != null ? jiraAttachment.getContent() : jiraAttachment.getSelf();
 		this.resourceContentType = jiraAttachment.getMimeType();
 		this.resourceFileSize = jiraAttachment.getSize();
-		this.resourceModificationTime = toDate(jiraAttachment.getCreated());
+		this.resourceModificationTime = jiraDate(jiraAttachment.getCreated());
 		this.resource = true;
 		this.folder = false;
 		if (code != null)

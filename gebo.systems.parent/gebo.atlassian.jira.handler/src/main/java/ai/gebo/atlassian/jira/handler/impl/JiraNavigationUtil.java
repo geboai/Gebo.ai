@@ -66,11 +66,21 @@ public class JiraNavigationUtil {
 	}
 
 	static String get(IssueBean issueBean, String f) {
-		if (issueBean.getFields() != null && issueBean.getFields().get(f) != null)
-			return (String) issueBean.getFields().get(f);
-		else if (issueBean.getRenderedFields() != null && issueBean.getRenderedFields().get(f) != null)
-			return (String) issueBean.getRenderedFields().get(f);
+		// a rich text field, as the description, is a structure: its text is the rendered one
+		if (issueBean.getFields() != null && issueBean.getFields().get(f) instanceof String text)
+			return text;
+		else if (issueBean.getRenderedFields() != null && issueBean.getRenderedFields().get(f) instanceof String text)
+			return text;
 		return null;
+	}
+
+	/**
+	 * The page of an issue in Jira, on the site its REST address ({@code self}) is
+	 * of; the REST address itself when it is not one of the REST API.
+	 */
+	public static String toIssuePage(String self, String issueKey) {
+		int rest = self != null ? self.indexOf("/rest/api/") : -1;
+		return rest >= 0 && issueKey != null ? self.substring(0, rest) + "/browse/" + issueKey : self;
 	}
 
 	/**
@@ -253,7 +263,7 @@ public class JiraNavigationUtil {
 
 	public static VFilesystemReference toVirtualFilesystemReference(IssueBean issueBean, boolean asFolder) {
 		VFilesystemReference out = new VFilesystemReference();
-		Object data = get(issueBean, "project");
+		Object data = issueBean.getFields() != null ? issueBean.getFields().get("project") : null;
 		if (data != null && data instanceof Map attributes && !attributes.isEmpty()) {
 			String key = (String) attributes.get("key");
 			String name = (String) attributes.get("name");

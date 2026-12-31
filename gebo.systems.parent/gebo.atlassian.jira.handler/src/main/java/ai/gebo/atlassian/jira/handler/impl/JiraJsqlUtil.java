@@ -38,6 +38,11 @@ public class JiraJsqlUtil {
 	 * otherwise it's quoted as a string (e.g., "Alex Doe") unless it already looks
 	 * quoted.
 	 */
+	/** The issues whose texts - summary, description, comments... - have those words. */
+	static String createTextJqlString(String words) {
+		return words == null || words.isBlank() ? "" : "text ~ " + jqlQuote(words.trim());
+	}
+
 	static String createJqlString(JiraIssuesSearchFilter query) {
 		if (query == null)
 			return "";

@@ -91,5 +91,6 @@ public class JiraAttachment {
 		this.setMimeType(attach.getMimeType());
 		this.setSelf(attach.getSelf());
 		this.setSize(attach.getSize());
+		this.setContent(attach.getContent());
 	}
 }

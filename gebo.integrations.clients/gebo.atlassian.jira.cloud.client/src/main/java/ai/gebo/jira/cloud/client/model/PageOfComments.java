@@ -24,7 +24,6 @@
 
 package ai.gebo.jira.cloud.client.model;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 
@@ -37,7 +36,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @Schema(description = "A page of comments.")
 @javax.annotation.Generated(value = "io.swagger.codegen.v3.generators.java.JavaClientCodegen", date = "2025-05-05T08:43:30.568333200+02:00[Europe/Rome]")
 
-public class PageOfComments extends HashMap<String, Object> {
+// not a HashMap, as generated: Jackson reads a Map as such, and its fields stay null
+public class PageOfComments {
   @JsonProperty("comments")
   private List<Comment> comments = null;
 
@@ -99,13 +99,12 @@ public class PageOfComments extends HashMap<String, Object> {
     return Objects.equals(this.comments, pageOfComments.comments) &&
         Objects.equals(this.maxResults, pageOfComments.maxResults) &&
         Objects.equals(this.startAt, pageOfComments.startAt) &&
-        Objects.equals(this.total, pageOfComments.total) &&
-        super.equals(o);
+        Objects.equals(this.total, pageOfComments.total);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(comments, maxResults, startAt, total, super.hashCode());
+    return Objects.hash(comments, maxResults, startAt, total);
   }
 
 
@@ -113,7 +112,6 @@ public class PageOfComments extends HashMap<String, Object> {
   public String toString() {
     StringBuilder sb = new StringBuilder();
     sb.append("class PageOfComments {\n");
-    sb.append("    ").append(toIndentedString(super.toString())).append("\n");
     sb.append("    comments: ").append(toIndentedString(comments)).append("\n");
     sb.append("    maxResults: ").append(toIndentedString(maxResults)).append("\n");
     sb.append("    startAt: ").append(toIndentedString(startAt)).append("\n");
