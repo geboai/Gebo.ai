@@ -51,7 +51,10 @@ public class ContentHandshakeData implements Serializable {
 	/** Hash value representing the content */
 	private String hash = null;
 
-	/** Flag indicating whether the content has been processed */
+	/**
+	 * Flag indicating whether the content has been processed: false when a store
+	 * could not write it
+	 */
 	private Boolean processed = null;
 
 	/** The size of the content when it was ingested */
@@ -67,6 +70,13 @@ public class ContentHandshakeData implements Serializable {
 	@Getter
 	@Setter
 	private List<Integer> aclAliases = null;
+	/**
+	 * The job the content was ingested by; null in acknowledgements recorded before
+	 * the job was.
+	 */
+	@Getter
+	@Setter
+	private String jobId = null;
 	/** When this content handler received the acknowledgement */
 	@Getter
 	@Setter
@@ -93,6 +103,7 @@ public class ContentHandshakeData implements Serializable {
 		processed = h.getProcessed();
 		fileSize = h.getFileSize();
 		aclAliases = h.getAclAliases();
+		jobId = h.getJobId();
 		receivedDate = new Date();
 	}
 

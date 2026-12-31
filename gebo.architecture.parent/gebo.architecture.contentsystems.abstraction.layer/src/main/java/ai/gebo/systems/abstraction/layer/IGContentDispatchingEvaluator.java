@@ -80,7 +80,8 @@ public interface IGContentDispatchingEvaluator {
      *
      * @param contentCode the code of the content (its document reference)
      * @return the newest processed acknowledgement, null when the content was never
-     *         ingested
+     *         ingested or when a store (as the full-text index) failed to write it in
+     *         the same job or later: the content is then ingested again
      */
     public ContentHandshakeData lastIngested(String contentCode);
 
