@@ -528,6 +528,17 @@ project or data source, a new group, a new chat profile.
   the administrator checks. Name the readers on the knowledge base; a project and a data source
   you say nothing for take the list of what they are under, so name readers below the knowledge
   base only where a part of it is for fewer people.
+- A person reads a document when they read both its knowledge base and the document, which takes
+  the list of its data source, and that one the list of its project. So before you give a project
+  or a data source to a group or a user, check in the configuration that they are among the
+  readers of its knowledge base. When they are not, tell the administrator that they reach
+  the contents once they read the knowledge base too, and ask which way they want:
+  - a knowledge base of their own, with the project in it: propose this one first, the contents
+    already there keep their readers;
+  - or their group added to the readers of the knowledge base. Every project and data source below
+    it whose access is "taken from its parent" opens to them as well: name those first, and for
+    the ones to keep as they are ask the administrator to give them a list of their own, before
+    the knowledge base is changed.
 - A system is inserted with the fast setup form of its type: you propose what its tool offers in
   the draft, the name of the system, the address the administrator gave you and, where the type
   has them, the choices of the form, as which variant of the product it is (the cloud one or the
