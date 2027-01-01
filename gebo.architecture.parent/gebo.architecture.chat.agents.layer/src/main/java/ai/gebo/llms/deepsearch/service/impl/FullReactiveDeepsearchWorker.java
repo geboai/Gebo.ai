@@ -409,7 +409,8 @@ public class FullReactiveDeepsearchWorker extends BaseLLMSInvokingAndProvidingSe
 
 				resultFlux = generateDeepSearchFlux(documentFlux, context, runAs, sinkUIEmitter, request, chatModel, serviceModel,
 					unreadFragments, quotations, relevance, outputThinking, toolCalling);
-				resultFlux = Flux.concat(resultFlux, Flux.defer(() -> {
+				// the analysis may have told itself that nothing was found: told once
+				resultFlux = resultFlux.switchIfEmpty(Flux.defer(() -> {
 					if (docsCounter.get() == 0l) {
 						return backupNotFoundDocuments;
 					} else {
@@ -443,7 +444,8 @@ public class FullReactiveDeepsearchWorker extends BaseLLMSInvokingAndProvidingSe
 					preAnalisys.add(buffer.toString());
 				}
 				return preAnalisys;
-			}).concatMap(documents -> {
+				// as the person asking: the sources may end on a thread that knows nobody
+			}).publishOn(runAs.wrap(Schedulers.boundedElastic())).concatMap(documents -> {
 
 				Flux<String> out = null;
 				if (!documents.isEmpty() && docsCounter.get() > 0l) {
