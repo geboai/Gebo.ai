@@ -19,7 +19,7 @@ import ai.gebo.architecture.rag.support.layer.model.AIDocumentReferenceItem;
 import ai.gebo.architecture.rag.support.layer.model.AIDocumentsSet;
 import ai.gebo.architecture.search.model.SearchServiceException;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsLookup;
 import ai.gebo.llms.abstraction.layer.services.BaseLLMSInvokingService;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
 import ai.gebo.llms.abstraction.layer.services.LLMConfigException;
@@ -50,7 +50,7 @@ public class InternalKnowledgeBaseRagDeepSearchService extends BaseLLMSInvokingS
 		implements IGInternalKnlowledgeBaseRagDeepSearchService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(InternalKnowledgeBaseRagDeepSearchService.class);
 	private final IGPromptConfigDao promptsDao;
-	private final DocumentReferenceRepository documentRepo;
+	private final IGDocumentsLookup documentsLookup;
 	private final DeepSearchDefaultConfig defaultDeepsearchConfig;
 	private final UserUploadContentServerSideRepository userUploadedRepository;
 	private final IInternalKnowledgeLLMAssistedRetrieveService llmAssistedRetriveService;
@@ -75,7 +75,7 @@ public class InternalKnowledgeBaseRagDeepSearchService extends BaseLLMSInvokingS
 				for (AIDocumentReferenceItem item : documents) {
 					docsById.put(item.getCode(), item);
 				}
-				List<GDocumentReference> docRefs = this.documentRepo.findAllById(docsById.keySet());
+				List<GDocumentReference> docRefs = this.documentsLookup.findByCodes(docsById.keySet());
 				List<AbstractPureSearchDocumentResultEntry> out = new ArrayList<>();
 				for (GDocumentReference ref : docRefs) {
 					AIDocumentReferenceItem contents = docsById.get(ref.getCode());

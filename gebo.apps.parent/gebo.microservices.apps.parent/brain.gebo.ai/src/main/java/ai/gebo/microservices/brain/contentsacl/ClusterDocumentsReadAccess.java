@@ -18,39 +18,28 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.MediaType;
-import org.springframework.util.StringUtils;
-import org.springframework.web.reactive.function.client.WebClient;
 
+import ai.gebo.acl.IContentAclResource;
+import ai.gebo.acl.IGContentParentsAccess;
+import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knowledgebase.repositories.access.DocumentsReadAccessQuery;
 import ai.gebo.knowledgebase.repositories.access.IGDocumentsReadAccess;
-import ai.gebo.microservices.cluster.auth.IGeboCallerTokenPropagator;
-import ai.gebo.microservices.topology.GeboMicroserviceUrlResolver;
-import reactor.core.publisher.Flux;
-import reactor.core.publisher.Mono;
 
 /**
  * The access to the documents in the cluster: the content services keep them, each is
  * asked for its own, all at the same time. A document no service says is readable is not:
  * the documents of a service that does not answer are left out until it does.
  */
-public class ClusterDocumentsReadAccess implements IGDocumentsReadAccess {
+public class ClusterDocumentsReadAccess implements IGDocumentsReadAccess, IGContentParentsAccess {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ClusterDocumentsReadAccess.class);
 	private static final ParameterizedTypeReference<Set<String>> CODES = new ParameterizedTypeReference<>() {
 	};
 
-	private final WebClient webClient;
-	private final GeboMicroserviceUrlResolver urlResolver;
-	private final ContentsAclUpdatePartsClient contentServices;
-	private final IGeboCallerTokenPropagator tokenPropagator;
+	private final ContentServicesQuestions questions;
 	private final String basePath;
 
-	public ClusterDocumentsReadAccess(WebClient webClient, GeboMicroserviceUrlResolver urlResolver,
-			ContentsAclUpdatePartsClient contentServices, IGeboCallerTokenPropagator tokenPropagator, String basePath) {
-		this.webClient = webClient;
-		this.urlResolver = urlResolver;
-		this.contentServices = contentServices;
-		this.tokenPropagator = tokenPropagator;
+	ClusterDocumentsReadAccess(ContentServicesQuestions questions, String basePath) {
+		this.questions = questions;
 		this.basePath = basePath;
 	}
 
@@ -62,14 +51,10 @@ public class ClusterDocumentsReadAccess implements IGDocumentsReadAccess {
 			return Set.of();
 		}
 		final DocumentsReadAccessQuery query = new DocumentsReadAccessQuery(asked, readerAliases);
-		final List<String> services = contentServices.contentServices();
-		// of this thread: the calls are made on others
-		final String token = tokenPropagator.currentToken();
 		final Set<String> readable = new LinkedHashSet<>();
-		Flux.fromIterable(services).flatMap(service -> ask(service, query, token), Math.max(1, services.size()))
-				.collectList().block().forEach(readable::addAll);
+		questions.ask(basePath + "/findReadableDocuments", query, CODES).forEach(readable::addAll);
 		readable.retainAll(asked);
-		LOGGER.debug("readable(...): {} of {} document(s), asked to {}", readable.size(), asked.size(), services);
+		LOGGER.debug("readable(...): {} of {} document(s) of the content services", readable.size(), asked.size());
 		return readable;
 	}
 
@@ -84,18 +69,12 @@ public class ClusterDocumentsReadAccess implements IGDocumentsReadAccess {
 		return hidden;
 	}
 
-	private Mono<Set<String>> ask(String service, DocumentsReadAccessQuery query, String token) {
-		return Mono.justOrEmpty(urlResolver.urlForMicroserviceId(service, basePath + "/findReadableDocuments"))
-				.flatMap(url -> webClient.post().uri(url).headers(headers -> {
-					if (StringUtils.hasText(token)) {
-						headers.setBearerAuth(token);
-					}
-				}).contentType(MediaType.APPLICATION_JSON).accept(MediaType.APPLICATION_JSON).bodyValue(query)
-						.retrieve().bodyToMono(CODES))
-				.onErrorResume(failure -> {
-					LOGGER.warn("The content service {} does not tell which documents may be read: its documents are"
-							+ " left out ({})", service, failure.toString());
-					return Mono.empty();
-				});
+	/** Brain does not have the parents of a document it was given: the service that keeps them tells. */
+	@Override
+	public boolean areParentsReadable(IContentAclResource content, List<Integer> readerAliases) {
+		if (!(content instanceof GDocumentReference document) || document.getParentDocumentCode() == null) {
+			return true;
+		}
+		return readable(List.of(document.getCode()), readerAliases).contains(document.getCode());
 	}
 }

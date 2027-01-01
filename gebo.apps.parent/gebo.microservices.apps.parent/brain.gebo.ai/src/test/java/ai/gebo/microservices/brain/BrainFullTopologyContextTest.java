@@ -33,7 +33,12 @@ import org.testcontainers.containers.Neo4jContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
+import ai.gebo.acl.IGContentParentsAccess;
+import ai.gebo.architecture.documents.access.IGDocumentContentStreamer;
+import ai.gebo.microservices.brain.contents.BrainDocumentContentStreamer;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsLookup;
 import ai.gebo.knowledgebase.repositories.access.IGDocumentsReadAccess;
+import ai.gebo.microservices.brain.contentsacl.ClusterDocumentsLookup;
 import ai.gebo.microservices.brain.contentsacl.ClusterDocumentsReadAccess;
 import ai.gebo.architecture.environment.EnvironmentHolder;
 import ai.gebo.architecture.fulltext.service.IGFullTextSearchService;
@@ -216,6 +221,15 @@ class BrainFullTopologyContextTest {
 	@Test
 	void asksTheContentServicesWhichDocumentsMayBeRead() {
 		assertThat(context.getBean(IGDocumentsReadAccess.class)).isInstanceOf(ClusterDocumentsReadAccess.class);
+		assertThat(context.getBean(IGContentParentsAccess.class)).isInstanceOf(ClusterDocumentsReadAccess.class);
+		assertThat(context.getBean(IGDocumentsLookup.class)).isInstanceOf(ClusterDocumentsLookup.class);
+	}
+
+	/** Brain has no content handler: the contents come from the services that do, through the chunker. */
+	@Test
+	void readsTheContentsFromTheOtherServices() {
+		assertThat(context.getBean(IGDocumentContentStreamer.class))
+				.isInstanceOf(BrainDocumentContentStreamer.class);
 	}
 
 	@TestConfiguration

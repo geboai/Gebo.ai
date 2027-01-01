@@ -20,13 +20,13 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import java.util.HashMap;
 import java.util.Optional;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import org.apache.commons.codec.binary.Base64;
 import org.slf4j.Logger;
+import ai.gebo.architecture.documents.access.IGDocumentContentStreamer;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -34,14 +34,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import ai.gebo.architecture.documents.access.StreamingPurpose;
-import ai.gebo.architecture.persistence.IGPersistentObjectManager;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
-import ai.gebo.knlowledgebase.model.projects.GProjectEndpoint;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsLookup;
 import ai.gebo.model.base.TypedInputStream;
 import ai.gebo.security.services.IGSecurityService;
-import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
-import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandlerRepositoryPattern;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.http.HttpServletRequest;
@@ -61,13 +57,8 @@ public class ContentController {
 	// Logger for debugging and error messages
 	static final Logger LOGGER = LoggerFactory.getLogger(ContentController.class);
 	private final IGSecurityService securityService; // Service for handling security-related operations
-	private final DocumentReferenceRepository documentRepository; // Repository for accessing document references
-	private final IGPersistentObjectManager persistentObjectManager; // Manager for persistent objects
-	private final IGContentManagementSystemHandlerRepositoryPattern contentsHandlersRepositoryPattern; // Repository
-																										// pattern
-	// for content
-	// management system
-	// handlers
+	private final IGDocumentsLookup documentsLookup; // The records of the documents, wherever they are kept
+	private final IGDocumentContentStreamer contentStreamer; // Reads the contents from where the documents come from
 
 	/**
 	 * Handles the HTTP GET request to retrieve content.
@@ -96,7 +87,7 @@ public class ContentController {
 			String knowledgeBasesIds[] = request.getParameterValues("knowledgeBasesIds"); // Retrieve the knowledge base
 																							// IDs
 
-			Optional<GDocumentReference> documentR = documentRepository.findById(contentCode); // Find the document
+			Optional<GDocumentReference> documentR = documentsLookup.findByCode(contentCode); // Find the document
 																								// reference by content
 																								// code
 			long sentBytes = 0l;
@@ -121,18 +112,7 @@ public class ContentController {
 					response.setStatus(404); // Set response status to 404 if no endpoint reference
 					return;
 				}
-				GProjectEndpoint endpoint = persistentObjectManager
-						.findByReference(document.getProjectEndpointReference(), GProjectEndpoint.class); // Find
-																											// project
-																											// endpoint
-				IGContentManagementSystemHandler handler = contentsHandlersRepositoryPattern
-						.findByHandledEndpoint(endpoint); // Find content handler for the endpoint
-				if (handler == null) {
-					throw new RuntimeException("Cannot find the content handler for the project endpoint => "
-							+ document.getProjectEndpointReference().toString()); // Throw exception if handler not
-																					// found
-				}
-				TypedInputStream stream = handler.streamContent(StreamingPurpose.SERVING, document, new HashMap<>());
+				TypedInputStream stream = contentStreamer.streamContent(StreamingPurpose.SERVING, document);
 				if (stream == null || stream.getInputStream() == null) {
 					throw new RuntimeException("Cannot stream the content for => " + document.getCode()); // Throw
 																											// exception

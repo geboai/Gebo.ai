@@ -16,7 +16,8 @@
 		chunks are kept by vectorizator and fulltextor, that answer the calls made here
 		with gebo.microservices.ingested-chunks-acl.controller.
 		For the same reason it tells brain which of its documents a reader may read
-		(api/cluster/DocumentsReadAccessController).
+		(api/cluster/DocumentsReadAccessController), and gives it the
+		documents it looks for (api/cluster/DocumentsLookupController).
 	-->
 	<properties>
 		<spring-cloud.version>2026.0.1</spring-cloud.version>

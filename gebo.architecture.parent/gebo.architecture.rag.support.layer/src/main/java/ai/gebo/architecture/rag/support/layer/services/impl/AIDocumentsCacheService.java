@@ -95,13 +95,14 @@ public class AIDocumentsCacheService implements IGAIDocumentsCacheService {
 	public void addCachedOrRetrieve(GObjectRef<GProjectEndpoint> objectRef, List<GDocumentReference> docList,
 			AIDocumentsSet result) throws GeboPersistenceException, GeboContentHandlerSystemException, IOException,
 			GeboIngestionException, DocumentContentStreamerException {
-		// Retrieve the project endpoint
-		GProjectEndpoint endpoint = this.persistentObject.findByReference(objectRef, GProjectEndpoint.class);
-		if (endpoint != null) {
-			// Process each document reference
-			for (GDocumentReference document : docList) {
-				addCacheOrRetrieve(document, result);
-			}
+		// The data source itself is not read: in the microservices it is only in the
+		// database of its content service, that the streamer asks the contents to
+		if (LOGGER.isDebugEnabled()) {
+			LOGGER.debug("addCachedOrRetrieve({}, {} document(s))", objectRef != null ? objectRef.getCode() : null,
+					docList.size());
+		}
+		for (GDocumentReference document : docList) {
+			addCacheOrRetrieve(document, result);
 		}
 	}
 

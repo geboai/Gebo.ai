@@ -11,6 +11,10 @@ package ai.gebo.core.controllers;
 
 import org.slf4j.LoggerFactory;
 import org.slf4j.Logger;
+import ai.gebo.model.base.TypedInputStream;
+import ai.gebo.architecture.documents.access.StreamingPurpose;
+import ai.gebo.architecture.documents.access.IGDocumentContentStreamer;
+import ai.gebo.architecture.documents.access.DocumentContentStreamerException;
 import ai.gebo.security.services.IGSecurityService;
 import ai.gebo.acl.AclGrantType;
 import java.io.ByteArrayOutputStream;
@@ -21,15 +25,12 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.TextCriteria;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -44,9 +45,8 @@ import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.ReferenceType;
 import ai.gebo.core.contents.security.services.IGKnowledgebaseVisibilityService;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
 import ai.gebo.knowledgebase.repositories.DocumentReferenceView;
-import ai.gebo.knowledgebase.repositories.access.DocumentParentsAccess;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsLookup;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
@@ -59,9 +59,9 @@ import jakarta.validation.constraints.NotNull;
 @RequestMapping("api/users/ContentMetaInfosController")
 public class ContentMetaInfosController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ContentMetaInfosController.class);
-	// Injects the repository to handle document references
+	// The records of the documents, wherever they are kept
 	@Autowired
-	DocumentReferenceRepository repository;
+	IGDocumentsLookup documentsLookup;
 
 	// Resolves which knowledge bases the current user may see, used to scope a
 	// name search when the caller does not pin it to a specific set.
@@ -72,9 +72,9 @@ public class ContentMetaInfosController {
 	@Autowired
 	IGSecurityService securityService;
 
-	// Hides the childs of the documents the current user may not read
+	// Reads the contents that are not on the disk of this service
 	@Autowired
-	DocumentParentsAccess parentsAccess;
+	IGDocumentContentStreamer contentStreamer;
 
 	/**
 	 * Class to hold metadata information about content.
@@ -120,7 +120,7 @@ public class ContentMetaInfosController {
 	@GetMapping(value = "getContentMetaInfos", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ContentMetaInfo getContentMetaInfos(@RequestParam("code") String code) {
 		ContentMetaInfo meta = null;
-		Optional<GDocumentReference> content = readable(repository.findById(code));
+		Optional<GDocumentReference> content = readable(documentsLookup.findByCode(code));
 		// Check if content exists
 		if (content.isPresent()) {
 			meta = new ContentMetaInfo();
@@ -168,20 +168,16 @@ public class ContentMetaInfosController {
 	@GetMapping(value = "getContentObject", produces = MediaType.APPLICATION_JSON_VALUE)
 	public ContentObject getContentObject(@RequestParam("code") String code) throws FileNotFoundException, IOException {
 
-		Optional<GDocumentReference> content = readable(repository.findById(code));
+		Optional<GDocumentReference> content = readable(documentsLookup.findByCode(code));
 
 		if (content.isPresent()) {
 			GDocumentReference document = content.get();
 
 			// Check if the document is nested in an archive
-			if (document.getNestedInArchive() != null && document.getNestedInArchive()) {
-				String absolutearchiveFile = document.getAbsoluteArchivePath();
-				File file = new File(absolutearchiveFile);
-				if (!file.exists()) {
-					return null;
-				}
+			if (document.getNestedInArchive() != null && document.getNestedInArchive()
+					&& isHere(document.getAbsoluteArchivePath())) {
 				// Read content from the archive
-				try (ZipFile zipFile = new ZipFile(file)) {
+				try (ZipFile zipFile = new ZipFile(new File(document.getAbsoluteArchivePath()))) {
 					ZipEntry entry = zipFile.getEntry(document.getArchiveInternalPath());
 					if (entry == null) {
 						return null;
@@ -191,22 +187,45 @@ public class ContentMetaInfosController {
 						return copyOutput(is);
 					}
 				}
-			} else if (document.getAbsolutePath() != null) {
-				// Check if the document has an absolute path
-				File file = new File(document.getAbsolutePath());
-				if (!file.exists()) {
-					return null;
-				}
-				try (FileInputStream fis = new FileInputStream(file)) {
+			} else if (!Boolean.TRUE.equals(document.getNestedInArchive()) && isHere(document.getAbsolutePath())) {
+				try (FileInputStream fis = new FileInputStream(new File(document.getAbsolutePath()))) {
 					return copyOutput(fis);
 				}
 			} else if (document.getArtificiallyGeneratedContent() != null) {
 				// Check if the document has artificially generated content
 				return new ContentObject(document.getArtificiallyGeneratedContent());
 			}
+			return streamedContent(document);
 
 		}
 		return null;
+	}
+
+	private static boolean isHere(String file) {
+		return file != null && new File(file).exists();
+	}
+
+	/**
+	 * The content read from where the document comes from: a remote system, or the disk of
+	 * the service that keeps the document. Null when it cannot be read.
+	 */
+	private ContentObject streamedContent(GDocumentReference document) throws IOException {
+		LOGGER.debug("The content of {} is not on this disk: asked to its source", document.getCode());
+		if (document.getProjectEndpointReference() == null) {
+			return null;
+		}
+		try {
+			final TypedInputStream content = contentStreamer.streamContent(StreamingPurpose.SERVING, document);
+			if (content == null || content.getInputStream() == null) {
+				return null;
+			}
+			try (InputStream is = content.getInputStream()) {
+				return copyOutput(is);
+			}
+		} catch (DocumentContentStreamerException e) {
+			LOGGER.warn("The content of " + document.getCode() + " cannot be read from its source", e);
+			return null;
+		}
 	}
 
 	/**
@@ -235,9 +254,7 @@ public class ContentMetaInfosController {
 	@PostMapping(value = "findDocumentReferenceViewByCode", produces = MediaType.APPLICATION_JSON_VALUE, consumes = MediaType.APPLICATION_JSON_VALUE)
 	public List<DocumentReferenceView> findDocumentReferenceViewByCode(@RequestBody List<String> codes) {
 		final List<Integer> aliases = readerAliases();
-		List<DocumentReferenceView> view = aliases == null ? this.repository.findDocumentReferenceViewByCodeIn(codes)
-				: withReadableParents(
-						this.repository.findDocumentReferenceViewByCodeInAndAclAliasesIn(codes, aliases), aliases);
+		List<DocumentReferenceView> view = documentsLookup.findViewsByCodes(codes, aliases);
 		if (LOGGER.isDebugEnabled()) {
 			LOGGER.debug("findDocumentReferenceViewByCode: " + (codes != null ? codes.size() : 0) + " asked, "
 					+ view.size() + " readable, ACL enforced: " + (aliases != null));
@@ -279,22 +296,7 @@ public class ContentMetaInfosController {
 		Pageable pageable = param.page.toPageable();
 		final List<Integer> aliases = readerAliases();
 		final List<String> knowledgeBases = resolveKnowledgeBaseCodes(param.knowledgeBaseCodes);
-		if (aliases != null) {
-			// left out by the query, for the pages and their total to be right
-			final Set<String> unreadableParents = parentsAccess
-					.unreadableParents(
-							Criteria.where("rootKnowledgebaseCode").in(knowledgeBases).and("name")
-									.regex(Pattern.quote(param.name)).and("aclAliases").in(aliases),
-							aliases);
-			return unreadableParents.isEmpty()
-					? repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesIn(
-							knowledgeBases, param.name, aliases, pageable)
-					: repository
-							.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesInAndParentDocumentCodeNotIn(
-									knowledgeBases, param.name, aliases, unreadableParents, pageable);
-		}
-		return repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContains(knowledgeBases,
-				param.name, pageable);
+		return documentsLookup.searchViewsByName(knowledgeBases, param.name, aliases, pageable);
 	}
 
 	/**
@@ -309,21 +311,7 @@ public class ContentMetaInfosController {
 
 		final List<Integer> aliases = readerAliases();
 		final List<String> knowledgeBases = resolveKnowledgeBaseCodes(param.knowledgeBaseCodes);
-		if (aliases != null) {
-			return withReadableParents(
-					repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContainsAndAclAliasesIn(
-							knowledgeBases, param.name, aliases),
-					aliases);
-		}
-		return repository.findDocumentReferenceViewByRootKnowledgebaseCodeInAndNameContains(knowledgeBases,
-				param.name);
-	}
-
-	/** The documents without the childs of those the user may not read. */
-	private List<DocumentReferenceView> withReadableParents(List<DocumentReferenceView> documents,
-			List<Integer> aliases) {
-		return parentsAccess.withReadableParents(documents, DocumentReferenceView::getCode,
-				DocumentReferenceView::getParentDocumentCode, aliases);
+		return documentsLookup.searchViewsByName(knowledgeBases, param.name, aliases);
 	}
 
 	/**

@@ -49,7 +49,7 @@ import ai.gebo.architecture.rag.support.layer.services.IGAIDocumentsCacheService
 import ai.gebo.core.contents.security.services.IGKnowledgebaseVisibilityService;
 import ai.gebo.knlowledgebase.model.contents.GDocumentReference;
 import ai.gebo.knlowledgebase.model.contents.GKnowledgeBase;
-import ai.gebo.knowledgebase.repositories.DocumentReferenceRepository;
+import ai.gebo.knowledgebase.repositories.access.IGDocumentsLookup;
 import ai.gebo.llms.abstraction.layer.model.ChatModelsUses;
 import ai.gebo.llms.abstraction.layer.model.IChatRequestContext;
 import ai.gebo.llms.abstraction.layer.services.ClientChatCallUtil;
@@ -114,7 +114,7 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 	private final IGShrinkedChatSessionStateService shrinkedSessionStateService;
 	private final GUserChatSessionRepository sessionRepository;
 	private final GeboChatSessionLifeCycleConfig lifeCycleConfig;
-	private final DocumentReferenceRepository documentsRepository;
+	private final IGDocumentsLookup documentsLookup;
 	private final ChatProfilesRepository chatProfilesRepository;
 	private final IGChatStorageAreaService chatAreaStorageSession;
 	private final IGAIDocumentsCacheService documentsCacheService;
@@ -422,7 +422,7 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 					shrinked = this.shrinkedSessionStateService.addChatWithDocumentToState(shrinked, displayReference,
 							ingested, index);
 				} else if (ref.getDocumentCode() != null) {
-					GDocumentReference doc = documentsRepository.findById(ref.getDocumentCode()).orElse(null);
+					GDocumentReference doc = documentsLookup.findByCode(ref.getDocumentCode()).orElse(null);
 					if (doc == null || !isReadable(doc)) {
 						continue;
 					}
@@ -440,7 +440,7 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 			}
 		} else if (documentsList != null && !documentsList.isEmpty()) {
 			// Back-compat path for older clients that populate only the flat code list.
-			List<GDocumentReference> docs = documentsRepository.findAllById(documentsList);
+			List<GDocumentReference> docs = documentsLookup.findByCodes(documentsList);
 			for (GDocumentReference doc : docs) {
 				if (!isReadable(doc)) {
 					continue;
@@ -501,7 +501,7 @@ public class GChatSessionLifeCycleServiceImpl implements IGChatSessionLifeCycleS
 	public List<GResponseDocumentRef> resolveResponseDocumentRefs(List<String> codes) {
 		List<GResponseDocumentRef> out = new ArrayList<GResponseDocumentRef>();
 		if (codes != null && !codes.isEmpty()) {
-			for (GDocumentReference doc : documentsRepository.findAllById(codes)) {
+			for (GDocumentReference doc : documentsLookup.findByCodes(codes)) {
 				out.add(new GResponseDocumentRef(doc));
 			}
 		}
