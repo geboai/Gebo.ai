@@ -161,10 +161,12 @@ ai.gebo.llms.vendors.setup.config:
               contextWindow: 922000
               uses: INTERNAL_SERVICES
               thinking: NO_THINKING
-            # The system architect model: the Astra of the 6.2 family, the same input the
-            # other version 6 presets take (the models library's contextLength).
-            - code: gpt-6.2-astra
-              description: GPT-6.2 Astra
+            # The system architect model: the newest Astra, "our flagship model for complex
+            # reasoning and coding" (developers.openai.com/api/docs/models, 2027-01-01), at the
+            # price and with the input of gpt-6.2-astra, preset until then (the models
+            # library's contextLength).
+            - code: gpt-6.3-astra
+              description: GPT-6.3 Astra
               contextWindow: 922000
               uses: ARCHITECT
               thinking: MEDIUM_THINKING

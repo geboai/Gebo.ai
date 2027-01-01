@@ -46,7 +46,7 @@ class OpenAIModelsLibrarySegmentTest {
 	void onlyTheAstraModelsOfVersion6AreFitForTheArchitectRole() throws Exception {
 		GModelsLibraryDaoImpl library = library();
 
-		for (String id : List.of("gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-astra-2026-11-20")) {
+		for (String id : List.of("gpt-6-astra", "gpt-6.2-astra", "gpt-6.2-astra-2026-11-20", "gpt-6.3-astra")) {
 			org.junit.jupiter.api.Assertions.assertTrue(library.isArchitectModel("openai", id), id);
 		}
 		for (String id : List.of("gpt-6.2-sol", "gpt-6-luna", "gpt-6-cyber", "gpt-5.2", "text-embedding-3-large")) {
@@ -80,6 +80,19 @@ class OpenAIModelsLibrarySegmentTest {
 		assertEquals(32768, library.findByProviderIdAndModelId("openai", "gpt-4.1-mini").getMaxOutputToken());
 		assertEquals(Boolean.TRUE, library.findByProviderIdAndModelId("openai", "gpt-6-luna").getSupportsFunctionCalls(),
 				"tools at every effort through the Responses api");
+	}
+
+	@Test
+	void theArchitectPresetIsKnownWithWhatItsPageTells() throws Exception {
+		GModelsLibraryDaoImpl library = library();
+
+		assertEquals(922000, library.findByProviderIdAndModelId("openai", "gpt-6.3-astra").getContextLength());
+		assertEquals(List.of(GModelInputModality.TEXT, GModelInputModality.IMAGE, GModelInputModality.AUDIO,
+				GModelInputModality.DOCUMENT),
+				library.findByProviderIdAndModelId("openai", "gpt-6.3-astra").getInputModalities());
+		ModelParameterRules rules = library.findParameterRules("openai", "gpt-6.3-astra");
+		assertEquals(List.of("low", "medium", "high", "xhigh", "max"), rules.getReasoningEfforts());
+		assertFalse(rules.samplingAllowed(false));
 	}
 
 	@Test

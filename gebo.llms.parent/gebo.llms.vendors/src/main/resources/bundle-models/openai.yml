@@ -211,6 +211,19 @@ ai.gebo.models.providers.openai:
     # 2026-11-26 for their limits only: their other fields stay unknown until their pages
     # are read for them. gpt-6-cyber and gpt-5.6-cyber need Daybreak Red access; the
     # gpt-5.6-cyber page gives Chat Completions "Not supported", Responses only.
+    # "Input modalities: text, image, audio", "function_calling", "Our flagship model for your
+    # hardest projects" (its page, 2027-01-01). The audio is taken through the Responses api.
+    - providerId: openai
+      modelId: gpt-6.3-astra
+      inputModalities: [TEXT, IMAGE, AUDIO, DOCUMENT]
+      chatModel: true
+      embeddingModel: false
+      contextLength: 922000
+      maxOutputToken: 128000
+      supportsFunctionCalls: true
+      supportsReasoning: true
+      description: GPT-6.3 Astra
+      informativeUrl: https://developers.openai.com/api/docs/models/gpt-6.3-astra
     - providerId: openai
       modelId: gpt-6.2-astra
       inputModalities: [TEXT, IMAGE, DOCUMENT]
@@ -563,6 +576,13 @@ ai.gebo.models.providers.openai:
       sampling: REJECTED
       reasoningEfforts: [none, low, medium, high, xhigh, max]
       source: developers.openai.com/api/docs/models/gpt-6.1-terra, 2026-11-27
+    # "choose `low`, `medium`, `high`, `xhigh`, or `max`": no none. Its page says nothing of
+    # sampling: refused, as by the family.
+    - providerId: openai
+      models: ["gpt-6.3-astra*"]
+      sampling: REJECTED
+      reasoningEfforts: [low, medium, high, xhigh, max]
+      source: developers.openai.com/api/docs/models/gpt-6.3-astra, 2027-01-01
     # The family rule of the version 6 models, after the ones above that have a page of
     # their own: a model of the family the library does not name yet (gpt-6.2-sol answered
     # "400: Unsupported parameter: 'temperature' is not supported with this model" to the
@@ -673,7 +693,7 @@ ai.gebo.models.providers.openai:
     # The system architect role (ChatModelsUses.ARCHITECT, the model the interactive
     # configuration of the platform works with): frontier models with a context of about a
     # million tokens. A choice of the platform, not a provider's statement (2026-12-16);
-    # gpt-6-astra and gpt-6.2-astra take 922,000 tokens of input in a 1,050,000 window.
+    # gpt-6-astra, gpt-6.2-astra and gpt-6.3-astra take 922,000 tokens of input in a 1,050,000 window.
     - providerId: openai
       models: ["gpt-6*astra*"]
       architect: true

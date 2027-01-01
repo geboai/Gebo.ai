@@ -83,9 +83,9 @@ class PresetChoiceDefaultsTest {
 				.flatMap(v -> v.getPresets().stream()).filter(p -> p.getType() == ModelType.CHAT)
 				.flatMap(p -> p.getChoices().stream()).toList();
 
-		assertEquals(List.of("gpt-6.2-sol", "gpt-6-luna", "gpt-6.2-astra"),
+		assertEquals(List.of("gpt-6.2-sol", "gpt-6-luna", "gpt-6.3-astra"),
 				chat.stream().map(LLMModelPresetChoice::getCode).toList(),
-				"gpt-5.2 and gpt-5.4-mini with EU data residency shut down on 2027-01-11; gpt-6.2-astra is the"
+				"gpt-5.2 and gpt-5.4-mini with EU data residency shut down on 2027-01-11; gpt-6.3-astra is the"
 						+ " system architect model");
 		LLMModelPresetChoice main = chat.get(0);
 		assertTrue(main.isDefaultChoice());
@@ -164,7 +164,7 @@ class PresetChoiceDefaultsTest {
 		}
 		// the vendors serving a model the models library tells fit for the role: NVidia and
 		// OpenRouter.ai serve the flash variant of GLM 5.3 only, which is not a frontier model
-		assertEquals(java.util.Map.of("openai", "gpt-6.2-astra", "anthropic", "claude-fable-5-2", "aws-bedrock",
+		assertEquals(java.util.Map.of("openai", "gpt-6.3-astra", "anthropic", "claude-fable-5-2", "aws-bedrock",
 				"global.anthropic.claude-opus-5-5", "google-vertex", "gemini-4-hydrogen", "mistral.ai", "zai-glm-5-3",
 				"regolo.ai", "glm5.3"), architects);
 	}
