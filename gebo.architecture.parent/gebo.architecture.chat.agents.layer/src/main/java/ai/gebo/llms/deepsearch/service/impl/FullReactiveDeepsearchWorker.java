@@ -240,6 +240,8 @@ public class FullReactiveDeepsearchWorker extends BaseLLMSInvokingAndProvidingSe
 		final Map<String, DocumentWithSearchResult> resultsByFragmentId = new Hashtable<>();
 		final Map<String, Document> docrefsByFragmentId = new Hashtable<>();
 		List<Supplier<Flux<Document>>> suppliers = new ArrayList<>();
+		// what each supplier searches, told to the final answer when it finds nothing
+		final List<String> searchedNames = new ArrayList<>();
 		boolean containsIKB = false;
 		for (IGReactiveDeepSearchDataSourceService handler : filtered) {
 			Supplier<Flux<Document>> supplier = () -> {
@@ -268,6 +270,7 @@ public class FullReactiveDeepsearchWorker extends BaseLLMSInvokingAndProvidingSe
 				});
 			};
 			suppliers.add(supplier);
+			searchedNames.add(handler.getDescription(sampledConfig));
 		}
 
 		if (sampledDataSources.contains(DefaultRoutingChatPipelineStepServiceImpl.INTERNAL_KNOWLEDGE_BASE_SYSTEM_ID)) {
@@ -299,6 +302,7 @@ public class FullReactiveDeepsearchWorker extends BaseLLMSInvokingAndProvidingSe
 				});
 			};
 			suppliers.add(supplier);
+			searchedNames.add("internal Knowledge Base");
 		}
 		if (suppliers.isEmpty()) {
 			// nothing to search: the chunking session ends here
@@ -427,11 +431,23 @@ public class FullReactiveDeepsearchWorker extends BaseLLMSInvokingAndProvidingSe
 			// buffer() collects all per-source analyses and the final consolidation is order-insensitive.
 			final int maxConcurrentSources = Math.max(1,
 					Math.min(this.defaultDeepsearchConfig.getMaxConcurrentSources(), suppliers.size()));
-			Flux<List<List<String>>> resultsBuffer = Flux.fromIterable(suppliers).flatMap(x -> {
-				Flux<Document> documentFlux = x.get().map(countingMapper);
-				// a source's analysis feeds the final one, which is the output
-				Flux<String> flux = generateDeepSearchFlux(documentFlux, context, runAs, sinkUIEmitter, request, chatModel, serviceModel,
-					unreadFragments, quotations, relevance, DeepSearchOutputThinking.NONE, toolCalling);
+			Flux<List<List<String>>> resultsBuffer = Flux.range(0, suppliers.size()).flatMap(x -> {
+				Flux<Document> documentFlux = suppliers.get(x).get().map(countingMapper);
+				// a source's analysis feeds the final one, which is the output. A source that gives
+				// nothing has nothing to analyse: the final answer, which has the other sources too,
+				// is told so and explains it to the user
+				Flux<String> flux = documentFlux.publishOn(runAs.wrap(Schedulers.boundedElastic()))
+						.switchOnFirst((first, found) -> {
+							if (first.hasValue()) {
+								return generateDeepSearchFlux(found, context, runAs, sinkUIEmitter, request, chatModel,
+										serviceModel, unreadFragments, quotations, relevance,
+										DeepSearchOutputThinking.NONE, toolCalling);
+							}
+							if (first.isOnError()) {
+								LOGGER.error("The search on " + searchedNames.get(x) + " failed", first.getThrowable());
+							}
+							return Flux.just(nothingFoundIn(searchedNames.get(x), first.isOnError()));
+						});
 				return flux.buffer();
 			}, maxConcurrentSources).subscribeOn(Schedulers.boundedElastic(), true).buffer();
 			resultFlux = resultsBuffer.map(lists -> {
@@ -637,6 +653,15 @@ public class FullReactiveDeepsearchWorker extends BaseLLMSInvokingAndProvidingSe
 				// the chunking session ends however the answer ends: completed, failed or cancelled
 				.doFinally(signal -> runAs.doAs(() -> disposeChunkingSession(chunkSessionId)));
 		return finalFlux.subscribeOn(runAs.wrap(Schedulers.boundedElastic()));
+	}
+
+	/** What the final answer over more sources is told of one that gave no document. */
+	private static String nothingFoundIn(String searched, boolean failed) {
+		return "[SEARCH WITHOUT RESULTS] Source searched: " + searched + ". "
+				+ (failed ? "The search could not be completed: whether the source holds something useful is not known. "
+						: "The search gave no document for the user question. ")
+				+ "This is not a document: it is the outcome of one of the searches made, the other contributions come "
+				+ "from the other sources. Explain it to the user in the context of the question.";
 	}
 
 	/** The chunking session of a request ended, never failing what ends it. */
