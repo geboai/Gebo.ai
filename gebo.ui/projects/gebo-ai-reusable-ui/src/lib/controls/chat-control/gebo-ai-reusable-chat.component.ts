@@ -76,6 +76,8 @@ interface GeboChatInteraction {
     // envelope of the pipeline (lastMessage) repeats the final one and is not counted.
     // Undefined for an answer loaded from the history.
     receivedResponses?: number;
+    // The answer stopped before its end: its text is what was streamed until then.
+    interrupted?: boolean;
 };
 
 /**
@@ -1746,8 +1748,12 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
             interaction.receivedResponses = (interaction.receivedResponses ?? 0) + 1;
         }
         interaction.response = response;
-        if (interaction.response && oldQueryResponse && !interaction.response.queryResponse) {
-            interaction.response.queryResponse = oldQueryResponse;
+        // a response without text keeps what was streamed until now; when it is the closing one the
+        // answer stopped there, and the reason it gives is shown under the text
+        const keepsStreamedText = !!(response && oldQueryResponse && !response.queryResponse);
+        interaction.interrupted = keepsStreamedText && lastMessage === true;
+        if (keepsStreamedText) {
+            response.queryResponse = oldQueryResponse;
         }
 
         if (interaction.response) {
