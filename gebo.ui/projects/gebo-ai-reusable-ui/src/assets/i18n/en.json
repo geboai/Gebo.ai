@@ -3666,6 +3666,7 @@
         "detail": "Chat history loaded successfully"
       },
       "YOUR_SPEECH_IS_UPLOADING": { "summary": "Your speech is uploading" },
+      "NO_SPEECH_RECOGNIZED": { "summary": "No words were recognized in the recording" },
       "LOADING_VOCAL_ANSWER": { "summary": "Vocal answer received" },
       "ScrollUpBtn": { "help": "Scroll Up" },
       "ScrollDownBtn": { "help": "Scroll down" },

@@ -44,6 +44,7 @@ import { PipelineRoutingOption } from "./pipeline-routing-option";
 const loading_vocal_answer: ToastMessageOptions = { id: "LOADING_VOCAL_ANSWER", severity: "info", summary: "Loading vocal answer" };
 const loading_vocal_answer_received: ToastMessageOptions = { id: "LOADING_VOCAL_ANSWER_RECEIVED", severity: "info", summary: "Vocal answer received" };
 const your_speech_is_uploading: ToastMessageOptions = { id: "YOUR_SPEECH_IS_UPLOADING", severity: "info", summary: "Your speech is uploading" };
+const no_speech_recognized: ToastMessageOptions = { id: "NO_SPEECH_RECOGNIZED", severity: "warn", summary: "No words were recognized in the recording" };
 const chat_history_loaded: ToastMessageOptions = { id: "CHAT_HISTORY_LOADED", summary: "Chat history loaded", detail: "Chat history loaded successfully", severity: "success" };
 const clean_chat_loaded: ToastMessageOptions = { id: "NEW_CHAT_LOADED", summary: "New chat loaded", detail: "New chat loaded successfully", severity: "success" };
 const chat_branched: ToastMessageOptions = { id: "CHAT_BRANCHED", summary: "Chat branched", detail: "The conversation continues in a new chat, starting from the chosen answer", severity: "success" };
@@ -233,6 +234,9 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
      * Flag indicating if waiting for speech-to-text transcript
      */
     private waitingForTranscript: boolean = false;
+
+    /** A spoken message waits for the answer streaming now: once sent, its answer is spoken too. */
+    private spokenMessageWaiting: boolean = false;
 
     /**
      * Flag indicating if waiting for audio content to load
@@ -2036,7 +2040,9 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     }
     onSumbit(): void {
         if (this.formGroup.valid && !this.chatStreaming) {
-            this.sendMessage();
+            const spoken = this.spokenMessageWaiting;
+            this.spokenMessageWaiting = false;
+            this.sendMessage(spoken);
         }
     }
 
@@ -2217,8 +2223,10 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                         withCredentials: true
                     }).subscribe({
                         next: (value: TranscriptResponse) => {
-                            this.formGroup.controls["query"].setValue(value?.text);
-                            this.sendMessage(true);
+                            this.onTranscript(value?.text);
+                        },
+                        error: () => {
+                            this.waitingForTranscript = false;
                         },
                         complete: () => {
 
@@ -2228,11 +2236,25 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                 }).catch((reason) => {
                     console.error(reason);
                     this.waitingForTranscript = false;
-                }).finally(() => {
-                    this.waitingForTranscript = false;
                 });
             }
         }
+    }
+
+    /** The words of a recording are sent after what the input holds already, as soon as no answer is streaming. */
+    private onTranscript(text?: string): void {
+        if (!text?.trim()) {
+            this.messageService.addMessage(moduleId, entityId, no_speech_recognized);
+            return;
+        }
+        const written: string = this.formGroup.controls["query"].value?.trim();
+        this.formGroup.controls["query"].setValue(written ? written + " " + text.trim() : text.trim());
+        if (this.chatStreaming) {
+            this.spokenMessageWaiting = true;
+            this.chatInputShell?.onSendClick();
+            return;
+        }
+        this.sendMessage(true);
     }
 
 }
