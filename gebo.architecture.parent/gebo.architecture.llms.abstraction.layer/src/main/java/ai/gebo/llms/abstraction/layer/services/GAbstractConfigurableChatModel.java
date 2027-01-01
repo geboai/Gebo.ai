@@ -305,7 +305,9 @@ public abstract class GAbstractConfigurableChatModel<ModelConfig extends GBaseCh
 				thinkingNormalization(),
 				// every round of a streamed call's tool calling loop runs with the identity of
 				// who asks (StreamedCallIdentity)
-				new StreamedCallIdentity.Carrier(), new StreamedCallIdentity.Restorer()).build();
+				new StreamedCallIdentity.Carrier(), new StreamedCallIdentity.Restorer(),
+				// a tool call the model wrote badly does not get the next round refused
+				new ToolCallArgumentsAdvisor()).build();
 	}
 
 	/** Tells of the files a request to this model was made again without, where somebody is to be told. */
