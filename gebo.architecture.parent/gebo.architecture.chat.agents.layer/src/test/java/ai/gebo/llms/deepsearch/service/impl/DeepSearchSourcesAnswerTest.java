@@ -10,6 +10,7 @@
 package ai.gebo.llms.deepsearch.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
@@ -18,6 +19,7 @@ import static org.mockito.Mockito.when;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -39,6 +41,7 @@ import ai.gebo.llms.abstraction.layer.model.GChatAnswerChunk;
 import ai.gebo.llms.abstraction.layer.services.IGChatModelRuntimeConfigurationDao;
 import ai.gebo.llms.abstraction.layer.services.IGConfigurableChatModel;
 import ai.gebo.llms.abstraction.layer.services.IGEmbeddingModelRuntimeConfigurationDao;
+import ai.gebo.llms.abstraction.layer.model.IChatRequestContext;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatRequest;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.GeboChatResponse;
 import ai.gebo.llms.chat.abstraction.layer.llmexchange.model.LLMChatRequestResources;
@@ -62,6 +65,8 @@ class DeepSearchSourcesAnswerTest {
 	private final IGConfigurableChatModel model = mock(IGConfigurableChatModel.class);
 	/** Who each answer of the model was asked as. */
 	private final List<String> askedAs = new CopyOnWriteArrayList<>();
+	/** What the final answer was given. */
+	private final List<String> contributions = new CopyOnWriteArrayList<>();
 
 	@BeforeEach
 	void setUp() throws Exception {
@@ -73,9 +78,13 @@ class DeepSearchSourcesAnswerTest {
 			prompt.setPromptUse(call.getArgument(0));
 			return prompt;
 		});
+		when(model.streamStringResponse(any(), any(), any())).thenReturn(Flux.just("partial"));
 		when(model.streamAnswer(any(), any(), any())).thenAnswer(call -> {
 			final Authentication who = SecurityContextHolder.getContext().getAuthentication();
 			askedAs.add(who != null ? who.getName() : "nobody");
+			if (call.<Map<String, Object>>getArgument(1).get(IChatRequestContext.DOCUMENTS_PROMPT_PARAM) instanceof List<?> l) {
+				l.forEach(told -> contributions.add(told.toString()));
+			}
 			return Flux.just(new GChatAnswerChunk("written", "", false, null, List.of(), null, List.of()))
 					.publishOn(Schedulers.parallel());
 		});
@@ -106,9 +115,39 @@ class DeepSearchSourcesAnswerTest {
 		assertEquals(Set.of("ann"), Set.copyOf(askedAs));
 	}
 
+	@Test
+	void theAnswerIsToldWhichSourceGaveNothing() throws Exception {
+		deepSearch(source("one", "text"), source("two"));
+
+		assertEquals(1, askedAs.size());
+		assertEquals(2, contributions.size());
+		assertTrue(contributions.contains("partial"));
+		assertTrue(contributions.stream().anyMatch(told -> told.contains("Source searched: two search. ")
+				&& told.contains("gave no document")));
+	}
+
+	@Test
+	void theAnswerIsToldWhichSearchFailed() throws Exception {
+		final IGReactiveDeepSearchDataSourceService failing = source("two");
+		when(failing.streamSearchResults(any(), any(), any(), any(), any(), anyInt()))
+				.thenReturn(Flux.error(new IllegalStateException("refused")));
+		deepSearch(source("one", "text"), failing);
+
+		assertEquals(1, askedAs.size());
+		assertTrue(contributions.stream().anyMatch(told -> told.contains("Source searched: two search. ")
+				&& told.contains("could not be completed")));
+	}
+
+	@Test
+	void nothingFoundInMoreSourcesIsToldOnceByTheModel() throws Exception {
+		assertEquals("written", deepSearch(source("one"), source("two")));
+		assertEquals(List.of("ann"), askedAs);
+	}
+
 	private static IGReactiveDeepSearchDataSourceService source(String id, String... texts) throws Exception {
 		final IGReactiveDeepSearchDataSourceService source = mock(IGReactiveDeepSearchDataSourceService.class);
 		when(source.getHandlerId()).thenReturn(id);
+		when(source.getDescription(any())).thenReturn(id + " search");
 		when(source.streamSearchResults(any(), any(), any(), any(), any(), anyInt())).thenReturn(
 				Flux.fromArray(texts).map(text -> new DocumentWithSearchResult(new SearchResult(), new Document(text)))
 						.publishOn(Schedulers.parallel()));
