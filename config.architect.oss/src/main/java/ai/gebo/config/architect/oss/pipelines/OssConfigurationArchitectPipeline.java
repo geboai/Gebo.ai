@@ -21,7 +21,10 @@ import ai.gebo.llms.chat.pipelines.model.ConversationOpeningMode;
 public class OssConfigurationArchitectPipeline implements IConfigurationMonsterPipeline {
 	/** The code of the pipeline, unique among every chat pipeline. */
 	public static final String OSS_CONFIGURATION_ARCHITECT_PIPELINE = "oss-configuration-architect";
-	public static final String OSS_CONFIGURATION_ARCHITECT_TITLE = "Configuration architect";
+	public static final String OSS_CONFIGURATION_ARCHITECT_TITLE = "AI Implementation Consultant";
+	public static final String OSS_CONFIGURATION_ARCHITECT_SUBTITLE = "Describe your company, its business and the"
+			+ " processes you run: the assistant will guide you through configuring the system, all its integrations"
+			+ " and its security.";
 	private final ConversationOpeningMode conversationOpening;
 
 	/** The pipeline opening its conversations as the mode says; with nothing for null. */
@@ -37,6 +40,11 @@ public class OssConfigurationArchitectPipeline implements IConfigurationMonsterP
 	@Override
 	public String getTitle() {
 		return OSS_CONFIGURATION_ARCHITECT_TITLE;
+	}
+
+	@Override
+	public String getSubtitle() {
+		return OSS_CONFIGURATION_ARCHITECT_SUBTITLE;
 	}
 
 	/**

@@ -22,4 +22,6 @@ public class ConfigMonsterPipelineInfo {
 	private String pipelineId = null;
 	@NotNull
 	private String title = null;
+	/** Shown under the title; null when the pipeline has none. */
+	private String subtitle = null;
 }

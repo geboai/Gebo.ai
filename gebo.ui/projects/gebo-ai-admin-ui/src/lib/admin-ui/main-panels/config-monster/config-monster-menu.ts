@@ -26,14 +26,26 @@ export const GEBO_AI_CONFIG_MONSTER_NONE_HELP = "No configuration assistant is a
  */
 export const GEBO_AI_CONFIG_MONSTER_ACTIVATED_STYLE = "gebo-ai-config-monster-activated";
 
-/** The menu id of the entry of an assistant: its description is backend data, never a resource. */
+/**
+ * The module and the entity the texts of the assistants are translated by: the ones the
+ * shell translates its menu by, so that the menu, the dock and the page of the config
+ * monster show an assistant by the same texts.
+ */
+export const GEBO_AI_CONFIG_MONSTER_TEXTS_MODULE = "AppModule";
+export const GEBO_AI_CONFIG_MONSTER_TEXTS_ENTITY = "AppComponent";
+
+/**
+ * The menu id of the entry of an assistant, and the component id its texts are translated
+ * by: its title is the "label", its subtitle the "subtitle". An assistant with no resource
+ * shows them as the backend gives them.
+ */
 export function geboAIConfigMonsterPipelineMenuItemId(pipelineId: string): string {
     return "configMonsterPipeline_" + pipelineId;
 }
 
 /**
  * The Config Monster entry of the menu for the assistants read: one sub-entry per config
- * monster pipeline, labelled with its description and routed to ui/config-monster/<pipelineId>;
+ * monster pipeline, labelled with its title and routed to ui/config-monster/<pipelineId>;
  * disabled, leading nowhere, when there is none. When they could not be read (undefined) the
  * entry stays a link to the config monster page, which reports the failure. An entry
  * with assistants that has just become active (activated) carries the style that blinks.

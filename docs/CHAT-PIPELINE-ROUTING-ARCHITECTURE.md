@@ -332,8 +332,9 @@ IConfigurationMonsterPipeline modelsConfigMonster() { // getPipelineId(), getTit
 | Agents network | the one named by `getAgentsNetworkCode()`, declared as usual by an `IDynamicAgentsNetworkDataSource` bean with its `hidden` flag set: the listings leave it out, the step finds it by code |
 | Menu provider | the declaration itself: the agentic chat alone |
 | Conversations | `contextCode=config-monster` and no chat profile: they are not among the user's chats and reach no knowledge base |
-| REST | `ConfigMonsterController` (`api/admin/ConfigMonsterController`, role ADMIN): the pipelines by title, a new conversation, the administrator's own conversations. Messages, stop and respawn go through `GeboChatPipelinesController` with the pipeline's code, as for every pipeline |
+| REST | `ConfigMonsterController` (`api/admin/ConfigMonsterController`, role ADMIN): the pipelines by title and subtitle, a new conversation, the administrator's own conversations. Messages, stop and respawn go through `GeboChatPipelinesController` with the pipeline's code, as for every pipeline |
 | UI | `ui/config-monster` (`GeboAIConfigMonsterComponent`), in the menu of the administrators only |
+| Texts | `getTitle()` and the optional `getSubtitle()`, in English; the UI translates them by the code of the pipeline: `AppModule` / `AppComponent` / `configMonsterPipeline_<pipelineId>`, fields `label` and `subtitle` of `en.json` |
 
 The three steps are shared by every config monster pipeline: the code of the pipeline in
 the runtime data of the run tells which network to use. `GeboChatPipelinesController`

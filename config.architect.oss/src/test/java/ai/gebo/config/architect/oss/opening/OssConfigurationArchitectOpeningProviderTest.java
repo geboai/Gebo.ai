@@ -113,7 +113,7 @@ public class OssConfigurationArchitectOpeningProviderTest {
 	public void theModelIsToldTheStateAndTheConfigurationWithoutThePeople() {
 		ConversationOpeningGenerationBrief brief = provider.getGenerationBrief(null);
 
-		assertTrue(brief.getAssistant().contains("configuration architect"), brief.getAssistant());
+		assertTrue(brief.getAssistant().contains("AI Implementation Consultant"), brief.getAssistant());
 		assertTrue(brief.getSituation().startsWith("The installation has no knowledge base yet"), brief.getSituation());
 		assertTrue(brief.getSituation().contains("# Content systems") && brief.getSituation().contains("# Knowledge bases")
 				&& brief.getSituation().contains("# Chat profiles"), brief.getSituation());

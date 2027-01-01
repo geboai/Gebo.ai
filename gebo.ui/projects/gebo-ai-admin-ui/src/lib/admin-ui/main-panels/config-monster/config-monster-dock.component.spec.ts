@@ -12,10 +12,10 @@ import { Component, EventEmitter, Input, NgModule, Output } from "@angular/core"
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { NavigationEnd, Router } from "@angular/router";
 import { ConfigMonsterControllerService, GUserChatInfo, UserInfo } from "@gebo.ai/gebo-ai-rest-api";
-import { GEBO_AI_CHAT_SCROLL_HOST_ATTRIBUTE, GeboAIDesktopDockService, GeboAIFieldTranslationContainerModule, GeboAITranslationService } from "@gebo.ai/reusable-ui";
+import { GEBO_AI_CHAT_SCROLL_HOST_ATTRIBUTE, GeboAIDesktopDockService, GeboAIFieldTranslationContainerModule, GeboAITranslationService, UILanguageResources } from "@gebo.ai/reusable-ui";
 import { ButtonModule } from "@openng/optimus-ui/button";
 import { MessageModule } from "@openng/optimus-ui/message";
-import { of, Subject } from "rxjs";
+import { BehaviorSubject, of, Subject } from "rxjs";
 import { GeboAIConfigMonsterDockComponent } from "./config-monster-dock.component";
 import { GEBO_AI_CONFIG_MONSTER_DOCK_STORAGE_KEY, GeboAIConfigMonsterDockService } from "./config-monster-dock.service";
 
@@ -48,8 +48,11 @@ describe("the config monster dock", () => {
     let router: { events: Subject<unknown>, url: string, navigateByUrl: jasmine.Spy };
     let state: GeboAIConfigMonsterDockService;
     let shell: GeboAIDesktopDockService;
+    /** The texts of the language the interface is shown in; undefined until they are read. */
+    let languages: BehaviorSubject<UILanguageResources | undefined>;
 
     beforeEach(() => {
+        languages = new BehaviorSubject<UILanguageResources | undefined>(undefined);
         localStorage.removeItem(GEBO_AI_CONFIG_MONSTER_DOCK_STORAGE_KEY);
         router = { events: new Subject<unknown>(), url: "/ui/admin/llms", navigateByUrl: jasmine.createSpy("navigateByUrl").and.returnValue(Promise.resolve(true)) };
         service = jasmine.createSpyObj("service", ["getConfigMonsterPipelines", "getMyConfigMonsterChats", "createConfigMonsterChat"]);
@@ -60,7 +63,7 @@ describe("the config monster dock", () => {
             imports: [GeboAIConfigMonsterDockComponent],
             providers: [{ provide: ConfigMonsterControllerService, useValue: service }, { provide: Router, useValue: router }, {
                 provide: GeboAITranslationService, useValue: {
-                    languageChanges: new Subject<undefined>(), tryInit: async () => undefined, translateOnActualLanguage: () => of(undefined)
+                    languageChanges: new Subject<undefined>(), tryInit: async () => undefined, translateOnActualLanguage: () => languages
                 }
             }]
         });
@@ -116,6 +119,28 @@ describe("the config monster dock", () => {
         expect(shell.mode()).withContext("the chats of the users are not its area").toBe("hidden");
         moveTo("/ui/admin/users-groups");
         expect(shell.mode()).toBe("iconified");
+    });
+
+    it("shows the title and the subtitle of the assistant as the backend gives them, in the language of the interface once it has them", () => {
+        service.getConfigMonsterPipelines.and.returnValue(of([{ pipelineId: "models", title: "Set up the models", subtitle: "Say what you need." }]) as any);
+        signIn(administrator);
+        const title = () => element().querySelector(".gebo-ai-config-monster-dock__title")?.textContent;
+        const subtitle = () => element().querySelector(".gebo-ai-config-monster-dock__assistant-subtitle")?.textContent;
+        expect([title(), subtitle()]).toEqual(["Set up the models", "Say what you need."]);
+
+        languages.next({ AppModule: { AppComponent: { configMonsterPipeline_models: { label: "Configura i modelli", subtitle: "Di' cosa ti serve." } } } });
+        settle();
+        expect([title(), subtitle()]).toEqual(["Configura i modelli", "Di' cosa ti serve."]);
+        expect(element().querySelector("#ConfigMonsterDockOpen")?.getAttribute("title")).toBe("Configura i modelli");
+
+        languages.next({ AppModule: { AppComponent: {} } });
+        settle();
+        expect([title(), subtitle()]).withContext("a language with no text of the assistant").toEqual(["Set up the models", "Say what you need."]);
+    });
+
+    it("shows no subtitle for an assistant that has none", () => {
+        signIn(administrator);
+        expect(element().querySelector(".gebo-ai-config-monster-dock__assistant-subtitle")).toBeNull();
     });
 
     it("opens as a window over the page, takes its place maximized, and goes back to its icon", () => {

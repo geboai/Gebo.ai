@@ -823,7 +823,7 @@ public class OssConfigurationArchitectEndToEndTest extends AbstractBaseTestLLmsI
 			final String asked = prompts.stream().filter(x -> x.contains(OPENING_REQUEST)).findFirst()
 					.orElseThrow(() -> new AssertionError("the model is asked to write the opening"));
 			assertTrue(asked.contains("Write everything in Italian"), "in the language of the interface: " + asked);
-			assertTrue(asked.contains("The configuration architect of Gebo.ai"), asked);
+			assertTrue(asked.contains("The AI Implementation Consultant of Gebo.ai"), asked);
 			assertTrue(asked.contains("# Content systems") && asked.contains("# Knowledge bases")
 					&& asked.contains("# Chat profiles"), "told the configuration as it is: " + asked);
 			assertFalse(asked.contains("# Users"), "an opening names no person: " + asked);

@@ -20,7 +20,7 @@
               [attr.aria-checked]="pipeline.pipelineId === service.selectedPipelineId()"
               [attr.data-pipeline]="pipeline.pipelineId" (click)="choose(pipeline)">
               <i class="pi pi-config-monster" aria-hidden="true"></i>
-              <span>{{pipeline.title}}</span>
+              <span>{{service.title(pipeline)}}</span>
             </button>
           </li>
         }
@@ -35,7 +35,7 @@
         </button>
       }
       <button type="button" id="ConfigMonsterDockOpen" class="gebo-ai-config-monster-dock__icon"
-        [attr.title]="service.selectedPipeline()?.title" [attr.aria-label]="service.selectedPipeline()?.title"
+        [attr.title]="service.title(service.selectedPipeline())" [attr.aria-label]="service.title(service.selectedPipeline())"
         [attr.data-pipeline]="service.selectedPipelineId()" (click)="open()">
         <i class="pi pi-config-monster" aria-hidden="true"></i>
         @if (busy) {
@@ -67,11 +67,11 @@
           <option value="" selected disabled></option>
         }
         @for (pipeline of service.pipelines(); track pipeline.pipelineId) {
-          <option [value]="pipeline.pipelineId" [selected]="pipeline.pipelineId === service.selectedPipelineId()">{{pipeline.title}}</option>
+          <option [value]="pipeline.pipelineId" [selected]="pipeline.pipelineId === service.selectedPipelineId()">{{service.title(pipeline)}}</option>
         }
       </select>
     } @else {
-      <span class="gebo-ai-config-monster-dock__title">{{service.selectedPipeline()?.title}}</span>
+      <span class="gebo-ai-config-monster-dock__title">{{service.title(service.selectedPipeline())}}</span>
     }
     <span class="gebo-ai-config-monster-dock__spacer"></span>
     @if (service.selectedPipeline()) {
@@ -105,6 +105,9 @@
       <i class="pi pi-minus" aria-hidden="true"></i>
     </button>
   </header>
+  @if (service.subtitle(service.selectedPipeline()); as subtitle) {
+    <p class="gebo-ai-config-monster-dock__assistant-subtitle">{{subtitle}}</p>
+  }
   @if (chatsShown()) {
     <ul class="gebo-ai-config-monster-dock__chats">
       @for (chat of service.selectedChats(); track chat.code) {
@@ -141,9 +144,6 @@
     }
     @if (!service.currentChat() && service.selectedPipeline()) {
       <div class="gebo-ai-config-monster-dock__start">
-        <p class="mt-0">
-          <span id="ConfigMonsterDockIntro" gebo-ai-text>This assistant helps you to configure the platform, from any page of the setup and of the administration.</span>
-        </p>
         <p-button id="ConfigMonsterDockStart" gebo-ai-label label="New conversation" icon="pi pi-plus"
           [disabled]="service.opening()" (onClick)="newChat()"></p-button>
         @if (service.selectedChats().length) {

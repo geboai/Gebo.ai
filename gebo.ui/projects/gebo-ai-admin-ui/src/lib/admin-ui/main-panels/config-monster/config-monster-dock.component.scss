@@ -144,6 +144,15 @@
     }
   }
 
+  &__assistant-subtitle {
+    flex: none;
+    margin: 0;
+    padding: var(--gebo-space-2, 0.5rem) var(--gebo-space-3, 0.75rem);
+    border-bottom: 1px solid var(--gebo-border-subtle, #e5e7eb);
+    color: var(--gebo-text-muted, #4b5563);
+    font-size: 0.875rem;
+  }
+
   &__resize {
     position: absolute;
     top: 0;
@@ -302,4 +311,9 @@
 /* the chat control sizes itself against the window of a page: in the dock it has the room of the panel body */
 :host ::ng-deep .gebo-ai-config-monster-dock__conversation .gebo-ai-reusable-chat {
   min-height: calc(var(--gebo-app-dock-height, calc(100vh - var(--gebo-shell-header-height, 4.5rem))) - 6rem);
+}
+
+/* under the subtitle of the assistant, of up to three lines, the body is shorter: an empty conversation does not scroll */
+:host ::ng-deep .gebo-ai-config-monster-dock__assistant-subtitle ~ .gebo-ai-config-monster-dock__body .gebo-ai-reusable-chat {
+  min-height: calc(var(--gebo-app-dock-height, calc(100vh - var(--gebo-shell-header-height, 4.5rem))) - 10.5rem);
 }

@@ -48,7 +48,7 @@ public class OssConfigurationArchitectOpeningProvider implements IPipelineConver
 	public static final String NO_CHAT_PROFILE = "no-chat-profile";
 	public static final String CONFIGURED = "configured";
 	static final int MAX_SUGGESTIONS = 4;
-	private static final String ASSISTANT = "The configuration architect of Gebo.ai: it helps the administrator of this"
+	private static final String ASSISTANT = "The AI Implementation Consultant of Gebo.ai: it helps the administrator of this"
 			+ " installation to configure the platform starting from what the company needs, proposes practical uses"
 			+ " near the company's situation and guides the configuration step by step.";
 	private static final String WHAT_GEBO_AI_IS = "Gebo.ai lets the people of a company ask questions in plain language"
