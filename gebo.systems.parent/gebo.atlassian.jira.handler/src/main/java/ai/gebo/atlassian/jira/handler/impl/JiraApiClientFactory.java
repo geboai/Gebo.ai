@@ -114,20 +114,25 @@ class JiraApiClientFactory {
 	/**
 	 * The RestTemplate of a content integration client: as the generated client builds
 	 * its own (buffered, so a response can be read more than once), given to it so that
-	 * its calls are observed.
+	 * its calls are observed and made again when Jira refuses them.
 	 */
 	static RestTemplate clientRestTemplate() {
-		return new RestTemplate(new BufferingClientHttpRequestFactory(new SimpleClientHttpRequestFactory()));
+		final RestTemplate restTemplate = new RestTemplate(new BufferingClientHttpRequestFactory(new SimpleClientHttpRequestFactory()));
+		restTemplate.getInterceptors().add(new RefusedCallsRetry());
+		return restTemplate;
 	}
 
 	/**
 	 * The RestTemplate of a search client: as the generated client builds its own
-	 * (buffered, so a response can be read more than once), with the search timeouts.
+	 * (buffered, so a response can be read more than once), with the search timeouts,
+	 * its calls made again when Jira refuses them.
 	 */
 	static RestTemplate searchRestTemplate(SearchCallParameters parameters) {
 		final SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
 		requestFactory.setConnectTimeout(parameters.connectTimeout());
 		requestFactory.setReadTimeout(parameters.readTimeout());
-		return new RestTemplate(new BufferingClientHttpRequestFactory(requestFactory));
+		final RestTemplate restTemplate = new RestTemplate(new BufferingClientHttpRequestFactory(requestFactory));
+		restTemplate.getInterceptors().add(new RefusedCallsRetry());
+		return restTemplate;
 	}
 }
