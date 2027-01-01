@@ -14,6 +14,22 @@
 
 <!-- in this area the start and stop record control -->
 @if (recording!==true && playMode!==true) {
+  @if (liveAnswering) {
+  <p-button id="SilenceBtn"
+    gebo-ai-label
+    (onClick)="silence.emit()"
+    icon="pi pi-volume-off"
+    title="Silence the voice"
+    [text]="viewLabels"
+    rounded="true"
+    class="custom-blue-btn"> </p-button>
+  } @else if (recordUnavailable === 'insecure-context') {
+  <p-button id="RecordInsecureBtn" gebo-ai-label [disabled]="true" icon="pi pi-microphone"
+    title="Speaking needs a secure (HTTPS) connection" [text]="viewLabels" rounded="true" class="custom-blue-btn"> </p-button>
+  } @else if (recordUnavailable) {
+  <p-button id="RecordNoTranscriptBtn" gebo-ai-label [disabled]="true" icon="pi pi-microphone"
+    title="Speaking needs a speech to text model: none is configured" [text]="viewLabels" rounded="true" class="custom-blue-btn"> </p-button>
+  } @else {
   <p-button id="RecordBtn"
     gebo-ai-label
     [disabled]="disabled || playMode"
@@ -24,6 +40,27 @@
     rounded="true"
     class="custom-blue-btn"
   [severity]="(errorState===true?'danger':'primary')"> </p-button>
+  }
+  @if (liveUnavailable === 'insecure-context') {
+  <p-button id="LiveInsecureBtn" gebo-ai-label [disabled]="true" icon="pi pi-headphones"
+    title="Live voice needs a secure (HTTPS) connection" [text]="viewLabels" rounded="true" class="custom-blue-btn"> </p-button>
+  } @else if (liveUnavailable === 'no-transcript-model') {
+  <p-button id="LiveNoTranscriptBtn" gebo-ai-label [disabled]="true" icon="pi pi-headphones"
+    title="Live voice needs a speech to text model: none is configured" [text]="viewLabels" rounded="true" class="custom-blue-btn"> </p-button>
+  } @else if (liveUnavailable) {
+  <p-button id="LiveNoSpeechBtn" gebo-ai-label [disabled]="true" icon="pi pi-headphones"
+    title="Live voice needs a text to speech model: none is configured" [text]="viewLabels" rounded="true" class="custom-blue-btn"> </p-button>
+  } @else {
+  <p-button id="LiveBtn"
+    gebo-ai-label
+    [disabled]="disabled"
+    (onClick)="startRecording('live')"
+    icon="pi pi-headphones"
+    title="Live voice: ask by voice, the answer is read aloud while it is written"
+    [text]="viewLabels && modeInUse !== 'live'"
+    rounded="true"
+    [class]="modeInUse === 'live' ? 'custom-bg-blue-btn' : 'custom-blue-btn'"> </p-button>
+  }
 }
 @if (recording) {
   <p-button id="StopBtn"

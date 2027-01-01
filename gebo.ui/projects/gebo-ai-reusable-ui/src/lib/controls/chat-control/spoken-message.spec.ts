@@ -15,7 +15,7 @@ import { GeboAIReusableChatComponent } from "./gebo-ai-reusable-chat.component";
 describe("a spoken message", () => {
     let component: any;
     let transcription: Subject<{ text?: string }>;
-    let sent: { query: string, spoken: boolean }[];
+    let sent: { query: string, voice?: string }[];
     let waiting: number;
     let messages: string[];
 
@@ -32,10 +32,10 @@ describe("a spoken message", () => {
         component.messageService = { addMessage: (module: string, entity: string, message: { id: string }) => messages.push(message.id) };
         component.httpClient = { post: () => transcription };
         component.chatInputShell = { onSendClick: () => waiting++ };
-        component.sendMessage = (spoken?: boolean) => sent.push({ query: component.formGroup.value.query, spoken: spoken === true });
+        component.sendMessage = (voice?: string) => sent.push({ query: component.formGroup.value.query, voice });
     });
-    const record = async () => {
-        component.onSpeechEvent({ data: new Blob(["audio"]), url: "noUrl" });
+    const record = async (mode: string = "walkie-talkie") => {
+        component.onSpeechEvent({ data: new Blob(["audio"]), url: "noUrl", mode });
         await new Promise(done => setTimeout(done, 20));
     };
     const transcribed = (text?: string) => {
@@ -48,7 +48,7 @@ describe("a spoken message", () => {
         expect(component.loading).toBeTrue();
         transcribed("Add a group");
         expect(component.loading).toBeFalse();
-        expect(sent).toEqual([{ query: "Add a group", spoken: true }]);
+        expect(sent).toEqual([{ query: "Add a group", voice: "walkie-talkie" }]);
     });
 
     it("leaves the chat free when the transcription fails", async () => {
@@ -62,7 +62,7 @@ describe("a spoken message", () => {
         component.formGroup.controls.query.setValue("The group is Sales.");
         await record();
         transcribed(" Add Anna to it ");
-        expect(sent).toEqual([{ query: "The group is Sales. Add Anna to it", spoken: true }]);
+        expect(sent).toEqual([{ query: "The group is Sales. Add Anna to it", voice: "walkie-talkie" }]);
     });
 
     it("is not sent when no words are recognized, and the draft stays", async () => {
@@ -82,8 +82,30 @@ describe("a spoken message", () => {
         expect(waiting).toBe(1);
         component.chatStreaming = false;
         component.onSumbit();
-        expect(sent).toEqual([{ query: "Add a group", spoken: true }]);
+        expect(sent).toEqual([{ query: "Add a group", voice: "walkie-talkie" }]);
         component.onSumbit();
-        expect(sent[1].spoken).toBeFalse();
+        expect(sent[1].voice).toBeUndefined();
+    });
+
+    it("keeps the mode it was spoken in, also when it waits, and tells what is being done", async () => {
+        component.chatStreaming = true;
+        await record("live");
+        expect(component.voicePhase).toBe("transcribing");
+        transcribed("Add a group");
+        expect(component.voicePhase).toBe("waiting");
+        component.chatStreaming = false;
+        component.onSumbit();
+        expect(sent).toEqual([{ query: "Add a group", voice: "live" }]);
+        component.chatStreaming = true;
+        expect(component.voicePhase).toBe("answering");
+        component.liveVoice = { speaking: true, active: true };
+        expect(component.voicePhase).toBe("speaking");
+    });
+
+    it("leaves no mode in use when the transcription fails", async () => {
+        component.chatStreaming = true;
+        await record("live");
+        transcription.complete();
+        expect(component.voicePhase).toBeUndefined();
     });
 });

@@ -10,6 +10,11 @@ import { PipelineRoutingOption } from './pipeline-routing-option';
 import { Chip } from '@openng/optimus-ui/chip';
 import { timer } from 'rxjs';
 import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from '../field-host-component-iface/field-host-component-iface';
+import { VoiceMode, VoiceUnavailableReason } from '../audio-control/audio-control.component';
+
+/** What is being done for a question spoken. */
+export type VoicePhase = 'transcribing' | 'waiting' | 'answering' | 'speaking';
+
 function sameStringsIgnoreOrder(a: string[], b: string[]): boolean {
   if (a.length !== b.length) {
     return false;
@@ -101,6 +106,12 @@ export class GeboAIChatInputShellComponent implements OnInit, OnChanges {
 
   @Input() capabilities: any;
   @Input() currentAudioTrack: any;
+  /** The voice mode of the last question spoken. */
+  @Input() voiceMode?: VoiceMode;
+  /** What is being done for the question spoken; undefined when nothing is. */
+  @Input() voicePhase?: VoicePhase;
+  /** An answer is being read aloud live. */
+  @Input() liveAnswering: boolean = false;
   @Input() loading = false;
   @Input() streaming: boolean = false;
   @Input() routingChoiceSelector?: string;
@@ -117,7 +128,10 @@ export class GeboAIChatInputShellComponent implements OnInit, OnChanges {
   @Output() openedUploadDocumentsWindowChange = new EventEmitter<boolean>();
   // Eventi verso il parent
   @Output() newSessionCreatedOnUpload = new EventEmitter<any>();
-  @Output() speechEvent = new EventEmitter<{ data: any; url: string }>();
+  @Output() speechEvent = new EventEmitter<{ data: any; url: string; mode: VoiceMode }>();
+  /** The person starts to speak: emitted from their click. */
+  @Output() voiceStarted = new EventEmitter<VoiceMode>();
+  @Output() silenceVoice = new EventEmitter<void>();
   @Output() messageSubmit = new EventEmitter<void>();
   @Output() messageSend = new EventEmitter<void>();
   @Output() deepSearchChatRequest: EventEmitter<GeboChatRequest> = new EventEmitter();
@@ -483,8 +497,19 @@ export class GeboAIChatInputShellComponent implements OnInit, OnChanges {
     this.newSessionCreatedOnUpload.emit(evt);
   }
 
-  onSpeechEventInternal(data: any) {
-    this.speechEvent.emit({ data, url: 'noUrl' });
+  /** What speaking misses here: the browsers give the microphone to secure pages only. */
+  protected get recordUnavailable(): VoiceUnavailableReason | undefined {
+    if (window.isSecureContext === false) return 'insecure-context';
+    return this.capabilities && this.capabilities.supportsTranscript !== true ? 'no-transcript-model' : undefined;
+  }
+
+  /** What the live voice misses here: as speaking, and a voice to answer with. */
+  protected get liveUnavailable(): VoiceUnavailableReason | undefined {
+    return this.recordUnavailable ?? (this.capabilities && this.capabilities.supportsSpeech !== true ? 'no-speech-model' : undefined);
+  }
+
+  onSpeechEventInternal(data: any, mode: VoiceMode = 'walkie-talkie') {
+    this.speechEvent.emit({ data, url: 'noUrl', mode });
   }
 
   openUploadDialog() {

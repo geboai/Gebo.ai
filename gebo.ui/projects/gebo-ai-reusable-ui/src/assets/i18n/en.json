@@ -3949,6 +3949,13 @@
       "NoResourcesText": { "label": "This library holds no resource." }
     },
     "GeboAIChatInputShellComponent": {
+      "VoiceModeLive": { "label": "Live voice" },
+      "VoiceModeWalkieTalkie": { "label": "Walkie-talkie" },
+      "VoiceListening": { "label": "listening: press stop to send" },
+      "VoiceTranscribing": { "label": "writing down what you said…" },
+      "VoiceWaiting": { "label": "waiting for the current answer to end…" },
+      "VoiceAnswering": { "label": "preparing the answer…" },
+      "VoiceSpeaking": { "label": "reading the answer aloud" },
       "QueryControl": { "placeholder": "Write a message for the chat bot" },
       "PendingSendHint": {
         "label": "The message will be sent as soon as the chat is ready…"
@@ -4033,6 +4040,13 @@
   },
   "GeboAIAudioControlModule": {
     "GeboAIAudioControlComponent": {
+      "SilenceBtn": { "help": "Silence the voice" },
+      "RecordInsecureBtn": { "help": "Speaking needs a secure (HTTPS) connection" },
+      "RecordNoTranscriptBtn": { "help": "Speaking needs a speech to text model: none is configured" },
+      "LiveInsecureBtn": { "help": "Live voice needs a secure (HTTPS) connection" },
+      "LiveNoTranscriptBtn": { "help": "Live voice needs a speech to text model: none is configured" },
+      "LiveNoSpeechBtn": { "help": "Live voice needs a text to speech model: none is configured" },
+      "LiveBtn": { "help": "Live voice: ask by voice, the answer is read aloud while it is written" },
       "RecordBtn": {
         "label": "Record",
         "help": "Start recording an audio track and send it"

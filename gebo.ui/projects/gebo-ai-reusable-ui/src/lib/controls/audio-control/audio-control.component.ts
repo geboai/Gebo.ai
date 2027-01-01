@@ -24,6 +24,12 @@ import { fieldHostComponentName, GEBO_AI_FIELD_HOST, GEBO_AI_MODULE } from "../f
 /** Why recording is currently unavailable, so callers can show a specific message instead of a generic error. */
 export type GeboAudioErrorReason = 'permission-denied' | 'no-device' | 'device-busy' | 'insecure-context' | 'unsupported' | 'unknown';
 
+/** How a question is spoken: its answer read aloud once complete, or while it is written. */
+export type VoiceMode = 'walkie-talkie' | 'live';
+
+/** What a voice mode misses to be usable here. */
+export type VoiceUnavailableReason = 'insecure-context' | 'no-transcript-model' | 'no-speech-model';
+
 @Component({
     selector: "gebo-ai-audio-component",
     templateUrl: "audio-control.component.html",
@@ -38,6 +44,8 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
 
     /** Indicates whether audio recording is in progress */
     public recording: boolean = false;
+    /** The voice mode of the recording in progress */
+    public recordingMode?: VoiceMode;
     /** Indicates if there was an error during recording */
     public errorState: boolean = false;
     /** Why errorState is set - lets callers show a specific message instead of a generic one */
@@ -59,6 +67,20 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
     @Input() public playAudioTrack?: Blob;
     /** Event emitter that fires when audio recording is completed */
     @Output() public onAudioTrack: EventEmitter<Blob> = new EventEmitter();
+    /** Why the walkie-talkie mode cannot be used, when it cannot */
+    @Input() public recordUnavailable?: VoiceUnavailableReason;
+    /** Why the live mode cannot be used, when it cannot */
+    @Input() public liveUnavailable?: VoiceUnavailableReason;
+    /** The voice mode of the question being answered */
+    @Input() public modeInUse?: VoiceMode;
+    /** An answer is being read aloud live: it can be silenced */
+    @Input() public liveAnswering: boolean = false;
+    /** As onAudioTrack, for a question spoken in the live mode */
+    @Output() public onLiveAudioTrack: EventEmitter<Blob> = new EventEmitter();
+    /** The person starts to speak: emitted from their click */
+    @Output() public recordingStarted: EventEmitter<VoiceMode> = new EventEmitter();
+    /** The person silences the answer being read */
+    @Output() public silence: EventEmitter<void> = new EventEmitter();
 
     /** Ordered by preference - webm/opus (Chrome/Firefox/desktop) then the mp4/aac variants Safari/iOS actually supports */
     private static readonly MIME_CANDIDATES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/aac', 'audio/mpeg'];
@@ -185,7 +207,9 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
      * Begins recording audio from the user's microphone
      * Handles browser permissions and sets up the MediaRecorder
      */
-    startRecording() {
+    startRecording(mode: VoiceMode = 'walkie-talkie') {
+        this.recordingMode = mode;
+        this.recordingStarted.emit(mode);
         this.recording = true;
         this.errorState = false;
         this.errorReason = undefined;
@@ -244,6 +268,7 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
      * and emits the completed audio blob to parent components
      */
     stopRecording() {
+        const track = this.recordingMode === 'live' ? this.onLiveAudioTrack : this.onAudioTrack;
         this.recording = false;
         if (this.mediaRecorder) {
             this.mediaRecorder.stop();
@@ -251,7 +276,7 @@ export class GeboAIAudioControlComponent implements OnInit, OnChanges, OnDestroy
             this.mediaRecorder.onstop = () => {
                 const audioBlob = new Blob(this.audioChunks, { type: this.mediaRecorder?.mimeType || 'audio/webm' });
                 this.audioChunks = [];
-                this.onAudioTrack.emit(audioBlob);
+                track.emit(audioBlob);
                 this.errorState = false;
                 this.errorReason = undefined;
                 this.mediaRecorder = undefined;

@@ -37,7 +37,9 @@ import { GeboAIChatsListService } from "../chats-menu/gebo-ai-chats-list.service
 import { IGeboChatMessage } from "../../services/gebo-chat-message";
 import { GeboAIRootNotificationService } from "../../notifications/root-notification.service";
 import { ExtendedConfirmation, GeboAITranslationService } from "../field-translation-container/gebo-translation.service";
-import { GeboAIChatInputShellComponent } from "./chat-input-shell.component";
+import { GeboAIChatInputShellComponent, VoicePhase } from "./chat-input-shell.component";
+import { VoiceMode } from "../audio-control/audio-control.component";
+import { AudioElementPlayer, SpokenAnswer } from "../audio-control/spoken-answer";
 import { GeboAIChatStreamEventsDisplayComponent } from "./chat-stream-events-display.component";
 import { ConversationOpeningChoice, englishLanguageName } from "./conversation-opening.component";
 import { PipelineRoutingOption } from "./pipeline-routing-option";
@@ -236,7 +238,32 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     private waitingForTranscript: boolean = false;
 
     /** A spoken message waits for the answer streaming now: once sent, its answer is spoken too. */
-    private spokenMessageWaiting: boolean = false;
+    private spokenMessageWaiting?: VoiceMode;
+
+    /** How the last question was spoken; undefined when it was written. */
+    protected voiceMode?: VoiceMode;
+    /** The answer read aloud while it is written. */
+    protected liveVoice?: SpokenAnswer;
+    private readonly speechPlayer = new AudioElementPlayer();
+
+    /** What is being done for the question spoken. */
+    protected get voicePhase(): VoicePhase | undefined {
+        if (!this.voiceMode) return undefined;
+        if (this.waitingForTranscript) return "transcribing";
+        if (this.spokenMessageWaiting && this.formGroup.value.query) return "waiting";
+        if (this.voiceMode === "live" && this.liveVoice?.speaking) return "speaking";
+        const answering = this.loadingChatResponse || this.chatStreaming || this.waitingForAudiocontent
+            || (this.voiceMode === "live" && this.liveVoice?.active);
+        return answering ? "answering" : undefined;
+    }
+
+    /** The person starts to speak: the answer being read is silenced. */
+    onVoiceStarted(mode: VoiceMode): void {
+        this.liveVoice?.stop();
+        if (mode === "live") {
+            this.speechPlayer.allow();
+        }
+    }
 
     /**
      * Flag indicating if waiting for audio content to load
@@ -696,6 +723,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
 
     ngOnDestroy(): void {
         window.document.removeEventListener("scroll", this.chatScrollListener, { capture: true });
+        this.liveVoice?.stop();
         this.chatBodyResizeObserver?.disconnect();
         this.chatRequestsSubject.complete();
         this.chatResponsesSubject.complete();
@@ -1199,6 +1227,10 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         let menu2BeReloaded: boolean = false;
         if (changes["pipelineId"]) {
             menu2BeReloaded = true;
+        }
+        if (changes["chatInfo"] && this.chatInfo?.code !== this.userChatContextCode) {
+            // another conversation: the answer of the one left is not read in it
+            this.liveVoice?.stop();
         }
         if (this.chatInfo && changes["chatInfo"]) {
             this.formGroup.patchValue(this.chatInfo);
@@ -1829,8 +1861,11 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         }
     }
 
-    private callReactiveChat(r: GeboChatRequest, doSpeach: boolean, respawn: boolean = false): void {
+    private callReactiveChat(r: GeboChatRequest, doSpeach: boolean, respawn: boolean = false, live: boolean = false): void {
         this.loadingChatResponse = true;
+        this.liveVoice?.stop();
+        const liveVoice = live ? new SpokenAnswer(text => this.textToSpeechService.speechText({ text }), this.speechPlayer) : undefined;
+        this.liveVoice = liveVoice;
         this.currentPipelineRouterDecisionCode = (this.ragsystem === true ? "WAITING" : undefined);
         const suggestChatDescription: boolean = !this.interactions || this.interactions.length === 0;
         const interaction: GeboChatInteraction = {
@@ -1853,9 +1888,11 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
             if (!pendingText) return;
             if (interaction.response) {
                 interaction.response.queryResponse = (interaction.response.queryResponse || "") + pendingText;
+                liveVoice?.update(interaction.response.queryResponse);
             }
             pendingText = "";
         };
+        const answerEnded = () => liveVoice?.update(interaction.response?.queryResponse || "", true);
         const appendText = (text: string) => {
             pendingText += text;
             if (flushTimer === undefined) {
@@ -1953,6 +1990,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                             if (interaction.response) {
                                 interaction.response.queryResponse = "";
                             }
+                            liveVoice?.restart();
                             console.log("answer cycle " + recvd.content?.cycle + " of at most " + recvd.content?.maxCycles + " starts");
                         } break;
                         case "GToolCallProgress": {
@@ -1978,6 +2016,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
                     interaction.streamingThinking = undefined;
                     interaction.streamingToolCalls = undefined;
                     flushText();
+                    answerEnded();
                     interaction.loading = false;
                     this.chatStreaming = false;
                     this.stopFollowingAnswer();
@@ -1988,6 +2027,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         };
         const errorCallBack = (error: any) => {
             flushText();
+            answerEnded();
             this.chatStreaming = false;
             this.stopFollowingAnswer();
             this.chatStreamingErrorOccurred = true;
@@ -2008,6 +2048,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
 
         const onCompleteCallback = () => {
             flushText();
+            answerEnded();
             this.chatStreaming = false;
             this.stopFollowingAnswer();
             this.loadingChatResponse = false;
@@ -2041,12 +2082,13 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     onSumbit(): void {
         if (this.formGroup.valid && !this.chatStreaming) {
             const spoken = this.spokenMessageWaiting;
-            this.spokenMessageWaiting = false;
+            this.spokenMessageWaiting = undefined;
             this.sendMessage(spoken);
         }
     }
 
     stopReactiveChat(userChatContextCode?: string) {
+        this.liveVoice?.stop();
         const codeToStop = userChatContextCode || this.userChatContextCode;
         if (codeToStop) {
             this.geboChatPipelineService.stopChatPipeline(codeToStop).subscribe({
@@ -2062,14 +2104,15 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
     /**
      * Sends a message to the chat system
      * 
-     * @param speechOutput Flag to indicate if speech output is desired
+     * @param voice How the message was spoken, its answer being then spoken too; undefined for a written one
      */
-    sendMessage(speechOutput?: boolean) {
+    sendMessage(voice?: VoiceMode) {
+        this.voiceMode = voice;
         if (this.pendingSuspension && this.isMandatorySuspension(this.pendingSuspension)) {
+            this.voiceMode = undefined;
             this.lastInteractionMessages = [{ severity: "warn", summary: "The agents are waiting for your answer", detail: "Answer the question above before going on" }];
             return;
         }
-        const doSpeach = speechOutput === true;
         const qry: GeboChatRequest = this.formGroup.value;
         const uuid: string = uuidv4();
         qry.id = uuid;
@@ -2087,13 +2130,13 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         this.resolveForcedDocumentsRef(qry.forcedRequestDocuments).subscribe({
             next: (refs) => {
                 qry.forcedDocumentsRef = refs;
-                this.dispatchMessage(qry, doSpeach);
+                this.dispatchMessage(qry, voice);
             },
             error: () => {
                 // On lookup failure, still send the external refs; the backend falls
                 // back to forcedRequestDocuments (codes) for the internal documents.
                 qry.forcedDocumentsRef = [...this.selectedExternalRefs];
-                this.dispatchMessage(qry, doSpeach);
+                this.dispatchMessage(qry, voice);
             }
         });
     }
@@ -2119,13 +2162,13 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
         }
     }
 
-    private dispatchMessage(qry: GeboChatRequest, doSpeach: boolean): void {
+    private dispatchMessage(qry: GeboChatRequest, voice?: VoiceMode): void {
         this.startFollowingAnswer();
         this.notifyChatRequest(qry);
         if (this.useRestOnly === true) {
-            this.callRestChat(qry, doSpeach);
+            this.callRestChat(qry, voice !== undefined);
         } else {
-            this.callReactiveChat(qry, doSpeach);
+            this.callReactiveChat(qry, voice === "walkie-talkie", false, voice === "live");
         }
     }
 
@@ -2208,7 +2251,7 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
      * 
      * @param event Event containing the audio data to transcribe
      */
-    onSpeechEvent(event: { data: Blob; url: string; }) {
+    onSpeechEvent(event: { data: Blob; url: string; mode: VoiceMode; }) {
         if (this.capabilities?.supportsTranscript === true) {
             this.messageService.addMessage(moduleId, entityId, your_speech_is_uploading);
 
@@ -2217,44 +2260,49 @@ export class GeboAIReusableChatComponent implements OnInit, OnChanges, AfterView
             if (event.data) {
 
                 this.waitingForTranscript = true;
+                this.voiceMode = event.mode;
+                let transcribed = false;
+                const transcriptionEnded = () => {
+                    this.waitingForTranscript = false;
+                    if (!transcribed) {
+                        this.voiceMode = undefined;
+                    }
+                };
                 event.data.arrayBuffer().then((value: ArrayBuffer) => {
                     this.httpClient.post(url, value, {
                         responseType: 'json',
                         withCredentials: true
                     }).subscribe({
                         next: (value: TranscriptResponse) => {
-                            this.onTranscript(value?.text);
+                            transcribed = true;
+                            this.onTranscript(event.mode, value?.text);
                         },
-                        error: () => {
-                            this.waitingForTranscript = false;
-                        },
-                        complete: () => {
-
-                            this.waitingForTranscript = false;
-                        }
+                        error: transcriptionEnded,
+                        complete: transcriptionEnded
                     });
                 }).catch((reason) => {
                     console.error(reason);
-                    this.waitingForTranscript = false;
+                    transcriptionEnded();
                 });
             }
         }
     }
 
     /** The words of a recording are sent after what the input holds already, as soon as no answer is streaming. */
-    private onTranscript(text?: string): void {
+    private onTranscript(mode: VoiceMode, text?: string): void {
         if (!text?.trim()) {
+            this.voiceMode = undefined;
             this.messageService.addMessage(moduleId, entityId, no_speech_recognized);
             return;
         }
         const written: string = this.formGroup.controls["query"].value?.trim();
         this.formGroup.controls["query"].setValue(written ? written + " " + text.trim() : text.trim());
         if (this.chatStreaming) {
-            this.spokenMessageWaiting = true;
+            this.spokenMessageWaiting = mode;
             this.chatInputShell?.onSendClick();
             return;
         }
-        this.sendMessage(true);
+        this.sendMessage(mode);
     }
 
 }

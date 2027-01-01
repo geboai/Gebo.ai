@@ -32,8 +32,12 @@
       </textarea>
 
       <div class="chat-input-shell__frame-buttons button-right">
-        <gebo-ai-audio-component class="flex align-items-center"
+        <gebo-ai-audio-component #voice class="flex align-items-center"
           [disabled]="capabilities?.supportsTranscript !== true || loading"
+          [recordUnavailable]="recordUnavailable" [liveUnavailable]="liveUnavailable"
+          [modeInUse]="voicePhase ? voiceMode : undefined" [liveAnswering]="liveAnswering"
+          (recordingStarted)="voiceStarted.emit($event)" (silence)="silenceVoice.emit()"
+          (onLiveAudioTrack)="onSpeechEventInternal($event, 'live')"
           (onAudioTrack)="onSpeechEventInternal($event)" [playAudioTrack]="currentAudioTrack" [viewLabels]="true">
         </gebo-ai-audio-component>
 
@@ -55,6 +59,34 @@
       <div class="chat-input-shell__pending" role="status">
         <i class="pi pi-clock" aria-hidden="true"></i>
         <span id="PendingSendHint" gebo-ai-text>The message will be sent as soon as the chat is ready…</span>
+      </div>
+    }
+    @if (voice.recording || voice.playMode || voicePhase) {
+      <div class="chat-input-shell__voice" role="status">
+        @if ((voice.recording ? voice.recordingMode : voiceMode) === 'live') {
+          <i class="pi pi-headphones" aria-hidden="true"></i>
+          <strong id="VoiceModeLive" gebo-ai-text>Live voice</strong>
+        } @else {
+          <i class="pi pi-microphone" aria-hidden="true"></i>
+          <strong id="VoiceModeWalkieTalkie" gebo-ai-text>Walkie-talkie</strong>
+        }
+        @switch (voice.recording ? 'listening' : voice.playMode ? 'speaking' : voicePhase) {
+          @case ('listening') {
+            <span id="VoiceListening" gebo-ai-text>listening: press stop to send</span>
+          }
+          @case ('transcribing') {
+            <span id="VoiceTranscribing" gebo-ai-text>writing down what you said…</span>
+          }
+          @case ('waiting') {
+            <span id="VoiceWaiting" gebo-ai-text>waiting for the current answer to end…</span>
+          }
+          @case ('answering') {
+            <span id="VoiceAnswering" gebo-ai-text>preparing the answer…</span>
+          }
+          @case ('speaking') {
+            <span id="VoiceSpeaking" gebo-ai-text>reading the answer aloud</span>
+          }
+        }
       </div>
     }
     <div class="chat-input-shell__frame_chip card flex items-center gap-2 flex-wrap">
