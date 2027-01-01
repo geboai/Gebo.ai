@@ -13,6 +13,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -38,6 +40,7 @@ import ai.gebo.acl.IAclAliasesDao;
 import ai.gebo.security.services.IGSecurityDirectory;
 import ai.gebo.secrets.services.IGeboSecretsAccessService;
 import ai.gebo.systems.abstraction.layer.IGContentManagementSystemHandler;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * filesystem actually starts, and it resolves the secrets/security/ACL
@@ -114,6 +117,21 @@ class FilesystemContextTest {
 	@Test
 	void publishesItsOwnContentHandler() {
 		assertThat(context.getBeansOfType(IGContentManagementSystemHandler.class)).isNotEmpty();
+	}
+
+	/**
+	 * The services write and read the dates the same way whether they are built with
+	 * the API console or not: the web settings come with every service, not with the
+	 * console.
+	 */
+	@Test
+	void readsAndWritesTheDatesAsEveryOtherService() {
+		JsonMapper mapper = context.getBean(JsonMapper.class);
+		Date date = Date.from(Instant.parse("2026-12-31T18:45:25Z"));
+		assertThat(mapper.readValue("\"2026-12-31T18:45:25.000Z\"", Date.class)).isEqualTo(date);
+		assertThat(mapper.readValue("\"2026-12-31 18:45:25\"", Date.class)).isEqualTo(date);
+		assertThat(mapper.readValue(mapper.writeValueAsString(date), Date.class)).isEqualTo(date);
+		assertThat(mapper.writeValueAsString(date)).startsWith("\"2026-12-31T18:45:25");
 	}
 
 	@TestConfiguration
